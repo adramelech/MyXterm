@@ -7,7 +7,8 @@ mod s3_mock;
 mod s3_open;
 
 use myxterm_files::{
-    Commit, ConflictChoice, ConflictPolicy, DeleteItem, Event, Mode, Op, SourceAfter, Verified,
+    Commit, ConflictChoice, ConflictPolicy, DeleteItem, Event, Mode, Op, SourceAfter,
+    UnfinishedUpload, UploadState, Verified,
 };
 use myxterm_s3::Config;
 use s3_mock::*;
@@ -159,12 +160,40 @@ impl T {
 
     /// Closing the connection also ends its last requests.
     fn close(self) -> Mock {
+        self.close_and_hear().0
+    }
+
+    /// Also what was told of unfinished uploads since the start.
+    fn close_and_hear(self) -> (Mock, Vec<(String, UploadState)>) {
         let T { m, o, .. } = self;
-        let Open { files, rx } = o;
+        let Open {
+            files,
+            rx,
+            unfinished,
+        } = o;
+        let mut told = unfinished.into_inner();
         drop(files);
         // The worker holds the other end until it is through.
-        while rx.recv_timeout(Duration::from_secs(20)).is_ok() {}
-        m
+        while let Ok(e) = rx.recv_timeout(Duration::from_secs(20)) {
+            if let Event::UnfinishedUpload { upload, state } = e {
+                told.push((upload.upload_id, state));
+            }
+        }
+        (m, told)
+    }
+
+    /// The next word about an unfinished upload of `/bucket/f`.
+    fn unfinished(&self) -> (UnfinishedUpload, UploadState) {
+        loop {
+            match self.o.rx.recv_timeout(Duration::from_secs(20)).unwrap() {
+                Event::UnfinishedUpload { upload, state } => {
+                    assert_eq!(upload.path, "/bucket/f");
+                    return (upload, state);
+                }
+                Event::TransferProgress { .. } => {}
+                e => panic!("{e:?}"),
+            }
+        }
     }
 }
 
@@ -244,7 +273,10 @@ fn an_object_that_appears_at_the_commit_is_never_replaced_unasked() {
         assert_eq!(t.m.get("f").unwrap(), b"theirs");
         assert!(t.m.st().uploads.is_empty());
         t.answer(id, ConflictChoice::Overwrite);
-        // The server has shown by now that it enforces "must not exist".
+        // The server has shown that it enforces "must not exist", which says nothing about "still this version".
+        assert_eq!(t.done().2, Commit::ObjectChecked);
+        t.m.st().buckets.get_mut("bucket").unwrap().clear();
+        t.upload(&data);
         assert_eq!(t.done().2, Commit::Object);
         assert_eq!(t.m.get("f").unwrap(), data);
     }
@@ -369,10 +401,7 @@ fn parts_that_could_not_be_removed_are_named_and_tried_again_at_the_end() {
         m.contains("no (AccessDenied)") && m.contains("nothing was written"),
         "{m}"
     );
-    assert!(
-        m.contains("bucket/f are still stored") && m.contains("upload+1/="),
-        "{m}"
-    );
+    assert!(m.contains("bucket/f are still stored"), "{m}");
     // A cancel says it too: "cancelled" alone would hide what is left.
     t.m.fail_n("UploadPart", 1, 1, What::Silence);
     t.m.fail("AbortMultipartUpload", no());
@@ -382,12 +411,19 @@ fn parts_that_could_not_be_removed_are_named_and_tried_again_at_the_end() {
     t.o.files.cancel(id);
     let m = t.failed();
     assert!(
-        m.starts_with("cancelled") && m.contains("upload+2/="),
+        m.starts_with("cancelled") && m.contains("still stored"),
         "{m}"
     );
     assert_eq!(t.m.st().uploads.len(), 2);
-    let m = t.close();
+    let (m, told) = t.close_and_hear();
     assert!(m.st().uploads.is_empty());
+    let (one, two) = ("upload+1/=".to_string(), "upload+2/=".to_string());
+    let of = |id: &str| -> Vec<_> {
+        let mine = told.iter().filter(|(i, _)| i == id);
+        mine.map(|(_, s)| s.clone()).collect()
+    };
+    assert_eq!(of(&one), [UploadState::Kept, UploadState::Removed]);
+    assert_eq!(of(&two), [UploadState::Kept, UploadState::Removed]);
     assert_eq!(m.get("f"), None);
 }
 
@@ -416,9 +452,19 @@ fn a_lost_answer_is_unknown_and_never_repeated() {
                     b"old".to_vec()
                 }
             );
-            // The server may still be putting it together: not aborted at the end either.
-            let m = t.close();
-            assert_eq!(m.count("AbortMultipartUpload"), 0);
+            // Left alone while the server may be putting it together. At the end it is asked about, and what the
+            // server still has is removed: later nobody would know of it.
+            assert_eq!(t.m.count("AbortMultipartUpload"), 0);
+            let (m, told) = t.close_and_hear();
+            assert!(m.st().uploads.is_empty());
+            let states: Vec<_> = told.into_iter().map(|(_, s)| s).collect();
+            let end = if written {
+                UploadState::Gone
+            } else {
+                UploadState::Removed
+            };
+            let want = [UploadState::Kept, end];
+            assert_eq!(states, want[..if n > PART { 2 } else { 0 }]);
         }
     }
 }
@@ -866,4 +912,200 @@ fn what_s3_cannot_do_is_refused() {
     (t.o.files).upload_direct(t.file("f", b"new"), "/bucket");
     assert!(t.failed().contains("in-place"));
     assert_eq!(t.m.get("f").unwrap(), b"x");
+}
+
+/// Two objects whose names this computer's disk takes for one: neither replaces the other, and a move deletes only
+/// what was saved. (On a disk that tells them apart, all of them arrive.)
+#[test]
+fn names_the_disk_takes_for_one_never_replace_each_other() {
+    let names = ["Report.txt", "report.txt", "caf\u{e9}", "cafe\u{301}"];
+    let one_name = |a: &str, b: &str| {
+        let dir = temp();
+        std::fs::write(dir.join(a), a).unwrap();
+        dir.join(b).exists()
+    };
+    let same = [(0, 1), (2, 3)];
+    let same = same.map(|(a, b)| u64::from(one_name(names[a], names[b])));
+    let same: u64 = same.iter().sum();
+    for there in [false, true] {
+        let t = start(Conditions::Enforce);
+        t.o.files.set_conflict_policy(ConflictPolicy::Overwrite);
+        for n in names {
+            t.m.put(&format!("tree/{n}"), format!("the data of {n}").as_bytes());
+        }
+        let back = t.dir.join("back");
+        std::fs::create_dir_all(back.join("tree")).unwrap();
+        if there {
+            std::fs::write(back.join("tree/REPORT.TXT"), "older").unwrap();
+        }
+        (t.o.files).download_batch_as(vec!["/bucket/tree".into()], back.clone(), Mode::Move);
+        let s = match t.o.next() {
+            Event::FolderDone { summary, .. } => summary,
+            e => panic!("{e:?}"),
+        };
+        assert_eq!((s.files, s.failed), (4 - same, same), "{s:?}");
+        assert!(s.errors.iter().all(|e| e.contains("same name")), "{s:?}");
+        let tree = back.join("tree");
+        let here = entries(&tree)
+            .into_iter()
+            .map(|n| std::fs::read_to_string(tree.join(n)).unwrap());
+        let here: Vec<_> = here.collect();
+        for n in names {
+            let data = format!("the data of {n}");
+            let left = t.m.get(&format!("tree/{n}"));
+            assert_ne!(here.contains(&data), left.is_some(), "{n}: {here:?}");
+        }
+    }
+}
+
+/// A listing that names a file twice shows it once.
+#[test]
+fn a_file_listed_twice_is_shown_once() {
+    let t = start(Conditions::Enforce);
+    t.m.put("a", b"1");
+    t.m.put("b", b"1");
+    t.m.fail(
+        "ListObjectsV2",
+        What::Replace("<Key>b</Key>", "<Key>a</Key>"),
+    );
+    let (entries, not_shown) = t.o.list("/bucket");
+    assert_eq!((names(&entries), not_shown.entries), (vec!["a".into()], 1));
+}
+
+/// The connection stays open: the parts are looked at once the server must be through with them.
+#[test]
+fn an_unanswered_commit_is_cleared_up_later() {
+    for written in [true, false] {
+        let t = start_with(Opts::default(), |c| {
+            c.commit_timeout = Duration::from_millis(400);
+        });
+        let what = if written {
+            What::DoThenClose
+        } else {
+            What::Close
+        };
+        t.m.fail("CompleteMultipartUpload", what);
+        t.upload(&bytes(2 * PART, 3));
+        assert_eq!(t.unfinished().1, UploadState::Kept);
+        t.unknown();
+        assert_eq!(t.m.count("ListParts"), 0);
+        let want = if written {
+            UploadState::Gone
+        } else {
+            UploadState::Removed
+        };
+        assert_eq!(t.unfinished().1, want);
+        assert!(t.m.st().uploads.is_empty());
+        assert_eq!(t.m.get("f").is_some(), written);
+        assert!(t.close_and_hear().1.is_empty(), "told once");
+    }
+}
+
+#[test]
+fn an_unfinished_upload_is_removed_on_demand() {
+    let t = start(Conditions::Enforce);
+    t.m.fail("CompleteMultipartUpload", What::Close);
+    t.upload(&bytes(2 * PART, 3));
+    let (up, _) = t.unfinished();
+    t.unknown();
+    t.m.fail(
+        "AbortMultipartUpload",
+        What::Reply(403, vec![], error_xml("AccessDenied", "no")),
+    );
+    t.o.files.remove_unfinished(up.clone());
+    let (_, s) = t.unfinished();
+    assert!(
+        matches!(&s, UploadState::Failed(w) if w.contains("no")),
+        "{s:?}"
+    );
+    t.o.files.remove_unfinished(up.clone());
+    assert_eq!(t.unfinished(), (up.clone(), UploadState::Removed));
+    assert!(t.m.st().uploads.is_empty());
+    t.o.files.remove_unfinished(up);
+    assert_eq!(t.unfinished().1, UploadState::Gone);
+    assert!(t.close_and_hear().1.is_empty());
+}
+
+/// A rename copies on the server, which can take minutes: it has a stop of its own, and the next one is untouched.
+#[test]
+fn a_rename_can_be_stopped() {
+    let t = start(Conditions::Enforce);
+    t.m.put("a", b"data");
+    t.m.fail("CopyObject", What::Silence);
+    let rename = |generation, to: &str| {
+        let (from, to) = ("a".into(), to.into());
+        t.o.files
+            .operate("/bucket", Op::Rename { from, to }, generation);
+    };
+    rename(7, "b");
+    t.until("the copy", |m| m.count("CopyObject") == 1);
+    // Another one's number does nothing.
+    t.o.files.cancel_operation(6);
+    std::thread::sleep(Duration::from_millis(100));
+    let asked = Instant::now();
+    t.o.files.cancel_operation(7);
+    match t.o.next() {
+        Event::OperationFailed { message } => assert!(
+            message.contains("cancelled; the old name is untouched"),
+            "{message}"
+        ),
+        e => panic!("{e:?}"),
+    }
+    assert!(asked.elapsed() < Duration::from_secs(3));
+    t.o.listing();
+    // Stopped while it waits behind something slow: it never starts.
+    t.m.fail("ListObjectsV2", What::StallAfter(5));
+    t.o.files.list("/bucket", 8);
+    rename(9, "b");
+    t.o.files.cancel_operation(9);
+    // The listing is asked for again and arrives.
+    assert!(matches!(t.o.next(), Event::Listing { generation: 8, .. }));
+    match t.o.next() {
+        Event::OperationFailed { message } => {
+            assert!(message.contains("nothing was renamed"), "{message}")
+        }
+        e => panic!("{e:?}"),
+    }
+    t.o.listing();
+    assert_eq!(t.m.count("CopyObject"), 1);
+    rename(9, "b");
+    assert_eq!(names(&t.o.listing().0), ["b"]);
+}
+
+/// New objects say what they are; a replaced one stays what it was, and what can't be kept is said.
+#[test]
+fn an_object_keeps_its_settings_and_a_new_one_gets_a_type() {
+    let t = start(Conditions::Enforce);
+    t.o.files.set_conflict_policy(ConflictPolicy::Overwrite);
+    let ty = |k: &str| t.m.obj(k).unwrap().headers["content-type"].clone();
+    for (name, want) in [
+        ("index.html", "text/html"),
+        ("x.unknown", "application/octet-stream"),
+    ] {
+        t.o.files.upload(t.file(name, b"x"), "/bucket");
+        t.done();
+        assert_eq!(ty(name), want);
+    }
+    let old = [
+        ("content-type", "text/x-own"),
+        ("cache-control", "no-store"),
+        ("x-amz-meta-a", "b"),
+        ("x-amz-tagging-count", "2"),
+    ];
+    t.m.put_with("index.html", b"old", &old);
+    t.o.files.upload(t.file("index.html", b"new"), "/bucket");
+    match t.o.next() {
+        Event::SettingsLost { target, what, .. } => {
+            assert_eq!(
+                (target.as_str(), what),
+                ("/bucket/index.html", vec!["tags"])
+            );
+        }
+        e => panic!("{e:?}"),
+    }
+    t.done();
+    let now = t.m.obj("index.html").unwrap();
+    assert_eq!(now.data, b"new");
+    let want = old[..3].iter().map(|(k, v)| (k.to_string(), v.to_string()));
+    assert_eq!(now.headers, want.collect());
 }

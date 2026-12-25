@@ -49,7 +49,7 @@ pub struct Opts {
     /// Apply `encoding-type=url`.
     pub encode_keys: bool,
     /// Cancelled as soon as this connection (counted from 1) is accepted, before its TLS handshake.
-    pub cancel_at: Option<(usize, tokio_util::sync::CancellationToken)>,
+    pub cancel_at: Option<(usize, myxterm_s3::CancellationToken)>,
 }
 
 impl Default for Opts {

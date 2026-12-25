@@ -251,6 +251,11 @@ impl Client {
         self.inner.config.stored_checksums
     }
 
+    /// How long the server may take to put an object together ([`Config::commit_timeout`]).
+    pub fn commit_timeout(&self) -> Duration {
+        self.inner.config.commit_timeout
+    }
+
     /// Closes connections kept for a next request (there are at most four, unused for at most 15 seconds before they
     /// stop being used).
     pub fn close_idle_connections(&self) {

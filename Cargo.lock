@@ -4228,6 +4228,7 @@ dependencies = [
  "sha2 0.11.2",
  "tokio",
  "tokio-rustls",
+ "unicode-normalization",
  "zeroize",
 ]
 
