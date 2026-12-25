@@ -4784,6 +4784,11 @@ tgt_one = "{label} und seine {n} Sitzung löschen?"
 tgt_other = "{label} und seine {n} Sitzungen löschen?"
 draft = "machine"
 
+[msg.3b7834cadf5b4161]
+src = "copied again from the start · {note}"
+tgt = "von Anfang an neu kopiert · {note}"
+draft = "machine"
+
 [msg.3b7d4eb03eab0c2f]
 src = "SHA-256 is of what arrived (integrity, not proof of origin)."
 tgt = "SHA-256 bezieht sich auf das Angekommene (Integrität, kein Herkunftsnachweis)."
@@ -6961,6 +6966,11 @@ draft = "machine"
 [msg.564b67bcfc7503c2]
 src = "That terminal can't take input right now: nothing was inserted."
 tgt = "Dieses Terminal kann gerade keine Eingabe annehmen: Es wurde nichts eingefügt."
+draft = "machine"
+
+[msg.5669688c1e24f20d]
+src = "continued at {size} · {note}"
+tgt = "ab {size} fortgesetzt · {note}"
 draft = "machine"
 
 [msg.5669d868aa5cc7f3]

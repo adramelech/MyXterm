@@ -4722,6 +4722,11 @@ src_one = "Delete {label} and its {n} session?"
 src_other = "Delete {label} and its {n} sessions?"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.3b7834cadf5b4161]
+kind = "plain"
+src = "copied again from the start · {note}"
+files = ["apps/desktop/src/file_conn.rs"]
+
 [msg.3b7d4eb03eab0c2f]
 kind = "plain"
 src = "SHA-256 is of what arrived (integrity, not proof of origin)."
@@ -6879,6 +6884,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "That terminal can't take input right now: nothing was inserted."
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.5669688c1e24f20d]
+kind = "plain"
+src = "continued at {size} · {note}"
+files = ["apps/desktop/src/file_conn.rs"]
 
 [msg.5669d868aa5cc7f3]
 kind = "button"

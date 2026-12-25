@@ -4821,6 +4821,11 @@ tgt_few = "Удалить {label} и его {n} сессии?"
 tgt_many = "Удалить {label} и его {n} сессий?"
 draft = "machine"
 
+[msg.3b7834cadf5b4161]
+src = "copied again from the start · {note}"
+tgt = "скопировано заново с начала · {note}"
+draft = "machine"
+
 [msg.3b7d4eb03eab0c2f]
 src = "SHA-256 is of what arrived (integrity, not proof of origin)."
 tgt = "SHA-256 посчитан для того, что пришло (целостность, но не подтверждение источника)."
@@ -7019,6 +7024,11 @@ draft = "machine"
 [msg.564b67bcfc7503c2]
 src = "That terminal can't take input right now: nothing was inserted."
 tgt = "Этот терминал сейчас не принимает ввод: ничего не вставлено."
+draft = "machine"
+
+[msg.5669688c1e24f20d]
+src = "continued at {size} · {note}"
+tgt = "продолжено с {size} · {note}"
 draft = "machine"
 
 [msg.5669d868aa5cc7f3]

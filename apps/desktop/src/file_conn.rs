@@ -11,8 +11,8 @@ use crate::edit_copy::{EditAsk, EditState, EditTable, Origin};
 use futures::StreamExt;
 use gpui::{Context, EventEmitter, Task};
 use myxterm_files::{
-    Channels, ConflictChoice, EditAnswer, Event, ExistingFolder, FileEntry, Files, MAX_EDIT_BYTES,
-    MAX_QUEUED_TRANSFERS, Mode, Remote, SourceAfter, Verified,
+    Channels, ConflictChoice, Continued, EditAnswer, Event, ExistingFolder, FileEntry, Files, Kept,
+    MAX_EDIT_BYTES, MAX_QUEUED_TRANSFERS, Mode, Remote, SourceAfter, Verified,
 };
 use myxterm_l10n::tr;
 use std::collections::VecDeque;
@@ -124,8 +124,9 @@ impl Transfer {
     }
 }
 
-/// What a copy was asked for, to start it again after it failed or was cancelled. It starts from zero, and an
-/// existing target is asked about as always. Moves are not repeated, and neither is a write in place (SCP).
+/// What a copy was asked for, to start it again after it failed or was cancelled. An upload starts from zero; a
+/// download goes on from what an interrupted try left ([`myxterm_files::Kept`]). An existing target is asked about as
+/// always. Moves are not repeated, and neither is a write in place (SCP).
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum Again {
     Upload(PathBuf, String),
@@ -202,6 +203,21 @@ fn done_note(check: String, s: &SourceAfter) -> String {
                 check = check,
                 why = why
             )
+        }
+    }
+}
+
+/// Whether an interrupted download went on, before what was verified.
+fn continued_note(note: String, c: Option<Continued>) -> String {
+    match c {
+        None => note,
+        Some(Continued::From(at)) => tr!(
+            "continued at {size} · {note}",
+            size = crate::file_list::human_size(at),
+            note = note
+        ),
+        Some(Continued::StartedOver) => {
+            tr!("copied again from the start · {note}", note = note)
         }
     }
 }
@@ -330,7 +346,7 @@ impl TransferModel {
                 id, attempt, of, ..
             } => {
                 if let Some(t) = self.active.iter_mut().find(|t| t.id == *id) {
-                    // From zero.
+                    // From zero, until the next progress says where it went on.
                     t.done = 0;
                     t.retry = Some((*attempt, *of));
                 }
@@ -352,12 +368,13 @@ impl TransferModel {
                 local_or_remote,
                 verified,
                 source,
+                continued,
                 ..
             } => self.end(
                 *id,
                 Outcome::Done(
                     local_or_remote.clone(),
-                    done_note(check_label(verified), source),
+                    continued_note(done_note(check_label(verified), source), *continued),
                 ),
             ),
             Event::FolderDone {
@@ -398,11 +415,11 @@ impl TransferModel {
                     .active
                     .iter()
                     .any(|t| t.id == *id || Some(t.id) == *folder);
-                if known && !self.conflicts.iter().any(|c| c.id == *id) {
+                if known {
                     if self.conflicts.is_empty() {
                         self.apply_all = false;
                     }
-                    self.conflicts.push(ConflictCard {
+                    let card = ConflictCard {
                         id: *id,
                         name: name.clone(),
                         upload: *upload,
@@ -410,7 +427,15 @@ impl TransferModel {
                         local: (*local_size, *local_mtime),
                         remote: (*remote_size, *remote_mtime),
                         folder: *folder,
-                    });
+                    };
+                    // Asked again: the file there changed since. The card shows what is there now, in its place.
+                    match self.conflicts.iter_mut().find(|c| c.id == *id) {
+                        Some(old) => {
+                            *old = card;
+                            self.apply_all = false;
+                        }
+                        None => self.conflicts.push(card),
+                    }
                 }
                 None
             }
@@ -461,9 +486,26 @@ impl TransferModel {
         })
     }
 
-    /// The question for `id` was answered (here or in the other view): it disappears everywhere.
-    pub(crate) fn answered(&mut self, id: u64) {
-        self.conflicts.retain(|c| c.id != id);
+    fn batch_of(&self, card: &ConflictCard) -> Option<u64> {
+        let key = card.folder.unwrap_or(card.id);
+        self.active.iter().find(|t| t.id == key).map(|t| t.batch)
+    }
+
+    /// The question for `id` was answered (here or in the other view): it disappears everywhere. With `all` the
+    /// engine gives the same answer to the rest of its batch, so those questions go too.
+    pub(crate) fn answered(&mut self, id: u64, all: bool) {
+        let batch = self
+            .conflicts
+            .iter()
+            .find(|c| c.id == id && all)
+            .and_then(|c| self.batch_of(c));
+        let gone: Vec<u64> = self
+            .conflicts
+            .iter()
+            .filter(|c| c.id == id || (batch.is_some() && self.batch_of(c) == batch))
+            .map(|c| c.id)
+            .collect();
+        self.conflicts.retain(|c| !gone.contains(&c.id));
         self.apply_all = false;
     }
 
@@ -561,6 +603,8 @@ pub(crate) struct FileConn {
     pub ever_ready: bool,
     pub home: String,
     pub transfers: TransferModel,
+    /// What interrupted downloads had received, for the next try. Outlives the engine, ends with this connection.
+    kept: std::sync::Arc<Kept>,
     /// Verify transfers by SHA-256 too (off: size + mtime).
     pub checksum: bool,
     /// What `hostname` printed on the bound host.
@@ -619,6 +663,7 @@ impl FileConn {
             ever_ready: false,
             home: String::new(),
             transfers: TransferModel::default(),
+            kept: std::sync::Arc::default(),
             checksum: true, // B1: SHA-256 by default; "size verified" where the server can't run it
             remote_host: None,
             next_generation: 0,
@@ -657,6 +702,7 @@ impl FileConn {
             conn,
             home: "/".into(),
             transfers: TransferModel::default(),
+            kept: std::sync::Arc::default(),
             checksum: true,
             remote_host: None,
             next_generation: 0,
@@ -780,6 +826,7 @@ impl FileConn {
             Source::Engine(channels) => Files::start_on(channels, self.label.clone(), notify),
         };
         client.set_checksum(self.checksum);
+        client.set_kept(self.kept.clone());
         self.client = Some(Rc::new(client));
         self.in_place.clear();
         self.upload_sources.clear();
@@ -1140,7 +1187,7 @@ impl FileConn {
         if let Some(f) = &self.client {
             f.resolve(id, choice, all);
         }
-        self.transfers.answered(id);
+        self.transfers.answered(id, all);
         cx.notify();
     }
 
@@ -1167,7 +1214,7 @@ impl FileConn {
         cx.notify();
     }
 
-    /// Starts finished transfers `ids` again, each from zero with every question asked anew; what the queue has no
+    /// Starts finished transfers `ids` again with every question asked anew (see [`Again`]); what the queue has no
     /// room for stays in the list.
     pub(crate) fn retry(&mut self, ids: &[u64], cx: &mut Context<Self>) {
         if !self.takes_transfers() {
@@ -1198,7 +1245,14 @@ impl FileConn {
 
     pub(crate) fn clear_history(&mut self, cx: &mut Context<Self>) {
         self.transfers.history.clear();
+        // Their Retry went with the list; one that is running keeps its own part.
+        self.kept.clear();
         cx.notify();
+    }
+
+    /// The app ends: parts of interrupted downloads don't stay in the user's folders.
+    pub(crate) fn drop_kept(&self) {
+        self.kept.clear();
     }
 
     pub(crate) fn toggle_apply_all(&mut self, cx: &mut Context<Self>) {
@@ -1663,7 +1717,7 @@ mod tests {
             1,
             "the rest of the folder"
         );
-        m.answered(70);
+        m.answered(70, false);
         assert_eq!(m.conflicts.len(), 1);
         // Questions about transfers this connection didn't start are ignored.
         m.on_event(&conflict(99, None));
@@ -1774,6 +1828,56 @@ mod tests {
     }
 
     #[test]
+    fn a_continued_download_says_so() {
+        let note = |c| continued_note("SHA-256 verified".into(), c);
+        assert_eq!(note(None), "SHA-256 verified");
+        assert_eq!(
+            note(Some(Continued::From(3 << 20))),
+            "continued at 3.0 MB · SHA-256 verified"
+        );
+        assert_eq!(
+            note(Some(Continued::StartedOver)),
+            "copied again from the start · SHA-256 verified"
+        );
+    }
+
+    /// QUEUE2_FTPLAB_R1 B5: a question asked again shows the new state, and "apply to all" takes the other cards of
+    /// the same batch with it, not those of another.
+    #[test]
+    fn answered_questions_go_with_their_batch() {
+        let mut m = TransferModel::default();
+        let item = |id| vec![(id, format!("f{id}"), 1)];
+        let batch = m.new_batch();
+        m.started_in(batch, item(1), true, Mode::Copy, "/srv".into());
+        m.started_in(batch, item(2), true, Mode::Copy, "/srv".into());
+        m.started(item(3), true, Mode::Copy, "/srv".into());
+        let ask = |id, remote_size| Event::Conflict {
+            id,
+            name: format!("f{id}"),
+            upload: true,
+            target: format!("/srv/f{id}"),
+            local_size: 1,
+            local_mtime: None,
+            remote_size,
+            remote_mtime: None,
+            folder: None,
+        };
+        for id in 1..=3 {
+            m.on_event(&ask(id, 10));
+        }
+        m.apply_all = true;
+        m.on_event(&ask(1, 20));
+        assert_eq!(m.conflicts.len(), 3);
+        assert_eq!(m.conflicts[0].remote.0, 20, "what is there now");
+        assert!(!m.apply_all, "chosen for what the card showed before");
+        m.answered(1, true);
+        let left: Vec<u64> = m.conflicts.iter().map(|c| c.id).collect();
+        assert_eq!(left, [3]);
+        m.answered(3, false);
+        assert!(m.conflicts.is_empty());
+    }
+
+    #[test]
     fn moves_say_whether_the_source_went() {
         let mut m = TransferModel::default();
         m.started(
@@ -1790,6 +1894,7 @@ mod tests {
             verified: Verified::Sha256("ab".into()),
             commit: myxterm_files::Commit::Local,
             source,
+            continued: None,
         };
         m.on_event(&done(1, SourceAfter::Removed));
         m.on_event(&done(2, SourceAfter::KeptBecause("it changed".into())));
