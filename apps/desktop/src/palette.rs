@@ -406,6 +406,20 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Save visible screen to file…"),
             SaveScreen
         ),
+        p!(
+            "a-save-ansi",
+            EDIT,
+            "download",
+            tr!("Save output with colours…"),
+            SaveOutputAnsi
+        ),
+        p!(
+            "a-save-selection",
+            EDIT,
+            "download",
+            tr!("Save selection to file…"),
+            SaveSelection
+        ),
         c!(
             "a-prev-prompt",
             EDIT,
@@ -2188,7 +2202,13 @@ mod tests {
     fn save_output_commands_are_in_edit_and_the_palette() {
         let cmds = commands();
         let get = |id: &str| cmds.iter().find(|c| c.id == id).expect(id);
-        for id in ["a-save-out", "a-save-html", "a-save-screen"] {
+        for id in [
+            "a-save-out",
+            "a-save-html",
+            "a-save-screen",
+            "a-save-ansi",
+            "a-save-selection",
+        ] {
             assert_eq!(get(id).section, "Edit", "{id}");
         }
         assert!(get("a-save-out").menu && get("a-save-html").menu);

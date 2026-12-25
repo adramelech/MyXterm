@@ -317,10 +317,15 @@ impl CaptureSource {
     /// Copies the scrollback or the visible screen (see [`export::capture`]).
     pub fn capture(&self, scope: export::Scope, palette: &Palette) -> export::Capture {
         export::capture_view(&self.0, scope, palette, |t| {
-            // The lines on the screen, each as a whole (TERM-146).
-            let view =
-                (self.1.active(t.mode())).then(|| long_lines::view(t, &mut self.1.state()))?;
-            Some((view.lines.first()?.first, view.lines.last()?.last))
+            // The lines on the screen, each as a whole, and a block of their columns (TERM-146).
+            let mut long = (self.1.active(t.mode())).then(|| self.1.state())?;
+            if scope == export::Scope::Selection {
+                let block = long_lines::block(t, &long)?;
+                return Some(block.map_or_else(Vec::new, |r| long_lines::block_pieces(t, r)));
+            }
+            let view = long_lines::view(t, &mut long);
+            let (first, last) = (view.lines.first()?.first, view.lines.last()?.last);
+            Some(export::whole(t, first, last))
         })
     }
 }

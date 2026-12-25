@@ -4471,12 +4471,6 @@ kind = "plain"
 src = "Click into MyXterm to decide"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
-[msg.2e7aab96ba010c3e]
-kind = "plain"
-src_one = "Saved {n} row from {label} to {place}."
-src_other = "Saved {n} rows from {label} to {place}."
-files = ["apps/desktop/src/terminal_view.rs"]
-
 [msg.2e8eb6a31601095d]
 kind = "plain"
 src = "Saved on this computer in settings.toml. No account, nothing synced."
@@ -5958,6 +5952,11 @@ src_one = "{n} waiting to sign in"
 src_other = "{n} waiting to sign in"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.3eec831c7defc252]
+kind = "plain"
+src = "Save output with colours…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.3f001bc5fbf27d60]
 kind = "button"
 ctx = "tunnels"
@@ -6235,6 +6234,11 @@ files = ["apps/desktop/src/snippet_sheet.rs"]
 [msg.411956ba5b53d4b6]
 kind = "plain"
 src = "Network tools"
+files = ["apps/desktop/src/palette.rs"]
+
+[msg.411b1550428119b5]
+kind = "plain"
+src = "Save selection to file…"
 files = ["apps/desktop/src/palette.rs"]
 
 [msg.416b685fd3f4954c]
@@ -12219,6 +12223,11 @@ ctx = "setting search words"
 src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key, confirm"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.80024a1f58d449eb]
+kind = "plain"
+src = "Select text in the terminal first, then save it."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.800672b497013817]
 kind = "plain"
 src = "The drop-down terminal is turned off by a policy"
@@ -16341,12 +16350,6 @@ kind = "plain"
 src_one = "{n} remote desktop opens in its own tab."
 src_other = "{n} remote desktops open in their own tabs."
 files = ["apps/desktop/src/open_split.rs"]
-
-[msg.acd96e04e93009ba]
-kind = "plain"
-src_one = "Saved {n} row from {label} to {place} (a full-screen program was showing: only its screen was saved)."
-src_other = "Saved {n} rows from {label} to {place} (a full-screen program was showing: only its screen was saved)."
-files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.acdb62b6a8e2ac1a]
 kind = "button"

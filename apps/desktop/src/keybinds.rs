@@ -119,6 +119,8 @@ fn table(mac: bool) -> Vec<Def> {
         def!("save-output", "a-save-out", [], [], SaveOutput),
         def!("save-output-html", "a-save-html", [], [], SaveOutputHtml),
         def!("save-screen", "a-save-screen", [], [], SaveScreen),
+        def!("save-output-ansi", "a-save-ansi", [], [], SaveOutputAnsi),
+        def!("save-selection", "a-save-selection", [], [], SaveSelection),
         // Shell-integration prompts (TERM-010): ⌘↑/⌘↓ like Terminal.app and iTerm2; Ctrl+Shift+PgUp/PgDn elsewhere
         // (Ghostty's choice: Ctrl+Shift+↑/↓ scroll by line in Windows Terminal and GNOME Terminal; Ctrl+PgUp/PgDn
         // switch tabs here).

@@ -7633,15 +7633,48 @@ impl Workspace {
             }))
             .on_action(cx.listener(|ws, _: &SaveOutput, window, cx| {
                 let s = ws.strip_in(window);
-                ws.save_output(s, myxterm_terminal::export::Scope::Scrollback, false, cx)
+                ws.save_output(
+                    s,
+                    myxterm_terminal::export::Scope::Scrollback,
+                    myxterm_terminal::export::Format::Text,
+                    cx,
+                )
             }))
             .on_action(cx.listener(|ws, _: &SaveOutputHtml, window, cx| {
                 let s = ws.strip_in(window);
-                ws.save_output(s, myxterm_terminal::export::Scope::Scrollback, true, cx)
+                ws.save_output(
+                    s,
+                    myxterm_terminal::export::Scope::Scrollback,
+                    myxterm_terminal::export::Format::Html,
+                    cx,
+                )
             }))
             .on_action(cx.listener(|ws, _: &SaveScreen, window, cx| {
                 let s = ws.strip_in(window);
-                ws.save_output(s, myxterm_terminal::export::Scope::Screen, false, cx)
+                ws.save_output(
+                    s,
+                    myxterm_terminal::export::Scope::Screen,
+                    myxterm_terminal::export::Format::Text,
+                    cx,
+                )
+            }))
+            .on_action(cx.listener(|ws, _: &SaveOutputAnsi, window, cx| {
+                let s = ws.strip_in(window);
+                ws.save_output(
+                    s,
+                    myxterm_terminal::export::Scope::Scrollback,
+                    myxterm_terminal::export::Format::Ansi,
+                    cx,
+                )
+            }))
+            .on_action(cx.listener(|ws, _: &SaveSelection, window, cx| {
+                let s = ws.strip_in(window);
+                ws.save_output(
+                    s,
+                    myxterm_terminal::export::Scope::Selection,
+                    myxterm_terminal::export::Format::Text,
+                    cx,
+                )
             }))
             .on_action(cx.listener(|ws, _: &ReconnectDropped, window, cx| {
                 // On PROD the first press asks and the second connects: never one press held (BUG-241).
@@ -10389,12 +10422,13 @@ impl Workspace {
         self.start_pane_log(&view, session.as_deref(), forced, cx);
     }
 
-    /// Edit → Save output to file… / as HTML…, palette → Save visible screen…: the focused pane of the active tab.
+    /// Edit → Save output to file… / as HTML…, palette → with colours, visible screen, selection: the focused pane of
+    /// the active tab.
     fn save_output(
         &mut self,
         s: usize,
         scope: myxterm_terminal::export::Scope,
-        html: bool,
+        format: myxterm_terminal::export::Format,
         cx: &mut Context<Self>,
     ) {
         let Some(Tab::Terminal(t)) = self.tabs.get(self.active_of(s)) else {
@@ -10404,7 +10438,7 @@ impl Workspace {
         };
         let view = t.pane().view.clone();
         let folder = self.log_settings.base_root().ok();
-        view.update(cx, |v, cx| v.save_output(scope, html, folder, cx));
+        view.update(cx, |v, cx| v.save_output(scope, format, folder, cx));
     }
 
     fn tell_log(&mut self, t: crate::session_log::Tell, cx: &mut Context<Self>) {

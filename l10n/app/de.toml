@@ -4530,13 +4530,6 @@ src = "Click into MyXterm to decide"
 tgt = "Klicken Sie in MyXterm, um zu entscheiden"
 draft = "machine"
 
-[msg.2e7aab96ba010c3e]
-src_one = "Saved {n} row from {label} to {place}."
-src_other = "Saved {n} rows from {label} to {place}."
-tgt_one = "{n} Zeile aus {label} in {place} gespeichert."
-tgt_other = "{n} Zeilen aus {label} in {place} gespeichert."
-draft = "machine"
-
 [msg.2e8eb6a31601095d]
 src = "Saved on this computer in settings.toml. No account, nothing synced."
 tgt = "Auf diesem Computer in settings.toml gespeichert. Kein Konto, nichts wird synchronisiert."
@@ -6032,6 +6025,11 @@ tgt_one = "{n} wartet auf Anmeldung"
 tgt_other = "{n} warten auf Anmeldung"
 draft = "machine"
 
+[msg.3eec831c7defc252]
+src = "Save output with colours…"
+tgt = "Ausgabe mit Farben speichern…"
+draft = "machine"
+
 [msg.3f001bc5fbf27d60]
 ctx = "tunnels"
 src = "Start"
@@ -6311,6 +6309,11 @@ draft = "machine"
 [msg.411956ba5b53d4b6]
 src = "Network tools"
 tgt = "Netzwerktools"
+draft = "machine"
+
+[msg.411b1550428119b5]
+src = "Save selection to file…"
+tgt = "Auswahl in Datei speichern…"
 draft = "machine"
 
 [msg.416b685fd3f4954c]
@@ -12348,6 +12351,11 @@ src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key
 tgt = "Hostschlüssel, Fingerabdruck, bekannte Hosts, known_hosts, geänderter Schlüssel, Schlüssel ersetzen, bestätigen, host key, fingerprint"
 draft = "machine"
 
+[msg.80024a1f58d449eb]
+src = "Select text in the terminal first, then save it."
+tgt = "Markieren Sie zuerst Text im Terminal, dann speichern Sie ihn."
+draft = "machine"
+
 [msg.800672b497013817]
 src = "The drop-down terminal is turned off by a policy"
 tgt = "Das ausklappbare Terminal ist durch eine Richtlinie ausgeschaltet"
@@ -16503,13 +16511,6 @@ src_one = "{n} remote desktop opens in its own tab."
 src_other = "{n} remote desktops open in their own tabs."
 tgt_one = "{n} Remotedesktop öffnet in einem eigenen Tab."
 tgt_other = "{n} Remotedesktops öffnen in eigenen Tabs."
-draft = "machine"
-
-[msg.acd96e04e93009ba]
-src_one = "Saved {n} row from {label} to {place} (a full-screen program was showing: only its screen was saved)."
-src_other = "Saved {n} rows from {label} to {place} (a full-screen program was showing: only its screen was saved)."
-tgt_one = "{n} Zeile aus {label} in {place} gespeichert (ein Vollbildprogramm war sichtbar: Nur dessen Bildschirm wurde gespeichert)."
-tgt_other = "{n} Zeilen aus {label} in {place} gespeichert (ein Vollbildprogramm war sichtbar: Nur dessen Bildschirm wurde gespeichert)."
 draft = "machine"
 
 [msg.acdb62b6a8e2ac1a]

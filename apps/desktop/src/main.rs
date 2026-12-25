@@ -235,6 +235,8 @@ actions!(
         SaveOutput,
         SaveOutputHtml,
         SaveScreen,
+        SaveOutputAnsi,
+        SaveSelection,
         OpenSettings,
         FocusSessionFilter,
         NewFolder,

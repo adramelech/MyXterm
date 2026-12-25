@@ -4478,12 +4478,6 @@ src = "Click into MyXterm to decide"
 tgt = "点击 MyXterm 窗口后再做决定"
 draft = "machine"
 
-[msg.2e7aab96ba010c3e]
-src_one = "Saved {n} row from {label} to {place}."
-src_other = "Saved {n} rows from {label} to {place}."
-tgt_other = "已将来自 {label} 的 {n} 行保存到 {place}。"
-draft = "machine"
-
 [msg.2e8eb6a31601095d]
 src = "Saved on this computer in settings.toml. No account, nothing synced."
 tgt = "保存在此计算机的 settings.toml 中。无需账户，不同步任何内容。"
@@ -5964,6 +5958,11 @@ src_other = "{n} waiting to sign in"
 tgt_other = "{n} 个等待登录"
 draft = "machine"
 
+[msg.3eec831c7defc252]
+src = "Save output with colours…"
+tgt = "保存带颜色的输出…"
+draft = "machine"
+
 [msg.3f001bc5fbf27d60]
 ctx = "tunnels"
 src = "Start"
@@ -6241,6 +6240,11 @@ draft = "machine"
 [msg.411956ba5b53d4b6]
 src = "Network tools"
 tgt = "网络工具"
+draft = "machine"
+
+[msg.411b1550428119b5]
+src = "Save selection to file…"
+tgt = "将所选内容保存到文件…"
 draft = "machine"
 
 [msg.416b685fd3f4954c]
@@ -12222,6 +12226,11 @@ src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key
 tgt = "主机密钥, 指纹, 已知主机, known_hosts, 密钥已更改, 替换密钥, 确认, host key, fingerprint"
 draft = "machine"
 
+[msg.80024a1f58d449eb]
+src = "Select text in the terminal first, then save it."
+tgt = "请先在终端中选择文本，然后再保存。"
+draft = "machine"
+
 [msg.800672b497013817]
 src = "The drop-down terminal is turned off by a policy"
 tgt = "下拉终端已被策略关闭"
@@ -16340,12 +16349,6 @@ draft = "machine"
 src_one = "{n} remote desktop opens in its own tab."
 src_other = "{n} remote desktops open in their own tabs."
 tgt_other = "{n} 个远程桌面将在各自的标签页中打开。"
-draft = "machine"
-
-[msg.acd96e04e93009ba]
-src_one = "Saved {n} row from {label} to {place} (a full-screen program was showing: only its screen was saved)."
-src_other = "Saved {n} rows from {label} to {place} (a full-screen program was showing: only its screen was saved)."
-tgt_other = "已将来自 {label} 的 {n} 行保存到 {place}（当时显示的是全屏程序：只保存了其屏幕内容）。"
 draft = "machine"
 
 [msg.acdb62b6a8e2ac1a]

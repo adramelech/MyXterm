@@ -2145,11 +2145,17 @@ id = "TERM-106"
 name = "Save/export scrollback or selection to file (plain, ANSI, HTML) and print"
 area = "terminal"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#5_3"
-notes = "MobaXterm Ctrl+Shift+S save terminal text, Ctrl+Shift+P print (docs §5.3)."
+acceptance = '''
+1. The scrollback, the visible screen or the selection (a block too) is saved as plain text, as text with SGR colours or as HTML; the file name's extension decides the format. [all]
+2. Lines that the terminal wrapped are one line in every format; the text is what Copy gives. [all]
+3. The ANSI file played back into a terminal gives the same cells and has no escape sequence but SGR; the HTML file has no script, no link and loads nothing. [all]
+4. The file is created 0600 next to its target and renamed over it; a link at the target is replaced, never followed. [macOS, Linux]
+'''
+notes = "MobaXterm Ctrl+Shift+S save terminal text, Ctrl+Shift+P print (docs §5.3). 2026-12-25: TERM-014 had text and HTML of the scrollback and the screen; added the selection, text with SGR colours, the format by the name's extension, wrapped lines joined in HTML. The cells are copied once under one lock (bounded by the scrollback limit; a copy in parts would tear, SESSION_LOGGING_R1 Q6) and encoded line by line into the file. No printing: the HTML file prints from a browser."
 
 [[feature]]
 id = "TERM-107"

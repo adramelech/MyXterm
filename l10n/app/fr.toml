@@ -4582,14 +4582,6 @@ src = "Click into MyXterm to decide"
 tgt = "Cliquez dans MyXterm pour décider"
 draft = "machine"
 
-[msg.2e7aab96ba010c3e]
-src_one = "Saved {n} row from {label} to {place}."
-src_other = "Saved {n} rows from {label} to {place}."
-tgt_one = "{n} ligne de {label} enregistrée dans {place}."
-tgt_many = "{n} lignes de {label} enregistrées dans {place}."
-tgt_other = "{n} lignes de {label} enregistrées dans {place}."
-draft = "machine"
-
 [msg.2e8eb6a31601095d]
 src = "Saved on this computer in settings.toml. No account, nothing synced."
 tgt = "Enregistré sur cet ordinateur dans settings.toml. Pas de compte, rien n’est synchronisé."
@@ -6100,6 +6092,11 @@ tgt_many = "{n} en attente de connexion"
 tgt_other = "{n} en attente de connexion"
 draft = "machine"
 
+[msg.3eec831c7defc252]
+src = "Save output with colours…"
+tgt = "Enregistrer avec les couleurs…"
+draft = "machine"
+
 [msg.3f001bc5fbf27d60]
 ctx = "tunnels"
 src = "Start"
@@ -6381,6 +6378,11 @@ draft = "machine"
 [msg.411956ba5b53d4b6]
 src = "Network tools"
 tgt = "Outils réseau"
+draft = "machine"
+
+[msg.411b1550428119b5]
+src = "Save selection to file…"
+tgt = "Enregistrer la sélection…"
 draft = "machine"
 
 [msg.416b685fd3f4954c]
@@ -12474,6 +12476,11 @@ src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key
 tgt = "clé d’hôte, empreinte, hôtes connus, known_hosts, clé modifiée, remplacer la clé, confirmer, host key, fingerprint"
 draft = "machine"
 
+[msg.80024a1f58d449eb]
+src = "Select text in the terminal first, then save it."
+tgt = "Sélectionnez d’abord du texte dans le terminal, puis enregistrez-le."
+draft = "machine"
+
 [msg.800672b497013817]
 src = "The drop-down terminal is turned off by a policy"
 tgt = "Le terminal déroulant est désactivé par une stratégie"
@@ -16666,14 +16673,6 @@ src_other = "{n} remote desktops open in their own tabs."
 tgt_one = "{n} bureau à distance s’ouvre dans son propre onglet."
 tgt_many = "{n} bureaux à distance s’ouvrent dans leurs propres onglets."
 tgt_other = "{n} bureaux à distance s’ouvrent dans leurs propres onglets."
-draft = "machine"
-
-[msg.acd96e04e93009ba]
-src_one = "Saved {n} row from {label} to {place} (a full-screen program was showing: only its screen was saved)."
-src_other = "Saved {n} rows from {label} to {place} (a full-screen program was showing: only its screen was saved)."
-tgt_one = "{n} ligne de {label} enregistrée dans {place} (un programme plein écran était affiché : seul son écran a été enregistré)."
-tgt_many = "{n} lignes de {label} enregistrées dans {place} (un programme plein écran était affiché : seul son écran a été enregistré)."
-tgt_other = "{n} lignes de {label} enregistrées dans {place} (un programme plein écran était affiché : seul son écran a été enregistré)."
 draft = "machine"
 
 [msg.acdb62b6a8e2ac1a]

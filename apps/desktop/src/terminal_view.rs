@@ -5403,21 +5403,31 @@ impl TerminalView {
         cx.notify();
     }
 
-    /// "Save output to file…" (TERM-014): copies the scrollback or the visible screen *now* (off the UI thread, while
-    /// the save dialog is open, so lines can't scroll away meanwhile; R1 Q6), then writes it as text or HTML through a
-    /// private temp file renamed into place. The result (lines, host, path) is a toast or a warning banner.
+    /// "Save output to file…" (TERM-014, TERM-106): copies the scrollback, the visible screen or the selection *now*
+    /// (off the UI thread, while the save dialog is open, so lines can't scroll away meanwhile; R1 Q6), then writes it
+    /// through a private temp file renamed into place. The name's extension decides the format, `format` the one of a
+    /// name without. The result (lines, host, path) is a toast or a warning banner.
     pub fn save_output(
         &mut self,
         scope: myxterm_terminal::export::Scope,
-        html: bool,
+        format: myxterm_terminal::export::Format,
         folder: Option<std::path::PathBuf>,
         cx: &mut Context<Self>,
     ) {
+        if scope == myxterm_terminal::export::Scope::Selection
+            && self.session.selection_text().is_none()
+        {
+            let text = myxterm_l10n::tr!("Select text in the terminal first, then save it.");
+            cx.emit(TerminalEvent::Log(crate::session_log::Tell::Warn(
+                text.into(),
+            )));
+            return;
+        }
         let src = self.session.capture_source();
         // Without the environment tint: a saved transcript looks the same whatever the pane showed (#330, A-S12).
         let palette = self.palette_plain.clone();
         let captured = cx.background_spawn(async move { src.capture(scope, &palette) });
-        let ext = if html { "html" } else { "txt" };
+        let ext = format.extensions()[0];
         let label = match &self.environment {
             Some(env) => format!("{} ({})", self.title, env.to_uppercase()),
             None => self.title.clone(),
@@ -5452,14 +5462,9 @@ impl TerminalView {
             let capture = captured.await;
             let result = cx
                 .background_spawn(async move {
-                    let path = saved_name(path, html);
-                    let title = label.clone();
+                    let (path, format) = saved_name(path, format);
                     let n = myxterm_sessionlog::save_atomic(&path, |w| {
-                        if html {
-                            capture.write_html(&title, w)
-                        } else {
-                            capture.write_text(w)
-                        }
+                        capture.write(format, &label, w)
                     });
                     (n, path, label, capture.alt_screen)
                 })
@@ -5471,30 +5476,16 @@ impl TerminalView {
                         myxterm_terminal::export::Scope::Scrollback
                     ) && alt;
                     let place = path.display().to_string();
-                    // Whole messages: the unit and the note are not assembled from English fragments.
-                    crate::session_log::Tell::Info(match (html, screen_only) {
-                        (true, false) => myxterm_l10n::trn!(
-                            n = n,
-                            one = "Saved {n} row from {label} to {place}.",
-                            other = "Saved {n} rows from {label} to {place}.",
-                            label = label,
-                            place = place
-                        ),
-                        (true, true) => myxterm_l10n::trn!(
-                            n = n,
-                            one = "Saved {n} row from {label} to {place} (a full-screen program was showing: only its screen was saved).",
-                            other = "Saved {n} rows from {label} to {place} (a full-screen program was showing: only its screen was saved).",
-                            label = label,
-                            place = place
-                        ),
-                        (false, false) => myxterm_l10n::trn!(
+                    // Whole messages: the note is not assembled from English fragments.
+                    crate::session_log::Tell::Info(match screen_only {
+                        false => myxterm_l10n::trn!(
                             n = n,
                             one = "Saved {n} line from {label} to {place}.",
                             other = "Saved {n} lines from {label} to {place}.",
                             label = label,
                             place = place
                         ),
-                        (false, true) => myxterm_l10n::trn!(
+                        true => myxterm_l10n::trn!(
                             n = n,
                             one = "Saved {n} line from {label} to {place} (a full-screen program was showing: only its screen was saved).",
                             other = "Saved {n} lines from {label} to {place} (a full-screen program was showing: only its screen was saved).",
@@ -8730,25 +8721,21 @@ fn next_title(current: &str, reported: String, default: impl FnOnce() -> String)
     (title != current).then_some(title)
 }
 
-/// The file a save writes: the chosen name with a `.html` / `.txt` (or `.log`) extension. When the extension had to
-/// be added and a file with that new name exists, a number is added instead of replacing it: the save dialog only
-/// confirmed replacing the name it showed.
-pub(crate) fn saved_name(chosen: std::path::PathBuf, html: bool) -> std::path::PathBuf {
-    let ext_ok = chosen
+/// The file a save writes and its format: the chosen name's extension says it, else the one of `asked` is added. When
+/// it had to be added and a file with that new name exists, a number is added instead of replacing it: the save dialog
+/// only confirmed replacing the name it showed.
+fn saved_name(
+    chosen: std::path::PathBuf,
+    asked: myxterm_terminal::export::Format,
+) -> (std::path::PathBuf, myxterm_terminal::export::Format) {
+    let named = chosen
         .extension()
         .and_then(|e| e.to_str())
-        .is_some_and(|e| {
-            let ok: &[&str] = if html {
-                &["html", "htm"]
-            } else {
-                &["txt", "log"]
-            };
-            ok.iter().any(|x| e.eq_ignore_ascii_case(x))
-        });
-    if ext_ok {
-        return chosen;
+        .and_then(myxterm_terminal::export::Format::of_extension);
+    if let Some(format) = named {
+        return (chosen, format);
     }
-    let ext = if html { "html" } else { "txt" };
+    let ext = asked.extensions()[0];
     let base = chosen
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
@@ -8759,7 +8746,7 @@ pub(crate) fn saved_name(chosen: std::path::PathBuf, html: bool) -> std::path::P
         p = chosen.with_file_name(format!("{base}-{n}.{ext}"));
         n += 1;
     }
-    p
+    (p, asked)
 }
 
 #[cfg(test)]
@@ -9705,13 +9692,23 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("myxterm-saved-name-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("dir");
-        assert_eq!(saved_name(dir.join("a.txt"), false), dir.join("a.txt"));
-        assert_eq!(saved_name(dir.join("a.LOG"), false), dir.join("a.LOG"));
-        assert_eq!(saved_name(dir.join("a.htm"), true), dir.join("a.htm"));
-        assert_eq!(saved_name(dir.join("a"), true), dir.join("a.html"));
+        use myxterm_terminal::export::Format::{Ansi, Html, Text};
         std::fs::write(dir.join("b.txt"), b"keep").expect("w");
-        assert_eq!(saved_name(dir.join("b"), false), dir.join("b-1.txt"));
-        assert_eq!(saved_name(dir.join("c.sh"), false), dir.join("c.sh.txt"));
+        for (name, asked, want) in [
+            ("a.txt", Text, ("a.txt", Text)),
+            ("a.LOG", Text, ("a.LOG", Text)),
+            ("a.htm", Html, ("a.htm", Html)),
+            ("a", Html, ("a.html", Html)),
+            ("b", Text, ("b-1.txt", Text)),
+            ("c.sh", Text, ("c.sh.txt", Text)),
+            // What the name says wins.
+            ("a.ansi", Text, ("a.ansi", Ansi)),
+            ("a.html", Text, ("a.html", Html)),
+            ("a.v2", Ansi, ("a.v2.ansi", Ansi)),
+        ] {
+            let got = saved_name(dir.join(name), asked);
+            assert_eq!(got, (dir.join(want.0), want.1), "{name}");
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

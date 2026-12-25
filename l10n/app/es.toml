@@ -4582,14 +4582,6 @@ src = "Click into MyXterm to decide"
 tgt = "Haz clic en MyXterm para decidir"
 draft = "machine"
 
-[msg.2e7aab96ba010c3e]
-src_one = "Saved {n} row from {label} to {place}."
-src_other = "Saved {n} rows from {label} to {place}."
-tgt_one = "Se guardó {n} fila de {label} en {place}."
-tgt_many = "Se guardaron {n} filas de {label} en {place}."
-tgt_other = "Se guardaron {n} filas de {label} en {place}."
-draft = "machine"
-
 [msg.2e8eb6a31601095d]
 src = "Saved on this computer in settings.toml. No account, nothing synced."
 tgt = "Se guarda en este equipo, en settings.toml. Sin cuenta, nada se sincroniza."
@@ -6100,6 +6092,11 @@ tgt_many = "{n} esperando para iniciar sesión"
 tgt_other = "{n} esperando para iniciar sesión"
 draft = "machine"
 
+[msg.3eec831c7defc252]
+src = "Save output with colours…"
+tgt = "Guardar salida con colores…"
+draft = "machine"
+
 [msg.3f001bc5fbf27d60]
 ctx = "tunnels"
 src = "Start"
@@ -6381,6 +6378,11 @@ draft = "machine"
 [msg.411956ba5b53d4b6]
 src = "Network tools"
 tgt = "Herramientas de red"
+draft = "machine"
+
+[msg.411b1550428119b5]
+src = "Save selection to file…"
+tgt = "Guardar selección en archivo…"
 draft = "machine"
 
 [msg.416b685fd3f4954c]
@@ -12474,6 +12476,11 @@ src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key
 tgt = "clave de host, huella digital, hosts conocidos, known_hosts, clave cambiada, reemplazar clave, confirmar, host key, fingerprint"
 draft = "machine"
 
+[msg.80024a1f58d449eb]
+src = "Select text in the terminal first, then save it."
+tgt = "Primero seleccione texto en el terminal y luego guárdelo."
+draft = "machine"
+
 [msg.800672b497013817]
 src = "The drop-down terminal is turned off by a policy"
 tgt = "Una directiva desactiva el terminal desplegable"
@@ -16666,14 +16673,6 @@ src_other = "{n} remote desktops open in their own tabs."
 tgt_one = "{n} escritorio remoto se abre en su propia pestaña."
 tgt_many = "{n} escritorios remotos se abren en sus propias pestañas."
 tgt_other = "{n} escritorios remotos se abren en sus propias pestañas."
-draft = "machine"
-
-[msg.acd96e04e93009ba]
-src_one = "Saved {n} row from {label} to {place} (a full-screen program was showing: only its screen was saved)."
-src_other = "Saved {n} rows from {label} to {place} (a full-screen program was showing: only its screen was saved)."
-tgt_one = "Se guardó {n} fila de {label} en {place} (se mostraba un programa de pantalla completa: solo se guardó su pantalla)."
-tgt_many = "Se guardaron {n} filas de {label} en {place} (se mostraba un programa de pantalla completa: solo se guardó su pantalla)."
-tgt_other = "Se guardaron {n} filas de {label} en {place} (se mostraba un programa de pantalla completa: solo se guardó su pantalla)."
 draft = "machine"
 
 [msg.acdb62b6a8e2ac1a]

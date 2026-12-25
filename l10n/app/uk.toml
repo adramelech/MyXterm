@@ -4582,14 +4582,6 @@ src = "Click into MyXterm to decide"
 tgt = "Клацніть у вікні MyXterm, щоб ухвалити рішення"
 draft = "machine"
 
-[msg.2e7aab96ba010c3e]
-src_one = "Saved {n} row from {label} to {place}."
-src_other = "Saved {n} rows from {label} to {place}."
-tgt_one = "Збережено {n} рядок із {label} до {place}."
-tgt_few = "Збережено {n} рядки з {label} до {place}."
-tgt_many = "Збережено {n} рядків із {label} до {place}."
-draft = "machine"
-
 [msg.2e8eb6a31601095d]
 src = "Saved on this computer in settings.toml. No account, nothing synced."
 tgt = "Зберігається на цьому комп’ютері в settings.toml. Без облікового запису, нічого не синхронізується."
@@ -6100,6 +6092,11 @@ tgt_few = "{n} очікують входу"
 tgt_many = "{n} очікують входу"
 draft = "machine"
 
+[msg.3eec831c7defc252]
+src = "Save output with colours…"
+tgt = "Зберегти вивід із кольорами…"
+draft = "machine"
+
 [msg.3f001bc5fbf27d60]
 ctx = "tunnels"
 src = "Start"
@@ -6381,6 +6378,11 @@ draft = "machine"
 [msg.411956ba5b53d4b6]
 src = "Network tools"
 tgt = "Мережеві інструменти"
+draft = "machine"
+
+[msg.411b1550428119b5]
+src = "Save selection to file…"
+tgt = "Зберегти виділення у файл…"
 draft = "machine"
 
 [msg.416b685fd3f4954c]
@@ -12474,6 +12476,11 @@ src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key
 tgt = "ключ хоста, відбиток, відомі хости, known_hosts, змінений ключ, замінити ключ, підтвердження, host key, fingerprint"
 draft = "machine"
 
+[msg.80024a1f58d449eb]
+src = "Select text in the terminal first, then save it."
+tgt = "Спочатку виділіть текст у терміналі, потім збережіть його."
+draft = "machine"
+
 [msg.800672b497013817]
 src = "The drop-down terminal is turned off by a policy"
 tgt = "Випадний термінал вимкнено політикою"
@@ -16666,14 +16673,6 @@ src_other = "{n} remote desktops open in their own tabs."
 tgt_one = "{n} віддалений робочий стіл відкриється у власній вкладці."
 tgt_few = "{n} віддалені робочі столи відкриються у власних вкладках."
 tgt_many = "{n} віддалених робочих столів відкриються у власних вкладках."
-draft = "machine"
-
-[msg.acd96e04e93009ba]
-src_one = "Saved {n} row from {label} to {place} (a full-screen program was showing: only its screen was saved)."
-src_other = "Saved {n} rows from {label} to {place} (a full-screen program was showing: only its screen was saved)."
-tgt_one = "Збережено {n} рядок із {label} до {place} (показувалася повноекранна програма: збережено лише її екран)."
-tgt_few = "Збережено {n} рядки з {label} до {place} (показувалася повноекранна програма: збережено лише її екран)."
-tgt_many = "Збережено {n} рядків із {label} до {place} (показувалася повноекранна програма: збережено лише її екран)."
 draft = "machine"
 
 [msg.acdb62b6a8e2ac1a]
