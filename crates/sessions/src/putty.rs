@@ -761,6 +761,17 @@ impl Builder {
         });
     }
 
+    pub(crate) fn skipped_len(&self) -> usize {
+        self.out.skipped.len()
+    }
+
+    /// Gives what was skipped since `before` this name (a line number, for a table).
+    pub(crate) fn name_last_skipped(&mut self, before: usize, name: &str) {
+        for s in self.out.skipped.iter_mut().skip(before) {
+            s.name = display_name(name);
+        }
+    }
+
     pub(crate) fn unsupported(&mut self, what: &'static str) {
         *self.unsupported.entry(what).or_default() += 1;
     }
