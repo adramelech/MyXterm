@@ -823,8 +823,9 @@ impl RemoteFs for ScpFs<'_> {
     fn hash<'s>(
         &'s self,
         path: &'s str,
+        limit: Duration,
     ) -> Result<impl Future<Output = Result<String, NoHash>> + 's, NoHash> {
-        Ok(self.read_back(path))
+        Ok(crate::remote::within(limit, self.read_back(path)))
     }
 
     async fn close(&self) {}

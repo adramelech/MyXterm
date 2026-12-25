@@ -29,6 +29,7 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 use std::task::{Context, Poll};
+use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt, DuplexStream, ReadBuf};
 use tokio::sync::Mutex;
 use tokio::task::JoinHandle;
@@ -542,6 +543,7 @@ impl RemoteFs for FtpFs {
     fn hash<'s>(
         &'s self,
         path: &'s str,
+        limit: Duration,
     ) -> Result<impl Future<Output = Result<String, NoHash>> + 's, NoHash> {
         if self.caps.hash == HashCap::None {
             return Err(NoHash::Unavailable(
@@ -551,7 +553,7 @@ impl RemoteFs for FtpFs {
         if let Some(reason) = self.hash_unavailable.borrow().clone() {
             return Err(NoHash::Unavailable(reason));
         }
-        Ok(async move {
+        Ok(crate::remote::within(limit, async move {
             let mut c = self.conn.lock().await;
             let s = c.get().await.map_err(|e| NoHash::ThisFile(e.message))?;
             match s.sha256(path.as_bytes()).await {
@@ -567,7 +569,7 @@ impl RemoteFs for FtpFs {
                     }
                 }
             }
-        })
+        }))
     }
 
     async fn close(&self) {

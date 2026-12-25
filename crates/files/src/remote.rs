@@ -17,6 +17,7 @@
 //! handle); `set_mode` on a path is the Chmod operation.
 
 use std::future::Future;
+use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncWrite};
 
 /// How a temporary file can be committed onto a free name without replacing a file that appeared meanwhile.
@@ -121,6 +122,8 @@ pub(crate) enum ErrorKind {
     /// Known not to exist (not merely "couldn't check"). Back ends without lstat use it so a probe never reads
     /// "couldn't check" as "free".
     NotFound,
+    /// No answer in time.
+    TimedOut,
     /// The server doesn't implement the command at all (FTP 500/502/504).
     Unsupported,
 }
@@ -166,6 +169,15 @@ pub(crate) enum NoHash {
     Unavailable(String),
     /// This file only (unreadable, timed out): the next transfer tries again.
     ThisFile(String),
+}
+
+/// A remote checksum that has run for `limit` is given up, for this file.
+pub(crate) async fn within(
+    limit: Duration,
+    run: impl Future<Output = Result<String, NoHash>>,
+) -> Result<String, NoHash> {
+    (tokio::time::timeout(limit, run).await)
+        .unwrap_or_else(|_| Err(NoHash::ThisFile("the checksum command timed out".into())))
 }
 
 /// One remote back end. Every method takes `&self`: browsing and transfers share the back end on one task.
@@ -229,12 +241,13 @@ pub(crate) trait RemoteFs {
     /// Permission bits of `path` (follows links on SFTP: callers refuse links first).
     async fn set_mode(&self, path: &str, mode: u32) -> Result<(), FsError>;
 
-    /// Starts a SHA-256 of the remote file at `path`. `Err` = known to be unavailable before anything is sent. The
-    /// caller bounds the time and stops it on cancel.
+    /// Starts a SHA-256 of the remote file at `path`. `Err` = known to be unavailable before anything is sent. It may
+    /// run for `limit` ([`within`]); waiting for its turn doesn't count. The caller stops it on cancel.
     #[allow(clippy::type_complexity)]
     fn hash<'s>(
         &'s self,
         path: &'s str,
+        limit: Duration,
     ) -> Result<impl Future<Output = Result<String, NoHash>> + 's, NoHash>;
 
     /// A transfer starts (`true`) or ended (`false`). Back ends whose requests time out by the clock (SFTP) allow

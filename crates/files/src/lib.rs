@@ -177,6 +177,16 @@ pub enum Event {
         /// For a move ([`Mode::Move`]): whether the source was removed after the verified commit.
         source: SourceAfter,
     },
+    /// Nothing moved for too long, or the server didn't answer: transfer `id` (a folder: one of its files) starts
+    /// again from zero in `wait`, at most `of` times.
+    TransferRetry {
+        id: u64,
+        name: String,
+        message: String,
+        attempt: u32,
+        of: u32,
+        wait: Duration,
+    },
     TransferFailed {
         id: u64,
         name: String,
@@ -734,6 +744,43 @@ impl TransferRequest {
         }
     }
 
+    /// Runs with nothing beside it: an edit (its baseline must not move) and a write straight onto the final name.
+    fn alone(&self) -> bool {
+        self.is_edit() || matches!(self, TransferRequest::Upload { direct: true, .. })
+    }
+
+    /// The file on this computer and the one on the server, as compared by [`TransferRequest::shares_file`].
+    fn ends(&self) -> (String, String) {
+        let (local, remote) = match self {
+            TransferRequest::Download {
+                remote, local_dir, ..
+            } => (local_dir.join(self.name()), remote.clone()),
+            TransferRequest::Upload {
+                local, remote_dir, ..
+            } => (
+                local.clone(),
+                format!("{}/{}", remote_dir.trim_end_matches('/'), self.name()),
+            ),
+            TransferRequest::EditDownload {
+                remote, local_file, ..
+            } => (local_file.clone(), remote.clone()),
+            TransferRequest::EditUpload {
+                local, baseline, ..
+            } => (local.clone(), baseline.path.clone()),
+        };
+        // Either side may ignore case; waiting for a file of another case costs nothing.
+        (
+            local.to_string_lossy().to_lowercase(),
+            remote.to_lowercase(),
+        )
+    }
+
+    /// Reads or writes a file that `other` reads or writes: they run one after the other, in the order asked for.
+    fn shares_file(&self, other: &TransferRequest) -> bool {
+        let (a, b) = (self.ends(), other.ends());
+        a.0 == b.0 || a.1 == b.1
+    }
+
     fn is_edit(&self) -> bool {
         matches!(
             self,
@@ -776,6 +823,14 @@ struct Control {
     /// Tests: pauses by itself once a copy has moved this many bytes (0: never).
     #[cfg(test)]
     pause_at: AtomicU64,
+    /// Tests: this many copies stop moving after their first chunk.
+    #[cfg(test)]
+    stalls: AtomicU64,
+    /// Tests: the most copies that moved data at once.
+    #[cfg(test)]
+    most: AtomicU64,
+    #[cfg(test)]
+    now: AtomicU64,
     /// Verify transfers with SHA-256 on both sides (off: size + mtime only). On by default; servers that can't run
     /// the checksum command fall back to "size verified" with the reason.
     checksum: AtomicBool,
@@ -787,6 +842,10 @@ struct Control {
     next_id: AtomicU64,
     /// [`STALL_TIMEOUT`] in milliseconds (tests shorten it).
     stall_ms: AtomicU64,
+    /// The first wait before a stalled transfer is tried again, in milliseconds; three times longer each time.
+    retry_ms: AtomicU64,
+    /// Files of folder transfers being copied now, as (folder, file): the first of a folder reports the progress.
+    copying: Mutex<std::collections::BTreeSet<(u64, u64)>>,
 }
 
 impl Default for Control {
@@ -800,11 +859,19 @@ impl Default for Control {
             wake: tokio::sync::Notify::new(),
             #[cfg(test)]
             pause_at: AtomicU64::new(0),
+            #[cfg(test)]
+            stalls: AtomicU64::new(0),
+            #[cfg(test)]
+            most: AtomicU64::new(0),
+            #[cfg(test)]
+            now: AtomicU64::new(0),
             checksum: AtomicBool::new(true),
             keep_dates: AtomicBool::new(true),
             policy: std::sync::atomic::AtomicU8::new(ConflictPolicy::Ask.to_u8()),
             next_id: AtomicU64::new(1),
             stall_ms: AtomicU64::new(STALL_TIMEOUT.as_millis() as u64),
+            retry_ms: AtomicU64::new(5000),
+            copying: Mutex::default(),
         }
     }
 }
@@ -1085,6 +1152,9 @@ enum Stop {
     /// so the rest of the queue keeps moving (M7). Nothing has been committed.
     Park((u64, Option<u32>)),
     Failed(String),
+    /// Nothing moved for too long and the temporary file is gone: may be tried again from zero (TRANSFER_QUEUE_R1 M8).
+    /// Never a refused or failed write: a full disk looks like one.
+    Stalled(String),
     /// Failed, and the temporary file must be kept (it may be the only copy of the data; the message says where).
     FailedKeep(String),
     /// Only an explicitly chosen in-place write could upload this (R1 B6); nothing was written.
@@ -1095,6 +1165,15 @@ enum Stop {
     /// An edit upload sent an [`Event::EditQuestion`] about this and waits aside for [`Files::answer_edit`]. Nothing
     /// has been committed.
     Ask(Box<EditShown>),
+}
+
+/// A step before any data was copied: worth another try when the server just didn't answer.
+fn not_yet(e: FsError) -> Stop {
+    if e.kind == ErrorKind::TimedOut {
+        Stop::Stalled(e.message)
+    } else {
+        Stop::Failed(e.message)
+    }
 }
 
 impl From<String> for Stop {
@@ -1449,6 +1528,12 @@ impl Files {
         self.control
             .stall_ms
             .store(limit.as_millis().max(1) as u64, Ordering::Relaxed);
+    }
+
+    /// The first wait before a stalled transfer is tried again. Default 5 s; tests shorten it.
+    #[doc(hidden)]
+    pub fn set_retry_wait(&self, first: Duration) {
+        (self.control.retry_ms).store(first.as_millis() as u64, Ordering::Relaxed);
     }
 
     /// Also verify transfers by SHA-256 on both sides (the remote side runs `sha256sum`/`shasum -a 256` through the
@@ -2976,6 +3061,8 @@ where
 {
     use sha2::Digest;
     let _transferring = Transferring::start(ctx.fs);
+    #[cfg(test)]
+    let _copy = tests::Copying::start(ctx.control);
     let stall = ctx.control.stall();
     let (reading, writing) = if upload {
         ("reading the local file", "sending to the server")
@@ -2997,6 +3084,14 @@ where
                     message: "test: paused".into(),
                 });
             }
+        }
+        #[cfg(test)]
+        if done > 0
+            && (ctx.control.stalls)
+                .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_sub(1))
+                .is_ok()
+        {
+            return Err(Stop::Stalled("test: stalled".into()));
         }
         if holds {
             ctx.control.hold(id).await;
@@ -3042,9 +3137,13 @@ async fn watched<T>(
     doing: &str,
 ) -> Result<T, Stop> {
     tokio::select! {
-        r = step => r.map_err(|e| Stop::Failed(io_message(&e.to_string()))),
+        r = step => r.map_err(|e| {
+            let e = e.to_string();
+            let message = io_message(&e);
+            if e == TIMED_OUT { Stop::Stalled(message) } else { Stop::Failed(message) }
+        }),
         () = until_stopped(ctx.control, id) => Err(Stop::Cancelled),
-        () = tokio::time::sleep(limit) => Err(Stop::Failed(format!(
+        () = tokio::time::sleep(limit) => Err(Stop::Stalled(format!(
             "no data moved for {} s while {doing}; the transfer was stopped",
             limit.as_secs()
         ))),
@@ -3069,9 +3168,12 @@ async fn drain<F: RemoteFs, W: tokio::io::AsyncWrite + Unpin>(
     .await
 }
 
+/// What the SFTP library says when a request got no answer in time.
+const TIMED_OUT: &str = "Timeout";
+
 /// The library's bare "Timeout" as a sentence.
 fn io_message(message: &str) -> String {
-    if message == "Timeout" {
+    if message == TIMED_OUT {
         "the server didn't answer in time (request timed out)".into()
     } else {
         message.to_string()
@@ -3149,21 +3251,24 @@ async fn hash_remote<F: RemoteFs>(
     size: u64,
     id: u64,
 ) -> Result<Result<String, NoHash>, Stop> {
-    match ctx.fs.hash(path) {
-        Ok(run) => wait_hash(ctx, run, size, id).await,
+    match ctx.fs.hash(path, hash_limit(size)) {
+        Ok(run) => wait_hash(ctx, run, id).await,
         Err(no) => Ok(Err(no)),
     }
 }
 
-/// Waits for a started remote checksum: bounded by the file size, stopped on cancel. `Err` means cancelled.
+/// How long the server may take to hash a file of `size`: generous for big files (it reads the whole file), bounded so
+/// a stuck server can't hold the queue forever.
+fn hash_limit(size: u64) -> Duration {
+    Duration::from_secs(30 + size / 50_000_000).min(Duration::from_secs(1800))
+}
+
+/// Waits for a started remote checksum, stopped on cancel. `Err` means cancelled.
 async fn wait_hash<F: RemoteFs>(
     ctx: &Ctx<'_, F>,
     run: impl std::future::Future<Output = Result<String, NoHash>>,
-    size: u64,
     id: u64,
 ) -> Result<Result<String, NoHash>, Stop> {
-    // Generous for big files (the server reads the whole file), bounded so a stuck server can't hold the queue forever.
-    let deadline = Duration::from_secs(30 + size / 50_000_000).min(Duration::from_secs(1800));
     let cancelled = async {
         while !ctx.control.stopped(id) {
             tokio::time::sleep(Duration::from_millis(200)).await;
@@ -3172,9 +3277,6 @@ async fn wait_hash<F: RemoteFs>(
     tokio::select! {
         r = run => Ok(r),
         _ = cancelled => Err(Stop::Cancelled),
-        _ = tokio::time::sleep(deadline) => {
-            Ok(Err(NoHash::ThisFile("the checksum command timed out".into())))
-        }
     }
 }
 
@@ -3728,13 +3830,13 @@ async fn download<F: RemoteFs>(
     let fs = ctx.fs;
     let local = local_name(name).ok_or("invalid file name")?;
     let meta: Meta = if strict {
-        let m = fs.lstat(remote).await.map_err(|e| e.to_string())?;
+        let m = fs.lstat(remote).await.map_err(not_yet)?;
         if !m.is_regular() {
             return Err(format!("{remote} is no longer a regular file; not copied").into());
         }
         m
     } else {
-        fs.stat(remote).await.map_err(|e| e.to_string())?
+        fs.stat(remote).await.map_err(not_yet)?
     };
     if meta.is_dir() {
         return Err("a folder is copied as a folder transfer, not as a file".into());
@@ -3788,7 +3890,7 @@ async fn download<F: RemoteFs>(
     let dir = final_path
         .parent()
         .map_or_else(|| local_dir.to_path_buf(), Path::to_path_buf);
-    let mut src = fs.open_read(remote).await.map_err(|e| e.to_string())?;
+    let mut src = fs.open_read(remote).await.map_err(not_yet)?;
     let (part, mut dst) = create_local_part(&dir, &local).await?;
     let ident = dst
         .metadata()
@@ -3843,16 +3945,14 @@ async fn download<F: RemoteFs>(
         // (its own channel or process): the two full reads overlap instead of adding up. The first failure or a
         // cancel stops both.
         let verified = if ctx.control.checksum.load(Ordering::Relaxed) {
-            match fs.hash(remote) {
+            match fs.hash(remote, hash_limit(total)) {
                 // Known before anything runs (SFTP-only account): no point reading the local file again.
                 Err(NoHash::Unavailable(reason) | NoHash::ThisFile(reason)) => Verified::Size {
                     checksum_unavailable: Some(reason),
                 },
                 Ok(run) => {
-                    let (local, theirs) = tokio::try_join!(
-                        hash_handle(ctx, &mut dst, id),
-                        wait_hash(ctx, run, total, id)
-                    )?;
+                    let (local, theirs) =
+                        tokio::try_join!(hash_handle(ctx, &mut dst, id), wait_hash(ctx, run, id))?;
                     judge(local, theirs)?
                 }
             }
@@ -4245,7 +4345,7 @@ async fn upload<F: RemoteFs>(
                     Ok(Ok(()))
                 );
                 // Say so when it stays behind (a link that stopped can't remove it), so nobody wonders what it is.
-                if !removed && let Stop::Failed(message) = e {
+                if !removed && let Stop::Failed(message) | Stop::Stalled(message) = e {
                     return Err(Stop::Failed(format!(
                         "{message}; the temporary file {part} couldn't be removed"
                     )));
@@ -4361,7 +4461,7 @@ async fn upload_in_place<F: RemoteFs>(
             fs.abort(&mut dst).await;
             let why = match e {
                 Stop::Cancelled => "cancelled".to_string(),
-                Stop::Failed(m) | Stop::FailedKeep(m) => m,
+                Stop::Failed(m) | Stop::Stalled(m) | Stop::FailedKeep(m) => m,
                 other => return Err(other),
             };
             Err(Stop::Failed(format!(
@@ -4374,6 +4474,23 @@ async fn upload_in_place<F: RemoteFs>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Counts the copies that move data at once.
+    pub(super) struct Copying<'a>(&'a Control);
+
+    impl<'a> Copying<'a> {
+        pub(super) fn start(c: &'a Control) -> Copying<'a> {
+            let n = c.now.fetch_add(1, Ordering::Relaxed) + 1;
+            c.most.fetch_max(n, Ordering::Relaxed);
+            Copying(c)
+        }
+    }
+
+    impl Drop for Copying<'_> {
+        fn drop(&mut self) {
+            self.0.now.fetch_sub(1, Ordering::Relaxed);
+        }
+    }
 
     #[test]
     fn remote_path_helpers_reject_traversal() {
@@ -5203,6 +5320,200 @@ mod tests {
         assert_eq!(std::fs::read(&ra).expect("read"), da);
         assert_eq!(std::fs::read(&rb).expect("read"), db);
         assert!(a.leftovers().is_empty() && b.leftovers().is_empty());
+    }
+
+    /// TRANSFER_QUEUE_R1 S8: two files move at once, never three, and all arrive whole.
+    #[test]
+    fn two_files_are_copied_at_once_and_never_more() {
+        let Some(h) = Harness::start("par") else {
+            return;
+        };
+        let mut want = Vec::new();
+        for i in 0..6u8 {
+            let data: Vec<u8> = (0..3usize << 20).map(|n| (n as u8) ^ i).collect();
+            std::fs::write(h.dir.join(format!("p{i}.bin")), &data).expect("write");
+            want.push(data);
+        }
+        for i in 0..6 {
+            h.files.upload(h.dir.join(format!("p{i}.bin")), h.remote());
+        }
+        for _ in 0..6 {
+            let (_, verified, _) = h.done();
+            assert!(matches!(verified, Verified::Sha256(_)), "{verified:?}");
+        }
+        for (i, data) in want.iter().enumerate() {
+            assert_eq!(&h.remote_file(&format!("p{i}.bin")), data);
+        }
+        assert_eq!(h.files.control.most.load(Ordering::Relaxed), 2);
+        assert!(h.leftovers().is_empty());
+        assert!(h.files.control.copying.lock().expect("lock").is_empty());
+    }
+
+    /// The same target: one after the other in the order asked for, whatever the sizes, so the last one stays.
+    #[test]
+    fn two_transfers_of_one_file_run_in_order() {
+        let Some(h) = Harness::start("par-same") else {
+            return;
+        };
+        h.files.set_conflict_policy(ConflictPolicy::Overwrite);
+        for d in ["old", "new"] {
+            std::fs::create_dir_all(h.dir.join(d)).expect("mkdir");
+        }
+        std::fs::write(h.dir.join("old/a.cfg"), vec![1u8; 5 << 20]).expect("write");
+        std::fs::write(h.dir.join("new/a.cfg"), b"new").expect("write");
+        h.files.upload(h.dir.join("old/a.cfg"), h.remote());
+        h.files.upload(h.dir.join("new/a.cfg"), h.remote());
+        // And a download of it gets what was put there before.
+        h.files.download(format!("{}/a.cfg", h.remote()), h.local());
+        for _ in 0..3 {
+            h.done();
+        }
+        assert_eq!(h.remote_file("a.cfg"), b"new");
+        assert_eq!(
+            std::fs::read(h.local().join("a.cfg")).expect("read"),
+            b"new"
+        );
+    }
+
+    /// Two "Keep both" answers for one name can't take the same free name.
+    #[test]
+    fn two_files_kept_beside_the_same_one_both_survive() {
+        let Some(h) = Harness::start("par-both") else {
+            return;
+        };
+        h.files.set_conflict_policy(ConflictPolicy::Rename);
+        for (d, data) in [("x", b"from x"), ("y", b"from y")] {
+            std::fs::create_dir_all(h.dir.join("remote").join(d)).expect("mkdir");
+            std::fs::write(h.dir.join("remote").join(d).join("n.txt"), data).expect("write");
+        }
+        std::fs::write(h.local().join("n.txt"), b"mine").expect("write");
+        for d in ["x", "y"] {
+            h.files
+                .download(format!("{}/{d}/n.txt", h.remote()), h.local());
+        }
+        let (a, ..) = h.done();
+        let (b, ..) = h.done();
+        assert_ne!(a, b);
+        let mut got = [a, b].map(|p| std::fs::read(p).expect("read"));
+        got.sort();
+        assert_eq!(got, [b"from x", b"from y"]);
+        assert_eq!(
+            std::fs::read(h.local().join("n.txt")).expect("read"),
+            b"mine"
+        );
+    }
+
+    impl Harness {
+        fn retry(&self) -> (u64, u32) {
+            match self.next_quiet() {
+                Event::TransferRetry {
+                    id, attempt, of, ..
+                } => {
+                    assert_eq!(of, 3);
+                    (id, attempt)
+                }
+                other => panic!("expected TransferRetry, got {other:?}"),
+            }
+        }
+    }
+
+    /// TRANSFER_QUEUE_R1 M8: from zero, three times at most, and the old file stays until a whole one is there.
+    #[test]
+    fn a_stalled_transfer_is_tried_again_and_then_given_up() {
+        let Some(h) = Harness::start("retry") else {
+            return;
+        };
+        h.files.set_retry_wait(Duration::from_millis(20));
+        h.files.set_conflict_policy(ConflictPolicy::Overwrite);
+        let data: Vec<u8> = (0..2usize << 20).map(|n| (n % 253) as u8).collect();
+        let src = h.dir.join("r.bin");
+        std::fs::write(&src, &data).expect("write");
+        std::fs::write(h.dir.join("remote/r.bin"), b"old").expect("write");
+        let stalls = &h.files.control.stalls;
+        stalls.store(4, Ordering::Relaxed);
+        let id = h.files.upload(src.clone(), h.remote());
+        for n in 1..=3 {
+            assert_eq!(h.retry(), (id, n));
+            assert_eq!(h.remote_file("r.bin"), b"old");
+        }
+        match h.next() {
+            Event::TransferFailed {
+                id: got, message, ..
+            } => {
+                assert_eq!(got, id);
+                assert!(message.contains("tried again 3 times"), "{message}");
+            }
+            other => panic!("expected the failure, got {other:?}"),
+        }
+        assert_eq!(h.remote_file("r.bin"), b"old");
+        assert!(h.leftovers().is_empty());
+        stalls.store(2, Ordering::Relaxed);
+        let id = h.files.upload(src, h.remote());
+        assert_eq!((h.retry(), h.retry()), ((id, 1), (id, 2)));
+        let (_, verified, _) = h.done();
+        assert_eq!(verified, Verified::Sha256(sha256_hex(&data)));
+        assert_eq!(h.remote_file("r.bin"), data);
+        assert!(h.leftovers().is_empty());
+    }
+
+    #[test]
+    fn a_waiting_retry_can_be_cancelled_and_does_not_hold_up_the_rest() {
+        let Some(h) = Harness::start("retry-cancel") else {
+            return;
+        };
+        h.files.set_retry_wait(Duration::from_secs(3600));
+        for n in ["a.bin", "b.bin"] {
+            std::fs::write(h.dir.join(n), vec![7u8; 1 << 20]).expect("write");
+        }
+        h.files.control.stalls.store(1, Ordering::Relaxed);
+        let id = h.files.upload(h.dir.join("a.bin"), h.remote());
+        assert_eq!(h.retry(), (id, 1));
+        h.files.upload(h.dir.join("b.bin"), h.remote());
+        h.done();
+        h.files.cancel(id);
+        assert!(matches!(h.next(), Event::TransferCancelled { id: got, .. } if got == id));
+        // A folder waits for its file, and goes with it. Also while paused.
+        let dir = h.dir.join("tree");
+        std::fs::create_dir_all(&dir).expect("mkdir");
+        std::fs::write(dir.join("c.bin"), vec![7u8; 1 << 20]).expect("write");
+        for pause in [false, true] {
+            h.files.control.stalls.store(1, Ordering::Relaxed);
+            let id = h.files.upload(dir.clone(), h.remote());
+            assert_eq!(h.retry(), (id, 1), "reported as the folder's");
+            h.files.set_paused(pause);
+            h.files.cancel(id);
+            let (got, _, s) = h.folder_done();
+            assert_eq!((got, s.cancelled, s.files), (id, true, 0));
+            h.files.set_paused(false);
+        }
+        assert!(temp_files_under(&h.dir).is_empty());
+    }
+
+    /// TRANSFER_QUEUE_R1 M5: a server with room for one more channel still gets every file checked.
+    #[test]
+    fn a_refused_checksum_channel_is_tried_once_more_alone() {
+        let Some(server) = sftp_server() else {
+            return;
+        };
+        let ch = FakeChannels::new(server, true, true);
+        let h = channels_harness("ch-few", ch.clone());
+        assert!(matches!(h.next(), Event::Ready { .. }));
+        h.files.list(h.remote(), 1);
+        assert!(matches!(h.next(), Event::Listing { .. }));
+        ch.one_exec.store(true, Ordering::Relaxed);
+        for i in 0..12 {
+            let src = h.dir.join(format!("f{i}"));
+            std::fs::write(&src, vec![i as u8; 300_000]).expect("write");
+            h.files.upload(src, h.remote());
+        }
+        for _ in 0..12 {
+            let (at, verified, _) = h.done();
+            assert!(
+                matches!(verified, Verified::Sha256(_)),
+                "{at}: {verified:?}"
+            );
+        }
+        assert!(ch.refused.load(Ordering::Relaxed) > 0, "two ran at once");
     }
 
     #[test]
@@ -6399,11 +6710,11 @@ mod tests {
         std::fs::File::create(src.join("a-big.bin"))
             .and_then(|f| f.set_len(512 << 20))
             .expect("sparse file");
-        for i in 0..5 {
-            std::fs::write(src.join(format!("z{i}.txt")), b"later").expect("write");
+        for i in 0..400 {
+            std::fs::write(src.join(format!("z{i:03}.txt")), b"later").expect("write");
         }
         let id = h.files.upload(src, h.remote());
-        // Wait until the big file is running, then cancel the folder.
+        // Wait until the big file is running, then cancel the folder. Small files go on beside it until then.
         loop {
             match h.rx.recv_timeout(Duration::from_secs(20)).expect("event") {
                 Event::TransferProgress { id: p, .. } if p == id => break,
@@ -6414,9 +6725,9 @@ mod tests {
         h.files.cancel(id);
         let (_, _, s) = h.folder_done();
         assert!(s.cancelled, "{s:?}");
-        assert_eq!(s.files, 0, "nothing after the cancel was copied: {s:?}");
+        assert!(s.files < 400, "nothing after the cancel was copied: {s:?}");
         assert!(!h.dir.join("remote/bulk/a-big.bin").exists());
-        assert!(!h.dir.join("remote/bulk/z4.txt").exists());
+        assert!(!h.dir.join("remote/bulk/z399.txt").exists());
         assert!(
             temp_files_under(&h.dir).is_empty(),
             "{:?}",
@@ -6562,6 +6873,10 @@ mod tests {
         software: Option<String>,
         /// Refuse every command (an SFTP-only account: no checksum helper).
         no_exec: AtomicBool,
+        /// Refuse a command while another runs (a server that allows few channels), and how many run or were refused.
+        one_exec: AtomicBool,
+        running_execs: Arc<AtomicU64>,
+        refused: AtomicU64,
         /// Issue #348: the "server" accepts the subsystem but answers with its CLI; the test holds the device's end.
         cli: Mutex<Option<tokio::io::DuplexStream>>,
         cli_mode: AtomicBool,
@@ -6626,6 +6941,9 @@ mod tests {
                 sink_opened: AtomicBool::new(false),
                 software: None,
                 no_exec: AtomicBool::new(false),
+                one_exec: AtomicBool::new(false),
+                running_execs: Arc::default(),
+                refused: AtomicU64::new(0),
                 cli: Mutex::new(None),
                 cli_mode: AtomicBool::new(false),
                 writes_die: Arc::default(),
@@ -6701,7 +7019,20 @@ mod tests {
             if self.no_exec.load(Ordering::Relaxed) {
                 return Box::pin(std::future::ready(Err("refused by the test".to_string())));
             }
+            struct One(Arc<AtomicU64>);
+            impl Drop for One {
+                fn drop(&mut self) {
+                    self.0.fetch_sub(1, Ordering::Relaxed);
+                }
+            }
+            let beside = self.running_execs.fetch_add(1, Ordering::Relaxed);
+            let one = One(self.running_execs.clone());
+            if beside > 0 && self.one_exec.load(Ordering::Relaxed) {
+                self.refused.fetch_add(1, Ordering::Relaxed);
+                return Box::pin(std::future::ready(Err("too many channels".to_string())));
+            }
             Box::pin(async move {
+                let _one = one;
                 let (prog, args) = match argv[0].as_str() {
                     "sh" => ("/bin/sh", &argv[1..]),
                     _ => ("/bin/sh", &argv[..0]),
