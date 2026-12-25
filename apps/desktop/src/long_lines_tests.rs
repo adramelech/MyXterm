@@ -256,7 +256,8 @@ fn a_click_on_a_cut_address_means_the_whole_one(cx: &mut TestAppContext) {
     let (term, _wire, cx) = pane(cx, format!("see {url} there\r\n").as_bytes());
     toggle(&term, cx);
     let at = at(&term, cx, 40.0, 0.0);
-    cx.simulate_click(at, Modifiers::secondary_key());
+    let secondary = cx.update(|_, cx| Modifiers::secondary_key(cx));
+    cx.simulate_click(at, secondary);
     cx.run_until_parked();
     let card = term.read_with(cx, |t, _| t.link_card.as_ref().map(|c| c.uri.clone()));
     assert_eq!(card, Some(url));
