@@ -67,7 +67,21 @@ const PICTURES: &[(&str, Prepare)] = &[
         let i = ws.push_tab(MAIN_STRIP, Tab::Terminal(tab));
         ws.activate(i, w, cx);
     }),
-    ("palette", |ws, w, cx| ws.open_palette(w, cx)),
+    ("notices", |ws, w, cx| {
+        for i in 0..5 {
+            ws.push_toast(
+                format!("Session host{i}.example.net saved in Lab / Racks"),
+                cx,
+            );
+        }
+        ws.push_lasting_toast("The network folder with the sessions can't be written: changes are kept only until MyXterm quits.".into(), cx);
+        ws.toasts.clear();
+        ws.open_notices(w, cx)
+    }),
+    ("palette", |ws, w, cx| {
+        ws.notices = None;
+        ws.open_palette(w, cx)
+    }),
     ("palette-find", |ws, w, cx| {
         ws.open_palette_with(palette_placeholder(), "file", w, cx)
     }),

@@ -1,0 +1,70 @@
+use super::*;
+use crate::workspace::hosts_ui_tests;
+use gpui::{Modifiers, TestAppContext};
+
+#[test]
+fn the_list_is_bounded_and_counts_repeats() {
+    let mut n = Notices::default();
+    n.add("Saved", Severity::Info);
+    n.add("Saved", Severity::Info);
+    n.add("No route", Severity::Warning);
+    assert_eq!((n.len(), n.unseen), (2, 1));
+    assert_eq!(n.get(0).map(|n| n.text.as_str()), Some("No route"));
+    assert_eq!(n.get(1).map(|n| n.times), Some(2));
+    for i in 0..500 {
+        n.add(&format!("{i}"), Severity::Warning);
+    }
+    assert_eq!((n.len(), n.unseen), (MAX, MAX));
+    assert_eq!(n.get(0).map(|n| n.text.as_str()), Some("499"));
+}
+
+#[test]
+fn messages_stay_readable_after_they_went() {
+    hosts_ui_tests::in_profile("workspace::notices::tests::notices_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a profile of its own"]
+fn notices_child(cx: &mut TestAppContext) {
+    let (ws, cx) = hosts_ui_tests::open(cx, 1);
+    let texts = |cx: &mut gpui::VisualTestContext| {
+        cx.update(|_, cx| {
+            let n = cx.default_global::<Notices>();
+            (0..n.len())
+                .filter_map(|i| n.get(i).map(|n| n.text.clone()))
+                .collect::<Vec<_>>()
+        })
+    };
+    cx.update(|_, cx| cx.default_global::<Notices>().notes.clear());
+    ws.update(cx, |ws, cx| {
+        ws.toasts.clear();
+        ws.push_toast("Saved a".into(), cx);
+        ws.banner = Some("The port is taken".into());
+        cx.notify();
+    });
+    cx.run_until_parked();
+    // Drawn again: a banner that stays is one note.
+    ws.update(cx, |_, cx| cx.notify());
+    cx.run_until_parked();
+    assert_eq!(texts(cx), ["The port is taken", "Saved a"]);
+    let before = cx.update(|window, cx| window.focused(cx));
+    let button = cx.debug_bounds("notices-button").expect("the button");
+    cx.simulate_click(button.center(), Modifiers::default());
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("notices-sheet").is_some());
+    assert_eq!(cx.update(|_, cx| cx.global::<Notices>().unseen), 0);
+    // By keyboard only: take one away, copy the other, close.
+    cx.simulate_keystrokes("delete");
+    assert_eq!(texts(cx), ["Saved a"]);
+    cx.simulate_keystrokes(if cfg!(target_os = "macos") {
+        "cmd-c"
+    } else {
+        "ctrl-c"
+    });
+    let copied = cx.update(|_, cx| cx.read_from_clipboard().and_then(|c| c.text()));
+    assert_eq!(copied.as_deref(), Some("Saved a"));
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("notices-sheet").is_none());
+    assert!(before.is_none() || cx.update(|window, cx| window.focused(cx)).is_some());
+}

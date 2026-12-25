@@ -119,6 +119,8 @@ mod conn_details_view;
 mod containers_view;
 #[path = "ftp_open.rs"]
 mod ftp_open;
+#[path = "notices.rs"]
+pub(crate) mod notices;
 #[path = "tmux_view.rs"]
 mod tmux_view;
 #[path = "toasts.rs"]
@@ -1027,6 +1029,9 @@ pub struct Workspace {
     strips: Vec<strips::Strip>,
     /// A warning or error (stays until dismissed). Confirmations go to `info` and become toasts.
     banner: Option<String>,
+    /// The banners the notification center already has.
+    banners_kept: [Option<String>; 2],
+    notices: Option<notices::OpenNotices>,
     /// The banner about a VNC viewer that couldn't be started, while it may be shown: a new viewer in Settings takes
     /// it away (issue #422).
     viewer_banner: Option<String>,
@@ -1512,6 +1517,8 @@ impl Workspace {
             pw_sheet: None,
             moba_sheet: None,
             history_sheet: None,
+            banners_kept: Default::default(),
+            notices: None,
             pending_disconnect: false,
             tab_bounds: Default::default(),
             tab_names: std::collections::HashMap::new(),
@@ -7527,6 +7534,7 @@ impl Workspace {
             // Figures take what is left over themselves.
             .when(!figures, |d| d.child(div().flex_1()))
             .children(update)
+            .children(self.notices_button(cx))
             .when(self.main_width(window, cx) >= 760.0, |d| {
                 // A selected host on Hosts: the keys for it, with "Connect to PROD" said out loud (R2 S1).
                 let sel = matches!(self.tabs.get(self.active_in(window)), Some(Tab::Home))
@@ -7984,6 +7992,7 @@ impl Workspace {
             .on_action(
                 cx.listener(|ws, _: &ChangeShortcuts, window, cx| ws.open_keys_page(window, cx)),
             )
+            .on_action(cx.listener(|ws, _: &ShowNotices, window, cx| ws.open_notices(window, cx)))
             .on_action(cx.listener(|ws, _: &OpenAbout, window, cx| ws.open_about(window, cx)))
             .on_action(
                 cx.listener(|ws, _: &OpenHelp, window, cx| ws.open_help(HelpAt::Pages, window, cx)),
@@ -8079,6 +8088,7 @@ impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // Issue #342: a detached window draws its own strip; a window that draws none (being closed) draws nothing.
         // What follows is the main window's.
+        self.keep_banners(cx);
         let here = window.window_handle();
         if here != self.main {
             return match self.strip_of_handle(here) {
@@ -8166,6 +8176,7 @@ impl Render for Workspace {
             self.history_sheet_in(main)
                 .map(IntoElement::into_any_element),
         );
+        overlays.extend(self.notices_in(main).map(IntoElement::into_any_element));
         overlays.extend(
             self.snippet_sheet_in(main)
                 .map(IntoElement::into_any_element),

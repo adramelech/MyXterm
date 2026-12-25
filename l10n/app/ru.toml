@@ -464,6 +464,11 @@ src = "Enter or Y: copy   ·   V: end marking   ·   Esc: undo"
 tgt = "Enter или Y: копировать   ·   V: закончить выделение   ·   Esc: снять"
 draft = "machine"
 
+[msg.04210b3e973c5500]
+src = "Remove from the list"
+tgt = "Убрать из списка"
+draft = "machine"
+
 [msg.043130a0f3a5dcec]
 ctx = "toast action"
 src = "OK"
@@ -6455,6 +6460,12 @@ src = "RFB 3.{minor} · {choice} · nothing was sent yet."
 tgt = "RFB 3.{minor} · {choice} · пока ничего не отправлено."
 draft = "machine"
 
+[msg.407a1990dc7f0350]
+ctx = "notice kind"
+src = "Problem"
+tgt = "Проблема"
+draft = "machine"
+
 [msg.407ab81a8d98c53c]
 src = "MyXterm has no data folder."
 tgt = "У MyXterm нет папки данных."
@@ -9435,6 +9446,12 @@ src = "Saved passwords are in {store}, or in your encrypted password file if you
 tgt = "Сохранённые пароли лежат в {store} или в вашем зашифрованном файле паролей, если вы его выбрали; в открытом файле — никогда. Личные ключи SSH остаются там, где вы их храните."
 draft = "machine"
 
+[msg.5d3cb0df3b31916d]
+ctx = "messages of this run"
+src = "Notifications"
+tgt = "Уведомления"
+draft = "machine"
+
 [msg.5d73f8494b278120]
 ctx = "command bar button"
 src = "Tunnels"
@@ -11114,6 +11131,14 @@ tgt_few = "{n} сохранённых пароля не импортирован
 tgt_many = "{n} сохранённых паролей не импортированы: добавьте их как учётные данные."
 draft = "machine"
 
+[msg.6eab46712f2f6548]
+src_one = "Notifications: {n} new problem"
+src_other = "Notifications: {n} new problems"
+tgt_one = "Уведомления: {n} новая проблема"
+tgt_few = "Уведомления: {n} новые проблемы"
+tgt_many = "Уведомления: {n} новых проблем"
+draft = "machine"
+
 [msg.6eb1e9296ba976a3]
 src = "If nothing was changed on that server on purpose, something on the network may be interfering: cancel. Continue only if you know the server was reconfigured."
 tgt = "Если на этом сервере ничего не меняли намеренно, возможно, что-то в сети вмешивается: отмените. Продолжайте, только если знаете, что сервер перенастроили."
@@ -11353,6 +11378,12 @@ draft = "machine"
 ctx = "status bar hint"
 src = "Edit"
 tgt = "Изменить"
+draft = "machine"
+
+[msg.7188fe9f1b2b2bfd]
+ctx = "notifications"
+src = "Close"
+tgt = "Закрыть"
 draft = "machine"
 
 [msg.71a7c4b7af3ba7ef]
@@ -13226,6 +13257,12 @@ draft = "machine"
 ctx = "credential form"
 src = "Allowed hosts"
 tgt = "Разрешённые хосты"
+draft = "machine"
+
+[msg.83cfcb425ce312c8]
+ctx = "notice kind"
+src = "Message"
+tgt = "Сообщение"
 draft = "machine"
 
 [msg.83e857f0b4611990]
@@ -18210,6 +18247,12 @@ src = "Files"
 tgt = "Файлы"
 draft = "machine"
 
+[msg.b59811145d04390b]
+ctx = "notifications"
+src = "Clear all"
+tgt = "Очистить всё"
+draft = "machine"
+
 [msg.b5a354a558af69da]
 src = "{size} + folders"
 tgt = "{size} + папки"
@@ -19524,6 +19567,11 @@ draft = "machine"
 [msg.c2534d539d3d8097]
 src = "Select a saved session first"
 tgt = "Сначала выберите сохранённую сессию"
+draft = "machine"
+
+[msg.c25efe46f38380fa]
+src = "Nothing yet. Messages that went away by themselves are kept here until MyXterm quits."
+tgt = "Пока ничего. Сообщения, которые исчезли сами, хранятся здесь до выхода из MyXterm."
 draft = "machine"
 
 [msg.c26613d6e311f855]

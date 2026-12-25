@@ -465,6 +465,11 @@ src = "Enter or Y: copy   ·   V: end marking   ·   Esc: undo"
 tgt = "Intro o Y: copiar   ·   V: dejar de marcar   ·   Esc: deshacer"
 draft = "machine"
 
+[msg.04210b3e973c5500]
+src = "Remove from the list"
+tgt = "Quitar de la lista"
+draft = "machine"
+
 [msg.043130a0f3a5dcec]
 ctx = "toast action"
 src = "OK"
@@ -6473,6 +6478,12 @@ src = "RFB 3.{minor} · {choice} · nothing was sent yet."
 tgt = "RFB 3.{minor} · {choice} · aún no se envió nada."
 draft = "machine"
 
+[msg.407a1990dc7f0350]
+ctx = "notice kind"
+src = "Problem"
+tgt = "Problema"
+draft = "machine"
+
 [msg.407ab81a8d98c53c]
 src = "MyXterm has no data folder."
 tgt = "MyXterm no tiene carpeta de datos."
@@ -9453,6 +9464,12 @@ src = "Saved passwords are in {store}, or in your encrypted password file if you
 tgt = "Las contraseñas guardadas están en {store}, o en su archivo de contraseñas cifrado si eligió uno; nunca en un archivo legible. Las claves SSH privadas se quedan donde usted las guarda."
 draft = "machine"
 
+[msg.5d3cb0df3b31916d]
+ctx = "messages of this run"
+src = "Notifications"
+tgt = "Notificaciones"
+draft = "machine"
+
 [msg.5d73f8494b278120]
 ctx = "command bar button"
 src = "Tunnels"
@@ -11132,6 +11149,14 @@ tgt_many = "{n} contraseñas guardadas no se importaron: agréguelas como creden
 tgt_other = "{n} contraseñas guardadas no se importaron: agréguelas como credenciales."
 draft = "machine"
 
+[msg.6eab46712f2f6548]
+src_one = "Notifications: {n} new problem"
+src_other = "Notifications: {n} new problems"
+tgt_one = "Notificaciones: {n} problema nuevo"
+tgt_many = "Notificaciones: {n} de problemas nuevos"
+tgt_other = "Notificaciones: {n} problemas nuevos"
+draft = "machine"
+
 [msg.6eb1e9296ba976a3]
 src = "If nothing was changed on that server on purpose, something on the network may be interfering: cancel. Continue only if you know the server was reconfigured."
 tgt = "Si no se cambió nada en ese servidor a propósito, algo en la red podría estar interfiriendo: cancele. Continúe solo si sabe que el servidor se reconfiguró."
@@ -11371,6 +11396,12 @@ draft = "machine"
 ctx = "status bar hint"
 src = "Edit"
 tgt = "Editar"
+draft = "machine"
+
+[msg.7188fe9f1b2b2bfd]
+ctx = "notifications"
+src = "Close"
+tgt = "Cerrar"
 draft = "machine"
 
 [msg.71a7c4b7af3ba7ef]
@@ -13244,6 +13275,12 @@ draft = "machine"
 ctx = "credential form"
 src = "Allowed hosts"
 tgt = "Hosts permitidos"
+draft = "machine"
+
+[msg.83cfcb425ce312c8]
+ctx = "notice kind"
+src = "Message"
+tgt = "Mensaje"
 draft = "machine"
 
 [msg.83e857f0b4611990]
@@ -18228,6 +18265,12 @@ src = "Files"
 tgt = "Archivos"
 draft = "machine"
 
+[msg.b59811145d04390b]
+ctx = "notifications"
+src = "Clear all"
+tgt = "Borrar todo"
+draft = "machine"
+
 [msg.b5a354a558af69da]
 src = "{size} + folders"
 tgt = "{size} + carpetas"
@@ -19542,6 +19585,11 @@ draft = "machine"
 [msg.c2534d539d3d8097]
 src = "Select a saved session first"
 tgt = "Seleccione primero una sesión guardada"
+draft = "machine"
+
+[msg.c25efe46f38380fa]
+src = "Nothing yet. Messages that went away by themselves are kept here until MyXterm quits."
+tgt = "Nada todavía. Los mensajes que desaparecieron solos se guardan aquí hasta que se cierre MyXterm."
 draft = "machine"
 
 [msg.c26613d6e311f855]

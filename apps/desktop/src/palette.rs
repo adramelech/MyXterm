@@ -68,7 +68,7 @@ const MENU_GROUPS: &[&[&str]] = &[
     &["a-settings"],
     // Help
     &["a-help", "a-shortcuts", "a-change-keys", "a-my-data"],
-    &["a-updates", "a-check-updates"],
+    &["a-notices", "a-updates", "a-check-updates"],
     &["a-about"],
 ];
 
@@ -1053,6 +1053,13 @@ pub fn commands() -> Vec<Cmd> {
             CheckForUpdates
         ),
         c!("a-help", HELP, "file", tr!("Help pages"), OpenHelp),
+        c!(
+            "a-notices",
+            HELP,
+            "info",
+            crate::workspace::notices::title(),
+            ShowNotices
+        ),
         c!(
             "a-my-data",
             HELP,

@@ -144,6 +144,7 @@ actions!(
         /// The built-in help pages (APP-108).
         OpenHelp,
         OpenMyData,
+        ShowNotices,
         ShowShortcuts,
         ChangeShortcuts,
         QuickConnect,

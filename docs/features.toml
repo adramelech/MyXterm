@@ -101,8 +101,8 @@ name = "Status bar, notification center, non-blocking toasts"
 area = "app"
 tier = "P0"
 status = "partial"
-notes = "2026-11-29 sync: status bar and toasts shipped (CHANGELOG 'Toasts (APP-005, partial)'); no notification center yet."
-test_status = "none"
+notes = "2026-11-29 sync: status bar and toasts shipped (CHANGELOG 'Toasts (APP-005, partial)'); no notification center yet. 2026-12-26: notification center built (`apps/desktop/src/notices.rs`): the toasts and banners of the run, up to 100, keyboard only possible."
+test_status = "partial"
 source = "DES-001 R1 §2.44"
 acceptance = '''
 1. Status bar is 24 px (Compact, Comfortable) / 26 px (Spacious), has no clock, and causes 0 frames while idle (budget "Idle, 1 tab, blink off"). [all]

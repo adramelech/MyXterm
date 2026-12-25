@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Notifications (APP-005)**: a list of what the program said in this run, for a message that went away before you read it. Its button appears in the status bar once there is something in it and counts new problems; also in the Help menu. Kept in memory only.
 - **Offline mode (APP-011)**, in Settings > Security: MyXterm connects to nothing by itself (no update checks or downloads), its own web links copy the address, and the status bar says OFFLINE. Your own connections work as always.
 - **Where is my data? (APP-011)**, in the Help menu: every file and folder MyXterm keeps, with its real place and size on this computer, where passwords are, and what leaves the computer.
 - **Copy mode (TERM-117)**: Ctrl+Shift+Space puts a cursor into the terminal that walks over the screen and the scrollback by keyboard, marks text and copies it, with the keys of vi or the arrows. F, or "Pick text on the screen" in the command box, puts letters on every address, link, hash and path in view: type them and that text is copied. Nothing of it reaches the program. See `docs/user/COPY_MODE.md`.
