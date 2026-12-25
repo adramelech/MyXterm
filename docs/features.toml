@@ -3925,6 +3925,22 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "SESS-135"
+name = "Import from mRemoteNG, Remmina, Tabby, electerm, .rdp files, KiTTY, SuperPuTTY"
+area = "sessions"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "COMPETITORS_FULL 2026-12-25 (import)"
+notes = "2026-12-25: crates/sessions (mremoteng, remmina, tabby, electerm, rdp_file, kitty, superputty, detect). Formats read from each program's own source or Microsoft's documentation; fixtures are written by hand, no file of a real program tried. Remote Desktop Manager and Royal TS have no published export format and are left out. Termius: through the CSV import."
+acceptance = '''
+1. A file or folder is recognised by its content; folders and groups come over; jump hosts of Tabby and electerm too. [all]
+2. Passwords and keys inside files are never stored; programs, commands, proxies and tunnels are in the report. [all]
+3. Hostile or damaged files never crash the import (REG-025); importing again adds nothing twice. [all]
+'''
+
+[[feature]]
 id = "APP-120"
 name = "Full-screen window and a Commander shortcut"
 area = "app"

@@ -168,6 +168,7 @@ actions!(
         ImportXshell,
         ImportWindTerm,
         ImportCsv,
+        ImportOther,
         ExportCsv,
         ShowHosts,
         NewSession,
