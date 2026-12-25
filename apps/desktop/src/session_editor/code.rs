@@ -20,7 +20,8 @@ pub(super) struct Setup {
 pub(super) struct CodeRow {
     rows: Vec<OtpRow>,
     pub(super) setup: Option<Setup>,
-    armed: bool,
+    /// The code whose Remove was pressed once; another host or user in the form isn't armed by it.
+    armed: Option<String>,
     busy: Option<String>,
     notice: Option<(String, bool)>,
     _task: Option<Task<()>>,
@@ -79,7 +80,7 @@ impl SessionEditor {
     }
 
     fn open_code_setup(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.code.armed = false;
+        self.code.armed = None;
         self.code.notice = None;
         let Some(to) = self.code_to(cx) else { return };
         let prints = codes::known_keys(&to.1, to.2);
@@ -164,11 +165,11 @@ impl SessionEditor {
         else {
             return;
         };
-        if !std::mem::replace(&mut self.code.armed, true) {
+        if self.code.armed.replace(id.clone()).as_ref() != Some(&id) {
             self.code.notice = None;
             return cx.notify();
         }
-        self.code.armed = false;
+        self.code.armed = None;
         self.run_code_job(
             tr!("Removing the one-time code\u{2026}").into(),
             move || {
@@ -267,6 +268,12 @@ impl SessionEditor {
                         .children(s.prints.iter().map(|p| div().child(p.clone())))
                         .debug_selector(|| "code-keys".into()),
                 )
+                .when(self.code.find(&s.to).is_some(), |d| {
+                    d.child(line(
+                        tr!(safety, "This binds the code to the keys shown now. If a sign-in said that the host key changed, check these fingerprints with the server's administrator first.").into(),
+                        color::WARN,
+                    ).debug_selector(|| "code-rebind".into()))
+                })
                 .child(line(codes::risk_text().into(), color::WARN))
                 .when(self.editor_prod(), |d| {
                     d.child(line(
@@ -336,7 +343,8 @@ impl SessionEditor {
                         .on_click(cx.listener(|t, _, w, cx| t.open_code_setup(w, cx))),
                     )
                     .when(set, |d| {
-                        let armed = self.code.armed;
+                        let armed = self.code.armed.is_some()
+                            && self.code.armed.as_ref() == self.code.find(&to).map(|r| &r.id);
                         d.child(
                             self.stop(
                                 Button::CodeRemove.into(),
@@ -468,6 +476,15 @@ mod tests {
         // nothing.
         let shape = |cx: &mut VisualTestContext| ed.read_with(cx, |e, cx| e.code_shape(cx));
         assert_eq!(shape(cx), (true, true, false));
+        // Replacing says to check the keys first; so does nothing else.
+        let warned = |cx: &mut VisualTestContext| {
+            cx.simulate_mouse_move(gpui::point(px(2.0), px(2.0)), None, Modifiers::none());
+            cx.debug_bounds("code-rebind").is_some()
+        };
+        open(cx);
+        assert!(warned(cx));
+        ed.update_in(cx, |e, window, cx| e.close_code_setup(window, cx));
+        cx.run_until_parked();
         let set = |cx: &mut VisualTestContext, user: &str| {
             let user = user.to_string();
             ed.update(cx, |e, cx| {
@@ -485,8 +502,10 @@ mod tests {
         assert!(notice(cx).0.contains("changed meanwhile"));
         assert_eq!(codes::rows().len(), 1);
 
-        // Removing takes two presses.
+        // Removing takes two presses, on the same sign-in.
         set(cx, "ops");
+        ed.update_in(cx, |e, window, cx| e.remove_code(window, cx));
+        ed.update(cx, |e, _| e.code.armed = Some("otp-another".into()));
         ed.update_in(cx, |e, window, cx| e.remove_code(window, cx));
         assert_eq!(codes::rows().len(), 1);
         ed.update_in(cx, |e, window, cx| e.remove_code(window, cx));

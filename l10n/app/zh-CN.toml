@@ -1233,6 +1233,11 @@ src = "jump host {user}@{host} ({n}/{total})"
 tgt = "跳板机 {user}@{host}（{n}/{total}）"
 draft = "machine"
 
+[msg.0fe3532c386552ac]
+src = "This binds the code to the keys shown now. If a sign-in said that the host key changed, check these fingerprints with the server's administrator first."
+tgt = "这会将验证码绑定到当前显示的密钥。如果登录时曾提示主机密钥已更改，请先与服务器管理员核对这些指纹。"
+draft = "machine"
+
 [msg.101ffb7291e254ba]
 src = "Press Enter on the pane's multi-input control, then again after half a second, to include it."
 tgt = "在该窗格的同步输入控件上按 Enter，半秒后再按一次，即可将其加入。"
@@ -16303,6 +16308,11 @@ draft = "machine"
 [msg.d0212083dd0d11b4]
 src = "MyXterm's program path isn't valid text; use the built-in SSH engine for proxies"
 tgt = "MyXterm 的程序路径不是有效文本；使用代理时请改用内置 SSH 引擎"
+draft = "machine"
+
+[msg.d04a3451fa50a16e]
+src = "The list of one-time codes can't be read: {e}"
+tgt = "无法读取一次性验证码列表：{e}"
 draft = "machine"
 
 [msg.d064ff45d9a86e7f]

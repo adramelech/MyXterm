@@ -31,6 +31,12 @@ pub(crate) fn rows() -> Vec<OtpRow> {
     open_store().map_or_else(|_| Vec::new(), |s| s.list().to_vec())
 }
 
+/// Every stored code for the Credentials page, whatever the policy says: what is in the keychain can always be seen and
+/// removed there (OTP_STORE_R2 S3).
+pub(crate) fn listed() -> Result<Vec<OtpRow>, String> {
+    Ok(open_store()?.list().to_vec())
+}
+
 /// The keys known_hosts has for `host`:`port`: what a new code is bound to. Certificate authorities don't count.
 pub(crate) fn known_keys(host: &str, port: u16) -> Vec<String> {
     let Some(file) = crate::keys_view::known_hosts_path()

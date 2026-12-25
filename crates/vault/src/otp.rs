@@ -469,7 +469,6 @@ impl<S: SecretStore> OtpStore<S> {
         {
             return Err(invalid("the host's key isn't known"));
         }
-        let before = self.rows.clone();
         let at = self.rows.iter().position(|r| r.is_for(user, host, port));
         let id = match at {
             Some(i) => self.rows[i].id.clone(),
@@ -489,6 +488,7 @@ impl<S: SecretStore> OtpStore<S> {
             period: totp.period,
         };
         row.validate()?;
+        let old = at.map(|i| self.rows[i].clone());
         match at {
             Some(i) => self.rows[i] = row,
             None if self.rows.len() >= MAX_CODES => {
@@ -496,11 +496,17 @@ impl<S: SecretStore> OtpStore<S> {
             }
             None => self.rows.push(row),
         }
-        let undo = |s: &mut Self, before: Vec<OtpRow>| {
-            s.rows = before;
+        // Only this row goes back: saving may have taken in rows another MyXterm process added (OTP_STORE_R2 S1).
+        let undo = |s: &mut Self| {
+            let at = s.rows.iter().position(|r| r.id == id);
+            match (at, &old) {
+                (Some(i), Some(old)) => s.rows[i] = old.clone(),
+                (Some(i), None) => drop(s.rows.remove(i)),
+                (None, _) => {}
+            }
         };
         if let Err(e) = self.save() {
-            undo(self, before);
+            undo(self);
             return Err(e);
         }
         let record = Record {
@@ -511,7 +517,7 @@ impl<S: SecretStore> OtpStore<S> {
             keys: keys.to_vec(),
         };
         if let Err(e) = self.secrets.set(&id, &record.encode()) {
-            undo(self, before);
+            undo(self);
             let _ = self.save();
             return Err(e);
         }
@@ -801,6 +807,55 @@ mod tests {
             s.release_code(&id, &evil, 1000, Pressed::by_a_person()),
             Err(NoCode::OtherDestination)
         ));
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    /// OTP_STORE_R2 S1: the keychain refuses while another process added a code: only the refused one goes.
+    #[test]
+    fn a_refused_code_takes_no_other_row_with_it() {
+        struct Refuses<'a>(&'a MemoryStore);
+        impl SecretStore for Refuses<'_> {
+            fn set(&self, _: &str, _: &Secret) -> Result<()> {
+                Err(Error::Unsupported)
+            }
+            fn get(&self, id: &str) -> Result<Option<Secret>> {
+                self.0.get(id)
+            }
+            fn delete(&self, id: &str) -> Result<bool> {
+                self.0.delete(id)
+            }
+        }
+        let (d, secrets) = (dir(), MemoryStore::new());
+        let p = d.join(FILE_NAME);
+        let mut mine = OtpStore::load(&p, Refuses(&secrets)).expect("load");
+        let theirs = bound(&d, &secrets);
+        let totp = Totp::parse(KEY).expect("key");
+        assert!(
+            mine.bind(totp, "a", "b", 22, &[HOST_KEY.into()]).is_err(),
+            "the keychain says no"
+        );
+        let now = OtpStore::load(&p, &secrets).expect("load");
+        let ids: Vec<&str> = now.list().iter().map(|r| r.id.as_str()).collect();
+        assert_eq!(ids, [theirs.as_str()]);
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    /// OTP_STORE_R1 M2: a key passphrase never goes to a server as a password.
+    #[test]
+    fn a_key_passphrase_is_not_released_to_a_server() {
+        let (d, secrets) = (dir(), MemoryStore::new());
+        let mut s = crate::CredentialStore::load(d.join("c.toml"), &secrets).expect("load");
+        let mut add = |kind| {
+            s.add(
+                crate::Credential::new("x", kind),
+                &Secret::from("p".to_string()),
+            )
+            .expect("add")
+        };
+        let (phrase, password) = (add(crate::Kind::KeyPassphrase), add(crate::Kind::Password));
+        let e = s.release_for_host(&phrase, "h").expect_err("refused");
+        assert!(e.to_string().contains("never sent to a server"), "{e}");
+        assert!(s.release_for_host(&password, "h").is_ok());
         let _ = std::fs::remove_dir_all(d);
     }
 

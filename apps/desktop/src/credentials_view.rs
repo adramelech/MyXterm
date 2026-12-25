@@ -386,7 +386,7 @@ pub struct CredentialsView {
     pub(crate) scroll: crate::page_scroll::PageScroll,
     store: Result<Store, String>,
     /// Stored one-time codes (OTP-001): listed under the credentials, removed here.
-    codes: Vec<myxterm_vault::otp::OtpRow>,
+    codes: Result<Vec<myxterm_vault::otp::OtpRow>, String>,
     confirm_code: Option<String>,
     /// credential id → number of saved sessions that reference it.
     usage: HashMap<String, usize>,
@@ -472,7 +472,7 @@ impl CredentialsView {
         CredentialsView {
             scroll: crate::page_scroll::PageScroll::new(),
             store: open_store(),
-            codes: crate::one_time_codes::rows(),
+            codes: crate::one_time_codes::listed(),
             confirm_code: None,
             usage,
             form: None,
@@ -498,7 +498,7 @@ impl CredentialsView {
     /// Re-reads the index (a credential was added elsewhere, e.g. "Remember this password") and the usage counts.
     pub fn reload(&mut self, usage: HashMap<String, usize>, cx: &mut Context<Self>) {
         self.store = open_store();
-        self.codes = crate::one_time_codes::rows();
+        self.codes = crate::one_time_codes::listed();
         self.usage = usage;
         cx.notify();
     }
@@ -526,7 +526,7 @@ impl CredentialsView {
                         v.failure = Some(tr!("Couldn't remove the one-time code: {e}", e = e))
                     }
                 }
-                v.codes = crate::one_time_codes::rows();
+                v.codes = crate::one_time_codes::listed();
             },
             window,
             cx,
@@ -534,9 +534,11 @@ impl CredentialsView {
     }
 
     fn codes_view(&self, cx: &mut Context<Self>) -> Option<gpui::Div> {
-        if self.codes.is_empty() {
-            return None;
-        }
+        let codes = match &self.codes {
+            Ok(codes) if codes.is_empty() => return None,
+            Ok(codes) => codes.as_slice(),
+            Err(_) => &[],
+        };
         let mut list = div()
             .flex()
             .flex_col()
@@ -544,7 +546,7 @@ impl CredentialsView {
             .border_1()
             .border_color(c(color::SEPARATOR))
             .overflow_hidden();
-        for (i, r) in self.codes.iter().enumerate() {
+        for (i, r) in codes.iter().enumerate() {
             let id = r.id.clone();
             let armed = self.confirm_code.as_deref() == Some(r.id.as_str());
             list =
@@ -604,7 +606,13 @@ impl CredentialsView {
                             "Set up in a session's editor. Deleting a session keeps its code here."
                         )),
                 )
-                .child(list),
+                .child(match &self.codes {
+                    Ok(_) => list,
+                    Err(e) => div()
+                        .text_size(px(size::UI_SECONDARY))
+                        .text_color(c(color::ERROR))
+                        .child(tr!("The list of one-time codes can't be read: {e}", e = e)),
+                }),
         )
     }
 

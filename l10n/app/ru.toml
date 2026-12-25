@@ -1259,6 +1259,11 @@ src = "jump host {user}@{host} ({n}/{total})"
 tgt = "промежуточный хост {user}@{host} ({n}/{total})"
 draft = "machine"
 
+[msg.0fe3532c386552ac]
+src = "This binds the code to the keys shown now. If a sign-in said that the host key changed, check these fingerprints with the server's administrator first."
+tgt = "Код будет привязан к показанным сейчас ключам. Если при входе было сказано, что ключ хоста изменился, сначала сверьте эти отпечатки с администратором сервера."
+draft = "machine"
+
 [msg.101ffb7291e254ba]
 src = "Press Enter on the pane's multi-input control, then again after half a second, to include it."
 tgt = "Нажмите Enter на кнопке группового ввода панели, затем ещё раз через полсекунды, чтобы включить её."
@@ -16625,6 +16630,11 @@ draft = "machine"
 [msg.d0212083dd0d11b4]
 src = "MyXterm's program path isn't valid text; use the built-in SSH engine for proxies"
 tgt = "Путь к программе MyXterm не является допустимым текстом; для прокси используйте встроенный движок SSH"
+draft = "machine"
+
+[msg.d04a3451fa50a16e]
+src = "The list of one-time codes can't be read: {e}"
+tgt = "Не удаётся прочитать список одноразовых кодов: {e}"
 draft = "machine"
 
 [msg.d064ff45d9a86e7f]

@@ -1224,6 +1224,11 @@ kind = "plain"
 src = "jump host {user}@{host} ({n}/{total})"
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.0fe3532c386552ac]
+kind = "safety"
+src = "This binds the code to the keys shown now. If a sign-in said that the host key changed, check these fingerprints with the server's administrator first."
+files = ["apps/desktop/src/session_editor/code.rs"]
+
 [msg.101ffb7291e254ba]
 kind = "safety"
 src = "Press Enter on the pane's multi-input control, then again after half a second, to include it."
@@ -16303,6 +16308,11 @@ files = ["apps/desktop/src/term_settings.rs"]
 kind = "plain"
 src = "MyXterm's program path isn't valid text; use the built-in SSH engine for proxies"
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.d04a3451fa50a16e]
+kind = "plain"
+src = "The list of one-time codes can't be read: {e}"
+files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.d064ff45d9a86e7f]
 kind = "plain"

@@ -1273,6 +1273,11 @@ src = "jump host {user}@{host} ({n}/{total})"
 tgt = "host de salto {user}@{host} ({n}/{total})"
 draft = "machine"
 
+[msg.0fe3532c386552ac]
+src = "This binds the code to the keys shown now. If a sign-in said that the host key changed, check these fingerprints with the server's administrator first."
+tgt = "Esto vincula el código a las claves que se muestran ahora. Si un inicio de sesión indicó que la clave del host cambió, compruebe primero estas huellas con el administrador del servidor."
+draft = "machine"
+
 [msg.101ffb7291e254ba]
 src = "Press Enter on the pane's multi-input control, then again after half a second, to include it."
 tgt = "Pulse Intro en el control de entrada múltiple del panel y otra vez tras medio segundo para incluirlo."
@@ -16643,6 +16648,11 @@ draft = "machine"
 [msg.d0212083dd0d11b4]
 src = "MyXterm's program path isn't valid text; use the built-in SSH engine for proxies"
 tgt = "La ruta del programa de MyXterm no es texto válido; use el motor SSH integrado para los proxies"
+draft = "machine"
+
+[msg.d04a3451fa50a16e]
+src = "The list of one-time codes can't be read: {e}"
+tgt = "No se puede leer la lista de códigos de un solo uso: {e}"
 draft = "machine"
 
 [msg.d064ff45d9a86e7f]

@@ -1075,6 +1075,11 @@ impl UiBroker {
         }
     }
 
+    /// A one-time code is set up for this hop, whether or not the card may offer it now.
+    fn has_code(&self, hop: &HopLabel) -> bool {
+        (self.plan.codes.iter()).any(|c| c.is_for(&hop.user, &hop.host, hop.port))
+    }
+
     /// The one-time code set up for this question's hop, when the card may offer it: a keyboard-interactive round with
     /// exactly one question, whatever its place and text (M3), and at most two codes per hop and connection, the
     /// second only after the server refused the first (M4).
@@ -1317,7 +1322,8 @@ impl UiBroker {
                 if kbd_first
                     && p.is_single_secret_question()
                     && !p.after_partial_success
-                    && !looks_like_second_factor(p) => {}
+                    && !looks_like_second_factor(p)
+                    && !(self.has_code(&p.hop) && names_one_time_code(p)) => {}
             _ => return RememberOffer::None,
         }
         let Some(vault) = &self.vault else {
@@ -1785,10 +1791,50 @@ fn names_password(p: &Prompt) -> bool {
     let PromptKind::KeyboardInteractive { prompts, .. } = &p.kind else {
         return false;
     };
-    prompts.iter().any(|q| {
-        let text = q.text.as_str().to_lowercase();
-        WORDS.iter().any(|w| text.contains(w))
-    })
+    !names_one_time_code(p)
+        && prompts.iter().any(|q| {
+            let text = q.text.as_str().to_lowercase();
+            WORDS.iter().any(|w| text.contains(w))
+        })
+}
+
+/// Whether a round names a one-time password in another language than English ("Einmalpasswort", "Одноразовый
+/// пароль"): [`looks_like_second_factor`] knows the English words only, and most of these contain the word for a
+/// password (OTP_STORE_R2 N1). Asked only on hops with a one-time code; it can only withhold.
+fn names_one_time_code(p: &Prompt) -> bool {
+    const WORDS: &[&str] = &[
+        "einmal",
+        "usage unique",
+        "un solo uso",
+        "un uso",
+        "uso único",
+        "uso unico",
+        "código",
+        "monouso",
+        "jednoraz",
+        "одноразов",
+        "код",
+        "一次性",
+        "动态",
+        "動態",
+        "验证",
+        "驗證",
+    ];
+    let PromptKind::KeyboardInteractive {
+        name,
+        instructions,
+        prompts,
+    } = &p.kind
+    else {
+        return false;
+    };
+    let mut text = format!("{} {}", name.as_str(), instructions.as_str());
+    for q in prompts {
+        text.push(' ');
+        text.push_str(q.text.as_str());
+    }
+    let text = text.to_lowercase();
+    WORDS.iter().any(|w| text.contains(w))
 }
 
 /// Server text that names a second factor. Matching server text can only *withhold* a stored password (never send
@@ -1939,19 +1985,20 @@ impl Broker for UiBroker {
         // With a code set up, a first question that doesn't name the password may be for the code: nothing is sent by
         // itself, the card offers both (OTP_STORE_R1 M3).
         let mut saved = None;
-        if self
-            .plan
-            .codes
-            .iter()
-            .any(|c| c.is_for(&p.hop.user, &p.hop.host, p.hop.port))
+        let mut withheld = false;
+        if self.has_code(&p.hop)
             && kbd_first
             && p.may_answer_with_stored_secret()
             && !looks_like_second_factor(&p)
             && !names_password(&p)
+            && let Some(pl) = self.planned(&p.hop)
         {
-            saved = self.planned(&p.hop).map(|pl| pl.plan.label.clone());
+            withheld = true;
+            // Offered only when a press could send it.
+            saved = (pl.plan.external.is_none() && kbd_declined(&pl.plan.id).is_none())
+                .then(|| pl.plan.label.clone());
         }
-        if saved.is_some() {
+        if withheld {
             note = Some(
                 "The saved password wasn't sent by itself: this question may be for the one-time code."
                     .to_string(),
@@ -2423,6 +2470,26 @@ mod tests {
             .enable_all()
             .build()
             .unwrap()
+    }
+
+    /// OTP-001: only a key trusted before this connection counts; pinned, replaced and just accepted ones don't.
+    #[test]
+    fn a_code_needs_a_key_known_before() {
+        let mut p = prompt(0, 1, 1);
+        p.host_key_first_use = false;
+        for (status, known) in [
+            (Some(HostKeyStatus::Known), true),
+            (Some(HostKeyStatus::AcceptedFirstUse), false),
+            (Some(HostKeyStatus::JustReplaced), false),
+            (Some(HostKeyStatus::Pinned), false),
+            (None, false),
+        ] {
+            p.host_key_status = status;
+            assert_eq!(key_known_before(&p), known, "{status:?}");
+        }
+        p.host_key_status = Some(HostKeyStatus::Known);
+        p.host_key_first_use = true;
+        assert!(!key_known_before(&p));
     }
 
     /// BUG-056: a configured key file that couldn't be used is named on the hop's password card, once.
