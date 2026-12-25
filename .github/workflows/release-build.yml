@@ -720,6 +720,18 @@ jobs:
           echo "notices ok: $PKG_RPM (digest $in_rpm)"
           # The bundled libraries' own licence files stay beside them too.
           ls -l "$x/tar/$PKG_DIR/lib/licenses" "$RUNNER_TEMP/squashfs-root/usr/lib/licenses"
+      # ADR-0018: the helper loads the system's own libasound (LGPL) at run time; no package may carry a copy. A listing
+      # that comes out empty, or without the helper that loads it, is an error, not a pass.
+      - name: No Linux package carries the ALSA library
+        if: runner.os == 'Linux'
+        run: |
+          x="$RUNNER_TEMP/notices-check"
+          for list in "find $x/tar" "find $x/deb" "find $RUNNER_TEMP/squashfs-root" "rpm -qlp $PKG_RPM"; do
+            files=$($list)
+            grep '/myxterm-rdp-engine$' <<< "$files" > /dev/null || { echo "::error::no RDP helper in: $list"; exit 1; }
+            if grep -i 'libasound' <<< "$files"; then echo "::error::a copy of the ALSA library in: $list"; exit 1; fi
+            echo "no libasound: $list"
+          done
       # A stock Ubuntu desktop has libxkbcommon, libxcb, fontconfig, freetype, Wayland and the Vulkan loader, but not
       # libxkbcommon-x11-0 / libxcb-xkb1: the portable archive didn't start there (LINUX_LAB_2026-11-29). Check both
       # self-contained formats in a bare container with only those desktop libraries: nothing unresolved, --version runs.

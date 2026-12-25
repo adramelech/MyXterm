@@ -5,7 +5,7 @@ use std::io::{Read, Write};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-use myxterm_helper::{Offer, harden, install_panic_hook, spawn_commands};
+use myxterm_helper::{Offer, contain, harden, install_panic_hook, spawn_commands};
 use myxterm_remote_display::pipe::DecodeError;
 
 const MODE: &str = "MYXTERM_HELPER_TEST_MODE";
@@ -72,6 +72,42 @@ fn the_process_exits_after_stdin_ends() {
         took >= Duration::from_millis(2400) && took < Duration::from_secs(10),
         "{took:?}"
     );
+}
+
+#[test]
+fn a_contained_panic_ends_nothing_but_the_next_one_does() {
+    if mode().as_deref() == Some("contained") {
+        harden();
+        install_panic_hook("test-engine");
+        std::thread::spawn(|| {
+            assert_eq!(contain(|| 5), Some(5));
+            assert_eq!(contain(|| -> u8 { panic!("SECRET-PAYLOAD") }), None);
+            // Nested, and another thread meanwhile: each scope is its own.
+            contain(|| assert_eq!(contain(|| -> u8 { panic!("SECRET-PAYLOAD") }), None)).unwrap();
+            println!("contained");
+            panic!("SECRET-PAYLOAD");
+        });
+        std::thread::sleep(Duration::from_secs(30));
+        println!("survived");
+        return;
+    }
+    let out = child(
+        "a_contained_panic_ends_nothing_but_the_next_one_does",
+        "contained",
+    )
+    .output()
+    .unwrap();
+    assert!(!out.status.success());
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(stdout.contains("contained"), "{stdout}{stderr}");
+    assert!(!stdout.contains("survived"), "{stdout}");
+    assert_eq!(
+        stderr.matches("test-engine: internal error at").count(),
+        3,
+        "{stderr}"
+    );
+    assert!(!stderr.contains("SECRET"), "{stderr}");
 }
 
 #[test]

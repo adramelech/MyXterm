@@ -31,4 +31,6 @@ Components that are not Rust crates (full list and licence texts in the generate
 | libxcb-xkb | X11 (`packaging/licenses/libxcb-COPYING`) | Linux portable archive and AppImage only |
 
 Policy (enforced by `deny.toml`): only permissive licences and MPL-2.0 (per-file copyleft, used unmodified) are linked
-into the binaries; GPL, AGPL and LGPL code is never linked.
+into the binaries. GPL, AGPL and LGPL code is never built into or shipped with the binaries. One LGPL system library, the
+user's own ALSA library on Linux, is loaded at run time (`docs/architecture/adr/ADR-0018-system-alsa-at-run-time.md`);
+other such tools run only as separate programs the user installs.

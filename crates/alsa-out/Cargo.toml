@@ -1,0 +1,12 @@
+[package]
+name = "myxterm-alsa-out"
+version = "0.1.0"
+publish = false
+description = "MyXterm: plays 48 kHz stereo sound through the system's ALSA library, loaded at run time; its only unsafe is those few calls"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# Linked against nothing: the RDP helper must start on a Linux computer without libasound (PROTO-107).
+[target.'cfg(target_os = "linux")'.dependencies]
+libloading = "0.8.9"

@@ -1127,6 +1127,12 @@ src = "This connection is not encrypted"
 tgt = "Это соединение не зашифровано"
 draft = "machine"
 
+[msg.0d7816132137f1ae]
+ctx = "tab menu"
+src = "Unmute sound"
+tgt = "Включить звук"
+draft = "machine"
+
 [msg.0dd7ca14eeb988fa]
 src = "{client}, until {until}"
 tgt = "{client}, до {until}"
@@ -4338,6 +4344,11 @@ src = "{done} of {size}"
 tgt = "{done} из {size}"
 draft = "machine"
 
+[msg.3364b63f56ca911b]
+src = "in a MyXterm tab, from the next connection, also while another tab is in front; the tab has a Mute button. Your microphone is never used"
+tgt = "во вкладке MyXterm, со следующего подключения, и когда впереди другая вкладка; на вкладке есть кнопка отключения звука. Ваш микрофон никогда не используется"
+draft = "machine"
+
 [msg.338d8799f3d81e54]
 src = "Skipped versions"
 tgt = "Пропущенные версии"
@@ -4737,6 +4748,11 @@ draft = "machine"
 [msg.3915d7b6cdf71e91]
 src = "identity files: {files}"
 tgt = "файлы ключей: {files}"
+draft = "machine"
+
+[msg.39289d6b78513b00]
+src = "Play sound from the remote computer"
+tgt = "Воспроизводить звук удалённого компьютера"
 draft = "machine"
 
 [msg.39341d02834e0e3a]
@@ -8447,6 +8463,11 @@ src = "MyXterm signs in with a blank password, inside Network Level Authenticati
 tgt = "MyXterm входит с пустым паролем в рамках проверки подлинности на уровне сети (NLA) после проверки сертификата; сервер без NLA покажет собственный экран входа."
 draft = "machine"
 
+[msg.65a9c152a3c4838d]
+src = "Sound from the remote computer is muted in this tab."
+tgt = "Звук удалённого компьютера в этой вкладке отключён."
+draft = "machine"
+
 [msg.65c79b9c6636c9f1]
 src = "The user name or password was refused."
 tgt = "Имя пользователя или пароль отклонены."
@@ -9279,6 +9300,12 @@ draft = "machine"
 [msg.70351daa571e9b9d]
 src = "passphrase (at least 5 characters)"
 tgt = "парольная фраза (не менее 5 символов)"
+draft = "machine"
+
+[msg.7046771327bc1edd]
+ctx = "tab menu"
+src = "Mute sound"
+tgt = "Отключить звук"
 draft = "machine"
 
 [msg.7047b28545c28003]
@@ -10581,6 +10608,11 @@ draft = "machine"
 ctx = "identity strip: the keyboard is on a PROD pane's multi-input control"
 src = "Include {host} ({tag}): press Enter"
 tgt = "Включить {host} ({tag}): нажмите Enter"
+draft = "machine"
+
+[msg.7ee7968572733235]
+src = "No sound"
+tgt = "Нет звука"
 draft = "machine"
 
 [msg.7eee86108cd40510]
@@ -13923,6 +13955,11 @@ src = "Removes the PROD mark: {changes}. Nothing is saved yet: press Confirm sav
 tgt = "Снимает отметку PROD: {changes}. Пока ничего не сохранено: нажмите «Подтвердить сохранение» (или «Подтвердить и подключиться»), чтобы применить."
 draft = "machine"
 
+[msg.a977818aaf00dfb1]
+src = "Sound on · Mute"
+tgt = "Звук включён · Отключить"
+draft = "machine"
+
 [msg.a9a6a44d519b3314]
 src = "Couldn't update the session: {err}"
 tgt = "Не удалось обновить сессию: {err}"
@@ -14493,6 +14530,11 @@ draft = "machine"
 [msg.b0a78f4ea5859da5]
 src = " · imported, not confirmed by a server"
 tgt = " · импортирован, не подтверждён сервером"
+draft = "machine"
+
+[msg.b0b71a97a33578db]
+src = "Sound is on, but the remote computer has no sound channel open right now."
+tgt = "Звук включён, но сейчас у удалённого компьютера нет открытого звукового канала."
 draft = "machine"
 
 [msg.b0bd9011b8c22314]
@@ -15311,6 +15353,11 @@ src = "the sign-in helper couldn't start: {e}"
 tgt = "не удалось запустить помощник входа: {e}"
 draft = "machine"
 
+[msg.babeaa8fa2496ddd]
+src = "No sound output was found on this computer. MyXterm tries again while the remote computer plays sound."
+tgt = "На этом компьютере не найдено устройство вывода звука. MyXterm пробует снова, пока удалённый компьютер воспроизводит звук."
+draft = "machine"
+
 [msg.bacd3c272915d1fd]
 src = "Kept for this host only, never in the sessions file. If the sign-in fails, nothing is stored."
 tgt = "Хранится только для этого хоста, не в файле сессий. Если вход не удастся, ничего не сохраняется."
@@ -15937,6 +15984,11 @@ src = "PROD: press R again or click Reconnect to connect to {dest}"
 tgt = "PROD: нажмите R ещё раз или нажмите «Переподключиться», чтобы подключиться к {dest}"
 draft = "machine"
 
+[msg.c1b82e3966646b18]
+src = "No sound output was found on this computer. MyXterm needs the ALSA library (libasound.so.2) and an output device; it tries again while the remote computer plays sound."
+tgt = "На этом компьютере не найдено устройство вывода звука. MyXterm нужны библиотека ALSA (libasound.so.2) и устройство вывода; он пробует снова, пока удалённый компьютер воспроизводит звук."
+draft = "machine"
+
 [msg.c1d0fee86c81a496]
 src = "No RDP app is installed on this computer, so the session opens in a MyXterm tab."
 tgt = "На этом компьютере не установлено RDP-приложение, поэтому сессия откроется во вкладке MyXterm."
@@ -16147,6 +16199,11 @@ draft = "machine"
 [msg.c3c73a22a4e617a6]
 src = "Previous prompt"
 tgt = "Предыдущее приглашение"
+draft = "machine"
+
+[msg.c3ceceafe8fd6cec]
+src = "Sound from the remote computer plays here, also while another tab is in front. Mute is for this tab only."
+tgt = "Звук удалённого компьютера воспроизводится здесь, и когда впереди другая вкладка. Отключение действует только для этой вкладки."
 draft = "machine"
 
 [msg.c3f534d23fe4b04f]
@@ -17947,6 +18004,11 @@ draft = "machine"
 [msg.d968e5d9da9e0a89]
 src = "TELNET · unencrypted"
 tgt = "TELNET · без шифрования"
+draft = "machine"
+
+[msg.d98a4c7c02a68b23]
+src = "The remote computer offers no sound that MyXterm plays (uncompressed 16-bit sound at 48, 44.1 or 22.05 kHz). The desktop works as usual."
+tgt = "Удалённый компьютер не предлагает звук, который воспроизводит MyXterm (несжатый 16-битный звук с частотой 48, 44,1 или 22,05 кГц). Рабочий стол работает как обычно."
 draft = "machine"
 
 [msg.d99008cf5d84d214]
@@ -19981,6 +20043,11 @@ src = "{sent} sent · {received} received · {loss}% loss"
 tgt = "{sent} отправлено · {received} получено · {loss} % потерь"
 draft = "machine"
 
+[msg.f011e7f67007edb7]
+src = "Muted · Unmute"
+tgt = "Без звука · Включить"
+draft = "machine"
+
 [msg.f01b59962e058cf3]
 src = "Created {path} ({kind}, no passphrase). Fingerprint {fp}. Public key: {public}."
 tgt = "Создан {path} ({kind}, без парольной фразы). Отпечаток {fp}. Открытый ключ: {public}."
@@ -21034,6 +21101,11 @@ draft = "machine"
 [msg.fb87d43abac3c428]
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
 tgt = "папка журналов: полный путь, ~/… или папка внутри папки журналов приложения"
+draft = "machine"
+
+[msg.fbb43d67d1ecce1d]
+src = "Sound stopped after an error in the sound channel. Reconnect to try again."
+tgt = "Звук остановлен после ошибки в звуковом канале. Подключитесь заново, чтобы попробовать ещё раз."
 draft = "machine"
 
 [msg.fbb50a503203a26b]

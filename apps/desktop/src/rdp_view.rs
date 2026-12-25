@@ -36,12 +36,12 @@ use gpui::{
     Window, canvas, div, prelude::*, px, size as gsize,
 };
 use myxterm_l10n::{tr, trn};
-use myxterm_rdp::client::{Flush, Outbox};
+use myxterm_rdp::client::{Flush, Outbox, TrySend};
 use myxterm_rdp::host_security::{HostSecurity, TlsGate};
 use myxterm_rdp::input::{Keyboard, Mods, Wheel, is_text_key};
 use myxterm_rdp::proto::{
-    ClipboardMode, Command, ConnectRequest, Event, NlaPolicy, RemoteFile, SecretText, Stage,
-    clipboard_text_fits,
+    ClipboardMode, Command, ConnectRequest, Event, NlaPolicy, RemoteFile, SecretText, SoundMode,
+    SoundState, Stage, clipboard_text_fits,
 };
 use myxterm_rdp::{Client, Rect, Update};
 use myxterm_sessions::{Entry, RDP_PORT};
@@ -901,6 +901,16 @@ struct CardFocus {
     system: FocusHandle,
 }
 
+/// The strip's sound mark (PROTO-107).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SoundMark {
+    /// With what the tooltip says.
+    On(&'static str),
+    Muted,
+    /// Sound is asked for and there is none, and why.
+    None(&'static str),
+}
+
 pub struct RdpView {
     entry: Entry,
     /// The endpoint this tab was opened for (the session as it was then).
@@ -915,6 +925,13 @@ pub struct RdpView {
     /// The session's "legacy bitmap graphics" setting, and a one-time "Reconnect with legacy graphics".
     legacy_graphics: bool,
     legacy_once: bool,
+    /// The session's "Play sound from the remote computer" (PROTO-107), what the helper last said about it, and the
+    /// tab's own mute: kept over a reconnect and a handover, never saved.
+    play_sound: bool,
+    sound: SoundState,
+    muted: bool,
+    /// The helper's queue was full when mute was pressed: sent before anything that waits in the outbox.
+    mute_unsent: bool,
     /// The ended card offers "Reconnect with legacy graphics".
     ended_legacy_offer: bool,
     user: gpui::Entity<TextInput>,
@@ -1221,6 +1238,10 @@ impl RdpView {
             policy: nla_policy(entry),
             legacy_graphics: entry.desktop.legacy_graphics,
             legacy_once: false,
+            play_sound: entry.desktop.play_sound,
+            sound: SoundState::Off,
+            muted: false,
+            mute_unsent: false,
             ended_legacy_offer: false,
             user,
             password,
@@ -1472,12 +1493,67 @@ impl RdpView {
     fn flush_outbox(&mut self) -> bool {
         let Some(cl) = &self.client else {
             self.outbox.clear();
+            self.mute_unsent = false;
             return false;
         };
+        if self.mute_unsent {
+            match cl.try_send_frame(Command::Mute(self.muted).encode()) {
+                TrySend::Sent | TrySend::Gone => self.mute_unsent = false,
+                TrySend::Full(_) => return true,
+            }
+        }
         match self.outbox.flush(|f| cl.try_send_frame(f)) {
             Flush::Blocked => true,
             Flush::Empty | Flush::Gone => false,
         }
+    }
+
+    /// The tab menu's Mute row: `None` while there is no desktop with sound.
+    pub(crate) fn muted(&self) -> Option<bool> {
+        (self.play_sound && matches!(self.phase, Phase::Connected)).then_some(self.muted)
+    }
+
+    /// Mute and Unmute (strip, tab menu): this tab only, at once. It goes around the input backlog, so a long paste
+    /// doesn't hold it up, and it isn't input: the keep-alive's idle time runs on.
+    pub(crate) fn toggle_mute(&mut self, cx: &mut Context<Self>) {
+        if self.muted().is_none() {
+            return;
+        }
+        self.muted = !self.muted;
+        #[cfg(test)]
+        self.sent_for_test
+            .push(format!("{:?}", Command::Mute(self.muted)));
+        self.mute_unsent = true;
+        if self.flush_outbox() {
+            let _ = self.drain.unbounded_send(());
+        }
+        cx.notify();
+    }
+
+    /// The strip's sound mark; `None` without sound.
+    fn sound_mark(&self) -> Option<SoundMark> {
+        let muted = self.muted()?;
+        Some(match self.sound {
+            SoundState::NoFormat => SoundMark::None(tr!(
+                "The remote computer offers no sound that MyXterm plays (uncompressed 16-bit sound at 48, 44.1 or 22.05 kHz). The desktop works as usual."
+            )),
+            SoundState::NoDevice if cfg!(target_os = "linux") => SoundMark::None(tr!(
+                "No sound output was found on this computer. MyXterm needs the ALSA library (libasound.so.2) and an output device; it tries again while the remote computer plays sound."
+            )),
+            SoundState::NoDevice => SoundMark::None(tr!(
+                "No sound output was found on this computer. MyXterm tries again while the remote computer plays sound."
+            )),
+            SoundState::Stopped => SoundMark::None(tr!(
+                "Sound stopped after an error in the sound channel. Reconnect to try again."
+            )),
+            SoundState::Off | SoundState::Ready if muted => SoundMark::Muted,
+            SoundState::Off => SoundMark::On(tr!(
+                "Sound is on, but the remote computer has no sound channel open right now."
+            )),
+            SoundState::Ready => SoundMark::On(tr!(
+                "Sound from the remote computer plays here, also while another tab is in front. Mute is for this tab only."
+            )),
+        })
     }
 
     fn release_keyboard(&mut self, cx: &mut Context<Self>) {
@@ -2420,7 +2496,9 @@ impl RdpView {
         self.sharp = sharp_for(self.sharp_own);
         self.requested = self.pane_desktop(myxterm_ui_scale::current(cx));
         let (width, height, scale) = self.requested;
-        self.sequence = Some(myxterm_rdp::Sequence::new(policy, pin));
+        self.sequence = Some(myxterm_rdp::Sequence::new(policy, pin).with_sound(self.play_sound));
+        self.sound = SoundState::Off;
+        self.mute_unsent = false;
         let legacy_graphics = self.legacy_graphics || std::mem::take(&mut self.legacy_once);
         let request = ConnectRequest {
             address_host: self.host.clone(),
@@ -2441,6 +2519,7 @@ impl RdpView {
             } else {
                 ClipboardMode::TextAndFiles
             },
+            sound: self.sound_mode(),
         };
         self.clip_files = request.clipboard == ClipboardMode::TextAndFiles;
         self.remote_files = None;
@@ -2473,6 +2552,15 @@ impl RdpView {
             }
         }
         cx.notify();
+    }
+
+    /// What the helper is asked for: a reconnect keeps the tab's mute.
+    fn sound_mode(&self) -> SoundMode {
+        match (self.play_sound, self.muted) {
+            (false, _) => SoundMode::Off,
+            (true, false) => SoundMode::On,
+            (true, true) => SoundMode::Muted,
+        }
     }
 
     /// Whether the card offers "Remember this password": a saved session, NLA, typed password.
@@ -3219,6 +3307,7 @@ impl RdpView {
                     }
                 }
                 Update::Event(Event::ResizeUnavailable) => self.resize_unavailable = true,
+                Update::Event(Event::Sound(s)) => self.sound = s,
                 Update::Event(Event::Pointer(shape)) => self.pointer = cursor_for(shape),
                 Update::Event(Event::ClipboardReady) => {
                     self.clip_ready = true;
@@ -3628,6 +3717,34 @@ impl RdpView {
                                 ),
                                 &[],
                             )),
+                        )
+                    })
+                    // PROTO-107: a redirect that is on is always shown.
+                    .when_some(self.sound_mark(), |d, mark| {
+                        let (label, why) = match mark {
+                            SoundMark::None(why) => {
+                                return d.child(
+                                    crate::workspace::plate(
+                                        tr!("No sound").into(),
+                                        color::TEXT_TERTIARY,
+                                        false,
+                                    )
+                                    .id("rdp-no-sound")
+                                    .debug_selector(|| "rdp-no-sound".into())
+                                    .tooltip(crate::files_panel::tip(why, &[])),
+                                );
+                            }
+                            SoundMark::On(why) => (tr!("Sound on · Mute"), why),
+                            SoundMark::Muted => (
+                                tr!("Muted · Unmute"),
+                                tr!("Sound from the remote computer is muted in this tab."),
+                            ),
+                        };
+                        d.child(
+                            strip_button("rdp-mute", label)
+                                .debug_selector(|| "rdp-mute".into())
+                                .tooltip(crate::files_panel::tip(why, &[]))
+                                .on_click(cx.listener(|this, _, _, cx| this.toggle_mute(cx))),
                         )
                     })
                     .when(self.resize_unavailable && connected, |d| {
@@ -6200,6 +6317,86 @@ mod pane_ui_tests {
         cx.simulate_mouse_down(at, MouseButton::Left, gpui::Modifiers::none());
         cx.simulate_mouse_up(at, MouseButton::Left, gpui::Modifiers::none());
         cx.run_until_parked();
+    }
+
+    /// PROTO-107: the strip's mark follows what the helper says; a click mutes this tab at once, without waking the
+    /// keep-alive or taking the keyboard; a session without sound shows and sends nothing.
+    #[gpui::test]
+    fn sound_has_a_mark_and_a_mute_button(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        let redraw = |f: fn(&mut RdpView), cx: &mut VisualTestContext| {
+            cx.update(|_, cx| {
+                rdp.update(cx, |v, cx| {
+                    f(v);
+                    cx.notify();
+                })
+            });
+            cx.run_until_parked();
+        };
+        let mark = |cx: &mut VisualTestContext| cx.update(|_, cx| rdp.read(cx).sound_mark());
+        assert_eq!(mark(cx), None);
+        assert!(cx.debug_bounds("rdp-mute").is_none());
+        cx.update(|_, cx| rdp.update(cx, |v, cx| v.toggle_mute(cx)));
+        assert!(sent(&rdp, cx).is_empty(), "no sound, nothing to mute");
+        assert_eq!(cx.update(|_, cx| rdp.read(cx).sound_mode()), SoundMode::Off);
+
+        redraw(
+            |v| {
+                v.play_sound = true;
+                v.last_sent = None;
+            },
+            cx,
+        );
+        assert!(matches!(mark(cx), Some(SoundMark::On(_))));
+        redraw(|v| v.sound = SoundState::Ready, cx);
+        assert!(matches!(mark(cx), Some(SoundMark::On(_))));
+        let click = |cx: &mut VisualTestContext| {
+            let at = cx.debug_bounds("rdp-mute").expect("the button").center();
+            cx.simulate_click(at, gpui::Modifiers::none());
+            cx.run_until_parked();
+        };
+        click(cx);
+        assert_eq!(sent(&rdp, cx), ["Mute(true)"]);
+        assert_eq!(mark(cx), Some(SoundMark::Muted));
+        assert!(!captured(&rdp, cx));
+        cx.update(|_, cx| {
+            let v = rdp.read(cx);
+            assert_eq!(v.muted(), Some(true));
+            assert_eq!(v.last_sent, None, "mute is no input");
+            assert_eq!(v.sound_mode(), SoundMode::Muted, "the next connection too");
+        });
+        // A handover, a reconnect: the mute stays; the ended or connecting tab has no mark.
+        redraw(|v| v.phase = Phase::Connecting(Stage::Redirecting), cx);
+        assert_eq!(mark(cx), None);
+        redraw(|v| v.phase = Phase::Connected, cx);
+        assert_eq!(mark(cx), Some(SoundMark::Muted));
+        cx.update(|_, cx| rdp.update(cx, |v, cx| v.reconnect(cx)));
+        assert_eq!(
+            cx.update(|_, cx| rdp.read(cx).sound_mode()),
+            SoundMode::Muted
+        );
+        redraw(|v| v.connected_for_test(1280, 720), cx);
+        sent(&rdp, cx);
+        click(cx);
+        assert_eq!(sent(&rdp, cx), ["Mute(false)"]);
+
+        // No format, no device, an error: a quiet plate, never a card; the tab menu can still mute.
+        for s in [
+            SoundState::NoFormat,
+            SoundState::NoDevice,
+            SoundState::Stopped,
+        ] {
+            cx.update(|_, cx| rdp.update(cx, |v, _| v.sound = s));
+            redraw(|_| {}, cx);
+            assert!(matches!(mark(cx), Some(SoundMark::None(_))), "{s:?}");
+            assert!(cx.debug_bounds("rdp-no-sound").is_some());
+            assert!(cx.debug_bounds("rdp-mute").is_none());
+            cx.update(|_, cx| {
+                let v = rdp.read(cx);
+                assert!(matches!(v.phase, Phase::Connected) && v.notice.is_none());
+                assert_eq!(v.muted(), Some(false));
+            });
+        }
     }
 
     /// UI_SPEC §5: after a confirmed paste into a PROD desktop the remote may ask again (a Paste from its own menu):

@@ -24,6 +24,12 @@ jobs:
         run: cargo deny --locked check
       - name: Same for the RDP engine helper (own workspace and lockfile)
         run: cargo deny --manifest-path engines/rdp-engine/Cargo.toml --config engines/rdp-engine/deny.toml --locked check
+      # PROTO-107: on Linux the helper loads libasound at run time (crates/alsa-out), so it starts without it.
+      - name: The RDP engine doesn't link ALSA on Linux
+        run: |
+          tree=$(cargo tree --locked --manifest-path engines/rdp-engine/Cargo.toml --target x86_64-unknown-linux-gnu -e normal,build --prefix none)
+          grep -q '^myxterm-alsa-out ' <<< "$tree"
+          if grep -E '^(alsa|alsa-sys|cpal) ' <<< "$tree"; then echo "::error::ALSA is linked"; exit 1; fi
       # The vendored russh is a path package, which RustSec matching skips (verified with a fake advisory). The script
       # audits a copy of Cargo.lock in which russh has its crates.io source back (FLOW_CONTROL_R1 M6, R3 S4).
       - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16

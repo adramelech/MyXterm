@@ -85,6 +85,8 @@ pub(crate) struct Facts {
     pub password: bool,
     /// A remote session of the tab is up (terminal panes or the RDP connection): Disconnect is offered.
     pub live_remote: bool,
+    /// PROTO-107: an RDP tab that is connected with sound: whether it is muted. `None` hides the row.
+    pub muted: Option<bool>,
     /// Tabs "Close other tabs" would close (Hosts excluded).
     pub others: usize,
     /// Tabs "Close tabs to the left" would close.
@@ -152,6 +154,8 @@ pub(crate) enum Action {
     MoveLeft,
     MoveRight,
     Disconnect,
+    /// PROTO-107: mutes or unmutes this RDP tab's sound.
+    ToggleMute,
     Close,
     /// Opens the "close several tabs" section (others / left / right) in place of the menu's rows.
     CloseMore,
@@ -469,6 +473,16 @@ pub(crate) fn rows(f: &Facts) -> Vec<Row> {
                 3,
             )
         });
+    }
+    if f.kind == TabKind::Rdp
+        && let Some(muted) = f.muted
+    {
+        let label = if muted {
+            tr!(ctx = "tab menu", "Unmute sound")
+        } else {
+            tr!(ctx = "tab menu", "Mute sound")
+        };
+        out.push(row(Action::ToggleMute, label, "u", 3));
     }
     // 4. Copy (never gated: copying acts on no host).
     if matches!(f.kind, TabKind::Remote | TabKind::Rdp) && f.address {
@@ -1231,6 +1245,7 @@ mod tests {
             ssh_command: Some(Ok(())),
             password: false,
             live_remote: true,
+            muted: None,
             others: 3,
             left: 1,
             right: 2,
@@ -1700,6 +1715,27 @@ mod tests {
                 Close,
                 CloseMore
             ]
+        );
+        // PROTO-107: with sound, one more row; the fullest RDP menu keeps the cap.
+        let mut loud = facts(TabKind::Rdp);
+        loud.muted = Some(false);
+        loud.password = true;
+        let r = rows(&loud);
+        assert!(r.len() <= MAX_ROWS);
+        assert_eq!(action_for_key(&r, "u"), Some(ToggleMute));
+        let label = |f: &Facts| {
+            let r = rows(f);
+            let r = r.iter().find(|r| r.action == ToggleMute);
+            r.map(|r| r.label.clone())
+        };
+        assert_eq!(label(&loud).as_deref(), Some("Mute sound"));
+        loud.muted = Some(true);
+        assert_eq!(label(&loud).as_deref(), Some("Unmute sound"));
+        loud.kind = TabKind::Remote;
+        assert_eq!(label(&loud), None);
+        assert!(
+            !ToggleMute.activates(),
+            "a background tab is muted where it is"
         );
         // Ended, or on its sign-in card: the card itself connects (issue #475).
         let mut rdp = facts(TabKind::Rdp);

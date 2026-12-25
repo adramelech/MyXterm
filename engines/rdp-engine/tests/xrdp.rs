@@ -59,6 +59,7 @@ fn request(e: &Env, policy: NlaPolicy, pin: Option<[u8; 32]>) -> ConnectRequest 
         domain: String::new(),
         legacy_graphics: false,
         clipboard: myxterm_rdp::proto::ClipboardMode::Text,
+        sound: myxterm_rdp::proto::SoundMode::Off,
     }
 }
 

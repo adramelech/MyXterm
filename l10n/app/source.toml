@@ -1094,6 +1094,12 @@ kind = "safety"
 src = "This connection is not encrypted"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.0d7816132137f1ae]
+kind = "plain"
+ctx = "tab menu"
+src = "Unmute sound"
+files = ["apps/desktop/src/tab_menu.rs"]
+
 [msg.0dd7ca14eeb988fa]
 kind = "plain"
 src = "{client}, until {until}"
@@ -4243,6 +4249,11 @@ kind = "plain"
 src = "{done} of {size}"
 files = ["apps/desktop/src/zmodem_card.rs"]
 
+[msg.3364b63f56ca911b]
+kind = "plain"
+src = "in a MyXterm tab, from the next connection, also while another tab is in front; the tab has a Mute button. Your microphone is never used"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.338d8799f3d81e54]
 kind = "plain"
 src = "Skipped versions"
@@ -4635,6 +4646,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "identity files: {files}"
 files = ["apps/desktop/src/agents_grant.rs"]
+
+[msg.39289d6b78513b00]
+kind = "plain"
+src = "Play sound from the remote computer"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.39341d02834e0e3a]
 kind = "plain"
@@ -8269,6 +8285,11 @@ kind = "plain"
 src = "MyXterm signs in with a blank password, inside Network Level Authentication, after the certificate is verified; a server without NLA shows its own sign-in screen."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.65a9c152a3c4838d]
+kind = "plain"
+src = "Sound from the remote computer is muted in this tab."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.65c79b9c6636c9f1]
 kind = "plain"
 src = "The user name or password was refused."
@@ -9077,6 +9098,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "passphrase (at least 5 characters)"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.7046771327bc1edd]
+kind = "plain"
+ctx = "tab menu"
+src = "Mute sound"
+files = ["apps/desktop/src/tab_menu.rs"]
 
 [msg.7047b28545c28003]
 kind = "plain"
@@ -10360,6 +10387,11 @@ kind = "safety"
 ctx = "identity strip: the keyboard is on a PROD pane's multi-input control"
 src = "Include {host} ({tag}): press Enter"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.7ee7968572733235]
+kind = "plain"
+src = "No sound"
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.7eee86108cd40510]
 kind = "plain"
@@ -13637,6 +13669,11 @@ kind = "safety"
 src = "Removes the PROD mark: {changes}. Nothing is saved yet: press Confirm save (or Confirm & connect) to apply."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.a977818aaf00dfb1]
+kind = "plain"
+src = "Sound on · Mute"
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.a9a6a44d519b3314]
 kind = "plain"
 src = "Couldn't update the session: {err}"
@@ -14190,6 +14227,11 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 src = " · imported, not confirmed by a server"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.b0b71a97a33578db]
+kind = "plain"
+src = "Sound is on, but the remote computer has no sound channel open right now."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.b0bd9011b8c22314]
 kind = "plain"
@@ -14993,6 +15035,11 @@ kind = "plain"
 src = "the sign-in helper couldn't start: {e}"
 files = ["apps/desktop/src/ssh_tab.rs"]
 
+[msg.babeaa8fa2496ddd]
+kind = "plain"
+src = "No sound output was found on this computer. MyXterm tries again while the remote computer plays sound."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.bacd3c272915d1fd]
 kind = "plain"
 src = "Kept for this host only, never in the sessions file. If the sign-in fails, nothing is stored."
@@ -15608,6 +15655,11 @@ kind = "safety"
 src = "PROD: press R again or click Reconnect to connect to {dest}"
 files = ["apps/desktop/src/reconnect.rs"]
 
+[msg.c1b82e3966646b18]
+kind = "plain"
+src = "No sound output was found on this computer. MyXterm needs the ALSA library (libasound.so.2) and an output device; it tries again while the remote computer plays sound."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.c1d0fee86c81a496]
 kind = "plain"
 src = "No RDP app is installed on this computer, so the session opens in a MyXterm tab."
@@ -15817,6 +15869,11 @@ files = ["apps/desktop/src/sidebar_history.rs"]
 kind = "plain"
 src = "Previous prompt"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.c3ceceafe8fd6cec]
+kind = "plain"
+src = "Sound from the remote computer plays here, also while another tab is in front. Mute is for this tab only."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.c3f534d23fe4b04f]
 kind = "plain"
@@ -17587,6 +17644,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "TELNET · unencrypted"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.d98a4c7c02a68b23]
+kind = "plain"
+src = "The remote computer offers no sound that MyXterm plays (uncompressed 16-bit sound at 48, 44.1 or 22.05 kHz). The desktop works as usual."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.d99008cf5d84d214]
 kind = "button"
@@ -19579,6 +19641,11 @@ kind = "plain"
 src = "{sent} sent · {received} received · {loss}% loss"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.f011e7f67007edb7]
+kind = "plain"
+src = "Muted · Unmute"
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.f01b59962e058cf3]
 kind = "plain"
 src = "Created {path} ({kind}, no passphrase). Fingerprint {fp}. Public key: {public}."
@@ -20609,6 +20676,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.fbb43d67d1ecce1d]
+kind = "plain"
+src = "Sound stopped after an error in the sound channel. Reconnect to try again."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.fbb50a503203a26b]
 kind = "plain"

@@ -4067,6 +4067,13 @@ name = "myxterm-alloc-count"
 version = "0.1.0"
 
 [[package]]
+name = "myxterm-alsa-out"
+version = "0.1.0"
+dependencies = [
+ "libloading",
+]
+
+[[package]]
 name = "myxterm-auto-reconnect"
 version = "0.1.0"
 dependencies = [
@@ -4344,6 +4351,13 @@ dependencies = [
  "myxterm-remote-display",
  "myxterm-tlstrust",
  "zeroize",
+]
+
+[[package]]
+name = "myxterm-rdp-sound"
+version = "0.1.0"
+dependencies = [
+ "myxterm-alloc-count",
 ]
 
 [[package]]

@@ -17,7 +17,7 @@ use std::io::{self, Read, Write};
 use zeroize::Zeroizing;
 
 /// Bumped on any layout change; the helper refuses a different version.
-pub const VERSION: u16 = 11;
+pub const VERSION: u16 = 12;
 // Framing and the desktop limits are shared with every remote-desktop protocol (crates/remote-display).
 pub use myxterm_remote_display::framebuffer::{MAX_HEIGHT, MAX_PIXELS, MAX_WIDTH};
 pub use myxterm_remote_display::pipe::{
@@ -271,6 +271,73 @@ impl ClipboardMode {
     }
 }
 
+/// Whether the session plays the remote computer's sound (PROTO-107).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SoundMode {
+    /// No sound channel is registered at all.
+    #[default]
+    Off,
+    On,
+    /// As [`SoundMode::On`], muted from the start: a reconnect keeps the tab's mute without a moment of sound.
+    Muted,
+}
+
+impl SoundMode {
+    fn code(self) -> u8 {
+        match self {
+            SoundMode::Off => 0,
+            SoundMode::On => 1,
+            SoundMode::Muted => 2,
+        }
+    }
+    fn from_code(c: u8) -> Option<SoundMode> {
+        Some(match c {
+            0 => SoundMode::Off,
+            1 => SoundMode::On,
+            2 => SoundMode::Muted,
+            _ => return None,
+        })
+    }
+}
+
+/// How the session's sound is ([`Event::Sound`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SoundState {
+    /// The server has no sound channel open (yet).
+    #[default]
+    Off,
+    /// Sound plays when the server sends it.
+    Ready,
+    /// The server has no sound format MyXterm plays (16-bit PCM).
+    NoFormat,
+    /// This computer has no working sound output; tried again with a later sound.
+    NoDevice,
+    /// The helper switched the sound off after an error in its channel, until the next connection.
+    Stopped,
+}
+
+impl SoundState {
+    fn code(self) -> u8 {
+        match self {
+            SoundState::Off => 0,
+            SoundState::Ready => 1,
+            SoundState::NoFormat => 2,
+            SoundState::NoDevice => 3,
+            SoundState::Stopped => 4,
+        }
+    }
+    fn from_code(c: u8) -> Option<SoundState> {
+        Some(match c {
+            0 => SoundState::Off,
+            1 => SoundState::Ready,
+            2 => SoundState::NoFormat,
+            3 => SoundState::NoDevice,
+            4 => SoundState::Stopped,
+            _ => return None,
+        })
+    }
+}
+
 #[derive(Clone)]
 pub struct ConnectRequest {
     /// Where the TCP connection goes (the tunnel's loopback end when tunnelled).
@@ -291,6 +358,7 @@ pub struct ConnectRequest {
     /// without another graphics path (GNOME Remote Desktop) then end the connection.
     pub legacy_graphics: bool,
     pub clipboard: ClipboardMode,
+    pub sound: SoundMode,
 }
 
 impl std::fmt::Debug for ConnectRequest {
@@ -303,6 +371,7 @@ impl std::fmt::Debug for ConnectRequest {
             .field("pinned", &self.pin.is_some())
             .field("legacy_graphics", &self.legacy_graphics)
             .field("clipboard", &self.clipboard)
+            .field("sound", &self.sound)
             .field("username", &self.username)
             .finish()
     }
@@ -362,6 +431,8 @@ pub enum Command {
     },
     /// Hidden tab: ask the server to stop sending graphics; shown again: resume and repaint.
     Visible(bool),
+    /// Mute or unmute the session's sound, at once. Without effect in a session without sound.
+    Mute(bool),
     /// The answer to [`Event::NeedPassword`]: sent once per connection, only after the helper asked, carrying the
     /// helper's nonce. The helper discards a password that arrived before it asked or carries another nonce. Empty
     /// on the TLS-only path = no autologon: the server shows its own sign-in screen.
@@ -463,6 +534,8 @@ pub enum Event {
     /// The remote pointer changed shape (issue #324). The helper names the closest standard cursor; the server's
     /// pointer bitmap never reaches the app. Sent only when the shape changes.
     Pointer(PointerShape),
+    /// How the session's sound is; sent when it changes, only in a session that asked for sound.
+    Sound(SoundState),
     /// The clipboard channel is up (the server supports it and the session allows it).
     ClipboardReady,
     /// Text the remote copied. At most [`MAX_CLIPBOARD_TEXT`] bytes; the app decides whether it reaches the OS clipboard.
@@ -551,6 +624,7 @@ pub mod tag {
     pub const SYNC_LOCKS: u8 = 0x16;
     pub const RESIZE: u8 = 0x20;
     pub const VISIBLE: u8 = 0x21;
+    pub const MUTE: u8 = 0x22;
     pub const PASSWORD: u8 = 0x17;
     pub const DISCONNECT: u8 = 0x30;
     pub const CLIPBOARD_AVAILABLE: u8 = 0x40;
@@ -574,6 +648,7 @@ pub mod tag {
     pub const NEED_PASSWORD: u8 = 0x8C;
     pub const REDIRECTED: u8 = 0x8D;
     pub const POINTER: u8 = 0x8E;
+    pub const SOUND: u8 = 0x8F;
     pub const CLIPBOARD_READY: u8 = 0x90;
     pub const REMOTE_TEXT: u8 = 0x91;
     pub const REMOTE_TEXT_TOO_LARGE: u8 = 0x92;
@@ -722,7 +797,8 @@ impl Command {
                     .str(&r.username)
                     .str(&r.domain)
                     .bool(r.legacy_graphics)
-                    .u8(r.clipboard.code());
+                    .u8(r.clipboard.code())
+                    .u8(r.sound.code());
                 w.finish()
             }
             Command::Key { scancode, down } => {
@@ -767,6 +843,11 @@ impl Command {
             }
             Command::Visible(v) => {
                 let mut w = Writer::new(VISIBLE);
+                w.bool(*v);
+                w.finish()
+            }
+            Command::Mute(v) => {
+                let mut w = Writer::new(MUTE);
                 w.bool(*v);
                 w.finish()
             }
@@ -843,6 +924,7 @@ impl Command {
                 let legacy_graphics = r.bool()?;
                 let clipboard =
                     ClipboardMode::from_code(r.u8()?).ok_or(DecodeError("bad clipboard mode"))?;
+                let sound = SoundMode::from_code(r.u8()?).ok_or(DecodeError("bad sound mode"))?;
                 Command::Connect(Box::new(ConnectRequest {
                     address_host,
                     address_port,
@@ -856,6 +938,7 @@ impl Command {
                     domain,
                     legacy_graphics,
                     clipboard,
+                    sound,
                 }))
             }
             tag::KEY => Command::Key {
@@ -896,6 +979,7 @@ impl Command {
                 scale: r.u16()?,
             },
             tag::VISIBLE => Command::Visible(r.bool()?),
+            tag::MUTE => Command::Mute(r.bool()?),
             tag::PASSWORD => {
                 let nonce = r.u64()?;
                 let blank = r.bool()?;
@@ -1031,6 +1115,11 @@ impl Event {
                 w.u8(shape.code());
                 w.finish()
             }
+            Event::Sound(state) => {
+                let mut w = Writer::new(SOUND);
+                w.u8(state.code());
+                w.finish()
+            }
             Event::ClipboardReady => Writer::new(CLIPBOARD_READY).finish(),
             Event::RemoteText(t) => {
                 let mut w = Writer::new(REMOTE_TEXT);
@@ -1143,6 +1232,9 @@ impl Event {
             tag::POINTER => Event::Pointer(
                 PointerShape::from_code(r.u8()?).ok_or(DecodeError("bad pointer shape"))?,
             ),
+            tag::SOUND => {
+                Event::Sound(SoundState::from_code(r.u8()?).ok_or(DecodeError("bad sound state"))?)
+            }
             tag::CLIPBOARD_READY => Event::ClipboardReady,
             tag::REMOTE_TEXT => Event::RemoteText(r.clip_text()?),
             tag::REMOTE_TEXT_TOO_LARGE => Event::RemoteTextTooLarge,
@@ -1250,6 +1342,7 @@ mod tests {
             domain: "LAB".into(),
             legacy_graphics: true,
             clipboard: ClipboardMode::TextAndFiles,
+            sound: SoundMode::Muted,
         };
         let all = [
             Command::Hello { version: VERSION },
@@ -1283,6 +1376,8 @@ mod tests {
                 scale: 100,
             },
             Command::Visible(false),
+            Command::Mute(true),
+            Command::Mute(false),
             Command::Disconnect,
             Command::ClipboardAvailable,
             Command::ClipboardText { id: 7, text: None },
@@ -1366,6 +1461,41 @@ mod tests {
         assert!(scratch.iter().all(|b| *b == 0));
     }
 
+    /// The sound mode is the request's last byte: every known one arrives, an unknown or missing one refuses it.
+    #[test]
+    fn the_sound_mode_travels_with_the_request() {
+        let bytes = |sound| {
+            let req = ConnectRequest {
+                address_host: "h".into(),
+                address_port: 1,
+                server_name: "h".into(),
+                width: 800,
+                height: 600,
+                scale: 100,
+                policy: NlaPolicy::Prefer,
+                pin: None,
+                username: String::new(),
+                domain: String::new(),
+                legacy_graphics: false,
+                clipboard: ClipboardMode::Off,
+                sound,
+            };
+            frame(&Command::Connect(Box::new(req)).encode()).1
+        };
+        assert_eq!(SoundMode::default(), SoundMode::Off);
+        for mode in [SoundMode::Off, SoundMode::On, SoundMode::Muted] {
+            match Command::decode(tag::CONNECT, &bytes(mode)).unwrap() {
+                Command::Connect(r) => assert_eq!(r.sound, mode),
+                other => panic!("{other:?}"),
+            }
+        }
+        let mut p = bytes(SoundMode::On);
+        *p.last_mut().unwrap() = 3;
+        assert!(Command::decode(tag::CONNECT, &p).is_err());
+        p.pop();
+        assert!(Command::decode(tag::CONNECT, &p).is_err());
+    }
+
     #[test]
     fn connect_debug_never_shows_the_password() {
         let req = ConnectRequest {
@@ -1381,6 +1511,7 @@ mod tests {
             domain: String::new(),
             legacy_graphics: false,
             clipboard: ClipboardMode::Text,
+            sound: SoundMode::On,
         };
         let text = format!("{:?}", Command::Connect(Box::new(req)));
         assert!(!text.contains("password"), "{text}");
@@ -1499,6 +1630,11 @@ mod tests {
             Event::Pointer(PointerShape::Arrow),
             Event::Pointer(PointerShape::ResizeNeSw),
             Event::Pointer(PointerShape::Hidden),
+            Event::Sound(SoundState::Off),
+            Event::Sound(SoundState::Ready),
+            Event::Sound(SoundState::NoFormat),
+            Event::Sound(SoundState::NoDevice),
+            Event::Sound(SoundState::Stopped),
             Event::ClipboardReady,
             Event::RemoteText("line1\r\nline2 ✓".into()),
             Event::RemoteText(String::new()),
@@ -1664,6 +1800,12 @@ mod tests {
         assert!(Event::decode(tag::CONNECTED, &[1, 0]).is_err());
         assert!(Event::decode(tag::FRAME_END, &[0]).is_err());
         assert!(Event::decode(tag::STAGE, &[9]).is_err());
+        for bad in [&[5][..], &[255], &[], &[1, 0]] {
+            assert!(Event::decode(tag::SOUND, bad).is_err(), "{bad:?}");
+        }
+        for bad in [&[2][..], &[], &[1, 0]] {
+            assert!(Command::decode(tag::MUTE, bad).is_err(), "{bad:?}");
+        }
         assert!(Event::decode(tag::FAILED, &[99, 0, 0, 0]).is_err());
         assert!(
             Event::decode(tag::FAILED, &[0, 99, 0, 0]).is_err(),

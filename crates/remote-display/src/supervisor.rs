@@ -78,6 +78,10 @@ pub trait Protocol: 'static {
     /// Escapes and caps every string the helper relays from the server before the UI sees it.
     fn sanitize(event: Self::Event) -> Self::Event;
     fn control(event: &Self::Event) -> Control;
+    /// Environment variables this request's helper needs besides the fixed list ([`child_env`]). Fixed names only.
+    fn extra_env(_request: &Self::Request) -> &'static [&'static str] {
+        &[]
+    }
 }
 
 /// Finds a helper next to the running executable `exe`. Only when `allow_override` (debug builds) may `over`
@@ -109,12 +113,13 @@ const ENV_ALLOW: &[&str] = &["SYSTEMROOT", "WINDIR", "TZ", "LANG", "LC_ALL"];
 pub fn child_env(
     vars: impl Iterator<Item = (std::ffi::OsString, std::ffi::OsString)>,
     case_insensitive: bool,
+    extra: &[&str],
 ) -> Vec<(std::ffi::OsString, std::ffi::OsString)> {
     vars.filter(|(k, _)| {
         let Some(k) = k.to_str() else {
             return false;
         };
-        ENV_ALLOW.iter().any(|a| {
+        ENV_ALLOW.iter().chain(extra).any(|a| {
             if case_insensitive {
                 k.eq_ignore_ascii_case(a)
             } else {
@@ -247,7 +252,7 @@ pub fn push_latest<E>(shared: &Mutex<Shared<E>>, slot: u8, ev: E) -> bool {
 /// How a helper is started: `--engine`, the pipe on stdin and stdout, stderr dropped, an allow-listed environment.
 /// On Windows also CREATE_NO_WINDOW: the helper is a console program and the app is not, so without the flag Windows
 /// opens a console window for every session (issue #324). The pipes don't need a console.
-pub(crate) fn engine_command(engine: &Path) -> Process {
+pub(crate) fn engine_command(engine: &Path, extra_env: &[&str]) -> Process {
     let mut cmd = Process::new(engine);
     cmd.arg("--engine")
         .stdin(Stdio::piped())
@@ -255,7 +260,7 @@ pub(crate) fn engine_command(engine: &Path) -> Process {
         // A panic message from the protocol code can carry server bytes or the user name: not into the app's log.
         .stderr(Stdio::null())
         .env_clear()
-        .envs(child_env(std::env::vars_os(), cfg!(windows)));
+        .envs(child_env(std::env::vars_os(), cfg!(windows), extra_env));
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -298,7 +303,7 @@ impl<P: Protocol> Client<P> {
         notify: Box<dyn Fn() + Send + Sync>,
         wire: Option<Arc<Wire>>,
     ) -> std::io::Result<Client<P>> {
-        let mut child = engine_command(engine).spawn()?;
+        let mut child = engine_command(engine, P::extra_env(&request)).spawn()?;
         // Windows: the helper dies with the job when the app's handle closes, also if the app is killed.
         #[cfg(windows)]
         let job = {
