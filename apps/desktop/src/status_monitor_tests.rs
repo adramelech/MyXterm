@@ -515,7 +515,7 @@ fn cost_child(cx: &mut TestAppContext) {
             })
             .collect();
         all.sort();
-        (all[200], all[380])
+        (all[40], all[200], all[380])
     };
     let off = median(&mut |_, cx| ws.update(cx, |_, cx| cx.notify()));
     median(&mut |i, cx| {
@@ -541,6 +541,6 @@ fn cost_child(cx: &mut TestAppContext) {
     let changed = median(&mut |i, cx| news(i, true, cx));
     let same = median(&mut |i, cx| news(i, false, cx));
     println!(
-        "median, p95: a draw, figures off {off:?}, on {on:?}; an answer that changes them {changed:?}, that doesn't {same:?}"
+        "p10, median, p95: a draw, figures off {off:?}, on {on:?}; an answer that changes them {changed:?}, that doesn't {same:?}"
     );
 }
