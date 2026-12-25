@@ -93,6 +93,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Fixed
 - **Commander on Windows: the drive in the path opens again (BUG-242)**: the first step was `\\?\C:` and answered "Incorrect function"; now it is `C:` and opens the drive's root. Shares work the same way.
+- **Windows: Alt+F4 closes the window from a terminal too (BUG-244)**: with the keyboard in a terminal the key went to the running program. Live sessions are still asked about first.
 - **macOS: the menu bar shows what is on**: the sidebar, the Files panel, the theme, logging and multi-input have their check mark there too, not only in the menus in the window.
 - **The Files panel follows a shell that reports its folder (OSC 7), on SSH too**: the built-in SSH engine ignored these reports, so on servers that aren't Linux the panel couldn't follow the terminal although the help page said so (BUG-240).
 - **A key held too long no longer confirms anything (BUG-241)**: on a PROD host one long Enter could arm **Delete** in Files and confirm it, and so could throwing away edited copies, a paste into an RDP desktop, Reconnect and other questions that ask twice. Every answer now needs a key press of its own, and an Enter that closed a question or gave a remote desktop the keyboard doesn't go on typing there. Keys still repeat in terminals, remote desktops, text fields and Find. Found by bolausson (discussion #489), thank you!

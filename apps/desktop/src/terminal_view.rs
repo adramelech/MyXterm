@@ -275,6 +275,14 @@ enum ClipChord {
     Paste,
 }
 
+/// Alt+F4 on Windows is the system's (BUG-244): left alone it becomes a close request, with the question about live
+/// sessions. Handled here it went to the program as `ESC [1;3S`. Elsewhere the window manager takes the key first, and one
+/// that has no use for it leaves it to the program.
+fn closes_the_window(k: &gpui::Keystroke, windows: bool) -> bool {
+    let m = &k.modifiers;
+    windows && k.key == "f4" && m.alt && !m.control && !m.shift && !m.platform
+}
+
 fn clip_chord(key: &str, ctrl: bool, shift: bool, alt: bool, mac: bool) -> Option<ClipChord> {
     if mac || alt {
         return None;
@@ -3217,6 +3225,9 @@ impl TerminalView {
         }
         if k.modifiers.platform {
             // macOS: ⌘ shortcuts are app actions (UI_SPEC §6). Windows/Linux: the Win/Super key belongs to the OS.
+            return;
+        }
+        if closes_the_window(k, cfg!(windows)) {
             return;
         }
         // Issue #391, UI_SPEC §6: the Menu key alone opens the pane's menu at the text cursor (Shift+F10 stays the
@@ -13801,5 +13812,27 @@ mod line_time_tests {
         });
         settle(cx);
         assert!(shown(&term, cx).is_empty());
+    }
+}
+
+#[cfg(test)]
+mod close_key_tests {
+    use super::closes_the_window;
+
+    #[test]
+    fn alt_f4_is_the_systems_on_windows_only() {
+        let k = |s| gpui::Keystroke::parse(s).expect(s);
+        assert!(closes_the_window(&k("alt-f4"), true));
+        assert!(!closes_the_window(&k("alt-f4"), false));
+        for other in [
+            "f4",
+            "ctrl-f4",
+            "shift-f4",
+            "alt-shift-f4",
+            "ctrl-alt-f4",
+            "alt-f3",
+        ] {
+            assert!(!closes_the_window(&k(other), true), "{other}");
+        }
     }
 }

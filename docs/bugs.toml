@@ -6015,6 +6015,19 @@ status = "fixed"
 notes = "Test: workspace::pane_menu_ui_tests::tabs_of_one_session_get_numbers."
 
 [[bug]]
+id = "BUG-244"
+title = "Windows: Alt+F4 did nothing while a terminal had the keyboard; the key went to the program"
+source = "Design review ALT_KEYS_463_R1, point 10"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the terminal encodes every function key and marks it handled, so Windows never saw the close request.
+# Fix: Alt+F4 alone is left to the system on Windows; the close question is unchanged.
+notes = "Test: terminal_view close_key_tests. The close itself is to be tried by hand on Windows."
+
+[[bug]]
 id = "BUG-242"
 title = "Commander on Windows: a click on the drive in the local path said \"Incorrect function (os error 1)\""
 source = "Lab test of a 0.1.6 test build (2026-12-25)"
