@@ -237,6 +237,8 @@ mod windows {
         pty: Pty,
         /// The exit, held back, and since when.
         exit: Option<(ChildEvent, Settle)>,
+        /// An exit to report at the next look: no thread could be started to hold it back.
+        ready: Option<ChildEvent>,
         poll: Option<(Arc<Poller>, Event)>,
         /// Tells the waking thread to stop.
         done: Arc<AtomicBool>,
@@ -247,6 +249,7 @@ mod windows {
             SettlePty {
                 pty,
                 exit: None,
+                ready: None,
                 poll: None,
                 done: Arc::new(AtomicBool::new(false)),
             }
@@ -255,6 +258,34 @@ mod windows {
         fn remember(&mut self, poll: &Arc<Poller>, mut interest: Event) {
             interest.key = PTY_CHILD_EVENT_TOKEN;
             self.poll = Some((poll.clone(), interest));
+        }
+
+        /// Holds the child's exit back until the output is quiet; without a thread to wake the loop it is reported at
+        /// once.
+        fn hold(&mut self, event: ChildEvent) {
+            self.exit = Some((event, Settle::new(Instant::now())));
+            if !self.wake_until_settled() {
+                self.ready = self.exit.take().map(|(event, _)| event);
+            }
+        }
+
+        /// The child may end before the loop registers. alacritty's watcher posts the exit only to a poller it
+        /// already knows, so that exit was never seen and the tab stayed "running" for good (BUG-220). It sends the
+        /// exit first and looks for the poller second: one sent before this look is taken here, one sent after it
+        /// finds the poller.
+        fn take_early_exit(&mut self) {
+            if self.exit.is_some() || self.ready.is_some() {
+                return;
+            }
+            let Some(event) = self.pty.next_child_event() else {
+                return;
+            };
+            self.hold(event);
+            if self.ready.is_some()
+                && let Some((poller, event)) = &self.poll
+            {
+                let _ = poller.post(CompletionPacket::new(*event));
+            }
         }
 
         /// Wakes the loop every [`TICK`] for as long as an exit can be held back: it asks for child events only when
@@ -306,7 +337,9 @@ mod windows {
         ) -> io::Result<()> {
             self.remember(poll, interest);
             // SAFETY: forwarded verbatim; the caller upholds the trait's contract for `self`, which owns the PTY.
-            unsafe { self.pty.register(poll, interest, mode) }
+            unsafe { self.pty.register(poll, interest, mode) }?;
+            self.take_early_exit();
+            Ok(())
         }
 
         fn reregister(
@@ -340,13 +373,13 @@ mod windows {
 
     impl EventedPty for SettlePty {
         fn next_child_event(&mut self) -> Option<ChildEvent> {
+            if self.ready.is_some() {
+                return self.ready.take();
+            }
             if self.exit.is_none() {
                 let event = self.pty.next_child_event()?;
-                if !self.wake_until_settled() {
-                    return Some(event);
-                }
-                self.exit = Some((event, Settle::new(Instant::now())));
-                return None;
+                self.hold(event);
+                return self.ready.take();
             }
             match self.exit.as_ref().map(|(_, s)| s.step(Instant::now())) {
                 Some(Step::Report) => {
@@ -361,6 +394,65 @@ mod windows {
     impl OnResize for SettlePty {
         fn on_resize(&mut self, window_size: WindowSize) {
             self.pty.on_resize(window_size)
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use alacritty_terminal::tty::{Options, Shell, new};
+        use std::time::Duration;
+
+        /// A child that has ended before anything watches it.
+        fn ended() -> Pty {
+            let options = Options {
+                shell: Some(Shell::new(
+                    "cmd.exe".into(),
+                    vec!["/q".into(), "/c".into(), "exit 3".into()],
+                )),
+                ..Options::default()
+            };
+            let size = WindowSize {
+                num_lines: 24,
+                num_cols: 80,
+                cell_width: 1,
+                cell_height: 1,
+            };
+            let pty = new(&options, size, 0).expect("start cmd.exe");
+            std::thread::sleep(Duration::from_secs(2));
+            pty
+        }
+
+        /// The terminal loop's part: registers, then asks for a child event only when one is posted.
+        fn reported<P: EventedPty>(mut pty: P, within: Duration) -> bool {
+            let poller = Arc::new(Poller::new().expect("poller"));
+            let interest = Event::readable(0);
+            // SAFETY: the sources live in `pty`, which is deregistered below, before it is dropped.
+            #[expect(unsafe_code, reason = "the trait's register is unsafe")]
+            unsafe { pty.register(&poller, interest, PollMode::Level) }.expect("register");
+            let deadline = Instant::now() + within;
+            let mut seen = false;
+            while !seen && Instant::now() < deadline {
+                let mut events = polling::Events::new();
+                poller
+                    .wait(&mut events, Some(Duration::from_millis(100)))
+                    .expect("wait");
+                seen = events.iter().any(|e| e.key == PTY_CHILD_EVENT_TOKEN)
+                    && pty.next_child_event().is_some();
+            }
+            pty.deregister(&poller).expect("deregister");
+            seen
+        }
+
+        /// BUG-220. The bare PTY is here to show the cause; if this half fails after an update of
+        /// alacritty_terminal, `take_early_exit` isn't needed any more.
+        #[test]
+        fn an_exit_before_the_loop_starts_is_reported() {
+            assert!(
+                !reported(ended(), Duration::from_secs(3)),
+                "alacritty reports it by itself now"
+            );
+            assert!(reported(SettlePty::new(ended()), Duration::from_secs(10)));
         }
     }
 }

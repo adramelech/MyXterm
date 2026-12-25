@@ -5810,3 +5810,18 @@ status = "fixed"
 # Fix: `ssh_tab::add_jump_keys` offers each jump host the key file of the one saved session that is exactly that host,
 # port and user; two such sessions are ambiguous and neither is used. Tabs and tunnels of the built-in engine.
 notes = "Confirmed on Windows and Linux with v0.1.5 (a chain of key-only servers whose keys were named only in their sessions). Not changed: the system OpenSSH engine and Run on several hosts, where a jump host uses the agent, the default keys and ~/.ssh/config. This isn't the cause of issue #460 itself (there the built-in engine works). Test: ssh_tab::tests::a_jump_host_uses_the_key_of_its_own_saved_session. Not checked by hand after the fix."
+
+[[bug]]
+id = "BUG-220"
+title = "Windows: a program that ended before its tab watched it left the tab running for good"
+source = "CI, windows-latest, PR 483 (2026-12-25): a_program_that_exits_at_once_keeps_its_last_lines, run 37 of 40, no exit notice in 20 s"
+report_date = "2026-12-25"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: alacritty_terminal's exit watcher posts the child's exit to the poller registered at that moment. A child
+# that ended before the terminal's loop registered was posted to nobody, and the loop asks for child events only when one
+# is posted.
+# Fix: SettlePty (crates/pty-tap) looks for an exit right after it registered.
+notes = "Test (Windows only): pty-tap windows::tests::an_exit_before_the_loop_starts_is_reported, which also shows the cause on the bare PTY."
