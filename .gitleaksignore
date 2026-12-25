@@ -9,3 +9,5 @@ be945e58aa18eeef9c319c96de4ec2a3f0a7bac5:crates/ssh/src/keys.rs:private-key:1009
 ae596ab2a71a5720505f3a37d83bd71dce1b2478:crates/agent-policy/src/tripwire.rs:private-key:27
 ae596ab2a71a5720505f3a37d83bd71dce1b2478:crates/agent-policy/src/tripwire.rs:private-key:30
 ae596ab2a71a5720505f3a37d83bd71dce1b2478:crates/agent-policy/src/tripwire.rs:private-key:215
+# crates/vault/src/otp.rs: the published test key of RFC 6238, appendix B ("12345678901234567890" in Base32).
+cab6abe34dedffb250a89011a89799bb2d96bb0c:crates/vault/src/otp.rs:generic-api-key:687
