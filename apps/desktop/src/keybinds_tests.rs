@@ -537,8 +537,26 @@ fn free() -> (Chord, Chord) {
     let k = |mac, other| Chord::parse(platform::key(mac, other)).unwrap();
     (
         k("ctrl-cmd-y", "ctrl-shift-y"),
-        k("ctrl-cmd-j", "ctrl-alt-j"),
+        k("ctrl-cmd-j", "ctrl-shift-x"),
     )
+}
+
+/// On every system, whichever runs this: a new default that takes one of them shows here first.
+#[test]
+fn the_free_chords_are_free_everywhere() {
+    for (mac, chords) in [
+        (true, ["ctrl-cmd-y", "ctrl-cmd-j"]),
+        (false, ["ctrl-shift-y", "ctrl-shift-x"]),
+    ] {
+        for chord in chords {
+            let c = Chord::parse(chord).unwrap();
+            assert_eq!(myxterm_keymap::refused(&c, mac), None, "{chord}");
+            let taken = commands(mac)
+                .iter()
+                .find(|d| (d.default.iter()).any(|k| Chord::parse(k).is_some_and(|k| k == c)));
+            assert!(taken.is_none(), "{chord} is {}'s", taken.unwrap().id);
+        }
+    }
 }
 
 /// The one state of the process: these tests take turns (cargo test runs them in threads).
