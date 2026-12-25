@@ -113,6 +113,29 @@ fn ready(m: &fs::Metadata) -> bool {
     }
 }
 
+/// How long a half-written file may belong to somebody who is still writing it.
+const LEFT_BEHIND: std::time::Duration = std::time::Duration::from_secs(86_400);
+
+/// Our name for a file while it is written.
+fn is_temp(name: &str) -> bool {
+    (name.strip_prefix('.'))
+        .and_then(|n| n.strip_suffix(".tmp"))
+        .is_some_and(|n| n.len() == 16 && n.bytes().all(|b| b.is_ascii_hexdigit()))
+}
+
+/// Opens without following a link: between the look at a path and its opening somebody could have put one there.
+fn open_file(path: &Path) -> io::Result<fs::File> {
+    let mut o = fs::OpenOptions::new();
+    o.read(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt as _;
+        let flag = rustix::fs::OFlags::NOFOLLOW.bits();
+        o.custom_flags(i32::try_from(flag).unwrap_or(0));
+    }
+    o.open(path)
+}
+
 fn stamp(m: &fs::Metadata) -> u64 {
     (m.modified().ok())
         .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
@@ -127,6 +150,22 @@ impl Folder {
     /// Makes the folder. Only when the person connects: later a missing one means a drive that isn't there.
     pub fn make(&self) -> io::Result<()> {
         fs::create_dir_all(&self.dir)
+    }
+
+    /// Removes what a crash has left half-written, here or on another computer.
+    fn sweep(&self) -> io::Result<()> {
+        for e in fs::read_dir(&self.dir)?.flatten() {
+            let old = |m: fs::Metadata| {
+                m.is_file()
+                    && (m.modified().ok())
+                        .and_then(|t| t.elapsed().ok())
+                        .is_some_and(|t| t > LEFT_BEHIND)
+            };
+            if e.file_name().to_str().is_some_and(is_temp) && e.metadata().is_ok_and(old) {
+                fs::remove_file(e.path())?;
+            }
+        }
+        Ok(())
     }
 }
 
@@ -173,16 +212,22 @@ impl Storage for Folder {
     fn read(&self, name: &str, max: u64) -> io::Result<Vec<u8>> {
         plain_name(name)?;
         let path = self.dir.join(name);
-        let m = fs::symlink_metadata(&path)?;
         let too_large = || io::Error::new(io::ErrorKind::InvalidData, "the file is too large");
-        if !m.is_file() {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "not a file"));
-        }
-        if m.len() > max {
-            return Err(too_large());
-        }
+        let fits = |m: fs::Metadata| {
+            if !m.is_file() {
+                return Err(io::Error::new(io::ErrorKind::InvalidData, "not a file"));
+            }
+            if m.len() > max {
+                return Err(too_large());
+            }
+            Ok(())
+        };
+        // Before it is opened: opening a pipe waits. And the opened one: that is what is read.
+        fits(fs::symlink_metadata(&path)?)?;
+        let f = open_file(&path)?;
+        fits(f.metadata()?)?;
         let mut b = Vec::new();
-        fs::File::open(&path)?.take(max + 1).read_to_end(&mut b)?;
+        f.take(max + 1).read_to_end(&mut b)?;
         if b.len() as u64 > max {
             return Err(too_large());
         }
@@ -206,8 +251,13 @@ impl Storage for Folder {
         })();
         if written.is_err() {
             let _ = fs::remove_file(&temp);
+            return written;
         }
-        written
+        // The new name is on the disk only when the folder is. Not every file system can do that, and the file is whole.
+        #[cfg(unix)]
+        let _ = fs::File::open(&self.dir).and_then(|d| d.sync_all());
+        let _ = self.sweep();
+        Ok(())
     }
 
     fn remove(&self, name: &str) -> io::Result<()> {
@@ -241,6 +291,8 @@ mod tests {
             fs::write(&secret, b"private").expect("file");
             std::os::unix::fs::symlink(&secret, dir.path().join("link.mxsync")).expect("link");
             assert!(f.read("link.mxsync", 100).is_err());
+            // Also when it takes the place of a file after the look at it.
+            assert!(open_file(&dir.path().join("link.mxsync")).is_err());
         }
         let list = f.list().expect("list");
         let mut names: Vec<_> = list.iter().map(|o| (o.name.as_str(), o.ready)).collect();
@@ -282,6 +334,33 @@ mod tests {
         assert!(!dir.path().join("not mounted").exists(), "never made here");
         let e = gone.list().expect_err("missing").kind();
         assert_eq!(e, io::ErrorKind::NotFound);
+    }
+
+    #[test]
+    fn what_a_crash_left_behind_goes_after_a_day() {
+        let dir = tempfile::tempdir().expect("dir");
+        let f = Folder::new(dir.path());
+        let day = std::time::Duration::from_secs(90_000);
+        for (name, old) in [
+            (".0123456789abcdef.tmp", true),
+            (".fedcba9876543210.tmp", false),
+            (".somebody-else.tmp", true),
+        ] {
+            let file = fs::File::create(dir.path().join(name)).expect("file");
+            if old {
+                let then = std::time::SystemTime::now() - day;
+                file.set_modified(then).expect("time");
+            }
+        }
+        f.replace("a.mxsync", b"new").expect("write");
+        let mut left: Vec<_> = (fs::read_dir(dir.path()).expect("dir").flatten())
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .collect();
+        left.sort_unstable();
+        assert_eq!(
+            left,
+            [".fedcba9876543210.tmp", ".somebody-else.tmp", "a.mxsync"]
+        );
     }
 
     #[test]

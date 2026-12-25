@@ -20,6 +20,10 @@ sha2 = "0.10"
 unicode-normalization = "0.1.25"
 zeroize = { version = "1.9", features = ["alloc"] }
 
+[target.'cfg(unix)'.dependencies]
+# O_NOFOLLOW, whose value differs between systems. Already in the tree (crates/files, crates/update).
+rustix = { version = "1", default-features = false, features = ["fs", "std"] }
+
 [dev-dependencies]
 # Cheap key derivation in tests.
 myxterm-vault-format = { path = "../vault-format", features = ["insecure-test-hooks"] }

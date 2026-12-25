@@ -4696,6 +4696,7 @@ dependencies = [
  "myxterm-sessions",
  "myxterm-snippets",
  "myxterm-vault-format",
+ "rustix",
  "serde",
  "serde_json",
  "sha2 0.10.9",
