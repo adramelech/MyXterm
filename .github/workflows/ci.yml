@@ -71,6 +71,8 @@ jobs:
       - name: App with the AI-agents feature (MCP-001; off in release builds until its UI and prototypes land)
         run: cargo clippy -p myxterm-desktop --features agents --locked -- -D warnings
       - name: Tests
+        env:
+          MYXTERM_NEEDS_SSHD: "1" # XFER-106: the folder copies over a real sshd are never skipped here
         run: cargo nextest run --workspace --locked --no-fail-fast
       - name: SSH flow-control release gate at full volume (F-COR-1, 128 MiB, 5 s pause)
         env:

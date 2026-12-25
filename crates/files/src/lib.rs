@@ -1005,6 +1005,8 @@ struct Control {
     checksum: AtomicBool,
     /// Downloaded files keep the server's modification time (off: the time of the download). On by default.
     keep_dates: AtomicBool,
+    /// Many small files of a folder may go as one stream ([`batch`]).
+    tar: AtomicBool,
     /// [`ConflictPolicy`] as `u8`.
     policy: std::sync::atomic::AtomicU8,
     /// [`STALL_TIMEOUT`] in milliseconds (tests shorten it).
@@ -1028,6 +1030,10 @@ struct Control {
     /// Tests: moves of batches so far.
     #[cfg(test)]
     placed: AtomicU64,
+    /// Tests: runs before a folder is made on the server.
+    #[cfg(test)]
+    #[allow(clippy::type_complexity)]
+    before_mkdir: std::sync::OnceLock<Box<dyn Fn(&str) + Send + Sync>>,
 }
 
 struct Turn<'a>(
@@ -1055,6 +1061,7 @@ impl Default for Control {
             now: AtomicU64::new(0),
             checksum: AtomicBool::new(true),
             keep_dates: AtomicBool::new(true),
+            tar: AtomicBool::new(true),
             policy: std::sync::atomic::AtomicU8::new(ConflictPolicy::Ask.to_u8()),
             stall_ms: AtomicU64::new(STALL_TIMEOUT.as_millis() as u64),
             retry_ms: AtomicU64::new(5000),
@@ -1067,6 +1074,8 @@ impl Default for Control {
             flushes: batch::FlushLog::default(),
             #[cfg(test)]
             placed: AtomicU64::new(0),
+            #[cfg(test)]
+            before_mkdir: std::sync::OnceLock::new(),
         }
     }
 }
@@ -1482,6 +1491,18 @@ struct Fail {
     restore: bool,
     /// The answer to this many-th move of a batch is lost (counted from 1; 0: none).
     lost: u64,
+    /// The folder is cancelled while this many-th move of a batch is under way (counted from 1; 0: none).
+    cancel: u64,
+    /// As a client without file modes (Windows).
+    no_modes: bool,
+    /// Files are named here as on Windows.
+    windows_names: bool,
+}
+
+#[cfg(test)]
+thread_local! {
+    /// [`Fail::windows_names`], on the engine's own thread.
+    static WINDOWS_NAMES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 impl Default for Options {
@@ -1693,6 +1714,8 @@ impl Files {
         std::thread::Builder::new()
             .name(format!("files {label}"))
             .spawn(move || {
+                #[cfg(test)]
+                WINDOWS_NAMES.set(options.fail.windows_names);
                 let rt = match tokio::runtime::Builder::new_current_thread()
                     .enable_all()
                     .build()
@@ -2058,6 +2081,16 @@ impl Files {
     /// (issue #434). Applies to files that finish after the call.
     pub fn set_keep_dates(&self, on: bool) {
         self.control.keep_dates.store(on, Ordering::Relaxed);
+    }
+
+    /// Whether many small files of a folder may go as one `tar` stream (on unless this is called; XFER-106). Off: no
+    /// command but the checksums' runs on the server. Applies to what hasn't started yet.
+    pub fn set_one_stream(&self, on: bool) {
+        self.control.tar.store(on, Ordering::Relaxed);
+    }
+
+    pub fn one_stream(&self) -> bool {
+        self.control.tar.load(Ordering::Relaxed)
     }
 
     /// Where downloads cut off by the connection leave what they received, for the next try to go on from. Without it
@@ -3798,6 +3831,10 @@ pub fn local_name(remote_name: &str) -> Option<String> {
     {
         return None;
     }
+    #[cfg(test)]
+    if WINDOWS_NAMES.get() {
+        return windows_safe_name(remote_name);
+    }
     if !cfg!(windows) {
         return Some(remote_name.to_string());
     }
@@ -4202,6 +4239,12 @@ fn random_hex<const N: usize>() -> String {
 /// `.name.myxterm-<random>.part`: hidden, per transfer, never shared with another transfer (B1).
 fn part_name(name: &str) -> String {
     format!(".{name}.myxterm-{}{PART_SUFFIX}", random_tag())
+}
+
+/// Whether `name` is that of a temporary folder an upload of many small files works in ([`batch`]). It stays behind
+/// only when the connection was lost.
+pub fn is_staging_name(name: &str) -> bool {
+    name.starts_with(".tar.myxterm-") && name.ends_with(PART_SUFFIX) && is_temp_name(name)
 }
 
 /// Whether `name` looks like a MyXterm temporary (`.x.myxterm-<hex>.part`) or set-aside (`.x.myxterm-<hex>.old`)

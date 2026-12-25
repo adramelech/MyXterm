@@ -236,6 +236,40 @@ mod tests {
         assert_eq!(head(&[0; BLOCK]), Ok(None));
     }
 
+    /// busybox 1.38 (Alpine): `tar -cf - -T -` of three files, one with a long name, a hard link, a link and a folder.
+    #[test]
+    fn an_archive_of_busybox_is_read() {
+        let a = include_bytes!("../tests/fixtures/busybox.tar");
+        let long = format!("./{:0150}", 0);
+        let (mut at, mut got, mut name) = (0, Vec::new(), None);
+        while let Some(h) = head(a[at..at + BLOCK].try_into().expect("a block")).expect("good") {
+            let data = &a[at + BLOCK..][..h.size as usize];
+            at += BLOCK + padded(h.size).expect("small") as usize;
+            if h.kind == Kind::LongName {
+                let end = data.iter().position(|b| *b == 0).unwrap_or(data.len());
+                name = Some(data[..end].to_vec());
+                continue;
+            }
+            let n = String::from_utf8(name.take().unwrap_or(h.name)).expect("text");
+            got.push((h.kind, n, String::from_utf8_lossy(data).into_owned()));
+        }
+        let file = |n: &str, d: &str| (Kind::File, n.to_string(), d.to_string());
+        let other = |k, n: &str| (k, n.to_string(), String::new());
+        assert_eq!(
+            got,
+            [
+                file("./a", "one"),
+                file("./b c", "two"),
+                file(&long, "three"),
+                other(Kind::HardLink, "./z"),
+                other(Kind::NoData, "./l"),
+                other(Kind::NoData, "./d/"),
+                file("./d/e", "four"),
+            ]
+        );
+        assert!(a[at..].iter().all(|b| *b == 0));
+    }
+
     #[test]
     fn a_wrong_header_ends_the_archive() {
         let posix = b"ustar\x0000";
