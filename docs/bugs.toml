@@ -6161,3 +6161,23 @@ status = "fixed"
 # marks the view as changed in that phase and starts no frame.
 # Fix: the request is deferred until the frame is done (commander.rs, files_panel.rs).
 notes = "Test: ftp_ui_tests an_untrusted_certificate_is_trusted_for_this_host_and_port_only changes the sidebar's width both ways. Files panel: the same line, without a test of its own."
+
+[[bug]]
+id = "BUG-247"
+title = "Shared folders in RDP tabs: no drive on a real Windows computer although the strip said \"Shares 1 folder\""
+source = "Hands-on test of the 0.1.6 candidate a7ff6b23 against Windows 10 1809 (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.6 development builds only"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root causes, each seen on the wire (names of channels and packet types) against the same server:
+# 1. Windows sends nothing on `rdpdr` to a client that didn't announce `rdpsnd`; ours announced it only in a session with
+#    sound. With a sound channel that does nothing the whole exchange follows and the drives are accepted.
+# 2. Windows reads a drive's name as UTF-8 up to the first zero byte. ironrdp-rdpdr writes UTF-16, as MS-RDPEFS 2.2.3.1 says,
+#    so "Reports" was the drive "R". xrdp couldn't show either.
+# 3. After Stop, requests already on their way got no answer: the program that copied to the folder hung there, and with it
+#    everything that touched \\tsclient, until the disconnect.
+# Fix: both channels or neither (main.rs with_devices, no_sound.rs: takes no sound, opens no device); names rewritten to UTF-8
+# (folders.rs readable_names); an error for every request after the withdrawal (folders.rs gone).
+notes = "Tests: rdp-engine folders::tests windows_shows_the_folders_with_and_without_sound (a fake server with Windows' order and rules, all four combinations of folders and sound), the_sound_channel_of_a_session_without_sound_takes_none, drive_names_are_rewritten_and_nothing_else, requests_that_cross_the_withdrawal_are_answered. Against Windows 10 1809 from macOS with the engine and the app's folder code, not through the app's window: 200 MB both ways with equal SHA-256, read-only refuses 11 kinds of change, links show nothing, Stop and disconnect during a copy, typing during a copy. Open: in 1 of 21 returns to a disconnected session the drives weren't reported as accepted within 20 s; no detail was recorded, 18 later returns were fine, cause unknown. Not verified: other Windows versions, xrdp after this change, Windows and Linux as this computer (junctions), a handover."

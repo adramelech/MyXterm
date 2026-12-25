@@ -3,8 +3,9 @@
 An RDP session can show folders of your computer as drives inside the remote desktop, to copy files both ways. Nothing is
 shared until you add a folder to a session.
 
-Not tried with a real remote computer yet: so far it is tested against a simulated server, on macOS. If something doesn't
-work, please open an issue and name the server (Windows version, xrdp, GNOME Remote Desktop).
+Tried with one real server so far: Windows 10 (1809), from macOS. Other Windows versions, xrdp, and Windows or Linux as your
+computer are not tested. If something doesn't work, please open an issue and name the server (Windows version, xrdp, GNOME
+Remote Desktop).
 
 ## Share a folder
 
@@ -52,6 +53,8 @@ On Windows the folders are under **This PC**, named like "Work on MYXTERM". On L
   **New folder** makes a folder that keeps its first name there, and programs that save by renaming fail.
 - Changes made here while a remote window shows the folder appear there after a refresh (F5).
 - Deleting there is final: there is no recycle bin.
+- If the connection or the sharing ends while the remote computer writes a file here, that file stays, incomplete. It can
+  already have its full size, because Windows sets the size first. The copy there ends with an error.
 - Files the remote computer writes here are marked as downloaded on macOS and Windows, so the system warns before a program
   among them starts. Linux has no such mark.
 
@@ -72,4 +75,11 @@ To share again, open the session in a new tab.
   without it. If a folder stops answering later, the remote computer gets an error after 30 seconds; the desktop goes on.
 - **Folders not accepted**: the remote computer doesn't take drives. Its administrator may have switched drive
   redirection off.
+- The strip says **Shares …** but there is no drive: the strip says what MyXterm offers. The remote computer may not have
+  taken it. Disconnect, open the session again, and tell us if it stays that way.
 - **Sharing stopped**: the remote computer sent something that can't be read. Reconnect to try again.
+
+## Sound
+
+Windows shows shared folders only to a program that also opens the sound channel. In a session without **Play sound from
+the remote computer** MyXterm opens it, takes no sound, and touches no sound output here.
