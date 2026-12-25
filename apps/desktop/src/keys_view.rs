@@ -1601,7 +1601,7 @@ impl KeysView {
                 .gap_3()
                 .child(div().flex_1().min_w_0().child(Self::section_title(
                     tr!(ctx = "keys section", "Known hosts"),
-                    tr!(safety, "Host keys MyXterm checks against, from {path}. A changed key is always refused when connecting; nothing here replaces a key.", path = path),
+                    tr!(safety, "Host keys MyXterm checks against, from {path}. A changed key is always refused when connecting. To accept a new key, use \u{201c}Replace key\u{2026}\u{201d} on that connection's card.", path = path),
                 )))
                 .child(
                     Workspace::button("kh-reload", "refresh", tr!(button, ctx = "keys section", "Reload"), false)

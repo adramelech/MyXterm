@@ -1287,7 +1287,7 @@ mod tests {
         // Stopped, and not allowed to start now: Start greyed with the reason (M12).
         f.forwards[0].stop = false;
         f.forwards[0].copy = None;
-        f.forwards[0].start = Some(Err("Allow it in Edit session > Forwards first"));
+        f.forwards[0].start = Some(Err("Allow it in Edit session > Advanced SSH first"));
         let d = forward_detail_rows(&f, k);
         let start = d
             .iter()

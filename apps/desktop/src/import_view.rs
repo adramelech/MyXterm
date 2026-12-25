@@ -240,7 +240,7 @@ pub(super) fn summary_lines(
             other = "{n} saved passwords in the file were not read: add them as credentials."
         )
     } else {
-        tr!("Passwords are never imported.").to_string()
+        tr!("No saved passwords were read.").to_string()
     });
     lines
 }
@@ -387,7 +387,7 @@ impl Workspace {
             } else if p.passwords > 0 {
                 tr!(
                     ctx = "import summary",
-                    "{summary} Passwords are never imported.",
+                    "{summary} Its saved passwords were not imported.",
                     summary = m
                 )
             } else {
@@ -489,7 +489,7 @@ impl Workspace {
                         other = "{n} saved password(s) were not imported: add them as credentials."
                     )
                 } else {
-                    tr!("Passwords are never imported.").to_string()
+                    tr!("No saved passwords were read.").to_string()
                 };
                 (
                     if tail.is_empty() {
@@ -681,7 +681,7 @@ mod tests {
             summary_lines(&plain, &one),
             [
                 "1 new session, at the top level.",
-                "Passwords are never imported.",
+                "No saved passwords were read.",
             ]
         );
     }

@@ -62,7 +62,7 @@ pub(crate) fn plan(
         p.notes.push((
             NoteLevel::Warn,
             tr!(
-                "This session's forwards weren't started: {e}. Fix them in Edit session > Forwards.",
+                "This session's forwards weren't started: {e}. Fix them in Edit session > Advanced SSH > Forwards.",
                 e = e
             ),
         ));
@@ -74,7 +74,7 @@ pub(crate) fn plan(
                 NoteLevel::Warn,
                 tr!(
                     safety,
-                    "Forward {label} would accept connections from the network. It stays off until you allow that on this computer in Edit session > Forwards (an imported or shared session never allows it by itself).",
+                    "Forward {label} would accept connections from the network. It stays off until you allow that on this computer in Edit session > Advanced SSH > Forwards (an imported or shared session never allows it by itself).",
                     label = f.label()
                 ),
             ));

@@ -155,7 +155,8 @@ pub(crate) struct FitInput<'a> {
     pub labels_on: bool,
 }
 
-/// Decides what the bar shows at `avail` px: drop the search text, then labels group by group from the right, then
+/// Decides what the bar shows at `avail` px: drop the labels group by group from the right, then the search text (the
+/// only words that say where every command is found), then
 /// fold the menu titles, then move buttons into "»" from the right. Never wraps or clips.
 pub(crate) fn fit(i: &FitInput) -> Fit {
     let n = i.label_w.len();
@@ -194,13 +195,13 @@ pub(crate) fn fit(i: &FitInput) -> Fit {
     if width(&f) <= i.avail {
         return f;
     }
-    f.search_text = false;
     for g in (0..GROUPS).rev() {
+        f.labels[g] = false;
         if width(&f) <= i.avail {
             return f;
         }
-        f.labels[g] = false;
     }
+    f.search_text = false;
     if width(&f) <= i.avail {
         return f;
     }
@@ -1066,7 +1067,7 @@ mod tests {
     }
 
     #[test]
-    fn narrowing_drops_search_text_then_labels_from_the_right_then_menus_then_buttons() {
+    fn narrowing_drops_labels_from_the_right_then_search_text_then_menus_then_buttons() {
         let mut last = run(4000.0, Some(300.0), true);
         let rank = |f: &Fit| {
             (
@@ -1083,6 +1084,10 @@ mod tests {
             for g in 1..GROUPS {
                 assert!(!f.labels[g] || f.labels[g - 1], "{w}: {f:?}");
             }
+            assert!(
+                f.search_text || f.labels == [false; GROUPS],
+                "{w}: the search text goes after the labels: {f:?}"
+            );
             if f.visible < BUTTONS.len() {
                 assert!(
                     f.menus_folded && !f.search_text && f.labels == [false; GROUPS],

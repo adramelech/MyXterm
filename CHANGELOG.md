@@ -40,6 +40,12 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - Settings > Security > **Always type the fingerprint** (off by default, a policy can lock it on): asks for the typed characters on every host.
 
 ### Changed
+- **Easier to find things** (first part of a usability review): the search box also finds commands by other words people
+  type ("password", "sftp", "broadcast", "fingerprint", "detach"…); typing the whole name of a session and Enter opens it
+  even when others have similar names (never on PROD); in a narrow window the search box keeps its text longer than the
+  buttons keep theirs. The session editor says that a password is asked for when you connect. Hints that named a menu
+  that doesn't exist, or said that passwords are never imported or that a changed host key can't be replaced, are
+  corrected. "Start XQuartz" is listed on macOS only, and the start page no longer shows an empty `~/.ssh/config` tile.
 - Tools > "SSH keys and known hosts": removing a line asks for typed characters only when the line is for a PROD host or has a wildcard or a negation. Other lines are removed with the button, still 5 seconds after the card opens and never with Enter.
 - When a session that uses the system's OpenSSH ends because the host's key changed, the bar says where to handle a confirmed change.
 - **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.

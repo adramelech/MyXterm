@@ -2243,7 +2243,7 @@ impl Workspace {
             return Ok(());
         }
         let Some(e) = session.and_then(|id| self.entry_by_id(id)) else {
-            return Err(tr!("Allow it in Edit session > Forwards first"));
+            return Err(tr!("Allow it in Edit session > Advanced SSH first"));
         };
         let saved = e.ssh.forwards.iter().find(|f| {
             f.bind == rule.bind
@@ -2257,7 +2257,7 @@ impl Workspace {
         });
         match saved {
             Some(f) if f.network && self.forward_consent.allows(&f.consent_key(&e.id)) => {}
-            _ => return Err(tr!("Allow it in Edit session > Forwards first")),
+            _ => return Err(tr!("Allow it in Edit session > Advanced SSH first")),
         }
         let prod = e
             .environment
@@ -8577,13 +8577,6 @@ impl Workspace {
                         )
                         .on_click(cx.listener(|ws, _, window, cx| ws.import_mobaxterm(window, cx))),
                     )
-                    .child(Self::action_tile(
-                        "first-sshcfg",
-                        "lock",
-                        "~/.ssh/config",
-                        tr!("No hosts found. They appear here automatically.").to_owned(),
-                        false,
-                    ))
                     .child(
                         Self::action_tile(
                             "first-new",
@@ -10956,7 +10949,9 @@ impl Workspace {
                             .py_1()
                             .text_size(px(size::CAPTION))
                             .text_color(c(color::TEXT_TERTIARY))
-                            .child(tr!("Passwords are never imported.")),
+                            .child(tr!(
+                                "Saved passwords: from MobaXterm only, with its master password."
+                            )),
                     );
             }
             MenuTarget::Folder(path) => {
@@ -11508,6 +11503,17 @@ impl Workspace {
             .unwrap_or(MAIN_STRIP)
     }
 
+    /// The id of the one session whose whole name is `query` (letter case aside); `None` when there are none or several.
+    fn only_session_named(&self, query: &str) -> Option<String> {
+        let q = query.trim().to_lowercase();
+        let saved = self.store.as_ref().map_or(&[][..], |s| s.entries());
+        let mut hits = (saved.iter())
+            .chain(self.imported.iter())
+            .filter(|e| !q.is_empty() && e.name.to_lowercase() == q);
+        let first = hits.next()?;
+        hits.next().is_none().then(|| first.id.clone())
+    }
+
     /// The row Enter acts on for `query` (`palette::preselect`): a lone saved host only when it is not PROD.
     fn palette_preselect(&self, query: &str, cx: &App) -> Option<usize> {
         let prod = |id: &str| {
@@ -11515,7 +11521,13 @@ impl Workspace {
                 env_style(e.environment.as_deref()).is_some_and(|(col, _)| col == color::PROD)
             })
         };
-        crate::palette::preselect(&self.palette_items(query, cx).0, query, &prod)
+        let named = self.only_session_named(query);
+        crate::palette::preselect(
+            &self.palette_items(query, cx).0,
+            query,
+            named.as_deref(),
+            &prod,
+        )
     }
 
     /// Ranked palette rows for `query` and the number that matched (see `palette::items`).

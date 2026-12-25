@@ -89,11 +89,6 @@ kind = "plain"
 src = "{reason}. Hosts already running finished; the rest were not started."
 files = ["apps/desktop/src/run_on_view.rs"]
 
-[msg.0144c37410235d58]
-kind = "plain"
-src = "Add named logins in Shell > Credentials. Secrets stay in the system store."
-files = ["apps/desktop/src/session_editor.rs"]
-
 [msg.014a748e4f9bbd23]
 kind = "plain"
 src = "FreeRDP: trust the certificate on first use"
@@ -240,6 +235,12 @@ kind = "plain"
 src = "BREAK length (ms)"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.030127e78ea35cb1]
+kind = "plain"
+ctx = "import summary"
+src = "{summary} Its saved passwords were not imported."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.0305ce776add6108]
 kind = "plain"
 src = "No snippet matches."
@@ -385,6 +386,12 @@ files = ["apps/desktop/src/password_change.rs"]
 kind = "plain"
 src = "Uploading from this computer"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.045b97e6a77f81e2]
+kind = "plain"
+ctx = "palette search words"
+src = "bigger font text size"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.046a4e005a6dc5f4]
 kind = "plain"
@@ -565,6 +572,12 @@ kind = "plain"
 src = "No snippets yet. Save a command you use often; a double-click then puts it into the terminal in front, without running it."
 files = ["apps/desktop/src/sidebar_snippets.rs"]
 
+[msg.0694f45664957424]
+kind = "plain"
+ctx = "palette search words"
+src = "add host server ssh rdp vnc serial"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.06a91ddeb9457ffa]
 kind = "safety"
 src = "{key} copies only outside PROD sessions:"
@@ -585,6 +598,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "{check} · moved"
 files = ["apps/desktop/src/file_conn.rs"]
+
+[msg.071c200c448cda3c]
+kind = "plain"
+ctx = "palette search words"
+src = "search text"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.0730e56be497f704]
 kind = "plain"
@@ -721,6 +740,12 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "TLS · trusted certificate"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.08effba6165be3d1]
+kind = "plain"
+ctx = "palette search words"
+src = "record session output to a file"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.0912f88ec54663eb]
 kind = "plain"
@@ -1944,11 +1969,6 @@ ctx = "network tools"
 src = "Stop"
 files = ["apps/desktop/src/nettools_view.rs"]
 
-[msg.1a445beb66fd73c7]
-kind = "plain"
-src = "Following the terminal folder, but this server doesn't show where the terminal is (Linux /proc or OSC 7 needed: see docs/user/OSC7.md). Click to stop"
-files = ["apps/desktop/src/files_panel.rs"]
-
 [msg.1a4b1d278b4fa1fc]
 kind = "plain"
 src = "The remote copied files. Choose a folder to save them; nothing is downloaded until you do. Existing files are never replaced."
@@ -2366,6 +2386,11 @@ kind = "plain"
 src = "A serial port can only be open in one tab."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.1e9cc85e3bd2ffd2]
+kind = "plain"
+src = "Allow it in Edit session > Advanced SSH first"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.1e9f4bb7c52fffa5]
 kind = "plain"
 src = "Not accepted yet: another command of this agent is still running. The card stays."
@@ -2611,6 +2636,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Move Tab Left"
 files = ["apps/desktop/src/main.rs"]
+
+[msg.2187efa13484bbaa]
+kind = "plain"
+ctx = "palette search words"
+src = "detach undock"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.218f55818f6eb151]
 kind = "plain"
@@ -3227,6 +3258,11 @@ kind = "plain"
 ctx = "settings section"
 src = "Files"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.297d2503f41a4519]
+kind = "safety"
+src = "Host keys MyXterm checks against, from {path}. A changed key is always refused when connecting. To accept a new key, use “Replace key…” on that connection's card."
+files = ["apps/desktop/src/keys_view.rs"]
 
 [msg.29af059806ec097d]
 kind = "plain"
@@ -4103,6 +4139,12 @@ kind = "safety"
 src = "The address hides its real host (user info or escaped characters). It goes to:"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.353014fecfb6e68a]
+kind = "plain"
+ctx = "palette search words"
+src = "restart connection lost"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.354379efb727e24a]
 kind = "plain"
 src = "Command bar labels"
@@ -4262,6 +4304,12 @@ kind = "plain"
 ctx = "remote desktop"
 src = "Disconnected."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.382157fef763c049]
+kind = "plain"
+ctx = "palette search words"
+src = "command palette find command"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.382a0daf93de0d95]
 kind = "plain"
@@ -4664,6 +4712,12 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "Passwords to import: {n}"
 files = ["apps/desktop/src/moba_passwords.rs"]
+
+[msg.3d59fd97a805070c]
+kind = "plain"
+ctx = "palette search words"
+src = "quick connect ssh telnet"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.3d5e972e5ce2c762]
 kind = "plain"
@@ -5251,6 +5305,12 @@ ctx = "tab title"
 src = "SSH keys"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.446e16129d304472]
+kind = "plain"
+ctx = "palette search words"
+src = "sftp scp ftp upload download transfer browser"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.448130abe46ebdcc]
 kind = "plain"
 ctx = "session icon"
@@ -5604,6 +5664,12 @@ kind = "plain"
 src = "“{name}” didn't reach the remote: it changed or couldn't be read on this computer after it was copied. Copy it again."
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.485c715b1094a73e]
+kind = "plain"
+ctx = "palette search words"
+src = "fingerprint host key private key ssh-agent"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.485d71f0b11fe9cb]
 kind = "plain"
 src = "Opens in the system VNC app until Settings > Remote desktop > VNC client is set to Built-in."
@@ -5740,6 +5806,12 @@ kind = "plain"
 src = "new password or passphrase"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.4a02d00f0b00665e]
+kind = "plain"
+ctx = "palette search words"
+src = "broadcast type in all terminals multi-exec"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.4a15925213f1b1ad]
 kind = "plain"
 ctx = "tab title"
@@ -5865,6 +5937,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "MyXterm's own path can't be written into a configuration."
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.4be3b0a0c9b2620e]
+kind = "plain"
+src = "Saved passwords: from MobaXterm only, with its master password."
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.4be89baa095ce5e6]
 kind = "plain"
@@ -6130,6 +6207,12 @@ files = ["apps/desktop/src/preview_view.rs"]
 kind = "plain"
 src = "This proxy credential no longer exists. Pick another."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.4fec1e1d5745aa7e]
+kind = "plain"
+ctx = "palette search words"
+src = "ping port scan traceroute dns"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.4fff9e7ebb8a88de]
 kind = "plain"
@@ -7081,12 +7164,6 @@ ctx = "label list"
 src = "Import…"
 files = ["apps/desktop/src/env_labels_page.rs"]
 
-[msg.5c4de6de672f41f6]
-kind = "plain"
-ctx = "import summary"
-src = "{summary} Passwords are never imported."
-files = ["apps/desktop/src/import_view.rs"]
-
 [msg.5c570a314684289f]
 kind = "plain"
 src = "user@bastion:22, user@inner   (in order)"
@@ -7145,11 +7222,6 @@ kind = "plain"
 ctx = "command bar button"
 src = "Tunnels"
 files = ["apps/desktop/src/command_bar.rs"]
-
-[msg.5d956983a8607604]
-kind = "safety"
-src = "Host keys MyXterm checks against, from {path}. A changed key is always refused when connecting; nothing here replaces a key."
-files = ["apps/desktop/src/keys_view.rs"]
 
 [msg.5d994ebd5855808e]
 kind = "plain"
@@ -7480,6 +7552,12 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "ends with a newline"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.6233a4ccd58cc3e8]
+kind = "plain"
+ctx = "palette search words"
+src = "macro snippets history cpu memory"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.624551fc2d98c158]
 kind = "plain"
@@ -7965,11 +8043,6 @@ kind = "plain"
 src = "hmac-sha1 MACs"
 files = ["apps/desktop/src/session_editor.rs"]
 
-[msg.67ba360770b67b34]
-kind = "plain"
-src = "Remote screen, opened in the system VNC viewer."
-files = ["apps/desktop/src/session_editor.rs"]
-
 [msg.67c54d6b4de908b4]
 kind = "plain"
 ctx = "forward copied"
@@ -8059,11 +8132,6 @@ kind = "plain"
 src_one = "Saved {n} line from {label} to {place}."
 src_other = "Saved {n} lines from {label} to {place}."
 files = ["apps/desktop/src/terminal_view.rs"]
-
-[msg.693d8ecab7c830b3]
-kind = "plain"
-src = "Passwords are never imported."
-files = ["apps/desktop/src/import_view.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.6976a19fc23c7ce7]
 kind = "button"
@@ -8817,6 +8885,11 @@ kind = "button"
 ctx = "tunnel form"
 src = "Cancel"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.74354f13e441dfd0]
+kind = "plain"
+src = "Following the terminal folder, but this server doesn't say which folder the terminal is in. Click to stop"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.74378caafdee3685]
 kind = "plain"
@@ -9948,6 +10021,11 @@ kind = "plain"
 src = "More commands"
 files = ["apps/desktop/src/command_bar.rs"]
 
+[msg.8281210a33d8cffa]
+kind = "plain"
+src = "No saved passwords were read."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.8288956f2dab6f82]
 kind = "plain"
 src = "Type the user name."
@@ -10236,6 +10314,12 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "Empty: the colour scheme's. Made lighter or darker where it couldn't be seen; not used in high contrast."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.8688e35d8ea95186]
+kind = "plain"
+ctx = "palette search words"
+src = "broadcast batch script many servers"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.868dab32cbb5e445]
 kind = "plain"
@@ -10734,11 +10818,6 @@ kind = "plain"
 ctx = "port state"
 src = "error"
 files = ["apps/desktop/src/nettools_view.rs"]
-
-[msg.8e3ed8a2071698d3]
-kind = "plain"
-src = "Go to terminal folder (this server doesn't show where the terminal is: see docs/user/OSC7.md)"
-files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.8e52a1ad97311b68]
 kind = "safety"
@@ -12716,6 +12795,12 @@ ctx = "session icon"
 src = "Hypervisor or VM host"
 files = ["apps/desktop/src/session_icons.rs"]
 
+[msg.a79527a170fb30ef]
+kind = "plain"
+ctx = "palette search words"
+src = "side by side vertical columns"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.a7990a131dfe3d59]
 kind = "plain"
 ctx = "drag out"
@@ -12762,6 +12847,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "No home folder to expand ~ in the log folder."
 files = ["apps/desktop/src/app_settings.rs"]
+
+[msg.a82298e190daf231]
+kind = "plain"
+ctx = "palette search words"
+src = "macro saved command"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.a82785afc83c8a0e]
 kind = "plain"
@@ -13057,6 +13148,12 @@ files = ["apps/desktop/src/open_split.rs"]
 kind = "plain"
 src = "uses a jump host: not in the VNC tab on Windows yet"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.ad6191bfb4081726]
+kind = "plain"
+ctx = "palette search words"
+src = "horizontal rows"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.ad6c6cf9ece49d80]
 kind = "plain"
@@ -13912,10 +14009,11 @@ ctx = "address then stage"
 src = "{address} {stage}"
 files = ["apps/desktop/src/vnc_view.rs"]
 
-[msg.b7e6952119552007]
+[msg.b80ca2608f8354bf]
 kind = "plain"
-src = "This session's forwards weren't started: {e}. Fix them in Edit session > Forwards."
-files = ["apps/desktop/src/session_forwards.rs"]
+ctx = "palette search words"
+src = "password login secret vault"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.b81857491f675ee9]
 kind = "plain"
@@ -14004,6 +14102,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "As in Settings"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.b91b5ee1e9f4d90a]
+kind = "plain"
+ctx = "palette search words"
+src = "clone second session same host"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.b91bc11a3cbb7f1b]
 kind = "plain"
@@ -14783,11 +14887,6 @@ kind = "plain"
 src = "Kept copies are listed in Files at the next start (Show in folder / Discard); they can't be uploaded from there."
 files = ["apps/desktop/src/edit_guard.rs"]
 
-[msg.c2a77dd62d3e9ccc]
-kind = "plain"
-src = "Allow it in Edit session > Forwards first"
-files = ["apps/desktop/src/workspace.rs"]
-
 [msg.c2c03e6454773d3e]
 kind = "button"
 src = "Create it again"
@@ -15121,6 +15220,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "The process in this pane has exited."
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.c7053d8aaaae9ab8]
+kind = "plain"
+ctx = "palette search words"
+src = "cpu memory disk load top"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.c73035986adef590]
 kind = "safety"
@@ -15721,6 +15826,11 @@ ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the computer slept. Press R."
 files = ["apps/desktop/src/auto_reconnect.rs"]
 
+[msg.cea5df07e566ccec]
+kind = "safety"
+src = "Forward {label} would accept connections from the network. It stays off until you allow that on this computer in Edit session > Advanced SSH > Forwards (an imported or shared session never allows it by itself)."
+files = ["apps/desktop/src/session_forwards.rs"]
+
 [msg.ceed8731521157ab]
 kind = "plain"
 ctx = "setting search words"
@@ -15880,6 +15990,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "no home directory"
 files = ["apps/desktop/src/credentials_view.rs", "apps/desktop/src/tunnels_view.rs"]
+
+[msg.d0d9c96237b9a9c8]
+kind = "plain"
+src = "Remote screen, in a MyXterm tab or the system VNC viewer."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.d0df1210aa712e6a]
 kind = "plain"
@@ -16446,11 +16561,6 @@ files = ["apps/desktop/src/auto_reconnect.rs"]
 kind = "plain"
 src = "Add a client for:"
 files = ["apps/desktop/src/agents_page.rs"]
-
-[msg.d7a9f962e58a1e20]
-kind = "safety"
-src = "Forward {label} would accept connections from the network. It stays off until you allow that on this computer in Edit session > Forwards (an imported or shared session never allows it by itself)."
-files = ["apps/desktop/src/session_forwards.rs"]
 
 [msg.d7ac539dc60cca0d]
 kind = "plain"
@@ -17591,6 +17701,11 @@ kind = "plain"
 src = "couldn't make a private folder for the copy: {e}"
 files = ["apps/desktop/src/edit_copy.rs"]
 
+[msg.e5a2d04e3aae2b8c]
+kind = "plain"
+src = "No key? Leave this as it is: the password is asked for when you connect, and MyXterm can remember it. Named logins are in Tools > Credentials."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.e5a6e7fa132eca48]
 kind = "button"
 src = "Save open tabs…"
@@ -17744,11 +17859,6 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "Empty: Notepad"
 files = ["apps/desktop/src/edit_guard.rs"]
-
-[msg.e76a4a3a646eb36d]
-kind = "plain"
-src = "No hosts found. They appear here automatically."
-files = ["apps/desktop/src/workspace.rs"]
 
 [msg.e76d1f82952f88b1]
 kind = "plain"
@@ -18294,6 +18404,12 @@ ctx = "agents page"
 src = "AI agents"
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.ed0138aa076a1857]
+kind = "plain"
+ctx = "palette search words"
+src = "preferences options font colour right-click"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.ed3cb8b3aa9cbd46]
 kind = "plain"
 src = "only the built-in SSH engine reconnects by itself"
@@ -18443,6 +18559,11 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src = "Check for updates"
 files = ["apps/desktop/src/palette.rs", "apps/desktop/src/settings_page.rs", "apps/desktop/src/update_view.rs"]
+
+[msg.ef5f0294d61df8bb]
+kind = "plain"
+src = "This session's forwards weren't started: {e}. Fix them in Edit session > Advanced SSH > Forwards."
+files = ["apps/desktop/src/session_forwards.rs"]
 
 [msg.efaced0d17de4afb]
 kind = "plain"
@@ -19101,6 +19222,11 @@ kind = "plain"
 src = "Shows which program will run, then fetches the secret once. The value is never shown."
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.f81ae22b8dab4580]
+kind = "plain"
+src = "Go to terminal folder (this server doesn't say which folder the terminal is in)"
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.f8483c263b6e16f3]
 kind = "plain"
 src = "Couldn't reconnect: {e}"
@@ -19396,6 +19522,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.fb87d43abac3c428]
 kind = "plain"
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
+files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.fbb50a503203a26b]
+kind = "plain"
+src = "No key? Leave this as it is: the password is asked for when you connect. Named logins are in Tools > Credentials."
 files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.fbb67c6dc75f29ec]

@@ -98,11 +98,6 @@ src = "{reason}. Hosts already running finished; the rest were not started."
 tgt = "{reason}。已在运行的主机已执行完毕，其余主机未启动。"
 draft = "machine"
 
-[msg.0144c37410235d58]
-src = "Add named logins in Shell > Credentials. Secrets stay in the system store."
-tgt = "请在 Shell > 凭据 中添加命名登录。机密保存在系统存储中。"
-draft = "machine"
-
 [msg.014a748e4f9bbd23]
 src = "FreeRDP: trust the certificate on first use"
 tgt = "FreeRDP：首次使用时信任证书"
@@ -249,6 +244,12 @@ src = "BREAK length (ms)"
 tgt = "BREAK 时长（毫秒）"
 draft = "machine"
 
+[msg.030127e78ea35cb1]
+ctx = "import summary"
+src = "{summary} Its saved passwords were not imported."
+tgt = "{summary} 其中保存的密码未导入。"
+draft = "machine"
+
 [msg.0305ce776add6108]
 src = "No snippet matches."
 tgt = "没有匹配的命令片段。"
@@ -393,6 +394,12 @@ draft = "machine"
 [msg.0458c43916ac8099]
 src = "Uploading from this computer"
 tgt = "从此计算机上传"
+draft = "machine"
+
+[msg.045b97e6a77f81e2]
+ctx = "palette search words"
+src = "bigger font text size"
+tgt = "放大 字体 文字大小"
 draft = "machine"
 
 [msg.046a4e005a6dc5f4]
@@ -574,6 +581,12 @@ src = "No snippets yet. Save a command you use often; a double-click then puts i
 tgt = "还没有命令片段。保存一条常用命令；之后双击即可将其放入前台终端，但不会运行。"
 draft = "machine"
 
+[msg.0694f45664957424]
+ctx = "palette search words"
+src = "add host server ssh rdp vnc serial"
+tgt = "添加 主机 服务器 ssh rdp vnc 串口"
+draft = "machine"
+
 [msg.06a91ddeb9457ffa]
 src = "{key} copies only outside PROD sessions:"
 tgt = "{key} 仅在非 PROD 会话中复制："
@@ -593,6 +606,12 @@ draft = "machine"
 [msg.07139c97abaac073]
 src = "{check} · moved"
 tgt = "{check} · 已移动"
+draft = "machine"
+
+[msg.071c200c448cda3c]
+ctx = "palette search words"
+src = "search text"
+tgt = "搜索 文本"
 draft = "machine"
 
 [msg.0730e56be497f704]
@@ -729,6 +748,12 @@ draft = "machine"
 [msg.08dd3a1f428d60ad]
 src = "TLS · trusted certificate"
 tgt = "TLS · 受信任的证书"
+draft = "machine"
+
+[msg.08effba6165be3d1]
+ctx = "palette search words"
+src = "record session output to a file"
+tgt = "记录 日志 会话输出 文件"
 draft = "machine"
 
 [msg.0912f88ec54663eb]
@@ -1953,11 +1978,6 @@ src = "Stop"
 tgt = "停止"
 draft = "machine"
 
-[msg.1a445beb66fd73c7]
-src = "Following the terminal folder, but this server doesn't show where the terminal is (Linux /proc or OSC 7 needed: see docs/user/OSC7.md). Click to stop"
-tgt = "正在跟随终端所在文件夹，但此服务器未显示终端位置（需要 Linux /proc 或 OSC 7：见 docs/user/OSC7.md）。点击停止"
-draft = "machine"
-
 [msg.1a4b1d278b4fa1fc]
 src = "The remote copied files. Choose a folder to save them; nothing is downloaded until you do. Existing files are never replaced."
 tgt = "远程复制了文件。请选择保存文件夹；在此之前不会下载任何内容。已有文件绝不会被替换。"
@@ -2375,6 +2395,11 @@ src = "A serial port can only be open in one tab."
 tgt = "一个串口只能在一个标签页中打开。"
 draft = "machine"
 
+[msg.1e9cc85e3bd2ffd2]
+src = "Allow it in Edit session > Advanced SSH first"
+tgt = "请先在“编辑会话 > 高级 SSH”中允许"
+draft = "machine"
+
 [msg.1e9f4bb7c52fffa5]
 src = "Not accepted yet: another command of this agent is still running. The card stays."
 tgt = "暂未接受：此代理的另一条命令仍在运行。卡片保留。"
@@ -2619,6 +2644,12 @@ draft = "machine"
 [msg.2183fe44831e3194]
 src = "Move Tab Left"
 tgt = "标签页左移"
+draft = "machine"
+
+[msg.2187efa13484bbaa]
+ctx = "palette search words"
+src = "detach undock"
+tgt = "分离 脱离"
 draft = "machine"
 
 [msg.218f55818f6eb151]
@@ -3234,6 +3265,11 @@ draft = "machine"
 ctx = "settings section"
 src = "Files"
 tgt = "文件"
+draft = "machine"
+
+[msg.297d2503f41a4519]
+src = "Host keys MyXterm checks against, from {path}. A changed key is always refused when connecting. To accept a new key, use “Replace key…” on that connection's card."
+tgt = "MyXterm 用于校验的主机密钥，来自 {path}。连接时，已更改的密钥一律会被拒绝。要接受新密钥，请在该连接的卡片上使用“替换密钥…”。"
 draft = "machine"
 
 [msg.29af059806ec097d]
@@ -4110,6 +4146,12 @@ src = "The address hides its real host (user info or escaped characters). It goe
 tgt = "该地址隐藏了真实主机（用户信息或转义字符）。实际将前往："
 draft = "machine"
 
+[msg.353014fecfb6e68a]
+ctx = "palette search words"
+src = "restart connection lost"
+tgt = "重连 连接断开"
+draft = "machine"
+
 [msg.354379efb727e24a]
 src = "Command bar labels"
 tgt = "命令栏标签"
@@ -4268,6 +4310,12 @@ draft = "machine"
 ctx = "remote desktop"
 src = "Disconnected."
 tgt = "已断开连接。"
+draft = "machine"
+
+[msg.382157fef763c049]
+ctx = "palette search words"
+src = "command palette find command"
+tgt = "命令面板 查找命令"
 draft = "machine"
 
 [msg.382a0daf93de0d95]
@@ -4670,6 +4718,12 @@ draft = "machine"
 [msg.3d531b631ecab5bb]
 src = "Passwords to import: {n}"
 tgt = "要导入的密码：{n}"
+draft = "machine"
+
+[msg.3d59fd97a805070c]
+ctx = "palette search words"
+src = "quick connect ssh telnet"
+tgt = "快速连接 ssh telnet"
 draft = "machine"
 
 [msg.3d5e972e5ce2c762]
@@ -5258,6 +5312,12 @@ src = "SSH keys"
 tgt = "SSH 密钥"
 draft = "machine"
 
+[msg.446e16129d304472]
+ctx = "palette search words"
+src = "sftp scp ftp upload download transfer browser"
+tgt = "sftp scp ftp 上传 下载 传输"
+draft = "machine"
+
 [msg.448130abe46ebdcc]
 ctx = "session icon"
 src = "Switch"
@@ -5611,6 +5671,12 @@ src = "“{name}” didn't reach the remote: it changed or couldn't be read on t
 tgt = "“{name}”未到达远程：复制后它发生了变化，或在这台计算机上无法读取。请重新复制。"
 draft = "machine"
 
+[msg.485c715b1094a73e]
+ctx = "palette search words"
+src = "fingerprint host key private key ssh-agent"
+tgt = "指纹 主机密钥 私钥 ssh-agent"
+draft = "machine"
+
 [msg.485d71f0b11fe9cb]
 src = "Opens in the system VNC app until Settings > Remote desktop > VNC client is set to Built-in."
 tgt = "在“设置 > 远程桌面 > VNC 客户端”设为“内置”之前，在系统 VNC 应用中打开。"
@@ -5747,6 +5813,12 @@ src = "new password or passphrase"
 tgt = "新密码或密码短语"
 draft = "machine"
 
+[msg.4a02d00f0b00665e]
+ctx = "palette search words"
+src = "broadcast type in all terminals multi-exec"
+tgt = "广播 同时输入 所有终端"
+draft = "machine"
+
 [msg.4a15925213f1b1ad]
 ctx = "tab title"
 src = "Tunnels"
@@ -5871,6 +5943,11 @@ draft = "machine"
 [msg.4bb67e3b151ccafa]
 src = "MyXterm's own path can't be written into a configuration."
 tgt = "无法将 MyXterm 自身的路径写入配置。"
+draft = "machine"
+
+[msg.4be3b0a0c9b2620e]
+src = "Saved passwords: from MobaXterm only, with its master password."
+tgt = "已保存的密码：仅限 MobaXterm，需要其主密码。"
 draft = "machine"
 
 [msg.4be89baa095ce5e6]
@@ -6136,6 +6213,12 @@ draft = "machine"
 [msg.4fd317e289c107b0]
 src = "This proxy credential no longer exists. Pick another."
 tgt = "此代理凭据已不存在。请另选一个。"
+draft = "machine"
+
+[msg.4fec1e1d5745aa7e]
+ctx = "palette search words"
+src = "ping port scan traceroute dns"
+tgt = "ping 端口扫描 路由跟踪 dns"
 draft = "machine"
 
 [msg.4fff9e7ebb8a88de]
@@ -7088,12 +7171,6 @@ src = "Import…"
 tgt = "导入…"
 draft = "machine"
 
-[msg.5c4de6de672f41f6]
-ctx = "import summary"
-src = "{summary} Passwords are never imported."
-tgt = "{summary}绝不导入密码。"
-draft = "machine"
-
 [msg.5c570a314684289f]
 src = "user@bastion:22, user@inner   (in order)"
 tgt = "user@bastion:22, user@inner（按顺序）"
@@ -7151,11 +7228,6 @@ draft = "machine"
 ctx = "command bar button"
 src = "Tunnels"
 tgt = "隧道"
-draft = "machine"
-
-[msg.5d956983a8607604]
-src = "Host keys MyXterm checks against, from {path}. A changed key is always refused when connecting; nothing here replaces a key."
-tgt = "MyXterm 用于校验的主机密钥，来自 {path}。连接时，已更改的密钥一律会被拒绝；此处的任何操作都不会替换密钥。"
 draft = "machine"
 
 [msg.5d994ebd5855808e]
@@ -7485,6 +7557,12 @@ draft = "machine"
 [msg.622ef3c494092e7a]
 src = "ends with a newline"
 tgt = "以换行符结尾"
+draft = "machine"
+
+[msg.6233a4ccd58cc3e8]
+ctx = "palette search words"
+src = "macro snippets history cpu memory"
+tgt = "宏 命令片段 历史 cpu 内存"
 draft = "machine"
 
 [msg.624551fc2d98c158]
@@ -7971,11 +8049,6 @@ src = "hmac-sha1 MACs"
 tgt = "hmac-sha1 MAC"
 draft = "machine"
 
-[msg.67ba360770b67b34]
-src = "Remote screen, opened in the system VNC viewer."
-tgt = "远程屏幕，已在系统 VNC 查看器中打开。"
-draft = "machine"
-
 [msg.67c54d6b4de908b4]
 ctx = "forward copied"
 src = "Copied {address}"
@@ -8064,11 +8137,6 @@ draft = "machine"
 src_one = "Saved {n} line from {label} to {place}."
 src_other = "Saved {n} lines from {label} to {place}."
 tgt_other = "已将来自 {label} 的 {n} 行保存到 {place}。"
-draft = "machine"
-
-[msg.693d8ecab7c830b3]
-src = "Passwords are never imported."
-tgt = "绝不导入密码。"
 draft = "machine"
 
 [msg.6976a19fc23c7ce7]
@@ -8821,6 +8889,11 @@ draft = "machine"
 ctx = "tunnel form"
 src = "Cancel"
 tgt = "取消"
+draft = "machine"
+
+[msg.74354f13e441dfd0]
+src = "Following the terminal folder, but this server doesn't say which folder the terminal is in. Click to stop"
+tgt = "正在跟随终端所在文件夹，但此服务器未告知终端在哪个文件夹。点击停止"
 draft = "machine"
 
 [msg.74378caafdee3685]
@@ -9952,6 +10025,11 @@ src = "More commands"
 tgt = "更多命令"
 draft = "machine"
 
+[msg.8281210a33d8cffa]
+src = "No saved passwords were read."
+tgt = "未读取任何已保存的密码。"
+draft = "machine"
+
 [msg.8288956f2dab6f82]
 src = "Type the user name."
 tgt = "请输入用户名。"
@@ -10238,6 +10316,12 @@ draft = "machine"
 [msg.867e8f2512d22c88]
 src = "Empty: the colour scheme's. Made lighter or darker where it couldn't be seen; not used in high contrast."
 tgt = "留空：使用配色方案的颜色。看不清时会自动变亮或变暗；高对比度模式下不使用。"
+draft = "machine"
+
+[msg.8688e35d8ea95186]
+ctx = "palette search words"
+src = "broadcast batch script many servers"
+tgt = "批量 脚本 多台服务器"
 draft = "machine"
 
 [msg.868dab32cbb5e445]
@@ -10735,11 +10819,6 @@ draft = "machine"
 ctx = "port state"
 src = "error"
 tgt = "错误"
-draft = "machine"
-
-[msg.8e3ed8a2071698d3]
-src = "Go to terminal folder (this server doesn't show where the terminal is: see docs/user/OSC7.md)"
-tgt = "转到终端所在文件夹（此服务器未显示终端位置：见 docs/user/OSC7.md）"
 draft = "machine"
 
 [msg.8e52a1ad97311b68]
@@ -12718,6 +12797,12 @@ src = "Hypervisor or VM host"
 tgt = "虚拟机管理程序或虚拟机主机"
 draft = "machine"
 
+[msg.a79527a170fb30ef]
+ctx = "palette search words"
+src = "side by side vertical columns"
+tgt = "并排 垂直 列"
+draft = "machine"
+
 [msg.a7990a131dfe3d59]
 ctx = "drag out"
 src = "The connection to {host} changed after the drag started; nothing was saved. Drag again."
@@ -12763,6 +12848,12 @@ draft = "machine"
 [msg.a8213b124c1d7d8a]
 src = "No home folder to expand ~ in the log folder."
 tgt = "没有主目录，无法展开日志文件夹中的 ~。"
+draft = "machine"
+
+[msg.a82298e190daf231]
+ctx = "palette search words"
+src = "macro saved command"
+tgt = "宏 已保存的命令"
 draft = "machine"
 
 [msg.a82785afc83c8a0e]
@@ -13058,6 +13149,12 @@ draft = "machine"
 [msg.ad5ebd2d02a20d27]
 src = "uses a jump host: not in the VNC tab on Windows yet"
 tgt = "使用跳板机：Windows 上的 VNC 标签页暂不支持"
+draft = "machine"
+
+[msg.ad6191bfb4081726]
+ctx = "palette search words"
+src = "horizontal rows"
+tgt = "水平 行"
 draft = "machine"
 
 [msg.ad6c6cf9ece49d80]
@@ -13914,9 +14011,10 @@ src = "{address} {stage}"
 tgt = "{address} {stage}"
 draft = "machine"
 
-[msg.b7e6952119552007]
-src = "This session's forwards weren't started: {e}. Fix them in Edit session > Forwards."
-tgt = "此会话的转发未能启动：{e}。请在“编辑会话 > 转发”中修复。"
+[msg.b80ca2608f8354bf]
+ctx = "palette search words"
+src = "password login secret vault"
+tgt = "密码 登录 机密 保管库"
 draft = "machine"
 
 [msg.b81857491f675ee9]
@@ -14005,6 +14103,12 @@ draft = "machine"
 [msg.b8fc73e8e7201d81]
 src = "As in Settings"
 tgt = "与设置中相同"
+draft = "machine"
+
+[msg.b91b5ee1e9f4d90a]
+ctx = "palette search words"
+src = "clone second session same host"
+tgt = "克隆 第二个会话 同一主机"
 draft = "machine"
 
 [msg.b91bc11a3cbb7f1b]
@@ -14784,11 +14888,6 @@ src = "Kept copies are listed in Files at the next start (Show in folder / Disca
 tgt = "保留的副本会在下次启动时列在“文件”中（在文件夹中显示 / 丢弃）；无法从那里上传。"
 draft = "machine"
 
-[msg.c2a77dd62d3e9ccc]
-src = "Allow it in Edit session > Forwards first"
-tgt = "请先在“编辑会话 > 转发”中允许"
-draft = "machine"
-
 [msg.c2c03e6454773d3e]
 src = "Create it again"
 tgt = "重新创建"
@@ -15121,6 +15220,12 @@ draft = "machine"
 [msg.c6fee4293a37e8bf]
 src = "The process in this pane has exited."
 tgt = "此窗格中的进程已退出。"
+draft = "machine"
+
+[msg.c7053d8aaaae9ab8]
+ctx = "palette search words"
+src = "cpu memory disk load top"
+tgt = "cpu 内存 磁盘 负载 top"
 draft = "machine"
 
 [msg.c73035986adef590]
@@ -15722,6 +15827,11 @@ src = "Automatic reconnect stopped: the computer slept. Press R."
 tgt = "自动重连已停止：电脑进入了睡眠。按 R 键重连。"
 draft = "machine"
 
+[msg.cea5df07e566ccec]
+src = "Forward {label} would accept connections from the network. It stays off until you allow that on this computer in Edit session > Advanced SSH > Forwards (an imported or shared session never allows it by itself)."
+tgt = "转发 {label} 会接受来自网络的连接。在你于此计算机上的“编辑会话 > 高级 SSH > 转发”中允许之前，它保持关闭（导入或共享的会话绝不会自行允许）。"
+draft = "machine"
+
 [msg.ceed8731521157ab]
 ctx = "setting search words"
 src = "ctrl+v, paste, clipboard, windows terminal, shortcut, keyboard"
@@ -15880,6 +15990,11 @@ draft = "machine"
 [msg.d0d49a770a17858a]
 src = "no home directory"
 tgt = "没有主目录"
+draft = "machine"
+
+[msg.d0d9c96237b9a9c8]
+src = "Remote screen, in a MyXterm tab or the system VNC viewer."
+tgt = "远程屏幕，在 MyXterm 标签页或系统 VNC 查看器中打开。"
 draft = "machine"
 
 [msg.d0df1210aa712e6a]
@@ -16446,11 +16561,6 @@ draft = "machine"
 [msg.d7a66a729c0ff6b1]
 src = "Add a client for:"
 tgt = "添加客户端："
-draft = "machine"
-
-[msg.d7a9f962e58a1e20]
-src = "Forward {label} would accept connections from the network. It stays off until you allow that on this computer in Edit session > Forwards (an imported or shared session never allows it by itself)."
-tgt = "转发 {label} 会接受来自网络的连接。在你于此计算机上的“编辑会话 > 转发”中允许之前，它保持关闭（导入或共享的会话绝不会自行允许）。"
 draft = "machine"
 
 [msg.d7ac539dc60cca0d]
@@ -17592,6 +17702,11 @@ src = "couldn't make a private folder for the copy: {e}"
 tgt = "无法为副本创建私有文件夹：{e}"
 draft = "machine"
 
+[msg.e5a2d04e3aae2b8c]
+src = "No key? Leave this as it is: the password is asked for when you connect, and MyXterm can remember it. Named logins are in Tools > Credentials."
+tgt = "没有密钥？保持不变即可：连接时会询问密码，MyXterm 可以记住它。已命名的登录信息位于“工具 > 凭据”。"
+draft = "machine"
+
 [msg.e5a6e7fa132eca48]
 src = "Save open tabs…"
 tgt = "保存已打开的标签页…"
@@ -17744,11 +17859,6 @@ draft = "machine"
 [msg.e74f0ac64c38bc7d]
 src = "Empty: Notepad"
 tgt = "留空：记事本"
-draft = "machine"
-
-[msg.e76a4a3a646eb36d]
-src = "No hosts found. They appear here automatically."
-tgt = "未找到主机。它们会自动出现在这里。"
 draft = "machine"
 
 [msg.e76d1f82952f88b1]
@@ -18294,6 +18404,12 @@ src = "AI agents"
 tgt = "AI 代理"
 draft = "machine"
 
+[msg.ed0138aa076a1857]
+ctx = "palette search words"
+src = "preferences options font colour right-click"
+tgt = "首选项 选项 字体 颜色 右键"
+draft = "machine"
+
 [msg.ed3cb8b3aa9cbd46]
 src = "only the built-in SSH engine reconnects by itself"
 tgt = "只有内置 SSH 引擎会自行重连"
@@ -18442,6 +18558,11 @@ draft = "machine"
 [msg.ef53286105f426ce]
 src = "Check for updates"
 tgt = "检查更新"
+draft = "machine"
+
+[msg.ef5f0294d61df8bb]
+src = "This session's forwards weren't started: {e}. Fix them in Edit session > Advanced SSH > Forwards."
+tgt = "此会话的转发未能启动：{e}。请在“编辑会话 > 高级 SSH > 转发”中修复。"
 draft = "machine"
 
 [msg.efaced0d17de4afb]
@@ -19101,6 +19222,11 @@ src = "Shows which program will run, then fetches the secret once. The value is 
 tgt = "显示将运行的程序，然后获取一次机密。绝不显示其值。"
 draft = "machine"
 
+[msg.f81ae22b8dab4580]
+src = "Go to terminal folder (this server doesn't say which folder the terminal is in)"
+tgt = "转到终端所在文件夹（此服务器未告知终端在哪个文件夹）"
+draft = "machine"
+
 [msg.f8483c263b6e16f3]
 src = "Couldn't reconnect: {e}"
 tgt = "无法重新连接：{e}"
@@ -19396,6 +19522,11 @@ draft = "machine"
 [msg.fb87d43abac3c428]
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
 tgt = "日志文件夹：请使用完整路径、~/…，或应用日志文件夹内的文件夹"
+draft = "machine"
+
+[msg.fbb50a503203a26b]
+src = "No key? Leave this as it is: the password is asked for when you connect. Named logins are in Tools > Credentials."
+tgt = "没有密钥？保持不变即可：连接时会询问密码。已命名的登录信息位于“工具 > 凭据”。"
 draft = "machine"
 
 [msg.fbb67c6dc75f29ec]

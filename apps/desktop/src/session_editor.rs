@@ -732,7 +732,7 @@ fn kind_blurb(k: Kind) -> &'static str {
                 "Remote desktop (Windows, xrdp, GNOME): in a MyXterm tab or the system RDP client, as set in \u{201c}Open in\u{201d} below."
             )
         }
-        Kind::Vnc => tr!("Remote screen, opened in the system VNC viewer."),
+        Kind::Vnc => tr!("Remote screen, in a MyXterm tab or the system VNC viewer."),
         Kind::Local => tr!("A shell on this computer."),
         Kind::Web => tr!(
             "A device's web page, opened in a MyXterm tab. MyXterm keeps the address and the login name, never a password."
@@ -4201,8 +4201,10 @@ impl SessionEditor {
                         telnet_saved_hint()
                     } else if self.ask_sign_in {
                         tr!("The user name is asked each time, before anything connects; keys and the agent are tried first, then the server's own questions. The credential chosen above stays stored but isn't used here, and no password is remembered. Tunnels, agents and commands on several hosts can't use this session. With the system's OpenSSH, a second tab with the same name may use the connection that is already open.")
+                    } else if self.credentials.is_empty() && self.engine == Engine::Builtin {
+                        tr!("No key? Leave this as it is: the password is asked for when you connect, and MyXterm can remember it. Named logins are in Tools > Credentials.")
                     } else if self.credentials.is_empty() {
-                        tr!("Add named logins in Shell > Credentials. Secrets stay in the system store.")
+                        tr!("No key? Leave this as it is: the password is asked for when you connect. Named logins are in Tools > Credentials.")
                     } else if self.engine == Engine::Builtin {
                         tr!("Built-in SSH engine: the credential's login name is used when Username is empty, and its password is sent for you once, at this host's own password prompt (a jump host uses its own saved session's credential, never this one). Without a credential, the sign-in card offers \u{201c}Remember this password\u{201d}.")
                     } else if cfg!(unix) {

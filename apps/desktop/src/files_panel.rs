@@ -3024,7 +3024,7 @@ impl FilesPanel {
             .child({
                 let blocked = self.preview_blocked(cx);
                 let ok = blocked.is_none();
-                tool_button("files-preview", "eye", ok, false)
+                tool_button("files-preview", "file", ok, false)
                     .tooltip(tip(
                         blocked.unwrap_or_else(|| {
                             tr!("Preview: opens the file in a tab, nothing is saved on this computer").into()
@@ -3076,7 +3076,7 @@ impl FilesPanel {
                 tool_button("files-follow", "link", true, self.follow)
                     .tooltip(tip(
                         if self.follow && self.probe_unknown {
-                            tr!("Following the terminal folder, but this server doesn't show where the terminal is (Linux /proc or OSC 7 needed: see docs/user/OSC7.md). Click to stop")
+                            tr!("Following the terminal folder, but this server doesn't say which folder the terminal is in. Click to stop")
                         } else if self.follow {
                             tr!("Following the terminal folder (click to stop)")
                         } else {
@@ -3105,7 +3105,7 @@ impl FilesPanel {
                                 tr!("The terminal is on a different host").to_string()
                             }
                             TermFolder::Unknown if self.probe_unknown => {
-                                tr!("Go to terminal folder (this server doesn't show where the terminal is: see docs/user/OSC7.md)")
+                                tr!("Go to terminal folder (this server doesn't say which folder the terminal is in)")
                                     .to_string()
                             }
                             TermFolder::Unknown => tr!("Go to terminal folder").to_string(),
