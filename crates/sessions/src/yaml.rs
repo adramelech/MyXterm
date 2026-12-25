@@ -8,6 +8,8 @@ use serde_json::{Map, Value};
 
 const MAX_DEPTH: usize = 32;
 const MAX_LINES: usize = 500_000;
+/// An indent no line is deeper than (one is added to it).
+const NO_BLOCK: usize = usize::MAX - 1;
 
 pub(crate) struct Document {
     pub value: Value,
@@ -153,6 +155,10 @@ impl<'a> Reader<'a> {
     }
 
     fn list(&mut self, n: usize, depth: usize) -> Result<Value, String> {
+        // `value_of` comes here without passing `block`.
+        if depth > MAX_DEPTH {
+            return Err("nested too deeply".into());
+        }
         let mut out = Vec::new();
         while let Some((i, t)) = self.peek() {
             let Some(rest) = item(t).filter(|_| i == n) else {
@@ -228,8 +234,9 @@ impl<'a> Reader<'a> {
             Some('|' | '>') => Ok(Value::String(self.text(n, t.starts_with('>')))),
             Some(q @ ('"' | '\'')) => {
                 let mut all = t.to_string();
+                let mut look = true;
                 loop {
-                    if let Some((s, used)) = quoted(&all, q) {
+                    if look && let Some((s, used)) = quoted(&all, q) {
                         let after = all[used..].trim_start();
                         return if after.is_empty() || after.starts_with('#') {
                             Ok(Value::String(s))
@@ -245,6 +252,8 @@ impl<'a> Reader<'a> {
                     self.at += 1;
                     all.push(' ');
                     all.push_str(next.trim());
+                    // Only a line with the quote in it can end the text.
+                    look = next.contains(q);
                     if all.len() > 64 * 1024 {
                         return Err(self.bad());
                     }
@@ -260,7 +269,7 @@ impl<'a> Reader<'a> {
                     if part.starts_with(['[', '{']) {
                         return Err(self.bad());
                     }
-                    out.push(self.scalar(part, usize::MAX, depth)?);
+                    out.push(self.scalar(part, NO_BLOCK, depth)?);
                 }
                 Ok(Value::Array(out))
             }
@@ -311,6 +320,26 @@ pub(crate) fn parse(text: &str) -> Result<Document, String> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn lists_in_lists_are_bounded_too() {
+        let deep: String = (0..3000)
+            .map(|k| format!("{}- a:\n", "  ".repeat(k)))
+            .collect();
+        assert_eq!(parse(&deep).err().as_deref(), Some("nested too deeply"));
+    }
+
+    #[test]
+    fn an_anchor_inside_a_one_line_list_takes_nothing_from_below() {
+        let d = parse("a: [&x, 1]\nb: 2\n").expect("parses");
+        assert_eq!(d.value, serde_json::json!({"a": [null, 1], "b": 2}));
+    }
+
+    #[test]
+    fn a_quoted_text_over_many_lines() {
+        let d = parse("a: \"one\n  two\n  three\"\nb: 2\n").expect("parses");
+        assert_eq!(d.value, serde_json::json!({"a": "one two three", "b": 2}));
+    }
 
     #[test]
     fn the_block_style() {
