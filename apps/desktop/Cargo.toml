@@ -86,7 +86,7 @@ serde_json = "1"
 sha2 = "0.10"
 getrandom = "0.3"
 # Only the queue types between the auth broker and the pane (runtime-agnostic channels).
-tokio = { version = "1.47", features = ["sync"] }
+tokio = { version = "1.47", features = ["sync", "io-util"] }
 zeroize = "1.7"
 futures = "0.3"
 # Multi-input's receiver lists (at most 9 panes): inline, so the mirror path never allocates for them. Already in the
