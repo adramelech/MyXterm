@@ -6586,6 +6586,9 @@ mod edit_ui_tests {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             // What a window's root does with the keys.
             crate::held_key::guard(div().key_context("Workspace"))
+                // Bound to Tab where no card walks its own buttons.
+                .on_action(|_: &crate::FocusNextControl, _, _| {})
+                .on_action(|_: &crate::FocusPrevControl, _, _| {})
                 .size_full()
                 .flex()
                 .track_focus(&self.focus)
