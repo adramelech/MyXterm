@@ -7796,6 +7796,40 @@ mod tests {
         assert!(mine.join("new.txt").is_file() && mine.join("mine.txt").is_file());
     }
 
+    /// Two picked files, and a file in two picked folders, that this computer's disk takes for one: "replace all" is
+    /// about what was there before, so neither replaces the other and a move keeps what wasn't saved. (See also
+    /// tests/s3.rs, where one remote folder has both names.)
+    #[test]
+    fn picked_names_the_disk_takes_for_one_never_replace_each_other() {
+        let Some(h) = Harness::start("fold") else {
+            return;
+        };
+        h.files.set_conflict_policy(ConflictPolicy::Overwrite);
+        let r = h.dir.join("remote");
+        let picks = [["x/F.txt", "y/f.txt"], ["x/Dir", "y/dir"]];
+        for d in ["x/Dir", "y/dir"] {
+            std::fs::create_dir_all(r.join(d)).expect("mkdir");
+        }
+        for (pick, files) in picks.iter().zip([picks[0], ["x/Dir/a", "y/dir/a"]]) {
+            for f in files {
+                std::fs::write(r.join(f), f).expect("write");
+            }
+            let picked = pick.map(|p| format!("{}/{p}", h.remote()));
+            h.files
+                .download_batch_as(picked.to_vec(), h.local(), Mode::Move);
+            for _ in pick {
+                h.next();
+            }
+            let here: Vec<String> = ["F.txt", "f.txt", "Dir/a", "dir/a"]
+                .iter()
+                .filter_map(|p| std::fs::read_to_string(h.local().join(p)).ok())
+                .collect();
+            for f in files {
+                assert_ne!(here.iter().any(|d| d == f), r.join(f).exists(), "{f}");
+            }
+        }
+    }
+
     /// FABLE_FILES_MULTI M1: a delete is bound to the kinds the confirmation showed. A name shown as a file that is a
     /// folder by now (or the other way round) stops the whole delete before anything is removed.
     #[test]
