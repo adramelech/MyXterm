@@ -130,7 +130,7 @@ impl TerminalView {
                         .flex_none()
                         .on_click(cx.listener(|this, _, window, cx| {
                             window.focus(&this.focus, cx);
-                            cx.open_url(&how_to_url());
+                            crate::offline::open_own(&how_to_url(), cx);
                         })),
                     )
                     .child(

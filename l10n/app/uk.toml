@@ -927,6 +927,11 @@ src = "Line {line} goes (hashed name): {key}"
 tgt = "Рядок {line} вилучається (хешоване ім’я): {key}"
 draft = "machine"
 
+[msg.086a74c8a98c8496]
+src = "Settings, keyboard shortcuts"
+tgt = "Налаштування, сполучення клавіш"
+draft = "machine"
+
 [msg.087021bf03df77e8]
 src = "Ask for the user name of a typed host"
 tgt = "Запитувати ім’я користувача для введеного хоста"
@@ -1788,6 +1793,11 @@ src = "The file as the host returned it at {time}. MyXterm does not judge it."
 tgt = "Файл, яким його повернув хост о {time}. MyXterm не оцінює його."
 draft = "machine"
 
+[msg.12184071c61e25fc]
+src = "Files and folders"
+tgt = "Файли й теки"
+draft = "machine"
+
 [msg.12528f1e07234cce]
 src_one = "Couldn't start the session: the system's open-file limit ({limit} open files) was reached with {n} terminal open. Close some tabs and try again."
 src_other = "Couldn't start the session: the system's open-file limit ({limit} open files) was reached with {n} terminals open. Close some tabs and try again."
@@ -1993,6 +2003,11 @@ draft = "machine"
 [msg.1414bfd6357d6ef3]
 src = "→ {path} (appended to if it exists)"
 tgt = "→ {path} (дописується, якщо існує)"
+draft = "machine"
+
+[msg.1430564d0b013161]
+src = "Show in the file manager"
+tgt = "Показати у файловому менеджері"
 draft = "machine"
 
 [msg.14616d086abc42e0]
@@ -2330,6 +2345,11 @@ src_other = "and {n} more lines"
 tgt_one = "і ще {n} рядок"
 tgt_few = "і ще {n} рядки"
 tgt_many = "і ще {n} рядків"
+draft = "machine"
+
+[msg.17f80e5001286b17]
+src = "MyXterm connects to nothing by itself: no look for updates, and its own web links copy the address. Connections you open work as always."
+tgt = "MyXterm сам ні до чого не підключається: не шукає оновлень, а його власні вебпосилання копіюють адресу. Підключення, які відкриваєте ви, працюють як завжди."
 draft = "machine"
 
 [msg.18144c08d657d9b3]
@@ -2760,6 +2780,11 @@ draft = "machine"
 [msg.1c233880ba45ba2c]
 src = "Drag to resize · double-click for equal sizes"
 tgt = "Перетягніть, щоб змінити розмір · подвійне клацання — однакові розміри"
+draft = "machine"
+
+[msg.1c33df934341ff36]
+src = "Environments and their colors"
+tgt = "Середовища та їхні кольори"
 draft = "machine"
 
 [msg.1c38a84256cae5f4]
@@ -3572,6 +3597,11 @@ src = "PROD: press Connect again within {secs} s to connect to {address}."
 tgt = "PROD: натисніть «Підключитися» ще раз протягом {secs} с, щоб підключитися до {address}."
 draft = "machine"
 
+[msg.23a22bc9368153a2]
+src = "Keys of SSH servers you agreed to"
+tgt = "Ключі SSH-серверів, яким ви довірилися"
+draft = "machine"
+
 [msg.23a4140c3a748224]
 src = "Theme: light"
 tgt = "Тема: світла"
@@ -3584,6 +3614,11 @@ src_other = "{n} workspaces"
 tgt_one = "{n} робоча область"
 tgt_few = "{n} робочі області"
 tgt_many = "{n} робочих областей"
+draft = "machine"
+
+[msg.23ab1c30258bc0c9]
+src = "Update checks and downloads"
+tgt = "Перевірки й завантаження оновлень"
 draft = "machine"
 
 [msg.23af0145e3ef8249]
@@ -3898,11 +3933,6 @@ src = "No sudo that can be trusted on {host}: it isn't installed, or someone oth
 tgt = "На {host} немає sudo, якому можна довіряти: його не встановлено, або хтось, крім root, може змінити його чи теку, де він лежить."
 draft = "machine"
 
-[msg.26d6a3fdd06ed1a4]
-src = "Arrive with the first public release: opt-in, signed, no tracking"
-tgt = "З’являться з першим публічним випуском: вмикаються за вибором користувача, підписані, без відстеження"
-draft = "machine"
-
 [msg.26dabb4dcb293390]
 ctx = "session editor"
 src = "Append"
@@ -4173,6 +4203,11 @@ src = "Sort top level by name"
 tgt = "Сортувати верхній рівень за назвою"
 draft = "machine"
 
+[msg.29417f6333f4455b]
+src = "Where is my data?"
+tgt = "Де мої дані?"
+draft = "machine"
+
 [msg.295b5b3486af7ede]
 ctx = "settings section"
 src = "Files"
@@ -4352,6 +4387,11 @@ draft = "machine"
 ctx = "colour scheme kind"
 src = "High contrast"
 tgt = "Висока контрастність"
+draft = "machine"
+
+[msg.2b56a80ab29e08c3]
+src = "The list of one-time codes: names only, no key"
+tgt = "Список одноразових кодів: лише назви, без ключів"
 draft = "machine"
 
 [msg.2b5c2644e549f293]
@@ -4791,6 +4831,11 @@ src = "Send Ctrl+Alt+Del to {address}? It can reboot a Linux console."
 tgt = "Надіслати Ctrl+Alt+Del на {address}? Це може перезавантажити консоль Linux."
 draft = "machine"
 
+[msg.2fc9173013b43b11]
+src = "Your answers to security questions"
+tgt = "Ваші відповіді на запитання про безпеку"
+draft = "machine"
+
 [msg.2fcff5a9fd995913]
 src = "The server rejected the saved credential “{label}”: it won't be used again until it is updated. Reconnect and type the new password: the card offers to update the saved one."
 tgt = "Сервер відхилив збережені облікові дані «{label}»: їх більше не використовуватимуть, доки їх не оновлять. Перепідключіться й введіть новий пароль: картка запропонує оновити збережений."
@@ -4809,6 +4854,11 @@ draft = "machine"
 [msg.2ffd42284df682ed]
 src = "Copy command"
 tgt = "Копіювати команду"
+draft = "machine"
+
+[msg.300aeca0481e9fa0]
+src = "The list of saved passwords: names only, no password"
+tgt = "Список збережених паролів: лише назви, без самих паролів"
 draft = "machine"
 
 [msg.301b299545131ac8]
@@ -5325,6 +5375,11 @@ src = "Restored from the backup of {date}. The state before it is kept under Set
 tgt = "Відновлено з резервної копії від {date}. Попередній стан збережено в розділі «Налаштування > Резервні копії»."
 draft = "machine"
 
+[msg.35e92f0c7a1bf916]
+src = "Files copied in a remote desktop, until MyXterm quits"
+tgt = "Файли, скопійовані на віддаленому робочому столі, до виходу з MyXterm"
+draft = "machine"
+
 [msg.35eb23296b161efc]
 src = "The picture on the clipboard can't be read. Save it as a file and paste that."
 tgt = "Не вдається прочитати зображення з буфера обміну. Збережіть його у файл і вставте файл."
@@ -5374,6 +5429,11 @@ draft = "machine"
 [msg.36746a57ec7bdfb2]
 src = "Zoom out"
 tgt = "Зменшити"
+draft = "machine"
+
+[msg.367543f1eb06893b]
+src = "Copies of remote files you are editing"
+tgt = "Копії віддалених файлів, які ви редагуєте"
 draft = "machine"
 
 [msg.367ecb5a6f720a50]
@@ -6180,6 +6240,11 @@ tgt_few = "Перезапустити зараз і закрити {n} сеан�
 tgt_many = "Перезапустити зараз і закрити {n} сеансів"
 draft = "machine"
 
+[msg.3e870d9433c9085e]
+src = "What AI agents did"
+tgt = "Що робили ШІ-агенти"
+draft = "machine"
+
 [msg.3e8ba750b39f0c44]
 src = "A device's web page, opened in a MyXterm tab. MyXterm keeps the address and the login name, never a password."
 tgt = "Вебсторінка пристрою, відкрита у вкладці MyXterm. MyXterm зберігає адресу та ім'я для входу, але ніколи не пароль."
@@ -6391,6 +6456,11 @@ draft = "machine"
 [msg.4044e23d6da00fd9]
 src = "Locking the screen doesn't end it."
 tgt = "Блокування екрана його не завершує."
+draft = "machine"
+
+[msg.404a1ed1653576a0]
+src = "An AI agent sees only the sessions you allow it to, once you turn agents on. What it reads goes to the company that runs it."
+tgt = "ШІ-агент бачить лише ті сеанси, які ви йому дозволили, і лише якщо ви увімкнули агентів. Те, що він читає, іде компанії, якій він належить."
 draft = "machine"
 
 [msg.405452bc616b30e7]
@@ -6966,6 +7036,11 @@ draft = "machine"
 [msg.461b92e933019772]
 src = "environment variables: a quotation mark isn't closed"
 tgt = "змінні середовища: не закрито лапки"
+draft = "machine"
+
+[msg.464eb5f998aa449d]
+src = "What you type, send and share goes to the hosts you connect to, and to nobody else."
+tgt = "Те, що ви друкуєте, надсилаєте й відкриваєте для доступу, іде на хости, до яких ви підключаєтеся, і більше нікому."
 draft = "machine"
 
 [msg.465872a4c8fe7dd9]
@@ -8038,6 +8113,11 @@ src = "This proxy credential no longer exists. Pick another."
 tgt = "Цих облікових даних проксі більше не існує. Виберіть інші."
 draft = "machine"
 
+[msg.4fdeeed3dc9e7c2d]
+src = "Commands run on many hosts"
+tgt = "Команди, виконані на багатьох хостах"
+draft = "machine"
+
 [msg.4fec1e1d5745aa7e]
 ctx = "palette search words"
 src = "ping port scan traceroute dns"
@@ -8170,6 +8250,11 @@ draft = "machine"
 ctx = "group of keyboard shortcuts"
 src = "Sessions sidebar"
 tgt = "Бічна панель сеансів"
+draft = "machine"
+
+[msg.5186a5f931becf27]
+src = "Snippets you saved"
+tgt = "Збережені вами сніпети"
 draft = "machine"
 
 [msg.5191d8a0e9fcc8c5]
@@ -9363,6 +9448,11 @@ src = "Send"
 tgt = "Надіслати"
 draft = "machine"
 
+[msg.5d2dc117b0181f2c]
+src = "Saved passwords are in {store}, or in your encrypted password file if you chose one; never in a readable file. Private SSH keys stay where you keep them."
+tgt = "Збережені паролі лежать у {store} або у вашому зашифрованому файлі паролів, якщо ви його обрали; у відкритому файлі — ніколи. Приватні ключі SSH залишаються там, де ви їх зберігаєте."
+draft = "machine"
+
 [msg.5d73f8494b278120]
 ctx = "command bar button"
 src = "Tunnels"
@@ -10270,6 +10360,11 @@ src = "exit {code}"
 tgt = "вихід {code}"
 draft = "machine"
 
+[msg.669712bae50d30f9]
+src = "Saved sessions; the ones deleted in the last 30 days"
+tgt = "Збережені сеанси; видалені за останні 30 днів"
+draft = "machine"
+
 [msg.66a2bc419bd4a616]
 src = "Marked what is missing or has another size on the other side: {here} here, {there} on the server."
 tgt = "Позначено те, чого немає на іншому боці або що там іншого розміру: тут {here}, на сервері {there}."
@@ -10531,6 +10626,11 @@ draft = "machine"
 [msg.68cd1e9a9feaf4d6]
 src = "No backup yet. The first one is made shortly after the start."
 tgt = "Резервних копій поки немає. Перша створюється невдовзі після запуску."
+draft = "machine"
+
+[msg.68ce490caab09446]
+src = "Copy the path"
+tgt = "Скопіювати шлях"
 draft = "machine"
 
 [msg.68fd24717997a990]
@@ -13300,6 +13400,11 @@ src = "No home directory: workspaces are unavailable."
 tgt = "Немає домашньої папки: робочі області недоступні."
 draft = "machine"
 
+[msg.857e285537464b47]
+src = "Session logs, if you turned them on"
+tgt = "Журнали сеансів, якщо ви їх увімкнули"
+draft = "machine"
+
 [msg.85951ba58da12d7d]
 src = "Text you select with the mouse in a terminal goes to the clipboard as soon as you release the button, as in PuTTY. It replaces what the clipboard held. Off: copy with {key}."
 tgt = "Текст, який ви виділяєте мишею в терміналі, потрапляє до буфера обміну, щойно ви відпускаєте кнопку, як у PuTTY. Він замінює те, що було в буфері обміну. Вимкнено: копіюйте за допомогою {key}."
@@ -13463,6 +13568,11 @@ src = "Manage workspaces…"
 tgt = "Керування робочими областями…"
 draft = "machine"
 
+[msg.8760a3804bbe1b81]
+src = "When each saved session was last used"
+tgt = "Коли кожен збережений сеанс використовувався востаннє"
+draft = "machine"
+
 [msg.876d819c11efb2be]
 src = "too many files with this name"
 tgt = "забагато файлів з такою назвою"
@@ -13554,6 +13664,12 @@ draft = "machine"
 [msg.8845923e463612e1]
 src = "It may be used without encryption with {host} (http)"
 tgt = "Його можна використовувати без шифрування з {host} (http)"
+draft = "machine"
+
+[msg.886ee2ba00885350]
+ctx = "data page"
+src = "folder"
+tgt = "тека"
 draft = "machine"
 
 [msg.8874592d9fb05d78]
@@ -13722,6 +13838,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Only terminal tabs can move to another window"
 tgt = "До іншого вікна можна перенести лише вкладки термінала"
+draft = "machine"
+
+[msg.8a44a72ba18817ec]
+src = "Fonts you added"
+tgt = "Додані вами шрифти"
 draft = "machine"
 
 [msg.8a8a99bff66b39d4]
@@ -14416,6 +14537,12 @@ src = "OpenSSH picks the name for {place}: User in your ssh config, else your lo
 tgt = "Ім’я для {place} вибере OpenSSH: User із вашої конфігурації ssh, інакше ваше локальне ім’я."
 draft = "machine"
 
+[msg.91b07854ba2d5089]
+ctx = "setting search words"
+src = "air-gapped, no internet, network, updates, privacy, telemetry"
+tgt = "без інтернету, ізольована мережа, мережа, оновлення, приватність, телеметрія"
+draft = "machine"
+
 [msg.91d9dfcc5cebe2fd]
 src = "The saved key is used over http: files and names can be read on the way."
 tgt = "Збережений ключ використовується через http: файли й назви можна прочитати дорогою."
@@ -15024,6 +15151,11 @@ draft = "machine"
 ctx = "identity strip"
 src = "Stop logging"
 tgt = "Припинити журналювання"
+draft = "machine"
+
+[msg.98610c289019a52d]
+src = "Windows and macOS may ask a certificate's issuer whether it is still valid when you connect to a server with a certificate."
+tgt = "Windows і macOS можуть запитати у видавця сертифіката, чи він чинний, коли ви підключаєтеся до сервера з сертифікатом."
 draft = "machine"
 
 [msg.987c36b5b016339f]
@@ -16015,6 +16147,11 @@ src = "size verified"
 tgt = "розмір перевірено"
 draft = "machine"
 
+[msg.a226ba2dc7346cf5]
+src = "The update check reads a file from GitHub or your organization's mirror. It says nothing about you; as with any download, the server sees your internet address. Help > Updates or offline mode turns it off."
+tgt = "Перевірка оновлень читає файл із GitHub або з дзеркала вашої організації. Про вас вона нічого не повідомляє; як і за будь-якого завантаження, сервер бачить вашу інтернет-адресу. Вимикається в Довідка > Оновлення або автономним режимом."
+draft = "machine"
+
 [msg.a227d854d4bb9d97]
 src = "Enter adds a line. {asked} is asked for each time, {filled} comes with a value filled in."
 tgt = "Enter додає рядок. {asked} запитується щоразу, {filled} приходить з уже підставленим значенням."
@@ -16364,6 +16501,11 @@ draft = "machine"
 ctx = "preview"
 src = "Close"
 tgt = "Закрити"
+draft = "machine"
+
+[msg.a5bdb51e2a28e356]
+src = "The encrypted password file, if you made one"
+tgt = "Зашифрований файл паролів, якщо ви його створили"
 draft = "machine"
 
 [msg.a5bea9e8a29538ed]
@@ -17372,6 +17514,11 @@ src = "The secret isn't sent, but files and names cross the network in clear tex
 tgt = "Секрет не надсилається, але файли й назви передаються мережею відкритим текстом (http)."
 draft = "machine"
 
+[msg.af289de333d45a53]
+src = "Offline mode"
+tgt = "Автономний режим"
+draft = "machine"
+
 [msg.af2c79060c880aba]
 src = "this computer only ({ip})"
 tgt = "лише цей комп’ютер ({ip})"
@@ -18167,6 +18314,11 @@ src = "opens at start"
 tgt = "відкривається під час запуску"
 draft = "machine"
 
+[msg.b64d43888a291f2d]
+src = "Temporary files of connections"
+tgt = "Тимчасові файли підключень"
+draft = "machine"
+
 [msg.b65270785f97ba2b]
 src = "not a folder"
 tgt = "це не папка"
@@ -18238,6 +18390,11 @@ draft = "machine"
 [msg.b78bf42cd74fe533]
 src = "SSH keys / agent"
 tgt = "Ключі SSH / агент"
+draft = "machine"
+
+[msg.b7a19b21a62de3e6]
+src = "Offline mode is on: MyXterm doesn't look for updates."
+tgt = "Увімкнено автономний режим: MyXterm не шукає оновлень."
 draft = "machine"
 
 [msg.b7a28e49cd6d060f]
@@ -19832,6 +19989,11 @@ src = "Files on your clipboard."
 tgt = "Файли у вашому буфері обміну."
 draft = "machine"
 
+[msg.c69cadb4f057ada3]
+src = "Reports of crashes; they are never sent"
+tgt = "Звіти про збої; вони нікуди не надсилаються"
+draft = "machine"
+
 [msg.c6c877b80e91485c]
 src = "Never only stops the automatic start: Pane › Start or stop logging still works and uses the settings below."
 tgt = "«Ніколи» лише зупиняє автоматичний запуск: «Панель › Почати або зупинити журналювання» усе одно працює й використовує налаштування нижче."
@@ -20052,6 +20214,11 @@ src = "not a remote desktop session"
 tgt = "це не сеанс віддаленого робочого столу"
 draft = "machine"
 
+[msg.c8ac9493a678a218]
+src = "Own command history of local tabs, if you turned it on"
+tgt = "Власна історія команд локальних вкладок, якщо ви її увімкнули"
+draft = "machine"
+
 [msg.c8b243b14787b120]
 src = "Xshell (.xsh or folder)…"
 tgt = "Xshell (.xsh або папка)…"
@@ -20070,6 +20237,11 @@ draft = "machine"
 [msg.c8da961981e73abe]
 src = "Check for Updates…"
 tgt = "Перевірити оновлення…"
+draft = "machine"
+
+[msg.c8dd6618fb9d3990]
+src = "Passwords and keys"
+tgt = "Паролі та ключі"
 draft = "machine"
 
 [msg.c8dea3712a28630c]
@@ -20306,6 +20478,11 @@ draft = "machine"
 [msg.cb2ae7532d195b8a]
 src = "Files as root opens a file in your editor: press F4"
 tgt = "«Файли від root» відкриває файл у вашому редакторі: натисніть F4"
+draft = "machine"
+
+[msg.cb793ec618b407f2]
+src = "Offline mode: MyXterm doesn't look for updates and opens no web page by itself. Your own connections work as always. Settings > Security turns it off."
+tgt = "Автономний режим: MyXterm не шукає оновлень і сам не відкриває вебсторінок. Ваші підключення працюють як завжди. Вимикається в Налаштування > Безпека."
 draft = "machine"
 
 [msg.cb7d599e9db9f893]
@@ -20659,6 +20836,11 @@ draft = "machine"
 [msg.cf48a8fe976e4a5d]
 src = "Own command history per local tab"
 tgt = "Окрема історія команд для кожної локальної вкладки"
+draft = "machine"
+
+[msg.cf5a0a23af23909f]
+src = "Certificates and desktops you agreed to"
+tgt = "Сертифікати й робочі столи, яким ви довірилися"
 draft = "machine"
 
 [msg.cf89b789e2ae9057]
@@ -21336,6 +21518,11 @@ src = "{path}: owner {from} → {to} (the server didn't let MyXterm keep it); a 
 tgt = "{path}: власник {from} → {to} (сервер не дозволив MyXterm його зберегти); служба, що його читає, може перестати працювати."
 draft = "machine"
 
+[msg.d5368d471a315a7c]
+src = "Tunnels you saved"
+tgt = "Збережені вами тунелі"
+draft = "machine"
+
 [msg.d540937f5fe665eb]
 src = "FTP and S3 sessions open in a Commander tab of their own, never in a terminal pane: open it from the tree"
 tgt = "Сеанси FTP і S3 відкриваються у власній вкладці Commander, ніколи не в панелі термінала: відкрийте його з дерева"
@@ -21664,6 +21851,11 @@ draft = "machine"
 [msg.d872e43c4b3f64df]
 src = "Find in this file"
 tgt = "Знайти в цьому файлі"
+draft = "machine"
+
+[msg.d8754228f989c5d9]
+src = "From GitHub, signed, no tracking: Help > Updates"
+tgt = "З GitHub, з підписом, без стеження: Довідка > Оновлення"
 draft = "machine"
 
 [msg.d87a409f99ad895e]
@@ -22201,6 +22393,11 @@ draft = "machine"
 ctx = "identity strip: a saved password sent over telnet or serial"
 src = "unencrypted"
 tgt = "без шифрування"
+draft = "machine"
+
+[msg.ddbaef35c1159775]
+src = "AI agents you allowed, and what they may do"
+tgt = "ШІ-агенти, яких ви допустили, і що їм можна"
 draft = "machine"
 
 [msg.ddd94af1758b93b7]
@@ -23142,6 +23339,11 @@ src = "Set up one-time code…"
 tgt = "Налаштувати одноразовий код…"
 draft = "machine"
 
+[msg.e68e3479621f87e1]
+src = "On this computer, in the places below. MyXterm has no account and no server of its own, and it sends no statistics."
+tgt = "На цьому комп’ютері, у місцях нижче. MyXterm не має облікового запису й власного сервера, статистику він не надсилає."
+draft = "machine"
+
 [msg.e6ccc07385a3383f]
 ctx = "workspace row"
 src = "Delete…"
@@ -23833,6 +24035,11 @@ src = "Legacy algorithms allowed for this session: {names}. None was needed on t
 tgt = "Для цього сеансу дозволено застарілі алгоритми: {names}. Досі в цьому підключенні жоден не знадобився."
 draft = "machine"
 
+[msg.ec5b2f3f1bfc7318]
+src = "not there"
+tgt = "немає"
+draft = "machine"
+
 [msg.ec5c31d198c78a1a]
 src = "Use a saved session instead"
 tgt = "Використати натомість збережений сеанс"
@@ -24186,6 +24393,11 @@ src = "Folder on the server"
 tgt = "Папка на сервері"
 draft = "machine"
 
+[msg.f0763d2bce9a774e]
+src = "Offline mode is on: a click copies {address}"
+tgt = "Увімкнено автономний режим: клацання скопіює {address}"
+draft = "machine"
+
 [msg.f08278ac7719b471]
 ctx = "agent card"
 src = "{minutes} min"
@@ -24375,6 +24587,11 @@ src = "Your changes are only in the copy on this computer:"
 tgt = "Ваші зміни є лише в копії на цьому комп’ютері:"
 draft = "machine"
 
+[msg.f29bf6cddc73e5ca]
+src = "Automatic backups of these files, without passwords"
+tgt = "Автоматичні копії цих файлів, без паролів"
+draft = "machine"
+
 [msg.f29fa9176e55c155]
 src = "The text is longer than {kb} KB or {n} lines."
 tgt = "Текст довший за {kb} КБ або {n} рядків."
@@ -24561,6 +24778,11 @@ src_other = "{n} files changed while the folder was copied: {names}"
 tgt_one = "{n} файл змінився під час копіювання папки: {names}"
 tgt_few = "{n} файли змінилися під час копіювання папки: {names}"
 tgt_many = "{n} файлів змінилися під час копіювання папки: {names}"
+draft = "machine"
+
+[msg.f40d1fd3c0d53134]
+src = "What leaves this computer"
+tgt = "Що виходить із цього комп’ютера"
 draft = "machine"
 
 [msg.f411f3c9fe883922]
@@ -25071,6 +25293,11 @@ draft = "machine"
 [msg.f8ade7ea13e1a4dd]
 src = "Keyboard input goes to this pane"
 tgt = "Введення з клавіатури йде в цю панель"
+draft = "machine"
+
+[msg.f8af7a59558d3666]
+src = "Workspaces, the last tabs, the window's place"
+tgt = "Робочі простори, останні вкладки, місце вікна"
 draft = "machine"
 
 [msg.f8bc45cd6feb585e]

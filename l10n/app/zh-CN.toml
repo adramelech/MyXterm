@@ -901,6 +901,11 @@ src = "Line {line} goes (hashed name): {key}"
 tgt = "第 {line} 行将移除（主机名已哈希）：{key}"
 draft = "machine"
 
+[msg.086a74c8a98c8496]
+src = "Settings, keyboard shortcuts"
+tgt = "设置、键盘快捷键"
+draft = "machine"
+
 [msg.087021bf03df77e8]
 src = "Ask for the user name of a typed host"
 tgt = "对手动输入的主机询问用户名"
@@ -1742,6 +1747,11 @@ src = "The file as the host returned it at {time}. MyXterm does not judge it."
 tgt = "主机在 {time} 返回的文件。MyXterm 不对其作出判断。"
 draft = "machine"
 
+[msg.12184071c61e25fc]
+src = "Files and folders"
+tgt = "文件和文件夹"
+draft = "machine"
+
 [msg.12528f1e07234cce]
 src_one = "Couldn't start the session: the system's open-file limit ({limit} open files) was reached with {n} terminal open. Close some tabs and try again."
 src_other = "Couldn't start the session: the system's open-file limit ({limit} open files) was reached with {n} terminals open. Close some tabs and try again."
@@ -1939,6 +1949,11 @@ draft = "machine"
 [msg.1414bfd6357d6ef3]
 src = "→ {path} (appended to if it exists)"
 tgt = "→ {path}（若已存在则追加）"
+draft = "machine"
+
+[msg.1430564d0b013161]
+src = "Show in the file manager"
+tgt = "在文件管理器中显示"
 draft = "machine"
 
 [msg.14616d086abc42e0]
@@ -2270,6 +2285,11 @@ draft = "machine"
 src_one = "and {n} more line"
 src_other = "and {n} more lines"
 tgt_other = "还有 {n} 行"
+draft = "machine"
+
+[msg.17f80e5001286b17]
+src = "MyXterm connects to nothing by itself: no look for updates, and its own web links copy the address. Connections you open work as always."
+tgt = "MyXterm 不会自行连接任何地方：不检查更新，它自己的网页链接只复制地址。您打开的连接照常工作。"
 draft = "machine"
 
 [msg.18144c08d657d9b3]
@@ -2698,6 +2718,11 @@ draft = "machine"
 [msg.1c233880ba45ba2c]
 src = "Drag to resize · double-click for equal sizes"
 tgt = "拖动以调整大小 · 双击恢复等分"
+draft = "machine"
+
+[msg.1c33df934341ff36]
+src = "Environments and their colors"
+tgt = "环境及其颜色"
 draft = "machine"
 
 [msg.1c38a84256cae5f4]
@@ -3498,6 +3523,11 @@ src = "PROD: press Connect again within {secs} s to connect to {address}."
 tgt = "PROD：请在 {secs} 秒内再次点击“连接”以连接到 {address}。"
 draft = "machine"
 
+[msg.23a22bc9368153a2]
+src = "Keys of SSH servers you agreed to"
+tgt = "您已同意的 SSH 服务器密钥"
+draft = "machine"
+
 [msg.23a4140c3a748224]
 src = "Theme: light"
 tgt = "主题：浅色"
@@ -3508,6 +3538,11 @@ ctx = "backup contents"
 src_one = "{n} workspace"
 src_other = "{n} workspaces"
 tgt_other = "{n} 个工作区"
+draft = "machine"
+
+[msg.23ab1c30258bc0c9]
+src = "Update checks and downloads"
+tgt = "更新检查和下载"
 draft = "machine"
 
 [msg.23af0145e3ef8249]
@@ -3808,11 +3843,6 @@ src = "No sudo that can be trusted on {host}: it isn't installed, or someone oth
 tgt = "{host} 上没有可信任的 sudo：它未安装，或者 root 以外的人可以更改它或其所在的文件夹。"
 draft = "machine"
 
-[msg.26d6a3fdd06ed1a4]
-src = "Arrive with the first public release: opt-in, signed, no tracking"
-tgt = "将随首个公开版本提供：需主动开启、带签名、无跟踪"
-draft = "machine"
-
 [msg.26dabb4dcb293390]
 ctx = "session editor"
 src = "Append"
@@ -4079,6 +4109,11 @@ src = "Sort top level by name"
 tgt = "顶层按名称排序"
 draft = "machine"
 
+[msg.29417f6333f4455b]
+src = "Where is my data?"
+tgt = "我的数据在哪里？"
+draft = "machine"
+
 [msg.295b5b3486af7ede]
 ctx = "settings section"
 src = "Files"
@@ -4254,6 +4289,11 @@ draft = "machine"
 ctx = "colour scheme kind"
 src = "High contrast"
 tgt = "高对比度"
+draft = "machine"
+
+[msg.2b56a80ab29e08c3]
+src = "The list of one-time codes: names only, no key"
+tgt = "一次性验证码的列表：只有名称，没有密钥"
 draft = "machine"
 
 [msg.2b5c2644e549f293]
@@ -4685,6 +4725,11 @@ src = "Send Ctrl+Alt+Del to {address}? It can reboot a Linux console."
 tgt = "向 {address} 发送 Ctrl+Alt+Del？这可能会重启 Linux 控制台。"
 draft = "machine"
 
+[msg.2fc9173013b43b11]
+src = "Your answers to security questions"
+tgt = "您对安全问题的回答"
+draft = "machine"
+
 [msg.2fcff5a9fd995913]
 src = "The server rejected the saved credential “{label}”: it won't be used again until it is updated. Reconnect and type the new password: the card offers to update the saved one."
 tgt = "服务器拒绝了已保存的凭据“{label}”：在更新之前不会再使用它。请重新连接并输入新密码：卡片会提供更新已保存密码的选项。"
@@ -4703,6 +4748,11 @@ draft = "machine"
 [msg.2ffd42284df682ed]
 src = "Copy command"
 tgt = "复制命令"
+draft = "machine"
+
+[msg.300aeca0481e9fa0]
+src = "The list of saved passwords: names only, no password"
+tgt = "已保存密码的列表：只有名称，没有密码"
 draft = "machine"
 
 [msg.301b299545131ac8]
@@ -5213,6 +5263,11 @@ src = "Restored from the backup of {date}. The state before it is kept under Set
 tgt = "已从 {date} 的备份还原。此前的状态保留在“设置 > 备份”中。"
 draft = "machine"
 
+[msg.35e92f0c7a1bf916]
+src = "Files copied in a remote desktop, until MyXterm quits"
+tgt = "在远程桌面中复制的文件，保留到 MyXterm 退出"
+draft = "machine"
+
 [msg.35eb23296b161efc]
 src = "The picture on the clipboard can't be read. Save it as a file and paste that."
 tgt = "无法读取剪贴板中的图片。请将其保存为文件后再粘贴该文件。"
@@ -5260,6 +5315,11 @@ draft = "machine"
 [msg.36746a57ec7bdfb2]
 src = "Zoom out"
 tgt = "缩小"
+draft = "machine"
+
+[msg.367543f1eb06893b]
+src = "Copies of remote files you are editing"
+tgt = "您正在编辑的远程文件的副本"
 draft = "machine"
 
 [msg.367ecb5a6f720a50]
@@ -6046,6 +6106,11 @@ src_other = "Restart now and close {n} sessions"
 tgt_other = "立即重启并关闭 {n} 个会话"
 draft = "machine"
 
+[msg.3e870d9433c9085e]
+src = "What AI agents did"
+tgt = "AI 代理的操作记录"
+draft = "machine"
+
 [msg.3e8ba750b39f0c44]
 src = "A device's web page, opened in a MyXterm tab. MyXterm keeps the address and the login name, never a password."
 tgt = "设备的网页，在 MyXterm 标签页中打开。MyXterm 保存地址和登录名，从不保存密码。"
@@ -6251,6 +6316,11 @@ draft = "machine"
 [msg.4044e23d6da00fd9]
 src = "Locking the screen doesn't end it."
 tgt = "锁定屏幕不会结束它。"
+draft = "machine"
+
+[msg.404a1ed1653576a0]
+src = "An AI agent sees only the sessions you allow it to, once you turn agents on. What it reads goes to the company that runs it."
+tgt = "开启代理后，AI 代理只能看到您允许的会话。它读取的内容会发送给运营它的公司。"
 draft = "machine"
 
 [msg.405452bc616b30e7]
@@ -6816,6 +6886,11 @@ draft = "machine"
 [msg.461b92e933019772]
 src = "environment variables: a quotation mark isn't closed"
 tgt = "环境变量：引号没有闭合"
+draft = "machine"
+
+[msg.464eb5f998aa449d]
+src = "What you type, send and share goes to the hosts you connect to, and to nobody else."
+tgt = "您输入、发送和共享的内容只会到达您连接的主机，不会给其他任何人。"
 draft = "machine"
 
 [msg.465872a4c8fe7dd9]
@@ -7880,6 +7955,11 @@ src = "This proxy credential no longer exists. Pick another."
 tgt = "此代理凭据已不存在。请另选一个。"
 draft = "machine"
 
+[msg.4fdeeed3dc9e7c2d]
+src = "Commands run on many hosts"
+tgt = "在多台主机上运行的命令"
+draft = "machine"
+
 [msg.4fec1e1d5745aa7e]
 ctx = "palette search words"
 src = "ping port scan traceroute dns"
@@ -8010,6 +8090,11 @@ draft = "machine"
 ctx = "group of keyboard shortcuts"
 src = "Sessions sidebar"
 tgt = "会话侧边栏"
+draft = "machine"
+
+[msg.5186a5f931becf27]
+src = "Snippets you saved"
+tgt = "您保存的代码片段"
 draft = "machine"
 
 [msg.5191d8a0e9fcc8c5]
@@ -9179,6 +9264,11 @@ src = "Send"
 tgt = "发送"
 draft = "machine"
 
+[msg.5d2dc117b0181f2c]
+src = "Saved passwords are in {store}, or in your encrypted password file if you chose one; never in a readable file. Private SSH keys stay where you keep them."
+tgt = "已保存的密码在 {store} 中，或在您选择的加密密码文件中；绝不会放在可读文件里。SSH 私钥留在您存放的位置。"
+draft = "machine"
+
 [msg.5d73f8494b278120]
 ctx = "command bar button"
 src = "Tunnels"
@@ -10066,6 +10156,11 @@ src = "exit {code}"
 tgt = "退出代码 {code}"
 draft = "machine"
 
+[msg.669712bae50d30f9]
+src = "Saved sessions; the ones deleted in the last 30 days"
+tgt = "已保存的会话；最近 30 天内删除的会话"
+draft = "machine"
+
 [msg.66a2bc419bd4a616]
 src = "Marked what is missing or has another size on the other side: {here} here, {there} on the server."
 tgt = "已标记另一侧缺少或大小不同的项目：此处 {here} 个，服务器上 {there} 个。"
@@ -10325,6 +10420,11 @@ draft = "machine"
 [msg.68cd1e9a9feaf4d6]
 src = "No backup yet. The first one is made shortly after the start."
 tgt = "尚无备份。启动后不久会创建第一份。"
+draft = "machine"
+
+[msg.68ce490caab09446]
+src = "Copy the path"
+tgt = "复制路径"
 draft = "machine"
 
 [msg.68fd24717997a990]
@@ -13040,6 +13140,11 @@ src = "No home directory: workspaces are unavailable."
 tgt = "没有主目录：无法使用工作区。"
 draft = "machine"
 
+[msg.857e285537464b47]
+src = "Session logs, if you turned them on"
+tgt = "会话日志（如果您开启了）"
+draft = "machine"
+
 [msg.85951ba58da12d7d]
 src = "Text you select with the mouse in a terminal goes to the clipboard as soon as you release the button, as in PuTTY. It replaces what the clipboard held. Off: copy with {key}."
 tgt = "在终端中用鼠标选中的文本，松开按键后立即进入剪贴板，与 PuTTY 相同。它会替换剪贴板中原有的内容。关：用 {key} 复制。"
@@ -13201,6 +13306,11 @@ src = "Manage workspaces…"
 tgt = "管理工作区…"
 draft = "machine"
 
+[msg.8760a3804bbe1b81]
+src = "When each saved session was last used"
+tgt = "每个已保存会话的上次使用时间"
+draft = "machine"
+
 [msg.876d819c11efb2be]
 src = "too many files with this name"
 tgt = "同名文件太多"
@@ -13290,6 +13400,12 @@ draft = "machine"
 [msg.8845923e463612e1]
 src = "It may be used without encryption with {host} (http)"
 tgt = "允许在不加密的情况下用于 {host}（http）"
+draft = "machine"
+
+[msg.886ee2ba00885350]
+ctx = "data page"
+src = "folder"
+tgt = "文件夹"
 draft = "machine"
 
 [msg.8874592d9fb05d78]
@@ -13456,6 +13572,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Only terminal tabs can move to another window"
 tgt = "只有终端标签页可以移到其他窗口"
+draft = "machine"
+
+[msg.8a44a72ba18817ec]
+src = "Fonts you added"
+tgt = "您添加的字体"
 draft = "machine"
 
 [msg.8a8a99bff66b39d4]
@@ -14142,6 +14263,12 @@ src = "OpenSSH picks the name for {place}: User in your ssh config, else your lo
 tgt = "{place} 的用户名由 OpenSSH 决定：ssh 配置中的 User，否则为本地用户名。"
 draft = "machine"
 
+[msg.91b07854ba2d5089]
+ctx = "setting search words"
+src = "air-gapped, no internet, network, updates, privacy, telemetry"
+tgt = "隔离网络, 无互联网, 网络, 更新, 隐私, 遥测"
+draft = "machine"
+
 [msg.91d9dfcc5cebe2fd]
 src = "The saved key is used over http: files and names can be read on the way."
 tgt = "已保存的密钥通过 http 使用：文件和名称可能在途中被读取。"
@@ -14736,6 +14863,11 @@ draft = "machine"
 ctx = "identity strip"
 src = "Stop logging"
 tgt = "停止记录日志"
+draft = "machine"
+
+[msg.98610c289019a52d]
+src = "Windows and macOS may ask a certificate's issuer whether it is still valid when you connect to a server with a certificate."
+tgt = "当您连接使用证书的服务器时，Windows 和 macOS 可能会向证书颁发者询问证书是否仍然有效。"
 draft = "machine"
 
 [msg.987c36b5b016339f]
@@ -15713,6 +15845,11 @@ src = "size verified"
 tgt = "已校验大小"
 draft = "machine"
 
+[msg.a226ba2dc7346cf5]
+src = "The update check reads a file from GitHub or your organization's mirror. It says nothing about you; as with any download, the server sees your internet address. Help > Updates or offline mode turns it off."
+tgt = "更新检查会从 GitHub 或您组织的镜像读取一个文件。它不包含任何关于您的信息；与任何下载一样，服务器会看到您的互联网地址。可在“帮助 > 更新”中或用离线模式关闭。"
+draft = "machine"
+
 [msg.a227d854d4bb9d97]
 src = "Enter adds a line. {asked} is asked for each time, {filled} comes with a value filled in."
 tgt = "按 Enter 添加一行。{asked} 每次都会询问，{filled} 则已填好一个值。"
@@ -16052,6 +16189,11 @@ draft = "machine"
 ctx = "preview"
 src = "Close"
 tgt = "关闭"
+draft = "machine"
+
+[msg.a5bdb51e2a28e356]
+src = "The encrypted password file, if you made one"
+tgt = "加密的密码文件（如果您创建了）"
 draft = "machine"
 
 [msg.a5bea9e8a29538ed]
@@ -17036,6 +17178,11 @@ src = "The secret isn't sent, but files and names cross the network in clear tex
 tgt = "秘密密钥不会被发送，但文件和名称会以明文在网络上传输（http）。"
 draft = "machine"
 
+[msg.af289de333d45a53]
+src = "Offline mode"
+tgt = "离线模式"
+draft = "machine"
+
 [msg.af2c79060c880aba]
 src = "this computer only ({ip})"
 tgt = "仅本机（{ip}）"
@@ -17811,6 +17958,11 @@ src = "opens at start"
 tgt = "启动时打开"
 draft = "machine"
 
+[msg.b64d43888a291f2d]
+src = "Temporary files of connections"
+tgt = "连接的临时文件"
+draft = "machine"
+
 [msg.b65270785f97ba2b]
 src = "not a folder"
 tgt = "不是文件夹"
@@ -17882,6 +18034,11 @@ draft = "machine"
 [msg.b78bf42cd74fe533]
 src = "SSH keys / agent"
 tgt = "SSH 密钥 / 代理"
+draft = "machine"
+
+[msg.b7a19b21a62de3e6]
+src = "Offline mode is on: MyXterm doesn't look for updates."
+tgt = "离线模式已开启：MyXterm 不会检查更新。"
 draft = "machine"
 
 [msg.b7a28e49cd6d060f]
@@ -19446,6 +19603,11 @@ src = "Files on your clipboard."
 tgt = "文件已在你的剪贴板中。"
 draft = "machine"
 
+[msg.c69cadb4f057ada3]
+src = "Reports of crashes; they are never sent"
+tgt = "崩溃报告；绝不会发送"
+draft = "machine"
+
 [msg.c6c877b80e91485c]
 src = "Never only stops the automatic start: Pane › Start or stop logging still works and uses the settings below."
 tgt = "“从不”只停止自动开始：窗格 › 开始或停止记录日志 仍然可用，并使用下方的设置。"
@@ -19662,6 +19824,11 @@ src = "not a remote desktop session"
 tgt = "不是远程桌面会话"
 draft = "machine"
 
+[msg.c8ac9493a678a218]
+src = "Own command history of local tabs, if you turned it on"
+tgt = "本地标签页各自的命令历史（如果您开启了）"
+draft = "machine"
+
 [msg.c8b243b14787b120]
 src = "Xshell (.xsh or folder)…"
 tgt = "Xshell（.xsh 或文件夹）…"
@@ -19680,6 +19847,11 @@ draft = "machine"
 [msg.c8da961981e73abe]
 src = "Check for Updates…"
 tgt = "检查更新…"
+draft = "machine"
+
+[msg.c8dd6618fb9d3990]
+src = "Passwords and keys"
+tgt = "密码和密钥"
 draft = "machine"
 
 [msg.c8dea3712a28630c]
@@ -19916,6 +20088,11 @@ draft = "machine"
 [msg.cb2ae7532d195b8a]
 src = "Files as root opens a file in your editor: press F4"
 tgt = "以 root 打开的文件在您的编辑器中打开：请按 F4"
+draft = "machine"
+
+[msg.cb793ec618b407f2]
+src = "Offline mode: MyXterm doesn't look for updates and opens no web page by itself. Your own connections work as always. Settings > Security turns it off."
+tgt = "离线模式：MyXterm 不会检查更新，也不会自行打开网页。您自己的连接照常工作。可在“设置 > 安全”中关闭。"
 draft = "machine"
 
 [msg.cb7d599e9db9f893]
@@ -20259,6 +20436,11 @@ draft = "machine"
 [msg.cf48a8fe976e4a5d]
 src = "Own command history per local tab"
 tgt = "每个本地标签页使用单独的命令历史"
+draft = "machine"
+
+[msg.cf5a0a23af23909f]
+src = "Certificates and desktops you agreed to"
+tgt = "您已同意的证书和桌面"
 draft = "machine"
 
 [msg.cf89b789e2ae9057]
@@ -20922,6 +21104,11 @@ src = "{path}: owner {from} → {to} (the server didn't let MyXterm keep it); a 
 tgt = "{path}：所有者 {from} → {to}（服务器不允许 MyXterm 保留原所有者）；读取它的服务可能无法正常工作。"
 draft = "machine"
 
+[msg.d5368d471a315a7c]
+src = "Tunnels you saved"
+tgt = "您保存的隧道"
+draft = "machine"
+
 [msg.d540937f5fe665eb]
 src = "FTP and S3 sessions open in a Commander tab of their own, never in a terminal pane: open it from the tree"
 tgt = "FTP 和 S3 会话在自己的 Commander 标签页中打开，从不在终端窗格中打开：请从树中打开"
@@ -21246,6 +21433,11 @@ draft = "machine"
 [msg.d872e43c4b3f64df]
 src = "Find in this file"
 tgt = "在此文件中查找"
+draft = "machine"
+
+[msg.d8754228f989c5d9]
+src = "From GitHub, signed, no tracking: Help > Updates"
+tgt = "来自 GitHub，已签名，无跟踪：帮助 > 更新"
 draft = "machine"
 
 [msg.d87a409f99ad895e]
@@ -21771,6 +21963,11 @@ draft = "machine"
 ctx = "identity strip: a saved password sent over telnet or serial"
 src = "unencrypted"
 tgt = "未加密"
+draft = "machine"
+
+[msg.ddbaef35c1159775]
+src = "AI agents you allowed, and what they may do"
+tgt = "您允许的 AI 代理及其权限"
 draft = "machine"
 
 [msg.ddd94af1758b93b7]
@@ -22688,6 +22885,11 @@ src = "Set up one-time code…"
 tgt = "设置一次性验证码…"
 draft = "machine"
 
+[msg.e68e3479621f87e1]
+src = "On this computer, in the places below. MyXterm has no account and no server of its own, and it sends no statistics."
+tgt = "在这台计算机上，位置如下。MyXterm 没有账户，也没有自己的服务器，不发送任何统计数据。"
+draft = "machine"
+
 [msg.e6ccc07385a3383f]
 ctx = "workspace row"
 src = "Delete…"
@@ -23365,6 +23567,11 @@ src = "Legacy algorithms allowed for this session: {names}. None was needed on t
 tgt = "此会话允许使用旧版算法：{names}。到目前为止此连接未用到其中任何一个。"
 draft = "machine"
 
+[msg.ec5b2f3f1bfc7318]
+src = "not there"
+tgt = "不存在"
+draft = "machine"
+
 [msg.ec5c31d198c78a1a]
 src = "Use a saved session instead"
 tgt = "改用已保存的会话"
@@ -23716,6 +23923,11 @@ src = "Folder on the server"
 tgt = "服务器上的文件夹"
 draft = "machine"
 
+[msg.f0763d2bce9a774e]
+src = "Offline mode is on: a click copies {address}"
+tgt = "离线模式已开启：单击将复制 {address}"
+draft = "machine"
+
 [msg.f08278ac7719b471]
 ctx = "agent card"
 src = "{minutes} min"
@@ -23897,6 +24109,11 @@ draft = "machine"
 [msg.f28a0ddfe004a5ce]
 src = "Your changes are only in the copy on this computer:"
 tgt = "你的更改仅存在于此计算机上的副本中："
+draft = "machine"
+
+[msg.f29bf6cddc73e5ca]
+src = "Automatic backups of these files, without passwords"
+tgt = "这些文件的自动备份，不含密码"
 draft = "machine"
 
 [msg.f29fa9176e55c155]
@@ -24083,6 +24300,11 @@ draft = "machine"
 src_one = "{n} file changed while the folder was copied: {names}"
 src_other = "{n} files changed while the folder was copied: {names}"
 tgt_other = "复制文件夹期间有 {n} 个文件发生了更改：{names}"
+draft = "machine"
+
+[msg.f40d1fd3c0d53134]
+src = "What leaves this computer"
+tgt = "哪些内容会离开这台计算机"
 draft = "machine"
 
 [msg.f411f3c9fe883922]
@@ -24573,6 +24795,11 @@ draft = "machine"
 [msg.f8ade7ea13e1a4dd]
 src = "Keyboard input goes to this pane"
 tgt = "键盘输入会发送到此窗格"
+draft = "machine"
+
+[msg.f8af7a59558d3666]
+src = "Workspaces, the last tabs, the window's place"
+tgt = "工作区、上次的标签页、窗口位置"
 draft = "machine"
 
 [msg.f8bc45cd6feb585e]

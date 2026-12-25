@@ -17,8 +17,11 @@ type Prepare = fn(&mut Workspace, &mut Window, &mut Context<Workspace>);
 const PICTURES: &[(&str, Prepare)] = &[
     ("hosts", |_, _, _| {}),
     ("about", |ws, w, cx| ws.open_about(w, cx)),
-    ("help", |ws, w, cx| ws.open_help(false, w, cx)),
-    ("licences", |ws, w, cx| ws.open_help(true, w, cx)),
+    ("help", |ws, w, cx| ws.open_help(HelpAt::Pages, w, cx)),
+    ("my-data", |ws, w, cx| ws.open_help(HelpAt::Data, w, cx)),
+    ("licences", |ws, w, cx| {
+        ws.open_help(HelpAt::Licences, w, cx)
+    }),
     ("settings", |ws, w, cx| ws.open_settings(w, cx)),
     ("settings-ssh", |ws, w, cx| {
         ws.open_settings_words("clipboard", w, cx)

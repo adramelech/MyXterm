@@ -586,7 +586,11 @@ impl Workspace {
                     .into_any_element(),
             );
         } else {
+            let offline = crate::offline::on();
             let consent = match u.consent() {
+                _ if offline => {
+                    tr!("Offline mode is on: MyXterm doesn't look for updates.").to_string()
+                }
                 Consent::On if u.on_by_default() => tr!(
                     "On by default: {frequency}. {disclosure}",
                     frequency = frequency_label(u.state.frequency),
@@ -660,9 +664,14 @@ impl Workspace {
                             tr!(ctx = "updates page", "Check now"),
                             ButtonKind::Secondary,
                         )
-                        .on_click(cx.listener(|ws, _, _, cx| ws.updates_run(Trigger::Manual, cx))),
+                        .when(offline, |d| d.opacity(0.5).cursor_default())
+                        .when(!offline, |d| {
+                            d.on_click(
+                                cx.listener(|ws, _, _, cx| ws.updates_run(Trigger::Manual, cx)),
+                            )
+                        }),
                     )
-                    .when(u.on_by_default(), |d| {
+                    .when(u.on_by_default() && !offline, |d| {
                         d.child(
                             Self::button_kind(
                                 "upd-status-turn-off",
@@ -1088,7 +1097,7 @@ impl Workspace {
 .mx(px(-4.0))
                         .cursor_pointer()
                         .text_color(c(color::ACCENT))
-                        .on_click(cx.listener(move |_, _, _, cx| cx.open_url(&s)))
+                        .on_click(cx.listener(move |_, _, _, cx| crate::offline::open_own(&s, cx)))
                         .min_w_0()
                         .flex()
                         .flex_col()
@@ -1261,8 +1270,11 @@ impl Workspace {
                             tr!(button, "Download in the browser"),
                             ButtonKind::Secondary,
                         )
-                        .tooltip(crate::files_panel::tip(s.clone(), &[]))
-                        .on_click(cx.listener(move |_, _, _, cx| cx.open_url(&s))),
+                        .tooltip(crate::files_panel::tip(
+                            crate::offline::own_link_tip(&s),
+                            &[],
+                        ))
+                        .on_click(cx.listener(move |_, _, _, cx| crate::offline::open_own(&s, cx))),
                     );
                 }
             }

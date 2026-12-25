@@ -94,6 +94,7 @@ mod sidebar_size;
 mod sidebar_snippets;
 #[path = "sidebar_tree.rs"]
 mod sidebar_tree;
+use crate::help_view::HelpAt;
 pub(crate) use sidebar_tree::folders_n;
 #[path = "status_monitor.rs"]
 mod status_monitor;
@@ -1016,6 +1017,7 @@ pub struct Workspace {
     who_names: crate::who::Names,
     /// "Always type the fingerprint" (host_key_rule.rs).
     always_type_fingerprint: bool,
+    offline: bool,
     /// The automatic reconnect's scheduler and its one timer (workspace_auto.rs).
     auto: workspace_auto::AutoState,
     /// Settings → Terminal (TERM-126): the stored font, size and scheme, and the page's controls.
@@ -1531,6 +1533,11 @@ impl Workspace {
             ask_quick_user: settings.ask_quick_user,
             who_names: Default::default(),
             always_type_fingerprint: settings.always_type_fingerprint,
+            // Before the updater below, which reads it.
+            offline: {
+                crate::offline::apply(settings.offline);
+                settings.offline
+            },
             auto: Default::default(),
             term_look: term_settings::TermLook::from_settings(&settings),
             term_ui: term_settings::TermUi::new(cx),
@@ -1894,8 +1901,8 @@ impl Workspace {
             Ok("run-on") => ws.open_run_on(window, cx),
             // The About page (its app icon is checked in dark, light and high contrast).
             Ok("about") => ws.open_about(window, cx),
-            Ok("help") => ws.open_help(false, window, cx),
-            Ok("licences") => ws.open_help(true, window, cx),
+            Ok("help") => ws.open_help(HelpAt::Pages, window, cx),
+            Ok("licences") => ws.open_help(HelpAt::Licences, window, cx),
             // Settings (B45: its rows at every interface size, with MYXTERM_UI_SCALE and MYXTERM_WINDOW);
             // `settings:<words>` goes to the row they name.
             Ok("settings") => ws.open_settings(window, cx),
@@ -5836,20 +5843,19 @@ impl Workspace {
         out
     }
 
-    /// The help pages, or the licences page of the same tab.
-    pub(crate) fn open_help(
-        &mut self,
-        licences: bool,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    /// The help tab, at one of its parts.
+    pub(crate) fn open_help(&mut self, at: HelpAt, window: &mut Window, cx: &mut Context<Self>) {
         let open = (self.tabs.iter()).position(|t| matches!(t, Tab::Help(_)));
         let i = open.unwrap_or_else(|| {
             let view = cx.new(crate::help_view::HelpView::new);
             self.push_tab(MAIN_STRIP, Tab::Help(view))
         });
-        if licences && let Some(Tab::Help(v)) = self.tabs.get(i) {
-            v.update(cx, |v, cx| v.show_licences(cx));
+        if let Some(Tab::Help(v)) = self.tabs.get(i) {
+            v.update(cx, |v, cx| match at {
+                HelpAt::Pages => {}
+                HelpAt::Licences => v.show_licences(cx),
+                HelpAt::Data => v.show_data(cx),
+            });
         }
         self.activate(i, window, cx);
     }
@@ -7360,6 +7366,17 @@ impl Workspace {
                         )),
                 )
             });
+        if crate::offline::on() {
+            left = left.child(
+                div()
+                    .id("offline-plate")
+                    .debug_selector(|| "offline-plate".into())
+                    .flex_none()
+                    .tooltip(crate::files_panel::tip(crate::offline::plate_tip(), &[]))
+                    // l10n: not-ui plates stay English in every language
+                    .child(plate("OFFLINE".into(), color::LOCAL, false)),
+            );
+        }
         // MCP-001: the agents plate, whenever the master switch is on; it can't be hidden (design 7.1). It sits before
         // the host text, which is the part cut at large interface sizes.
         #[cfg(feature = "agents")]
@@ -7968,7 +7985,14 @@ impl Workspace {
                 cx.listener(|ws, _: &ChangeShortcuts, window, cx| ws.open_keys_page(window, cx)),
             )
             .on_action(cx.listener(|ws, _: &OpenAbout, window, cx| ws.open_about(window, cx)))
-            .on_action(cx.listener(|ws, _: &OpenHelp, window, cx| ws.open_help(false, window, cx)))
+            .on_action(
+                cx.listener(|ws, _: &OpenHelp, window, cx| ws.open_help(HelpAt::Pages, window, cx)),
+            )
+            .on_action(
+                cx.listener(|ws, _: &OpenMyData, window, cx| {
+                    ws.open_help(HelpAt::Data, window, cx)
+                }),
+            )
             .on_action(
                 cx.listener(|ws, _: &ImportMobaXterm, window, cx| ws.import_mobaxterm(window, cx)),
             )
@@ -10601,6 +10625,7 @@ impl Workspace {
             auto_reconnect: self.auto_reconnect,
             ask_quick_user: self.ask_quick_user,
             always_type_fingerprint: self.always_type_fingerprint,
+            offline: self.offline,
             terminal_font: self.term_look.font.clone(),
             terminal_font_size: self.term_look.size,
             terminal_scheme: self.term_look.scheme,
@@ -14846,7 +14871,7 @@ pub(crate) mod hosts_ui_tests {
         }
     }
 
-    pub(super) fn open(
+    pub(crate) fn open(
         cx: &mut TestAppContext,
         sessions: usize,
     ) -> (Entity<Workspace>, &mut VisualTestContext) {
@@ -17137,7 +17162,7 @@ mod settings_scroll_ui_tests {
             |ws, w, cx| ws.open_settings(w, cx),
             |ws, w, cx| ws.open_updates(w, cx),
             |ws, w, cx| ws.open_about(w, cx),
-            |ws, w, cx| ws.open_help(false, w, cx),
+            |ws, w, cx| ws.open_help(HelpAt::Pages, w, cx),
             |ws, w, cx| ws.open_workspaces_page(w, cx),
             |ws, w, cx| ws.open_credentials(w, cx),
             |ws, w, cx| ws.open_tunnels(w, cx),
@@ -17256,7 +17281,7 @@ mod settings_scroll_ui_tests {
             (|ws, w, cx| ws.open_settings(w, cx), true),
             (|ws, w, cx| ws.open_updates(w, cx), true),
             (|ws, w, cx| ws.open_about(w, cx), true),
-            (|ws, w, cx| ws.open_help(false, w, cx), true),
+            (|ws, w, cx| ws.open_help(HelpAt::Pages, w, cx), true),
             (|ws, w, cx| ws.open_tunnels(w, cx), false),
             (|ws, w, cx| ws.open_credentials(w, cx), false),
             (|ws, w, cx| ws.open_keys(w, cx), false),

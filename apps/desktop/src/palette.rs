@@ -67,7 +67,7 @@ const MENU_GROUPS: &[&[&str]] = &[
     &["a-save-ws", "a-workspaces"],
     &["a-settings"],
     // Help
-    &["a-help", "a-shortcuts", "a-change-keys"],
+    &["a-help", "a-shortcuts", "a-change-keys", "a-my-data"],
     &["a-updates", "a-check-updates"],
     &["a-about"],
 ];
@@ -1053,6 +1053,13 @@ pub fn commands() -> Vec<Cmd> {
             CheckForUpdates
         ),
         c!("a-help", HELP, "file", tr!("Help pages"), OpenHelp),
+        c!(
+            "a-my-data",
+            HELP,
+            "folder",
+            tr!("Where is my data?"),
+            OpenMyData
+        ),
         c!(
             "a-shortcuts",
             HELP,

@@ -72,6 +72,7 @@ mod multi_input;
 #[cfg(test)]
 mod multi_input_tests;
 mod nettools_view;
+mod offline;
 mod one_time_codes;
 mod open_split;
 mod openssh_changed;
@@ -142,6 +143,7 @@ actions!(
         OpenAbout,
         /// The built-in help pages (APP-108).
         OpenHelp,
+        OpenMyData,
         ShowShortcuts,
         ChangeShortcuts,
         QuickConnect,

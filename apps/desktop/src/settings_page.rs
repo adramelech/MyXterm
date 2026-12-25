@@ -186,7 +186,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 79] = [
+pub(crate) const SETTINGS: [SettingDef; 80] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -1328,6 +1328,22 @@ pub(crate) const SETTINGS: [SettingDef; 79] = [
         }),
         needs: Needs::Now,
     },
+    // APP-011: a policy that locks it turns it on (offline.rs).
+    SettingDef {
+        id: crate::offline::SETTING,
+        section: "Security", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Offline mode").into()),
+        help: Msg(|| {
+            tr!("MyXterm connects to nothing by itself: no look for updates, and its own web links copy the address. Connections you open work as always.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "air-gapped, no internet, network, updates, privacy, telemetry"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // MON-001: each PROD tab asks; off = never. A policy lock means off.
     SettingDef {
         id: sidebar_monitor::SETTING,
@@ -1703,6 +1719,7 @@ impl Workspace {
             crate::host_key_rule::SETTING => {
                 self.always_type_fingerprint != d.always_type_fingerprint
             }
+            crate::offline::SETTING => self.offline != d.offline,
             sidebar_monitor::SETTING => self.monitor_prod != d.monitor_prod,
             status_monitor::SETTING => self.monitor_bar != d.monitor_bar,
             "terminal_font" => self.term_look.font != d.terminal_font,
@@ -1824,6 +1841,10 @@ impl Workspace {
             crate::host_key_rule::SETTING => {
                 self.always_type_fingerprint = d.always_type_fingerprint;
                 self.sync_host_key_rule(cx);
+            }
+            crate::offline::SETTING => {
+                self.offline = d.offline;
+                crate::offline::apply(self.offline);
             }
             // These save and apply themselves.
             "terminal_font" => return self.set_term_font(d.terminal_font, cx),
@@ -2734,6 +2755,24 @@ impl Workspace {
                     |ws, _, cx| {
                         ws.always_type_fingerprint = !ws.always_type_fingerprint;
                         ws.sync_host_key_rule(cx);
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
+            crate::offline::SETTING => self
+                .switch(
+                    "set-offline",
+                    crate::offline::on(),
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.offline = !ws.offline;
+                        crate::offline::apply(ws.offline);
+                        if ws.offline {
+                            // A check or download under way ends too.
+                            (ws.upd.cancel).store(true, std::sync::atomic::Ordering::SeqCst);
+                        }
                         ws.save_settings();
                         cx.notify();
                     },
@@ -3769,7 +3808,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 79] = [
+const SETTING_RESET_IDS: [&str; 80] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3843,6 +3882,7 @@ const SETTING_RESET_IDS: [&str; 79] = [
     "reset-auto-reconnect",
     "reset-open-cold",
     "reset-always-type-fingerprint",
+    "reset-offline",
     "reset-monitor-prod",
     "reset-data-location",
     "reset-saved-passwords",
