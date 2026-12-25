@@ -41,9 +41,26 @@ const LCTRL: u16 = 0x1D;
 const LSHIFT: u16 = 0x2A;
 const LALT: u16 = 0x38;
 const LWIN: u16 = 0xE05B;
+const RWIN: u16 = 0xE05C;
+/// Shift, Ctrl and Alt by their own scancodes, left and right: which modifier, and its bit in [`Keyboard::raw_mods`].
+const RAW_MODS: [(u16, Mod, u8); 6] = [
+    (LSHIFT, Mod::Shift, 1),
+    (0x36, Mod::Shift, 2),
+    (LCTRL, Mod::Control, 4),
+    (0xE01D, Mod::Control, 8),
+    (LALT, Mod::Alt, 16),
+    (0xE038, Mod::Alt, 32),
+];
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Mod {
+    Shift,
+    Control,
+    Alt,
+}
 
 fn is_modifier(code: u16) -> bool {
-    matches!(code, LCTRL | LSHIFT | LALT | LWIN)
+    matches!(code, LCTRL | LSHIFT | LALT | LWIN | RWIN)
 }
 
 /// Set-1 scancode (`0xE0xx` = extended) for a GPUI key name, and whether the name implies Shift (`"!"` is Shift+1).
@@ -252,6 +269,11 @@ pub struct Keyboard {
     /// The text of the last key-down sent as a key (Space, Win+R): the OS may commit it as text as well
     /// (Windows posts WM_CHAR for every key-down), and it must not be typed twice.
     sent_as_key: Option<String>,
+    /// A Windows key taken by the hook is held ([`Self::raw`]).
+    raw_win: bool,
+    /// Shift, Ctrl and Alt keys pressed while it was held ([`RAW_MODS`]): the platform doesn't know of them, also after
+    /// the Windows key is up again.
+    raw_mods: u8,
 }
 
 impl Keyboard {
@@ -293,10 +315,93 @@ impl Keyboard {
 
     /// The local modifiers changed (GPUI `ModifiersChangedEvent`).
     pub fn modifiers_changed(&mut self, m: Mods) -> Vec<Command> {
+        let m = self.with_raw(m);
         self.local = m;
         let mut out = Vec::new();
         self.sync(m, &mut out);
         out
+    }
+
+    /// A key by its scancode, press and release apart, as the Windows-key hook reports them (issue #462): the Windows key
+    /// itself and what is pressed while it is held. The remote then does what its own keyboard would: Start on a lone
+    /// press, Run on Win+R. While the Windows key is held, modifier changes and mouse events leave it held.
+    ///
+    /// `quiet`: the release of a Windows key that was used on this computer; the remote must not take it for a lone
+    /// press. A press without its Windows key (that one came too late and was dropped) is not typed.
+    pub fn raw(&mut self, scancode: u16, down: bool, quiet: bool) -> Vec<Command> {
+        let mut out = Vec::new();
+        if matches!(scancode, LWIN | RWIN) {
+            if quiet && !down {
+                self.mask_win(&mut out);
+            }
+            self.raw_win = down;
+            self.local.platform = down;
+            // One Windows key on the remote, whichever side: its state is tracked with the other modifiers.
+            Self::set(&mut out, &mut self.remote.platform, down, LWIN);
+            return out;
+        }
+        if down && !self.raw_win {
+            return out;
+        }
+        if let Some((_, which, bit)) = RAW_MODS.iter().find(|m| m.0 == scancode) {
+            if down {
+                self.raw_mods |= bit;
+            } else {
+                self.raw_mods &= !bit;
+            }
+            let held = self.raw_mod(*which);
+            let (l, r) = (&mut self.local, &mut self.remote);
+            let (local, remote, code) = match which {
+                Mod::Shift => (&mut l.shift, &mut r.shift, LSHIFT),
+                Mod::Control => (&mut l.control, &mut r.control, LCTRL),
+                Mod::Alt => (&mut l.alt, &mut r.alt, LALT),
+            };
+            *local = held;
+            Self::set(&mut out, remote, held, code);
+            return out;
+        }
+        out.push(Command::Key { scancode, down });
+        out
+    }
+
+    fn raw_mod(&self, which: Mod) -> bool {
+        RAW_MODS
+            .iter()
+            .any(|(_, m, bit)| *m == which && self.raw_mods & bit != 0)
+    }
+
+    /// The modifiers held when the platform reports `m`: it knows nothing of the keys the hook took.
+    pub fn with_raw(&self, mut m: Mods) -> Mods {
+        m.platform |= self.raw_win;
+        m.shift |= self.raw_mod(Mod::Shift);
+        m.control |= self.raw_mod(Mod::Control);
+        m.alt |= self.raw_mod(Mod::Alt);
+        m
+    }
+
+    /// Ctrl down and up while the remote holds the Windows key: letting go of it then opens no Start menu.
+    fn mask_win(&mut self, out: &mut Vec<Command>) {
+        if self.remote.platform && !self.remote.control {
+            for down in [true, false] {
+                Self::set(out, &mut self.remote.control, down, LCTRL);
+            }
+        }
+    }
+
+    /// A key or text reached the pane by the normal way. While the hook holds a Windows key none does, so its release
+    /// was lost (Windows dropped the hook, the lock or consent screen came up): the remote lets go of it, and of
+    /// what was pressed with it, before the key counts.
+    fn lost_win(&mut self, out: &mut Vec<Command>) {
+        if !self.raw_win {
+            return;
+        }
+        self.mask_win(out);
+        self.raw_win = false;
+        self.raw_mods = 0;
+        self.local = Mods::default();
+        self.sync(Mods::default(), out);
+        // An ordinary key of the shortcut may be down too.
+        out.push(Command::ReleaseAll);
     }
 
     /// A mouse press, release, move or wheel turn is about to go to the remote with the modifiers the platform
@@ -327,7 +432,10 @@ impl Keyboard {
 
     /// One key-down. `key` is GPUI's key name, `key_char` the typed text.
     pub fn key_down(&mut self, key: &str, key_char: Option<&str>, m: Mods) -> Vec<Command> {
-        let out = self.key_down_inner(key, key_char, m);
+        let mut out = Vec::new();
+        self.lost_win(&mut out);
+        let m = self.with_raw(m);
+        out.extend(self.key_down_inner(key, key_char, m));
         if out
             .iter()
             .any(|c| matches!(c, Command::Key { scancode, .. } if !is_modifier(*scancode)))
@@ -346,6 +454,7 @@ impl Keyboard {
             return Vec::new();
         }
         let mut out = Vec::new();
+        self.lost_win(&mut out);
         let mut buf = [0u8; 4];
         for ch in text.chars().filter(|c| !c.is_control()) {
             match scancode(ch.encode_utf8(&mut buf)) {
@@ -438,7 +547,10 @@ impl Keyboard {
         self.begin_capture();
         // The pane no longer sees the keyboard: what is held now is learned again from the next event.
         self.local = Mods::default();
+        self.raw_win = false;
+        self.raw_mods = 0;
         let mut out = Vec::new();
+        self.mask_win(&mut out);
         self.sync(Mods::default(), &mut out);
         out.push(Command::ReleaseAll);
         out
@@ -554,6 +666,99 @@ mod tests {
         // Cyrillic and a composed dead-key character.
         assert_eq!(chars(&k.key_down("ф", Some("ф"), Mods::default())), "ф");
         assert_eq!(chars(&k.key_down("e", Some("é"), Mods::default())), "é");
+    }
+
+    /// Issue #462: what the Windows-key hook reports goes to the remote key by key; the mouse and other modifiers don't
+    /// let go of the Windows key in between, and leaving the pane does.
+    #[test]
+    fn the_windows_key_and_its_chords_go_as_they_are_pressed() {
+        let keys = |out: Vec<Command>| -> Vec<(u16, bool)> {
+            out.iter()
+                .filter_map(|c| match c {
+                    Command::Key { scancode, down } => Some((*scancode, *down)),
+                    _ => None,
+                })
+                .collect()
+        };
+        let mut k = Keyboard::new();
+        assert_eq!(keys(k.raw(LWIN, true, false)), [(LWIN, true)]);
+        assert_eq!(keys(k.raw(0x13, true, false)), [(0x13, true)]);
+        assert_eq!(keys(k.raw(0x13, false, false)), [(0x13, false)]);
+        assert!(
+            keys(k.pointer(Mods::default())).is_empty(),
+            "Win stays held"
+        );
+        let shift = Mods {
+            shift: true,
+            ..Mods::default()
+        };
+        assert_eq!(keys(k.modifiers_changed(shift)), [(LSHIFT, true)]);
+        assert_eq!(
+            keys(k.modifiers_changed(Mods::default())),
+            [(LSHIFT, false)]
+        );
+        assert_eq!(keys(k.raw(LWIN, false, false)), [(LWIN, false)]);
+        // The right one is the same key for the remote.
+        assert_eq!(keys(k.raw(RWIN, true, false)), [(LWIN, true)]);
+        let out = k.release_all();
+        assert!(matches!(out.last(), Some(Command::ReleaseAll)));
+        let quiet = [(LCTRL, true), (LCTRL, false), (LWIN, false)];
+        assert_eq!(keys(out), quiet, "no Start menu left open there");
+        assert!(keys(k.pointer(Mods::default())).is_empty());
+        // Win+Space and Win+L were used here.
+        k.raw(LWIN, true, false);
+        assert_eq!(keys(k.raw(LWIN, false, true)), quiet);
+        assert!(
+            keys(k.raw(0x13, true, false)).is_empty(),
+            "a chord whose Windows key was dropped types nothing"
+        );
+    }
+
+    /// Review RDP_WIN_KEY_462_R1 B1: Ctrl pressed while the hook held the Windows key is still held when that is up
+    /// again, so the V that follows is Ctrl+V here too, and nothing is typed twice.
+    #[test]
+    fn modifiers_pressed_with_the_windows_key_are_known_afterwards() {
+        let mut k = Keyboard::new();
+        k.raw(LWIN, true, false);
+        assert_eq!(keys(&k.raw(LCTRL, true, false)), [(LCTRL, true)]);
+        k.raw(LWIN, false, false);
+        let m = k.with_raw(Mods::default());
+        assert!(m.control && !m.platform);
+        assert_eq!(
+            keys(&k.key_down("v", Some("v"), Mods::default())),
+            [(0x2F, true), (0x2F, false)],
+            "Ctrl stays down on the remote"
+        );
+        assert!(k.text("v").is_empty());
+        assert_eq!(keys(&k.raw(LCTRL, false, false)), [(LCTRL, false)]);
+        assert_eq!(k.with_raw(Mods::default()), Mods::default());
+        // Either Shift keeps it held; the remote has one.
+        k.raw(LWIN, true, false);
+        assert_eq!(keys(&k.raw(0x36, true, false)), [(LSHIFT, true)]);
+        assert!(keys(&k.raw(LSHIFT, true, false)).is_empty());
+        assert!(keys(&k.raw(0x36, false, false)).is_empty());
+        assert_eq!(keys(&k.raw(LSHIFT, false, false)), [(LSHIFT, false)]);
+    }
+
+    /// Review B3: a release the hook never saw. The first text or key that arrives proves it; the mouse doesn't press
+    /// the Windows key again.
+    #[test]
+    fn a_lost_windows_key_release_ends_with_the_next_key() {
+        for typed in [true, false] {
+            let mut k = Keyboard::new();
+            k.raw(LWIN, true, false);
+            let out = if typed {
+                k.text("e")
+            } else {
+                k.key_down("enter", None, Mods::default())
+            };
+            assert_eq!(
+                keys(&out)[..3],
+                [(LCTRL, true), (LCTRL, false), (LWIN, false)]
+            );
+            assert_eq!(keys(&out).len(), 5);
+            assert!(keys(&k.pointer(Mods::default())).is_empty());
+        }
     }
 
     #[test]

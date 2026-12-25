@@ -4647,6 +4647,11 @@ src = "MyXterm has no data folder."
 tgt = "У MyXterm нет папки данных."
 draft = "machine"
 
+[msg.40817e12a084c0d6]
+src = "Windows key in RDP tabs"
+tgt = "Клавиша Windows во вкладках RDP"
+draft = "machine"
+
 [msg.409000987a91e9ed]
 src = "The session changed while this was open. Check it again."
 tgt = "Сессия изменилась, пока это было открыто. Проверьте её ещё раз."
@@ -5541,6 +5546,11 @@ draft = "machine"
 [msg.4ccc8d943d33630e]
 src = "a 1024-bit group: within reach of a well-funded attacker"
 tgt = "группа в 1024 бита: по силам злоумышленнику с большими ресурсами"
+draft = "machine"
+
+[msg.4cd136d688ce8938]
+src = "keyboard and Windows key captured · {chord} releases"
+tgt = "клавиатура и клавиша Windows захвачены · {chord} — отпустить"
 draft = "machine"
 
 [msg.4cd972539f9b5d4b]
@@ -7244,6 +7254,11 @@ draft = "machine"
 [msg.64fa6938325a4925]
 src = "Updated the secret of “{label}”."
 tgt = "Секрет «{label}» обновлён."
+draft = "machine"
+
+[msg.64fb3e877db7036c]
+src = "On: while a remote desktop has the keyboard, the Windows key and shortcuts such as Win+R and Win+E work on the remote computer. Off: they work on this one. Win+L always locks this computer, and Win+Space always switches its input language. Applies the next time you click into a desktop."
+tgt = "Вкл.: пока клавиатура у удалённого рабочего стола, клавиша Windows и сочетания вроде Win+R и Win+E работают на удалённом компьютере. Выкл.: они работают на этом. Win+L всегда блокирует этот компьютер, а Win+Пробел всегда переключает на нём язык ввода. Действует со следующего щелчка по рабочему столу."
 draft = "machine"
 
 [msg.64fb6e129e843005]
@@ -10592,6 +10607,11 @@ src = "{name}  {keys}"
 tgt = "{name}  {keys}"
 draft = "machine"
 
+[msg.96d3b7024ec0f885]
+src = "On: while a remote desktop has the keyboard, the Windows key and shortcuts such as Win+R and Win+E work on the remote computer. Off: they work on this one. Win+L always locks this computer. Applies the next time you click into a desktop."
+tgt = "Вкл.: пока клавиатура у удалённого рабочего стола, клавиша Windows и сочетания вроде Win+R и Win+E работают на удалённом компьютере. Выкл.: они работают на этом. Win+L всегда блокирует этот компьютер. Действует со следующего щелчка по рабочему столу."
+draft = "machine"
+
 [msg.96d3be5a4c2682b6]
 src = "The saved credential's password is released from the keychain for this connection only."
 tgt = "Пароль сохранённых учётных данных извлекается из хранилища ключей ОС только для этого подключения."
@@ -11716,6 +11736,12 @@ draft = "machine"
 [msg.a65209117f73a2c8]
 src = "Flow control"
 tgt = "Управление потоком"
+draft = "machine"
+
+[msg.a65865ca027fd101]
+ctx = "setting search words"
+src = "rdp, remote desktop, windows key, win, start menu, win+r, shortcut, keyboard"
+tgt = "rdp, удалённый рабочий стол, клавиша windows, win, меню пуск, win+r, сочетание клавиш, клавиатура"
 draft = "machine"
 
 [msg.a6869bc223e9fad4]

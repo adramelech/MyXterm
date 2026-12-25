@@ -4665,6 +4665,11 @@ src = "MyXterm has no data folder."
 tgt = "MyXterm n’a pas de dossier de données."
 draft = "machine"
 
+[msg.40817e12a084c0d6]
+src = "Windows key in RDP tabs"
+tgt = "Touche Windows dans les onglets RDP"
+draft = "machine"
+
 [msg.409000987a91e9ed]
 src = "The session changed while this was open. Check it again."
 tgt = "La session a changé pendant que ceci était ouvert. Vérifiez-la de nouveau."
@@ -5559,6 +5564,11 @@ draft = "machine"
 [msg.4ccc8d943d33630e]
 src = "a 1024-bit group: within reach of a well-funded attacker"
 tgt = "un groupe de 1024 bits : à la portée d’un attaquant bien financé"
+draft = "machine"
+
+[msg.4cd136d688ce8938]
+src = "keyboard and Windows key captured · {chord} releases"
+tgt = "clavier et touche Windows capturés · {chord} libère"
 draft = "machine"
 
 [msg.4cd972539f9b5d4b]
@@ -7262,6 +7272,11 @@ draft = "machine"
 [msg.64fa6938325a4925]
 src = "Updated the secret of “{label}”."
 tgt = "Secret de « {label} » mis à jour."
+draft = "machine"
+
+[msg.64fb3e877db7036c]
+src = "On: while a remote desktop has the keyboard, the Windows key and shortcuts such as Win+R and Win+E work on the remote computer. Off: they work on this one. Win+L always locks this computer, and Win+Space always switches its input language. Applies the next time you click into a desktop."
+tgt = "Activé : tant qu’un bureau distant a le clavier, la touche Windows et les raccourcis comme Win+R et Win+E agissent sur l’ordinateur distant. Désactivé : ils agissent sur celui-ci. Win+L verrouille toujours cet ordinateur et Win+Espace change toujours sa langue de saisie. S’applique au prochain clic dans un bureau."
 draft = "machine"
 
 [msg.64fb6e129e843005]
@@ -10610,6 +10625,11 @@ src = "{name}  {keys}"
 tgt = "{name}  {keys}"
 draft = "machine"
 
+[msg.96d3b7024ec0f885]
+src = "On: while a remote desktop has the keyboard, the Windows key and shortcuts such as Win+R and Win+E work on the remote computer. Off: they work on this one. Win+L always locks this computer. Applies the next time you click into a desktop."
+tgt = "Activé : tant qu’un bureau distant a le clavier, la touche Windows et les raccourcis comme Win+R et Win+E agissent sur l’ordinateur distant. Désactivé : ils agissent sur celui-ci. Win+L verrouille toujours cet ordinateur. S’applique au prochain clic dans un bureau."
+draft = "machine"
+
 [msg.96d3be5a4c2682b6]
 src = "The saved credential's password is released from the keychain for this connection only."
 tgt = "Le mot de passe de l’identifiant enregistré n’est libéré du trousseau que pour cette connexion."
@@ -11734,6 +11754,12 @@ draft = "machine"
 [msg.a65209117f73a2c8]
 src = "Flow control"
 tgt = "Contrôle de flux"
+draft = "machine"
+
+[msg.a65865ca027fd101]
+ctx = "setting search words"
+src = "rdp, remote desktop, windows key, win, start menu, win+r, shortcut, keyboard"
+tgt = "rdp, bureau à distance, touche windows, win, menu démarrer, win+r, raccourci, clavier"
 draft = "machine"
 
 [msg.a6869bc223e9fad4]

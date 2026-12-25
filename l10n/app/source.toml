@@ -4548,6 +4548,11 @@ kind = "plain"
 src = "MyXterm has no data folder."
 files = ["apps/desktop/src/agents_page.rs", "apps/desktop/src/agents_ws.rs"]
 
+[msg.40817e12a084c0d6]
+kind = "plain"
+src = "Windows key in RDP tabs"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.409000987a91e9ed]
 kind = "plain"
 src = "The session changed while this was open. Check it again."
@@ -5431,6 +5436,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "a 1024-bit group: within reach of a well-funded attacker"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.4cd136d688ce8938]
+kind = "plain"
+src = "keyboard and Windows key captured · {chord} releases"
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.4cd972539f9b5d4b]
 kind = "plain"
@@ -7094,6 +7104,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "Updated the secret of “{label}”."
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.64fb3e877db7036c]
+kind = "plain"
+src = "On: while a remote desktop has the keyboard, the Windows key and shortcuts such as Win+R and Win+E work on the remote computer. Off: they work on this one. Win+L always locks this computer, and Win+Space always switches its input language. Applies the next time you click into a desktop."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.64fb6e129e843005]
 kind = "plain"
@@ -11478,6 +11493,12 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src = "Flow control"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.a65865ca027fd101]
+kind = "plain"
+ctx = "setting search words"
+src = "rdp, remote desktop, windows key, win, start menu, win+r, shortcut, keyboard"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.a6869bc223e9fad4]
 kind = "plain"
