@@ -12682,6 +12682,11 @@ src = "Make PROD canary"
 tgt = "Definir canário PROD"
 draft = "machine"
 
+[msg.9e6d1251e1e7212f]
+src = "Filter keyboard shortcuts"
+tgt = "Filtrar atalhos de teclado"
+draft = "machine"
+
 [msg.9ea8896e39f270d2]
 src = "Not a saved session"
 tgt = "Não é uma sessão salva"
@@ -14006,6 +14011,11 @@ draft = "machine"
 [msg.ae96fdb4c60cfb55]
 src = "This is a container with its own limits ({limits}). The figures are the whole machine's."
 tgt = "Este é um contêiner com limites próprios ({limits}). Os números são da máquina inteira."
+draft = "machine"
+
+[msg.ae9d645856ccf9af]
+src = "Keyboard shortcuts"
+tgt = "Atalhos de teclado"
 draft = "machine"
 
 [msg.aea559ff11a904dc]
@@ -19484,6 +19494,11 @@ draft = "machine"
 [msg.ef07a26ce6feed1c]
 src = "The log folder can't be the home folder itself: choose a folder inside it."
 tgt = "A pasta de logs não pode ser a própria pasta pessoal: escolha uma pasta dentro dela."
+draft = "machine"
+
+[msg.ef0e5af5ab1a4619]
+src = "No shortcut matches."
+tgt = "Nenhum atalho corresponde."
 draft = "machine"
 
 [msg.ef15065e2dd591a5]

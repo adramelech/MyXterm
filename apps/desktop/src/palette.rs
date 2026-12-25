@@ -977,6 +977,14 @@ pub fn commands() -> Vec<Cmd> {
             "",
             CheckForUpdates
         ),
+        c!(
+            "a-shortcuts",
+            HELP,
+            "keyboard",
+            tr!("Keyboard shortcuts"),
+            "",
+            ShowShortcuts
+        ),
         c!("a-about", HELP, "info", tr!("About MyXterm"), "", OpenAbout),
     ];
     // MCP-001 design 7.8 / step-3 review M10: in the palette, whatever is on screen.
@@ -1437,6 +1445,21 @@ pub fn tab_inventory(query: &str, tabs: &[TabRow]) -> (Vec<Item>, usize) {
     (out, n)
 }
 
+/// Help > Keyboard shortcuts: every command that has keys, in menu order; typed words filter it by the command's name
+/// or its keys (`ctrl shift k`). Commands that can't act now are listed too: this is where people learn them.
+pub fn shortcut_list(query: &str, cmds: &[Cmd]) -> (Vec<Item>, usize) {
+    let query = query.to_lowercase();
+    let out: Vec<Item> = (cmds.iter().enumerate())
+        .filter(|(_, c)| {
+            let hay = format!("{} {} {}", c.label, english_label(c.id), c.shortcut).to_lowercase();
+            !c.shortcut.is_empty() && query.split_whitespace().all(|w| hay.contains(w))
+        })
+        .map(|(i, _)| Item::Command(i))
+        .collect();
+    let n = out.len();
+    (out, n)
+}
+
 /// The row Enter acts on right after the list changes (design review R3 P3). A tab, a command or a typed `user@host` is
 /// preselected. A saved host is preselected only when the typed filter narrowed the list to that one host and it is
 /// not PROD (S5.07: type a name, Enter opens it); otherwise nothing is selected and the footer says only "↓ Choose"
@@ -1528,6 +1551,20 @@ mod tests {
                 }
             })
             .collect()
+    }
+
+    /// Every command with keys is in Help > Keyboard shortcuts, and is found by its name and by its keys.
+    #[test]
+    fn the_shortcut_list_has_every_command_with_keys() {
+        let cmds = commands();
+        let with_keys = cmds.iter().filter(|c| !c.shortcut.is_empty()).count();
+        let (all, n) = shortcut_list("", &cmds);
+        assert_eq!((all.len(), n), (with_keys, with_keys));
+        assert!(with_keys > 25, "{with_keys}");
+        let found = |q: &str| ids(&shortcut_list(q, &cmds).0, &cmds);
+        assert!(found("clear scroll").contains(&"a-clear".into()));
+        assert!(found(key("⌘e", "ctrl shift e")).contains(&"a-edit".into()));
+        assert!(found("no such command").is_empty());
     }
 
     /// UI_SPEC §3.2: settings are found by their name and by the words people type, after the commands and hosts, and

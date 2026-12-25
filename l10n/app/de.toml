@@ -12553,6 +12553,11 @@ src = "Make PROD canary"
 tgt = "PROD-Canary festlegen"
 draft = "machine"
 
+[msg.9e6d1251e1e7212f]
+src = "Filter keyboard shortcuts"
+tgt = "Tastenkürzel filtern"
+draft = "machine"
+
 [msg.9ea8896e39f270d2]
 src = "Not a saved session"
 tgt = "Keine gespeicherte Sitzung"
@@ -13859,6 +13864,11 @@ draft = "machine"
 [msg.ae96fdb4c60cfb55]
 src = "This is a container with its own limits ({limits}). The figures are the whole machine's."
 tgt = "Das ist ein Container mit eigenen Grenzen ({limits}). Die Werte gelten für die ganze Maschine."
+draft = "machine"
+
+[msg.ae9d645856ccf9af]
+src = "Keyboard shortcuts"
+tgt = "Tastenkürzel"
 draft = "machine"
 
 [msg.aea559ff11a904dc]
@@ -19285,6 +19295,11 @@ draft = "machine"
 [msg.ef07a26ce6feed1c]
 src = "The log folder can't be the home folder itself: choose a folder inside it."
 tgt = "Der Log-Ordner darf nicht der Home-Ordner selbst sein: Wählen Sie einen Ordner darin."
+draft = "machine"
+
+[msg.ef0e5af5ab1a4619]
+src = "No shortcut matches."
+tgt = "Kein Tastenkürzel passt."
 draft = "machine"
 
 [msg.ef15065e2dd591a5]

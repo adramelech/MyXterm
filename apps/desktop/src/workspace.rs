@@ -116,6 +116,10 @@ struct PaletteState {
     selected: Option<usize>,
     /// The open-tab list (the tab bar's "N open" button, APP_REVIEW_R1 #6): only tabs, all of them, in bar order.
     tabs_only: bool,
+    /// Help > Keyboard shortcuts: only the commands that have keys, all of them, in menu order.
+    keys_only: bool,
+    /// What the wheel has turned since the list last moved by a row.
+    wheel: f32,
     /// The session selected when the palette opened: "Edit selected session…" acts on it, the same selection the
     /// menu bar item uses (owner review 2026-11-30: the palette entry did nothing after a sidebar selection).
     session: Option<String>,
@@ -7424,6 +7428,9 @@ impl Workspace {
                 ws.save_settings();
                 cx.notify();
             }))
+            .on_action(
+                cx.listener(|ws, _: &ShowShortcuts, window, cx| ws.open_shortcuts(window, cx)),
+            )
             .on_action(cx.listener(|ws, _: &OpenAbout, window, cx| ws.open_about(window, cx)))
             .on_action(
                 cx.listener(|ws, _: &ImportMobaXterm, window, cx| ws.import_mobaxterm(window, cx)),
@@ -11762,6 +11769,16 @@ impl Workspace {
         cx.notify();
     }
 
+    /// The keyboard shortcuts, in the search box: they can be searched, and Enter runs the chosen one.
+    pub(crate) fn open_shortcuts(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_palette_with(tr!("Filter keyboard shortcuts"), "", window, cx);
+        if let Some(p) = self.palette.as_mut() {
+            p.keys_only = true;
+            p.selected = None;
+        }
+        cx.notify();
+    }
+
     /// Every open tab but Hosts, for the open-tab list (the current one included).
     fn tab_list_rows(&self, s: usize, cx: &App) -> Vec<crate::palette::TabRow> {
         let range = self.strip_range(s);
@@ -11819,6 +11836,8 @@ impl Workspace {
             input,
             selected: None,
             tabs_only: false,
+            keys_only: false,
+            wheel: 0.0,
             session: self.selected.clone(),
             win,
         });
@@ -11871,6 +11890,9 @@ impl Workspace {
                 query,
                 &self.tab_list_rows(self.palette_strip(), cx),
             );
+        }
+        if self.palette.as_ref().is_some_and(|p| p.keys_only) {
+            return crate::palette::shortcut_list(query, &crate::palette::commands());
         }
         let s = self.palette_strip();
         let tabs = self.palette_tabs(s, cx);
@@ -11946,7 +11968,13 @@ impl Workspace {
                             self.selected = Some(id);
                             window.dispatch_action((c.action)(), cx);
                         }
-                        _ => window.dispatch_action((c.action)(), cx),
+                        _ => {
+                            // The shortcut list shows commands that can't act now: say why.
+                            match self.command_blocked(self.strip_in(window), c.id, cx) {
+                                Some(why) => self.info = Some(why.to_owned()),
+                                None => window.dispatch_action((c.action)(), cx),
+                            }
+                        }
                     }
                 }
             }
@@ -12039,9 +12067,26 @@ impl Workspace {
             .flex_col()
             .py(px(6.0))
             .max_h(px(440.0))
-            .overflow_hidden();
+            .overflow_hidden()
+            .debug_selector(|| "palette-list".into());
+        if p.tabs_only || p.keys_only {
+            // These two list everything there is, so the wheel moves through them as the arrow keys do.
+            let n = items.len();
+            list = list.on_scroll(cx.listener(move |ws, ev: &gpui::ScrollEvent, _, cx| {
+                let Some(p) = ws.palette.as_mut() else { return };
+                p.wheel -= f32::from(ev.delta.pixel_delta(px(34.0)).y);
+                let rows = (p.wheel / 34.0).trunc();
+                if rows == 0.0 || n <= VISIBLE {
+                    return;
+                }
+                p.wheel -= rows * 34.0;
+                let last = p.selected.unwrap_or(0).max(VISIBLE - 1) as f32 + rows;
+                p.selected = Some((last.max(0.0) as usize).clamp(VISIBLE - 1, n - 1));
+                cx.notify();
+            }));
+        }
         // A typed destination that doesn't parse says why, where the connect row would be.
-        if !p.tabs_only
+        if !(p.tabs_only || p.keys_only)
             && crate::palette::looks_like_connect(&query)
             && let Err(e) = connect::parse(&query)
         {
@@ -12064,7 +12109,12 @@ impl Workspace {
         for (row, item) in items.iter().enumerate().skip(first).take(VISIBLE) {
             let on = p.selected == Some(row);
             // Captions where the kind of result changes.
-            let group = item.group(empty_query);
+            let group = match item {
+                PaletteItem::Command(i) if p.keys_only => {
+                    Some(crate::palette::menu_title(cmds[*i].section))
+                }
+                _ => item.group(empty_query),
+            };
             if group.is_some() && group != last_group {
                 last_group = group;
                 list = list.child(
@@ -12246,6 +12296,8 @@ impl Workspace {
                     .text_color(c(color::TEXT_TERTIARY))
                     .child(if p.tabs_only {
                         tr!("No open tab matches.")
+                    } else if p.keys_only {
+                        tr!("No shortcut matches.")
                     } else {
                         tr!("Nothing matches. Type user@host to connect.")
                     }),
@@ -15962,6 +16014,36 @@ mod settings_scroll_ui_tests {
         click(cx, "segment-settings-section-2");
         assert!(cx.debug_bounds("setting-row-theme").is_none());
         assert!(cx.debug_bounds("setting-row-terminal_font").is_some());
+        // Help > Keyboard shortcuts: all commands with keys, moved by the wheel, filtered by keys.
+        ws.update_in(cx, |ws, window, cx| ws.open_shortcuts(window, cx));
+        cx.run_until_parked();
+        let rows = |cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, cx| {
+                let p = ws.palette.as_ref().expect("the list");
+                (
+                    ws.palette_items(&p.input.read(cx).text(), cx).0.len(),
+                    p.selected,
+                )
+            })
+        };
+        let (all, chosen) = rows(cx);
+        assert!(all > 25 && chosen.is_none(), "{all} {chosen:?}");
+        let at = cx.debug_bounds("palette-list").expect("drawn").center();
+        cx.simulate_mouse_move(at, None, Modifiers::none());
+        cx.simulate_event(gpui::ScrollEvent {
+            position: at,
+            delta: gpui::ScrollDelta::Lines(gpui::point(0.0, -500.0)),
+            modifiers: Default::default(),
+            touch_phase: gpui::TouchPhase::Moved,
+            ..Default::default()
+        });
+        cx.run_until_parked();
+        assert_eq!(rows(cx).1, Some(all - 1), "the last row, no further");
+        cx.simulate_input("new session");
+        cx.run_until_parked();
+        assert_eq!(rows(cx), (1, Some(0)));
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
         // From the search box: Settings opens at that row.
         let i = settings_page::SETTINGS
             .iter()

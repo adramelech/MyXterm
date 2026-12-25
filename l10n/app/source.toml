@@ -12422,6 +12422,11 @@ kind = "plain"
 src = "Make PROD canary"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.9e6d1251e1e7212f]
+kind = "plain"
+src = "Filter keyboard shortcuts"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.9ea8896e39f270d2]
 kind = "plain"
 src = "Not a saved session"
@@ -13711,6 +13716,11 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "This is a container with its own limits ({limits}). The figures are the whole machine's."
 files = ["apps/desktop/src/sidebar_monitor.rs"]
+
+[msg.ae9d645856ccf9af]
+kind = "plain"
+src = "Keyboard shortcuts"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.aea559ff11a904dc]
 kind = "plain"
@@ -19087,6 +19097,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "The log folder can't be the home folder itself: choose a folder inside it."
 files = ["apps/desktop/src/app_settings.rs"]
+
+[msg.ef0e5af5ab1a4619]
+kind = "plain"
+src = "No shortcut matches."
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.ef15065e2dd591a5]
 kind = "plain"

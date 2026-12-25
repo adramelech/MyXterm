@@ -12424,6 +12424,11 @@ src = "Make PROD canary"
 tgt = "设为 PROD 金丝雀"
 draft = "machine"
 
+[msg.9e6d1251e1e7212f]
+src = "Filter keyboard shortcuts"
+tgt = "筛选键盘快捷键"
+draft = "machine"
+
 [msg.9ea8896e39f270d2]
 src = "Not a saved session"
 tgt = "不是已保存的会话"
@@ -13712,6 +13717,11 @@ draft = "machine"
 [msg.ae96fdb4c60cfb55]
 src = "This is a container with its own limits ({limits}). The figures are the whole machine's."
 tgt = "这是一个有自己限制的容器（{limits}）。数字是整台机器的。"
+draft = "machine"
+
+[msg.ae9d645856ccf9af]
+src = "Keyboard shortcuts"
+tgt = "键盘快捷键"
 draft = "machine"
 
 [msg.aea559ff11a904dc]
@@ -19086,6 +19096,11 @@ draft = "machine"
 [msg.ef07a26ce6feed1c]
 src = "The log folder can't be the home folder itself: choose a folder inside it."
 tgt = "日志文件夹不能是主目录本身：请选择其中的一个文件夹。"
+draft = "machine"
+
+[msg.ef0e5af5ab1a4619]
+src = "No shortcut matches."
+tgt = "没有匹配的快捷键。"
 draft = "machine"
 
 [msg.ef15065e2dd591a5]
