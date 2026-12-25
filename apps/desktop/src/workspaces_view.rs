@@ -31,6 +31,9 @@ pub(super) struct ColdTab {
     pub icon: &'static str,
     /// Every pane is a local shell: it starts when the tab is looked at (R1 N4).
     pub local_only: bool,
+    /// Another start of MyXterm asked for it (discussion #464), nobody here did: until someone connects it, looking at it
+    /// starts nothing and the last session doesn't remember it, so it never connects by itself at the next start either.
+    pub handed: bool,
     /// Some pane is PROD (current entry or saved snapshot): the keyboard starts on the card, not on Connect.
     pub prod: bool,
     pub connect_focus: FocusHandle,
@@ -48,6 +51,8 @@ pub(super) struct ColdTab {
     /// another tab that moves into this tab when it connects, or why none can (that session connects anew). Each
     /// move is checked again when it runs.
     pub moves: std::collections::HashMap<String, Result<gpui::EntityId, pane_move::Refusal>>,
+    /// Issue #465: a user name to ask for before the tab connects.
+    pub ask: Box<who_view::Asking>,
 }
 
 #[cfg(test)]
@@ -57,14 +62,43 @@ thread_local! {
     pub(super) static PARKED_PANES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
+/// Tells the gate of `handover` that a request was dealt with.
+struct Done(std::sync::Arc<myxterm_open_running::Gate>);
+
+impl Drop for Done {
+    fn drop(&mut self) {
+        self.0.done();
+    }
+}
+
 impl ColdTab {
+    /// Local shells only, opened by a person: they start when the tab is looked at.
+    pub fn starts_at_a_look(&self) -> bool {
+        self.local_only && !self.handed
+    }
+
     /// Where the keyboard goes when the tab is shown: Connect (one Enter) unless PROD, which needs Tab then Enter.
     pub fn default_focus(&self) -> FocusHandle {
+        if let Some(q) = &self.ask.who {
+            return q.focus.clone();
+        }
         match cold::card_start(self.prod) {
-            cold::CardFocus::Body => self.body_focus.clone(),
+            cold::CardFocus::Body | cold::CardFocus::Name => self.body_focus.clone(),
             cold::CardFocus::Connect => self.connect_focus.clone(),
             cold::CardFocus::Ready => self.ready_focus.clone(),
         }
+    }
+
+    /// The tab came to the front. A question on it holds typing back for a moment again: what is typed now may still be
+    /// meant for the tab that was there.
+    pub fn take_keyboard(&self, window: &mut Window, cx: &mut App) {
+        let focus = self.default_focus();
+        if let Some(q) = &self.ask.who
+            && !focus.is_focused(window)
+        {
+            q.restart(cx.background_executor().now());
+        }
+        window.focus(&focus, cx);
     }
 
     pub fn has_session(&self, id: &str) -> bool {
@@ -73,6 +107,25 @@ impl ColdTab {
             .iter()
             .any(|p| p.session.as_deref() == Some(id))
     }
+}
+
+/// A closed tab that can come back.
+pub(super) struct Closed {
+    pub saved: SavedTab,
+    /// The whole destination of an unsaved one that a saved address can't hold (jump host, key file). Memory only.
+    pub quick: Option<who_view::Quick>,
+}
+
+impl From<SavedTab> for Closed {
+    fn from(saved: SavedTab) -> Closed {
+        Closed { saved, quick: None }
+    }
+}
+
+/// Whether a saved address would lose the way to `t`: without its jump host or key file the tab would come back
+/// connecting straight to the host (BUG-219).
+fn loses_way(t: &SshTarget) -> bool {
+    t.jump.is_some() || t.identity_file.is_some()
 }
 
 /// Why a cold tab is being connected.
@@ -119,15 +172,23 @@ pub(super) struct WsState {
     pub queue: cold::ConnectQueue,
     pub(super) queue_task: Option<gpui::Task<()>>,
     /// The restore bar is up (after a restore or a bulk open); dismissed by the user or when nothing is cold.
-    bar: bool,
+    pub(super) bar: bool,
     pub(super) sheet: Option<NameSheet>,
     pub page_focus: FocusHandle,
     /// The keyboard row of the Workspaces page (workspaces, then templates).
     page_cursor: usize,
     last_task: Option<gpui::Task<()>>,
     last_written: Option<String>,
+    /// Started to open something named on the command line: this MyXterm neither restores nor remembers the last
+    /// session, which belongs to the normal one.
+    pub(super) apart: bool,
+    /// The workspace that opens at start instead of the last session (its id).
+    pub(super) start: Option<String>,
+    /// Other starts of MyXterm can hand names to this one while this is kept (discussion #464); dropped at quit.
+    pub(super) handed: Option<(myxterm_open_running::Listening, gpui::Task<()>)>,
+    told: crate::handover::Told,
     /// Tabs closed in this window, newest last (Reopen closed tab, at most `tab_menu::CLOSED_MAX`).
-    pub(super) closed: Vec<SavedTab>,
+    pub(super) closed: Vec<Closed>,
 }
 
 impl WsState {
@@ -144,6 +205,10 @@ impl WsState {
             page_cursor: 0,
             last_task: None,
             last_written: None,
+            apart: false,
+            start: None,
+            handed: None,
+            told: Default::default(),
             closed: Vec::new(),
         }
     }
@@ -178,6 +243,8 @@ pub(super) enum Plan {
     Entry(Box<Entry>),
     Local(Option<std::path::PathBuf>),
     Ssh(Box<SshTarget>),
+    /// A saved session that asks who signs in, with the name that was given (issue #465).
+    Named(Box<SshTarget>, String),
 }
 
 /// "3 tabs", "1 tab".
@@ -278,7 +345,7 @@ impl Workspace {
     // ---------------------------------------------------------------- snapshot
 
     /// A pane as it is saved: a saved-session reference, a plain local shell (with its folder when `transient` and
-    /// the shell reported one on this machine), or an unsaved SSH destination without jump hosts or key options.
+    /// one is known on this machine), or an unsaved SSH destination without jump hosts or key options.
     /// `None`: not saveable (unsaved Telnet, serial or mosh; an SSH destination the file couldn't reproduce).
     fn saved_pane_of(&self, p: &Pane, transient: bool, cx: &App) -> Option<SavedPane> {
         if let Some(id) = &p.session {
@@ -292,17 +359,15 @@ impl Workspace {
         let v = p.view.read(cx);
         match v.identity() {
             Identity::Local { .. } => {
-                let cwd = transient
-                    .then(|| v.cwd())
-                    .flatten()
-                    .filter(|d| {
-                        let host = gethostname::gethostname().to_string_lossy().into_owned();
-                        cold::cwd_is_local(&d.host, &host)
-                    })
-                    .map(|d| d.path.clone());
+                let cwd = transient.then(|| v.local_folder()).flatten();
                 Some(SavedPane::local(cwd.as_deref()))
             }
             Identity::Ssh(t) => {
+                // A saved address has no jump host and no key file: without them the tab would come back connecting
+                // straight to the host, so it isn't saved (BUG-219).
+                if loses_way(t) {
+                    return None;
+                }
                 let label = t.label();
                 adhoc_target(&label).ok().map(|_| SavedPane::ssh(&label))
             }
@@ -334,6 +399,9 @@ impl Workspace {
                 }
             }
             Tab::Cold(t) => {
+                if t.ask.quick.as_ref().is_some_and(|q| loses_way(&q.target)) {
+                    return None; // as for a connected one (BUG-219)
+                }
                 let mut s = t.saved.clone();
                 s.title = title;
                 if !transient {
@@ -379,6 +447,9 @@ impl Workspace {
         let mut tabs = Vec::new();
         let mut active = 0;
         for (i, tab) in self.tabs.iter().enumerate() {
+            if transient && matches!(tab, Tab::Cold(t) if t.handed) {
+                continue;
+            }
             let Some(saved) = self.saved_tab_of(tab, transient, cx) else {
                 continue;
             };
@@ -400,13 +471,58 @@ impl Workspace {
     /// (saved sessions by id, local shells with their folder, unsaved SSH destinations). No connection, scrollback or
     /// secret is kept; tool tabs aren't remembered.
     pub(super) fn remember_closed_tab(&mut self, i: usize, cx: &App) {
-        if let Some(saved) = self
-            .tabs
-            .get(i)
-            .and_then(|t| self.saved_tab_of(t, true, cx))
-        {
-            crate::tab_menu::remember_closed(&mut self.wsp.closed, saved);
+        let Some(tab) = self.tabs.get(i) else { return };
+        let closed = match self.saved_tab_of(tab, true, cx) {
+            Some(saved) => Some(saved.into()),
+            None => self.closed_whole(tab, cx),
+        };
+        if let Some(closed) = closed {
+            crate::tab_menu::remember_closed(&mut self.wsp.closed, closed);
         }
+    }
+
+    /// An unsaved connection that a saved address can't hold, for as long as the app runs.
+    fn closed_whole(&self, tab: &Tab, cx: &App) -> Option<Closed> {
+        let target = match tab {
+            Tab::Terminal(t) => match t.panes.as_slice() {
+                [p] if p.session.is_none() => match p.view.read(cx).identity() {
+                    Identity::Ssh(t) => t.clone(),
+                    _ => return None,
+                },
+                _ => return None,
+            },
+            Tab::Cold(t) => t.ask.quick.as_ref()?.target.clone(),
+            _ => return None,
+        };
+        adhoc_target(&target.label()).ok()?;
+        Some(Closed {
+            saved: SavedTab {
+                title: self.tab_names.get(&tab.key()).cloned(),
+                panes: vec![SavedPane::ssh(&target.label())],
+                ..SavedTab::default()
+            },
+            quick: Some(who_view::Quick {
+                target,
+                save: false,
+            }),
+        })
+    }
+
+    /// How many unsaved connections a saved workspace leaves out because it couldn't keep their way (BUG-219).
+    pub(super) fn left_out(&self, cx: &App) -> usize {
+        let of = |tab: &Tab| match tab {
+            Tab::Terminal(t) => t
+                .panes
+                .iter()
+                .filter(|p| {
+                    p.session.is_none()
+                        && matches!(p.view.read(cx).identity(), Identity::Ssh(t) if loses_way(t))
+                })
+                .count(),
+            Tab::Cold(t) => usize::from(t.ask.quick.as_ref().is_some_and(|q| loses_way(&q.target))),
+            _ => 0,
+        };
+        self.tabs.iter().map(of).sum()
     }
 
     /// How many closed tabs can come back.
@@ -417,13 +533,14 @@ impl Workspace {
     /// Reopen closed tab: the newest one comes back as a waiting tab at the end of the strip. Local shells start when
     /// it is shown (as a restored workspace's do); anything remote waits for its own Connect, PROD rules included.
     pub(super) fn reopen_closed_tab(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(saved) = self.wsp.closed.pop() else {
+        let Some(Closed { saved, quick }) = self.wsp.closed.pop() else {
             self.info = Some(format!("{}.", crate::tab_menu::nothing_closed()));
             cx.notify();
             return;
         };
         let title = saved.title.clone();
-        let cold = self.new_cold(saved, cx);
+        let mut cold = self.new_cold(saved, cx);
+        cold.ask.quick = quick;
         if let Some(title) = title {
             self.tab_names.insert(cold.uid, title);
         }
@@ -435,7 +552,7 @@ impl Workspace {
     // ---------------------------------------------------------------- cold tabs
 
     /// Whether `p` is PROD for gating: the current entry *or* the saved snapshot (never downgraded, R1 M1).
-    fn pane_prod(&self, p: &SavedPane) -> bool {
+    pub(super) fn pane_prod(&self, p: &SavedPane) -> bool {
         let now = p
             .session
             .as_deref()
@@ -447,7 +564,7 @@ impl Workspace {
     /// A saved (or imported) session by id, for what a cold tab will connect to. Unlike `entry_by_id` this skips the
     /// identities kept for open tabs of deleted sessions: a deleted session is missing here (RC1 S12.06: a
     /// workspace tab of a session deleted while open still showed its endpoint and a working Connect).
-    fn saved_entry(&self, id: &str) -> Option<&Entry> {
+    pub(super) fn saved_entry(&self, id: &str) -> Option<&Entry> {
         self.store
             .as_ref()
             .and_then(|s| s.get(id))
@@ -473,6 +590,7 @@ impl Workspace {
                             .as_deref()
                             .is_some_and(|c| !c.trim().is_empty())
                     }),
+                    asks: e.is_some_and(|e| e.kind == Kind::Ssh && e.ssh.ask_sign_in),
                     unsaved: false,
                     system_client: e.is_some_and(|e| self.desktop_leaves_app(e)),
                 }
@@ -521,6 +639,7 @@ impl Workspace {
             saved,
             icon,
             local_only,
+            handed: false,
             prod,
             connect_focus: cx.focus_handle(),
             body_focus: cx.focus_handle(),
@@ -528,6 +647,7 @@ impl Workspace {
             ready_asked: false,
             ready_queued: false,
             moves: std::collections::HashMap::new(),
+            ask: Default::default(),
             ready_focus: cx.focus_handle(),
         }
     }
@@ -948,13 +1068,17 @@ impl Workspace {
             Why::Queue => cold::Trigger::Queue,
         };
         // Eligibility now, not when queued: a session edited to PROD meanwhile doesn't connect (R1 M3).
-        if !cold::may_start(trigger, t.local_only, self.cold_exclusion(t)) {
+        if !cold::may_start(trigger, t.starts_at_a_look(), self.cold_exclusion(t)) {
             return false;
         }
         let uid = t.uid;
         let had_focus = t.connect_focus.is_focused(window)
             || t.body_focus.is_focused(window)
-            || t.ready_focus.is_focused(window);
+            || t.ready_focus.is_focused(window)
+            || t.ask
+                .who
+                .as_ref()
+                .is_some_and(|q| q.focus.is_focused(window));
         // Opened with shared input: Ready only from that act, its queue run or the card's own button (§3a step 7).
         let (ready_flag, ready_asked) = (t.ready_on_connect, t.ready_asked);
         let own_run = match why {
@@ -1046,6 +1170,34 @@ impl Workspace {
             cx.notify();
             return false;
         }
+        // Issue #465: a pane that needs a user name asks for it on the card, one pane after another, before anything of
+        // this tab starts.
+        let ask = match self.tabs.get(i) {
+            Some(Tab::Cold(t)) => self.pane_to_ask(t, |j| takes[j].is_none()),
+            _ => None,
+        };
+        if let Some(j) = ask {
+            let focus = cold::keyboard_follows(trigger, self.is_shown(i), had_focus);
+            self.ask_who(i, j, focus, window, cx);
+            return false;
+        }
+        let plans: Vec<Option<Result<Plan, String>>> = match self.tabs.get(i) {
+            Some(Tab::Cold(t)) => plans
+                .into_iter()
+                .enumerate()
+                .map(|(j, plan)| match (plan, self.named_target(t, j)) {
+                    (Some(Ok(Plan::Entry(e))), Some(target)) => {
+                        Some(Ok(Plan::Named(Box::new(target), e.id.clone())))
+                    }
+                    (Some(Ok(Plan::Ssh(_))), Some(target)) => Some(Ok(Plan::Ssh(Box::new(target)))),
+                    (plan, _) => plan,
+                })
+                .collect(),
+            _ => plans,
+        };
+        if let Some(Tab::Cold(t)) = self.tabs.get_mut(i) {
+            t.ask.names.clear();
+        }
         // In saved order: a pane made here, or the pane that moves here (taken once every new one exists).
         let mut slots: Vec<Result<Pane, gpui::EntityId>> = Vec::new();
         let mut failed = Vec::new();
@@ -1063,6 +1215,7 @@ impl Workspace {
             if PARKED_PANES.with(std::cell::Cell::get) {
                 let session = match &plan {
                     Plan::Entry(e) => Some(e.id.clone()),
+                    Plan::Named(_, id) => Some(id.clone()),
                     _ => None,
                 };
                 slots.push(Ok(self.parked_pane_for_test(session, window, cx)));
@@ -1087,6 +1240,11 @@ impl Workspace {
                 Plan::Ssh(target) => self
                     .ssh_pane(*target, None, window, cx)
                     .map_err(|e| e.to_string()),
+                Plan::Named(target, id) => {
+                    opened.push(id.clone());
+                    self.ssh_pane(*target, Some(id), window, cx)
+                        .map_err(|e| e.to_string())
+                }
             };
             match made {
                 Ok(p) => slots.push(Ok(p)),
@@ -1228,7 +1386,11 @@ impl Workspace {
         let Some(Tab::Cold(t)) = self.tabs.get(i) else {
             return false;
         };
-        if !cold::may_start(cold::Trigger::Queue, t.local_only, self.cold_exclusion(t)) {
+        if !cold::may_start(
+            cold::Trigger::Queue,
+            t.starts_at_a_look(),
+            self.cold_exclusion(t),
+        ) {
             return false;
         }
         let had_focus = t.connect_focus.is_focused(window) || t.body_focus.is_focused(window);
@@ -1288,6 +1450,7 @@ impl Workspace {
                     t.moves.remove(&id);
                 }
                 t.errors = vec![None; t.saved.panes.len()];
+                *t.ask = Default::default();
                 t.saved.focused = t.saved.focused.min(t.saved.panes.len().saturating_sub(1));
                 t.saved.panes.is_empty()
             }
@@ -1811,6 +1974,364 @@ impl Workspace {
         cx.notify();
     }
 
+    /// Opens what the command line named (discussion #464). What can't be told apart or found is said, not guessed.
+    pub(super) fn open_asked(
+        &mut self,
+        r: &crate::cli::Request,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use crate::cli::Open;
+        let mut said: Vec<String> = r
+            .incomplete
+            .iter()
+            .map(|o| tr!("{option} needs a name after it.", option = o))
+            .collect();
+        let mut ids: Vec<String> = Vec::new();
+        for o in &r.open {
+            match o {
+                Open::Session(name) => match self.asked_session(name) {
+                    Ok(e) => ids.push(e.id.clone()),
+                    Err(e) => said.push(e),
+                },
+                Open::Workspace(name) => match self.asked_workspace(name).map(|w| w.id) {
+                    Ok(id) => self.open_saved_workspace(&id, window, cx),
+                    Err(e) => said.push(e),
+                },
+            }
+        }
+        if !ids.is_empty() {
+            self.open_many(&ids, window, cx);
+        }
+        if !said.is_empty() {
+            self.banner = Some(said.join(" "));
+        }
+        cx.notify();
+    }
+
+    /// The one saved session the command line means by `name`, or what to say.
+    fn asked_session(&self, name: &str) -> Result<&Entry, String> {
+        match crate::cli::sessions(self.saved_entries(), name)[..] {
+            [] => Err(tr!(
+                "No saved session is called \u{201c}{name}\u{201d}.",
+                name = name
+            )),
+            [e] => Ok(e),
+            [e, ..] => Err(tr!(
+                "More than one saved session is called \u{201c}{name}\u{201d}: write its folder too, for example \u{201c}{example}\u{201d}.",
+                name = name,
+                example = crate::cli::path_of(e)
+            )),
+        }
+    }
+
+    /// The saved workspace called `name` (names are unique, whatever their letter case), or what to say.
+    fn asked_workspace(&mut self, name: &str) -> Result<SavedWorkspace, String> {
+        self.saved_workspaces()?
+            .by_name(name)
+            .cloned()
+            .ok_or_else(|| {
+                tr!(
+                    "No saved workspace is called \u{201c}{name}\u{201d}.",
+                    name = name
+                )
+            })
+    }
+
+    /// Whether everything in saved tab `t` is in a tab already, connected or not.
+    fn tab_is_there(&self, t: &SavedTab, cx: &App) -> bool {
+        self.tabs
+            .iter()
+            .any(|open| matches!(open, Tab::Cold(c) if c.saved == *t))
+            || t.panes.iter().all(|p| {
+                p.session
+                    .as_deref()
+                    .is_some_and(|id| self.already_open(id, cx) != cold::AlreadyOpen::No)
+            })
+    }
+
+    /// Takes what other starts of MyXterm hand over, if this one listens. Called once, when the window is ready.
+    pub(super) fn take_handed(&mut self, cx: &mut Context<Self>) {
+        use futures::StreamExt as _;
+        let Some(inbox) = crate::handover::take() else {
+            return;
+        };
+        let (gate, mut requests) = (inbox.gate, inbox.requests);
+        let task = cx.spawn(async move |ws, cx| {
+            while let Some(r) = requests.next().await {
+                // Counted as done however this ends, also when the window is gone.
+                let done = Done(gate.clone());
+                let up = ws.update(cx, |ws, cx| {
+                    ws.in_main(cx, move |ws, window, cx| {
+                        let _done = done;
+                        // One bad request costs itself, never the window and its sessions.
+                        let ok = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                            ws.open_handed(&r.open, window, cx)
+                        }));
+                        if ok.is_err() {
+                            eprintln!("myxterm: a request from the command line failed"); // l10n: not-ui stderr log
+                        }
+                    });
+                });
+                if up.is_err() {
+                    break;
+                }
+            }
+        });
+        self.wsp.handed = Some((inbox.listening, task));
+    }
+
+    /// Another start of MyXterm named these (discussion #464, `handover`). They become tabs that wait for Connect,
+    /// after the others: whatever the settings say, nothing connects, no tab comes to the front and no focus moves.
+    /// What is open already adds nothing, so a script that repeats itself doesn't fill the window.
+    pub(super) fn open_handed(
+        &mut self,
+        items: &[myxterm_open_running::Item],
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use myxterm_open_running::Item;
+        const MAX: usize = sidebar_tree::OPEN_ALL_MAX;
+        // What other starts may leave waiting in all, or a script that repeats itself could fill the window.
+        let waiting = self
+            .tabs
+            .iter()
+            .filter(|t| matches!(t, Tab::Cold(t) if t.handed))
+            .count();
+        let room = MAX.saturating_sub(waiting);
+        let (mut said, mut names) = (Vec::new(), Vec::new());
+        let mut tabs: Vec<SavedTab> = Vec::new();
+        let (mut there, mut left_out) = (0, 0);
+        for item in items {
+            let asked = match item {
+                Item::Session(name) => self.asked_session(name).map(|e| {
+                    let pane = SavedPane::session(&e.id, &e.name, e.environment.as_deref());
+                    let tab = SavedTab {
+                        panes: vec![pane],
+                        ..SavedTab::default()
+                    };
+                    (crate::cli::path_of(e), vec![tab])
+                }),
+                Item::Workspace(name) => self.asked_workspace(name).map(|w| (w.name, w.tabs)),
+            };
+            let (name, asked) = match asked {
+                Ok(a) => a,
+                Err(e) => {
+                    said.push(e);
+                    continue;
+                }
+            };
+            let before = tabs.len();
+            for t in asked {
+                if tabs.contains(&t) || self.tab_is_there(&t, cx) {
+                    there += 1;
+                } else if tabs.len() == room {
+                    left_out += 1;
+                } else {
+                    tabs.push(t);
+                }
+            }
+            if tabs.len() > before {
+                names.push(name);
+            }
+        }
+        if left_out > 0 {
+            said.push(if waiting == 0 {
+                trn!(
+                    n = MAX,
+                    one = "Only the first {n} of {total} open at once.",
+                    other = "Only the first {n} of {total} open at once.",
+                    total = MAX + left_out
+                )
+            } else {
+                tr!(
+                    "Not all tabs from the command line were added: no more than {n} wait at once. Connect or close some of them first.",
+                    n = MAX
+                )
+            });
+        }
+        let added = tabs.len();
+        if added > 0 {
+            let at = self.strip_range(MAIN_STRIP).end;
+            let w = SavedWorkspace {
+                tabs,
+                ..SavedWorkspace::default()
+            };
+            // Nobody here asked for them: the bar about waiting tabs, which moves the terminal, stays as it is.
+            let bar = self.wsp.bar;
+            let keys = self.add_cold_tabs(&w, false, false, window, cx);
+            self.wsp.bar = bar;
+            for t in self.tabs.iter_mut() {
+                if let Tab::Cold(t) = t
+                    && keys.contains(&t.uid)
+                {
+                    t.handed = true;
+                }
+            }
+            if let Some(first) = self.tabs.get(at).map(Tab::key) {
+                self.tell_handed(names, added, first, cx);
+            }
+        } else if there > 0 && said.is_empty() {
+            self.push_toast(cold::open_many_notes(there, Default::default(), 0), cx);
+        }
+        let news = self.say_handed(said, cx);
+        if added == 0 && !news {
+            return;
+        }
+        // The one sign outside the window. It is never brought to the front: whoever types somewhere else goes on
+        // typing there, and whoever comes back finds the tab they left.
+        window.request_attention();
+        cx.notify();
+    }
+
+    /// One toast about handed tabs, however many requests came while it is shown.
+    fn tell_handed(&mut self, names: Vec<String>, tabs: usize, first: u64, cx: &mut Context<Self>) {
+        const NAMED: usize = 3;
+        let mut told = std::mem::take(&mut self.wsp.told);
+        if !self.toasts.iter().any(|t| t.id == told.toast) {
+            told = crate::handover::Told {
+                first,
+                ..Default::default()
+            };
+        }
+        self.toasts.retain(|t| t.id != told.toast);
+        told.names.extend(names);
+        told.tabs += tabs;
+        let mut list = told
+            .names
+            .iter()
+            .take(NAMED)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(", ");
+        if told.names.len() > NAMED {
+            list.push_str(", \u{2026}");
+        }
+        let text = trn!(
+            n = told.tabs,
+            one = "From the command line: {n} tab added, not connected ({names}).",
+            other = "From the command line: {n} tabs added, not connected ({names}).",
+            names = list
+        );
+        told.toast = self.push_toast_with(text, Some(toasts::ToastAction::ShowTab(told.first)), cx);
+        self.wsp.told = told;
+    }
+
+    /// What was wrong with a handed request stays until dismissed, in one toast: a banner would move the terminal in
+    /// front. The same text is said once, and it never grows without end. Whether there was anything new.
+    fn say_handed(&mut self, said: Vec<String>, cx: &mut Context<Self>) -> bool {
+        const LONGEST: usize = 400;
+        let mut text = self.lasting_toast().unwrap_or_default().to_owned();
+        let mut news = false;
+        for s in said.into_iter().filter(|s| !s.is_empty()) {
+            if text.contains(&s) {
+                continue;
+            }
+            news = true;
+            if text.is_empty() || text.len() + s.len() > LONGEST {
+                text = s;
+            } else {
+                text.push(' ');
+                text.push_str(&s);
+            }
+        }
+        if news {
+            self.push_lasting_toast(text, cx);
+        }
+        news
+    }
+
+    /// The Hosts page's row of saved workspaces (discussion #464): a click opens one, its tabs wait for Connect.
+    /// `None` while there are none, or before they were read (after the first frame).
+    pub(super) fn home_workspaces(&self, cx: &mut Context<Self>) -> Option<gpui::Div> {
+        const SHOWN: usize = 8;
+        let all = self.wsp.saved.as_ref()?.workspaces();
+        if all.is_empty() {
+            return None;
+        }
+        let mut row = div().flex().flex_wrap().gap_2();
+        for (i, w) in all.iter().take(SHOWN).enumerate() {
+            let id = w.id.clone();
+            let tabs = tabs_n(w.tabs.len());
+            let prod = self.workspace_prod(w) > 0;
+            row = row.child(
+                focusable_flat(div().id(("home-ws", i)))
+                    .debug_selector(move || format!("home-ws-{i}"))
+                    .role(gpui::Role::Button)
+                    .aria_label(tr!("Open workspace: {name}", name = w.name))
+                    .h(px(32.0))
+                    .max_w(px(320.0))
+                    .px_3()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .rounded(px(size::R_MD))
+                    .border_1()
+                    .border_color(c(color::BORDER))
+                    .bg(c(color::RAISED))
+                    .cursor_pointer()
+                    .hover(|s| s.bg(c(color::HOVER)))
+                    .tooltip(crate::files_panel::tip(w.name.clone(), &[]))
+                    .on_click(cx.listener(move |ws, _, window, cx| {
+                        ws.open_saved_workspace(&id, window, cx)
+                    }))
+                    .child(icon("grid", 14.0, color::TEXT_SECONDARY))
+                    .child(
+                        div()
+                            .min_w_0()
+                            .overflow_hidden()
+                            .whitespace_nowrap()
+                            .text_ellipsis()
+                            .text_color(c(color::TEXT))
+                            .child(w.name.clone()),
+                    )
+                    .child(
+                        div()
+                            .flex_none()
+                            .text_size(px(size::CAPTION))
+                            .text_color(c(color::TEXT_TERTIARY))
+                            .child(tabs),
+                    )
+                    .when(prod, |d| {
+                        d.child(
+                            div()
+                                .flex_none()
+                                .text_size(px(size::CAPTION))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(c(color::PROD_TEXT))
+                                .child("PROD"), // l10n: not-ui the PROD plate's word
+                        )
+                    }),
+            );
+        }
+        let all_label = if all.len() > SHOWN {
+            tr!("All {n} workspaces\u{2026}", n = all.len())
+        } else {
+            tr!("Manage workspaces\u{2026}").to_owned()
+        };
+        row = row.child(
+            Self::button_kind("home-ws-all", "", all_label, ButtonKind::Ghost)
+                .on_click(cx.listener(|ws, _, window, cx| ws.open_workspaces_page(window, cx))),
+        );
+        Some(
+            div()
+                .px_6()
+                .pt_2()
+                .flex_none()
+                .flex()
+                .flex_col()
+                .gap_2()
+                .child(
+                    div()
+                        .text_size(px(size::UI_TEXT))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(c(color::TEXT))
+                        .child(tr!(ctx = "hosts page group", "Workspaces")),
+                )
+                .child(row),
+        )
+    }
+
     pub(super) fn open_workspaces_page(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.menu = None;
         if let Err(e) = self.saved_workspaces() {
@@ -1826,6 +2347,31 @@ impl Workspace {
     // ---------------------------------------------------------------- last session
 
     /// Start: the last session's tabs, cold (only with "Restore last session on start").
+    /// Opens the workspace chosen to open at start, if there is one. False: nothing opened.
+    pub(super) fn open_start_workspace(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        let Some(id) = self.wsp.start.clone() else {
+            return false;
+        };
+        // A file that can't be read is said by the workspaces themselves; the choice is kept.
+        if !self.saved_workspaces().is_ok_and(|w| w.get(&id).is_some()) {
+            return false;
+        }
+        self.open_saved_workspace(&id, window, cx);
+        true
+    }
+
+    /// The Workspaces page's "Open at start": one workspace at most.
+    pub(super) fn toggle_start_workspace(&mut self, id: &str, cx: &mut Context<Self>) {
+        let on = self.wsp.start.as_deref() != Some(id);
+        self.wsp.start = on.then(|| id.to_owned());
+        self.save_settings();
+        cx.notify();
+    }
+
     pub(super) fn restore_last_session(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(path) = self.last_path() else { return };
         match wsf::load_last(&path) {
@@ -1845,7 +2391,7 @@ impl Workspace {
 
     /// The tabs changed: write the last session a few seconds later (coalesced; nothing while the setting is off).
     pub(super) fn tabs_changed(&mut self, cx: &mut Context<Self>) {
-        if !self.restore_last || self.demo || self.wsp.last_task.is_some() {
+        if !self.restore_last || self.demo || self.wsp.apart || self.wsp.last_task.is_some() {
             return;
         }
         self.wsp.last_task = Some(cx.spawn(async move |ws, cx| {
@@ -1859,7 +2405,7 @@ impl Workspace {
 
     /// Writes the last session now (skipped when the text is unchanged; an empty window removes the file).
     pub(super) fn write_last_session_now(&mut self, cx: &mut Context<Self>) {
-        if !self.restore_last {
+        if !self.restore_last || self.wsp.apart {
             return;
         }
         let Some(path) = self.last_path() else { return };
@@ -2069,12 +2615,23 @@ impl Workspace {
                     NameMode::SaveWorkspace => {
                         let id = id.clone();
                         self.wsp.current = Some(id);
-                        trn!(
+                        let saved = trn!(
                             n = n,
                             one = "Saved workspace \u{201c}{name}\u{201d} ({n} tab).",
                             other = "Saved workspace \u{201c}{name}\u{201d} ({n} tabs).",
                             name = name.trim()
-                        )
+                        );
+                        match self.left_out(cx) {
+                            0 => saved,
+                            n => {
+                                let left = trn!(
+                                    n = n,
+                                    one = "Not kept: {n} unsaved connection with a jump host or key file. Save it as a session to keep it.",
+                                    other = "Not kept: {n} unsaved connections with a jump host or key file. Save them as sessions to keep them."
+                                );
+                                format!("{saved} {left}")
+                            }
+                        }
                     }
                     NameMode::SaveTemplate => match id.split_once('\n') {
                         Some((_, left)) => trn!(
@@ -2408,7 +2965,10 @@ impl Workspace {
     /// leaves the card (RC2 S7.06). Enter then presses Connect only where Connect has the focus ring.
     fn cold_card_tab(&mut self, key: u64, back: bool, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(Tab::Cold(t)) = self.tab_index(key).and_then(|i| self.tabs.get(i)) {
-            let at = if t.connect_focus.is_focused(window) {
+            let name = t.ask.who.as_ref().map(|q| q.focus.clone());
+            let at = if name.as_ref().is_some_and(|f| f.is_focused(window)) {
+                cold::CardFocus::Name
+            } else if t.connect_focus.is_focused(window) {
                 cold::CardFocus::Connect
             } else if t.ready_on_connect && t.ready_focus.is_focused(window) {
                 cold::CardFocus::Ready
@@ -2416,9 +2976,10 @@ impl Workspace {
                 cold::CardFocus::Body
             };
             // With "Connect, shared input ready" the ring goes card, Connect, that button, card (Shift+Tab back).
-            let target = match cold::card_ring(at, t.ready_on_connect, back) {
+            let target = match cold::card_ring(at, name.is_some(), t.ready_on_connect, back) {
                 cold::CardFocus::Connect => t.connect_focus.clone(),
                 cold::CardFocus::Ready => t.ready_focus.clone(),
+                cold::CardFocus::Name => name.unwrap_or_else(|| t.body_focus.clone()),
                 cold::CardFocus::Body => t.body_focus.clone(),
             };
             window.focus(&target, cx);
@@ -2588,9 +3149,16 @@ impl Workspace {
                         }),
                 );
             }
-            panes = panes.child(row);
+            panes = panes.child(row.children(self.who_row(t, j, cx)));
         }
         let status = match queued {
+            _ if t.ask.who.is_some() => {
+                if t.ask.who.as_ref().is_some_and(who_view::Question::must) {
+                    tr!("Nothing has connected yet. Type the user name, then \u{21a9}.").to_owned()
+                } else {
+                    tr!("Nothing has connected yet. \u{21a9} signs in.").to_owned()
+                }
+            }
             Some((n, of)) => cold::queued_text(n, of),
             None if missing => tr!("Can't connect as saved: see below.").to_owned(),
             // Opened with shared input: Enter on Connect drops it, so the line says so (Fable MI-B S5).
@@ -2624,18 +3192,14 @@ impl Workspace {
         .track_focus(&t.connect_focus)
         .when(connect_on, |d| d.shadow(theme::focus_ring()))
         .when(missing, |d| d.opacity(0.5))
-        .on_click(cx.listener(move |ws, _, window, cx| {
-            if let Some(i) = ws.tab_index(key) {
-                ws.connect_cold(i, Why::Asked, window, cx);
-            }
+        .on_click(cx.listener(move |ws, ev, window, cx| {
+            ws.cold_connect_clicked(key, ev, window, cx);
         }))
         .on_key_down(cx.listener(move |ws, ev: &KeyDownEvent, window, cx| {
             if matches!(ev.keystroke.key.as_str(), "enter" | "space")
                 && !ev.keystroke.modifiers.modified()
             {
-                if let Some(i) = ws.tab_index(key) {
-                    ws.connect_cold(i, Why::Asked, window, cx);
-                }
+                ws.press_cold_connect(key, window, cx);
                 cx.stop_propagation();
             }
         }));
@@ -2647,9 +3211,16 @@ impl Workspace {
                     if let Some(Tab::Cold(t)) = ws.tabs.get_mut(i) {
                         t.ready_asked = true;
                     }
-                    ws.connect_cold(i, Why::Asked, window, cx);
-                    // Still cold (it couldn't start): the next plain Connect must not inherit it (S1).
-                    if let Some(Tab::Cold(t)) = ws.tab_index(key).and_then(|i| ws.tabs.get_mut(i)) {
+                    if matches!(ws.tabs.get(i), Some(Tab::Cold(t)) if t.ask.who.is_some()) {
+                        ws.answer_who(key, window, cx);
+                    } else {
+                        ws.connect_cold(i, Why::Asked, window, cx);
+                    }
+                    // Still cold (it couldn't start): the next plain Connect must not inherit it (S1). A question it
+                    // put on the card does, until it is answered.
+                    if let Some(Tab::Cold(t)) = ws.tab_index(key).and_then(|i| ws.tabs.get_mut(i))
+                        && t.ask.who.is_none()
+                    {
                         t.ready_asked = false;
                     }
                 }
@@ -2664,7 +3235,11 @@ impl Workspace {
             .track_focus(&t.ready_focus)
             .when(ready_on, |d| d.shadow(theme::focus_ring()))
             .when(missing, |d| d.opacity(0.5))
-            .on_click(cx.listener(move |ws, _, window, cx| press(ws, window, cx)))
+            .on_click(cx.listener(move |ws, ev: &gpui::ClickEvent, window, cx| {
+                if ws.who_takes_click(key, ev, cx) {
+                    press(ws, window, cx)
+                }
+            }))
             .on_key_down(cx.listener(move |ws, ev: &KeyDownEvent, window, cx| {
                 if matches!(ev.keystroke.key.as_str(), "enter" | "space")
                     && !ev.keystroke.modifiers.modified()
@@ -2687,6 +3262,9 @@ impl Workspace {
                     .id(("cold-card", key as usize))
                     .track_focus(&body_focus)
                     .key_context("ColdTab")
+                    .capture_key_down(cx.listener(move |ws, ev: &KeyDownEvent, window, cx| {
+                        ws.who_key(key, ev, window, cx)
+                    }))
                     // R1 M8: there is no terminal behind a cold tab, so typed keys reach nothing and nothing is kept
                     // for later. Tab / Shift+Tab move between the card and Connect; every other key goes on to app
                     // shortcuts. Tab is the workspace's FocusNextControl binding, which runs before key handlers and
@@ -2868,6 +3446,10 @@ impl Workspace {
                 if self.wsp.current.as_deref() == Some(id) {
                     self.wsp.current = None;
                 }
+                if self.wsp.start.as_deref() == Some(id) {
+                    self.wsp.start = None;
+                    self.save_settings();
+                }
                 self.info = Some(tr!("Deleted.").to_owned());
             }
             Ok(false) => {}
@@ -2977,6 +3559,10 @@ impl Workspace {
             if self.wsp.current.as_deref() == Some(id.as_str()) {
                 facts.push(tr!("opened last").to_owned());
             }
+            let starts = !*template && self.wsp.start.as_deref() == Some(id.as_str());
+            if starts {
+                facts.push(tr!("opens at start").to_owned());
+            }
             let on = page_focused && n == cursor;
             let (id1, id2, id3, id4, id5) =
                 (id.clone(), id.clone(), id.clone(), id.clone(), id.clone());
@@ -3001,6 +3587,43 @@ impl Workspace {
                     }
                 })),
             );
+            if !t {
+                let id6 = id.clone();
+                actions = actions.child(
+                    focusable_flat(div().id(("wsp-start", n)))
+                        .role(gpui::Role::CheckBox)
+                        .aria_label(tr!("Open at start"))
+                        .aria_toggled(starts.into())
+                        .size(px(24.0))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .rounded(px(size::R_MD))
+                        .cursor_pointer()
+                        .hover(|s| s.bg(c(color::HOVER)))
+                        .tooltip(crate::files_panel::tip(
+                            if starts {
+                                tr!("Opens when MyXterm starts. Click to stop that.")
+                            } else {
+                                tr!("Open this workspace when MyXterm starts, instead of the last session")
+                            },
+                            &[],
+                        ))
+                        .on_click(cx.listener(move |ws, _, _, cx| {
+                            ws.toggle_start_workspace(&id6, cx);
+                            cx.stop_propagation();
+                        }))
+                        .child(icon(
+                            "pin",
+                            14.0,
+                            if starts {
+                                color::ACCENT
+                            } else {
+                                color::TEXT_SECONDARY
+                            },
+                        )),
+                );
+            }
             if read_only.is_none() {
                 if !t {
                     actions = actions
@@ -3060,8 +3683,7 @@ impl Workspace {
                     );
             }
             list = list.child(
-                div()
-                    .id(("wsp-row", n))
+                crate::reveal::row(div().id(("wsp-row", n)))
                     .px_3()
                     .py_2()
                     .flex()

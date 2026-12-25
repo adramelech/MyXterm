@@ -196,10 +196,11 @@ pub(crate) fn uncached_for(
             ids.push(id.clone());
         }
     };
-    add(entry.credential.as_ref());
+    // Issue #465: a session that asks each time uses no saved credential of its own.
+    add(entry.credential.as_ref().filter(|_| !entry.ssh.ask_sign_in));
     add(entry.ssh.proxy.as_ref().and_then(|p| p.credential.as_ref()));
     for j in jumps {
-        add(j.credential.as_ref());
+        add(j.credential.as_ref().filter(|_| !j.ssh.ask_sign_in));
     }
     ids
 }

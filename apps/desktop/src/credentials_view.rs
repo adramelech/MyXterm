@@ -2170,8 +2170,7 @@ impl Render for CredentialsView {
                     let (id1, id2, label) = (e.id.clone(), e.id.clone(), e.label.clone());
                     let confirming = self.confirm_delete.as_deref() == Some(e.id.as_str());
                     list = list.child(
-                        div()
-                            .id(("cred", i))
+                        crate::reveal::row(div().id(("cred", i)))
                             // At least one row high, taller when the name or its line wraps: a fixed 44 px cut the
                             // top of the name and the bottom of "used by N sessions" off on a narrow window.
                             .min_h(px(44.0))

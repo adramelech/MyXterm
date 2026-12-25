@@ -31,6 +31,9 @@ myxterm-elevation = { path = "../../crates/elevation" }
 myxterm-zmodem = { path = "../../crates/zmodem" }
 myxterm-sessions = { path = "../../crates/sessions" }
 myxterm-paths = { path = "../../crates/paths" }
+# Names from the command line for the MyXterm that is running (discussion #464).
+myxterm-local-endpoint = { path = "../../crates/local-endpoint" }
+myxterm-open-running = { path = "../../crates/open-running" }
 # Microsoft Store package identity (ADR-0012): the self-check's package folder. The OS calls live in that crate.
 myxterm-package-identity = { path = "../../crates/package-identity" }
 myxterm-files = { path = "../../crates/files" }
@@ -104,6 +107,8 @@ embed-resource = "3"
 # Windows: the native title bar follows the app's theme, not only the Windows app mode (BUG-058). The OS call and its
 # unsafe live in myxterm-title-bar; the window's HWND comes from GPUI through raw-window-handle (already in the graph).
 [target.'cfg(windows)'.dependencies]
+# Joining the console of whoever typed `myxterm --session …`, to answer there (discussion #464).
+myxterm-agent-pipe = { path = "../../crates/agent-pipe" }
 myxterm-title-bar = { path = "../../crates/title-bar" }
 raw-window-handle = "0.6"
 
@@ -114,6 +119,7 @@ myxterm-drag-out = { path = "../../crates/drag-out" }
 
 # Linux needs a display backend: without these GPUI's Linux platform is headless-only (Zed itself enables both).
 [dev-dependencies]
+tempfile = "3"
 proptest = { version = "1", default-features = false, features = ["std"] }
 # Behavioural UI tests (BUG-066): GPUI's test platform (fake clock, simulated keys and clicks), and cards built by the
 # test with the receiving end of the pane's answer.

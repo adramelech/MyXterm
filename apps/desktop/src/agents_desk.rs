@@ -14,6 +14,7 @@
 // feature compile it unused.
 #![cfg_attr(not(any(test, debug_assertions)), allow(dead_code))]
 
+use myxterm_agent_service::script_file::ReadError;
 use myxterm_agent_service::{ApprovalCard, Event};
 use std::collections::VecDeque;
 
@@ -60,6 +61,17 @@ pub(crate) enum Outcome {
     RejectedByYou,
     /// Ended by the agent or the service (withdrawn, expired, no longer allowed).
     EndedWithoutYou,
+    /// A run of a repeat window: it had no card.
+    InWindow,
+}
+
+/// What became of an approved command's file (design MCP_SCRIPT_FILES 6, 7).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum FileNote {
+    /// Nothing ran: the file is not the one that was checked, or the window's (`window`; the window is closed).
+    Changed { path: String, window: bool },
+    /// The command was sent, and no repeat window opened.
+    NoWindow { path: String, why: ReadError },
 }
 
 /// One command block in an agent tab's log (read-only).
@@ -68,6 +80,7 @@ pub(crate) struct LogBlock {
     pub request_id: String,
     pub command: String,
     pub outcome: Outcome,
+    pub note: Option<FileNote>,
 }
 
 /// One open agent tab.
@@ -121,7 +134,30 @@ impl AgentTab {
             request_id: card.request_id.clone(),
             command: card.command.clone(),
             outcome: Outcome::Waiting,
+            note: None,
         });
+    }
+
+    /// Writes `note` under the request's block; `command` makes a block for a run that had no card.
+    fn log_note(&mut self, request_id: &str, command: Option<&str>, note: FileNote) {
+        if let Some(b) = self
+            .log
+            .iter_mut()
+            .rev()
+            .find(|b| b.request_id == request_id)
+        {
+            b.note = Some(note);
+        } else if let Some(command) = command {
+            if self.log.len() == LOG_CAP {
+                self.log.pop_front();
+            }
+            self.log.push_back(LogBlock {
+                request_id: request_id.to_string(),
+                command: command.to_string(),
+                outcome: Outcome::InWindow,
+                note: Some(note),
+            });
+        }
     }
 
     fn log_end(&mut self, request_id: &str, outcome: Outcome) {
@@ -197,12 +233,77 @@ impl Desk {
     pub(crate) fn apply(&mut self, event: &Event) -> Vec<Effect> {
         match event {
             Event::Approval(card) => self.arrive(card),
+            Event::CardChanged(card) => self.redrawn(card),
             Event::RequestEnded { request_id } => self.ended(request_id),
+            Event::FileChanged {
+                request_id,
+                client,
+                profile_id,
+                command,
+                path,
+                window,
+            } => {
+                let key = PairKey {
+                    client: client.clone(),
+                    profile_id: profile_id.clone(),
+                };
+                let note = FileNote::Changed {
+                    path: path.clone(),
+                    window: *window,
+                };
+                let Some(tab) = self.tab_mut(&key) else {
+                    return Vec::new();
+                };
+                tab.log_note(request_id, Some(command), note);
+                tab.revision += 1;
+                vec![Effect::Changed(key)]
+            }
+            Event::NoRepeatWindow {
+                request_id,
+                path,
+                why,
+                ..
+            } => {
+                let Some(tab) = self
+                    .tabs
+                    .iter_mut()
+                    .find(|t| t.log.iter().any(|b| b.request_id == *request_id))
+                else {
+                    return Vec::new();
+                };
+                let note = FileNote::NoWindow {
+                    path: path.clone(),
+                    why: *why,
+                };
+                tab.log_note(request_id, None, note);
+                tab.revision += 1;
+                vec![Effect::Changed(tab.key.clone())]
+            }
             Event::ClientPaused { .. }
             | Event::GrantSuspended { .. }
             | Event::AuditFailed
             | Event::NotesWithheld { .. } => Vec::new(),
         }
+    }
+
+    /// A waiting card has a new render (its file is being read, or was read): it stays where it is.
+    fn redrawn(&mut self, card: &ApprovalCard) -> Vec<Effect> {
+        let same = |c: &ApprovalCard| c.request_id == card.request_id;
+        if let Some(c) = self.unplaced.iter_mut().find(|c| same(c)) {
+            **c = card.clone();
+        }
+        for tab in &mut self.tabs {
+            let slot = match &mut tab.front {
+                Front::Card(c) if same(c) => Some(c),
+                _ => tab.queue.iter_mut().find(|c| same(c)),
+            };
+            if let Some(c) = slot {
+                **c = card.clone();
+                tab.revision += 1;
+                return vec![Effect::Changed(tab.key.clone())];
+            }
+        }
+        Vec::new()
     }
 
     fn arrive(&mut self, card: &ApprovalCard) -> Vec<Effect> {
@@ -383,6 +484,8 @@ pub(crate) mod tests {
             recent_approvals: 0,
             command: command.into(),
             reason: None,
+            expected: None,
+            file: myxterm_agent_service::CardFile::NotDetected,
             new_command: true,
             repeat_allowed: true,
             armed_after: Duration::from_millis(800),
@@ -590,5 +693,67 @@ pub(crate) mod tests {
         assert_eq!(t.log.len(), LOG_CAP);
         assert_eq!(t.log[0].request_id, "r5");
         assert!(t.log.iter().all(|b| b.outcome == Outcome::RejectedByYou));
+    }
+
+    #[test]
+    fn a_redrawn_card_keeps_its_place_and_its_look() {
+        let mut d = Desk::default();
+        let k = key("oc", "p1");
+        d.apply(&approval("r1", "oc", "p1"));
+        d.apply(&approval("r2", "oc", "p1"));
+        d.seen(&k);
+        for id in ["r1", "r2"] {
+            let mut c = card(id, "oc", "p1", "uptime");
+            c.render = 2;
+            let fx = d.apply(&Event::CardChanged(Box::new(c)));
+            assert_eq!(fx, vec![Effect::Changed(k.clone())]);
+        }
+        let t = d.tab(&k).unwrap();
+        assert_eq!(t.card().map(|c| c.render), Some(2));
+        assert_eq!(t.queue[0].render, 2);
+        assert_eq!((t.waiting(), t.log.len()), (2, 2), "no new request");
+        assert!(t.front_seen, "the human was looking at it");
+        assert!(
+            d.apply(&Event::CardChanged(Box::new(card("r9", "oc", "p1", "x"))))
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn a_changed_file_is_said_in_the_log_with_or_without_a_card() {
+        let mut d = Desk::default();
+        let k = key("oc", "p1");
+        let changed = |id: &str, window| Event::FileChanged {
+            request_id: id.into(),
+            client: "oc".into(),
+            profile_id: "p1".into(),
+            command: "./x.sh".into(),
+            path: "./x.sh".into(),
+            window,
+        };
+        assert!(d.apply(&changed("r0", true)).is_empty(), "no tab, no panic");
+        d.apply(&approval("r1", "oc", "p1"));
+        d.decided("r1", true);
+        d.apply(&ended("r1"));
+        d.apply(&changed("r1", false));
+        d.apply(&changed("r2", true));
+        let log = &d.tab(&k).unwrap().log;
+        assert_eq!(log.len(), 2);
+        assert_eq!(log[0].outcome, Outcome::ApprovedByYou);
+        assert!(matches!(
+            log[0].note,
+            Some(FileNote::Changed { window: false, .. })
+        ));
+        assert_eq!(log[1].outcome, Outcome::InWindow);
+        d.apply(&Event::NoRepeatWindow {
+            request_id: "r1".into(),
+            client: "oc".into(),
+            path: "./x.sh".into(),
+            why: ReadError::NoSftp,
+        });
+        assert!(matches!(
+            d.tab(&k).unwrap().log[0].note,
+            Some(FileNote::NoWindow { .. })
+        ));
     }
 }

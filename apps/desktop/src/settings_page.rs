@@ -154,7 +154,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 59] = [
+pub(crate) const SETTINGS: [SettingDef; 63] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -690,7 +690,7 @@ pub(crate) const SETTINGS: [SettingDef; 59] = [
         synonyms: Syns(|| {
             tr!(
                 ctx = "setting search words",
-                "editor, text editor, vim, code, notepad, f4"
+                "editor, text editor, vim, code, notepad, f4, file type, extension"
             )
         }),
         needs: Needs::Now,
@@ -726,6 +726,22 @@ pub(crate) const SETTINGS: [SettingDef; 59] = [
         }),
         needs: Needs::Now,
     },
+    // Issue #434.
+    SettingDef {
+        id: "download_dates",
+        section: "Files", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Keep the server's file date").into()),
+        help: Msg(|| {
+            tr!("A downloaded file shows when it was last changed on the server. Off: it shows when you downloaded it.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "download, date, time, modified, mtime, timestamp, server"
+            )
+        }),
+        needs: Needs::Now,
+    },
     SettingDef {
         id: "environment_labels",
         section: "Hosts", // l10n: not-ui section key; shown through section_title()
@@ -749,6 +765,22 @@ pub(crate) const SETTINGS: [SettingDef; 59] = [
             tr!("The last sessions you opened, shown at the top of Hosts. Ids only, kept on this computer.").into()
         }),
         synonyms: Syns(|| tr!(ctx = "setting search words", "history, recent, last used")),
+        needs: Needs::Now,
+    },
+    // Discussion #464.
+    SettingDef {
+        id: "home_recent",
+        section: "Hosts", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Recent hosts shown").into()),
+        help: Msg(|| {
+            tr!("How many recent hosts the Hosts page lists. None takes the group away. With few saved hosts the page never shows it: they are all in view.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "recent, number, count, home page, hide, last used"
+            )
+        }),
         needs: Needs::Now,
     },
     // Issue #466.
@@ -798,6 +830,22 @@ pub(crate) const SETTINGS: [SettingDef; 59] = [
         needs: Needs::Now,
     },
     // Issue #335 (Fable M9, MUST 5): the PROD two-step can be turned off; an administrator can lock it.
+    // Issue #448.
+    SettingDef {
+        id: "sidebar_right",
+        section: "Hosts", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Sidebar position").into()),
+        help: Msg(|| {
+            tr!("Which side of the window the Sessions sidebar is on. Drag its edge to change its width; double-click the edge for the default width.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "sidebar, side, left, right, sessions, panel, width"
+            )
+        }),
+        needs: Needs::Now,
+    },
     SettingDef {
         id: "prod_socks_proxy",
         section: "Hosts", // l10n: not-ui section key; shown through section_title()
@@ -809,6 +857,21 @@ pub(crate) const SETTINGS: [SettingDef; 59] = [
             tr!(
                 ctx = "setting search words",
                 "socks, proxy, prod, production, forward, tunnel, one-click, dynamic"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
+        id: "ask_quick_user",
+        section: "Hosts", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Ask for the user name of a typed host").into()),
+        help: Msg(|| {
+            tr!("When you type a host without a user name, the tab asks who signs in before anything connects. Off: your local user name is used (with the system's OpenSSH, the one from your ssh config). A saved session has its own switch: \u{201c}Ask for credentials on connect\u{201d}.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "user, username, login, sign in, ask, quick connect, credentials"
             )
         }),
         needs: Needs::Now,
@@ -849,7 +912,7 @@ pub(crate) const SETTINGS: [SettingDef; 59] = [
         section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("VNC viewer program").into()),
         help: Msg(|| {
-            tr!("The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on \u{201c}VNC viewers may control screen with password\u{201d} on the Mac, or use a viewer that supports Apple\u{2019}s sign-in.").into()
+            tr!("The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). For TurboVNC on Windows give its vncviewer.bat: MyXterm starts the Java viewer beside it, not the script. It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on \u{201c}VNC viewers may control screen with password\u{201d} on the Mac, or use a viewer that supports Apple\u{2019}s sign-in.").into()
         }),
         synonyms: Syns(|| {
             tr!(
@@ -1232,9 +1295,13 @@ impl Workspace {
             "command_bar_pinned" => self.bar_pinned != d.command_bar_pinned,
             "command_bar_labels" => self.bar_labels != d.command_bar_labels,
             "files_auto_open" => self.files_auto != d.files_auto_open,
-            "files_edit_with" => crate::edit_copy::edit_with() != d.files_edit_with,
+            "files_edit_with" => {
+                crate::edit_copy::edit_with() != d.files_edit_with
+                    || crate::edit_copy::edit_rule_lines() != d.files_edit_rules
+            }
             "download_folder" => crate::downloads::folder() != d.download_folder,
             "download_ask" => crate::downloads::ask() != d.download_ask,
+            "download_dates" => crate::downloads::keep_dates() != d.download_keep_dates,
             "highlight_output" => self.highlight != d.highlight_output,
             "highlight_rich" => self.highlight_rich != d.highlight_rich,
             "copy_on_select" => self.copy_on_select != d.copy_on_select,
@@ -1249,6 +1316,7 @@ impl Workspace {
             "ctrl_c_copies" => self.ctrl_c_copies != d.ctrl_c_copies,
             "ctrl_v_pastes" => self.ctrl_v_pastes != d.ctrl_v_pastes,
             "recent" => !self.recent.is_empty(),
+            "home_recent" => self.home_recent != d.home_recent,
             "log_sessions" => self.log_settings.enabled != d.logging.enabled,
             "log_folder" => self.log_settings.folder != d.logging.folder,
             "log_template" => self.log_settings.template != d.logging.template,
@@ -1260,6 +1328,7 @@ impl Workspace {
             "log_lock_input" => self.log_settings.lock_input != d.logging.lock_input,
             "lock_arrangement" => self.tree.locked != d.lock_arrangement,
             "show_ssh_config" => self.tree.show_ssh_config != d.show_ssh_config,
+            "sidebar_right" => self.sidebar_right != d.sidebar_right,
             "prod_socks_proxy" => self.prod_socks_proxy != d.prod_socks_proxy,
             "rdp_client" => self.rdp_client != d.rdp_client,
             "vnc_client" => self.vnc_client != d.vnc_client,
@@ -1272,6 +1341,7 @@ impl Workspace {
             "option_as_meta" => self.option_as_meta != d.option_as_meta,
             "connect_restored" => self.connect_restored != d.connect_restored,
             "open_many_cold" => self.open_many_cold != d.open_many_cold,
+            "ask_quick_user" => self.ask_quick_user != d.ask_quick_user,
             "auto_reconnect" => self.auto_reconnect != d.auto_reconnect,
             crate::host_key_rule::SETTING => {
                 self.always_type_fingerprint != d.always_type_fingerprint
@@ -1297,10 +1367,12 @@ impl Workspace {
             "files_edit_with" => self.reset_edit_with(&d.files_edit_with, cx),
             "download_folder" => self.reset_download_folder(&d.download_folder, cx),
             "download_ask" => crate::downloads::set_ask(d.download_ask),
+            "download_dates" => crate::downloads::set_keep_dates(d.download_keep_dates),
             "rdp_client" => self.rdp_client = d.rdp_client,
             "vnc_client" => self.vnc_client = d.vnc_client,
             "vnc_viewer" => {
                 crate::remote_desktop::set_vnc_viewer(&d.vnc_viewer);
+                self.vnc_viewer_changed();
                 if let Some(i) = self.vnc_viewer_input.clone() {
                     i.update(cx, |i, cx| i.set_text(&d.vnc_viewer, cx));
                 }
@@ -1358,6 +1430,7 @@ impl Workspace {
             }
             "connect_restored" => self.connect_restored = d.connect_restored,
             "open_many_cold" => self.open_many_cold = d.open_many_cold,
+            "ask_quick_user" => self.ask_quick_user = d.ask_quick_user,
             "auto_reconnect" => self.auto_reconnect = d.auto_reconnect,
             crate::host_key_rule::SETTING => {
                 self.always_type_fingerprint = d.always_type_fingerprint;
@@ -1380,6 +1453,7 @@ impl Workspace {
                 window.refresh();
             }
             "recent" => self.recent.clear(),
+            "home_recent" => self.home_recent = d.home_recent,
             "plus_opens" => {
                 self.plus_opens = d.plus_opens;
                 self.plus_session = d.plus_session;
@@ -1410,6 +1484,7 @@ impl Workspace {
             "log_header" => self.log_settings.header = d.logging.header,
             "log_lock_input" => self.log_settings.lock_input = d.logging.lock_input,
             "show_ssh_config" => self.tree.show_ssh_config = d.show_ssh_config,
+            "sidebar_right" => self.sidebar_right = d.sidebar_right,
             "prod_socks_proxy" => self.prod_socks_proxy = d.prod_socks_proxy,
             "lock_arrangement" => {
                 if self.tree.locked != d.lock_arrangement {
@@ -2063,6 +2138,19 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
+            "ask_quick_user" => self
+                .switch(
+                    "set-ask-quick-user",
+                    self.ask_quick_user,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.ask_quick_user = !ws.ask_quick_user;
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
             "auto_reconnect" => self
                 .switch(
                     "set-auto-reconnect",
@@ -2119,6 +2207,19 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
+            "sidebar_right" => self
+                .segments(
+                    "set-sidebar-side",
+                    &[
+                        tr!(ctx = "sidebar position", "Left"),
+                        tr!(ctx = "sidebar position", "Right"),
+                    ],
+                    usize::from(self.sidebar_right),
+                    locked.is_none(),
+                    cx,
+                    |ws, i| ws.sidebar_right = i == 1,
+                )
+                .into_any_element(),
             "prod_socks_proxy" => self
                 .segments(
                     "set-prod-socks",
@@ -2158,6 +2259,23 @@ impl Workspace {
                 )
                 .into_any_element()
             }
+            "home_recent" => {
+                use crate::app_settings::HOME_RECENT;
+                // Another number (a hand-edited file) works too; then no choice is marked.
+                let choice = HOME_RECENT
+                    .iter()
+                    .position(|n| *n == self.home_recent)
+                    .unwrap_or(HOME_RECENT.len());
+                self.segments(
+                    "set-home-recent",
+                    &[tr!(ctx = "number of recent hosts", "None"), "4", "8", "16"],
+                    choice,
+                    locked.is_none(),
+                    cx,
+                    |ws, i| ws.home_recent = HOME_RECENT.get(i).copied().unwrap_or(8),
+                )
+                .into_any_element()
+            }
             "recent" => div()
                 .text_color(c(color::TEXT_SECONDARY))
                 .child(tr!("{n} saved", n = self.recent.len()))
@@ -2188,8 +2306,21 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
-            "files_edit_with" => self.edit_with_control(),
+            "files_edit_with" => self.edit_with_control(cx),
             "download_folder" => self.download_folder_control(locked.is_none(), cx),
+            "download_dates" => self
+                .switch(
+                    "set-download-dates",
+                    crate::downloads::keep_dates(),
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        crate::downloads::set_keep_dates(!crate::downloads::keep_dates());
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
             "download_ask" => self
                 .switch(
                     "set-download-ask",
@@ -2609,6 +2740,16 @@ impl Workspace {
 
     /// The VNC viewer program field (issue #362). Only a path that passes [`crate::remote_desktop::check_viewer`]
     /// (or empty) is used and saved; while the text doesn't, the last good one stays and the row says why.
+    /// The banner that no VNC viewer could be started is about the setting as it was: it goes (issue #422). Any other
+    /// banner stays.
+    pub(crate) fn vnc_viewer_changed(&mut self) {
+        if let Some(old) = self.viewer_banner.take()
+            && self.banner.as_ref() == Some(&old)
+        {
+            self.banner = None;
+        }
+    }
+
     fn ensure_vnc_viewer_input(&mut self, cx: &mut Context<Self>) {
         if self.vnc_viewer_input.is_some() {
             return;
@@ -2616,7 +2757,7 @@ impl Workspace {
         let placeholder = crate::platform::key(
             tr!("Empty: Screen Sharing"),
             if crate::platform::IS_WINDOWS {
-                tr!("Empty: TigerVNC, RealVNC, TightVNC or UltraVNC if installed")
+                tr!("Empty: TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed")
             } else {
                 tr!("Empty: vncviewer or Remmina from PATH")
             },
@@ -2638,6 +2779,9 @@ impl Workspace {
                 )
                 .is_ok()
                 {
+                    if crate::remote_desktop::vnc_viewer() != text.trim() {
+                        ws.vnc_viewer_changed();
+                    }
                     crate::remote_desktop::set_vnc_viewer(&text);
                     ws.save_settings();
                 }
@@ -2960,7 +3104,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 59] = [
+const SETTING_RESET_IDS: [&str; 63] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -2998,12 +3142,16 @@ const SETTING_RESET_IDS: [&str; 59] = [
     "reset-edit-with",
     "reset-download-folder",
     "reset-download-ask",
+    "reset-download-dates",
     "reset-env-labels",
     "reset-recent",
+    "reset-home-recent",
     "reset-click-goes-to-tab",
     "reset-tree-lock",
     "reset-ssh-config",
+    "reset-sidebar-side",
     "reset-prod-socks",
+    "reset-ask-quick-user",
     "reset-rdp-tab",
     "reset-vnc-client",
     "reset-vnc-viewer",

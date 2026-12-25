@@ -1,5 +1,6 @@
 //! The Windows endpoint of the built-in server for AI agents (MCP-001, `docs/design/MCP_SERVER.md` 5.2, threat T2): a
-//! named pipe between the `myxterm mcp` bridge and the running app.
+//! named pipe between the `myxterm mcp` bridge and the running app. `myxterm-open-running` (discussion #464) uses the
+//! same pipe, with a name of its own, between a second start of MyXterm (there called the bridge) and the running one.
 //!
 //! The app side ([`Listener`]):
 //! - every instance is created with a security descriptor whose owner is the current user, whose DACL has one entry,
@@ -31,5 +32,5 @@ mod win;
 #[cfg(windows)]
 pub use win::{
     Ace, Control, Listener, MEDIUM_INTEGRITY, PipeSecurity, Reader, Stopper, Stream, Writer,
-    client_went_away, connect, current_session_id, current_user_sid,
+    attach_parent_console, client_went_away, connect, current_session_id, current_user_sid,
 };

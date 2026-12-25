@@ -18,6 +18,7 @@ pub mod audit;
 pub mod capture;
 pub mod grants;
 pub mod rules;
+pub mod script;
 pub mod text;
 pub mod tripwire;
 

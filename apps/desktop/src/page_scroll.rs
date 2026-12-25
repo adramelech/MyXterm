@@ -34,6 +34,8 @@ pub struct PageScroll {
     hover: Rc<Cell<bool>>,
     /// Dragging the thumb: where on it (px from its top) it was grabbed.
     drag: Rc<Cell<Option<f32>>>,
+    /// Tab to a control out of sight scrolls to it.
+    watch: crate::reveal::Watch,
 }
 
 /// The thumb in a track `track` px tall, for a page area `view` px tall whose content scrolls `max` px, at `offset`
@@ -87,16 +89,32 @@ impl PageScroll {
     /// [`PageScroll::wrap`] in an `outer` block sized by its caller (a flex item that shrinks, a capped width):
     /// `page` fills it.
     pub fn wrap_in(&self, outer: Div, page: Stateful<Div>) -> gpui::AnyElement {
+        self.over(outer, page.track_scroll(&self.handle))
+    }
+
+    /// The bar for a virtualized list, which tracks `list` itself: see [`PageScroll::over`].
+    pub fn of_list(list: &gpui::UniformListScrollHandle) -> PageScroll {
+        PageScroll {
+            handle: list.0.borrow().base_handle.clone(),
+            ..PageScroll::default()
+        }
+    }
+
+    /// The bar over `page`, which already tracks [`PageScroll::handle`].
+    pub fn over(&self, outer: Div, page: impl IntoElement) -> gpui::AnyElement {
         let bar = self.clone();
-        outer
+        crate::reveal::region(outer, &self.handle)
             .relative()
-            .child(page.track_scroll(&self.handle))
+            .child(page)
             .child(
                 // Laid out after the page, so the handle already holds this frame's size and position.
                 canvas(
                     {
                         let bar = bar.clone();
-                        move |_, window, _| bar.prepaint(window)
+                        move |_, window, cx| {
+                            bar.watch.look(window, cx);
+                            bar.prepaint(window)
+                        }
                     },
                     move |_, frame, window, cx| {
                         if let Some(frame) = frame {

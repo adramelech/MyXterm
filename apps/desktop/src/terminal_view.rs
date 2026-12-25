@@ -467,9 +467,9 @@ pub struct TerminalView {
     /// The highlight colour of each role for `palette`, resolved with it (review A-M9: kept with the palette, so
     /// panes tinted differently never re-resolve per frame).
     roles: myxterm_highlight::RoleColours,
-    /// Issue #330: the bound session's "Background tint: None".
-    tint_off: bool,
-    /// Bumped whenever an input of the tint changes (environment, identity, `tint_off`): part of the palette key.
+    /// Issues #330, #442: the bound session's own tint and cursor colour.
+    colours: crate::env_tint::SessionColours,
+    /// Bumped whenever an input of the tint changes (environment, identity, `colours`): part of the palette key.
     tint_inputs: u32,
     /// The wash in effect, in percent (0: none).
     tint_pct: u32,
@@ -1201,7 +1201,7 @@ impl TerminalView {
                 let p = crate::theme::terminal_palette();
                 myxterm_highlight::RoleColours::resolve(&p.ansi, p.foreground, p.background)
             },
-            tint_off: false,
+            colours: Default::default(),
             tint_inputs: 0,
             tint_pct: 0,
             identity,
@@ -1420,11 +1420,15 @@ impl TerminalView {
         self.relevel_command_note();
     }
 
-    /// Issue #330: the bound session's "Background tint: None". Repaints only on a change; the palette is rebuilt
-    /// on the next frame.
-    pub fn set_tint_off(&mut self, off: bool, cx: &mut Context<Self>) {
-        if self.tint_off != off {
-            self.tint_off = off;
+    /// Issues #330, #442: the bound session's own tint and cursor colour. Repaints only on a change; the palette is
+    /// rebuilt on the next frame.
+    pub fn set_colours(
+        &mut self,
+        colours: crate::env_tint::SessionColours,
+        cx: &mut Context<Self>,
+    ) {
+        if self.colours != colours {
+            self.colours = colours;
             self.tint_inputs = self.tint_inputs.wrapping_add(1);
             cx.notify();
         }
@@ -2260,6 +2264,24 @@ impl TerminalView {
         &self.identity
     }
 
+    /// The folder a new or reopened local shell should start in: the one this shell reported, when that is on this
+    /// machine (a remote shell inside it reports its own), else the one the system says it is in (discussion #473).
+    pub fn local_folder(&self) -> Option<String> {
+        self.cwd
+            .as_ref()
+            .filter(|d| {
+                let host = gethostname::gethostname().to_string_lossy().into_owned();
+                !d.path.is_empty() && crate::cold::cwd_is_local(&d.host, &host)
+            })
+            .map(|d| d.path.clone())
+            .or_else(|| {
+                self.session
+                    .child_folder()
+                    .filter(|p| p.is_dir())
+                    .and_then(|p| p.into_os_string().into_string().ok())
+            })
+    }
+
     /// The last directory the shell reported with OSC 7, if any (unverified: the host is the shell's claim).
     pub fn cwd(&self) -> Option<&myxterm_terminal::WorkingDir> {
         self.cwd.as_ref()
@@ -2513,7 +2535,7 @@ impl TerminalView {
         self.break_note.as_ref().map(|n| n.text.to_string())
     }
 
-    /// Tests: what typing wrote to the session.
+    /// Tests: what typing and pasting wrote to the session.
     #[cfg(test)]
     pub(crate) fn written_for_test(&self) -> &[u8] {
         &self.written
@@ -2654,6 +2676,8 @@ impl TerminalView {
             return;
         }
         self.settle_type_ahead(cx);
+        #[cfg(test)]
+        self.written.extend_from_slice(text.as_bytes());
         if self.member && self.can_take_input(cx) {
             cx.emit(TerminalEvent::Pasted {
                 text: text.to_string(),
@@ -7036,17 +7060,22 @@ impl TerminalView {
         self.palette = look.palette_for(key.theme);
         self.palette_plain = self.palette.clone();
         let hc_scheme = look.scheme_for(key.theme).is_high_contrast();
-        let role = crate::env_tint::allowed(key.theme, hc_scheme)
+        let allowed = crate::env_tint::allowed(key.theme, hc_scheme);
+        let role = allowed
             .then(|| {
                 crate::env_tint::pane_role(
                     key.tint,
                     matches!(self.identity, Identity::Local { .. }),
                     self.environment.as_deref(),
-                    self.tint_off,
+                    self.colours.tint_off,
                 )
             })
             .flatten();
-        self.tint_pct = role.map_or(0, |r| crate::env_tint::apply(&mut self.palette, r));
+        let own = self.colours.background.filter(|_| allowed);
+        self.tint_pct = crate::env_tint::apply_for(&mut self.palette, role, own);
+        if let Some(rgb) = self.colours.cursor.filter(|_| allowed) {
+            crate::env_tint::apply_cursor(&mut self.palette, rgb);
+        }
         self.roles = myxterm_highlight::RoleColours::resolve(
             &self.palette.ansi,
             self.palette.foreground,
@@ -12508,16 +12537,44 @@ mod tint_tests {
             assert_ne!(bg, plain.background);
         }
         assert_eq!(kept, plain, "Save output keeps the untinted palette");
+        let none = crate::env_tint::SessionColours {
+            tint_off: true,
+            ..Default::default()
+        };
         // The highlight colours were resolved for the palette in use.
         let roles = term.read_with(cx, |t, _| t.roles);
         assert_eq!(
             roles,
             myxterm_highlight::RoleColours::resolve(&plain.ansi, plain.foreground, bg)
         );
-        term.update(cx, |t, cx| t.set_tint_off(true, cx));
+        term.update(cx, |t, cx| t.set_colours(none, cx));
         settle(cx);
         assert_eq!(state(cx).0, 0, "the session's None");
-        term.update(cx, |t, cx| t.set_tint_off(false, cx));
+        // Issue #442: the session's own colours, with the scope off as well; never in the saved output's palette.
+        let own = crate::env_tint::SessionColours {
+            background: Some(0x3366FF),
+            cursor: Some(0x00FF00),
+            ..Default::default()
+        };
+        term.update(cx, |t, cx| {
+            t.rebind_safety(false, None, cx);
+            t.set_colours(own, cx);
+        });
+        set_scope(cx, TintScope::Off);
+        settle(cx);
+        let (pct, bg, kept) = state(cx);
+        if can {
+            assert!(pct > 0 && bg != plain.background);
+            assert_eq!(term.read_with(cx, |t, _| t.palette.cursor), 0x00FF00);
+        }
+        assert_eq!(kept, plain);
+        set_scope(cx, TintScope::All);
+        term.update(cx, |t, cx| t.rebind_safety(true, Some("prod".into()), cx));
+        settle(cx);
+        if can {
+            assert_eq!(state(cx).0, 10, "PROD's own wash wins");
+        }
+        term.update(cx, |t, cx| t.set_colours(Default::default(), cx));
         // Production only: a LAB pane stays plain, then takes teal under All.
         term.update(cx, |t, cx| t.rebind_safety(false, Some("lab".into()), cx));
         set_scope(cx, TintScope::Production);

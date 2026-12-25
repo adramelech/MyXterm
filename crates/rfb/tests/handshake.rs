@@ -373,7 +373,7 @@ fn a_3_3_refusal_below_the_policy_is_read_and_nothing_else_is_sent() {
         })
     );
     assert_eq!(hs.reason(), b"Too many security failures");
-    assert_eq!(hs.below_policy(), None, "ended: no longer waiting");
+    assert_eq!(hs.cut_off(), None, "ended: no longer waiting");
 
     // Any other type word: the policy failure; a following challenge is never read and nothing more is sent.
     for t33 in [1u32, 2, 5, u32::MAX] {
@@ -428,7 +428,7 @@ fn a_close_while_the_3_3_answer_is_owed_is_the_policy_failure() {
             assert_eq!(hs.step(&mut out), Ok(Step::NeedMore));
         }
         assert_eq!(
-            hs.below_policy(),
+            hs.cut_off(),
             Some(Error::VersionCannotMeetPolicy {
                 version: Version::V3_3
             }),
@@ -441,7 +441,7 @@ fn a_close_while_the_3_3_answer_is_owed_is_the_policy_failure() {
     let mut out = Outbound::new();
     hs.receive(V38).unwrap();
     assert_eq!(hs.step(&mut out), Ok(Step::NeedMore));
-    assert_eq!(hs.below_policy(), None);
+    assert_eq!(hs.cut_off(), None);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1155,13 +1155,49 @@ fn vencrypt_versions_and_acknowledgements() {
     );
     assert_eq!(t.end, End::Failed(Error::VeNCryptRefused));
     // Subtype ack: 1 = accepted, anything else refused (the opposite sense).
+    // Issue #445: TurboVNC without a certificate then sends a failed SecurityResult with its reason.
+    let why = b"Could not load certificate";
     for ack in [0u8, 2, 255] {
-        let t = run(
-            x509(Choice::X509None),
-            &[&cat(&[V38, &list(&[19])]), &[0, 2, 0, 1, 0, 0, 1, 4, ack]],
-            None,
-        );
-        assert_eq!(t.end, End::Failed(Error::VeNCryptSubtypeRefused), "{ack}");
+        let head = [0, 2, 0, 1, 0, 0, 1, 4, ack];
+        let longest = vec![b'x'; MAX_TEXT];
+        for (result, reason) in [
+            (cat(&[&u32be(1), &u32be(why.len() as u32), why]), &why[..]),
+            (cat(&[&u32be(2), &u32be(why.len() as u32), why]), &why[..]),
+            (cat(&[&u32be(u32::MAX), &u32be(0)]), b""),
+            (
+                cat(&[&u32be(1), &u32be(MAX_TEXT as u32), &longest]),
+                &longest[..],
+            ),
+            (cat(&[&u32be(1), &u32be(MAX_TEXT as u32 + 1)]), b""),
+            (cat(&[&u32be(1), &u32be(0)]), b""),
+            (cat(&[&u32be(1), &u32be(u32::MAX)]), b""),
+            (cat(&[&u32be(0)]), b""),
+        ] {
+            let t = run(
+                x509(Choice::X509None),
+                &[&cat(&[V38, &list(&[19])]), &head, &result],
+                None,
+            );
+            assert_eq!(t.end, End::Failed(Error::VeNCryptSubtypeRefused), "{ack}");
+            assert_eq!(
+                t.sent,
+                cat(&[V38, &[19], &[0, 2], &u32be(260)]),
+                "nothing after the refusal"
+            );
+            // The stream may end anywhere on the way there, and it is still the refusal.
+            let mut hs = Handshake::new(x509(Choice::X509None));
+            let mut out = Outbound::new();
+            feed(&mut hs, &mut out, &[&cat(&[V38, &list(&[19])]), &head]);
+            let mut end = None;
+            for b in &result {
+                assert_eq!(hs.stage(), Stage::VeNCrypt);
+                assert_eq!(hs.cut_off(), Some(Error::VeNCryptSubtypeRefused));
+                hs.receive(std::slice::from_ref(b)).unwrap();
+                end = hs.step(&mut out).err();
+            }
+            assert_eq!(end, Some(Error::VeNCryptSubtypeRefused), "{ack}");
+            assert_eq!(hs.reason(), reason, "{ack}");
+        }
     }
     // Empty subtype list.
     let t = run(

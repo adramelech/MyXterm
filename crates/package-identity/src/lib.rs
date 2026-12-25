@@ -18,6 +18,8 @@
 //!
 //! This crate exists so that the `unsafe` these OS calls need lives in one small reviewed file and the rest of the
 //! app stays `#![forbid(unsafe_code)]` (the same arrangement as `myxterm-kbd-probe`). It reads state only.
+//!
+//! [`ansi_code_page`] is here for the same reason: one more question to Windows with no answer of its own to change.
 
 #![deny(unsafe_code)]
 
@@ -77,6 +79,12 @@ pub fn is_packaged() -> bool {
     current().is_some()
 }
 
+/// The code page this Windows writes text in when a program doesn't use Unicode (`GetACP`), e.g. 1251 on a Russian
+/// one; 65001 when it is set to UTF-8. `None` on macOS and Linux.
+pub fn ansi_code_page() -> Option<u32> {
+    imp::ansi_code_page()
+}
+
 /// The longest answer accepted, in UTF-16 units (full names are at most 127; a package path is a normal path).
 /// Anything longer is treated as "no package" rather than allocating whatever a broken call claims.
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -103,6 +111,12 @@ mod imp {
         fn GetCurrentPackageFullName(length: *mut u32, name: *mut u16) -> i32;
         fn GetCurrentPackageFamilyName(length: *mut u32, name: *mut u16) -> i32;
         fn GetCurrentPackagePath(length: *mut u32, path: *mut u16) -> i32;
+        // winnls.h: no arguments, can't fail, touches no memory of ours.
+        safe fn GetACP() -> u32;
+    }
+
+    pub fn ansi_code_page() -> Option<u32> {
+        Some(GetACP())
     }
 
     const ERROR_SUCCESS: i32 = 0;
@@ -158,6 +172,10 @@ mod imp {
     pub fn query() -> Option<Package> {
         None
     }
+
+    pub fn ansi_code_page() -> Option<u32> {
+        None
+    }
 }
 
 #[cfg(test)]
@@ -188,6 +206,12 @@ mod tests {
         assert_eq!(until_nul(&[0x41, 0x42, 0, 0x43]), &[0x41, 0x42]);
         assert_eq!(until_nul(&[0x41]), &[0x41]);
         assert!(until_nul(&[0]).is_empty());
+    }
+
+    #[test]
+    fn only_windows_has_a_code_page() {
+        assert_eq!(ansi_code_page().is_some(), cfg!(windows));
+        assert!(ansi_code_page().is_none_or(|n| n > 0));
     }
 
     /// `cargo test` never runs inside a package: every OS answers "not packaged" here, and asking twice gives the

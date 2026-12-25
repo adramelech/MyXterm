@@ -1782,7 +1782,20 @@ async fn auth_key_file(
         }
     };
     let text = Arc::new(text);
-    let key: PrivateKey = match russh::keys::decode_secret_key(&text, None) {
+    // russh reports an encrypted `.ppk` as a parse error, so its header decides whether to ask for the passphrase.
+    let locked_ppk = match crate::keys::locked_ppk(&text) {
+        Ok(l) => l,
+        Err(why) => {
+            st.tried.push(format!("key {} ({why})", display_name(path)));
+            return Ok(Step::Continue);
+        }
+    };
+    let first = if locked_ppk.is_some() {
+        Err(russh::keys::Error::KeyIsEncrypted)
+    } else {
+        russh::keys::decode_secret_key(&text, None)
+    };
+    let key: PrivateKey = match first {
         Ok(k) => k,
         Err(russh::keys::Error::KeyIsEncrypted) if cfg.unattended => {
             // Issue #327 (Fable M4): a passphrase is never asked for with nobody at the pane.
@@ -1794,9 +1807,11 @@ async fn auth_key_file(
             return Ok(Step::Continue);
         }
         Err(russh::keys::Error::KeyIsEncrypted) => {
-            let fingerprint = PrivateKey::from_openssh(text.as_bytes())
-                .ok()
-                .map(|k| k.public_key().fingerprint(HashAlg::Sha256).to_string());
+            let fingerprint = locked_ppk.unwrap_or_else(|| {
+                PrivateKey::from_openssh(text.as_bytes())
+                    .ok()
+                    .map(|k| k.public_key().fingerprint(HashAlg::Sha256).to_string())
+            });
             loop {
                 let kind = PromptKind::KeyPassphrase {
                     path: path.to_path_buf(),
@@ -1815,7 +1830,7 @@ async fn auth_key_file(
                         });
                     }
                 };
-                // bcrypt-pbkdf takes tens to hundreds of milliseconds (more with `-a 100`): never on a runtime
+                // bcrypt-pbkdf (Argon2 for a .ppk) takes tens to hundreds of milliseconds (more with `-a 100`): never on a runtime
                 // worker, which carries every other SSH tab (F-PERF-4). The blocking pool is capped where the
                 // runtime is built.
                 let (t, p) = (text.clone(), pass);
@@ -1854,8 +1869,11 @@ async fn auth_key_file(
             }
         }
         Err(_) => {
-            st.tried
-                .push(format!("key {} (unsupported format)", display_name(path)));
+            st.tried.push(format!(
+                "key {} ({})",
+                display_name(path),
+                crate::keys::unsupported_phrase(&text)
+            ));
             return Ok(Step::Continue);
         }
     };

@@ -235,6 +235,9 @@ pub struct Settings {
     /// Ids of the sessions opened most recently, newest first (at most [`RECENT_MAX`]). Ids only, no secrets.
     #[serde(default)]
     pub recent: Vec<String>,
+    /// How many of them the Hosts page shows (discussion #464): one of [`HOME_RECENT`], 0 for none.
+    #[serde(default = "home_recent", skip_serializing_if = "is_home_recent")]
+    pub home_recent: usize,
     /// SSH tabs open the Files dock by themselves once SFTP is up on their connection (MobaXterm behaviour). Devices
     /// without SFTP (switches, routers) keep it closed and quiet.
     #[serde(default = "yes")]
@@ -257,6 +260,21 @@ pub struct Settings {
     /// with it hidden. Showing it again clears this.
     #[serde(default)]
     pub sidebar_hidden: bool,
+    /// The Sessions sidebar's width in px, dragged by the user (issue #448). Not set: the default, which follows the
+    /// window.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sidebar_width: Option<u16>,
+    /// The saved workspace that opens at start, instead of the last session's tabs (discussion #464). Its id.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_workspace: Option<String>,
+    /// The Commands panel under the session tree is shown (issue #202), and its height in px if it was dragged.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub history_panel: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub history_panel_height: Option<u16>,
+    /// The Sessions sidebar is on the right of the window (issue #448).
+    #[serde(default)]
+    pub sidebar_right: bool,
     /// Keyword highlighting of terminal output (TERM-015): errors, warnings, state changes, quiet timestamps.
     #[serde(default = "yes")]
     pub highlight_output: bool,
@@ -353,6 +371,9 @@ pub struct Settings {
     /// built-in-engine SSH session that signs in with a key or the agent; never PROD.
     #[serde(default)]
     pub auto_reconnect: bool,
+    /// Quick Connect asks for a user name when the address has none (issue #465); off = the local name, as before.
+    #[serde(default = "yes")]
+    pub ask_quick_user: bool,
     /// "Always type the fingerprint" (UI_SPEC §5): replacing or removing a recorded host key asks for the end of the
     /// fingerprint on every host, not only on PROD ones. Off by default.
     #[serde(default)]
@@ -374,6 +395,10 @@ pub struct Settings {
     /// Settings → Files → Edit with (SFTP-006): the text editor command for remote files; empty = the system's.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub files_edit_with: String,
+    /// Editors for some file types (issue #437), each as "yaml, yml = code". Only here, never in a session file or an
+    /// import.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub files_edit_rules: Vec<String>,
     /// Settings → Files → Download folder (issue #337): where Files downloads go when a tab has no folder of its own;
     /// empty = the system's Downloads. Only here, never in a session file or an import.
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -381,6 +406,9 @@ pub struct Settings {
     /// Settings → Files → Ask where to save each download (issue #337). Off by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub download_ask: bool,
+    /// Settings → Files → Keep the server's file date (issue #434). On by default.
+    #[serde(default = "yes")]
+    pub download_keep_dates: bool,
     /// Settings → Terminal → Custom colours (issue #238): `#RRGGBB` words over the scheme, 16 ANSI colours and
     /// optionally foreground, background and cursor (see `myxterm_terminal::ColorOverrides::parse`). Empty: the
     /// scheme's own colours.
@@ -610,8 +638,19 @@ pub fn logging_allowed() -> Result<(), &'static str> {
     }
 }
 
-/// How many recent sessions the Hosts page shows.
-pub const RECENT_MAX: usize = 8;
+/// How many recent sessions are kept.
+pub const RECENT_MAX: usize = 16;
+
+/// The choices of "Recent hosts shown".
+pub const HOME_RECENT: [usize; 4] = [0, 4, 8, RECENT_MAX];
+
+fn home_recent() -> usize {
+    8
+}
+
+fn is_home_recent(n: &usize) -> bool {
+    *n == home_recent()
+}
 
 /// `id` becomes the newest recent session (deduplicated, capped).
 pub fn push_recent(list: &mut Vec<String>, id: &str) {
@@ -635,9 +674,15 @@ impl Default for Settings {
             files_dock_hidden: false,
             home_list: None,
             sidebar_hidden: false,
+            sidebar_width: None,
+            start_workspace: None,
+            history_panel: false,
+            history_panel_height: None,
+            sidebar_right: false,
             highlight_output: true,
             highlight_rich: false,
             recent: Vec::new(),
+            home_recent: home_recent(),
             logging: LogSettings::default(),
             collapsed_folders: None,
             lock_arrangement: false,
@@ -662,13 +707,16 @@ impl Default for Settings {
             open_many_cold: false,
             prod_socks_proxy: true,
             auto_reconnect: false,
+            ask_quick_user: true,
             always_type_fingerprint: false,
             terminal_font: None,
             terminal_font_size: default_terminal_font_size(),
             terminal_scheme: TerminalScheme::Auto,
             files_edit_with: String::new(),
+            files_edit_rules: Vec::new(),
             download_folder: String::new(),
             download_ask: false,
+            download_keep_dates: true,
             terminal_colors: Vec::new(),
             terminal_env_tint: crate::env_tint::TintScope::Off,
             plus_opens: PlusOpens::Local,
@@ -1364,10 +1412,19 @@ mod tests {
         for id in ["a", "b", "c", "a", "d", "e", "f", "g", "h", "i", "j"] {
             push_recent(&mut r, id);
         }
-        // At most eight (the "+" menu lists eight, issue #356).
-        assert_eq!(r, ["j", "i", "h", "g", "f", "e", "d", "a"]);
-        let s: Settings = toml::from_str("").expect("empty");
+        assert_eq!(r, ["j", "i", "h", "g", "f", "e", "d", "a", "c", "b"]);
+        for i in 0..20 {
+            push_recent(&mut r, &i.to_string());
+        }
+        assert_eq!((r.len(), r[0].as_str()), (RECENT_MAX, "19"));
+        let mut s: Settings = toml::from_str("").expect("empty");
         assert!(s.recent.is_empty());
+        // Discussion #464: eight on the Hosts page by default, written only when changed.
+        assert_eq!(s.home_recent, 8);
+        assert!(!toml::to_string(&s).expect("write").contains("home_recent"));
+        s.home_recent = 0;
+        let back: Settings = toml::from_str(&toml::to_string(&s).expect("write")).expect("read");
+        assert_eq!(back.home_recent, 0);
     }
 
     #[test]

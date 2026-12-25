@@ -29,12 +29,6 @@ use smallvec::SmallVec;
 
 /// How long quitting waits for session logs to reach the disk (F-SEC-3).
 const LOG_FLUSH_AT_QUIT: std::time::Duration = std::time::Duration::from_secs(2);
-const SIDEBAR_W: f32 = 260.0;
-
-/// Sidebar width: 260 px, narrower in small windows (never below 200) so the content keeps room.
-fn sidebar_w(window: &Window) -> f32 {
-    (f32::from(window.viewport_size().width) * 0.3).clamp(200.0, SIDEBAR_W)
-}
 const ROW_H: f32 = 28.0;
 /// APP_REVIEW_R1 #9: room under the Hosts page's last card row or list row, so the fixed 24 px status bar never
 /// cuts it (16-24 px asked; one spacer element, so it counts in the scroll extent whatever the padding rules).
@@ -67,22 +61,33 @@ mod pane_move;
 mod pane_split;
 #[path = "settings_page.rs"]
 mod settings_page;
+#[path = "sidebar_history.rs"]
+mod sidebar_history;
+#[path = "sidebar_size.rs"]
+mod sidebar_size;
 #[path = "sidebar_tree.rs"]
 mod sidebar_tree;
 #[path = "strips.rs"]
 pub(crate) mod strips;
 #[path = "tab_menu_view.rs"]
 mod tab_menu_view;
+#[path = "tab_split_drag.rs"]
+mod tab_split_drag;
 #[path = "tab_window.rs"]
 pub(crate) mod tab_window;
 #[path = "term_settings.rs"]
 mod term_settings;
+pub(crate) use term_settings::colour_sample;
 #[path = "toasts.rs"]
 pub(crate) mod toasts;
+#[path = "tree_shift.rs"]
+mod tree_shift;
 #[path = "update_view.rs"]
 mod update_view;
 #[path = "web_open.rs"]
 mod web_open;
+#[path = "who_view.rs"]
+mod who_view;
 #[path = "workspace_auto.rs"]
 mod workspace_auto;
 #[path = "workspaces_view.rs"]
@@ -745,6 +750,8 @@ pub struct Workspace {
     home_order: std::cell::RefCell<crate::host_index::HomeOrder>,
     /// Where the Hosts page's card column and list are scrolled: PageUp / PageDown in the search box move them (BUG-080).
     home_scroll: gpui::ScrollHandle,
+    /// Tab to a host out of sight scrolls to it.
+    home_watch: crate::reveal::Watch,
     /// The Settings, Updates and Workspaces pages' scroll positions and scrollbars (BUG-098, BUG-110).
     pub(super) settings_scroll: crate::page_scroll::PageScroll,
     pub(super) updates_scroll: crate::page_scroll::PageScroll,
@@ -786,10 +793,14 @@ pub struct Workspace {
     closing_window: bool,
     /// Settings › Files › Edit with (created when the page first opens).
     edit_with_input: Option<Entity<TextInput>>,
+    /// The rows of "another editor for some file types" (issue #437), as typed.
+    edit_rules: Vec<edit_guard::EditRuleRow>,
     /// Settings › Files › Download folder (issue #337).
     download_folder_input: Option<Entity<TextInput>>,
     /// A split divider being dragged (APP_REVIEW_R1 #4); its tab's terminals hold their size until it settles.
     split_drag: Option<pane_split::SplitDrag>,
+    /// A tab being dragged (issue #213: it can join the tab on screen).
+    tab_drag: Option<tab_split_drag::TabDrag>,
     menu: Option<ContextMenu>,
     /// The tab and strip menus own the keyboard while open (TAB_MENU_R1 M3): this is their focus, and
     /// `menu_return` is what had focus before, given back exactly on Esc, click-out or a row that stays here.
@@ -830,6 +841,8 @@ pub struct Workspace {
     wsp: workspaces_view::WsState,
     /// Settings → Workspaces (see `app_settings::Settings`).
     restore_last: bool,
+    /// Setting "Recent hosts shown" (0: the Hosts page has no Recent group).
+    home_recent: usize,
     connect_restored: bool,
     open_many_cold: bool,
     /// Settings > Hosts > "One-click SOCKS proxy on PROD" (issue #335): ask twice (true) or off.
@@ -837,6 +850,10 @@ pub struct Workspace {
     /// Settings → Workspaces → "Reconnect lost sessions automatically" (issue #327). Off by default; a policy can only
     /// keep it off.
     auto_reconnect: bool,
+    /// Settings > Hosts > "Ask for the user name of a typed host" (issue #465).
+    ask_quick_user: bool,
+    /// The names that signed in on hosts that ask, in this run.
+    who_names: crate::who::Names,
     /// "Always type the fingerprint" (host_key_rule.rs).
     always_type_fingerprint: bool,
     /// The automatic reconnect's scheduler and its one timer (workspace_auto.rs).
@@ -848,6 +865,9 @@ pub struct Workspace {
     strips: Vec<strips::Strip>,
     /// A warning or error (stays until dismissed). Confirmations go to `info` and become toasts.
     banner: Option<String>,
+    /// The banner about a VNC viewer that couldn't be started, while it may be shown: a new viewer in Settings takes
+    /// it away (issue #422).
+    viewer_banner: Option<String>,
     /// A problem with the app's own files found at start (damaged preferences, F-SEC-2): its own bar, which later
     /// banners never replace; it stays until dismissed.
     data_notice: Option<String>,
@@ -873,6 +893,14 @@ pub struct Workspace {
     demo: bool,
     focus: FocusHandle,
     sidebar_open: bool,
+    /// The sidebar's width the user dragged (issue #448); `None` = the default, which follows the window.
+    sidebar_width: Option<f32>,
+    /// The sidebar is on the window's right (issue #448).
+    sidebar_right: bool,
+    /// The Commands panel under the session tree (issue #202).
+    history: sidebar_history::HistoryPanel,
+    /// The sidebar's edge is being dragged: terminals keep their grid size until it ends.
+    sidebar_drag: bool,
     files_open: bool,
     /// "Open Files automatically" (files_auto).
     files_auto: bool,
@@ -1073,22 +1101,9 @@ fn saved_password_of(e: &Entry) -> Option<crate::terminal_view::SavedPassword> {
     )
 }
 
-/// Points saved session `session` at credential `credential`: one update of the sessions file (an id, no secret).
-pub(crate) fn assign_credential(
-    store: &mut Store,
-    session: &str,
-    credential: &str,
-) -> Result<(), String> {
-    let mut e = store
-        .get(session)
-        .cloned()
-        .ok_or_else(|| tr!("the session no longer exists").to_owned())?;
-    e.credential = Some(credential.to_string());
-    store.update(e).map(|_| ()).map_err(|e| e.to_string())
-}
-
 fn target_of(e: &Entry) -> Result<SshTarget, String> {
     if e.user.is_none()
+        && !e.ssh.ask_sign_in
         && let Some(id) = &e.credential
         && let Some(user) = crate::vault_io::cached(id).and_then(|c| c.username)
     {
@@ -1142,9 +1157,11 @@ impl Workspace {
         });
         let (settings, settings_notice) = crate::app_settings::load();
         crate::edit_copy::set_edit_with(&settings.files_edit_with);
+        crate::edit_copy::set_edit_rules(&settings.files_edit_rules);
         // Issue #337: a folder that no longer passes the check is kept as typed; downloads then say it is missing.
         crate::downloads::set_folder(&settings.download_folder);
         crate::downloads::set_ask(settings.download_ask);
+        crate::downloads::set_keep_dates(settings.download_keep_dates);
         let (store, banner) = match myxterm_sessions::data_dir()
             .map(|d| Store::load(d.join("sessions.toml")))
         {
@@ -1241,6 +1258,7 @@ impl Workspace {
             home_list: settings.home_list,
             home_order: Default::default(),
             home_scroll: gpui::ScrollHandle::new(),
+            home_watch: Default::default(),
             settings_scroll: crate::page_scroll::PageScroll::new(),
             updates_scroll: crate::page_scroll::PageScroll::new(),
             workspaces_scroll: crate::page_scroll::PageScroll::new(),
@@ -1253,6 +1271,7 @@ impl Workspace {
             drag_armed: false,
             bar_metrics: None,
             recent: settings.recent.clone(),
+            home_recent: settings.home_recent,
             tab_mru: Vec::new(),
             tab_nav: false,
             settings_search: None,
@@ -1264,8 +1283,10 @@ impl Workspace {
             edits_guard_passed: false,
             closing_window: false,
             edit_with_input: None,
+            edit_rules: Vec::new(),
             download_folder_input: None,
             split_drag: None,
+            tab_drag: None,
             menu: None,
             menu_focus: cx.focus_handle(),
             menu_return: None,
@@ -1286,6 +1307,8 @@ impl Workspace {
             open_many_cold: settings.open_many_cold,
             prod_socks_proxy: settings.prod_socks_proxy,
             auto_reconnect: settings.auto_reconnect,
+            ask_quick_user: settings.ask_quick_user,
+            who_names: Default::default(),
             always_type_fingerprint: settings.always_type_fingerprint,
             auto: Default::default(),
             term_look: term_settings::TermLook::from_settings(&settings),
@@ -1298,6 +1321,7 @@ impl Workspace {
             main_sheet_open: false,
             history_win: strips::WinId::MAIN,
             banner,
+            viewer_banner: None,
             data_notice: settings_notice,
             crash_notice: crate::CRASH_NOTICE.lock().ok().and_then(|mut n| n.take()),
             info: None,
@@ -1312,6 +1336,14 @@ impl Workspace {
             demo,
             focus: cx.focus_handle(),
             sidebar_open: !settings.sidebar_hidden,
+            sidebar_width: settings.sidebar_width.map(f32::from),
+            sidebar_right: settings.sidebar_right,
+            history: sidebar_history::HistoryPanel::new(
+                settings.history_panel,
+                settings.history_panel_height,
+                cx,
+            ),
+            sidebar_drag: false,
             files_open: false,
             files_auto: settings.files_auto_open,
             forward_owner: Default::default(),
@@ -1558,9 +1590,23 @@ impl Workspace {
         ws.push_tab(MAIN_STRIP, Tab::Home);
         ws.activate(0, window, cx);
         // WS-001: the last session's tabs come back cold (nothing connects; local shells start when looked at).
-        if ws.restore_last && !demo {
-            ws.restore_last_session(window, cx);
+        if let Some(r) = crate::cli::asked() {
+            ws.wsp.apart = true;
+            ws.open_asked(r, window, cx);
+        } else if !demo {
+            ws.wsp.start = settings.start_workspace.clone();
+            if !ws.open_start_workspace(window, cx) && ws.restore_last {
+                ws.restore_last_session(window, cx);
+            }
         }
+        ws.take_handed(cx);
+        // The Hosts page lists the saved workspaces: read after the first frame. A file that can't be read is said
+        // where workspaces are used, not here.
+        cx.on_next_frame(window, |ws, _, cx| {
+            if ws.saved_workspaces().is_ok() {
+                cx.notify();
+            }
+        });
         // Issue #360 M6: MyXterm runs as administrator: say what that means, once per install. A banner: not modal,
         // it takes no focus, and it stays until dismissed.
         if let Some(note) =
@@ -1972,6 +2018,11 @@ impl Workspace {
             // Its own web tab (normally handled in `open_entry` before any credential read).
             Kind::Web => {
                 self.open_web(entry, window, cx);
+                return;
+            }
+            // Issue #465: its tab asks who signs in before anything connects.
+            Kind::Ssh if entry.ssh.ask_sign_in => {
+                self.open_asking_session(entry, window, cx);
                 return;
             }
             Kind::Ssh | Kind::Local => {}
@@ -2388,14 +2439,20 @@ impl Workspace {
         // the same case). The session's PROD marking still applies.
         let moved = entry.as_ref().is_some_and(|e| {
             e.kind == Kind::Ssh
-                && target_of(e).is_ok_and(|now| {
+                && target_of(e).is_ok_and(|mut now| {
+                    crate::who::keep_name(e, &target, &mut now);
                     !crate::reconnect::same_destination(
                         &Identity::Ssh(now),
                         &Identity::Ssh(target.clone()),
                     )
                 })
         });
-        let sign_in_entry = if moved { None } else { entry.as_ref() };
+        let without = entry.as_ref().map(crate::ssh_tab::without_saved_sign_in);
+        let sign_in_entry = if moved {
+            without.as_ref()
+        } else {
+            entry.as_ref()
+        };
         let opened = match share {
             Some(shared) => {
                 crate::ssh_tab::open_duplicate(&target, sign_in_entry, &sessions, prod, shared, cx)
@@ -2673,6 +2730,9 @@ impl Workspace {
             None => {
                 let l = cx.new(crate::remote_desktop::Launcher::new);
                 let sub = cx.subscribe(&l, |ws, _, n: &crate::remote_desktop::Notice, cx| {
+                    if n.about_viewer {
+                        ws.viewer_banner = Some(n.text.clone());
+                    }
                     // The launcher raises each note with its severity (problems stay banners, "Opened …" is a toast).
                     crate::workspace::toasts::place(
                         n.severity,
@@ -2844,6 +2904,7 @@ impl Workspace {
                     {
                         ws.auto_note_connect(view, cx);
                     }
+                    ws.note_signed_in(view, cx);
                     if matches!(ev, TerminalEvent::Exited) {
                         ws.auto_exited(view, cx);
                     }
@@ -2883,6 +2944,9 @@ impl Workspace {
                 TerminalEvent::Command(cmd) => {
                     let (source, label, prod) = ws.history_source(view, cx);
                     crate::cmd_history::record(cmd, source, label, prod, cx);
+                    if ws.history.on {
+                        cx.notify();
+                    }
                 }
             },
         );
@@ -2895,10 +2959,10 @@ impl Workspace {
         // is not fixed here: `sync_safety` re-derives it whenever saved sessions or labels change (BUG-072).
         let prod = self.session_is_prod(session.as_deref());
         let env = self.session_env(session.as_deref());
-        let tint_off = self.session_tint_off(session.as_deref());
+        let colours = self.session_colours(session.as_deref());
         view.update(cx, |v, cx| {
             v.bind_session(session.clone(), prod, env);
-            v.set_tint_off(tint_off, cx);
+            v.set_colours(colours, cx);
         });
         // Telnet / serial: "Send saved password" for a credential the user marked "may be sent unencrypted" (index
         // hint; the vault re-checks the keychain record, the host and PROD at every press). Never on PROD.
@@ -3622,8 +3686,8 @@ impl Workspace {
                 self.open_ssh_with(target, session, shared, window, cx);
                 return;
             }
-            // A plain local shell duplicates into the directory it last reported (OSC 7), when that is a directory
-            // here; a saved local session keeps its own command and folder.
+            // A plain local shell duplicates into the folder it is in, when that is known and still there; a saved
+            // local session keeps its own command and folder.
             Identity::Local { .. }
                 if session
                     .as_deref()
@@ -3631,7 +3695,7 @@ impl Workspace {
                     .is_none_or(|e| e.kind != Kind::Local) =>
             {
                 local_command(crate::tab_menu::local_dir(
-                    p.view.read(cx).cwd().map(|d| d.path.as_str()),
+                    p.view.read(cx).local_folder().as_deref(),
                 ))
             }
             Identity::Local { .. } => self.local_pane_command(session.as_deref()),
@@ -4420,7 +4484,7 @@ impl Workspace {
             #[cfg(feature = "agents")]
             Some(Tab::Agent(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Web(v)) => window.focus(&v.focus_handle(cx), cx),
-            Some(Tab::Cold(t)) => window.focus(&t.default_focus(), cx),
+            Some(Tab::Cold(t)) => t.take_keyboard(window, cx),
             Some(Tab::Workspaces) => window.focus(&self.wsp.page_focus, cx),
             _ => window.focus(&self.root_focus(window), cx),
         }
@@ -4521,7 +4585,7 @@ impl Workspace {
             }
             Tab::Updates => window.focus(&self.focus, cx),
             Tab::Workspaces => window.focus(&self.wsp.page_focus, cx),
-            Tab::Cold(t) => window.focus(&t.default_focus(), cx),
+            Tab::Cold(t) => t.take_keyboard(window, cx),
             Tab::Home => window.focus(&self.home_focus, cx),
         }
         // Hidden RDP tabs draw nothing and ask their server to stop sending (RDP_EMBED_R1 Q4, P-10). Only this
@@ -4555,7 +4619,7 @@ impl Workspace {
             v.update(cx, |v, cx| v.set_visible(j == i, window, cx));
         }
         // R1 N4: a cold tab of local shells only starts when it is looked at (no network, no credentials).
-        if matches!(&self.tabs[i], Tab::Cold(t) if t.local_only) {
+        if matches!(&self.tabs[i], Tab::Cold(t) if t.starts_at_a_look()) {
             self.connect_cold(i, workspaces_view::Why::Looked, window, cx);
         }
         self.tabs_changed(cx);
@@ -5552,7 +5616,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         let result = match self.store.as_mut() {
-            Some(store) => assign_credential(store, session, credential),
+            Some(store) => crate::rdp_view::assign_credential(store, session, credential),
             None => Err(tr!("saved sessions are unavailable").to_owned()),
         };
         match result {
@@ -5621,14 +5685,15 @@ impl Workspace {
             .or_else(|| self.detached.iter().find(|e| e.id == id))
     }
 
-    /// The environment of a saved session id (none for local panes and unsaved tabs).
-    /// Issue #330: the saved session's "Background tint: None" (unsaved panes have no environment to tint with).
-    fn session_tint_off(&self, session: Option<&str>) -> bool {
+    /// Issues #330, #442: the saved session's own terminal colours (none for unsaved panes).
+    fn session_colours(&self, session: Option<&str>) -> crate::env_tint::SessionColours {
         session
             .and_then(|id| self.entry_by_id(id))
-            .is_some_and(|e| e.look.tint_off())
+            .map(|e| crate::env_tint::SessionColours::of(&e.look))
+            .unwrap_or_default()
     }
 
+    /// The environment of a saved session id (none for local panes and unsaved tabs).
     fn session_env(&self, session: Option<&str>) -> Option<String> {
         session
             .and_then(|id| self.entry_by_id(id))
@@ -5799,13 +5864,19 @@ impl Workspace {
         let list = self.tree_list(cx);
         let has_filter = !self.filter.is_empty();
         div()
-            .w(px(sidebar_w(window)))
+            .w(px(self.sidebar_w(window)))
             .h_full()
             .flex_none()
             .flex()
             .flex_col()
             .bg(c(color::SURFACE))
-            .border_r_1()
+            .map(|d| {
+                if self.sidebar_right {
+                    d.border_l_1()
+                } else {
+                    d.border_r_1()
+                }
+            })
             .border_color(c(color::SEPARATOR))
             .text_size(px(size::UI_TEXT))
             .child(
@@ -5813,7 +5884,11 @@ impl Workspace {
                 div()
                     .h(px(size::TAB_BAR))
                     .flex_none()
-                    .pl(px(self.top_inset().max(14.0)))
+                    .pl(px(if self.sidebar_right {
+                        14.0
+                    } else {
+                        self.top_inset().max(14.0)
+                    }))
                     .pr_2()
                     .flex()
                     .items_center()
@@ -5961,6 +6036,9 @@ impl Workspace {
                 ),
             )
             .child(list)
+            .children(self.tree_shift_bar(window, cx))
+            .children(self.history_panel(window, cx))
+            .map(|d| self.history_drag_area(d, cx))
     }
 
     fn tab_bar(&self, s: usize, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -5989,7 +6067,7 @@ impl Workspace {
             .bg(c(color::APP))
             .border_b_1()
             .border_color(c(color::SEPARATOR))
-            .when(!self.sidebar_open, |d| d.pl(px(self.top_inset().max(4.0))));
+            .pl(px(self.tab_bar_lead()));
         // APP_REVIEW_R1 #6: when the tabs don't fit at their minimum width, draw the ones that do (always the active
         // tab and Hosts) and a trailing "N open" button that lists them all.
         let size = crate::tab_overflow::tab_size(self.tab_width);
@@ -6055,16 +6133,12 @@ impl Workspace {
         let order: Vec<usize> = {
             use crate::tab_overflow as ov;
             let side = if self.sidebar_open {
-                sidebar_w(window)
+                self.sidebar_w(window)
             } else {
                 0.0
             };
             let avail = f32::from(window.viewport_size().width) - side;
-            let lead = if self.sidebar_open {
-                4.0
-            } else {
-                self.top_inset().max(4.0)
-            };
+            let lead = self.tab_bar_lead();
             let home = self.tabs[range.clone()]
                 .iter()
                 .position(|t| matches!(t, Tab::Home));
@@ -6242,17 +6316,27 @@ impl Workspace {
                 // tab will land; a drop outside the strip does nothing. Hosts neither moves nor takes a drop.
                 .when(!home && !is_renaming, |d| {
                     let title: gpui::SharedString = custom_title_for_drag.clone().into();
+                    let this = cx.weak_entity();
                     d.on_drag(
                         tab_menu_view::DraggedTab {
                             key,
                             from: i,
                             title,
                         },
-                        |v, _, _, cx| cx.new(|_| tab_menu_view::TabChip(v.title.clone())),
+                        move |v, _, _, cx| {
+                            let _ = this.update(cx, |ws, cx| ws.tab_drag_started(key, cx));
+                            cx.new(|_| tab_menu_view::TabChip(v.title.clone()))
+                        },
                     )
                 })
                 .when(!home, |d| {
-                    d.drag_over::<tab_menu_view::DraggedTab>(move |style, dragged, _, _| {
+                    d.on_drag_move(cx.listener(
+                        move |ws, ev: &gpui::DragMoveEvent<tab_menu_view::DraggedTab>, _, cx| {
+                            let inside = ev.bounds.contains(&ev.event.position);
+                            ws.tab_drag_on_pill(key, inside, cx);
+                        },
+                    ))
+                    .drag_over::<tab_menu_view::DraggedTab>(move |style, dragged, _, _| {
                         if dragged.key == key {
                             style
                         } else if dragged.from < i {
@@ -6810,7 +6894,7 @@ impl Workspace {
     fn main_width(&self, window: &Window, cx: &App) -> f32 {
         let vw = f32::from(window.viewport_size().width);
         let side = if self.sidebar_open {
-            sidebar_w(window)
+            self.sidebar_w(window)
         } else {
             0.0
         };
@@ -6834,6 +6918,26 @@ impl Workspace {
                     cx.stop_propagation();
                 }
             }))
+            // Tab in a text field whose page has no order of its own (Settings, a filter): the app's Tab binding leaves
+            // text fields to their page, and Tab stopped there (BUG-224).
+            .on_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
+                let m = ev.keystroke.modifiers;
+                let field = window.focused(cx).is_some_and(|h| h.tab_stop)
+                    && window
+                        .context_stack()
+                        .last()
+                        .is_some_and(|k| k.contains("TextInput") || k.contains("SecureInput"));
+                if ev.keystroke.key != "tab" || m.control || m.alt || m.platform || !field {
+                    return;
+                }
+                ws.tab_nav = true;
+                if m.shift {
+                    window.focus_prev(cx)
+                } else {
+                    window.focus_next(cx)
+                }
+                cx.stop_propagation();
+            }))
             .on_action(cx.listener(|ws, _: &NewTab, window, cx| ws.open_local(window, cx)))
             .on_action(cx.listener(|ws, _: &CloseTab, window, cx| {
                 // Split tab: close the focused pane; otherwise the tab.
@@ -6856,6 +6960,10 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &MovePaneToTab, window, cx| {
                 ws.pane_to_new_tab(ws.active_in(window), window, cx)
             }))
+            // Issue #213: the tabs the active one can be joined with.
+            .on_action(
+                cx.listener(|ws, _: &SplitWithTab, window, cx| ws.open_join_menu(window, cx)),
+            )
             // Issue #342 step 2b: the active tab into a window of its own, and back.
             .on_action(cx.listener(|ws, _: &MoveTabToNewWindow, window, cx| {
                 ws.move_tab_to_new_window(ws.active_in(window), window, cx)
@@ -7066,6 +7174,20 @@ impl Workspace {
                 ws.save_settings();
                 cx.notify();
             }))
+            .on_action(cx.listener(|ws, _: &WidenSidebar, window, cx| {
+                ws.step_sidebar(sidebar_size::STEP, window, cx)
+            }))
+            .on_action(cx.listener(|ws, _: &SortTopLevel, _, cx| {
+                if ws.arranged_by_hand(&[]) {
+                    ws.sort_by_name(&[], cx);
+                } else {
+                    ws.push_toast(tr!("Already sorted by name.").to_string(), cx);
+                    cx.notify();
+                }
+            }))
+            .on_action(cx.listener(|ws, _: &NarrowSidebar, window, cx| {
+                ws.step_sidebar(-sidebar_size::STEP, window, cx)
+            }))
             .on_action(cx.listener(|ws, _: &ToggleFiles, window, cx| {
                 let s = ws.strip_in(window);
                 let open = !ws.dock_visible(s, cx);
@@ -7089,6 +7211,7 @@ impl Workspace {
                 }
                 cx.notify();
             }))
+            .on_action(cx.listener(|ws, _: &ToggleHistoryPanel, _, cx| ws.toggle_history_panel(cx)))
             .on_action(cx.listener(|ws, _: &ToggleFilesAuto, window, cx| {
                 ws.files_auto = !ws.files_auto;
                 if ws.files_auto {
@@ -7140,7 +7263,7 @@ impl Workspace {
                 }
                 // Keyboard / menu-bar route to the same menu a right-click opens (shown beside the sidebar).
                 if let Some(id) = ws.selected.clone().filter(|id| id != "local") {
-                    let at = gpui::point(px(sidebar_w(window) - 24.0), px(ws.bar_height() + 120.0));
+                    let at = gpui::point(ws.tree_menu_x(window), px(ws.bar_height() + 120.0));
                     ws.open_menu(MenuTarget::Session(id), at, cx)
                 }
             }))
@@ -7189,6 +7312,10 @@ impl Render for Workspace {
         if self.split_drag.is_some() && !cx.has_active_drag() {
             self.settle_split_drag(cx);
         }
+        self.settle_tab_drag(cx);
+        if self.sidebar_drag && !cx.has_active_drag() {
+            self.settle_sidebar_drag(cx);
+        }
         self.updates_after_first_frame(cx);
         // Checks decided elsewhere (Settings, the Updates page): the "checks are on" toast has nothing left to say.
         if !self.upd.strip {
@@ -7205,6 +7332,7 @@ impl Render for Workspace {
             self.refocus_active(window, cx);
         }
         self.refresh_tree();
+        self.measure_tree(window);
         if self.tree.drag.is_some() && !cx.has_active_drag() {
             self.tree.drag = None; // dropped outside the tree
         }
@@ -7291,9 +7419,13 @@ impl Render for Workspace {
             .children(bar)
             .child(
                 div()
+                    .id("main-row")
+                    .relative()
                     .flex_1()
                     .min_h_0()
                     .flex()
+                    .when(self.sidebar_right, |d| d.flex_row_reverse())
+                    .map(|d| self.sidebar_drag_area(d, cx))
                     .when(self.sidebar_open, |d| d.child(self.sidebar(window, cx)))
                     .child(
                         div()
@@ -7331,13 +7463,17 @@ impl Render for Workspace {
                                     }),
                             )
                             .child(self.status_bar(window, cx)),
-                    ),
+                    )
+                    // Last, so its zone is above the tree and the terminal.
+                    .when(self.sidebar_open, |d| {
+                        d.child(self.sidebar_edge(window, cx))
+                    }),
             )
             .children(peek)
             .children(edges)
             .children(overlays)
             .children(self.arm_clear_layer(cx))
-            .children(self.toast_stack(true, cx))
+            .children(self.toast_stack(Some(self.toast_room(window)), cx))
             .into_any_element()
     }
 }
@@ -7651,7 +7787,8 @@ pub(crate) fn admin_plate() -> gpui::Div {
 pub(crate) fn focusable<E: InteractiveElement + StatefulInteractiveElement + Styled>(e: E) -> E {
     // DES-007 §5: a 2 px accent ring drawn as a shadow, so focusing never changes the control's size or reads as
     // "selected" (the old ring was a 2 px border).
-    e.tab_index(0)
+    crate::reveal::mark(e)
+        .tab_index(0)
         .focus_visible(|s| s.shadow(theme::focus_ring()))
 }
 
@@ -7661,7 +7798,8 @@ pub(crate) fn focusable<E: InteractiveElement + StatefulInteractiveElement + Sty
 pub(crate) fn focusable_flat<E: InteractiveElement + StatefulInteractiveElement + Styled>(
     e: E,
 ) -> E {
-    e.tab_index(0)
+    crate::reveal::mark(e)
+        .tab_index(0)
         .focus_visible(|s| s.shadow(theme::focus_ring_inside()))
 }
 
@@ -8476,6 +8614,7 @@ impl Workspace {
                     .recent
                     .iter()
                     .filter_map(|id| saved.iter().copied().find(|e| &e.id == id))
+                    .take(self.home_recent)
                     .collect();
                 // With a handful of hosts every card is already on screen: "Recent" would only repeat them.
                 if !recent.is_empty() && saved.len() + self.imported.len() > RECENT_SHORTCUT_MIN {
@@ -8510,8 +8649,7 @@ impl Workspace {
         }
         drop(order);
 
-        let mut body = div()
-            .id("home-scroll")
+        let mut body = crate::reveal::region(div().id("home-scroll"), &self.home_scroll)
             .track_scroll(&self.home_scroll)
             .flex_1()
             .min_h_0()
@@ -8702,7 +8840,6 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> gpui::Div {
         let searching = !f.is_empty();
-        let _ = searching;
         div()
             .size_full()
             .flex()
@@ -8877,7 +9014,9 @@ impl Workspace {
                         ),
                     ),
             )
+            .children((!searching).then(|| self.home_workspaces(cx)).flatten())
             .child(body)
+            .child(crate::reveal::look(&self.home_watch))
     }
 
     /// Hosts in list order: saved sessions by folder then name, then ~/.ssh/config, filtered by the search.
@@ -9307,6 +9446,11 @@ impl Workspace {
         }
         #[cfg(test)]
         quit_tests::SHUTDOWNS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        // From here on another start hears that this one is closing. The endpoint stays until the process ends, so nobody
+        // starts beside the update step below (OPEN_IN_RUNNING_464 review R2 M1).
+        if let Some((listening, _)) = &self.wsp.handed {
+            listening.refuse();
+        }
         // F-SEC-3: every session log gets what was received before the quit, its footer, and a flush, before the
         // process ends (bounded: a stalled disk can't hold the quit for more than LOG_FLUSH_AT_QUIT). Before the
         // update swap, which may replace the executable.
@@ -9489,6 +9633,11 @@ impl Workspace {
             files_seen: self.files_seen.clone(),
             files_dock_hidden: self.files_hidden,
             sidebar_hidden: !self.sidebar_open,
+            sidebar_width: self.sidebar_width.map(|w| w.round() as u16),
+            sidebar_right: self.sidebar_right,
+            start_workspace: self.wsp.start.clone(),
+            history_panel: self.history.on,
+            history_panel_height: self.history.height.map(|h| h.round() as u16),
             home_list: self.home_list,
             highlight_output: self.highlight,
             highlight_rich: self.highlight_rich,
@@ -9503,6 +9652,7 @@ impl Workspace {
             ctrl_c_copies: self.ctrl_c_copies,
             ctrl_v_pastes: self.ctrl_v_pastes,
             recent: self.recent.clone(),
+            home_recent: self.home_recent,
             logging: self.log_settings.clone(),
             collapsed_folders: self.tree.collapsed_for_settings(),
             lock_arrangement: self.tree.locked,
@@ -9517,13 +9667,16 @@ impl Workspace {
             open_many_cold: self.open_many_cold,
             prod_socks_proxy: self.prod_socks_proxy,
             auto_reconnect: self.auto_reconnect,
+            ask_quick_user: self.ask_quick_user,
             always_type_fingerprint: self.always_type_fingerprint,
             terminal_font: self.term_look.font.clone(),
             terminal_font_size: self.term_look.size,
             terminal_scheme: self.term_look.scheme,
             files_edit_with: crate::edit_copy::edit_with(),
+            files_edit_rules: crate::edit_copy::edit_rule_lines(),
             download_folder: crate::downloads::folder(),
             download_ask: crate::downloads::ask(),
+            download_keep_dates: crate::downloads::keep_dates(),
             terminal_colors: self
                 .term_look
                 .colors
@@ -9622,6 +9775,7 @@ impl Workspace {
             "a-sidebar" => self.sidebar_open,
             "a-files" => self.dock_visible(s, cx),
             "a-files-auto" => self.files_auto,
+            "a-history-panel" => self.history.on && self.sidebar_open,
             "a-bar-pin" => self.bar_pinned,
             "a-bar-labels" => self.bar_labels,
             "a-multi" => {
@@ -10776,7 +10930,16 @@ impl Workspace {
         let n = t.panes.len();
         let on = t.broadcast == Broadcast::On;
         if n == 1 && !on {
-            return t.panes[0].view.clone().into_any_element();
+            let view = t.panes[0].view.clone();
+            return match self.tab_drop_zone(t.uid, 0, cx) {
+                None => view.into_any_element(),
+                Some(zone) => div()
+                    .relative()
+                    .size_full()
+                    .child(view)
+                    .child(zone)
+                    .into_any_element(),
+            };
         }
         let cols = t.cols();
         let mut cell =
@@ -10866,6 +11029,7 @@ impl Workspace {
                             false,
                         )))
                     })
+                    .children(self.tab_drop_zone(t.uid, i, cx))
             };
         // APP_REVIEW_R1 #4: rows and panes with their shares, 1 px grabbable dividers and the grab zones.
         let grid =
@@ -11308,16 +11472,7 @@ impl Workspace {
                 if let Some(e) = crate::palette::desktop_entry(&text) {
                     self.open_entry(&e, new_tab, window, cx);
                 } else if let Ok(target) = connect::parse(&text) {
-                    let mut session = None;
-                    if save {
-                        match self.save_target(&target) {
-                            Ok(id) => session = Some(id),
-                            Err(e) => {
-                                self.banner = Some(tr!("Couldn't save the session: {e}", e = e))
-                            }
-                        }
-                    }
-                    self.open_ssh(target, session, window, cx);
+                    self.open_quick(target, save, window, cx);
                 }
             }
             PaletteItem::Workspace(id) => self.open_saved_workspace(&id, window, cx),
@@ -11924,18 +12079,18 @@ impl Workspace {
         for (view, env) in desktops {
             view.update(cx, |v, cx| v.set_environment(env, cx));
         }
-        // #330: each pane's "Background tint: None" follows its saved session (repaints only a change). The tint's
+        // #330, #442: each pane's own tint and cursor colour follow its saved session (repaints only a change). The tint's
         // colour follows the environment and the labels inside the pane itself.
         let mut tints = Vec::new();
         for tab in &self.tabs {
             if let Tab::Terminal(t) = tab {
                 for p in &t.panes {
-                    tints.push((p.view.clone(), self.session_tint_off(p.session.as_deref())));
+                    tints.push((p.view.clone(), self.session_colours(p.session.as_deref())));
                 }
             }
         }
-        for (view, off) in tints {
-            view.update(cx, |v, cx| v.set_tint_off(off, cx));
+        for (view, colours) in tints {
+            view.update(cx, |v, cx| v.set_colours(colours, cx));
         }
         // The whole edited session: Reconnect in an open VNC tab dials the new host, port and Require TLS.
         for (view, entry, via) in vnc_desktops {
@@ -12011,6 +12166,9 @@ impl Workspace {
             entry.as_ref(),
             |e| {
                 target_of(e).map(|mut t| {
+                    if let Identity::Ssh(c) = &current {
+                        crate::who::keep_name(e, c, &mut t);
+                    }
                     t.options.forwards = run.clone();
                     t
                 })
@@ -12634,7 +12792,7 @@ mod tests {
             false,
         );
         let (cred, _) = held.store(&mut creds).expect("store");
-        assign_credential(&mut sessions, &id, &cred).expect("assign");
+        crate::rdp_view::assign_credential(&mut sessions, &id, &cred).expect("assign");
         let reloaded = Store::load(dir.join("sessions.toml")).expect("reload");
         assert_eq!(
             reloaded.get(&id).and_then(|e| e.credential.clone()),
@@ -12658,7 +12816,7 @@ mod tests {
             );
         }
         assert!(matches!(
-            assign_credential(&mut sessions, "missing", &cred),
+            crate::rdp_view::assign_credential(&mut sessions, "missing", &cred),
             Err(e) if e.contains("no longer exists")
         ));
         let _ = std::fs::remove_dir_all(&dir);
@@ -13233,6 +13391,287 @@ mod hosts_ui_tests {
     }
 
     #[test]
+    fn the_command_line_opens_what_it_names() {
+        in_profile("workspace::hosts_ui_tests::command_line_child");
+    }
+
+    /// Discussion #464: a named session opens and connects like a click, PROD waits for Connect, nothing is guessed,
+    /// and such a MyXterm leaves the last session alone. The Hosts page lists workspaces; Recent can be taken away.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_command_line_opens_what_it_names"]
+    fn command_line_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 12);
+        cx.executor().allow_parking();
+        ws.update(cx, |ws, _| {
+            let store = ws.store.as_mut().expect("store");
+            for (folder, name, env) in [
+                ("Lab", "web", None),
+                ("Prod", "web", Some("prod")),
+                ("Prod", "db", Some("prod")),
+            ] {
+                store
+                    .add(Entry {
+                        name: name.into(),
+                        host: "127.0.0.1".into(),
+                        port: Some(1),
+                        user: Some("u".into()),
+                        folder: vec![folder.into()],
+                        environment: env.map(Into::into),
+                        ..Entry::default()
+                    })
+                    .expect("add");
+            }
+        });
+        let ask = |args: &[&str], cx: &mut VisualTestContext| {
+            let r = crate::cli::parse(args.iter().map(|s| s.to_string()));
+            ws.update_in(cx, |ws, window, cx| {
+                ws.banner = None;
+                ws.open_asked(&r, window, cx);
+                (ws.banner.clone(), ws.tabs.len())
+            })
+        };
+        // Two are called web, no one is called nope, and one option has no name: said, nothing opens.
+        let (said, tabs) = ask(
+            &["--session", "web", "--session", "nope", "--workspace"],
+            cx,
+        );
+        let said = said.expect("a banner");
+        assert_eq!(tabs, 1, "only Hosts");
+        assert!(
+            ["Lab/web", "nope", "--workspace"]
+                .iter()
+                .all(|w| said.contains(w)),
+            "{said}"
+        );
+        // The path tells them apart; the PROD one stays unconnected.
+        let (said, tabs) = ask(&["--session=Prod/web"], cx);
+        assert_eq!((said, tabs), (None, 2));
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, _| {
+            assert!(
+                matches!(&ws.tabs[1], Tab::Cold(t) if t.prod),
+                "waits for Connect"
+            )
+        });
+        let (said, tabs) = ask(&["--session", "Lab/web"], cx);
+        assert_eq!((said, tabs), (None, 3));
+        cx.executor()
+            .advance_clock(std::time::Duration::from_secs(2));
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, _| {
+            assert!(!matches!(&ws.tabs[2], Tab::Cold(_)), "connects")
+        });
+
+        // A workspace by name, and its place on the Hosts page.
+        ws.update_in(cx, |ws, window, cx| {
+            let w = ws.snapshot(false, cx);
+            let saved = ws.saved_workspaces().expect("file");
+            saved.create("Night shift", w.tabs, 0).expect("create");
+            ws.activate(0, window, cx);
+        });
+        cx.run_until_parked();
+        let before = ws.read_with(cx, |ws, _| ws.tabs.len());
+        let chip = cx.debug_bounds("home-ws-0").expect("on the Hosts page");
+        cx.simulate_click(chip.center(), gpui::Modifiers::none());
+        cx.run_until_parked();
+        let after = ws.read_with(cx, |ws, _| ws.tabs.len());
+        assert!(after > before, "the click opened it");
+        let (said, tabs) = ask(&["--workspace", "Night shift"], cx);
+        assert!(said.is_none() && tabs > after);
+
+        // "Open at start" on the Workspaces page: kept, one at a time, and gone with the workspace.
+        let id = ws.update(cx, |ws, cx| {
+            let id = ws.saved_workspaces().expect("file").workspaces()[0]
+                .id
+                .clone();
+            ws.toggle_start_workspace(&id, cx);
+            id
+        });
+        assert_eq!(
+            crate::app_settings::load().0.start_workspace,
+            Some(id.clone())
+        );
+        let before = ws.read_with(cx, |ws, _| ws.tabs.len());
+        assert!(ws.update_in(cx, |ws, window, cx| ws.open_start_workspace(window, cx)));
+        assert!(ws.read_with(cx, |ws, _| ws.tabs.len()) > before);
+        ws.update_in(cx, |ws, window, cx| ws.delete_workspace(&id, window, cx));
+        assert_eq!(crate::app_settings::load().0.start_workspace, None);
+        assert!(!ws.update_in(cx, |ws, window, cx| ws.open_start_workspace(window, cx)));
+
+        // Apart: this one's tabs are never written as the last session.
+        ws.update(cx, |ws, cx| {
+            ws.restore_last = true;
+            ws.wsp.apart = true;
+            ws.write_last_session_now(cx);
+        });
+        let last = myxterm_sessions::data_dir()
+            .expect("dir")
+            .join("last-session.toml");
+        assert!(!last.exists());
+        ws.update(cx, |ws, cx| {
+            ws.wsp.apart = false;
+            ws.write_last_session_now(cx);
+        });
+        assert!(last.exists(), "a normal one writes it");
+    }
+
+    #[test]
+    fn names_from_another_start_only_add_tabs_that_wait() {
+        in_profile("workspace::hosts_ui_tests::handed_child");
+    }
+
+    /// Discussion #464, review M1, S1, S4, S6: a request from another process adds cold tabs behind the one in front,
+    /// whatever the settings say. Nothing connects, the tab in front and the keyboard stay, what is open already adds
+    /// nothing, one toast tells it, and only its Show goes there.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by names_from_another_start_only_add_tabs_that_wait"]
+    fn handed_child(cx: &mut TestAppContext) {
+        use myxterm_open_running::Item;
+        let (ws, cx) = open(cx, 60);
+        cx.executor().allow_parking();
+        // The start's own note, such as "running as administrator" on the Windows runners, isn't what is tested.
+        ws.update(cx, |ws, _| ws.banner = None);
+        let hand = |items: Vec<Item>, cx: &mut VisualTestContext| {
+            ws.update_in(cx, |ws, window, cx| {
+                let focus = window.focused(cx);
+                let front = ws.tabs[ws.active_in(window)].key();
+                ws.open_handed(&items, window, cx);
+                assert_eq!(
+                    ws.tabs[ws.active_in(window)].key(),
+                    front,
+                    "the tab in front stays"
+                );
+                assert_eq!(window.focused(cx), focus, "and the keyboard");
+            });
+            cx.executor()
+                .advance_clock(std::time::Duration::from_secs(2));
+            cx.run_until_parked();
+            ws.read_with(cx, |ws, _| {
+                for t in &ws.tabs[1..] {
+                    assert!(matches!(t, Tab::Cold(_)), "nothing connects");
+                }
+                assert!(!ws.wsp.queue.is_active(), "nothing waits to connect");
+                assert!(
+                    !ws.wsp.bar && ws.banner.is_none(),
+                    "nothing moves the terminal in front"
+                );
+                (
+                    ws.tabs.len() - 1,
+                    ws.toasts
+                        .iter()
+                        .filter(|t| !t.disclosure && !t.lasting)
+                        .map(|t| t.text.clone())
+                        .collect::<Vec<_>>(),
+                    ws.lasting_toast().map(str::to_owned),
+                )
+            })
+        };
+        let session = |n: &str| Item::Session(n.into());
+        // Both settings that connect new tabs by themselves are on.
+        ws.update(cx, |ws, _| {
+            ws.connect_restored = true;
+            ws.open_many_cold = false;
+        });
+        let (tabs, toasts, banner) = hand(vec![session("imported-001")], cx);
+        assert_eq!((tabs, banner), (1, None));
+        assert!(
+            toasts.len() == 1 && toasts[0].contains("Imported 0/imported-001"),
+            "{toasts:?}"
+        );
+        // The same again adds nothing; a second name updates the toast.
+        assert_eq!(hand(vec![session("imported-001")], cx).0, 1);
+        let two = vec![session("imported-002"), session("imported-002")];
+        let (tabs, toasts, _) = hand(two, cx);
+        assert_eq!(tabs, 2);
+        let told: Vec<_> = toasts
+            .iter()
+            .filter(|t| t.contains("imported-00"))
+            .collect();
+        assert!(
+            told.len() == 1 && told[0].contains("imported-001") && told[0].contains("imported-002"),
+            "{toasts:?}"
+        );
+        // An unknown name is said once and stays; the others still open.
+        let some = vec![session("nope"), session("imported-003"), session("nope")];
+        let (tabs, _, banner) = hand(some.clone(), cx);
+        let said = banner.expect("a toast that stays");
+        assert_eq!((tabs, said.matches("nope").count()), (3, 1), "{said}");
+        assert_eq!(hand(some, cx).2, Some(said));
+
+        // Review R2 S5: the message waits for whoever typed the command somewhere else.
+        let shown = |cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, _| {
+                ws.toasts
+                    .iter()
+                    .any(|t| matches!(t.actions[..], [toasts::ToastAction::ShowTab(_)]))
+            })
+        };
+        let wait = |s: u64, cx: &mut VisualTestContext| {
+            cx.executor()
+                .advance_clock(std::time::Duration::from_secs(s));
+            cx.run_until_parked();
+        };
+        ws.update(cx, |ws, cx| ws.toast_window_active(false, cx));
+        wait(60, cx);
+        assert!(shown(cx), "nobody was there");
+        ws.update(cx, |ws, cx| ws.toast_window_active(true, cx));
+        wait(5, cx);
+        assert!(shown(cx), "its time starts now");
+
+        // Show, and only Show, goes to the first of them.
+        ws.update_in(cx, |ws, window, cx| {
+            let t = ws
+                .toasts
+                .iter()
+                .find(|t| !t.actions.is_empty() && !t.disclosure)
+                .expect("a toast");
+            let (id, action) = (t.id, t.actions[0]);
+            assert_eq!(action, toasts::ToastAction::ShowTab(ws.tabs[1].key()));
+            ws.run_toast_action(id, action, window, cx);
+            assert_eq!(ws.tabs[ws.active_in(window)].key(), ws.tabs[1].key());
+            ws.activate(0, window, cx);
+        });
+
+        // A workspace adds its tabs, and nothing when they are there already. No more than Open all takes at once.
+        ws.update(cx, |ws, cx| {
+            let tabs = ws.snapshot(false, cx).tabs;
+            let mut one = tabs[0].clone();
+            one.title = Some("Mine".into());
+            one.panes
+                .push(myxterm_sessions::workspaces::SavedPane::default());
+            let saved = ws.saved_workspaces().expect("file");
+            saved.create("Night shift", vec![one], 0).expect("create");
+        });
+        let shift = || vec![Item::Workspace("night shift".into())];
+        assert_eq!(hand(shift(), cx).0, 4);
+        assert_eq!(hand(shift(), cx).0, 4);
+        let all: Vec<Item> = (0..60)
+            .map(|i| session(&format!("imported-{i:03}")))
+            .collect();
+        let (tabs, _, banner) = hand(all, cx);
+        assert_eq!(tabs, sidebar_tree::OPEN_ALL_MAX, "all that may wait");
+        assert!(banner.expect("said").contains("50"));
+
+        // Review R2 S1, S2: whoever looks at a tab of local shells starts nothing, and the last session, which connects
+        // by itself, doesn't get any of them. Tabs a person opens later are remembered as before.
+        ws.update_in(cx, |ws, window, cx| {
+            assert!(ws.snapshot(true, cx).tabs.is_empty());
+            assert_eq!(
+                ws.snapshot(false, cx).tabs.len(),
+                sidebar_tree::OPEN_ALL_MAX,
+                "a saved workspace has them"
+            );
+            let Tab::Cold(t) = &mut ws.tabs[2] else {
+                panic!("cold");
+            };
+            t.local_only = true;
+            assert!(t.handed && !t.starts_at_a_look());
+            ws.activate(2, window, cx);
+            assert!(matches!(ws.tabs[2], Tab::Cold(_)), "still waits");
+        });
+    }
+
+    #[test]
     fn the_hosts_view_is_remembered() {
         in_profile("workspace::hosts_ui_tests::view_remembered");
     }
@@ -13267,6 +13706,145 @@ mod hosts_ui_tests {
             Some(false),
             "saved"
         );
+    }
+
+    #[test]
+    fn the_sidebar_is_resized_moved_and_scrolled() {
+        in_profile("workspace::hosts_ui_tests::sidebar_size_side_and_bars");
+    }
+
+    /// Issue #448: the sidebar's edge is dragged, the width and the side are kept, and the tree has both scrollbars
+    /// when it doesn't fit.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_sidebar_is_resized_moved_and_scrolled"]
+    fn sidebar_size_side_and_bars(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 60);
+        cx.simulate_resize(gpui::size(px(1400.0), px(600.0)));
+        cx.run_until_parked();
+        let width =
+            |cx: &mut VisualTestContext| ws.update_in(cx, |ws, window, _| ws.sidebar_w(window));
+        let drag = |cx: &mut VisualTestContext, by: f32| {
+            let from = cx.debug_bounds("sidebar-edge").expect("edge").center();
+            let to = from + gpui::point(px(by), px(0.0));
+            cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::none());
+            for f in [0.2, 0.6, 1.0] {
+                let at = from + gpui::point(px(by * f), px(0.0));
+                cx.simulate_mouse_move(at, MouseButton::Left, Modifiers::none());
+                cx.run_until_parked();
+            }
+            assert!(ws.read_with(cx, |ws, _| ws.sidebar_drag));
+            cx.simulate_mouse_up(to, MouseButton::Left, Modifiers::none());
+            cx.run_until_parked();
+            assert!(!ws.read_with(cx, |ws, _| ws.sidebar_drag), "settled");
+        };
+        assert_eq!(width(cx), 260.0);
+        drag(cx, 140.0);
+        let wide = width(cx);
+        assert!((398.0..=404.0).contains(&wide), "{wide}");
+        assert_eq!(
+            crate::app_settings::load().0.sidebar_width,
+            Some(wide as u16),
+            "kept"
+        );
+        // The other side: dragging toward the middle widens it there too.
+        ws.update(cx, |ws, cx| {
+            ws.sidebar_right = true;
+            ws.save_settings();
+            cx.notify();
+        });
+        cx.run_until_parked();
+        assert!(crate::app_settings::load().0.sidebar_right);
+        let edge = cx.debug_bounds("sidebar-edge").expect("edge").center();
+        assert!(edge.x > px(900.0), "{edge:?}");
+        drag(cx, -60.0);
+        assert!((wide + 56.0..=wide + 66.0).contains(&width(cx)));
+        // A double-click: the default again.
+        let edge = cx.debug_bounds("sidebar-edge").expect("edge").center();
+        cx.simulate_event(MouseDownEvent {
+            position: edge,
+            button: MouseButton::Left,
+            click_count: 2,
+            ..Default::default()
+        });
+        cx.simulate_mouse_up(edge, MouseButton::Left, Modifiers::none());
+        cx.run_until_parked();
+        assert_eq!(width(cx), 260.0);
+        assert_eq!(crate::app_settings::load().0.sidebar_width, None);
+
+        // 60 rows: the list has its bar. Every name fits: no bar under it.
+        assert!(ws.read_with(cx, |ws, _| ws.tree.bar.thumb_centre().is_some()));
+        assert!(cx.debug_bounds("tree-shift").is_none());
+        ws.update(cx, |ws, cx| {
+            ws.store
+                .as_mut()
+                .expect("store")
+                .add(Entry {
+                    name: "a-very-long-session-name-that-can-not-fit-in-the-sidebar-01".into(),
+                    host: "192.0.2.7".into(),
+                    environment: Some("prod".into()),
+                    ..Entry::default()
+                })
+                .expect("add");
+            cx.notify();
+        });
+        cx.run_until_parked();
+        cx.run_until_parked();
+        let bar = cx.debug_bounds("tree-shift").expect("a bar under the list");
+        let top = ws.read_with(cx, |ws, _| ws.tree.bar.handle.offset().y);
+        let over_list = gpui::point(bar.center().x, px(300.0));
+        cx.simulate_mouse_move(over_list, None, Modifiers::none());
+        cx.simulate_event(ScrollEvent {
+            position: over_list,
+            delta: ScrollDelta::Pixels(gpui::point(px(-30.0), px(0.0))),
+            modifiers: Modifiers::none(),
+            touch_phase: TouchPhase::Moved,
+            ..Default::default()
+        });
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, _| {
+            assert_eq!(ws.tree_shift(), 30.0);
+            assert_eq!(ws.tree.bar.handle.offset().y, top, "not up or down");
+        });
+        // The keyboard moves the names too, and stops at the ends.
+        ws.update_in(cx, |ws, window, cx| window.focus(&ws.tree.focus, cx));
+        cx.simulate_keystrokes("shift-right");
+        assert_eq!(ws.read_with(cx, |ws, _| ws.tree_shift()), 70.0);
+        cx.simulate_keystrokes("shift-left shift-left shift-left");
+        assert_eq!(ws.read_with(cx, |ws, _| ws.tree_shift()), 0.0);
+        // A toast is beside the sidebar, not over its rows.
+        ws.update(cx, |ws, cx| {
+            ws.push_toast("Moved.".into(), cx);
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let toast = cx.debug_bounds("toasts").expect("a toast");
+        let left = ws.update_in(cx, |ws, window, _| ws.sidebar_x(window));
+        assert!(toast.right() < left, "{toast:?} {left:?}");
+        // Its thumb, dragged to the end.
+        let from = gpui::point(bar.left() + px(40.0), bar.center().y);
+        cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::none());
+        for x in [60.0, 600.0] {
+            let at = gpui::point(from.x + px(x), from.y);
+            cx.simulate_mouse_move(at, MouseButton::Left, Modifiers::none());
+            cx.run_until_parked();
+        }
+        cx.simulate_mouse_up(from, MouseButton::Left, Modifiers::none());
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, _| {
+            assert_eq!(ws.tree_shift(), ws.tree.shift.max);
+            assert!(ws.tree.shift.max > 30.0);
+        });
+        // Wide enough: nothing to scroll sideways, and the names are back at their place.
+        ws.update(cx, |ws, cx| ws.set_sidebar_width(Some(720.0), cx));
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("tree-shift").is_none());
+        ws.read_with(cx, |ws, _| {
+            assert_eq!(ws.tree_shift(), 0.0);
+            assert!(
+                !ws.tree.shift.addresses,
+                "an address would cut the long name"
+            );
+        });
     }
 
     #[test]
@@ -14765,6 +15343,94 @@ mod settings_scroll_ui_tests {
         in_profile("workspace::settings_scroll_ui_tests::every_page_child");
     }
 
+    #[test]
+    fn tab_never_leaves_the_focus_out_of_sight() {
+        in_profile("workspace::settings_scroll_ui_tests::tab_child");
+    }
+
+    /// WCAG 2.2 "focus not obscured": Tab through every tool page in a small window; each control it stops at says
+    /// where it is ([`crate::reveal::mark`]), and that is inside the window and, for one of the page's, in its view.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by tab_never_leaves_the_focus_out_of_sight"]
+    fn tab_child(cx: &mut TestAppContext) {
+        use crate::reveal::tests::SHOWN;
+        type Open = fn(&mut Workspace, &mut Window, &mut Context<Workspace>);
+        let pages: [Open; 10] = [
+            |_, _, _| {}, // the Hosts page, open already
+            |ws, w, cx| ws.open_settings(w, cx),
+            |ws, w, cx| ws.open_updates(w, cx),
+            |ws, w, cx| ws.open_about(w, cx),
+            |ws, w, cx| ws.open_workspaces_page(w, cx),
+            |ws, w, cx| ws.open_credentials(w, cx),
+            |ws, w, cx| ws.open_tunnels(w, cx),
+            |ws, w, cx| ws.open_nettools(w, cx),
+            |ws, w, cx| ws.open_keys(w, cx),
+            |ws, w, cx| ws.open_run_on(w, cx),
+        ];
+        let (ws, cx) = open(cx, 40);
+        cx.update(|_, cx| {
+            crate::bindings(cx);
+            crate::text_input::bind_keys(cx);
+            crate::reveal::watch_keys(cx);
+        });
+        cx.simulate_resize(gpui::size(px(800.0), px(500.0)));
+        let mut wrong = Vec::new();
+        let mut seen = Vec::new();
+        for open_page in pages {
+            ws.update_in(cx, open_page);
+            cx.run_until_parked();
+            let (name, s) = ws.read_with(cx, |ws, cx| match ws.tabs[ws.active_of(MAIN_STRIP)] {
+                Tab::Home => ("Hosts", ws.home_scroll.clone()),
+                _ => {
+                    let (name, s) = active_page(ws, cx);
+                    (name, s.handle)
+                }
+            });
+            let mut scrolled = false;
+            let mut stops = 0;
+            for n in 0..180 {
+                let before = cx.update(|window, cx| window.focused(cx));
+                SHOWN.set(None);
+                cx.simulate_keystrokes("tab");
+                cx.run_until_parked();
+                let now = cx.update(|window, cx| window.focused(cx));
+                if now == before {
+                    continue;
+                }
+                stops += 1;
+                scrolled |= s.offset().y < px(0.0);
+                let view = s.bounds();
+                match SHOWN.get() {
+                    None => wrong.push(format!("{name}, Tab {n}: doesn't say where it is")),
+                    Some(b) if b.top() < px(0.0) || b.bottom() > px(500.0) => {
+                        wrong.push(format!("{name}, Tab {n}: {b:?} is outside the window"))
+                    }
+                    Some(b)
+                        if b.left() >= view.left()
+                            && b.right() <= view.right()
+                            && b.bottom() > view.top()
+                            && b.top() < view.bottom()
+                            && (b.top() < view.top() || b.bottom() > view.bottom()) =>
+                    {
+                        wrong.push(format!("{name}, Tab {n}: {b:?} is cut off by {view:?}"))
+                    }
+                    Some(_) => {}
+                }
+            }
+            // A page that is only a little too long may have nothing but text below its last control; how much that is
+            // depends on the system's font. A control that is cut off is found above.
+            let long = s.max_offset().y > s.bounds().size.height * 0.25;
+            if stops < 5 || (long && !scrolled) {
+                wrong.push(format!(
+                    "{name}: {stops} stops, scrolled: {scrolled}, of {:?}",
+                    s.max_offset().y
+                ));
+            }
+            seen.push(format!("{name} {stops} {scrolled} {:?}", s.max_offset().y));
+        }
+        assert!(wrong.is_empty(), "{seen:#?}\n{}", wrong.join("\n"));
+    }
+
     /// The page shown in the active tab, and its scroll position.
     fn active_page(ws: &Workspace, cx: &App) -> (&'static str, PageScroll) {
         match &ws.tabs[ws.active_of(MAIN_STRIP)] {
@@ -15402,10 +16068,13 @@ mod tab_width_ui_tests {
         // A PROD session's tab, waiting for Connect (nothing is started). The session is no longer saved, so the
         // environment it was saved with counts.
         ws.update_in(cx, |ws, window, cx| {
-            ws.wsp.closed.push(SavedTab {
-                panes: vec![SavedPane::session("gone-id", "db-primary", Some("prod"))],
-                ..SavedTab::default()
-            });
+            ws.wsp.closed.push(
+                SavedTab {
+                    panes: vec![SavedPane::session("gone-id", "db-primary", Some("prod"))],
+                    ..SavedTab::default()
+                }
+                .into(),
+            );
             ws.reopen_closed_tab(window, cx);
         });
         cx.simulate_mouse_move(gpui::point(px(1.0), px(1.0)), None, Modifiers::none());
@@ -15835,6 +16504,117 @@ mod multi_input_ui_tests {
     ) {
         ws.update(cx, |ws, cx| ws.include_press(MAIN_STRIP, target, p, at, cx));
         cx.run_until_parked();
+    }
+
+    #[test]
+    fn the_commands_panel_inserts_into_the_terminal_in_front() {
+        in_profile("workspace::multi_input_ui_tests::history_panel_child");
+    }
+
+    /// Issue #202: the panel lists the front terminal's commands, a double-click puts one into that terminal without
+    /// Enter, rows that move between two clicks insert nothing, and its height and presence are remembered.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_commands_panel_inserts_into_the_terminal_in_front"]
+    fn history_panel_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 3);
+        cx.update(|_, cx| cx.bind_keys(crate::text_input::key_bindings()));
+        let (_, a) = tab(&ws, &[false], cx);
+        let (bi, b) = tab(&ws, &[false], cx);
+        let record = |v: &Entity<TerminalView>, cmd: &str, cx: &mut VisualTestContext| {
+            ws.update(cx, |ws, cx| {
+                let (source, label, prod) = ws.history_source(v, cx);
+                crate::cmd_history::record(cmd, source, label, prod, cx);
+                cx.notify();
+            });
+            cx.run_until_parked();
+        };
+        record(&a[0], "only-in-a", cx);
+        record(&b[0], "git status", cx);
+        record(&b[0], "uptime", cx);
+        assert!(cx.debug_bounds("side-history").is_none(), "off by default");
+        ws.update(cx, |ws, cx| ws.toggle_history_panel(cx));
+        cx.run_until_parked();
+        let row = |i: usize, cx: &mut VisualTestContext| {
+            let s: &'static str = Box::leak(format!("side-history-row-{i}").into_boxed_str());
+            cx.debug_bounds(s).map(|b| b.center())
+        };
+        assert!(row(1, cx).is_some() && row(2, cx).is_none(), "b's two");
+
+        // A double-click on the older one: in b's terminal, not run, and the keyboard is there.
+        let written = |v: &Entity<TerminalView>, cx: &mut VisualTestContext| {
+            v.read_with(cx, |v, _| {
+                String::from_utf8_lossy(v.written_for_test()).into_owned()
+            })
+        };
+        let click = |at: gpui::Point<gpui::Pixels>, n: usize, cx: &mut VisualTestContext| {
+            cx.simulate_event(MouseDownEvent {
+                position: at,
+                button: MouseButton::Left,
+                modifiers: Modifiers::none(),
+                click_count: n,
+                first_mouse: false,
+            });
+            cx.simulate_event(gpui::MouseUpEvent {
+                position: at,
+                button: MouseButton::Left,
+                modifiers: Modifiers::none(),
+                click_count: n,
+            });
+            cx.run_until_parked();
+        };
+        let second = row(1, cx).expect("row");
+        click(second, 1, cx);
+        assert_eq!(written(&b[0], cx), "", "one click only chooses");
+        click(second, 2, cx);
+        assert_eq!(written(&b[0], cx), "git status");
+        assert!(cx.update(|window, cx| b[0].focus_handle(cx).is_focused(window)));
+
+        // A new command moves the rows between the clicks: nothing goes in.
+        click(second, 1, cx);
+        record(&b[0], "reboot", cx);
+        click(second, 2, cx);
+        assert_eq!(written(&b[0], cx), "git status", "no other command");
+
+        // The filter, by keyboard: Escape clears it, then goes back to the terminal.
+        ws.update_in(cx, |ws, window, cx| ws.focus_history_filter(window, cx));
+        cx.simulate_input("GIT");
+        cx.run_until_parked();
+        assert!(row(0, cx).is_some() && row(1, cx).is_none(), "one match");
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        assert!(row(2, cx).is_some(), "all three again");
+        // "uptime" (the last one clicked) is chosen; "git status" is under it.
+        cx.simulate_keystrokes("down up enter");
+        cx.run_until_parked();
+        assert_eq!(written(&b[0], cx), "git statusuptime");
+
+        // The other tab in front: its own command only, and it goes there.
+        ws.update_in(cx, |ws, window, cx| ws.activate(bi - 1, window, cx));
+        cx.run_until_parked();
+        assert!(row(0, cx).is_some() && row(1, cx).is_none());
+        let first = row(0, cx).expect("row");
+        click(first, 1, cx);
+        click(first, 2, cx);
+        assert_eq!(written(&a[0], cx), "only-in-a");
+        assert_eq!(written(&b[0], cx), "git statusuptime");
+
+        // Dragging its edge makes it higher; that and its presence are kept.
+        let from = cx.debug_bounds("side-history-edge").expect("edge").center();
+        cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::none());
+        for by in [-20.0, -40.0, -60.0] {
+            let at = from + gpui::point(px(0.0), px(by));
+            cx.simulate_mouse_move(at, MouseButton::Left, Modifiers::none());
+            cx.run_until_parked();
+        }
+        let to = from + gpui::point(px(0.0), px(-60.0));
+        cx.simulate_mouse_up(to, MouseButton::Left, Modifiers::none());
+        cx.run_until_parked();
+        let kept = crate::app_settings::load().0;
+        assert!(kept.history_panel);
+        let h = kept.history_panel_height.expect("height");
+        assert!((255..=265).contains(&h), "{h}");
+        ws.update(cx, |ws, cx| ws.toggle_history_panel(cx));
+        assert!(!crate::app_settings::load().0.history_panel);
     }
 
     #[test]
@@ -16604,6 +17384,107 @@ mod multi_input_ui_tests {
             t.ends_with(&format!("incl. PROD/{}: db1, db2", crate::admin::TAG)),
             "{t}"
         );
+    }
+
+    #[test]
+    fn a_tab_dropped_on_a_pane_joins_it() {
+        in_profile("workspace::multi_input_ui_tests::tab_drop_child");
+    }
+
+    /// Issue #213: a tab dragged onto the terminal goes to the lit side of the pane, with the same terminal view;
+    /// Escape changes nothing; resting on another tab shows it, so the active tab can be joined into it; more than
+    /// two panes only go before or after a pane; a tab never offers its own panes.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_tab_dropped_on_a_pane_joins_it"]
+    fn tab_drop_child(cx: &mut TestAppContext) {
+        use gpui::{MouseButton, Pixels, Point, point};
+        let (ws, cx) = open(cx, 0);
+        cx.simulate_resize(gpui::size(px(1200.0), px(700.0)));
+        let (a, va) = tab(&ws, &[false], cx);
+        let (b, vb) = tab(&ws, &[false], cx);
+        let (_, vc) = tab(&ws, &[false], cx);
+        let key = |i: usize, cx: &mut VisualTestContext| ws.read_with(cx, |ws, _| ws.tabs[i].key());
+        let (ka, kb) = (key(a, cx), key(b, cx));
+        let kc = key(b + 1, cx);
+        let none = gpui::Modifiers::none();
+        let pill = |k: u64, cx: &mut VisualTestContext| -> Point<Pixels> {
+            let i = ws.read_with(cx, |ws, _| ws.tab_index(k)).expect("tab");
+            let s: &'static str = Box::leak(format!("tab-pill-{i}").into_boxed_str());
+            let b = cx.debug_bounds(s).expect("drawn");
+            point(b.left() + px(20.0), b.center().y)
+        };
+        let to = |at: Point<Pixels>, cx: &mut VisualTestContext| {
+            cx.simulate_mouse_move(at, MouseButton::Left, none);
+            cx.run_until_parked();
+        };
+        let lift = |k: u64, cx: &mut VisualTestContext| {
+            let at = pill(k, cx);
+            cx.simulate_mouse_move(at, None, none);
+            cx.simulate_mouse_down(at, MouseButton::Left, none);
+            to(at + point(px(8.0), px(0.0)), cx);
+            to(at + point(px(12.0), px(0.0)), cx);
+            let state = ws.read_with(cx, |ws, cx| (ws.tab_drag.is_some(), cx.has_active_drag()));
+            assert_eq!(state, (true, true), "lifted");
+        };
+        let panes = |k: u64, cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, _| match &ws.tabs[ws.tab_index(k).expect("tab")] {
+                Tab::Terminal(t) => (
+                    t.panes.iter().map(|p| p.view.clone()).collect::<Vec<_>>(),
+                    t.layout,
+                    t.focused,
+                ),
+                _ => panic!("terminal"),
+            })
+        };
+
+        // The active tab (c) over its own terminal: nothing to drop on.
+        lift(kc, cx);
+        assert!(cx.debug_bounds("tab-drop-0").is_none(), "its own pane");
+        cx.simulate_keystrokes("escape");
+        cx.simulate_mouse_up(point(px(600.0), px(400.0)), MouseButton::Left, none);
+        cx.run_until_parked();
+
+        // a onto the upper part of c: Escape first, then for real.
+        for drop in [false, true] {
+            lift(ka, cx);
+            let zone = cx.debug_bounds("tab-drop-0").expect("a zone over the pane");
+            let at = point(zone.center().x, zone.top() + px(12.0));
+            to(at, cx);
+            if !drop {
+                cx.simulate_keystrokes("escape");
+            }
+            cx.simulate_mouse_up(at, MouseButton::Left, none);
+            cx.run_until_parked();
+            assert!(
+                cx.debug_bounds("tab-drop-0").is_none(),
+                "gone after the drag"
+            );
+            if !drop {
+                assert_eq!(panes(kc, cx).0.len(), 1, "Escape: nothing moved");
+            }
+        }
+        let (got, layout, focused) = panes(kc, cx);
+        assert_eq!(got, [va[0].clone(), vc[0].clone()], "above, the same views");
+        assert!(layout == Layout::Rows && focused == 0);
+        assert!(ws.read_with(cx, |ws, _| ws.tab_index(ka)).is_none());
+
+        // The active tab rests on b: b is shown, and takes both panes after its own (a grid: right half).
+        lift(kc, cx);
+        let on_b = pill(kb, cx);
+        to(on_b, cx);
+        cx.executor()
+            .advance_clock(std::time::Duration::from_millis(700));
+        cx.run_until_parked();
+        let shown = ws.read_with(cx, |ws, _| ws.tabs[ws.active_of(MAIN_STRIP)].key());
+        assert_eq!(shown, kb, "shown while dragging");
+        let zone = cx.debug_bounds("tab-drop-0").expect("a zone over b");
+        let at = point(zone.right() - px(200.0), zone.bottom() - px(10.0));
+        to(at, cx);
+        cx.simulate_mouse_up(at, MouseButton::Left, none);
+        cx.run_until_parked();
+        let (got, layout, _) = panes(kb, cx);
+        assert_eq!(got, [vb[0].clone(), va[0].clone(), vc[0].clone()]);
+        assert!(layout == Layout::Grid);
     }
 
     #[test]

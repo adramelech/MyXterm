@@ -88,6 +88,24 @@ enum TermPick {
     Other,
 }
 
+/// "Background tint" on the Terminal page (issues #330, #442).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum TintPick {
+    Environment,
+    Plain,
+    Own,
+}
+
+/// A typed `#RRGGBB`; empty: none.
+fn typed_colour(text: &str) -> Result<Option<u32>, String> {
+    if text.trim().is_empty() {
+        return Ok(None);
+    }
+    myxterm_sessions::look::parse_colour(text)
+        .map(Some)
+        .ok_or_else(|| tr!("colour: six hex digits such as #3366FF").to_owned())
+}
+
 /// The choice for a stored terminal type, and the typed name when it is none of the listed ones.
 fn term_pick_of(term: Option<&str>) -> (TermPick, String) {
     match term {
@@ -147,6 +165,8 @@ enum Field {
     RdpPort,
     VncPort,
     Workdir,
+    /// Local shell: the path typed for "Another shell" (issue #456).
+    ShellPath,
     SerialPort,
     Baud,
     ViaQuery,
@@ -168,6 +188,8 @@ enum Field {
     ProxyUser,
     BreakMs,
     TermOther,
+    TintColour,
+    CursorColour,
     LogFolder,
     LogTemplate,
     Folder,
@@ -179,7 +201,6 @@ enum Field {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 enum Group {
     Kind,
-    Shell,
     SerialPorts,
     Baud,
     DataBits,
@@ -190,6 +211,7 @@ enum Group {
     OpenIn,
     Become,
     KeepAlive,
+    Sharp,
     SignIn,
     Env,
     Pages,
@@ -210,7 +232,6 @@ impl Group {
     fn id(self) -> &'static str {
         match self {
             Group::Kind => "g-kind",
-            Group::Shell => "g-shell",
             Group::SerialPorts => "g-ports",
             Group::Baud => "g-baud",
             Group::DataBits => "g-db",
@@ -222,6 +243,7 @@ impl Group {
             Group::Become => "g-become",
             Group::FilesAuto => "g-files-auto",
             Group::KeepAlive => "g-keep-alive",
+            Group::Sharp => "g-sharp",
             Group::SignIn => "g-sign-in",
             Group::Env => "g-env",
             Group::Pages => "g-pages",
@@ -259,6 +281,9 @@ enum Check {
     LegacyMac,
     LegacyRsaSig,
     NoAutoReconnect,
+    AskSignIn,
+    /// RDP: "This account has no password" (issue #471).
+    Blank,
 }
 
 impl Check {
@@ -282,6 +307,8 @@ impl Check {
             Check::LegacyMac => "o-legacy-hmac-sha1",
             Check::LegacyRsaSig => "o-legacy-rsa-sig",
             Check::NoAutoReconnect => "o-no-auto-reconnect",
+            Check::AskSignIn => "o-ask-sign-in",
+            Check::Blank => "o-blank-password",
         }
     }
 }
@@ -299,6 +326,8 @@ enum Button {
     PickKey,
     /// Bookmark page: the session's icon (issue #343).
     Icon,
+    /// Local shell: the drop-down list of shells (issue #456).
+    Shell,
     PickLogFolder,
     LogPutty,
     CopyCmd,
@@ -363,12 +392,16 @@ struct Shape {
     copy_cmd: bool,
     /// "Custom…" is the environment: its name field shows after the chips.
     env_custom: bool,
+    /// Local shell: "Another shell" is chosen, so its path field shows.
+    shell_other: bool,
     /// VNC: the tab can open the session, so Require TLS shows.
     vnc_tls: bool,
     /// VNC: something is recorded for this host and port and the session isn't PROD: "Forget TLS record…" shows.
     tls_forget: bool,
     /// Terminal page: "Other…" is the terminal type, so its name field shows.
     term_other: bool,
+    /// Terminal page: the tint is the session's own colour, so its field shows.
+    tint_own: bool,
     /// SSH, with AI agents on: "Notes for AI agents" shows (MCP-001).
     agent_notes: bool,
 }
@@ -414,6 +447,7 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                     G::OpenIn.into(),
                     C::RequireNla.into(),
                     C::LegacyGraphics.into(),
+                    G::Sharp.into(),
                     G::KeepAlive.into(),
                 ]);
             } else {
@@ -426,7 +460,12 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                 }
             }
         }
-        Kind::Local => o.extend([Stop::from(F::Workdir), G::Shell.into()]),
+        Kind::Local => {
+            o.extend([Stop::from(F::Workdir), B::Shell.into()]);
+            if s.shell_other {
+                o.push(F::ShellPath.into());
+            }
+        }
         Kind::Web => o.extend([Stop::from(F::Url), F::User.into()]),
         Kind::Serial => {
             o.extend([Stop::from(F::SerialPort), B::PortsRefresh.into()]);
@@ -445,6 +484,12 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
     }
     if matches!(s.kind, Kind::Ssh | Kind::Rdp | Kind::Telnet | Kind::Serial) {
         o.push(G::SignIn.into());
+        if s.kind == Kind::Ssh {
+            o.push(C::AskSignIn.into());
+        }
+        if s.kind == Kind::Rdp {
+            o.push(C::Blank.into());
+        }
         if s.pw_listed {
             if !s.pw_fields {
                 o.push(B::PwChange.into());
@@ -480,6 +525,7 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                     C::X11.into(),
                     C::Agent.into(),
                 ]);
+                o.push(C::NoAutoReconnect.into());
                 if s.x11 {
                     o.push(C::X11Trusted.into());
                 }
@@ -523,6 +569,10 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                 o.push(F::TermOther.into());
             }
             o.push(G::Tint.into());
+            if s.tint_own {
+                o.push(F::TintColour.into());
+            }
+            o.push(F::CursorColour.into());
         }
         Page::Logging => {
             o.extend([
@@ -797,6 +847,7 @@ pub struct SessionEditor {
     /// See [`Self::set_agent_notes_allowed`].
     agent_notes_allowed: bool,
     workdir: Entity<TextInput>,
+    shell_path: Entity<TextInput>,
     serial_port: Entity<TextInput>,
     baud: Entity<TextInput>,
     break_ms: Entity<TextInput>,
@@ -804,7 +855,9 @@ pub struct SessionEditor {
     term_pick: TermPick,
     term_text: Entity<TextInput>,
     /// Terminal page (issue #330): "Background tint: None".
-    tint_off: bool,
+    tint: TintPick,
+    tint_text: Entity<TextInput>,
+    cursor_text: Entity<TextInput>,
     /// Bookmark page (issue #343): the icon id as stored (one this build doesn't draw is kept as it is).
     icon: Option<String>,
     /// The icon picker, while open.
@@ -819,10 +872,14 @@ pub struct SessionEditor {
     embed: Option<bool>,
     /// RDP in a tab: NLA required (otherwise NLA and TLS are offered, TLS only with the user's consent per host).
     require_nla: bool,
+    /// RDP in a tab: the account has no password (issue #471).
+    blank_password: bool,
     /// RDP in a tab: no graphics pipeline (bitmap updates only).
     legacy_graphics: bool,
     /// RDP in a tab: keep-alive interval in minutes (issue #288), None = off.
     keep_alive: Option<u16>,
+    /// RDP in a tab: sharp picture on a scaled display (issue #354), None = as in Settings.
+    sharp_picture: Option<bool>,
     /// VNC in a tab: TLS only (sessions.toml `require_tls`).
     require_tls: bool,
     /// VNC: what was recorded for (via, host, port) when the editor opened, when the tunnel hosts arrived or after
@@ -843,6 +900,12 @@ pub struct SessionEditor {
     /// Local shell: detected shells (`None` while detecting), and the chosen shell path or WSL distribution.
     shells: Option<Vec<crate::shells::Profile>>,
     shell: Option<String>,
+    /// "Another shell": the path typed in `shell_path` is the shell (issue #456).
+    shell_other: bool,
+    /// The saved shell's path is no program on this computer (looked up with the scan).
+    shell_gone: bool,
+    /// The drop-down list of shells while it is open.
+    shell_menu: Option<(Entity<crate::list_picker::ListPicker>, Subscription)>,
     wsl_distro: Option<String>,
     _shell_scan: Option<Task<()>>,
     data_bits: u8,
@@ -858,6 +921,7 @@ pub struct SessionEditor {
     agent: bool,
     /// "Never reconnect automatically" (issue #327, Fable S2).
     no_auto_reconnect: bool,
+    ask_sign_in: bool,
     /// Which SSH implementation opens the terminal (ADR-0004).
     engine: Engine,
     /// Legacy algorithms for old network equipment (#346): each switch separate, off by default.
@@ -1371,6 +1435,17 @@ impl SessionEditor {
             cx,
         );
         let workdir = field(tr!("home folder"), opt(&e.working_dir), true, 1024, cx);
+        let shell_path = field(
+            if cfg!(windows) {
+                r"C:\Tools\shell.exe"
+            } else {
+                "/opt/tools/bin/fish"
+            },
+            opt(&e.shell),
+            true,
+            1024,
+            cx,
+        );
         let via_query = field(
             tr!("Tunnel through a saved SSH session…"),
             "",
@@ -1421,7 +1496,16 @@ impl SessionEditor {
         );
         let break_ms = field("250", &num(e.serial.break_ms), true, 4, cx);
         let (term_pick, typed_term) = term_pick_of(e.term.as_deref());
-        let tint_off = e.look.tint_off();
+        let tint = if e.look.tint_off() {
+            TintPick::Plain
+        } else if e.look.background().is_some() {
+            TintPick::Own
+        } else {
+            TintPick::Environment
+        };
+        let hex = |v: Option<u32>| v.map(|v| format!("#{v:06X}")).unwrap_or_default();
+        let tint_text = field("#3366FF", &hex(e.look.background()), true, 9, cx);
+        let cursor_text = field("#FFB000", &hex(e.look.cursor()), true, 9, cx);
         let icon_id = e.look.icon.clone();
         let term_text = field(myxterm_sessions::DEFAULT_TERM, &typed_term, true, 64, cx);
         let telnet_port = field(
@@ -1481,7 +1565,9 @@ impl SessionEditor {
             break_ms,
             term_pick,
             term_text,
-            tint_off,
+            tint,
+            tint_text,
+            cursor_text,
             icon: icon_id,
             icon_picker: None,
             telnet_port,
@@ -1491,8 +1577,10 @@ impl SessionEditor {
             cert_tofu: base.desktop.cert_tofu,
             embed: base.desktop.embed,
             require_nla: base.desktop.nla == myxterm_sessions::RdpNla::Require,
+            blank_password: base.has_no_password(),
             legacy_graphics: base.desktop.legacy_graphics,
             keep_alive: base.desktop.keep_alive(),
+            sharp_picture: base.desktop.sharp_picture,
             require_tls: base.desktop.require_tls,
             // A tunnelled identity needs the via session's host: read once the tunnel hosts arrive.
             vnc_tls_known: (base.kind == Kind::Vnc
@@ -1516,6 +1604,9 @@ impl SessionEditor {
             via_query,
             shells: None,
             shell: base.shell.clone(),
+            shell_other: false,
+            shell_gone: false,
+            shell_menu: None,
             wsl_distro: base.wsl_distro.clone(),
             _shell_scan: None,
             data_bits: base.serial.data_bits,
@@ -1529,6 +1620,7 @@ impl SessionEditor {
             x11_trusted: base.ssh.x11_trusted,
             agent: base.ssh.agent_forwarding,
             no_auto_reconnect: base.ssh.no_auto_reconnect,
+            ask_sign_in: base.ssh.ask_sign_in,
             engine: base.ssh.engine,
             legacy: base.ssh.legacy,
             files_auto: base.files_auto,
@@ -1568,6 +1660,7 @@ impl SessionEditor {
             agent_notes,
             agent_notes_allowed: false,
             workdir,
+            shell_path,
             error: None,
             confirm: None,
             log_mode: base_log.mode,
@@ -1735,12 +1828,43 @@ impl SessionEditor {
             return;
         }
         self._shell_scan = Some(cx.spawn(async move |this, cx| {
-            let found = cx.background_spawn(async { crate::shells::detect() }).await;
-            let _ = this.update(cx, |this, cx| {
-                this.shells = Some(found);
-                cx.notify();
-            });
+            let Ok(saved) = this.read_with(cx, |this, _| this.shell.clone()) else {
+                return;
+            };
+            let (found, gone) = cx
+                .background_spawn(async move {
+                    let gone = saved
+                        .is_some_and(|s| !crate::platform::is_executable(std::path::Path::new(&s)));
+                    (crate::shells::detect(), gone)
+                })
+                .await;
+            let _ = this.update(cx, |this, cx| this.shells_found(found, gone, cx));
         }));
+    }
+
+    fn shells_found(
+        &mut self,
+        found: Vec<crate::shells::Profile>,
+        gone: bool,
+        cx: &mut Context<Self>,
+    ) {
+        // A saved shell the list doesn't have was typed (or is from another computer): its path is in the field.
+        if let Some(s) = &self.shell
+            && !self.shell_other
+            && !found.iter().any(|p| p.wsl_distro.is_none() && p.path == *s)
+        {
+            self.shell_other = true;
+            self.shell_gone = gone;
+        }
+        self.shells = Some(found);
+        if let Some((menu, _)) = &self.shell_menu {
+            let items = self.shell_items();
+            menu.update(cx, |m, cx| {
+                m.set_items(items, cx);
+                m.set_status(None, cx);
+            });
+        }
+        cx.notify();
     }
 
     /// Lists serial ports off the UI thread (SER-001: on demand, never polled).
@@ -1798,7 +1922,15 @@ impl SessionEditor {
         };
         // Issue #330: only where the Terminal page shows the choice; elsewhere what is stored stays.
         if has_terminal_page(self.kind) {
-            e.look.set_tint_off(self.tint_off);
+            e.look.set_tint_off(self.tint == TintPick::Plain);
+            let own = if self.tint == TintPick::Own {
+                typed_colour(&self.text(&self.tint_text, cx))?
+            } else {
+                None
+            };
+            e.look.set_background(own);
+            e.look
+                .set_cursor(typed_colour(&self.text(&self.cursor_text, cx))?);
         }
         e.look.set_icon(self.icon.as_deref());
         e.notes = none_if_empty(self.text(&self.notes, cx));
@@ -1826,7 +1958,18 @@ impl SessionEditor {
                 {
                     return Err(tr!("start directory can't contain control characters").into());
                 }
-                e.shell = self.shell.clone();
+                e.shell = if self.shell_other {
+                    let typed = self.text(&self.shell_path, cx).trim().to_owned();
+                    if typed.is_empty() {
+                        return Err(tr!(
+                            "Type the full path of the shell, or choose one from the list."
+                        )
+                        .into());
+                    }
+                    Some(typed)
+                } else {
+                    self.shell.clone()
+                };
                 e.wsl_distro = self.wsl_distro.clone();
                 if let Some(d) = &e.wsl_distro
                     && !crate::shells::valid_wsl_distro(d)
@@ -1879,7 +2022,9 @@ impl SessionEditor {
                         myxterm_sessions::RdpNla::Prefer
                     },
                     legacy_graphics: rdp && self.legacy_graphics,
+                    blank_password: rdp && self.blank_password && self.credential.is_none(),
                     keep_alive_mins: self.keep_alive.filter(|_| rdp),
+                    sharp_picture: self.sharp_picture.filter(|_| rdp),
                     // The user's own tick only: a lock derived from PROD or the TLS record is never written here.
                     require_tls: !rdp && self.require_tls,
                 };
@@ -2016,6 +2161,7 @@ impl SessionEditor {
                 e.ssh.x11_trusted = self.x11 && self.x11_trusted;
                 e.ssh.agent_forwarding = self.agent;
                 e.ssh.no_auto_reconnect = self.no_auto_reconnect;
+                e.ssh.ask_sign_in = self.ask_sign_in;
                 e.ssh.engine = self.engine;
                 e.ssh.legacy = self.legacy;
                 e.files_auto = self.files_auto;
@@ -2161,9 +2307,11 @@ impl SessionEditor {
             raw_log,
             copy_cmd: self.error.is_none() && self.confirm.is_none() && self.preview(cx).is_some(),
             env_custom: self.env_custom,
+            shell_other: self.shell_other,
             vnc_tls: self.vnc_security_shown(),
             tls_forget: self.tls_forget_shown(cx),
             term_other: self.term_pick == TermPick::Other,
+            tint_own: self.tint == TintPick::Own,
             agent_notes: self.agent_notes_shown(),
         }
     }
@@ -2385,6 +2533,7 @@ impl SessionEditor {
             Field::RdpPort => &self.rdp_port,
             Field::VncPort => &self.vnc_port,
             Field::Workdir => &self.workdir,
+            Field::ShellPath => &self.shell_path,
             Field::SerialPort => &self.serial_port,
             Field::Baud => &self.baud,
             Field::ViaQuery => &self.via_query,
@@ -2404,6 +2553,8 @@ impl SessionEditor {
             Field::ProxyUser => &self.proxy_user,
             Field::BreakMs => &self.break_ms,
             Field::TermOther => &self.term_text,
+            Field::TintColour => &self.tint_text,
+            Field::CursorColour => &self.cursor_text,
             Field::LogFolder => &self.log_folder,
             Field::LogTemplate => &self.log_template,
             Field::Folder => &self.folder,
@@ -2540,7 +2691,7 @@ impl SessionEditor {
         let view = self.body_scroll.bounds();
         let offset = self.body_scroll.offset();
         let max = self.body_scroll.max_offset().y;
-        let y = reveal_offset(
+        let y = crate::reveal::offset_for(
             f32::from(offset.y),
             f32::from(max),
             (f32::from(view.top()), f32::from(view.bottom())),
@@ -3265,17 +3416,28 @@ impl SessionEditor {
                         self.chip_row(
                             Group::Tint,
                             &[
-                                (false, tr!("Follow environment")),
-                                (true, tr!(ctx = "background tint", "None")),
+                                (TintPick::Environment, tr!("Follow environment")),
+                                (TintPick::Plain, tr!(ctx = "background tint", "None")),
+                                (TintPick::Own, tr!(ctx = "background tint", "Own colour")),
                             ],
-                            self.tint_off,
-                            |this, v| this.tint_off = v,
+                            self.tint,
+                            |this, v| this.tint = v,
                             cx,
                         ),
                         None,
                     ))
                     .child(Self::hint_line(tr!(
                         "When Settings \u{2192} Terminal tints backgrounds by environment, this session's follows its environment's colour. None keeps it plain. The environment plate and band stay either way."
+                    )))
+                    .when(self.tint == TintPick::Own, |d| {
+                        d.child(self.colour_row(tr!("Tint colour"), Field::TintColour, cx))
+                            .child(Self::hint_line(tr!(
+                                "A faint wash of this colour. It isn't used where it would make text hard to read (most light schemes), where it would look like production, or in high contrast."
+                            )))
+                    })
+                    .child(self.colour_row(tr!("Cursor colour"), Field::CursorColour, cx))
+                    .child(Self::hint_line(tr!(
+                        "Empty: the colour scheme's. Made lighter or darker where it couldn't be seen; not used in high contrast."
                     )))
                     .into_any_element()
             }
@@ -3353,12 +3515,36 @@ impl SessionEditor {
                 tr!(ctx = "session icon", "Connection type (default)"),
             ),
         };
-        let open = self.icon_picker.as_ref().map(|(p, _)| p.clone());
+        self.drop_down(
+            Button::Icon,
+            "se-icon",
+            Some(glyph),
+            label.into(),
+            self.icon_picker.as_ref(),
+            Self::toggle_icon_picker,
+            cx,
+        )
+    }
+
+    /// A button with the value in use that opens a list under it (Enter, Space, a click or Down).
+    #[allow(clippy::too_many_arguments)]
+    fn drop_down(
+        &self,
+        stop: Button,
+        id: &'static str,
+        glyph: Option<&'static str>,
+        label: SharedString,
+        open: Option<&(Entity<crate::list_picker::ListPicker>, Subscription)>,
+        toggle: fn(&mut Self, &mut Window, &mut Context<Self>),
+        cx: &mut Context<Self>,
+    ) -> gpui::AnyElement {
+        let open = open.map(|(p, _)| p.clone());
+        let is_open = open.is_some();
         let button = self
             .stop(
-                Button::Icon.into(),
+                stop.into(),
                 div()
-                    .id("se-icon")
+                    .id(id)
                     .h(px(28.0))
                     .w(px(crate::list_picker::WIDTH - 40.0))
                     .max_w_full()
@@ -3374,14 +3560,14 @@ impl SessionEditor {
                     .cursor_pointer(),
                 cx,
             )
-            .on_click(cx.listener(|this, _, window, cx| this.toggle_icon_picker(window, cx)))
-            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
-                if ev.keystroke.key == "down" && this.icon_picker.is_none() {
-                    this.toggle_icon_picker(window, cx);
+            .on_click(cx.listener(move |this, _, window, cx| toggle(this, window, cx)))
+            .on_key_down(cx.listener(move |this, ev: &KeyDownEvent, window, cx| {
+                if ev.keystroke.key == "down" && !is_open {
+                    toggle(this, window, cx);
                     cx.stop_propagation();
                 }
             }))
-            .child(icon(glyph, 16.0, color::TEXT_SECONDARY))
+            .children(glyph.map(|g| icon(g, 16.0, color::TEXT_SECONDARY)))
             .child(
                 div()
                     .flex_1()
@@ -3940,6 +4126,8 @@ impl SessionEditor {
                     this.pw_notice = None;
                 }
                 this.credential = id.clone();
+                // A saved password and "no password" exclude each other.
+                this.blank_password &= id.is_none();
                 this.confirm = None;
             });
             (chip, on, pick)
@@ -3971,7 +4159,36 @@ impl SessionEditor {
             .flex_col()
             .gap(px(4.0))
             .child(Self::label(tr!("Sign in with")))
-            .child(row)
+            .child(row.when(ssh && self.ask_sign_in, |d| d.opacity(0.5)))
+            .when(ssh, |d| {
+                d.child(self.checkbox(
+                    Check::AskSignIn,
+                    self.ask_sign_in,
+                    tr!("Ask for credentials on connect"),
+                    None,
+                    |t| t.ask_sign_in = !t.ask_sign_in,
+                    cx,
+                ))
+            })
+            .when(rdp, |d| {
+                d.child(self.checkbox(
+                    Check::Blank,
+                    self.blank_password,
+                    tr!("This account has no password"),
+                    Some(tr!("RDP in a tab signs in with a blank password; an empty password field alone never does. Windows must allow it for network sign-ins")),
+                    |t| {
+                        t.blank_password = !t.blank_password;
+                        if t.blank_password {
+                            t.credential = None;
+                            // As when another choice is picked: a new password typed for that credential is wiped.
+                            t.pw_change = None;
+                            t.pw_forget_armed = false;
+                            t.pw_notice = None;
+                        }
+                    },
+                    cx,
+                ))
+            })
             .child(
                 div()
                     .text_size(px(size::UI_SECONDARY))
@@ -3982,6 +4199,8 @@ impl SessionEditor {
                         tr!("RDP in a tab only: the credential's password is sent for you inside Network Level Authentication, after the server's certificate is verified. The system client always asks itself.")
                     } else if !ssh {
                         telnet_saved_hint()
+                    } else if self.ask_sign_in {
+                        tr!("The user name is asked each time, before anything connects; keys and the agent are tried first, then the server's own questions. The credential chosen above stays stored but isn't used here, and no password is remembered. Tunnels, agents and commands on several hosts can't use this session. With the system's OpenSSH, a second tab with the same name may use the connection that is already open.")
                     } else if self.credentials.is_empty() {
                         tr!("Add named logins in Shell > Credentials. Secrets stay in the system store.")
                     } else if self.engine == Engine::Builtin {
@@ -4266,6 +4485,25 @@ impl SessionEditor {
             .text_size(px(size::UI_SECONDARY))
             .text_color(c(color::TEXT_TERTIARY))
             .child(text.into())
+    }
+
+    /// A `#RRGGBB` field with a sample of the typed colour, and what is wrong with it.
+    fn colour_row(&self, label: &'static str, f: Field, cx: &Context<Self>) -> gpui::Div {
+        let typed = typed_colour(&self.entity(f).map(|i| self.text(i, cx)).unwrap_or_default());
+        let bad = typed.as_ref().err().cloned();
+        let sample = typed.ok().flatten();
+        div()
+            .child(Self::row(
+                label,
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .child(div().w(px(120.0)).child(self.input(f)))
+                    .children(sample.map(crate::workspace::colour_sample)),
+                None,
+            ))
+            .children(bad.map(|b| Self::hint_line(b).text_color(c(color::ERROR))))
     }
 
     /// The Logging page (TERM-014): PuTTY's Session › Logging and SecureCRT's Log File page, per session. Every
@@ -4824,6 +5062,7 @@ impl SessionEditor {
                     |t| t.legacy_graphics = !t.legacy_graphics,
                     cx,
                 ))
+                .child(self.sharp_choices(cx))
                 .child(self.keep_alive_choices(cx))
             } else {
                 self.vnc_security(open, cx)
@@ -4853,12 +5092,12 @@ impl SessionEditor {
             }
             (crate::remote_desktop::Os::Windows, false) if vnc_engine => {
                 tr!(
-                    "Opens in a MyXterm tab unless \u{201c}Open in\u{201d} or Settings > VNC client says the system app: TigerVNC, RealVNC, TightVNC or UltraVNC if installed, which asks for the password itself."
+                    "Opens in a MyXterm tab unless \u{201c}Open in\u{201d} or Settings > VNC client says the system app: TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed, which asks for the password itself."
                 )
             }
             (crate::remote_desktop::Os::Windows, false) => {
                 tr!(
-                    "Opens in TigerVNC, RealVNC, TightVNC or UltraVNC if installed, unless \u{201c}Open in\u{201d} or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
+                    "Opens in TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed, unless \u{201c}Open in\u{201d} or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
                 )
             }
             (crate::remote_desktop::Os::Linux, true) => {
@@ -5004,7 +5243,53 @@ impl SessionEditor {
         self.embed != Some(false) && self.vnc_tab_possible
     }
 
-    /// VNC in a tab: Require TLS (ticked and locked when PROD or a record decides it) and "Forget TLS record…".
+    /// Whether this session's desktop gets the display's own pixels and scale (issue #354): the app setting, or its own
+    /// answer, for the one old server whose text comes out too small. Applies from the next connection.
+    fn sharp_choices(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let items = [
+            ("sharp-default", tr!("As in Settings"), None),
+            (
+                "sharp-always",
+                tr!(ctx = "sharp rdp picture", "Always"),
+                Some(true),
+            ),
+            (
+                "sharp-never",
+                tr!(ctx = "sharp rdp picture", "Never"),
+                Some(false),
+            ),
+        ]
+        .into_iter()
+        .map(|(id, label, value)| {
+            let on = self.sharp_picture == value;
+            (
+                Self::chip(id.into(), label.to_string(), on, cx),
+                on,
+                pick(move |this, _, _| this.sharp_picture = value),
+            )
+        })
+        .collect();
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(4.0))
+            .child(Self::label(tr!("Sharp picture on scaled displays")))
+            .child(self.choices(
+                Group::Sharp,
+                div().flex().flex_wrap().gap_1(),
+                items,
+                cx,
+            ))
+            .child(
+                div()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::TEXT_TERTIARY))
+                    .child(tr!(
+                        "Choose Never if text on this computer is too small. Used from the next connection. MyXterm tab only."
+                    )),
+            )
+    }
+
     /// RDP keep-alive (issue #288): off, or one of a few intervals just under the usual idle locks (5, 10, 15
     /// and 30 minutes). Applies to the MyXterm tab only; the system app has its own settings.
     fn keep_alive_choices(&self, cx: &mut Context<Self>) -> gpui::Div {
@@ -5069,6 +5354,7 @@ impl SessionEditor {
             )
     }
 
+    /// VNC in a tab: Require TLS (ticked and locked when PROD or a record decides it) and "Forget TLS record…".
     fn vnc_security(&self, mut col: gpui::Div, cx: &mut Context<Self>) -> gpui::Div {
         // A PROD session sent to the system app is a stated decision: MyXterm can't check its encryption there
         // (VNC-DEFAULT B1).
@@ -5167,102 +5453,179 @@ impl SessionEditor {
         col
     }
 
-    /// Local shell picker (TERM-111): the platform default, every detected shell, and WSL distributions on Windows.
+    /// Local shell picker (TERM-111, issue #456): a list of the platform default, every detected shell, WSL
+    /// distributions on Windows, and "Another shell…" with a field for its path.
     fn shell_picker(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let chip = |key: String,
-                    label: String,
-                    on: bool,
-                    shell: Option<String>,
-                    wsl: Option<String>,
-                    cx: &mut Context<Self>| {
-            (
-                Self::chip(SharedString::from(key), label, on, cx),
-                on,
-                pick(move |this, _, _| {
-                    this.shell = shell.clone();
-                    this.wsl_distro = wsl.clone();
-                    this.error = None;
-                }),
+        let detected = |same: &dyn Fn(&crate::shells::Profile) -> bool| {
+            self.shells.iter().flatten().find(|p| same(p))
+        };
+        let missing_distro = self.wsl_distro.as_deref().filter(|d| {
+            self.shells.is_some() && detected(&|p| p.wsl_distro.as_deref() == Some(*d)).is_none()
+        });
+        let label: SharedString = if self.shell_other {
+            tr!(ctx = "shell list", "Another shell").into()
+        } else if let Some(d) = missing_distro {
+            tr!("WSL \u{b7} {distro} (not found)", distro = d).into()
+        } else if let Some(d) = &self.wsl_distro {
+            format!("WSL \u{b7} {d}").into() // l10n: not-ui the name of a WSL distribution
+        } else if let Some(s) = &self.shell {
+            detected(&|p| p.wsl_distro.is_none() && p.path == *s)
+                .map_or_else(|| crate::shells::display_name(s), |p| p.name.clone())
+                .into()
+        } else {
+            Self::default_shell_label().into()
+        };
+        let gone = missing_distro.is_some() || (self.shell_other && self.shell_gone);
+        let hint = if gone {
+            tr!("The saved shell isn't on this machine; the default shell opens instead.")
+        } else if self.shell_other {
+            tr!(
+                "The full path of the program. If it isn't there when the session opens, the default shell opens and MyXterm says so."
             )
+        } else if cfg!(windows) {
+            tr!(
+                "WSL distributions open with wsl.exe -d <name>; their start directory is ~ or an absolute Linux path."
+            )
+        } else {
+            tr!("Shells from /etc/shells and PATH; they start as login shells.")
         };
-        let default = tr!(
-            "Default · {shell}",
-            shell = crate::platform::local_shell().2
-        );
-        let none_chosen = self.shell.is_none() && self.wsl_distro.is_none();
-        let mut row = vec![chip(
-            "sh-default".into(),
-            default,
-            none_chosen,
-            None,
-            None,
-            cx,
-        )];
-        let mut listed = false;
-        let status = match &self.shells {
-            None => Some(tr!("Looking for shells…")),
-            Some(found) => {
-                for (i, p) in found.iter().take(24).enumerate() {
-                    let on = match &p.wsl_distro {
-                        Some(d) => self.wsl_distro.as_deref() == Some(d.as_str()),
-                        None => {
-                            self.wsl_distro.is_none()
-                                && self.shell.as_deref() == Some(p.path.as_str())
-                        }
-                    };
-                    listed |= on;
-                    let (shell, wsl) = match &p.wsl_distro {
-                        Some(d) => (None, Some(d.clone())),
-                        None => (Some(p.path.clone()), None),
-                    };
-                    row.push(chip(format!("sh-{i}"), p.name.clone(), on, shell, wsl, cx));
-                }
-                None
-            }
-        };
-        // A saved choice that detection didn't find stays visible (and selected), marked as missing.
-        let saved_missing = !none_chosen && !listed && self.shells.is_some();
-        if saved_missing {
-            let label = match (&self.wsl_distro, &self.shell) {
-                (Some(d), _) => tr!("WSL · {distro} (not found)", distro = d),
-                (None, Some(s)) => tr!("{shell} (not found)", shell = s),
-                (None, None) => String::new(),
-            };
-            row.push(chip(
-                "sh-saved".into(),
-                label,
-                true,
-                self.shell.clone(),
-                self.wsl_distro.clone(),
-                cx,
-            ));
-        }
-        let row = self.choices(Group::Shell, div().flex().flex_wrap().gap_1(), row, cx);
         div()
             .flex()
             .flex_col()
             .gap(px(4.0))
             .child(Self::label(tr!("Shell")))
-            .child(row)
+            .child(self.drop_down(
+                Button::Shell,
+                "se-shell",
+                None,
+                label,
+                self.shell_menu.as_ref(),
+                Self::toggle_shell_menu,
+                cx,
+            ))
+            .when(self.shell_other, |d| d.child(self.input(Field::ShellPath)))
             .child(
                 div()
                     .text_size(px(size::UI_SECONDARY))
-                    .text_color(c(if saved_missing {
+                    .text_color(c(if gone {
                         color::WARN
                     } else {
                         color::TEXT_TERTIARY
                     }))
-                    .child(match status {
-                        Some(s) => s.to_string(),
-                        None if saved_missing => {
-                            tr!("The saved shell isn't on this machine; the default shell opens instead.").into()
-                        }
-                        None if cfg!(windows) => {
-                            tr!("WSL distributions open with wsl.exe -d <name>; their start directory is ~ or an absolute Linux path.").into()
-                        }
-                        None => tr!("Shells from /etc/shells and PATH; they start as login shells.").into(),
-                    }),
+                    .child(hint),
             )
+    }
+
+    fn default_shell_label() -> String {
+        tr!(
+            "Default \u{b7} {shell}",
+            shell = crate::platform::local_shell().2
+        )
+    }
+
+    /// The rows of the shell list. Ids: "" the default, a path, `wsl:<name>`, `other` (a path is always absolute, so
+    /// none of them can be mistaken for another).
+    fn shell_items(&self) -> Vec<crate::list_picker::PickItem> {
+        let item =
+            |id: String, label: String, detail: Option<String>| crate::list_picker::PickItem {
+                id: id.into(),
+                label: label.into(),
+                detail: detail.map(Into::into),
+                swatch: None,
+                font: None,
+                icon: None,
+                words: None,
+            };
+        let mut v = vec![item(String::new(), Self::default_shell_label(), None)];
+        for p in self.shells.iter().flatten() {
+            v.push(match &p.wsl_distro {
+                Some(d) => item(format!("wsl:{d}"), p.name.clone(), None),
+                // Twins have their path for a name already.
+                None => item(
+                    p.path.clone(),
+                    p.name.clone(),
+                    (p.name != p.path).then(|| p.path.clone()),
+                ),
+            });
+        }
+        v.push(item(
+            "other".into(),
+            tr!(ctx = "shell list", "Another shell\u{2026}").into(),
+            None,
+        ));
+        v
+    }
+
+    /// Opens the list of shells under its button, or closes it.
+    fn toggle_shell_menu(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.shell_menu.is_some() {
+            self.close_shell_menu(Button::Shell.into(), window, cx);
+            return;
+        }
+        let items = self.shell_items();
+        let current = match (self.shell_other, &self.wsl_distro, &self.shell) {
+            (true, ..) => "other".to_owned(),
+            (_, Some(d), _) => format!("wsl:{d}"),
+            (_, None, s) => s.clone().unwrap_or_default(),
+        };
+        let looking = self.shells.is_none();
+        let menu = cx.new(|cx| {
+            let mut m = crate::list_picker::ListPicker::new(
+                tr!(ctx = "list name", "Shell"),
+                items,
+                current.into(),
+                true,
+                cx,
+            );
+            if looking {
+                m.set_status(Some(tr!("Looking for shells\u{2026}").into()), cx);
+            }
+            m
+        });
+        let sub = cx.subscribe_in(
+            &menu,
+            window,
+            |this, _, ev: &crate::list_picker::PickerEvent, window, cx| {
+                let mut then = Stop::from(Button::Shell);
+                if let crate::list_picker::PickerEvent::Picked(id) = ev {
+                    this.pick_shell(id, cx);
+                    if this.shell_other {
+                        then = Field::ShellPath.into();
+                    }
+                }
+                this.close_shell_menu(then, window, cx);
+            },
+        );
+        window.focus(&menu.read(cx).focus_handle(cx), cx);
+        self.shell_menu = Some((menu, sub));
+        cx.notify();
+    }
+
+    fn pick_shell(&mut self, id: &str, cx: &mut Context<Self>) {
+        self.error = None;
+        self.confirm = None;
+        self.shell_gone = false;
+        self.shell_other = id == "other";
+        if self.shell_other {
+            // The path of the shell chosen before is a good start.
+            if let Some(s) = self.shell.clone() {
+                self.shell_path.update(cx, |i, cx| i.set_text(&s, cx));
+            }
+            self.wsl_distro = None;
+            return;
+        }
+        self.wsl_distro = id.strip_prefix("wsl:").map(str::to_owned);
+        self.shell = (!id.is_empty() && self.wsl_distro.is_none()).then(|| id.to_owned());
+    }
+
+    /// Closes the list of shells; the keyboard goes to `then`.
+    fn close_shell_menu(&mut self, then: Stop, window: &mut Window, cx: &mut Context<Self>) {
+        if self.shell_menu.take().is_some() {
+            if let Some(h) = self.stop_handle(then, cx) {
+                window.focus(&h, cx);
+            }
+            cx.notify();
+        }
     }
 
     fn preview(&self, cx: &App) -> Option<String> {
@@ -5282,20 +5645,6 @@ impl SessionEditor {
             _ => None,
         }
     }
-}
-
-/// The body's new scroll offset (≤ 0, at least `-max`) that shows the field `(top, bottom)` inside the viewport
-/// `(top, bottom)` with an 12 px margin, moving as little as possible. All in window coordinates of the last frame.
-fn reveal_offset(offset: f32, max: f32, view: (f32, f32), field: (f32, f32)) -> f32 {
-    const MARGIN: f32 = 12.0;
-    let y = if field.1 + MARGIN > view.1 {
-        offset - (field.1 + MARGIN - view.1)
-    } else if field.0 - MARGIN < view.0 {
-        offset + (view.0 - (field.0 - MARGIN))
-    } else {
-        offset
-    };
-    y.clamp(-max.max(0.0), 0.0)
 }
 
 impl Render for SessionEditor {
@@ -6022,9 +6371,11 @@ mod tests {
             raw_log: false,
             copy_cmd: false,
             env_custom: false,
+            shell_other: false,
             vnc_tls: kind == Kind::Vnc,
             tls_forget: false,
             term_other: false,
+            tint_own: false,
             agent_notes: false,
         }
     }
@@ -6062,6 +6413,7 @@ mod tests {
                     f(F::User),
                     f(F::Port),
                     g(G::SignIn),
+                    c(C::AskSignIn),
                     f(F::Name),
                     g(G::Env),
                     g(G::Pages),
@@ -6073,6 +6425,7 @@ mod tests {
                     c(C::Compress),
                     c(C::X11),
                     c(C::Agent),
+                    c(C::NoAutoReconnect),
                     c(C::Engine),
                     g(G::FilesAuto),
                     f(F::Forwards),
@@ -6144,8 +6497,10 @@ mod tests {
                     g(G::OpenIn),
                     c(C::RequireNla),
                     c(C::LegacyGraphics),
+                    g(G::Sharp),
                     g(G::KeepAlive),
                     g(G::SignIn),
+                    c(C::Blank),
                     f(F::Name),
                     g(G::Env),
                     g(G::Pages),
@@ -6177,7 +6532,7 @@ mod tests {
                 Kind::Local,
                 stops(&[
                     f(F::Workdir),
-                    g(G::Shell),
+                    b(B::Shell),
                     f(F::Name),
                     g(G::Env),
                     g(G::Pages),
@@ -6264,6 +6619,9 @@ mod tests {
         let o = tab_order(&s);
         assert_eq!(o[at + 2], Stop::Field(Field::TermOther));
         assert_eq!(o[at + 3], Stop::Group(Group::Tint));
+        assert_eq!(o[at + 4], Stop::Field(Field::CursorColour));
+        s.tint_own = true;
+        assert_eq!(tab_order(&s)[at + 4], Stop::Field(Field::TintColour));
     }
 
     /// The pages and the optional controls slot in where they are drawn.
@@ -6283,8 +6641,8 @@ mod tests {
         let mut s = new_shape(Kind::Ssh);
         s.x11 = true;
         assert_eq!(
-            after(&s, Stop::Check(C::Agent))[..2],
-            [Stop::Check(C::X11Trusted), Stop::Check(C::Engine)]
+            after(&s, Stop::Check(C::Agent))[..3],
+            [C::NoAutoReconnect, C::X11Trusted, C::Engine].map(Stop::Check)
         );
 
         s.page = Page::Network;
@@ -6331,12 +6689,12 @@ mod tests {
         let mut s = new_shape(Kind::Ssh);
         s.pw_listed = true;
         assert_eq!(
-            after(&s, Stop::Group(G::SignIn))[..2],
+            after(&s, Stop::Check(C::AskSignIn))[..2],
             [Stop::Button(B::PwChange), Stop::Button(B::PwForget)]
         );
         s.pw_fields = true;
         assert_eq!(
-            after(&s, Stop::Group(G::SignIn))[..5],
+            after(&s, Stop::Check(C::AskSignIn))[..5],
             [
                 Stop::Button(B::PwForget),
                 Stop::Field(F::PwSecret),
@@ -6408,11 +6766,14 @@ mod tests {
                             raw_log: bit(9),
                             copy_cmd: bit(10),
                             env_custom: bit(11),
+                            // Only Local reads it; via_search is not on that form.
+                            shell_other: bit(1),
                             // Only VNC reads these; the bits of controls VNC doesn't have are reused.
                             vnc_tls: bit(0),
                             tls_forget: bit(2),
                             // Only the Terminal page reads it (RDP/VNC, which use bit 1, have no such page).
                             term_other: bit(1),
+                            tint_own: bit(0),
                             // Only the Bookmark page of SSH reads it; pw_fields is not on that page.
                             agent_notes: bit(3),
                         };
@@ -6449,6 +6810,7 @@ mod tests {
             F::RdpPort,
             F::VncPort,
             F::Workdir,
+            F::ShellPath,
             F::SerialPort,
             F::Baud,
             F::ViaQuery,
@@ -6468,6 +6830,8 @@ mod tests {
             F::ProxyUser,
             F::BreakMs,
             F::TermOther,
+            F::TintColour,
+            F::CursorColour,
             F::LogFolder,
             F::LogTemplate,
             F::Folder,
@@ -6479,7 +6843,6 @@ mod tests {
         .chain(
             [
                 G::Kind,
-                G::Shell,
                 G::SerialPorts,
                 G::Baud,
                 G::DataBits,
@@ -6490,6 +6853,7 @@ mod tests {
                 G::OpenIn,
                 G::Become,
                 G::KeepAlive,
+                G::Sharp,
                 G::SignIn,
                 G::Env,
                 G::Pages,
@@ -6526,6 +6890,9 @@ mod tests {
                 C::LegacyCbc,
                 C::LegacyMac,
                 C::LegacyRsaSig,
+                C::NoAutoReconnect,
+                C::AskSignIn,
+                C::Blank,
             ]
             .map(Stop::Check),
         )
@@ -6541,6 +6908,7 @@ mod tests {
                 B::EngineHint,
                 B::PickKey,
                 B::Icon,
+                B::Shell,
                 B::PickLogFolder,
                 B::LogPutty,
                 B::CopyCmd,
@@ -6690,22 +7058,6 @@ mod tests {
         let env = &code[code.find("fn env_chips(").unwrap()..];
         let env = &env[..env.find("\n    }\n").unwrap()];
         assert!(env.contains("self.choices(Group::Env, envs, items, cx)"));
-    }
-
-    #[test]
-    fn tab_into_a_field_below_or_above_the_body_scrolls_just_enough() {
-        // Viewport 100..500, content can scroll 300 px.
-        let view = (100.0, 500.0);
-        // Visible field: no change.
-        assert_eq!(reveal_offset(0.0, 300.0, view, (200.0, 230.0)), 0.0);
-        // Field under the footer (480..510): up by 22 (to 12 px above the bottom).
-        assert_eq!(reveal_offset(0.0, 300.0, view, (480.0, 510.0)), -22.0);
-        // Field above the top after scrolling down: back down.
-        assert_eq!(reveal_offset(-200.0, 300.0, view, (60.0, 90.0)), -148.0);
-        // Never past either end.
-        assert_eq!(reveal_offset(0.0, 300.0, view, (1000.0, 1030.0)), -300.0);
-        assert_eq!(reveal_offset(-10.0, 300.0, view, (0.0, 30.0)), 0.0);
-        assert_eq!(reveal_offset(0.0, 0.0, view, (480.0, 510.0)), 0.0);
     }
 
     /// Owner review 2026-11-30: every block of the scrolling body keeps its content height, else the column
@@ -7036,6 +7388,113 @@ mod agent_notes_ui_tests {
     }
 }
 
+/// Issue #456 in the real editor: the list of shells and a typed path, by keyboard, and what Save keeps.
+// Paths of this shape are absolute on Unix only.
+#[cfg(all(test, unix))]
+mod shell_ui_tests {
+    use super::*;
+    use gpui::{Entity, TestAppContext, VisualTestContext};
+
+    fn open<'a>(
+        cx: &'a mut TestAppContext,
+        shell: Option<&str>,
+        gone: bool,
+    ) -> (Entity<SessionEditor>, &'a mut VisualTestContext) {
+        let e = Entry {
+            kind: Kind::Local,
+            name: "mine".into(),
+            shell: shell.map(Into::into),
+            ..Entry::default()
+        };
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            let mut ed =
+                SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx);
+            // This computer's shells must not decide the test.
+            ed._shell_scan = None;
+            ed
+        });
+        let profile = |name: &str, path: &str| crate::shells::Profile {
+            name: name.into(),
+            path: path.into(),
+            wsl_distro: None,
+        };
+        let mut found: Vec<_> = (0..30)
+            .map(|i| profile(&format!("sh{i}"), &format!("/opt/s/sh{i}")))
+            .collect();
+        found.push(profile("tcsh", "/opt/s/tcsh"));
+        ed.update(cx, |e, cx| e.shells_found(found, gone, cx));
+        cx.run_until_parked();
+        (ed, cx)
+    }
+
+    fn saved(
+        ed: &Entity<SessionEditor>,
+        cx: &mut VisualTestContext,
+    ) -> Result<Option<String>, String> {
+        cx.update(|_, cx| ed.read(cx).build(cx)).map(|e| e.shell)
+    }
+
+    fn focus(ed: &Entity<SessionEditor>, stop: Stop, cx: &mut VisualTestContext) {
+        let h = ed
+            .read_with(cx, |e, cx| e.stop_handle(stop, cx))
+            .expect("handle");
+        cx.update(|window, cx| window.focus(&h, cx));
+        cx.run_until_parked();
+    }
+
+    #[gpui::test]
+    fn a_shell_is_found_by_typing_or_its_path_is_typed(cx: &mut TestAppContext) {
+        let (ed, cx) = open(cx, None, false);
+        assert_eq!(saved(&ed, cx), Ok(None), "the default");
+        // The 31st shell is there too (24 were shown before).
+        focus(&ed, Stop::Button(Button::Shell), cx);
+        cx.simulate_keystrokes("down");
+        cx.run_until_parked();
+        cx.simulate_input("tcsh");
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert!(ed.read_with(cx, |e, _| e.shell_menu.is_none()));
+        assert_eq!(saved(&ed, cx), Ok(Some("/opt/s/tcsh".into())));
+
+        // Another shell: the keyboard goes to its path, which starts from the last one.
+        cx.simulate_keystrokes("down");
+        cx.run_until_parked();
+        cx.simulate_keystrokes("end enter");
+        cx.run_until_parked();
+        let field = ed.read_with(cx, |e, cx| e.stop_handle(Field::ShellPath.into(), cx));
+        assert!(cx.update(|window, _| field.expect("handle").is_focused(window)));
+        assert_eq!(saved(&ed, cx), Ok(Some("/opt/s/tcsh".into())));
+        cx.simulate_input("-6");
+        assert_eq!(saved(&ed, cx), Ok(Some("/opt/s/tcsh-6".into())));
+        let path = ed.read_with(cx, |e, _| e.shell_path.clone());
+        path.update(cx, |i, cx| i.set_text("fish", cx));
+        assert!(saved(&ed, cx).is_err(), "not a full path");
+        path.update(cx, |i, cx| i.set_text(" ", cx));
+        assert!(saved(&ed, cx).is_err(), "empty is not the default");
+
+        // Escape changes nothing and keeps the editor open; the default takes the path away.
+        focus(&ed, Stop::Button(Button::Shell), cx);
+        cx.simulate_keystrokes("down escape");
+        cx.run_until_parked();
+        assert!(ed.read_with(cx, |e, _| e.shell_other && e.shell_menu.is_none()));
+        cx.simulate_keystrokes("down");
+        cx.run_until_parked();
+        cx.simulate_keystrokes("home enter");
+        cx.run_until_parked();
+        assert_eq!(saved(&ed, cx), Ok(None));
+    }
+
+    #[gpui::test]
+    fn a_saved_shell_the_list_lacks_is_kept(cx: &mut TestAppContext) {
+        let (ed, cx) = open(cx, Some("/home/me/bin/xsh"), true);
+        assert!(ed.read_with(cx, |e, _| e.shell_other && e.shell_gone));
+        assert_eq!(saved(&ed, cx), Ok(Some("/home/me/bin/xsh".into())));
+        let (ed, cx) = open(cx, Some("/opt/s/tcsh"), false);
+        assert!(!ed.read_with(cx, |e, _| e.shell_other), "a listed one");
+        assert_eq!(saved(&ed, cx), Ok(Some("/opt/s/tcsh".into())));
+    }
+}
+
 /// SESS-002 in the real editor: the "Custom…" chip and its name field by keyboard, and what Save keeps.
 #[cfg(test)]
 mod env_custom_ui_tests {
@@ -7132,6 +7591,29 @@ mod env_custom_ui_tests {
         assert!(saved(&ed, cx).tint_off());
         cx.simulate_keystrokes("left");
         assert!(saved(&ed, cx).is_empty());
+        // Issue #442: the session's own colours.
+        focus(&ed, Stop::Group(Group::Tint), cx);
+        cx.simulate_keystrokes("end");
+        let set = |f: Field, text: &str, cx: &mut VisualTestContext| {
+            let input = ed.read_with(cx, |e, _| e.entity(f).expect("field").clone());
+            input.update(cx, |i, cx| i.set_text(text, cx));
+        };
+        set(Field::TintColour, "3366ff", cx);
+        set(Field::CursorColour, " #00FF00 ", cx);
+        let look = saved(&ed, cx);
+        assert_eq!(
+            (look.tint_off(), look.background(), look.cursor()),
+            (false, Some(0x3366FF), Some(0x00FF00))
+        );
+        set(Field::CursorColour, "green", cx);
+        assert!(
+            cx.update(|_, cx| ed.read(cx).build(cx)).is_err(),
+            "said, not dropped"
+        );
+        set(Field::CursorColour, "", cx);
+        focus(&ed, Stop::Group(Group::Tint), cx);
+        cx.simulate_keystrokes("home");
+        assert!(saved(&ed, cx).is_empty(), "all cleared");
     }
 
     /// Issue #343: Edit session > Bookmark > Icon opens a searchable list from the keyboard; the pick is saved in the
@@ -7278,6 +7760,69 @@ mod env_custom_ui_tests {
             !cx.update(|_, cx| tab_order(&ed.read(cx).shape(cx)))
                 .contains(&Stop::Group(Group::KeepAlive))
         );
+    }
+
+    /// Issue #354: a session's own answer to "sharp picture" is picked and saved, for RDP only.
+    #[gpui::test]
+    fn rdp_sharp_picture_is_picked_in_the_editor_and_saved(cx: &mut TestAppContext) {
+        let mut e = myxterm_sessions::entry("desk", "192.0.2.10", Some("admin"), None);
+        e.kind = Kind::Rdp;
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        let saved = |cx: &mut VisualTestContext| {
+            let e = cx.update(|_, cx| ed.read(cx).build(cx)).expect("valid");
+            e.desktop.sharp_picture
+        };
+        assert_eq!(saved(cx), None);
+        focus(&ed, Stop::Group(Group::Sharp), cx);
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), Some(true));
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), Some(false));
+        ed.update(cx, |e, _| e.kind = Kind::Vnc);
+        assert_eq!(saved(cx), None, "not for VNC");
+    }
+
+    /// Issue #471: "This account has no password" is saved for RDP only and excludes a saved credential both ways.
+    #[gpui::test]
+    fn a_blank_password_is_ticked_not_guessed(cx: &mut TestAppContext) {
+        let mut e = myxterm_sessions::entry("desk", "192.0.2.10", Some("lab"), None);
+        e.kind = Kind::Rdp;
+        let creds = vec![("c1".to_string(), "Lab".to_string())];
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), creds, window, cx)
+        });
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        let saved = |cx: &mut VisualTestContext| {
+            let e = cx.update(|_, cx| ed.read(cx).build(cx)).expect("valid");
+            (e.desktop.blank_password, e.credential)
+        };
+        let space = |cx: &mut VisualTestContext| {
+            cx.simulate_keystrokes("space");
+            let keystroke = gpui::Keystroke::parse("space").expect("key");
+            cx.simulate_event(gpui::KeyUpEvent { keystroke });
+        };
+        assert_eq!(saved(cx), (false, None));
+        focus(&ed, Stop::Check(Check::Blank), cx);
+        space(cx);
+        assert_eq!(saved(cx), (true, None));
+        focus(&ed, Stop::Group(Group::SignIn), cx);
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), (false, Some("c1".into())));
+        ed.update(cx, |e, _| e.pw_forget_armed = true);
+        focus(&ed, Stop::Check(Check::Blank), cx);
+        space(cx);
+        assert_eq!(saved(cx), (true, None));
+        cx.update(|_, cx| {
+            let e = ed.read(cx);
+            assert!(!e.pw_forget_armed && e.pw_change.is_none() && e.pw_notice.is_none());
+        });
+        ed.update(cx, |e, _| e.kind = Kind::Vnc);
+        assert_eq!(saved(cx), (false, None));
     }
 
     fn vnc_editor<'a>(

@@ -746,6 +746,67 @@ async fn encrypted_key_passphrase_comes_from_broker_once() {
     );
 }
 
+/// An encrypted PuTTY key asks for its passphrase like an OpenSSH one (it was skipped as "unsupported format"): format 3
+/// and 2, Ed25519 and RSA. A plain one asks nothing.
+#[tokio::test]
+async fn encrypted_ppk_keys_ask_for_their_passphrase() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/ppk");
+    for (n, (file, encrypted)) in [
+        ("id_ed25519.ppk", false),
+        ("id_ed25519_enc.ppk", true),
+        ("id_rsa_3072_enc.ppk", true),
+        ("id_rsa_3072_enc.ppk2", true),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let path = dir.join(file);
+        let text = std::fs::read_to_string(&path).unwrap();
+        let key = russh::keys::decode_secret_key(&text, encrypted.then_some("123")).unwrap();
+        let public = key.public_key().clone();
+        let server = TestServer::start(
+            40 + n as u8,
+            ServerOpts {
+                methods: vec![MethodKind::PublicKey],
+                accepted_key: Some(public.clone()),
+                ..Default::default()
+            },
+        );
+        let (_d, kh) = tmp();
+        trust(&kh, &server);
+        let pass = |s: &str| (PromptKindTag::KeyPassphrase, Answer::Secret(Secret::new(s)));
+        let mut c = cfg(&server, &kh);
+        c.target = c.target.with_identity_file(&path);
+        let broker = ScriptBroker::new(if encrypted { vec![pass("123")] } else { vec![] });
+        connect(c.clone(), broker.clone())
+            .await
+            .unwrap_or_else(|e| panic!("{file}: {e}"));
+        let seen = broker.seen();
+        assert_eq!(seen.len(), usize::from(encrypted), "{file}");
+        if !encrypted {
+            continue;
+        }
+        let PromptKind::KeyPassphrase { fingerprint, .. } = &seen[0].kind else {
+            panic!("{file}: {:?}", seen[0].kind);
+        };
+        let want = public.fingerprint(russh::keys::HashAlg::Sha256).to_string();
+        assert_eq!(fingerprint.as_deref(), Some(want.as_str()), "{file}");
+
+        let broker = ScriptBroker::new(vec![pass("wrong")]);
+        let err = connect(c.clone(), broker).await.unwrap_err();
+        assert!(
+            matches!(err, Error::WrongPassphrase { .. }),
+            "{file}: {err}"
+        );
+
+        // Nobody is at the pane: not asked.
+        c.unattended = true;
+        let broker = ScriptBroker::new(vec![]);
+        let err = connect(c, broker.clone()).await.unwrap_err();
+        assert!(broker.seen().is_empty(), "{file}: {err}");
+    }
+}
+
 #[tokio::test]
 async fn jump_chain_verifies_and_labels_every_hop() {
     let target_key = ed25519(20);

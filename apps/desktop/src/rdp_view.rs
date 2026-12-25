@@ -125,6 +125,15 @@ pub fn set_sharp(choice: RdpSharp) {
     SHARP.store(choice as u8, Ordering::Relaxed);
 }
 
+/// What a session connects with: its own answer first, else the app setting.
+fn sharp_for(own: Option<bool>) -> RdpSharp {
+    match own {
+        Some(true) => RdpSharp::Always,
+        Some(false) => RdpSharp::Never,
+        None => sharp(),
+    }
+}
+
 fn sharp() -> RdpSharp {
     RdpSharp::ALL
         .get(usize::from(SHARP.load(Ordering::Relaxed)))
@@ -260,6 +269,27 @@ pub(crate) fn nla_needs_credentials() -> &'static str {
     )
 }
 
+/// Said when a server refused an account without a password (issue #471).
+fn blank_refused() -> &'static str {
+    tr!(
+        "MyXterm sent a blank password, because \u{201c}This account has no password\u{201d} is ticked. Windows usually refuses one over the network unless its policy \u{201c}Limit local account use of blank passwords to console logon only\u{201d} is off."
+    )
+}
+
+/// Said instead of "wrong user name or password" when the password was blank on purpose.
+fn blank_wrong() -> &'static str {
+    tr!(
+        "The server didn't take a blank password for this user name. The account may have a password, or the name is wrong. Reconnect and type them."
+    )
+}
+
+/// [`nla_needs_credentials`] for an account without a password: only the user name is missing.
+fn nla_needs_user() -> &'static str {
+    tr!(
+        "This server signs in with Network Level Authentication (NLA): type the user name, then press Connect. Nothing was sent."
+    )
+}
+
 /// The sign-in card's Tab stops, in screen order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum CardStop {
@@ -267,6 +297,8 @@ pub(crate) enum CardStop {
     /// "Use the saved credential …" (sessions with a credential).
     UseCredential,
     Password,
+    /// "This account has no password".
+    Blank,
     /// "Remember this password …".
     Remember,
     Connect,
@@ -280,6 +312,8 @@ pub(crate) struct CardShape {
     pub credential: bool,
     /// The password field shows (not the saved-credential hint in its place).
     pub password: bool,
+    /// "This account has no password" shows.
+    pub blank: bool,
     /// "Remember this password" shows.
     pub remember: bool,
     /// Connect shows (never for a tunnelled session).
@@ -294,6 +328,9 @@ pub(crate) fn card_stops(s: CardShape) -> Vec<CardStop> {
     }
     if s.password {
         v.push(CardStop::Password);
+    }
+    if s.blank {
+        v.push(CardStop::Blank);
     }
     if s.remember {
         v.push(CardStop::Remember);
@@ -658,6 +695,8 @@ pub(crate) fn assign_credential(
         .cloned()
         .ok_or_else(|| tr!("the session no longer exists").to_string())?;
     e.credential = Some(credential.to_string());
+    // The account has a password now: "This account has no password" would come back ticked later (issue #471).
+    e.desktop.blank_password = false;
     store.update(e).map(|_| ()).map_err(|e| e.to_string())
 }
 
@@ -668,6 +707,8 @@ pub(crate) enum Source {
     Typed,
     /// The session's named credential, released from the keychain (only when the helper asks, off the UI thread).
     Credential,
+    /// "This account has no password" (issue #471): an empty password, because the user said so.
+    Blank,
 }
 
 /// Decides when a connection's password may be read (security review finding on the first slice): only when the
@@ -722,10 +763,12 @@ impl PasswordGate {
                 self.nonce = Some(*nonce);
                 Some((self.source, *nonce, *nla))
             }
+            // Not a refused handover: that used one-time credentials, not this password (BUG-221).
             Update::Event(Event::Failed {
                 kind: myxterm_rdp::FailKind::Authentication,
+                phase,
                 ..
-            }) => {
+            }) if *phase != myxterm_rdp::FailPhase::Redirection => {
                 self.rejected = true;
                 None
             }
@@ -816,6 +859,7 @@ enum Phase {
 /// Focus handles of the sign-in card's checkboxes and buttons.
 struct CardFocus {
     use_credential: FocusHandle,
+    blank: FocusHandle,
     remember: FocusHandle,
     connect: FocusHandle,
     system: FocusHandle,
@@ -842,6 +886,8 @@ pub struct RdpView {
     /// The session's saved credential (label, its user name), used instead of the typed password when ticked.
     credential: Option<(String, String, Option<String>)>,
     use_credential: bool,
+    /// "This account has no password" is ticked (see [`Self::signs_in_blank`]).
+    blank: bool,
     /// The session is in the sessions file (an imported, unsaved one can't keep a credential).
     saved: bool,
     /// "Remember this password in the keychain" (off by default; typed passwords on NLA sessions only).
@@ -955,8 +1001,9 @@ pub struct RdpView {
     bounds: Rc<Cell<Bounds<Pixels>>>,
     /// The window's device pixels per layout px when the pane was last laid out (0 before that).
     device: Rc<Cell<f32>>,
-    /// [`SHARP`] when this session connected.
+    /// The session's own answer, or [`SHARP`], when it connected.
     sharp: RdpSharp,
+    sharp_own: Option<bool>,
     /// Width, height and scale last asked for ([`desktop_for`]).
     requested: (u16, u16, u16),
     resize_task: Option<Task<()>>,
@@ -1121,6 +1168,8 @@ impl RdpView {
             user,
             password,
             use_credential: credential.is_some() && !refused,
+            // Only for a session of this user's own list: in someone else's file nobody here said it.
+            blank: saved && entry.has_no_password(),
             saved,
             remember: false,
             update_saved: refused && myxterm_vault::remember::update_ticked(prod),
@@ -1141,6 +1190,7 @@ impl RdpView {
             focus,
             card_focus: CardFocus {
                 use_credential: cx.focus_handle().tab_stop(true),
+                blank: cx.focus_handle().tab_stop(true),
                 remember: cx.focus_handle().tab_stop(true),
                 connect: cx.focus_handle().tab_stop(true),
                 system: cx.focus_handle().tab_stop(true),
@@ -1191,6 +1241,7 @@ impl RdpView {
             bounds: Rc::new(Cell::new(Bounds::default())),
             device: Rc::new(Cell::new(0.0)),
             sharp: RdpSharp::Auto,
+            sharp_own: entry.desktop.sharp_picture,
             requested: (0, 0, 100),
             resize_task: None,
             resize_unavailable: false,
@@ -1233,7 +1284,7 @@ impl RdpView {
             return;
         }
         if self.prod != prod {
-            self.armed = None;
+            self.disarm();
         }
         self.prod = prod;
         self.entry.environment = environment;
@@ -1367,8 +1418,8 @@ impl RdpView {
     }
 
     fn release_keyboard(&mut self, cx: &mut Context<Self>) {
-        // Focus left the pane: a PROD first press doesn't stay armed (UI_SPEC §5).
-        self.armed = None;
+        // Focus left the pane: a PROD first press doesn't stay armed (UI_SPEC §5), and nothing still says it does.
+        self.disarm();
         // Files offered to the remote don't stay there once you leave the tab, unless it is reading them (R1 B5):
         // then they go when that copy ends.
         let copying =
@@ -2209,7 +2260,10 @@ impl RdpView {
         let use_credential = self.use_credential && self.credential.is_some();
         // An input method still composing, or typed text the field dropped: what it holds isn't what was typed, so
         // nothing is sent (BUG-088, PR #174 review F2).
-        if !use_credential && let Some(why) = self.password.read(cx).input_problem() {
+        if !use_credential
+            && !self.signs_in_blank()
+            && let Some(why) = self.password.read(cx).input_problem()
+        {
             self.card_error = Some(crate::secure_input::problem_text(why).into());
             cx.notify();
             return;
@@ -2227,20 +2281,20 @@ impl RdpView {
             } else {
                 !self.password.read(cx).is_empty()
             };
-            if user.is_empty() || !have_secret {
-                self.card_error = Some(tr!("Type the user name and password.").into());
+            if user.is_empty() || !(have_secret || self.signs_in_blank()) {
+                self.card_error = Some(if self.signs_in_blank() {
+                    tr!("Type the user name.").into()
+                } else {
+                    tr!("Type the user name and password.").into()
+                });
                 cx.notify();
                 return;
             }
         }
-        self.gate = PasswordGate::new(if use_credential {
-            Source::Credential
-        } else {
-            Source::Typed
-        });
+        self.gate = PasswordGate::new(self.source());
         self.connect_user = user.clone();
         let (domain, username) = split_domain(&user);
-        self.sharp = sharp();
+        self.sharp = sharp_for(self.sharp_own);
         self.requested = self.pane_desktop(myxterm_ui_scale::current(cx));
         let (width, height, scale) = self.requested;
         self.sequence = Some(myxterm_rdp::Sequence::new(policy, pin));
@@ -2306,7 +2360,7 @@ impl RdpView {
         if !matches!(self.phase, Phase::Card) {
             return;
         }
-        let saved = self.use_credential && self.credential.is_some();
+        let saved = self.use_credential && self.credential.is_some() || self.signs_in_blank();
         if self.user.read(cx).text().trim().is_empty() {
             let h = self.user.read(cx).focus_handle(cx);
             window.focus(&h, cx);
@@ -2321,7 +2375,8 @@ impl RdpView {
         CardShape {
             credential: self.credential.is_some(),
             // With the saved credential ticked the password's place is the hint, not a field.
-            password: !(self.use_credential && self.credential.is_some()),
+            password: !(self.use_credential && self.credential.is_some()) && !self.signs_in_blank(),
+            blank: self.offers_blank(),
             remember: self.refused_credential().is_some() || self.can_remember(),
             connect: tab_supported(&self.entry).is_ok(),
         }
@@ -2332,6 +2387,7 @@ impl RdpView {
             CardStop::User => self.user.read(cx).focus_handle(cx),
             CardStop::UseCredential => self.card_focus.use_credential.clone(),
             CardStop::Password => self.password.read(cx).focus_handle(cx),
+            CardStop::Blank => self.card_focus.blank.clone(),
             CardStop::Remember => self.card_focus.remember.clone(),
             CardStop::Connect => self.card_focus.connect.clone(),
             CardStop::SystemClient => self.card_focus.system.clone(),
@@ -2401,6 +2457,35 @@ impl RdpView {
         self.saved
             && !(self.use_credential && self.credential.is_some())
             && self.refused_credential().is_none()
+            && !self.signs_in_blank()
+    }
+
+    /// Whether the card shows "This account has no password": not while a saved credential signs in or is refused.
+    fn offers_blank(&self) -> bool {
+        !(self.use_credential && self.credential.is_some()) && self.refused_credential().is_none()
+    }
+
+    /// The user said the account has no password. An empty field alone never means that (issue #471).
+    fn signs_in_blank(&self) -> bool {
+        self.blank && self.offers_blank()
+    }
+
+    /// Where the next connection's password comes from, as the card shows it now.
+    fn source(&self) -> Source {
+        if self.use_credential && self.credential.is_some() {
+            Source::Credential
+        } else if self.signs_in_blank() {
+            Source::Blank
+        } else {
+            Source::Typed
+        }
+    }
+
+    /// What signs in was changed: a first press of Connect on PROD confirmed something else, so it no longer counts.
+    fn disarm(&mut self) {
+        if self.armed.take().is_some() {
+            self.card_error = None;
+        }
     }
 
     /// The session's saved credential while a server refused it in this run (id, label, its user name).
@@ -2437,7 +2522,11 @@ impl RdpView {
             if nothing_typed || self.connect_user.is_empty() {
                 // BUG-054 (owner, RC5): this ended the attempt on a card with no fields, so the password couldn't be
                 // typed until Reconnect. Stay on the sign-in card with the fields, say why, and focus the field.
-                return self.back_to_card(Some(nla_needs_credentials().into()), cx);
+                let why = match source {
+                    Source::Blank => nla_needs_user(),
+                    _ => nla_needs_credentials(),
+                };
+                return self.back_to_card(Some(why.into()), cx);
             }
             return self.supply_password(source, nonce, true, cx);
         }
@@ -2480,7 +2569,8 @@ impl RdpView {
                 false,
             ));
         }
-        if source == Source::Typed && self.password.read(cx).is_empty() {
+        let nothing_typed = source == Source::Typed && self.password.read(cx).is_empty();
+        if nothing_typed || source == Source::Blank {
             return self.send_password(nonce, Zeroizing::new(String::new()), cx);
         }
         self.supply_password(source, nonce, false, cx);
@@ -2550,6 +2640,7 @@ impl RdpView {
                 }
                 self.send_password(nonce, password, cx);
             }
+            Source::Blank => self.send_password(nonce, Zeroizing::new(String::new()), cx),
             Source::Credential => {
                 let Some((id, _, _)) = self.credential.clone() else {
                     return self.vault_failed(tr!("the saved credential is gone").into(), cx);
@@ -2603,14 +2694,88 @@ impl RdpView {
         }
     }
 
+    /// The connection attempt or the session failed: the ended card, and what it says about the credentials used.
+    fn failed(
+        &mut self,
+        kind: myxterm_rdp::FailKind,
+        phase: myxterm_rdp::FailPhase,
+        message: &str,
+    ) {
+        let card = myxterm_rdp::failure_card(
+            kind,
+            phase,
+            message,
+            myxterm_rdp::CardContext {
+                policy: self.policy,
+                legacy_graphics: self.legacy_graphics,
+            },
+        );
+        let mut text = card.details;
+        let mut summary = Some(card.summary);
+        // A rejected stored secret is never sent again by itself: it is marked rejected (the vault
+        // refuses to release it until it is updated in Credentials) and the card asks for a password.
+        if self.gate.rejected()
+            && self.gate.source() == Source::Credential
+            && let Some((id, label, _)) = &self.credential
+        {
+            crate::ssh_tab::mark_rejected(id);
+            self.use_credential = false;
+            self.update_saved = myxterm_vault::remember::update_ticked(self.prod);
+            let note = tr!(
+                "The server rejected the saved credential “{label}”: it won't be used again until it is updated. Reconnect and type the new password: the card offers to update the saved one.",
+                label = label
+            );
+            // Guidance stays visible: with the plain line, outside the collapsed details.
+            match &mut summary {
+                Some(s) => {
+                    s.push(' ');
+                    s.push_str(&note)
+                }
+                None => {
+                    text.push(' ');
+                    text.push_str(&note)
+                }
+            }
+        }
+        // Only when the blank password was what the server refused, inside NLA.
+        if self.gate.rejected()
+            && self.gate.source() == Source::Blank
+            && phase == myxterm_rdp::FailPhase::CredSsp
+        {
+            if myxterm_rdp::wrong_credentials(message) {
+                // Instead of "Check the keyboard layout and Caps Lock": nothing was typed. The next
+                // attempt starts with the password field, not with the same refused sign-in.
+                summary = Some(blank_wrong().into());
+                self.blank = false;
+            } else {
+                let s = summary.get_or_insert_default();
+                s.push(' ');
+                s.push_str(blank_refused());
+            }
+        }
+        self.details_open = false;
+        self.ended_system_first = card.system_client_first;
+        self.ended_legacy_offer = card.offer_legacy_graphics;
+        self.phase = Phase::Ended {
+            text,
+            error: true,
+            summary,
+        }
+    }
+
+    /// The answer to the helper. It says whether an empty password was meant ([`Source::Blank`]).
+    fn password_answer(&self, nonce: u64, password: Zeroizing<String>) -> Command {
+        Command::Password {
+            nonce,
+            secret: SecretText(password),
+            blank: self.gate.source() == Source::Blank,
+        }
+    }
+
     /// Hands the password to the helper. A full or closed queue is an error, not a silent 120 s wait.
     fn send_password(&mut self, nonce: u64, password: Zeroizing<String>, cx: &mut Context<Self>) {
-        let sent = self.client.as_ref().is_some_and(|cl| {
-            cl.send(&Command::Password {
-                nonce,
-                secret: SecretText(password),
-            })
-        });
+        let answer = self.password_answer(nonce, password);
+        let sent = self.client.as_ref().is_some_and(|cl| cl.send(&answer));
         if !sent {
             self.vault_failed(
                 tr!("Couldn't hand the password to the RDP engine.").into(),
@@ -2905,52 +3070,7 @@ impl RdpView {
                     kind,
                     phase,
                     message,
-                }) => {
-                    let card = myxterm_rdp::failure_card(
-                        kind,
-                        phase,
-                        &message,
-                        myxterm_rdp::CardContext {
-                            policy: self.policy,
-                            legacy_graphics: self.legacy_graphics,
-                        },
-                    );
-                    let mut text = card.details;
-                    let mut summary = Some(card.summary);
-                    // A rejected stored secret is never sent again by itself: it is marked rejected (the vault
-                    // refuses to release it until it is updated in Credentials) and the card asks for a password.
-                    if self.gate.rejected()
-                        && self.gate.source() == Source::Credential
-                        && let Some((id, label, _)) = &self.credential
-                    {
-                        crate::ssh_tab::mark_rejected(id);
-                        self.use_credential = false;
-                        self.update_saved = myxterm_vault::remember::update_ticked(self.prod);
-                        let note = tr!(
-                            "The server rejected the saved credential “{label}”: it won't be used again until it is updated. Reconnect and type the new password: the card offers to update the saved one.",
-                            label = label
-                        );
-                        // Guidance stays visible: with the plain line, outside the collapsed details.
-                        match &mut summary {
-                            Some(s) => {
-                                s.push(' ');
-                                s.push_str(&note)
-                            }
-                            None => {
-                                text.push(' ');
-                                text.push_str(&note)
-                            }
-                        }
-                    }
-                    self.details_open = false;
-                    self.ended_system_first = card.system_client_first;
-                    self.ended_legacy_offer = card.offer_legacy_graphics;
-                    self.phase = Phase::Ended {
-                        text,
-                        error: true,
-                        summary,
-                    }
-                }
+                }) => self.failed(kind, phase, &message),
                 Update::Event(Event::Closed { reason }) => {
                     self.phase = Phase::Ended {
                         text: if reason.is_empty() {
@@ -3572,7 +3692,10 @@ impl RdpView {
                         &self.card_focus.use_credential,
                         on,
                         tr!("Use the saved credential “{label}”", label = label),
-                        |this, _| this.use_credential = !this.use_credential,
+                        |this, _| {
+                            this.use_credential = !this.use_credential;
+                            this.disarm();
+                        },
                         cx,
                     ));
                     if on {
@@ -3598,6 +3721,7 @@ impl RdpView {
                                     MouseButton::Left,
                                     cx.listener(|this, _, window, cx| {
                                         this.use_credential = false;
+                                        this.disarm();
                                         let h = this.password.read(cx).focus_handle(cx);
                                         window.focus(&h, cx);
                                         cx.stop_propagation();
@@ -3605,11 +3729,27 @@ impl RdpView {
                                     }),
                                 ),
                         );
-                    } else {
+                    } else if !self.signs_in_blank() {
                         body = body.child(self.password.clone());
                     }
                 }
+                None if self.signs_in_blank() => {}
                 None => body = body.child(self.password.clone()),
+            }
+            if self.offers_blank() {
+                body = body.child(checkbox(
+                    "rdp-blank",
+                    &self.card_focus.blank,
+                    self.blank,
+                    tr!("This account has no password").to_string(),
+                    |this, cx| {
+                        this.blank = !this.blank;
+                        this.disarm();
+                        // What was typed is dropped, not kept behind a field that is no longer shown.
+                        this.password.update(cx, |p, cx| p.clear(cx));
+                    },
+                    cx,
+                ));
             }
             if let Some((_, label, _)) = &refused {
                 body = body.child(checkbox(
@@ -3664,6 +3804,12 @@ impl RdpView {
                 tr!("It is not stored.")
             };
             let how = match self.policy {
+                NlaPolicy::Require if self.signs_in_blank() => tr!(
+                    "MyXterm signs in with a blank password, inside Network Level Authentication, after the certificate is verified."
+                ),
+                NlaPolicy::Prefer if self.signs_in_blank() => tr!(
+                    "MyXterm signs in with a blank password, inside Network Level Authentication, after the certificate is verified; a server without NLA shows its own sign-in screen."
+                ),
                 NlaPolicy::Require => {
                     tr!(
                         "The password goes only to this computer, inside Network Level Authentication, after its certificate is verified."
@@ -3681,14 +3827,27 @@ impl RdpView {
                     color::TEXT_SECONDARY,
                 ));
             }
-            body = body.child(Self::note(format!("{how} {stored}"), color::TEXT_TERTIARY));
+            let how = if self.signs_in_blank() {
+                how.to_string()
+            } else {
+                format!("{how} {stored}")
+            };
+            body = body.child(Self::note(how, color::TEXT_TERTIARY));
             if self.prod {
                 body = body.child(Self::note(
-                    tr!(
-                        safety,
-                        "PROD: the password is sent to the production host {address}.",
-                        address = self.address()
-                    ),
+                    if self.signs_in_blank() {
+                        tr!(
+                            safety,
+                            "PROD: MyXterm signs in to the production host {address} with a blank password.",
+                            address = self.address()
+                        )
+                    } else {
+                        tr!(
+                            safety,
+                            "PROD: the password is sent to the production host {address}.",
+                            address = self.address()
+                        )
+                    },
                     color::PROD_TEXT,
                 ));
             }
@@ -3857,7 +4016,11 @@ impl RdpView {
         downgrade: bool,
         cx: &mut Context<Self>,
     ) -> gpui::Div {
-        let has_secret = source == Source::Credential || !self.password.read(cx).is_empty();
+        let has_secret = match source {
+            Source::Credential => true,
+            Source::Typed => !self.password.read(cx).is_empty(),
+            Source::Blank => false,
+        };
         let mut body = div().flex().flex_col().gap_2();
         if downgrade {
             body = body
@@ -3886,13 +4049,15 @@ impl RdpView {
                     ),
                     color::TEXT_SECONDARY,
                 ))
-                .child(Self::note(
-                    tr!(
-                        safety,
-                        "Without NLA the password is protected only by that certificate: whoever holds it receives the password. MyXterm asks once for this host and port."
-                    ),
-                    color::WARN,
-                ));
+                .when(has_secret, |d| {
+                    d.child(Self::note(
+                        tr!(
+                            safety,
+                            "Without NLA the password is protected only by that certificate: whoever holds it receives the password. MyXterm asks once for this host and port."
+                        ),
+                        color::WARN,
+                    ))
+                });
         }
         if self.prod {
             body = body.child(Self::note(
@@ -4740,7 +4905,8 @@ mod tests {
         let src = include_str!("rdp_view.rs");
         let req = &src[src.find("fn password_requested(").unwrap()..];
         let req = &req[..req.find("\n    }\n").unwrap()];
-        assert!(req.contains("self.back_to_card(Some(nla_needs_credentials().into()), cx)"));
+        assert!(req.contains("_ => nla_needs_credentials(),"));
+        assert!(req.contains("return self.back_to_card(Some(why.into()), cx);"));
         assert!(!req.contains("vault_failed"));
         let back = &src[src.find("fn back_to_card(").unwrap()..];
         let back = &back[..back.find("\n    }\n").unwrap()];
@@ -4763,17 +4929,22 @@ mod tests {
     /// it; with the saved credential ticked there is no password field, and a tunnelled session has no Connect.
     #[test]
     fn tab_walks_the_sign_in_card_in_screen_order() {
-        use CardStop::{Connect, Password, Remember, SystemClient, UseCredential, User};
+        use CardStop::{Blank, Connect, Password, Remember, SystemClient, UseCredential, User};
         let plain = CardShape {
             credential: false,
             password: true,
+            blank: true,
             remember: true,
             connect: true,
         };
         let stops = card_stops(plain);
-        assert_eq!(stops, [User, Password, Remember, Connect, SystemClient]);
+        assert_eq!(
+            stops,
+            [User, Password, Blank, Remember, Connect, SystemClient]
+        );
         assert_eq!(card_tab(&stops, Some(User), false), Some(Password));
-        assert_eq!(card_tab(&stops, Some(Password), false), Some(Remember));
+        assert_eq!(card_tab(&stops, Some(Password), false), Some(Blank));
+        assert_eq!(card_tab(&stops, Some(Blank), false), Some(Remember));
         assert_eq!(card_tab(&stops, Some(Remember), false), Some(Connect));
         assert_eq!(card_tab(&stops, Some(Connect), false), Some(SystemClient));
         assert_eq!(card_tab(&stops, Some(SystemClient), false), Some(User));
@@ -4785,6 +4956,7 @@ mod tests {
         let saved = card_stops(CardShape {
             credential: true,
             password: false,
+            blank: false,
             remember: false,
             connect: true,
         });
@@ -4792,6 +4964,7 @@ mod tests {
         let typed = card_stops(CardShape {
             credential: true,
             password: true,
+            blank: true,
             remember: true,
             connect: true,
         });
@@ -4801,6 +4974,7 @@ mod tests {
                 User,
                 UseCredential,
                 Password,
+                Blank,
                 Remember,
                 Connect,
                 SystemClient
@@ -4809,6 +4983,7 @@ mod tests {
         let tunnelled = card_stops(CardShape {
             credential: false,
             password: true,
+            blank: false,
             remember: false,
             connect: false,
         });
@@ -5121,7 +5296,13 @@ mod tests {
         )
         .unwrap();
         assert_eq!(label, "RDP win-lab");
+        // An account that had no password got one: the old tick goes with it (issue #471).
+        let mut e = sessions.get(&session).cloned().unwrap();
+        e.desktop.blank_password = true;
+        sessions.update(e).unwrap();
         assign_credential(&mut sessions, &session, &id).unwrap();
+        let e = sessions.get(&session).unwrap();
+        assert!(!e.desktop.blank_password && e.credential.is_some());
 
         let text = std::fs::read_to_string(dir.join("sessions.toml")).unwrap();
         assert!(!text.contains(password), "{text}");
@@ -5174,7 +5355,7 @@ mod tests {
             }),
             Update::Exited(None),
         ];
-        for source in [Source::Typed, Source::Credential] {
+        for source in [Source::Typed, Source::Credential, Source::Blank] {
             let mut gate = PasswordGate::new(source);
             for u in &before {
                 assert_eq!(gate.on(u), None, "{u:?}");
@@ -5379,7 +5560,7 @@ mod card_ui_tests {
     /// button arrives as the workspace's FocusNextControl, as in the window.
     #[gpui::test]
     fn tab_and_shift_tab_cycle_the_sign_in_card(cx: &mut TestAppContext) {
-        use CardStop::{Connect, Password, Remember, SystemClient, User};
+        use CardStop::{Blank, Connect, Password, Remember, SystemClient, User};
         let (rdp, cx) = card(cx, None);
         assert_eq!(
             focused(&rdp, cx),
@@ -5387,11 +5568,19 @@ mod card_ui_tests {
             "the card starts on the user name"
         );
         press(cx, "a d m i n");
-        for want in [Password, Remember, Connect, SystemClient, User, Password] {
+        for want in [
+            Password,
+            Blank,
+            Remember,
+            Connect,
+            SystemClient,
+            User,
+            Password,
+        ] {
             press(cx, "tab");
             assert_eq!(focused(&rdp, cx), Some(want), "Tab");
         }
-        for want in [User, SystemClient, Connect, Remember, Password] {
+        for want in [User, SystemClient, Connect, Remember, Blank, Password] {
             press(cx, "shift-tab");
             assert_eq!(focused(&rdp, cx), Some(want), "Shift+Tab");
         }
@@ -5401,6 +5590,140 @@ mod card_ui_tests {
             "admin"
         );
         assert!(cx.update(|_, cx| rdp.read(cx).password.read(cx).is_empty()));
+    }
+
+    /// Issue #471: ticking "This account has no password" with the keyboard drops what was typed, takes the password
+    /// field and Remember away and is what an empty password needs; an empty field alone goes back to the card.
+    #[gpui::test]
+    fn only_the_tick_signs_in_with_a_blank_password(cx: &mut TestAppContext) {
+        let (rdp, cx) = card(cx, Some("lab"));
+        press(cx, "x");
+        assert!(!cx.update(|_, cx| rdp.read(cx).password.read(cx).is_empty()));
+        assert!(!cx.update(|_, cx| rdp.read(cx).signs_in_blank()));
+        press(cx, "tab");
+        assert_eq!(focused(&rdp, cx), Some(CardStop::Blank));
+        press(cx, "space");
+        let keystroke = gpui::Keystroke::parse("space").expect("key");
+        cx.simulate_event(KeyUpEvent { keystroke });
+        cx.update(|_, cx| {
+            let v = rdp.read(cx);
+            assert!(v.signs_in_blank() && !v.can_remember());
+            assert!(v.password.read(cx).is_empty(), "dropped");
+            assert!(!v.card_shape().password);
+        });
+        // NLA with nothing typed: back to the card. With the tick it goes to the engine (none runs here, so the
+        // attempt ends saying it couldn't be handed over).
+        for (source, card) in [(Source::Typed, true), (Source::Blank, false)] {
+            rdp.update(cx, |v, cx| {
+                v.connect_user = "lab".into();
+                v.phase = Phase::Connecting(Stage::Tls);
+                v.password_requested(source, 7, true, cx);
+                assert_eq!(matches!(v.phase, Phase::Card), card, "{source:?}");
+            });
+        }
+        // Without a user name nothing is sent either, and only the name is asked for.
+        rdp.update(cx, |v, cx| {
+            v.connect_user = String::new();
+            v.password_requested(Source::Blank, 7, true, cx);
+            assert!(matches!(v.phase, Phase::Card));
+            assert_eq!(v.card_error.as_deref(), Some(nla_needs_user()));
+        });
+        // The engine is told that the empty password was meant; it refuses one that wasn't.
+        rdp.update(cx, |v, _| {
+            for (blank, source) in [(true, Source::Blank), (false, Source::Typed)] {
+                v.blank = blank;
+                assert_eq!(v.source(), source);
+                v.gate = PasswordGate::new(v.source());
+                let Command::Password { blank: said, .. } =
+                    v.password_answer(7, Zeroizing::new(String::new()))
+                else {
+                    panic!("a password answer");
+                };
+                assert_eq!(said, blank);
+            }
+        });
+    }
+
+    /// Issue #471: what a refused blank sign-in says depends on the refusal, and only a refusal inside NLA is about it.
+    #[gpui::test]
+    fn a_refused_blank_password_is_explained(cx: &mut TestAppContext) {
+        use myxterm_rdp::{FailKind, FailPhase};
+        let (rdp, cx) = card(cx, Some("lab"));
+        let mut fail = |phase: FailPhase, message: &str| {
+            rdp.update(cx, |v, _| {
+                v.blank = true;
+                v.gate = PasswordGate::new(Source::Blank);
+                let ev = Update::Event(Event::Failed {
+                    kind: FailKind::Authentication,
+                    phase,
+                    message: message.into(),
+                });
+                assert!(v.gate.on(&ev).is_none());
+                v.failed(FailKind::Authentication, phase, message);
+                let Phase::Ended { summary, .. } = &v.phase else {
+                    panic!("ended");
+                };
+                (
+                    summary.clone().unwrap_or_default(),
+                    v.blank,
+                    v.gate.rejected(),
+                )
+            })
+        };
+        let (said, still, _) = fail(FailPhase::CredSsp, "STATUS_LOGON_FAILURE [0xc000006d]");
+        assert_eq!(said, blank_wrong());
+        assert!(!still, "the next attempt asks for the password");
+        let (said, still, _) = fail(
+            FailPhase::CredSsp,
+            "STATUS_ACCOUNT_RESTRICTION [0xc000006e]",
+        );
+        assert!(said.ends_with(blank_refused()) && still, "{said}");
+        let (said, still, _) = fail(FailPhase::Capabilities, "access denied");
+        assert!(!said.contains(blank_refused()) && still, "{said}");
+        // A refused handover says nothing about the password that signed in (BUG-221).
+        let (said, still, rejected) = fail(FailPhase::Redirection, "access denied");
+        assert!(
+            !said.contains(blank_refused()) && still && !rejected,
+            "{said}"
+        );
+    }
+
+    /// Issue #471: on PROD the second press confirms what the first one showed. Changing how to sign in starts over.
+    #[gpui::test]
+    fn changing_the_sign_in_disarms_a_prod_connect(cx: &mut TestAppContext) {
+        let (rdp, cx) = card(cx, Some("lab"));
+        rdp.update(cx, |v, _| {
+            v.armed = Some(std::time::Instant::now());
+            v.card_error = Some("press again".into());
+        });
+        press(cx, "tab");
+        assert_eq!(focused(&rdp, cx), Some(CardStop::Blank));
+        press(cx, "space");
+        let keystroke = gpui::Keystroke::parse("space").expect("key");
+        cx.simulate_event(KeyUpEvent { keystroke });
+        cx.update(|_, cx| {
+            let v = rdp.read(cx);
+            assert!(v.signs_in_blank());
+            assert_eq!((v.armed, v.card_error.as_deref()), (None, None));
+        });
+    }
+
+    /// Issue #471: the tick comes from your own saved session only, and never beside a saved credential.
+    #[gpui::test]
+    fn the_tick_is_taken_from_a_saved_session_without_a_credential(cx: &mut TestAppContext) {
+        let (_, cx) = card(cx, None);
+        for (saved, credential, ticked) in [
+            (true, None, true),
+            (false, None, false),
+            (true, Some("gone"), false),
+        ] {
+            let mut e = myxterm_sessions::entry("desk", "192.0.2.10", Some("lab"), None);
+            e.kind = myxterm_sessions::Kind::Rdp;
+            e.desktop.blank_password = true;
+            e.credential = credential.map(Into::into);
+            let v = cx.update(|window, cx| cx.new(|cx| RdpView::new(&e, saved, window, cx)));
+            assert_eq!(cx.update(|_, cx| v.read(cx).blank), ticked);
+        }
     }
 
     /// The platform's Tab (macOS reports a key character, a tab) from the user name field reaches the password field,
@@ -5789,6 +6112,14 @@ mod pane_ui_tests {
         sent(&rdp, cx);
         cx.update(|_, cx| rdp.update(cx, |v, cx| v.reconnect(cx)));
         assert!(sent(&rdp, cx).is_empty());
+    }
+
+    /// Issue #354: the session's own answer wins over the app setting.
+    #[test]
+    fn a_session_decides_its_own_sharpness() {
+        assert_eq!(super::sharp_for(Some(true)), RdpSharp::Always);
+        assert_eq!(super::sharp_for(Some(false)), RdpSharp::Never);
+        assert_eq!(super::sharp_for(None), super::sharp());
     }
 
     /// Issue #288: a session with keep-alive nudges an idle desktop once per wake, and leaves it alone right after

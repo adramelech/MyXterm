@@ -1230,8 +1230,7 @@ impl KeysView {
                 format!("{} {}", k.openssh_public(), k.comment)
             }
         });
-        div()
-            .id(("key", i))
+        crate::reveal::row(div().id(("key", i)))
             .px_3()
             .py_2()
             .flex()
@@ -1498,8 +1497,7 @@ impl KeysView {
                 let reason = l.removable.err().unwrap_or("");
                 let title = CardTitle::Line(l.line);
                 Some(
-                    div()
-                        .id(("kh", r))
+                    crate::reveal::row(div().id(("kh", r)))
                         .h(px(ROW_H))
                         .w_full()
                         .px_3()
@@ -1675,7 +1673,7 @@ impl KeysView {
                 } else {
                     let rows = self.shown.len();
                     s.child(
-                        Self::panel().h(px(LIST_H.min(rows as f32 * ROW_H + 2.0))).child(
+                        crate::reveal::region(Self::panel(), &self.kh_scroll.0.borrow().base_handle).h(px(LIST_H.min(rows as f32 * ROW_H + 2.0))).child(
                             uniform_list(
                                 "known-hosts",
                                 rows,

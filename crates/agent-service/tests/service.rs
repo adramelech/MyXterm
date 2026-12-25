@@ -4,6 +4,9 @@
 #[path = "../../ssh/tests/support/mod.rs"]
 mod support;
 
+#[path = "common/script_file.rs"]
+mod script_file;
+
 use myxterm_agent_policy::EnvClass;
 use myxterm_agent_policy::audit::{AuditLog, AuditWriter, Retention, TestHooks, Verdict, verify};
 use myxterm_agent_policy::grants::{
@@ -146,7 +149,10 @@ struct Rig {
 }
 
 fn rig_with(class: EnvClass, pinned_key: Option<String>, exact: bool) -> Rig {
-    let server = server();
+    rig_on(server(), class, pinned_key, exact)
+}
+
+fn rig_on(server: TestServer, class: EnvClass, pinned_key: Option<String>, exact: bool) -> Rig {
     let dir = tempfile::tempdir().unwrap();
     let audit_dir = dir.path().join("agents");
     let key = pinned_key.unwrap_or_else(|| server.host_key.to_openssh());
@@ -210,6 +216,7 @@ fn run(command: &str, wait_s: u32) -> ToolCall {
         max_output_bytes: 32 * 1024,
         wait_s,
         reason: Some("check uptime".into()),
+        expected: None,
     }
 }
 
@@ -503,6 +510,7 @@ fn run_on(profile: &str, command: &str) -> ToolCall {
         max_output_bytes: 32 * 1024,
         wait_s: 0,
         reason: None,
+        expected: None,
     }
 }
 

@@ -75,7 +75,7 @@ fn is_prod(e: &Entry) -> bool {
 pub struct Folder {
     pub path: Vec<String>,
     pub parent: Option<u32>,
-    /// Child folders, natural order.
+    /// Child folders: arranged ones in their order, then by name.
     pub folders: Vec<u32>,
     /// Sessions directly inside (indices into the store's entries): arranged ones in their order, then by name.
     pub sessions: Vec<u32>,
@@ -87,6 +87,9 @@ pub struct Folder {
     pub subfolders: u32,
     /// The folder's own icon (issue #343), if it has one this build draws.
     pub icon: Option<myxterm_sessions::icon::FolderIcon>,
+    /// Its place among its sibling folders, when arranged by hand, and the heading above it (issue #448).
+    pub order: Option<u32>,
+    pub heading: Option<String>,
 }
 
 impl Folder {
@@ -204,14 +207,43 @@ impl Index {
         ix
     }
 
-    /// Puts each folder's icon on its node (issue #343): `(path, look)` from the store. A look for a folder the index
-    /// doesn't have is ignored.
-    pub fn set_folder_icons(&mut self, looks: &[(Vec<String>, myxterm_sessions::look::Look)]) {
+    /// Puts each folder's icon, place and heading on its node (issues #343, #448): `(path, look)` from the store. A
+    /// look for a folder the index doesn't have is ignored.
+    pub fn set_folder_looks(&mut self, looks: &[(Vec<String>, myxterm_sessions::look::Look)]) {
+        let mut arranged = false;
         for (path, look) in looks {
             if let Some(&i) = self.by_path.get(path) {
-                self.folders[i as usize].icon = look.folder_icon();
+                let f = &mut self.folders[i as usize];
+                f.icon = look.folder_icon();
+                f.order = look.order();
+                f.heading = look.heading().map(str::to_string);
+                arranged |= f.order.is_some();
             }
         }
+        if !arranged {
+            return;
+        }
+        // Stable, and the lists are in name order already: folders without a place keep it, after the arranged ones.
+        let place: Vec<u32> = self
+            .folders
+            .iter()
+            .map(|f| f.order.unwrap_or(u32::MAX))
+            .collect();
+        let sort = |list: &mut Vec<u32>| list.sort_by_key(|i| place[*i as usize]);
+        sort(&mut self.root_folders);
+        self.folders.iter_mut().for_each(|f| sort(&mut f.folders));
+    }
+
+    /// The names of the folders directly in `path` (empty = the top level), in the order shown.
+    pub fn folder_names_in(&self, path: &[String]) -> Vec<String> {
+        let list = match self.folder(path) {
+            Some(f) => &f.folders,
+            None if path.is_empty() => &self.root_folders,
+            None => return Vec::new(),
+        };
+        list.iter()
+            .map(|i| self.folders[*i as usize].name().to_string())
+            .collect()
     }
 
     /// The folder node for `path`, created (with its ancestors) when missing.
@@ -230,6 +262,8 @@ impl Index {
             prod: 0,
             subfolders: 0,
             icon: None,
+            order: None,
+            heading: None,
         });
         match parent {
             Some(p) => self.folders[p as usize].folders.push(i),
@@ -304,6 +338,11 @@ pub enum Row {
     NewFolder {
         depth: u16,
     },
+    /// The heading above a folder (issue #448), or its edit field.
+    Heading {
+        folder: u32,
+        depth: u16,
+    },
 }
 
 /// What a row is, by identity (survives rebuilds; the cursor and the selection hold these).
@@ -327,6 +366,8 @@ pub struct ViewOpts<'a> {
     pub local: bool,
     /// Where an inline "new folder" row goes (the parent path; empty = top level).
     pub new_folder_in: Option<&'a [String]>,
+    /// The folder whose heading is being typed: its row is there before it has any text.
+    pub heading_of: Option<&'a [String]>,
     /// The `~/.ssh/config` group is shown (issue #342: some people want only their saved sessions here).
     pub ssh_config: bool,
 }
@@ -425,6 +466,12 @@ pub fn rows(ix: &Index, o: &ViewOpts<'_>) -> Vec<Row> {
                     let node = &ix.folders[f as usize];
                     let editing_here = o.new_folder_in == Some(node.path.as_slice());
                     let expanded = filtering || editing_here || !o.collapsed.contains(&node.path);
+                    // A filter shows matches only: no headings between them.
+                    if !filtering
+                        && (node.heading.is_some() || o.heading_of == Some(node.path.as_slice()))
+                    {
+                        out.push(Row::Heading { folder: f, depth });
+                    }
                     out.push(Row::Folder {
                         folder: f,
                         depth,
@@ -478,7 +525,7 @@ pub fn key_of(row: &Row, ix: &Index, entries: &[Entry], imported: &[Entry]) -> O
         Row::Favorite { entry } => Key::Favorite(entries.get(entry as usize)?.id.clone()),
         Row::LocalSaved { entry } => Key::LocalSaved(entries.get(entry as usize)?.id.clone()),
         Row::SshConfig { entry } => Key::SshConfig(imported.get(entry as usize)?.id.clone()),
-        Row::Group(..) | Row::NewFolder { .. } => return None,
+        Row::Group(..) | Row::NewFolder { .. } | Row::Heading { .. } => return None,
     })
 }
 
@@ -518,14 +565,83 @@ pub const LOCAL_DROP_HINT: &str = "Local isn't a folder: saved local shells are 
 
 /// Whether the row can hold the keyboard cursor (headers and the edit row can't).
 pub fn selectable(row: &Row) -> bool {
-    !matches!(row, Row::Group(..) | Row::NewFolder { .. })
+    !matches!(
+        row,
+        Row::Group(..) | Row::NewFolder { .. } | Row::Heading { .. }
+    )
 }
 
 /// The depth of a row inside the Saved tree (`None` outside it).
 pub fn tree_depth(row: &Row) -> Option<u16> {
     match row {
-        Row::Folder { depth, .. } | Row::Session { depth, .. } => Some(*depth),
+        Row::Folder { depth, .. } | Row::Session { depth, .. } | Row::Heading { depth, .. } => {
+            Some(*depth)
+        }
         _ => None,
+    }
+}
+
+/// The folders whose visible part ends with row `i`, so that a folder dropped below that row can go after them: the
+/// row's own folder and the open folders it is the last row of, innermost first, with their depth (issue #448).
+pub fn folders_ending_at(rows: &[Row], i: usize) -> Vec<(u32, u16)> {
+    let next = rows.get(i + 1).and_then(tree_depth);
+    let mut out = Vec::new();
+    let mut at = rows.get(i).and_then(|r| match r {
+        Row::Folder { .. } => Some(i),
+        Row::Session { .. } => parent_row(rows, i),
+        _ => None,
+    });
+    while let Some(j) = at {
+        if let Row::Folder { folder, depth, .. } = rows[j] {
+            if next.is_some_and(|n| n > depth) {
+                break;
+            }
+            out.push((folder, depth));
+        }
+        at = parent_row(rows, j);
+    }
+    out
+}
+
+/// The longest names of a list by an estimate of their width, so that only those few are shaped (10,000 rows).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Longest<T> {
+    /// (estimated px: the name and what surrounds it in the row, the row)
+    pub top: Vec<(f32, T)>,
+}
+
+/// How many names [`Longest`] keeps.
+const LONGEST: usize = 32;
+
+/// A name's width in px, estimated high enough that a name which doesn't fit is never taken for one that does:
+/// 13 px letters are 7 to 8 px, capitals up to 9 (network gear is often in capitals), W and M up to 13.
+pub fn name_px(name: &str) -> f32 {
+    use unicode_width::UnicodeWidthChar;
+    name.chars()
+        .map(|c| match c {
+            'W' | 'M' | 'm' | 'w' | '@' | '%' => 13.0,
+            'A'..='Z' => 9.5,
+            ' '..='~' => 8.0,
+            _ => 9.5 * c.width().unwrap_or(0) as f32,
+        })
+        .sum()
+}
+
+impl<T> Longest<T> {
+    pub fn new() -> Longest<T> {
+        Longest {
+            top: Vec::with_capacity(LONGEST),
+        }
+    }
+
+    pub fn push(&mut self, px: f32, row: T) {
+        if self.top.len() < LONGEST {
+            self.top.push((px, row));
+        } else if let Some(least) = self.top.iter_mut().min_by(|a, b| a.0.total_cmp(&b.0))
+            && least.0 < px
+        {
+            *least = (px, row);
+        }
     }
 }
 
@@ -734,6 +850,7 @@ mod tests {
                 collapsed,
                 local: false,
                 new_folder_in: None,
+                heading_of: None,
                 ssh_config: true,
             },
         )
@@ -856,6 +973,7 @@ mod tests {
                 collapsed: &collapsed,
                 local: false,
                 new_folder_in: Some(&dc),
+                heading_of: None,
                 ssh_config: true,
             },
         );
@@ -918,6 +1036,7 @@ mod tests {
                     collapsed: &none,
                     local: true,
                     new_folder_in: None,
+                    heading_of: None,
                     ssh_config: true,
                 },
             );
@@ -928,6 +1047,7 @@ mod tests {
                     collapsed: &none,
                     local: true,
                     new_folder_in: None,
+                    heading_of: None,
                     ssh_config: false,
                 },
             );
@@ -1027,7 +1147,107 @@ mod tests {
             subfolders: _,
             // The folder's own icon (issue #343), not a roll-up of what is inside.
             icon: _,
+            // How it is arranged (issue #448), its own too.
+            order: _,
+            heading: _,
         } = dc;
+    }
+
+    /// Issue #448: arranged folders first in their order, the rest by name; a heading has a row above its folder,
+    /// except while filtering, and never takes the cursor.
+    #[test]
+    fn a_row_ends_every_open_folder_it_is_the_last_of() {
+        let entries = [e("s", &["a", "b", "c"]), e("t", &["a", "z"])];
+        let folders: Vec<Vec<String>> = [&["a"][..], &["a", "b"], &["a", "b", "c"], &["a", "z"]]
+            .iter()
+            .map(|f| path(f))
+            .collect();
+        let ix = Index::build(&entries, &folders, &[]);
+        let r = view(&ix, "", &HashSet::new());
+        let depths = |entry: u32| -> Vec<u16> {
+            let i = r
+                .iter()
+                .position(|x| matches!(x, Row::Session { entry: n, .. } if *n == entry))
+                .expect("row");
+            let f = folders_ending_at(&r, i).into_iter();
+            f.map(|(_, d)| d).collect()
+        };
+        assert_eq!(depths(0), [2, 1], "a goes on with z");
+        assert_eq!(depths(1), [1, 0]);
+    }
+
+    #[test]
+    fn the_longest_names_are_kept_and_capitals_count_for_more() {
+        assert!(name_px("CORE-SWITCH") > name_px("core-switch"));
+        assert!(name_px("\u{4e2d}\u{6587}") >= 32.0);
+        let mut l = Longest::new();
+        for n in 0..1000u32 {
+            l.push((n % 700) as f32, n);
+        }
+        assert_eq!(l.top.len(), LONGEST);
+        assert!(l.top.iter().any(|(_, n)| *n == 699));
+        assert!(l.top.iter().all(|(px, _)| *px >= 668.0));
+    }
+
+    #[test]
+    fn folders_follow_their_places_and_headings() {
+        use myxterm_sessions::look::Look;
+        let entries = [
+            e("a1", &["a"]),
+            e("b1", &["b"]),
+            e("c1", &["c"]),
+            e("d1", &["d"]),
+        ];
+        let folders: Vec<Vec<String>> = ["a", "b", "c", "d"].iter().map(|f| path(&[f])).collect();
+        let mut ix = Index::build(&entries, &folders, &[]);
+        let look = |order: Option<u32>, heading: Option<&str>| {
+            let mut l = Look::default();
+            l.set_order(order);
+            l.set_heading(heading.map(str::to_string));
+            l
+        };
+        ix.set_folder_looks(&[
+            (path(&["c"]), look(Some(1), None)),
+            (path(&["d"]), look(Some(0), Some("Office"))),
+        ]);
+        assert_eq!(ix.folder_names_in(&[]), ["d", "c", "a", "b"]);
+        let r = view(&ix, "", &HashSet::new());
+        let at = r
+            .iter()
+            .position(|x| matches!(x, Row::Heading { .. }))
+            .expect("a heading");
+        assert!(!selectable(&r[at]));
+        assert!(
+            matches!(r[at + 1], Row::Folder { folder, .. } if ix.folders[folder as usize].name() == "d")
+        );
+        let filtered = view(&ix, "d1", &HashSet::new());
+        assert!(!filtered.iter().any(|x| matches!(x, Row::Heading { .. })));
+        // What a folder dropped below a row can go after.
+        let row_of = |want: &str| {
+            r.iter()
+                .position(|x| match x {
+                    Row::Folder { folder, .. } => ix.folders[*folder as usize].name() == want,
+                    Row::Session { entry, .. } => entries[*entry as usize].name == want,
+                    _ => false,
+                })
+                .expect("row")
+        };
+        let ends = |i: usize| -> Vec<&str> {
+            let f = folders_ending_at(&r, i).into_iter();
+            f.map(|(f, _)| ix.folders[f as usize].name()).collect()
+        };
+        assert_eq!(ends(row_of("d")), Vec::<&str>::new(), "open: d1 is in it");
+        assert_eq!(ends(row_of("d1")), ["d"]);
+        assert_eq!(ends(row_of("b1")), ["b"], "the last row of all");
+        // A heading between a session and its folder's row doesn't hide the way up.
+        let c1 = r
+            .iter()
+            .position(|x| matches!(x, Row::Session { entry: 2, .. }))
+            .expect("c1");
+        assert!(matches!(
+            r[parent_row(&r, c1).expect("parent")],
+            Row::Folder { .. }
+        ));
     }
 
     fn local(name: &str, folder: &[&str]) -> Entry {
@@ -1045,6 +1265,7 @@ mod tests {
                 collapsed: &HashSet::new(),
                 local: default_shell,
                 new_folder_in: None,
+                heading_of: None,
                 ssh_config: true,
             },
         )

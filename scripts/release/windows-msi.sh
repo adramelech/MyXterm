@@ -8,7 +8,7 @@
 #
 # The administrator shell (TERM-112, ADR-0015) is required: only the .msi carries it (never the zip or the .msix).
 #
-# <repo dir> provides LICENSE, NOTICE, THIRD_PARTY_LICENSES.md and packaging/windows/ (myxterm.wxs, the icon).
+# <repo dir> provides LICENSE, NOTICE, THIRD_PARTY_LICENSES.md and packaging/windows/ (myxterm.wxs, the icon, the pictures).
 # light runs the ICE validation suites itself; ICE61 (same-version upgrades, on purpose) is the only one suppressed,
 # and every other ICE warning fails the build (-wx). Runs in Git Bash.
 set -euo pipefail
@@ -27,6 +27,6 @@ echo "MSI $ver from $bin (RDP helper: $rdp, VNC helper: $vnc)"
 obj=$(mktemp -d "$(cygpath -u "${RUNNER_TEMP:-/tmp}")/wix.XXXXXX")
 "$wixbin/candle.exe" -nologo -wx -arch x64 -dVersion="$ver" -dRdpEngine="$rdp" -dVncEngine="$vnc" -dBinDir="$(cygpath -w "$bin")" \
   -dRepoDir="$(cygpath -w "$repo")" -out "$(cygpath -w "$obj/myxterm.wixobj")" "$(cygpath -w "$repo/packaging/windows/myxterm.wxs")"
-"$wixbin/light.exe" -nologo -wx -sice:ICE61 -spdb -out "$(cygpath -w "$out")" "$(cygpath -w "$obj/myxterm.wixobj")"
+"$wixbin/light.exe" -nologo -wx -ext WixUIExtension -ext WixUtilExtension -sice:ICE61 -spdb -out "$(cygpath -w "$out")" "$(cygpath -w "$obj/myxterm.wixobj")"
 rm -rf "$obj"
 ls -l "$out"

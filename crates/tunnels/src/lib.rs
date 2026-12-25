@@ -189,6 +189,16 @@ impl Via {
                 format!("session `{}` isn't an SSH session", e.name),
             ));
         }
+        // Issue #465: a tunnel connects with nobody there to answer.
+        if e.ssh.ask_sign_in {
+            return Err(err(
+                Field::Via,
+                format!(
+                    "session `{}` asks who signs in on every connect, so a tunnel can't use it",
+                    e.name
+                ),
+            ));
+        }
         Ok(Some(e))
     }
 
@@ -870,6 +880,12 @@ mod tests {
         assert!(c.is_prod());
         assert_eq!(c.ssh.parts().expect("valid").1, "2001:db8::7");
         assert!(Via::Session("gone".into()).resolve(&[e.clone()]).is_err());
+        // Nobody is there to say who signs in (issue #465): both runners refuse.
+        let mut asks = e.clone();
+        asks.ssh.ask_sign_in = true;
+        let asks = [asks];
+        assert!(Via::Session("s-1".into()).session(&asks).is_err());
+        assert!(Via::Session("s-1".into()).resolve(&asks).is_err());
         // A carrier with a proxy is refused, never reached directly (SSH_PROXIES_R1 B4).
         let mut p = e.clone();
         p.ssh.proxy_command = vec!["nc".into(), "%h".into(), "%p".into()];

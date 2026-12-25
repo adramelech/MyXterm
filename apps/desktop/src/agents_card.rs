@@ -32,13 +32,16 @@ pub(crate) enum Hidden {
 pub(crate) const MIN_COMMAND_W: f32 = 200.0;
 
 /// Where the card was drawn, in window coordinates: the whole card (nothing may cover any of it, review S1) and its
-/// three decisive parts (each must lie inside the pane).
+/// decisive parts (each must lie inside the pane).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct Layout {
     pub pane: Bounds<Pixels>,
     pub card: Bounds<Pixels>,
     pub identity: Bounds<Pixels>,
     pub command: Bounds<Pixels>,
+    /// The file block, on a card that has one: an approval given while "changed since" is off screen is what the
+    /// block is there to prevent (MCP_SCRIPT_FILES 8).
+    pub file: Option<Bounds<Pixels>>,
     pub buttons: Bounds<Pixels>,
 }
 
@@ -74,7 +77,9 @@ pub(crate) fn presence(
     }
     let l = layout.ok_or(Hidden::NotLaidOut)?;
     let parts = [l.identity, l.command, l.buttons];
-    if !parts.iter().all(|p| inside(&l.pane, p)) || l.command.size.width < px(MIN_COMMAND_W) {
+    if !parts.iter().chain(&l.file).all(|p| inside(&l.pane, p))
+        || l.command.size.width < px(MIN_COMMAND_W)
+    {
         return Err(Hidden::TooSmall);
     }
     if covers.iter().any(|c| overlaps(c, &l.card)) {
@@ -209,6 +214,9 @@ pub(crate) enum KeyAct {
     Approve,
     /// ⌘/Ctrl+Backspace: the keyboard path to Reject (3c recheck).
     Reject,
+    /// ⌘/Ctrl+I: check the command's file, or show it once it was checked. Shares no key with Approve, so no slip of a
+    /// finger turns looking into approving (code review R2 S1).
+    File,
     Nothing,
 }
 
@@ -221,6 +229,7 @@ pub(crate) fn key_act(key: &str, platform: bool, control: bool, shift: bool, alt
     };
     match key {
         "enter" if chord && !shift && !alt => KeyAct::Approve,
+        "i" if chord && !shift && !alt => KeyAct::File,
         "backspace" if chord && !shift && !alt => KeyAct::Reject,
         _ => KeyAct::Nothing,
     }
@@ -241,6 +250,7 @@ mod tests {
             card: b(208.0, 36.0, 784.0, 600.0),
             identity: b(200.0, 40.0, 800.0, 24.0),
             command: b(212.0, 380.0, 776.0, 160.0),
+            file: Some(b(212.0, 545.0, 776.0, 40.0)),
             buttons: b(212.0, 590.0, 776.0, 32.0),
         }
     }
@@ -262,11 +272,12 @@ mod tests {
 
     #[test]
     fn every_decisive_part_must_lie_inside_the_pane() {
-        for cut in 0..3 {
+        for cut in 0..4 {
             let mut l = layout();
             let part = match cut {
                 0 => &mut l.identity,
                 1 => &mut l.command,
+                2 => l.file.as_mut().unwrap(),
                 _ => &mut l.buttons,
             };
             // One pixel past the pane's bottom edge.
@@ -428,8 +439,14 @@ mod tests {
         assert_eq!(
             key_act("enter", cmd.0, cmd.1, true, false),
             KeyAct::Nothing,
-            "shift"
+            "shift never approves"
         );
+        assert_eq!(key_act("i", cmd.0, cmd.1, false, false), KeyAct::File);
+        for (key, shift, alt) in [("i", true, false), ("i", false, true)] {
+            assert_eq!(key_act(key, cmd.0, cmd.1, shift, alt), KeyAct::Nothing);
+        }
+        assert_eq!(key_act("i", false, false, false, false), KeyAct::Nothing);
+        assert_eq!(key_act("i", ctrl.0, ctrl.1, false, false), KeyAct::Nothing);
         assert_eq!(
             key_act("enter", cmd.0, cmd.1, false, true),
             KeyAct::Nothing,

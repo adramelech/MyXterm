@@ -5812,6 +5812,36 @@ status = "fixed"
 notes = "Confirmed on Windows and Linux with v0.1.5 (a chain of key-only servers whose keys were named only in their sessions). Not changed: the system OpenSSH engine and Run on several hosts, where a jump host uses the agent, the default keys and ~/.ssh/config. This isn't the cause of issue #460 itself (there the built-in engine works). Test: ssh_tab::tests::a_jump_host_uses_the_key_of_its_own_saved_session. Not checked by hand after the fix."
 
 [[bug]]
+id = "BUG-218"
+title = "An encrypted PuTTY key (.ppk) was skipped as an unsupported format"
+source = "Comment on Habr 1119258 (2026-12-23)"
+report_date = "2026-12-23"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: russh answers an encrypted .ppk read without a passphrase with ssh-key's own parse error, not with
+# `KeyIsEncrypted`, the only answer `auth_key_file` asked for a passphrase on.
+# Fix: the file's header says whether it is locked (`keys::locked_ppk`), with a limit on the memory and work it may ask of
+# Argon2. An encrypted PEM key with an unsupported cipher names the cipher.
+notes = "Tests: in_process::encrypted_ppk_keys_ask_for_their_passphrase (formats 2 and 3, Ed25519 and RSA, against the in-process server), keys::tests::ppk_costs_are_bounded_and_pem_ciphers_named. Not tried by hand with a key of one's own."
+
+[[bug]]
+id = "BUG-219"
+title = "An unsaved tab opened through a jump host was saved without the jump host"
+source = "Found while building issue #465 (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: a workspace file and "Reopen closed tab" keep an unsaved destination as user@host:port. `ssh -J gw host`
+# typed into the command box was written without `-J` (and without `-i`), so its Connect went straight to the host.
+# Fix: a destination with a jump host or a key file isn't saved as a bare address (`saved_pane_of`, `saved_tab_of`);
+# saving a workspace says how many were left out, and Reopen closed tab keeps the whole destination in memory.
+notes = "Confirmed by reading the code. Test: who_view::tests::way_kept. A restored last session leaves such a tab out without a word. Not tried by hand."
+
+[[bug]]
 id = "BUG-220"
 title = "Windows: a program that ended before its tab watched it left the tab running for good"
 source = "CI, windows-latest, PR 483 (2026-12-25): a_program_that_exits_at_once_keeps_its_last_lines, run 37 of 40, no exit notice in 20 s"
@@ -5825,3 +5855,73 @@ status = "fixed"
 # is posted.
 # Fix: SettlePty (crates/pty-tap) looks for an exit right after it registered.
 notes = "Test (Windows only): pty-tap windows::tests::an_exit_before_the_loop_starts_is_reported, which also shows the cause on the bare PTY."
+
+[[bug]]
+id = "BUG-221"
+title = "RDP: a refused handover to another server marked the saved password as wrong"
+source = "Fable review of issue #471 (2026-12-25), read from the code"
+report_date = "2026-12-25"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: PasswordGate counted every authentication failure as a refusal of the password that signed in, also one in
+# the redirection phase, where the server's own one-time credentials were refused.
+# Fix: a failure in FailPhase::Redirection doesn't mark the gate rejected.
+notes = "Test: rdp_view::card_ui_tests::a_refused_blank_password_is_explained. Confirmed from the code and by the test, not on a server farm."
+
+[[bug]]
+id = "BUG-222"
+title = "Import: MobaXterm and PuTTY session names in Cyrillic or another non-Latin script came out garbled"
+source = "User report on Pikabu, issue #431 (2026-12-20)"
+report_date = "2026-12-20"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: bytes that aren't UTF-8 were always read as Windows-1252, whatever the computer they came from.
+# Fix: they are read in the system's ANSI code page on Windows, else in the one the letters fit best; the import card
+# shows names and the encoding, and "Another encoding" goes through the rest.
+notes = "Tests: myxterm-sessions code_page and mobaxterm; workspace::import_view::tests::encoding_child. Not tried with the reporter's own file."
+
+[[bug]]
+id = "BUG-223"
+title = "VNC: a TurboVNC server without a certificate was reported as a protocol error"
+source = "Ganesh-TNL, issues #422 and #445 (2026-12-21)"
+report_date = "2026-12-21"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: a server that refuses the VeNCrypt subtype still sends a SecurityResult and its reason; MyXterm stopped at
+# the refusal and called it unreadable (error 4).
+# Fix: the reason is read and shown; the card says the server refused to start TLS and offers "Connect without TLS" under the rules of
+# a server without a certificate (never by itself, never for PROD, Require TLS or a host that used TLS before).
+notes = "Tests: crates/rfb/tests/handshake.rs, crates/vnc policy a_server_that_cannot_start_tls_is_explained, engines/vnc-engine a_refused_subtype_brings_the_servers_reason. Read from TurboVNC's source; not tried against a real TurboVNC server yet."
+
+[[bug]]
+id = "BUG-224"
+title = "Tab stopped in text fields of Settings and of filters, and skipped the fields of Tunnels and Network tools"
+source = "own test while working on BUG-225 (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the app's Tab binding leaves text fields to their page, and Settings, the sidebar's filter and the filter of SSH
+# keys had no handler; the fields themselves were no Tab stops, so window-wide Tab went past them.
+# Fix: fields are Tab stops; a Tab that no form took moves on from the window's root (Workspace::bind_actions).
+notes = "Test: workspace::settings_scroll_ui_tests::tab_never_leaves_the_focus_out_of_sight (Hosts and nine tool pages)."
+
+[[bug]]
+id = "BUG-225"
+title = "Tab moved the keyboard to controls that were scrolled out of sight"
+source = "Fable, OPEN_IN_RUNNING_464_R1 question 2 (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: only the session editor and the sign-in card scrolled to the focused control, each with code of its own.
+# Fix: apps/desktop/src/reveal.rs, once per move of the focus by Tab, Shift+Tab or an arrow key.
+notes = "Tests: reveal::tests::* (what must and must not scroll), tab_never_leaves_the_focus_out_of_sight. Not looked at by hand yet."

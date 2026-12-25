@@ -64,7 +64,7 @@ pub const LEGACY_GRAPHICS_SETTING: &str = "In a tab: legacy bitmap graphics (no 
 
 /// NTSTATUS codes from CredSSP: logon failure, wrong password, no such user all mean "wrong user name or password"
 /// to the user (the server doesn't say which, on purpose).
-fn wrong_credentials(detail: &str) -> bool {
+pub fn wrong_credentials(detail: &str) -> bool {
     let d = detail.to_ascii_lowercase();
     const WRONG_CREDENTIALS: &[&str] = &[
         "status_logon_failure",

@@ -540,6 +540,7 @@ fn connect(cfg: &Cfg, user: &str, size: (u16, u16), pin: [u8; 32], legacy: bool)
     client.send(&Command::Password {
         nonce,
         secret: SecretText(cfg.password.clone()),
+        blank: false,
     });
     let seen = wait_for(&client, &wakes, 60, |u| {
         matches!(

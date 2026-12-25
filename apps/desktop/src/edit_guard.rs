@@ -80,6 +80,13 @@ pub(super) fn guard_text(quit: bool, count: usize) -> (String, String, String, S
     (title, body.to_string(), keep, discard)
 }
 
+/// The two fields of one "another editor for some file types" row in Settings (issue #437).
+pub(super) struct EditRuleRow {
+    types: Entity<TextInput>,
+    command: Entity<TextInput>,
+    _subs: [gpui::Subscription; 2],
+}
+
 impl Workspace {
     /// Every file connection of the open tabs, once each.
     pub(super) fn all_file_conns(&self, cx: &App) -> Vec<Entity<FileConn>> {
@@ -331,6 +338,63 @@ impl Workspace {
             },
         ));
         self.edit_with_input = Some(input);
+        self.edit_rules = crate::edit_copy::edit_rules()
+            .iter()
+            .map(|r| Self::edit_rule_row(&r.types, &r.command, cx))
+            .collect();
+    }
+
+    /// One "another editor for some file types" row (issue #437); typing in it saves the rules.
+    fn edit_rule_row(types: &str, command: &str, cx: &mut Context<Self>) -> EditRuleRow {
+        let types = cx.new(|cx| {
+            TextInput::new("yaml, yml", types, cx) // l10n: not-ui file name endings
+                .mono()
+                .first_line_paste()
+                .max_len(200)
+        });
+        let command = cx.new(|cx| {
+            TextInput::new(tr!("Editor command"), command, cx)
+                .mono()
+                .first_line_paste()
+                .max_len(1024)
+        });
+        let subs = [&types, &command].map(|i| {
+            cx.subscribe(i, |ws, _, _: &crate::text_input::InputEvent, cx| {
+                ws.edit_rules_changed(cx)
+            })
+        });
+        EditRuleRow {
+            types,
+            command,
+            _subs: subs,
+        }
+    }
+
+    /// Takes the rows as they are typed and saves them.
+    fn edit_rules_changed(&mut self, cx: &mut Context<Self>) {
+        let lines: Vec<String> = self
+            .edit_rules
+            .iter()
+            .filter_map(|r| {
+                crate::edit_copy::edit_rule_line(
+                    &r.types.read(cx).text(),
+                    &r.command.read(cx).text(),
+                )
+            })
+            .collect();
+        crate::edit_copy::set_edit_rules(&lines);
+        self.save_settings();
+        cx.notify();
+    }
+
+    fn edit_rule_add(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.edit_rules.len() >= crate::edit_copy::MAX_EDIT_RULES {
+            return;
+        }
+        let row = Self::edit_rule_row("", "", cx);
+        window.focus(&row.types.focus_handle(cx), cx);
+        self.edit_rules.push(row);
+        cx.notify();
     }
 
     pub(super) fn reset_edit_with(&mut self, value: &str, cx: &mut Context<Self>) {
@@ -338,6 +402,8 @@ impl Workspace {
         if let Some(i) = self.edit_with_input.clone() {
             i.update(cx, |i, cx| i.set_text(value, cx));
         }
+        self.edit_rules.clear();
+        crate::edit_copy::set_edit_rules(&[]);
     }
 
     // ---- Settings › Files › Download folder (issue #337; the row lives in settings_page.rs) ----
@@ -492,29 +558,88 @@ impl Workspace {
             .into_any_element()
     }
 
-    /// The field, and below it why the command can't be used (checked as it would run; nothing is started).
-    pub(super) fn edit_with_control(&self) -> gpui::AnyElement {
-        let error = crate::platform::editor_argv(
-            &crate::edit_copy::edit_with(),
-            std::path::Path::new("example.txt"),
-            crate::platform::EditorOs::current(),
-            Some("text-editor.desktop"),
-        )
-        .err();
+    /// The field, and below it why the command can't be used (checked as it would run; nothing is started). Then the
+    /// editors for some file types, each with the same check.
+    pub(super) fn edit_with_control(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
+        let check = |command: &str| {
+            crate::platform::editor_argv(
+                command,
+                std::path::Path::new("example.txt"),
+                crate::platform::EditorOs::current(),
+                Some("text-editor.desktop"),
+            )
+            .err()
+        };
+        let error = check(&crate::edit_copy::edit_with());
+        let error_line = |e: String| {
+            div()
+                .text_size(px(size::UI_SECONDARY))
+                .text_color(c(color::ERROR))
+                .child(e)
+        };
+        let rules = self.edit_rules.iter().enumerate().map(|(i, r)| {
+            let remove = tr!("Remove this editor");
+            div()
+                .flex()
+                .flex_col()
+                .gap_1()
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_1()
+                        .child(div().w(px(96.0)).flex_none().child(r.types.clone()))
+                        .child(div().flex_1().min_w_0().child(r.command.clone()))
+                        .child(
+                            Self::button_kind(("edit-rule-del", i), "close", "", ButtonKind::Ghost)
+                                .aria_label(remove)
+                                .tooltip(crate::files_panel::tip(remove, &[]))
+                                .on_click(cx.listener(move |ws, _, _, cx| {
+                                    if i < ws.edit_rules.len() {
+                                        ws.edit_rules.remove(i);
+                                        ws.edit_rules_changed(cx);
+                                    }
+                                })),
+                        ),
+                )
+                .children(check(&r.command.read(cx).text()).map(error_line))
+        });
+        let rules: Vec<_> = rules.collect();
         div()
             .w(px(300.0))
             .flex()
             .flex_col()
             .gap_1()
             .children(self.edit_with_input.clone())
-            .when_some(error, |d, e| {
+            .children(error.map(error_line))
+            .when(!rules.is_empty(), |d| {
                 d.child(
                     div()
+                        .pt_1()
                         .text_size(px(size::UI_SECONDARY))
-                        .text_color(c(color::ERROR))
-                        .child(e),
+                        .text_color(c(color::TEXT_SECONDARY))
+                        .child(tr!("Another editor for these file types:")),
                 )
             })
+            .children(rules)
+            .when(
+                self.edit_rules.len() < crate::edit_copy::MAX_EDIT_RULES,
+                |d| {
+                    d.child(
+                        div().flex().child(
+                            Self::button_kind(
+                                "edit-rule-add",
+                                "plus",
+                                tr!(button, "Editor for a file type"),
+                                ButtonKind::Ghost,
+                            )
+                            .on_click(
+                                cx.listener(|ws, _, window, cx| ws.edit_rule_add(window, cx)),
+                            ),
+                        ),
+                    )
+                },
+            )
             .into_any_element()
     }
 

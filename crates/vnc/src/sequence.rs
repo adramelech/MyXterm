@@ -125,6 +125,14 @@ impl Sequence {
                 if !self.phase_fits(*phase) {
                     return Err(Violation("failure phase does not fit"));
                 }
+                // The two failures a retry without TLS hangs on: only while VeNCrypt is being negotiated.
+                if matches!(
+                    kind,
+                    FailKind::VeNCryptNoX509 | FailKind::VeNCryptNotStarted
+                ) && (self.state != Handshaking || self.chosen != Some(security::VENCRYPT))
+                {
+                    return Err(Violation("a VeNCrypt failure without VeNCrypt"));
+                }
                 self.failed = Some(*kind);
                 self.state = Ended;
                 Ok(())
@@ -426,16 +434,17 @@ impl Sequence {
         self.chosen
     }
 
-    /// After VeNCrypt offered no X.509 subtype and the user chose "Connect without TLS…" (ADR point 6): the next
-    /// attempt, which allows only what the server offered outside VeNCrypt and this request allowed. `None` for
-    /// PROD (unless the path is a loopback literal through a tunnel), with a pin, when the request was TLS-only (a record, Require TLS) or when the server
-    /// offered nothing else usable. The only way to build that request; the new attempt shows the first-unencrypted
+    /// After VeNCrypt offered no X.509 subtype, or refused to start the one it offered, and the user chose "Connect
+    /// without TLS…" (ADR point 6): the next attempt, which allows only what the server offered outside VeNCrypt and
+    /// this request allowed. `None` for PROD (unless the path is a loopback literal through a tunnel), with a pin,
+    /// when the request was TLS-only (a record, Require TLS) or when the server offered nothing else usable. The only way to build that request; the new attempt shows the first-unencrypted
     /// card as any other.
     pub fn retry_without_tls(&self) -> Option<Request> {
-        if self.failed != Some(FailKind::VeNCryptNoX509)
-            || self.request.pin.is_some()
-            || self.route.tls_only()
-        {
+        let no_tls = matches!(
+            self.failed,
+            Some(FailKind::VeNCryptNoX509 | FailKind::VeNCryptNotStarted)
+        );
+        if !no_tls || self.request.pin.is_some() || self.route.tls_only() {
             return None;
         }
         let offered = self.offered?;
@@ -1107,17 +1116,21 @@ mod tests {
     }
 
     fn vencrypt_failed(request: Request, route: Route, offered: &[u8]) -> Sequence {
+        vencrypt_failed_as(FailKind::VeNCryptNoX509, request, route, offered)
+    }
+
+    fn vencrypt_failed_as(
+        kind: FailKind,
+        request: Request,
+        route: Route,
+        offered: &[u8],
+    ) -> Sequence {
         let mut s = Sequence::new(request, route);
         s.accept(&security(8, offered, 19)).unwrap();
         s.go().unwrap();
         let mut numbers = [0u32; 10];
         numbers[0] = 1 << 7; // subtype 263 (some non-X.509 subtype) offered
-        let f = crate::proto::failed_frame(
-            FailPhase::Negotiate,
-            FailKind::VeNCryptNoX509,
-            numbers,
-            b"",
-        );
+        let f = crate::proto::failed_frame(FailPhase::Negotiate, kind, numbers, b"");
         s.accept(&Event::decode(f[4], &f[5..]).unwrap()).unwrap();
         s
     }
@@ -1165,45 +1178,52 @@ mod tests {
         assert_eq!(s.offered(), Some(Offered::from_types(&[2, 19])));
         assert_eq!(s.failed(), Some(FailKind::VeNCryptNoX509));
         let r = s.retry_without_tls().expect("a retry");
+        // Issue #445: a server that offered X.509 and couldn't start it gets the same retry.
+        let refused = vencrypt_failed_as(FailKind::VeNCryptNotStarted, request(), DIRECT, &[2, 19]);
+        assert_eq!(refused.retry_without_tls(), Some(r.clone()));
         assert_eq!(
             r.allowed,
             allowed::VNC_AUTH,
             "only VNC auth: None was not offered"
         );
         assert_eq!(r.pin, None);
-        // PROD on any path but a loopback literal through a tunnel, a pin, or a TLS-only request: no retry.
-        for path in PATHS {
-            let prod = Route { prod: true, path };
-            assert_eq!(
-                vencrypt_failed(request(), prod, &[1, 19])
+        for kind in [FailKind::VeNCryptNoX509, FailKind::VeNCryptNotStarted] {
+            let retry = |request: Request, route: Route, offered: &[u8]| {
+                vencrypt_failed_as(kind, request, route, offered)
                     .retry_without_tls()
-                    .is_some(),
-                path == Path::TunnelLoopback,
-                "PROD on {path:?}"
-            );
-            let other = Route { prod: false, path };
-            assert!(
-                vencrypt_failed(request(), other, &[1, 19])
-                    .retry_without_tls()
-                    .is_some(),
-                "not PROD on {path:?}"
-            );
+                    .is_some()
+            };
+            // PROD on any path but a loopback literal through a tunnel, a pin, or a TLS-only request: no retry.
+            for path in PATHS {
+                let prod = Route { prod: true, path };
+                assert_eq!(
+                    retry(request(), prod, &[1, 19]),
+                    path == Path::TunnelLoopback,
+                    "PROD on {path:?}"
+                );
+                let other = Route { prod: false, path };
+                assert!(retry(request(), other, &[1, 19]), "not PROD on {path:?}");
+            }
+            let tls_only = Request {
+                allowed: allowed::TLS,
+                ..request()
+            };
+            assert!(!retry(tls_only.clone(), DIRECT, &[1, 2, 19]));
+            let pinned = Request {
+                pin: Some([5; 32]),
+                ..tls_only
+            };
+            assert!(!retry(pinned, DIRECT, &[1, 2, 19]));
+            // Nothing else offered.
+            assert!(!retry(request(), DIRECT, &[19]));
+            // Such a failure without VeNCrypt chosen is no failure the helper can have.
+            let f = crate::proto::failed_frame(FailPhase::Negotiate, kind, [0; 10], b"");
+            let mut s = Sequence::new(request(), DIRECT);
+            s.accept(&security(8, &[2, 19], 2)).unwrap();
+            s.go().unwrap();
+            assert!(s.accept(&Event::decode(f[4], &f[5..]).unwrap()).is_err());
+            assert!(s.retry_without_tls().is_none());
         }
-        let tls_only = Request {
-            allowed: allowed::TLS,
-            ..request()
-        };
-        assert!(
-            vencrypt_failed(tls_only, DIRECT, &[1, 2, 19])
-                .retry_without_tls()
-                .is_none()
-        );
-        // Nothing else offered.
-        assert!(
-            vencrypt_failed(request(), DIRECT, &[19])
-                .retry_without_tls()
-                .is_none()
-        );
         // Any other failure: no retry.
         let mut s = Sequence::new(request(), DIRECT);
         s.accept(&security(8, &[1, 19], 19)).unwrap();

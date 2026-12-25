@@ -4,6 +4,8 @@
 //! `sw-7`, documentation addresses only), then times what the sidebar does:
 //! - `folders`: `Store::folders` on a real store, and `build`: `Index::build` (both once per store change),
 //! - `rows`: the visible-row list with nothing collapsed and no filter (once per collapse/expand),
+//! - `longest`: the names that may not fit the sidebar, over all visible rows (once per change of the rows, #448),
+//! - `arrange`: one Alt+Down on a folder, the store's part: 200 siblings get a place and the file is written (#448),
 //! - `filter`: one keystroke of filtering ("sw-1", then "fw core"), the per-keystroke cost (R1 F3).
 //!
 //! Budgets (docs/performance/PERFORMANCE_BUDGET.md): session filter per keystroke p50 ≤ 3 ms, p99 ≤ 10 ms;
@@ -108,6 +110,23 @@ fn main() {
         assert_eq!(store.folders().len(), folders.len());
         set.push(t.elapsed());
     }
+    // 200 folders side by side on the top level; the same two swap places again and again, each time one write.
+    for i in 0..200 {
+        let op = myxterm_sessions::Op::CreateFolder(vec![format!("Folder {i:03}")]);
+        store.apply(op).expect("folder");
+    }
+    let mut names: Vec<String> = (0..200).map(|i| format!("Folder {i:03}")).collect();
+    let mut arrange = Vec::new();
+    for _ in 0..RUNS {
+        names.swap(100, 101);
+        let op = myxterm_sessions::Op::ArrangeFolders {
+            parent: Vec::new(),
+            names: names.clone(),
+        };
+        let t = Instant::now();
+        assert!(store.apply(op).expect("arrange").is_some());
+        arrange.push(t.elapsed());
+    }
     let _ = std::fs::remove_dir_all(&dir);
     let mut build = Vec::new();
     let mut ix = Index::default();
@@ -123,6 +142,7 @@ fn main() {
         local: true,
         ssh_config: true,
         new_folder_in: None,
+        heading_of: None,
     };
     let mut all = Vec::new();
     let mut count = 0;
@@ -130,6 +150,19 @@ fn main() {
         let t = Instant::now();
         count = rows(&ix, &opts("")).len();
         all.push(t.elapsed());
+    }
+    let mut longest = Vec::new();
+    for _ in 0..RUNS {
+        let shown = rows(&ix, &opts(""));
+        let t = Instant::now();
+        let mut top = session_tree::Longest::new();
+        for (i, r) in shown.iter().enumerate() {
+            if let session_tree::Row::Session { entry, .. } = r {
+                top.push(session_tree::name_px(&entries[*entry as usize].name), i);
+            }
+        }
+        std::hint::black_box(&top);
+        longest.push(t.elapsed());
     }
     let mut filter = Vec::new();
     let mut hits = (0, 0);
@@ -161,6 +194,16 @@ fn main() {
         "rows",
         stats(all),
         format!("{count} visible rows, nothing collapsed"),
+    );
+    report(
+        "longest",
+        stats(longest),
+        "once per change of the rows".into(),
+    );
+    report(
+        "arrange",
+        stats(arrange),
+        "one key press: 200 folders, one write of 10,000 sessions".into(),
     );
     report(
         "filter",

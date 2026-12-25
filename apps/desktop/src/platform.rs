@@ -140,6 +140,14 @@ pub fn local_shell() -> (String, Vec<String>, String) {
     }
 }
 
+/// Windows: MyXterm is a window program, which has no console of its own; before it prints a line for whoever typed the
+/// command, it joins theirs. Only for a process that ends right after: closing a console ends everything joined to it.
+/// Nothing to do elsewhere, or when the output goes to a file or pipe.
+pub fn attach_console() {
+    #[cfg(windows)]
+    myxterm_agent_pipe::attach_parent_console();
+}
+
 /// Raises the process's open-file limit at startup (BUG-045): a macOS app started from Finder or the Dock gets a soft
 /// limit of 256, and every terminal tab holds ~4 descriptors (see `myxterm_terminal::fd_limit`). macOS and Linux
 /// raise the soft limit to min(hard, 10 240); Windows has no such limit. Never fails startup. `MYXTERM_DEBUG_FDS=1`

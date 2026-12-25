@@ -320,7 +320,7 @@ impl Workspace {
     }
 
     /// Holds (or releases) every terminal of tab `ti` at its grid size.
-    fn hold_tab(&mut self, ti: usize, hold: bool, cx: &mut Context<Self>) {
+    pub(super) fn hold_tab(&mut self, ti: usize, hold: bool, cx: &mut Context<Self>) {
         let Some(Tab::Terminal(t)) = self.tabs.get(ti) else {
             return;
         };

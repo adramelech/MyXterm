@@ -1043,6 +1043,9 @@ impl VncView {
         if v.ssh.proxy.is_some() || !v.ssh.proxy_command.is_empty() {
             return Err(TunnelEnd::ViaProxied);
         }
+        if v.ssh.ask_sign_in {
+            return Err(TunnelEnd::ViaAsks);
+        }
         let jump = v.jump.as_deref().is_some_and(|j| !j.trim().is_empty());
         if let Some(w) = policy::jump_refused(cfg!(windows), self.portable(), jump) {
             return Err(TunnelEnd::ViaJump(w));
@@ -1492,7 +1495,7 @@ impl VncView {
             prod: self.prod,
             narrowed: self.narrowed,
             offered: seq.and_then(|s| s.offered()),
-            can_retry_without_tls: seq.is_some_and(|s| s.retry_without_tls().is_some()),
+            can_retry_without_tls: self.retry.is_some(),
             minor: seq.map_or(self.facts.minor, |s| s.minor()),
             has_detail,
             tunnel: self.tunnel_context(),
@@ -1813,12 +1816,11 @@ impl VncView {
         if matches!(self.phase, Phase::Trust(_) | Phase::Changed { .. }) {
             return;
         }
-        if kind == FailKind::VeNCryptNoX509 {
-            self.retry = self
-                .session
-                .as_ref()
-                .and_then(|s| s.sequence().retry_without_tls());
-        }
+        // The one place that decides it: `None` unless this failure may be retried without TLS (review of #445, M1).
+        self.retry = self
+            .session
+            .as_ref()
+            .and_then(|s| s.sequence().retry_without_tls());
         let detail = (!detail.is_empty()).then(|| detail.to_string());
         let card = policy::card_for(kind, numbers, &self.context(detail.is_some()));
         self.end(card, detail, cx);
@@ -2028,10 +2030,12 @@ impl VncView {
                 }
             }
             Button::ConnectWithoutTls if self.prod => self.reconnect(false, window, cx),
-            Button::ConnectWithoutTls => match self.retry.take() {
-                Some(r) => self.start(Attempt::WithoutTls(r), window, cx),
-                None => self.connect(window, cx),
-            },
+            // Without a request there is nothing to start: this button never starts an attempt with TLS.
+            Button::ConnectWithoutTls => {
+                if let Some(r) = self.retry.take() {
+                    self.start(Attempt::WithoutTls(r), window, cx);
+                }
+            }
         }
     }
 
@@ -4682,6 +4686,44 @@ mod tests {
         cx.run_until_parked();
         assert_eq!(ended_title(&vnc, cx), "Not connected: TLS required");
         assert_eq!(lab.dialled(), 3);
+    }
+
+    /// Issue #445 (review M1): the card for a server that refused to start TLS has the same working button.
+    #[gpui::test]
+    fn connect_without_tls_works_after_a_refused_tls_start(cx: &mut TestAppContext) {
+        let lab = Lab::new("tls-refused");
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        let h = lab.helper(0);
+        feed(&h, &vnc, cx, [offer(security::VENCRYPT, &[19, 2])]);
+        let f = failed_frame(
+            FailPhase::Negotiate,
+            FailKind::VeNCryptNotStarted,
+            [0; 10],
+            b"Couldn't load certificate",
+        );
+        feed(&h, &vnc, cx, [Event::decode(f[4], &f[5..]).unwrap()]);
+        match phase(&vnc, cx) {
+            Phase::Ended { card, detail } => {
+                assert!(card.buttons.contains(&Button::ConnectWithoutTls));
+                assert!(card.body.contains("under Details"), "{}", card.body);
+                assert_eq!(detail.as_deref(), Some("Couldn't load certificate"));
+            }
+            p => panic!("{p:?}"),
+        }
+        cx.update(|window, cx| {
+            vnc.update(cx, |v, cx| v.press(Button::ConnectWithoutTls, window, cx))
+        });
+        cx.run_until_parked();
+        assert_eq!(
+            lab.request(1).allowed,
+            allowed::VNC_AUTH,
+            "no TLS this time"
+        );
+        let h = lab.helper(1);
+        feed(&h, &vnc, cx, [offer(security::VNC_AUTH, &[19, 2])]);
+        assert!(matches!(phase(&vnc, cx), Phase::Unencrypted));
+        assert_eq!(lab.recorded(), None, "no record from this path");
     }
 
     /// Review VNC-VIEW-R1 M4: a tab hidden while it connects tells the server at `Connected`; shown again it waits

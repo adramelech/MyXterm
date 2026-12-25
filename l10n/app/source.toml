@@ -312,6 +312,11 @@ kind = "plain"
 src = "Signing in (Network Level Authentication)…"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.03d2672ab8948530]
+kind = "safety"
+src = "This command seems to run a file on the host, and MyXterm can't tell which one. It can't be checked, and the command can't be repeated without a card."
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.0402b230b56ca99b]
 kind = "plain"
 src = "OK, a secret was received. {cli} {version} at {path} (owner {owner})."
@@ -409,6 +414,11 @@ ctx = "setting search words"
 src = "log, append, overwrite, exists, existing, putty"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.050cb154f053e6b2]
+kind = "plain"
+src = "Sidebar position"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.050fc6831ba6d8aa]
 kind = "plain"
 ctx = "palette search words"
@@ -442,6 +452,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "VNC engine stopped"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.0577b814b16f89be]
+kind = "plain"
+src_one = "Not kept: {n} unsaved connection with a jump host or key file. Save it as a session to keep it."
+src_other = "Not kept: {n} unsaved connections with a jump host or key file. Save them as sessions to keep them."
+files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.059bcc539d41a6db]
 kind = "plain"
@@ -603,6 +619,11 @@ kind = "plain"
 src = "valid until {when}"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.081c29a7bf672c0a]
+kind = "plain"
+src = "signing in failed."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.081e4d3aef65fd7a]
 kind = "plain"
 src = "Stored in system keychain"
@@ -617,6 +638,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "safety"
 src = "Line {line} goes (hashed name): {key}"
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.087021bf03df77e8]
+kind = "plain"
+src = "Ask for the user name of a typed host"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.087b38e7ab12e782]
 kind = "plain"
@@ -830,7 +856,7 @@ files = ["apps/desktop/src/files_panel.rs"]
 [msg.0b934e5a8dd14f08]
 kind = "plain"
 src = "Couldn't save the session: {e}"
-files = ["apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/who_view.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.0bacbed3c22ef06e]
 kind = "plain"
@@ -1060,11 +1086,6 @@ kind = "button"
 src = "Allow unencrypted"
 files = ["apps/desktop/src/credentials_view.rs"]
 
-[msg.0f1b2b3c05fe648e]
-kind = "plain"
-src = "Opens in TigerVNC, RealVNC, TightVNC or UltraVNC if installed, unless “Open in” or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
-files = ["apps/desktop/src/session_editor.rs"]
-
 [msg.0f352c33250c3caa]
 kind = "plain"
 src = "Paste line {n}"
@@ -1133,6 +1154,11 @@ ctx = "text field menu"
 src = "Select all"
 files = ["apps/desktop/src/text_input.rs"]
 
+[msg.10b212f6dee6223e]
+kind = "plain"
+src = "Reading the file…"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.10cce85cd2f2b07b]
 kind = "plain"
 ctx = "field named in an error"
@@ -1183,6 +1209,17 @@ ctx = "agents review"
 src = "legacy algorithms"
 files = ["apps/desktop/src/agents_grant.rs", "apps/desktop/src/agents_ws.rs"]
 
+[msg.1190dc58080bf160]
+kind = "plain"
+src_one = "From the command line: {n} tab added, not connected ({names})."
+src_other = "From the command line: {n} tabs added, not connected ({names})."
+files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.119157c864be6230]
+kind = "plain"
+src = "Tint colour"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.11b36698a4223bc0]
 kind = "plain"
 src = "Password for {user}@{host} (system OpenSSH asks for it)."
@@ -1202,6 +1239,11 @@ files = ["apps/desktop/src/about.rs"]
 kind = "plain"
 src = "entry path in the database, e.g. Network/core-switch"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.120760d40948b3d9]
+kind = "safety"
+src = "The file as the host returned it at {time}. MyXterm does not judge it."
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
 [msg.12528f1e07234cce]
 kind = "plain"
@@ -1932,6 +1974,11 @@ kind = "plain"
 src = "Require TLS applies in the MyXterm tab only; the system VNC app decides its own encryption."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.1ba3f0f4de87f691]
+kind = "safety"
+src = "It runs the ProxyCommand above too."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.1babb473227d85c2]
 kind = "plain"
 ctx = "tab menu"
@@ -2388,6 +2435,12 @@ ctx = "import summary"
 src = "{sessions} {place}"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.210987af12f572ea]
+kind = "plain"
+ctx = "background tint"
+src = "Own colour"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.214670426d49bd18]
 kind = "plain"
 src = "Couldn't change the saved sessions: {why}"
@@ -2408,6 +2461,11 @@ kind = "safety"
 ctx = "settings"
 src = "The tab menu > Forwards > “Open a SOCKS proxy” on a PROD session. Ask twice: the first press only says what a second press does, which opens a proxy on 127.0.0.1 that every program on this computer can use to reach the network behind that host. Off: the row is greyed on PROD. Other sessions open it with one press."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.216977b3f93276a0]
+kind = "safety"
+src = "Approve this command, and the same command again without a card while {path} is unchanged when each run starts, for:"
+files = ["apps/desktop/src/agent_tab_view.rs"]
 
 [msg.217cb00e66ac7192]
 kind = "plain"
@@ -2435,6 +2493,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "safety"
 src = "Legacy algorithms on: {what}"
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.21caf183e37b3add]
+kind = "plain"
+src = "Opens when MyXterm starts. Click to stop that."
+files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.21cdf70836023e1f]
 kind = "plain"
@@ -2528,6 +2591,16 @@ kind = "button"
 ctx = "agents page"
 src = "Verify chain"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.230f2e47d71cff1d]
+kind = "plain"
+src = "the host does not let this user read it."
+files = ["apps/desktop/src/agents_file.rs"]
+
+[msg.231b707faccb7b7b]
+kind = "plain"
+src = "Sharp picture on scaled displays"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.23328d9ce5d5cf40]
 kind = "plain"
@@ -2719,6 +2792,12 @@ ctx = "update source"
 src = "Source"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.24f7c7fbd951900a]
+kind = "plain"
+ctx = "agent card"
+src = "Real path then"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.2501b11548704a85]
 kind = "button"
 ctx = "web"
@@ -2730,6 +2809,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "auto connect, reconnect, cold tabs, startup"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.253ce6813f399c00]
+kind = "plain"
+src = "Remove this editor"
+files = ["apps/desktop/src/edit_guard.rs"]
 
 [msg.256e8dd827305f6c]
 kind = "plain"
@@ -2961,7 +3045,7 @@ files = ["apps/desktop/src/pane_move.rs"]
 [msg.293b611109fc0e40]
 kind = "plain"
 src = "Sort top level by name"
-files = ["apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.295b5b3486af7ede]
 kind = "plain"
@@ -2997,11 +3081,23 @@ ctx = "theme menu"
 src = "Light"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.2a05e1e32688aeae]
+kind = "plain"
+ctx = "text encoding"
+src = "Simplified Chinese"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.2a14b88585b92504]
 kind = "plain"
 ctx = "host key card"
 src = "Presented"
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.2a22c285087d3ddb]
+kind = "plain"
+ctx = "text encoding"
+src = "Traditional Chinese"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.2a457f833daa4eb0]
 kind = "plain"
@@ -3083,6 +3179,11 @@ files = ["apps/desktop/src/run_on_view.rs"]
 kind = "button"
 src = "Type in terminal"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.2bb326a58fd9e3bc]
+kind = "plain"
+src = "Can't add a heading: {why}."
+files = ["apps/desktop/src/sidebar_tree.rs"]
 
 [msg.2bbd1f150d44b58f]
 kind = "safety"
@@ -3228,6 +3329,11 @@ kind = "plain"
 src = "Multi-input: include pane"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.2d6feb3c18524e22]
+kind = "plain"
+src = "The user name is asked each time, before anything connects; keys and the agent are tried first, then the server's own questions. The credential chosen above stays stored but isn't used here, and no password is remembered. Tunnels, agents and commands on several hosts can't use this session. With the system's OpenSSH, a second tab with the same name may use the connection that is already open."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.2d784d7fff2b8e5b]
 kind = "plain"
 src = "unsaved host: never connects in bulk"
@@ -3253,6 +3359,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "Question from the server, not verified: {text}"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.2dc06822ba237d87]
+kind = "plain"
+ctx = "text encoding"
+src = "Korean"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.2dc7b7ea944bd1bc]
 kind = "plain"
@@ -3468,6 +3580,11 @@ ctx = "drag out"
 src = "Files isn't connected; nothing can be saved."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.30bab35dc862af3a]
+kind = "plain"
+src = "Open at start"
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.30c6dffd74032f4b]
 kind = "plain"
 src = "NLA · handed over"
@@ -3567,12 +3684,6 @@ kind = "plain"
 src = "{n} ACTIVE"
 files = ["apps/desktop/src/files_panel.rs"]
 
-[msg.322869d79b787245]
-kind = "plain"
-ctx = "tab menu"
-src = "Move tab ›"
-files = ["apps/desktop/src/tab_menu.rs"]
-
 [msg.32621b7a85fae938]
 kind = "plain"
 src = "New from template: {name}"
@@ -3646,6 +3757,11 @@ kind = "plain"
 ctx = "tab title"
 src = "Run on hosts"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.331a8525f1ffc356]
+kind = "plain"
+src = "Not checked: too many checks in the last 5 minutes. You can still decide."
+files = ["apps/desktop/src/agent_tab_view.rs"]
 
 [msg.331d642183d4f81b]
 kind = "button"
@@ -3796,6 +3912,13 @@ ctx = "background tint"
 src = "None"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.35ece3bf6ec8149c]
+kind = "plain"
+ctx = "restore bar"
+src_one = "{n} asking who signs in"
+src_other = "{n} asking who signs in"
+files = ["apps/desktop/src/cold.rs"]
+
 [msg.3616ea831f68d027]
 kind = "plain"
 src = "Copy user"
@@ -3908,6 +4031,11 @@ ctx = "remote desktop"
 src = "Disconnected."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.382a0daf93de0d95]
+kind = "plain"
+src = "the host offers no SFTP here."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.3839c0be1e6a5047]
 kind = "plain"
 src = "on: this host and port used TLS before (Forget TLS record… to change that)"
@@ -3923,6 +4051,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "SSH tunnel (connecting)"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.3867ccce5f6336c6]
+kind = "plain"
+src = "Keep the server's file date"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.386cb81886ccd520]
 kind = "plain"
@@ -3946,6 +4079,12 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "no user name: set Username in the session"
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.38b36bb4ce998733]
+kind = "plain"
+ctx = "text encoding"
+src = "Arabic"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.38bd2e4d2abf7394]
 kind = "plain"
@@ -4045,6 +4184,11 @@ kind = "safety"
 src = "The text on screen says “{text}”, but the link goes to:"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.39b2653f029ef6f1]
+kind = "plain"
+src = "Open this workspace when MyXterm starts, instead of the last session"
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.39d775912cc0b6ae]
 kind = "plain"
 src = "name is too long"
@@ -4095,6 +4239,12 @@ kind = "plain"
 src = """Can't open "{name}": {m}. Edit the session."""
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.3a992851e5614e17]
+kind = "button"
+ctx = "agent card"
+src = "Check the file"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.3ab302ae3cc0f472]
 kind = "plain"
 src = "Compression is set for this session; the built-in SSH engine doesn't use it."
@@ -4103,7 +4253,7 @@ files = ["apps/desktop/src/ssh_tab.rs"]
 [msg.3ad3e5062b24c023]
 kind = "safety"
 src = "Typing was paused for a moment when this card appeared: nothing typed was sent."
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/who_view.rs"]
 
 [msg.3aed44d829e616de]
 kind = "plain"
@@ -4120,6 +4270,12 @@ kind = "plain"
 ctx = "page title"
 src = "Credentials"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.3b4089a9ea71f1b3]
+kind = "plain"
+ctx = "setting search words"
+src = "sidebar, side, left, right, sessions, panel, width"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.3b4bc520c9f268cc]
 kind = "plain"
@@ -4141,6 +4297,11 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 src = "key file is too long (max {max} characters)"
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.3b67f530168344c3]
+kind = "plain"
+src = "MyXterm can't tell which file this command runs."
+files = ["apps/desktop/src/agent_tab_view.rs"]
 
 [msg.3b6a703175c42b52]
 kind = "safety"
@@ -4350,6 +4511,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "safety"
 src = "The new installer runs after you quit. Windows then asks for permission to run msiexec with the MyXterm installer, which is not code-signed yet, so the prompt shows an unknown publisher. MyXterm never elevates itself."
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.3e1c862143ce5862]
+kind = "plain"
+src = "Moved {what}. The top level now keeps your order; the button beside Saved sorts it by name."
+files = ["apps/desktop/src/sidebar_tree.rs"]
 
 [msg.3e285d73e4b69abd]
 kind = "plain"
@@ -4606,6 +4772,11 @@ kind = "plain"
 src = "Network tools"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.416b685fd3f4954c]
+kind = "plain"
+src = "Recent hosts shown"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.41717d4b84c84797]
 kind = "plain"
 src = "When an update is found"
@@ -4713,6 +4884,11 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 kind = "plain"
 src = "SSH login"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.42cf3fccb3e5f9b3]
+kind = "plain"
+src = "Drag to resize · double-click for the default height"
+files = ["apps/desktop/src/sidebar_history.rs"]
 
 [msg.42e6f788847a7e48]
 kind = "plain"
@@ -4921,6 +5097,11 @@ ctx = "edited file"
 src = "Show in folder"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.465872a4c8fe7dd9]
+kind = "plain"
+src = "Heading: {heading}."
+files = ["apps/desktop/src/sidebar_tree.rs"]
+
 [msg.4661bdd0846150b5]
 kind = "plain"
 src = "This session has no saved password to change (or it lives in a password manager)."
@@ -4936,6 +5117,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "page up, page down, pgup, pgdn, tabs, next tab, previous tab, vim, shortcut, keyboard"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.4686812e98b82464]
+kind = "plain"
+src = "Drag to resize · double-click for the default width"
+files = ["apps/desktop/src/sidebar_size.rs"]
 
 [msg.468821b9a50fe956]
 kind = "safety"
@@ -5007,10 +5193,20 @@ ctx = "session tree group"
 src = "Local"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.4737c0b2a6f8b3f4]
+kind = "plain"
+src = "The server didn't take a blank password for this user name. The account may have a password, or the name is wrong. Reconnect and type them."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.4744e395f6e967fb]
 kind = "plain"
 src = """Couldn't start the SSH tunnel for "{name}": {err}."""
 files = ["apps/desktop/src/remote_desktop.rs"]
+
+[msg.474dab10bfdeb609]
+kind = "safety"
+src = "MyXterm refused a run at {time}: the file had changed."
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
 [msg.474eeb2aefad0e05]
 kind = "safety"
@@ -5068,6 +5264,11 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "plain"
 src = "No clients yet. Add one for the program your agent runs in."
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.47c951b7410b19c8]
+kind = "plain"
+src = "{host}, through {jump}"
+files = ["apps/desktop/src/who_view.rs"]
 
 [msg.47d9fd3971948710]
 kind = "plain"
@@ -5214,6 +5415,12 @@ kind = "plain"
 src = "On: Ctrl+PgUp and Ctrl+PgDn go to the previous and next tab. Off: in a terminal they go to the program (vim -p, tmux, mc), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.496cb69cf9260d6c]
+kind = "plain"
+ctx = "tab menu"
+src = "Move or split tab ›"
+files = ["apps/desktop/src/tab_menu.rs"]
+
 [msg.49717aa3afbfd803]
 kind = "plain"
 src = "MyXterm's own program file changed or is no longer where it started (an update or an unmounted AppImage); restart MyXterm"
@@ -5260,6 +5467,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "This system has no folder picker; downloads keep going to the folder shown below."
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.4a3830c84bdefa79]
+kind = "plain"
+src = "Agent's description and expectation (unverified)"
+files = ["apps/desktop/src/agent_tab_view.rs"]
 
 [msg.4a3b5ba6b1c8298e]
 kind = "plain"
@@ -5308,12 +5520,6 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "↩ inserts without running · ↑↓ select · delete removes (empty filter) · esc closes · kept in memory only, cleared at quit"
 files = ["apps/desktop/src/cmd_history.rs"]
-
-[msg.4af56fb28f32ceff]
-kind = "plain"
-ctx = "setting search words"
-src = "editor, text editor, vim, code, notepad, f4"
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.4b22ee48ac2f9651]
 kind = "plain"
@@ -5401,6 +5607,11 @@ files = ["apps/desktop/src/close_sheet.rs"]
 kind = "plain"
 src = "Broadcast"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.4c5c602064919e27]
+kind = "plain"
+src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed, which asks for the password itself."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.4c844342c6a7c4bb]
 kind = "plain"
@@ -5552,11 +5763,6 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "safety"
 src = "Nothing was replaced: what known_hosts records for this host is different now. Connect again to check it."
 files = ["apps/desktop/src/auth_card/replace.rs"]
-
-[msg.4ed319926903d925]
-kind = "plain"
-src = "Empty: TigerVNC, RealVNC, TightVNC or UltraVNC if installed"
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.4edaee55433f67af]
 kind = "plain"
@@ -6093,6 +6299,11 @@ kind = "plain"
 src = "This client was added without a program: no configuration to show."
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.56cf1ebe23634a88]
+kind = "plain"
+src = "Nothing matches “{query}”."
+files = ["apps/desktop/src/list_picker.rs"]
+
 [msg.56d49ff03556345a]
 kind = "plain"
 ctx = "about row"
@@ -6130,6 +6341,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "echo requests (1–100), 2 s wait for each reply"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.577a2ccfac9c1422]
+kind = "plain"
+src = "Type the user name for {place}."
+files = ["apps/desktop/src/who_view.rs"]
 
 [msg.577c6f7bacfcbd5f]
 kind = "plain"
@@ -6224,6 +6440,12 @@ kind = "plain"
 src = "No VNC viewer found. Install TigerVNC (https://tigervnc.org) or RealVNC Viewer."
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.589e23cb87bfa734]
+kind = "plain"
+ctx = "text encoding"
+src = "Western European"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.58a5fb6ba63a4f33]
 kind = "safety"
 src = "{p} PROD and {a} ADMIN"
@@ -6287,6 +6509,12 @@ files = ["apps/desktop/src/tab_menu.rs"]
 kind = "safety"
 src = "PROD: nothing is selected, so Enter does nothing. Tab to the button and press it twice. Esc cancels."
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.59a32f4b48fad990]
+kind = "plain"
+ctx = "text encoding"
+src = "Hebrew"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.59a47de7bd73b199]
 kind = "plain"
@@ -6455,6 +6683,12 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "Open in this tab"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.5c06696fb907aab7]
+kind = "plain"
+ctx = "sidebar position"
+src = "Left"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.5c2377d02b57322d]
 kind = "button"
@@ -6633,6 +6867,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "safety"
 src = '"{credential}" asks for confirmation before each use. Send it to {user}@{host}:{port}?'
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.5f405cda9002b204]
+kind = "safety"
+src = "Another file than when you checked it at {time}."
+files = ["apps/desktop/src/agents_file.rs"]
 
 [msg.5f467f867af696c9]
 kind = "plain"
@@ -6841,6 +7080,11 @@ src_one = "{n} selected session no longer exists and is skipped."
 src_other = "{n} selected sessions no longer exist and are skipped."
 files = ["apps/desktop/src/open_split.rs"]
 
+[msg.61f734bb8189ed21]
+kind = "safety"
+src = "Same content as when you checked it at {time}."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.61fac6fbfe722a73]
 kind = "plain"
 src = "Several items are selected: select just one file to edit"
@@ -6889,6 +7133,17 @@ kind = "safety"
 ctx = "identity strip, after LOG FAILED"
 src = "input locked"
 files = ["apps/desktop/src/strip_fit.rs"]
+
+[msg.6292921f9cd3f2ad]
+kind = "safety"
+src = "It may send the saved passwords named below, and approving sends them again."
+files = ["apps/desktop/src/agents_file.rs"]
+
+[msg.62aedddb66f79832]
+kind = "plain"
+src_one = "{n} byte"
+src_other = "{n} bytes"
+files = ["apps/desktop/src/agents_file.rs"]
 
 [msg.62b64ba77ae0377d]
 kind = "plain"
@@ -7130,6 +7385,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "e.g. 22,80,443,3389,8000-8010"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.659ff285aef3a875]
+kind = "plain"
+src = "MyXterm signs in with a blank password, inside Network Level Authentication, after the certificate is verified; a server without NLA shows its own sign-in screen."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.65c79b9c6636c9f1]
 kind = "plain"
@@ -7470,6 +7730,11 @@ kind = "plain"
 src = "Settings"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.6a682b76d4b9ff36]
+kind = "plain"
+src = "All {n} workspaces…"
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.6a787cc66e80b228]
 kind = "plain"
 src = "via tab {title}"
@@ -7575,6 +7840,11 @@ kind = "button"
 src = "Save"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.6c3e1db4b38efd88]
+kind = "safety"
+src = "Nothing ran, and repeating ended: {path} changed."
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.6c42da95ddd166f3]
 kind = "button"
 src = "End run here"
@@ -7656,6 +7926,11 @@ ctx = "setting search words"
 src = "log, plain, raw, ansi, escape, text"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.6d6a277e4d8a9c02]
+kind = "plain"
+src = "MyXterm signs in with a blank password, inside Network Level Authentication, after the certificate is verified."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.6d8c350ff7213e95]
 kind = "plain"
 src = "Some preferences in {name} couldn't be read and use their defaults here: {list}. The file keeps them. Session logging settings are among them: check Settings → Logging."
@@ -7729,6 +8004,11 @@ files = ["apps/desktop/src/pane_move.rs"]
 kind = "plain"
 src = "ZMODEM: Sending… (waiting for the remote program)"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.6e68560116828c2e]
+kind = "safety"
+src = "MyXterm could not read the file: {why} You can approve this one run; it can't be repeated without a card."
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
 [msg.6e70675be41a0593]
 kind = "plain"
@@ -7806,6 +8086,16 @@ kind = "safety"
 src = "Continue without NLA"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.6fe1bdefc6c00eaa]
+kind = "plain"
+src = "Empty: TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed"
+files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.6ffb556a22e92a4d]
+kind = "safety"
+src = "Changed since you checked it at {time}: it had {bytes} bytes then."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.701e7819b754eb4e]
 kind = "plain"
 src = "The joined panes don't receive multi-input until you include them."
@@ -7816,6 +8106,11 @@ kind = "plain"
 src_one = "Moved {n} open session here: it didn't reconnect."
 src_other = "Moved {n} open sessions here: they didn't reconnect."
 files = ["apps/desktop/src/open_split.rs"]
+
+[msg.702d6e8db8c9b246]
+kind = "plain"
+src = "When you type a host without a user name, the tab asks who signs in before anything connects. Off: your local user name is used (with the system's OpenSSH, the one from your ssh config). A saved session has its own switch: “Ask for credentials on connect”."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.70351daa571e9b9d]
 kind = "plain"
@@ -7925,6 +8220,11 @@ kind = "plain"
 src = "Security issues: SECURITY.md (private advisories). Third-party licences: THIRD_PARTY_LICENSES.md (JetBrains Mono, OFL-1.1; russh, Apache-2.0, modified copy in third_party/russh)."
 files = ["apps/desktop/src/about.rs"]
 
+[msg.71e1d7f7ee8c68fe]
+kind = "plain"
+src = "Ask for credentials on connect"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.7211263a00e590f8]
 kind = "plain"
 src = "Local terminal"
@@ -7978,6 +8278,11 @@ ctx = "session tree"
 src = "Cancel"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.730efeea3378e42f]
+kind = "plain"
+src = "Widen the sidebar"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.732a2f8c35dd7747]
 kind = "plain"
 src = "Rename template"
@@ -8025,6 +8330,11 @@ ctx = "plus button tooltip"
 src = "New local terminal"
 files = ["apps/desktop/src/tab_menu_view.rs"]
 
+[msg.73abc35f74a134b5]
+kind = "plain"
+src = "Split with an open tab…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.73aeaec24b584428]
 kind = "plain"
 src = "{names} and {more} more"
@@ -8065,6 +8375,11 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 kind = "safety"
 src = "ProxyCommand {command}"
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.74297da0007eb021]
+kind = "plain"
+src = "Recording is paused (Tools > Command history)."
+files = ["apps/desktop/src/sidebar_history.rs"]
 
 [msg.743439a3939b6389]
 kind = "button"
@@ -8141,6 +8456,12 @@ kind = "safety"
 src = "PROD: every item listed above is deleted on {host}."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.7521bbff4a1f5d3e]
+kind = "plain"
+ctx = "hosts page group"
+src = "Workspaces"
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.752afbba7c5834cf]
 kind = "safety"
 ctx = "multi-input: why a pane does not receive"
@@ -8188,6 +8509,11 @@ files = ["apps/desktop/src/auto_reconnect.rs"]
 kind = "plain"
 src = "{more} more: refine the filter"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.75d5ca9b5824b53e]
+kind = "plain"
+src = "Already sorted by name."
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.75daa9a93dc2a280]
 kind = "plain"
@@ -8252,7 +8578,7 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 ctx = "session editor"
 src = "Username"
-files = ["apps/desktop/src/session_editor.rs"]
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/who_view.rs"]
 
 [msg.765cfe0435d32d21]
 kind = "safety"
@@ -8377,6 +8703,12 @@ src_one = "{n} of these is open in a tab that isn't connected: it gets a second 
 src_other = "{n} of these are open in tabs that aren't connected: they get a second connection here."
 files = ["apps/desktop/src/open_split.rs"]
 
+[msg.77e6b9eb259fd5a3]
+kind = "plain"
+src_one = "{n} byte of it is not text. MyXterm shows it as a code."
+src_other = "{n} bytes of it are not text. MyXterm shows them as codes."
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.77fefcedfebfa7a7]
 kind = "plain"
 src = "Save new password"
@@ -8423,10 +8755,21 @@ kind = "plain"
 src = "home folder"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.787c7fc7908fa5e9]
+kind = "plain"
+src = "Heading removed."
+files = ["apps/desktop/src/sidebar_tree.rs"]
+
 [msg.7883847f997d3085]
 kind = "plain"
 src = "{source} import: nothing new to save ({dup} already saved, {skipped} skipped)."
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.788ea176fb318440]
+kind = "plain"
+ctx = "setting search words"
+src = "user, username, login, sign in, ask, quick connect, credentials"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.78a0e84e3c58bf59]
 kind = "plain"
@@ -8511,6 +8854,17 @@ files = ["apps/desktop/src/command_bar.rs"]
 kind = "plain"
 src = "Link address copied"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.7991fa33fef110a8]
+kind = "safety"
+src = "The file can still change before or while it runs. Files it uses are not checked."
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
+[msg.79a7879979a95829]
+kind = "plain"
+ctx = "text encoding"
+src = "Greek"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.79ae484b3ef0c076]
 kind = "plain"
@@ -8606,6 +8960,11 @@ ctx = "setting search words"
 src = "font, typeface, text"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.7bee2afbc4a05e19]
+kind = "plain"
+src = "Type the full path of the shell, or choose one from the list."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.7bf639a0de96d3ab]
 kind = "safety"
 src = "Release key {release} · root key {root} (published in docs/release/UPDATE_KEYS.md)"
@@ -8636,6 +8995,11 @@ kind = "plain"
 src = "Connect"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.7c39b6ce8cb4cfee]
+kind = "safety"
+src = "You have not checked this file before since MyXterm started."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.7c50e72e11a0db6e]
 kind = "plain"
 ctx = "folder icon"
@@ -8647,6 +9011,12 @@ kind = "plain"
 ctx = "tab menu"
 src = "More ({n}) ›"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.7c5ccae2e2e4558a]
+kind = "plain"
+src_one = "End of the file: {n} line"
+src_other = "End of the file: {n} lines"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
 [msg.7c62d308aa9c1de8]
 kind = "plain"
@@ -8715,7 +9085,7 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "button"
 ctx = "card button"
 src = "Close"
-files = ["apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/agent_tab_view/file_block.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.7cff5a5d2f1df689]
 kind = "plain"
@@ -8749,6 +9119,11 @@ ctx = "import result"
 src_one = "{n} session added"
 src_other = "{n} sessions added"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.7d4f971803af9542]
+kind = "plain"
+src = '"{name}" asks who signs in on every connect, so it can only be opened by hand'
+files = ["apps/desktop/src/connect.rs"]
 
 [msg.7d510d9c736e9522]
 kind = "plain"
@@ -8816,6 +9191,12 @@ ctx = "host key card"
 src = "Fingerprint"
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.7e020eb02ee0f88c]
+kind = "plain"
+ctx = "shell list"
+src = "Another shell…"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.7e02648d60a4f28d]
 kind = "plain"
 src = "Reverts to {version} when you quit."
@@ -8882,6 +9263,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "It is stored in the keychain only if the sign-in succeeds, never in the sessions file."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.7f440bda49ec8dc2]
+kind = "plain"
+src = "Nothing has connected yet. Type the user name, then ↩."
+files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.7f4d1c743e2161b1]
 kind = "plain"
@@ -9003,10 +9389,20 @@ kind = "plain"
 src = "SecureCRT (XML or folder)…"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.815ca7978e106c19]
+kind = "safety"
+src = "Repeating did not start. MyXterm could not read {path}: {why}"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.816966f58c4154ea]
 kind = "plain"
 src = "This page is the result of a form. Reloading sends the form to {host} again."
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.81b440b66846512f]
+kind = "plain"
+src = "The full path of the program. If it isn't there when the session opens, the default shell opens and MyXterm says so."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.81c5b26a977e6081]
 kind = "plain"
@@ -9063,12 +9459,17 @@ files = ["apps/desktop/src/command_bar.rs"]
 [msg.8288956f2dab6f82]
 kind = "plain"
 src = "Type the user name."
-files = ["apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs", "apps/desktop/src/who.rs"]
 
 [msg.829600d2bff15890]
 kind = "plain"
 src = "“{name}” didn't reach the remote: it was no longer on the remote clipboard when the remote asked for it. Copy it again."
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.82a4be03d14c234b]
+kind = "plain"
+src = "No saved workspace is called “{name}”."
+files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.82aa00e21f9eb8d7]
 kind = "plain"
@@ -9329,6 +9730,16 @@ kind = "plain"
 src = "{m}. Edit the session."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.867e8f2512d22c88]
+kind = "plain"
+src = "Empty: the colour scheme's. Made lighter or darker where it couldn't be seen; not used in high contrast."
+files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.868dab32cbb5e445]
+kind = "plain"
+src = "it is larger than 256 KiB."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.869a0cbbf64b639c]
 kind = "plain"
 ctx = "setting search words"
@@ -9378,6 +9789,11 @@ files = ["apps/desktop/src/session_forwards.rs"]
 kind = "safety"
 src = "Read the card first: the key can be replaced 5 seconds after this step is shown."
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.87604d5601c77dd4]
+kind = "plain"
+src = "Manage workspaces…"
+files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.876d819c11efb2be]
 kind = "plain"
@@ -9440,6 +9856,11 @@ ctx = "menu"
 src = "More"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.882dca48100912aa]
+kind = "plain"
+src = "the host's answer made no sense."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.8839d4b128dd0c12]
 kind = "safety"
 src = "Stop sending multi-input to this pane"
@@ -9492,6 +9913,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "AI agents are on, but nothing runs until you review what they can reach and allow it for this run."
 files = ["apps/desktop/src/agents_ui.rs"]
+
+[msg.8926bc5f4a892831]
+kind = "plain"
+src = "Commands panel"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.897fcc83af3287b0]
 kind = "plain"
@@ -9619,6 +10045,11 @@ ctx = "session icon"
 src = "Load balancer"
 files = ["apps/desktop/src/session_icons.rs"]
 
+[msg.8b81b2eba22e64da]
+kind = "safety"
+src = "Nothing ran: {path} differs from the file you checked."
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.8b9a84308c65d81d]
 kind = "plain"
 src = "Where every terminal pane starts, 8 to 32. Zooming changes only the pane you are in."
@@ -9639,11 +10070,6 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "No setting matches “{query}”."
 files = ["apps/desktop/src/settings_page.rs"]
-
-[msg.8c4e9d27561d5702]
-kind = "plain"
-src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: TigerVNC, RealVNC, TightVNC or UltraVNC if installed, which asks for the password itself."
-files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.8c5e292f949050b8]
 kind = "plain"
@@ -9682,10 +10108,20 @@ kind = "plain"
 src = "Send it over the connection of:"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.8cbf798a0705126a]
+kind = "plain"
+src = "No saved session is called “{name}”."
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.8cd9b4f3d677b7a8]
 kind = "plain"
 src = "Generate an SSH key"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.8cdbd90674a762b9]
+kind = "plain"
+src = "Narrow the sidebar"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.8ce18da9ef35bda5]
 kind = "button"
@@ -9847,6 +10283,11 @@ ctx = "session tree group"
 src = "Favorites"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.8f42948da34093fa]
+kind = "plain"
+src = "Hide the Commands panel"
+files = ["apps/desktop/src/sidebar_history.rs"]
+
 [msg.8f7bc094cdb790c5]
 kind = "plain"
 ctx = "update frequency"
@@ -9858,11 +10299,22 @@ kind = "plain"
 src = "the address must start with http:// or https://"
 files = ["apps/desktop/src/web_session.rs"]
 
+[msg.8f9db28ba6f46e22]
+kind = "plain"
+src = "Sorted {place} by name. Headings stay with their folders."
+files = ["apps/desktop/src/sidebar_tree.rs"]
+
 [msg.8faaa43aa1da1c4e]
 kind = "plain"
 ctx = "app menu"
 src = "Settings…"
 files = ["apps/desktop/src/main.rs"]
+
+[msg.8fcfbe872bab10ca]
+kind = "plain"
+ctx = "text encoding"
+src = "Cyrillic"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.8fea7183c42076e6]
 kind = "plain"
@@ -10000,6 +10452,17 @@ kind = "plain"
 ctx = "tab menu"
 src = "Start"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.91a2976a71de4dd4]
+kind = "plain"
+src = "OpenSSH picks the name for {place}: User in your ssh config, else your local name."
+files = ["apps/desktop/src/who_view.rs"]
+
+[msg.91da2b0c867e089b]
+kind = "plain"
+ctx = "agent card"
+src = "Real path"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
 [msg.91e3ad74934e3ec6]
 kind = "plain"
@@ -10318,6 +10781,12 @@ ctx = "sign-in card"
 src = "Sign in"
 files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/vnc_view.rs"]
 
+[msg.95f4b9bd7bf1b9f1]
+kind = "plain"
+ctx = "agent card"
+src = "Runs the file"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.95f609838655e5d7]
 kind = "plain"
 src = "Copy on select"
@@ -10432,6 +10901,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "button"
 src = "Close and disconnect"
 files = ["apps/desktop/src/close_sheet.rs"]
+
+[msg.97d81688e8d429ce]
+kind = "plain"
+src = "Another editor for these file types:"
+files = ["apps/desktop/src/edit_guard.rs"]
 
 [msg.97daae4ab46bdef8]
 kind = "plain"
@@ -10606,6 +11080,11 @@ kind = "plain"
 src = "No tunnels yet"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.99fddc54b305c9bf]
+kind = "plain"
+src = "Opens in TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed, unless “Open in” or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.9a033ac67e1ce16f]
 kind = "plain"
 src = "your file manager"
@@ -10657,6 +11136,11 @@ kind = "plain"
 src = "Ctrl+PgUp / Ctrl+PgDn switch tabs"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.9a93690d142c39bc]
+kind = "plain"
+src = "colour: six hex digits such as #3366FF"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.9a9d0e9562e95d45]
 kind = "plain"
 src = "None of the selected sessions exist any more."
@@ -10706,7 +11190,12 @@ files = ["apps/desktop/src/auth_card.rs"]
 [msg.9b34c59cd58bce9c]
 kind = "plain"
 src = "No commands yet. Commands you type and run in a terminal appear here (not what you type at a password prompt)."
-files = ["apps/desktop/src/cmd_history.rs"]
+files = ["apps/desktop/src/cmd_history.rs", "apps/desktop/src/sidebar_history.rs"]
+
+[msg.9b4a02228dab283b]
+kind = "plain"
+src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows usually refuses one over the network unless its policy “Limit local account use of blank passwords to console logon only” is off."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.9b9d06bdd27af03d]
 kind = "plain"
@@ -10737,6 +11226,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Couldn't forget “{label}”: {e}"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.9be99366b17cf5d0]
+kind = "plain"
+src = "Switch to a terminal tab to see its commands."
+files = ["apps/desktop/src/sidebar_history.rs"]
 
 [msg.9bf9c4ebb02e76bb]
 kind = "plain"
@@ -10786,6 +11280,11 @@ kind = "plain"
 ctx = "run plate"
 src = "canary"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.9cb53f65d1a341c5]
+kind = "plain"
+src = "the host could not be reached."
+files = ["apps/desktop/src/agents_file.rs"]
 
 [msg.9cb6a8e7cb08b617]
 kind = "plain"
@@ -10980,6 +11479,11 @@ ctx = "toolbar"
 src = "Hide hidden files"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.9f64fb35441dcc5b]
+kind = "plain"
+src = "the host took too long."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.9f99df73da100cf6]
 kind = "plain"
 ctx = "reconnect bar"
@@ -10990,6 +11494,11 @@ files = ["apps/desktop/src/auto_reconnect.rs"]
 kind = "plain"
 src = "Only sessions on the built-in SSH engine can be used by agents."
 files = ["apps/desktop/src/agents_profiles.rs"]
+
+[msg.9fb09c28d6a2595d]
+kind = "plain"
+src = "There is no other terminal tab in this window to split with."
+files = ["apps/desktop/src/tab_split_drag.rs"]
 
 [msg.9fb227429d873b8e]
 kind = "plain"
@@ -11052,6 +11561,11 @@ ctx = "reconnect bar"
 src = "Automatic reconnect stopped: it can't sign in by itself. Press R."
 files = ["apps/desktop/src/auto_reconnect.rs"]
 
+[msg.a0900c664199c5a2]
+kind = "safety"
+src = "PROD: MyXterm signs in to the production host {address} with a blank password."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.a0b18e3bbbe66dcf]
 kind = "plain"
 ctx = "tab title"
@@ -11078,6 +11592,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "TLS if offered"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.a0fcf44558042714]
+kind = "plain"
+src = "How many recent hosts the Hosts page lists. None takes the group away. With few saved hosts the page never shows it: they are all in view."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.a1083c77fb8691ea]
 kind = "plain"
@@ -11176,6 +11695,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "size verified"
 files = ["apps/desktop/src/file_conn.rs"]
+
+[msg.a248ff113ba4ad5e]
+kind = "plain"
+ctx = "setting search words"
+src = "recent, number, count, home page, hide, last used"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.a259411ac35a3a4c]
 kind = "plain"
@@ -11348,7 +11873,7 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 [msg.a4f95d4a204bd280]
 kind = "plain"
 src = "No command matches."
-files = ["apps/desktop/src/cmd_history.rs"]
+files = ["apps/desktop/src/cmd_history.rs", "apps/desktop/src/sidebar_history.rs"]
 
 [msg.a5281fb908e704ee]
 kind = "safety"
@@ -11439,6 +11964,11 @@ kind = "plain"
 src = "Tab actions…"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.a60a082c3977d8b8]
+kind = "plain"
+src = "Not all tabs from the command line were added: no more than {n} wait at once. Connect or close some of them first."
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.a60f6385fbae9de9]
 kind = "safety"
 src = "PROD {host}: files will be written on this production host."
@@ -11521,6 +12051,11 @@ files = ["apps/desktop/src/password_change.rs", "apps/desktop/src/session_editor
 kind = "plain"
 src = "Count: enter a number from 1 to 100."
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.a717b99f758b7941]
+kind = "button"
+src = "Another encoding"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.a71fba803f3b2b46]
 kind = "plain"
@@ -11607,6 +12142,11 @@ kind = "plain"
 src_one = "after {n} reconnect"
 src_other = "after {n} reconnects"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.a82b7e7ac6bda11d]
+kind = "plain"
+src = "Nothing has connected yet. ↩ signs in."
+files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.a8365d456eb4d907]
 kind = "safety"
@@ -11740,6 +12280,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "The Commander uses the same connection, so you won't be asked again."
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.aade0ec1fd556509]
+kind = "plain"
+ctx = "text encoding"
+src = "Turkish"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.ab29a2577dc128b4]
 kind = "plain"
@@ -11957,6 +12503,12 @@ kind = "plain"
 src = "Update · {p}%"
 files = ["apps/desktop/src/updates.rs"]
 
+[msg.ae12b94d7fcefc3c]
+kind = "plain"
+ctx = "text encoding"
+src = "Japanese"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.ae181f75b6dd58c7]
 kind = "plain"
 ctx = "agent log"
@@ -12088,6 +12640,11 @@ ctx = "agents review"
 src = "Allow for this run"
 files = ["apps/desktop/src/agents_ws.rs"]
 
+[msg.affee9310893f9f9]
+kind = "plain"
+src = "The agent expects: {expected}"
+files = ["apps/desktop/src/agent_tab_view.rs"]
+
 [msg.b0040fb4c8228e32]
 kind = "plain"
 src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: vncviewer (TigerVNC) or Remmina if installed, which asks for the password itself."
@@ -12112,6 +12669,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "Class {class} (label {label})"
 files = ["apps/desktop/src/agents_grant.rs"]
+
+[msg.b04fe8819e2d8a1c]
+kind = "plain"
+src = "Which side of the window the Sessions sidebar is on. Drag its edge to change its width; double-click the edge for the default width."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.b061c20c30615b4c]
 kind = "plain"
@@ -12183,10 +12745,21 @@ kind = "plain"
 src = "AI agents need a writable data folder for their audit log; this portable folder is read-only."
 files = ["apps/desktop/src/agents_ui.rs"]
 
+[msg.b1393f522b8998be]
+kind = "plain"
+src = "it is not a regular file."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.b145c946f7ce59d6]
 kind = "button"
 src = "Ask again"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.b168f2b8fe62ef2f]
+kind = "button"
+ctx = "toast action"
+src = "Show"
+files = ["apps/desktop/src/toasts.rs"]
 
 [msg.b17d1737d1a81a0c]
 kind = "plain"
@@ -12289,6 +12862,11 @@ files = ["apps/desktop/src/session_forwards.rs"]
 kind = "plain"
 src = 'Connecting an SSH tunnel through "{via_name}" for "{name}"…'
 files = ["apps/desktop/src/remote_desktop.rs"]
+
+[msg.b381ebe7f4e3536f]
+kind = "plain"
+src = "Choose Never if text on this computer is too small. Used from the next connection. MyXterm tab only."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.b3870e3ae1519682]
 kind = "plain"
@@ -12591,6 +13169,11 @@ src_one = "{n} unsupported setting not applied"
 src_other = "{n} unsupported settings not applied"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.b64bb13d02ee891f]
+kind = "plain"
+src = "opens at start"
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.b65974df1b4b47aa]
 kind = "plain"
 src = 'Opened "{name}" in {client} through an SSH tunnel via "{via}" (127.0.0.1:{port}; it closes with the client, or when MyXterm quits).'
@@ -12817,7 +13400,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 [msg.ba51e0e203749e40]
 kind = "plain"
 src = "the session no longer exists"
-files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.ba6600587e5a223b]
+kind = "plain"
+src = "A faint wash of this colour. It isn't used where it would make text hard to read (most light schemes), where it would look like production, or in high contrast."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.ba7fafb9a2aaab03]
 kind = "plain"
@@ -13496,6 +14084,16 @@ ctx = "network tools hint"
 src = "send"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.c2efb19a28d5527b]
+kind = "plain"
+src = "A downloaded file shows when it was last changed on the server. Off: it shows when you downloaded it."
+files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.c2fd5a4f7cac7e08]
+kind = "plain"
+src = "You arranged the top level by hand. Click to sort it by name."
+files = ["apps/desktop/src/sidebar_tree.rs"]
+
 [msg.c30042ccb0e68ccb]
 kind = "plain"
 ctx = "drag chip"
@@ -13730,20 +14328,26 @@ kind = "plain"
 src = "→ {path} (appended to if it exists) · outside the app log folder"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.c6137ab1e42e9d50]
+kind = "plain"
+src = "the host has no such file."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.c62ec5e4a5f030ed]
 kind = "safety"
 src = "proxy {proxy}"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
-[msg.c6320c0a80535aa3]
-kind = "plain"
-src = "{shell} (not found)"
-files = ["apps/desktop/src/session_editor.rs"]
-
 [msg.c634e13cded197dd]
 kind = "plain"
 src = "Start or stop logging"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.c63601d340b1ee6d]
+kind = "plain"
+ctx = "panel title"
+src = "Commands"
+files = ["apps/desktop/src/sidebar_history.rs"]
 
 [msg.c63f02bb0125266d]
 kind = "button"
@@ -13830,10 +14434,22 @@ ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on Linux yet."
 files = ["apps/desktop/src/drag_out.rs"]
 
+[msg.c79152844b067dbc]
+kind = "plain"
+ctx = "text encoding"
+src = "Vietnamese"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.c7c747fa3fe74921]
 kind = "plain"
 src = "Terminal and files over SSH."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.c7da1e64e60fe1a8]
+kind = "plain"
+ctx = "sidebar position"
+src = "Right"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.c7f275a430f2c612]
 kind = "plain"
@@ -13844,6 +14460,11 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "Open in system VNC app"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.c7fda4a414b787cd]
+kind = "plain"
+src = "modified {time} by the host's clock"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
 [msg.c825b2703c35be36]
 kind = "plain"
@@ -14053,6 +14674,11 @@ ctx = "certificate card"
 src = "Trust once"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.ca5916240f318b36]
+kind = "plain"
+src = "This account has no password"
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/session_editor.rs"]
+
 [msg.ca5e25af4e513dc1]
 kind = "plain"
 src = "{path} is a file, not a folder"
@@ -14131,6 +14757,11 @@ files = ["apps/desktop/src/drag_out.rs"]
 kind = "button"
 src = "Insert"
 files = ["apps/desktop/src/cmd_history.rs"]
+
+[msg.cb9541fef054e3a7]
+kind = "plain"
+src = "That can't be a user name."
+files = ["apps/desktop/src/who.rs"]
 
 [msg.cbb8d55834fd1af1]
 kind = "plain"
@@ -14219,6 +14850,12 @@ kind = "safety"
 src = "Built in. PROD always has every production guard."
 files = ["apps/desktop/src/env_labels_page.rs"]
 
+[msg.cceacebc4e05e6b1]
+kind = "plain"
+ctx = "search field"
+src = "Search"
+files = ["apps/desktop/src/list_picker.rs"]
+
 [msg.ccf259c50bd41c3e]
 kind = "plain"
 src = "Error: {m}"
@@ -14295,6 +14932,12 @@ src_one = "Close with {n} edited file not uploaded?"
 src_other = "Close with {n} edited files not uploaded?"
 files = ["apps/desktop/src/edit_guard.rs"]
 
+[msg.ce74083a7231d2fa]
+kind = "plain"
+src_one = "[{n} character not shown]"
+src_other = "[{n} characters not shown]"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.ce800a1de59e84a1]
 kind = "plain"
 ctx = "reconnect bar"
@@ -14367,6 +15010,11 @@ ctx = "web"
 src = "Stay"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.cfd7caf199676a9e]
+kind = "button"
+src = "Editor for a file type"
+files = ["apps/desktop/src/edit_guard.rs"]
+
 [msg.cfeb2dfca6ba7d44]
 kind = "button"
 ctx = "cold tab"
@@ -14429,6 +15077,12 @@ files = ["apps/desktop/src/cold.rs"]
 kind = "plain"
 src = "Remote infrastructure workstation for macOS, Windows and Linux"
 files = ["apps/desktop/src/about.rs"]
+
+[msg.d0b36fce6eb37a55]
+kind = "plain"
+ctx = "text encoding"
+src = "Central European"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.d0d49a770a17858a]
 kind = "plain"
@@ -14563,6 +15217,12 @@ kind = "safety"
 src = "PROD: the password is sent to the production host {address}."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.d22255da0801223d]
+kind = "plain"
+ctx = "number of recent hosts"
+src = "None"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.d2266599c92968b5]
 kind = "plain"
 src = "Copying “{name}” to the remote: {done} of {total}…"
@@ -14623,6 +15283,12 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "safety"
 src = "Host key changed: not connecting"
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.d2ec707d6d9b461c]
+kind = "plain"
+ctx = "agent log"
+src = "Repeat you allowed"
+files = ["apps/desktop/src/agent_tab_view.rs"]
 
 [msg.d2ef081c1c8cd97d]
 kind = "plain"
@@ -14861,6 +15527,11 @@ kind = "plain"
 src = "Something covers this card: close it to decide"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.d631e42ff0f1f09b]
+kind = "plain"
+src = "the host asks something only you can answer."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.d6589155340f22ae]
 kind = "plain"
 src = "Forget TLS record…"
@@ -14881,11 +15552,6 @@ kind = "plain"
 ctx = "short month"
 src = "Oct"
 files = ["apps/desktop/src/file_list.rs"]
-
-[msg.d69d5e1648e5ee18]
-kind = "plain"
-src = "The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on “VNC viewers may control screen with password” on the Mac, or use a viewer that supports Apple’s sign-in."
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.d6b487fca3310502]
 kind = "safety"
@@ -15068,6 +15734,12 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src = "Couldn't put the files on the clipboard: {e}."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.d95e5a222ceac04a]
+kind = "plain"
+ctx = "list name"
+src = "Shell"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.d968e5d9da9e0a89]
 kind = "plain"
@@ -15566,6 +16238,12 @@ kind = "plain"
 src = "Notes for agents, sent with this grant (edit them in the session):"
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.dfca946ba208c65a]
+kind = "plain"
+src_one = "At most {n} more run. It signs in to the host again."
+src_other = "At most {n} more runs. Each one signs in to the host again."
+files = ["apps/desktop/src/agent_tab_view.rs"]
+
 [msg.dfdbac7a1eaa7af2]
 kind = "plain"
 src = "Where downloads from the Files panel go: the full path of a folder. Empty: your Downloads folder (on Linux the one your desktop names, such as ~/Загрузки). A tab can still choose its own folder with Download to… in the panel. If the folder is missing when a download starts (an unplugged drive), nothing is downloaded and the panel says so."
@@ -15597,6 +16275,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "“{name}” no longer exists in your saved sessions"
 files = ["apps/desktop/src/cold.rs"]
+
+[msg.e0619f5909230a69]
+kind = "plain"
+src = "Editor command"
+files = ["apps/desktop/src/edit_guard.rs"]
 
 [msg.e06c8ccec555e6fe]
 kind = "plain"
@@ -15888,6 +16571,11 @@ src_one = "Removed {n} line; the previous file is kept next to it with .old adde
 src_other = "Removed {n} lines; the previous file is kept next to it with .old added to its name. A host with no other entry left is offered as a first use on its next connection."
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.e3f8f3255421913c]
+kind = "plain"
+src = "{option} needs a name after it."
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.e41ab2bffd6c113d]
 kind = "plain"
 ctx = "short month"
@@ -16016,6 +16704,11 @@ kind = "plain"
 src = "Compression"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.e537c00617f70208]
+kind = "plain"
+src = "More than one saved session is called “{name}”: write its folder too, for example “{example}”."
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.e563035806b4a5d6]
 kind = "plain"
 ctx = "reconnect bar"
@@ -16032,6 +16725,11 @@ kind = "plain"
 ctx = "identity strip"
 src = "mosh over SSH + UDP (reported)"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.e59a809d0f692b3e]
+kind = "plain"
+src = "This server signs in with Network Level Authentication (NLA): type the user name, then press Connect. Nothing was sent."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.e59fcbaefcd4e323]
 kind = "plain"
@@ -16277,6 +16975,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "safety"
 src = "“{name}” on {host} is not the file you opened any more"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.e87f0a38d32b0837]
+kind = "plain"
+ctx = "setting search words"
+src = "download, date, time, modified, mtime, timestamp, server"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.e88fb46f66ccb824]
 kind = "plain"
@@ -16608,6 +17312,11 @@ ctx = "leftover copies"
 src = "Discard"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.ec1c574e98958efd]
+kind = "plain"
+src = "Cursor colour"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.ec2d858bcb4bf09b]
 kind = "plain"
 ctx = "tunnel form"
@@ -16620,6 +17329,11 @@ ctx = "file dialog"
 src = "Download here"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.ec45ce4e00a9fc0d]
+kind = "plain"
+src = "Signs in as {user} on {place}."
+files = ["apps/desktop/src/who_view.rs"]
+
 [msg.ec46bb6d416a6b43]
 kind = "safety"
 src = "Legacy algorithms allowed for this session: {names}. None was needed on this connection so far."
@@ -16629,6 +17343,12 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "Use a saved session instead"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.ec9000037d86fd05]
+kind = "plain"
+ctx = "session tree"
+src = "Heading (empty: none)"
+files = ["apps/desktop/src/sidebar_tree.rs"]
 
 [msg.eca0771ae547d6d7]
 kind = "plain"
@@ -16730,6 +17450,12 @@ ctx = "host key card"
 src = "Expected"
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.ee8311fe3f00b324]
+kind = "button"
+ctx = "agent card"
+src = "Show the file"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.ee87fa7bfc1646b3]
 kind = "plain"
 src = "No saved SSH session matches. Type user@host to use a server directly."
@@ -16822,6 +17548,12 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "plain"
 src = "Created {path} ({kind}, no passphrase). Fingerprint {fp}. Public key: {public}."
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.f024277a9bd2fe75]
+kind = "plain"
+ctx = "session tree menu"
+src = "Heading above…"
+files = ["apps/desktop/src/sidebar_tree.rs"]
 
 [msg.f02974ae36e399fa]
 kind = "safety"
@@ -17017,6 +17749,11 @@ ctx = "placeholder, macOS path"
 src = "e.g. ~/Documents/Passwords.kdbx (absolute path or ~/)"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.f33a91969dd0f81b]
+kind = "plain"
+src = "The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). For TurboVNC on Windows give its vncviewer.bat: MyXterm starts the Java viewer beside it, not the script. It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on “VNC viewers may control screen with password” on the Mac, or use a viewer that supports Apple’s sign-in."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.f34741e21aada1e9]
 kind = "plain"
 src = "Local time"
@@ -17043,6 +17780,12 @@ files = ["apps/desktop/src/session_icons.rs"]
 kind = "plain"
 src = "macOS refused the clipboard update"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.f38a1ad126efea64]
+kind = "plain"
+ctx = "setting search words"
+src = "editor, text editor, vim, code, notepad, f4, file type, extension"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.f3922186380bebd0]
 kind = "plain"
@@ -17119,6 +17862,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Replace only if the new file is newer; otherwise skip"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.f4bb7c80a66333c1]
+kind = "safety"
+src = "Check the file: MyXterm signs in to {destination} now, reads this one file and disconnects. The command is not run."
+files = ["apps/desktop/src/agents_file.rs"]
 
 [msg.f4ce3fa4af719302]
 kind = "plain"
@@ -17333,7 +18081,13 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src_one = "Only the first {n} of {total} open at once."
 src_other = "Only the first {n} of {total} open at once."
-files = ["apps/desktop/src/cold.rs"]
+files = ["apps/desktop/src/cold.rs", "apps/desktop/src/workspaces_view.rs"]
+
+[msg.f7614d1b6e185141]
+kind = "plain"
+ctx = "text encoding"
+src = "Thai"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.f7657787ac9e35db]
 kind = "plain"
@@ -17386,6 +18140,12 @@ kind = "plain"
 src = "SHA-1 is broken for signatures; use only for equipment that offers nothing newer"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.f86428a0f4542932]
+kind = "plain"
+ctx = "text encoding"
+src = "Baltic"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.f8785b89acd49721]
 kind = "plain"
 src = "Address *"
@@ -17428,6 +18188,12 @@ files = ["apps/desktop/src/session_forwards.rs"]
 kind = "plain"
 src = "Connect in a new tab"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.f9050f5b49c79970]
+kind = "plain"
+ctx = "shell list"
+src = "Another shell"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.f907a0d2d6a01dbe]
 kind = "plain"
@@ -17476,7 +18242,7 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 ctx = "sharp rdp picture"
 src = "Always"
-files = ["apps/desktop/src/settings_page.rs"]
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/settings_page.rs"]
 
 [msg.f9ae87c52350a12e]
 kind = "plain"
@@ -17503,7 +18269,7 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 ctx = "sharp rdp picture"
 src = "Never"
-files = ["apps/desktop/src/settings_page.rs"]
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/settings_page.rs"]
 
 [msg.f9e9c235944feab9]
 kind = "plain"
@@ -17801,6 +18567,11 @@ kind = "plain"
 src = "{v} installs when you quit"
 files = ["apps/desktop/src/updates.rs"]
 
+[msg.fdbe5037821eec6c]
+kind = "plain"
+src = "Names are read as {encoding}: {names}. If they look wrong, try another encoding."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.fdd8ed90783fe79b]
 kind = "safety"
 src = "This pane can't take input now (signing in, ended or locked), so it stays out of multi-input."
@@ -17858,6 +18629,11 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src = "serves older notes for agents than the session has; revoke and grant again to change them"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.fea55f89f412f582]
+kind = "plain"
+src = "RDP in a tab signs in with a blank password; an empty password field alone never does. Windows must allow it for network sign-ins"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.fea89381c9b89648]
 kind = "plain"

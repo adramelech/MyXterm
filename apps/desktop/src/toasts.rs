@@ -24,6 +24,8 @@ pub(crate) const UPDATE_TTL: Duration = Duration::from_secs(15);
 /// While the pointer rests on a toast, its timer re-checks after this long.
 const HOVER_RECHECK: Duration = Duration::from_secs(2);
 pub(super) const TOAST_MAX: usize = 3;
+/// A toast's width.
+const TOAST_W: f32 = 320.0;
 
 pub(crate) struct Toast {
     pub id: u64,
@@ -34,6 +36,10 @@ pub(crate) struct Toast {
     pub update: Option<UpdateToastClock>,
     /// The "update checks are on" disclosure.
     pub disclosure: bool,
+    /// No timer: it stays until closed, and isn't pushed out.
+    pub lasting: bool,
+    /// Its time is over, but nobody was at the window: it starts again when the window is used.
+    pub unseen: bool,
 }
 
 /// An action a toast can offer.
@@ -47,6 +53,8 @@ pub(crate) enum ToastAction {
     UpdatesOff,
     /// The disclosure's "OK": it doesn't come back.
     UpdatesOk,
+    /// Go to the tab with this key (discussion #464: tabs added from the command line).
+    ShowTab(u64),
 }
 
 impl ToastAction {
@@ -56,6 +64,7 @@ impl ToastAction {
             ToastAction::UpdateDetails => tr!(button, ctx = "toast action", "Details"),
             ToastAction::UpdatesOff => tr!(button, ctx = "toast action", "Turn off"),
             ToastAction::UpdatesOk => tr!(button, ctx = "toast action", "OK"),
+            ToastAction::ShowTab(_) => tr!(button, ctx = "toast action", "Show"),
         }
     }
 
@@ -66,6 +75,7 @@ impl ToastAction {
             ToastAction::UpdateDetails => 1,
             ToastAction::UpdatesOff => 2,
             ToastAction::UpdatesOk => 3,
+            ToastAction::ShowTab(_) => 4,
         }
     }
 }
@@ -149,7 +159,7 @@ impl Workspace {
         text: String,
         action: Option<ToastAction>,
         cx: &mut Context<Self>,
-    ) {
+    ) -> u64 {
         self.toast_seq += 1;
         let id = self.toast_seq;
         self.toasts.push(Toast {
@@ -158,6 +168,8 @@ impl Workspace {
             actions: action.into_iter().collect(),
             update: None,
             disclosure: false,
+            lasting: false,
+            unseen: false,
         });
         self.trim_toasts();
         let ttl = if action.is_some() {
@@ -166,6 +178,32 @@ impl Workspace {
             TOAST_TTL
         };
         Self::expire_toast(id, ttl, cx);
+        cx.notify();
+        id
+    }
+
+    /// The text of the toast [`Self::push_lasting_toast`] left on screen.
+    pub(crate) fn lasting_toast(&self) -> Option<&str> {
+        self.toasts
+            .iter()
+            .find(|t| t.lasting)
+            .map(|t| t.text.as_str())
+    }
+
+    /// A problem nobody at this window caused: it stays until closed, like a banner, but moves nothing. One at a time.
+    pub(crate) fn push_lasting_toast(&mut self, text: String, cx: &mut Context<Self>) {
+        self.toasts.retain(|t| !t.lasting);
+        self.toast_seq += 1;
+        self.toasts.push(Toast {
+            id: self.toast_seq,
+            text,
+            actions: Vec::new(),
+            update: None,
+            disclosure: false,
+            lasting: true,
+            unseen: false,
+        });
+        self.trim_toasts();
         cx.notify();
     }
 
@@ -190,6 +228,8 @@ impl Workspace {
                 exposure: Exposure::default(),
             }),
             disclosure: false,
+            lasting: false,
+            unseen: false,
         });
         self.trim_toasts();
         self.update_toast_clock(cx);
@@ -210,6 +250,8 @@ impl Workspace {
             ],
             update: None,
             disclosure: true,
+            lasting: false,
+            unseen: false,
         });
         self.trim_toasts();
         cx.notify();
@@ -220,7 +262,7 @@ impl Workspace {
             let kept: Vec<bool> = self
                 .toasts
                 .iter()
-                .map(|t| t.update.is_some() || t.disclosure)
+                .map(|t| t.update.is_some() || t.disclosure || t.lasting)
                 .collect();
             match evict_index(&kept) {
                 Some(i) => {
@@ -272,6 +314,14 @@ impl Workspace {
     /// The window became active or inactive (minimised included).
     pub(crate) fn toast_window_active(&mut self, active: bool, cx: &mut Context<Self>) {
         self.win_active = active;
+        if active {
+            let ids: Vec<u64> = (self.toasts.iter_mut())
+                .filter_map(|t| std::mem::take(&mut t.unseen).then_some(t.id))
+                .collect();
+            for id in ids {
+                Self::expire_toast(id, ACTION_TTL, cx);
+            }
+        }
         self.update_toast_clock(cx);
     }
 
@@ -288,6 +338,14 @@ impl Workspace {
                 #[cfg(feature = "agents")]
                 if ws.agents.toasts_held {
                     Self::expire_toast(id, HOVER_RECHECK, cx);
+                    return;
+                }
+                // Tabs from the command line: whoever typed it is at another window, and comes here next.
+                if !ws.win_active
+                    && let Some(t) = ws.toasts.iter_mut().find(|t| t.id == id)
+                    && matches!(t.actions[..], [ToastAction::ShowTab(_)])
+                {
+                    t.unseen = true;
                     return;
                 }
                 ws.toasts.retain(|t| t.id != id);
@@ -316,7 +374,7 @@ impl Workspace {
         self.update_toast_clock(cx);
     }
 
-    fn run_toast_action(
+    pub(crate) fn run_toast_action(
         &mut self,
         id: u64,
         action: ToastAction,
@@ -330,19 +388,36 @@ impl Workspace {
             ToastAction::UpdateDetails => self.open_updates(window, cx),
             ToastAction::UpdatesOff => self.updates_turn_off(cx),
             ToastAction::UpdatesOk => {}
+            ToastAction::ShowTab(key) => {
+                if let Some(i) = self.tab_index(key) {
+                    self.activate(i, window, cx);
+                }
+            }
         }
         cx.notify();
     }
 
-    /// The toast stack of one window. `main`: the main window's stack, the only one measured for the agent card (the
-    /// cards live in the main window); a detached window's stack, at another size, never writes the shared bounds.
+    /// How far the main window's toasts stay from its right edge: beside a sidebar on the right, not over the rows
+    /// that were just moved (review SIDEBAR_448 S6), as long as the window is wide enough for both.
+    pub(crate) fn toast_room(&self, window: &gpui::Window) -> f32 {
+        if !(self.sidebar_open && self.sidebar_right) {
+            return 0.0;
+        }
+        let free = f32::from(window.viewport_size().width) - TOAST_W - 2.0 * 16.0;
+        self.sidebar_w(window).min(free).max(0.0)
+    }
+
+    /// The toast stack of one window. `main`: the main window's stack ([`Self::toast_room`] from the right edge), the
+    /// only one measured for the agent card (the cards live in the main window); a detached window's stack, at
+    /// another size, never writes the shared bounds.
     pub(crate) fn toast_stack(
         &self,
-        main: bool,
+        main: Option<f32>,
         cx: &mut Context<Self>,
     ) -> Option<impl IntoElement + use<>> {
-        #[cfg(not(feature = "agents"))]
-        let _ = main;
+        let room = main.unwrap_or(0.0);
+        #[cfg(feature = "agents")]
+        let main = main.is_some();
         if self.toasts.is_empty() {
             return None;
         }
@@ -362,7 +437,8 @@ impl Workspace {
         let top: Option<gpui::Pixels> = None;
         let mut stack = div()
             .absolute()
-            .right(px(16.0))
+            .debug_selector(|| "toasts".into())
+            .right(px(16.0 + room))
             .when_some(top, |d, t| d.top(t))
             .when(top.is_none(), |d| d.bottom(px(size::STATUS_BAR + 12.0)))
             .flex()
@@ -448,7 +524,7 @@ impl Workspace {
                     .when(t.disclosure, |d| {
                         d.debug_selector(|| "upd-disclosure".into())
                     })
-                    .w(px(320.0))
+                    .w(px(TOAST_W))
                     .px_3()
                     .py(px(10.0))
                     .rounded(px(size::R_LG))

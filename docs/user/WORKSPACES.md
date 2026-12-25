@@ -4,6 +4,9 @@ A **workspace** is a named set of tabs: which sessions are open, in what order, 
 the keyboard, the names you gave tabs, and the folder of a local terminal. It is saved by reference: the file names
 your saved sessions, never their passwords, keys or what was on screen.
 
+The folder of a local terminal is known with any shell on macOS and Linux. On Windows it is known only when the shell
+reports it (OSC 7).
+
 ## Save and open
 
 - **Tools → Save workspace…** saves the open tabs under a name. Saving under an existing name asks before it replaces
@@ -13,6 +16,38 @@ your saved sessions, never their passwords, keys or what was on screen.
 - In the box (⌘K / Ctrl+Shift+K), type a workspace's name: its row says how many tabs it adds.
 
 Opening a workspace **adds** its tabs after the ones you have. Nothing is closed.
+
+Saved workspaces are also listed at the top of the **Hosts** page.
+
+The pin on a workspace's row (Tools → Workspaces…) opens that workspace each time MyXterm starts, instead of the tabs of
+the last session. One workspace at most; click the pin again to stop it.
+
+## From the command line
+
+```
+myxterm --session "Lab/web01"
+myxterm --workspace "Night shift"
+```
+
+- A session is named with its folders, `Folder/Sub/Name`. The name alone is enough if only one session has it. Letter
+  case counts. If the name fits several sessions, or none, MyXterm says so and opens nothing for it.
+- Both options can be repeated: `myxterm --session a --session b`.
+- **When MyXterm is running**, it gets the names and adds tabs behind the one in front. They all wait for Connect,
+  whatever the settings say: nothing connects because another program asked for it. The window doesn't come to the
+  front; its icon asks for attention, and a message with **Show** takes you to the new tabs. A session that is open
+  already adds nothing, and at most 50 of these tabs wait at a time. Until you connect such a tab, looking at it starts
+  nothing (not even a local shell), and the next start of MyXterm doesn't bring it back. With several MyXterm windows running as separate programs, the one started first gets the
+  names; when it closes, another takes over.
+- **When none is running**, or with `--new`, a new MyXterm opens. It neither restores nor remembers the last session;
+  that stays with the MyXterm you start normally. There the sessions connect, except PROD sessions and sessions with a
+  startup command; the tabs of a workspace wait for Connect. The setting "Open folders and selections without
+  connecting" applies here too.
+- For scripts: the command ends with 0 when the running MyXterm took the names, 2 when a name is missing after an
+  option, 3 when it did not confirm (it may still open the tabs) or takes no requests, and 4 when it refused. A name it doesn't know is said
+  in its window, not to the script. On Windows `start /wait` gives a script the code.
+- Windows: use the full path of `MyXterm.exe`, or its folder in `PATH`. macOS:
+  `open -n -a MyXterm --args --session "Lab/web01"` (without `-n` macOS only brings the running MyXterm to the front
+  and drops the names).
 
 ## Cold tabs
 

@@ -7,6 +7,7 @@
 #![forbid(unsafe_code)]
 
 pub mod agent_class;
+pub mod code_page;
 pub mod demo;
 pub mod env_labels;
 pub mod icon;
@@ -259,6 +260,11 @@ pub struct SshOptions {
     /// stay readable by earlier versions, which refuse unknown keys.
     #[serde(default, skip_serializing_if = "is_false")]
     pub no_auto_reconnect: bool,
+    /// "Ask for credentials on connect" (issue #465): the user name is asked each time and the saved credential isn't
+    /// used, so nothing connects this session with nobody there. Written only when set: earlier versions refuse the
+    /// file instead of signing in with the saved credential.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub ask_sign_in: bool,
 }
 
 /// Most forwards one session may have.
@@ -815,6 +821,14 @@ pub struct DesktopOptions {
     /// a key. Written only when set. Values are clamped to [`KEEP_ALIVE_MINS`] when used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub keep_alive_mins: Option<u16>,
+    /// RDP in a tab (issue #471): the account has no password, so an empty one is what signs in. Never guessed from
+    /// an empty field. A saved credential wins over it. Written only when ticked.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub blank_password: bool,
+    /// RDP in a tab (issue #354): `Some(true)` always asks for the display's own pixels and scale, `Some(false)` never,
+    /// `None` follows Settings > Remote desktop. Written only when set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sharp_picture: Option<bool>,
 }
 
 /// The keep-alive intervals the session editor offers, in minutes (issue #288). A hand-edited value is clamped to
@@ -853,6 +867,10 @@ struct DesktopOptionsFile {
     require_tls: bool,
     #[serde(default)]
     keep_alive_mins: Option<u16>,
+    #[serde(default)]
+    blank_password: bool,
+    #[serde(default)]
+    sharp_picture: Option<bool>,
     /// Before RDP_TLS_GFX: "allow TLS without NLA". It maps to `prefer`, which is the default now; an explicit `nla`
     /// beside it wins (both present: the stricter one, since `tls_without_nla` can only loosen).
     #[serde(default)]
@@ -875,6 +893,8 @@ impl From<DesktopOptionsFile> for DesktopOptions {
             legacy_graphics: f.legacy_graphics,
             require_tls: f.require_tls,
             keep_alive_mins: f.keep_alive_mins,
+            blank_password: f.blank_password,
+            sharp_picture: f.sharp_picture,
         }
     }
 }
@@ -1171,6 +1191,12 @@ pub fn is_prod_tag(env: Option<&str>) -> bool {
 }
 
 impl Entry {
+    /// "This account has no password" holds for this session (issue #471): said by the user, and no saved credential,
+    /// which always wins.
+    pub fn has_no_password(&self) -> bool {
+        self.desktop.blank_password && self.credential.is_none()
+    }
+
     /// The session is production (see [`is_prod_env`]).
     pub fn is_prod(&self) -> bool {
         is_prod_tag(self.environment.as_deref())
@@ -1314,23 +1340,42 @@ type Looks = Vec<(Vec<String>, look::Look)>;
 /// Sessions, explicit folders and folder looks: what the file holds.
 type Tree = (Vec<Entry>, Vec<Vec<String>>, Looks);
 
-/// Three-way merge of folder looks: [`myxterm_paths::store::merge_set`] on (path, look) pairs; when both sides
-/// changed one folder's look, this window's wins. Looks of folders that no longer exist are dropped.
-fn merge_looks(base: &Looks, ours: &Looks, theirs: &Looks, folders: &[Vec<String>]) -> Looks {
-    let mut out = myxterm_paths::store::merge_set(base, ours, theirs);
-    out.retain(|(p, _)| folders.contains(p));
-    let mut kept: Looks = Vec::with_capacity(out.len());
-    for (p, l) in out {
-        match kept.last_mut() {
-            Some((q, k)) if *q == p => {
-                if ours.iter().any(|(op, ol)| *op == p && *ol == l) {
-                    *k = l;
-                }
-            }
-            _ => kept.push((p, l)),
+/// Three-way merge of folder looks, key by key ([`look::Look::merge`]). A folder that has a look afterwards also has a
+/// record in `folders`, added when only its sessions or sub-folders still name it; a look of a folder that no longer
+/// exists is dropped (reviews FABLE_TINT_ICONS B-M4, SIDEBAR_448 M1 and M2).
+fn merge_looks(
+    base: &Looks,
+    ours: &Looks,
+    theirs: &Looks,
+    folders: &mut Vec<Vec<String>>,
+    entries: &[Entry],
+) -> Looks {
+    use std::collections::{BTreeMap, BTreeSet};
+    let map = |l: &Looks| -> BTreeMap<Vec<String>, look::Look> { l.iter().cloned().collect() };
+    let (base, ours, theirs) = (map(base), map(ours), map(theirs));
+    let none = look::Look::default();
+    let paths: BTreeSet<&Vec<String>> = ours.keys().chain(theirs.keys()).collect();
+    let mut out = Looks::new();
+    for p in paths {
+        let of = |m: &BTreeMap<Vec<String>, look::Look>| m.get(p).unwrap_or(&none).clone();
+        let l = look::Look::merge(&of(&base), &of(&ours), &of(&theirs));
+        if l.is_empty() {
+            continue;
         }
+        if !folders.contains(p) {
+            let named = folders
+                .iter()
+                .chain(entries.iter().map(|e| &e.folder))
+                .any(|f| f.starts_with(p));
+            if !named {
+                continue;
+            }
+            folders.push(p.clone());
+        }
+        out.push((p.clone(), l));
     }
-    kept
+    folders.sort();
+    out
 }
 
 /// The newest file format this build writes. A file with a higher version opens read-only.
@@ -1433,8 +1478,19 @@ pub enum Op {
         folder: Vec<String>,
         ids: Vec<String>,
     },
-    /// Back to name order in one folder (issue #228): every session in it loses its place.
+    /// Back to name order in one folder (issues #228, #448): every session and folder directly in it loses its place.
     SortByName(Vec<String>),
+    /// Arrange the folders directly in `parent` by hand (issue #448): `names` is their order as shown. A name that
+    /// isn't there is skipped; any other folder there loses its place and follows by name.
+    ArrangeFolders {
+        parent: Vec<String>,
+        names: Vec<String>,
+    },
+    /// Sets or clears the heading above a folder (issue #448). It goes with the folder when that moves.
+    SetFolderHeading {
+        path: Vec<String>,
+        heading: Option<String>,
+    },
     /// Sets (`Some`, a [`icon::SessionIcon`] id) or clears (`None`) the icon of these sessions (issue #343). Only the
     /// icon changes; other look keys stay.
     SetIcon {
@@ -1793,6 +1849,42 @@ impl Store {
         Ok(n)
     }
 
+    /// The folders directly in `parent` (empty = the top level).
+    fn folders_in(&self, parent: &[String]) -> std::collections::BTreeSet<Vec<String>> {
+        self.folders
+            .iter()
+            .chain(self.entries.iter().map(|e| &e.folder))
+            .filter(|f| f.len() > parent.len() && f.starts_with(parent))
+            .map(|f| f[..=parent.len()].to_vec())
+            .collect()
+    }
+
+    /// Changes the look of the existing folder `path`; returns whether it changed. An implied folder gets a record
+    /// for its look and keeps it when the look empties: nothing tells it from a folder the user made, which must stay
+    /// when its last session leaves (review SIDEBAR_448 M1).
+    fn edit_look(&mut self, path: &[String], edit: impl FnOnce(&mut look::Look)) -> bool {
+        let at = self.looks.iter().position(|(p, _)| p == path);
+        let old = at.map(|i| self.looks[i].1.clone()).unwrap_or_default();
+        let mut new = old.clone();
+        edit(&mut new);
+        if new == old {
+            return false;
+        }
+        match at {
+            Some(i) if new.is_empty() => {
+                self.looks.remove(i);
+            }
+            Some(i) => self.looks[i].1 = new,
+            None => {
+                self.looks.push((path.to_vec(), new));
+                if !self.folders.iter().any(|f| f == path) {
+                    self.folders.push(path.to_vec());
+                }
+            }
+        }
+        true
+    }
+
     fn folder_exists(&self, path: &[String]) -> bool {
         path.is_empty()
             || self.folders.iter().any(|f| f.starts_with(path))
@@ -1938,6 +2030,9 @@ impl Store {
                         changed = true;
                     }
                 }
+                for path in self.folders_in(&folder) {
+                    changed |= self.edit_look(&path, |l| l.set_order(None));
+                }
                 changed
             }
             Op::MoveFolder { path, parent } => {
@@ -1970,6 +2065,8 @@ impl Store {
                 self.entries.iter_mut().for_each(|e| rebase(&mut e.folder));
                 self.folders.iter_mut().for_each(rebase);
                 self.looks.iter_mut().for_each(|(p, _)| rebase(p));
+                // Arrives after the arranged folders, by name, as a moved session does.
+                self.edit_look(&target, |l| l.set_order(None));
                 // Keep the moved folder even if it has no sessions.
                 if !self.folders.contains(&target) {
                     self.folders.push(target.clone());
@@ -2013,18 +2110,53 @@ impl Store {
                         e.folder.remove(at);
                     }
                 }
+                let joined: Vec<Vec<String>> = self
+                    .folders_in(&path)
+                    .into_iter()
+                    .map(|mut f| {
+                        f.remove(at);
+                        f
+                    })
+                    .collect();
                 self.folders.retain(|f| f != &path);
                 for f in &mut self.folders {
                     if f.starts_with(&path) {
                         f.remove(at);
                     }
                 }
-                // The removed folder's icon goes with it; its sub-folders keep theirs one level up.
+                // The removed folder's icon goes with it; its sub-folders keep theirs one level up. Its heading stays
+                // over the first of them (unless that one has its own): it named the place in the list.
+                let place = |f: &[String]| {
+                    let look = self.looks.iter().find(|(p, _)| p == f);
+                    look.and_then(|(_, l)| l.order()).unwrap_or(u32::MAX)
+                };
+                let first = joined.iter().min_by_key(|f| {
+                    let mut old = (*f).clone();
+                    old.insert(at, path[at].clone());
+                    place(&old)
+                });
+                let first = first.cloned();
+                let heading = self
+                    .looks
+                    .iter()
+                    .find(|(f, _)| f == &path)
+                    .and_then(|(_, l)| l.heading().map(str::to_string));
                 self.looks.retain(|(f, _)| f != &path);
                 for (f, _) in &mut self.looks {
                     if f.starts_with(&path) {
                         f.remove(at);
                     }
+                }
+                // Its sub-folders join the parent's: they follow the arranged ones by name.
+                for f in joined {
+                    self.edit_look(&f, |l| l.set_order(None));
+                }
+                if let (Some(f), Some(text)) = (first, heading) {
+                    self.edit_look(&f, |l| {
+                        if l.heading().is_none() {
+                            l.set_heading(Some(text));
+                        }
+                    });
                 }
                 true
             }
@@ -2082,37 +2214,32 @@ impl Store {
                 {
                     return invalid("That icon isn't one MyXterm has.");
                 }
-                let at = self.looks.iter().position(|(p, _)| *p == path);
-                let now = at.and_then(|i| self.looks[i].1.icon.clone());
-                if now == icon {
-                    return Ok(false);
+                self.edit_look(&path, |l| l.set_icon(icon.as_deref()))
+            }
+            Op::ArrangeFolders { parent, names } => {
+                if !self.folder_exists(&parent) {
+                    return invalid("The target folder no longer exists.");
                 }
-                match (at, icon) {
-                    (Some(i), icon) => {
-                        self.looks[i].1.set_icon(icon.as_deref());
-                        if self.looks[i].1.is_empty() {
-                            self.looks.remove(i);
-                        }
-                    }
-                    (None, Some(icon)) => {
-                        let mut l = look::Look::default();
-                        l.set_icon(Some(&icon));
-                        self.looks.push((path.clone(), l));
-                    }
-                    (None, None) => {}
+                let mut changed = false;
+                for path in self.folders_in(&parent) {
+                    let place = path
+                        .last()
+                        .and_then(|n| names.iter().position(|m| m == n))
+                        .map(|p| p as u32);
+                    changed |= self.edit_look(&path, |l| l.set_order(place));
                 }
-                let has_look = self.looks.iter().any(|(p, _)| *p == path);
-                let has_sessions = self.entries.iter().any(|e| e.folder.starts_with(&path));
-                if has_look {
-                    // The icon lives on the folder's record (an implied folder gets one).
-                    if !self.folders.contains(&path) {
-                        self.folders.push(path);
-                    }
-                } else if has_sessions {
-                    // The sessions inside keep the folder; the record was only there for the icon (B-M4).
-                    self.folders.retain(|f| *f != path);
+                changed
+            }
+            Op::SetFolderHeading { path, heading } => {
+                if path.is_empty() || !self.folder_exists(&path) {
+                    return invalid("That folder no longer exists.");
                 }
-                true
+                let heading = match heading.as_deref().map(look::valid_heading) {
+                    None => None,
+                    Some(Ok(h)) => Some(h),
+                    Some(Err(why)) => return Err(Error::Invalid(why)),
+                };
+                self.edit_look(&path, |l| l.set_heading(heading))
             }
             Op::Batch(ops) => {
                 let mut changed = false;
@@ -2139,8 +2266,15 @@ impl Store {
                     self.names(&ids)
                 ))
             })?;
-        let folders = myxterm_paths::store::merge_set(&undo.after.1, &undo.folders, &self.folders);
-        let looks = merge_looks(&undo.after.2, &undo.looks, &self.looks, &folders);
+        let mut folders =
+            myxterm_paths::store::merge_set(&undo.after.1, &undo.folders, &self.folders);
+        let looks = merge_looks(
+            &undo.after.2,
+            &undo.looks,
+            &self.looks,
+            &mut folders,
+            &entries,
+        );
         let redo = (
             std::mem::replace(&mut self.entries, entries),
             std::mem::replace(&mut self.folders, folders),
@@ -2228,9 +2362,10 @@ impl Store {
                             self.names(&ids)
                         ))
                     })?;
-                    let folders =
+                    let mut folders =
                         myxterm_paths::store::merge_set(&self.base.1, &self.folders, &t_folders);
-                    let looks = merge_looks(&self.base.2, &self.looks, &t_looks, &folders);
+                    let looks =
+                        merge_looks(&self.base.2, &self.looks, &t_looks, &mut folders, &entries);
                     (entries, folders, looks)
                 }
             };
@@ -2396,6 +2531,21 @@ mod tests {
             s.add(e).expect("add");
         }
         s
+    }
+
+    /// Issue #465: "Ask for credentials on connect" is in the file only when it is on (older versions refuse a key
+    /// they don't know).
+    #[test]
+    fn asking_who_signs_in_is_written_only_when_set() {
+        let mut s = store_with("asks", &[("a", &[], None)]);
+        let text = |s: &Store| std::fs::read_to_string(s.path()).expect("read");
+        assert!(!text(&s).contains("ask_sign_in"));
+        let mut e = s.entries()[0].clone();
+        e.ssh.ask_sign_in = true;
+        s.update(e).expect("update");
+        assert!(text(&s).contains("ask_sign_in = true"));
+        let back = Store::load(s.path()).expect("reload");
+        assert!(back.entries()[0].ssh.ask_sign_in);
     }
 
     #[test]
@@ -2604,6 +2754,179 @@ host = "192.0.2.1"
         assert!(matches!(r, Err(Error::Invalid(_))), "{r:?}");
         assert_eq!(s.rename_folder(&path(&["A"]), "C").expect("rename"), 1);
         assert!(s.folders().contains(&path(&["C"])) && !s.folders().contains(&path(&["A"])));
+    }
+
+    /// Issue #448: folders keep a hand-made order and a heading, in the file and through moves; an older build keeps
+    /// the keys it doesn't know.
+    #[test]
+    fn folders_are_arranged_and_have_headings() {
+        let file = tmp("folder-order");
+        let mut s = Store::load(&file).unwrap();
+        let path = |p: &[&str]| p.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        for f in ["a", "b", "c"] {
+            s.add(Entry {
+                name: f.into(),
+                host: "192.0.2.1".into(),
+                folder: path(&[f]),
+                ..Entry::default()
+            })
+            .unwrap();
+        }
+        s.apply(Op::CreateFolder(path(&["b", "in"]))).unwrap();
+        let look = |s: &Store, p: &[&str]| {
+            s.folder_looks()
+                .iter()
+                .find(|(q, _)| *q == path(p))
+                .map(|(_, l)| (l.order(), l.heading().map(str::to_string)))
+                .unwrap_or_default()
+        };
+        let arrange = |names: &[&str]| Op::ArrangeFolders {
+            parent: vec![],
+            names: path(names),
+        };
+        let heading = |p: &[&str], h: Option<&str>| Op::SetFolderHeading {
+            path: path(p),
+            heading: h.map(str::to_string),
+        };
+        let undo = s
+            .apply(arrange(&["c", "a", "b"]))
+            .unwrap()
+            .expect("changed");
+        assert!(s.apply(arrange(&["c", "a", "b"])).unwrap().is_none());
+        s.apply(heading(&["a"], Some("  Office  "))).unwrap();
+        let s2 = Store::load(&file).unwrap();
+        assert_eq!(look(&s2, &["a"]), (Some(1), Some("Office".into())));
+        assert_eq!(look(&s2, &["c"]).0, Some(0));
+        assert!(s.apply(heading(&["a"], Some(" "))).is_err());
+        assert!(s.apply(heading(&["a"], Some("x\ny"))).is_err());
+        assert!(s.apply(heading(&["zz"], Some("x"))).is_err());
+        // Moved elsewhere: the heading goes along, the place among its old siblings doesn't.
+        s.apply(Op::MoveFolder {
+            path: path(&["a"]),
+            parent: path(&["b"]),
+        })
+        .unwrap();
+        assert_eq!(look(&s, &["b", "a"]), (None, Some("Office".into())));
+        s.apply(Op::ArrangeFolders {
+            parent: path(&["b"]),
+            names: path(&["in", "a"]),
+        })
+        .unwrap();
+        // Ungrouped: they join the top level without a place there.
+        s.apply(Op::Ungroup(path(&["b"]))).unwrap();
+        assert_eq!(look(&s, &["a"]), (None, Some("Office".into())));
+        assert_eq!(look(&s, &["in"]).0, None);
+        // Ungrouped with a heading of its own: the heading stays over the first folder that takes its place.
+        s.apply(Op::CreateFolder(path(&["g"]))).unwrap();
+        s.apply(Op::CreateFolder(path(&["g", "g1"]))).unwrap();
+        s.apply(Op::CreateFolder(path(&["g", "g2"]))).unwrap();
+        s.apply(heading(&["g"], Some("Lab"))).unwrap();
+        s.apply(Op::ArrangeFolders {
+            parent: path(&["g"]),
+            names: path(&["g2", "g1"]),
+        })
+        .unwrap();
+        s.apply(Op::Ungroup(path(&["g"]))).unwrap();
+        assert_eq!(look(&s, &["g2"]), (None, Some("Lab".into())));
+        assert_eq!(look(&s, &["g1"]), (None, None));
+        s.apply(heading(&["g2"], None)).unwrap();
+        // Back to names: nothing is left in the file for a folder that only held a place.
+        s.apply(Op::SortByName(vec![])).unwrap();
+        s.apply(heading(&["a"], None)).unwrap();
+        assert!(s.folder_looks().is_empty());
+        let text = std::fs::read_to_string(&file).unwrap();
+        assert!(
+            !text.contains("order") && !text.contains("heading"),
+            "{text}"
+        );
+        drop(undo);
+    }
+
+    /// Review SIDEBAR_448 M1 and M2: two windows on one file, one of them behind. A heading or icon set in one and a
+    /// place set or cleared in the other are both kept.
+    #[test]
+    fn folder_looks_set_in_two_windows_are_both_kept() {
+        let icon = |p: &[&str]| Op::SetFolderIcon {
+            path: path(p),
+            icon: Some("rack".into()),
+        };
+        let heading = |p: &[&str], h: &str| Op::SetFolderHeading {
+            path: path(p),
+            heading: Some(h.into()),
+        };
+        let arrange = |names: &[&str]| Op::ArrangeFolders {
+            parent: vec![],
+            names: path(names),
+        };
+        let look = |s: &Store, p: &str| {
+            let l = s
+                .folder_looks()
+                .iter()
+                .find(|(q, _)| *q == path(&[p]))
+                .map(|(_, l)| l.clone())
+                .unwrap_or_default();
+            (l.order(), l.heading().map(str::to_string), l.icon.is_some())
+        };
+        let sessions: [(&str, &[&str], Option<&str>); 2] =
+            [("1", &["A"], None), ("2", &["B"], None)];
+
+        // Sorted by name in one, a heading and an icon in the other.
+        let mut one = store_with("looks-sort", &sessions);
+        one.apply(arrange(&["B", "A"])).expect("arrange");
+        let mut two = Store::load(one.path()).expect("load");
+        one.apply(Op::SortByName(vec![])).expect("sort");
+        two.apply(heading(&["A"], "Office")).expect("heading");
+        two.apply(icon(&["B"])).expect("icon");
+        let now = Store::load(one.path()).expect("load");
+        assert_eq!(look(&now, "A"), (None, Some("Office".into()), false));
+        assert_eq!(look(&now, "B"), (None, None, true));
+
+        // An icon in one, an order in the other; and the other way round.
+        let mut one = store_with("looks-icon", &sessions);
+        let mut two = Store::load(one.path()).expect("load");
+        one.apply(icon(&["B"])).expect("icon");
+        let undo = two.apply(arrange(&["B", "A"])).expect("arrange");
+        assert_eq!(look(&two, "B"), (Some(0), None, true));
+        one.apply(heading(&["B"], "Lab")).expect("heading");
+        assert_eq!(look(&one, "B"), (Some(0), Some("Lab".into()), true));
+        assert_eq!(look(&one, "A").0, Some(1));
+        // Undone out of order: only the places go.
+        two.undo(undo.expect("undo")).expect("undone");
+        let now = Store::load(one.path()).expect("load");
+        assert_eq!(look(&now, "B"), (None, Some("Lab".into()), true));
+        assert_eq!(look(&now, "A"), (None, None, false));
+
+        // A folder that is gone in the other window takes its look with it.
+        let mut one = Store::load(one.path()).expect("load");
+        one.apply(heading(&["A"], "New")).expect("heading");
+        let mut two = Store::load(one.path()).expect("load");
+        one.apply(Op::RenameFolder {
+            path: path(&["A"]),
+            name: "Z".into(),
+        })
+        .expect("rename");
+        two.apply(heading(&["A"], "Old")).expect("heading");
+        let now = Store::load(one.path()).expect("load");
+        assert!(!now.folders().contains(&path(&["A"])));
+        assert_eq!(look(&now, "A"), (None, None, false));
+    }
+
+    /// Review SIDEBAR_448 M1: a folder made with "New folder" stays when it was arranged, sorted by name and emptied.
+    #[test]
+    fn a_folder_the_user_made_outlives_its_look() {
+        let mut s = store_with("made", &[("1", &["A"], None)]);
+        s.apply(Op::CreateFolder(path(&["Lab"]))).expect("create");
+        let id = s.entries()[0].id.clone();
+        s.move_to(std::slice::from_ref(&id), &path(&["Lab"]))
+            .expect("move");
+        s.apply(Op::ArrangeFolders {
+            parent: vec![],
+            names: path(&["Lab"]),
+        })
+        .expect("arrange");
+        s.apply(Op::SortByName(vec![])).expect("sort");
+        s.move_to(&[id], &[]).expect("move out");
+        assert!(s.folders().contains(&path(&["Lab"])));
     }
 
     /// Issue #228: a hand-made order is kept in the file, survives a reload, is undoable, and is dropped by
@@ -3403,15 +3726,27 @@ host = "192.0.2.1"
         rdp.desktop.embed = Some(false);
         rdp.desktop.nla = RdpNla::Require;
         rdp.desktop.legacy_graphics = true;
+        let mut plain = rdp.clone();
+        plain.name = "plain".into();
+        s.add(plain).expect("add");
+        let text = std::fs::read_to_string(&p).expect("read");
+        assert!(!text.contains("blank_password"), "absent unless set");
+        rdp.desktop.blank_password = true;
         let id = s.add(rdp).expect("add");
         let text = std::fs::read_to_string(&p).expect("read");
+        assert!(text.contains("blank_password = true"));
         assert!(text.contains("embed = false") && text.contains("nla = \"require\""));
         assert!(text.contains("legacy_graphics = true"));
         let r = Store::load(&p).expect("reload");
         let d = &r.get(&id).expect("rdp").desktop;
         assert_eq!(d.embed, Some(false));
         assert_eq!(d.nla, RdpNla::Require);
-        assert!(d.legacy_graphics);
+        assert!(d.legacy_graphics && d.blank_password);
+        // A saved credential wins over the tick, also in a file that holds both.
+        let mut both = s.get(&id).expect("saved").clone();
+        assert!(both.has_no_password());
+        both.credential = Some("c-1".into());
+        assert!(!both.has_no_password());
     }
 
     /// Issue #288: the RDP keep-alive is off and absent by default, round-trips, and a hand-edited value is clamped.
@@ -3443,6 +3778,23 @@ host = "192.0.2.1"
         };
         assert_eq!(d(0).keep_alive(), None, "0 is off");
         assert_eq!(d(1000).keep_alive(), Some(29));
+    }
+
+    /// Issue #354: the session's own answer to "sharp picture" is written only when it has one.
+    #[test]
+    fn rdp_sharp_picture_round_trips_and_is_absent_by_default() {
+        let p = tmp("rdp-sharp-picture");
+        let mut s = Store::load(&p).expect("load");
+        let mut rdp = entry("desk", "desk01.lab.example", None, None);
+        rdp.kind = Kind::Rdp;
+        let plain = s.add(rdp.clone()).expect("add");
+        let text = std::fs::read_to_string(&p).expect("read");
+        assert!(!text.contains("sharp_picture"));
+        rdp.desktop.sharp_picture = Some(false);
+        let id = s.add(rdp).expect("add");
+        let r = Store::load(&p).expect("reload");
+        assert_eq!(r.get(&id).expect("rdp").desktop.sharp_picture, Some(false));
+        assert_eq!(r.get(&plain).expect("rdp").desktop.sharp_picture, None);
     }
 
     /// PROTO-004: `require_tls` is written only when ticked and reads back.
@@ -4171,7 +4523,7 @@ host = "192.0.2.1"
         );
         let disk = Store::load(s.path()).expect("reload");
         assert_eq!(disk.folder_looks(), s.folder_looks());
-        // Clearing the icon of a folder that has sessions removes the record it needed only for the icon.
+        // Clearing a folder's icon keeps its record: it can't be told from one the user made (SIDEBAR_448 M1).
         s.apply(Op::SetFolderIcon {
             path: path(&["East"]),
             icon: None,
@@ -4184,10 +4536,7 @@ host = "192.0.2.1"
         .expect("clear");
         assert!(s.folder_looks().is_empty());
         let text = std::fs::read_to_string(s.path()).expect("read");
-        assert!(
-            !text.contains("[[folder]]") && text.contains("version = 1"),
-            "{text}"
-        );
+        assert!(!text.contains("look") && !text.contains("icon"), "{text}");
         assert!(s.folders().contains(&path(&["East", "Racks"])));
     }
 

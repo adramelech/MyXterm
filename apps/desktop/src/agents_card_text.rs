@@ -48,6 +48,8 @@ pub(crate) enum Seg {
     Invisible(char),
     /// Any other character outside ASCII: drawn as itself, in the marker style.
     NonAscii(char),
+    /// A byte of a file that belongs to no character: drawn as its value. Never in a command.
+    Byte(u8),
 }
 
 /// How a line ended in the command.
@@ -89,6 +91,11 @@ fn push_text(segs: &mut Vec<Seg>, c: char) {
 
 /// The command as the card shows it.
 pub(crate) fn layout(command: &str) -> CardText {
+    layout_bytes(command.as_bytes())
+}
+
+/// A file's content as the viewer shows it: like a command, and bytes that are no text as their values.
+pub(crate) fn layout_bytes(bytes: &[u8]) -> CardText {
     let mut out = CardText {
         lines: Vec::new(),
         non_ascii: 0,
@@ -96,22 +103,32 @@ pub(crate) fn layout(command: &str) -> CardText {
         controls: 0,
     };
     let mut segs: Vec<Seg> = Vec::new();
-    let mut chars = command.chars().peekable();
-    let end_line = |segs: &mut Vec<Seg>, ending: Ending, out: &mut CardText| {
-        let number = out.lines.len() + 1;
-        out.lines.push(Line {
-            number,
-            segs: std::mem::take(segs),
-            ending,
-        });
-    };
+    for chunk in bytes.utf8_chunks() {
+        layout_chunk(chunk.valid(), &mut segs, &mut out);
+        segs.extend(chunk.invalid().iter().map(|b| Seg::Byte(*b)));
+    }
+    end_line(&mut segs, Ending::End, &mut out);
+    out
+}
+
+fn end_line(segs: &mut Vec<Seg>, ending: Ending, out: &mut CardText) {
+    let number = out.lines.len() + 1;
+    out.lines.push(Line {
+        number,
+        segs: std::mem::take(segs),
+        ending,
+    });
+}
+
+fn layout_chunk(text: &str, segs: &mut Vec<Seg>, out: &mut CardText) {
+    let mut chars = text.chars().peekable();
     while let Some(c) = chars.next() {
         match c {
-            '\n' => end_line(&mut segs, Ending::Lf, &mut out),
+            '\n' => end_line(segs, Ending::Lf, out),
             '\r' if chars.peek() == Some(&'\n') => {
                 chars.next();
                 out.controls += 1;
-                end_line(&mut segs, Ending::CrLf, &mut out);
+                end_line(segs, Ending::CrLf, out);
             }
             ' ' => match segs.last_mut() {
                 Some(Seg::Blanks(n)) => *n += 1,
@@ -125,7 +142,7 @@ pub(crate) fn layout(command: &str) -> CardText {
                 }
                 segs.push(Seg::Control(u32::from(c)));
             }
-            c if c.is_ascii() => push_text(&mut segs, c),
+            c if c.is_ascii() => push_text(segs, c),
             c if is_invisible(c) => {
                 out.invisible += 1;
                 out.non_ascii += 1;
@@ -137,8 +154,6 @@ pub(crate) fn layout(command: &str) -> CardText {
             }
         }
     }
-    end_line(&mut segs, Ending::End, &mut out);
-    out
 }
 
 impl CardText {
@@ -154,6 +169,7 @@ impl CardText {
                     Seg::Tab => s.push('\t'),
                     Seg::Control(c) => s.push(char::from_u32(*c).expect("a control")),
                     Seg::Invisible(c) | Seg::NonAscii(c) => s.push(*c),
+                    Seg::Byte(b) => panic!("{b:#x} in a command"),
                 }
             }
             match l.ending {

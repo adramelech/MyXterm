@@ -287,7 +287,8 @@ fn policy_card(ctx: &Context, what: String) -> Card {
     }
 }
 
-fn downgrade_card(prod: bool, minor: u32, offered: &str) -> Card {
+/// `now`: what the server did this time, as a sentence.
+fn downgrade_card(prod: bool, now: &str) -> Card {
     let clear = if prod {
         ""
     } else {
@@ -296,10 +297,7 @@ fn downgrade_card(prod: bool, minor: u32, offered: &str) -> Card {
     Card {
         kind: CardKind::Downgrade,
         title: "This server used TLS before".into(),
-        body: format!(
-            "It now offers no TLS (RFB 3.{minor}, offers: {offered}). MyXterm stopped before sending a password or \
-             any input.{clear}"
-        ),
+        body: format!("{now} MyXterm stopped before sending a password or any input.{clear}"),
         // Disconnect first and focused; Reconnect is narrowed the same way and sends nothing more (review F2).
         buttons: vec![Button::Disconnect, Button::Reconnect],
     }
@@ -399,7 +397,10 @@ pub fn card_for(kind: FailKind, numbers: &[u32; 10], ctx: &Context) -> Card {
                 )
             };
             if ctx.narrowed.had_tls() {
-                downgrade_card(ctx.prod, minor, &offered)
+                downgrade_card(
+                    ctx.prod,
+                    &format!("It now offers no TLS (RFB 3.{minor}, offers: {offered})."),
+                )
             } else if ctx.narrowed.any() {
                 policy_card(
                     ctx,
@@ -416,14 +417,36 @@ pub fn card_for(kind: FailKind, numbers: &[u32; 10], ctx: &Context) -> Card {
                 )
             }
         }
-        FailKind::VeNCryptNoX509 => {
-            let what = if numbers[8] == 1 {
-                "The server's VeNCrypt list is empty.".to_string()
+        FailKind::VeNCryptNoX509 | FailKind::VeNCryptNotStarted => {
+            // The refusal and its reason come before any encryption, so MyXterm vouches for no harmless cause
+            // (review of #445, S1).
+            let (mut what, mut again) = if kind == FailKind::VeNCryptNotStarted {
+                (
+                    "The server offered TLS with a certificate, then refused to start it. A server without a \
+                     certificate does this, but so can someone on the network in between: MyXterm can't tell which."
+                        .to_string(),
+                    "It offered TLS now too, but refused to start it.".to_string(),
+                )
             } else {
-                "The server's VeNCrypt offers no X.509 certificate.".to_string()
+                (
+                    if numbers[8] == 1 {
+                        "The server's VeNCrypt list is empty."
+                    } else {
+                        "The server's VeNCrypt offers no X.509 certificate."
+                    }
+                    .to_string(),
+                    format!(
+                        "It now offers no TLS (RFB 3.{}, offers: VeNCrypt without X.509).",
+                        ctx.minor
+                    ),
+                )
             };
+            if ctx.has_detail {
+                what.push_str(" The server's reason is under Details.");
+                again.push_str(" Its reason is under Details.");
+            }
             if ctx.narrowed.had_tls() {
-                downgrade_card(ctx.prod, u32::from(ctx.minor), "VeNCrypt without X.509")
+                downgrade_card(ctx.prod, &again)
             } else {
                 let mut c = policy_card(ctx, what);
                 if ctx.can_retry_without_tls && !ctx.narrowed.any() && !ctx.prod {
@@ -642,6 +665,8 @@ pub enum TunnelEnd {
     ViaMissing,
     ViaNotSsh,
     ViaProxied,
+    /// The session asks who signs in on every connect (issue #465); a tunnel has nobody to ask.
+    ViaAsks,
     ViaJump(JumpRefused),
     /// Anything else; `n` is ssh's exit status.
     Other(Option<i32>),
@@ -774,6 +799,9 @@ pub fn tunnel_card(end: TunnelEnd, n: &TunnelNames) -> Card {
         )),
         TunnelEnd::ViaProxied => cant(format!(
             "\u{201c}{via}\u{201d} goes through a proxy, and tunnels can't use proxies yet. Edit the session."
+        )),
+        TunnelEnd::ViaAsks => cant(format!(
+            "\u{201c}{via}\u{201d} asks who signs in on every connect, so a tunnel can't use it. Edit the session."
         )),
         TunnelEnd::ViaJump(w) => cant(format!(
             "\u{201c}{via}\u{201d} connects through a jump host, and the VNC tab {} can't use jump hosts yet. \
@@ -1057,6 +1085,7 @@ mod tests {
                     [3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
                 ),
                 (FailKind::VeNCryptNoX509, [0; 10]),
+                (FailKind::VeNCryptNotStarted, [0; 10]),
             ] {
                 let c = card_for(kind, &nums, &ctx(n.prod, n));
                 assert_eq!(c.kind, CardKind::Downgrade, "{kind:?} {n:?}");
@@ -1223,6 +1252,45 @@ mod tests {
         );
     }
 
+    /// Issue #445: a TurboVNC server without a certificate. Plain words, the server's reason, and "Connect without
+    /// TLS…" under the same conditions as a server without X.509: never for PROD or Require TLS.
+    #[test]
+    fn a_server_that_cannot_start_tls_is_explained() {
+        let card = |prod: bool, n: Narrowed| {
+            let mut c = ctx(prod, n);
+            c.can_retry_without_tls = true;
+            c.has_detail = true;
+            card_for(FailKind::VeNCryptNotStarted, &[0; 10], &c)
+        };
+        let c = card(false, Narrowed::default());
+        assert_eq!(c.kind, CardKind::Policy);
+        assert!(c.body.contains("refused to start it"), "{}", c.body);
+        assert!(c.body.contains("can't tell which"), "{}", c.body);
+        assert!(c.body.contains("under Details"), "{}", c.body);
+        assert_ne!(c.buttons.first(), Some(&Button::ConnectWithoutTls));
+        assert_eq!(c.buttons.last(), Some(&Button::ConnectWithoutTls));
+        for (prod, n) in [
+            (
+                true,
+                Narrowed {
+                    prod: true,
+                    ..Default::default()
+                },
+            ),
+            (
+                false,
+                Narrowed {
+                    require_tls: true,
+                    ..Default::default()
+                },
+            ),
+            (true, Narrowed::default()),
+        ] {
+            let c = card(prod, n);
+            assert!(!c.buttons.contains(&Button::ConnectWithoutTls), "{n:?}");
+        }
+    }
+
     #[test]
     fn an_unsupported_only_server_is_not_a_policy_refusal() {
         let c = card_for(
@@ -1384,6 +1452,11 @@ mod tests {
             ),
             (
                 TunnelEnd::ViaProxied,
+                "Tunnel can't be used",
+                vec![EditSession, Close],
+            ),
+            (
+                TunnelEnd::ViaAsks,
                 "Tunnel can't be used",
                 vec![EditSession, Close],
             ),

@@ -47,6 +47,81 @@ pub(crate) fn edit_with() -> String {
     EDIT_WITH.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
+/// At most this many editors by file type (issue #437).
+pub(crate) const MAX_EDIT_RULES: usize = 16;
+
+/// An editor for some file types: the types as typed ("yaml, .yml, Dockerfile") and the command, checked and run like
+/// "Edit with".
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct EditRule {
+    pub types: String,
+    pub command: String,
+}
+
+static EDIT_RULES: Mutex<Vec<EditRule>> = Mutex::new(Vec::new());
+
+/// The rules as settings.toml keeps them: "yaml, yml = code --wait". A line without `=` names no editor and is left
+/// out.
+pub(crate) fn set_edit_rules(lines: &[String]) {
+    let rules = lines
+        .iter()
+        .filter_map(|l| {
+            let (types, command) = l.split_once('=')?;
+            Some(EditRule {
+                types: types.trim().into(),
+                command: command.trim().into(),
+            })
+        })
+        .take(MAX_EDIT_RULES)
+        .collect();
+    *EDIT_RULES.lock().unwrap_or_else(|e| e.into_inner()) = rules;
+}
+
+/// One rule as settings.toml keeps it. `None`: nothing typed yet.
+pub(crate) fn edit_rule_line(types: &str, command: &str) -> Option<String> {
+    let types = types.replace('=', " ");
+    let (types, command) = (types.trim(), command.trim());
+    (!types.is_empty() || !command.is_empty()).then(|| format!("{types} = {command}"))
+}
+
+pub(crate) fn edit_rules() -> Vec<EditRule> {
+    EDIT_RULES.lock().unwrap_or_else(|e| e.into_inner()).clone()
+}
+
+pub(crate) fn edit_rule_lines() -> Vec<String> {
+    edit_rules()
+        .iter()
+        .filter_map(|r| edit_rule_line(&r.types, &r.command))
+        .collect()
+}
+
+/// The "Edit with" command for a file: of the rule that names its type, else the one for all files.
+pub(crate) fn editor_for(name: &str) -> String {
+    pick_editor(&edit_rules(), name).unwrap_or_else(edit_with)
+}
+
+/// The command of the rule that fits `name` most closely: "tar.gz" before "gz", the whole name ("Dockerfile", ".env")
+/// before both. Case doesn't matter; "yml", ".yml" and "*.yml" mean the same. A rule without a command doesn't count.
+fn pick_editor(rules: &[EditRule], name: &str) -> Option<String> {
+    let name = name.to_lowercase();
+    let mut best: Option<(usize, &str)> = None;
+    for r in rules.iter().filter(|r| !r.command.is_empty()) {
+        for t in r
+            .types
+            .split([',', ';', ' '])
+            .map(|t| t.trim().trim_start_matches('*').to_lowercase())
+        {
+            let ext = t.trim_start_matches('.');
+            let fits =
+                !ext.is_empty() && (name == t || name == ext || name.ends_with(&format!(".{ext}")));
+            if fits && best.is_none_or(|(n, _)| ext.len() > n) {
+                best = Some((ext.len(), &r.command));
+            }
+        }
+    }
+    best.map(|(_, c)| c.to_string())
+}
+
 // ---------- Names ----------
 
 /// Names that usually hold secrets (S4): a note says an unencrypted copy stays on this computer.
@@ -1034,6 +1109,46 @@ mod tests {
         tr.look_now();
         tr.save_manifest("open", Some(&base(remote, data).sha256));
         tr
+    }
+
+    /// Issue #437: the editor by file type, else the one for all files.
+    #[test]
+    fn a_file_opens_in_the_editor_of_its_type() {
+        let rule = |types: &str, command: &str| EditRule {
+            types: types.into(),
+            command: command.into(),
+        };
+        let rules = [
+            rule("yaml, .yml *.JSON", "code"),
+            rule("gz", "a"),
+            rule("tar.gz; Dockerfile", "b"),
+            rule(".env", "c"),
+            rule("txt", ""),
+            rule(" , .", "never"),
+        ];
+        let pick = |name: &str| pick_editor(&rules, name);
+        for name in ["site.yaml", "SITE.YML", "a.b.json"] {
+            assert_eq!(pick(name).as_deref(), Some("code"), "{name}");
+        }
+        assert_eq!(pick("x.gz").as_deref(), Some("a"));
+        assert_eq!(pick("x.tar.gz").as_deref(), Some("b"), "the closer one");
+        assert_eq!(pick("Dockerfile").as_deref(), Some("b"));
+        assert_eq!(pick(".env").as_deref(), Some("c"));
+        for name in ["notes.txt", "yaml.bak", "myyaml", "README", "dot.", ""] {
+            assert_eq!(pick(name), None, "{name}");
+        }
+        // As settings.toml keeps them; the command may hold a `=`.
+        assert_eq!(
+            edit_rule_line(" a=b ", " code --x=1 ").as_deref(),
+            Some("a b = code --x=1")
+        );
+        assert_eq!(edit_rule_line(" ", ""), None);
+        let lines = ["yaml = code --x=1".to_string(), "no command".into()];
+        set_edit_rules(&lines);
+        assert_eq!(edit_rule_lines(), lines[..1]);
+        assert_eq!(editor_for("a.yaml"), "code --x=1");
+        set_edit_rules(&[]);
+        assert_eq!(editor_for("a.yaml"), edit_with());
     }
 
     #[test]

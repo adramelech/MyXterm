@@ -476,6 +476,50 @@ fn inspect_private(bytes: &[u8]) -> Option<PrivateFacts> {
     None
 }
 
+/// The most memory (KiB) and work (KiB × passes) a `.ppk` file may ask of Argon2: 1 GiB, 64 GiB in all. PuTTYgen
+/// writes 8 MiB and a few dozen passes; a damaged number must not take the computer's memory.
+const PPK_MAX_MEMORY_KIB: u64 = 1024 * 1024;
+const PPK_MAX_WORK_KIB: u64 = 64 * PPK_MAX_MEMORY_KIB;
+
+/// `Some` for a PuTTY `.ppk` file that needs its passphrase, with the SHA256 fingerprint its public lines give (`None`
+/// inside when they can't be read). An error says why its passphrase can't be used.
+pub(crate) fn locked_ppk(text: &str) -> Result<Option<Option<String>>, &'static str> {
+    if !text.trim_start().starts_with("PuTTY-User-Key-File-") {
+        return Ok(None);
+    }
+    let Some(facts) = inspect_private(text.as_bytes()).filter(|f| f.encrypted == Some(true)) else {
+        return Ok(None);
+    };
+    let number = |name: &str| {
+        text.lines()
+            .find_map(|l| l.strip_prefix(name))
+            .map(|v| v.trim().parse::<u64>().unwrap_or(u64::MAX))
+    };
+    let memory = number("Argon2-Memory:").unwrap_or(0);
+    let passes = number("Argon2-Passes:").unwrap_or(0);
+    if memory > PPK_MAX_MEMORY_KIB || memory.saturating_mul(passes) > PPK_MAX_WORK_KIB {
+        return Err("its passphrase settings need too much memory or time");
+    }
+    Ok(Some(facts.public.map(|k| k.sha256)))
+}
+
+/// Why a private key file that isn't waiting for a passphrase can't be used.
+pub(crate) fn unsupported_phrase(text: &str) -> String {
+    let cipher = text
+        .lines()
+        .take(6)
+        .find_map(|l| l.strip_prefix("DEK-Info:"))
+        .and_then(|v| v.split(',').next())
+        .map(str::trim)
+        .filter(|c| c.len() <= 32 && c.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-'));
+    match cipher {
+        Some(c) => format!(
+            "encrypted with {c}, which isn't supported; `ssh-keygen -p -f` on a copy converts it"
+        ),
+        None => "unsupported format".into(),
+    }
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Generation
 // ---------------------------------------------------------------------------------------------------------------------
@@ -805,6 +849,24 @@ mod tests {
             comment: "test@myxterm".into(),
             passphrase: pass.map(|p| Zeroizing::new(p.to_string())),
         }
+    }
+
+    /// A damaged or hostile `.ppk` can't ask Argon2 for the computer's memory, and an old PEM cipher is named.
+    #[test]
+    fn ppk_costs_are_bounded_and_pem_ciphers_named() {
+        let ppk = include_str!("../tests/ppk/id_ed25519_enc.ppk");
+        assert!(matches!(locked_ppk(ppk), Ok(Some(Some(f))) if f.starts_with("SHA256:")));
+        assert_eq!(locked_ppk("-----BEGIN"), Ok(None));
+        for (from, to) in [
+            ("Argon2-Memory: 8192", "Argon2-Memory: 4294967295"),
+            ("Argon2-Passes: 34", "Argon2-Passes: 4294967295"),
+        ] {
+            assert!(ppk.contains(from));
+            assert!(locked_ppk(&ppk.replace(from, to)).is_err(), "{to}");
+        }
+        let pem = "x\nProc-Type: 4,ENCRYPTED\nDEK-Info: DES-EDE3-CBC,00\n";
+        assert!(unsupported_phrase(pem).contains("DES-EDE3-CBC"));
+        assert_eq!(unsupported_phrase("x"), "unsupported format");
     }
 
     #[test]

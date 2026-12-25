@@ -6,13 +6,16 @@
 //! tripwire scans the raw bytes of both streams, the dropped middle included; a hit withholds the whole result.
 
 use crate::connect::{Refused, Releaser, SecretUse, release};
-use myxterm_agent_policy::audit::DecisionRecorded;
+use crate::script_file::{self, ReadError, ScriptFile};
+use myxterm_agent_policy::audit::{CheckRecorded, DecisionRecorded};
 use myxterm_agent_policy::capture::{Capture, Captured, Drain, Stream};
 use myxterm_mcp::wire::{ErrorCode, Status};
 use myxterm_ssh::{
-    Answer, AuthOutcome, Broker, ChannelEvent, ConnectConfig, Error as SshError, HopLabel, Notice,
-    Prompt, PromptKind, PromptKindTag, connect,
+    Answer, AuthOutcome, Broker, ChannelEvent, ConnectConfig, Connection, Error as SshError,
+    ExecFailure, HopLabel, Notice, Prompt, PromptKind, PromptKindTag, connect,
 };
+use std::future::Future;
+use std::pin::Pin;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -33,12 +36,34 @@ pub struct HopCredential {
     pub port_ok: bool,
 }
 
+/// Everything a sign-in needs: the pinned configuration, each hop's saved password, and what releases them.
+pub struct SignIn {
+    pub cfg: ConnectConfig,
+    pub hops: Vec<HopCredential>,
+    pub rel: Releaser,
+}
+
 /// What the request asks for, after the grant's limits were applied.
 #[derive(Debug, Clone)]
 pub struct ExecRequest {
     pub command: String,
     pub timeout: Duration,
     pub max_output: usize,
+}
+
+/// What the service decides about the file the command runs, right before the command would be sent: `Some` ends the run
+/// with nothing sent (design MCP_SCRIPT_FILES 6). It writes the audit record of the reading.
+pub type FileGate = Box<
+    dyn FnOnce(
+            Result<ScriptFile, ReadError>,
+        ) -> Pin<Box<dyn Future<Output = Option<ErrorCode>> + Send>>
+        + Send,
+>;
+
+/// Read this file on the run's own connection before the command is sent.
+pub struct FileStep {
+    pub target: String,
+    pub gate: FileGate,
 }
 
 /// How a run ended.
@@ -202,10 +227,9 @@ fn connect_failure(e: &SshError, unanswered: Option<ErrorCode>) -> ExecOutcome {
 /// proof that the human's approval is on disk (review R2-M10). Stored secrets are released through `rel` only; the
 /// output is scanned for every needle in `rel.needles` (secrets released earlier in this run included).
 pub async fn run(
-    cfg: ConnectConfig,
-    hops: Vec<HopCredential>,
-    rel: Releaser,
+    with: SignIn,
     req: ExecRequest,
+    file: Option<FileStep>,
     approval: DecisionRecorded,
     cancel: watch::Receiver<bool>,
     on_running: impl FnOnce() + Send,
@@ -214,43 +238,104 @@ pub async fn run(
     let mut out = if *cancel.borrow() {
         ExecOutcome::new(Status::Cancelled)
     } else {
-        run_inner(cfg, hops, rel, req, cancel, on_running).await
+        run_inner(with, req, file, cancel, on_running).await
     };
     out.duration = started.elapsed();
     out.approval_seq = approval.seq();
     out
 }
 
-async fn run_inner(
-    cfg: ConnectConfig,
-    hops: Vec<HopCredential>,
-    rel: Releaser,
-    req: ExecRequest,
-    cancel: watch::Receiver<bool>,
-    on_running: impl FnOnce() + Send,
-) -> ExecOutcome {
+/// Signs in for an agent (pinned mode only).
+async fn sign_in(
+    with: SignIn,
+    cancel: &watch::Receiver<bool>,
+) -> Result<Connection, Box<ExecOutcome>> {
+    let SignIn { cfg, hops, rel } = with;
     if cfg.pinned_host_keys.is_none() {
         // Agent connections exist in pinned mode only.
-        return ExecOutcome::failed(Status::NotStarted, ErrorCode::Internal);
+        return Err(Box::new(ExecOutcome::failed(
+            Status::NotStarted,
+            ErrorCode::Internal,
+        )));
     }
     let released = hops.iter().map(|_| AtomicBool::new(false)).collect();
     let broker = Arc::new(AgentBroker {
         hops,
-        rel: rel.clone(),
+        rel,
         released,
         sign_in_needed: AtomicBool::new(false),
         key_replaced: AtomicBool::new(false),
     });
     let conn = tokio::select! {
         r = connect(cfg, broker.clone()) => r,
-        () = cancelled(cancel.clone()) => return ExecOutcome::new(Status::Cancelled),
+        () = cancelled(cancel.clone()) => return Err(Box::new(ExecOutcome::new(Status::Cancelled))),
     };
-    let conn = match conn {
+    conn.map_err(|e| Box::new(connect_failure(&e, broker.unanswered())))
+}
+
+/// Signs in, reads `target` and disconnects: the human's "Check the file" (design MCP_SCRIPT_FILES 4). Nothing is run.
+/// Takes the proof that the click is on disk. `Err` is a sign-in that failed or was cancelled.
+pub async fn check(
+    with: SignIn,
+    target: &str,
+    _click: CheckRecorded,
+    cancel: watch::Receiver<bool>,
+) -> Result<Result<ScriptFile, ReadError>, Box<ExecOutcome>> {
+    if *cancel.borrow() {
+        return Err(Box::new(ExecOutcome::new(Status::Cancelled)));
+    }
+    let conn = sign_in(with, &cancel).await?;
+    let r = tokio::select! {
+        r = script_file::read(&conn, target) => Ok(r),
+        () = cancelled(cancel) => Err(Box::new(ExecOutcome::new(Status::Cancelled))),
+    };
+    conn.disconnect().await;
+    r
+}
+
+/// After an SFTP channel the server may still count it as open for a moment (sshd frees the session when its
+/// sftp-server has ended): with `MaxSessions 1` the next channel is refused although the command would run. Nothing
+/// was sent then, so trying again is safe.
+const AFTER_SFTP: [Duration; 4] = [
+    Duration::from_millis(50),
+    Duration::from_millis(150),
+    Duration::from_millis(300),
+    Duration::from_millis(500),
+];
+
+async fn send(
+    conn: &Connection,
+    command: &str,
+    after_sftp: bool,
+) -> Result<myxterm_ssh::Exec, ExecFailure> {
+    let mut r = conn.exec_command(command).await;
+    if after_sftp {
+        for pause in AFTER_SFTP {
+            match &r {
+                Err(f) if !f.sent && matches!(f.error, SshError::ChannelOpen(_)) => {}
+                _ => break,
+            }
+            tokio::time::sleep(pause).await;
+            r = conn.exec_command(command).await;
+        }
+    }
+    r
+}
+
+async fn run_inner(
+    with: SignIn,
+    req: ExecRequest,
+    file: Option<FileStep>,
+    cancel: watch::Receiver<bool>,
+    on_running: impl FnOnce() + Send,
+) -> ExecOutcome {
+    let needles = with.rel.needles.clone();
+    let conn = match sign_in(with, &cancel).await {
         Ok(c) => c,
-        Err(e) => return connect_failure(&e, broker.unanswered()),
+        Err(o) => return *o,
     };
     // Signed in: no more secrets can be released on this connection. Scan for all the run's known secrets.
-    let snapshot = rel.needles.lock().map(|n| n.clone()).ok();
+    let snapshot = needles.lock().map(|n| n.clone()).ok();
     let needles = match snapshot {
         Some(n) => n,
         None => {
@@ -258,8 +343,27 @@ async fn run_inner(
             return ExecOutcome::failed(Status::NotStarted, ErrorCode::Internal);
         }
     };
+    let read_file = file.is_some();
+    if let Some(step) = file {
+        let read = tokio::select! {
+            r = script_file::read(&conn, &step.target) => r,
+            () = cancelled(cancel.clone()) => {
+                conn.disconnect().await;
+                // Nothing of the command was sent.
+                return ExecOutcome::new(Status::NotStarted);
+            }
+        };
+        if let Some(code) = (step.gate)(read).await {
+            conn.disconnect().await;
+            return ExecOutcome::failed(Status::NotStarted, code);
+        }
+        if *cancel.borrow() {
+            conn.disconnect().await;
+            return ExecOutcome::new(Status::NotStarted);
+        }
+    }
     let exec = tokio::select! {
-        r = conn.exec_command(&req.command) => r,
+        r = send(&conn, &req.command, read_file) => r,
         () = cancelled(cancel.clone()) => {
             conn.disconnect().await;
             // The request may already be on the wire.

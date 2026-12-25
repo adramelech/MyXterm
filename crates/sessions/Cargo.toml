@@ -16,6 +16,8 @@ quick-xml = { version = "0.41", default-features = false }
 # Web sessions (PROTO-008, review M7): the WHATWG URL parser and its IDNA crate, both already in the graph through GPUI.
 url = "2.5"
 idna = "1.1"
+# Imported files in a Windows code page (issue #431). Already in the graph through GPUI on Linux.
+encoding_rs = "0.8"
 
 [dev-dependencies]
 myxterm-alloc-count = { path = "../alloc-count" }

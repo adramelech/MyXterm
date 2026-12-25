@@ -173,7 +173,12 @@ pub fn names_for(identity: &Identity, entry: Option<&Entry>, title: &str) -> Nam
             } else {
                 e.host.trim().to_string()
             },
-            user: e.user.clone().filter(|u| !u.is_empty()).unwrap_or(user),
+            // Issue #465: a session that asks each time is logged under the name that was given.
+            user: e
+                .user
+                .clone()
+                .filter(|u| !u.is_empty() && !(e.ssh.ask_sign_in && !user.is_empty()))
+                .unwrap_or(user),
             session: e.name.clone(),
             port,
         },

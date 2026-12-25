@@ -23,6 +23,8 @@ mod agents_config;
 #[cfg(feature = "agents")]
 mod agents_desk;
 #[cfg(feature = "agents")]
+mod agents_file;
+#[cfg(feature = "agents")]
 mod agents_profiles;
 #[cfg(feature = "agents")]
 mod agents_review;
@@ -33,6 +35,7 @@ mod assets;
 mod auth_card;
 mod auto_reconnect;
 mod backends;
+mod cli;
 mod close_sheet;
 mod cmd_history;
 mod cold;
@@ -47,6 +50,7 @@ mod file_conn;
 mod file_list;
 mod files_auto;
 mod files_panel;
+mod handover;
 mod host_index;
 #[cfg(test)]
 mod host_index_reference;
@@ -72,6 +76,7 @@ mod rdp_view;
 mod reconnect;
 mod remote_desktop;
 mod remote_view;
+mod reveal;
 mod run_on;
 mod run_on_view;
 mod secret_hint;
@@ -100,6 +105,7 @@ mod vault_io;
 mod vnc_view;
 mod web_session;
 mod web_tab;
+mod who;
 mod window_geometry;
 mod workspace;
 
@@ -129,8 +135,12 @@ actions!(
         Minimize,
         ToggleFullScreen,
         ToggleSidebar,
+        WidenSidebar,
+        NarrowSidebar,
+        SortTopLevel,
         ToggleFiles,
         ToggleFilesAuto,
+        ToggleHistoryPanel,
         EditInLocalEditor,
         ImportMobaXterm,
         ImportPutty,
@@ -143,6 +153,7 @@ actions!(
         SplitRight,
         SplitDown,
         MovePaneToTab,
+        SplitWithTab,
         MoveTabToNewWindow,
         MoveTabToMainWindow,
         NextPane,
@@ -618,11 +629,18 @@ fn main() {
     myxterm_vault::external::capture_launch_session();
     // Prints and exits before any window or GPU work: CI's launch smoke check (the binary loads and links) on every OS.
     if std::env::args().nth(1).as_deref() == Some("--version") {
+        platform::attach_console();
         println!("{} {} ({})", about::NAME, about::version(), about::commit());
+        return;
+    }
+    if std::env::args().nth(1).as_deref() == Some("--help") {
+        platform::attach_console();
+        print!("{}", cli::HELP);
         return;
     }
     // Where this copy keeps its files (APP-101): CI checks the portable zip and tarball with it on every OS.
     if std::env::args().nth(1).as_deref() == Some("--paths") {
+        platform::attach_console();
         let l = myxterm_paths::layout();
         let show =
             |p: Option<&std::path::Path>| p.map_or_else(|| "-".into(), |p| p.display().to_string());
@@ -676,6 +694,19 @@ fn main() {
             std::process::exit(updates::msi_helper_main(&args[2..]));
         }
     }
+    // Discussion #464: names for a MyXterm that is running go there, before anything that counts as a start of the app.
+    // Arguments that aren't Unicode name no saved session.
+    let asked = cli::parse(
+        std::env::args_os()
+            .skip(1)
+            .filter_map(|a| a.into_string().ok()),
+    );
+    let data = myxterm_sessions::data_dir().filter(|_| std::env::var_os("MYXTERM_DEMO").is_none());
+    let role = match handover::start(&asked, data.as_deref()) {
+        handover::Start::Exit(code) => std::process::exit(code),
+        handover::Start::Window(role) => role,
+    };
+    cli::keep(asked);
     // From here on this is the app itself (not one of its helpers): panics leave a local report.
     crash_reports();
     // Before the session store is read: finish or undo an interrupted update swap, count the new version's starts,
@@ -688,6 +719,7 @@ fn main() {
             }
         }
     }
+    handover::begin(role, data.as_deref());
     // Interface size (issue #347): the platform GPUI runs on is wrapped so the whole interface is drawn at the user's
     // factor; read before the first window. At 100 % the wrapper changes nothing.
     // The UI language (APP-111): once, before the first frame, in the GUI path only. Tests and every helper and CLI path
@@ -727,6 +759,7 @@ fn main() {
             }
             bindings(cx);
             text_input::bind_keys(cx);
+            reveal::watch_keys(cx);
             menus(cx);
             // Quit that no workspace element handled (its window's focus isn't drawn) still asks first (#342 M-2).
             cx.on_action(|_: &Quit, cx| workspace::quit_guarded(cx));
