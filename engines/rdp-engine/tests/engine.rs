@@ -158,6 +158,7 @@ fn password(nonce: u64) -> Command {
     Command::Password {
         nonce,
         secret: SecretText(Zeroizing::new("not-a-real-password".into())),
+        blank: false,
     }
 }
 
@@ -404,6 +405,7 @@ fn tls_without_nla_asks_after_the_certificate_and_waits_for_the_answer() {
         client.send(&Command::Password {
             nonce,
             secret: SecretText(Zeroizing::new(typed.into())),
+            blank: false,
         });
         let _ = collect(&client, &rx, is_final);
         let app = server.join().unwrap();
@@ -500,6 +502,32 @@ fn a_password_for_another_request_is_refused() {
     assert_eq!(failure(&seen), Some(FailKind::Engine), "{seen:?}");
     let app = server.join().unwrap();
     assert!(!app.is_some_and(|n| n > 0), "nothing sent ({app:?})");
+}
+
+/// Issue #471: an empty password reaches CredSSP only when the user said the account has none.
+#[test]
+fn an_empty_password_signs_in_with_nla_only_when_it_was_meant() {
+    for blank in [false, true] {
+        let cert = self_signed();
+        let pin = myxterm_tlstrust::sha256_fingerprint(&cert.der);
+        let (port, server) = fake_tls(cert);
+        let (client, rx) = start(request(port, NlaPolicy::Require, Some(pin)));
+        let seen = collect(&client, &rx, |u| {
+            is_final(u) || matches!(u, Update::Event(Event::NeedPassword { .. }))
+        });
+        let nonce = nonce_of(&seen).unwrap_or_else(|| panic!("{seen:?}"));
+        client.send(&Command::Password {
+            nonce,
+            secret: SecretText(Zeroizing::new(String::new())),
+            blank,
+        });
+        let seen = collect(&client, &rx, is_final);
+        let app = server.join().unwrap();
+        assert_eq!(app.is_some_and(|n| n > 0), blank, "{app:?} {seen:?}");
+        if !blank {
+            assert_eq!(failure(&seen), Some(FailKind::Engine), "{seen:?}");
+        }
+    }
 }
 
 /// Starts the helper directly (not through `Client`, whose reaper would kill it): Hello + Connect on stdin.

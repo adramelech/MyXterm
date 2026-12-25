@@ -1506,7 +1506,7 @@ impl SessionEditor {
             cert_tofu: base.desktop.cert_tofu,
             embed: base.desktop.embed,
             require_nla: base.desktop.nla == myxterm_sessions::RdpNla::Require,
-            blank_password: base.desktop.blank_password && base.credential.is_none(),
+            blank_password: base.has_no_password(),
             legacy_graphics: base.desktop.legacy_graphics,
             keep_alive: base.desktop.keep_alive(),
             require_tls: base.desktop.require_tls,
@@ -4013,6 +4013,10 @@ impl SessionEditor {
                         t.blank_password = !t.blank_password;
                         if t.blank_password {
                             t.credential = None;
+                            // As when another choice is picked: a new password typed for that credential is wiped.
+                            t.pw_change = None;
+                            t.pw_forget_armed = false;
+                            t.pw_notice = None;
                         }
                     },
                     cx,
@@ -7361,9 +7365,14 @@ mod env_custom_ui_tests {
         focus(&ed, Stop::Group(Group::SignIn), cx);
         cx.simulate_keystrokes("right");
         assert_eq!(saved(cx), (false, Some("c1".into())));
+        ed.update(cx, |e, _| e.pw_forget_armed = true);
         focus(&ed, Stop::Check(Check::Blank), cx);
         space(cx);
         assert_eq!(saved(cx), (true, None));
+        cx.update(|_, cx| {
+            let e = ed.read(cx);
+            assert!(!e.pw_forget_armed && e.pw_change.is_none() && e.pw_notice.is_none());
+        });
         ed.update(cx, |e, _| e.kind = Kind::Vnc);
         assert_eq!(saved(cx), (false, None));
     }

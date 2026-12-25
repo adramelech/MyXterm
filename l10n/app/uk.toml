@@ -5194,6 +5194,11 @@ src = "Local"
 tgt = "Локальні"
 draft = "machine"
 
+[msg.4737c0b2a6f8b3f4]
+src = "The server didn't take a blank password for this user name. The account may have a password, or the name is wrong. Reconnect and type them."
+tgt = "Сервер не прийняв порожній пароль для цього імені користувача. Можливо, обліковий запис має пароль або ім’я неправильне. Підключіться знову та введіть їх."
+draft = "machine"
+
 [msg.4744e395f6e967fb]
 src = """Couldn't start the SSH tunnel for "{name}": {err}."""
 tgt = "Не вдалося запустити тунель SSH для «{name}»: {err}."
@@ -6025,11 +6030,6 @@ draft = "machine"
 [msg.5319f6b78aff53a5]
 src = "Tick the box first, if you know why the key changed."
 tgt = "Спершу встановіть прапорець, якщо знаєте, чому змінився ключ."
-draft = "machine"
-
-[msg.53420b1230957bca]
-src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows accepts one over the network only when its policy “Limit local account use of blank passwords to console logon only” is off."
-tgt = "MyXterm надіслав порожній пароль, бо позначено «Цей обліковий запис не має пароля». Windows приймає його мережею, лише якщо політику «Limit local account use of blank passwords to console logon only» вимкнено."
 draft = "machine"
 
 [msg.53501909f64454db]
@@ -7386,7 +7386,7 @@ draft = "machine"
 
 [msg.659ff285aef3a875]
 src = "MyXterm signs in with a blank password, inside Network Level Authentication, after the certificate is verified; a server without NLA shows its own sign-in screen."
-tgt = "MyXterm входить із порожнім паролем усередині Network Level Authentication після перевірки сертифіката; сервер без NLA покаже власний екран входу."
+tgt = "MyXterm входить із порожнім паролем у межах автентифікації на рівні мережі (NLA) після перевірки сертифіката; сервер без NLA покаже власний екран входу."
 draft = "machine"
 
 [msg.65c79b9c6636c9f1]
@@ -7928,6 +7928,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "log, plain, raw, ansi, escape, text"
 tgt = "журнал, звичайний, сирий, ansi, escape, текст"
+draft = "machine"
+
+[msg.6d6a277e4d8a9c02]
+src = "MyXterm signs in with a blank password, inside Network Level Authentication, after the certificate is verified."
+tgt = "MyXterm входить із порожнім паролем у межах автентифікації на рівні мережі (NLA) після перевірки сертифіката."
 draft = "machine"
 
 [msg.6d8c350ff7213e95]
@@ -11095,6 +11100,11 @@ src = "No commands yet. Commands you type and run in a terminal appear here (not
 tgt = "Команд поки немає. Тут з’являються команди, які ви вводите й виконуєте в терміналі (не те, що ви вводите в запиті пароля)."
 draft = "machine"
 
+[msg.9b4a02228dab283b]
+src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows usually refuses one over the network unless its policy “Limit local account use of blank passwords to console logon only” is off."
+tgt = "MyXterm надіслав порожній пароль, бо позначено «Цей обліковий запис не має пароля». Зазвичай Windows не приймає його мережею, якщо не вимкнено політику «Limit local account use of blank passwords to console logon only»."
+draft = "machine"
+
 [msg.9b9d06bdd27af03d]
 src = "Forget password"
 tgt = "Забути пароль"
@@ -11450,6 +11460,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: it can't sign in by itself. Press R."
 tgt = "Автопідключення зупинено: не може увійти самостійно. Натисніть R."
+draft = "machine"
+
+[msg.a0900c664199c5a2]
+src = "PROD: MyXterm signs in to the production host {address} with a blank password."
+tgt = "PROD: MyXterm входить на продакшн-хост {address} із порожнім паролем."
 draft = "machine"
 
 [msg.a0b18e3bbbe66dcf]
@@ -16571,6 +16586,11 @@ draft = "machine"
 ctx = "identity strip"
 src = "mosh over SSH + UDP (reported)"
 tgt = "mosh через SSH + UDP (за повідомленням)"
+draft = "machine"
+
+[msg.e59a809d0f692b3e]
+src = "This server signs in with Network Level Authentication (NLA): type the user name, then press Connect. Nothing was sent."
+tgt = "Цей сервер входить з автентифікацією на рівні мережі (NLA): введіть ім’я користувача, потім натисніть «Підключитися». Нічого не надіслано."
 draft = "machine"
 
 [msg.e59fcbaefcd4e323]

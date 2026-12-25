@@ -5062,6 +5062,11 @@ src = "Local"
 tgt = "本地"
 draft = "machine"
 
+[msg.4737c0b2a6f8b3f4]
+src = "The server didn't take a blank password for this user name. The account may have a password, or the name is wrong. Reconnect and type them."
+tgt = "服务器不接受此用户名使用空密码。该账户可能有密码，或者用户名有误。请重新连接并输入。"
+draft = "machine"
+
 [msg.4744e395f6e967fb]
 src = """Couldn't start the SSH tunnel for "{name}": {err}."""
 tgt = "无法启动“{name}”的 SSH 隧道：{err}。"
@@ -5881,11 +5886,6 @@ draft = "machine"
 [msg.5319f6b78aff53a5]
 src = "Tick the box first, if you know why the key changed."
 tgt = "如果您清楚密钥为何更改，请先勾选该框。"
-draft = "machine"
-
-[msg.53420b1230957bca]
-src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows accepts one over the network only when its policy “Limit local account use of blank passwords to console logon only” is off."
-tgt = "MyXterm 发送了空密码，因为已勾选“此账户没有密码”。仅当 Windows 策略“Limit local account use of blank passwords to console logon only”关闭时，才会接受通过网络使用空密码。"
 draft = "machine"
 
 [msg.53501909f64454db]
@@ -7214,7 +7214,7 @@ draft = "machine"
 
 [msg.659ff285aef3a875]
 src = "MyXterm signs in with a blank password, inside Network Level Authentication, after the certificate is verified; a server without NLA shows its own sign-in screen."
-tgt = "MyXterm 会在验证证书后，通过网络级别身份验证 (NLA) 使用空密码登录；不支持 NLA 的服务器会显示自己的登录界面。"
+tgt = "MyXterm 会在验证证书后，通过网络级别身份验证（NLA）使用空密码登录；不支持 NLA 的服务器会显示自己的登录界面。"
 draft = "machine"
 
 [msg.65c79b9c6636c9f1]
@@ -7740,6 +7740,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "log, plain, raw, ansi, escape, text"
 tgt = "日志, 纯文本, 原始, ansi, 转义, 文本, log, plain, raw, escape, text"
+draft = "machine"
+
+[msg.6d6a277e4d8a9c02]
+src = "MyXterm signs in with a blank password, inside Network Level Authentication, after the certificate is verified."
+tgt = "MyXterm 会在验证证书后，通过网络级别身份验证（NLA）使用空密码登录。"
 draft = "machine"
 
 [msg.6d8c350ff7213e95]
@@ -10851,6 +10856,11 @@ src = "No commands yet. Commands you type and run in a terminal appear here (not
 tgt = "还没有命令。你在终端中键入并运行的命令会显示在这里（不包括在密码提示处键入的内容）。"
 draft = "machine"
 
+[msg.9b4a02228dab283b]
+src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows usually refuses one over the network unless its policy “Limit local account use of blank passwords to console logon only” is off."
+tgt = "MyXterm 发送了空密码，因为已勾选“此账户没有密码”。除非关闭策略“Limit local account use of blank passwords to console logon only”，否则 Windows 通常会拒绝通过网络使用空密码。"
+draft = "machine"
+
 [msg.9b9d06bdd27af03d]
 src = "Forget password"
 tgt = "忘记密码"
@@ -11198,6 +11208,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: it can't sign in by itself. Press R."
 tgt = "自动重连已停止：无法自行登录。按 R 键重连。"
+draft = "machine"
+
+[msg.a0900c664199c5a2]
+src = "PROD: MyXterm signs in to the production host {address} with a blank password."
+tgt = "PROD：MyXterm 将使用空密码登录生产主机 {address}。"
 draft = "machine"
 
 [msg.a0b18e3bbbe66dcf]
@@ -16209,6 +16224,11 @@ draft = "machine"
 ctx = "identity strip"
 src = "mosh over SSH + UDP (reported)"
 tgt = "基于 SSH + UDP 的 mosh（据报告）"
+draft = "machine"
+
+[msg.e59a809d0f692b3e]
+src = "This server signs in with Network Level Authentication (NLA): type the user name, then press Connect. Nothing was sent."
+tgt = "此服务器使用网络级别身份验证（NLA）登录：请输入用户名，然后点击“连接”。未发送任何内容。"
 draft = "machine"
 
 [msg.e59fcbaefcd4e323]

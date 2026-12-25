@@ -555,9 +555,13 @@ async fn connect(
     let _ = out.event(&Event::NeedPassword { nonce, nla });
     let _ = out.flush();
     let asked_at = Instant::now();
-    let password = match wait_for_password(rx, nonce).await? {
+    let (password, blank) = match wait_for_password(rx, nonce).await? {
         Some(p) => p,
         None => return Ok(None),
+    };
+    // Checked before the password goes anywhere: an empty one signs in with NLA only when the user said so (#471).
+    let Some(autologon) = myxterm_rdp::proto::autologon(nla, password.0.is_empty(), blank) else {
+        return Err(engine_fail("no password arrived; nothing was sent"));
     };
     connector.config.credentials = Credentials::UsernamePassword {
         username: req.username.clone(),
@@ -565,7 +569,7 @@ async fn connect(
     };
     // TLS path: INFO_AUTOLOGON only with a password, else the server shows its own sign-in screen. NLA: the server
     // already has the credentials from CredSSP, an account without a password included (issue #471).
-    connector.config.autologon = nla || !password.0.is_empty();
+    connector.config.autologon = autologon;
     drop(password);
 
     let upgraded = ironrdp_async::mark_as_upgraded(should_upgrade, &mut connector);
@@ -1238,12 +1242,16 @@ fn drain_early(rx: &mut mpsc::Receiver<Command>) -> Drain {
 async fn wait_for_password(
     rx: &mut mpsc::Receiver<Command>,
     nonce: u64,
-) -> Result<Option<myxterm_rdp::proto::SecretText>, Fail> {
+) -> Result<Option<(myxterm_rdp::proto::SecretText, bool)>, Fail> {
     let wait = async {
         loop {
             match rx.recv().await {
-                Some(Command::Password { nonce: n, secret }) if n == nonce => {
-                    return Ok(Some(secret));
+                Some(Command::Password {
+                    nonce: n,
+                    secret,
+                    blank,
+                }) if n == nonce => {
+                    return Ok(Some((secret, blank)));
                 }
                 Some(Command::Password { .. }) => {
                     return Err(engine_fail(

@@ -5055,6 +5055,11 @@ ctx = "session tree group"
 src = "Local"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.4737c0b2a6f8b3f4]
+kind = "plain"
+src = "The server didn't take a blank password for this user name. The account may have a password, or the name is wrong. Reconnect and type them."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.4744e395f6e967fb]
 kind = "plain"
 src = """Couldn't start the SSH tunnel for "{name}": {err}."""
@@ -5875,11 +5880,6 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 kind = "safety"
 src = "Tick the box first, if you know why the key changed."
 files = ["apps/desktop/src/auth_card/replace.rs"]
-
-[msg.53420b1230957bca]
-kind = "plain"
-src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows accepts one over the network only when its policy “Limit local account use of blank passwords to console logon only” is off."
-files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.53501909f64454db]
 kind = "plain"
@@ -7736,6 +7736,11 @@ ctx = "setting search words"
 src = "log, plain, raw, ansi, escape, text"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.6d6a277e4d8a9c02]
+kind = "plain"
+src = "MyXterm signs in with a blank password, inside Network Level Authentication, after the certificate is verified."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.6d8c350ff7213e95]
 kind = "plain"
 src = "Some preferences in {name} couldn't be read and use their defaults here: {list}. The file keeps them. Session logging settings are among them: check Settings → Logging."
@@ -9189,7 +9194,7 @@ files = ["apps/desktop/src/command_bar.rs"]
 [msg.8288956f2dab6f82]
 kind = "plain"
 src = "Type the user name."
-files = ["apps/desktop/src/vnc_view.rs", "apps/desktop/src/who.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs", "apps/desktop/src/who.rs"]
 
 [msg.829600d2bff15890]
 kind = "plain"
@@ -10849,6 +10854,11 @@ kind = "plain"
 src = "No commands yet. Commands you type and run in a terminal appear here (not what you type at a password prompt)."
 files = ["apps/desktop/src/cmd_history.rs"]
 
+[msg.9b4a02228dab283b]
+kind = "plain"
+src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows usually refuses one over the network unless its policy “Limit local account use of blank passwords to console logon only” is off."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.9b9d06bdd27af03d]
 kind = "plain"
 src = "Forget password"
@@ -11197,6 +11207,11 @@ kind = "plain"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: it can't sign in by itself. Press R."
 files = ["apps/desktop/src/auto_reconnect.rs"]
+
+[msg.a0900c664199c5a2]
+kind = "safety"
+src = "PROD: MyXterm signs in to the production host {address} with a blank password."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.a0b18e3bbbe66dcf]
 kind = "plain"
@@ -12973,7 +12988,7 @@ files = ["apps/desktop/src/files_panel.rs"]
 [msg.ba51e0e203749e40]
 kind = "plain"
 src = "the session no longer exists"
-files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.ba7fafb9a2aaab03]
 kind = "plain"
@@ -16209,6 +16224,11 @@ kind = "plain"
 ctx = "identity strip"
 src = "mosh over SSH + UDP (reported)"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.e59a809d0f692b3e]
+kind = "plain"
+src = "This server signs in with Network Level Authentication (NLA): type the user name, then press Connect. Nothing was sent."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.e59fcbaefcd4e323]
 kind = "plain"

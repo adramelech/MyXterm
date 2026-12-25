@@ -5194,6 +5194,11 @@ src = "Local"
 tgt = "Local"
 draft = "machine"
 
+[msg.4737c0b2a6f8b3f4]
+src = "The server didn't take a blank password for this user name. The account may have a password, or the name is wrong. Reconnect and type them."
+tgt = "El servidor no aceptó una contraseña en blanco para este nombre de usuario. Puede que la cuenta tenga contraseña o que el nombre sea incorrecto. Vuelva a conectarse y escríbalos."
+draft = "machine"
+
 [msg.4744e395f6e967fb]
 src = """Couldn't start the SSH tunnel for "{name}": {err}."""
 tgt = "No se pudo iniciar el túnel SSH de «{name}»: {err}."
@@ -6025,11 +6030,6 @@ draft = "machine"
 [msg.5319f6b78aff53a5]
 src = "Tick the box first, if you know why the key changed."
 tgt = "Marque primero la casilla, si sabe por qué cambió la clave."
-draft = "machine"
-
-[msg.53420b1230957bca]
-src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows accepts one over the network only when its policy “Limit local account use of blank passwords to console logon only” is off."
-tgt = "MyXterm envió una contraseña en blanco porque está marcado «Esta cuenta no tiene contraseña». Windows la acepta por red solo cuando su directiva «Limit local account use of blank passwords to console logon only» está desactivada."
 draft = "machine"
 
 [msg.53501909f64454db]
@@ -7386,7 +7386,7 @@ draft = "machine"
 
 [msg.659ff285aef3a875]
 src = "MyXterm signs in with a blank password, inside Network Level Authentication, after the certificate is verified; a server without NLA shows its own sign-in screen."
-tgt = "MyXterm inicia sesión con una contraseña en blanco, dentro de Network Level Authentication, después de verificar el certificado; un servidor sin NLA muestra su propia pantalla de inicio de sesión."
+tgt = "MyXterm inicia sesión con una contraseña en blanco, dentro de la autenticación a nivel de red (NLA), después de verificar el certificado; un servidor sin NLA muestra su propia pantalla de inicio de sesión."
 draft = "machine"
 
 [msg.65c79b9c6636c9f1]
@@ -7928,6 +7928,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "log, plain, raw, ansi, escape, text"
 tgt = "registro, simple, sin procesar, ansi, escape, texto"
+draft = "machine"
+
+[msg.6d6a277e4d8a9c02]
+src = "MyXterm signs in with a blank password, inside Network Level Authentication, after the certificate is verified."
+tgt = "MyXterm inicia sesión con una contraseña en blanco, dentro de la autenticación a nivel de red (NLA), después de verificar el certificado."
 draft = "machine"
 
 [msg.6d8c350ff7213e95]
@@ -11095,6 +11100,11 @@ src = "No commands yet. Commands you type and run in a terminal appear here (not
 tgt = "Aún no hay comandos. Los comandos que escriba y ejecute en un terminal aparecen aquí (no lo que escriba en un solicitud de contraseña)."
 draft = "machine"
 
+[msg.9b4a02228dab283b]
+src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows usually refuses one over the network unless its policy “Limit local account use of blank passwords to console logon only” is off."
+tgt = "MyXterm envió una contraseña en blanco porque está marcado «Esta cuenta no tiene contraseña». Windows normalmente la rechaza por red, salvo que su directiva «Limit local account use of blank passwords to console logon only» esté desactivada."
+draft = "machine"
+
 [msg.9b9d06bdd27af03d]
 src = "Forget password"
 tgt = "Olvidar contraseña"
@@ -11450,6 +11460,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: it can't sign in by itself. Press R."
 tgt = "Reconexión automática detenida: no puede iniciar sesión por sí sola. Pulsa R."
+draft = "machine"
+
+[msg.a0900c664199c5a2]
+src = "PROD: MyXterm signs in to the production host {address} with a blank password."
+tgt = "PROD: MyXterm inicia sesión en el host de producción {address} con una contraseña en blanco."
 draft = "machine"
 
 [msg.a0b18e3bbbe66dcf]
@@ -16571,6 +16586,11 @@ draft = "machine"
 ctx = "identity strip"
 src = "mosh over SSH + UDP (reported)"
 tgt = "mosh sobre SSH + UDP (informado)"
+draft = "machine"
+
+[msg.e59a809d0f692b3e]
+src = "This server signs in with Network Level Authentication (NLA): type the user name, then press Connect. Nothing was sent."
+tgt = "Este servidor inicia sesión con autenticación a nivel de red (NLA): escriba el nombre de usuario y pulse «Conectar». No se envió nada."
 draft = "machine"
 
 [msg.e59fcbaefcd4e323]

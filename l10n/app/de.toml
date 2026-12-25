@@ -5128,6 +5128,11 @@ src = "Local"
 tgt = "Lokal"
 draft = "machine"
 
+[msg.4737c0b2a6f8b3f4]
+src = "The server didn't take a blank password for this user name. The account may have a password, or the name is wrong. Reconnect and type them."
+tgt = "Der Server hat für diesen Benutzernamen kein leeres Passwort akzeptiert. Das Konto hat vielleicht ein Passwort, oder der Name ist falsch. Verbinden Sie sich neu und geben Sie beides ein."
+draft = "machine"
+
 [msg.4744e395f6e967fb]
 src = """Couldn't start the SSH tunnel for "{name}": {err}."""
 tgt = "Der SSH-Tunnel für „{name}“ konnte nicht gestartet werden: {err}."
@@ -5953,11 +5958,6 @@ draft = "machine"
 [msg.5319f6b78aff53a5]
 src = "Tick the box first, if you know why the key changed."
 tgt = "Setzen Sie zuerst das Häkchen, wenn Sie wissen, warum sich der Schlüssel geändert hat."
-draft = "machine"
-
-[msg.53420b1230957bca]
-src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows accepts one over the network only when its policy “Limit local account use of blank passwords to console logon only” is off."
-tgt = "MyXterm hat ein leeres Passwort gesendet, weil „Dieses Konto hat kein Passwort“ aktiviert ist. Windows akzeptiert das über das Netzwerk nur, wenn die Richtlinie „Limit local account use of blank passwords to console logon only“ deaktiviert ist."
 draft = "machine"
 
 [msg.53501909f64454db]
@@ -7300,7 +7300,7 @@ draft = "machine"
 
 [msg.659ff285aef3a875]
 src = "MyXterm signs in with a blank password, inside Network Level Authentication, after the certificate is verified; a server without NLA shows its own sign-in screen."
-tgt = "MyXterm meldet sich mit einem leeren Passwort an, innerhalb von Network Level Authentication, nachdem das Zertifikat geprüft wurde; ein Server ohne NLA zeigt seinen eigenen Anmeldebildschirm."
+tgt = "MyXterm meldet sich mit einem leeren Passwort an, innerhalb der Authentifizierung auf Netzwerkebene (NLA), nachdem das Zertifikat geprüft wurde; ein Server ohne NLA zeigt seinen eigenen Anmeldebildschirm."
 draft = "machine"
 
 [msg.65c79b9c6636c9f1]
@@ -7834,6 +7834,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "log, plain, raw, ansi, escape, text"
 tgt = "Log, einfach, roh, ansi, Escape, Text"
+draft = "machine"
+
+[msg.6d6a277e4d8a9c02]
+src = "MyXterm signs in with a blank password, inside Network Level Authentication, after the certificate is verified."
+tgt = "MyXterm meldet sich mit einem leeren Passwort an, innerhalb der Authentifizierung auf Netzwerkebene (NLA), nachdem das Zertifikat geprüft wurde."
 draft = "machine"
 
 [msg.6d8c350ff7213e95]
@@ -10973,6 +10978,11 @@ src = "No commands yet. Commands you type and run in a terminal appear here (not
 tgt = "Noch keine Befehle. Befehle, die Sie in einem Terminal eingeben und ausführen, erscheinen hier (nicht, was Sie an einer Passwortabfrage tippen)."
 draft = "machine"
 
+[msg.9b4a02228dab283b]
+src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows usually refuses one over the network unless its policy “Limit local account use of blank passwords to console logon only” is off."
+tgt = "MyXterm hat ein leeres Passwort gesendet, weil „Dieses Konto hat kein Passwort“ aktiviert ist. Windows lehnt das über das Netzwerk normalerweise ab, außer die Richtlinie „Limit local account use of blank passwords to console logon only“ ist deaktiviert."
+draft = "machine"
+
 [msg.9b9d06bdd27af03d]
 src = "Forget password"
 tgt = "Passwort vergessen"
@@ -11324,6 +11334,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: it can't sign in by itself. Press R."
 tgt = "Automatisches Wiederverbinden beendet: Anmeldung selbst nicht möglich. R drücken."
+draft = "machine"
+
+[msg.a0900c664199c5a2]
+src = "PROD: MyXterm signs in to the production host {address} with a blank password."
+tgt = "PROD: MyXterm meldet sich am Produktions-Host {address} mit einem leeren Passwort an."
 draft = "machine"
 
 [msg.a0b18e3bbbe66dcf]
@@ -16390,6 +16405,11 @@ draft = "machine"
 ctx = "identity strip"
 src = "mosh over SSH + UDP (reported)"
 tgt = "mosh über SSH + UDP (gemeldet)"
+draft = "machine"
+
+[msg.e59a809d0f692b3e]
+src = "This server signs in with Network Level Authentication (NLA): type the user name, then press Connect. Nothing was sent."
+tgt = "Dieser Server meldet sich mit Authentifizierung auf Netzwerkebene (NLA) an: Geben Sie den Benutzernamen ein und klicken Sie dann auf „Verbinden“. Es wurde nichts gesendet."
 draft = "machine"
 
 [msg.e59fcbaefcd4e323]

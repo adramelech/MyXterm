@@ -1183,6 +1183,12 @@ pub fn is_prod_tag(env: Option<&str>) -> bool {
 }
 
 impl Entry {
+    /// "This account has no password" holds for this session (issue #471): said by the user, and no saved credential,
+    /// which always wins.
+    pub fn has_no_password(&self) -> bool {
+        self.desktop.blank_password && self.credential.is_none()
+    }
+
     /// The session is production (see [`is_prod_env`]).
     pub fn is_prod(&self) -> bool {
         is_prod_tag(self.environment.as_deref())
@@ -3728,6 +3734,11 @@ host = "192.0.2.1"
         assert_eq!(d.embed, Some(false));
         assert_eq!(d.nla, RdpNla::Require);
         assert!(d.legacy_graphics && d.blank_password);
+        // A saved credential wins over the tick, also in a file that holds both.
+        let mut both = s.get(&id).expect("saved").clone();
+        assert!(both.has_no_password());
+        both.credential = Some("c-1".into());
+        assert!(!both.has_no_password());
     }
 
     /// Issue #288: the RDP keep-alive is off and absent by default, round-trips, and a hand-edited value is clamped.

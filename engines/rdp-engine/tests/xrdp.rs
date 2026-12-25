@@ -261,6 +261,7 @@ fn xrdp_end_to_end() {
     c.send(&Command::Password {
         nonce,
         secret: SecretText(Zeroizing::new(String::new())),
+        blank: false,
     });
     let (size, pointers) = wait_for_frame_and_pointer(&c, &rx);
     eprintln!("logon screen: {}x{}, pointer {pointers:?}", size.0, size.1);
@@ -282,6 +283,7 @@ fn xrdp_end_to_end() {
     c.send(&Command::Password {
         nonce,
         secret: SecretText(e.password.clone()),
+        blank: false,
     });
     let seen = wait(&c, &rx, 30, |u| {
         matches!(
@@ -436,6 +438,7 @@ fn probe_without_password() {
     c.send(&Command::Password {
         nonce,
         secret: SecretText(Zeroizing::new(String::new())),
+        blank: false,
     });
     let size = wait_for_frame(&c, &rx);
     // Let the sign-in screen finish drawing.

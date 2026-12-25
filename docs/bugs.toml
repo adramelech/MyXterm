@@ -5855,3 +5855,17 @@ status = "fixed"
 # is posted.
 # Fix: SettlePty (crates/pty-tap) looks for an exit right after it registered.
 notes = "Test (Windows only): pty-tap windows::tests::an_exit_before_the_loop_starts_is_reported, which also shows the cause on the bare PTY."
+
+[[bug]]
+id = "BUG-221"
+title = "RDP: a refused handover to another server marked the saved password as wrong"
+source = "Fable review of issue #471 (2026-12-25), read from the code"
+report_date = "2026-12-25"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: PasswordGate counted every authentication failure as a refusal of the password that signed in, also one in
+# the redirection phase, where the server's own one-time credentials were refused.
+# Fix: a failure in FailPhase::Redirection doesn't mark the gate rejected.
+notes = "Test: rdp_view::card_ui_tests::a_refused_blank_password_is_explained. Confirmed from the code and by the test, not on a server farm."

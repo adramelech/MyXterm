@@ -1087,20 +1087,6 @@ fn saved_password_of(e: &Entry) -> Option<crate::terminal_view::SavedPassword> {
     )
 }
 
-/// Points saved session `session` at credential `credential`: one update of the sessions file (an id, no secret).
-pub(crate) fn assign_credential(
-    store: &mut Store,
-    session: &str,
-    credential: &str,
-) -> Result<(), String> {
-    let mut e = store
-        .get(session)
-        .cloned()
-        .ok_or_else(|| tr!("the session no longer exists").to_owned())?;
-    e.credential = Some(credential.to_string());
-    store.update(e).map(|_| ()).map_err(|e| e.to_string())
-}
-
 fn target_of(e: &Entry) -> Result<SshTarget, String> {
     if e.user.is_none()
         && !e.ssh.ask_sign_in
@@ -5585,7 +5571,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         let result = match self.store.as_mut() {
-            Some(store) => assign_credential(store, session, credential),
+            Some(store) => crate::rdp_view::assign_credential(store, session, credential),
             None => Err(tr!("saved sessions are unavailable").to_owned()),
         };
         match result {
@@ -12722,7 +12708,7 @@ mod tests {
             false,
         );
         let (cred, _) = held.store(&mut creds).expect("store");
-        assign_credential(&mut sessions, &id, &cred).expect("assign");
+        crate::rdp_view::assign_credential(&mut sessions, &id, &cred).expect("assign");
         let reloaded = Store::load(dir.join("sessions.toml")).expect("reload");
         assert_eq!(
             reloaded.get(&id).and_then(|e| e.credential.clone()),
@@ -12746,7 +12732,7 @@ mod tests {
             );
         }
         assert!(matches!(
-            assign_credential(&mut sessions, "missing", &cred),
+            crate::rdp_view::assign_credential(&mut sessions, "missing", &cred),
             Err(e) if e.contains("no longer exists")
         ));
         let _ = std::fs::remove_dir_all(&dir);
