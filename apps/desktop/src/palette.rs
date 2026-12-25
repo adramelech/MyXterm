@@ -478,6 +478,21 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Watch only (lock input)"),
             ToggleWatchOnly
         ),
+        // TERM-117.
+        p!(
+            "a-copy-mode",
+            EDIT,
+            "copy",
+            tr!(ctx = "command", "Copy mode"),
+            CopyMode
+        ),
+        p!(
+            "a-pick-text",
+            EDIT,
+            "copy",
+            tr!("Pick text on the screen"),
+            PickText
+        ),
         // TERM-147: the menus are full.
         p!(
             "a-suggest",

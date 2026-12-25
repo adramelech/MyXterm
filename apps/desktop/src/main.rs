@@ -258,6 +258,8 @@ actions!(
         CopyLastOutput,
         ToggleLineTimes,
         ToggleWatchOnly,
+        CopyMode,
+        PickText,
         ToggleLongLines,
         ScrollLeft,
         ScrollRight,

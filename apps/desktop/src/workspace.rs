@@ -689,7 +689,8 @@ enum MenuTarget {
 }
 
 /// The commands [`Workspace::command_checked`] can answer "on" for.
-const CHECKED_COMMANDS: [&str; 18] = [
+const CHECKED_COMMANDS: [&str; 19] = [
+    "a-copy-mode",
     "a-lock-title",
     "a-watch",
     "a-sidebar",
@@ -10676,6 +10677,7 @@ impl Workspace {
                 }
             }
             "a-long-lines" | "a-scroll-left" | "a-scroll-right" | "a-lock-title" | "a-watch"
+            | "a-copy-mode" | "a-pick-text"
                 if term.is_none() =>
             {
                 Some(tr!("Needs a terminal tab"))
@@ -10758,6 +10760,8 @@ impl Workspace {
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).line_times()),
             "a-watch" => matches!(self.tabs.get(self.active_of(s)),
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).watch_only()),
+            "a-copy-mode" => matches!(self.tabs.get(self.active_of(s)),
+                Some(Tab::Terminal(t)) if t.pane().view.read(cx).copy_mode()),
             "a-lock-title" => (self.tabs.get(self.active_of(s)))
                 .is_some_and(|t| self.tab_names.contains_key(&t.key())),
             "a-long-lines" => matches!(self.tabs.get(self.active_of(s)),

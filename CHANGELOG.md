@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Copy mode (TERM-117)**: Ctrl+Shift+Space puts a cursor into the terminal that walks over the screen and the scrollback by keyboard, marks text and copies it, with the keys of vi or the arrows. F, or "Pick text on the screen" in the command box, puts letters on every address, link, hash and path in view: type them and that text is copied. Nothing of it reaches the program. See `docs/user/COPY_MODE.md`.
 - **Which program holds a port (TOOL-103)**: Network tools has a new tool, Local ports. It lists the listening ports of this computer with the program behind each and says whether others can reach them; a search finds a port or a program, and open connections can be shown too. Nothing is sent to the network.
 - **Compare two folders in the Commander (SFTP-103)**: Shift+F2 marks on each side what the other one lacks or has older. Nothing is copied until you press F5. Sub-folders aren't looked into yet. See `docs/user/COMPARE_FOLDERS.md`.
 - **Help inside the program (APP-108)**: Help > **Help pages** opens all user pages in a tab, with search over all of them and no network. The pages are in English for now. **Third-party licenses**, in the same tab and from About, shows the full licence texts of everything MyXterm is built with (APP-008).

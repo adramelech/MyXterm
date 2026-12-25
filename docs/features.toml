@@ -2920,13 +2920,16 @@ id = "TERM-117"
 name = "Keyboard copy mode (vi-style selection) and on-screen hints to pick IPs, URLs, hashes, paths (entered via Leader)"
 area = "terminal"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "passing"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
 acceptance = '''
 1. Copy mode is entered via Leader only (no Ctrl/Alt letter chord); h/j/k/l, w/b, v/V and y move, select and copy; Esc leaves copy mode without leaving the terminal. [all]
 2. While in copy mode zero bytes reach the PTY (byte capture). [all]
 3. Hints label IPs, URLs, hashes and paths on the visible screen; typing a label copies that item (ambiguity: copy vs open; narrower = copy). [all]
+Built 2026-12-26: copy mode (Ctrl+Shift+Space, free to change) and labels, `crates/terminal/src/{copy_mode,hints}.rs`,
+`apps/desktop/src/copy_view.rs`, docs/user/COPY_MODE.md. Open: the Leader key (there is none yet, so criterion 1 is met with a
+shortcut without a letter); not tried by hand on any system.
 Regression requirements: REG-040
 '''
 wave = 3

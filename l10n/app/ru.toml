@@ -459,6 +459,11 @@ draft = "machine"
 src = "No dragging, cut and paste, renaming or deleting in the Sessions sidebar. For shared consoles."
 tgt = "В боковой панели «Сессии» нельзя перетаскивать, вырезать, вставлять, переименовывать или удалять. Для общих консолей."
 
+[msg.041589bcab19efdd]
+src = "Enter or Y: copy   ·   V: end marking   ·   Esc: undo"
+tgt = "Enter или Y: копировать   ·   V: закончить выделение   ·   Esc: снять"
+draft = "machine"
+
 [msg.043130a0f3a5dcec]
 ctx = "toast action"
 src = "OK"
@@ -1576,6 +1581,11 @@ src = "{why}."
 tgt = "{why}."
 draft = "machine"
 
+[msg.0fbf0a7db54c7c15]
+src = "Pick text on the screen"
+tgt = "Выбрать текст с экрана"
+draft = "machine"
+
 [msg.0fc044abbbf306b2]
 src = "jump host {user}@{host} ({n}/{total})"
 tgt = "промежуточный хост {user}@{host} ({n}/{total})"
@@ -1714,6 +1724,11 @@ draft = "machine"
 [msg.11748411a83a0e34]
 src = "Export sessions as CSV…"
 tgt = "Экспорт сессий в CSV…"
+draft = "machine"
+
+[msg.11757041c89072d3]
+src = "Arrows or HJKL: move   ·   V: mark   ·   F: pick   ·   /: find   ·   Esc: done"
+tgt = "Стрелки или HJKL: движение   ·   V: выделить   ·   F: метки   ·   /: поиск   ·   Esc: готово"
 draft = "machine"
 
 [msg.1190dc58080bf160]
@@ -3801,6 +3816,12 @@ src = "environments.toml couldn't be read: every custom-labelled session is trea
 tgt = "Не удалось прочитать environments.toml: каждая сессия с пользовательской меткой считается PROD, пока файл не будет исправлен или заменён здесь."
 draft = "machine"
 
+[msg.25f916f8ca90082d]
+ctx = "plate"
+src = "Copy mode"
+tgt = "Режим копирования"
+draft = "machine"
+
 [msg.26067813809133d2]
 src = "{n} older ones not shown"
 tgt = "Более ранние не показаны: {n}"
@@ -4420,6 +4441,11 @@ draft = "machine"
 ctx = "sign-in card"
 src = "Passphrase"
 tgt = "Парольная фраза"
+draft = "machine"
+
+[msg.2c6b06dfb4c55442]
+src = "Nothing is marked yet: V starts marking"
+tgt = "Пока ничего не выделено: V начинает выделение"
 draft = "machine"
 
 [msg.2c6d793141fa715d]
@@ -6019,6 +6045,11 @@ src = "“{name}” goes through an SSH tunnel, which RDP in a tab doesn't suppo
 tgt = "«{name}» идёт через SSH-туннель, а RDP во вкладке пока его не поддерживает: открыто в системном клиенте."
 draft = "machine"
 
+[msg.3db0bb466b618418]
+src = "No address, link, hash or path on the screen"
+tgt = "На экране нет адресов, ссылок, хешей и путей"
+draft = "machine"
+
 [msg.3db0e3bfc23ab6c7]
 ctx = "keys section"
 src = "Reload"
@@ -6244,6 +6275,11 @@ src_other = "Changed the icon of {n} folders"
 tgt_one = "Значок изменён у {n} папки"
 tgt_few = "Значок изменён у {n} папок"
 tgt_many = "Значок изменён у {n} папок"
+draft = "machine"
+
+[msg.3f7894a44ff79979]
+src = "Not sent: copy mode is on. Esc ends it"
+tgt = "Не отправлено: включён режим копирования. Esc его завершает"
 draft = "machine"
 
 [msg.3f78d5bdf5124056]
@@ -7095,6 +7131,11 @@ draft = "machine"
 [msg.478bcfd256d0f36d]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Microsoft's Windows App (or FreeRDP from Homebrew), which asks for the password itself. With no such app installed, the tab opens."
 tgt = "Открывается во вкладке MyXterm, пока «Открыть в» или «Настройки» > «Клиент RDP» не указывают системное приложение: Windows App от Microsoft (или FreeRDP из Homebrew), которое само спрашивает пароль. Если такого приложения нет, откроется вкладка."
+draft = "machine"
+
+[msg.478c48799e60347f]
+src = "Copied to the clipboard"
+tgt = "Скопировано в буфер обмена"
 draft = "machine"
 
 [msg.47996c33df69f4e5]
@@ -16674,6 +16715,12 @@ src = "Paste waits: the device doesn't show what was sent ({line} of {lines} lin
 tgt = "Вставка ждёт: устройство не показывает отправленное (строк {line} из {lines}). Enter продолжит."
 draft = "machine"
 
+[msg.a91d2015c06b854a]
+ctx = "command"
+src = "Copy mode"
+tgt = "Режим копирования"
+draft = "machine"
+
 [msg.a9201c388ff23e14]
 src = "Showing the first {key} of {cards} cards. Search to narrow them, or see every host in the list."
 tgt = "Показаны первые {key} из {cards} карточек. Сузьте выбор поиском или посмотрите все хосты списком."
@@ -20318,6 +20365,11 @@ src = "Sessions that have a password from MobaXterm now: {n}."
 tgt = "Сессий, у которых теперь есть пароль из MobaXterm: {n}."
 draft = "machine"
 
+[msg.cc3bf1ebca1f0b0f]
+src = "{typed}…   ·   Backspace: other letter   ·   Esc: done"
+tgt = "{typed}…   ·   Backspace: другая буква   ·   Esc: готово"
+draft = "machine"
+
 [msg.cc4e1f4b9ae4c732]
 src = "A serial line carries only the terminal, so nothing was uploaded. If the device has ZMODEM, run `rz` there and choose the file."
 tgt = "Последовательная линия передаёт только терминал, поэтому ничего не загружено. Если на устройстве есть ZMODEM, запустите там `rz` и выберите файл."
@@ -20667,6 +20719,11 @@ draft = "machine"
 [msg.d01e17a5e72bb4c8]
 src = "High contrast never tints the background."
 tgt = "В режиме высокой контрастности фон никогда не окрашивается."
+draft = "machine"
+
+[msg.d01ff0083ce85382]
+src = "Type a label to copy that text   ·   Esc: done"
+tgt = "Наберите метку, и текст скопируется   ·   Esc: готово"
 draft = "machine"
 
 [msg.d0212083dd0d11b4]

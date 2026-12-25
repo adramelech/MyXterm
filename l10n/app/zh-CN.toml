@@ -446,6 +446,11 @@ src = "No dragging, cut and paste, renaming or deleting in the Sessions sidebar.
 tgt = "禁止在“会话”侧边栏中拖动、剪切粘贴、重命名或删除。适用于共享控制台。"
 draft = "machine"
 
+[msg.041589bcab19efdd]
+src = "Enter or Y: copy   ·   V: end marking   ·   Esc: undo"
+tgt = "Enter 或 Y：复制   ·   V：结束标记   ·   Esc：取消标记"
+draft = "machine"
+
 [msg.043130a0f3a5dcec]
 ctx = "toast action"
 src = "OK"
@@ -1548,6 +1553,11 @@ src = "{why}."
 tgt = "{why}。"
 draft = "machine"
 
+[msg.0fbf0a7db54c7c15]
+src = "Pick text on the screen"
+tgt = "选取屏幕上的文本"
+draft = "machine"
+
 [msg.0fc044abbbf306b2]
 src = "jump host {user}@{host} ({n}/{total})"
 tgt = "跳板机 {user}@{host}（{n}/{total}）"
@@ -1684,6 +1694,11 @@ draft = "machine"
 [msg.11748411a83a0e34]
 src = "Export sessions as CSV…"
 tgt = "将会话导出为 CSV…"
+draft = "machine"
+
+[msg.11757041c89072d3]
+src = "Arrows or HJKL: move   ·   V: mark   ·   F: pick   ·   /: find   ·   Esc: done"
+tgt = "方向键或 HJKL：移动   ·   V：标记   ·   F：选取   ·   /：查找   ·   Esc：完成"
 draft = "machine"
 
 [msg.1190dc58080bf160]
@@ -3733,6 +3748,12 @@ src = "environments.toml couldn't be read: every custom-labelled session is trea
 tgt = "无法读取 environments.toml：在修复该文件或在此处替换之前，所有自定义标签的会话都按 PROD 处理。"
 draft = "machine"
 
+[msg.25f916f8ca90082d]
+ctx = "plate"
+src = "Copy mode"
+tgt = "复制模式"
+draft = "machine"
+
 [msg.26067813809133d2]
 src = "{n} older ones not shown"
 tgt = "另有 {n} 条较早的记录未显示"
@@ -4338,6 +4359,11 @@ draft = "machine"
 ctx = "sign-in card"
 src = "Passphrase"
 tgt = "密码短语"
+draft = "machine"
+
+[msg.2c6b06dfb4c55442]
+src = "Nothing is marked yet: V starts marking"
+tgt = "尚未标记任何内容：按 V 开始标记"
 draft = "machine"
 
 [msg.2c6d793141fa715d]
@@ -5909,6 +5935,11 @@ src = "“{name}” goes through an SSH tunnel, which RDP in a tab doesn't suppo
 tgt = "“{name}”通过 SSH 隧道，而标签页中的 RDP 暂不支持：已改在系统客户端中打开。"
 draft = "machine"
 
+[msg.3db0bb466b618418]
+src = "No address, link, hash or path on the screen"
+tgt = "屏幕上没有地址、链接、哈希或路径"
+draft = "machine"
+
 [msg.3db0e3bfc23ab6c7]
 ctx = "keys section"
 src = "Reload"
@@ -6124,6 +6155,11 @@ draft = "machine"
 src_one = "Changed the icon of {n} folder"
 src_other = "Changed the icon of {n} folders"
 tgt_other = "已更改 {n} 个文件夹的图标"
+draft = "machine"
+
+[msg.3f7894a44ff79979]
+src = "Not sent: copy mode is on. Esc ends it"
+tgt = "未发送：复制模式已开启。按 Esc 结束"
 draft = "machine"
 
 [msg.3f78d5bdf5124056]
@@ -6963,6 +6999,11 @@ draft = "machine"
 [msg.478bcfd256d0f36d]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Microsoft's Windows App (or FreeRDP from Homebrew), which asks for the password itself. With no such app installed, the tab opens."
 tgt = "在 MyXterm 标签页中打开，除非“打开方式”或“设置 > RDP 客户端”指定为系统应用：Microsoft 的 Windows App（或通过 Homebrew 安装的 FreeRDP），由其自行询问密码。未安装此类应用时，在标签页中打开。"
+draft = "machine"
+
+[msg.478c48799e60347f]
+src = "Copied to the clipboard"
+tgt = "已复制到剪贴板"
 draft = "machine"
 
 [msg.47996c33df69f4e5]
@@ -16372,6 +16413,12 @@ src = "Paste waits: the device doesn't show what was sent ({line} of {lines} lin
 tgt = "粘贴在等待：设备没有显示已发送的内容（{line}/{lines} 行）。按 Enter 继续。"
 draft = "machine"
 
+[msg.a91d2015c06b854a]
+ctx = "command"
+src = "Copy mode"
+tgt = "复制模式"
+draft = "machine"
+
 [msg.a9201c388ff23e14]
 src = "Showing the first {key} of {cards} cards. Search to narrow them, or see every host in the list."
 tgt = "显示前 {key} 张卡片，共 {cards} 张。请搜索以缩小范围，或在列表中查看所有主机。"
@@ -19944,6 +19991,11 @@ src = "Sessions that have a password from MobaXterm now: {n}."
 tgt = "现在使用 MobaXterm 密码的会话：{n}。"
 draft = "machine"
 
+[msg.cc3bf1ebca1f0b0f]
+src = "{typed}…   ·   Backspace: other letter   ·   Esc: done"
+tgt = "{typed}…   ·   Backspace：换一个字母   ·   Esc：完成"
+draft = "machine"
+
 [msg.cc4e1f4b9ae4c732]
 src = "A serial line carries only the terminal, so nothing was uploaded. If the device has ZMODEM, run `rz` there and choose the file."
 tgt = "串行线路只传输终端内容，因此没有上传任何文件。如果设备支持 ZMODEM，请在设备上运行 `rz` 并选择文件。"
@@ -20285,6 +20337,11 @@ draft = "machine"
 [msg.d01e17a5e72bb4c8]
 src = "High contrast never tints the background."
 tgt = "高对比度下从不为背景着色。"
+draft = "machine"
+
+[msg.d01ff0083ce85382]
+src = "Type a label to copy that text   ·   Esc: done"
+tgt = "输入标签即可复制该文本   ·   Esc：完成"
 draft = "machine"
 
 [msg.d0212083dd0d11b4]

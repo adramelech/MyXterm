@@ -229,6 +229,9 @@ fn table(mac: bool) -> Vec<Def> {
         // by accident, and no Alt+Shift (BUG-048).
         // SAFE-002. ⌘⇧R is "Rename tab" on macOS since 2026-12-01.
         def!("watch-only", "a-watch", ["cmd-alt-l"], ["ctrl-shift-r"], ToggleWatchOnly, TERMINAL),
+        // TERM-117. No letter: Ctrl and Alt with one belong to shells (UI_SPEC §6).
+        def!("copy-mode", "a-copy-mode", ["ctrl-shift-space"], ["ctrl-shift-space"], CopyMode, TERMINAL),
+        def!("pick-text", "a-pick-text", [], [], PickText, TERMINAL),
         def!("send-break", "", ["cmd-alt-b"], ["ctrl-shift-f9"], SendBreak, TERMINAL),
         // Telnet / serial "Send saved password" (VAULT_R1 §5): one press, one send; never automatic.
         def!("send-saved-password", "", ["cmd-alt-p"], ["ctrl-shift-f8"], SendSavedPassword, TERMINAL),

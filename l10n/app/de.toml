@@ -453,6 +453,11 @@ src = "No dragging, cut and paste, renaming or deleting in the Sessions sidebar.
 tgt = "Kein Ziehen, Ausschneiden, Einfügen, Umbenennen oder Löschen in der Seitenleiste „Sitzungen“. Für gemeinsam genutzte Konsolen."
 draft = "machine"
 
+[msg.041589bcab19efdd]
+src = "Enter or Y: copy   ·   V: end marking   ·   Esc: undo"
+tgt = "Enter oder Y: kopieren   ·   V: Markierung beenden   ·   Esc: aufheben"
+draft = "machine"
+
 [msg.043130a0f3a5dcec]
 ctx = "toast action"
 src = "OK"
@@ -1569,6 +1574,11 @@ src = "{why}."
 tgt = "{why}."
 draft = "machine"
 
+[msg.0fbf0a7db54c7c15]
+src = "Pick text on the screen"
+tgt = "Text vom Bildschirm wählen"
+draft = "machine"
+
 [msg.0fc044abbbf306b2]
 src = "jump host {user}@{host} ({n}/{total})"
 tgt = "Jump-Host {user}@{host} ({n}/{total})"
@@ -1706,6 +1716,11 @@ draft = "machine"
 [msg.11748411a83a0e34]
 src = "Export sessions as CSV…"
 tgt = "Sitzungen als CSV exp.…"
+draft = "machine"
+
+[msg.11757041c89072d3]
+src = "Arrows or HJKL: move   ·   V: mark   ·   F: pick   ·   /: find   ·   Esc: done"
+tgt = "Pfeile oder HJKL: bewegen   ·   V: markieren   ·   F: auswählen   ·   /: suchen   ·   Esc: fertig"
 draft = "machine"
 
 [msg.1190dc58080bf160]
@@ -3776,6 +3791,12 @@ src = "environments.toml couldn't be read: every custom-labelled session is trea
 tgt = "environments.toml konnte nicht gelesen werden: Jede Sitzung mit eigenem Label wird als PROD behandelt, bis die Datei repariert oder hier ersetzt wird."
 draft = "machine"
 
+[msg.25f916f8ca90082d]
+ctx = "plate"
+src = "Copy mode"
+tgt = "Kopiermodus"
+draft = "machine"
+
 [msg.26067813809133d2]
 src = "{n} older ones not shown"
 tgt = "{n} ältere nicht angezeigt"
@@ -4388,6 +4409,11 @@ draft = "machine"
 ctx = "sign-in card"
 src = "Passphrase"
 tgt = "Passphrase"
+draft = "machine"
+
+[msg.2c6b06dfb4c55442]
+src = "Nothing is marked yet: V starts marking"
+tgt = "Noch nichts markiert: V beginnt die Markierung"
 draft = "machine"
 
 [msg.2c6d793141fa715d]
@@ -5973,6 +5999,11 @@ src = "“{name}” goes through an SSH tunnel, which RDP in a tab doesn't suppo
 tgt = "„{name}“ läuft über einen SSH-Tunnel, den RDP im Tab noch nicht unterstützt: Stattdessen im System-Client geöffnet."
 draft = "machine"
 
+[msg.3db0bb466b618418]
+src = "No address, link, hash or path on the screen"
+tgt = "Keine Adresse, kein Link, Hash oder Pfad auf dem Bildschirm"
+draft = "machine"
+
 [msg.3db0e3bfc23ab6c7]
 ctx = "keys section"
 src = "Reload"
@@ -6193,6 +6224,11 @@ src_one = "Changed the icon of {n} folder"
 src_other = "Changed the icon of {n} folders"
 tgt_one = "Symbol von {n} Ordner geändert"
 tgt_other = "Symbol von {n} Ordnern geändert"
+draft = "machine"
+
+[msg.3f7894a44ff79979]
+src = "Not sent: copy mode is on. Esc ends it"
+tgt = "Nicht gesendet: Der Kopiermodus ist an. Esc beendet ihn"
 draft = "machine"
 
 [msg.3f78d5bdf5124056]
@@ -7038,6 +7074,11 @@ draft = "machine"
 [msg.478bcfd256d0f36d]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Microsoft's Windows App (or FreeRDP from Homebrew), which asks for the password itself. With no such app installed, the tab opens."
 tgt = "Öffnet sich in einem MyXterm-Tab, außer „Öffnen in“ oder Einstellungen > RDP-Client legen die System-App fest: Microsofts Windows App (oder FreeRDP aus Homebrew), die selbst nach dem Passwort fragt. Ist keine solche App installiert, öffnet sich der Tab."
+draft = "machine"
+
+[msg.478c48799e60347f]
+src = "Copied to the clipboard"
+tgt = "In die Zwischenablage kopiert"
 draft = "machine"
 
 [msg.47996c33df69f4e5]
@@ -16532,6 +16573,12 @@ src = "Paste waits: the device doesn't show what was sent ({line} of {lines} lin
 tgt = "Einfügen wartet: Das Gerät zeigt nicht, was gesendet wurde ({line} von {lines} Zeilen). Weiter mit Enter."
 draft = "machine"
 
+[msg.a91d2015c06b854a]
+ctx = "command"
+src = "Copy mode"
+tgt = "Kopiermodus"
+draft = "machine"
+
 [msg.a9201c388ff23e14]
 src = "Showing the first {key} of {cards} cards. Search to narrow them, or see every host in the list."
 tgt = "Angezeigt werden die ersten {key} von {cards} Karten. Suchen Sie, um sie einzugrenzen, oder sehen Sie alle Hosts in der Liste."
@@ -20140,6 +20187,11 @@ src = "Sessions that have a password from MobaXterm now: {n}."
 tgt = "Sitzungen, die jetzt ein Passwort aus MobaXterm haben: {n}."
 draft = "machine"
 
+[msg.cc3bf1ebca1f0b0f]
+src = "{typed}…   ·   Backspace: other letter   ·   Esc: done"
+tgt = "{typed}…   ·   Rücktaste: anderer Buchstabe   ·   Esc: fertig"
+draft = "machine"
+
 [msg.cc4e1f4b9ae4c732]
 src = "A serial line carries only the terminal, so nothing was uploaded. If the device has ZMODEM, run `rz` there and choose the file."
 tgt = "Eine serielle Leitung überträgt nur das Terminal, daher wurde nichts hochgeladen. Falls das Gerät ZMODEM hat, führen Sie dort `rz` aus und wählen Sie die Datei."
@@ -20485,6 +20537,11 @@ draft = "machine"
 [msg.d01e17a5e72bb4c8]
 src = "High contrast never tints the background."
 tgt = "Bei hohem Kontrast wird der Hintergrund nie getönt."
+draft = "machine"
+
+[msg.d01ff0083ce85382]
+src = "Type a label to copy that text   ·   Esc: done"
+tgt = "Buchstaben tippen kopiert den Text   ·   Esc: fertig"
 draft = "machine"
 
 [msg.d0212083dd0d11b4]

@@ -437,6 +437,11 @@ kind = "plain"
 src = "No dragging, cut and paste, renaming or deleting in the Sessions sidebar. For shared consoles."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.041589bcab19efdd]
+kind = "plain"
+src = "Enter or Y: copy   ·   V: end marking   ·   Esc: undo"
+files = ["apps/desktop/src/copy_view.rs"]
+
 [msg.043130a0f3a5dcec]
 kind = "button"
 ctx = "toast action"
@@ -1539,6 +1544,11 @@ ctx = "refusal sentence"
 src = "{why}."
 files = ["apps/desktop/src/sidebar_tree.rs", "apps/desktop/src/workspaces_view.rs"]
 
+[msg.0fbf0a7db54c7c15]
+kind = "plain"
+src = "Pick text on the screen"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.0fc044abbbf306b2]
 kind = "plain"
 src = "jump host {user}@{host} ({n}/{total})"
@@ -1676,6 +1686,11 @@ files = ["apps/desktop/src/keys_page.rs"]
 kind = "plain"
 src = "Export sessions as CSV…"
 files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
+
+[msg.11757041c89072d3]
+kind = "plain"
+src = "Arrows or HJKL: move   ·   V: mark   ·   F: pick   ·   /: find   ·   Esc: done"
+files = ["apps/desktop/src/copy_view.rs"]
 
 [msg.1190dc58080bf160]
 kind = "plain"
@@ -3726,6 +3741,12 @@ kind = "safety"
 src = "environments.toml couldn't be read: every custom-labelled session is treated as PROD until it is fixed or replaced here."
 files = ["apps/desktop/src/env_labels_page.rs"]
 
+[msg.25f916f8ca90082d]
+kind = "plain"
+ctx = "plate"
+src = "Copy mode"
+files = ["apps/desktop/src/copy_view.rs"]
+
 [msg.26067813809133d2]
 kind = "plain"
 src = "{n} older ones not shown"
@@ -4332,6 +4353,11 @@ kind = "plain"
 ctx = "sign-in card"
 src = "Passphrase"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.2c6b06dfb4c55442]
+kind = "plain"
+src = "Nothing is marked yet: V starts marking"
+files = ["apps/desktop/src/copy_view.rs"]
 
 [msg.2c6d793141fa715d]
 kind = "plain"
@@ -5903,6 +5929,11 @@ kind = "plain"
 src = "“{name}” goes through an SSH tunnel, which RDP in a tab doesn't support yet: opened in the system client instead."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.3db0bb466b618418]
+kind = "plain"
+src = "No address, link, hash or path on the screen"
+files = ["apps/desktop/src/copy_view.rs"]
+
 [msg.3db0e3bfc23ab6c7]
 kind = "button"
 ctx = "keys section"
@@ -6119,6 +6150,11 @@ kind = "plain"
 src_one = "Changed the icon of {n} folder"
 src_other = "Changed the icon of {n} folders"
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.3f7894a44ff79979]
+kind = "plain"
+src = "Not sent: copy mode is on. Esc ends it"
+files = ["apps/desktop/src/copy_view.rs"]
 
 [msg.3f78d5bdf5124056]
 kind = "plain"
@@ -6958,6 +6994,11 @@ files = ["apps/desktop/src/ftp_card.rs"]
 kind = "plain"
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Microsoft's Windows App (or FreeRDP from Homebrew), which asks for the password itself. With no such app installed, the tab opens."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.478c48799e60347f]
+kind = "plain"
+src = "Copied to the clipboard"
+files = ["apps/desktop/src/copy_view.rs"]
 
 [msg.47996c33df69f4e5]
 kind = "plain"
@@ -16372,6 +16413,12 @@ kind = "plain"
 src = "Paste waits: the device doesn't show what was sent ({line} of {lines} lines). Enter goes on."
 files = ["apps/desktop/src/slow_paste.rs"]
 
+[msg.a91d2015c06b854a]
+kind = "plain"
+ctx = "command"
+src = "Copy mode"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.a9201c388ff23e14]
 kind = "plain"
 src = "Showing the first {key} of {cards} cards. Search to narrow them, or see every host in the list."
@@ -19945,6 +19992,11 @@ kind = "plain"
 src = "Sessions that have a password from MobaXterm now: {n}."
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.cc3bf1ebca1f0b0f]
+kind = "plain"
+src = "{typed}…   ·   Backspace: other letter   ·   Esc: done"
+files = ["apps/desktop/src/copy_view.rs"]
+
 [msg.cc4e1f4b9ae4c732]
 kind = "plain"
 src = "A serial line carries only the terminal, so nothing was uploaded. If the device has ZMODEM, run `rz` there and choose the file."
@@ -20287,6 +20339,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "High contrast never tints the background."
 files = ["apps/desktop/src/term_settings.rs"]
+
+[msg.d01ff0083ce85382]
+kind = "plain"
+src = "Type a label to copy that text   ·   Esc: done"
+files = ["apps/desktop/src/copy_view.rs"]
 
 [msg.d0212083dd0d11b4]
 kind = "plain"
