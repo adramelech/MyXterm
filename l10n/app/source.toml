@@ -1869,7 +1869,7 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 [msg.18144c08d657d9b3]
 kind = "plain"
 src = "Asking the host…"
-files = ["apps/desktop/src/sidebar_monitor.rs"]
+files = ["apps/desktop/src/sidebar_monitor.rs", "apps/desktop/src/tmux_view.rs"]
 
 [msg.181fb8fe761f472a]
 kind = "plain"
@@ -3322,6 +3322,12 @@ kind = "plain"
 src = "There is no home directory, so there is no known_hosts file."
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.284317f4bea1829f]
+kind = "plain"
+ctx = "list name"
+src = "tmux sessions"
+files = ["apps/desktop/src/tmux_view.rs"]
+
 [msg.2848b0ca4d7c03ee]
 kind = "button"
 ctx = "host key stop"
@@ -3411,6 +3417,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "{name} got a second connection: a dialog was open."
 files = ["apps/desktop/src/pane_move.rs"]
+
+[msg.292cddee5d52b29c]
+kind = "plain"
+src = "There are more sessions than this list shows."
+files = ["apps/desktop/src/tmux_view.rs"]
 
 [msg.293b611109fc0e40]
 kind = "plain"
@@ -4022,6 +4033,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "NLA · handed over"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.30c76e0b2b06e582]
+kind = "plain"
+src = "{windows}, open elsewhere"
+files = ["apps/desktop/src/tmux_view.rs"]
 
 [msg.30c8403af63c0c67]
 kind = "safety"
@@ -6779,6 +6795,11 @@ kind = "plain"
 src = "Keys are ignored while you type. Pause for a second, then press R."
 files = ["apps/desktop/src/reconnect.rs"]
 
+[msg.53afb40c0fdafb10]
+kind = "plain"
+src = "No tmux session is running on this host."
+files = ["apps/desktop/src/tmux_view.rs"]
+
 [msg.53bb2957c8b94073]
 kind = "plain"
 src = "Other…"
@@ -6958,6 +6979,12 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "Send BREAK in the tab; 250 ms default"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.55d0ed246ccfbe3a]
+kind = "plain"
+src_one = "{n} window"
+src_other = "{n} windows"
+files = ["apps/desktop/src/tmux_view.rs"]
 
 [msg.55ffe02fe4b607ea]
 kind = "plain"
@@ -7322,6 +7349,11 @@ kind = "safety"
 src = '"{credential}" asks for confirmation before each use. Send it as {user} to the {proxy} proxy?'
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.59d8aaf1c6dc4b4c]
+kind = "plain"
+src = "The host didn't answer."
+files = ["apps/desktop/src/tmux_view.rs"]
+
 [msg.59dba72d14688637]
 kind = "plain"
 src = "Workspaces are unavailable."
@@ -7453,6 +7485,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Notes"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.5b9fec74459eca21]
+kind = "plain"
+src = "tmux sessions of this host…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.5bb1aebafc449d9d]
 kind = "button"
@@ -7868,6 +7905,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "Password managers as credential sources are not available on Windows yet: MyXterm can't yet stop a CLI together with the helpers it starts there."
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.61ecdb28864e4423]
+kind = "plain"
+src = "tmux sessions can be listed in an SSH tab."
+files = ["apps/desktop/src/tmux_view.rs"]
 
 [msg.61ee5e5e0e2220b9]
 kind = "safety"
@@ -8526,6 +8568,11 @@ kind = "button"
 ctx = "background image"
 src = "Remove"
 files = ["apps/desktop/src/term_settings.rs"]
+
+[msg.691448180f8ad92b]
+kind = "plain"
+src = "tmux isn't installed on this host."
+files = ["apps/desktop/src/tmux_view.rs"]
 
 [msg.691901ef4d5d08c0]
 kind = "plain"
@@ -10660,6 +10707,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "button"
 src = "Continue although the canary failed"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.8426d2f886c1481f]
+kind = "plain"
+src = "New session “{name}”"
+files = ["apps/desktop/src/tmux_view.rs"]
 
 [msg.8427c0eda78b98d3]
 kind = "plain"
@@ -14771,7 +14823,7 @@ files = ["apps/desktop/src/one_time_codes.rs"]
 [msg.b8600471b1611f2d]
 kind = "plain"
 src = "Needs MyXterm's own SSH engine; this tab uses the system's ssh (Edit session > Advanced SSH)."
-files = ["apps/desktop/src/sidebar_monitor.rs"]
+files = ["apps/desktop/src/sidebar_monitor.rs", "apps/desktop/src/tmux_view.rs"]
 
 [msg.b86be2e70d84eda8]
 kind = "safety"
@@ -16708,7 +16760,7 @@ files = ["apps/desktop/src/web_tab.rs"]
 [msg.cfa97e772107ad72]
 kind = "plain"
 src = "The connection has ended."
-files = ["apps/desktop/src/sidebar_monitor.rs"]
+files = ["apps/desktop/src/sidebar_monitor.rs", "apps/desktop/src/tmux_view.rs"]
 
 [msg.cfa9e8f91fda9cf7]
 kind = "plain"
@@ -17178,6 +17230,11 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 src = "Or, in MobaXterm, right-click User sessions, export the sessions and choose that .mxtsessions file."
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.d4b66c1fb35eb85b]
+kind = "plain"
+src = "This host doesn't run commands beside the terminal."
+files = ["apps/desktop/src/tmux_view.rs"]
 
 [msg.d4bad45483d74253]
 kind = "plain"
@@ -18153,6 +18210,11 @@ files = ["apps/desktop/src/run_on_view.rs"]
 kind = "plain"
 src = "Empty: vncviewer or Remmina from PATH"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.e0e69856a51580ad]
+kind = "plain"
+src = "Not supported: this host doesn't run OpenSSH or Dropbear. Nothing was sent."
+files = ["apps/desktop/src/tmux_view.rs"]
 
 [msg.e0f08cabc82d50e6]
 kind = "plain"
@@ -20536,7 +20598,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.fb81b5aef243e243]
 kind = "plain"
 src = "Waiting for the sign-in."
-files = ["apps/desktop/src/sidebar_monitor.rs"]
+files = ["apps/desktop/src/sidebar_monitor.rs", "apps/desktop/src/tmux_view.rs"]
 
 [msg.fb8278f8243573df]
 kind = "plain"

@@ -2842,12 +2842,13 @@ notes = "ARCH-001 (2026-11-27): narrowed. v1.0: keyboard copy mode. P1: on-scree
 
 [[feature]]
 id = "SSH-108"
-name = "Opt-in auto-reattach to a named remote tmux/screen session on reconnect (never automatic for PROD)"
+name = "List, open and start a host's tmux sessions; the tab opens the same one again after a reconnect (never automatic for PROD)"
 area = "ssh"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
+notes = "2026-12-25: crates/tmux (command, parser, names; tried against tmux 3.2a on a lab Linux host) and the list in the app (palette). Not done: screen, ending a session from the list. Not tried by hand in the app."
 
 [[feature]]
 id = "SSH-109"

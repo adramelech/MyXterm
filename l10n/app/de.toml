@@ -3374,6 +3374,12 @@ src = "There is no home directory, so there is no known_hosts file."
 tgt = "Es gibt kein Home-Verzeichnis, daher keine known_hosts-Datei."
 draft = "machine"
 
+[msg.284317f4bea1829f]
+ctx = "list name"
+src = "tmux sessions"
+tgt = "tmux-Sitzungen"
+draft = "machine"
+
 [msg.2848b0ca4d7c03ee]
 ctx = "host key stop"
 src = "Disconnect"
@@ -3463,6 +3469,11 @@ draft = "machine"
 [msg.2921543dc34f5ad5]
 src = "{name} got a second connection: a dialog was open."
 tgt = "{name} hat eine zweite Verbindung erhalten: Ein Dialog war offen."
+draft = "machine"
+
+[msg.292cddee5d52b29c]
+src = "There are more sessions than this list shows."
+tgt = "Es gibt mehr Sitzungen, als diese Liste zeigt."
 draft = "machine"
 
 [msg.293b611109fc0e40]
@@ -4082,6 +4093,11 @@ draft = "machine"
 [msg.30c6dffd74032f4b]
 src = "NLA · handed over"
 tgt = "NLA · übergeben"
+draft = "machine"
+
+[msg.30c76e0b2b06e582]
+src = "{windows}, open elsewhere"
+tgt = "{windows}, anderswo geöffnet"
 draft = "machine"
 
 [msg.30c8403af63c0c67]
@@ -6865,6 +6881,11 @@ src = "Keys are ignored while you type. Pause for a second, then press R."
 tgt = "Während du tippst, werden Tasten ignoriert. Warte eine Sekunde und drücke dann R."
 draft = "machine"
 
+[msg.53afb40c0fdafb10]
+src = "No tmux session is running on this host."
+tgt = "Auf diesem Host läuft keine tmux-Sitzung."
+draft = "machine"
+
 [msg.53bb2957c8b94073]
 src = "Other…"
 tgt = "Andere…"
@@ -7046,6 +7067,13 @@ draft = "machine"
 [msg.55c5ee0818b97fe0]
 src = "Send BREAK in the tab; 250 ms default"
 tgt = "BREAK im Tab senden; Standard 250 ms"
+draft = "machine"
+
+[msg.55d0ed246ccfbe3a]
+src_one = "{n} window"
+src_other = "{n} windows"
+tgt_one = "{n} Fenster"
+tgt_other = "{n} Fenster"
 draft = "machine"
 
 [msg.55ffe02fe4b607ea]
@@ -7413,6 +7441,11 @@ src = '"{credential}" asks for confirmation before each use. Send it as {user} t
 tgt = "„{credential}“ fragt vor jeder Verwendung nach Bestätigung. Als {user} an den Proxy {proxy} senden?"
 draft = "machine"
 
+[msg.59d8aaf1c6dc4b4c]
+src = "The host didn't answer."
+tgt = "Der Host hat nicht geantwortet."
+draft = "machine"
+
 [msg.59dba72d14688637]
 src = "Workspaces are unavailable."
 tgt = "Workspaces sind nicht verfügbar."
@@ -7545,6 +7578,11 @@ draft = "machine"
 [msg.5b86d391b0e3dd62]
 src = "Notes"
 tgt = "Notizen"
+draft = "machine"
+
+[msg.5b9fec74459eca21]
+src = "tmux sessions of this host…"
+tgt = "tmux-Sitzungen dieses Hosts…"
 draft = "machine"
 
 [msg.5bb1aebafc449d9d]
@@ -7963,6 +8001,11 @@ draft = "machine"
 [msg.61da823ff16ab989]
 src = "Password managers as credential sources are not available on Windows yet: MyXterm can't yet stop a CLI together with the helpers it starts there."
 tgt = "Passwortmanager als Zugangsdatenquellen sind unter Windows noch nicht verfügbar: MyXterm kann dort eine CLI noch nicht zusammen mit den von ihr gestarteten Helfern beenden."
+draft = "machine"
+
+[msg.61ecdb28864e4423]
+src = "tmux sessions can be listed in an SSH tab."
+tgt = "tmux-Sitzungen lassen sich in einem SSH-Tab auflisten."
 draft = "machine"
 
 [msg.61ee5e5e0e2220b9]
@@ -8628,6 +8671,11 @@ draft = "machine"
 ctx = "background image"
 src = "Remove"
 tgt = "Entfernen"
+draft = "machine"
+
+[msg.691448180f8ad92b]
+src = "tmux isn't installed on this host."
+tgt = "tmux ist auf diesem Host nicht installiert."
 draft = "machine"
 
 [msg.691901ef4d5d08c0]
@@ -10782,6 +10830,11 @@ draft = "machine"
 [msg.83e857f0b4611990]
 src = "Continue although the canary failed"
 tgt = "Fortfahren, obwohl der Canary fehlgeschlagen ist"
+draft = "machine"
+
+[msg.8426d2f886c1481f]
+src = "New session “{name}”"
+tgt = "Neue Sitzung „{name}“"
 draft = "machine"
 
 [msg.8427c0eda78b98d3]
@@ -17365,6 +17418,11 @@ src = "Or, in MobaXterm, right-click User sessions, export the sessions and choo
 tgt = "Oder klicken Sie in MobaXterm mit der rechten Maustaste auf User sessions, exportieren Sie die Sitzungen und wählen Sie diese .mxtsessions-Datei."
 draft = "machine"
 
+[msg.d4b66c1fb35eb85b]
+src = "This host doesn't run commands beside the terminal."
+tgt = "Dieser Host führt neben dem Terminal keine Befehle aus."
+draft = "machine"
+
 [msg.d4bad45483d74253]
 src = "Settings › Files › Edit with"
 tgt = "Einstellungen › Dateien › Bearbeiten mit"
@@ -18348,6 +18406,11 @@ draft = "machine"
 [msg.e0c51096f8c545c4]
 src = "Empty: vncviewer or Remmina from PATH"
 tgt = "Leer: vncviewer oder Remmina aus PATH"
+draft = "machine"
+
+[msg.e0e69856a51580ad]
+src = "Not supported: this host doesn't run OpenSSH or Dropbear. Nothing was sent."
+tgt = "Nicht unterstützt: Auf diesem Host läuft weder OpenSSH noch Dropbear. Es wurde nichts gesendet."
 draft = "machine"
 
 [msg.e0f08cabc82d50e6]

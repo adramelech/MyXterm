@@ -3418,6 +3418,12 @@ src = "There is no home directory, so there is no known_hosts file."
 tgt = "Домашньої папки немає, тому немає й файлу known_hosts."
 draft = "machine"
 
+[msg.284317f4bea1829f]
+ctx = "list name"
+src = "tmux sessions"
+tgt = "Сеанси tmux"
+draft = "machine"
+
 [msg.2848b0ca4d7c03ee]
 ctx = "host key stop"
 src = "Disconnect"
@@ -3508,6 +3514,11 @@ draft = "machine"
 [msg.2921543dc34f5ad5]
 src = "{name} got a second connection: a dialog was open."
 tgt = "{name} отримав друге підключення: був відкритий діалог."
+draft = "machine"
+
+[msg.292cddee5d52b29c]
+src = "There are more sessions than this list shows."
+tgt = "Сеансів більше, ніж показано в цьому списку."
 draft = "machine"
 
 [msg.293b611109fc0e40]
@@ -4135,6 +4146,11 @@ draft = "machine"
 [msg.30c6dffd74032f4b]
 src = "NLA · handed over"
 tgt = "NLA · передано"
+draft = "machine"
+
+[msg.30c76e0b2b06e582]
+src = "{windows}, open elsewhere"
+tgt = "{windows}, відкрито деінде"
 draft = "machine"
 
 [msg.30c8403af63c0c67]
@@ -6944,6 +6960,11 @@ src = "Keys are ignored while you type. Pause for a second, then press R."
 tgt = "Поки ви друкуєте, клавіші не діють. Зачекайте секунду й натисніть R."
 draft = "machine"
 
+[msg.53afb40c0fdafb10]
+src = "No tmux session is running on this host."
+tgt = "На цьому хості немає запущених сеансів tmux."
+draft = "machine"
+
 [msg.53bb2957c8b94073]
 src = "Other…"
 tgt = "Інше…"
@@ -7128,6 +7149,14 @@ draft = "machine"
 [msg.55c5ee0818b97fe0]
 src = "Send BREAK in the tab; 250 ms default"
 tgt = "Надіслати BREAK у вкладці; типово 250 мс"
+draft = "machine"
+
+[msg.55d0ed246ccfbe3a]
+src_one = "{n} window"
+src_other = "{n} windows"
+tgt_one = "{n} вікно"
+tgt_few = "{n} вікна"
+tgt_many = "{n} вікон"
 draft = "machine"
 
 [msg.55ffe02fe4b607ea]
@@ -7497,6 +7526,11 @@ src = '"{credential}" asks for confirmation before each use. Send it as {user} t
 tgt = "«{credential}» запитує підтвердження перед кожним використанням. Надіслати як {user} на проксі {proxy}?"
 draft = "machine"
 
+[msg.59d8aaf1c6dc4b4c]
+src = "The host didn't answer."
+tgt = "Хост не відповів."
+draft = "machine"
+
 [msg.59dba72d14688637]
 src = "Workspaces are unavailable."
 tgt = "Робочі області недоступні."
@@ -7631,6 +7665,11 @@ draft = "machine"
 [msg.5b86d391b0e3dd62]
 src = "Notes"
 tgt = "Нотатки"
+draft = "machine"
+
+[msg.5b9fec74459eca21]
+src = "tmux sessions of this host…"
+tgt = "Сеанси tmux на цьому хості…"
 draft = "machine"
 
 [msg.5bb1aebafc449d9d]
@@ -8053,6 +8092,11 @@ draft = "machine"
 [msg.61da823ff16ab989]
 src = "Password managers as credential sources are not available on Windows yet: MyXterm can't yet stop a CLI together with the helpers it starts there."
 tgt = "Менеджери паролів як джерела облікових даних у Windows поки недоступні: MyXterm ще не вміє зупиняти CLI разом із допоміжними процесами, які той там запускає."
+draft = "machine"
+
+[msg.61ecdb28864e4423]
+src = "tmux sessions can be listed in an SSH tab."
+tgt = "Список сеансів tmux доступний у вкладці SSH."
 draft = "machine"
 
 [msg.61ee5e5e0e2220b9]
@@ -8725,6 +8769,11 @@ draft = "machine"
 ctx = "background image"
 src = "Remove"
 tgt = "Прибрати"
+draft = "machine"
+
+[msg.691448180f8ad92b]
+src = "tmux isn't installed on this host."
+tgt = "На цьому хості не встановлено tmux."
 draft = "machine"
 
 [msg.691901ef4d5d08c0]
@@ -10902,6 +10951,11 @@ draft = "machine"
 [msg.83e857f0b4611990]
 src = "Continue although the canary failed"
 tgt = "Продовжити, хоча canary завершився невдало"
+draft = "machine"
+
+[msg.8426d2f886c1481f]
+src = "New session “{name}”"
+tgt = "Новий сеанс «{name}»"
 draft = "machine"
 
 [msg.8427c0eda78b98d3]
@@ -17550,6 +17604,11 @@ src = "Or, in MobaXterm, right-click User sessions, export the sessions and choo
 tgt = "Або в MobaXterm натисніть правою кнопкою на User sessions, експортуйте сеанси й виберіть цей файл .mxtsessions."
 draft = "machine"
 
+[msg.d4b66c1fb35eb85b]
+src = "This host doesn't run commands beside the terminal."
+tgt = "Цей хост не виконує команди поза терміналом."
+draft = "machine"
+
 [msg.d4bad45483d74253]
 src = "Settings › Files › Edit with"
 tgt = "Налаштування › Файли › Редагувати в"
@@ -18543,6 +18602,11 @@ draft = "machine"
 [msg.e0c51096f8c545c4]
 src = "Empty: vncviewer or Remmina from PATH"
 tgt = "Порожньо: vncviewer або Remmina з PATH"
+draft = "machine"
+
+[msg.e0e69856a51580ad]
+src = "Not supported: this host doesn't run OpenSSH or Dropbear. Nothing was sent."
+tgt = "Не підтримується: на цьому хості не OpenSSH і не Dropbear. Нічого не надіслано."
 draft = "machine"
 
 [msg.e0f08cabc82d50e6]

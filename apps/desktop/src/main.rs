@@ -208,6 +208,7 @@ actions!(
         OpenCommander,
         DuplicateTab,
         DuplicateTabNewSignIn,
+        TmuxSessions,
         FocusNextControl,
         FocusPrevControl,
         FocusWebControls,
