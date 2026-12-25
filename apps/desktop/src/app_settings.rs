@@ -378,6 +378,17 @@ pub struct Settings {
     /// "Own command history per local tab" (discussion #473). Off by default: the files hold what was typed.
     #[serde(default)]
     pub tab_history: bool,
+    /// "Drop-down terminal" (TERM-101). Off by default: its key is taken from every other program.
+    #[serde(default)]
+    pub drop_terminal: bool,
+    /// Its key, as `myxterm_keymap::Chord` writes it.
+    #[serde(default = "drop_key")]
+    pub drop_terminal_key: String,
+    /// Its share of the screen, in percent: `myxterm_quick_terminal::WIDTHS` and `HEIGHTS`.
+    #[serde(default = "drop_width")]
+    pub drop_terminal_width: u8,
+    #[serde(default = "drop_height")]
+    pub drop_terminal_height: u8,
     /// "Mark the tab when a long command ends" (TERM-145), also for a program's messages and the bell.
     #[serde(default = "yes")]
     pub alert_mark: bool,
@@ -682,6 +693,18 @@ pub const RECENT_MAX: usize = 16;
 /// The choices of "Recent hosts shown".
 pub const HOME_RECENT: [usize; 4] = [0, 4, 8, RECENT_MAX];
 
+fn drop_key() -> String {
+    "ctrl-`".into()
+}
+
+fn drop_width() -> u8 {
+    100
+}
+
+fn drop_height() -> u8 {
+    45
+}
+
 fn alert_after() -> u16 {
     10
 }
@@ -751,6 +774,10 @@ impl Default for Settings {
             option_as_meta: default_option_as_meta(),
             connect_restored: false,
             tab_history: false,
+            drop_terminal: false,
+            drop_terminal_key: drop_key(),
+            drop_terminal_width: drop_width(),
+            drop_terminal_height: drop_height(),
             alert_mark: true,
             alert_after: alert_after(),
             alert_notify: false,

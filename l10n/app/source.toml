@@ -880,6 +880,12 @@ kind = "plain"
 src = "Couldn't save imported sessions: {e}"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.097ec210899b315b]
+kind = "plain"
+ctx = "drop-down terminal"
+src = "Width"
+files = ["apps/desktop/src/drop_terminal.rs"]
+
 [msg.098f96331a089aa0]
 kind = "safety"
 src = "Disconnect “{name}” ({env})?"
@@ -1078,6 +1084,12 @@ src_one = "{n} approved in the last 5 minutes"
 src_other = "{n} approved in the last 5 minutes"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.0c3e56dd93a63ee8]
+kind = "plain"
+ctx = "setting search words"
+src = "quake, guake, dropdown, quick terminal, hotkey, global shortcut, system-wide key, slide down"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.0c4ec5bf666956fb]
 kind = "plain"
 ctx = "password field"
@@ -1133,6 +1145,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "safety"
 src = "You're about to paste into a PROD session, and the text ends with a line break: it runs as soon as it arrives."
 files = ["apps/desktop/src/admin.rs"]
+
+[msg.0cb5ee4feb6ec30f]
+kind = "plain"
+src = "{keys} does nothing here: this keyboard has no such key. Choose another one."
+files = ["apps/desktop/src/drop_terminal.rs"]
 
 [msg.0cc5819ad2527908]
 kind = "plain"
@@ -1218,6 +1235,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "No saved session is chosen for “+” yet (Settings → New tab button): pick a host"
 files = ["apps/desktop/src/tab_menu_view.rs"]
+
+[msg.0e21687c26848f81]
+kind = "button"
+ctx = "drop-down terminal"
+src = "Copy command"
+files = ["apps/desktop/src/drop_terminal.rs"]
 
 [msg.0e2628f40d32e753]
 kind = "plain"
@@ -2227,6 +2250,11 @@ kind = "plain"
 src = "“Remember this password” isn't available in this tab: {why}. ssh asks in the terminal. The built-in SSH engine (session editor, Advanced) can remember it."
 files = ["apps/desktop/src/ssh_tab.rs"]
 
+[msg.1a89a51c83daedf2]
+kind = "plain"
+src = "{keys} types something in every program. Add Ctrl or Alt to it, or take a function key."
+files = ["apps/desktop/src/drop_terminal.rs"]
+
 [msg.1a91195b42e6db88]
 kind = "plain"
 src = "no destination host"
@@ -2900,6 +2928,11 @@ kind = "plain"
 src = "couldn't start the download"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.20ccada13c206f9d]
+kind = "plain"
+src = "Couldn’t open the drop-down terminal ({error})."
+files = ["apps/desktop/src/drop_terminal.rs"]
+
 [msg.20db183b177eb784]
 kind = "plain"
 ctx = "update severity"
@@ -3235,6 +3268,11 @@ files = ["apps/desktop/src/cold.rs"]
 kind = "plain"
 src = "disconnected by you"
 files = ["apps/desktop/src/reconnect.rs"]
+
+[msg.23dc62de5c73f794]
+kind = "plain"
+src = "Not on this system."
+files = ["apps/desktop/src/drop_terminal.rs"]
 
 [msg.2406e1a09f1eac7d]
 kind = "plain"
@@ -5741,6 +5779,11 @@ kind = "plain"
 src = "Nothing matches. Type user@host to connect."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.40b002abaac7e566]
+kind = "plain"
+src = "{keys} shows the drop-down terminal (Settings, Terminal)."
+files = ["apps/desktop/src/keys_page.rs"]
+
 [msg.40b55057e921a7ed]
 kind = "plain"
 ctx = "session icon"
@@ -5883,6 +5926,11 @@ files = ["apps/desktop/src/command_bar.rs"]
 kind = "plain"
 src = "Built-in SSH: password, MFA, key or agent"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.421298bc1ccc755a]
+kind = "plain"
+src = "This desktop (Wayland) gives no program a key of its own. In the desktop’s keyboard settings, add a shortcut that runs the command below. The desktop also decides where the window opens."
+files = ["apps/desktop/src/drop_terminal.rs"]
 
 [msg.422124a109f10392]
 kind = "plain"
@@ -6113,6 +6161,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.4564fe0094fb8a0d]
+kind = "plain"
+src = "{keys} does nothing here: another program has it. Choose another key, or close that program and turn this off and on."
+files = ["apps/desktop/src/drop_terminal.rs"]
 
 [msg.456fe9b7c8f36957]
 kind = "plain"
@@ -6481,6 +6534,11 @@ kind = "plain"
 src = "Opens in the system VNC app until Settings > Remote desktop > VNC client is set to Built-in."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.488a30af387f0193]
+kind = "plain"
+src = "{keys} does nothing here: it is one of your system’s own shortcuts. Choose another key."
+files = ["apps/desktop/src/drop_terminal.rs"]
+
 [msg.488b262a3a181f7d]
 kind = "safety"
 src = "{enter}: paste   ·   {edit}: edit first   ·   {esc}: cancel"
@@ -6786,6 +6844,12 @@ kind = "plain"
 src = "MyXterm's own path can't be written into a configuration."
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.4bc38b1c56d3ceb6]
+kind = "plain"
+ctx = "drop-down terminal"
+src = "Height"
+files = ["apps/desktop/src/drop_terminal.rs"]
+
 [msg.4be3b0a0c9b2620e]
 kind = "plain"
 src = "Saved passwords: from MobaXterm only, with its master password."
@@ -6886,6 +6950,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "{size}/s"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
+
+[msg.4ccc77ceaee33324]
+kind = "plain"
+src = "{keys} belongs to your system."
+files = ["apps/desktop/src/drop_terminal.rs"]
 
 [msg.4ccc8d943d33630e]
 kind = "plain"
@@ -7209,6 +7278,12 @@ kind = "safety"
 src = "The VNC password itself is not sent, only a weak (DES) proof of it that can be attacked offline."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.51338d0594a477f8]
+kind = "plain"
+ctx = "drop-down terminal"
+src = "Key"
+files = ["apps/desktop/src/drop_terminal.rs"]
+
 [msg.513a26e310bb5262]
 kind = "plain"
 ctx = "palette group"
@@ -7267,6 +7342,11 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "on: a certificate is trusted for this host and port (Forget TLS record… to change that)"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.5225d14ba1ea4074]
+kind = "plain"
+src = "{keys} is already “{command}” in MyXterm."
+files = ["apps/desktop/src/drop_terminal.rs"]
 
 [msg.5275915c59260f68]
 kind = "safety"
@@ -8621,6 +8701,12 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "Password managers as credential sources are not available on Windows yet: MyXterm can't yet stop a CLI together with the helpers it starts there."
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.61de659f3fb9a459]
+kind = "plain"
+ctx = "palette search words"
+src = "quake guake hotkey global quick hide"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.61ecdb28864e4423]
 kind = "plain"
@@ -10621,6 +10707,12 @@ ctx = "tab menu"
 src = "{label} · stopped here (the server didn't confirm)"
 files = ["apps/desktop/src/session_forwards.rs"]
 
+[msg.779ff29740122eda]
+kind = "button"
+ctx = "drop-down terminal"
+src = "Change key…"
+files = ["apps/desktop/src/drop_terminal.rs"]
+
 [msg.77b7f79ce126457c]
 kind = "plain"
 src = "↩ installs when you quit · tab, then space to restart · esc cancels"
@@ -11399,6 +11491,11 @@ ctx = "setting search words"
 src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key, confirm"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.800672b497013817]
+kind = "plain"
+src = "The drop-down terminal is turned off by a policy"
+files = ["apps/desktop/src/drop_terminal.rs"]
+
 [msg.8015100ac86ee391]
 kind = "safety"
 src = "Host key can't be verified: not connecting"
@@ -11601,7 +11698,7 @@ files = ["apps/desktop/src/agents_page.rs"]
 [msg.82afd62cdef1542a]
 kind = "plain"
 src = "{keys} types a character on many keyboards (Ctrl+Alt is AltGr there)."
-files = ["apps/desktop/src/keys_page.rs"]
+files = ["apps/desktop/src/drop_terminal.rs", "apps/desktop/src/keys_page.rs"]
 
 [msg.82b2f237a83b1f38]
 kind = "plain"
@@ -11806,6 +11903,11 @@ kind = "plain"
 src_one = "{n} grant shows host addresses to agents."
 src_other = "{n} grants show host addresses to agents."
 files = ["apps/desktop/src/agents_ws.rs"]
+
+[msg.84dd3a5e375e9c09]
+kind = "plain"
+src = "The key in the settings file can’t be read. Choose one."
+files = ["apps/desktop/src/drop_terminal.rs"]
 
 [msg.85181d2ef08c9e41]
 kind = "plain"
@@ -12357,6 +12459,11 @@ files = ["apps/desktop/src/keys_page.rs"]
 [msg.8c250e2d9225c088]
 kind = "plain"
 src = "No setting matches “{query}”."
+files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.8c2702abb66414f1]
+kind = "plain"
+src = "Drop-down terminal"
 files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.8c5e292f949050b8]
@@ -13611,7 +13718,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.9a969814609405ab]
 kind = "plain"
 src = "Press the new shortcut. Esc cancels."
-files = ["apps/desktop/src/keys_page.rs"]
+files = ["apps/desktop/src/drop_terminal.rs", "apps/desktop/src/keys_page.rs"]
 
 [msg.9a9d0e9562e95d45]
 kind = "plain"
@@ -14895,6 +15002,11 @@ kind = "plain"
 src = "the proxy user name needs a password: choose a credential for the proxy, or clear the user name"
 files = ["apps/desktop/src/connect.rs"]
 
+[msg.a7cc64f70d643fb0]
+kind = "plain"
+src = "The drop-down terminal is off: Settings, Terminal turns it on"
+files = ["apps/desktop/src/drop_terminal.rs"]
+
 [msg.a818ccbf6a50a154]
 kind = "plain"
 src = "No grants: agents can reach no profile."
@@ -15232,7 +15344,7 @@ files = ["apps/desktop/src/credentials_view.rs"]
 [msg.acc3bc6a4af27dd4]
 kind = "plain"
 src = "That key can't be a shortcut."
-files = ["apps/desktop/src/keys_page.rs"]
+files = ["apps/desktop/src/drop_terminal.rs", "apps/desktop/src/keys_page.rs"]
 
 [msg.accbcb9367bb7ba8]
 kind = "plain"
@@ -16497,6 +16609,11 @@ kind = "plain"
 src = "HTTPS · the certificate you trusted"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.ba35b74b02c22eab]
+kind = "plain"
+src = "A key that works in every program shows a terminal at the top of the screen with the pointer; the same key hides it. What runs in it goes on while it is hidden. As long as this is on, no other program gets the key. Turned off, the tabs move to the main window."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.ba3b3562eac8f97d]
 kind = "plain"
 ctx = "update folder"
@@ -17074,6 +17191,11 @@ kind = "safety"
 src = "Always trust for this host and port"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.c018aa0ac005f0b0]
+kind = "plain"
+src = "Show drop-down terminal"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.c022bb100baa1c77]
 kind = "plain"
 src = "The parts of the unfinished upload of {name} were removed from the server."
@@ -17512,6 +17634,11 @@ files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "WSL distributions are only available on Windows"
 files = ["apps/desktop/src/shells.rs"]
+
+[msg.c46c7560398dbc3c]
+kind = "plain"
+src = "{keys} does nothing here: the system refused it ({error}). Choose another key."
+files = ["apps/desktop/src/drop_terminal.rs"]
 
 [msg.c489a4651b35a127]
 kind = "plain"
@@ -21884,6 +22011,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Switch to an SSH tab to see how its host is doing."
 files = ["apps/desktop/src/sidebar_monitor.rs"]
+
+[msg.f304eabf3dcc0f56]
+kind = "plain"
+src = "{keys} does something in most programs, and none of them would get it any more."
+files = ["apps/desktop/src/drop_terminal.rs"]
 
 [msg.f308051e3d276389]
 kind = "plain"

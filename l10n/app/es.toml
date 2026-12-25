@@ -913,6 +913,12 @@ src = "Couldn't save imported sessions: {e}"
 tgt = "No se pudieron guardar las sesiones importadas: {e}"
 draft = "machine"
 
+[msg.097ec210899b315b]
+ctx = "drop-down terminal"
+src = "Width"
+tgt = "Ancho"
+draft = "machine"
+
 [msg.098f96331a089aa0]
 src = "Disconnect “{name}” ({env})?"
 tgt = "¿Desconectar «{name}» ({env})?"
@@ -1119,6 +1125,12 @@ tgt_many = "{n} aprobados en los últimos 5 minutos"
 tgt_other = "{n} aprobados en los últimos 5 minutos"
 draft = "machine"
 
+[msg.0c3e56dd93a63ee8]
+ctx = "setting search words"
+src = "quake, guake, dropdown, quick terminal, hotkey, global shortcut, system-wide key, slide down"
+tgt = "quake, guake, dropdown, terminal rápido, tecla rápida, atajo global, tecla de todo el sistema, deslizar"
+draft = "machine"
+
 [msg.0c4ec5bf666956fb]
 ctx = "password field"
 src = "new password"
@@ -1177,6 +1189,11 @@ draft = "machine"
 [msg.0cac3fb82934004d]
 src = "You're about to paste into a PROD session, and the text ends with a line break: it runs as soon as it arrives."
 tgt = "Está a punto de pegar en una sesión PROD y el texto termina con un salto de línea: se ejecutará en cuanto llegue."
+draft = "machine"
+
+[msg.0cb5ee4feb6ec30f]
+src = "{keys} does nothing here: this keyboard has no such key. Choose another one."
+tgt = "{keys} no hace nada aquí: este teclado no tiene esa tecla. Elija otra."
 draft = "machine"
 
 [msg.0cc5819ad2527908]
@@ -1264,6 +1281,12 @@ draft = "machine"
 [msg.0e1facac884344eb]
 src = "No saved session is chosen for “+” yet (Settings → New tab button): pick a host"
 tgt = "Aún no hay una sesión guardada elegida para «+» (Configuración → Botón de nueva pestaña): elija un host"
+draft = "machine"
+
+[msg.0e21687c26848f81]
+ctx = "drop-down terminal"
+src = "Copy command"
+tgt = "Copiar comando"
 draft = "machine"
 
 [msg.0e2628f40d32e753]
@@ -2294,6 +2317,11 @@ src = "“Remember this password” isn't available in this tab: {why}. ssh asks
 tgt = "«Recordar esta contraseña» no está disponible en esta pestaña: {why}. ssh la solicita en el terminal. El motor SSH integrado (editor de sesión, Avanzado) puede recordarla."
 draft = "machine"
 
+[msg.1a89a51c83daedf2]
+src = "{keys} types something in every program. Add Ctrl or Alt to it, or take a function key."
+tgt = "{keys} escribe algo en todos los programas. Añada Ctrl o Alt, o use una tecla de función."
+draft = "machine"
+
 [msg.1a91195b42e6db88]
 src = "no destination host"
 tgt = "sin host de destino"
@@ -2972,6 +3000,11 @@ src = "couldn't start the download"
 tgt = "no se pudo iniciar la descarga"
 draft = "machine"
 
+[msg.20ccada13c206f9d]
+src = "Couldn’t open the drop-down terminal ({error})."
+tgt = "No se pudo abrir el terminal desplegable ({error})."
+draft = "machine"
+
 [msg.20db183b177eb784]
 ctx = "update severity"
 src = "medium"
@@ -3317,6 +3350,11 @@ draft = "machine"
 [msg.23cf79e8bac207d4]
 src = "disconnected by you"
 tgt = "desconectado por usted"
+draft = "machine"
+
+[msg.23dc62de5c73f794]
+src = "Not on this system."
+tgt = "No en este sistema."
 draft = "machine"
 
 [msg.2406e1a09f1eac7d]
@@ -5883,6 +5921,11 @@ src = "Nothing matches. Type user@host to connect."
 tgt = "Ninguna coincidencia. Escriba usuario@host para conectar."
 draft = "machine"
 
+[msg.40b002abaac7e566]
+src = "{keys} shows the drop-down terminal (Settings, Terminal)."
+tgt = "{keys} muestra el terminal desplegable (Configuración, Terminal)."
+draft = "machine"
+
 [msg.40b55057e921a7ed]
 ctx = "session icon"
 src = "Database"
@@ -6028,6 +6071,11 @@ draft = "machine"
 [msg.4201d793e5824e1f]
 src = "Built-in SSH: password, MFA, key or agent"
 tgt = "SSH integrado: contraseña, MFA, clave o agente"
+draft = "machine"
+
+[msg.421298bc1ccc755a]
+src = "This desktop (Wayland) gives no program a key of its own. In the desktop’s keyboard settings, add a shortcut that runs the command below. The desktop also decides where the window opens."
+tgt = "Este escritorio (Wayland) no da a ningún programa una tecla propia. En la configuración de teclado del escritorio, añada un atajo que ejecute el comando de abajo. El escritorio también decide dónde se abre la ventana."
 draft = "machine"
 
 [msg.422124a109f10392]
@@ -6260,6 +6308,11 @@ draft = "machine"
 [msg.454a10a9a4ae8a65]
 src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 tgt = "Las contraseñas VNC solo usan los primeros 8 bytes; el resto se ignora."
+draft = "machine"
+
+[msg.4564fe0094fb8a0d]
+src = "{keys} does nothing here: another program has it. Choose another key, or close that program and turn this off and on."
+tgt = "{keys} no hace nada aquí: la tiene otro programa. Elija otra tecla, o cierre ese programa y desactive y active esto."
 draft = "machine"
 
 [msg.456fe9b7c8f36957]
@@ -6635,6 +6688,11 @@ src = "Opens in the system VNC app until Settings > Remote desktop > VNC client 
 tgt = "Se abre en la aplicación VNC del sistema hasta que Configuración > Escritorio remoto > Cliente VNC se establezca en Integrado."
 draft = "machine"
 
+[msg.488a30af387f0193]
+src = "{keys} does nothing here: it is one of your system’s own shortcuts. Choose another key."
+tgt = "{keys} no hace nada aquí: es un atajo del propio sistema. Elija otra tecla."
+draft = "machine"
+
 [msg.488b262a3a181f7d]
 src = "{enter}: paste   ·   {edit}: edit first   ·   {esc}: cancel"
 tgt = "{enter}: pegar   ·   {edit}: editar antes   ·   {esc}: cancelar"
@@ -6942,6 +7000,12 @@ src = "MyXterm's own path can't be written into a configuration."
 tgt = "La ruta de MyXterm no se puede escribir en una configuración."
 draft = "machine"
 
+[msg.4bc38b1c56d3ceb6]
+ctx = "drop-down terminal"
+src = "Height"
+tgt = "Alto"
+draft = "machine"
+
 [msg.4be3b0a0c9b2620e]
 src = "Saved passwords: from MobaXterm only, with its master password."
 tgt = "Contraseñas guardadas: solo desde MobaXterm, con su contraseña maestra."
@@ -7041,6 +7105,11 @@ draft = "machine"
 [msg.4cca47de1e1b496c]
 src = "{size}/s"
 tgt = "{size}/s"
+draft = "machine"
+
+[msg.4ccc77ceaee33324]
+src = "{keys} belongs to your system."
+tgt = "{keys} pertenece a su sistema."
 draft = "machine"
 
 [msg.4ccc8d943d33630e]
@@ -7367,6 +7436,12 @@ src = "The VNC password itself is not sent, only a weak (DES) proof of it that c
 tgt = "La contraseña VNC en sí no se envía, solo una prueba débil (DES) de ella que puede atacarse sin conexión."
 draft = "machine"
 
+[msg.51338d0594a477f8]
+ctx = "drop-down terminal"
+src = "Key"
+tgt = "Tecla"
+draft = "machine"
+
 [msg.513a26e310bb5262]
 ctx = "palette group"
 src = "Hosts"
@@ -7426,6 +7501,11 @@ draft = "machine"
 [msg.5220e860bc6af068]
 src = "on: a certificate is trusted for this host and port (Forget TLS record… to change that)"
 tgt = "activado: se confía en un certificado para este host y puerto (Olvidar registro TLS… para cambiarlo)"
+draft = "machine"
+
+[msg.5225d14ba1ea4074]
+src = "{keys} is already “{command}” in MyXterm."
+tgt = "{keys} ya es «{command}» en MyXterm."
 draft = "machine"
 
 [msg.5275915c59260f68]
@@ -8809,6 +8889,12 @@ draft = "machine"
 [msg.61da823ff16ab989]
 src = "Password managers as credential sources are not available on Windows yet: MyXterm can't yet stop a CLI together with the helpers it starts there."
 tgt = "Los administradores de contraseñas como fuentes de credenciales aún no están disponibles en Windows: MyXterm todavía no puede detener una CLI junto con los auxiliares que inicia allí."
+draft = "machine"
+
+[msg.61de659f3fb9a459]
+ctx = "palette search words"
+src = "quake guake hotkey global quick hide"
+tgt = "quake guake tecla global rápido ocultar"
 draft = "machine"
 
 [msg.61ecdb28864e4423]
@@ -10850,6 +10936,12 @@ src = "{label} · stopped here (the server didn't confirm)"
 tgt = "{label} · detenido aquí (el servidor no lo confirmó)"
 draft = "machine"
 
+[msg.779ff29740122eda]
+ctx = "drop-down terminal"
+src = "Change key…"
+tgt = "Cambiar tecla…"
+draft = "machine"
+
 [msg.77b7f79ce126457c]
 src = "↩ installs when you quit · tab, then space to restart · esc cancels"
 tgt = "↩ instala al salir · Tab y luego espacio para reiniciar · Esc cancela"
@@ -11646,6 +11738,11 @@ src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key
 tgt = "clave de host, huella digital, hosts conocidos, known_hosts, clave cambiada, reemplazar clave, confirmar, host key, fingerprint"
 draft = "machine"
 
+[msg.800672b497013817]
+src = "The drop-down terminal is turned off by a policy"
+tgt = "Una directiva desactiva el terminal desplegable"
+draft = "machine"
+
 [msg.8015100ac86ee391]
 src = "Host key can't be verified: not connecting"
 tgt = "No se puede verificar la clave del host: no se conecta"
@@ -12059,6 +12156,11 @@ src_other = "{n} grants show host addresses to agents."
 tgt_one = "{n} permiso muestra direcciones de host a los agentes."
 tgt_many = "{n} permisos muestran direcciones de host a los agentes."
 tgt_other = "{n} permisos muestran direcciones de host a los agentes."
+draft = "machine"
+
+[msg.84dd3a5e375e9c09]
+src = "The key in the settings file can’t be read. Choose one."
+tgt = "No se puede leer la tecla del archivo de configuración. Elija una."
 draft = "machine"
 
 [msg.85181d2ef08c9e41]
@@ -12615,6 +12717,11 @@ draft = "machine"
 [msg.8c250e2d9225c088]
 src = "No setting matches “{query}”."
 tgt = "Ningún ajuste coincide con «{query}»."
+draft = "machine"
+
+[msg.8c2702abb66414f1]
+src = "Drop-down terminal"
+tgt = "Terminal desplegable"
 draft = "machine"
 
 [msg.8c5e292f949050b8]
@@ -15199,6 +15306,11 @@ src = "the proxy user name needs a password: choose a credential for the proxy, 
 tgt = "el nombre de usuario del proxy requiere una contraseña: elija una credencial para el proxy o borre el nombre de usuario"
 draft = "machine"
 
+[msg.a7cc64f70d643fb0]
+src = "The drop-down terminal is off: Settings, Terminal turns it on"
+tgt = "El terminal desplegable está desactivado: se activa en Configuración, Terminal"
+draft = "machine"
+
 [msg.a818ccbf6a50a154]
 src = "No grants: agents can reach no profile."
 tgt = "Sin permisos: los agentes no alcanzan ningún perfil."
@@ -16839,6 +16951,11 @@ src = "HTTPS · the certificate you trusted"
 tgt = "HTTPS · el certificado en el que confiaste"
 draft = "machine"
 
+[msg.ba35b74b02c22eab]
+src = "A key that works in every program shows a terminal at the top of the screen with the pointer; the same key hides it. What runs in it goes on while it is hidden. As long as this is on, no other program gets the key. Turned off, the tabs move to the main window."
+tgt = "Una tecla que funciona en cualquier programa muestra un terminal en la parte superior de la pantalla donde está el puntero; la misma tecla lo oculta. Lo que se ejecuta en él continúa mientras está oculto. Mientras esté activado, ningún otro programa recibe la tecla. Al desactivarlo, las pestañas pasan a la ventana principal."
+draft = "machine"
+
 [msg.ba3b3562eac8f97d]
 ctx = "update folder"
 src = "no folder"
@@ -17423,6 +17540,11 @@ src = "Always trust for this host and port"
 tgt = "Confiar siempre para este host y puerto"
 draft = "machine"
 
+[msg.c018aa0ac005f0b0]
+src = "Show drop-down terminal"
+tgt = "Mostrar terminal desplegable"
+draft = "machine"
+
 [msg.c022bb100baa1c77]
 src = "The parts of the unfinished upload of {name} were removed from the server."
 tgt = "Las partes de la subida incompleta de {name} se eliminaron del servidor."
@@ -17870,6 +17992,11 @@ draft = "machine"
 [msg.c43c590733f88e93]
 src = "WSL distributions are only available on Windows"
 tgt = "Las distribuciones WSL solo están disponibles en Windows"
+draft = "machine"
+
+[msg.c46c7560398dbc3c]
+src = "{keys} does nothing here: the system refused it ({error}). Choose another key."
+tgt = "{keys} no hace nada aquí: el sistema la rechazó ({error}). Elija otra tecla."
 draft = "machine"
 
 [msg.c489a4651b35a127]
@@ -22327,6 +22454,11 @@ draft = "machine"
 [msg.f30153828aeb9a7b]
 src = "Switch to an SSH tab to see how its host is doing."
 tgt = "Cambie a una pestaña SSH para ver cómo está su host."
+draft = "machine"
+
+[msg.f304eabf3dcc0f56]
+src = "{keys} does something in most programs, and none of them would get it any more."
+tgt = "{keys} hace algo en la mayoría de los programas, y ninguno la recibiría ya."
 draft = "machine"
 
 [msg.f308051e3d276389]

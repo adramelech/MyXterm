@@ -889,6 +889,12 @@ src = "Couldn't save imported sessions: {e}"
 tgt = "无法保存导入的会话：{e}"
 draft = "machine"
 
+[msg.097ec210899b315b]
+ctx = "drop-down terminal"
+src = "Width"
+tgt = "宽度"
+draft = "machine"
+
 [msg.098f96331a089aa0]
 src = "Disconnect “{name}” ({env})?"
 tgt = "断开“{name}”（{env}）？"
@@ -1087,6 +1093,12 @@ src_other = "{n} approved in the last 5 minutes"
 tgt_other = "过去 5 分钟内已批准 {n} 条"
 draft = "machine"
 
+[msg.0c3e56dd93a63ee8]
+ctx = "setting search words"
+src = "quake, guake, dropdown, quick terminal, hotkey, global shortcut, system-wide key, slide down"
+tgt = "quake, guake, dropdown, 快速终端, 热键, 全局快捷键, 系统级按键, 下滑"
+draft = "machine"
+
 [msg.0c4ec5bf666956fb]
 ctx = "password field"
 src = "new password"
@@ -1141,6 +1153,11 @@ draft = "machine"
 [msg.0cac3fb82934004d]
 src = "You're about to paste into a PROD session, and the text ends with a line break: it runs as soon as it arrives."
 tgt = "你即将向 PROD 会话粘贴内容，且文本以换行结尾：到达后会立即执行。"
+draft = "machine"
+
+[msg.0cb5ee4feb6ec30f]
+src = "{keys} does nothing here: this keyboard has no such key. Choose another one."
+tgt = "{keys} 在此不起作用：此键盘没有该按键。请选择其他按键。"
 draft = "machine"
 
 [msg.0cc5819ad2527908]
@@ -1226,6 +1243,12 @@ draft = "machine"
 [msg.0e1facac884344eb]
 src = "No saved session is chosen for “+” yet (Settings → New tab button): pick a host"
 tgt = "尚未为“+”选择已保存的会话（设置 → 新建标签页按钮）：请选择主机"
+draft = "machine"
+
+[msg.0e21687c26848f81]
+ctx = "drop-down terminal"
+src = "Copy command"
+tgt = "复制命令"
 draft = "machine"
 
 [msg.0e2628f40d32e753]
@@ -2236,6 +2259,11 @@ src = "“Remember this password” isn't available in this tab: {why}. ssh asks
 tgt = "此标签页不能使用“记住此密码”：{why}。ssh 会在终端中询问。内置 SSH 引擎（会话编辑器，高级）可以记住密码。"
 draft = "machine"
 
+[msg.1a89a51c83daedf2]
+src = "{keys} types something in every program. Add Ctrl or Alt to it, or take a function key."
+tgt = "{keys} 在每个程序中都会输入内容。请加上 Ctrl 或 Alt，或改用功能键。"
+draft = "machine"
+
 [msg.1a91195b42e6db88]
 src = "no destination host"
 tgt = "没有目标主机"
@@ -2908,6 +2936,11 @@ src = "couldn't start the download"
 tgt = "无法开始下载"
 draft = "machine"
 
+[msg.20ccada13c206f9d]
+src = "Couldn’t open the drop-down terminal ({error})."
+tgt = "无法打开下拉终端（{error}）。"
+draft = "machine"
+
 [msg.20db183b177eb784]
 ctx = "update severity"
 src = "medium"
@@ -3241,6 +3274,11 @@ draft = "machine"
 [msg.23cf79e8bac207d4]
 src = "disconnected by you"
 tgt = "已由你断开连接"
+draft = "machine"
+
+[msg.23dc62de5c73f794]
+src = "Not on this system."
+tgt = "此系统不支持。"
 draft = "machine"
 
 [msg.2406e1a09f1eac7d]
@@ -5747,6 +5785,11 @@ src = "Nothing matches. Type user@host to connect."
 tgt = "没有匹配项。输入 user@host 即可连接。"
 draft = "machine"
 
+[msg.40b002abaac7e566]
+src = "{keys} shows the drop-down terminal (Settings, Terminal)."
+tgt = "{keys} 用于显示下拉终端（设置 > 终端）。"
+draft = "machine"
+
 [msg.40b55057e921a7ed]
 ctx = "session icon"
 src = "Database"
@@ -5888,6 +5931,11 @@ draft = "machine"
 [msg.4201d793e5824e1f]
 src = "Built-in SSH: password, MFA, key or agent"
 tgt = "内置 SSH：密码、MFA、密钥或代理"
+draft = "machine"
+
+[msg.421298bc1ccc755a]
+src = "This desktop (Wayland) gives no program a key of its own. In the desktop’s keyboard settings, add a shortcut that runs the command below. The desktop also decides where the window opens."
+tgt = "此桌面（Wayland）不允许程序拥有自己的全局按键。请在桌面的键盘设置中添加一个运行以下命令的快捷键。窗口在哪里打开也由桌面决定。"
 draft = "machine"
 
 [msg.422124a109f10392]
@@ -6118,6 +6166,11 @@ draft = "machine"
 [msg.454a10a9a4ae8a65]
 src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 tgt = "VNC 密码只使用前 8 个字节；其余部分会被忽略。"
+draft = "machine"
+
+[msg.4564fe0094fb8a0d]
+src = "{keys} does nothing here: another program has it. Choose another key, or close that program and turn this off and on."
+tgt = "{keys} 在此不起作用：已被其他程序占用。请选择其他按键，或关闭该程序后将此项关闭再打开。"
 draft = "machine"
 
 [msg.456fe9b7c8f36957]
@@ -6487,6 +6540,11 @@ src = "Opens in the system VNC app until Settings > Remote desktop > VNC client 
 tgt = "在“设置 > 远程桌面 > VNC 客户端”设为“内置”之前，在系统 VNC 应用中打开。"
 draft = "machine"
 
+[msg.488a30af387f0193]
+src = "{keys} does nothing here: it is one of your system’s own shortcuts. Choose another key."
+tgt = "{keys} 在此不起作用：它是系统自身的快捷键。请选择其他按键。"
+draft = "machine"
+
 [msg.488b262a3a181f7d]
 src = "{enter}: paste   ·   {edit}: edit first   ·   {esc}: cancel"
 tgt = "{enter}：粘贴   ·   {edit}：先编辑   ·   {esc}：取消"
@@ -6792,6 +6850,12 @@ src = "MyXterm's own path can't be written into a configuration."
 tgt = "无法将 MyXterm 自身的路径写入配置。"
 draft = "machine"
 
+[msg.4bc38b1c56d3ceb6]
+ctx = "drop-down terminal"
+src = "Height"
+tgt = "高度"
+draft = "machine"
+
 [msg.4be3b0a0c9b2620e]
 src = "Saved passwords: from MobaXterm only, with its master password."
 tgt = "已保存的密码：仅限 MobaXterm，需要其主密码。"
@@ -6891,6 +6955,11 @@ draft = "machine"
 [msg.4cca47de1e1b496c]
 src = "{size}/s"
 tgt = "{size}/s"
+draft = "machine"
+
+[msg.4ccc77ceaee33324]
+src = "{keys} belongs to your system."
+tgt = "{keys} 归您的系统使用。"
 draft = "machine"
 
 [msg.4ccc8d943d33630e]
@@ -7215,6 +7284,12 @@ src = "The VNC password itself is not sent, only a weak (DES) proof of it that c
 tgt = "不会发送 VNC 密码本身，只发送其弱（DES）证明，可被离线攻击。"
 draft = "machine"
 
+[msg.51338d0594a477f8]
+ctx = "drop-down terminal"
+src = "Key"
+tgt = "按键"
+draft = "machine"
+
 [msg.513a26e310bb5262]
 ctx = "palette group"
 src = "Hosts"
@@ -7272,6 +7347,11 @@ draft = "machine"
 [msg.5220e860bc6af068]
 src = "on: a certificate is trusted for this host and port (Forget TLS record… to change that)"
 tgt = "开：已信任此主机和端口的证书（使用“忘记 TLS 记录…”可更改）"
+draft = "machine"
+
+[msg.5225d14ba1ea4074]
+src = "{keys} is already “{command}” in MyXterm."
+tgt = "{keys} 在 MyXterm 中已用于“{command}”。"
 draft = "machine"
 
 [msg.5275915c59260f68]
@@ -8625,6 +8705,12 @@ draft = "machine"
 [msg.61da823ff16ab989]
 src = "Password managers as credential sources are not available on Windows yet: MyXterm can't yet stop a CLI together with the helpers it starts there."
 tgt = "Windows 上暂不支持将密码管理器作为凭据来源：MyXterm 目前还无法在那里同时停止 CLI 及其启动的辅助进程。"
+draft = "machine"
+
+[msg.61de659f3fb9a459]
+ctx = "palette search words"
+src = "quake guake hotkey global quick hide"
+tgt = "quake guake 热键 全局 快速 隐藏"
 draft = "machine"
 
 [msg.61ecdb28864e4423]
@@ -10624,6 +10710,12 @@ src = "{label} · stopped here (the server didn't confirm)"
 tgt = "{label} · 已在本地停止（服务器未确认）"
 draft = "machine"
 
+[msg.779ff29740122eda]
+ctx = "drop-down terminal"
+src = "Change key…"
+tgt = "更改按键…"
+draft = "machine"
+
 [msg.77b7f79ce126457c]
 src = "↩ installs when you quit · tab, then space to restart · esc cancels"
 tgt = "↩ 退出时安装 · Tab 后按空格重启 · Esc 取消"
@@ -11402,6 +11494,11 @@ src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key
 tgt = "主机密钥, 指纹, 已知主机, known_hosts, 密钥已更改, 替换密钥, 确认, host key, fingerprint"
 draft = "machine"
 
+[msg.800672b497013817]
+src = "The drop-down terminal is turned off by a policy"
+tgt = "下拉终端已被策略关闭"
+draft = "machine"
+
 [msg.8015100ac86ee391]
 src = "Host key can't be verified: not connecting"
 tgt = "无法验证主机密钥：未连接"
@@ -11807,6 +11904,11 @@ draft = "machine"
 src_one = "{n} grant shows host addresses to agents."
 src_other = "{n} grants show host addresses to agents."
 tgt_other = "{n} 个授权向代理显示主机地址。"
+draft = "machine"
+
+[msg.84dd3a5e375e9c09]
+src = "The key in the settings file can’t be read. Choose one."
+tgt = "无法读取设置文件中的按键。请选择一个。"
 draft = "machine"
 
 [msg.85181d2ef08c9e41]
@@ -12357,6 +12459,11 @@ draft = "machine"
 [msg.8c250e2d9225c088]
 src = "No setting matches “{query}”."
 tgt = "没有与“{query}”匹配的设置。"
+draft = "machine"
+
+[msg.8c2702abb66414f1]
+src = "Drop-down terminal"
+tgt = "下拉终端"
 draft = "machine"
 
 [msg.8c5e292f949050b8]
@@ -14895,6 +15002,11 @@ src = "the proxy user name needs a password: choose a credential for the proxy, 
 tgt = "代理的用户名需要密码：请为代理选择凭据，或清除用户名"
 draft = "machine"
 
+[msg.a7cc64f70d643fb0]
+src = "The drop-down terminal is off: Settings, Terminal turns it on"
+tgt = "下拉终端已关闭：可在“设置 > 终端”中打开"
+draft = "machine"
+
 [msg.a818ccbf6a50a154]
 src = "No grants: agents can reach no profile."
 tgt = "没有授权：代理无法访问任何配置文件。"
@@ -16497,6 +16609,11 @@ src = "HTTPS · the certificate you trusted"
 tgt = "HTTPS · 你信任的证书"
 draft = "machine"
 
+[msg.ba35b74b02c22eab]
+src = "A key that works in every program shows a terminal at the top of the screen with the pointer; the same key hides it. What runs in it goes on while it is hidden. As long as this is on, no other program gets the key. Turned off, the tabs move to the main window."
+tgt = "在任何程序中都有效的一个按键，会在指针所在屏幕的顶部显示终端；再按同一按键即可隐藏。隐藏期间，其中运行的程序会继续运行。启用此项时，其他程序收不到该按键。关闭后，标签页会移到主窗口。"
+draft = "machine"
+
 [msg.ba3b3562eac8f97d]
 ctx = "update folder"
 src = "no folder"
@@ -17073,6 +17190,11 @@ src = "Always trust for this host and port"
 tgt = "始终对此主机和端口信任"
 draft = "machine"
 
+[msg.c018aa0ac005f0b0]
+src = "Show drop-down terminal"
+tgt = "显示下拉终端"
+draft = "machine"
+
 [msg.c022bb100baa1c77]
 src = "The parts of the unfinished upload of {name} were removed from the server."
 tgt = "{name} 未完成上传的分段已从服务器删除。"
@@ -17510,6 +17632,11 @@ draft = "machine"
 [msg.c43c590733f88e93]
 src = "WSL distributions are only available on Windows"
 tgt = "WSL 发行版仅在 Windows 上可用"
+draft = "machine"
+
+[msg.c46c7560398dbc3c]
+src = "{keys} does nothing here: the system refused it ({error}). Choose another key."
+tgt = "{keys} 在此不起作用：系统拒绝了它（{error}）。请选择其他按键。"
 draft = "machine"
 
 [msg.c489a4651b35a127]
@@ -21881,6 +22008,11 @@ draft = "machine"
 [msg.f30153828aeb9a7b]
 src = "Switch to an SSH tab to see how its host is doing."
 tgt = "切换到 SSH 标签页以查看其主机的状态。"
+draft = "machine"
+
+[msg.f304eabf3dcc0f56]
+src = "{keys} does something in most programs, and none of them would get it any more."
+tgt = "{keys} 在大多数程序中都有用途，占用后它们都将收不到。"
 draft = "machine"
 
 [msg.f308051e3d276389]

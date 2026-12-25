@@ -913,6 +913,12 @@ src = "Couldn't save imported sessions: {e}"
 tgt = "Не вдалося зберегти імпортовані сеанси: {e}"
 draft = "machine"
 
+[msg.097ec210899b315b]
+ctx = "drop-down terminal"
+src = "Width"
+tgt = "Ширина"
+draft = "machine"
+
 [msg.098f96331a089aa0]
 src = "Disconnect “{name}” ({env})?"
 tgt = "Відключити «{name}» ({env})?"
@@ -1119,6 +1125,12 @@ tgt_few = "{n} схвалено за останні 5 хвилин"
 tgt_many = "{n} схвалено за останні 5 хвилин"
 draft = "machine"
 
+[msg.0c3e56dd93a63ee8]
+ctx = "setting search words"
+src = "quake, guake, dropdown, quick terminal, hotkey, global shortcut, system-wide key, slide down"
+tgt = "quake, guake, dropdown, швидкий термінал, гаряча клавіша, глобальне сполучення, виїжджає, зверху"
+draft = "machine"
+
 [msg.0c4ec5bf666956fb]
 ctx = "password field"
 src = "new password"
@@ -1177,6 +1189,11 @@ draft = "machine"
 [msg.0cac3fb82934004d]
 src = "You're about to paste into a PROD session, and the text ends with a line break: it runs as soon as it arrives."
 tgt = "Ви збираєтеся вставити текст у сеанс PROD, і він закінчується розривом рядка: команда виконається, щойно текст надійде."
+draft = "machine"
+
+[msg.0cb5ee4feb6ec30f]
+src = "{keys} does nothing here: this keyboard has no such key. Choose another one."
+tgt = "{keys} тут не діє: на цій клавіатурі такої клавіші немає. Виберіть іншу."
 draft = "machine"
 
 [msg.0cc5819ad2527908]
@@ -1264,6 +1281,12 @@ draft = "machine"
 [msg.0e1facac884344eb]
 src = "No saved session is chosen for “+” yet (Settings → New tab button): pick a host"
 tgt = "Для «+» ще не вибрано збережений сеанс (Налаштування → Кнопка нової вкладки): виберіть хост"
+draft = "machine"
+
+[msg.0e21687c26848f81]
+ctx = "drop-down terminal"
+src = "Copy command"
+tgt = "Копіювати команду"
 draft = "machine"
 
 [msg.0e2628f40d32e753]
@@ -2294,6 +2317,11 @@ src = "“Remember this password” isn't available in this tab: {why}. ssh asks
 tgt = "Пункт «Запам’ятати цей пароль» недоступний у цій вкладці: {why}. ssh запитує пароль у терміналі. Запам’ятати його може вбудований рушій SSH (редактор сеансу, «Розширений SSH»)."
 draft = "machine"
 
+[msg.1a89a51c83daedf2]
+src = "{keys} types something in every program. Add Ctrl or Alt to it, or take a function key."
+tgt = "{keys} вводить щось у кожній програмі. Додайте Ctrl або Alt чи візьміть функціональну клавішу."
+draft = "machine"
+
 [msg.1a91195b42e6db88]
 src = "no destination host"
 tgt = "немає хоста призначення"
@@ -2972,6 +3000,11 @@ src = "couldn't start the download"
 tgt = "не вдалося почати завантаження"
 draft = "machine"
 
+[msg.20ccada13c206f9d]
+src = "Couldn’t open the drop-down terminal ({error})."
+tgt = "Не вдалося відкрити випадний термінал ({error})."
+draft = "machine"
+
 [msg.20db183b177eb784]
 ctx = "update severity"
 src = "medium"
@@ -3317,6 +3350,11 @@ draft = "machine"
 [msg.23cf79e8bac207d4]
 src = "disconnected by you"
 tgt = "відключено вами"
+draft = "machine"
+
+[msg.23dc62de5c73f794]
+src = "Not on this system."
+tgt = "Не на цій системі."
 draft = "machine"
 
 [msg.2406e1a09f1eac7d]
@@ -5883,6 +5921,11 @@ src = "Nothing matches. Type user@host to connect."
 tgt = "Нічого не знайдено. Введіть user@host, щоб підключитися."
 draft = "machine"
 
+[msg.40b002abaac7e566]
+src = "{keys} shows the drop-down terminal (Settings, Terminal)."
+tgt = "{keys} показує випадний термінал (Налаштування, Термінал)."
+draft = "machine"
+
 [msg.40b55057e921a7ed]
 ctx = "session icon"
 src = "Database"
@@ -6028,6 +6071,11 @@ draft = "machine"
 [msg.4201d793e5824e1f]
 src = "Built-in SSH: password, MFA, key or agent"
 tgt = "Вбудований SSH: пароль, MFA, ключ або агент"
+draft = "machine"
+
+[msg.421298bc1ccc755a]
+src = "This desktop (Wayland) gives no program a key of its own. In the desktop’s keyboard settings, add a shortcut that runs the command below. The desktop also decides where the window opens."
+tgt = "Ця стільниця (Wayland) не дає програмам власних клавіш. Додайте в налаштуваннях клавіатури стільниці сполучення, яке запускає команду нижче. Де відкриється вікно, теж вирішує стільниця."
 draft = "machine"
 
 [msg.422124a109f10392]
@@ -6260,6 +6308,11 @@ draft = "machine"
 [msg.454a10a9a4ae8a65]
 src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 tgt = "Паролі VNC використовують лише перші 8 байтів; решта ігнорується."
+draft = "machine"
+
+[msg.4564fe0094fb8a0d]
+src = "{keys} does nothing here: another program has it. Choose another key, or close that program and turn this off and on."
+tgt = "{keys} тут не діє: клавішу займає інша програма. Виберіть іншу або закрийте ту програму, а потім вимкніть і ввімкніть це налаштування."
 draft = "machine"
 
 [msg.456fe9b7c8f36957]
@@ -6635,6 +6688,11 @@ src = "Opens in the system VNC app until Settings > Remote desktop > VNC client 
 tgt = "Відкривається в системному застосунку VNC, доки в розділі Налаштування > Віддалений робочий стіл > Клієнт VNC не вибрано «Вбудований»."
 draft = "machine"
 
+[msg.488a30af387f0193]
+src = "{keys} does nothing here: it is one of your system’s own shortcuts. Choose another key."
+tgt = "{keys} тут не діє: це сполучення самої системи. Виберіть іншу клавішу."
+draft = "machine"
+
 [msg.488b262a3a181f7d]
 src = "{enter}: paste   ·   {edit}: edit first   ·   {esc}: cancel"
 tgt = "{enter}: вставити   ·   {edit}: спершу змінити   ·   {esc}: скасувати"
@@ -6942,6 +7000,12 @@ src = "MyXterm's own path can't be written into a configuration."
 tgt = "Шлях до MyXterm не можна записати в налаштування."
 draft = "machine"
 
+[msg.4bc38b1c56d3ceb6]
+ctx = "drop-down terminal"
+src = "Height"
+tgt = "Висота"
+draft = "machine"
+
 [msg.4be3b0a0c9b2620e]
 src = "Saved passwords: from MobaXterm only, with its master password."
 tgt = "Збережені паролі: лише з MobaXterm, з його майстер-паролем."
@@ -7041,6 +7105,11 @@ draft = "machine"
 [msg.4cca47de1e1b496c]
 src = "{size}/s"
 tgt = "{size}/с"
+draft = "machine"
+
+[msg.4ccc77ceaee33324]
+src = "{keys} belongs to your system."
+tgt = "{keys} належить системі."
 draft = "machine"
 
 [msg.4ccc8d943d33630e]
@@ -7367,6 +7436,12 @@ src = "The VNC password itself is not sent, only a weak (DES) proof of it that c
 tgt = "Сам пароль VNC не надсилається, лише його слабкий (DES) доказ, який можна зламати офлайн."
 draft = "machine"
 
+[msg.51338d0594a477f8]
+ctx = "drop-down terminal"
+src = "Key"
+tgt = "Клавіша"
+draft = "machine"
+
 [msg.513a26e310bb5262]
 ctx = "palette group"
 src = "Hosts"
@@ -7426,6 +7501,11 @@ draft = "machine"
 [msg.5220e860bc6af068]
 src = "on: a certificate is trusted for this host and port (Forget TLS record… to change that)"
 tgt = "увімкнено: для цього хоста й порту сертифікат довірений («Забути запис TLS…», щоб змінити)"
+draft = "machine"
+
+[msg.5225d14ba1ea4074]
+src = "{keys} is already “{command}” in MyXterm."
+tgt = "{keys} у MyXterm уже зайнято: «{command}»."
 draft = "machine"
 
 [msg.5275915c59260f68]
@@ -8809,6 +8889,12 @@ draft = "machine"
 [msg.61da823ff16ab989]
 src = "Password managers as credential sources are not available on Windows yet: MyXterm can't yet stop a CLI together with the helpers it starts there."
 tgt = "Менеджери паролів як джерела облікових даних у Windows поки недоступні: MyXterm ще не вміє зупиняти CLI разом із допоміжними процесами, які той там запускає."
+draft = "machine"
+
+[msg.61de659f3fb9a459]
+ctx = "palette search words"
+src = "quake guake hotkey global quick hide"
+tgt = "quake guake гаряча клавіша глобальний швидкий приховати"
 draft = "machine"
 
 [msg.61ecdb28864e4423]
@@ -10850,6 +10936,12 @@ src = "{label} · stopped here (the server didn't confirm)"
 tgt = "{label} · зупинено тут (сервер не підтвердив)"
 draft = "machine"
 
+[msg.779ff29740122eda]
+ctx = "drop-down terminal"
+src = "Change key…"
+tgt = "Змінити клавішу…"
+draft = "machine"
+
 [msg.77b7f79ce126457c]
 src = "↩ installs when you quit · tab, then space to restart · esc cancels"
 tgt = "↩ встановити під час виходу · Tab, потім пробіл — перезапустити · Esc — скасувати"
@@ -11646,6 +11738,11 @@ src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key
 tgt = "ключ хоста, відбиток, відомі хости, known_hosts, змінений ключ, замінити ключ, підтвердження, host key, fingerprint"
 draft = "machine"
 
+[msg.800672b497013817]
+src = "The drop-down terminal is turned off by a policy"
+tgt = "Випадний термінал вимкнено політикою"
+draft = "machine"
+
 [msg.8015100ac86ee391]
 src = "Host key can't be verified: not connecting"
 tgt = "Ключ хоста не можна перевірити: підключення не виконується"
@@ -12059,6 +12156,11 @@ src_other = "{n} grants show host addresses to agents."
 tgt_one = "{n} дозвіл показує агентам адреси хостів."
 tgt_few = "{n} дозволи показують агентам адреси хостів."
 tgt_many = "{n} дозволів показують агентам адреси хостів."
+draft = "machine"
+
+[msg.84dd3a5e375e9c09]
+src = "The key in the settings file can’t be read. Choose one."
+tgt = "Клавішу у файлі налаштувань не вдалося прочитати. Виберіть клавішу."
 draft = "machine"
 
 [msg.85181d2ef08c9e41]
@@ -12615,6 +12717,11 @@ draft = "machine"
 [msg.8c250e2d9225c088]
 src = "No setting matches “{query}”."
 tgt = "Жодне налаштування не відповідає «{query}»."
+draft = "machine"
+
+[msg.8c2702abb66414f1]
+src = "Drop-down terminal"
+tgt = "Випадний термінал"
 draft = "machine"
 
 [msg.8c5e292f949050b8]
@@ -15199,6 +15306,11 @@ src = "the proxy user name needs a password: choose a credential for the proxy, 
 tgt = "для імені користувача проксі потрібен пароль: виберіть облікові дані для проксі або очистьте ім’я користувача"
 draft = "machine"
 
+[msg.a7cc64f70d643fb0]
+src = "The drop-down terminal is off: Settings, Terminal turns it on"
+tgt = "Випадний термінал вимкнено: увімкніть його в «Налаштування», «Термінал»"
+draft = "machine"
+
 [msg.a818ccbf6a50a154]
 src = "No grants: agents can reach no profile."
 tgt = "Дозволів немає: агенти не можуть звернутися до жодного профілю."
@@ -16839,6 +16951,11 @@ src = "HTTPS · the certificate you trusted"
 tgt = "HTTPS · сертифікат, якому ви довірилися"
 draft = "machine"
 
+[msg.ba35b74b02c22eab]
+src = "A key that works in every program shows a terminal at the top of the screen with the pointer; the same key hides it. What runs in it goes on while it is hidden. As long as this is on, no other program gets the key. Turned off, the tabs move to the main window."
+tgt = "Клавіша, яка працює в будь-якій програмі, показує термінал угорі екрана, на якому перебуває вказівник; та сама клавіша його приховує. Запущене в ньому працює далі, поки він прихований. Поки це ввімкнено, інші програми цю клавішу не отримують. Після вимкнення вкладки переходять до головного вікна."
+draft = "machine"
+
 [msg.ba3b3562eac8f97d]
 ctx = "update folder"
 src = "no folder"
@@ -17423,6 +17540,11 @@ src = "Always trust for this host and port"
 tgt = "Завжди довіряти для цього хоста й порту"
 draft = "machine"
 
+[msg.c018aa0ac005f0b0]
+src = "Show drop-down terminal"
+tgt = "Показати випадний термінал"
+draft = "machine"
+
 [msg.c022bb100baa1c77]
 src = "The parts of the unfinished upload of {name} were removed from the server."
 tgt = "Частини незавершеного завантаження {name} видалено із сервера."
@@ -17870,6 +17992,11 @@ draft = "machine"
 [msg.c43c590733f88e93]
 src = "WSL distributions are only available on Windows"
 tgt = "Дистрибутиви WSL доступні лише в Windows"
+draft = "machine"
+
+[msg.c46c7560398dbc3c]
+src = "{keys} does nothing here: the system refused it ({error}). Choose another key."
+tgt = "{keys} тут не діє: система відмовила ({error}). Виберіть іншу клавішу."
 draft = "machine"
 
 [msg.c489a4651b35a127]
@@ -22327,6 +22454,11 @@ draft = "machine"
 [msg.f30153828aeb9a7b]
 src = "Switch to an SSH tab to see how its host is doing."
 tgt = "Перейдіть на вкладку SSH, щоб побачити стан її хоста."
+draft = "machine"
+
+[msg.f304eabf3dcc0f56]
+src = "{keys} does something in most programs, and none of them would get it any more."
+tgt = "{keys} щось робить у більшості програм, і жодна з них її більше не отримає."
 draft = "machine"
 
 [msg.f308051e3d276389]

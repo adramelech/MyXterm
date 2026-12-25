@@ -179,6 +179,7 @@ actions!(
         SplitWithTab,
         MoveTabToNewWindow,
         MoveTabToMainWindow,
+        ToggleDropTerminal,
         NextPane,
         PrevPane,
         CycleLayout,
