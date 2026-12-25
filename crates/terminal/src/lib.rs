@@ -316,7 +316,8 @@ impl CaptureSource {
     pub fn capture(&self, scope: export::Scope, palette: &Palette) -> export::Capture {
         export::capture_view(&self.0, scope, palette, |t| {
             // The lines on the screen, each as a whole (TERM-146).
-            let view = (self.1.active(t.mode())).then(|| long_lines::view(t, &mut self.1.state()))?;
+            let view =
+                (self.1.active(t.mode())).then(|| long_lines::view(t, &mut self.1.state()))?;
             Some((view.lines.first()?.first, view.lines.last()?.last))
         })
     }

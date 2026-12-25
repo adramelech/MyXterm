@@ -7,8 +7,8 @@ use crate::reconnect::{Ask, Link, Phase, Press, Request};
 use crate::theme::{self, c, color, lit, size};
 use crate::{
     ClearScrollback, Copy, CopyLastOutput, CopyWithTimes, DismissPaneNotes, Find, FocusLinks,
-    NextPrompt, Paste, PrevPrompt, SendBreak, SendSavedPassword, ShowPaneIdentity, StartXQuartz,
-    ToggleLineTimes, ToggleQuietWatch, ZoomIn, ZoomOut, ZoomReset,
+    NextPrompt, Paste, PrevPrompt, ScrollLeft, ScrollRight, SendBreak, SendSavedPassword,
+    ShowPaneIdentity, StartXQuartz, ToggleLineTimes, ToggleQuietWatch, ZoomIn, ZoomOut, ZoomReset,
 };
 use find_bar::{FindBar, FindBarEvent};
 use futures::StreamExt;
@@ -27,6 +27,9 @@ use myxterm_terminal::{
     Session, Size, Snapshot, StreamSpec, Why,
 };
 use unicode_width::UnicodeWidthChar;
+
+#[path = "long_lines.rs"]
+pub(crate) mod long_lines;
 
 #[path = "find_bar.rs"]
 mod find_bar;
@@ -522,6 +525,10 @@ pub struct TerminalView {
     history: Option<std::rc::Rc<str>>,
     /// Line times are shown in this pane (TERM-123); kept over a reconnect.
     line_times: bool,
+    /// Long lines without wrapping (TERM-146): this pane's own switch, `None` as in Settings. Kept over a reconnect.
+    long_lines: Option<bool>,
+    /// The bar for moving sideways then.
+    side: long_lines::SideBar,
     /// "Tell me when it goes quiet": runs only from the first output after arming to the silence or the cancel.
     quiet_timer: Option<Task<()>>,
     /// Whether output in this pane is announced to the workspace (issue #322: the tab's "new output" mark).
@@ -1324,6 +1331,8 @@ impl TerminalView {
             zoom: 0.0,
             history: None,
             line_times: false,
+            long_lines: None,
+            side: Default::default(),
             quiet_timer: None,
             font: theme::mono_font(),
             look_generation: None,
@@ -3490,7 +3499,9 @@ impl TerminalView {
         window.focus(&self.focus, cx);
         // A press always starts afresh: a thumb drag whose release was never seen ends here.
         self.sb.drag = None;
-        if ev.click_count == 1 && !ev.modifiers.secondary(cx) && self.sb_mouse_down(ev.position, cx)
+        if ev.click_count == 1
+            && !ev.modifiers.secondary(cx)
+            && (self.sb_mouse_down(ev.position, cx) || self.side_mouse_down(ev.position, cx))
         {
             return;
         }
@@ -3521,12 +3532,14 @@ impl TerminalView {
                 }
                 return;
             }
-            let snap = self.session.snapshot(&self.palette);
-            if let Some(url) = snap
-                .lines
-                .get(usize::from(row))
-                .and_then(|l| url_at(&l.text, usize::from(col)))
-            {
+            // The whole line where long lines aren't wrapped (TERM-146): an address the pane's edge cuts is never
+            // opened cut.
+            let line = self.session.long_line_at(col, row).or_else(|| {
+                let mut snap = self.session.snapshot(&self.palette);
+                let line = snap.lines.get_mut(usize::from(row))?;
+                Some((std::mem::take(&mut line.text), usize::from(col)))
+            });
+            if let Some(url) = line.as_ref().and_then(|(text, col)| url_at(text, *col)) {
                 // The usual link card first (S3.08): Enter opens, C copies, Esc cancels. Never opened by the click.
                 let local = matches!(self.identity, Identity::Local { .. });
                 let host = gethostname::gethostname().to_string_lossy().into_owned();
@@ -3540,11 +3553,7 @@ impl TerminalView {
                 return;
             }
             // A host address goes into the connection box (TERM-107); nothing connects until Enter there.
-            if let Some(host) = snap
-                .lines
-                .get(usize::from(row))
-                .and_then(|l| host_at(&l.text, usize::from(col)))
-            {
+            if let Some(host) = line.as_ref().and_then(|(text, col)| host_at(text, *col)) {
                 cx.emit(TerminalEvent::ConnectTo(host));
                 return;
             }
@@ -3584,7 +3593,7 @@ impl TerminalView {
         self.session.selection_update(col, row, side);
         cx.notify();
         if self.autoscroll.is_none()
-            && self.autoscroll_step(pos) != 0
+            && (self.autoscroll_step(pos) != 0 || self.autoscroll_columns(pos) != 0)
             && self.mouse_focused(window, cx)
         {
             self.autoscroll = Some(cx.spawn(async move |this, cx| {
@@ -3616,15 +3625,20 @@ impl TerminalView {
     /// One autoscroll tick: scrolls the view one step toward the pointer and extends the selection to the row now at
     /// that edge. Whether to go on: the timer ends once the drag is over or the pointer is back over the grid.
     fn autoscroll_tick(&mut self, cx: &mut Context<Self>) -> bool {
-        let step = match self.sel_pointer {
-            Some(pos) if self.selecting && !cx.has_active_drag() => self.autoscroll_step(pos),
-            _ => 0,
+        let (step, columns) = match self.sel_pointer {
+            Some(pos) if self.selecting && !cx.has_active_drag() => {
+                (self.autoscroll_step(pos), self.autoscroll_columns(pos))
+            }
+            _ => (0, 0),
         };
-        let Some(pos) = self.sel_pointer.filter(|_| step != 0) else {
+        let sideways = columns != 0 && self.session.scroll_sideways(columns);
+        let Some(pos) = self.sel_pointer.filter(|_| step != 0 || sideways) else {
             self.autoscroll = None;
             return false;
         };
-        self.session.scroll(step);
+        if step != 0 {
+            self.session.scroll(step);
+        }
         let (col, row, side) = self.grid_cell_clamped(pos);
         self.session.selection_update(col, row, side);
         self.sb_poke(cx);
@@ -3643,7 +3657,7 @@ impl TerminalView {
             self.selecting = false;
             self.stop_autoscroll();
         }
-        if self.sb.drag.is_some() {
+        if self.sb.drag.is_some() || self.side_held() {
             // The thumb drag follows the pointer through a window listener (see `render`), also outside the pane.
             return;
         }
@@ -3652,6 +3666,7 @@ impl TerminalView {
         }
         if ev.pressed_button.is_none() {
             self.sb_set_hover(self.sb_near(ev.position), cx);
+            self.side_set_hover(self.side_near(ev.position), cx);
         }
         if self.selecting && !cx.has_active_drag() {
             self.drag_selection(ev.position, window, cx);
@@ -4526,6 +4541,9 @@ impl TerminalView {
             return;
         }
         self.zoom_acc = 0.0;
+        if self.wheel_sideways(ev, cx) {
+            return;
+        }
         let line_h = self.cell.1;
         let d = ev.delta.pixel_delta(line_h);
         // Windows, X11 and macOS turn Shift+wheel into a horizontal turn: with Shift held and no vertical part, the
@@ -6621,6 +6639,7 @@ impl Render for TerminalView {
         let glyph_h = f32::from(window.text_system().ascent(font_id, font_size))
             + f32::from(window.text_system().descent(font_id, font_size)).abs();
         let line_h = px(line_height(self.font_size, glyph_h, scale));
+        self.apply_long_lines();
         self.take_frame_damage(cx);
         self.upload_keeps_focus(window, cx);
         if self.mouse_subs.is_empty() {
@@ -6654,6 +6673,7 @@ impl Render for TerminalView {
         );
         let sb_wide = self.sb.hover || self.sb.drag.is_some();
         let sb_dragging = self.sb.drag.is_some();
+        let (side_wide, side_held) = (self.side_wide(), self.side_held());
         let sel_dragging = self.selecting;
         let sb_entity = cx.entity();
         let marked = self.marked.clone();
@@ -6686,7 +6706,11 @@ impl Render for TerminalView {
                     .overflow_hidden()
                     .bg(lit(palette.background))
                     .track_focus(&self.focus)
-                    .key_context(terminal_key_context(ctrl_page_tabs(), alt_digit_tabs()))
+                    .key_context(terminal_key_context(
+                        ctrl_page_tabs(),
+                        alt_digit_tabs(),
+                        snapshot.sideways.is_some(),
+                    ))
                     .on_key_down(cx.listener(Self::key_down))
                     .on_key_up(cx.listener(|v, _: &gpui::KeyUpEvent, _, _| {
                         v.held_key.key_up(std::time::Instant::now())
@@ -6726,6 +6750,13 @@ impl Render for TerminalView {
                     )
                     .on_action(cx.listener(Self::copy_last_output))
                     .on_action(cx.listener(Self::toggle_line_times))
+                    .on_action(cx.listener(Self::toggle_long_lines))
+                    .on_action(
+                        cx.listener(|this, _: &ScrollLeft, _, cx| this.step_sideways(false, cx)),
+                    )
+                    .on_action(
+                        cx.listener(|this, _: &ScrollRight, _, cx| this.step_sideways(true, cx)),
+                    )
                     .on_action(cx.listener(Self::copy_with_times))
                     .on_action(cx.listener(Self::toggle_quiet_watch))
                     .on_action(cx.listener(Self::focus_links))
@@ -6734,6 +6765,7 @@ impl Render for TerminalView {
                             this.hover_cell = None;
                             this.set_hover(None, cx);
                             this.sb_set_hover(false, cx);
+                            this.side_set_hover(false, cx);
                         }
                     }))
                     .on_action(cx.listener(Self::dismiss_notes))
@@ -6821,6 +6853,10 @@ impl Render for TerminalView {
                                 }
                                 if sb_on {
                                     paint_scrollbar(snapshot, &palette, bounds, sb_wide, window);
+                                }
+                                long_lines::paint(snapshot, &palette, bounds, side_wide, window);
+                                if side_held {
+                                    long_lines::follow_drag(&sb_entity, window);
                                 }
                                 if sel_dragging {
                                     // Only while a selection is dragged: it follows the pointer outside the pane
@@ -7338,8 +7374,12 @@ fn alt_digit_tabs() -> bool {
 }
 
 /// The terminal's key context: `Terminal`, plus [`CTRL_PAGE_TO_PROGRAM`] and [`ALT_DIGITS_TO_PROGRAM`] while those tab
-/// keys are turned off.
-fn terminal_key_context(ctrl_page_tabs: bool, alt_digit_tabs: bool) -> gpui::KeyContext {
+/// keys are turned off, and [`long_lines::CONTEXT`] while the view can move sideways.
+fn terminal_key_context(
+    ctrl_page_tabs: bool,
+    alt_digit_tabs: bool,
+    long_lines: bool,
+) -> gpui::KeyContext {
     let mut kc = gpui::KeyContext::default();
     kc.add("Terminal"); // l10n: not-ui key context name
     if !ctrl_page_tabs {
@@ -7347,6 +7387,9 @@ fn terminal_key_context(ctrl_page_tabs: bool, alt_digit_tabs: bool) -> gpui::Key
     }
     if !alt_digit_tabs {
         kc.add(ALT_DIGITS_TO_PROGRAM);
+    }
+    if long_lines {
+        kc.add(long_lines::CONTEXT);
     }
     kc
 }
@@ -8009,6 +8052,7 @@ impl EntityInputHandler for TerminalView {
         cx: &mut Context<Self>,
     ) {
         self.marked = (!new_text.is_empty()).then(|| new_text.to_string());
+        self.session.follow_cursor();
         cx.notify();
     }
 
@@ -12689,12 +12733,12 @@ mod ctrl_page_tests {
 
     #[test]
     fn the_flag_joins_the_terminal_context_only_when_turned_off() {
-        let on = terminal_key_context(true, true);
-        let off = terminal_key_context(false, true);
+        let on = terminal_key_context(true, true, false);
+        let off = terminal_key_context(false, true, false);
         assert!(on.contains("Terminal") && !on.contains(CTRL_PAGE_TO_PROGRAM));
         assert!(off.contains("Terminal") && off.contains(CTRL_PAGE_TO_PROGRAM));
         assert!(!off.contains(ALT_DIGITS_TO_PROGRAM));
-        assert!(terminal_key_context(true, false).contains(ALT_DIGITS_TO_PROGRAM));
+        assert!(terminal_key_context(true, false, false).contains(ALT_DIGITS_TO_PROGRAM));
     }
 }
 

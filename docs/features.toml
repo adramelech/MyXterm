@@ -4036,6 +4036,24 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "TERM-146"
+name = "Long lines without wrapping in a pane, scrolled sideways"
+area = "terminal"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "docs/research/COMPETITORS_FULL_2026-12-25.md, item 6 (Windows Terminal #1860)"
+notes = "2026-12-25: a view over the grid that joins the rows marked as wrapped (crates/terminal/src/long_lines.rs, no UI types); the grid, the parser and the size the program sees are untouched. Not a wider grid than the reported size: cursor moves, erasing and wrapping would then happen at another width than the program counts with. Switch per pane (right-click menu, command box) and Settings > Terminal, off at first; bar at the bottom, Shift+wheel, trackpad, keys (apps/desktop/src/long_lines.rs). Kept over a reconnect and in another window, not saved with the session. A line of more than 256 rows is shown in pieces. Cost: benchmarks/results/2026-12-25-long-lines. Not verified by hand: Windows, Linux, a trackpad, an input method."
+acceptance = '''
+1. Off: a frame and the output path cost what they did (benchmark), and nothing is allocated for it. [all]
+2. On: a wrapped line is one line; no size is sent to the program and the grid keeps its columns and rows. [all]
+3. A full-screen program and one that uses the mouse get the plain grid; the joined view comes back after them. [all]
+4. Selection, copy, find, links, prompt jumps, line times, the pointer and the input method's window name the cell that is shown. [all]
+5. The line being typed keeps the cursor in sight; output, typing past the edge, erasing and a resize never move the lines above it. [all]
+'''
+
+[[feature]]
 id = "TERM-143"
 name = "Fonts folder: font files loaded at start without installing them (portable)"
 area = "terminal"

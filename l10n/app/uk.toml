@@ -2970,6 +2970,12 @@ src = "{address} signed in with Network Level Authentication (NLA) before, and n
 tgt = "{address} раніше входив з автентифікацією на рівні мережі (NLA), а тепер просить вхід без неї (вибрано лише TLS). Нічого не надіслано."
 draft = "machine"
 
+[msg.20774956207b998a]
+ctx = "setting search words"
+src = "wrap, word wrap, line wrap, long lines, horizontal scroll, sideways, wide table, truncate"
+tgt = "перенесення, перенос рядків, довгі рядки, горизонтальне прокручування, убік, широка таблиця, обрізати, wrap"
+draft = "machine"
+
 [msg.207f09a06fb2af88]
 src = "Files on an FTP server, in the Commander. No terminal."
 tgt = "Файли на FTP-сервері, у Commander. Без термінала."
@@ -7594,6 +7600,11 @@ src = "No access to {name}. Allow MyXterm in System Settings > Privacy & Securit
 tgt = "Немає доступу до {name}. Дозвольте його для MyXterm: Системні параметри > Приватність і безпека > Файли та папки."
 draft = "machine"
 
+[msg.5228db38778190a2]
+src = "Shows a line that is longer than the terminal as one line, and you move sideways: with the trackpad, Shift and the wheel, or the bar at the bottom. Programs still see the same number of columns, and full-screen programs look as always. Each pane has its own switch in its right-click menu."
+tgt = "Рядок, довший за термінал, показується одним рядком, а вбік можна рухатися трекпадом, коліщатком із Shift або смугою внизу. Програми й далі бачать ту саму кількість стовпців, а повноекранні мають звичний вигляд. Кожна панель має власний перемикач у меню правої кнопки."
+draft = "machine"
+
 [msg.5275915c59260f68]
 src_one = "You're about to paste {n} line."
 src_other = "You're about to paste {n} lines."
@@ -9898,6 +9909,11 @@ draft = "machine"
 ctx = "session type"
 src = "Local"
 tgt = "Локальна"
+draft = "machine"
+
+[msg.6acde60fd24cf8bc]
+src = "Long lines are not wrapped here. Move sideways with the trackpad, Shift and the wheel, or the bar at the bottom."
+tgt = "Довгі рядки тут не переносяться. Убік можна рухатися трекпадом, коліщатком із Shift або смугою внизу."
 draft = "machine"
 
 [msg.6adfd322e14d4a9a]
@@ -12670,6 +12686,11 @@ src = "Files in S3 buckets, in the Commander. No terminal."
 tgt = "Файли в бакетах S3, у Commander. Без термінала."
 draft = "machine"
 
+[msg.897c036e6226bee1]
+src = "Long lines will not be wrapped here once the program gives back the whole screen or the mouse."
+tgt = "Довгі рядки перестануть переноситися тут, коли програма звільнить увесь екран або мишу."
+draft = "machine"
+
 [msg.897fcc83af3287b0]
 src_one = "Ungrouped {name}: {n} session moved to {place}."
 src_other = "Ungrouped {name}: {n} sessions moved to {place}."
@@ -14481,6 +14502,11 @@ tgt_few = "Відкрити {n} зі спільним введенням"
 tgt_many = "Відкрити {n} зі спільним введенням"
 draft = "machine"
 
+[msg.9da1159707496e1b]
+src = "Scroll to the left"
+tgt = "Прокрутити ліворуч"
+draft = "machine"
+
 [msg.9daef3d4092f7a9e]
 src = "Copied “{name}” to the remote ({total})."
 tgt = "«{name}» скопійовано на віддалений комп’ютер ({total})."
@@ -15168,6 +15194,11 @@ draft = "machine"
 [msg.a4f95d4a204bd280]
 src = "No command matches."
 tgt = "Жодна команда не підходить."
+draft = "machine"
+
+[msg.a500684191a67be4]
+src = "Scroll to the right"
+tgt = "Прокрутити праворуч"
 draft = "machine"
 
 [msg.a50bc604a41cdf7c]
@@ -16141,6 +16172,11 @@ draft = "machine"
 [msg.af0014d1b9e3e922]
 src = "Connecting to {address}…"
 tgt = "Підключення до {address}…"
+draft = "machine"
+
+[msg.af0290961d1f7bf0]
+src = "Do not wrap long lines"
+tgt = "Не переносити довгі рядки"
 draft = "machine"
 
 [msg.af12c2dbc6b51102]

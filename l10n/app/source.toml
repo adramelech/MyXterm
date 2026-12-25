@@ -2895,6 +2895,12 @@ kind = "safety"
 src = "{address} signed in with Network Level Authentication (NLA) before, and now asks for a sign-in without it (it selected TLS only). Nothing was sent."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.20774956207b998a]
+kind = "plain"
+ctx = "setting search words"
+src = "wrap, word wrap, line wrap, long lines, horizontal scroll, sideways, wide table, truncate"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.207f09a06fb2af88]
 kind = "plain"
 src = "Files on an FTP server, in the Commander. No terminal."
@@ -7430,6 +7436,11 @@ kind = "plain"
 src = "No access to {name}. Allow MyXterm in System Settings > Privacy & Security > Files and Folders."
 files = ["apps/desktop/src/rdp_shares.rs"]
 
+[msg.5228db38778190a2]
+kind = "plain"
+src = "Shows a line that is longer than the terminal as one line, and you move sideways: with the trackpad, Shift and the wheel, or the bar at the bottom. Programs still see the same number of columns, and full-screen programs look as always. Each pane has its own switch in its right-click menu."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.5275915c59260f68]
 kind = "safety"
 src_one = "You're about to paste {n} line."
@@ -9690,6 +9701,11 @@ kind = "plain"
 ctx = "session type"
 src = "Local"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.6acde60fd24cf8bc]
+kind = "plain"
+src = "Long lines are not wrapped here. Move sideways with the trackpad, Shift and the wheel, or the bar at the bottom."
+files = ["apps/desktop/src/long_lines.rs"]
 
 [msg.6adfd322e14d4a9a]
 kind = "safety"
@@ -12410,6 +12426,11 @@ kind = "plain"
 src = "Files in S3 buckets, in the Commander. No terminal."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.897c036e6226bee1]
+kind = "plain"
+src = "Long lines will not be wrapped here once the program gives back the whole screen or the mouse."
+files = ["apps/desktop/src/long_lines.rs"]
+
 [msg.897fcc83af3287b0]
 kind = "plain"
 src_one = "Ungrouped {name}: {n} session moved to {place}."
@@ -14189,6 +14210,11 @@ src_one = "Open {n} with shared input"
 src_other = "Open {n} with shared input"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.9da1159707496e1b]
+kind = "plain"
+src = "Scroll to the left"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.9daef3d4092f7a9e]
 kind = "plain"
 src = "Copied “{name}” to the remote ({total})."
@@ -14867,6 +14893,11 @@ files = ["apps/desktop/src/paste_upload.rs"]
 kind = "plain"
 src = "No command matches."
 files = ["apps/desktop/src/cmd_history.rs", "apps/desktop/src/sidebar_history.rs"]
+
+[msg.a500684191a67be4]
+kind = "plain"
+src = "Scroll to the right"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.a50bc604a41cdf7c]
 kind = "safety"
@@ -15814,6 +15845,11 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 kind = "plain"
 src = "Connecting to {address}…"
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.af0290961d1f7bf0]
+kind = "plain"
+src = "Do not wrap long lines"
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/settings_page.rs"]
 
 [msg.af12c2dbc6b51102]
 kind = "plain"

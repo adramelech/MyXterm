@@ -1169,6 +1169,8 @@ mod ui_tests {
         let main = ws.read_with(cx, |ws, _| ws.main);
         s.tx.send(b"one\r\n".to_vec()).expect("send");
         wait_for(&s.view, "one", cx);
+        // TERM-146: a pane's switch goes with it.
+        s.view.update(cx, |v, _| v.set_long_lines_for_test());
 
         in_main_window(&ws, cx, |ws, window, cx| {
             ws.move_tab_to_new_window(s.ti, window, cx)
@@ -1188,6 +1190,7 @@ mod ui_tests {
         );
         assert!(s.view.read_with(cx, |v, _| v.window_bound_for_test()));
         assert!(ws.read_with(cx, |ws, _| ws.is_shown(i)));
+        assert!(s.view.read_with(cx, |v, _| v.long_lines_shown_for_test()));
         s.tx.send(b"two\r\n".to_vec()).expect("send");
         wait_for(&s.view, "two", cx);
 

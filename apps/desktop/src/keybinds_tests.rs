@@ -54,6 +54,8 @@ tab FocusNextControl Workspace && !Terminal && !TextInput && !SecureInput && !Fi
 shift-tab FocusPrevControl Workspace && !Terminal && !TextInput && !SecureInput && !FilesList && !FindBar && !UpdateSheet && !CardKeys
 cmd-up PrevPrompt Terminal
 cmd-down NextPrompt Terminal
+cmd-alt-left ScrollLeft Terminal && long_lines
+cmd-alt-right ScrollRight Terminal && long_lines
 cmd-alt-b SendBreak Terminal
 cmd-alt-p SendSavedPassword Terminal
 cmd-m Minimize
@@ -121,6 +123,8 @@ tab FocusNextControl Workspace && !Terminal && !TextInput && !SecureInput && !Fi
 shift-tab FocusPrevControl Workspace && !Terminal && !TextInput && !SecureInput && !FilesList && !FindBar && !UpdateSheet && !CardKeys
 ctrl-shift-pageup PrevPrompt Terminal
 ctrl-shift-pagedown NextPrompt Terminal
+ctrl-shift-home ScrollLeft Terminal && long_lines
+ctrl-shift-end ScrollRight Terminal && long_lines
 ctrl-shift-f9 SendBreak Terminal
 ctrl-shift-f8 SendSavedPassword Terminal
 ctrl-pagedown NoAction Terminal && ctrl_page_to_program
