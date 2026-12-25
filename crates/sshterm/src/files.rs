@@ -13,6 +13,7 @@
 
 use crate::replaced::Withheld;
 use myxterm_files::{BoxFuture, Channels, CommandOutput, OpenError, SftpIo};
+use myxterm_ssh::timeline::Recorder;
 use myxterm_ssh::{ChannelEvent, Connection, Error};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Weak};
@@ -33,6 +34,8 @@ enum State {
         ///
         /// [`UiBroker::withholds_acts`]: crate::UiBroker
         withheld: Withheld,
+        /// This tab's record of its connection (SSH-002): the Files panel's SFTP is a step in it.
+        timeline: Recorder,
     },
     /// Will never be up again (sign-in failed or cancelled, shell ended, tab closed).
     Ended(String),
@@ -88,23 +91,25 @@ impl EngineLink {
     }
 
     pub(crate) fn set_up(&self, conn: &Arc<Connection>, rt: Handle) {
-        self.set_up_counted(conn, rt, Arc::default(), Withheld::No);
+        self.set_up_counted(conn, rt, Arc::default(), Withheld::No, Recorder::off());
     }
 
     /// [`EngineLink::set_up`] with the connection's shell count (shared by every tab on the connection) and whether the
-    /// session's own acts were withheld on it.
+    /// session's own acts were withheld on it. `timeline` is this tab's record.
     pub(crate) fn set_up_counted(
         &self,
         conn: &Arc<Connection>,
         rt: Handle,
         shells: Arc<AtomicUsize>,
         withheld: Withheld,
+        timeline: Recorder,
     ) {
         self.state.send_replace(State::Up {
             conn: Arc::downgrade(conn),
             rt,
             shells,
             withheld,
+            timeline,
         });
     }
 
@@ -118,6 +123,7 @@ impl EngineLink {
                 rt,
                 shells,
                 withheld,
+                ..
             } => {
                 let conn = conn.upgrade().filter(|c| !c.is_closed())?;
                 Some(SharedConnection {
@@ -290,10 +296,14 @@ impl Channels for EngineLink {
     fn open_sftp(&self) -> BoxFuture<'_, Result<Box<dyn SftpIo>, OpenError>> {
         Box::pin(async move {
             let (conn, rt) = self.conn().map_err(OpenError::Failed)?;
+            let timeline = match &*self.state.borrow() {
+                State::Up { timeline, .. } => timeline.clone(),
+                _ => Recorder::off(),
+            };
             // Opened on the connection's runtime (its timers and channel pumps live there); the stream itself is
             // runtime-agnostic and is driven by the Files thread.
             let opened = AbortOnDrop(rt.spawn(async move {
-                let r = conn.open_sftp_stream().await;
+                let r = conn.open_sftp_stream_recorded(&timeline).await;
                 drop(conn);
                 r
             }))
