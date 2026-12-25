@@ -9844,7 +9844,7 @@ mod type_ahead_tests {
             attempt: 1,
             host_key: key,
             host_key_status: None,
-            host_key_first_use: true,
+            host_key_first_use: false,
             after_partial_success: false,
         }))
     }
@@ -10147,6 +10147,40 @@ mod type_ahead_tests {
         t.hold("é".as_bytes());
         assert_eq!(t.discard(), 1);
         assert!(t.is_empty());
+    }
+
+    /// FEWER_STEPS_R1 P4 in a whole pane, with the question as the engine asks it: a second after the card came up in
+    /// an untouched pane, Enter trusts and saves. With a key pressed while connecting it never does.
+    #[gpui::test]
+    fn enter_trusts_a_first_key_in_an_untouched_pane(cx: &mut TestAppContext) {
+        for touched in [false, true] {
+            cx.update(|cx| cx.set_global(crate::host_key_rule::HostKeyRule::new(Some(&[]), false)));
+            let (term, wire, tx, cx) = pane(cx);
+            cx.update(|window, _| window.activate_window());
+            cx.run_until_parked();
+            if touched {
+                cx.simulate_keystrokes("enter");
+            }
+            let (card, mut reply) = Card::for_test(
+                ask(PromptKind::HostKey {
+                    algorithm: "ssh-ed25519".into(),
+                    fingerprint: "SHA256:test".into(),
+                }),
+                None,
+                RememberOffer::None,
+            );
+            tx.try_send(Request::Card(card)).expect("queue");
+            settle(cx);
+            cx.executor().advance_clock(Duration::from_millis(1_100));
+            cx.run_until_parked();
+            cx.simulate_keystrokes("enter");
+            cx.run_until_parked();
+            let trusted = matches!(reply.try_recv(), Ok(myxterm_sshterm::Reply::TrustAndSave));
+            assert_eq!(trusted, !touched, "touched: {touched}");
+            settle(cx);
+            assert_eq!(wire.text(), "");
+            drop(term);
+        }
     }
 
     /// REG-138 (BUG-083), the safety half (UI_SPEC §5, BUG-066): if any card comes up while connecting, what was

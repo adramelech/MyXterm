@@ -74,6 +74,9 @@ async fn unknown_host_key_is_asked_first_and_not_persisted() {
         }
         other => panic!("host key must be asked first, got {other:?}"),
     }
+    // What the host-key card reads: the key isn't verified, and "first use" is only said of the questions after it.
+    assert_eq!(seen[0].host_key_status, None);
+    assert!(!seen[0].host_key_first_use);
     assert_eq!(seen[1].kind, PromptKind::Password);
     assert!(
         seen[1].host_key_first_use,

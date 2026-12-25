@@ -610,7 +610,8 @@ impl AuthPane {
             return false;
         };
         matches!(p.kind, PromptKind::HostKey { .. })
-            && p.host_key_first_use
+            // Asked about a key that isn't verified yet. `host_key_first_use` speaks of the questions after it.
+            && p.host_key_status.is_none()
             && !(self.prod || self.inline || self.key_pressed || a.follows)
             && !crate::host_key_rule::HostKeyRule::of(cx).types(&p.hop.host, p.hop.port)
     }
@@ -2367,8 +2368,9 @@ mod ui_tests {
             },
             attempt: 1,
             host_key: key,
+            // As the engine asks it (crates/ssh/tests/in_process.rs).
             host_key_status: None,
-            host_key_first_use: true,
+            host_key_first_use: false,
             after_partial_success: false,
         }))
     }
@@ -2378,6 +2380,8 @@ mod ui_tests {
             unreachable!()
         };
         p.kind = PromptKind::Password;
+        p.host_key_status = Some(myxterm_ssh::HostKeyStatus::AcceptedFirstUse);
+        p.host_key_first_use = true;
         Ask::Ssh(p)
     }
 
