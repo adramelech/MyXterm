@@ -577,7 +577,13 @@ mod tests {
             "history | sed 's/one/x/;s/o\\$((1))ne/found/'",
             "echo found",
         );
+        // The second shell writes its commands as it ends, too: the folder goes away after that.
+        until("the second shell has ended", &|| {
+            saved().contains("history | sed")
+        });
         assert!(!home.join(".bash_history").exists());
-        std::fs::remove_dir_all(home).unwrap();
+        until("cleaned up", &|| {
+            std::fs::remove_dir_all(&home).is_ok() || !home.exists()
+        });
     }
 }
