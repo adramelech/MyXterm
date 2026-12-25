@@ -45,6 +45,10 @@ ironrdp-cliprdr = "=0.9.0"
 # Sound from the remote computer (docs/design/RDP_SOUND.md): the MS-RDPEA channel code and its jitter policy. 0.12
 # needs ironrdp-pdu 0.12. Its codecs are never used: only PCM is advertised (src/sound.rs).
 ironrdp-rdpsnd = "=0.11.0"
+# Shared folders (docs/design/RDP_FOLDERS_GATEWAY.md): the MS-RDPEFS messages. 0.9 is the one for ironrdp-pdu 0.11; it brings
+# nothing the lock file didn't have.
+ironrdp-rdpdr = "=0.9.0"
+socket2 = "0.6.5"
 # 0.23.0, not 0.23.1: ironrdp-connector 0.12.0 pins picky =7.0.0-rc.26, sspi 0.23.1 pins rc.27.
 # Default features off: no reqwest network client, no DNS resolver (RDP_EMBED_R1 Q3.4). `scard` is switched on
 # by ironrdp-connector itself.
@@ -63,6 +67,10 @@ cpal = { version = "=0.18.2", default-features = false }
 [target.'cfg(target_os = "linux")'.dependencies]
 myxterm-alsa-out = { path = "../../crates/alsa-out" }
 
+# How much waits unsent in the socket (shared folders); Windows gets a small send buffer instead.
+[target.'cfg(unix)'.dependencies]
+myxterm-send-room = { path = "../../crates/send-room" }
+
 [features]
 # AVC420/AVC444 (H.264). A stub: enabling it fails the build with the reason (OpenH264 licensing is the owner's
 # decision). The decoder hook is `AvcRefused` in src/gfx.rs.
@@ -70,6 +78,10 @@ h264 = []
 
 [dev-dependencies]
 myxterm-alloc-count = { path = "../../crates/alloc-count" }
+# The app's half of the shared folders, for tests of the whole way from the server's bytes to a file.
+myxterm-rdp-folders = { path = "../../crates/rdp-folders" }
+myxterm-remote-display = { path = "../../crates/remote-display" }
+tempfile = "3"
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }
 
 [profile.release]

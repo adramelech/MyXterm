@@ -18,7 +18,8 @@ const CLIENT_NAME: [u8; 2] = *b"NC";
 const SERVER_CAPABILITY: [u8; 2] = *b"PS";
 const CLIENT_CAPABILITY: [u8; 2] = *b"PC";
 const USER_LOGGED_ON: [u8; 2] = *b"LU";
-const DEVICE_LIST: [u8; 2] = *b"DA";
+// PAKID_CORE_DEVICELIST_ANNOUNCE, 0x4441 in little-endian order as all of these.
+const DEVICE_LIST: [u8; 2] = *b"AD";
 
 /// Protocol version 1.12.
 const VERSION: [u8; 4] = [1, 0, 0x0C, 0];
@@ -32,7 +33,7 @@ fn message(kind: [u8; 2], body: &[u8]) -> Vec<u8> {
 }
 
 /// What a message from the server is answered with.
-fn answers(message_in: &[u8]) -> Vec<Vec<u8>> {
+pub fn answers(message_in: &[u8]) -> Vec<Vec<u8>> {
     let Some((head, body)) = message_in.split_first_chunk::<4>() else {
         return Vec::new();
     };
@@ -112,7 +113,7 @@ mod tests {
         // Header, count, and one set as long as it says.
         assert_eq!(caps[0].len(), 4 + 4 + 44);
         assert_eq!(caps[0][10..12], [44, 0]);
-        assert_eq!(answers(b"rDLU"), [b"rDDA\0\0\0\0".to_vec()]);
+        assert_eq!(answers(b"rDLU"), [b"rDAD\0\0\0\0".to_vec()]);
     }
 
     #[test]
