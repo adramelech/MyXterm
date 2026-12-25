@@ -8,3 +8,10 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+# The channel is a tokio byte stream; no runtime is needed (all in the lockfile already).
+tokio = { version = "1", features = ["io-util"] }
+# The number that ends an answer.
+getrandom = "0.3"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt", "macros", "io-util"] }

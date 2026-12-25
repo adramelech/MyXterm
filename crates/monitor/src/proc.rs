@@ -1,11 +1,14 @@
 //! What `/proc` and `df` print, parsed. Every byte comes from the remote host: nothing here panics, every list has a
 //! cap, sums saturate, and a line that doesn't fit is left out. Names are cleaned for the screen by [`clean`].
 
-/// CPUs, network interfaces, file systems and processes looked at in one answer.
-pub const MAX_CPUS: usize = 1024;
+use std::collections::{HashMap, HashSet};
+
+/// Network interfaces and processes looked at in one answer.
 pub const MAX_INTERFACES: usize = 256;
-pub const MAX_MOUNTS: usize = 256;
 pub const MAX_PROCESSES: usize = 8192;
+/// File systems shown, and mounts read.
+pub const MAX_MOUNTS: usize = 64;
+pub const MAX_MOUNTED: usize = 4096;
 /// Characters of a name shown.
 pub const MAX_NAME: usize = 64;
 
@@ -28,42 +31,26 @@ pub fn clean(name: &str) -> String {
     out
 }
 
-/// CPU time since the host started, in ticks: of all CPUs together.
+fn num(s: &str) -> Option<u64> {
+    s.parse().ok()
+}
+
+/// CPU time of all CPUs together since the host started, in ticks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Cpu {
     pub total: u64,
     pub idle: u64,
-    /// CPUs that are on.
-    pub count: usize,
 }
 
-/// The `cpu` lines of `/proc/stat`.
-pub fn cpu(text: &str) -> Option<Cpu> {
-    let mut out = None;
-    let mut count = 0;
-    for line in text.lines() {
-        let mut f = line.split_ascii_whitespace();
-        match f.next() {
-            Some("cpu") if out.is_none() => {
-                // user nice system idle iowait irq softirq steal; guest time (after them) is already in user.
-                let v: Vec<u64> = f.take(8).map_while(|n| n.parse().ok()).collect();
-                if v.len() < 4 {
-                    return None;
-                }
-                let iowait = v.get(4).copied().unwrap_or(0);
-                out = Some(Cpu {
-                    total: v.iter().fold(0, |a, b| a.saturating_add(*b)),
-                    idle: v[3].saturating_add(iowait),
-                    count: 0,
-                });
-            }
-            Some(name) if name.starts_with("cpu") && count < MAX_CPUS => count += 1,
-            _ => {}
-        }
-    }
-    out.map(|c| Cpu {
-        count: count.max(1),
-        ..c
+/// The first line of `/proc/stat`.
+pub fn cpu(line: &str) -> Option<Cpu> {
+    // user nice system idle iowait irq softirq steal; guest time (after them) is already in user and nice.
+    let v: Vec<u64> = (line.strip_prefix("cpu ")?.split_ascii_whitespace().take(8))
+        .map_while(num)
+        .collect();
+    (v.len() >= 4).then(|| Cpu {
+        total: v.iter().fold(0, |a, b| a.saturating_add(*b)),
+        idle: v[3].saturating_add(v.get(4).copied().unwrap_or(0)),
     })
 }
 
@@ -85,32 +72,34 @@ pub struct Memory {
     pub used: u64,
     pub swap_total: u64,
     pub swap_used: u64,
+    /// `used` is worked out from older fields: this kernel (before 3.14) doesn't say what is available.
+    pub estimate: bool,
 }
 
 /// `/proc/meminfo`.
 pub fn memory(text: &str) -> Option<Memory> {
     let get = |key: &str| -> Option<u64> {
-        let line = text
-            .lines()
-            .find_map(|l| l.strip_prefix(key)?.strip_prefix(':'))?;
-        let kib: u64 = line.split_ascii_whitespace().next()?.parse().ok()?;
-        Some(kib.saturating_mul(1024))
+        let line = (text.lines()).find_map(|l| l.strip_prefix(key)?.strip_prefix(':'))?;
+        Some(num(line.split_ascii_whitespace().next()?)?.saturating_mul(1024))
     };
+    let or0 = |key: &str| get(key).unwrap_or(0);
     let total = get("MemTotal").filter(|t| *t > 0)?;
-    // Kernels before 3.14 have no MemAvailable.
-    let free = get("MemAvailable").or_else(|| {
-        let more = ["Buffers", "Cached", "SReclaimable"].map(|k| get(k).unwrap_or(0));
-        Some(
-            more.iter()
-                .fold(get("MemFree")?, |a, b| a.saturating_add(*b)),
-        )
-    })?;
-    let swap_total = get("SwapTotal").unwrap_or(0);
+    let available = get("MemAvailable");
+    let free = match available {
+        Some(a) => a,
+        // Shared memory is counted in Cached but can't be given away.
+        None => (get("MemFree")?.saturating_add(or0("Buffers")))
+            .saturating_add(or0("Cached"))
+            .saturating_add(or0("SReclaimable"))
+            .saturating_sub(or0("Shmem")),
+    };
+    let swap_total = or0("SwapTotal");
     Some(Memory {
         total,
         used: total.saturating_sub(free),
         swap_total,
         swap_used: swap_total.saturating_sub(get("SwapFree").unwrap_or(swap_total)),
+        estimate: available.is_none(),
     })
 }
 
@@ -122,17 +111,14 @@ pub fn load(text: &str) -> Option<[f32; 3]> {
     v.try_into().ok()
 }
 
-/// `/proc/uptime`: whole seconds since the host started.
+/// `/proc/uptime`: hundredths of a second since the host started. Rates are worked out with this clock.
 pub fn uptime(text: &str) -> Option<u64> {
-    text.split_ascii_whitespace()
-        .next()?
-        .split('.')
-        .next()?
-        .parse()
-        .ok()
+    let (secs, rest) = text.split_ascii_whitespace().next()?.split_once('.')?;
+    let hundredths = num(rest.get(..2)?)?;
+    Some(num(secs)?.saturating_mul(100).saturating_add(hundredths))
 }
 
-/// One network interface's counters since it came up, in bytes.
+/// One network interface's counters since it came up, in bytes; or what passed between two samples.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Interface {
     pub name: String,
@@ -144,12 +130,13 @@ pub struct Interface {
 pub fn interfaces(text: &str) -> Vec<Interface> {
     text.lines()
         .filter_map(|l| {
-            let (name, rest) = l.split_once(':')?;
+            // Old kernels print no space after the colon, and an alias has one in its name.
+            let (name, rest) = l.rsplit_once(':')?;
             let v: Vec<u64> = (rest.split_ascii_whitespace().take(9))
-                .map_while(|n| n.parse().ok())
+                .map_while(num)
                 .collect();
             let name = name.trim();
-            (v.len() == 9 && name != "lo").then(|| Interface {
+            (v.len() == 9 && !name.is_empty() && name != "lo").then(|| Interface {
                 name: name.to_string(),
                 received: v[0],
                 sent: v[8],
@@ -159,31 +146,95 @@ pub fn interfaces(text: &str) -> Vec<Interface> {
         .collect()
 }
 
-/// An interface whose traffic also passes another one of the list: bridges, bonds, VLANs, tunnels, container ends.
-fn stacked(name: &str) -> bool {
-    const PREFIXES: [&str; 14] = [
-        "veth", "docker", "br", "virbr", "vnet", "bond", "team", "tun", "tap", "wg", "cni",
-        "flannel", "cali", "ifb",
-    ];
-    name.contains('.') || PREFIXES.iter().any(|p| name.starts_with(p))
+/// `/proc/net/route`: the interfaces that hold a default route.
+pub fn default_routes(text: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for l in text.lines() {
+        let f: Vec<&str> = l.split_ascii_whitespace().take(8).collect();
+        let default = f.len() == 8 && f[1] == "00000000" && f[7] == "00000000";
+        if default && out.len() < 4 && !out.iter().any(|n| n == f[0]) {
+            out.push(f[0].to_string());
+        }
+    }
+    out
 }
 
-/// Bytes (received, sent) of all interfaces between two samples, each byte counted once. An interface that came,
-/// went or started again at zero in between counts for nothing this time.
-pub fn traffic(before: &[Interface], now: &[Interface]) -> (u64, u64) {
-    let physical = now.iter().any(|i| !stacked(&i.name));
-    now.iter()
-        .filter(|i| !physical || !stacked(&i.name))
+/// What went through the interfaces with a default route between two samples; without one, through the busiest
+/// interface. Never a sum of all: a bridge, a bond or a VLAN counts the same bytes as the card under it. An interface
+/// that is new, gone or whose counter went back has no figure this time.
+pub fn traffic(before: &[Interface], now: &[Interface], routes: &[String]) -> Vec<Interface> {
+    let mut all: Vec<Interface> = now
+        .iter()
         .filter_map(|i| {
             let b = before.iter().find(|b| b.name == i.name)?;
-            Some((
-                i.received.checked_sub(b.received)?,
-                i.sent.checked_sub(b.sent)?,
-            ))
+            Some(Interface {
+                name: i.name.clone(),
+                received: i.received.checked_sub(b.received)?,
+                sent: i.sent.checked_sub(b.sent)?,
+            })
         })
-        .fold((0, 0), |a, b| {
-            (a.0.saturating_add(b.0), a.1.saturating_add(b.1))
+        .collect();
+    if now.iter().any(|i| routes.contains(&i.name)) {
+        all.retain(|i| routes.contains(&i.name));
+    } else {
+        all.sort_by_key(|i| std::cmp::Reverse(i.received.saturating_add(i.sent)));
+        all.truncate(1);
+    }
+    all
+}
+
+/// One line of `/proc/mounts`: where, and which kind of file system.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Mounted {
+    pub path: String,
+    pub kind: String,
+}
+
+/// `/proc/mounts`.
+pub fn mounted(text: &str) -> Vec<Mounted> {
+    text.lines()
+        .filter_map(|l| {
+            let mut f = l.split(' ').skip(1);
+            let (path, kind) = (f.next()?, f.next()?);
+            // The kernel writes space, tab, line break and backslash as octal.
+            let path = path
+                .replace("\\040", " ")
+                .replace("\\011", "\t")
+                .replace("\\012", "\n")
+                .replace("\\134", "\\");
+            Some(Mounted {
+                path,
+                kind: kind.to_string(),
+            })
         })
+        .take(MAX_MOUNTED)
+        .collect()
+}
+
+/// A file system that another computer or a program serves: asking for its size can hang when that one is gone.
+pub fn may_hang(m: &Mounted) -> bool {
+    const KINDS: [&str; 16] = [
+        "nfs",
+        "nfs4",
+        "cifs",
+        "smb3",
+        "smbfs",
+        "ceph",
+        "glusterfs",
+        "9p",
+        "afs",
+        "lustre",
+        "gfs2",
+        "ocfs2",
+        "beegfs",
+        "davfs",
+        "virtiofs",
+        "fuse",
+    ];
+    KINDS.contains(&m.kind.as_str())
+        || m.kind.starts_with("fuse.")
+        // systemd puts one at binfmt_misc on every host; nothing hangs there.
+        || (m.kind == "autofs" && !m.path.starts_with("/proc/"))
 }
 
 /// A mounted file system, in bytes.
@@ -194,58 +245,51 @@ pub struct Mount {
     pub path: String,
     pub total: u64,
     pub used: u64,
-    /// As `df` rounds it, reserved space counted as used.
+    /// Of what ordinary users may fill, as `df` counts.
     pub percent: u8,
 }
 
-/// `df -P -k`, without memory file systems and read-only images; the root first, then the fullest.
-pub fn mounts(text: &str) -> Vec<Mount> {
+/// `df -P -k`, without memory file systems and read-only images (always full); the root first, then the fullest.
+pub fn mounts(text: &str, kinds: &[Mounted]) -> Vec<Mount> {
+    const NOT_SHOWN: [&str; 8] = [
+        "squashfs", "iso9660", "erofs", "tmpfs", "devtmpfs", "ramfs", "overlay", "efivarfs",
+    ];
+    // The last one mounted at a path is the one there.
+    let kinds: HashMap<&str, &str> = (kinds.iter())
+        .map(|m| (m.path.as_str(), m.kind.as_str()))
+        .collect();
     let mut out: Vec<Mount> = text
         .lines()
-        .take(MAX_MOUNTS)
+        .take(MAX_MOUNTED)
         .filter_map(|l| {
             // source, 1024-blocks, used, available, capacity, path; the source and the path may contain spaces.
             let words: Vec<&str> = l.split_ascii_whitespace().collect();
             let at = (4..words.len()).find(|&i| {
-                words[i]
-                    .strip_suffix('%')
-                    .is_some_and(|p| p.parse::<u8>().is_ok())
-                    && words[i - 3..i].iter().all(|w| w.parse::<u64>().is_ok())
+                words[i].strip_suffix('%').is_some_and(|p| num(p).is_some())
+                    && words[i - 3..i].iter().all(|w| num(w).is_some())
             })?;
             let path = l.split_once(&format!(" {} ", words[at]))?.1.trim_start();
-            let kib = |i: usize| words[i].parse::<u64>().map(|k| k.saturating_mul(1024));
-            let source = words[..at - 3].join(" ");
-            let hidden = [
-                "tmpfs", "devtmpfs", "udev", "shm", "none", "run", "dev", "efivarfs",
-            ];
-            if hidden.contains(&source.as_str())
-                || source.starts_with("/dev/loop")
-                || !path.starts_with('/')
-            {
-                return None;
-            }
-            let (total, used) = (kib(at - 3).ok()?, kib(at - 2).ok()?);
-            (total > 0).then(|| Mount {
-                source,
+            let kib = |i: usize| num(words[i]).map(|k| k.saturating_mul(1024));
+            let (total, used, free) = (kib(at - 3)?, kib(at - 2)?, kib(at - 1)?);
+            let whole = used.saturating_add(free);
+            // In a container the root itself is an overlay.
+            let shown = path == "/" || !NOT_SHOWN.contains(kinds.get(path)?);
+            (shown && total > 0 && whole > 0).then(|| Mount {
+                source: words[..at - 3].join(" "),
                 path: path.to_string(),
                 total,
                 used,
-                percent: words[at]
-                    .trim_end_matches('%')
-                    .parse()
-                    .unwrap_or(0)
-                    .min(100),
+                percent: (used as f64 * 100.0 / whole as f64).ceil().min(100.0) as u8,
             })
         })
         .collect();
     out.sort_by(|a, b| {
         (b.path == "/", b.percent, &a.path).cmp(&(a.path == "/", a.percent, &b.path))
     });
-    // The same disk mounted in many places is one line, and a container's layers lie on a disk that is listed.
-    let mut seen = std::collections::HashSet::new();
-    out.retain(|m| {
-        seen.insert(m.source.clone()) && (m.path == "/" || !m.source.starts_with("overlay"))
-    });
+    // The same disk mounted in many places is one line.
+    let mut seen = HashSet::new();
+    out.retain(|m| seen.insert(m.source.clone()));
+    out.truncate(MAX_MOUNTS);
     out
 }
 
@@ -263,21 +307,25 @@ pub struct Process {
 }
 
 /// The `stat` files of many processes, one after another. A name may contain anything, a line break too: what doesn't
-/// read as a whole line is left out.
+/// read as a whole line is left out, and the next line starts afresh.
 pub fn processes(text: &str) -> Vec<Process> {
     text.lines()
         .filter_map(|l| {
             let (pid, rest) = l.split_once(" (")?;
             let (name, rest) = rest.rsplit_once(") ")?;
-            let f: Vec<&str> = rest.split_ascii_whitespace().take(22).collect();
-            // Field 3 of proc(5) is f[0].
-            let num = |i: usize| f.get(i - 3)?.parse::<u64>().ok();
+            let f: Vec<&str> = rest.split_ascii_whitespace().collect();
+            // Field 3 of proc(5), the state, is f[0]; all after it are numbers.
+            if f.len() < 22 || f[0].len() != 1 || f[1..].iter().any(|n| n.parse::<i128>().is_err())
+            {
+                return None;
+            }
+            let field = |i: usize| num(f[i - 3]);
             Some(Process {
                 pid: pid.parse().ok()?,
                 name: name.to_string(),
-                ticks: num(14)?.saturating_add(num(15)?),
-                started: num(22)?,
-                pages: num(24)?,
+                ticks: field(14)?.saturating_add(field(15)?),
+                started: field(22)?,
+                pages: field(24)?,
             })
         })
         .take(MAX_PROCESSES)
@@ -288,34 +336,35 @@ pub fn processes(text: &str) -> Vec<Process> {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Busy {
     pub process: Process,
-    pub cpu: f32,
+    /// `None`: not there at the sample before.
+    pub cpu: Option<f32>,
 }
 
-/// The `n` busiest processes, by CPU, then by memory. `cpu` are the CPU figures of the same two moments, so no clock
-/// rate is needed.
-pub fn busiest(before: &[Process], now: Vec<Process>, cpu: (&Cpu, &Cpu), n: usize) -> Vec<Busy> {
-    let old: std::collections::HashMap<(u32, u64), u64> = (before.iter())
+/// The `n` busiest processes, by CPU, then by memory. `passed`: the CPU time of all `cpus` together that passed
+/// between the two samples, from the same answers, so no clock rate is needed.
+pub fn busiest(
+    before: &[Process],
+    now: Vec<Process>,
+    passed: u64,
+    cpus: usize,
+    n: usize,
+) -> Vec<Busy> {
+    let old: HashMap<(u32, u64), u64> = (before.iter())
         .map(|p| ((p.pid, p.started), p.ticks))
         .collect();
-    let passed = cpu.1.total.saturating_sub(cpu.0.total) as f32 / cpu.1.count.max(1) as f32;
+    let cpus = cpus.max(1) as f32;
+    let one = passed as f32 / cpus;
     let mut all: Vec<Busy> = now
         .into_iter()
-        .map(|p| {
-            let used = old
-                .get(&(p.pid, p.started))
-                .map_or(0, |t| p.ticks.saturating_sub(*t));
-            Busy {
-                cpu: if passed > 0.0 {
-                    (used as f32 / passed).min(cpu.1.count as f32)
-                } else {
-                    0.0
-                },
-                process: p,
-            }
+        .map(|p| Busy {
+            cpu: (old.get(&(p.pid, p.started)))
+                .filter(|_| one > 0.0)
+                .map(|t| (p.ticks.saturating_sub(*t) as f32 / one).min(cpus)),
+            process: p,
         })
         .collect();
     all.sort_by(|a, b| {
-        (b.cpu.total_cmp(&a.cpu))
+        (b.cpu.unwrap_or(0.0).total_cmp(&a.cpu.unwrap_or(0.0)))
             .then(b.process.pages.cmp(&a.process.pages))
             .then(a.process.pid.cmp(&b.process.pid))
     });
@@ -324,51 +373,72 @@ pub fn busiest(before: &[Process], now: Vec<Process>, cpu: (&Cpu, &Cpu), n: usiz
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
-    // From a Rocky Linux 10 host.
-    const STAT: &str = "cpu  72770 8122 51851 100682212 3465 30736 10638 1351 0 0\n\
-        cpu0 33893 3829 24305 50347323 2139 14267 5209 655 0 0\ncpu1 38876 4293 27545 50334889 1326 16468 5429 696 0 0\n";
-    const MEM: &str = "MemTotal:        2776428 kB\nMemFree:          637632 kB\nMemAvailable:    1730872 kB\n\
+    // From a Rocky Linux 10 host (2 CPUs), two samples 10 s apart; the second one's figures are made up.
+    pub const CPU: &str = "cpu  72770 8122 51851 100682212 3465 30736 10638 1351 0 0";
+    const CPU2: &str = "cpu  73270 8122 51851 100683712 3465 30736 10638 1351 500 0";
+    pub const MEM: &str = "MemTotal:        2776428 kB\nMemFree:          637632 kB\nMemAvailable:    1730872 kB\n\
         Buffers:            3956 kB\nCached:          1294360 kB\nSwapCached:            0 kB\n\
-        SwapTotal:       2097148 kB\nSwapFree:        2096124 kB\nSReclaimable:      63476 kB\n";
-    const NET: &str = "Inter-|   Receive                                                |  Transmit\n \
+        SwapTotal:       2097148 kB\nSwapFree:        2096124 kB\nShmem:             36544 kB\nSReclaimable:      63476 kB\n";
+    pub const NET: &str = "Inter-|   Receive                                                |  Transmit\n \
         face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed\n    \
         lo: 2757603   14440    0    0    0     0          0         0  2757603   14440    0    0    0     0       0          0\n  \
-        eth0: 527737507  374324    0 16817    0     0          0         0 31908744  135695    0    0    0     0       0          0\n";
+        eth0:527737507  374324    0 16817    0     0          0         0 31908744  135695    0    0    0     0       0          0\n";
+    pub const ROUTE: &str = "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT\n\
+        eth0\t00000000\t010200C0\t0003\t0\t0\t100\t00000000\t0\t0\t0\n\
+        docker0\t000011AC\t00000000\t0001\t0\t0\t0\t0000FFFF\t0\t0\t0\n";
     const DF: &str = "Filesystem     1024-blocks    Used Available Capacity Mounted on\n\
         devtmpfs           1344812       0   1344812       0% /dev\n\
         tmpfs               555288    8304    546984       2% /run\n\
         /dev/vda3           958464  288960    669504      31% /boot\n\
         /dev/vda4         30262252 4356780  25905472      15% /\n\
+        /dev/vda4         30262252 4356780  25905472      15% /srv/bind\n\
         /dev/loop3           65536   65536         0     100% /snap/core/1\n\
         nas:/my files     10485760 9437184   1048576      90% /mnt/my files\n\
         overlay           30262252 4356780  25905472      15% /var/lib/docker/overlay2/x/merged\n";
-    const PS: &str = "1 (systemd) S 0 1 1 0 -1 4194560 117222 4460076 242 2416 372 313 11807 2359 20 0 1 0 17 111992832 4277 18446744073709551615 1 1 0\n\
+    pub const MOUNTS: &str = "/dev/vda4 / xfs rw,relatime 0 0\ndevtmpfs /dev devtmpfs rw 0 0\ntmpfs /run tmpfs rw 0 0\n\
+        systemd-1 /proc/sys/fs/binfmt_misc autofs rw 0 0\n/dev/vda3 /boot xfs rw 0 0\n/dev/vda4 /srv/bind xfs rw 0 0\n\
+        /dev/loop3 /snap/core/1 squashfs ro 0 0\nnas:/my\\040files /mnt/my\\040files nfs4 rw 0 0\n\
+        overlay /var/lib/docker/overlay2/x/merged overlay rw 0 0\n";
+    pub const PS: &str = "1 (systemd) S 0 1 1 0 -1 4194560 117222 4460076 242 2416 372 313 11807 2359 20 0 1 0 17 111992832 4277 18446744073709551615 1 1 0\n\
         1021 (a) b (c)) S 1 1021 1021 0 -1 4194560 376 0 11 0 7 3 0 0 20 0 1 0 601 11452416 1120 18446744073709551615 1 1 0\n";
 
     #[test]
     fn figures_of_a_real_host() {
-        let c = cpu(STAT).expect("cpu");
-        assert_eq!((c.count, c.idle), (2, 100682212 + 3465));
+        let c = cpu(CPU).expect("cpu");
+        assert_eq!(c.idle, 100682212 + 3465);
         assert_eq!(
             c.total,
             72770 + 8122 + 51851 + 100682212 + 3465 + 30736 + 10638 + 1351
         );
+        // 500 ticks of guest time are in user already: 500 of 2000 ticks were busy.
+        assert_eq!(cpu(CPU2).expect("cpu").busy_since(&c), Some(0.25));
         let m = memory(MEM).expect("memory");
-        assert_eq!(m.used, (2776428 - 1730872) * 1024);
+        assert_eq!((m.used, m.estimate), ((2776428 - 1730872) * 1024, false));
         assert_eq!(m.swap_used, 1024 * 1024);
         assert_eq!(load("0.10 1.25 3.00 1/442 63366\n"), Some([0.1, 1.25, 3.0]));
-        assert_eq!(uptime("504518.97 1006822.13\n"), Some(504518));
+        assert_eq!(uptime("504518.97 1006822.13\n"), Some(50451897));
         let n = interfaces(NET);
         assert_eq!(n.len(), 1);
         assert_eq!(
             (n[0].name.as_str(), n[0].received, n[0].sent),
             ("eth0", 527737507, 31908744)
         );
-        let paths: Vec<_> = mounts(DF)
-            .into_iter()
+        assert_eq!(default_routes(ROUTE), ["eth0"]);
+        let p = processes(PS);
+        assert_eq!(
+            (p[0].pid, p[0].ticks, p[0].started, p[0].pages),
+            (1, 685, 17, 4277)
+        );
+        assert_eq!((p[1].name.as_str(), p[1].ticks), ("a) b (c)", 10));
+    }
+
+    #[test]
+    fn disks_without_images_memory_and_doubles() {
+        let kinds = mounted(MOUNTS);
+        let paths: Vec<_> = (mounts(DF, &kinds).into_iter())
             .map(|m| (m.path, m.percent))
             .collect();
         assert_eq!(
@@ -379,29 +449,27 @@ mod tests {
                 ("/boot".into(), 31)
             ]
         );
-        let p = processes(PS);
-        assert_eq!(
-            (p[0].pid, p[0].ticks, p[0].started, p[0].pages),
-            (1, 685, 17, 4277)
+        let slow: Vec<_> = kinds.iter().filter(|m| may_hang(m)).collect();
+        assert_eq!(slow.len(), 1, "the share, not binfmt_misc: {slow:?}");
+        // A container's root is an overlay; space kept for root doesn't count as free.
+        let root = mounts(
+            "overlay 1000 855 45 95% /\n",
+            &mounted("overlay / overlay rw 0 0\n"),
         );
-        assert_eq!((p[1].name.as_str(), p[1].ticks), ("a) b (c)", 10));
+        assert_eq!((root[0].path.as_str(), root[0].percent), ("/", 95));
     }
 
     #[test]
     fn a_kernel_without_memavailable() {
         let old = MEM.replace("MemAvailable:    1730872 kB\n", "");
-        let free = 637632 + 3956 + 1294360 + 63476;
-        assert_eq!(memory(&old).expect("memory").used, (2776428 - free) * 1024);
+        let free = 637632 + 3956 + 1294360 + 63476 - 36544;
+        let m = memory(&old).expect("memory");
+        assert_eq!((m.used, m.estimate), ((2776428 - free) * 1024, true));
     }
 
     #[test]
     fn rates_survive_a_restart_and_changing_interfaces() {
-        let at = |total, idle| Cpu {
-            total,
-            idle,
-            count: 4,
-        };
-        assert_eq!(at(200, 150).busy_since(&at(100, 75)), Some(0.25));
+        let at = |total, idle| Cpu { total, idle };
         assert_eq!(
             at(200, 70).busy_since(&at(100, 75)),
             Some(1.0),
@@ -414,22 +482,29 @@ mod tests {
             received,
             sent,
         };
-        let before = [
-            i("eth0", 100, 100),
-            i("eth1", 900, 5),
-            i("docker0", 0, 0),
-            i("eth0.7", 0, 0),
-        ];
+        let before = [i("eth0", 100, 100), i("eth1", 900, 5), i("docker0", 0, 0)];
         let now = [
             i("eth0", 150, 130),
             i("eth1", 10, 9),
             i("eth2", 7777, 7777),
-            i("docker0", 50, 50),
-            i("eth0.7", 40, 40),
+            i("docker0", 500, 50),
         ];
-        assert_eq!(traffic(&before, &now), (50, 30));
-        // Only a tunnel is there: it is what the host has.
-        assert_eq!(traffic(&[i("wg0", 1, 1)], &[i("wg0", 3, 4)]), (2, 3));
+        let route = |names: &[&str]| names.iter().map(|n| n.to_string()).collect::<Vec<_>>();
+        assert_eq!(
+            traffic(&before, &now, &route(&["eth0"])),
+            [i("eth0", 50, 30)]
+        );
+        assert_eq!(
+            traffic(&before, &now, &route(&["eth1"])),
+            [],
+            "the counter went back"
+        );
+        assert_eq!(traffic(&before, &now, &route(&["eth2"])), [], "new");
+        assert_eq!(
+            traffic(&before, &now, &[]),
+            [i("docker0", 500, 50)],
+            "the busiest"
+        );
     }
 
     #[test]
@@ -441,11 +516,6 @@ mod tests {
             started,
             pages,
         };
-        let cpus = |total| Cpu {
-            total,
-            idle: 0,
-            count: 2,
-        };
         // 200 ticks of two CPUs: 100 ticks passed.
         let got = busiest(
             &[p(1, 0, 10, 5), p(2, 0, 0, 1), p(3, 0, 90, 1)],
@@ -455,23 +525,54 @@ mod tests {
                 p(3, 77, 95, 9),
                 p(4, 80, 0, 8),
             ],
-            (&cpus(1000), &cpus(1200)),
+            200,
+            2,
             3,
         );
         let got: Vec<_> = got.iter().map(|b| (b.process.pid, b.cpu)).collect();
         // Pid 3 is another process now: what it used before is not known.
-        assert_eq!(got, [(2, 1.5), (1, 0.5), (3, 0.0)]);
+        assert_eq!(got, [(2, Some(1.5)), (1, Some(0.5)), (3, None)]);
+        assert_eq!(busiest(&[], vec![p(1, 0, 60, 5)], 0, 0, 9)[0].cpu, None);
+    }
+
+    /// Any user of the host picks a process name of 15 bytes: it hides that process, never another one.
+    #[test]
+    fn a_name_with_a_line_break_hides_only_itself() {
+        for name in [
+            "x\nMYXMON1 END",
+            "x\n9 (init) S 1",
+            "\n",
+            ") S 1 2 3",
+            "x) \n1 (y",
+        ] {
+            let own = PS.lines().next().expect("line").replace("systemd", name);
+            let all = processes(&format!("{own}\n{PS}"));
+            let real: Vec<_> = all.iter().filter(|p| p.name == "systemd").collect();
+            assert_eq!(real.len(), 1, "{name:?}");
+            assert!(all.len() <= 3, "{name:?}");
+        }
     }
 
     /// Hostile and cut text: any prefix, any byte changed. Nothing panics, nothing grows past its cap.
     #[test]
     fn broken_text_is_left_out() {
+        let kinds = mounted(MOUNTS);
         let read = |t: &str| {
             let _ = (cpu(t), memory(t), load(t), uptime(t));
-            assert!(interfaces(t).len() <= MAX_INTERFACES && mounts(t).len() <= MAX_MOUNTS);
+            assert!(interfaces(t).len() <= MAX_INTERFACES && mounts(t, &kinds).len() <= MAX_MOUNTS);
+            assert!(default_routes(t).len() <= 4 && mounted(t).len() <= MAX_MOUNTED);
             assert!(processes(t).len() <= MAX_PROCESSES);
         };
-        for text in [STAT, MEM, NET, DF, PS] {
+        for text in [
+            CPU,
+            MEM,
+            NET,
+            ROUTE,
+            DF,
+            MOUNTS,
+            PS,
+            "504518.97 1006822.13\n",
+        ] {
             for i in 0..text.len() {
                 read(&text[..i]);
                 for with in [
@@ -488,16 +589,20 @@ mod tests {
             }
         }
         let max = u64::MAX;
-        read(&format!("cpu {max} {max} {max} {max} {max}\ncpu0\n"));
+        read(&format!("cpu {max} {max} {max} {max} {max}"));
         read(&format!(
             "MemTotal: {max} kB\nMemFree: {max} kB\nBuffers: {max} kB\n"
         ));
-        read(&format!("/dev/a {max} {max} {max} 255% /x\n"));
+        read(&format!("/dev/a {max} {max} {max} 255% /\n"));
+        read(&format!("{max}.99"));
         assert_eq!(load("nan inf 1"), None);
-        let many: String = (0..MAX_PROCESSES + 9)
-            .map(|i| format!("{i} (x) S 0 1 1 0 -1 0 0 0 0 0 1 1 0 0 20 0 1 0 5 0 1 0\n"))
-            .collect();
+        let line = |i: usize| format!("{i} (x) S 0 1 1 0 -1 0 0 0 0 0 1 1 0 0 20 0 1 0 5 0 1 0\n");
+        let many: String = (0..MAX_PROCESSES + 9).map(line).collect();
         assert_eq!(processes(&many).len(), MAX_PROCESSES);
+        let many: String = (0..MAX_INTERFACES + 1)
+            .map(|i| format!("e{i}: 1 1 1 1 1 1 1 1 1\n"))
+            .collect();
+        assert_eq!(interfaces(&many).len(), MAX_INTERFACES);
     }
 
     #[test]
