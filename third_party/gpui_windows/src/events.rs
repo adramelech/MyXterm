@@ -1885,7 +1885,12 @@ fn notify_frame_changed(handle: HWND) {
 
 #[cfg(test)]
 mod myxterm_alt_code_tests {
-    use super::*;
+    // Not `super::*`: it brings in gpui's own `test` attribute, which expands to `#[test]` again without end.
+    use super::is_alt_code_digit;
+    use gpui::Modifiers;
+    use windows::Win32::UI::Input::KeyboardAndMouse::{
+        VK_3, VK_ADD, VK_NUMPAD0, VK_NUMPAD3, VK_NUMPAD9,
+    };
 
     /// Issue #463: only a keypad digit with Alt alone is part of an Alt code; Alt+3 of the main row is the application's.
     #[test]
