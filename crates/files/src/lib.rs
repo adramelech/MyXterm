@@ -143,6 +143,9 @@ pub enum Event {
     /// The answer to [`Files::probe_terminal_folder`]: where the terminal's foreground program is, read from the
     /// server's `/proc` through the same connection (for shells that send no OSC 7).
     TermFolder(TermFolder),
+    /// The answer to [`Files::temp_folder`]: the login's folder for temporary files (absolute, no control characters,
+    /// a real folder for SFTP too). `None`: there is none to be found.
+    TempFolder(Option<String>),
     /// A listing for request `generation` (stale generations are ignored by the UI: REG-004).
     Listing {
         generation: u64,
@@ -718,6 +721,8 @@ enum Request {
     Answer(Answer),
     /// Where is the terminal's foreground program? (answered with [`Event::TermFolder`]).
     TermFolder,
+    /// Which folder does the login use for temporary files? (answered with [`Event::TempFolder`]).
+    TempFolder,
     #[cfg(test)]
     KillTransport,
 }
@@ -776,6 +781,8 @@ enum TransferRequest {
         folder: Option<u64>,
         /// Write straight onto the final name (R1 B6), only when the user chose it after [`Event::NeedsDirectWrite`].
         direct: bool,
+        /// [`Files::upload_new`]: a taken name gives a free one, whatever the conflict policy says.
+        fresh: Option<Fresh>,
     },
     /// [`Files::download_edit`]: one regular file to exactly `local_file`.
     EditDownload {
@@ -791,6 +798,16 @@ enum TransferRequest {
         baseline: Box<EditBaseline>,
         approvals: EditApprovals,
     },
+}
+
+/// How [`Files::upload_new`] uploads.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Fresh {
+    /// Permission bits of the new file; `None`: the local file's, as every upload.
+    pub mode: Option<u32>,
+    /// The target folder is a private one of this program: made if it is missing (0700), refused if anybody else can
+    /// get into it.
+    pub private_folder: bool,
 }
 
 /// Equal for names that any usual disk could take for one.
@@ -1656,6 +1673,12 @@ impl Files {
         let _ = self.tx.send(Request::TermFolder);
     }
 
+    /// Asks which folder the login uses for temporary files (answered with [`Event::TempFolder`]): `$TMPDIR` there, or
+    /// `/tmp`, read with a constant command on its own channel, and looked at through SFTP too.
+    pub fn temp_folder(&self) {
+        let _ = self.tx.send(Request::TempFolder);
+    }
+
     pub fn list(&self, path: impl Into<String>, generation: u64) {
         let _ = self.tx.send(Request::List {
             path: path.into(),
@@ -1834,6 +1857,7 @@ impl Files {
                     mode,
                     folder: None,
                     direct: false,
+                    fresh: None,
                 }));
                 id
             })
@@ -1855,8 +1879,39 @@ impl Files {
             mode: Mode::Copy,
             folder: None,
             direct: true,
+            fresh: None,
         }));
         id
+    }
+
+    /// Uploads `locals` as one batch into `remote_dir` under names that are free there: a taken name gets a number
+    /// ("name (1).png"), a taken folder too, and nothing is ever asked, merged into or replaced. A link in the way is a
+    /// taken name: it is not followed.
+    pub fn upload_new(
+        &self,
+        locals: Vec<PathBuf>,
+        remote_dir: impl Into<String>,
+        how: Fresh,
+    ) -> Vec<u64> {
+        let remote_dir = remote_dir.into();
+        let batch = self.next_batch();
+        locals
+            .into_iter()
+            .map(|local| {
+                let id = self.next_id(batch);
+                let _ = self.tx.send(Request::Transfer(TransferRequest::Upload {
+                    id,
+                    local,
+                    remote_dir: remote_dir.clone(),
+                    answer: None,
+                    mode: Mode::Copy,
+                    folder: None,
+                    direct: false,
+                    fresh: Some(how),
+                }));
+                id
+            })
+            .collect()
     }
 
     /// Copies one regular remote file to exactly `local_file` for editing in a local editor (SFTP-006). `local_file`
@@ -2798,6 +2853,7 @@ async fn serve<F: RemoteFs>(
     let (queue_tx, queue_rx) = mpsc::channel::<TransferRequest>(MAX_QUEUED_TRANSFERS);
     // Terminal-folder probes: one running and one waiting at most (a burst of Enter presses needs one answer).
     let (probe_tx, mut probe_rx) = mpsc::channel::<()>(1);
+    let (temp_tx, mut temp_rx) = mpsc::channel::<()>(1);
     // Answers and cancels for parked transfers; bounded by the queue cap too (one answer per parked transfer is useful,
     // extras are dropped).
     let (answer_tx, answer_rx) = mpsc::channel::<Answer>(MAX_QUEUED_TRANSFERS);
@@ -2909,6 +2965,9 @@ async fn serve<F: RemoteFs>(
                         notify(Event::TermFolder(TermFolder::Unknown));
                     }
                 }
+                Request::TempFolder => {
+                    let _ = temp_tx.try_send(());
+                }
                 #[cfg(test)]
                 Request::KillTransport => match link {
                     Link::Child(child) => {
@@ -2929,6 +2988,7 @@ async fn serve<F: RemoteFs>(
         drop(queue_tx);
         drop(answer_tx);
         drop(probe_tx);
+        drop(temp_tx);
         drop(preview_tx);
     };
     let ctx = Ctx {
@@ -2957,10 +3017,15 @@ async fn serve<F: RemoteFs>(
             }
         }
     };
+    let temps = async {
+        while temp_rx.recv().await.is_some() {
+            notify(Event::TempFolder(temp_folder(fs, commands).await));
+        }
+    };
     let previews = preview::run(fs, preview_rx, |generation, result| {
         notify(Event::Preview { generation, result })
     });
-    tokio::join!(requests, transfers, host, probes, previews);
+    tokio::join!(requests, transfers, host, probes, temps, previews);
 }
 
 /// What [`serve`] may run on the server besides file operations (helper commands on their own channels).
@@ -2993,6 +3058,7 @@ enum Helper {
     Hostname,
     Hash,
     TermFolder,
+    TempFolder,
 }
 
 /// Runs a helper on the bound host through the terminal's connection: writes `stdin`, then EOF, and reads at most
@@ -3012,6 +3078,7 @@ async fn run_helper(
                 // The script has no quote, backslash or `!`: single quotes are literal in every login shell.
                 Helper::Hash => c.arg(format!("sh -c '{HASH_SCRIPT}'")),
                 Helper::TermFolder => c.arg(format!("sh -c '{TERM_FOLDER_SCRIPT}'")),
+                Helper::TempFolder => c.arg(format!("sh -c '{TEMP_FOLDER_SCRIPT}'")),
             };
             c
         }
@@ -3023,6 +3090,7 @@ async fn run_helper(
                 Helper::Hostname => vec!["hostname".to_string()],
                 Helper::Hash => vec!["sh".into(), "-c".into(), HASH_SCRIPT.into()],
                 Helper::TermFolder => vec!["sh".into(), "-c".into(), TERM_FOLDER_SCRIPT.into()],
+                Helper::TempFolder => vec!["sh".into(), "-c".into(), TEMP_FOLDER_SCRIPT.into()],
             };
             return ch.exec(argv, stdin.to_vec(), max).await;
         }
@@ -3034,6 +3102,7 @@ async fn run_helper(
                     Helper::Hostname => "hostname",
                     Helper::Hash => HASH_SCRIPT,
                     Helper::TermFolder => TERM_FOLDER_SCRIPT,
+                    Helper::TempFolder => TEMP_FOLDER_SCRIPT,
                 })
                 .kill_on_drop(true);
             c
@@ -3121,6 +3190,44 @@ async fn terminal_folder(transport: &Transport) -> TermFolder {
         Ok(Ok(out)) if out.exit_status == Some(0) => parse_term_folder(&out.stdout),
         _ => TermFolder::Unknown,
     }
+}
+
+/// Prints the login's folder for temporary files if it can be written to. Constant, like [`TERM_FOLDER_SCRIPT`].
+const TEMP_FOLDER_SCRIPT: &str =
+    "d=${TMPDIR:-/tmp}; test -d \"$d\" && test -w \"$d\" && printf %s \"$d\"";
+
+/// The login's folder for temporary files, or `/tmp` where no command runs. Only one that is a folder for the file
+/// channel too: an account shut into a folder of its own sees other paths there than its commands do.
+async fn temp_folder<F: RemoteFs>(fs: &F, commands: Option<&Transport>) -> Option<String> {
+    let told = match commands {
+        Some(t) => tokio::time::timeout(
+            Duration::from_secs(5),
+            run_helper(t, Helper::TempFolder, b"", 1024 + 1),
+        )
+        .await
+        .ok()
+        .and_then(Result::ok)
+        .filter(|out| out.exit_status == Some(0))
+        .and_then(|out| parse_temp_folder(&out.stdout)),
+        None => None,
+    };
+    for path in told.into_iter().chain(["/tmp".to_string()]) {
+        if fs.stat(&path).await.is_ok_and(|m| m.is_dir()) {
+            return Some(path);
+        }
+    }
+    None
+}
+
+/// Remote data: an absolute path without control characters and without `..`, or nothing.
+fn parse_temp_folder(out: &[u8]) -> Option<String> {
+    let path = std::str::from_utf8(out).ok()?;
+    let fine = path.starts_with('/')
+        && path.len() <= 1024
+        && !path.chars().any(char::is_control)
+        && !path.split('/').any(|p| p == "..");
+    let path = path.trim_end_matches('/');
+    (fine && !path.is_empty()).then(|| path.to_string())
 }
 
 /// `name\nfolder` → where the terminal is. Remote data: anything odd is [`TermFolder::Unknown`].
@@ -4896,6 +5003,8 @@ enum UploadKind {
     InFolder,
     /// Straight onto the final name, only when the user chose it (R1 B6).
     InPlace,
+    /// Under a free name, never a question ([`Files::upload_new`]), with these permission bits if given.
+    New(Option<u32>),
 }
 
 async fn upload<F: RemoteFs>(
@@ -4937,6 +5046,14 @@ async fn upload<F: RemoteFs>(
     if direct && (caps.exclusive_create || caps.staged_upload) {
         return Err(
             "in-place writes are only offered for servers that can't take a temporary file; this one can".into(),
+        );
+    }
+    if matches!(kind, UploadKind::New(_))
+        && (caps.staged_upload || caps.noclobber_commit == NoclobberCommit::None)
+    {
+        return Err(
+            "this server can't promise to leave a file that is there alone; nothing was written"
+                .into(),
         );
     }
     // B6: never fall back to writing over the final name on our own; stop before anything is written. SCP
@@ -4991,6 +5108,10 @@ async fn upload<F: RemoteFs>(
     };
     #[cfg(not(unix))]
     let mut mode: Option<u32> = None;
+    let fresh = matches!(kind, UploadKind::New(_));
+    if let UploadKind::New(Some(bits)) = kind {
+        mode = Some(bits);
+    }
     let mut owner: Option<(u32, u32)> = None;
     let mut version = None;
     // A name the device just reported free isn't probed again here (the in-place write re-checks it).
@@ -4999,7 +5120,11 @@ async fn upload<F: RemoteFs>(
     } else {
         fs.lstat(&target).await
     };
-    if let Ok(mut existing) = existing {
+    if fresh && existing.is_ok() {
+        // Whatever has the name (a link, a folder) keeps it.
+        target = unique_remote(fs, &dir, name).await?;
+        renamed = true;
+    } else if let Ok(mut existing) = existing {
         if strict && existing.is_symlink() {
             return Err(format!("{target} is a link; not replaced inside a folder copy").into());
         }
@@ -5129,6 +5254,11 @@ async fn upload<F: RemoteFs>(
             let now = remote_state(fs, &target).await;
             if !same_state(now, approved) {
                 match now {
+                    Some(_) if fresh => {
+                        target = unique_remote(fs, &dir, name).await?;
+                        renamed = true;
+                        continue;
+                    }
                     Some(existing) => {
                         let sides = Sides {
                             source: Seen::new(total, local_mtime),
@@ -5853,6 +5983,140 @@ mod tests {
             }
         }
         assert!(!answered.contains(&2), "{answered:?}");
+    }
+
+    #[cfg(unix)]
+    fn mode_of(p: &Path) -> u32 {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::symlink_metadata(p)
+            .expect("there")
+            .permissions()
+            .mode()
+            & 0o777
+    }
+
+    /// Nothing that has the name already is replaced, merged into, followed or asked about, whatever the policy says.
+    #[cfg(unix)]
+    #[test]
+    fn a_new_upload_never_touches_what_has_its_name() {
+        let Some(h) = Harness::start("upload-new") else {
+            return;
+        };
+        h.files.set_conflict_policy(ConflictPolicy::Overwrite);
+        let remote = h.dir.join("remote");
+        std::fs::write(h.local().join("a.png"), "new").expect("write");
+        std::fs::write(h.local().join("b.png"), "link").expect("write");
+        std::fs::create_dir(h.local().join("logs")).expect("mkdir");
+        std::fs::write(h.local().join("logs/x"), "inner").expect("write");
+        std::fs::write(remote.join("a.png"), "old").expect("write");
+        std::fs::write(remote.join("a (1).png"), "older").expect("write");
+        std::fs::write(h.dir.join("elsewhere"), "kept").expect("write");
+        std::os::unix::fs::symlink(h.dir.join("elsewhere"), remote.join("b.png")).expect("link");
+        std::fs::create_dir(remote.join("logs")).expect("mkdir");
+        let ids = h.files.upload_new(
+            ["a.png", "b.png", "logs"]
+                .map(|n| h.local().join(n))
+                .to_vec(),
+            h.remote(),
+            Fresh {
+                mode: Some(0o600),
+                private_folder: false,
+            },
+        );
+        let mut at = HashMap::new();
+        while at.len() < ids.len() {
+            match h.next() {
+                Event::TransferDone {
+                    id,
+                    local_or_remote,
+                    ..
+                } => at.insert(id, local_or_remote),
+                Event::FolderDone { id, at: a, .. } => at.insert(id, a),
+                e => panic!("{e:?}"),
+            };
+        }
+        let named = |n: &str| format!("{}/{n}", h.remote());
+        assert_eq!(at[&ids[0]], named("a (2).png"));
+        assert_eq!(at[&ids[1]], named("b (1).png"));
+        assert_eq!(at[&ids[2]], named("logs (1)"));
+        let read = |n: &str| std::fs::read_to_string(remote.join(n)).expect("read");
+        assert_eq!(
+            [read("a.png"), read("a (1).png"), read("a (2).png")],
+            ["old", "older", "new"]
+        );
+        assert_eq!(read("logs (1)/x"), "inner");
+        assert_eq!(
+            std::fs::read_to_string(h.dir.join("elsewhere")).expect("read"),
+            "kept"
+        );
+        assert!(!remote.join("logs/x").exists(), "not merged into");
+        assert_eq!(mode_of(&remote.join("a (2).png")), 0o600);
+    }
+
+    /// The private folder is made for this account alone; one that others get into, or a link, is refused.
+    #[cfg(unix)]
+    #[test]
+    fn a_private_folder_is_made_private_or_refused() {
+        use std::os::unix::fs::PermissionsExt;
+        let Some(h) = Harness::start("upload-private") else {
+            return;
+        };
+        std::fs::write(h.local().join("a"), "1").expect("write");
+        std::fs::write(h.local().join("b"), "2").expect("write");
+        let how = Fresh {
+            mode: Some(0o600),
+            private_folder: true,
+        };
+        let mine = h.dir.join("remote/mine");
+        let ids = h.files.upload_new(
+            vec![h.local().join("a"), h.local().join("b")],
+            mine.display().to_string(),
+            how,
+        );
+        for _ in &ids {
+            assert!(matches!(h.next(), Event::TransferDone { .. }));
+        }
+        assert_eq!(mode_of(&mine), 0o700);
+        assert_eq!(mode_of(&mine.join("a")), 0o600);
+        let open = h.dir.join("remote/open");
+        std::fs::create_dir(&open).expect("mkdir");
+        std::fs::set_permissions(&open, std::fs::Permissions::from_mode(0o755)).expect("chmod");
+        let link = h.dir.join("remote/link");
+        std::os::unix::fs::symlink(&mine, &link).expect("link");
+        for bad in [&open, &link] {
+            h.files
+                .upload_new(vec![h.local().join("a")], bad.display().to_string(), how);
+            let e = h.next();
+            assert!(matches!(e, Event::TransferFailed { .. }), "{e:?}");
+        }
+        assert_eq!(std::fs::read_dir(&open).expect("dir").count(), 0);
+        assert!(!mine.join("a (1)").exists());
+    }
+
+    #[test]
+    fn the_temporary_folder_is_told_and_checked() {
+        for (out, want) in [
+            ("/tmp", Some("/tmp")),
+            ("/var/folders/x/T/", Some("/var/folders/x/T")),
+            ("/", None),
+            ("tmp", None),
+            ("", None),
+            ("/a/../b", None),
+            ("/tmp\n", None),
+            ("/t\u{1b}[2J", None),
+        ] {
+            assert_eq!(parse_temp_folder(out.as_bytes()).as_deref(), want, "{out}");
+        }
+        assert_eq!(parse_temp_folder(&[b'/', 0xff]), None);
+        assert!(!TEMP_FOLDER_SCRIPT.contains(['\'', '\\', '!']));
+        let Some(h) = Harness::start("temp-folder") else {
+            return;
+        };
+        h.files.temp_folder();
+        let Event::TempFolder(Some(at)) = h.next() else {
+            panic!("a folder")
+        };
+        assert!(Path::new(&at).is_dir(), "{at}");
     }
 
     #[test]

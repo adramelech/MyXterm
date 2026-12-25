@@ -445,6 +445,8 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
             Stop::Cancelled
         } else if t.folder().is_some() {
             return Some(t);
+        } else if let Err(message) = private_folder(self.ctx.fs, &t).await {
+            Stop::Failed(message)
         } else {
             match self.folder_root(&t).await {
                 Ok(true) if matches!(t, TransferRequest::Upload { direct: true, .. }) => {
@@ -611,12 +613,20 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 .await
             }
             TransferRequest::Upload {
-                local, remote_dir, ..
+                local,
+                remote_dir,
+                fresh,
+                ..
             } => {
                 async {
-                    let remote = join_remote(remote_dir, &name)
-                        .ok_or_else(|| format!("“{name}” isn't a valid name on the server"))?;
-                    let created = ensure_remote_dir(ctx.fs, &remote).await?;
+                    let (remote, created) = if fresh.is_some() {
+                        (fresh_remote_dir(ctx.fs, remote_dir, &name).await?, true)
+                    } else {
+                        let remote = join_remote(remote_dir, &name)
+                            .ok_or_else(|| format!("“{name}” isn't a valid name on the server"))?;
+                        let created = ensure_remote_dir(ctx.fs, &remote).await?;
+                        (remote, created)
+                    };
                     Ok((
                         DirPair {
                             remote,
@@ -706,6 +716,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                                 mode,
                                 folder: Some(tid),
                                 direct: false,
+                                fresh: None,
                             }
                         } else {
                             match join_remote(&pair.remote, &name) {
@@ -1108,6 +1119,65 @@ async fn ensure_remote_dir<F: RemoteFs>(fs: &F, path: &str) -> Result<bool, Stri
     }
 }
 
+/// Remote counterpart of [`fresh_local_dir`]: `name`, or `name (1)` … when anything has that name.
+async fn fresh_remote_dir<F: RemoteFs>(fs: &F, dir: &str, name: &str) -> Result<String, String> {
+    for i in 0..1000u32 {
+        let candidate = match i {
+            0 => name.to_string(),
+            i => format!("{name} ({i})"),
+        };
+        let path = join_remote(dir, &candidate)
+            .ok_or_else(|| format!("“{name}” isn't a valid name on the server"))?;
+        if fs.lstat(&path).await.is_ok() {
+            continue;
+        }
+        match fs.mkdir(&path).await {
+            Ok(()) => return Ok(path),
+            // Made by somebody else in the meantime: the next name.
+            Err(_) if fs.lstat(&path).await.is_ok() => continue,
+            Err(e) => return Err(format!("couldn't create {path}: {e}")),
+        }
+    }
+    Err(format!("no free folder name for {name} in {dir}"))
+}
+
+/// Before an upload into a private folder ([`Fresh::private_folder`]): makes it, or checks that the one there is a real
+/// folder that nobody else gets into (another upload of this program made it).
+async fn private_folder<F: RemoteFs>(fs: &F, t: &TransferRequest) -> Result<(), String> {
+    let TransferRequest::Upload {
+        remote_dir,
+        fresh: Some(Fresh {
+            private_folder: true,
+            ..
+        }),
+        ..
+    } = t
+    else {
+        return Ok(());
+    };
+    if fs.lstat(remote_dir).await.is_err() {
+        fs.mkdir(remote_dir)
+            .await
+            .map_err(|e| format!("couldn't create {remote_dir}: {e}"))?;
+        fs.set_mode(remote_dir, 0o700)
+            .await
+            .map_err(|e| format!("couldn't make {remote_dir} private: {e}"))?;
+    }
+    let m = fs
+        .lstat(remote_dir)
+        .await
+        .map_err(|e| format!("{remote_dir}: {e}"))?;
+    if !m.is_dir() || m.is_symlink() {
+        return Err(format!("{remote_dir} isn't a folder; nothing was written"));
+    }
+    if m.permissions.is_none_or(|p| p & 0o077 != 0) {
+        return Err(format!(
+            "{remote_dir} isn't private to this account; nothing was written"
+        ));
+    }
+    Ok(())
+}
+
 struct Listing {
     items: Vec<Item>,
     links: u64,
@@ -1361,12 +1431,14 @@ async fn copy_file<F: RemoteFs>(ctx: Ctx<'_, F>, t: &TransferRequest) -> Result<
             remote_dir,
             answer,
             direct,
+            fresh,
             ..
         } => {
-            let kind = match (strict, *direct) {
-                (true, _) => UploadKind::InFolder,
-                (false, true) => UploadKind::InPlace,
-                (false, false) => UploadKind::File,
+            let kind = match (strict, *direct, fresh) {
+                (true, ..) => UploadKind::InFolder,
+                (false, true, _) => UploadKind::InPlace,
+                (false, false, Some(f)) => UploadKind::New(f.mode),
+                (false, false, None) => UploadKind::File,
             };
             upload(&ctx, local, remote_dir, *id, &name, *answer, kind).await
         }
