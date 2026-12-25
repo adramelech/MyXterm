@@ -20,9 +20,27 @@ pub struct RepeatKey {
     pub connection: ConnectionId,
 }
 
+/// The file a repeat window is bound to, as MyXterm read it (design MCP_SCRIPT_FILES 7). Every run of the window reads
+/// the file again and runs only while both are the same.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FileBinding {
+    /// The resolved path, as the host gave it.
+    pub real_path: String,
+    pub sha256: [u8; 32],
+    /// For the audit record and the notice only.
+    pub size: u64,
+}
+
+impl FileBinding {
+    pub fn same_as(&self, other: &FileBinding) -> bool {
+        self.real_path == other.real_path && self.sha256 == other.sha256
+    }
+}
+
 #[derive(Debug, Clone)]
 struct RepeatWindow {
     command: String,
+    file: Option<FileBinding>,
     until: Instant,
     runs_left: u32,
     used: u32,
@@ -38,10 +56,12 @@ pub struct RepeatWindows {
 }
 
 /// A run allowed by a repeat window: which window and which run (for the audit record).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RepeatRun {
     pub window: u64,
     pub run: u32,
+    /// The file the window is bound to: compared before the command is sent.
+    pub file: Option<FileBinding>,
 }
 
 impl RepeatWindows {
@@ -51,6 +71,7 @@ impl RepeatWindows {
         &mut self,
         key: RepeatKey,
         command: &str,
+        file: Option<FileBinding>,
         length: Duration,
         now: Instant,
     ) -> Option<u64> {
@@ -63,6 +84,7 @@ impl RepeatWindows {
         list.retain(|w| w.command != command);
         list.push(RepeatWindow {
             command: command.to_string(),
+            file,
             until: now + length,
             runs_left: limits::REPEAT_RUNS,
             used: 0,
@@ -81,6 +103,7 @@ impl RepeatWindows {
         let run = RepeatRun {
             window: w.id,
             run: w.used,
+            file: w.file.clone(),
         };
         list.retain(|w| w.runs_left > 0);
         Some(run)
@@ -92,6 +115,13 @@ impl RepeatWindows {
             (w.command == command && w.until > now && w.runs_left > 0)
                 .then_some((w.runs_left, w.until))
         })
+    }
+
+    /// Ends one window (its file changed).
+    pub fn end_window(&mut self, id: u64) {
+        for list in self.open.values_mut() {
+            list.retain(|w| w.id != id);
+        }
     }
 
     pub fn end_client(&mut self, client: &str) {
@@ -362,11 +392,11 @@ mod tests {
         let t0 = Instant::now();
         let mut w = RepeatWindows::default();
         assert!(
-            w.open(key(1), "uptime", Duration::from_secs(7), t0)
+            w.open(key(1), "uptime", None, Duration::from_secs(7), t0)
                 .is_none()
         );
         let id = w
-            .open(key(1), "uptime", limits::REPEAT_WINDOWS[1], t0)
+            .open(key(1), "uptime", None, limits::REPEAT_WINDOWS[1], t0)
             .unwrap();
         assert!(w.take(&key(1), "uptime ", t0).is_none());
         assert!(w.take(&key(1), "Uptime", t0).is_none());
@@ -375,7 +405,11 @@ mod tests {
         for run in 1..=limits::REPEAT_RUNS {
             assert_eq!(
                 w.take(&key(1), "uptime", t0),
-                Some(RepeatRun { window: id, run })
+                Some(RepeatRun {
+                    window: id,
+                    run,
+                    file: None
+                })
             );
         }
         assert!(w.take(&key(1), "uptime", t0).is_none());
@@ -385,7 +419,7 @@ mod tests {
     fn repeat_windows_expire_and_end() {
         let t0 = Instant::now();
         let mut w = RepeatWindows::default();
-        w.open(key(1), "df -h", limits::REPEAT_WINDOWS[0], t0)
+        w.open(key(1), "df -h", None, limits::REPEAT_WINDOWS[0], t0)
             .unwrap();
         assert!(w.covers(&key(1), "df -h", t0).is_some());
         assert!(
@@ -394,7 +428,7 @@ mod tests {
         );
         for end in 0..5 {
             let mut w = RepeatWindows::default();
-            w.open(key(1), "df -h", limits::REPEAT_WINDOWS[2], t0)
+            w.open(key(1), "df -h", None, limits::REPEAT_WINDOWS[2], t0)
                 .unwrap();
             match end {
                 0 => w.end_client("opencode-7f3a"),
@@ -509,5 +543,35 @@ mod tests {
             a.check(r2, t0 + Duration::from_secs(50)),
             Err(NotArmed::NotPresented)
         );
+    }
+
+    #[test]
+    fn a_window_keeps_its_file_and_ends_by_id() {
+        let t0 = Instant::now();
+        let file = FileBinding {
+            real_path: "/srv/x.sh".into(),
+            sha256: [7; 32],
+            size: 3,
+        };
+        let mut w = RepeatWindows::default();
+        let len = limits::REPEAT_WINDOWS[0];
+        let a = w
+            .open(key(1), "./x.sh", Some(file.clone()), len, t0)
+            .unwrap();
+        w.open(key(1), "uptime", None, len, t0).unwrap();
+        for run in 1..=limits::REPEAT_RUNS - 1 {
+            let r = w.take(&key(1), "./x.sh", t0).unwrap();
+            assert_eq!((r.window, r.run, r.file.as_ref()), (a, run, Some(&file)));
+        }
+        w.end_window(a);
+        assert!(w.take(&key(1), "./x.sh", t0).is_none());
+        assert!(w.take(&key(1), "uptime", t0).is_some(), "only that window");
+        // The same bytes behind another path (a link that moved) are not the same file.
+        let mut moved = file.clone();
+        moved.real_path = "/srv/v2/x.sh".into();
+        assert!(!file.same_as(&moved));
+        let mut longer = file.clone();
+        longer.size = 4;
+        assert!(file.same_as(&longer), "size is for display");
     }
 }

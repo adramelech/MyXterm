@@ -61,6 +61,8 @@ pub mod limits {
     pub const WAIT_MAX_S: u32 = 55;
     /// The agent's unverified `reason`, characters.
     pub const REASON_MAX: usize = 200;
+    /// The agent's unverified `expected`, characters.
+    pub const EXPECTED_MAX: usize = 200;
     pub const FILTER_MAX: usize = 100;
     pub const LIST_DEFAULT: usize = 100;
     pub const LIST_MAX: usize = 500;
@@ -99,6 +101,16 @@ pub mod limits {
     /// Rejection pause: this many rejections inside the window pause the client.
     pub const REJECTIONS_TO_PAUSE: usize = 5;
     pub const REJECTION_WINDOW: Duration = Duration::from_secs(10 * 60);
+
+    /// The largest script file MyXterm reads to check: what is hashed is what the card can show (MCP_SCRIPT_FILES 5).
+    pub const SCRIPT_MAX: usize = 256 * 1024;
+    /// Opening SFTP and reading the file, in all.
+    pub const SCRIPT_READ: Duration = Duration::from_secs(10);
+    /// "Check the file" clicks per client inside [`CHECK_WINDOW`]: each one signs in to the host.
+    pub const CHECKS_MAX: usize = 10;
+    pub const CHECK_WINDOW: Duration = Duration::from_secs(5 * 60);
+    /// Files remembered for "same content as at 14:02".
+    pub const SCRIPTS_REMEMBERED: usize = 256;
 
     /// Exact-repeat window: runs and lengths offered.
     pub const REPEAT_RUNS: u32 = 20;

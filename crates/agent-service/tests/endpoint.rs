@@ -150,6 +150,7 @@ async fn an_mcp_cancel_of_a_waiting_run_command_withdraws_its_card() {
                     max_output_bytes: 32 * 1024,
                     wait_s: 30,
                     reason: None,
+                    expected: None,
                 },
                 progress: false,
             },
@@ -223,6 +224,7 @@ fn run_call(call: u64, command: &str) -> ToApp {
             max_output_bytes: 32 * 1024,
             wait_s: 30,
             reason: None,
+            expected: None,
         },
         progress: false,
     }

@@ -271,6 +271,9 @@ pub enum ErrorCode {
     /// A host on the way asked for the saved password, and its host key was replaced in this run of MyXterm: none is
     /// sent until the user signed in to it by hand (HOST_KEY_REPLACE_R3 N2). Nothing ran.
     HostKeyReplaced,
+    /// The command runs a file, and the file on the host is not the one the user checked or opened a repeat window
+    /// for (MCP_SCRIPT_FILES 6). Nothing ran; the same request again gets a new card.
+    FileChanged,
 }
 
 impl ErrorCode {
@@ -315,6 +318,9 @@ impl ErrorCode {
             ErrorCode::NotGrantable => {
                 "This profile can no longer be used by agents; the user can see why in MyXterm."
             }
+            ErrorCode::FileChanged => {
+                "The file this command runs is not the one the user checked, so nothing ran; send the command again and the user is asked again."
+            }
             ErrorCode::HostKeyReplaced => {
                 "The host's key was replaced, so MyXterm sends it no saved password yet: the user must open the session in MyXterm and answer its sign-in question first."
             }
@@ -324,7 +330,10 @@ impl ErrorCode {
     /// What the agent should do next after this error (step-3 addendum 7.1).
     pub fn next(self) -> Next {
         match self {
-            ErrorCode::Busy | ErrorCode::Limit | ErrorCode::Unreachable => Next::RetryLater,
+            ErrorCode::Busy
+            | ErrorCode::Limit
+            | ErrorCode::Unreachable
+            | ErrorCode::FileChanged => Next::RetryLater,
             ErrorCode::InvalidArguments | ErrorCode::UnknownRequest => Next::FixCall,
             ErrorCode::NotGranted
             | ErrorCode::GrantExpired
@@ -438,7 +447,8 @@ impl Status {
                     | ErrorCode::Unreachable
                     | ErrorCode::InvalidArguments
                     | ErrorCode::NotGrantable
-                    | ErrorCode::HostKeyReplaced,
+                    | ErrorCode::HostKeyReplaced
+                    | ErrorCode::FileChanged,
                 )
                 | None => Ran::No,
             },

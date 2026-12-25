@@ -9,17 +9,21 @@
 //! connection goes away. Every phase change happens in one critical section of the state lock.
 
 use crate::connect::{self, Release, ReleaseHook, Releaser, SecretUse, Secrets, SpecError};
-use crate::exec::{self, ExecRequest, HopCredential};
+use crate::exec::{self, ExecRequest, HopCredential, SignIn};
+use crate::script_file::{ReadError, ScriptFile};
 use myxterm_agent_policy::EnvClass;
 use myxterm_agent_policy::approval::{
-    Arming, ConnectionId, NotArmed, RejectionCounter, RepeatKey, RepeatWindows, TokenBucket,
-    VelocityBrake,
+    Arming, ConnectionId, FileBinding, NotArmed, RejectionCounter, RepeatKey, RepeatWindows,
+    TokenBucket, VelocityBrake,
 };
-use myxterm_agent_policy::audit::{AuditWriter, Decision, DecisionRecorded, RequestRecorded};
+use myxterm_agent_policy::audit::{
+    AuditWriter, CheckRecorded, Decision, DecisionRecorded, RequestRecorded,
+};
 use myxterm_agent_policy::grants::{
     Grant, GrantError, Grants, HopPin, MAX_AGENT_NOTES, PinChange, PinCheck, ProfilePin, check_pin,
 };
 use myxterm_agent_policy::rules::{limits, rules};
+use myxterm_agent_policy::script::{ScriptUse, classify};
 use myxterm_agent_policy::text::{sanitise_line, sanitise_notes};
 
 /// Bytes of notes for agents in one `list_profiles` page.
@@ -107,12 +111,60 @@ pub struct ApprovalCard {
     pub command: String,
     /// The agent's stated reason, sanitised; unverified.
     pub reason: Option<String>,
+    /// What the agent says a good result looks like, sanitised; unverified, and never next to MyXterm's own facts.
+    pub expected: Option<String>,
+    /// The file on the host the command runs, as far as its text says.
+    pub file: CardFile,
     /// Never approved before for this grant and profile (the new-command marker).
     pub new_command: bool,
     /// The human may open an exact-repeat window (LAB and STG).
     pub repeat_allowed: bool,
     /// The approve control must not work sooner than this after the card is presented (review R2-M12).
     pub armed_after: Duration,
+}
+
+/// What the card says about the file the command runs (design MCP_SCRIPT_FILES 8).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CardFile {
+    /// Nothing recognised. The card says nothing: it is not a statement that no file is run.
+    NotDetected,
+    /// It seems to run a file and MyXterm can't tell which: no check, no repeat window.
+    Unclear,
+    File {
+        /// As written in the command, joined with its `cd`.
+        path: String,
+        state: FileCheck,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FileCheck {
+    NotChecked,
+    /// MyXterm is signing in and reading.
+    Checking,
+    Checked(Box<CheckedFile>),
+    Failed(ReadError),
+}
+
+/// MyXterm's own facts about the file. The real path and the bytes are the host's: drawn as untrusted text.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CheckedFile {
+    pub file: ScriptFile,
+    pub at: jiff::Timestamp,
+    pub compared: Compared,
+}
+
+/// Against the last time MyXterm read this path for this grant and profile since it started.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Compared {
+    First,
+    Same {
+        at: jiff::Timestamp,
+    },
+    Changed {
+        at: jiff::Timestamp,
+        old: FileBinding,
+    },
 }
 
 /// Why the human should look.
@@ -143,6 +195,23 @@ impl PauseReason {
 #[derive(Debug, Clone)]
 pub enum Event {
     Approval(Box<ApprovalCard>),
+    /// A waiting card has a new render: its file is being read, or was read.
+    CardChanged(Box<ApprovalCard>),
+    /// An approved command was not sent: its file is not the one that was checked, or the one its repeat window was
+    /// opened for (`window`; that window ended).
+    FileChanged {
+        request_id: String,
+        client: String,
+        path: String,
+        window: bool,
+    },
+    /// "Approve and allow again" opened no window: MyXterm could not read the file.
+    NoRepeatWindow {
+        request_id: String,
+        client: String,
+        path: String,
+        why: ReadError,
+    },
     /// The card's request ended (approved, rejected, withdrawn, expired): remove the card.
     RequestEnded {
         request_id: String,
@@ -190,6 +259,10 @@ pub enum DecideError {
     RepeatNotAllowed,
     /// Another command of the same agent connection is running; the card stays.
     Busy,
+    /// The command names no file MyXterm could check.
+    NoFile,
+    /// Too many checks in a short time; the card stays.
+    TooManyChecks,
     /// The client, grant or profile changed since the card was shown; the request was withdrawn with this reason.
     NoLongerAllowed(ErrorCode),
 }
@@ -235,6 +308,9 @@ enum Phase {
     /// The request record is being written; no card yet.
     Recording,
     Pending,
+    /// The human clicked "Check the file": MyXterm signs in and reads it. Still undecided; the agent sees a pending
+    /// request. Leaves only to Pending with a new render, or to an end (design MCP_SCRIPT_FILES 4).
+    Checking,
     /// A rejection is being recorded.
     Deciding,
     Connecting,
@@ -267,6 +343,23 @@ struct Request {
     seen: bool,
     /// When an unanswered card expires (set when the card is shown; addendum 7.1, S1).
     expires_at: Option<Instant>,
+    script: ScriptUse,
+    /// The card as last shown, while the request waits.
+    card: Option<Box<ApprovalCard>>,
+    /// The file the human checked, or the one the window was opened for: the run is sent only while it is the same.
+    expect: Option<FileBinding>,
+    /// The window that allowed this run.
+    window: Option<u64>,
+    /// "Allow again" for this long: the window opens once the command was sent.
+    repeat: Option<Duration>,
+    /// What this run read right before the command.
+    read: Option<FileBinding>,
+}
+
+/// When MyXterm last read a file, and what it was.
+struct SeenFile {
+    binding: FileBinding,
+    at: jiff::Timestamp,
 }
 
 type Progress = Arc<dyn Fn(Status) + Send + Sync>;
@@ -292,6 +385,12 @@ struct State {
     approved_before: HashMap<[u8; 32], u32>,
     /// Per client: when its agent withdrew a card the human was looking at.
     withdrawn_seen: HashMap<String, VecDeque<Instant>>,
+    /// (grant, profile, path as written) → the last reading, for the card's comparison line.
+    files_seen: HashMap<(String, String, String), SeenFile>,
+    /// (grant, profile) where reading a file can't work: runs don't try again.
+    no_sftp: HashSet<(String, String)>,
+    /// Per client: the human's "Check the file" clicks.
+    checks: HashMap<String, VecDeque<Instant>>,
     /// (grant, profile) whose notes for agents were withheld because they hold a known secret (Fable 3d-2 Q8); the
     /// Agents page flags the row. The agent sees no difference.
     notes_withheld: HashSet<(String, String)>,
@@ -447,6 +546,8 @@ fn finish_locked(
     r.phase = Phase::Done;
     r.progress = None;
     r.token = None;
+    r.card = None;
+    r.repeat = None;
     r.finished_at = Some(Instant::now());
     r.changed.send_modify(|n| *n += 1);
     let client = r.client.clone();
@@ -466,9 +567,76 @@ fn status_result(status: Status, error: Option<ErrorCode>) -> impl FnOnce(&Reque
 /// Whether another request of `conn` is connecting or running (one at a time per connection, review R2-M8).
 fn conn_busy(st: &State, conn: ConnectionId, except: &str) -> bool {
     st.requests.values().any(|r| {
-        r.id != except && r.conn == conn && matches!(r.phase, Phase::Connecting | Phase::Running)
+        r.id != except
+            && r.conn == conn
+            && matches!(
+                r.phase,
+                Phase::Checking | Phase::Connecting | Phase::Running
+            )
     })
 }
+
+/// Ends the windows of a profile, and the ones its approved runs were about to open.
+fn end_profile_windows(st: &mut State, profile_id: &str) {
+    st.windows.end_profile(profile_id);
+    for r in st.requests.values_mut() {
+        if r.profile.profile_id == profile_id {
+            r.repeat = None;
+        }
+    }
+}
+
+/// Remembers a reading and says how it compares with the one before.
+fn remember_file(
+    st: &mut State,
+    key: (String, String, String),
+    binding: &FileBinding,
+    at: jiff::Timestamp,
+) -> Compared {
+    if !st.files_seen.contains_key(&key)
+        && st.files_seen.len() >= limits::SCRIPTS_REMEMBERED
+        && let Some(oldest) = st
+            .files_seen
+            .iter()
+            .min_by_key(|(_, s)| s.at)
+            .map(|(k, _)| k.clone())
+    {
+        st.files_seen.remove(&oldest);
+    }
+    let new = SeenFile {
+        binding: binding.clone(),
+        at,
+    };
+    match st.files_seen.insert(key, new) {
+        None => Compared::First,
+        Some(old) if old.binding.same_as(binding) => Compared::Same { at: old.at },
+        Some(old) => Compared::Changed {
+            at: old.at,
+            old: old.binding,
+        },
+    }
+}
+
+/// A reading as audit fields. The path is the host's text: sanitised.
+fn file_fields(read: &Result<ScriptFile, ReadError>, f: &mut Map<String, Value>) {
+    match read {
+        Ok(file) => {
+            f.insert("result".into(), "read".into());
+            f.insert(
+                "real_path".into(),
+                sanitise_line(&file.binding.real_path, PATH_SHOWN).into(),
+            );
+            f.insert("sha256".into(), hex::encode(file.binding.sha256).into());
+            f.insert("size".into(), file.binding.size.into());
+        }
+        Err(e) => {
+            f.insert("result".into(), e.key().into());
+        }
+    }
+}
+
+/// Characters of a host's path kept in the audit log.
+const PATH_SHOWN: usize = 400;
 
 /// Everything that allowed the request when it was submitted still holds (review S3).
 fn still_allowed(st: &State, r: &Request) -> Result<(), ErrorCode> {
@@ -507,6 +675,7 @@ fn start_locked(st: &mut State, request_id: &str) -> Option<(RequestRecorded, Pr
     let r = st.requests.get_mut(request_id)?;
     let token = r.token.take()?;
     r.phase = Phase::Connecting;
+    r.card = None;
     let progress = r.progress.take().unwrap_or_else(|| Arc::new(|_| {}));
     Some((token, progress))
 }
@@ -979,6 +1148,12 @@ impl Service {
         Inner::decide(&self.inner, request_id, render, decision)
     }
 
+    /// The human's "Check the file" on render `render` of a card: MyXterm signs in, reads the file and disconnects; the
+    /// card comes back with what it read. Nothing is run and nothing is approved.
+    pub fn check_file(&self, request_id: &str, render: u64) -> Result<(), DecideError> {
+        Inner::check_file(&self.inner, request_id, render)
+    }
+
     /// `cancel_command` on behalf of the bridge connection: the agent cancelled the MCP call that created
     /// `request_id` before it learned the id (review M5).
     pub fn cancel_request(&self, client: &str, request_id: &str) {
@@ -1076,6 +1251,7 @@ impl Service {
                 max_output_bytes,
                 wait_s,
                 reason,
+                expected,
             } => {
                 let r = Inner::submit(
                     &self.inner,
@@ -1087,6 +1263,7 @@ impl Service {
                         timeout_s,
                         max_output_bytes,
                         reason,
+                        expected,
                     },
                     Arc::new(progress),
                     Box::new(on_request),
@@ -1113,6 +1290,7 @@ struct Submission<'a> {
     timeout_s: u32,
     max_output_bytes: u32,
     reason: Option<String>,
+    expected: Option<String>,
 }
 
 impl Inner {
@@ -1163,7 +1341,7 @@ impl Inner {
                 .entry((grant.to_string(), profile_id.to_string()))
                 .or_insert(host_key);
             *e |= host_key;
-            st.windows.end_profile(profile_id);
+            end_profile_windows(&mut st, profile_id);
             st.requests
                 .values()
                 .filter(|r| r.grant == grant && r.profile.profile_id == profile_id)
@@ -1366,7 +1544,7 @@ impl Inner {
 
     fn card(
         r: &Request,
-        reason: Option<String>,
+        (reason, expected): (Option<String>, Option<String>),
         times_approved: u32,
         recent_approvals: u32,
         grant_expires: Option<jiff::Timestamp>,
@@ -1435,8 +1613,17 @@ impl Inner {
             recent_approvals,
             command: r.command.clone(),
             reason,
+            expected,
+            file: match (&r.script, r.script.target()) {
+                (_, Some(path)) => CardFile::File {
+                    path,
+                    state: FileCheck::NotChecked,
+                },
+                (ScriptUse::Unclear, _) => CardFile::Unclear,
+                _ => CardFile::NotDetected,
+            },
             new_command: times_approved == 0,
-            repeat_allowed: rules(r.class).repeat_window,
+            repeat_allowed: rules(r.class).repeat_window && r.script != ScriptUse::Unclear,
             armed_after: delay,
         }
     }
@@ -1455,6 +1642,7 @@ impl Inner {
             timeout_s,
             max_output_bytes,
             reason,
+            expected,
         } = sub;
         let now = jiff::Timestamp::now();
         // Grant, class and pins.
@@ -1492,7 +1680,7 @@ impl Inner {
         let class = match check_pin(&pinned, &live.pin, live.class) {
             PinCheck::Unchanged => live.class,
             PinCheck::Stricter(c) => {
-                lock(&this.state).windows.end_profile(profile_id);
+                end_profile_windows(&mut lock(&this.state), profile_id);
                 c
             }
             PinCheck::NotGrantable => return Err(Box::new(err(ErrorCode::NotGrantable))),
@@ -1511,7 +1699,13 @@ impl Inner {
         }
         // The known-secret tripwire on the command text (review R2-M6, M3): refused like a hit in output; the audit
         // record has the shape of every refused-before-card record (hash only).
-        if this.known_secret_in(&command) {
+        // What the agent says about the command is logged and shown too (MCP_SCRIPT_FILES R1 M6).
+        if this.known_secret_in(&command)
+            || [&reason, &expected]
+                .into_iter()
+                .flatten()
+                .any(|t| this.known_secret_in(t))
+        {
             let ok = this
                 .record(
                     "command_refused",
@@ -1547,7 +1741,7 @@ impl Inner {
                 .filter(|r| r.client == client && r.phase != Phase::Done)
                 .count();
             if let Some(dup) = st.requests.values().find(|r| {
-                matches!(r.phase, Phase::Recording | Phase::Pending)
+                matches!(r.phase, Phase::Recording | Phase::Pending | Phase::Checking)
                     && r.conn == conn
                     && r.client == client
                     && r.profile.profile_id == profile_id
@@ -1588,12 +1782,19 @@ impl Inner {
                     progress: None,
                     seen: false,
                     expires_at: None,
+                    script: classify(&command),
+                    card: None,
+                    expect: None,
+                    window: None,
+                    repeat: None,
+                    read: None,
                 },
             );
             (id, n)
         };
         on_request(&id);
         let reason = reason.map(|r| sanitise_line(&r, limits::REASON_MAX));
+        let expected = expected.map(|e| sanitise_line(&e, limits::EXPECTED_MAX));
         let (dest, _) = destination(&pinned);
         let (tx, rx) = oneshot::channel();
         this.audit.record_request(
@@ -1608,6 +1809,10 @@ impl Inner {
                 ("destination", dest.into()),
                 ("command", command.clone().into()),
                 ("reason", reason.clone().map_or(Value::Null, Value::from)),
+                (
+                    "expected",
+                    expected.clone().map_or(Value::Null, Value::from),
+                ),
             ]),
             move |r| {
                 let _ = tx.send(r.ok());
@@ -1668,6 +1873,8 @@ impl Inner {
             match window {
                 Some(run) => {
                     r.progress = Some(progress.clone());
+                    r.expect = run.file;
+                    r.window = Some(run.window);
                     match start_locked(st, &id) {
                         Some((token, p)) => Next::Window(
                             token,
@@ -1685,9 +1892,16 @@ impl Inner {
                     r.expires_at = Some(Instant::now() + limits::APPROVAL_WAIT);
                     r.arming = Arming::new(delay);
                     r.progress = Some(progress.clone());
-                    Next::Card(Box::new(Inner::card(
-                        r, reason, times, recent, expires, delay,
-                    )))
+                    let card = Box::new(Inner::card(
+                        r,
+                        (reason, expected),
+                        times,
+                        recent,
+                        expires,
+                        delay,
+                    ));
+                    r.card = Some(card.clone());
+                    Next::Card(card)
                 }
             }
         };
@@ -1735,8 +1949,12 @@ impl Inner {
                         NotArmed::StaleRender => DecideError::StaleRender,
                         NotArmed::NotPresented | NotArmed::TooSoon => DecideError::NotArmed,
                     })?;
+                    // The card carries the class rule and what is known about the file: a command MyXterm can't tell
+                    // the file of, or a file it could not read, gets no window (MCP_SCRIPT_FILES 7).
                     if let Some(len) = repeat
-                        && (!rules(r.class).repeat_window || !limits::REPEAT_WINDOWS.contains(&len))
+                        && (!rules(r.class).repeat_window
+                            || !r.card.as_ref().is_some_and(|c| c.repeat_allowed)
+                            || !limits::REPEAT_WINDOWS.contains(&len))
                     {
                         return Err(DecideError::RepeatNotAllowed);
                     }
@@ -1746,22 +1964,15 @@ impl Inner {
                     match still_allowed(st, r) {
                         Err(code) => Err(code),
                         Ok(()) => {
-                            let key = RepeatKey {
-                                client: r.client.clone(),
-                                grant: r.grant.clone(),
-                                profile: r.profile.profile_id.clone(),
-                                connection: r.conn,
-                            };
-                            let cmd = r.command.clone();
+                            let key = approval_key(&r.grant, &r.profile.profile_id, &r.command);
                             let started = start_locked(st, request_id);
                             if started.is_some() {
-                                if let Some(len) = repeat {
-                                    st.windows.open(key.clone(), &cmd, len, now);
+                                // The window opens once the command was sent (MCP_SCRIPT_FILES 7).
+                                if let Some(r) = st.requests.get_mut(request_id) {
+                                    r.repeat = repeat;
                                 }
                                 st.velocity.record_approval(now);
-                                *st.approved_before
-                                    .entry(approval_key(&key.grant, &key.profile, &cmd))
-                                    .or_insert(0) += 1;
+                                *st.approved_before.entry(key).or_insert(0) += 1;
                             }
                             Ok(started)
                         }
@@ -1796,9 +2007,12 @@ impl Inner {
                         .requests
                         .get_mut(request_id)
                         .ok_or(DecideError::UnknownRequest)?;
-                    if r.phase != Phase::Pending {
+                    if !matches!(r.phase, Phase::Pending | Phase::Checking) {
                         return Err(DecideError::NotPending);
                     }
+                    // Ends a check that is signing in; there is nothing else to cancel.
+                    r.cancel.send_replace(true);
+                    r.card = None;
                     r.phase = Phase::Deciding;
                     r.token = None;
                     r.client.clone()
@@ -1927,43 +2141,14 @@ impl Inner {
         })
     }
 
-    async fn execute(
+    /// What a sign-in for `request_id` uses: the pinned configuration, the hops' saved passwords and the releaser.
+    fn connection_parts(
         this: &Arc<Inner>,
         request_id: &str,
-        approval: DecisionRecorded,
-        progress: Progress,
-    ) {
-        let (pin, command, timeout, max_output, cancel) = {
-            let st = lock(&this.state);
-            let Some(r) = st.requests.get(request_id) else {
-                return;
-            };
-            if r.phase != Phase::Connecting {
-                return;
-            }
-            (
-                r.profile.clone(),
-                r.command.clone(),
-                r.timeout,
-                r.max_output,
-                r.cancel.subscribe(),
-            )
-        };
-        let seq = approval.seq();
-        let rel = Releaser {
-            secrets: this.secrets.clone(),
-            hook: Inner::release_hook(this, request_id),
-            needles: this.needles.clone(),
-        };
-        let cfg = match connect::config(&pin, this.config.known_hosts.clone()) {
-            Ok(c) => c,
-            Err(e) => {
-                let code = spec_error_code(&e);
-                this.finish_with(request_id, ToolResult::error(code), Status::NotStarted, seq)
-                    .await;
-                return;
-            }
-        };
+        pin: &ProfilePin,
+    ) -> Result<SignIn, ErrorCode> {
+        let cfg = connect::config(pin, this.config.known_hosts.clone())
+            .map_err(|e| spec_error_code(&e))?;
         let hops = pin
             .hops()
             .map(|h| HopCredential {
@@ -1974,29 +2159,410 @@ impl Inner {
                 port_ok: h.password_port_ok(),
             })
             .collect();
+        let rel = Releaser {
+            secrets: this.secrets.clone(),
+            hook: Inner::release_hook(this, request_id),
+            needles: this.needles.clone(),
+        };
+        Ok(SignIn { cfg, hops, rel })
+    }
+
+    /// The presented key differed from the pin: the grant is suspended (review 3e S4: the record names the hop and the
+    /// key that was presented).
+    fn suspend_for_key(self: &Arc<Self>, grant: &str, profile_id: &str, o: &exec::ExecOutcome) {
+        let changes = o
+            .mismatch
+            .iter()
+            .map(|(hop, old, new)| PinChange {
+                field: format!("host key of {hop}"),
+                old: old.clone(),
+                new: new.clone(),
+            })
+            .collect();
+        self.suspend(grant, profile_id, changes, true);
+    }
+
+    fn check_file(this: &Arc<Inner>, request_id: &str, render: u64) -> Result<(), DecideError> {
+        let now = Instant::now();
+        let started = {
+            let mut st = lock(&this.state);
+            let st = &mut *st;
+            let r = st
+                .requests
+                .get(request_id)
+                .ok_or(DecideError::UnknownRequest)?;
+            if r.phase != Phase::Pending {
+                return Err(DecideError::NotPending);
+            }
+            // The click sends a saved password: armed like Approve (review R1 S6).
+            r.arming
+                .check(render, now.into_std())
+                .map_err(|e| match e {
+                    NotArmed::StaleRender => DecideError::StaleRender,
+                    NotArmed::NotPresented | NotArmed::TooSoon => DecideError::NotArmed,
+                })?;
+            let target = r.script.target().ok_or(DecideError::NoFile)?;
+            if conn_busy(st, r.conn, request_id) {
+                return Err(DecideError::Busy);
+            }
+            match still_allowed(st, r) {
+                Err(code) => Err(code),
+                Ok(()) => {
+                    let q = st.checks.entry(r.client.clone()).or_default();
+                    while q
+                        .front()
+                        .is_some_and(|t| now.duration_since(*t) > limits::CHECK_WINDOW)
+                    {
+                        q.pop_front();
+                    }
+                    if q.len() >= limits::CHECKS_MAX {
+                        return Err(DecideError::TooManyChecks);
+                    }
+                    q.push_back(now);
+                    let delay = st.velocity.arming_delay(now.into_std());
+                    let r = st.requests.get_mut(request_id).expect("checked above");
+                    r.phase = Phase::Checking;
+                    let card = Inner::redraw(r, delay, FileCheck::Checking);
+                    let f = fields(&[
+                        ("request_id", r.id.clone().into()),
+                        ("client", r.client.clone().into()),
+                        ("grant", r.grant.clone().into()),
+                        ("profile", r.profile.profile_id.clone().into()),
+                        ("path", target.clone().into()),
+                    ]);
+                    Ok((target, card, f))
+                }
+            }
+        };
+        let (target, card, f) = match started {
+            Ok(x) => x,
+            Err(code) => {
+                this.withdraw(request_id, Status::Cancelled, Some(code), false);
+                return Err(DecideError::NoLongerAllowed(code));
+            }
+        };
+        if let Some(card) = card {
+            this.emit(Event::CardChanged(card));
+        }
+        let this2 = this.clone();
+        let rid = request_id.to_string();
+        this.rt.spawn(async move {
+            let (tx, rx) = oneshot::channel();
+            this2.audit.record_check(f, move |r| {
+                let _ = tx.send(r.ok());
+            });
+            let Some(click) = rx.await.ok().flatten() else {
+                // Ends this request too.
+                this2.stop();
+                return;
+            };
+            let (this3, rid2) = (this2.clone(), rid.clone());
+            let read = tokio::spawn(async move {
+                Inner::read_for_card(&this3, &rid2, &target, click).await;
+            });
+            if read.await.is_err() {
+                this2.card_after_check(&rid, Err(ReadError::Other), None);
+            }
+        });
+        Ok(())
+    }
+
+    /// The request's card with a new render and `state` in its file block.
+    fn redraw(r: &mut Request, delay: Duration, state: FileCheck) -> Option<Box<ApprovalCard>> {
+        let render = r.arming.changed(delay);
+        r.seen = false;
+        let repeat = rules(r.class).repeat_window && !matches!(state, FileCheck::Failed(_));
+        let c = r.card.as_mut()?;
+        c.render = render;
+        c.armed_after = delay;
+        c.repeat_allowed = repeat;
+        if let CardFile::File { state: s, .. } = &mut c.file {
+            *s = state;
+        }
+        Some(c.clone())
+    }
+
+    /// Checking: signs in, reads, disconnects, records, and gives the card back.
+    async fn read_for_card(
+        this: &Arc<Inner>,
+        request_id: &str,
+        target: &str,
+        click: CheckRecorded,
+    ) {
+        let Some((pin, grant, cancel)) = lock(&this.state)
+            .requests
+            .get(request_id)
+            .filter(|r| r.phase == Phase::Checking)
+            .map(|r| (r.profile.clone(), r.grant.clone(), r.cancel.subscribe()))
+        else {
+            return;
+        };
+        let read = match Inner::connection_parts(this, request_id, &pin) {
+            Err(code) => Err(ReadError::SignIn(code)),
+            Ok(with) => {
+                match exec::check(with, target, click, cancel).await {
+                    Ok(read) => read,
+                    Err(o) if o.pin_mismatch => {
+                        // Withdraws this request like every other one of the grant.
+                        this.suspend_for_key(&grant, &pin.profile_id, &o);
+                        return;
+                    }
+                    // Withdrawn meanwhile: its result is stored.
+                    Err(o) if o.status == Status::Cancelled => return,
+                    Err(o) => Err(ReadError::SignIn(o.error.unwrap_or(ErrorCode::Internal))),
+                }
+            }
+        };
+        let mut f = fields(&[
+            ("request_id", request_id.into()),
+            ("path", target.into()),
+            ("for", "card".into()),
+        ]);
+        file_fields(&read, &mut f);
+        if !this.record("file_checked", f).await {
+            this.stop();
+            return;
+        }
+        let key = (grant, pin.profile_id.clone(), target.to_string());
+        this.card_after_check(request_id, read, Some(key));
+    }
+
+    /// Checking → Pending with what was read, on a new render.
+    fn card_after_check(
+        &self,
+        request_id: &str,
+        read: Result<ScriptFile, ReadError>,
+        key: Option<(String, String, String)>,
+    ) {
+        let card = {
+            let mut st = lock(&self.state);
+            let st = &mut *st;
+            if !st
+                .requests
+                .get(request_id)
+                .is_some_and(|r| r.phase == Phase::Checking)
+            {
+                return;
+            }
+            let at = jiff::Timestamp::now();
+            let state = match (read, key) {
+                (Ok(file), Some(key)) => {
+                    let compared = remember_file(st, key, &file.binding, at);
+                    FileCheck::Checked(Box::new(CheckedFile { file, at, compared }))
+                }
+                (Ok(_), None) => FileCheck::Failed(ReadError::Other),
+                (Err(e), _) => FileCheck::Failed(e),
+            };
+            let delay = st.velocity.arming_delay(Instant::now().into_std());
+            let r = st.requests.get_mut(request_id).expect("checked above");
+            r.phase = Phase::Pending;
+            r.expect = match &state {
+                FileCheck::Checked(c) => Some(c.file.binding.clone()),
+                _ => None,
+            };
+            Inner::redraw(r, delay, state)
+        };
+        if let Some(card) = card {
+            self.emit(Event::CardChanged(card));
+        }
+    }
+
+    /// The file step of a run: what was read right before the command would be sent. Writes the record, then says
+    /// whether the command may go (design MCP_SCRIPT_FILES 6).
+    async fn judge_file(
+        self: &Arc<Self>,
+        request_id: &str,
+        target: &str,
+        read: Result<ScriptFile, ReadError>,
+    ) -> Option<ErrorCode> {
+        let Some((client, grant, profile, expect, window, repeat)) =
+            lock(&self.state).requests.get(request_id).map(|r| {
+                (
+                    r.client.clone(),
+                    r.grant.clone(),
+                    r.profile.profile_id.clone(),
+                    r.expect.clone(),
+                    r.window,
+                    r.repeat.is_some(),
+                )
+            })
+        else {
+            return Some(ErrorCode::Internal);
+        };
+        let changed = expect.as_ref().is_some_and(|e| match &read {
+            Ok(f) => !e.same_as(&f.binding),
+            Err(_) => true,
+        });
+        let mut f = fields(&[
+            ("request_id", request_id.into()),
+            ("path", target.into()),
+            ("for", "run".into()),
+        ]);
+        file_fields(&read, &mut f);
+        if let Some(w) = window {
+            f.insert("window".into(), w.into());
+        }
+        if let Some(old) = expect.as_ref().filter(|_| changed) {
+            f.insert(
+                "old_real_path".into(),
+                sanitise_line(&old.real_path, PATH_SHOWN).into(),
+            );
+            f.insert("old_sha256".into(), hex::encode(old.sha256).into());
+            f.insert("old_size".into(), old.size.into());
+        }
+        {
+            let mut st = lock(&self.state);
+            let st = &mut *st;
+            if let Some(w) = window.filter(|_| changed) {
+                st.windows.end_window(w);
+            }
+            match &read {
+                Ok(file) => {
+                    let key = (grant, profile, target.to_string());
+                    remember_file(st, key, &file.binding, jiff::Timestamp::now());
+                    if let Some(r) = st.requests.get_mut(request_id) {
+                        r.read = Some(file.binding.clone());
+                    }
+                }
+                Err(e) if e.no_use_trying_again() => {
+                    st.no_sftp.insert((grant, profile));
+                }
+                Err(_) => {}
+            }
+        }
+        let event = if changed {
+            "file_changed"
+        } else {
+            "file_checked"
+        };
+        if !self.record(event, f).await {
+            self.stop();
+            return Some(ErrorCode::AuditUnavailable);
+        }
+        if changed {
+            self.emit(Event::FileChanged {
+                request_id: request_id.to_string(),
+                client,
+                path: target.to_string(),
+                window: window.is_some(),
+            });
+            return Some(ErrorCode::FileChanged);
+        }
+        if let Err(why) = read
+            && repeat
+        {
+            self.emit(Event::NoRepeatWindow {
+                request_id: request_id.to_string(),
+                client,
+                path: target.to_string(),
+                why,
+            });
+        }
+        None
+    }
+
+    /// The command was sent: Connecting → Running, and the window the human asked for opens, bound to the file read
+    /// in this run.
+    fn running(&self, request_id: &str) {
+        let mut st = lock(&self.state);
+        let st = &mut *st;
+        let allowed = st
+            .requests
+            .get(request_id)
+            .is_some_and(|r| !*r.cancel.borrow() && still_allowed(st, r).is_ok());
+        let Some(r) = st
+            .requests
+            .get_mut(request_id)
+            .filter(|r| r.phase == Phase::Connecting)
+        else {
+            return;
+        };
+        r.phase = Phase::Running;
+        let Some(len) = r.repeat.take().filter(|_| allowed) else {
+            return;
+        };
+        if r.script.target().is_some() && r.read.is_none() {
+            return;
+        }
+        let key = RepeatKey {
+            client: r.client.clone(),
+            grant: r.grant.clone(),
+            profile: r.profile.profile_id.clone(),
+            connection: r.conn,
+        };
+        let now = Instant::now().into_std();
+        st.windows.open(key, &r.command, r.read.clone(), len, now);
+    }
+
+    async fn execute(
+        this: &Arc<Inner>,
+        request_id: &str,
+        approval: DecisionRecorded,
+        progress: Progress,
+    ) {
+        let (pin, req, cancel, file, no_window) = {
+            let st = lock(&this.state);
+            let Some(r) = st.requests.get(request_id) else {
+                return;
+            };
+            if r.phase != Phase::Connecting {
+                return;
+            }
+            let target = r.script.target();
+            // A profile without SFTP is asked once, unless there is something to compare with.
+            let skip = r.expect.is_none()
+                && st
+                    .no_sftp
+                    .contains(&(r.grant.clone(), r.profile.profile_id.clone()));
+            let no_window = target
+                .clone()
+                .filter(|_| skip && r.repeat.is_some())
+                .map(|path| Event::NoRepeatWindow {
+                    request_id: r.id.clone(),
+                    client: r.client.clone(),
+                    path,
+                    why: ReadError::NoSftp,
+                });
+            (
+                r.profile.clone(),
+                ExecRequest {
+                    command: r.command.clone(),
+                    timeout: r.timeout,
+                    max_output: r.max_output,
+                },
+                r.cancel.subscribe(),
+                target.filter(|_| !skip),
+                no_window,
+            )
+        };
+        if let Some(e) = no_window {
+            this.emit(e);
+        }
+        let seq = approval.seq();
+        let with = match Inner::connection_parts(this, request_id, &pin) {
+            Ok(p) => p,
+            Err(code) => {
+                this.finish_with(request_id, ToolResult::error(code), Status::NotStarted, seq)
+                    .await;
+                return;
+            }
+        };
+        let file = file.map(|target| {
+            let (this, rid, path) = (this.clone(), request_id.to_string(), target.clone());
+            exec::FileStep {
+                target,
+                gate: Box::new(move |read| {
+                    Box::pin(async move { this.judge_file(&rid, &path, read).await })
+                }),
+            }
+        });
         let this2 = this.clone();
         let rid = request_id.to_string();
         let p2 = progress.clone();
-        let outcome = exec::run(
-            cfg,
-            hops,
-            rel,
-            ExecRequest {
-                command,
-                timeout,
-                max_output,
-            },
-            approval,
-            cancel,
-            move || {
-                if let Some(r) = lock(&this2.state).requests.get_mut(&rid)
-                    && r.phase == Phase::Connecting
-                {
-                    r.phase = Phase::Running;
-                }
-                p2(Status::Running);
-            },
-        )
+        let outcome = exec::run(with, req, file, approval, cancel, move || {
+            this2.running(&rid);
+            p2(Status::Running);
+        })
         .await;
         let owner = lock(&this.state)
             .requests
@@ -2005,17 +2571,7 @@ impl Inner {
         if outcome.pin_mismatch
             && let Some((_, grant)) = &owner
         {
-            // Review 3e S4: the record names the hop and the key that was presented.
-            let changes = outcome
-                .mismatch
-                .iter()
-                .map(|(hop, old, new)| PinChange {
-                    field: format!("host key of {hop}"),
-                    old: old.clone(),
-                    new: new.clone(),
-                })
-                .collect();
-            this.suspend(grant, &pin.profile_id, changes, true);
+            this.suspend_for_key(grant, &pin.profile_id, &outcome);
         }
         if outcome.status == Status::Withheld
             && let Some((client, _)) = &owner
@@ -2107,12 +2663,16 @@ impl Inner {
                 status
             };
             match r.phase {
-                Phase::Recording | Phase::Pending => finish_locked(
-                    &mut st,
-                    request_id,
-                    &[Phase::Recording, Phase::Pending],
-                    status_result(status, error),
-                ),
+                Phase::Recording | Phase::Pending | Phase::Checking => {
+                    // A check that is signing in closes its connection.
+                    r.cancel.send_replace(true);
+                    finish_locked(
+                        &mut st,
+                        request_id,
+                        &[Phase::Recording, Phase::Pending, Phase::Checking],
+                        status_result(status, error),
+                    )
+                }
                 Phase::Connecting | Phase::Running => {
                     if cancel_running {
                         r.cancel.send_replace(true);
@@ -2148,7 +2708,7 @@ impl Inner {
             let st = lock(&self.state);
             st.requests
                 .get(request_id)
-                .filter(|r| r.phase == Phase::Pending && r.seen)
+                .filter(|r| r.phase == Phase::Checking || (r.phase == Phase::Pending && r.seen))
                 .map(|r| r.client.clone())
         };
         self.withdraw(request_id, Status::Cancelled, None, true);
@@ -2210,7 +2770,9 @@ impl Inner {
             }
             Some(r) => {
                 let mut t = ToolResult::status(match r.phase {
-                    Phase::Recording | Phase::Pending | Phase::Deciding => Status::PendingApproval,
+                    Phase::Recording | Phase::Pending | Phase::Checking | Phase::Deciding => {
+                        Status::PendingApproval
+                    }
                     Phase::Connecting => Status::Connecting,
                     _ => Status::Running,
                 });
@@ -2244,7 +2806,7 @@ impl Inner {
                 }
                 if Instant::now() >= deadline {
                     let mut t = ToolResult::status(match r.phase {
-                        Phase::Recording | Phase::Pending | Phase::Deciding => {
+                        Phase::Recording | Phase::Pending | Phase::Checking | Phase::Deciding => {
                             Status::PendingApproval
                         }
                         Phase::Connecting => Status::Connecting,

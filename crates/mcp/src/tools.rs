@@ -74,7 +74,9 @@ pub fn list() -> Value {
                         "wait_s": {"type": "integer", "minimum": 0, "maximum": limits::WAIT_MAX_S,
                             "default": limits::WAIT_DEFAULT_S},
                         "reason": {"type": "string", "maxLength": limits::REASON_MAX,
-                            "description": "Shown to the user, collapsed and marked unverified."}
+                            "description": "Shown to the user, collapsed and marked unverified."},
+                        "expected": {"type": "string", "maxLength": limits::EXPECTED_MAX,
+                            "description": "What a good result looks like; shown with reason, unverified, and logged."}
                     },
                     "required": ["profile_id", "command"],
                     "additionalProperties": false
@@ -129,6 +131,8 @@ pub enum ToolCall {
         max_output_bytes: u32,
         wait_s: u32,
         reason: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        expected: Option<String>,
     },
     CommandStatus {
         request_id: String,
@@ -156,6 +160,7 @@ struct RunArgs {
     max_output_bytes: Option<u32>,
     wait_s: Option<u32>,
     reason: Option<String>,
+    expected: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -212,6 +217,7 @@ impl ToolCall {
                     max_output_bytes: a.max_output_bytes.unwrap_or(limits::OUTPUT_DEFAULT as u32),
                     wait_s: a.wait_s.unwrap_or(limits::WAIT_DEFAULT_S),
                     reason: a.reason,
+                    expected: a.expected,
                 }
             }
             "command_status" => {
@@ -262,6 +268,7 @@ impl ToolCall {
                 max_output_bytes,
                 wait_s,
                 reason,
+                expected,
             } => {
                 if !myxterm_agent_policy::grants::valid_profile_id(profile_id) {
                     return Err("invalid profile_id".into());
@@ -296,6 +303,15 @@ impl ToolCall {
                     return Err(format!(
                         "reason is longer than {} characters",
                         limits::REASON_MAX
+                    ));
+                }
+                if expected
+                    .as_ref()
+                    .is_some_and(|e| e.chars().count() > limits::EXPECTED_MAX)
+                {
+                    return Err(format!(
+                        "expected is longer than {} characters",
+                        limits::EXPECTED_MAX
                     ));
                 }
             }
@@ -362,7 +378,8 @@ mod tests {
                 timeout_s: 120,
                 max_output_bytes: 32 * 1024,
                 wait_s: 25,
-                reason: None
+                reason: None,
+                expected: None
             }
         );
         for bad in [
@@ -377,6 +394,7 @@ mod tests {
             json!({"profile_id": "p1", "command": "x", "max_output_bytes": 100}),
             json!({"profile_id": "p1", "command": "x", "max_output_bytes": 2_000_000}),
             json!({"profile_id": "p1", "command": "x", "reason": "r".repeat(201)}),
+            json!({"profile_id": "p1", "command": "x", "expected": "r".repeat(201)}),
             json!({"profile_id": "p1", "command": "x", "host": "evil"}),
             json!({"command": "x"}),
         ] {

@@ -653,6 +653,20 @@ impl DecisionRecorded {
     }
 }
 
+/// Proof that the human's "Check the file" click is on disk (design MCP_SCRIPT_FILES 4). Required by the code that
+/// connects to read the file; the request's own token stays with the request, which is still undecided.
+#[derive(Debug)]
+pub struct CheckRecorded {
+    seq: u64,
+}
+
+impl CheckRecorded {
+    /// The record's sequence number.
+    pub fn seq(&self) -> u64 {
+        self.seq
+    }
+}
+
 /// The decision being recorded.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Decision {
@@ -786,6 +800,17 @@ impl AuditWriter {
         fields.insert("request".into(), request.into());
         self.record(event, fields, move |r| {
             done(r.map(|seq| RequestRecorded { request, seq }))
+        });
+    }
+
+    /// The human's click on "Check the file": a sign-in to read one file, not an approval.
+    pub fn record_check(
+        &self,
+        fields: Map<String, Value>,
+        done: impl FnOnce(io::Result<CheckRecorded>) + Send + 'static,
+    ) {
+        self.record("file_check_approved", fields, move |r| {
+            done(r.map(|seq| CheckRecorded { seq }))
         });
     }
 

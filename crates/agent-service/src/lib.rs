@@ -14,11 +14,13 @@ extern crate self as myxterm_agent_service;
 pub mod connect;
 pub mod exec;
 pub mod lock;
+pub mod script_file;
 #[cfg(any(unix, windows))]
 pub mod server;
 pub mod service;
 
 pub use service::{
-    ApprovalCard, CardKey, CardRelease, Config, DecideError, Event, LiveProfile, PauseReason,
-    Profiles, Review, ReviewChanged, Service, ServiceStatus, UserDecision,
+    ApprovalCard, CardFile, CardKey, CardRelease, CheckedFile, Compared, Config, DecideError,
+    Event, FileCheck, LiveProfile, PauseReason, Profiles, Review, ReviewChanged, Service,
+    ServiceStatus, UserDecision,
 };
