@@ -61,6 +61,8 @@ mod pane_move;
 mod pane_split;
 #[path = "settings_page.rs"]
 pub(crate) mod settings_page;
+#[path = "settings_restart.rs"]
+mod settings_restart;
 #[path = "sidebar_history.rs"]
 mod sidebar_history;
 #[path = "sidebar_monitor.rs"]
@@ -999,8 +1001,10 @@ pub struct Workspace {
     agents: agents_ws::AgentsUi,
     /// Settings › Appearance › Language (APP-111): the saved choice, empty = system. Applies at the next start.
     ui_language: String,
-    /// The one-time note about a draft translation of the system language was shown (review M13).
+    /// The one-time offer of a draft translation of the system language was answered (review M13).
     language_note_shown: bool,
+    /// "Restart now" for a setting was chosen: how the next start begins (settings_restart.rs). Empty: this run just ends.
+    after_restart: &'static str,
     /// Settings › Appearance › Interface size, in percent (issue #347): the saved step. `MYXTERM_UI_SCALE` (QA) may
     /// have started the app at another size; choosing one here applies and saves it.
     ui_scale: u16,
@@ -1455,6 +1459,7 @@ impl Workspace {
             agents: Default::default(),
             ui_language: settings.ui_language.clone(),
             language_note_shown: settings.language_note_shown,
+            after_restart: "",
             ui_scale: myxterm_ui_scale::step_of(settings.ui_scale),
             vnc_viewer_input: {
                 // Only a path that passes the checks is used (Fable M10); one that no longer does is refused at launch.
@@ -1670,7 +1675,10 @@ impl Workspace {
             ws.open_asked(r, window, cx);
         } else if !demo {
             ws.wsp.start = settings.start_workspace.clone();
-            if !ws.open_start_workspace(window, cx) && ws.restore_last {
+            if !ws.after_settings_restart(&settings.after_restart, window, cx)
+                && !ws.open_start_workspace(window, cx)
+                && ws.restore_last
+            {
                 ws.restore_last_session(window, cx);
             }
         }
@@ -1690,17 +1698,10 @@ impl Workspace {
             ws.banner = Some(note.to_string());
             ws.elevated_note_shown = true;
             ws.save_settings();
-        } else if let Some(note) = crate::lang::draft_note(
-            &crate::platform::preferred_languages(),
-            myxterm_l10n::current(),
-            myxterm_l10n::catalog,
-            ws.language_note_shown,
-        ) {
-            // APP-111 review M13: the system language has an unreviewed draft and the app runs in English: say where to
-            // switch, once per install. Same banner as above: not modal, no focus taken.
-            ws.banner = Some(note);
-            ws.language_note_shown = true;
-            ws.save_settings();
+        } else if !demo {
+            // APP-111 review M13: the system language has an unreviewed draft and the app runs in English. The
+            // administrator note above goes first; this waits for the next start then.
+            ws.offer_language(cx);
         }
         // Layout checks (like MYXTERM_WINDOW): MYXTERM_OPEN=updates opens the Updates tab at start, and
         // MYXTERM_OPEN=updates-sheet also its restart sheet. UI only: nothing is checked, downloaded or installed.
@@ -3862,6 +3863,69 @@ impl Workspace {
         }
     }
 
+    /// Every live session in `tabs`, as the close, quit and restart sheets name them.
+    pub(super) fn live_in(&self, tabs: &[usize], cx: &App) -> Vec<crate::close_sheet::LivePane> {
+        let panes = |i: &usize| match self.tabs.get(*i) {
+            Some(Tab::Terminal(t)) => t.panes.iter(),
+            _ => [].iter(),
+        };
+        tabs.iter()
+            .flat_map(|i| panes(i))
+            .filter(|p| !p.view.read(cx).exited())
+            .map(|p| self.closing_pane(p, cx))
+            .chain(tabs.iter().filter_map(|i| match self.tabs.get(*i) {
+                // An RDP tab is one live remote session (lab finding 2026-11-29: it counted as none).
+                Some(Tab::Rdp(v)) if v.read(cx).is_live() => {
+                    let r = v.read(cx);
+                    Some(crate::close_sheet::LivePane {
+                        remote: Some(crate::close_sheet::Remote {
+                            name: r.title(),
+                            address: r.close_label(),
+                            jump: None,
+                        }),
+                        env: r.environment(),
+                        admin: false,
+                    })
+                }
+                Some(Tab::Vnc(v)) if v.read(cx).is_live() => {
+                    let r = v.read(cx);
+                    Some(crate::close_sheet::LivePane {
+                        remote: Some(crate::close_sheet::Remote {
+                            name: r.title(),
+                            address: r.close_label(),
+                            jump: None,
+                        }),
+                        env: r.environment(),
+                        admin: false,
+                    })
+                }
+                // A loaded PROD web page confirms with its host (tab review W13); others close at once.
+                Some(Tab::Web(v)) if v.read(cx).is_live() && v.read(cx).is_prod() => {
+                    let r = v.read(cx);
+                    Some(crate::close_sheet::LivePane {
+                        remote: Some(crate::close_sheet::Remote {
+                            name: r.title(),
+                            address: r.host_label(),
+                            jump: None,
+                        }),
+                        env: r.environment(),
+                        admin: false,
+                    })
+                }
+                _ => None,
+            }))
+            .collect()
+    }
+
+    /// The running "Run on hosts" jobs in `tabs`.
+    pub(super) fn runs_in(&self, tabs: &[usize], cx: &App) -> usize {
+        tabs.iter()
+            .filter(
+                |i| matches!(self.tabs.get(**i), Some(Tab::RunOn(v)) if v.read(cx).is_running()),
+            )
+            .count()
+    }
+
     /// The close sheet's words for the pending close: every live pane it ends (APP_REVIEW_R1 #14).
     fn close_sheet_text(&self, tabs: &[usize], cx: &App) -> crate::close_sheet::Sheet {
         use crate::close_sheet::Scope;
@@ -3896,61 +3960,14 @@ impl Workspace {
                 } else {
                     Scope::Tabs(tabs.len())
                 },
-                tabs.iter()
-                    .flat_map(|i| panes(i).iter())
-                    .filter(|p| !p.view.read(cx).exited())
-                    .map(|p| self.closing_pane(p, cx))
-                    .chain(tabs.iter().filter_map(|i| match self.tabs.get(*i) {
-                        // An RDP tab is one live remote session (lab finding 2026-11-29: it counted as none).
-                        Some(Tab::Rdp(v)) if v.read(cx).is_live() => {
-                            let r = v.read(cx);
-                            Some(crate::close_sheet::LivePane {
-                                remote: Some(crate::close_sheet::Remote {
-                                    name: r.title(),
-                                    address: r.close_label(),
-                                    jump: None,
-                                }),
-                                env: r.environment(),
-                                admin: false,
-                            })
-                        }
-                        Some(Tab::Vnc(v)) if v.read(cx).is_live() => {
-                            let r = v.read(cx);
-                            Some(crate::close_sheet::LivePane {
-                                remote: Some(crate::close_sheet::Remote {
-                                    name: r.title(),
-                                    address: r.close_label(),
-                                    jump: None,
-                                }),
-                                env: r.environment(),
-                                admin: false,
-                            })
-                        }
-                        // A loaded PROD web page confirms with its host (tab review W13); others close at once.
-                        Some(Tab::Web(v)) if v.read(cx).is_live() && v.read(cx).is_prod() => {
-                            let r = v.read(cx);
-                            Some(crate::close_sheet::LivePane {
-                                remote: Some(crate::close_sheet::Remote {
-                                    name: r.title(),
-                                    address: r.host_label(),
-                                    jump: None,
-                                }),
-                                env: r.environment(),
-                                admin: false,
-                            })
-                        }
-                        _ => None,
-                    }))
-                    .collect(),
+                self.live_in(tabs, cx),
             ),
         };
         // A running "Run on hosts" counts as live for the guard: the sheet says it is cancelled (TAB_MENU_R1 S2).
         let runs = if self.pending_pane.is_some() {
             0
         } else {
-            tabs.iter()
-                .filter(|i| matches!(self.tabs.get(**i), Some(Tab::RunOn(v)) if v.read(cx).is_running()))
-                .count()
+            self.runs_in(tabs, cx)
         };
         if self.pending_quit {
             return crate::close_sheet::quit_sheet(&live, runs, &self.quit_work(cx));
@@ -9735,19 +9752,31 @@ impl Workspace {
         // The last tabs and the window's place, before the update step: "Restart now" starts the new copy from there,
         // and it reads both.
         self.write_last_session_now(cx);
+        if !self.after_restart.is_empty() {
+            self.save_settings();
+        }
         self.geometry.flush();
         // MCP-001 (step-3d review S9): agent work is cancelled and recorded, the endpoint closes. Before the update
         // step, which may replace the executable.
         #[cfg(feature = "agents")]
         self.agents_quit();
         // A staged update installs now (Unix: renames; Windows: the helper after exit).
-        self.upd.apply_at_quit();
+        let started = self.upd.apply_at_quit();
         // Remote files staged for the clipboard don't outlive the app (RDP_LAND_R1 C-1).
         crate::rdp_files::sweep_staging();
         // Edited copies equal to the server's go; changed ones stay for the next start (SFTP-006, R1 B3).
         self.close_all_edits(cx);
         // A normal end: a crash note left by a panic that was caught after all is withdrawn.
         myxterm_paths::crash::clean_exit();
+        // "Restart now" for a setting, unless the update step started the new version already.
+        if !self.after_restart.is_empty() && !started {
+            #[cfg(test)]
+            quit_tests::RELAUNCHES.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            #[cfg(not(test))]
+            if let Err(e) = crate::updates::relaunch() {
+                eprintln!("myxterm: the restart didn't start a new MyXterm: {e}"); // l10n: not-ui stderr log
+            }
+        }
     }
 
     /// Asks before quitting when sessions are live (same guard as closing tabs), or when tunnels, transfers or file
@@ -10012,6 +10041,7 @@ impl Workspace {
             ui_scale: self.ui_scale,
             ui_language: self.ui_language.clone(),
             language_note_shown: self.language_note_shown,
+            after_restart: self.after_restart.into(),
         };
         if let Err(e) = crate::app_settings::save(&s) {
             self.banner = Some(tr!("Couldn't save preferences: {e}", e = e));
@@ -16652,6 +16682,9 @@ pub(crate) mod quit_tests {
     pub(crate) static SHUTDOWNS: AtomicUsize = AtomicUsize::new(0);
     /// How many times the workspace quit the app (`quit_app`; GPUI's quit does nothing in tests).
     pub(crate) static QUITS: AtomicUsize = AtomicUsize::new(0);
+
+    /// How many times `shutdown` would have started MyXterm again.
+    pub(crate) static RELAUNCHES: AtomicUsize = AtomicUsize::new(0);
 
     fn shutdowns() -> usize {
         SHUTDOWNS.load(Ordering::SeqCst)

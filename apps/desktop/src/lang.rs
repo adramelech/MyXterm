@@ -70,33 +70,48 @@ pub(crate) fn choices(os: &[String], info: impl Fn(Lang) -> CatalogInfo + Copy) 
 /// the segment control can take `&'static str` labels.
 pub(crate) fn choices_here() -> &'static [Choice] {
     static CHOICES: std::sync::OnceLock<Vec<Choice>> = std::sync::OnceLock::new();
-    CHOICES.get_or_init(|| {
-        choices(
-            &crate::platform::preferred_languages(),
-            myxterm_l10n::catalog,
-        )
+    CHOICES.get_or_init(|| choices(system_languages(), myxterm_l10n::catalog))
+}
+
+/// The OS language list, asked once per run. In tests only what a test names: a developer's own list must not decide
+/// whether a toast is on screen.
+pub(crate) fn system_languages() -> &'static [String] {
+    static OS: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
+    OS.get_or_init(|| {
+        if cfg!(test) {
+            std::env::var("MYXTERM_TEST_OS_LANG").into_iter().collect()
+        } else {
+            crate::platform::preferred_languages()
+        }
     })
 }
 
-/// The one-time note of M13: the OS asks for a language that MyXterm has as an unreviewed draft, and the app runs in
-/// English. Says where to switch and that reviewers are wanted. `None` once shown, or when there is nothing to say.
-pub(crate) fn draft_note(
+/// The language the next start will have with `setting` stored, when it is not the one running now.
+pub(crate) fn pending(setting: &str) -> Option<Lang> {
+    let env = std::env::var("MYXTERM_LANG").ok();
+    let next = myxterm_l10n::choose(
+        env.as_deref(),
+        setting,
+        system_languages(),
+        myxterm_l10n::catalog,
+    );
+    (next != myxterm_l10n::current()).then_some(next)
+}
+
+/// The one-time offer of M13: the OS asks for a language that MyXterm has as an unreviewed draft, and the app runs in
+/// English. `None` once answered, or when there is nothing to offer.
+pub(crate) fn draft_offer(
     os: &[String],
     running: Lang,
     info: impl Fn(Lang) -> CatalogInfo,
-    shown: bool,
-) -> Option<String> {
-    if shown || running != Lang::En {
+    answered: bool,
+) -> Option<Lang> {
+    if answered || running != Lang::En {
         return None;
     }
     let wanted = os.iter().find_map(|t| myxterm_l10n::parse_tag(t))?;
     let i = info(wanted);
-    (wanted != Lang::En && i.offered && !i.approved).then(|| {
-        tr!(
-            "MyXterm has a translation into {language} that no native speaker has reviewed yet. Switch to it in Settings \u{203a} Appearance \u{203a} Language; reviewers are welcome on GitHub.",
-            language = wanted.autonym()
-        )
-    })
+    (wanted != Lang::En && i.offered && !i.approved).then_some(wanted)
 }
 
 /// Two sentences, one after the other ("A. B." in English; no space between them in Chinese).
@@ -246,29 +261,35 @@ mod tests {
         assert_eq!(c[0].label, "System (English)");
     }
 
-    /// M13: the note comes once, only on English with the OS asking for an offered draft.
+    /// M13: the offer comes once, only on English with the OS asking for an offered draft.
     #[test]
-    fn the_draft_note_is_shown_once_for_an_offered_draft() {
+    fn a_draft_is_offered_until_answered() {
         let os = vec!["de-AT".to_string(), "en".to_string()];
-        let n = draft_note(&os, Lang::En, info(&[Lang::De], &[]), false).expect("note");
-        assert!(n.contains("Deutsch") && n.contains("Settings"), "{n}");
+        let offer = |os: &[String], running, drafts, approved, answered| {
+            draft_offer(os, running, info(drafts, approved), answered)
+        };
         assert_eq!(
-            draft_note(&os, Lang::En, info(&[Lang::De], &[]), true),
+            offer(&os, Lang::En, &[Lang::De], &[], false),
+            Some(Lang::De)
+        );
+        assert_eq!(offer(&os, Lang::En, &[Lang::De], &[], true), None);
+        assert_eq!(offer(&os, Lang::En, &[], &[], false), None);
+        assert_eq!(offer(&os, Lang::En, &[Lang::De], &[Lang::De], false), None);
+        assert_eq!(offer(&os, Lang::De, &[Lang::De], &[], false), None);
+        assert_eq!(
+            offer(&["en-US".into()], Lang::En, &[Lang::De], &[], false),
             None
         );
-        assert_eq!(draft_note(&os, Lang::En, info(&[], &[]), false), None);
-        assert_eq!(
-            draft_note(&os, Lang::En, info(&[Lang::De], &[Lang::De]), false),
-            None
-        );
-        assert_eq!(
-            draft_note(&os, Lang::De, info(&[Lang::De], &[]), false),
-            None
-        );
-        assert_eq!(
-            draft_note(&["en-US".into()], Lang::En, info(&[Lang::De], &[]), false),
-            None
-        );
+    }
+
+    /// TAB_LOOK_R1 M8, M12: a stored language that differs from the running one is pending, the running one never is,
+    /// and asking changes nothing about the running language.
+    #[test]
+    fn a_stored_language_waits_for_the_next_start() {
+        assert_eq!(pending("ru"), Some(Lang::Ru));
+        assert_eq!(pending("en"), None);
+        assert_eq!(pending(""), None, "the system's language is English here");
+        assert_eq!(myxterm_l10n::current(), Lang::En);
     }
 
     /// The body of the item that starts with `start` in `src` (to its matching brace).

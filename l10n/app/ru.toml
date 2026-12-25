@@ -696,6 +696,11 @@ src = "no program at that path"
 tgt = "по этому пути нет программы"
 draft = "machine"
 
+[msg.07f555246a17abca]
+src = "This restart also goes back to the previous version of MyXterm."
+tgt = "Этот перезапуск также вернёт предыдущую версию MyXterm."
+draft = "machine"
+
 [msg.08117be0ef0372eb]
 src = "valid until {when}"
 tgt = "действителен до {when}"
@@ -1221,6 +1226,11 @@ draft = "machine"
 [msg.0f352c33250c3caa]
 src = "Paste line {n}"
 tgt = "Строка вставки {n}"
+draft = "machine"
+
+[msg.0f3d6b2d46d53438]
+src = "Changes are saved as you make them."
+tgt = "Изменения сохраняются сразу."
 draft = "machine"
 
 [msg.0f6196d0fc8387cc]
@@ -2682,6 +2692,12 @@ src = "The read-only ~/.ssh/config group in the Sessions sidebar. Off: only your
 tgt = "Группа ~/.ssh/config (только чтение) в боковой панели «Сессии». Выключено: там видны только ваши сохранённые сессии; командная строка и палитра по-прежнему находят эти хосты."
 draft = "machine"
 
+[msg.20b977c1ff25d7c3]
+ctx = "toast action"
+src = "Switch to {language}"
+tgt = "Переключить на {language}"
+draft = "machine"
+
 [msg.20c8c0c224a8cad8]
 src = "couldn't start the download"
 tgt = "не удалось начать скачивание"
@@ -2731,6 +2747,11 @@ draft = "machine"
 [msg.21611639faf2ec22]
 src = "the saved session no longer exists; open the host again from Hosts or the sidebar"
 tgt = "сохранённой сессии больше нет; откройте хост снова из «Хостов» или боковой панели"
+draft = "machine"
+
+[msg.2163dead528d614f]
+src = "saved · applies to new sessions"
+tgt = "сохранено · действует для новых сессий"
 draft = "machine"
 
 [msg.21668926da43ecc0]
@@ -2949,6 +2970,12 @@ draft = "machine"
 [msg.237d3048304376c5]
 src = "Create folder “{path}” here"
 tgt = "Создать папку «{path}» здесь"
+draft = "machine"
+
+[msg.23896434f7ee2943]
+ctx = "restart sheet"
+src = "Later"
+tgt = "Позже"
 draft = "machine"
 
 [msg.23932e2fcde16f4e]
@@ -4077,6 +4104,11 @@ src = "Copy {what}"
 tgt = "Копировать {what}"
 draft = "machine"
 
+[msg.31c3d70b23a43efd]
+src = "↩ or esc: later · tab, then space to restart"
+tgt = "↩ или esc: позже · tab, затем пробел: перезапустить"
+draft = "machine"
+
 [msg.31d15c2525a7bac7]
 ctx = "tab menu"
 src = "Connect"
@@ -4986,11 +5018,6 @@ src = "No RDP client is installed on this computer, so the session opens in a My
 tgt = "На этом компьютере не установлен RDP-клиент, поэтому сессия откроется во вкладке MyXterm."
 draft = "machine"
 
-[msg.3db60447dc113cc9]
-src = "MyXterm has a translation into {language} that no native speaker has reviewed yet. Switch to it in Settings › Appearance › Language; reviewers are welcome on GitHub."
-tgt = "У MyXterm есть перевод на {language}, который пока не проверил ни один носитель языка. Переключитесь на него в Настройки › Оформление › Язык; рецензенты на GitHub приветствуются."
-draft = "machine"
-
 [msg.3db668c263e556b5]
 src = "Copy remote text"
 tgt = "Копировать текст с удалённого компьютера"
@@ -5668,6 +5695,11 @@ src = """"{name}": its tunnel session "{via}" isn't an SSH session."""
 tgt = "«{name}»: его сессия туннеля «{via}» не является сессией SSH."
 draft = "machine"
 
+[msg.45c754b6a89b0999]
+src = "A session cannot survive the restart: it is disconnected."
+tgt = "Сессия не переживёт перезапуск: она будет отключена."
+draft = "machine"
+
 [msg.45dc186d035170a4]
 src = "forwards: {e}"
 tgt = "перенаправления: {e}"
@@ -5883,6 +5915,11 @@ draft = "machine"
 [msg.47fa3d6c84aa4f79]
 src = "MyXterm has no log folder for the audit log."
 tgt = "У MyXterm нет папки журналов для журнала аудита."
+draft = "machine"
+
+[msg.47fce1f461209a2a]
+src = "Files are being transferred: let that finish, or cancel it, before restarting."
+tgt = "Идёт передача файлов: дождитесь её окончания или отмените её перед перезапуском."
 draft = "machine"
 
 [msg.48120db0f5d6358c]
@@ -6377,6 +6414,12 @@ src = "Your Downloads folder"
 tgt = "Ваша папка «Загрузки»"
 draft = "machine"
 
+[msg.4da66be3c2e7f4d7]
+ctx = "toast action"
+src = "Not now"
+tgt = "Не сейчас"
+draft = "machine"
+
 [msg.4dc25114bd760032]
 src = "No password was stored: {e}"
 tgt = "Ни один пароль не сохранён: {e}"
@@ -6435,6 +6478,12 @@ draft = "machine"
 [msg.4eb58dc327e93098]
 src = "Connect… (pick a host)"
 tgt = "Подключиться… (выберите хост)"
+draft = "machine"
+
+[msg.4eb5f335033b0151]
+ctx = "toast action"
+src = "Restart now"
+tgt = "Перезапустить сейчас"
 draft = "machine"
 
 [msg.4eb6ff13918c767c]
@@ -6500,6 +6549,11 @@ src = "changed {when}"
 tgt = "изменён {when}"
 draft = "machine"
 
+[msg.4f8bb768250d4e9b]
+src = "This restart also installs MyXterm {v}."
+tgt = "Этот перезапуск также установит MyXterm {v}."
+draft = "machine"
+
 [msg.4fd317e289c107b0]
 src = "This proxy credential no longer exists. Pick another."
 tgt = "Учётные данные этого прокси больше не существуют. Выберите другие."
@@ -6550,6 +6604,12 @@ draft = "machine"
 ctx = "permissions"
 src = "Others"
 tgt = "Остальные"
+draft = "machine"
+
+[msg.50d25db99c9c50ac]
+ctx = "toast action"
+src = "Later"
+tgt = "Позже"
 draft = "machine"
 
 [msg.50d904a76ff4db87]
@@ -9916,6 +9976,11 @@ src = '''the address can't contain a backslash (\)'''
 tgt = 'адрес не может содержать обратную косую черту (\)'
 draft = "machine"
 
+[msg.79d8d7ceba9728e5]
+src = "Restart MyXterm?"
+tgt = "Перезапустить MyXterm?"
+draft = "machine"
+
 [msg.79ec7b506d5e571b]
 src = "connected to {ip} · host key {key}"
 tgt = "подключено к {ip} · ключ хоста {key}"
@@ -11035,6 +11100,11 @@ src = "Show this file in Finder?"
 tgt = "Показать этот файл в Finder?"
 draft = "machine"
 
+[msg.88fbae0b597ce776]
+src = "MyXterm also speaks this language. The translation is a draft that no native speaker has reviewed yet."
+tgt = "MyXterm есть и на русском языке. Перевод черновой: носитель языка его ещё не проверял."
+draft = "machine"
+
 [msg.8908dfa609a7139d]
 ctx = "version info"
 src = "Copied"
@@ -11067,6 +11137,11 @@ draft = "machine"
 [msg.8991cab514ef1b71]
 src = "Couldn't put the files on the clipboard: {e}. Use “Save remote files…”."
 tgt = "Не удалось поместить файлы в буфер обмена: {e}. Используйте «Сохранить файлы с удалённого компьютера…»."
+draft = "machine"
+
+[msg.899bd4c43b78b8a6]
+src = "This restart also installs MyXterm {v}. Windows Installer does it; start MyXterm again when it is done."
+tgt = "Этот перезапуск также установит MyXterm {v}. Это сделает установщик Windows; когда он закончит, запустите MyXterm снова."
 draft = "machine"
 
 [msg.89a46806bc688d27]
@@ -11240,6 +11315,11 @@ draft = "machine"
 [msg.8c74cf71daa43380]
 src = "Renamed to “{name}”."
 tgt = "Переименовано в «{name}»."
+draft = "machine"
+
+[msg.8c7b871d29eaffdd]
+src = "The language of menus, buttons, dialogs and Settings. System follows the operating system's language when MyXterm has a translation a native speaker reviewed; otherwise English. Host names, commands, terminal output and the plates PROD, STG and ADMIN stay as they are. Applies at the next start. Native speakers who want to review a translation are welcome on GitHub."
+tgt = "Язык меню, кнопок, диалогов и настроек. «Система» следует языку операционной системы, если у MyXterm есть перевод, проверенный носителем языка; иначе английский. Имена хостов, команды, вывод терминала и метки PROD, STG и ADMIN остаются как есть. Действует со следующего запуска. Если вы носитель языка и хотите проверить перевод, ждём вас на GitHub."
 draft = "machine"
 
 [msg.8c842b0119d2f872]
@@ -15869,11 +15949,6 @@ src = "no Windows system folder"
 tgt = "нет системной папки Windows"
 draft = "machine"
 
-[msg.c4eefb65da8c3ba1]
-src = "The language of menus, buttons, dialogs and Settings. System follows the operating system's language when MyXterm has a translation a native speaker reviewed; otherwise English. Host names, commands, terminal output and the plates PROD, STG and ADMIN stay as they are. Applies at the next start."
-tgt = "Язык меню, кнопок, диалогов и настроек. «Система» следует языку операционной системы, если у MyXterm есть перевод, проверенный носителем языка; иначе английский. Имена хостов, команды, вывод терминала и метки PROD, STG и ADMIN остаются как есть. Действует со следующего запуска."
-draft = "machine"
-
 [msg.c4f0768790782cea]
 src = "Clear"
 tgt = "Очистить"
@@ -16141,6 +16216,11 @@ draft = "machine"
 ctx = "placeholder"
 src = "custom"
 tgt = "своя"
+draft = "machine"
+
+[msg.c8775be12748ebc6]
+src = "Saved. Applies the next time MyXterm starts."
+tgt = "Сохранено. Начнёт действовать при следующем запуске MyXterm."
 draft = "machine"
 
 [msg.c881aa1be90286a8]
@@ -16499,6 +16579,11 @@ draft = "machine"
 [msg.cc66db31f046f910]
 src = "Open in"
 tgt = "Открыть в"
+draft = "machine"
+
+[msg.cc827a4f560f66b7]
+src = "A session cannot survive the restart: it is disconnected. Its tab comes back not connected and waits for Connect; nothing connects by itself."
+tgt = "Сессия не переживёт перезапуск: она будет отключена. Её вкладка вернётся без подключения и будет ждать кнопки «Подключиться»; само ничего не подключается."
 draft = "machine"
 
 [msg.cc84ffd8b7a3830d]
@@ -17300,6 +17385,11 @@ draft = "machine"
 [msg.d631e42ff0f1f09b]
 src = "the host asks something only you can answer."
 tgt = "хост спрашивает то, на что можете ответить только вы."
+draft = "machine"
+
+[msg.d632f6c0665f2904]
+src = "Settings  {keys}"
+tgt = "Настройки  {keys}"
 draft = "machine"
 
 [msg.d6589155340f22ae]

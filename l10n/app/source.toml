@@ -674,6 +674,11 @@ kind = "plain"
 src = "no program at that path"
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.07f555246a17abca]
+kind = "safety"
+src = "This restart also goes back to the previous version of MyXterm."
+files = ["apps/desktop/src/settings_restart.rs"]
+
 [msg.08117be0ef0372eb]
 kind = "plain"
 src = "valid until {when}"
@@ -1187,6 +1192,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Paste line {n}"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.0f3d6b2d46d53438]
+kind = "plain"
+src = "Changes are saved as you make them."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.0f6196d0fc8387cc]
 kind = "plain"
@@ -2628,6 +2638,13 @@ kind = "plain"
 src = "The read-only ~/.ssh/config group in the Sessions sidebar. Off: only your saved sessions are listed there; the command box and the palette still find those hosts."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.20b977c1ff25d7c3]
+kind = "plain"
+ctx = "toast action"
+note = "{language} is the language's own name, in the nominative (Deutsch, Русский, Українська)."
+src = "Switch to {language}"
+files = ["apps/desktop/src/toasts.rs"]
+
 [msg.20c8c0c224a8cad8]
 kind = "plain"
 src = "couldn't start the download"
@@ -2676,6 +2693,11 @@ files = ["apps/desktop/src/connect.rs", "apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 src = "the saved session no longer exists; open the host again from Hosts or the sidebar"
 files = ["apps/desktop/src/reconnect.rs"]
+
+[msg.2163dead528d614f]
+kind = "plain"
+src = "saved · applies to new sessions"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.21668926da43ecc0]
 kind = "safety"
@@ -2891,6 +2913,12 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "plain"
 src = "Create folder “{path}” here"
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.23896434f7ee2943]
+kind = "button"
+ctx = "restart sheet"
+src = "Later"
+files = ["apps/desktop/src/update_view.rs"]
 
 [msg.23932e2fcde16f4e]
 kind = "plain"
@@ -3987,6 +4015,11 @@ kind = "safety"
 src = "Copy {what}"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.31c3d70b23a43efd]
+kind = "plain"
+src = "↩ or esc: later · tab, then space to restart"
+files = ["apps/desktop/src/update_view.rs"]
+
 [msg.31d15c2525a7bac7]
 kind = "plain"
 ctx = "tab menu"
@@ -4883,11 +4916,6 @@ kind = "plain"
 src = "No RDP client is installed on this computer, so the session opens in a MyXterm tab."
 files = ["apps/desktop/src/workspace.rs"]
 
-[msg.3db60447dc113cc9]
-kind = "plain"
-src = "MyXterm has a translation into {language} that no native speaker has reviewed yet. Switch to it in Settings › Appearance › Language; reviewers are welcome on GitHub."
-files = ["apps/desktop/src/lang.rs"]
-
 [msg.3db668c263e556b5]
 kind = "plain"
 src = "Copy remote text"
@@ -5324,6 +5352,11 @@ ctx = "certificate"
 src = "Names"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.424d2087bc6b7654]
+kind = "plain"
+src = "Terminal colours…"
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
+
 [msg.4267112d3f32b0b3]
 kind = "safety"
 src = "C: copy address   ·   O: open with the system handler   ·   Esc: close"
@@ -5545,6 +5578,11 @@ kind = "plain"
 src = """"{name}": its tunnel session "{via}" isn't an SSH session."""
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.45c754b6a89b0999]
+kind = "safety"
+src = "A session cannot survive the restart: it is disconnected."
+files = ["apps/desktop/src/update_view.rs"]
+
 [msg.45dc186d035170a4]
 kind = "plain"
 src = "forwards: {e}"
@@ -5759,6 +5797,11 @@ files = ["apps/desktop/src/about.rs"]
 kind = "plain"
 src = "MyXterm has no log folder for the audit log."
 files = ["apps/desktop/src/agents_ws.rs"]
+
+[msg.47fce1f461209a2a]
+kind = "safety"
+src = "Files are being transferred: let that finish, or cancel it, before restarting."
+files = ["apps/desktop/src/update_view.rs"]
 
 [msg.48120db0f5d6358c]
 kind = "plain"
@@ -6250,6 +6293,12 @@ kind = "plain"
 src = "Your Downloads folder"
 files = ["apps/desktop/src/edit_guard.rs"]
 
+[msg.4da66be3c2e7f4d7]
+kind = "plain"
+ctx = "toast action"
+src = "Not now"
+files = ["apps/desktop/src/toasts.rs"]
+
 [msg.4dc25114bd760032]
 kind = "plain"
 src = "No password was stored: {e}"
@@ -6309,6 +6358,12 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "Connect… (pick a host)"
 files = ["apps/desktop/src/tab_menu_view.rs"]
+
+[msg.4eb5f335033b0151]
+kind = "plain"
+ctx = "toast action"
+src = "Restart now"
+files = ["apps/desktop/src/settings_restart.rs", "apps/desktop/src/toasts.rs"]
 
 [msg.4eb6ff13918c767c]
 kind = "plain"
@@ -6373,6 +6428,11 @@ kind = "plain"
 src = "changed {when}"
 files = ["apps/desktop/src/preview_view.rs"]
 
+[msg.4f8bb768250d4e9b]
+kind = "safety"
+src = "This restart also installs MyXterm {v}."
+files = ["apps/desktop/src/settings_restart.rs"]
+
 [msg.4fd317e289c107b0]
 kind = "plain"
 src = "This proxy credential no longer exists. Pick another."
@@ -6422,6 +6482,12 @@ kind = "plain"
 ctx = "permissions"
 src = "Others"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.50d25db99c9c50ac]
+kind = "plain"
+ctx = "toast action"
+src = "Later"
+files = ["apps/desktop/src/toasts.rs"]
 
 [msg.50d904a76ff4db87]
 kind = "plain"
@@ -8432,7 +8498,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.6a65fcd0f0408370]
 kind = "plain"
 src = "Settings"
-files = ["apps/desktop/src/settings_page.rs"]
+files = ["apps/desktop/src/command_bar.rs", "apps/desktop/src/settings_page.rs"]
 
 [msg.6a682b76d4b9ff36]
 kind = "plain"
@@ -9714,6 +9780,11 @@ kind = "plain"
 src = '''the address can't contain a backslash (\)'''
 files = ["apps/desktop/src/web_session.rs"]
 
+[msg.79d8d7ceba9728e5]
+kind = "safety"
+src = "Restart MyXterm?"
+files = ["apps/desktop/src/update_view.rs"]
+
 [msg.79ec7b506d5e571b]
 kind = "plain"
 src = "connected to {ip} · host key {key}"
@@ -10817,6 +10888,12 @@ kind = "safety"
 src = "Show this file in Finder?"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.88fbae0b597ce776]
+kind = "plain"
+note = 'Shown in the language it offers, on a computer that uses this language. "This language" is the language of your translation.'
+src = "MyXterm also speaks this language. The translation is a draft that no native speaker has reviewed yet."
+files = ["apps/desktop/src/settings_restart.rs"]
+
 [msg.8908dfa609a7139d]
 kind = "button"
 ctx = "version info"
@@ -10848,6 +10925,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "Couldn't put the files on the clipboard: {e}. Use “Save remote files…”."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.899bd4c43b78b8a6]
+kind = "safety"
+src = "This restart also installs MyXterm {v}. Windows Installer does it; start MyXterm again when it is done."
+files = ["apps/desktop/src/settings_restart.rs"]
 
 [msg.89a46806bc688d27]
 kind = "plain"
@@ -11021,6 +11103,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "Renamed to “{name}”."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.8c7b871d29eaffdd]
+kind = "plain"
+src = "The language of menus, buttons, dialogs and Settings. System follows the operating system's language when MyXterm has a translation a native speaker reviewed; otherwise English. Host names, commands, terminal output and the plates PROD, STG and ADMIN stay as they are. Applies at the next start. Native speakers who want to review a translation are welcome on GitHub."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.8c842b0119d2f872]
 kind = "button"
@@ -15558,11 +15645,6 @@ kind = "plain"
 src = "no Windows system folder"
 files = ["apps/desktop/src/rdp_files.rs"]
 
-[msg.c4eefb65da8c3ba1]
-kind = "plain"
-src = "The language of menus, buttons, dialogs and Settings. System follows the operating system's language when MyXterm has a translation a native speaker reviewed; otherwise English. Host names, commands, terminal output and the plates PROD, STG and ADMIN stay as they are. Applies at the next start."
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.c4f0768790782cea]
 kind = "plain"
 src = "Clear"
@@ -15831,6 +15913,11 @@ kind = "plain"
 ctx = "placeholder"
 src = "custom"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.c8775be12748ebc6]
+kind = "plain"
+src = "Saved. Applies the next time MyXterm starts."
+files = ["apps/desktop/src/settings_restart.rs"]
 
 [msg.c881aa1be90286a8]
 kind = "plain"
@@ -16183,6 +16270,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Open in"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.cc827a4f560f66b7]
+kind = "safety"
+src = "A session cannot survive the restart: it is disconnected. Its tab comes back not connected and waits for Connect; nothing connects by itself."
+files = ["apps/desktop/src/update_view.rs"]
 
 [msg.cc84ffd8b7a3830d]
 kind = "plain"
@@ -16968,6 +17060,11 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "plain"
 src = "the host asks something only you can answer."
 files = ["apps/desktop/src/agents_file.rs"]
+
+[msg.d632f6c0665f2904]
+kind = "plain"
+src = "Settings  {keys}"
+files = ["apps/desktop/src/command_bar.rs"]
 
 [msg.d6589155340f22ae]
 kind = "plain"

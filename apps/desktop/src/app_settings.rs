@@ -474,9 +474,13 @@ pub struct Settings {
     /// Applied at the next start. Read before the first window ([`saved_ui_language`]); not written while empty.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub ui_language: String,
-    /// The one-time note that a draft translation of the system language exists (APP-111, review M13).
+    /// The one-time offer of a draft translation of the system language was answered (APP-111, review M13).
     #[serde(default, skip_serializing_if = "is_default")]
     pub language_note_shown: bool,
+    /// "Restart now" for a setting: how the next start begins (settings_restart.rs). Written at that quit, empty again
+    /// once that start has read it.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub after_restart: String,
 }
 
 fn default_ui_scale() -> u16 {
@@ -761,6 +765,7 @@ impl Default for Settings {
             ui_scale: default_ui_scale(),
             ui_language: String::new(),
             language_note_shown: false,
+            after_restart: String::new(),
         }
     }
 }

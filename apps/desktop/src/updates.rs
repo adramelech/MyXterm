@@ -234,7 +234,8 @@ pub fn relaunch() -> std::io::Result<()> {
             c.arg("-n").arg(bundle);
             c
         }
-        None => std::process::Command::new(exe),
+        // An AppImage's executable lives in a mount that ends with this process: start the image itself.
+        None => std::process::Command::new(own_appimage(&exe).unwrap_or(exe)),
     };
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
@@ -356,10 +357,40 @@ pub fn sheet_key(key: &str, focus: SheetButton, restart_enabled: bool) -> SheetA
     } else {
         &[B::InstallOnQuit, B::Cancel]
     };
+    key_in(
+        order,
+        SheetAction::InstallOnQuit,
+        key,
+        focus,
+        restart_enabled,
+    )
+}
+
+/// The same sheet for a setting that applies at the next start (review TAB_LOOK_R1 M7): "Later" ([`SheetButton::Cancel`])
+/// and "Restart now". **Enter and Esc both mean Later**; the restart button is reached with Tab and pressed with Space
+/// (or a click).
+pub fn settings_sheet_key(key: &str, focus: SheetButton, restart_enabled: bool) -> SheetAction {
+    use SheetButton as B;
+    let order: &[B] = if restart_enabled {
+        &[B::Cancel, B::RestartNow]
+    } else {
+        &[B::Cancel]
+    };
+    key_in(order, SheetAction::Cancel, key, focus, restart_enabled)
+}
+
+fn key_in(
+    order: &[SheetButton],
+    enter: SheetAction,
+    key: &str,
+    focus: SheetButton,
+    restart_enabled: bool,
+) -> SheetAction {
+    use SheetButton as B;
     let pos = order.iter().position(|b| *b == focus).unwrap_or(0);
     match key {
         "escape" => SheetAction::Cancel,
-        "enter" => SheetAction::InstallOnQuit,
+        "enter" => enter,
         "space" => match focus {
             B::InstallOnQuit => SheetAction::InstallOnQuit,
             B::RestartNow if restart_enabled => SheetAction::RestartNow,
@@ -1034,6 +1065,16 @@ impl Updater {
         true
     }
 
+    /// The version the next quit installs, and whether Windows Installer does it (then nothing starts MyXterm again).
+    pub fn waiting(&self) -> Option<(&str, bool)> {
+        let Phase::Ready { version } = &self.phase else {
+            return None;
+        };
+        let p = self.prepared.as_ref()?;
+        (!self.elevated && target::replaces_itself(&self.kind))
+            .then_some((version, matches!(p, Prepared::Msi { .. })))
+    }
+
     /// The staging folder for `version`.
     pub fn staging(&self, version: &str) -> Option<PathBuf> {
         self.layout.as_ref().map(|l| l.staging(version))
@@ -1041,11 +1082,16 @@ impl Updater {
 
     /// Runs at quit: installs a staged update (or a revert), then relaunches if asked. Never elevates, and does
     /// nothing while MyXterm runs elevated ([`Updater::deferred_while_elevated`]).
-    pub fn apply_at_quit(&mut self) {
+    ///
+    /// True: the new start is taken care of (a copy was started, or a helper or Windows Installer has the files now),
+    /// so the caller must not start one beside it.
+    pub fn apply_at_quit(&mut self) -> bool {
         clean_exit();
-        let Some(l) = self.layout.clone() else { return };
+        let Some(l) = self.layout.clone() else {
+            return false;
+        };
         if self.deferred_while_elevated(&l) {
-            return;
+            return false;
         }
         let data = myxterm_sessions::data_dir().unwrap_or_default();
         let now = now_secs();
@@ -1062,14 +1108,13 @@ impl Updater {
                             reason: format!("the revert helper didn't start: {e}"),
                         },
                     );
+                    return false;
                 }
-                return;
+                return true;
             }
             if let Some(rec) = boot::read_installed(&l) {
                 match boot::go_back(&l, &data, &rec, boot::Back::Revert, now) {
-                    Ok(()) if self.restart_after => {
-                        let _ = relaunch();
-                    }
+                    Ok(()) if self.restart_after => return relaunch().is_ok(),
                     Ok(()) => {}
                     Err(e) => boot::set_notice(
                         &l,
@@ -1080,17 +1125,17 @@ impl Updater {
                     ),
                 }
             }
-            return;
+            return false;
         }
         let Some(prepared) = self.prepared.take() else {
-            return;
+            return false;
         };
         // Asked again here, whatever was staged: a package manager's copy never replaces its own files.
         if !target::replaces_itself(&self.kind) {
-            return;
+            return false;
         }
         let Phase::Ready { version: to } = self.phase.clone() else {
-            return;
+            return false;
         };
         match prepared {
             Prepared::Swap { pairs } => {
@@ -1108,17 +1153,16 @@ impl Updater {
                                 reason: format!("the update helper didn't start: {e}"),
                             },
                         );
+                        return false;
                     }
-                    return;
+                    return true;
                 }
                 let Ok(plan) = boot::prepare(&to, &pairs) else {
-                    return;
+                    return false;
                 };
-                if boot::apply(&l, &data, about::version(), &to, plan, now, &mut |_| false).is_ok()
+                boot::apply(&l, &data, about::version(), &to, plan, now, &mut |_| false).is_ok()
                     && self.restart_after
-                {
-                    let _ = relaunch();
-                }
+                    && relaunch().is_ok()
             }
             Prepared::Msi { file, target } => {
                 // A checked helper copy re-verifies the MSI through a write-locked handle after this process has
@@ -1132,9 +1176,11 @@ impl Updater {
                             reason: format!("the installer helper didn't start: {e}"),
                         },
                     );
+                    return false;
                 }
                 #[cfg(not(windows))]
                 let _ = (file, target);
+                true
             }
         }
     }
@@ -2097,6 +2143,43 @@ mod tests {
         assert_eq!(
             sheet_key("enter", SheetButton::RestartNow, true),
             SheetAction::InstallOnQuit
+        );
+    }
+
+    /// TAB_LOOK_R1 M7: on the sheet of a changed setting Enter and Esc are both "Later", from every focus and however
+    /// often; only Tab and then Space restarts, and unsaved work takes that away.
+    #[test]
+    fn enter_and_escape_on_the_settings_restart_sheet_mean_later() {
+        for start in [SheetButton::Cancel, SheetButton::RestartNow] {
+            for key in ["enter", "escape"] {
+                for enabled in [true, false] {
+                    assert_eq!(
+                        settings_sheet_key(key, start, enabled),
+                        SheetAction::Cancel,
+                        "{key} from {start:?}"
+                    );
+                }
+            }
+        }
+        assert_eq!(
+            settings_sheet_key("tab", SheetButton::Cancel, true),
+            SheetAction::Focus(SheetButton::RestartNow)
+        );
+        assert_eq!(
+            settings_sheet_key("space", SheetButton::RestartNow, true),
+            SheetAction::RestartNow
+        );
+        assert_eq!(
+            settings_sheet_key("space", SheetButton::Cancel, true),
+            SheetAction::Cancel
+        );
+        assert_eq!(
+            settings_sheet_key("tab", SheetButton::Cancel, false),
+            SheetAction::Focus(SheetButton::Cancel)
+        );
+        assert_eq!(
+            settings_sheet_key("space", SheetButton::RestartNow, false),
+            SheetAction::Nothing
         );
     }
 

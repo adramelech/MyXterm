@@ -683,6 +683,11 @@ src = "no program at that path"
 tgt = "该路径下没有程序"
 draft = "machine"
 
+[msg.07f555246a17abca]
+src = "This restart also goes back to the previous version of MyXterm."
+tgt = "这次重启还会退回到 MyXterm 的上一个版本。"
+draft = "machine"
+
 [msg.08117be0ef0372eb]
 src = "valid until {when}"
 tgt = "有效期至 {when}"
@@ -1195,6 +1200,11 @@ draft = "machine"
 [msg.0f352c33250c3caa]
 src = "Paste line {n}"
 tgt = "粘贴第 {n} 行"
+draft = "machine"
+
+[msg.0f3d6b2d46d53438]
+src = "Changes are saved as you make them."
+tgt = "更改会立即保存。"
 draft = "machine"
 
 [msg.0f6196d0fc8387cc]
@@ -2637,6 +2647,12 @@ src = "The read-only ~/.ssh/config group in the Sessions sidebar. Off: only your
 tgt = "“会话”侧栏中只读的 ~/.ssh/config 分组。关闭时：那里只列出您保存的会话；命令框和命令面板仍能找到这些主机。"
 draft = "machine"
 
+[msg.20b977c1ff25d7c3]
+ctx = "toast action"
+src = "Switch to {language}"
+tgt = "切换到 {language}"
+draft = "machine"
+
 [msg.20c8c0c224a8cad8]
 src = "couldn't start the download"
 tgt = "无法开始下载"
@@ -2684,6 +2700,11 @@ draft = "machine"
 [msg.21611639faf2ec22]
 src = "the saved session no longer exists; open the host again from Hosts or the sidebar"
 tgt = "已保存的会话已不存在；请从“主机”或侧边栏重新打开该主机"
+draft = "machine"
+
+[msg.2163dead528d614f]
+src = "saved · applies to new sessions"
+tgt = "已保存 · 对新会话生效"
 draft = "machine"
 
 [msg.21668926da43ecc0]
@@ -2898,6 +2919,12 @@ draft = "machine"
 [msg.237d3048304376c5]
 src = "Create folder “{path}” here"
 tgt = "在此处创建文件夹“{path}”"
+draft = "machine"
+
+[msg.23896434f7ee2943]
+ctx = "restart sheet"
+src = "Later"
+tgt = "稍后"
 draft = "machine"
 
 [msg.23932e2fcde16f4e]
@@ -3995,6 +4022,11 @@ src = "Copy {what}"
 tgt = "复制 {what}"
 draft = "machine"
 
+[msg.31c3d70b23a43efd]
+src = "↩ or esc: later · tab, then space to restart"
+tgt = "↩ 或 esc：稍后 · tab 后按空格：重启"
+draft = "machine"
+
 [msg.31d15c2525a7bac7]
 ctx = "tab menu"
 src = "Connect"
@@ -4890,11 +4922,6 @@ src = "No RDP client is installed on this computer, so the session opens in a My
 tgt = "此计算机上没有安装 RDP 客户端，因此会话将在 MyXterm 标签页中打开。"
 draft = "machine"
 
-[msg.3db60447dc113cc9]
-src = "MyXterm has a translation into {language} that no native speaker has reviewed yet. Switch to it in Settings › Appearance › Language; reviewers are welcome on GitHub."
-tgt = "MyXterm 提供 {language} 翻译，但尚未经母语者审校。可在 设置 › 外观 › 语言 中切换；欢迎在 GitHub 上参与审校。"
-draft = "machine"
-
 [msg.3db668c263e556b5]
 src = "Copy remote text"
 tgt = "复制远程文本"
@@ -5552,6 +5579,11 @@ src = """"{name}": its tunnel session "{via}" isn't an SSH session."""
 tgt = "“{name}”：其隧道会话“{via}”不是 SSH 会话。"
 draft = "machine"
 
+[msg.45c754b6a89b0999]
+src = "A session cannot survive the restart: it is disconnected."
+tgt = "会话无法在重启后保留：它会断开。"
+draft = "machine"
+
 [msg.45dc186d035170a4]
 src = "forwards: {e}"
 tgt = "转发：{e}"
@@ -5765,6 +5797,11 @@ draft = "machine"
 [msg.47fa3d6c84aa4f79]
 src = "MyXterm has no log folder for the audit log."
 tgt = "MyXterm 没有用于审计日志的日志文件夹。"
+draft = "machine"
+
+[msg.47fce1f461209a2a]
+src = "Files are being transferred: let that finish, or cancel it, before restarting."
+tgt = "正在传输文件：请等待传输完成或将其取消，然后再重启。"
 draft = "machine"
 
 [msg.48120db0f5d6358c]
@@ -6257,6 +6294,12 @@ src = "Your Downloads folder"
 tgt = "您的“下载”文件夹"
 draft = "machine"
 
+[msg.4da66be3c2e7f4d7]
+ctx = "toast action"
+src = "Not now"
+tgt = "暂不"
+draft = "machine"
+
 [msg.4dc25114bd760032]
 src = "No password was stored: {e}"
 tgt = "未保存任何密码：{e}"
@@ -6315,6 +6358,12 @@ draft = "machine"
 [msg.4eb58dc327e93098]
 src = "Connect… (pick a host)"
 tgt = "连接…（选择主机）"
+draft = "machine"
+
+[msg.4eb5f335033b0151]
+ctx = "toast action"
+src = "Restart now"
+tgt = "立即重启"
 draft = "machine"
 
 [msg.4eb6ff13918c767c]
@@ -6380,6 +6429,11 @@ src = "changed {when}"
 tgt = "修改于 {when}"
 draft = "machine"
 
+[msg.4f8bb768250d4e9b]
+src = "This restart also installs MyXterm {v}."
+tgt = "这次重启还会安装 MyXterm {v}。"
+draft = "machine"
+
 [msg.4fd317e289c107b0]
 src = "This proxy credential no longer exists. Pick another."
 tgt = "此代理凭据已不存在。请另选一个。"
@@ -6428,6 +6482,12 @@ draft = "machine"
 ctx = "permissions"
 src = "Others"
 tgt = "其他"
+draft = "machine"
+
+[msg.50d25db99c9c50ac]
+ctx = "toast action"
+src = "Later"
+tgt = "稍后"
 draft = "machine"
 
 [msg.50d904a76ff4db87]
@@ -9718,6 +9778,11 @@ src = '''the address can't contain a backslash (\)'''
 tgt = '地址不能包含反斜杠（\）'
 draft = "machine"
 
+[msg.79d8d7ceba9728e5]
+src = "Restart MyXterm?"
+tgt = "重启 MyXterm？"
+draft = "machine"
+
 [msg.79ec7b506d5e571b]
 src = "connected to {ip} · host key {key}"
 tgt = "已连接到 {ip} · 主机密钥 {key}"
@@ -10819,6 +10884,11 @@ src = "Show this file in Finder?"
 tgt = "在 Finder 中显示此文件？"
 draft = "machine"
 
+[msg.88fbae0b597ce776]
+src = "MyXterm also speaks this language. The translation is a draft that no native speaker has reviewed yet."
+tgt = "MyXterm 也提供简体中文。该翻译是草稿，尚未经母语者审校。"
+draft = "machine"
+
 [msg.8908dfa609a7139d]
 ctx = "version info"
 src = "Copied"
@@ -10849,6 +10919,11 @@ draft = "machine"
 [msg.8991cab514ef1b71]
 src = "Couldn't put the files on the clipboard: {e}. Use “Save remote files…”."
 tgt = "无法将文件放入剪贴板：{e}。请使用“保存远程文件…”。"
+draft = "machine"
+
+[msg.899bd4c43b78b8a6]
+src = "This restart also installs MyXterm {v}. Windows Installer does it; start MyXterm again when it is done."
+tgt = "这次重启还会安装 MyXterm {v}。安装由 Windows Installer 完成；完成后请重新启动 MyXterm。"
 draft = "machine"
 
 [msg.89a46806bc688d27]
@@ -11022,6 +11097,11 @@ draft = "machine"
 [msg.8c74cf71daa43380]
 src = "Renamed to “{name}”."
 tgt = "已重命名为“{name}”。"
+draft = "machine"
+
+[msg.8c7b871d29eaffdd]
+src = "The language of menus, buttons, dialogs and Settings. System follows the operating system's language when MyXterm has a translation a native speaker reviewed; otherwise English. Host names, commands, terminal output and the plates PROD, STG and ADMIN stay as they are. Applies at the next start. Native speakers who want to review a translation are welcome on GitHub."
+tgt = "菜单、按钮、对话框和设置所用的语言。“跟随系统”在 MyXterm 有经母语者审校的翻译时跟随操作系统语言，否则使用英语。主机名、命令、终端输出以及 PROD、STG 和 ADMIN 标识保持原样。下次启动时生效。欢迎母语者在 GitHub 上审校翻译。"
 draft = "machine"
 
 [msg.8c842b0119d2f872]
@@ -15559,11 +15639,6 @@ src = "no Windows system folder"
 tgt = "没有 Windows 系统文件夹"
 draft = "machine"
 
-[msg.c4eefb65da8c3ba1]
-src = "The language of menus, buttons, dialogs and Settings. System follows the operating system's language when MyXterm has a translation a native speaker reviewed; otherwise English. Host names, commands, terminal output and the plates PROD, STG and ADMIN stay as they are. Applies at the next start."
-tgt = "菜单、按钮、对话框和设置所用的语言。“跟随系统”在 MyXterm 有经母语者审校的翻译时跟随操作系统语言，否则使用英语。主机名、命令、终端输出以及 PROD、STG 和 ADMIN 标识保持原样。下次启动时生效。"
-draft = "machine"
-
 [msg.c4f0768790782cea]
 src = "Clear"
 tgt = "清除"
@@ -15831,6 +15906,11 @@ draft = "machine"
 ctx = "placeholder"
 src = "custom"
 tgt = "自定义"
+draft = "machine"
+
+[msg.c8775be12748ebc6]
+src = "Saved. Applies the next time MyXterm starts."
+tgt = "已保存。下次启动 MyXterm 时生效。"
 draft = "machine"
 
 [msg.c881aa1be90286a8]
@@ -16183,6 +16263,11 @@ draft = "machine"
 [msg.cc66db31f046f910]
 src = "Open in"
 tgt = "打开方式"
+draft = "machine"
+
+[msg.cc827a4f560f66b7]
+src = "A session cannot survive the restart: it is disconnected. Its tab comes back not connected and waits for Connect; nothing connects by itself."
+tgt = "会话无法在重启后保留：它会断开。它的标签页会以未连接状态恢复，并等待您点击“连接”；不会自动连接任何会话。"
 draft = "machine"
 
 [msg.cc84ffd8b7a3830d]
@@ -16968,6 +17053,11 @@ draft = "machine"
 [msg.d631e42ff0f1f09b]
 src = "the host asks something only you can answer."
 tgt = "主机提出了只有您才能回答的问题。"
+draft = "machine"
+
+[msg.d632f6c0665f2904]
+src = "Settings  {keys}"
+tgt = "设置  {keys}"
 draft = "machine"
 
 [msg.d6589155340f22ae]

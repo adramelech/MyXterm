@@ -352,18 +352,23 @@ pub(crate) fn disconnect_sheet(tab: &str, live: &[LivePane], sharing: &Sharing) 
     s
 }
 
+/// "2 runs on hosts in progress are cancelled."
+pub(crate) fn runs_cancelled(runs: usize) -> String {
+    trn!(
+        safety,
+        n = runs,
+        one = "{n} run on hosts in progress is cancelled.",
+        other = "{n} runs on hosts in progress are cancelled."
+    )
+}
+
 /// [`sheet`] for a close that also cancels `runs` running "Run on hosts" jobs (TAB_MENU_R1 S2: a bulk close must
 /// say so, even when the run is the only live thing in it).
 pub(crate) fn sheet_with_runs(scope: &Scope, live: &[LivePane], runs: usize) -> Sheet {
     if runs == 0 {
         return sheet(scope, live);
     }
-    let cancelled = trn!(
-        safety,
-        n = runs,
-        one = "{n} run on hosts in progress is cancelled.",
-        other = "{n} runs on hosts in progress are cancelled."
-    );
+    let cancelled = runs_cancelled(runs);
     if live.is_empty() {
         return Sheet {
             title: title_of(Verb::Close, scope),

@@ -191,7 +191,7 @@ pub(crate) const SETTINGS: [SettingDef; 67] = [
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Language").into()),
         help: Msg(|| {
-            tr!("The language of menus, buttons, dialogs and Settings. System follows the operating system's language when MyXterm has a translation a native speaker reviewed; otherwise English. Host names, commands, terminal output and the plates PROD, STG and ADMIN stay as they are. Applies at the next start.").into()
+            tr!("The language of menus, buttons, dialogs and Settings. System follows the operating system's language when MyXterm has a translation a native speaker reviewed; otherwise English. Host names, commands, terminal output and the plates PROD, STG and ADMIN stay as they are. Applies at the next start. Native speakers who want to review a translation are welcome on GitHub.").into()
         }),
         synonyms: Syns(|| {
             tr!(
@@ -1451,7 +1451,7 @@ impl Workspace {
         match id {
             "theme" => return self.set_theme_choice(d.theme, window, cx),
             "ui_scale" => return self.set_ui_scale(d.ui_scale, cx),
-            "ui_language" => self.ui_language = d.ui_language,
+            "ui_language" => return self.choose_language(&d.ui_language, cx),
             "command_bar_pinned" => self.bar_pinned = d.command_bar_pinned,
             "command_bar_labels" => self.bar_labels = d.command_bar_labels,
             "files_auto_open" => self.files_auto = d.files_auto_open,
@@ -1622,10 +1622,27 @@ impl Workspace {
                     .gap_1()
                     .child(
                         div()
-                            .text_size(px(20.0))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_color(c(color::TEXT))
-                            .child(tr!("Settings")),
+                            .flex()
+                            .flex_wrap()
+                            .items_baseline()
+                            .gap_x_3()
+                            .child(
+                                div()
+                                    .text_size(px(20.0))
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .text_color(c(color::TEXT))
+                                    .child(tr!("Settings")),
+                            )
+                            // People who look for OK or Apply (user remark 2026-12-25).
+                            .child(
+                                div()
+                                    .id("settings-saved-caption")
+                                    .debug_selector(|| "settings-saved-caption".into())
+                                    .role(gpui::Role::Label)
+                                    .aria_label(tr!("Changes are saved as you make them."))
+                                    .text_color(c(color::TEXT_SECONDARY))
+                                    .child(tr!("Changes are saved as you make them.")),
+                            ),
                     )
                     .child(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(
                         "Saved on this computer in settings.toml. No account, nothing synced."
@@ -1808,15 +1825,15 @@ impl Workspace {
                     .iter()
                     .position(|c| c.code == self.ui_language)
                     .unwrap_or(0);
-                self.segments(
+                self.segments_live(
                     "set-ui-language",
                     &labels,
                     choice,
                     locked.is_none(),
                     cx,
-                    |ws, i| {
+                    |ws, i, _, cx| {
                         if let Some(c) = crate::lang::choices_here().get(i) {
-                            ws.ui_language = c.code.to_string();
+                            ws.choose_language(c.code, cx);
                         }
                     },
                 )
@@ -2730,7 +2747,10 @@ impl Workspace {
         };
         let marker = match def.needs {
             Needs::Now => None,
+            Needs::Reconnect if changed => Some(tr!("saved \u{b7} applies to new sessions")),
             Needs::Reconnect => Some(tr!("applies to new sessions")),
+            // The row says it in a whole sentence below.
+            Needs::Restart if self.waits_for_restart(id) => None,
             Needs::Restart => Some(tr!("needs a restart")),
         };
         let help = match id {
@@ -2858,6 +2878,7 @@ impl Workspace {
                     .max_w_full()
                     .child(control),
             )
+            .children(self.restart_note(id, locked.is_some(), cx))
     }
 
     fn theme_segments(&self, enabled: bool, cx: &mut Context<Self>) -> impl IntoElement {

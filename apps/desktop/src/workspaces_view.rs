@@ -2399,11 +2399,24 @@ impl Workspace {
     }
 
     pub(super) fn restore_last_session(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.restore_last_with(self.connect_restored, window, cx);
+    }
+
+    /// After "Restart now" for a setting: the tabs come back whatever "Restore last session" says, and none of them
+    /// connects whatever "connect restored tabs" says. Without that setting their file goes again (R1 S2).
+    pub(super) fn restore_cold(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.restore_last_with(false, window, cx);
+        if !self.restore_last {
+            self.set_restore_last(false);
+        }
+    }
+
+    fn restore_last_with(&mut self, connect: bool, window: &mut Window, cx: &mut Context<Self>) {
         let Some(path) = self.last_path() else { return };
         match wsf::load_last(&path) {
             Ok(Some(w)) => {
                 self.wsp.last_written = Some(wsf::last_text(&w));
-                self.add_cold_tabs(&w, true, self.connect_restored, window, cx);
+                self.add_cold_tabs(&w, true, connect, window, cx);
             }
             Ok(None) => {}
             Err(e) => {
@@ -2431,7 +2444,8 @@ impl Workspace {
 
     /// Writes the last session now (skipped when the text is unchanged; an empty window removes the file).
     pub(super) fn write_last_session_now(&mut self, cx: &mut Context<Self>) {
-        if !self.restore_last || self.wsp.apart {
+        // "Restart now" for a setting brings the tabs back also without the setting.
+        if (!self.restore_last && self.after_restart.is_empty()) || self.wsp.apart {
             return;
         }
         let Some(path) = self.last_path() else { return };
