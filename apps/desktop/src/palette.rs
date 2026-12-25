@@ -177,7 +177,7 @@ pub fn commands() -> Vec<Cmd> {
             "",
             ImportSecureCrt
         ),
-        c!(
+        p!(
             "a-imp-xsh",
             SESSION,
             "import",
@@ -185,7 +185,7 @@ pub fn commands() -> Vec<Cmd> {
             "",
             ImportXshell
         ),
-        c!(
+        p!(
             "a-imp-windterm",
             SESSION,
             "import",
