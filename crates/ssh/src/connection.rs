@@ -6,8 +6,9 @@ use crate::error::{Error, Result};
 use crate::forward::{
     self, DynamicForward, ForwardHandle, LocalForward, RemoteForward, RemoteForwardHandle,
 };
+use crate::timeline::{Reason, Recorder, StepKind};
 use crate::x11::{self, InboundGate, X11Forwarding, X11Mode, X11Outcome};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tokio::runtime::Handle as Runtime;
 use tokio::sync::watch;
@@ -42,11 +43,30 @@ const DISCONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 /// cleans up from any thread, including one without a runtime. Dropping the returned future mid-connect cancels a pending
 /// host-key prompt and closes the sockets.
 pub async fn connect<B: Broker>(config: ConnectConfig, broker: Arc<B>) -> Result<Connection> {
+    connect_recorded(config, broker, Recorder::off()).await
+}
+
+/// [`connect`], with every hop's steps written down in `timeline` as they happen (SSH-002). A future dropped before it
+/// is done is recorded as cancelled.
+pub async fn connect_recorded<B: Broker>(
+    config: ConnectConfig,
+    broker: Arc<B>,
+    timeline: Recorder,
+) -> Result<Connection> {
     let broker: Arc<dyn DynBroker> = broker;
+    let _guard = timeline.guard();
     let rt = Runtime::current();
     let closed: ClosedTx = Arc::new(watch::channel(None).0);
     let gate = Arc::new(InboundGate::default());
-    let hops = client::connect_chain(&config, broker, &rt, closed.clone(), gate.clone()).await?;
+    let hops = client::connect_chain(
+        &config,
+        broker,
+        &rt,
+        closed.clone(),
+        gate.clone(),
+        &timeline,
+    )
+    .await?;
     let mut handles = Vec::with_capacity(hops.len());
     let mut infos = Vec::with_capacity(hops.len());
     let mut ended = Vec::with_capacity(hops.len());
@@ -65,6 +85,7 @@ pub async fn connect<B: Broker>(config: ConnectConfig, broker: Arc<B>) -> Result
         request_timeout: config.timeout,
         limits: channel::Limits::of(&config),
         gate,
+        timeline,
     })
 }
 
@@ -87,6 +108,12 @@ pub struct Connection {
     limits: channel::Limits,
     /// Which server-opened channels are accepted (X11 grants).
     gate: Arc<InboundGate>,
+    /// How this connection came up.
+    timeline: Recorder,
+}
+
+fn say(m: &Mutex<Option<Reason>>) -> std::sync::MutexGuard<'_, Option<Reason>> {
+    m.lock().unwrap_or_else(|p| p.into_inner())
 }
 
 impl Connection {
@@ -148,13 +175,34 @@ impl Connection {
     }
 
     /// A confirmed session channel, closed again if the caller drops it before handing it to a pump.
+    /// How this connection came up, for a tab that shares it ([`Recorder::sharing`]); off for one made by [`connect`].
+    pub fn timeline(&self) -> &Recorder {
+        &self.timeline
+    }
+
     async fn session_channel(&self) -> Result<channel::Opening> {
+        self.session_channel_or(|_| ()).await
+    }
+
+    /// [`Self::session_channel`]; `why` hears the reason of a failure.
+    async fn session_channel_or(&self, why: impl Fn(Reason)) -> Result<channel::Opening> {
         if self.is_closed() {
+            why(Reason::ServerClosed);
             return Err(Error::Closed);
         }
         let ch = tokio::time::timeout(self.request_timeout, self.target().channel_open_session())
             .await
-            .map_err(|_| Error::ChannelOpen("no answer in time".into()))?
+            .map_err(|_| {
+                why(Reason::TimedOut);
+                Error::ChannelOpen("no answer in time".into())
+            })?
+            .inspect_err(|e| {
+                why(match e {
+                    // Not a jump: whatever the code, the server refused the channel.
+                    russh::Error::ChannelOpenFailure(_) => Reason::RequestRefused,
+                    e => Reason::of_russh(e),
+                });
+            })
             .map_err(|e| match e {
                 russh::Error::ChannelOpenFailure(f) => Error::ChannelOpen(format!("{f:?}")),
                 // The transport went away while the open was in flight (before `closed` was set).
@@ -190,12 +238,28 @@ impl Connection {
     }
 
     async fn open_pty(&self, pty: Pty, command: Option<&str>) -> Result<Shell> {
-        let mut ch = self.session_channel().await?;
+        let rec = pty.timeline.clone();
+        let _guard = rec.guard();
+        let r = self.open_pty_steps(pty, command, &rec).await;
+        rec.ended(r.as_ref().err());
+        r
+    }
+
+    async fn open_pty_steps(
+        &self,
+        pty: Pty,
+        command: Option<&str>,
+        rec: &Recorder,
+    ) -> Result<Shell> {
+        rec.enter_target(StepKind::Channel);
+        let mut ch = self.session_channel_or(|why| rec.fail(why)).await?;
+        rec.enter_target(StepKind::Pty);
         let mut pending = channel::Pending::default();
         ch.request_pty(true, &pty.term, pty.cols, pty.rows, 0, 0, &[])
             .await
             .map_err(|e| Error::Channel(e.to_string()))?;
         channel::wait_reply(&mut ch, &mut pending, "pty", self.request_timeout).await?;
+        rec.enter_target(StepKind::Shell);
         self.start(&mut ch, &mut pending, command).await?;
         let (reader, writer) =
             channel::open_halves(ch.into_inner(), pending, self.limits, &self.rt);
@@ -242,21 +306,40 @@ impl Connection {
         fwd: &X11Forwarding,
         command: Option<&str>,
     ) -> Result<(Shell, X11Outcome)> {
+        let rec = pty.timeline.clone();
+        let _guard = rec.guard();
+        let r = self.open_pty_x11_steps(pty, fwd, command, &rec).await;
+        rec.ended(r.as_ref().err());
+        r
+    }
+
+    async fn open_pty_x11_steps(
+        &self,
+        pty: Pty,
+        fwd: &X11Forwarding,
+        command: Option<&str>,
+        rec: &Recorder,
+    ) -> Result<(Shell, X11Outcome)> {
         // The xauth run may wait for a socket-activated X server; it needs nothing from the server, so start it now.
         let mut prepared = {
             let f = fwd.clone();
             AbortOnDrop(self.rt.spawn(async move { x11::prepare(&f).await }))
         };
-        let mut ch = self.session_channel().await?;
+        rec.enter_target(StepKind::Channel);
+        let mut ch = self.session_channel_or(|why| rec.fail(why)).await?;
+        rec.enter_target(StepKind::Pty);
         let mut pending = channel::Pending::default();
         ch.request_pty(true, &pty.term, pty.cols, pty.rows, 0, 0, &[])
             .await
             .map_err(|e| Error::Channel(e.to_string()))?;
         channel::wait_reply(&mut ch, &mut pending, "pty", self.request_timeout).await?;
+        // The local xauth run is this computer's time.
+        let waiting = rec.wait();
         let prepared = match (&mut prepared.0).await {
             Ok(r) => r,
             Err(e) => Err(format!("internal error: {e}")),
         };
+        drop(waiting);
         let (guard, outcome) = match prepared {
             Err(why) => (None, X11Outcome::Unavailable(why)),
             Ok(p) => {
@@ -389,7 +472,26 @@ impl Connection {
 
     /// Opens the `sftp` subsystem and returns its byte stream. A server without SFTP fails here (no hang).
     pub async fn open_sftp_stream(&self) -> Result<SftpStream> {
-        let mut ch = self.session_channel().await?;
+        self.open_sftp_stream_recorded(&Recorder::off()).await
+    }
+
+    /// [`Self::open_sftp_stream`] as a step in the tab's `timeline`. A later one takes the place of an earlier one.
+    pub async fn open_sftp_stream_recorded(&self, timeline: &Recorder) -> Result<SftpStream> {
+        let step = timeline.sftp();
+        let failed = Mutex::new(None);
+        let r = self.open_sftp_steps(&failed).await;
+        step.finish(match &r {
+            Ok(_) => None,
+            Err(e) => Some(say(&failed).take().unwrap_or_else(|| e.reason())),
+        });
+        r
+    }
+
+    /// `failed`: the reason, where the error doesn't say it.
+    async fn open_sftp_steps(&self, failed: &Mutex<Option<Reason>>) -> Result<SftpStream> {
+        let mut ch = self
+            .session_channel_or(|why| *say(failed) = Some(why))
+            .await?;
         ch.request_subsystem(true, "sftp")
             .await
             .map_err(|e| Error::Channel(e.to_string()))?;
@@ -408,9 +510,13 @@ impl Connection {
                     "the server has no SFTP subsystem".into(),
                 ));
             }
-            Err(e) => return Err(Error::SftpUnavailable(e.to_string())),
+            Err(e) => {
+                *say(failed) = Some(e.reason());
+                return Err(Error::SftpUnavailable(e.to_string()));
+            }
         }
         if !pending.is_empty() {
+            *say(failed) = Some(Reason::Protocol);
             return Err(Error::SftpUnavailable(
                 "the server sent data before the SFTP handshake".into(),
             ));

@@ -91,6 +91,8 @@ pub struct ServerOpts {
     pub certificate_then_password: bool,
     /// A second host key beside the usual one.
     pub second_host_key: Option<PrivateKey>,
+    /// End the connection instead of answering a password.
+    pub hang_up_on_password: bool,
 }
 
 /// Byte `i` of the `pattern` stream: varied enough that a lost, repeated or reordered chunk shows.
@@ -310,6 +312,9 @@ impl server::Handler for Handler {
     }
 
     async fn auth_password(&mut self, user: &str, password: &str) -> Result<Auth, Self::Error> {
+        if self.opts.hang_up_on_password {
+            return Err(russh::Error::Disconnect);
+        }
         let ok = self.opts.password.as_deref() == Some(password);
         self.log(format!(
             "auth:password:{user}:{}",
