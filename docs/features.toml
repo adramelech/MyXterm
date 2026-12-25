@@ -1827,10 +1827,11 @@ id = "MON-001"
 name = "Remote monitoring (separate channel, capability discovery)"
 area = "monitoring"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "M11 T11.2"
+notes = "2026-12-25: crates/monitor (one long-lived read-only shell command that answers questions, parsers for /proc and df) and the Monitor side of the panel under the session tree (apps/desktop/src/monitor.rs, sidebar_monitor.rs): CPU, load, memory, swap, network, uptime, disks, busiest processes of the front SSH tab's Linux host. Built-in engine only; asks only while shown; consent per saved session, per connection for PROD. The command ran against Rocky Linux and Alpine, Debian, fish and tcsh containers; the panel has not been tried by hand on a real host, and Windows and Linux builds are not verified. Not done: closing the monitor's channel when the server refuses another one, tests against the SSH test server, a fuzz target."
 
 [[feature]]
 id = "INC-001"

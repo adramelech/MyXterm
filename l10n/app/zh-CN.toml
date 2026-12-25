@@ -124,6 +124,11 @@ src = "next"
 tgt = "下一个"
 draft = "machine"
 
+[msg.01a4866e3d0edb2a]
+src = "The Monitor panel reads a host's load with a shell command of its own. On a PROD host it always waits for Start, in each tab and after each new connection. Off: never on PROD hosts."
+tgt = "“监视器”面板用自己的 shell 命令读取主机负载。在 PROD 主机上，它始终等待您按“开始”，每个标签页和每次新连接后都是如此。关闭：从不在 PROD 主机上使用。"
+draft = "machine"
+
 [msg.01b5d26724256b4e]
 src_one = "Delete {n} item"
 src_other = "Delete {n} items"
@@ -445,6 +450,11 @@ src = "Site or building"
 tgt = "站点或建筑"
 draft = "machine"
 
+[msg.0553c4120d18f634]
+src = "CPUs: {n}"
+tgt = "CPU：{n}"
+draft = "machine"
+
 [msg.05544923695ce099]
 src = "On: closing a tab or split pane with a connected session or a running program asks first. Off: it closes at once. PROD sessions, a running Run on hosts and quitting MyXterm always ask."
 tgt = "开：关闭有已连接会话或正在运行程序的标签页或拆分窗格时先询问。关：直接关闭。PROD 会话、正在运行的“在多台主机上运行”以及退出 MyXterm 始终会询问。"
@@ -666,6 +676,11 @@ draft = "machine"
 [msg.087ba84cae9cb905]
 src = "Edit session · {name}"
 tgt = "编辑会话 · {name}"
+draft = "machine"
+
+[msg.088052afe42294a9]
+src = "Host monitor"
+tgt = "主机监视器"
 draft = "machine"
 
 [msg.0886c59b5ed10aad]
@@ -1699,6 +1714,11 @@ src_other = "and {n} more lines"
 tgt_other = "还有 {n} 行"
 draft = "machine"
 
+[msg.18144c08d657d9b3]
+src = "Asking the host…"
+tgt = "正在询问主机…"
+draft = "machine"
+
 [msg.1823ed92470f5902]
 src = "Disconnect this pane?"
 tgt = "断开此窗格？"
@@ -2641,6 +2661,11 @@ src = "filtered"
 tgt = "已过滤"
 draft = "machine"
 
+[msg.233661ff6af8d84b]
+src = "Offer the host monitor on PROD hosts"
+tgt = "在 PROD 主机上提供监视器"
+draft = "machine"
+
 [msg.2339686673a5da8e]
 src = "The {store} took {stored} of {of} passwords: {e}. Import the file again for the rest."
 tgt = "{store}：已保存 {stored}/{of} 个密码：{e}。要导入其余密码，请再次导入该文件。"
@@ -2718,6 +2743,11 @@ draft = "machine"
 [msg.2406e1a09f1eac7d]
 src = "Change saved password…"
 tgt = "更改已保存的密码…"
+draft = "machine"
+
+[msg.2407dc254d98079b]
+src = "Memory (estimate)"
+tgt = "内存（估计）"
 draft = "machine"
 
 [msg.240e5e4baf1b5154]
@@ -2842,6 +2872,11 @@ src = "Retry"
 tgt = "重试"
 draft = "machine"
 
+[msg.25284f75f03f5ac0]
+src = "Network shares are left out."
+tgt = "不包括网络共享。"
+draft = "machine"
+
 [msg.253c1b26f23088bd]
 ctx = "setting search words"
 src = "auto connect, reconnect, cold tabs, startup"
@@ -2862,6 +2897,11 @@ draft = "machine"
 ctx = "web"
 src = "Dismiss"
 tgt = "关闭"
+draft = "machine"
+
+[msg.25e9ad80989cc57c]
+src = "No answer from the host. Asking once more…"
+tgt = "主机没有回应。正在再问一次…"
 draft = "machine"
 
 [msg.25f89d6e69749cc2]
@@ -3012,6 +3052,11 @@ src = "New tab"
 tgt = "新建标签页"
 draft = "machine"
 
+[msg.286011ce274e172d]
+src = "Hide this panel"
+tgt = "隐藏此面板"
+draft = "machine"
+
 [msg.28618345f0943121]
 src = "Open selected in split"
 tgt = "分屏打开所选"
@@ -3107,6 +3152,11 @@ src = "syntax, keywords, colour, color, errors, warnings, highlighting"
 tgt = "语法, 关键字, 颜色, 错误, 警告, 高亮, syntax, keywords, colour, color, errors, warnings, highlighting"
 draft = "machine"
 
+[msg.29cda253f040567b]
+src = "Network over the last minutes: at most {rate}"
+tgt = "最近几分钟的网络：最高 {rate}"
+draft = "machine"
+
 [msg.29d470dc3fc2d126]
 src_one = "Disconnect “{name}” and {n} other host?"
 src_other = "Disconnect “{name}” and {n} other hosts?"
@@ -3160,6 +3210,12 @@ draft = "machine"
 [msg.2abaa47ee4095dac]
 src = "is a hidden file"
 tgt = "是隐藏文件"
+draft = "machine"
+
+[msg.2ae535c54080a81d]
+ctx = "host monitor"
+src = "CPU"
+tgt = "CPU"
 draft = "machine"
 
 [msg.2b18b0ee6f1958db]
@@ -5508,6 +5564,12 @@ src = "Saved passwords stay on this computer: they are kept in its system keycha
 tgt = "已保存的密码保留在此计算机上：存放在其系统钥匙串中，绝不放进便携文件夹。加密密码库文件（即将推出）将使它们可随身携带。"
 draft = "machine"
 
+[msg.49afcd94d9e353fe]
+ctx = "host monitor"
+src = "Processes"
+tgt = "进程"
+draft = "machine"
+
 [msg.49d4231c3f5b8b0e]
 src = "IPv6 addresses with a zone (%) aren't supported"
 tgt = "不支持带区域（%）的 IPv6 地址"
@@ -5710,6 +5772,11 @@ src = "No earlier prompt (needs shell integration, OSC 133)"
 tgt = "没有更早的提示符（需要 Shell 集成，OSC 133）"
 draft = "machine"
 
+[msg.4cca47de1e1b496c]
+src = "{size}/s"
+tgt = "{size}/s"
+draft = "machine"
+
 [msg.4ccc8d943d33630e]
 src = "a 1024-bit group: within reach of a well-funded attacker"
 tgt = "1024 位的 Diffie-Hellman 组：资金充足的攻击者有能力破解"
@@ -5852,6 +5919,11 @@ src = "● MULTI-INPUT"
 tgt = "● 同步输入"
 draft = "machine"
 
+[msg.4eea2d34906e0800]
+src = "Not supported: only Linux hosts with OpenSSH or Dropbear can be watched. Nothing was sent."
+tgt = "不支持：只能监视使用 OpenSSH 或 Dropbear 的 Linux 主机。未发送任何内容。"
+draft = "machine"
+
 [msg.4eeec13d8bb4ce6a]
 ctx = "certificate"
 src = "Why"
@@ -5921,6 +5993,11 @@ draft = "machine"
 ctx = "permissions"
 src = "Others"
 tgt = "其他"
+draft = "machine"
+
+[msg.50d904a76ff4db87]
+src = "Up for"
+tgt = "已运行"
 draft = "machine"
 
 [msg.50dad7d0dabc95dd]
@@ -6933,6 +7010,11 @@ src = "Always"
 tgt = "始终"
 draft = "machine"
 
+[msg.5e9f04b7f09ef90a]
+src = "The server opened no channel for it: {reason}"
+tgt = "服务器没有为此打开通道：{reason}"
+draft = "machine"
+
 [msg.5eb3e885c49261df]
 src = "Import from MobaXterm…"
 tgt = "从 MobaXterm 导入…"
@@ -7294,6 +7376,11 @@ src = "is inside a folder"
 tgt = "位于文件夹内"
 draft = "machine"
 
+[msg.6377fc0241ebf898]
+src = "CPU over the last minutes: {low} to {high}"
+tgt = "最近几分钟的 CPU：{low} 到 {high}"
+draft = "machine"
+
 [msg.63789f38d2188b78]
 ctx = "download folder"
 src = "Ask"
@@ -7456,6 +7543,11 @@ src = "Move {what} to…"
 tgt = "将 {what} 移动到…"
 draft = "machine"
 
+[msg.65499c2fb6e5d68f]
+src = "This is a PROD host: only for this tab, until it connects again."
+tgt = "这是 PROD 主机：仅对此标签页有效，直到它重新连接。"
+draft = "machine"
+
 [msg.6564fd6b6d1bd626]
 src = "-J needs a jump host"
 tgt = "-J 需要一个跳板机"
@@ -7465,6 +7557,11 @@ draft = "machine"
 ctx = "network tool"
 src = "Port check"
 tgt = "端口检查"
+draft = "machine"
+
+[msg.658c37ae9c4dd1d1]
+src = "It is remembered for this session until you press Stop."
+tgt = "将为此会话记住，直到您按“停止”。"
 draft = "machine"
 
 [msg.659bf5f010b415c1]
@@ -8251,6 +8348,12 @@ src = "remote command can't contain control characters"
 tgt = "远程命令不能包含控制字符"
 draft = "machine"
 
+[msg.70c076ccce8541aa]
+ctx = "setting search words"
+src = "monitoring, load, cpu, memory, disk, production, watch host"
+tgt = "监控, 监视, 负载, cpu, 内存, 磁盘, 生产, 主机"
+draft = "machine"
+
 [msg.70c39ddff96fb444]
 src = "the SSH tunnel's host can't be part of a record"
 tgt = "SSH 隧道的主机不能作为记录的一部分"
@@ -8486,6 +8589,11 @@ src = "ZMODEM: the remote program is waiting for files"
 tgt = "ZMODEM：远程程序正在等待文件"
 draft = "machine"
 
+[msg.73f695fcfd62a50f]
+src = "Disks aren't read on this host: it has network shares, and its df can't leave them out."
+tgt = "不读取此主机的磁盘：它有网络共享，而它的 df 无法排除这些共享。"
+draft = "machine"
+
 [msg.742448347b10af19]
 src = "ProxyCommand {command}"
 tgt = "ProxyCommand {command}"
@@ -8617,6 +8725,11 @@ draft = "machine"
 [msg.75a640848416df4f]
 src = "A part of this page from {host} was blocked: its certificate isn't trusted."
 tgt = "此页面中来自 {host} 的部分内容已被阻止：其证书不受信任。"
+draft = "machine"
+
+[msg.75b065d6257555d0]
+src = "No disks to show."
+tgt = "没有可显示的磁盘。"
 draft = "machine"
 
 [msg.75b0e7e00dfdf863]
@@ -9796,6 +9909,11 @@ src = "→ can't log: {e}"
 tgt = "→ 无法记录日志：{e}"
 draft = "machine"
 
+[msg.8570de856e05e3d8]
+src = "{path}: {used} of {total} used ({device})"
+tgt = "{path}：已用 {used}，共 {total}（{device}）"
+draft = "machine"
+
 [msg.8576062819f79d0a]
 ctx = "setting search words"
 src = "toolbar, ribbon, menu bar, hide, buttons"
@@ -10056,11 +10174,6 @@ src = "AI agents are on, but nothing runs until you review what they can reach a
 tgt = "AI 代理已开启，但在你检查它们能访问的内容并允许本次运行之前，什么都不会运行。"
 draft = "machine"
 
-[msg.8926bc5f4a892831]
-src = "Commands panel"
-tgt = "命令历史栏"
-draft = "machine"
-
 [msg.897fcc83af3287b0]
 src_one = "Ungrouped {name}: {n} session moved to {place}."
 src_other = "Ungrouped {name}: {n} sessions moved to {place}."
@@ -10136,6 +10249,12 @@ draft = "machine"
 [msg.8ac8ef5105795a3f]
 src = "Disconnected: reconnect the terminal to use Files again."
 tgt = "已断开连接：请重新连接终端以再次使用文件功能。"
+draft = "machine"
+
+[msg.8af15fa67f8c78e7]
+ctx = "host monitor"
+src = "Paused"
+tgt = "已暂停"
 draft = "machine"
 
 [msg.8b13abe1fef4851a]
@@ -10248,6 +10367,12 @@ draft = "machine"
 [msg.8cb79f17d8ebefd6]
 src = "Send it over the connection of:"
 tgt = "通过以下对象的连接发送："
+draft = "machine"
+
+[msg.8cbcea434d5a7cb2]
+ctx = "host monitor"
+src = "Memory"
+tgt = "内存"
 draft = "machine"
 
 [msg.8cbf798a0705126a]
@@ -10436,11 +10561,6 @@ src = "Favorites"
 tgt = "收藏"
 draft = "machine"
 
-[msg.8f42948da34093fa]
-src = "Hide the Commands panel"
-tgt = "隐藏命令历史栏"
-draft = "machine"
-
 [msg.8f7bc094cdb790c5]
 ctx = "update frequency"
 src = "Weekly"
@@ -10500,6 +10620,12 @@ draft = "machine"
 [msg.903c95eb531c0988]
 src = "name isn't valid text"
 tgt = "名称不是有效文本"
+draft = "machine"
+
+[msg.907a79486fa7a1ce]
+ctx = "host monitor"
+src = "Try again"
+tgt = "重试"
 draft = "machine"
 
 [msg.909281be9a32716a]
@@ -10829,6 +10955,11 @@ draft = "machine"
 [msg.94d41342c3b5667b]
 src = "Makes everything in the window larger: sidebar, tabs, menus, dialogs, settings and the terminal (its font size counts from here). Applies at once to every window. What the operating system draws keeps its size: the menu bar, file dialogs and the title bar. A window too small for the new size grows; how small you can make it by hand follows at the next start."
 tgt = "放大窗口中的所有内容：侧边栏、标签页、菜单、对话框、设置和终端（其字号以此为基准）。立即应用于所有窗口。由操作系统绘制的部分保持原大小：菜单栏、文件对话框和标题栏。窗口小于新尺寸时会自动增大；手动缩小的下限在下次启动时生效。"
+draft = "machine"
+
+[msg.94e65efcacf20c54]
+src = "memory: {n}"
+tgt = "内存：{n}"
 draft = "machine"
 
 [msg.94f72326a8ae1c7e]
@@ -11491,6 +11622,11 @@ src = "Background tint"
 tgt = "背景色调"
 draft = "machine"
 
+[msg.9d4ee6c21a24e768]
+src = "Too many processes to say which are the busiest."
+tgt = "进程太多，无法判断哪些最繁忙。"
+draft = "machine"
+
 [msg.9d5e2cee0b8704fe]
 ctx = "tab menu"
 src = "Close all other tabs ({count})"
@@ -11707,6 +11843,12 @@ src = "the folder for edited copies is a file; remove it and try again"
 tgt = "用于存放已编辑副本的文件夹是一个文件；请将其删除后重试"
 draft = "machine"
 
+[msg.a000831163c1e31f]
+ctx = "panel title"
+src = "Monitor"
+tgt = "监视器"
+draft = "machine"
+
 [msg.a003df5e461587e6]
 ctx = "delete sheet"
 src = "Delete"
@@ -11765,6 +11907,11 @@ draft = "machine"
 [msg.a0ceea7326d0e096]
 src = "TLS if offered"
 tgt = "如提供则用 TLS"
+draft = "machine"
+
+[msg.a0db7d198e9c72ee]
+src = "Commands and host monitor"
+tgt = "命令和主机监视器"
 draft = "machine"
 
 [msg.a0fcf44558042714]
@@ -12059,6 +12206,11 @@ src = "No command matches."
 tgt = "没有匹配的命令。"
 draft = "machine"
 
+[msg.a523d2a2b01b8576]
+src = "Disks aren't read on this connection any more: the host's df didn't come back."
+tgt = "此连接不再读取磁盘：主机的 df 没有返回。"
+draft = "machine"
+
 [msg.a5281fb908e704ee]
 src_one = "{n} live session will be disconnected. Anything still running there stops."
 src_other = "{n} live sessions will be disconnected. Anything still running there stops."
@@ -12146,6 +12298,12 @@ draft = "machine"
 [msg.a5f880e5c21346e1]
 src = "Tab actions…"
 tgt = "标签页操作…"
+draft = "machine"
+
+[msg.a5f8a8d4d66438db]
+ctx = "host monitor"
+src = "Start"
+tgt = "开始"
 draft = "machine"
 
 [msg.a60a082c3977d8b8]
@@ -12745,6 +12903,11 @@ draft = "machine"
 ctx = "web"
 src = "OK"
 tgt = "确定"
+draft = "machine"
+
+[msg.ae96fdb4c60cfb55]
+src = "This is a container with its own limits ({limits}). The figures are the whole machine's."
+tgt = "这是一个有自己限制的容器（{limits}）。数字是整台机器的。"
 draft = "machine"
 
 [msg.aea559ff11a904dc]
@@ -13480,6 +13643,11 @@ src = "Notes for agents:"
 tgt = "给代理的备注："
 draft = "machine"
 
+[msg.b8600471b1611f2d]
+src = "Needs MyXterm's own SSH engine; this tab uses the system's ssh (Edit session > Advanced SSH)."
+tgt = "需要 MyXterm 自己的 SSH 引擎；此标签页使用系统的 ssh（编辑会话 > 高级 SSH）。"
+draft = "machine"
+
 [msg.b86be2e70d84eda8]
 src = "{full} holds more than {max} items; delete it from the terminal instead."
 tgt = "{full} 包含的项目超过 {max} 个；请改在终端中删除。"
@@ -13572,6 +13740,11 @@ draft = "machine"
 src_one = "{n} typed character was not sent: more was typed while connecting than is kept."
 src_other = "{n} typed characters were not sent: more was typed while connecting than is kept."
 tgt_other = "有 {n} 个键入的字符未发送：连接期间键入的内容超过了可保留的数量。"
+draft = "machine"
+
+[msg.ba2463142d92fa05]
+src = "The host stopped answering."
+tgt = "主机停止了回应。"
 draft = "machine"
 
 [msg.ba31405f6e17c181]
@@ -13984,6 +14157,12 @@ src_other = "Open {n} selected"
 tgt_other = "打开所选的 {n} 个"
 draft = "machine"
 
+[msg.bf55c86d3a26cad2]
+src_one = "CPU ({n} core)"
+src_other = "CPU ({n} cores)"
+tgt_other = "CPU（{n} 核）"
+draft = "machine"
+
 [msg.bf7521ba2620e453]
 ctx = "two sentences"
 src = "{first} {second}"
@@ -14108,6 +14287,11 @@ draft = "machine"
 [msg.c0b570f73c6948d9]
 src = "Copied."
 tgt = "已复制。"
+draft = "machine"
+
+[msg.c0c908e95af26d80]
+src = "The busiest processes this account can see. 100% is one CPU."
+tgt = "此账户能看到的最繁忙的进程。100% 表示一个 CPU。"
 draft = "machine"
 
 [msg.c0c9f26af782608d]
@@ -15176,6 +15360,12 @@ src_other = "Close with {n} edited files not uploaded?"
 tgt_other = "关闭时仍有 {n} 个已编辑的文件未上传，确定关闭？"
 draft = "machine"
 
+[msg.ce6986162f553721]
+ctx = "no swap space"
+src = "none"
+tgt = "无"
+draft = "machine"
+
 [msg.ce74083a7231d2fa]
 src_one = "[{n} character not shown]"
 src_other = "[{n} characters not shown]"
@@ -15214,6 +15404,11 @@ src = "empty = 1080"
 tgt = "留空 = 1080"
 draft = "machine"
 
+[msg.cf0db1bc9d31734e]
+src = "Processes that run or wait, on average over 1, 5 and 15 minutes"
+tgt = "运行或等待的进程数，1、5 和 15 分钟的平均值"
+draft = "machine"
+
 [msg.cf0fb7465b599c1b]
 src = "uses a jump host: not in the VNC tab of a portable install yet"
 tgt = "使用跳板机：便携安装版的 VNC 标签页暂不支持"
@@ -15240,6 +15435,11 @@ draft = "machine"
 ctx = "web"
 src = "Stop"
 tgt = "停止"
+draft = "machine"
+
+[msg.cfa97e772107ad72]
+src = "The connection has ended."
+tgt = "连接已结束。"
 draft = "machine"
 
 [msg.cfa9e8f91fda9cf7]
@@ -15700,6 +15900,11 @@ draft = "machine"
 ctx = "unsaved edits"
 src = "Cancel"
 tgt = "取消"
+draft = "machine"
+
+[msg.d4f660f304c1fbde]
+src = "{h} h {m} min"
+tgt = "{h} 小时 {m} 分钟"
 draft = "machine"
 
 [msg.d508eac8234203e0]
@@ -17154,6 +17359,11 @@ src = "No hosts found. They appear here automatically."
 tgt = "未找到主机。它们会自动出现在这里。"
 draft = "machine"
 
+[msg.e76d1f82952f88b1]
+src = "Load"
+tgt = "负载"
+draft = "machine"
+
 [msg.e78905f5bbcc5fb6]
 src = "SSH keys and known hosts"
 tgt = "SSH 密钥和 known_hosts"
@@ -17184,6 +17394,11 @@ draft = "machine"
 [msg.e7b7a788cd93c5f8]
 src = "Multi-input ready"
 tgt = "同步输入已就绪"
+draft = "machine"
+
+[msg.e7d40e096fe23a0b]
+src = "This host doesn't answer like a Linux shell, so it isn't watched."
+tgt = "此主机的回应不像 Linux shell，因此不监视它。"
 draft = "machine"
 
 [msg.e7e3a1b9c22ecbc5]
@@ -17549,6 +17764,12 @@ src = "Right click"
 tgt = "右键点击"
 draft = "machine"
 
+[msg.ebc732a4ae877f29]
+ctx = "host monitor"
+src = "Stop"
+tgt = "停止"
+draft = "machine"
+
 [msg.ebccda8fdd6c115b]
 src = "Anyone who gets a copy of the key file can use it. Prefer a passphrase, or keep the key in your agent."
 tgt = "任何拿到该密钥文件副本的人都可以使用它。建议使用密码短语，或将密钥保存在 SSH 代理中。"
@@ -17759,6 +17980,11 @@ src = "Weaker, legacy algorithms are in use on this connection: {names}. Allowed
 tgt = "此连接正在使用较弱的旧版算法：{names}。已在“编辑会话 > 高级 SSH”中为此会话允许。"
 draft = "machine"
 
+[msg.eee5b9ba4d433cff]
+src = "{d} d {h} h"
+tgt = "{d} 天 {h} 小时"
+draft = "machine"
+
 [msg.eef070005ef090b3]
 src = "Proxy host"
 tgt = "代理主机"
@@ -17849,9 +18075,19 @@ src = "{minutes} min"
 tgt = "{minutes} 分钟"
 draft = "machine"
 
+[msg.f08c18d36a6b3597]
+src = "Watching PROD hosts is turned off (Settings > Security)."
+tgt = "对 PROD 主机的监视已关闭（设置 > 安全）。"
+draft = "machine"
+
 [msg.f098d82c7ddd68b5]
 src = "Don't record the command text in the audit record (this run)"
 tgt = "不在审计记录中记录命令文本（本次运行）"
+draft = "machine"
+
+[msg.f09bb513f1b1e2f5]
+src = "Only Linux hosts can be watched. This one says it runs {system}."
+tgt = "只能监视 Linux 主机。此主机报告它运行的是 {system}。"
 draft = "machine"
 
 [msg.f0ac801c5f5ab177]
@@ -17959,6 +18195,11 @@ src = "It doesn't offer file transfer, as usual for switches, routers and firewa
 tgt = "它不提供文件传输，交换机、路由器和防火墙通常如此。"
 draft = "machine"
 
+[msg.f1cad27177df7416]
+src = "Swap"
+tgt = "交换空间"
+draft = "machine"
+
 [msg.f1d1002b307a3943]
 ctx = "tab width"
 src = "Normal"
@@ -17968,6 +18209,11 @@ draft = "machine"
 [msg.f20d055b964a427b]
 src = "Sends the files you pick into the typed folder"
 tgt = "将你选择的文件发送到输入的文件夹"
+draft = "machine"
+
+[msg.f20de5b8d0ca3fa4]
+src = "{name}, process {pid}"
+tgt = "{name}，进程 {pid}"
 draft = "machine"
 
 [msg.f250ff78e079d489]
@@ -18014,6 +18260,11 @@ draft = "machine"
 [msg.f2ffda8a8b029796]
 src = "Timestamp each line"
 tgt = "为每行添加时间戳"
+draft = "machine"
+
+[msg.f30153828aeb9a7b]
+src = "Switch to an SSH tab to see how its host is doing."
+tgt = "切换到 SSH 标签页以查看其主机的状态。"
 draft = "machine"
 
 [msg.f30ef2e1a56f715b]
@@ -18088,6 +18339,11 @@ draft = "machine"
 [msg.f3d197d32017e586]
 src = "Previous pane"
 tgt = "上一个窗格"
+draft = "machine"
+
+[msg.f3d63b204ad8aa8b]
+src = "Only hosts that a tab reaches over SSH can be watched."
+tgt = "只能监视标签页通过 SSH 连接的主机。"
 draft = "machine"
 
 [msg.f3e6d225426554ed]
@@ -18580,6 +18836,11 @@ src = "Rotation never splits a line: a file ends at the first line end after the
 tgt = "轮转绝不会拆分一行：文件会在达到大小后的第一个行尾结束。"
 draft = "machine"
 
+[msg.fa14bc8174b01b12]
+src = "It said: {text}"
+tgt = "它回应：{text}"
+draft = "machine"
+
 [msg.fa1ad2f4a5a61e9a]
 src = "Back"
 tgt = "返回"
@@ -18690,6 +18951,11 @@ src = "keepalive"
 tgt = "保活"
 draft = "machine"
 
+[msg.fb81b5aef243e243]
+src = "Waiting for the sign-in."
+tgt = "正在等待登录。"
+draft = "machine"
+
 [msg.fb8278f8243573df]
 src = "Ctrl+V pastes"
 tgt = "Ctrl+V 粘贴"
@@ -18698,6 +18964,11 @@ draft = "machine"
 [msg.fb87d43abac3c428]
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
 tgt = "日志文件夹：请使用完整路径、~/…，或应用日志文件夹内的文件夹"
+draft = "machine"
+
+[msg.fba0588ae4f8f3f2]
+src = "Start runs one read-only shell command on this host and asks it for its load every two seconds while this panel is shown. Nothing is installed."
+tgt = "“开始”会在此主机上运行一条只读的 shell 命令，并在此面板显示期间每两秒询问一次负载。不会安装任何内容。"
 draft = "machine"
 
 [msg.fbb67c6dc75f29ec]

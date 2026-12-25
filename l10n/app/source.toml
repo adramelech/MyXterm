@@ -115,6 +115,11 @@ ctx = "keyboard hint after the keys"
 src = "next"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.01a4866e3d0edb2a]
+kind = "plain"
+src = "The Monitor panel reads a host's load with a shell command of its own. On a PROD host it always waits for Start, in each tab and after each new connection. Off: never on PROD hosts."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.01b5d26724256b4e]
 kind = "plain"
 src_one = "Delete {n} item"
@@ -436,6 +441,11 @@ ctx = "folder icon"
 src = "Site or building"
 files = ["apps/desktop/src/session_icons.rs"]
 
+[msg.0553c4120d18f634]
+kind = "plain"
+src = "CPUs: {n}"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.05544923695ce099]
 kind = "plain"
 src = "On: closing a tab or split pane with a connected session or a running program asks first. Off: it closes at once. PROD sessions, a running Run on hosts and quitting MyXterm always ask."
@@ -658,6 +668,11 @@ files = ["apps/desktop/src/tab_menu_view.rs"]
 kind = "plain"
 src = "Edit session · {name}"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.088052afe42294a9]
+kind = "plain"
+src = "Host monitor"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.0886c59b5ed10aad]
 kind = "plain"
@@ -1690,6 +1705,11 @@ src_one = "and {n} more line"
 src_other = "and {n} more lines"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.18144c08d657d9b3]
+kind = "plain"
+src = "Asking the host…"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.1823ed92470f5902]
 kind = "safety"
 src = "Disconnect this pane?"
@@ -2633,6 +2653,11 @@ ctx = "port state"
 src = "filtered"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.233661ff6af8d84b]
+kind = "plain"
+src = "Offer the host monitor on PROD hosts"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.2339686673a5da8e]
 kind = "plain"
 src = "The {store} took {stored} of {of} passwords: {e}. Import the file again for the rest."
@@ -2711,6 +2736,11 @@ files = ["apps/desktop/src/reconnect.rs"]
 kind = "plain"
 src = "Change saved password…"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.2407dc254d98079b]
+kind = "plain"
+src = "Memory (estimate)"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.240e5e4baf1b5154]
 kind = "safety"
@@ -2834,6 +2864,11 @@ ctx = "web"
 src = "Retry"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.25284f75f03f5ac0]
+kind = "plain"
+src = "Network shares are left out."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.253c1b26f23088bd]
 kind = "plain"
 ctx = "setting search words"
@@ -2855,6 +2890,11 @@ kind = "plain"
 ctx = "web"
 src = "Dismiss"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.25e9ad80989cc57c]
+kind = "plain"
+src = "No answer from the host. Asking once more…"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.25f89d6e69749cc2]
 kind = "safety"
@@ -3004,6 +3044,11 @@ ctx = "status bar hint"
 src = "New tab"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.286011ce274e172d]
+kind = "plain"
+src = "Hide this panel"
+files = ["apps/desktop/src/sidebar_history.rs"]
+
 [msg.28618345f0943121]
 kind = "plain"
 src = "Open selected in split"
@@ -3099,6 +3144,11 @@ ctx = "setting search words"
 src = "syntax, keywords, colour, color, errors, warnings, highlighting"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.29cda253f040567b]
+kind = "plain"
+src = "Network over the last minutes: at most {rate}"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.29d470dc3fc2d126]
 kind = "safety"
 src_one = "Disconnect “{name}” and {n} other host?"
@@ -3153,6 +3203,12 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 kind = "plain"
 src = "is a hidden file"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.2ae535c54080a81d]
+kind = "plain"
+ctx = "host monitor"
+src = "CPU"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.2b18b0ee6f1958db]
 kind = "plain"
@@ -5501,6 +5557,12 @@ kind = "plain"
 src = "Saved passwords stay on this computer: they are kept in its system keychain, never in the portable folder. The encrypted vault file (coming) will make them portable."
 files = ["apps/desktop/src/about.rs"]
 
+[msg.49afcd94d9e353fe]
+kind = "plain"
+ctx = "host monitor"
+src = "Processes"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.49d4231c3f5b8b0e]
 kind = "plain"
 src = "IPv6 addresses with a zone (%) aren't supported"
@@ -5703,6 +5765,11 @@ kind = "plain"
 src = "No earlier prompt (needs shell integration, OSC 133)"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.4cca47de1e1b496c]
+kind = "plain"
+src = "{size}/s"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.4ccc8d943d33630e]
 kind = "plain"
 src = "a 1024-bit group: within reach of a well-funded attacker"
@@ -5845,6 +5912,11 @@ ctx = "plate over a pane that gets multi-input"
 src = "● MULTI-INPUT"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.4eea2d34906e0800]
+kind = "plain"
+src = "Not supported: only Linux hosts with OpenSSH or Dropbear can be watched. Nothing was sent."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.4eeec13d8bb4ce6a]
 kind = "plain"
 ctx = "certificate"
@@ -5915,6 +5987,11 @@ kind = "plain"
 ctx = "permissions"
 src = "Others"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.50d904a76ff4db87]
+kind = "plain"
+src = "Up for"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.50dad7d0dabc95dd]
 kind = "button"
@@ -6927,6 +7004,11 @@ kind = "plain"
 src = "Always"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.5e9f04b7f09ef90a]
+kind = "plain"
+src = "The server opened no channel for it: {reason}"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.5eb3e885c49261df]
 kind = "plain"
 src = "Import from MobaXterm…"
@@ -7288,6 +7370,11 @@ kind = "plain"
 src = "is inside a folder"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.6377fc0241ebf898]
+kind = "plain"
+src = "CPU over the last minutes: {low} to {high}"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.63789f38d2188b78]
 kind = "plain"
 ctx = "download folder"
@@ -7450,6 +7537,11 @@ kind = "plain"
 src = "Move {what} to…"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.65499c2fb6e5d68f]
+kind = "safety"
+src = "This is a PROD host: only for this tab, until it connects again."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.6564fd6b6d1bd626]
 kind = "plain"
 src = "-J needs a jump host"
@@ -7460,6 +7552,11 @@ kind = "plain"
 ctx = "network tool"
 src = "Port check"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.658c37ae9c4dd1d1]
+kind = "plain"
+src = "It is remembered for this session until you press Stop."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.659bf5f010b415c1]
 kind = "plain"
@@ -8246,6 +8343,12 @@ kind = "plain"
 src = "remote command can't contain control characters"
 files = ["apps/desktop/src/connect.rs"]
 
+[msg.70c076ccce8541aa]
+kind = "plain"
+ctx = "setting search words"
+src = "monitoring, load, cpu, memory, disk, production, watch host"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.70c39ddff96fb444]
 kind = "plain"
 src = "the SSH tunnel's host can't be part of a record"
@@ -8481,6 +8584,11 @@ kind = "plain"
 src = "ZMODEM: the remote program is waiting for files"
 files = ["apps/desktop/src/zmodem_card.rs"]
 
+[msg.73f695fcfd62a50f]
+kind = "plain"
+src = "Disks aren't read on this host: it has network shares, and its df can't leave them out."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.742448347b10af19]
 kind = "safety"
 src = "ProxyCommand {command}"
@@ -8613,6 +8721,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "A part of this page from {host} was blocked: its certificate isn't trusted."
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.75b065d6257555d0]
+kind = "plain"
+src = "No disks to show."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.75b0e7e00dfdf863]
 kind = "plain"
@@ -9793,6 +9906,11 @@ kind = "plain"
 src = "→ can't log: {e}"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.8570de856e05e3d8]
+kind = "plain"
+src = "{path}: {used} of {total} used ({device})"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.8576062819f79d0a]
 kind = "plain"
 ctx = "setting search words"
@@ -10054,11 +10172,6 @@ kind = "plain"
 src = "AI agents are on, but nothing runs until you review what they can reach and allow it for this run."
 files = ["apps/desktop/src/agents_ui.rs"]
 
-[msg.8926bc5f4a892831]
-kind = "plain"
-src = "Commands panel"
-files = ["apps/desktop/src/palette.rs"]
-
 [msg.897fcc83af3287b0]
 kind = "plain"
 src_one = "Ungrouped {name}: {n} session moved to {place}."
@@ -10135,6 +10248,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Disconnected: reconnect the terminal to use Files again."
 files = ["apps/desktop/src/file_conn.rs"]
+
+[msg.8af15fa67f8c78e7]
+kind = "plain"
+ctx = "host monitor"
+src = "Paused"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.8b13abe1fef4851a]
 kind = "plain"
@@ -10247,6 +10366,12 @@ files = ["apps/desktop/src/auto_reconnect.rs"]
 kind = "plain"
 src = "Send it over the connection of:"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.8cbcea434d5a7cb2]
+kind = "plain"
+ctx = "host monitor"
+src = "Memory"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.8cbf798a0705126a]
 kind = "plain"
@@ -10434,11 +10559,6 @@ ctx = "session tree group"
 src = "Favorites"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
-[msg.8f42948da34093fa]
-kind = "plain"
-src = "Hide the Commands panel"
-files = ["apps/desktop/src/sidebar_history.rs"]
-
 [msg.8f7bc094cdb790c5]
 kind = "plain"
 ctx = "update frequency"
@@ -10499,6 +10619,12 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "plain"
 src = "name isn't valid text"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.907a79486fa7a1ce]
+kind = "button"
+ctx = "host monitor"
+src = "Try again"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.909281be9a32716a]
 kind = "plain"
@@ -10828,6 +10954,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Makes everything in the window larger: sidebar, tabs, menus, dialogs, settings and the terminal (its font size counts from here). Applies at once to every window. What the operating system draws keeps its size: the menu bar, file dialogs and the title bar. A window too small for the new size grows; how small you can make it by hand follows at the next start."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.94e65efcacf20c54]
+kind = "plain"
+src = "memory: {n}"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.94f72326a8ae1c7e]
 kind = "plain"
@@ -11489,6 +11620,11 @@ kind = "plain"
 src = "Background tint"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.9d4ee6c21a24e768]
+kind = "plain"
+src = "Too many processes to say which are the busiest."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.9d5e2cee0b8704fe]
 kind = "plain"
 ctx = "tab menu"
@@ -11705,6 +11841,12 @@ kind = "plain"
 src = "the folder for edited copies is a file; remove it and try again"
 files = ["apps/desktop/src/edit_copy.rs"]
 
+[msg.a000831163c1e31f]
+kind = "plain"
+ctx = "panel title"
+src = "Monitor"
+files = ["apps/desktop/src/sidebar_history.rs"]
+
 [msg.a003df5e461587e6]
 kind = "button"
 ctx = "delete sheet"
@@ -11764,6 +11906,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "TLS if offered"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.a0db7d198e9c72ee]
+kind = "plain"
+src = "Commands and host monitor"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.a0fcf44558042714]
 kind = "plain"
@@ -12057,6 +12204,11 @@ kind = "plain"
 src = "No command matches."
 files = ["apps/desktop/src/cmd_history.rs", "apps/desktop/src/sidebar_history.rs"]
 
+[msg.a523d2a2b01b8576]
+kind = "plain"
+src = "Disks aren't read on this connection any more: the host's df didn't come back."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.a5281fb908e704ee]
 kind = "safety"
 src_one = "{n} live session will be disconnected. Anything still running there stops."
@@ -12145,6 +12297,12 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "Tab actions…"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.a5f8a8d4d66438db]
+kind = "button"
+ctx = "host monitor"
+src = "Start"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.a60a082c3977d8b8]
 kind = "plain"
@@ -12744,6 +12902,11 @@ kind = "plain"
 ctx = "web"
 src = "OK"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.ae96fdb4c60cfb55]
+kind = "plain"
+src = "This is a container with its own limits ({limits}). The figures are the whole machine's."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.aea559ff11a904dc]
 kind = "plain"
@@ -13478,6 +13641,11 @@ ctx = "agents review"
 src = "Notes for agents:"
 files = ["apps/desktop/src/agents_page.rs", "apps/desktop/src/agents_ws.rs"]
 
+[msg.b8600471b1611f2d]
+kind = "plain"
+src = "Needs MyXterm's own SSH engine; this tab uses the system's ssh (Edit session > Advanced SSH)."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.b86be2e70d84eda8]
 kind = "safety"
 src = "{full} holds more than {max} items; delete it from the terminal instead."
@@ -13571,6 +13739,11 @@ kind = "plain"
 src_one = "{n} typed character was not sent: more was typed while connecting than is kept."
 src_other = "{n} typed characters were not sent: more was typed while connecting than is kept."
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.ba2463142d92fa05]
+kind = "plain"
+src = "The host stopped answering."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.ba31405f6e17c181]
 kind = "plain"
@@ -13982,6 +14155,12 @@ src_one = "Open {n} selected"
 src_other = "Open {n} selected"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.bf55c86d3a26cad2]
+kind = "plain"
+src_one = "CPU ({n} core)"
+src_other = "CPU ({n} cores)"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.bf7521ba2620e453]
 kind = "plain"
 ctx = "two sentences"
@@ -14108,6 +14287,11 @@ files = ["apps/desktop/src/moba_passwords.rs"]
 kind = "plain"
 src = "Copied."
 files = ["apps/desktop/src/cmd_history.rs"]
+
+[msg.c0c908e95af26d80]
+kind = "plain"
+src = "The busiest processes this account can see. 100% is one CPU."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.c0c9f26af782608d]
 kind = "plain"
@@ -15175,6 +15359,12 @@ src_one = "Close with {n} edited file not uploaded?"
 src_other = "Close with {n} edited files not uploaded?"
 files = ["apps/desktop/src/edit_guard.rs"]
 
+[msg.ce6986162f553721]
+kind = "plain"
+ctx = "no swap space"
+src = "none"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.ce74083a7231d2fa]
 kind = "plain"
 src_one = "[{n} character not shown]"
@@ -15213,6 +15403,11 @@ kind = "plain"
 src = "empty = 1080"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.cf0db1bc9d31734e]
+kind = "plain"
+src = "Processes that run or wait, on average over 1, 5 and 15 minutes"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.cf0fb7465b599c1b]
 kind = "plain"
 src = "uses a jump host: not in the VNC tab of a portable install yet"
@@ -15240,6 +15435,11 @@ kind = "plain"
 ctx = "web"
 src = "Stop"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.cfa97e772107ad72]
+kind = "plain"
+src = "The connection has ended."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.cfa9e8f91fda9cf7]
 kind = "plain"
@@ -15700,6 +15900,11 @@ kind = "button"
 ctx = "unsaved edits"
 src = "Cancel"
 files = ["apps/desktop/src/edit_guard.rs"]
+
+[msg.d4f660f304c1fbde]
+kind = "plain"
+src = "{h} h {m} min"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.d508eac8234203e0]
 kind = "safety"
@@ -17153,6 +17358,11 @@ kind = "plain"
 src = "No hosts found. They appear here automatically."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.e76d1f82952f88b1]
+kind = "plain"
+src = "Load"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.e78905f5bbcc5fb6]
 kind = "plain"
 src = "SSH keys and known hosts"
@@ -17184,6 +17394,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "Multi-input ready"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.e7d40e096fe23a0b]
+kind = "plain"
+src = "This host doesn't answer like a Linux shell, so it isn't watched."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.e7e3a1b9c22ecbc5]
 kind = "plain"
@@ -17549,6 +17764,12 @@ kind = "plain"
 src = "Right click"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.ebc732a4ae877f29]
+kind = "button"
+ctx = "host monitor"
+src = "Stop"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.ebccda8fdd6c115b]
 kind = "plain"
 src = "Anyone who gets a copy of the key file can use it. Prefer a passphrase, or keep the key in your agent."
@@ -17759,6 +17980,11 @@ kind = "safety"
 src = "Weaker, legacy algorithms are in use on this connection: {names}. Allowed for this session in Edit session > Advanced SSH."
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.eee5b9ba4d433cff]
+kind = "plain"
+src = "{d} d {h} h"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.eef070005ef090b3]
 kind = "plain"
 src = "Proxy host"
@@ -17849,10 +18075,20 @@ ctx = "agent card"
 src = "{minutes} min"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.f08c18d36a6b3597]
+kind = "safety"
+src = "Watching PROD hosts is turned off (Settings > Security)."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.f098d82c7ddd68b5]
 kind = "plain"
 src = "Don't record the command text in the audit record (this run)"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.f09bb513f1b1e2f5]
+kind = "plain"
+src = "Only Linux hosts can be watched. This one says it runs {system}."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.f0ac801c5f5ab177]
 kind = "plain"
@@ -17959,6 +18195,11 @@ kind = "plain"
 src = "It doesn't offer file transfer, as usual for switches, routers and firewalls."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.f1cad27177df7416]
+kind = "plain"
+src = "Swap"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.f1d1002b307a3943]
 kind = "plain"
 ctx = "tab width"
@@ -17969,6 +18210,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Sends the files you pick into the typed folder"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.f20de5b8d0ca3fa4]
+kind = "plain"
+src = "{name}, process {pid}"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.f250ff78e079d489]
 kind = "plain"
@@ -18015,6 +18261,11 @@ files = ["apps/desktop/src/file_conn.rs"]
 kind = "plain"
 src = "Timestamp each line"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.f30153828aeb9a7b]
+kind = "plain"
+src = "Switch to an SSH tab to see how its host is doing."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.f30ef2e1a56f715b]
 kind = "plain"
@@ -18089,6 +18340,11 @@ files = ["apps/desktop/src/cold.rs"]
 kind = "plain"
 src = "Previous pane"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.f3d63b204ad8aa8b]
+kind = "plain"
+src = "Only hosts that a tab reaches over SSH can be watched."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.f3e6d225426554ed]
 kind = "plain"
@@ -18580,6 +18836,11 @@ kind = "plain"
 src = "Rotation never splits a line: a file ends at the first line end after the size."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.fa14bc8174b01b12]
+kind = "plain"
+src = "It said: {text}"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.fa1ad2f4a5a61e9a]
 kind = "button"
 src = "Back"
@@ -18690,6 +18951,11 @@ ctx = "field named in an error"
 src = "keepalive"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.fb81b5aef243e243]
+kind = "plain"
+src = "Waiting for the sign-in."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.fb8278f8243573df]
 kind = "plain"
 src = "Ctrl+V pastes"
@@ -18699,6 +18965,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.fba0588ae4f8f3f2]
+kind = "plain"
+src = "Start runs one read-only shell command on this host and asks it for its load every two seconds while this panel is shown. Nothing is installed."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.fbb67c6dc75f29ec]
 kind = "plain"

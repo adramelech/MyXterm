@@ -7,5 +7,5 @@ pub mod proc;
 mod script;
 
 pub use client::{Client, Greeting, Stop};
-pub use model::{Figures, Limits, Model, Point, Processes};
+pub use model::{Figures, Limits, Model, POINTS, Point, Processes};
 pub use script::{Ask, COMMAND};

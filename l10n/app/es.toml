@@ -128,6 +128,11 @@ src = "next"
 tgt = "siguiente"
 draft = "machine"
 
+[msg.01a4866e3d0edb2a]
+src = "The Monitor panel reads a host's load with a shell command of its own. On a PROD host it always waits for Start, in each tab and after each new connection. Off: never on PROD hosts."
+tgt = "El panel Monitor lee la carga de un host con un comando de shell propio. En un host PROD siempre espera a que pulse Iniciar, en cada pestaña y tras cada conexión nueva. Desactivado: nunca en hosts PROD."
+draft = "machine"
+
 [msg.01b5d26724256b4e]
 src_one = "Delete {n} item"
 src_other = "Delete {n} items"
@@ -461,6 +466,11 @@ src = "Site or building"
 tgt = "Sede o edificio"
 draft = "machine"
 
+[msg.0553c4120d18f634]
+src = "CPUs: {n}"
+tgt = "CPU: {n}"
+draft = "machine"
+
 [msg.05544923695ce099]
 src = "On: closing a tab or split pane with a connected session or a running program asks first. Off: it closes at once. PROD sessions, a running Run on hosts and quitting MyXterm always ask."
 tgt = "Activado: al cerrar una pestaña o un panel dividido con una sesión conectada o un programa en ejecución se pide confirmación. Desactivado: se cierra de inmediato. Las sesiones PROD, una ejecución en curso de Ejecutar en hosts y salir de MyXterm siempre piden confirmación."
@@ -690,6 +700,11 @@ draft = "machine"
 [msg.087ba84cae9cb905]
 src = "Edit session · {name}"
 tgt = "Editar sesión · {name}"
+draft = "machine"
+
+[msg.088052afe42294a9]
+src = "Host monitor"
+tgt = "Monitor del host"
 draft = "machine"
 
 [msg.0886c59b5ed10aad]
@@ -1755,6 +1770,11 @@ tgt_many = "y {n} líneas más"
 tgt_other = "y {n} líneas más"
 draft = "machine"
 
+[msg.18144c08d657d9b3]
+src = "Asking the host…"
+tgt = "Preguntando al host…"
+draft = "machine"
+
 [msg.1823ed92470f5902]
 src = "Disconnect this pane?"
 tgt = "¿Desconectar este panel?"
@@ -2709,6 +2729,11 @@ src = "filtered"
 tgt = "filtrado"
 draft = "machine"
 
+[msg.233661ff6af8d84b]
+src = "Offer the host monitor on PROD hosts"
+tgt = "Ofrecer el monitor en hosts PROD"
+draft = "machine"
+
 [msg.2339686673a5da8e]
 src = "The {store} took {stored} of {of} passwords: {e}. Import the file again for the rest."
 tgt = "{store}: se guardaron {stored} de {of} contraseñas: {e}. Importe el archivo otra vez para las demás."
@@ -2790,6 +2815,11 @@ draft = "machine"
 [msg.2406e1a09f1eac7d]
 src = "Change saved password…"
 tgt = "Cambiar contraseña guardada…"
+draft = "machine"
+
+[msg.2407dc254d98079b]
+src = "Memory (estimate)"
+tgt = "Memoria (estimación)"
 draft = "machine"
 
 [msg.240e5e4baf1b5154]
@@ -2920,6 +2950,11 @@ src = "Retry"
 tgt = "Reintentar"
 draft = "machine"
 
+[msg.25284f75f03f5ac0]
+src = "Network shares are left out."
+tgt = "Los recursos de red no se incluyen."
+draft = "machine"
+
 [msg.253c1b26f23088bd]
 ctx = "setting search words"
 src = "auto connect, reconnect, cold tabs, startup"
@@ -2940,6 +2975,11 @@ draft = "machine"
 ctx = "web"
 src = "Dismiss"
 tgt = "Descartar"
+draft = "machine"
+
+[msg.25e9ad80989cc57c]
+src = "No answer from the host. Asking once more…"
+tgt = "El host no responde. Preguntando otra vez…"
 draft = "machine"
 
 [msg.25f89d6e69749cc2]
@@ -3094,6 +3134,11 @@ src = "New tab"
 tgt = "Nueva pestaña"
 draft = "machine"
 
+[msg.286011ce274e172d]
+src = "Hide this panel"
+tgt = "Ocultar este panel"
+draft = "machine"
+
 [msg.28618345f0943121]
 src = "Open selected in split"
 tgt = "Abrir selección dividida"
@@ -3191,6 +3236,11 @@ src = "syntax, keywords, colour, color, errors, warnings, highlighting"
 tgt = "sintaxis, palabras clave, color, colores, errores, advertencias, resaltado"
 draft = "machine"
 
+[msg.29cda253f040567b]
+src = "Network over the last minutes: at most {rate}"
+tgt = "Red en los últimos minutos: como máximo {rate}"
+draft = "machine"
+
 [msg.29d470dc3fc2d126]
 src_one = "Disconnect “{name}” and {n} other host?"
 src_other = "Disconnect “{name}” and {n} other hosts?"
@@ -3246,6 +3296,12 @@ draft = "machine"
 [msg.2abaa47ee4095dac]
 src = "is a hidden file"
 tgt = "es un archivo oculto"
+draft = "machine"
+
+[msg.2ae535c54080a81d]
+ctx = "host monitor"
+src = "CPU"
+tgt = "CPU"
 draft = "machine"
 
 [msg.2b18b0ee6f1958db]
@@ -5644,6 +5700,12 @@ src = "Saved passwords stay on this computer: they are kept in its system keycha
 tgt = "Las contraseñas guardadas permanecen en este equipo: se guardan en su llavero del sistema, nunca en la carpeta portátil. El archivo de bóveda cifrada (próximamente) las hará portátiles."
 draft = "machine"
 
+[msg.49afcd94d9e353fe]
+ctx = "host monitor"
+src = "Processes"
+tgt = "Procesos"
+draft = "machine"
+
 [msg.49d4231c3f5b8b0e]
 src = "IPv6 addresses with a zone (%) aren't supported"
 tgt = "No se admiten direcciones IPv6 con zona (%)"
@@ -5848,6 +5910,11 @@ src = "No earlier prompt (needs shell integration, OSC 133)"
 tgt = "No hay un prompt anterior (requiere integración con el shell, OSC 133)"
 draft = "machine"
 
+[msg.4cca47de1e1b496c]
+src = "{size}/s"
+tgt = "{size}/s"
+draft = "machine"
+
 [msg.4ccc8d943d33630e]
 src = "a 1024-bit group: within reach of a well-funded attacker"
 tgt = "un grupo de 1024 bits: al alcance de un atacante con muchos recursos"
@@ -5990,6 +6057,11 @@ src = "● MULTI-INPUT"
 tgt = "● ENTRADA MÚLTIPLE"
 draft = "machine"
 
+[msg.4eea2d34906e0800]
+src = "Not supported: only Linux hosts with OpenSSH or Dropbear can be watched. Nothing was sent."
+tgt = "No compatible: solo se pueden supervisar hosts Linux con OpenSSH o Dropbear. No se envió nada."
+draft = "machine"
+
 [msg.4eeec13d8bb4ce6a]
 ctx = "certificate"
 src = "Why"
@@ -6061,6 +6133,11 @@ draft = "machine"
 ctx = "permissions"
 src = "Others"
 tgt = "Otros"
+draft = "machine"
+
+[msg.50d904a76ff4db87]
+src = "Up for"
+tgt = "Activo desde hace"
 draft = "machine"
 
 [msg.50dad7d0dabc95dd]
@@ -7095,6 +7172,11 @@ src = "Always"
 tgt = "Siempre"
 draft = "machine"
 
+[msg.5e9f04b7f09ef90a]
+src = "The server opened no channel for it: {reason}"
+tgt = "El servidor no abrió ningún canal para ello: {reason}"
+draft = "machine"
+
 [msg.5eb3e885c49261df]
 src = "Import from MobaXterm…"
 tgt = "Importar desde MobaXterm…"
@@ -7468,6 +7550,11 @@ src = "is inside a folder"
 tgt = "está dentro de una carpeta"
 draft = "machine"
 
+[msg.6377fc0241ebf898]
+src = "CPU over the last minutes: {low} to {high}"
+tgt = "CPU en los últimos minutos: de {low} a {high}"
+draft = "machine"
+
 [msg.63789f38d2188b78]
 ctx = "download folder"
 src = "Ask"
@@ -7632,6 +7719,11 @@ src = "Move {what} to…"
 tgt = "Mover {what} a…"
 draft = "machine"
 
+[msg.65499c2fb6e5d68f]
+src = "This is a PROD host: only for this tab, until it connects again."
+tgt = "Este es un host PROD: solo para esta pestaña, hasta que vuelva a conectarse."
+draft = "machine"
+
 [msg.6564fd6b6d1bd626]
 src = "-J needs a jump host"
 tgt = "-J requiere un host de salto"
@@ -7641,6 +7733,11 @@ draft = "machine"
 ctx = "network tool"
 src = "Port check"
 tgt = "Comprobación de puertos"
+draft = "machine"
+
+[msg.658c37ae9c4dd1d1]
+src = "It is remembered for this session until you press Stop."
+tgt = "Se recuerda para esta sesión hasta que pulse Detener."
 draft = "machine"
 
 [msg.659bf5f010b415c1]
@@ -8451,6 +8548,12 @@ src = "remote command can't contain control characters"
 tgt = "el comando remoto no puede contener caracteres de control"
 draft = "machine"
 
+[msg.70c076ccce8541aa]
+ctx = "setting search words"
+src = "monitoring, load, cpu, memory, disk, production, watch host"
+tgt = "supervisión, monitorización, carga, cpu, memoria, disco, producción, vigilar host"
+draft = "machine"
+
 [msg.70c39ddff96fb444]
 src = "the SSH tunnel's host can't be part of a record"
 tgt = "el host del túnel SSH no puede formar parte de un registro"
@@ -8692,6 +8795,11 @@ src = "ZMODEM: the remote program is waiting for files"
 tgt = "ZMODEM: el programa remoto está esperando archivos"
 draft = "machine"
 
+[msg.73f695fcfd62a50f]
+src = "Disks aren't read on this host: it has network shares, and its df can't leave them out."
+tgt = "En este host no se leen los discos: tiene recursos de red y su df no puede omitirlos."
+draft = "machine"
+
 [msg.742448347b10af19]
 src = "ProxyCommand {command}"
 tgt = "ProxyCommand {command}"
@@ -8823,6 +8931,11 @@ draft = "machine"
 [msg.75a640848416df4f]
 src = "A part of this page from {host} was blocked: its certificate isn't trusted."
 tgt = "Se bloqueó una parte de esta página de {host}: su certificado no es de confianza."
+draft = "machine"
+
+[msg.75b065d6257555d0]
+src = "No disks to show."
+tgt = "No hay discos que mostrar."
 draft = "machine"
 
 [msg.75b0e7e00dfdf863]
@@ -10026,6 +10139,11 @@ src = "→ can't log: {e}"
 tgt = "→ no se puede registrar: {e}"
 draft = "machine"
 
+[msg.8570de856e05e3d8]
+src = "{path}: {used} of {total} used ({device})"
+tgt = "{path}: {used} de {total} en uso ({device})"
+draft = "machine"
+
 [msg.8576062819f79d0a]
 ctx = "setting search words"
 src = "toolbar, ribbon, menu bar, hide, buttons"
@@ -10288,11 +10406,6 @@ src = "AI agents are on, but nothing runs until you review what they can reach a
 tgt = "Los agentes de IA están activados, pero nada se ejecuta hasta que revise lo que pueden alcanzar y lo permita para esta ejecución."
 draft = "machine"
 
-[msg.8926bc5f4a892831]
-src = "Commands panel"
-tgt = "Panel Comandos"
-draft = "machine"
-
 [msg.897fcc83af3287b0]
 src_one = "Ungrouped {name}: {n} session moved to {place}."
 src_other = "Ungrouped {name}: {n} sessions moved to {place}."
@@ -10370,6 +10483,12 @@ draft = "machine"
 [msg.8ac8ef5105795a3f]
 src = "Disconnected: reconnect the terminal to use Files again."
 tgt = "Desconectado: reconecte el terminal para volver a usar Archivos."
+draft = "machine"
+
+[msg.8af15fa67f8c78e7]
+ctx = "host monitor"
+src = "Paused"
+tgt = "En pausa"
 draft = "machine"
 
 [msg.8b13abe1fef4851a]
@@ -10482,6 +10601,12 @@ draft = "machine"
 [msg.8cb79f17d8ebefd6]
 src = "Send it over the connection of:"
 tgt = "Enviarla por la conexión de:"
+draft = "machine"
+
+[msg.8cbcea434d5a7cb2]
+ctx = "host monitor"
+src = "Memory"
+tgt = "Memoria"
 draft = "machine"
 
 [msg.8cbf798a0705126a]
@@ -10670,11 +10795,6 @@ src = "Favorites"
 tgt = "Favoritos"
 draft = "machine"
 
-[msg.8f42948da34093fa]
-src = "Hide the Commands panel"
-tgt = "Ocultar el panel Comandos"
-draft = "machine"
-
 [msg.8f7bc094cdb790c5]
 ctx = "update frequency"
 src = "Weekly"
@@ -10734,6 +10854,12 @@ draft = "machine"
 [msg.903c95eb531c0988]
 src = "name isn't valid text"
 tgt = "el nombre no es texto válido"
+draft = "machine"
+
+[msg.907a79486fa7a1ce]
+ctx = "host monitor"
+src = "Try again"
+tgt = "Reintentar"
 draft = "machine"
 
 [msg.909281be9a32716a]
@@ -11069,6 +11195,11 @@ draft = "machine"
 [msg.94d41342c3b5667b]
 src = "Makes everything in the window larger: sidebar, tabs, menus, dialogs, settings and the terminal (its font size counts from here). Applies at once to every window. What the operating system draws keeps its size: the menu bar, file dialogs and the title bar. A window too small for the new size grows; how small you can make it by hand follows at the next start."
 tgt = "Agranda todo en la ventana: barra lateral, pestañas, menús, cuadros de diálogo, configuración y terminal (el tamaño de su fuente se cuenta desde aquí). Se aplica de inmediato a todas las ventanas. Lo que dibuja el sistema operativo conserva su tamaño: la barra de menús, los cuadros de diálogo de archivos y la barra de título. Una ventana demasiado pequeña para el nuevo tamaño crece; lo pequeña que se puede hacer a mano se ajusta en el próximo inicio."
+draft = "machine"
+
+[msg.94e65efcacf20c54]
+src = "memory: {n}"
+tgt = "memoria: {n}"
 draft = "machine"
 
 [msg.94f72326a8ae1c7e]
@@ -11745,6 +11876,11 @@ src = "Background tint"
 tgt = "Tinte del fondo"
 draft = "machine"
 
+[msg.9d4ee6c21a24e768]
+src = "Too many processes to say which are the busiest."
+tgt = "Hay demasiados procesos para saber cuáles son los más activos."
+draft = "machine"
+
 [msg.9d5e2cee0b8704fe]
 ctx = "tab menu"
 src = "Close all other tabs ({count})"
@@ -11967,6 +12103,12 @@ src = "the folder for edited copies is a file; remove it and try again"
 tgt = "la carpeta de copias editadas es un archivo; elimínelo e inténtelo de nuevo"
 draft = "machine"
 
+[msg.a000831163c1e31f]
+ctx = "panel title"
+src = "Monitor"
+tgt = "Monitor"
+draft = "machine"
+
 [msg.a003df5e461587e6]
 ctx = "delete sheet"
 src = "Delete"
@@ -12025,6 +12167,11 @@ draft = "machine"
 [msg.a0ceea7326d0e096]
 src = "TLS if offered"
 tgt = "TLS si se ofrece"
+draft = "machine"
+
+[msg.a0db7d198e9c72ee]
+src = "Commands and host monitor"
+tgt = "Comandos y monitor del host"
 draft = "machine"
 
 [msg.a0fcf44558042714]
@@ -12323,6 +12470,11 @@ src = "No command matches."
 tgt = "Ningún comando coincide."
 draft = "machine"
 
+[msg.a523d2a2b01b8576]
+src = "Disks aren't read on this connection any more: the host's df didn't come back."
+tgt = "Los discos ya no se leen en esta conexión: el df del host no terminó."
+draft = "machine"
+
 [msg.a5281fb908e704ee]
 src_one = "{n} live session will be disconnected. Anything still running there stops."
 src_other = "{n} live sessions will be disconnected. Anything still running there stops."
@@ -12418,6 +12570,12 @@ draft = "machine"
 [msg.a5f880e5c21346e1]
 src = "Tab actions…"
 tgt = "Acciones de la pestaña…"
+draft = "machine"
+
+[msg.a5f8a8d4d66438db]
+ctx = "host monitor"
+src = "Start"
+tgt = "Iniciar"
 draft = "machine"
 
 [msg.a60a082c3977d8b8]
@@ -13035,6 +13193,11 @@ draft = "machine"
 ctx = "web"
 src = "OK"
 tgt = "Aceptar"
+draft = "machine"
+
+[msg.ae96fdb4c60cfb55]
+src = "This is a container with its own limits ({limits}). The figures are the whole machine's."
+tgt = "Este es un contenedor con límites propios ({limits}). Las cifras son de toda la máquina."
 draft = "machine"
 
 [msg.aea559ff11a904dc]
@@ -13784,6 +13947,11 @@ src = "Notes for agents:"
 tgt = "Notas para agentes:"
 draft = "machine"
 
+[msg.b8600471b1611f2d]
+src = "Needs MyXterm's own SSH engine; this tab uses the system's ssh (Edit session > Advanced SSH)."
+tgt = "Requiere el motor SSH propio de MyXterm; esta pestaña usa el ssh del sistema (Editar sesión > SSH avanzado)."
+draft = "machine"
+
 [msg.b86be2e70d84eda8]
 src = "{full} holds more than {max} items; delete it from the terminal instead."
 tgt = "{full} contiene más de {max} elementos; elimínela desde el terminal."
@@ -13878,6 +14046,11 @@ src_other = "{n} typed characters were not sent: more was typed while connecting
 tgt_one = "{n} carácter escrito no se envió: se escribió más durante la conexión de lo que se conserva."
 tgt_many = "{n} caracteres escritos no se enviaron: se escribió más durante la conexión de lo que se conserva."
 tgt_other = "{n} caracteres escritos no se enviaron: se escribió más durante la conexión de lo que se conserva."
+draft = "machine"
+
+[msg.ba2463142d92fa05]
+src = "The host stopped answering."
+tgt = "El host dejó de responder."
 draft = "machine"
 
 [msg.ba31405f6e17c181]
@@ -14294,6 +14467,14 @@ tgt_many = "Abrir {n} seleccionados"
 tgt_other = "Abrir {n} seleccionados"
 draft = "machine"
 
+[msg.bf55c86d3a26cad2]
+src_one = "CPU ({n} core)"
+src_other = "CPU ({n} cores)"
+tgt_one = "CPU ({n} núcleo)"
+tgt_many = "CPU ({n} núcleos)"
+tgt_other = "CPU ({n} núcleos)"
+draft = "machine"
+
 [msg.bf7521ba2620e453]
 ctx = "two sentences"
 src = "{first} {second}"
@@ -14422,6 +14603,11 @@ draft = "machine"
 [msg.c0b570f73c6948d9]
 src = "Copied."
 tgt = "Copiado."
+draft = "machine"
+
+[msg.c0c908e95af26d80]
+src = "The busiest processes this account can see. 100% is one CPU."
+tgt = "Los procesos más activos que puede ver esta cuenta. 100% es una CPU."
 draft = "machine"
 
 [msg.c0c9f26af782608d]
@@ -15508,6 +15694,12 @@ tgt_many = "¿Cerrar con {n} archivos editados sin subir?"
 tgt_other = "¿Cerrar con {n} archivos editados sin subir?"
 draft = "machine"
 
+[msg.ce6986162f553721]
+ctx = "no swap space"
+src = "none"
+tgt = "ninguna"
+draft = "machine"
+
 [msg.ce74083a7231d2fa]
 src_one = "[{n} character not shown]"
 src_other = "[{n} characters not shown]"
@@ -15548,6 +15740,11 @@ src = "empty = 1080"
 tgt = "vacío = 1080"
 draft = "machine"
 
+[msg.cf0db1bc9d31734e]
+src = "Processes that run or wait, on average over 1, 5 and 15 minutes"
+tgt = "Procesos en ejecución o en espera, de media en 1, 5 y 15 minutos"
+draft = "machine"
+
 [msg.cf0fb7465b599c1b]
 src = "uses a jump host: not in the VNC tab of a portable install yet"
 tgt = "usa un host de salto: todavía no en la pestaña VNC de una instalación portátil"
@@ -15574,6 +15771,11 @@ draft = "machine"
 ctx = "web"
 src = "Stop"
 tgt = "Detener"
+draft = "machine"
+
+[msg.cfa97e772107ad72]
+src = "The connection has ended."
+tgt = "La conexión ha terminado."
 draft = "machine"
 
 [msg.cfa9e8f91fda9cf7]
@@ -16042,6 +16244,11 @@ draft = "machine"
 ctx = "unsaved edits"
 src = "Cancel"
 tgt = "Cancelar"
+draft = "machine"
+
+[msg.d4f660f304c1fbde]
+src = "{h} h {m} min"
+tgt = "{h} h {m} min"
 draft = "machine"
 
 [msg.d508eac8234203e0]
@@ -17528,6 +17735,11 @@ src = "No hosts found. They appear here automatically."
 tgt = "No se encontró ningún host. Aparecen aquí automáticamente."
 draft = "machine"
 
+[msg.e76d1f82952f88b1]
+src = "Load"
+tgt = "Carga"
+draft = "machine"
+
 [msg.e78905f5bbcc5fb6]
 src = "SSH keys and known hosts"
 tgt = "Claves SSH y hosts conocidos"
@@ -17558,6 +17770,11 @@ draft = "machine"
 [msg.e7b7a788cd93c5f8]
 src = "Multi-input ready"
 tgt = "Entrada múltiple lista"
+draft = "machine"
+
+[msg.e7d40e096fe23a0b]
+src = "This host doesn't answer like a Linux shell, so it isn't watched."
+tgt = "Este host no responde como un shell de Linux, así que no se supervisa."
 draft = "machine"
 
 [msg.e7e3a1b9c22ecbc5]
@@ -17935,6 +18152,12 @@ src = "Right click"
 tgt = "Clic derecho"
 draft = "machine"
 
+[msg.ebc732a4ae877f29]
+ctx = "host monitor"
+src = "Stop"
+tgt = "Detener"
+draft = "machine"
+
 [msg.ebccda8fdd6c115b]
 src = "Anyone who gets a copy of the key file can use it. Prefer a passphrase, or keep the key in your agent."
 tgt = "Cualquiera que obtenga una copia del archivo de clave puede usarlo. Prefiera una frase de contraseña o mantenga la clave en su agente."
@@ -18147,6 +18370,11 @@ src = "Weaker, legacy algorithms are in use on this connection: {names}. Allowed
 tgt = "Se usan algoritmos heredados más débiles en esta conexión: {names}. Permitidos para esta sesión en Editar sesión > SSH avanzado."
 draft = "machine"
 
+[msg.eee5b9ba4d433cff]
+src = "{d} d {h} h"
+tgt = "{d} d {h} h"
+draft = "machine"
+
 [msg.eef070005ef090b3]
 src = "Proxy host"
 tgt = "Host del proxy"
@@ -18237,9 +18465,19 @@ src = "{minutes} min"
 tgt = "{minutes} min"
 draft = "machine"
 
+[msg.f08c18d36a6b3597]
+src = "Watching PROD hosts is turned off (Settings > Security)."
+tgt = "La supervisión de hosts PROD está desactivada (Configuración > Seguridad)."
+draft = "machine"
+
 [msg.f098d82c7ddd68b5]
 src = "Don't record the command text in the audit record (this run)"
 tgt = "No registrar el texto del comando en el registro de auditoría (esta ejecución)"
+draft = "machine"
+
+[msg.f09bb513f1b1e2f5]
+src = "Only Linux hosts can be watched. This one says it runs {system}."
+tgt = "Solo se pueden supervisar hosts Linux. Este indica que usa {system}."
 draft = "machine"
 
 [msg.f0ac801c5f5ab177]
@@ -18351,6 +18589,11 @@ src = "It doesn't offer file transfer, as usual for switches, routers and firewa
 tgt = "No ofrece transferencia de archivos, como es habitual en switches, routers y firewalls."
 draft = "machine"
 
+[msg.f1cad27177df7416]
+src = "Swap"
+tgt = "Swap"
+draft = "machine"
+
 [msg.f1d1002b307a3943]
 ctx = "tab width"
 src = "Normal"
@@ -18360,6 +18603,11 @@ draft = "machine"
 [msg.f20d055b964a427b]
 src = "Sends the files you pick into the typed folder"
 tgt = "Envía los archivos que elija a la carpeta escrita"
+draft = "machine"
+
+[msg.f20de5b8d0ca3fa4]
+src = "{name}, process {pid}"
+tgt = "{name}, proceso {pid}"
 draft = "machine"
 
 [msg.f250ff78e079d489]
@@ -18406,6 +18654,11 @@ draft = "machine"
 [msg.f2ffda8a8b029796]
 src = "Timestamp each line"
 tgt = "Marca de tiempo en cada línea"
+draft = "machine"
+
+[msg.f30153828aeb9a7b]
+src = "Switch to an SSH tab to see how its host is doing."
+tgt = "Cambie a una pestaña SSH para ver cómo está su host."
 draft = "machine"
 
 [msg.f30ef2e1a56f715b]
@@ -18480,6 +18733,11 @@ draft = "machine"
 [msg.f3d197d32017e586]
 src = "Previous pane"
 tgt = "Panel anterior"
+draft = "machine"
+
+[msg.f3d63b204ad8aa8b]
+src = "Only hosts that a tab reaches over SSH can be watched."
+tgt = "Solo se pueden supervisar los hosts a los que una pestaña llega por SSH."
 draft = "machine"
 
 [msg.f3e6d225426554ed]
@@ -18988,6 +19246,11 @@ src = "Rotation never splits a line: a file ends at the first line end after the
 tgt = "La rotación nunca divide una línea: un archivo termina en el primer final de línea después del tamaño."
 draft = "machine"
 
+[msg.fa14bc8174b01b12]
+src = "It said: {text}"
+tgt = "Respondió: {text}"
+draft = "machine"
+
 [msg.fa1ad2f4a5a61e9a]
 src = "Back"
 tgt = "Atrás"
@@ -19100,6 +19363,11 @@ src = "keepalive"
 tgt = "keepalive"
 draft = "machine"
 
+[msg.fb81b5aef243e243]
+src = "Waiting for the sign-in."
+tgt = "Esperando el inicio de sesión."
+draft = "machine"
+
 [msg.fb8278f8243573df]
 src = "Ctrl+V pastes"
 tgt = "Ctrl+V pega"
@@ -19108,6 +19376,11 @@ draft = "machine"
 [msg.fb87d43abac3c428]
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
 tgt = "carpeta de registros: use una ruta completa, ~/… o una carpeta dentro de la carpeta de registros de la aplicación"
+draft = "machine"
+
+[msg.fba0588ae4f8f3f2]
+src = "Start runs one read-only shell command on this host and asks it for its load every two seconds while this panel is shown. Nothing is installed."
+tgt = "Iniciar ejecuta en este host un comando de shell que solo lee y le pregunta su carga cada dos segundos mientras se vea este panel. No se instala nada."
 draft = "machine"
 
 [msg.fbb67c6dc75f29ec]

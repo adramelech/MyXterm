@@ -128,6 +128,11 @@ src = "next"
 tgt = "suivant"
 draft = "machine"
 
+[msg.01a4866e3d0edb2a]
+src = "The Monitor panel reads a host's load with a shell command of its own. On a PROD host it always waits for Start, in each tab and after each new connection. Off: never on PROD hosts."
+tgt = "Le panneau Moniteur lit la charge d'un hôte avec sa propre commande shell. Sur un hôte PROD, il attend toujours Démarrer, dans chaque onglet et après chaque nouvelle connexion. Désactivé : jamais sur les hôtes PROD."
+draft = "machine"
+
 [msg.01b5d26724256b4e]
 src_one = "Delete {n} item"
 src_other = "Delete {n} items"
@@ -461,6 +466,11 @@ src = "Site or building"
 tgt = "Site ou bâtiment"
 draft = "machine"
 
+[msg.0553c4120d18f634]
+src = "CPUs: {n}"
+tgt = "CPU : {n}"
+draft = "machine"
+
 [msg.05544923695ce099]
 src = "On: closing a tab or split pane with a connected session or a running program asks first. Off: it closes at once. PROD sessions, a running Run on hosts and quitting MyXterm always ask."
 tgt = "Activé : fermer un onglet ou un volet fractionné avec une session connectée ou un programme en cours demande d’abord confirmation. Désactivé : la fermeture est immédiate. Les sessions PROD, une exécution Run on hosts en cours et la fermeture de MyXterm demandent toujours confirmation."
@@ -690,6 +700,11 @@ draft = "machine"
 [msg.087ba84cae9cb905]
 src = "Edit session · {name}"
 tgt = "Modifier la session · {name}"
+draft = "machine"
+
+[msg.088052afe42294a9]
+src = "Host monitor"
+tgt = "Moniteur de l'hôte"
 draft = "machine"
 
 [msg.0886c59b5ed10aad]
@@ -1755,6 +1770,11 @@ tgt_many = "et {n} lignes de plus"
 tgt_other = "et {n} lignes de plus"
 draft = "machine"
 
+[msg.18144c08d657d9b3]
+src = "Asking the host…"
+tgt = "Interrogation de l'hôte…"
+draft = "machine"
+
 [msg.1823ed92470f5902]
 src = "Disconnect this pane?"
 tgt = "Déconnecter ce volet ?"
@@ -2709,6 +2729,11 @@ src = "filtered"
 tgt = "filtré"
 draft = "machine"
 
+[msg.233661ff6af8d84b]
+src = "Offer the host monitor on PROD hosts"
+tgt = "Proposer le moniteur sur les hôtes PROD"
+draft = "machine"
+
 [msg.2339686673a5da8e]
 src = "The {store} took {stored} of {of} passwords: {e}. Import the file again for the rest."
 tgt = "{store} : {stored} mots de passe enregistrés sur {of} : {e}. Importez de nouveau le fichier pour les autres."
@@ -2790,6 +2815,11 @@ draft = "machine"
 [msg.2406e1a09f1eac7d]
 src = "Change saved password…"
 tgt = "Modifier le mot de passe enregistré…"
+draft = "machine"
+
+[msg.2407dc254d98079b]
+src = "Memory (estimate)"
+tgt = "Mémoire (estimation)"
 draft = "machine"
 
 [msg.240e5e4baf1b5154]
@@ -2920,6 +2950,11 @@ src = "Retry"
 tgt = "Réessayer"
 draft = "machine"
 
+[msg.25284f75f03f5ac0]
+src = "Network shares are left out."
+tgt = "Les partages réseau ne sont pas inclus."
+draft = "machine"
+
 [msg.253c1b26f23088bd]
 ctx = "setting search words"
 src = "auto connect, reconnect, cold tabs, startup"
@@ -2940,6 +2975,11 @@ draft = "machine"
 ctx = "web"
 src = "Dismiss"
 tgt = "Ignorer"
+draft = "machine"
+
+[msg.25e9ad80989cc57c]
+src = "No answer from the host. Asking once more…"
+tgt = "Pas de réponse de l'hôte. Nouvelle tentative…"
 draft = "machine"
 
 [msg.25f89d6e69749cc2]
@@ -3094,6 +3134,11 @@ src = "New tab"
 tgt = "Nouvel onglet"
 draft = "machine"
 
+[msg.286011ce274e172d]
+src = "Hide this panel"
+tgt = "Masquer ce panneau"
+draft = "machine"
+
 [msg.28618345f0943121]
 src = "Open selected in split"
 tgt = "Ouvrir la sélection partagée"
@@ -3191,6 +3236,11 @@ src = "syntax, keywords, colour, color, errors, warnings, highlighting"
 tgt = "syntaxe, mots-clés, couleur, erreurs, avertissements, coloration"
 draft = "machine"
 
+[msg.29cda253f040567b]
+src = "Network over the last minutes: at most {rate}"
+tgt = "Réseau ces dernières minutes : au plus {rate}"
+draft = "machine"
+
 [msg.29d470dc3fc2d126]
 src_one = "Disconnect “{name}” and {n} other host?"
 src_other = "Disconnect “{name}” and {n} other hosts?"
@@ -3246,6 +3296,12 @@ draft = "machine"
 [msg.2abaa47ee4095dac]
 src = "is a hidden file"
 tgt = "est un fichier masqué"
+draft = "machine"
+
+[msg.2ae535c54080a81d]
+ctx = "host monitor"
+src = "CPU"
+tgt = "CPU"
 draft = "machine"
 
 [msg.2b18b0ee6f1958db]
@@ -5644,6 +5700,12 @@ src = "Saved passwords stay on this computer: they are kept in its system keycha
 tgt = "Les mots de passe enregistrés restent sur cet ordinateur : ils sont conservés dans son trousseau système, jamais dans le dossier portable. Le fichier de coffre chiffré (à venir) les rendra portables."
 draft = "machine"
 
+[msg.49afcd94d9e353fe]
+ctx = "host monitor"
+src = "Processes"
+tgt = "Processus"
+draft = "machine"
+
 [msg.49d4231c3f5b8b0e]
 src = "IPv6 addresses with a zone (%) aren't supported"
 tgt = "Les adresses IPv6 avec une zone (%) ne sont pas prises en charge"
@@ -5848,6 +5910,11 @@ src = "No earlier prompt (needs shell integration, OSC 133)"
 tgt = "Aucune invite précédente (nécessite l’intégration au shell, OSC 133)"
 draft = "machine"
 
+[msg.4cca47de1e1b496c]
+src = "{size}/s"
+tgt = "{size}/s"
+draft = "machine"
+
 [msg.4ccc8d943d33630e]
 src = "a 1024-bit group: within reach of a well-funded attacker"
 tgt = "un groupe de 1024 bits : à la portée d’un attaquant bien financé"
@@ -5990,6 +6057,11 @@ src = "● MULTI-INPUT"
 tgt = "● SAISIE MULTIPLE"
 draft = "machine"
 
+[msg.4eea2d34906e0800]
+src = "Not supported: only Linux hosts with OpenSSH or Dropbear can be watched. Nothing was sent."
+tgt = "Non pris en charge : seuls les hôtes Linux avec OpenSSH ou Dropbear peuvent être surveillés. Rien n'a été envoyé."
+draft = "machine"
+
 [msg.4eeec13d8bb4ce6a]
 ctx = "certificate"
 src = "Why"
@@ -6061,6 +6133,11 @@ draft = "machine"
 ctx = "permissions"
 src = "Others"
 tgt = "Autres"
+draft = "machine"
+
+[msg.50d904a76ff4db87]
+src = "Up for"
+tgt = "En marche depuis"
 draft = "machine"
 
 [msg.50dad7d0dabc95dd]
@@ -7095,6 +7172,11 @@ src = "Always"
 tgt = "Toujours"
 draft = "machine"
 
+[msg.5e9f04b7f09ef90a]
+src = "The server opened no channel for it: {reason}"
+tgt = "Le serveur n'a pas ouvert de canal pour cela : {reason}"
+draft = "machine"
+
 [msg.5eb3e885c49261df]
 src = "Import from MobaXterm…"
 tgt = "Importer depuis MobaXterm…"
@@ -7468,6 +7550,11 @@ src = "is inside a folder"
 tgt = "se trouve dans un dossier"
 draft = "machine"
 
+[msg.6377fc0241ebf898]
+src = "CPU over the last minutes: {low} to {high}"
+tgt = "CPU ces dernières minutes : de {low} à {high}"
+draft = "machine"
+
 [msg.63789f38d2188b78]
 ctx = "download folder"
 src = "Ask"
@@ -7632,6 +7719,11 @@ src = "Move {what} to…"
 tgt = "Déplacer {what} vers…"
 draft = "machine"
 
+[msg.65499c2fb6e5d68f]
+src = "This is a PROD host: only for this tab, until it connects again."
+tgt = "C'est un hôte PROD : seulement pour cet onglet, jusqu'à sa prochaine connexion."
+draft = "machine"
+
 [msg.6564fd6b6d1bd626]
 src = "-J needs a jump host"
 tgt = "-J nécessite un hôte de rebond"
@@ -7641,6 +7733,11 @@ draft = "machine"
 ctx = "network tool"
 src = "Port check"
 tgt = "Test de port"
+draft = "machine"
+
+[msg.658c37ae9c4dd1d1]
+src = "It is remembered for this session until you press Stop."
+tgt = "C'est mémorisé pour cette session jusqu'à ce que vous appuyiez sur Arrêter."
 draft = "machine"
 
 [msg.659bf5f010b415c1]
@@ -8451,6 +8548,12 @@ src = "remote command can't contain control characters"
 tgt = "la commande distante ne peut pas contenir de caractères de contrôle"
 draft = "machine"
 
+[msg.70c076ccce8541aa]
+ctx = "setting search words"
+src = "monitoring, load, cpu, memory, disk, production, watch host"
+tgt = "surveillance, supervision, charge, cpu, mémoire, disque, production, surveiller hôte"
+draft = "machine"
+
 [msg.70c39ddff96fb444]
 src = "the SSH tunnel's host can't be part of a record"
 tgt = "l’hôte du tunnel SSH ne peut pas faire partie d’un enregistrement"
@@ -8692,6 +8795,11 @@ src = "ZMODEM: the remote program is waiting for files"
 tgt = "ZMODEM : le programme distant attend des fichiers"
 draft = "machine"
 
+[msg.73f695fcfd62a50f]
+src = "Disks aren't read on this host: it has network shares, and its df can't leave them out."
+tgt = "Les disques ne sont pas lus sur cet hôte : il a des partages réseau et son df ne sait pas les ignorer."
+draft = "machine"
+
 [msg.742448347b10af19]
 src = "ProxyCommand {command}"
 tgt = "ProxyCommand {command}"
@@ -8823,6 +8931,11 @@ draft = "machine"
 [msg.75a640848416df4f]
 src = "A part of this page from {host} was blocked: its certificate isn't trusted."
 tgt = "Une partie de cette page provenant de {host} a été bloquée : son certificat n'est pas fiable."
+draft = "machine"
+
+[msg.75b065d6257555d0]
+src = "No disks to show."
+tgt = "Aucun disque à afficher."
 draft = "machine"
 
 [msg.75b0e7e00dfdf863]
@@ -10026,6 +10139,11 @@ src = "→ can't log: {e}"
 tgt = "→ journalisation impossible : {e}"
 draft = "machine"
 
+[msg.8570de856e05e3d8]
+src = "{path}: {used} of {total} used ({device})"
+tgt = "{path} : {used} sur {total} utilisés ({device})"
+draft = "machine"
+
 [msg.8576062819f79d0a]
 ctx = "setting search words"
 src = "toolbar, ribbon, menu bar, hide, buttons"
@@ -10288,11 +10406,6 @@ src = "AI agents are on, but nothing runs until you review what they can reach a
 tgt = "Les agents IA sont activés, mais rien ne s’exécute avant que vous ayez vérifié ce qu’ils peuvent atteindre et l’ayez autorisé pour cette exécution."
 draft = "machine"
 
-[msg.8926bc5f4a892831]
-src = "Commands panel"
-tgt = "Panneau Commandes"
-draft = "machine"
-
 [msg.897fcc83af3287b0]
 src_one = "Ungrouped {name}: {n} session moved to {place}."
 src_other = "Ungrouped {name}: {n} sessions moved to {place}."
@@ -10370,6 +10483,12 @@ draft = "machine"
 [msg.8ac8ef5105795a3f]
 src = "Disconnected: reconnect the terminal to use Files again."
 tgt = "Déconnecté : reconnectez le terminal pour utiliser à nouveau Fichiers."
+draft = "machine"
+
+[msg.8af15fa67f8c78e7]
+ctx = "host monitor"
+src = "Paused"
+tgt = "En pause"
 draft = "machine"
 
 [msg.8b13abe1fef4851a]
@@ -10482,6 +10601,12 @@ draft = "machine"
 [msg.8cb79f17d8ebefd6]
 src = "Send it over the connection of:"
 tgt = "L’envoyer par la connexion de :"
+draft = "machine"
+
+[msg.8cbcea434d5a7cb2]
+ctx = "host monitor"
+src = "Memory"
+tgt = "Mémoire"
 draft = "machine"
 
 [msg.8cbf798a0705126a]
@@ -10670,11 +10795,6 @@ src = "Favorites"
 tgt = "Favoris"
 draft = "machine"
 
-[msg.8f42948da34093fa]
-src = "Hide the Commands panel"
-tgt = "Masquer le panneau Commandes"
-draft = "machine"
-
 [msg.8f7bc094cdb790c5]
 ctx = "update frequency"
 src = "Weekly"
@@ -10734,6 +10854,12 @@ draft = "machine"
 [msg.903c95eb531c0988]
 src = "name isn't valid text"
 tgt = "le nom n’est pas un texte valide"
+draft = "machine"
+
+[msg.907a79486fa7a1ce]
+ctx = "host monitor"
+src = "Try again"
+tgt = "Réessayer"
 draft = "machine"
 
 [msg.909281be9a32716a]
@@ -11069,6 +11195,11 @@ draft = "machine"
 [msg.94d41342c3b5667b]
 src = "Makes everything in the window larger: sidebar, tabs, menus, dialogs, settings and the terminal (its font size counts from here). Applies at once to every window. What the operating system draws keeps its size: the menu bar, file dialogs and the title bar. A window too small for the new size grows; how small you can make it by hand follows at the next start."
 tgt = "Agrandit tout dans la fenêtre : barre latérale, onglets, menus, boîtes de dialogue, paramètres et terminal (sa taille de police part de là). S’applique immédiatement à toutes les fenêtres. Ce que dessine le système d’exploitation conserve sa taille : barre des menus, boîtes de dialogue de fichiers et barre de titre. Une fenêtre trop petite pour la nouvelle taille s’agrandit ; la taille minimale réglable à la main suit au prochain démarrage."
+draft = "machine"
+
+[msg.94e65efcacf20c54]
+src = "memory: {n}"
+tgt = "mémoire : {n}"
 draft = "machine"
 
 [msg.94f72326a8ae1c7e]
@@ -11745,6 +11876,11 @@ src = "Background tint"
 tgt = "Teinte du fond"
 draft = "machine"
 
+[msg.9d4ee6c21a24e768]
+src = "Too many processes to say which are the busiest."
+tgt = "Trop de processus pour dire lesquels sont les plus actifs."
+draft = "machine"
+
 [msg.9d5e2cee0b8704fe]
 ctx = "tab menu"
 src = "Close all other tabs ({count})"
@@ -11967,6 +12103,12 @@ src = "the folder for edited copies is a file; remove it and try again"
 tgt = "le dossier des copies modifiées est un fichier ; supprimez-le et réessayez"
 draft = "machine"
 
+[msg.a000831163c1e31f]
+ctx = "panel title"
+src = "Monitor"
+tgt = "Moniteur"
+draft = "machine"
+
 [msg.a003df5e461587e6]
 ctx = "delete sheet"
 src = "Delete"
@@ -12025,6 +12167,11 @@ draft = "machine"
 [msg.a0ceea7326d0e096]
 src = "TLS if offered"
 tgt = "TLS si proposé"
+draft = "machine"
+
+[msg.a0db7d198e9c72ee]
+src = "Commands and host monitor"
+tgt = "Commandes et moniteur"
 draft = "machine"
 
 [msg.a0fcf44558042714]
@@ -12323,6 +12470,11 @@ src = "No command matches."
 tgt = "Aucune commande ne correspond."
 draft = "machine"
 
+[msg.a523d2a2b01b8576]
+src = "Disks aren't read on this connection any more: the host's df didn't come back."
+tgt = "Les disques ne sont plus lus sur cette connexion : le df de l'hôte n'a pas répondu."
+draft = "machine"
+
 [msg.a5281fb908e704ee]
 src_one = "{n} live session will be disconnected. Anything still running there stops."
 src_other = "{n} live sessions will be disconnected. Anything still running there stops."
@@ -12418,6 +12570,12 @@ draft = "machine"
 [msg.a5f880e5c21346e1]
 src = "Tab actions…"
 tgt = "Actions de l’onglet…"
+draft = "machine"
+
+[msg.a5f8a8d4d66438db]
+ctx = "host monitor"
+src = "Start"
+tgt = "Démarrer"
 draft = "machine"
 
 [msg.a60a082c3977d8b8]
@@ -13035,6 +13193,11 @@ draft = "machine"
 ctx = "web"
 src = "OK"
 tgt = "OK"
+draft = "machine"
+
+[msg.ae96fdb4c60cfb55]
+src = "This is a container with its own limits ({limits}). The figures are the whole machine's."
+tgt = "C'est un conteneur avec ses propres limites ({limits}). Les chiffres sont ceux de toute la machine."
 draft = "machine"
 
 [msg.aea559ff11a904dc]
@@ -13784,6 +13947,11 @@ src = "Notes for agents:"
 tgt = "Notes pour les agents :"
 draft = "machine"
 
+[msg.b8600471b1611f2d]
+src = "Needs MyXterm's own SSH engine; this tab uses the system's ssh (Edit session > Advanced SSH)."
+tgt = "Nécessite le moteur SSH de MyXterm ; cet onglet utilise le ssh du système (Modifier la session > SSH avancé)."
+draft = "machine"
+
 [msg.b86be2e70d84eda8]
 src = "{full} holds more than {max} items; delete it from the terminal instead."
 tgt = "{full} contient plus de {max} éléments ; supprimez-le plutôt depuis le terminal."
@@ -13878,6 +14046,11 @@ src_other = "{n} typed characters were not sent: more was typed while connecting
 tgt_one = "{n} caractère saisi n’a pas été envoyé : plus de caractères ont été saisis pendant la connexion que la mémoire n’en conserve."
 tgt_many = "{n} caractères saisis n’ont pas été envoyés : plus de caractères ont été saisis pendant la connexion que la mémoire n’en conserve."
 tgt_other = "{n} caractères saisis n’ont pas été envoyés : plus de caractères ont été saisis pendant la connexion que la mémoire n’en conserve."
+draft = "machine"
+
+[msg.ba2463142d92fa05]
+src = "The host stopped answering."
+tgt = "L'hôte ne répond plus."
 draft = "machine"
 
 [msg.ba31405f6e17c181]
@@ -14294,6 +14467,14 @@ tgt_many = "Ouvrir {n} sélectionnés"
 tgt_other = "Ouvrir {n} sélectionnés"
 draft = "machine"
 
+[msg.bf55c86d3a26cad2]
+src_one = "CPU ({n} core)"
+src_other = "CPU ({n} cores)"
+tgt_one = "CPU ({n} cœur)"
+tgt_many = "CPU ({n} cœurs)"
+tgt_other = "CPU ({n} cœurs)"
+draft = "machine"
+
 [msg.bf7521ba2620e453]
 ctx = "two sentences"
 src = "{first} {second}"
@@ -14422,6 +14603,11 @@ draft = "machine"
 [msg.c0b570f73c6948d9]
 src = "Copied."
 tgt = "Copié."
+draft = "machine"
+
+[msg.c0c908e95af26d80]
+src = "The busiest processes this account can see. 100% is one CPU."
+tgt = "Les processus les plus actifs que ce compte peut voir. 100% correspond à un CPU."
 draft = "machine"
 
 [msg.c0c9f26af782608d]
@@ -15508,6 +15694,12 @@ tgt_many = "Fermer avec {n} fichiers modifiés non téléversés ?"
 tgt_other = "Fermer avec {n} fichiers modifiés non téléversés ?"
 draft = "machine"
 
+[msg.ce6986162f553721]
+ctx = "no swap space"
+src = "none"
+tgt = "aucun"
+draft = "machine"
+
 [msg.ce74083a7231d2fa]
 src_one = "[{n} character not shown]"
 src_other = "[{n} characters not shown]"
@@ -15548,6 +15740,11 @@ src = "empty = 1080"
 tgt = "vide = 1080"
 draft = "machine"
 
+[msg.cf0db1bc9d31734e]
+src = "Processes that run or wait, on average over 1, 5 and 15 minutes"
+tgt = "Processus actifs ou en attente, en moyenne sur 1, 5 et 15 minutes"
+draft = "machine"
+
 [msg.cf0fb7465b599c1b]
 src = "uses a jump host: not in the VNC tab of a portable install yet"
 tgt = "utilise un hôte de rebond : pas encore dans l’onglet VNC d’une installation portable"
@@ -15574,6 +15771,11 @@ draft = "machine"
 ctx = "web"
 src = "Stop"
 tgt = "Arrêter"
+draft = "machine"
+
+[msg.cfa97e772107ad72]
+src = "The connection has ended."
+tgt = "La connexion est terminée."
 draft = "machine"
 
 [msg.cfa9e8f91fda9cf7]
@@ -16042,6 +16244,11 @@ draft = "machine"
 ctx = "unsaved edits"
 src = "Cancel"
 tgt = "Annuler"
+draft = "machine"
+
+[msg.d4f660f304c1fbde]
+src = "{h} h {m} min"
+tgt = "{h} h {m} min"
 draft = "machine"
 
 [msg.d508eac8234203e0]
@@ -17528,6 +17735,11 @@ src = "No hosts found. They appear here automatically."
 tgt = "Aucun hôte trouvé. Ils apparaissent ici automatiquement."
 draft = "machine"
 
+[msg.e76d1f82952f88b1]
+src = "Load"
+tgt = "Charge"
+draft = "machine"
+
 [msg.e78905f5bbcc5fb6]
 src = "SSH keys and known hosts"
 tgt = "Clés SSH et hôtes connus"
@@ -17558,6 +17770,11 @@ draft = "machine"
 [msg.e7b7a788cd93c5f8]
 src = "Multi-input ready"
 tgt = "Saisie multiple prête"
+draft = "machine"
+
+[msg.e7d40e096fe23a0b]
+src = "This host doesn't answer like a Linux shell, so it isn't watched."
+tgt = "Cet hôte ne répond pas comme un shell Linux, il n'est donc pas surveillé."
 draft = "machine"
 
 [msg.e7e3a1b9c22ecbc5]
@@ -17935,6 +18152,12 @@ src = "Right click"
 tgt = "Clic droit"
 draft = "machine"
 
+[msg.ebc732a4ae877f29]
+ctx = "host monitor"
+src = "Stop"
+tgt = "Arrêter"
+draft = "machine"
+
 [msg.ebccda8fdd6c115b]
 src = "Anyone who gets a copy of the key file can use it. Prefer a passphrase, or keep the key in your agent."
 tgt = "Quiconque obtient une copie du fichier de clé peut l’utiliser. Préférez une phrase secrète, ou conservez la clé dans votre agent."
@@ -18147,6 +18370,11 @@ src = "Weaker, legacy algorithms are in use on this connection: {names}. Allowed
 tgt = "Des algorithmes hérités, plus faibles, sont utilisés sur cette connexion : {names}. Autorisés pour cette session dans Modifier la session > SSH avancé."
 draft = "machine"
 
+[msg.eee5b9ba4d433cff]
+src = "{d} d {h} h"
+tgt = "{d} j {h} h"
+draft = "machine"
+
 [msg.eef070005ef090b3]
 src = "Proxy host"
 tgt = "Hôte du proxy"
@@ -18237,9 +18465,19 @@ src = "{minutes} min"
 tgt = "{minutes} min"
 draft = "machine"
 
+[msg.f08c18d36a6b3597]
+src = "Watching PROD hosts is turned off (Settings > Security)."
+tgt = "La surveillance des hôtes PROD est désactivée (Paramètres > Sécurité)."
+draft = "machine"
+
 [msg.f098d82c7ddd68b5]
 src = "Don't record the command text in the audit record (this run)"
 tgt = "Ne pas consigner le texte de la commande dans le journal d’audit (cette exécution)"
+draft = "machine"
+
+[msg.f09bb513f1b1e2f5]
+src = "Only Linux hosts can be watched. This one says it runs {system}."
+tgt = "Seuls les hôtes Linux peuvent être surveillés. Celui-ci indique {system}."
 draft = "machine"
 
 [msg.f0ac801c5f5ab177]
@@ -18351,6 +18589,11 @@ src = "It doesn't offer file transfer, as usual for switches, routers and firewa
 tgt = "Il ne propose pas de transfert de fichiers, comme c’est courant pour les commutateurs, routeurs et pare-feu."
 draft = "machine"
 
+[msg.f1cad27177df7416]
+src = "Swap"
+tgt = "Swap"
+draft = "machine"
+
 [msg.f1d1002b307a3943]
 ctx = "tab width"
 src = "Normal"
@@ -18360,6 +18603,11 @@ draft = "machine"
 [msg.f20d055b964a427b]
 src = "Sends the files you pick into the typed folder"
 tgt = "Envoie les fichiers choisis dans le dossier saisi"
+draft = "machine"
+
+[msg.f20de5b8d0ca3fa4]
+src = "{name}, process {pid}"
+tgt = "{name}, processus {pid}"
 draft = "machine"
 
 [msg.f250ff78e079d489]
@@ -18406,6 +18654,11 @@ draft = "machine"
 [msg.f2ffda8a8b029796]
 src = "Timestamp each line"
 tgt = "Horodater chaque ligne"
+draft = "machine"
+
+[msg.f30153828aeb9a7b]
+src = "Switch to an SSH tab to see how its host is doing."
+tgt = "Passez à un onglet SSH pour voir l'état de son hôte."
 draft = "machine"
 
 [msg.f30ef2e1a56f715b]
@@ -18480,6 +18733,11 @@ draft = "machine"
 [msg.f3d197d32017e586]
 src = "Previous pane"
 tgt = "Volet précédent"
+draft = "machine"
+
+[msg.f3d63b204ad8aa8b]
+src = "Only hosts that a tab reaches over SSH can be watched."
+tgt = "Seuls les hôtes qu'un onglet atteint en SSH peuvent être surveillés."
 draft = "machine"
 
 [msg.f3e6d225426554ed]
@@ -18988,6 +19246,11 @@ src = "Rotation never splits a line: a file ends at the first line end after the
 tgt = "La rotation ne coupe jamais une ligne : un fichier se termine à la première fin de ligne après la taille."
 draft = "machine"
 
+[msg.fa14bc8174b01b12]
+src = "It said: {text}"
+tgt = "Il a répondu : {text}"
+draft = "machine"
+
 [msg.fa1ad2f4a5a61e9a]
 src = "Back"
 tgt = "Retour"
@@ -19100,6 +19363,11 @@ src = "keepalive"
 tgt = "keepalive"
 draft = "machine"
 
+[msg.fb81b5aef243e243]
+src = "Waiting for the sign-in."
+tgt = "En attente de la connexion."
+draft = "machine"
+
 [msg.fb8278f8243573df]
 src = "Ctrl+V pastes"
 tgt = "Ctrl+V colle"
@@ -19108,6 +19376,11 @@ draft = "machine"
 [msg.fb87d43abac3c428]
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
 tgt = "dossier des journaux : utilisez un chemin complet, ~/… ou un dossier dans le dossier des journaux de l’app"
+draft = "machine"
+
+[msg.fba0588ae4f8f3f2]
+src = "Start runs one read-only shell command on this host and asks it for its load every two seconds while this panel is shown. Nothing is installed."
+tgt = "Démarrer exécute sur cet hôte une commande shell en lecture seule et lui demande sa charge toutes les deux secondes tant que ce panneau est affiché. Rien n'est installé."
 draft = "machine"
 
 [msg.fbb67c6dc75f29ec]

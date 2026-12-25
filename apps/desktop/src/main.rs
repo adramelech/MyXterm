@@ -61,6 +61,7 @@ mod keys_view;
 mod lang;
 mod list_picker;
 mod moba_passwords;
+mod monitor;
 mod multi_input;
 #[cfg(test)]
 mod multi_input_tests;
@@ -142,6 +143,7 @@ actions!(
         ToggleFiles,
         ToggleFilesAuto,
         ToggleHistoryPanel,
+        ToggleMonitorPanel,
         EditInLocalEditor,
         ImportMobaXterm,
         ImportPutty,

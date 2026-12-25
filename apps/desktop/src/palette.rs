@@ -396,7 +396,7 @@ pub fn commands() -> Vec<Cmd> {
             "a-history-panel",
             VIEW,
             "list",
-            tr!("Commands panel"),
+            tr!("Commands and host monitor"),
             "",
             ToggleHistoryPanel
         ),
@@ -712,6 +712,15 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Network tools"),
             "",
             OpenNetTools
+        ),
+        // MON-001: palette only (Tools is at its 12-row cap); View > Commands and host monitor shows the same panel.
+        p!(
+            "a-monitor-panel",
+            TOOLS,
+            "list",
+            tr!("Host monitor"),
+            "",
+            ToggleMonitorPanel
         ),
         // AUTO-002: opens the tab with the sidebar selection; nothing runs from here.
         c!(
@@ -1764,6 +1773,7 @@ mod tests {
             "a-keys",
             "a-tunnels",
             "a-nettools",
+            "a-monitor-panel",
             "a-commander",
             "a-new",
             "a-connect",

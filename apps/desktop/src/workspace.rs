@@ -63,6 +63,8 @@ mod pane_split;
 mod settings_page;
 #[path = "sidebar_history.rs"]
 mod sidebar_history;
+#[path = "sidebar_monitor.rs"]
+mod sidebar_monitor;
 #[path = "sidebar_size.rs"]
 mod sidebar_size;
 #[path = "sidebar_tree.rs"]
@@ -908,6 +910,10 @@ pub struct Workspace {
     sidebar_right: bool,
     /// The Commands panel under the session tree (issue #202).
     history: sidebar_history::HistoryPanel,
+    /// Its other half: the load of the host in front (MON-001).
+    monitor: sidebar_monitor::MonitorPanel,
+    monitor_hosts: Vec<String>,
+    monitor_prod: bool,
     /// The sidebar's edge is being dragged: terminals keep their grid size until it ends.
     sidebar_drag: bool,
     files_open: bool,
@@ -1348,9 +1354,13 @@ impl Workspace {
             sidebar_open: !settings.sidebar_hidden,
             sidebar_width: settings.sidebar_width.map(f32::from),
             sidebar_right: settings.sidebar_right,
+            monitor: sidebar_monitor::MonitorPanel::new(),
+            monitor_hosts: settings.monitor_hosts.clone(),
+            monitor_prod: settings.monitor_prod,
             history: sidebar_history::HistoryPanel::new(
                 settings.history_panel,
                 settings.history_panel_height,
+                settings.side_monitor,
                 cx,
             ),
             sidebar_drag: false,
@@ -7227,6 +7237,9 @@ impl Workspace {
                 cx.notify();
             }))
             .on_action(cx.listener(|ws, _: &ToggleHistoryPanel, _, cx| ws.toggle_history_panel(cx)))
+            .on_action(cx.listener(|ws, _: &ToggleMonitorPanel, _, cx| {
+                ws.toggle_side_panel(sidebar_history::Side::Monitor, cx)
+            }))
             .on_action(cx.listener(|ws, _: &ToggleFilesAuto, window, cx| {
                 ws.files_auto = !ws.files_auto;
                 if ws.files_auto {
@@ -7357,6 +7370,7 @@ impl Render for Workspace {
         if self.tree.drag.is_some() && !cx.has_active_drag() {
             self.tree.drag = None; // dropped outside the tree
         }
+        self.sync_monitor(cx);
         let strip = self.strip_in(window);
         let content: Option<gpui::AnyElement> = match self.tabs.get(self.active_of(strip)) {
             Some(Tab::Home) => Some(self.home(window, cx).into_any_element()),
@@ -9664,6 +9678,9 @@ impl Workspace {
             start_workspace: self.wsp.start.clone(),
             history_panel: self.history.on,
             history_panel_height: self.history.height.map(|h| h.round() as u16),
+            side_monitor: self.history.side == sidebar_history::Side::Monitor,
+            monitor_hosts: self.monitor_hosts.clone(),
+            monitor_prod: self.monitor_prod,
             home_list: self.home_list,
             highlight_output: self.highlight,
             highlight_rich: self.highlight_rich,
@@ -9802,6 +9819,7 @@ impl Workspace {
             "a-files" => self.dock_visible(s, cx),
             "a-files-auto" => self.files_auto,
             "a-history-panel" => self.history.on && self.sidebar_open,
+            "a-monitor-panel" => self.side_shown(sidebar_history::Side::Monitor),
             "a-bar-pin" => self.bar_pinned,
             "a-bar-labels" => self.bar_labels,
             "a-multi" => {
@@ -14906,7 +14924,7 @@ mod open_session_click_ui_tests {
 }
 
 #[cfg(test)]
-mod close_guard_ui_tests {
+pub(crate) mod close_guard_ui_tests {
     use super::hosts_ui_tests::{in_profile, open};
     use super::*;
     use gpui::{TestAppContext, VisualTestContext};

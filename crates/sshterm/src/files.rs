@@ -140,6 +140,11 @@ impl EngineLink {
         }
     }
 
+    /// Whether both are the seat of the same tab's same connection (a tab that reconnected has a new one).
+    pub fn same(&self, other: &EngineLink) -> bool {
+        Arc::ptr_eq(&self.state, &other.state)
+    }
+
     /// Marks the link ended (first reason wins). Channels already open close with the connection.
     pub fn end(&self, reason: impl Into<String>) {
         let reason = reason.into();

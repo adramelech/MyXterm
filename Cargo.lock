@@ -4107,6 +4107,7 @@ dependencies = [
  "myxterm-local-endpoint",
  "myxterm-mcp",
  "myxterm-moba-secrets",
+ "myxterm-monitor",
  "myxterm-nettools",
  "myxterm-open-running",
  "myxterm-package-identity",
