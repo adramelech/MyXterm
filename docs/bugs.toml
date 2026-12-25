@@ -6013,3 +6013,16 @@ status = "fixed"
 # Root cause: pane_title looked at the kind of the pane before it looked for the saved session.
 # Fix: a saved session's name first; two tabs of it are numbered like SSH ones. Other local shells keep their folder.
 notes = "Test: workspace::pane_menu_ui_tests::tabs_of_one_session_get_numbers."
+
+[[bug]]
+id = "BUG-240"
+title = "A shell's own folder reports (OSC 7) were ignored in SSH tabs of the built-in engine"
+source = "Found while writing the containers list (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.2 .. 0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: only a local PTY had the OSC 7 watcher; a stream session got an empty slot nobody wrote to.
+# Fix: the stream's reader runs the same watcher, after the transfer filter and before the parser.
+notes = "Test: stream::tests::a_folder_report_of_a_remote_shell_becomes_a_cwd_notice."

@@ -449,7 +449,7 @@ pub struct Session {
     /// Find-bar search state (TERM-006). Lock order: `term`, then `find`.
     find: Mutex<Option<search::Find>>,
     output_since_find: Arc<AtomicBool>,
-    /// Latest OSC 7 report (TERM-011); stays empty for stream sessions and on Windows.
+    /// Latest OSC 7 report (TERM-011); stays empty for local shells on Windows.
     cwd: Arc<CwdSlot>,
     /// The child's exit status, once it exited (PTY sessions).
     exit: Arc<Mutex<Option<String>>>,
@@ -702,6 +702,11 @@ impl Session {
         let reader_filter = filter::FilterReader::new(filter_slot.clone());
         let links = Arc::new(LinkTable::new());
         let times = Arc::new(LineTimes::default());
+        let cwd = CwdSlot::new();
+        let osc7 = {
+            let notify = listener.notify.clone();
+            Osc7Watcher::new(cwd.clone(), Arc::new(move || notify(Notice::Cwd)))
+        };
         let handle = stream::start(
             spec,
             term.clone(),
@@ -712,6 +717,7 @@ impl Session {
             stream::OutputSide {
                 filter: reader_filter,
                 tee: reader_tee,
+                osc7,
                 links: links.clone(),
                 times: times.clone(),
                 alerts: alerts.clone(),
@@ -724,7 +730,7 @@ impl Session {
             pending,
             find: Mutex::new(None),
             output_since_find,
-            cwd: CwdSlot::new(),
+            cwd,
             exit,
             tee: Some(tee),
             input_lock,

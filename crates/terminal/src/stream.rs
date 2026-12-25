@@ -180,6 +180,7 @@ impl Handle {
 pub(crate) struct OutputSide {
     pub filter: crate::filter::FilterReader,
     pub tee: crate::tee::TeeReader,
+    pub osc7: crate::Osc7Watcher,
     pub links: Arc<LinkTable>,
     pub times: Arc<crate::times::LineTimes>,
     pub alerts: Arc<crate::alerts::AlertSlot>,
@@ -270,6 +271,7 @@ fn reader(
     let OutputSide {
         mut filter,
         mut tee,
+        mut osc7,
         links,
         times,
         alerts,
@@ -351,6 +353,7 @@ fn reader(
                 let keep = filter.filter(&mut buf[..n]);
                 if keep > 0 {
                     tee.observe(&buf[..keep]);
+                    osc7.observe(&buf[..keep]);
                     let mut t = term.lock();
                     // A bug in the feeder ends this session with a reason instead of a silently dead tab (R2 S7).
                     let fed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -631,6 +634,33 @@ mod tests {
                 .send(bytes.to_vec())
                 .expect("send");
         }
+    }
+
+    /// BUG-240: a shell behind a stream (SSH, Telnet) reports its folder like a local one, also in two reads, and
+    /// nothing of the report is printed.
+    #[test]
+    fn a_folder_report_of_a_remote_shell_becomes_a_cwd_notice() {
+        let r = rig();
+        r.feed(b"\x1b]7;file://h/a/../b\x07\x1b]7;file://Web1/srv/my%20");
+        r.feed(b"dir\x1b\\after-osc7");
+        let end = Instant::now() + Duration::from_secs(10);
+        let mut got = None;
+        while got.is_none() && Instant::now() < end {
+            if let Ok(Notice::Cwd) = r.notices.recv_timeout(Duration::from_millis(200)) {
+                got = r.session.take_cwd();
+            }
+        }
+        let got = got.expect("a report");
+        assert_eq!((&*got.host, &*got.path), ("web1", "/srv/my dir"));
+        let end = Instant::now() + Duration::from_secs(10);
+        let shown = |s: &str| {
+            let snap = r.session.snapshot(&Palette::default());
+            snap.lines.iter().any(|l| l.text.contains(s))
+        };
+        while !shown("after-osc7") && Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(shown("after-osc7") && !shown("file://"));
     }
 
     /// TERM-014: the tee gets exactly the received bytes (not the locally drawn status lines), and while the input
