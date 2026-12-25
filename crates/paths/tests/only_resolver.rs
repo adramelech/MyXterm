@@ -46,6 +46,11 @@ const ALLOWED: &[(&str, &str, &str)] = &[
         "finds MobaXterm's own ini to offer it for import (read-only, another program's file)",
     ),
     (
+        "apps/desktop/src/import_view.rs",
+        "Library/Application Support",
+        "text only: tells the user where Tabby keeps its file",
+    ),
+    (
         "apps/desktop/src/ftp_ui_tests.rs",
         "var_os(\"HOME\")",
         "tests only: the throw-away home folder the test process was started with, for sample files",

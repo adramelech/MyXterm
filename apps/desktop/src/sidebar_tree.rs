@@ -863,6 +863,7 @@ impl Workspace {
         let Some(e) = self.entry_by_id(id).cloned() else {
             return false;
         };
+        let has_host = !matches!(e.kind, Kind::Local | Kind::Serial);
         match key {
             "o" if self.selection_size_with(id).is_some() => {
                 self.menu = None;
@@ -881,7 +882,7 @@ impl Workspace {
                 self.menu = None;
                 self.open_editor(Some(id.to_string()), Vec::new(), window, cx);
             }
-            "k" if !matches!(e.kind, Kind::Local | Kind::Serial) => {
+            "k" if has_host => {
                 self.menu = None;
                 self.check_hosts_with(id, cx);
             }
