@@ -19,7 +19,7 @@ pub(crate) struct Host {
     pub refuses: AtomicBool,
     /// Questions that get no answer, by letter.
     pub silent: Mutex<String>,
-    pub mounts: Mutex<&'static str>,
+    pub mounts: Mutex<String>,
     pub ready: AtomicBool,
     /// Closes the channel at this question, once.
     pub hangs_up_at: Mutex<Option<char>>,
@@ -35,7 +35,7 @@ impl Host {
             software: Mutex::new("SSH-2.0-OpenSSH_9.9"),
             refuses: AtomicBool::new(false),
             silent: Mutex::default(),
-            mounts: Mutex::new("/dev/vda1 / ext4 rw 0 0\n"),
+            mounts: Mutex::new("/ ext4\n".into()),
             ready: AtomicBool::new(true),
             hangs_up_at: Mutex::default(),
             log: Arc::default(),
@@ -110,7 +110,7 @@ impl Channels for Link {
                                 .replace("{idle}", &(100 + n * 100).to_string())
                                 .replace("{up}", &(1000 + n).to_string()),
                             "c" => "2\n\n\n".into(),
-                            "m" => (*h.mounts.lock().expect("mounts")).into(),
+                            "m" => h.mounts.lock().expect("mounts").clone(),
                             "d" | "l" => {
                                 "Filesystem 1024-blocks Used Available Capacity Mounted on\n\
                                  /dev/vda1 1000 800 200 80% /\n"
@@ -133,7 +133,7 @@ impl Channels for Link {
 
 fn started(cx: &mut TestAppContext) -> (Entity<Monitor>, Arc<Host>) {
     let host = Host::new(cx);
-    let m = cx.new(|_| Monitor::new(Arc::new(Link(host.clone()))));
+    let m = cx.new(|_| Monitor::new(Arc::new(Link(host.clone())), Arc::default()));
     cx.run_until_parked();
     assert_eq!(host.asked(), "", "nothing is sent before Start");
     m.update(cx, |m, cx| m.start(cx));
@@ -189,7 +189,7 @@ fn asks_while_somebody_looks_and_not_otherwise(cx: &mut TestAppContext) {
     // Drawn again: a new channel by itself, and the line has a gap.
     m.read_with(cx, |m, _| m.seen());
     cx.run_until_parked();
-    assert_eq!(host.asked(), "(smd");
+    assert_eq!(host.asked(), "(csmd");
     assert_eq!(phase(&m, cx), Phase::Running);
     watched(&m, 4, cx);
     m.read_with(cx, |m, _| {
@@ -219,12 +219,20 @@ fn back_within_the_minute_it_goes_on(cx: &mut TestAppContext) {
     pass(2, cx);
     pass(20, cx);
     host.asked();
-    *host.hangs_up_at.lock().expect("hang up") = Some('s');
+    *host.hangs_up_at.lock().expect("hang up") = Some('c');
     m.read_with(cx, |m, _| m.seen());
     cx.run_until_parked();
-    assert_eq!(host.asked(), "s)(smd");
+    assert_eq!(host.asked(), "c)(csmd");
     watched(&m, 14, cx);
     assert_eq!(phase(&m, cx), Phase::Running);
+    // Off the screen: not one question more.
+    host.asked();
+    m.read_with(cx, |m, _| {
+        m.seen();
+        m.unseen();
+    });
+    pass(30, cx);
+    assert_eq!((host.asked(), phase(&m, cx)), (String::new(), Phase::Away));
 }
 
 #[gpui::test]
@@ -249,14 +257,16 @@ fn processes_are_asked_for_only_while_they_are_open(cx: &mut TestAppContext) {
 fn a_hanging_df_is_never_asked_twice(cx: &mut TestAppContext) {
     let host = Host::new(cx);
     *host.silent.lock().expect("silent") = "d".into();
-    let m = cx.new(|_| Monitor::new(Arc::new(Link(host.clone()))));
+    let m = cx.new(|_| Monitor::new(Arc::new(Link(host.clone())), Arc::default()));
     m.update(cx, |m, cx| m.start(cx));
     watched(&m, 11, cx);
     assert_eq!(phase(&m, cx), Phase::Running, "on a new channel");
     watched(&m, 120, cx);
     let asked = host.asked();
     assert_eq!(asked.matches('d').count(), 1, "{asked}");
-    assert!(m.read_with(cx, |m, _| m.disks_hang()));
+    m.read_with(cx, |m, _| {
+        assert!(m.df_hangs() && m.shot.as_ref().expect("shot").no_disks)
+    });
     // Not after Retry either.
     m.update(cx, |m, cx| m.start(cx));
     watched(&m, 60, cx);
@@ -264,8 +274,8 @@ fn a_hanging_df_is_never_asked_twice(cx: &mut TestAppContext) {
 
     // A network share: only the host's own disks.
     let host = Host::new(cx);
-    *host.mounts.lock().expect("mounts") = "/dev/vda1 / ext4 rw 0 0\nnas:/x /mnt/x nfs4 rw 0 0\n";
-    let m = cx.new(|_| Monitor::new(Arc::new(Link(host.clone()))));
+    *host.mounts.lock().expect("mounts") = "/ ext4\n/mnt/x nfs4\n".into();
+    let m = cx.new(|_| Monitor::new(Arc::new(Link(host.clone())), Arc::default()));
     m.update(cx, |m, cx| m.start(cx));
     cx.run_until_parked();
     assert_eq!(host.asked(), "(csml");
@@ -314,11 +324,12 @@ fn what_is_no_linux_shell_is_left_alone(cx: &mut TestAppContext) {
             "MYXMON1 FreeBSD 4096\n",
             Some(Stopped::NotLinux("FreeBSD".into())),
         ),
-        ("", Some(Stopped::NotAShell(String::new()))),
+        // A menu that waits: no line break, no end.
+        ("Select: ", Some(Stopped::NotAShell("Select:".into()))),
     ] {
         let host = Host::new(cx);
         *host.greeting.lock().expect("greeting") = says;
-        let m = cx.new(|_| Monitor::new(Arc::new(Link(host.clone()))));
+        let m = cx.new(|_| Monitor::new(Arc::new(Link(host.clone())), Arc::default()));
         m.update(cx, |m, cx| m.start(cx));
         watched(&m, 30, cx);
         let Phase::Stopped(s) = phase(&m, cx) else {
@@ -329,13 +340,70 @@ fn what_is_no_linux_shell_is_left_alone(cx: &mut TestAppContext) {
     }
     let host = Host::new(cx);
     host.refuses.store(true, Ordering::Release);
-    let m = cx.new(|_| Monitor::new(Arc::new(Link(host.clone()))));
+    let m = cx.new(|_| Monitor::new(Arc::new(Link(host.clone())), Arc::default()));
     m.update(cx, |m, cx| m.start(cx));
     cx.run_until_parked();
     let Phase::Stopped(Stopped::Refused(e)) = phase(&m, cx) else {
         panic!("refused")
     };
     assert!(!e.contains('\n'));
+}
+
+/// Fable's code review S1: a host under load says nothing for a while. That is no other kind of host.
+#[gpui::test]
+fn silence_instead_of_a_greeting_is_no_verdict(cx: &mut TestAppContext) {
+    let host = Host::new(cx);
+    *host.greeting.lock().expect("greeting") = "";
+    let m = cx.new(|_| Monitor::new(Arc::new(Link(host.clone())), Arc::default()));
+    m.update(cx, |m, cx| m.start(cx));
+    watched(&m, 11, cx);
+    assert_eq!(host.asked().matches('(').count(), 2, "a second try");
+    watched(&m, 11, cx);
+    assert_eq!(phase(&m, cx), Phase::Stopped(Stopped::Silent));
+    assert!(!Stopped::Silent.for_good());
+}
+
+/// Fable's code review M2: what can't be read is left out, and the rest goes on.
+#[gpui::test]
+fn a_bad_answer_costs_only_its_section(cx: &mut TestAppContext) {
+    let host = Host::new(cx);
+    *host.mounts.lock().expect("mounts") =
+        "/var/lib/docker/overlay2/x/merged overlay\n".repeat(12000);
+    let m = cx.new(|_| Monitor::new(Arc::new(Link(host.clone())), Arc::default()));
+    m.update(cx, |m, cx| m.start(cx));
+    cx.run_until_parked();
+    // When the old channel's end is noted is up to the host.
+    let asked = host.asked().replace(')', "");
+    assert_eq!(asked, "(csm(cs", "a new channel, no mounts");
+    watched(&m, 60, cx);
+    assert_eq!(phase(&m, cx), Phase::Running);
+    let asked = host.asked();
+    assert!(
+        !asked.contains(['m', 'd', '(']) && asked.contains('c'),
+        "{asked}"
+    );
+    m.read_with(cx, |m, _| {
+        let s = m.shot.as_ref().expect("shot");
+        assert!(s.no_disks && s.disks.is_none() && s.figures.cpu.is_some() && !m.df_hangs());
+    });
+
+    // No answer about processes: asked again only when the list is opened again.
+    *host.silent.lock().expect("silent") = "p".into();
+    m.read_with(cx, |m, _| m.want_processes(true));
+    watched(&m, 60, cx);
+    let asked = host.asked();
+    assert_eq!(asked.matches('p').count(), 1, "{asked}");
+    assert_eq!(phase(&m, cx), Phase::Running);
+    assert!(m.read_with(cx, |m, _| m.shot.as_ref().expect("shot").no_processes));
+    host.silent.lock().expect("silent").clear();
+    m.read_with(cx, |m, _| m.want_processes(false));
+    watched(&m, 5, cx);
+    m.read_with(cx, |m, _| m.want_processes(true));
+    watched(&m, 5, cx);
+    assert!(host.asked().contains('p'));
+    assert!(m.read_with(cx, |m, _| {
+        m.shot.as_ref().expect("shot").processes.is_some()
+    }));
 }
 
 #[gpui::test]

@@ -157,7 +157,7 @@ impl Model {
     pub fn processes(&mut self, text: &str, n: usize) -> Option<Processes> {
         let (first, rest) = text.split_once('\n')?;
         let cpu = proc::cpu(first)?;
-        let mut now = proc::processes(rest);
+        let now = proc::processes(rest);
         if rest.len() >= PROCESS_BYTES || now.len() >= proc::MAX_PROCESSES {
             self.processes = None;
             return Some(Processes::TooMany);
@@ -167,11 +167,13 @@ impl Model {
             .as_ref()
             .map_or(0, |(c, _)| cpu.total.saturating_sub(c.total));
         self.processes = Some((cpu, now.clone()));
-        now.retain(|p| !p.name.is_empty());
         let before = before.map(|(_, p)| p).unwrap_or_default();
-        let cpus = self.limits.cpus.unwrap_or(1);
         Some(Processes::Busiest(proc::busiest(
-            &before, now, passed, cpus, n,
+            &before,
+            now,
+            passed,
+            self.limits.cpus,
+            n,
         )))
     }
 }

@@ -4,7 +4,8 @@
 //! clock, so without questions it does nothing, and it ends with its input. Questions are asked only while the figures
 //! are drawn: [`Monitor::seen`] is called by each draw, and an answer nobody drew is the last one until somebody looks
 //! again. The channel goes after a minute without that. Nothing here decides whether a host may be asked: that is
-//! `sidebar_monitor`, and [`Monitor::new`] sends nothing.
+//! `sidebar_monitor`, and [`Monitor::new`] sends nothing. Disks and processes that can't be read are left out; the rest
+//! goes on.
 
 use futures::StreamExt;
 use gpui::{BackgroundExecutor, Context, Task};
@@ -75,14 +76,18 @@ pub(crate) struct Shot {
     /// `None` = nothing is known there.
     pub points: Vec<Option<Point>>,
     pub disks: Option<Disks>,
+    /// The question about mounts or disks failed; it isn't asked again until Retry.
+    pub no_disks: bool,
     pub processes: Option<Processes>,
+    /// The same for processes, until the list is closed and opened again.
+    pub no_processes: bool,
     /// Bytes per memory page, when the host said.
     pub page: Option<u64>,
 }
 
 enum Update {
     Phase(Phase),
-    Shot(Box<Shot>),
+    Shot(Arc<Shot>),
 }
 
 #[derive(Default)]
@@ -91,8 +96,6 @@ struct Shared {
     seen: AtomicBool,
     /// Somebody looks at the process list.
     processes: AtomicBool,
-    /// A `df` never came back. It may still be there on the host, so there is no second one on this connection.
-    disks_hang: AtomicBool,
     wake: tokio::sync::Notify,
 }
 
@@ -108,15 +111,19 @@ impl Shared {
 pub(crate) struct Monitor {
     link: Arc<dyn Channels>,
     shared: Arc<Shared>,
+    /// A `df` never came back. It may still be there on the host, so there is no second one on this connection,
+    /// whichever monitor asks: the caller keeps this with the connection.
+    df_hangs: Arc<AtomicBool>,
     pub(crate) phase: Phase,
-    pub(crate) shot: Option<Box<Shot>>,
+    pub(crate) shot: Option<Arc<Shot>>,
     _tasks: Option<(Task<()>, Task<()>)>,
 }
 
 impl Monitor {
-    pub(crate) fn new(link: Arc<dyn Channels>) -> Monitor {
+    pub(crate) fn new(link: Arc<dyn Channels>, df_hangs: Arc<AtomicBool>) -> Monitor {
         Monitor {
             link,
+            df_hangs,
             shared: Arc::default(),
             phase: Phase::Off,
             shot: None,
@@ -126,20 +133,22 @@ impl Monitor {
 
     /// Sends the command. Also Retry.
     pub(crate) fn start(&mut self, cx: &mut Context<Self>) {
+        // At most a round's few updates are ever in it: without a draw there is no next round.
         let (tx, mut rx) = futures::channel::mpsc::unbounded();
         self.phase = Phase::Starting;
         self.shot = None;
         self.shared.seen.store(true, Ordering::Release);
-        let (exec, link, shared) = (
+        let (exec, link, shared, df_hangs) = (
             cx.background_executor().clone(),
             self.link.clone(),
             self.shared.clone(),
+            self.df_hangs.clone(),
         );
         let asking = cx.background_executor().spawn(async move {
             let say = |u| {
                 let _ = tx.unbounded_send(u);
             };
-            let why = watch(&exec, &*link, &shared, &say).await;
+            let why = watch(&exec, &*link, &shared, &df_hangs, &say).await;
             say(Update::Phase(Phase::Stopped(why)));
         });
         let drawing = cx.spawn(async move |this, cx| {
@@ -167,12 +176,17 @@ impl Monitor {
         }
     }
 
+    /// The figures aren't on screen any more: no further question.
+    pub(crate) fn unseen(&self) {
+        self.shared.seen.store(false, Ordering::Release);
+    }
+
     pub(crate) fn want_processes(&self, on: bool) {
         self.shared.processes.store(on, Ordering::Release);
     }
 
-    pub(crate) fn disks_hang(&self) -> bool {
-        self.shared.disks_hang.load(Ordering::Acquire)
+    pub(crate) fn df_hangs(&self) -> bool {
+        self.df_hangs.load(Ordering::Acquire)
     }
 }
 
@@ -198,6 +212,8 @@ enum End {
     Away,
     /// No answer; worth one more try.
     NoAnswer,
+    /// Disks or processes couldn't be read and are left out from now on. What comes on this channel is out of step.
+    Without,
     Stopped(Stopped),
 }
 
@@ -205,11 +221,13 @@ async fn watch(
     exec: &BackgroundExecutor,
     link: &dyn Channels,
     shared: &Shared,
+    df_hangs: &AtomicBool,
     say: &(impl Fn(Update) + Send + Sync),
 ) -> Stopped {
     let mut w = Watch {
         exec,
         shared,
+        df_hangs,
         say,
         model: Model::default(),
         shot: Shot::default(),
@@ -227,6 +245,8 @@ async fn watch(
         missed &= exec.now().duration_since(from) < AWAY;
         match end {
             End::Away => shared.seen().await,
+            // Each at most once: a list is asked for again only when somebody opens it again.
+            End::Without => {}
             End::NoAnswer if !missed => {
                 missed = true;
                 say(Update::Phase(Phase::NoAnswer));
@@ -240,6 +260,7 @@ async fn watch(
 struct Watch<'a, S> {
     exec: &'a BackgroundExecutor,
     shared: &'a Shared,
+    df_hangs: &'a AtomicBool,
     say: &'a S,
     model: Model,
     shot: Shot,
@@ -260,7 +281,7 @@ impl<S: Fn(Update) + Send + Sync> Watch<'_, S> {
         self.shot.points = self.model.points.iter().copied().collect();
         // Before it is sent: the draw it causes sets this again.
         self.shared.seen.store(false, Ordering::Release);
-        (self.say)(Update::Shot(Box::new(self.shot.clone())));
+        (self.say)(Update::Shot(Arc::new(self.shot.clone())));
     }
 
     async fn ask(&self, c: &mut Io, what: Ask) -> Result<String, Stop> {
@@ -276,51 +297,74 @@ impl<S: Fn(Update) + Send + Sync> Watch<'_, S> {
             Some(Err(e)) => return End::Stopped(Stopped::Refused(proc::clean(&e))),
             None => return End::NoAnswer,
         };
-        let (mut c, hello) = match in_time(self.exec, Client::greet(io)).await {
-            Some(Ok(ok)) => ok,
+        let mut c = Client::new(io);
+        let hello = match in_time(self.exec, c.greet()).await {
+            Some(Ok(hello)) => hello,
             Some(Err(Stop::NotLinux(s))) => return End::Stopped(Stopped::NotLinux(s)),
-            _ if self.greeted => return End::NoAnswer,
-            Some(Err(Stop::NoGreeting(s))) => return End::Stopped(Stopped::NotAShell(s)),
-            _ => return End::Stopped(Stopped::NotAShell(String::new())),
-        };
-        if !self.greeted {
-            self.greeted = true;
-            self.shot.page = hello.page;
-            match self.ask(&mut c, Ask::Limits).await {
-                Ok(t) => self.model.limits(&t),
-                Err(_) => return End::NoAnswer,
+            // Silence is a slow host or a lost connection; only words that aren't ours are another kind of host.
+            _ => {
+                return match c.said() {
+                    said if said.is_empty() || self.greeted => End::NoAnswer,
+                    said => End::Stopped(Stopped::NotAShell(said)),
+                };
             }
-        }
+        };
+        self.greeted = true;
+        self.shot.page = hello.page;
         self.phase(Phase::Running);
-        let (mut disks_at, mut processes_at) = (self.exec.now(), self.exec.now());
+        let (mut round_at, mut processes_at) = (self.exec.now(), self.exec.now());
         let mut back = false;
         loop {
             let from = self.exec.now();
+            let round = from >= round_at;
+            // The server may close a quiet channel (OpenSSH's ChannelTimeout): nothing went wrong.
+            let ended = |e| match e {
+                Stop::Closed if back => End::Away,
+                _ => End::NoAnswer,
+            };
+            if round {
+                match self.ask(&mut c, Ask::Limits).await {
+                    Ok(t) => self.model.limits(&t),
+                    Err(e) => return ended(e),
+                }
+            }
             match self.ask(&mut c, Ask::Sample).await {
-                Ok(t) if self.model.sample(&t) => self.show(),
-                // The server may close a quiet channel (OpenSSH's ChannelTimeout): nothing went wrong.
-                Err(Stop::Closed) if back => return End::Away,
-                _ => return End::NoAnswer,
+                Ok(t) if self.model.sample(&t) => {}
+                Ok(_) => return End::NoAnswer,
+                Err(e) => return ended(e),
             }
             back = false;
-            if self.exec.now() >= disks_at && !self.shared.disks_hang.load(Ordering::Acquire) {
-                match self.disks(&mut c).await {
-                    Ok(d) => self.shot.disks = Some(d),
-                    Err(_) => return End::NoAnswer,
-                }
-                disks_at = self.exec.now() + DISKS_EVERY;
+            // One draw per round of questions; the first figures don't wait for the disks.
+            if self.shot.figures == Figures::default() {
                 self.show();
+            }
+            if round {
+                round_at = self.exec.now() + DISKS_EVERY;
+                self.shot.no_disks |= self.df_hangs.load(Ordering::Acquire);
+                if !self.shot.no_disks {
+                    self.shot.disks = self.disks(&mut c).await;
+                    if self.shot.disks.is_none() {
+                        self.shot.no_disks = true;
+                        self.show();
+                        return End::Without;
+                    }
+                }
             }
             if !self.shared.processes.load(Ordering::Acquire) {
-                self.shot.processes = None;
-            } else if self.exec.now() >= processes_at || self.shot.processes.is_none() {
-                match self.ask(&mut c, Ask::Processes).await {
-                    Ok(t) => self.shot.processes = self.model.processes(&t, BUSIEST),
-                    Err(_) => return End::NoAnswer,
+                (self.shot.processes, self.shot.no_processes) = (None, false);
+            } else if !self.shot.no_processes
+                && (self.exec.now() >= processes_at || self.shot.processes.is_none())
+            {
+                let answer = self.ask(&mut c, Ask::Processes).await.ok();
+                self.shot.processes = answer.and_then(|t| self.model.processes(&t, BUSIEST));
+                if self.shot.processes.is_none() {
+                    self.shot.no_processes = true;
+                    self.show();
+                    return End::Without;
                 }
                 processes_at = self.exec.now() + PROCESSES_EVERY;
-                self.show();
             }
+            self.show();
             let took = self.exec.now().duration_since(from);
             (self.exec).timer((took * 10).clamp(EVERY, SLOWEST)).await;
             if self.shared.seen.load(Ordering::Acquire) {
@@ -345,20 +389,22 @@ impl<S: Fn(Update) + Send + Sync> Watch<'_, S> {
 
     /// `df` hangs on a network share whose server is gone, and nothing here can end it: so the mounts are read first,
     /// and with such a share among them only the host's own disks are asked for.
-    async fn disks(&self, c: &mut Io) -> Result<Disks, Stop> {
-        let kinds = proc::mounted(&self.ask(c, Ask::Mounts).await?);
+    async fn disks(&self, c: &mut Io) -> Option<Disks> {
+        let kinds = proc::mounted(&self.ask(c, Ask::Mounts).await.ok()?);
         let local_only = kinds.iter().any(proc::may_hang);
-        // Until the answer is here.
-        self.shared.disks_hang.store(true, Ordering::Release);
+        // Until something is back from it.
+        self.df_hangs.store(true, Ordering::Release);
         let what = if local_only {
             Ask::LocalDisks
         } else {
             Ask::Disks
         };
-        let text = self.ask(c, what).await?;
-        self.shared.disks_hang.store(false, Ordering::Release);
-        Ok(Disks {
-            list: proc::mounts(&text, &kinds),
+        let answer = self.ask(c, what).await;
+        if !matches!(answer, Err(Stop::Closed)) {
+            self.df_hangs.store(false, Ordering::Release);
+        }
+        Some(Disks {
+            list: proc::mounts(&answer.ok()?, &kinds),
             local_only,
         })
     }

@@ -74,7 +74,8 @@ interceptor by default (false confidence).
 Host monitor (amendment 2026-12-25, MON-001; `apps/desktop/src/sidebar_monitor.rs`): consent is per host, not per folder. No host is sent anything
 before Start was pressed for it. For a saved session that isn't PROD that is remembered (session, host and port) until Stop. For PROD it is never
 remembered: Start is asked for in each tab and again after each new connection, is never the primary button, and no key pressed in the terminal reaches
-it. A session that becomes PROD while it is watched is stopped. "Offer the host monitor on PROD hosts" (Settings > Security, on by default) off, or
+it. Tabs on one shared connection share its monitor, and each PROD tab still waits for its own Start. A session that becomes PROD while it is watched is
+stopped and no longer remembered. "Offer the host monitor on PROD hosts" (Settings > Security, on by default) off, or
 locked by a policy, means never on PROD. The panel names its host in the identity strip's words, with the PROD tag, and shows only the front tab's figures.
 Snippets (amendment 2026-12-25, AUTO-001; `apps/desktop/src/sidebar_snippets.rs`): a snippet is a paste: the paste guard and the PROD paste rules apply,
 no Enter is added and there is no "run" button. The sheet that asks for variables names its terminal with the PROD tag and writes only into that one,

@@ -63,9 +63,7 @@ fn shown(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> (String, bool, O
     ws.update(cx, |ws, cx| {
         let (label, prod, _) = ws.monitor_body(cx);
         let phase = match ws.monitor_front(cx) {
-            Front::Host(h) => ws
-                .monitor_of(&h.link)
-                .map(|w| w.monitor.read(cx).phase.clone()),
+            Front::Host(h) => ws.monitor_of(&h).map(|w| w.monitor.read(cx).phase.clone()),
             Front::None(..) => None,
         };
         (label, prod, phase)
@@ -113,7 +111,7 @@ fn start_child(cx: &mut TestAppContext) {
 
     // Back: it was said yes to. So was a new connection of the same session.
     front(&ws, a, cx);
-    assert!(one.asked().starts_with("(s"));
+    assert!(one.asked().starts_with("(cs"));
     let kept = crate::app_settings::load().0;
     assert_eq!(kept.monitor_hosts.len(), 1);
     assert!(kept.monitor_hosts[0].ends_with(" one.example.test:22"));
@@ -241,7 +239,12 @@ fn prod_child(cx: &mut TestAppContext) {
     pass(3, cx);
     assert!(again.asked().ends_with(')'));
     assert!(cx.debug_bounds("monitor-start").is_none());
-    ws.update(cx, |ws, cx| ws.start_monitor("ops@db.example.test", cx));
+    ws.update(cx, |ws, cx| {
+        let Front::Host(h) = ws.monitor_front(cx) else {
+            panic!("host")
+        };
+        ws.start_monitor(&h.link, true, cx);
+    });
     pass(3, cx);
     assert_eq!(again.asked(), "");
 
@@ -263,9 +266,97 @@ fn prod_child(cx: &mut TestAppContext) {
     });
     pass(3, cx);
     assert!(web.asked().ends_with(')'));
+    assert!(
+        crate::app_settings::load().0.monitor_hosts.is_empty(),
+        "not remembered as PROD, nor for later"
+    );
     front(&ws, a, cx);
     front(&ws, b, cx);
     pass(5, cx);
     assert_eq!(web.asked(), "");
     assert!(!prod_allowed(true, true) && !prod_allowed(false, false) && prod_allowed(true, false));
+}
+
+/// Two tabs on one connection: one channel, one `df`; and on PROD each tab waits for its own Start.
+#[test]
+fn tabs_that_share_a_connection_share_its_monitor() {
+    in_profile(&format!("{CHILD}shared_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by tabs_that_share_a_connection_share_its_monitor"]
+fn shared_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 2);
+    ws.update(cx, |ws, cx| ws.toggle_side_panel(Side::Monitor, cx));
+    let (a, db) = tab(&ws, "db", Some("prod"), cx);
+    *db.silent.lock().expect("silent") = "d".into();
+    click("monitor-start", cx);
+    pass(15, cx);
+    assert_eq!(db.asked().matches('d').count(), 1);
+    // The second tab, on the same connection.
+    let (b, _) = tab(&ws, "db2", Some("prod"), cx);
+    ws.update(cx, |ws, cx| {
+        ws.monitor.fakes[1].1 = db.clone();
+        cx.notify();
+    });
+    cx.run_until_parked();
+    db.asked();
+    pass(10, cx);
+    assert_eq!(db.asked(), "", "it waits for its own Start");
+    click("monitor-start", cx);
+    pass(6, cx);
+    let asked = db.asked();
+    assert!(asked.contains('s') && !asked.contains('('), "{asked}");
+    // Stop ends it for both. Start again: the df that never came back is not forgotten.
+    ws.update(cx, |ws, cx| ws.stop_monitor(cx));
+    pass(3, cx);
+    assert!(db.asked().ends_with(')'));
+    front(&ws, a, cx);
+    click("monitor-start", cx);
+    pass(40, cx);
+    let asked = db.asked();
+    assert!(asked.starts_with("(cs") && !asked.contains('d'), "{asked}");
+    front(&ws, b, cx);
+    assert_eq!(shown(&ws, cx).2, None, "stopped here, so asked again");
+}
+
+/// Not a check: prints what one draw of the main window costs with the panel on and off, for 2000 sessions.
+#[test]
+#[ignore = "a measurement, run by hand"]
+fn cost_of_a_draw() {
+    in_profile(&format!("{CHILD}cost_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by cost_of_a_draw"]
+fn cost_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 2_000);
+    cx.simulate_resize(gpui::size(px(1400.0), px(900.0)));
+    let (_, _host) = tab(&ws, "one", None, cx);
+    let draws = |cx: &mut VisualTestContext| {
+        let mut all: Vec<_> = (0..200)
+            .map(|_| {
+                let from = std::time::Instant::now();
+                ws.update(cx, |_, cx| cx.notify());
+                cx.run_until_parked();
+                from.elapsed()
+            })
+            .collect();
+        all.sort();
+        (all[100], all[190])
+    };
+    let off = draws(cx);
+    ws.update(cx, |ws, cx| ws.toggle_side_panel(Side::Monitor, cx));
+    cx.run_until_parked();
+    click("monitor-start", cx);
+    pass(20, cx);
+    let on = draws(cx);
+    let sync = ws.update(cx, |ws, cx| {
+        let from = std::time::Instant::now();
+        for _ in 0..1000 {
+            ws.sync_monitor(cx);
+        }
+        from.elapsed() / 1000
+    });
+    println!("median, p95: panel off {off:?}, on {on:?}; sync_monitor {sync:?}");
 }

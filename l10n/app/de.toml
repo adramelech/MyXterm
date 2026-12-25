@@ -52,6 +52,11 @@ src = "Nothing runs yet: you press Enter in the terminal, or go through the prev
 tgt = "Noch wird nichts ausgeführt: Sie drücken Enter im Terminal oder gehen durch die Vorschau von „Befehl auf Hosts ausführen“."
 draft = "machine"
 
+[msg.00ad990b81a76272]
+src = "100% = one CPU"
+tgt = "100% = eine CPU"
+draft = "machine"
+
 [msg.00c416469430187a]
 src_one = "{n} grant"
 src_other = "{n} grants"
@@ -2498,6 +2503,11 @@ draft = "machine"
 [msg.20027408465b6395]
 src = "ZMODEM: stopping…"
 tgt = "ZMODEM: Wird gestoppt…"
+draft = "machine"
+
+[msg.200c97029822ac3f]
+src = "Disks aren't read on this connection: no answer from the host, or its list of mounts is too long."
+tgt = "Datenträger werden auf dieser Verbindung nicht gelesen: Der Host hat nicht geantwortet, oder seine Liste der Mounts ist zu lang."
 draft = "machine"
 
 [msg.200e26112f5bc000]
@@ -6858,6 +6868,11 @@ src = "Off: sent only over SSH, FTPS with a verified certificate or RDP with NLA
 tgt = "Aus: Wird nur über SSH, FTPS mit geprüftem Zertifikat oder RDP mit NLA gesendet."
 draft = "machine"
 
+[msg.59af1b6f0b9b047a]
+src = "Only the {n} fullest are shown."
+tgt = "Nur die {n} vollsten werden gezeigt."
+draft = "machine"
+
 [msg.59d47c3a6ef3bca6]
 src = '"{credential}" asks for confirmation before each use. Send it as {user} to the {proxy} proxy?'
 tgt = "„{credential}“ fragt vor jeder Verwendung nach Bestätigung. Als {user} an den Proxy {proxy} senden?"
@@ -8790,11 +8805,6 @@ draft = "machine"
 [msg.73eb448b66fa07ff]
 src = "ZMODEM: the remote program is waiting for files"
 tgt = "ZMODEM: Das entfernte Programm wartet auf Dateien"
-draft = "machine"
-
-[msg.73f695fcfd62a50f]
-src = "Disks aren't read on this host: it has network shares, and its df can't leave them out."
-tgt = "Datenträger werden auf diesem Host nicht gelesen: Er hat Netzwerkfreigaben, und sein df kann sie nicht auslassen."
 draft = "machine"
 
 [msg.742448347b10af19]
@@ -12251,6 +12261,11 @@ src = "Close MyXterm?"
 tgt = "MyXterm schließen?"
 draft = "machine"
 
+[msg.a1fabce028eb73a0]
+src = "The busiest processes this account can see"
+tgt = "Die aktivsten Prozesse, die dieses Konto sehen kann"
+draft = "machine"
+
 [msg.a1fafcda25678c42]
 ctx = "placeholder"
 src = "optional"
@@ -14538,6 +14553,11 @@ src = "Always trust for this host and port"
 tgt = "Für diesen Host und Port immer vertrauen"
 draft = "machine"
 
+[msg.c02e6910b10e1dd9]
+src = "Start runs one read-only shell command on this host and asks it for its load every two seconds while this panel is shown. Nothing is installed; the host may log the command."
+tgt = "Start führt auf diesem Host einen Shell-Befehl aus, der nur liest, und fragt ihn alle zwei Sekunden nach der Auslastung, solange dieses Panel sichtbar ist. Es wird nichts installiert; der Host protokolliert den Befehl möglicherweise."
+draft = "machine"
+
 [msg.c031dea809035b3e]
 src = "The audit end record couldn't be written: {e}."
 tgt = "Der Audit-Abschlusseintrag konnte nicht geschrieben werden: {e}."
@@ -14593,11 +14613,6 @@ draft = "machine"
 [msg.c0b570f73c6948d9]
 src = "Copied."
 tgt = "Kopiert."
-draft = "machine"
-
-[msg.c0c908e95af26d80]
-src = "The busiest processes this account can see. 100% is one CPU."
-tgt = "Die aktivsten Prozesse, die dieses Konto sehen kann. 100% ist eine CPU."
 draft = "machine"
 
 [msg.c0c9f26af782608d]
@@ -18749,6 +18764,11 @@ src = "Network"
 tgt = "Netzwerk"
 draft = "machine"
 
+[msg.f3ed8331e6dd990d]
+src = "Processes aren't read: no answer from the host. Close and open the list to ask again."
+tgt = "Prozesse werden nicht gelesen: Der Host hat nicht geantwortet. Schließen und öffnen Sie die Liste, um erneut zu fragen."
+draft = "machine"
+
 [msg.f4034f0526f7becd]
 src = "Screen Sharing wasn't found; it ships with macOS in /System/Applications/Utilities."
 tgt = "Bildschirmfreigabe wurde nicht gefunden; sie gehört zu macOS unter /System/Applications/Utilities."
@@ -18762,6 +18782,11 @@ draft = "machine"
 [msg.f42ae503e349303a]
 src = "Can't log this pane: output of local shells can't be logged on this platform yet."
 tgt = "Dieser Bereich kann nicht protokolliert werden: Die Ausgabe lokaler Shells lässt sich auf dieser Plattform noch nicht protokollieren."
+draft = "machine"
+
+[msg.f42ee7e76fe6d402]
+src = "Disks aren't read on this host: it has network shares or file systems that a program serves, and its df can't leave them out."
+tgt = "Datenträger werden auf diesem Host nicht gelesen: Er hat Netzwerkfreigaben oder Dateisysteme, die ein Programm bereitstellt, und sein df kann sie nicht auslassen."
 draft = "machine"
 
 [msg.f44a4bb359cab956]
@@ -19371,11 +19396,6 @@ draft = "machine"
 [msg.fb87d43abac3c428]
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
 tgt = "Log-Ordner: Verwenden Sie einen vollständigen Pfad, ~/… oder einen Ordner im App-Log-Ordner"
-draft = "machine"
-
-[msg.fba0588ae4f8f3f2]
-src = "Start runs one read-only shell command on this host and asks it for its load every two seconds while this panel is shown. Nothing is installed."
-tgt = "Start führt auf diesem Host einen Shell-Befehl aus, der nur liest, und fragt ihn alle zwei Sekunden nach der Auslastung, solange dieses Panel sichtbar ist. Es wird nichts installiert."
 draft = "machine"
 
 [msg.fbb67c6dc75f29ec]

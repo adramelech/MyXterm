@@ -4,17 +4,22 @@
 use std::collections::{HashMap, HashSet};
 
 /// Network interfaces and processes looked at in one answer.
-pub const MAX_INTERFACES: usize = 256;
+pub const MAX_INTERFACES: usize = 4096;
 pub const MAX_PROCESSES: usize = 8192;
 /// File systems shown, and mounts read.
 pub const MAX_MOUNTS: usize = 64;
 pub const MAX_MOUNTED: usize = 4096;
-/// Characters of a name shown.
+/// Characters of a name shown, and of a path.
 pub const MAX_NAME: usize = 64;
+pub const MAX_PATH: usize = 256;
 
 /// A name from the host as it may be drawn: no control characters, no characters that turn the text around or are
-/// invisible, at most [`MAX_NAME`] characters.
+/// invisible, at most [`MAX_NAME`] characters. The parsers below return only cleaned names.
 pub fn clean(name: &str) -> String {
+    clean_to(name, MAX_NAME)
+}
+
+fn clean_to(name: &str, most: usize) -> String {
     let hidden = |c: char| {
         c.is_control()
             || matches!(c,
@@ -23,9 +28,9 @@ pub fn clean(name: &str) -> String {
     };
     let mut out: String = (name.chars())
         .map(|c| if hidden(c) { '\u{FFFD}' } else { c })
-        .take(MAX_NAME)
+        .take(most)
         .collect();
-    if name.chars().nth(MAX_NAME).is_some() {
+    if name.chars().nth(most).is_some() {
         out.push('\u{2026}');
     }
     out
@@ -137,7 +142,7 @@ pub fn interfaces(text: &str) -> Vec<Interface> {
                 .collect();
             let name = name.trim();
             (v.len() == 9 && !name.is_empty() && name != "lo").then(|| Interface {
-                name: name.to_string(),
+                name: clean(name),
                 received: v[0],
                 sent: v[8],
             })
@@ -152,19 +157,24 @@ pub fn default_routes(text: &str) -> Vec<String> {
     for l in text.lines() {
         let f: Vec<&str> = l.split_ascii_whitespace().take(8).collect();
         let default = f.len() == 8 && f[1] == "00000000" && f[7] == "00000000";
-        if default && out.len() < 4 && !out.iter().any(|n| n == f[0]) {
-            out.push(f[0].to_string());
+        let name = || clean(f[0]);
+        if default && out.len() < 4 && !out.contains(&name()) {
+            out.push(name());
         }
     }
     out
 }
 
-/// What went through the interfaces with a default route between two samples; without one, through the busiest
-/// interface. Never a sum of all: a bridge, a bond or a VLAN counts the same bytes as the card under it. An interface
+/// What went through the interfaces with a default route between two samples; without one (`/proc/net/route` is about
+/// IPv4), through the one with the most traffic since the host started, so that it stays the same. Never a sum of all: a bridge, a bond or a VLAN counts the same bytes as the card under it. An interface
 /// that is new, gone or whose counter went back has no figure this time.
 pub fn traffic(before: &[Interface], now: &[Interface], routes: &[String]) -> Vec<Interface> {
-    let mut all: Vec<Interface> = now
-        .iter()
+    let sum = |i: &&Interface| i.received.saturating_add(i.sent);
+    let mut which: Vec<&Interface> = (now.iter()).filter(|i| routes.contains(&i.name)).collect();
+    if which.is_empty() {
+        which.extend(now.iter().max_by_key(sum));
+    }
+    (which.into_iter())
         .filter_map(|i| {
             let b = before.iter().find(|b| b.name == i.name)?;
             Some(Interface {
@@ -173,28 +183,21 @@ pub fn traffic(before: &[Interface], now: &[Interface], routes: &[String]) -> Ve
                 sent: i.sent.checked_sub(b.sent)?,
             })
         })
-        .collect();
-    if now.iter().any(|i| routes.contains(&i.name)) {
-        all.retain(|i| routes.contains(&i.name));
-    } else {
-        all.sort_by_key(|i| std::cmp::Reverse(i.received.saturating_add(i.sent)));
-        all.truncate(1);
-    }
-    all
+        .collect()
 }
 
-/// One line of `/proc/mounts`: where, and which kind of file system.
+/// One line of `/proc/mounts`: where (as the host wrote it, never drawn), and which kind of file system.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Mounted {
     pub path: String,
     pub kind: String,
 }
 
-/// `/proc/mounts`.
+/// The second and third field of each line of `/proc/mounts`.
 pub fn mounted(text: &str) -> Vec<Mounted> {
     text.lines()
         .filter_map(|l| {
-            let mut f = l.split(' ').skip(1);
+            let mut f = l.split(' ');
             let (path, kind) = (f.next()?, f.next()?);
             // The kernel writes space, tab, line break and backslash as octal.
             let path = path
@@ -232,7 +235,8 @@ pub fn may_hang(m: &Mounted) -> bool {
         "fuse",
     ];
     KINDS.contains(&m.kind.as_str())
-        || m.kind.starts_with("fuse.")
+        // Every LXC container has lxcfs; the machine it runs on serves it.
+        || (m.kind.starts_with("fuse.") && m.kind != "fuse.lxcfs")
         // systemd puts one at binfmt_misc on every host; nothing hangs there.
         || (m.kind == "autofs" && !m.path.starts_with("/proc/"))
 }
@@ -290,6 +294,10 @@ pub fn mounts(text: &str, kinds: &[Mounted]) -> Vec<Mount> {
     let mut seen = HashSet::new();
     out.retain(|m| seen.insert(m.source.clone()));
     out.truncate(MAX_MOUNTS);
+    for m in &mut out {
+        m.source = clean_to(&m.source, MAX_PATH);
+        m.path = clean_to(&m.path, MAX_PATH);
+    }
     out
 }
 
@@ -322,7 +330,7 @@ pub fn processes(text: &str) -> Vec<Process> {
             let field = |i: usize| num(f[i - 3]);
             Some(Process {
                 pid: pid.parse().ok()?,
-                name: name.to_string(),
+                name: clean(name),
                 ticks: field(14)?.saturating_add(field(15)?),
                 started: field(22)?,
                 pages: field(24)?,
@@ -341,25 +349,27 @@ pub struct Busy {
 }
 
 /// The `n` busiest processes, by CPU, then by memory. `passed`: the CPU time of all `cpus` together that passed
-/// between the two samples, from the same answers, so no clock rate is needed.
+/// between the two samples, from the same answers, so no clock rate is needed. Without the number of CPUs no share is
+/// known.
 pub fn busiest(
     before: &[Process],
     now: Vec<Process>,
     passed: u64,
-    cpus: usize,
+    cpus: Option<usize>,
     n: usize,
 ) -> Vec<Busy> {
     let old: HashMap<(u32, u64), u64> = (before.iter())
         .map(|p| ((p.pid, p.started), p.ticks))
         .collect();
-    let cpus = cpus.max(1) as f32;
-    let one = passed as f32 / cpus;
+    let cpus = cpus.unwrap_or(0) as f32;
+    // Not a number, or endless, without them: then no share either.
+    let one = Some(passed as f32 / cpus).filter(|t| t.is_finite() && *t > 0.0);
     let mut all: Vec<Busy> = now
         .into_iter()
         .map(|p| Busy {
             cpu: (old.get(&(p.pid, p.started)))
-                .filter(|_| one > 0.0)
-                .map(|t| (p.ticks.saturating_sub(*t) as f32 / one).min(cpus)),
+                .zip(one)
+                .map(|(t, one)| (p.ticks.saturating_sub(*t) as f32 / one).min(cpus)),
             process: p,
         })
         .collect();
@@ -398,10 +408,9 @@ pub(crate) mod tests {
         /dev/loop3           65536   65536         0     100% /snap/core/1\n\
         nas:/my files     10485760 9437184   1048576      90% /mnt/my files\n\
         overlay           30262252 4356780  25905472      15% /var/lib/docker/overlay2/x/merged\n";
-    pub const MOUNTS: &str = "/dev/vda4 / xfs rw,relatime 0 0\ndevtmpfs /dev devtmpfs rw 0 0\ntmpfs /run tmpfs rw 0 0\n\
-        systemd-1 /proc/sys/fs/binfmt_misc autofs rw 0 0\n/dev/vda3 /boot xfs rw 0 0\n/dev/vda4 /srv/bind xfs rw 0 0\n\
-        /dev/loop3 /snap/core/1 squashfs ro 0 0\nnas:/my\\040files /mnt/my\\040files nfs4 rw 0 0\n\
-        overlay /var/lib/docker/overlay2/x/merged overlay rw 0 0\n";
+    pub const MOUNTS: &str = "/ xfs\n/dev devtmpfs\n/run tmpfs\n/proc/sys/fs/binfmt_misc autofs\n/boot xfs\n\
+        /srv/bind xfs\n/snap/core/1 squashfs\n/var/lib/lxcfs fuse.lxcfs\n/mnt/my\\040files nfs4\n\
+        /var/lib/docker/overlay2/x/merged overlay\n";
     pub const PS: &str = "1 (systemd) S 0 1 1 0 -1 4194560 117222 4460076 242 2416 372 313 11807 2359 20 0 1 0 17 111992832 4277 18446744073709551615 1 1 0\n\
         1021 (a) b (c)) S 1 1021 1021 0 -1 4194560 376 0 11 0 7 3 0 0 20 0 1 0 601 11452416 1120 18446744073709551615 1 1 0\n";
 
@@ -452,10 +461,7 @@ pub(crate) mod tests {
         let slow: Vec<_> = kinds.iter().filter(|m| may_hang(m)).collect();
         assert_eq!(slow.len(), 1, "the share, not binfmt_misc: {slow:?}");
         // A container's root is an overlay; space kept for root doesn't count as free.
-        let root = mounts(
-            "overlay 1000 855 45 95% /\n",
-            &mounted("overlay / overlay rw 0 0\n"),
-        );
+        let root = mounts("overlay 1000 855 45 95% /\n", &mounted("/ overlay\n"));
         assert_eq!((root[0].path.as_str(), root[0].percent), ("/", 95));
     }
 
@@ -502,9 +508,11 @@ pub(crate) mod tests {
         assert_eq!(traffic(&before, &now, &route(&["eth2"])), [], "new");
         assert_eq!(
             traffic(&before, &now, &[]),
-            [i("docker0", 500, 50)],
-            "the busiest"
+            [],
+            "the one with the most traffic so far is new"
         );
+        let now = [i("eth0", 150, 130), i("docker0", 170, 50)];
+        assert_eq!(traffic(&before, &now, &[]), [i("eth0", 50, 30)]);
     }
 
     #[test]
@@ -526,13 +534,16 @@ pub(crate) mod tests {
                 p(4, 80, 0, 8),
             ],
             200,
-            2,
+            Some(2),
             3,
         );
         let got: Vec<_> = got.iter().map(|b| (b.process.pid, b.cpu)).collect();
         // Pid 3 is another process now: what it used before is not known.
         assert_eq!(got, [(2, Some(1.5)), (1, Some(0.5)), (3, None)]);
-        assert_eq!(busiest(&[], vec![p(1, 0, 60, 5)], 0, 0, 9)[0].cpu, None);
+        for (passed, cpus) in [(0, Some(2)), (200, None), (200, Some(0)), (0, None)] {
+            let got = busiest(&[p(1, 0, 10, 5)], vec![p(1, 0, 60, 5)], passed, cpus, 9);
+            assert_eq!(got[0].cpu, None, "{passed} {cpus:?}");
+        }
     }
 
     /// Any user of the host picks a process name of 15 bytes: it hides that process, never another one.
@@ -607,6 +618,27 @@ pub(crate) mod tests {
 
     #[test]
     fn names_are_safe_to_draw() {
+        let bad = format!("a\u{202E}\u{1b}[31m{}", "x".repeat(5000));
+        let safe = |s: &str, most| {
+            s.starts_with("a\u{FFFD}\u{FFFD}[31mx") && s.chars().count() == most + 1
+        };
+        assert!(safe(
+            &processes(&PS.replace("systemd", &bad))[0].name,
+            MAX_NAME
+        ));
+        assert!(safe(
+            &interfaces(&NET.replace("eth0", &bad))[0].name,
+            MAX_NAME
+        ));
+        assert!(safe(
+            &default_routes(&ROUTE.replace("eth0", &bad))[0],
+            MAX_NAME
+        ));
+        let disk = &mounts(
+            &format!("{bad} 1000 855 45 95% /{bad}\n"),
+            &mounted(&format!("/{bad} ext4\n")),
+        )[0];
+        assert!(safe(&disk.source, MAX_PATH) && safe(&disk.path[1..], MAX_PATH - 1));
         assert_eq!(clean("ok \u{1b}[31m\u{202E}x"), "ok \u{FFFD}[31m\u{FFFD}x");
         assert_eq!(clean(&"\u{44f}".repeat(100)).chars().count(), MAX_NAME + 1);
         assert_eq!(clean("sshd"), "sshd");

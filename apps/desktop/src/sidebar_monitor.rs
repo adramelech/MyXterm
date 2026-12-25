@@ -4,7 +4,8 @@
 //! Which host may be asked is decided here. Nothing is sent to a host before Start was pressed for it. For a saved
 //! session that isn't PROD that is remembered; a PROD host is asked for in each tab and again after each new
 //! connection (UI_SPEC §5). Figures belong to a connection, never to the panel: with another tab in front, the ones
-//! drawn are that tab's own or none.
+//! drawn are that tab's own or none. Tabs that share one connection share its monitor; for PROD each of them still
+//! waits for its own Start.
 
 use super::sidebar_history::Side;
 use super::*;
@@ -15,6 +16,7 @@ use myxterm_l10n::{tr, trn};
 use myxterm_monitor::{Point, Processes};
 use myxterm_sshterm::EngineLink;
 use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
 
 /// The id of "Monitor PROD hosts" in Settings.
 pub(super) const SETTING: &str = "monitor_prod";
@@ -42,6 +44,17 @@ impl Seat {
         }
     }
 
+    /// The same tab, or another one on the same connection.
+    fn same_connection(&self, other: &Seat) -> bool {
+        match (self, other) {
+            (Seat::Engine(a), Seat::Engine(b)) => a.same_connection(b),
+            #[cfg(test)]
+            (Seat::Fake(_, h), Seat::Fake(_, o)) => Arc::ptr_eq(h, o),
+            #[cfg(test)]
+            _ => false,
+        }
+    }
+
     fn channels(&self) -> Arc<dyn Channels> {
         match self {
             Seat::Engine(l) => Arc::new(l.clone()),
@@ -53,6 +66,10 @@ impl Seat {
 
 pub(super) struct MonitorPanel {
     watched: Vec<Watched>,
+    /// What the panel is about in the draw that is going on.
+    front: Option<Front>,
+    /// Live connections, and whether a `df` hangs on their host: Stop and Start don't make it forgotten.
+    df_hangs: Vec<(Seat, Arc<AtomicBool>)>,
     processes: bool,
     scroll: ScrollHandle,
     /// Tests: made-up hosts behind panes.
@@ -62,6 +79,8 @@ pub(super) struct MonitorPanel {
 
 struct Watched {
     link: Seat,
+    /// The PROD tabs in which Start was pressed.
+    agreed: Vec<Seat>,
     monitor: Entity<Monitor>,
     /// It was started as a PROD host's.
     prod: bool,
@@ -72,6 +91,8 @@ impl MonitorPanel {
     pub fn new() -> MonitorPanel {
         MonitorPanel {
             watched: Vec::new(),
+            front: None,
+            df_hangs: Vec::new(),
             processes: false,
             scroll: ScrollHandle::new(),
             #[cfg(test)]
@@ -81,6 +102,7 @@ impl MonitorPanel {
 }
 
 /// The host in front.
+#[derive(Clone)]
 struct Host {
     link: Seat,
     label: String,
@@ -167,8 +189,12 @@ impl Workspace {
         self.history.on && self.sidebar_open && self.history.side == Side::Monitor
     }
 
-    fn monitor_of(&self, link: &Seat) -> Option<&Watched> {
-        self.monitor.watched.iter().find(|w| w.link.same(link))
+    /// The monitor that may be shown for `host`: for a PROD one, only where Start was pressed in this very tab.
+    fn monitor_of(&self, host: &Host) -> Option<&Watched> {
+        self.monitor.watched.iter().find(|w| {
+            w.link.same_connection(&host.link)
+                && (!host.prod || w.agreed.iter().any(|s| s.same(&host.link)))
+        })
     }
 
     fn monitor_prod_allowed(&self) -> bool {
@@ -179,23 +205,34 @@ impl Workspace {
     /// Called by each draw of the main window: starts what the user said yes to before, ends what is no longer
     /// allowed, and tells the figures on screen that somebody sees them.
     pub(super) fn sync_monitor(&mut self, cx: &mut Context<Self>) {
-        if !self.monitor.watched.is_empty() {
-            self.monitor
-                .watched
-                .retain(|w| w.link.channels().is_ready());
+        let live = |s: &Seat| s.channels().is_ready();
+        self.monitor.watched.retain(|w| live(&w.link));
+        self.monitor.df_hangs.retain(|(s, _)| live(s));
+        self.monitor.front = self.monitor_shown().then(|| self.monitor_front(cx));
+        let host = match &self.monitor.front {
+            Some(Front::Host(h)) => Some(h.clone()),
+            _ => None,
+        };
+        for w in &self.monitor.watched {
+            let shown = |h: &Host| h.link.same_connection(&w.link);
+            if !host.as_ref().is_some_and(shown) {
+                w.monitor.read(cx).unseen();
+            }
         }
-        if !self.monitor_shown() {
-            return;
-        }
-        let Front::Host(host) = self.monitor_front(cx) else {
+        let Some(host) = host else {
             return;
         };
-        // PROD since it was started: that wasn't what was agreed to.
-        let allowed = self.monitor_prod_allowed();
-        self.monitor
-            .watched
-            .retain(|w| !w.link.same(&host.link) || !host.prod || (w.prod && allowed));
-        if let Some(w) = self.monitor_of(&host.link) {
+        if host.prod {
+            // PROD since it was started, or since it was remembered: that wasn't what was agreed to.
+            let allowed = self.monitor_prod_allowed();
+            self.monitor
+                .watched
+                .retain(|w| !w.link.same_connection(&host.link) || (w.prod && allowed));
+            if let Some(k) = &host.key {
+                self.forget_monitored(k);
+            }
+        }
+        if let Some(w) = self.monitor_of(&host) {
             let m = w.monitor.read(cx);
             m.want_processes(self.monitor.processes);
             m.seen();
@@ -207,8 +244,21 @@ impl Workspace {
         }
     }
 
+    /// Whether a `df` hangs on the host of this connection, shared by all monitors it ever has.
+    fn df_hangs(&mut self, link: &Seat) -> Arc<AtomicBool> {
+        let all = &mut self.monitor.df_hangs;
+        let known = all.iter().find(|(s, _)| s.same_connection(link));
+        let flag = known.map(|(_, f)| f.clone()).unwrap_or_default();
+        // For this tab too: it may outlive the one that was first.
+        if !all.iter().any(|(s, _)| s.same(link)) {
+            all.push((link.clone(), flag.clone()));
+        }
+        flag
+    }
+
     fn watch_host(&mut self, host: Host, cx: &mut Context<Self>) {
-        let monitor = cx.new(|_| Monitor::new(host.link.channels()));
+        let df_hangs = self.df_hangs(&host.link);
+        let monitor = cx.new(|_| Monitor::new(host.link.channels(), df_hangs));
         let key = host.key.clone();
         let sub = cx.observe(&monitor, move |ws: &mut Workspace, m, cx| {
             // What isn't a Linux host isn't asked again at each connect.
@@ -224,6 +274,7 @@ impl Workspace {
             m.start(cx);
         });
         self.monitor.watched.push(Watched {
+            agreed: vec![host.link.clone()],
             link: host.link,
             monitor,
             prod: host.prod,
@@ -242,16 +293,29 @@ impl Workspace {
         }
     }
 
-    /// Start or Retry, for the host in front. `label` is the one the pressed button was drawn for.
-    pub(super) fn start_monitor(&mut self, label: &str, cx: &mut Context<Self>) {
+    /// Start or Retry, for the host in front: `link` and `prod` are what the pressed button was drawn for.
+    fn start_monitor(&mut self, link: &Seat, prod: bool, cx: &mut Context<Self>) {
         let Front::Host(host) = self.monitor_front(cx) else {
             return;
         };
-        if host.label != label || (host.prod && !self.monitor_prod_allowed()) {
+        if !host.link.same(link) || host.prod != prod || (prod && !self.monitor_prod_allowed()) {
             return;
         }
-        if let Some(w) = self.monitor_of(&host.link) {
-            w.monitor.clone().update(cx, |m, cx| m.start(cx));
+        let watched = &mut self.monitor.watched;
+        if let Some(w) = watched
+            .iter_mut()
+            .find(|w| w.link.same_connection(link) && (w.prod || !prod))
+        {
+            if !w.agreed.iter().any(|s| s.same(link)) {
+                w.agreed.push(link.clone());
+            }
+            w.monitor.clone().update(cx, |m, cx| {
+                // Pressed twice: once is enough.
+                if matches!(m.phase, Phase::Stopped(_)) {
+                    m.start(cx);
+                }
+            });
+            cx.notify();
             return;
         }
         if let Some(k) = host.key.clone().filter(|_| !host.prod) {
@@ -270,27 +334,28 @@ impl Workspace {
             if let Some(k) = &host.key {
                 self.forget_monitored(k);
             }
-            self.monitor.watched.retain(|w| !w.link.same(&host.link));
+            (self.monitor.watched).retain(|w| !w.link.same_connection(&host.link));
         }
         cx.notify();
     }
 
     /// The name and PROD mark for the panel's head, and what is under it.
     pub(super) fn monitor_body(&self, cx: &mut Context<Self>) -> (String, bool, gpui::AnyElement) {
-        let host = match self.monitor_front(cx) {
-            Front::Host(h) => h,
-            Front::None(label, prod, why) => {
-                return (label, prod, self.monitor_page(vec![say(why)]));
+        let host = match &self.monitor.front {
+            Some(Front::Host(h)) => h.clone(),
+            Some(Front::None(label, prod, why)) => {
+                return (label.clone(), *prod, self.monitor_page(vec![say(*why)]));
             }
+            None => return (String::new(), false, self.monitor_page(Vec::new())),
         };
         let mut body: Vec<gpui::AnyElement> = Vec::new();
-        match self.monitor_of(&host.link) {
+        match self.monitor_of(&host) {
             None if host.prod && !self.monitor_prod_allowed() => body.push(say(tr!(
                 safety,
                 "Watching PROD hosts is turned off (Settings > Security)."
             ))),
             None => {
-                body.push(say(tr!("Start runs one read-only shell command on this host and asks it for its load every two seconds while this panel is shown. Nothing is installed.")));
+                body.push(say(tr!("Start runs one read-only shell command on this host and asks it for its load every two seconds while this panel is shown. Nothing is installed; the host may log the command.")));
                 if host.prod {
                     body.push(say(tr!(
                         safety,
@@ -304,19 +369,19 @@ impl Workspace {
                 body.push(self.monitor_button(
                     "monitor-start",
                     tr!(button, ctx = "host monitor", "Start"),
-                    host.label.clone(),
+                    &host,
                     cx,
                 ));
             }
             Some(w) => {
                 let m = w.monitor.read(cx);
-                let (phase, shot, hang) = (m.phase.clone(), m.shot.clone(), m.disks_hang());
+                let (phase, shot, hang) = (m.phase.clone(), m.shot.clone(), m.df_hangs());
                 let retry = self.phase_text(&phase, &mut body);
                 if retry {
                     body.push(self.monitor_button(
                         "monitor-retry",
                         tr!(button, ctx = "host monitor", "Try again"),
-                        host.label.clone(),
+                        &host,
                         cx,
                     ));
                 }
@@ -386,17 +451,20 @@ impl Workspace {
         &self,
         id: &'static str,
         label: &'static str,
-        host: String,
+        host: &Host,
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
+        let (link, prod) = (host.link.clone(), host.prod);
+        // An own id for PROD: the keyboard on another tab's Start doesn't end up on this one.
+        let element: gpui::ElementId = (id, usize::from(prod)).into();
         div()
             .flex()
             .py_1()
             .child(
                 // Never the primary look: on a PROD host nothing here should invite a press.
-                Self::button_kind(id, "", label, ButtonKind::Secondary)
+                Self::button_kind(element, "", label, ButtonKind::Secondary)
                     .debug_selector(move || id.into())
-                    .on_click(cx.listener(move |ws, _, _, cx| ws.start_monitor(&host, cx))),
+                    .on_click(cx.listener(move |ws, _, _, cx| ws.start_monitor(&link, prod, cx))),
             )
             .into_any_element()
     }
@@ -406,15 +474,15 @@ impl Workspace {
         let stopped = match phase {
             Phase::Running => return false,
             Phase::Off | Phase::Starting => {
-                body.push(say(tr!("Asking the host\u{2026}")));
+                body.push(announce(tr!("Asking the host\u{2026}")));
                 return false;
             }
             Phase::Away => {
-                body.push(say(tr!(ctx = "host monitor", "Paused")));
+                body.push(announce(tr!(ctx = "host monitor", "Paused")));
                 return false;
             }
             Phase::NoAnswer => {
-                body.push(say(tr!(
+                body.push(announce(tr!(
                     "No answer from the host. Asking once more\u{2026}"
                 )));
                 return false;
@@ -423,24 +491,24 @@ impl Workspace {
         };
         match stopped {
             Stopped::NotAShell(said) => {
-                body.push(say(tr!(
+                body.push(announce(tr!(
                     "This host doesn't answer like a Linux shell, so it isn't watched."
                 )));
                 if !said.is_empty() {
-                    body.push(say(tr!("It said: {text}", text = said)));
+                    body.push(announce(tr!("It said: {text}", text = said)));
                 }
             }
-            Stopped::NotLinux(system) => body.push(say(tr!(
+            Stopped::NotLinux(system) => body.push(announce(tr!(
                 "Only Linux hosts can be watched. This one says it runs {system}.",
                 system = system
             ))),
-            Stopped::Refused(e) => body.push(say(tr!(
+            Stopped::Refused(e) => body.push(announce(tr!(
                 "The server opened no channel for it: {reason}",
                 reason = e
             ))),
-            Stopped::Silent => body.push(say(tr!("The host stopped answering."))),
+            Stopped::Silent => body.push(announce(tr!("The host stopped answering."))),
             Stopped::Disconnected => {
-                body.push(say(tr!("The connection has ended.")));
+                body.push(announce(tr!("The connection has ended.")));
                 return false;
             }
         }
@@ -463,7 +531,7 @@ impl Workspace {
             .cursor_pointer()
             .hover(|s| s.bg(c(color::HOVER)))
             .tooltip(crate::files_panel::tip(
-                tr!("The busiest processes this account can see. 100% is one CPU."),
+                tr!("The busiest processes this account can see"),
                 &[],
             ))
             .on_click(cx.listener(|ws, _, _, cx| {
@@ -479,7 +547,20 @@ impl Workspace {
                 12.0,
                 color::TEXT_TERTIARY,
             ))
-            .child(div().text_color(c(color::TEXT_SECONDARY)).child(title))
+            .child(
+                div()
+                    .flex_1()
+                    .text_color(c(color::TEXT_SECONDARY))
+                    .child(title),
+            )
+            .when(open, |d| {
+                d.child(
+                    div()
+                        .text_size(px(size::CAPTION))
+                        .text_color(c(color::TEXT_TERTIARY))
+                        .child(tr!("100% = one CPU")),
+                )
+            })
             .into_any_element()
     }
 }
@@ -488,6 +569,17 @@ fn say(text: impl Into<gpui::SharedString>) -> gpui::AnyElement {
     div()
         .text_color(c(color::TEXT_TERTIARY))
         .child(text.into())
+        .into_any_element()
+}
+
+/// Like [`say`], and read out when it changes.
+fn announce(text: impl Into<gpui::SharedString>) -> gpui::AnyElement {
+    let text = text.into();
+    div()
+        .id(gpui::ElementId::Name(text.clone()))
+        .role(gpui::Role::Status)
+        .aria_label(text.clone())
+        .child(say(text))
         .into_any_element()
 }
 
@@ -503,7 +595,8 @@ fn line(what: impl Into<gpui::SharedString>, value: String) -> gpui::Div {
                 .min_w_0()
                 .overflow_hidden()
                 .whitespace_nowrap()
-                .text_ellipsis()
+                // Paths differ at their end.
+                .text_ellipsis_middle()
                 .text_color(c(color::TEXT_SECONDARY))
                 .child(what.into()),
         )
@@ -679,22 +772,24 @@ fn up_for(secs: u64) -> String {
 
 fn disks(s: &Shot, hang: bool) -> Vec<gpui::AnyElement> {
     let mut out = Vec::new();
-    if hang && s.disks.is_none() {
-        out.push(say(tr!(
-            "Disks aren't read on this connection any more: the host's df didn't come back."
-        )));
+    if s.no_disks {
+        out.push(say(if hang {
+            tr!("Disks aren't read on this connection any more: the host's df didn't come back.")
+        } else {
+            tr!("Disks aren't read on this connection: no answer from the host, or its list of mounts is too long.")
+        }));
     }
     let Some(d) = &s.disks else { return out };
     if d.list.is_empty() {
         out.push(say(if d.local_only {
             tr!(
-                "Disks aren't read on this host: it has network shares, and its df can't leave them out."
+                "Disks aren't read on this host: it has network shares or file systems that a program serves, and its df can't leave them out."
             )
         } else {
             tr!("No disks to show.")
         }));
     }
-    for m in &d.list {
+    for (i, m) in d.list.iter().enumerate() {
         let share = f64::from(m.percent) / 100.0;
         let whole = tr!(
             "{path}: {used} of {total} used ({device})",
@@ -708,9 +803,9 @@ fn disks(s: &Shot, hang: bool) -> Vec<gpui::AnyElement> {
                 m.path.clone(),
                 format!("{} / {}", bytes(m.used), bytes(m.total)),
             )
-            .id(gpui::ElementId::Name(
-                format!("monitor-disk-{}", m.path).into(),
-            ))
+            .id(("monitor-disk", i))
+            .role(gpui::Role::ListItem)
+            .aria_label(whole.clone())
             .tooltip(crate::files_panel::tip(whole, &[]))
             .child(
                 div()
@@ -725,6 +820,12 @@ fn disks(s: &Shot, hang: bool) -> Vec<gpui::AnyElement> {
         );
         out.push(bar(share).into_any_element());
     }
+    if d.list.len() == myxterm_monitor::proc::MAX_MOUNTS {
+        out.push(say(tr!(
+            "Only the {n} fullest are shown.",
+            n = d.list.len()
+        )));
+    }
     if d.local_only && !d.list.is_empty() {
         out.push(say(tr!("Network shares are left out.")));
     }
@@ -733,6 +834,11 @@ fn disks(s: &Shot, hang: bool) -> Vec<gpui::AnyElement> {
 
 fn processes(s: &Shot) -> gpui::AnyElement {
     let list = match &s.processes {
+        None if s.no_processes => {
+            return announce(tr!(
+                "Processes aren't read: no answer from the host. Close and open the list to ask again."
+            ));
+        }
         None => return say(tr!("Asking the host\u{2026}")),
         Some(Processes::TooMany) => {
             return say(tr!("Too many processes to say which are the busiest."));
@@ -742,18 +848,24 @@ fn processes(s: &Shot) -> gpui::AnyElement {
     div()
         .flex()
         .flex_col()
-        .children(list.iter().map(|b| {
+        .children(list.iter().enumerate().map(|(i, b)| {
             let p = &b.process;
+            let name = if p.name.is_empty() {
+                format!("({})", p.pid) // l10n: not-ui a number
+            } else {
+                p.name.clone()
+            };
+            let whole = tr!("{name}, process {pid}", name = name, pid = p.pid);
             let cpu = b
                 .cpu
                 .map_or_else(|| "\u{2013}".to_string(), |v| percent(v.into()));
             let memory = s.page.map(|page| bytes(p.pages.saturating_mul(page)));
-            line(p.name.clone(), cpu)
-                .id(("monitor-process", p.pid as usize))
-                .tooltip(crate::files_panel::tip(
-                    tr!("{name}, process {pid}", name = p.name, pid = p.pid),
-                    &[],
-                ))
+            line(name, cpu.clone())
+                // Not by pid: a made-up name can repeat one.
+                .id(("monitor-process", i))
+                .role(gpui::Role::ListItem)
+                .aria_label(format!("{whole}: {cpu}")) // l10n: not-ui put together from translated parts
+                .tooltip(crate::files_panel::tip(whole, &[]))
                 .children(memory.map(|m| {
                     div()
                         .flex_none()

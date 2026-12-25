@@ -470,7 +470,7 @@ impl Workspace {
     }
 
     /// "Commands | Monitor | Snippets": what the panel shows.
-    fn side_switch(&self, cx: &mut Context<Self>) -> gpui::Div {
+    fn side_switch(&self, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
         let item = |side: Side, id: &'static str, cx: &mut Context<Self>| {
             let on = self.history.side == side;
             let text = side.title();
@@ -504,6 +504,8 @@ impl Workspace {
                 }))
         };
         div()
+            .id("side-switch")
+            .role(gpui::Role::TabList)
             .flex_none()
             .flex()
             .gap_1()

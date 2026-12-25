@@ -34,16 +34,31 @@ pub struct Client<S> {
 }
 
 impl<S: AsyncRead + AsyncWrite + Unpin> Client<S> {
-    /// Waits for the greeting of [`crate::COMMAND`] on `io`. The caller limits the time.
-    pub async fn greet(io: S) -> Result<(Self, Greeting), Stop> {
-        let mut c = Client {
+    pub fn new(io: S) -> Self {
+        Client {
             io,
             buf: Vec::new(),
-        };
+        }
+    }
+
+    /// The first line that came instead of a greeting.
+    pub fn said(&self) -> String {
+        let said = String::from_utf8_lossy(&self.buf);
+        let said = said.lines().map(str::trim).find(|l| !l.is_empty());
+        clean(said.unwrap_or_default())
+    }
+
+    /// Waits for the greeting of [`crate::COMMAND`]. The caller limits the time; what had come by then is in
+    /// [`Client::said`].
+    pub async fn greet(&mut self) -> Result<Greeting, Stop> {
         loop {
             // Whole lines only.
-            let end = c.buf.iter().rposition(|b| *b == b'\n').map_or(0, |i| i + 1);
-            let text = String::from_utf8_lossy(&c.buf[..end]).into_owned();
+            let end = self
+                .buf
+                .iter()
+                .rposition(|b| *b == b'\n')
+                .map_or(0, |i| i + 1);
+            let text = String::from_utf8_lossy(&self.buf[..end]).into_owned();
             if let Some(line) = text.lines().find_map(|l| l.strip_prefix(HELLO)) {
                 let mut words = line.split_ascii_whitespace();
                 let system = words.next().unwrap_or_default();
@@ -54,18 +69,11 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Client<S> {
                     .next()
                     .and_then(|p| p.parse().ok())
                     .filter(|p| [4096, 8192, 16384, 65536].contains(p));
-                c.buf.clear();
-                return Ok((c, Greeting { page }));
+                self.buf.clear();
+                return Ok(Greeting { page });
             }
-            let read = if c.buf.len() > PREAMBLE {
-                Err(Stop::TooLong)
-            } else {
-                c.read().await
-            };
-            if read.is_err() {
-                let said = String::from_utf8_lossy(&c.buf).into_owned();
-                let said = said.lines().map(str::trim).find(|l| !l.is_empty());
-                return Err(Stop::NoGreeting(clean(said.unwrap_or_default())));
+            if self.buf.len() > PREAMBLE || self.read().await.is_err() {
+                return Err(Stop::NoGreeting(self.said()));
             }
         }
     }
@@ -123,7 +131,7 @@ mod tests {
         let (a, mut b) = duplex(1 << 16);
         b.write_all(says.as_bytes()).await.expect("write");
         drop(b);
-        Client::greet(a).await.map(|(_, g)| g)
+        Client::new(a).greet().await
     }
 
     #[tokio::test]
@@ -189,7 +197,8 @@ mod tests {
         let io = host(|q, n| {
             format!("{q}\nMYXMON1 END\nMYXMON1 END 0123456789abcdef\nx\nMYXMON1 END {n}\n").into()
         });
-        let (mut c, _) = Client::greet(io).await.expect("greeting");
+        let mut c = Client::new(io);
+        c.greet().await.expect("greeting");
         for (ask, letter) in [
             (Ask::Sample, 's'),
             (Ask::Processes, 'p'),
@@ -205,8 +214,9 @@ mod tests {
 
     #[tokio::test]
     async fn too_long_an_answer_stops() {
-        let io = host(|_, _| vec![b'x'; 200 << 10]);
-        let (mut c, _) = Client::greet(io).await.expect("greeting");
+        let io = host(|_, _| vec![b'x'; 300 << 10]);
+        let mut c = Client::new(io);
+        c.greet().await.expect("greeting");
         assert_eq!(c.ask(Ask::Sample).await, Err(Stop::TooLong));
     }
 
@@ -214,7 +224,8 @@ mod tests {
     async fn a_channel_that_ends_in_an_answer() {
         let (a, mut b) = duplex(1 << 10);
         b.write_all(b"MYXMON1 Linux 4096\n").await.expect("write");
-        let (mut c, _) = Client::greet(a).await.expect("greeting");
+        let mut c = Client::new(a);
+        c.greet().await.expect("greeting");
         let gone = tokio::spawn(async move {
             b.write_all(b"cpu 1 2").await.expect("write");
         });

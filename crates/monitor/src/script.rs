@@ -13,16 +13,18 @@ pub const COMMAND: &str = concat!(
     // Emptied first: a file that can't be read must not leave the last sample's line.
     "s) c=; a=; u=; read -r c </proc/stat; read -r a </proc/loadavg; read -r u </proc/uptime; ",
     r#"echo "$c"; echo "$a"; echo "$u"; echo "MYXMON1 mem"; cat /proc/meminfo; "#,
-    r#"echo "MYXMON1 net"; cat /proc/net/dev; echo "MYXMON1 route"; cat /proc/net/route;; "#,
+    // The default route is the first of what can be a million.
+    r#"echo "MYXMON1 net"; head -c 131072 /proc/net/dev; echo "MYXMON1 route"; head -n 32 /proc/net/route;; "#,
     r#"c) grep -c "^cpu[0-9]" /proc/stat; for f in memory.max cpu.max; do v=; read -r v </sys/fs/cgroup/$f; "#,
     r#"echo "$v"; done;; "#,
-    "m) cat /proc/mounts;; d) df -P -k;; l) df -P -k -l;; ",
-    r#"p) c=; read -r c </proc/stat; echo "$c"; cat /proc/[0-9]*/stat | head -c 262144;; "#,
+    // Without the options: an overlay's are a page long, for every container.
+    r#"m) cut -d " " -f 2,3 /proc/mounts;; d) df -P -k;; l) df -P -k -l;; "#,
+    r#"p) c=; read -r c </proc/stat; echo "$c"; cat /proc/[0-9]*/stat | head -c 1048576;; "#,
     r#"*) exit;; esac </dev/null 2>/dev/null; echo; echo "MYXMON1 END $n"; done' myxterm-monitor"#,
 );
 
 /// Where `head` cuts the process list.
-pub const PROCESS_BYTES: usize = 262_144;
+pub const PROCESS_BYTES: usize = 1 << 20;
 
 /// What the host is asked.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -55,8 +57,7 @@ impl Ask {
     pub(crate) fn cap(self) -> usize {
         match self {
             Ask::Limits => 4 << 10,
-            Ask::Sample => 64 << 10,
-            Ask::Mounts | Ask::Disks | Ask::LocalDisks => 256 << 10,
+            Ask::Sample | Ask::Mounts | Ask::Disks | Ask::LocalDisks => 256 << 10,
             Ask::Processes => PROCESS_BYTES + (64 << 10),
         }
     }

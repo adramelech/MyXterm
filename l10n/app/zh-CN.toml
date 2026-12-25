@@ -51,6 +51,11 @@ src = "Nothing runs yet: you press Enter in the terminal, or go through the prev
 tgt = "尚未运行任何内容：由您在终端中按 Enter，或先经过“在主机上运行命令”的预览。"
 draft = "machine"
 
+[msg.00ad990b81a76272]
+src = "100% = one CPU"
+tgt = "100% = 一个 CPU"
+draft = "machine"
+
 [msg.00c416469430187a]
 src_one = "{n} grant"
 src_other = "{n} grants"
@@ -2467,6 +2472,11 @@ draft = "machine"
 [msg.20027408465b6395]
 src = "ZMODEM: stopping…"
 tgt = "ZMODEM：正在停止…"
+draft = "machine"
+
+[msg.200c97029822ac3f]
+src = "Disks aren't read on this connection: no answer from the host, or its list of mounts is too long."
+tgt = "此连接不读取磁盘：主机没有回应，或其挂载列表过长。"
 draft = "machine"
 
 [msg.200e26112f5bc000]
@@ -6780,6 +6790,11 @@ src = "Off: sent only over SSH, FTPS with a verified certificate or RDP with NLA
 tgt = "关：仅通过 SSH、带已验证证书的 FTPS 或使用 NLA 的 RDP 发送。"
 draft = "machine"
 
+[msg.59af1b6f0b9b047a]
+src = "Only the {n} fullest are shown."
+tgt = "仅显示占用最多的 {n} 个。"
+draft = "machine"
+
 [msg.59d47c3a6ef3bca6]
 src = '"{credential}" asks for confirmation before each use. Send it as {user} to the {proxy} proxy?'
 tgt = "“{credential}”每次使用前都要求确认。以 {user} 的身份发送给 {proxy} 代理？"
@@ -8687,11 +8702,6 @@ draft = "machine"
 [msg.73eb448b66fa07ff]
 src = "ZMODEM: the remote program is waiting for files"
 tgt = "ZMODEM：远程程序正在等待文件"
-draft = "machine"
-
-[msg.73f695fcfd62a50f]
-src = "Disks aren't read on this host: it has network shares, and its df can't leave them out."
-tgt = "不读取此主机的磁盘：它有网络共享，而它的 df 无法排除这些共享。"
 draft = "machine"
 
 [msg.742448347b10af19]
@@ -12121,6 +12131,11 @@ src = "Close MyXterm?"
 tgt = "关闭 MyXterm？"
 draft = "machine"
 
+[msg.a1fabce028eb73a0]
+src = "The busiest processes this account can see"
+tgt = "此账户能看到的最繁忙的进程"
+draft = "machine"
+
 [msg.a1fafcda25678c42]
 ctx = "placeholder"
 src = "optional"
@@ -14382,6 +14397,11 @@ src = "Always trust for this host and port"
 tgt = "始终对此主机和端口信任"
 draft = "machine"
 
+[msg.c02e6910b10e1dd9]
+src = "Start runs one read-only shell command on this host and asks it for its load every two seconds while this panel is shown. Nothing is installed; the host may log the command."
+tgt = "“开始”会在此主机上运行一条只读的 shell 命令，并在此面板显示期间每两秒询问一次负载。不会安装任何内容；主机可能会在日志中记录该命令。"
+draft = "machine"
+
 [msg.c031dea809035b3e]
 src = "The audit end record couldn't be written: {e}."
 tgt = "无法写入审计结束记录：{e}。"
@@ -14435,11 +14455,6 @@ draft = "machine"
 [msg.c0b570f73c6948d9]
 src = "Copied."
 tgt = "已复制。"
-draft = "machine"
-
-[msg.c0c908e95af26d80]
-src = "The busiest processes this account can see. 100% is one CPU."
-tgt = "此账户能看到的最繁忙的进程。100% 表示一个 CPU。"
 draft = "machine"
 
 [msg.c0c9f26af782608d]
@@ -18552,6 +18567,11 @@ src = "Network"
 tgt = "网络"
 draft = "machine"
 
+[msg.f3ed8331e6dd990d]
+src = "Processes aren't read: no answer from the host. Close and open the list to ask again."
+tgt = "未读取进程：主机没有回应。关闭并重新打开列表即可再次询问。"
+draft = "machine"
+
 [msg.f4034f0526f7becd]
 src = "Screen Sharing wasn't found; it ships with macOS in /System/Applications/Utilities."
 tgt = "未找到“屏幕共享”；它随 macOS 提供，位于 /System/Applications/Utilities。"
@@ -18565,6 +18585,11 @@ draft = "machine"
 [msg.f42ae503e349303a]
 src = "Can't log this pane: output of local shells can't be logged on this platform yet."
 tgt = "无法记录此窗格的日志：本平台暂不支持记录本地 Shell 的输出。"
+draft = "machine"
+
+[msg.f42ee7e76fe6d402]
+src = "Disks aren't read on this host: it has network shares or file systems that a program serves, and its df can't leave them out."
+tgt = "不读取此主机的磁盘：它有网络共享或由程序提供的文件系统，而它的 df 无法排除它们。"
 draft = "machine"
 
 [msg.f44a4bb359cab956]
@@ -19165,11 +19190,6 @@ draft = "machine"
 [msg.fb87d43abac3c428]
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
 tgt = "日志文件夹：请使用完整路径、~/…，或应用日志文件夹内的文件夹"
-draft = "machine"
-
-[msg.fba0588ae4f8f3f2]
-src = "Start runs one read-only shell command on this host and asks it for its load every two seconds while this panel is shown. Nothing is installed."
-tgt = "“开始”会在此主机上运行一条只读的 shell 命令，并在此面板显示期间每两秒询问一次负载。不会安装任何内容。"
 draft = "machine"
 
 [msg.fbb67c6dc75f29ec]
