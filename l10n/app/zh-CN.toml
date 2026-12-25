@@ -457,6 +457,12 @@ src = "VNC engine stopped"
 tgt = "VNC 引擎已停止"
 draft = "machine"
 
+[msg.0577b814b16f89be]
+src_one = "Not kept: {n} unsaved connection with a jump host or key file. Save it as a session to keep it."
+src_other = "Not kept: {n} unsaved connections with a jump host or key file. Save them as sessions to keep them."
+tgt_other = "未保留：{n} 个使用跳板机或密钥文件的未保存连接。要保留，请将其保存为会话。"
+draft = "machine"
+
 [msg.059bcc539d41a6db]
 src = "PROD count"
 tgt = "PROD 数量"
@@ -8987,6 +8993,11 @@ src = "It is stored in the keychain only if the sign-in succeeds, never in the s
 tgt = "仅当登录成功时才会存入钥匙串，绝不会写入会话文件。"
 draft = "machine"
 
+[msg.7f440bda49ec8dc2]
+src = "Nothing has connected yet. Type the user name, then ↩."
+tgt = "尚未建立任何连接。请输入用户名，然后按 ↩。"
+draft = "machine"
+
 [msg.7f4d1c743e2161b1]
 src = "{name} got a second connection: its tab was still signing in with the others."
 tgt = "{name} 使用了第二个连接：它的标签页仍在与其他标签页一起登录。"
@@ -14267,6 +14278,11 @@ draft = "machine"
 [msg.cb9139d8f6084630]
 src = "Insert"
 tgt = "插入"
+draft = "machine"
+
+[msg.cb9541fef054e3a7]
+src = "That can't be a user name."
+tgt = "这不能用作用户名。"
 draft = "machine"
 
 [msg.cbb8d55834fd1af1]

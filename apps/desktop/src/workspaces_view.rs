@@ -72,12 +72,43 @@ impl ColdTab {
         }
     }
 
+    /// The tab came to the front. A question on it holds typing back for a moment again: what is typed now may still be
+    /// meant for the tab that was there.
+    pub fn take_keyboard(&self, window: &mut Window, cx: &mut App) {
+        let focus = self.default_focus();
+        if let Some(q) = &self.ask.who
+            && !focus.is_focused(window)
+        {
+            q.restart(cx.background_executor().now());
+        }
+        window.focus(&focus, cx);
+    }
+
     pub fn has_session(&self, id: &str) -> bool {
         self.saved
             .panes
             .iter()
             .any(|p| p.session.as_deref() == Some(id))
     }
+}
+
+/// A closed tab that can come back.
+pub(super) struct Closed {
+    pub saved: SavedTab,
+    /// The whole destination of an unsaved one that a saved address can't hold (jump host, key file). Memory only.
+    pub quick: Option<who_view::Quick>,
+}
+
+impl From<SavedTab> for Closed {
+    fn from(saved: SavedTab) -> Closed {
+        Closed { saved, quick: None }
+    }
+}
+
+/// Whether a saved address would lose the way to `t`: without its jump host or key file the tab would come back
+/// connecting straight to the host (BUG-219).
+fn loses_way(t: &SshTarget) -> bool {
+    t.jump.is_some() || t.identity_file.is_some()
 }
 
 /// Why a cold tab is being connected.
@@ -132,7 +163,7 @@ pub(super) struct WsState {
     last_task: Option<gpui::Task<()>>,
     last_written: Option<String>,
     /// Tabs closed in this window, newest last (Reopen closed tab, at most `tab_menu::CLOSED_MAX`).
-    pub(super) closed: Vec<SavedTab>,
+    pub(super) closed: Vec<Closed>,
 }
 
 impl WsState {
@@ -312,7 +343,7 @@ impl Workspace {
             Identity::Ssh(t) => {
                 // A saved address has no jump host and no key file: without them the tab would come back connecting
                 // straight to the host, so it isn't saved (BUG-219).
-                if t.jump.is_some() || t.identity_file.is_some() {
+                if loses_way(t) {
                     return None;
                 }
                 let label = t.label();
@@ -346,9 +377,7 @@ impl Workspace {
                 }
             }
             Tab::Cold(t) => {
-                if let Some(q) = &t.ask.quick
-                    && (q.target.jump.is_some() || q.target.identity_file.is_some())
-                {
+                if t.ask.quick.as_ref().is_some_and(|q| loses_way(&q.target)) {
                     return None; // as for a connected one (BUG-219)
                 }
                 let mut s = t.saved.clone();
@@ -417,13 +446,58 @@ impl Workspace {
     /// (saved sessions by id, local shells with their folder, unsaved SSH destinations). No connection, scrollback or
     /// secret is kept; tool tabs aren't remembered.
     pub(super) fn remember_closed_tab(&mut self, i: usize, cx: &App) {
-        if let Some(saved) = self
-            .tabs
-            .get(i)
-            .and_then(|t| self.saved_tab_of(t, true, cx))
-        {
-            crate::tab_menu::remember_closed(&mut self.wsp.closed, saved);
+        let Some(tab) = self.tabs.get(i) else { return };
+        let closed = match self.saved_tab_of(tab, true, cx) {
+            Some(saved) => Some(saved.into()),
+            None => self.closed_whole(tab, cx),
+        };
+        if let Some(closed) = closed {
+            crate::tab_menu::remember_closed(&mut self.wsp.closed, closed);
         }
+    }
+
+    /// An unsaved connection that a saved address can't hold, for as long as the app runs.
+    fn closed_whole(&self, tab: &Tab, cx: &App) -> Option<Closed> {
+        let target = match tab {
+            Tab::Terminal(t) => match t.panes.as_slice() {
+                [p] if p.session.is_none() => match p.view.read(cx).identity() {
+                    Identity::Ssh(t) => t.clone(),
+                    _ => return None,
+                },
+                _ => return None,
+            },
+            Tab::Cold(t) => t.ask.quick.as_ref()?.target.clone(),
+            _ => return None,
+        };
+        adhoc_target(&target.label()).ok()?;
+        Some(Closed {
+            saved: SavedTab {
+                title: self.tab_names.get(&tab.key()).cloned(),
+                panes: vec![SavedPane::ssh(&target.label())],
+                ..SavedTab::default()
+            },
+            quick: Some(who_view::Quick {
+                target,
+                save: false,
+            }),
+        })
+    }
+
+    /// How many unsaved connections a saved workspace leaves out because it couldn't keep their way (BUG-219).
+    pub(super) fn left_out(&self, cx: &App) -> usize {
+        let of = |tab: &Tab| match tab {
+            Tab::Terminal(t) => t
+                .panes
+                .iter()
+                .filter(|p| {
+                    p.session.is_none()
+                        && matches!(p.view.read(cx).identity(), Identity::Ssh(t) if loses_way(t))
+                })
+                .count(),
+            Tab::Cold(t) => usize::from(t.ask.quick.as_ref().is_some_and(|q| loses_way(&q.target))),
+            _ => 0,
+        };
+        self.tabs.iter().map(of).sum()
     }
 
     /// How many closed tabs can come back.
@@ -434,13 +508,14 @@ impl Workspace {
     /// Reopen closed tab: the newest one comes back as a waiting tab at the end of the strip. Local shells start when
     /// it is shown (as a restored workspace's do); anything remote waits for its own Connect, PROD rules included.
     pub(super) fn reopen_closed_tab(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(saved) = self.wsp.closed.pop() else {
+        let Some(Closed { saved, quick }) = self.wsp.closed.pop() else {
             self.info = Some(format!("{}.", crate::tab_menu::nothing_closed()));
             cx.notify();
             return;
         };
         let title = saved.title.clone();
-        let cold = self.new_cold(saved, cx);
+        let mut cold = self.new_cold(saved, cx);
+        cold.ask.quick = quick;
         if let Some(title) = title {
             self.tab_names.insert(cold.uid, title);
         }
@@ -2127,12 +2202,23 @@ impl Workspace {
                     NameMode::SaveWorkspace => {
                         let id = id.clone();
                         self.wsp.current = Some(id);
-                        trn!(
+                        let saved = trn!(
                             n = n,
                             one = "Saved workspace \u{201c}{name}\u{201d} ({n} tab).",
                             other = "Saved workspace \u{201c}{name}\u{201d} ({n} tabs).",
                             name = name.trim()
-                        )
+                        );
+                        match self.left_out(cx) {
+                            0 => saved,
+                            n => {
+                                let left = trn!(
+                                    n = n,
+                                    one = "Not kept: {n} unsaved connection with a jump host or key file. Save it as a session to keep it.",
+                                    other = "Not kept: {n} unsaved connections with a jump host or key file. Save them as sessions to keep them."
+                                );
+                                format!("{saved} {left}")
+                            }
+                        }
                     }
                     NameMode::SaveTemplate => match id.split_once('\n') {
                         Some((_, left)) => trn!(
@@ -2654,7 +2740,11 @@ impl Workspace {
         }
         let status = match queued {
             _ if t.ask.who.is_some() => {
-                tr!("Nothing has connected yet. \u{21a9} signs in.").to_owned()
+                if t.ask.who.as_ref().is_some_and(who_view::Question::must) {
+                    tr!("Nothing has connected yet. Type the user name, then \u{21a9}.").to_owned()
+                } else {
+                    tr!("Nothing has connected yet. \u{21a9} signs in.").to_owned()
+                }
             }
             Some((n, of)) => cold::queued_text(n, of),
             None if missing => tr!("Can't connect as saved: see below.").to_owned(),
@@ -2732,7 +2822,11 @@ impl Workspace {
             .track_focus(&t.ready_focus)
             .when(ready_on, |d| d.shadow(theme::focus_ring()))
             .when(missing, |d| d.opacity(0.5))
-            .on_click(cx.listener(move |ws, _, window, cx| press(ws, window, cx)))
+            .on_click(cx.listener(move |ws, ev: &gpui::ClickEvent, window, cx| {
+                if ws.who_takes_click(key, ev, cx) {
+                    press(ws, window, cx)
+                }
+            }))
             .on_key_down(cx.listener(move |ws, ev: &KeyDownEvent, window, cx| {
                 if matches!(ev.keystroke.key.as_str(), "enter" | "space")
                     && !ev.keystroke.modifiers.modified()

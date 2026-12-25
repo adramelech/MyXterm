@@ -473,6 +473,14 @@ src = "VNC engine stopped"
 tgt = "Рушій VNC зупинено"
 draft = "machine"
 
+[msg.0577b814b16f89be]
+src_one = "Not kept: {n} unsaved connection with a jump host or key file. Save it as a session to keep it."
+src_other = "Not kept: {n} unsaved connections with a jump host or key file. Save them as sessions to keep them."
+tgt_one = "Не збережено: {n} підключення з проміжним хостом або файлом ключа. Щоб залишити його, збережіть його як сеанс."
+tgt_few = "Не збережено: {n} підключення з проміжним хостом або файлом ключа. Щоб залишити їх, збережіть їх як сеанси."
+tgt_many = "Не збережено: {n} підключень із проміжним хостом або файлом ключа. Щоб залишити їх, збережіть їх як сеанси."
+draft = "machine"
+
 [msg.059bcc539d41a6db]
 src = "PROD count"
 tgt = "Кількість PROD"
@@ -9197,6 +9205,11 @@ src = "It is stored in the keychain only if the sign-in succeeds, never in the s
 tgt = "Він зберігається в в’язці ключів, лише якщо вхід успішний, і ніколи — у файлі сеансів."
 draft = "machine"
 
+[msg.7f440bda49ec8dc2]
+src = "Nothing has connected yet. Type the user name, then ↩."
+tgt = "Поки нічого не підключено. Введіть ім’я користувача, потім ↩."
+draft = "machine"
+
 [msg.7f4d1c743e2161b1]
 src = "{name} got a second connection: its tab was still signing in with the others."
 tgt = "{name} отримав друге підключення: його вкладка ще входила разом з іншими."
@@ -14581,6 +14594,11 @@ draft = "machine"
 [msg.cb9139d8f6084630]
 src = "Insert"
 tgt = "Вставити"
+draft = "machine"
+
+[msg.cb9541fef054e3a7]
+src = "That can't be a user name."
+tgt = "Це не може бути іменем користувача."
 draft = "machine"
 
 [msg.cbb8d55834fd1af1]

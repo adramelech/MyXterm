@@ -473,6 +473,14 @@ src = "VNC engine stopped"
 tgt = "Motor VNC detenido"
 draft = "machine"
 
+[msg.0577b814b16f89be]
+src_one = "Not kept: {n} unsaved connection with a jump host or key file. Save it as a session to keep it."
+src_other = "Not kept: {n} unsaved connections with a jump host or key file. Save them as sessions to keep them."
+tgt_one = "No se conservó: {n} conexión sin guardar con host de salto o archivo de clave. Guárdela como sesión para conservarla."
+tgt_many = "No se conservaron: {n} conexiones sin guardar con host de salto o archivo de clave. Guárdelas como sesiones para conservarlas."
+tgt_other = "No se conservaron: {n} conexiones sin guardar con host de salto o archivo de clave. Guárdelas como sesiones para conservarlas."
+draft = "machine"
+
 [msg.059bcc539d41a6db]
 src = "PROD count"
 tgt = "Número de PROD"
@@ -9197,6 +9205,11 @@ src = "It is stored in the keychain only if the sign-in succeeds, never in the s
 tgt = "Se guarda en el llavero solo si el inicio de sesión tiene éxito, nunca en el archivo de sesiones."
 draft = "machine"
 
+[msg.7f440bda49ec8dc2]
+src = "Nothing has connected yet. Type the user name, then ↩."
+tgt = "Aún no se ha conectado nada. Escriba el nombre de usuario y pulse ↩."
+draft = "machine"
+
 [msg.7f4d1c743e2161b1]
 src = "{name} got a second connection: its tab was still signing in with the others."
 tgt = "{name} recibió una segunda conexión: su pestaña aún estaba iniciando sesión con las demás."
@@ -14581,6 +14594,11 @@ draft = "machine"
 [msg.cb9139d8f6084630]
 src = "Insert"
 tgt = "Insertar"
+draft = "machine"
+
+[msg.cb9541fef054e3a7]
+src = "That can't be a user name."
+tgt = "Eso no puede ser un nombre de usuario."
 draft = "machine"
 
 [msg.cbb8d55834fd1af1]

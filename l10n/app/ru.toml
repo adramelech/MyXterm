@@ -469,6 +469,14 @@ src = "VNC engine stopped"
 tgt = "Движок VNC остановлен"
 draft = "machine"
 
+[msg.0577b814b16f89be]
+src_one = "Not kept: {n} unsaved connection with a jump host or key file. Save it as a session to keep it."
+src_other = "Not kept: {n} unsaved connections with a jump host or key file. Save them as sessions to keep them."
+tgt_one = "Не сохранено: {n} подключение с промежуточным хостом или файлом ключа. Чтобы оставить его, сохраните его как сессию."
+tgt_few = "Не сохранено: {n} подключения с промежуточным хостом или файлом ключа. Чтобы оставить их, сохраните их как сессии."
+tgt_many = "Не сохранено: {n} подключений с промежуточным хостом или файлом ключа. Чтобы оставить их, сохраните их как сессии."
+draft = "machine"
+
 [msg.059bcc539d41a6db]
 src = "PROD count"
 tgt = "Число PROD"
@@ -9179,6 +9187,11 @@ src = "It is stored in the keychain only if the sign-in succeeds, never in the s
 tgt = "Он сохраняется в хранилище ключей ОС, только если вход удался, и никогда — в файле сессий."
 draft = "machine"
 
+[msg.7f440bda49ec8dc2]
+src = "Nothing has connected yet. Type the user name, then ↩."
+tgt = "Пока ничего не подключено. Введите имя пользователя, затем ↩."
+draft = "machine"
+
 [msg.7f4d1c743e2161b1]
 src = "{name} got a second connection: its tab was still signing in with the others."
 tgt = "{name} получил второе подключение: его вкладка ещё входила вместе с остальными."
@@ -14563,6 +14576,11 @@ draft = "machine"
 [msg.cb9139d8f6084630]
 src = "Insert"
 tgt = "Вставить"
+draft = "machine"
+
+[msg.cb9541fef054e3a7]
+src = "That can't be a user name."
+tgt = "Это не может быть именем пользователя."
 draft = "machine"
 
 [msg.cbb8d55834fd1af1]

@@ -188,6 +188,9 @@ pub enum InputEvent {
 
 impl EventEmitter<InputEvent> for TextInput {}
 
+/// Whether text may go into the field now (see [`TextInput::gated`]).
+type Gate = Box<dyn Fn(&App) -> bool>;
+
 pub struct TextInput {
     focus_handle: FocusHandle,
     content: SharedString,
@@ -197,6 +200,8 @@ pub struct TextInput {
     marked_range: Option<Range<usize>>,
     last_layout: Option<ShapedLine>,
     last_bounds: Option<Bounds<Pixels>>,
+    /// Asked before any text goes in: typed, pasted, composed by an input method or from the field's menu.
+    gate: Option<Gate>,
     /// How far the text is scrolled left so the caret stays in view (a value longer than the field; issue #302 M3).
     scroll_x: Pixels,
     is_selecting: bool,
@@ -742,6 +747,9 @@ impl EntityInputHandler for TextInput {
     ) {
         // Typing under an open menu closes it (Fable S on #332); the text goes into the field.
         self.menu = None;
+        if !self.lets_in(cx) {
+            return;
+        }
         let range = range_utf16
             .as_ref()
             .map(|range_utf16| self.range_from_utf16(range_utf16))
@@ -780,6 +788,9 @@ impl EntityInputHandler for TextInput {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if !self.lets_in(cx) {
+            return;
+        }
         let range = range_utf16
             .as_ref()
             .map(|range_utf16| self.range_from_utf16(range_utf16))
@@ -1094,6 +1105,7 @@ impl TextInput {
             marked_range: None,
             last_layout: None,
             last_bounds: None,
+            gate: None,
             scroll_x: px(0.),
             is_selecting: false,
             mono: false,
@@ -1147,6 +1159,21 @@ impl TextInput {
         self.last_layout = None;
         cx.notify();
         text
+    }
+
+    /// Text goes in only while `gate` says so, whichever way it comes: a key binding's paste runs before any key
+    /// listener, and composed text comes without a key (review ASK_USER_465 R2 M1).
+    pub fn gated(mut self, gate: impl Fn(&App) -> bool + 'static) -> Self {
+        self.gate = Some(Box::new(gate));
+        self
+    }
+
+    fn lets_in(&self, cx: &mut Context<Self>) -> bool {
+        let ok = self.gate.as_ref().is_none_or(|g| g(cx));
+        if !ok {
+            cx.notify();
+        }
+        ok
     }
 
     /// Paste keeps only the first line (connection fields).

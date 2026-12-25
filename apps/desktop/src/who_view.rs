@@ -6,6 +6,8 @@ use super::*;
 use crate::who::{self, BurstGuard, Dest, Suggest};
 use myxterm_l10n::tr;
 use myxterm_sessions::workspaces::{PaneKind, SavedPane, SavedTab};
+use std::cell::RefCell;
+use std::rc::Rc;
 
 /// What a cold tab knows about its user names.
 #[derive(Default)]
@@ -19,7 +21,8 @@ pub(super) struct Asking {
     pub quick: Option<Quick>,
 }
 
-/// A quick connection waiting for its user name: the whole destination (a saved address has no jump host or key file).
+/// A connection that isn't saved, with its whole destination (a saved address has no jump host or key file).
+#[derive(Clone)]
 pub(super) struct Quick {
     pub target: SshTarget,
     /// "Save and connect": saved with the name that is given.
@@ -35,10 +38,23 @@ pub(super) struct Question {
     suggest: Suggest,
     input: Entity<TextInput>,
     pub focus: FocusHandle,
-    guard: BurstGuard,
+    /// Shared with the field, which asks it before any text goes in.
+    guard: Rc<RefCell<BurstGuard>>,
     error: Option<String>,
     /// The line under the field names who signs in, as it is typed.
     _typed: gpui::Subscription,
+}
+
+impl Question {
+    /// The name must be typed (PROD, or none is known).
+    pub fn must(&self) -> bool {
+        self.suggest == Suggest::Must
+    }
+
+    /// The field gets the keyboard again because its tab came to the front: typing may be meant for what was there.
+    pub fn restart(&self, now: std::time::Instant) {
+        *self.guard.borrow_mut() = BurstGuard::new(now);
+    }
 }
 
 /// What a pane that asks connects to, as its session is now.
@@ -50,13 +66,17 @@ struct Asked {
 
 /// "db1:2222, through gw".
 fn place(t: &SshTarget) -> String {
-    let there = SshTarget {
-        user: None,
-        ..t.clone()
-    }
-    .label();
-    match t.jump.as_deref().filter(|j| !j.trim().is_empty()) {
-        Some(jump) => tr!("{host}, through {jump}", host = there, jump = jump),
+    let there = match t.port {
+        Some(p) if t.host.contains(':') => format!("[{}]:{p}", t.host),
+        Some(p) => format!("{}:{p}", t.host),
+        None => t.host.clone(),
+    };
+    let proxy = t.options.proxy.as_ref();
+    let proxy = proxy.map(|p| format!("{}:{}", p.host, p.port));
+    let proxy = proxy.or_else(|| t.options.proxy_command.first().cloned());
+    let way = t.jump.clone().filter(|j| !j.trim().is_empty()).or(proxy);
+    match way {
+        Some(way) => tr!("{host}, through {jump}", host = there, jump = way),
         None => there,
     }
 }
@@ -85,8 +105,15 @@ impl Workspace {
             }
         };
         let dest = who::dest(&target);
+        // A typed address is PROD when a saved PROD session is there.
+        let prod = self.pane_prod(p)
+            || crate::ssh_tab::hop_is_prod(
+                &target.host,
+                target.port.unwrap_or(22),
+                self.saved_entries(),
+            );
         let suggest = who::suggest(
-            self.pane_prod(p),
+            prod,
             target.is_builtin(),
             own.as_deref(),
             self.who_names.get(&dest),
@@ -145,7 +172,11 @@ impl Workspace {
         };
         let mut t = self.new_cold(saved, cx);
         t.ask.quick = quick;
-        // Cold tabs live in the main window (issue #342).
+        // Cold tabs live in the main window (issue #342). Asked for in a detached one, that window gives the keyboard
+        // up at once: what is typed on must not reach the shell shown there.
+        if self.strip_in(window) != MAIN_STRIP {
+            window.blur(cx);
+        }
         let i = self.push_tab(MAIN_STRIP, Tab::Cold(t));
         self.activate(i, window, cx);
         self.connect_cold(i, Why::Asked, window, cx);
@@ -204,11 +235,16 @@ impl Workspace {
             Suggest::Must | Suggest::OpenSsh => String::new(),
         };
         let about = place(&a.target);
+        let guard = Rc::new(RefCell::new(BurstGuard::new(
+            cx.background_executor().now(),
+        )));
+        let gate = guard.clone();
         let input = cx.new(|cx| {
             TextInput::new(&hint, "", cx)
                 .mono()
                 .first_line_paste()
                 .max_len(256)
+                .gated(move |cx| gate.borrow_mut().lets_in(cx.background_executor().now()))
                 .accessible(tr!(ctx = "session editor", "Username"), about)
         });
         let question = Question {
@@ -216,7 +252,7 @@ impl Workspace {
             dest: a.dest,
             suggest: a.suggest,
             focus: input.focus_handle(cx),
-            guard: BurstGuard::new(cx.background_executor().now()),
+            guard,
             error: None,
             _typed: cx.observe(&input, |_, _, cx| cx.notify()),
             input,
@@ -314,19 +350,25 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         let k = &ev.keystroke;
-        if k.modifiers.platform || k.modifiers.control {
-            return; // app shortcuts, paste
-        }
         let now = cx.background_executor().now();
-        let Some(Tab::Cold(t)) = self.tab_index(key).and_then(|i| self.tabs.get_mut(i)) else {
+        let Some(Tab::Cold(t)) = self.tab_index(key).and_then(|i| self.tabs.get(i)) else {
             return;
         };
-        let Some(q) = &mut t.ask.who else { return };
-        let was = q.guard.paused;
-        let passes = q.guard.key(now, &k.key, ev.is_held);
-        if q.guard.paused != was {
+        let Some(q) = &t.ask.who else { return };
+        let mut guard = q.guard.borrow_mut();
+        if k.modifiers.platform || k.modifiers.control {
+            // An app shortcut goes its way. With a character it is AltGr on Windows: the field's gate decides.
+            if k.key_char.is_none() {
+                guard.chord(now);
+            }
+            return;
+        }
+        let was = guard.paused;
+        let passes = guard.key(now, &k.key, ev.is_held);
+        if guard.paused != was {
             cx.notify();
         }
+        drop(guard);
         if !passes {
             window.prevent_default();
             cx.stop_propagation();
@@ -345,15 +387,20 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let now = cx.background_executor().now();
-        let Some(i) = self.tab_index(key) else { return };
-        if let Some(Tab::Cold(t)) = self.tabs.get(i)
-            && let Some(q) = &t.ask.who
-            && (matches!(ev, gpui::ClickEvent::Keyboard(_)) || !q.guard.click(now))
-        {
-            return;
+        if self.who_takes_click(key, ev, cx) {
+            self.press_cold_connect(key, window, cx);
         }
-        self.press_cold_connect(key, window, cx);
+    }
+
+    /// Whether a click on one of the card's Connect buttons counts (see [`Self::cold_connect_clicked`]).
+    pub(super) fn who_takes_click(&self, key: u64, ev: &gpui::ClickEvent, cx: &App) -> bool {
+        let now = cx.background_executor().now();
+        match self.tab_index(key).and_then(|i| self.tabs.get(i)) {
+            Some(Tab::Cold(t)) => t.ask.who.as_ref().is_none_or(|q| {
+                !matches!(ev, gpui::ClickEvent::Keyboard(_)) && q.guard.borrow().click(now)
+            }),
+            _ => false,
+        }
     }
 
     /// Connect on the card: the answer when a question is up, else the tab connects.
@@ -436,7 +483,7 @@ impl Workspace {
                             .child(small(e, color::TEXT)),
                     )
                 })
-                .when(q.guard.paused, |d| {
+                .when(q.guard.borrow().paused, |d| {
                     d.child(small(
                         tr!(safety, "Typing was paused for a moment when this card appeared: nothing typed was sent.").to_owned(),
                         color::TEXT_SECONDARY,
@@ -468,7 +515,7 @@ impl Workspace {
         });
         // A saved session's own name says nothing about who types an address by hand.
         let counts = match session.map(|id| self.entry_by_id(id)) {
-            None => true,
+            None => !crate::ssh_tab::hop_is_prod(&dest.0, dest.1, self.saved_entries()),
             Some(Some(e)) => e.ssh.ask_sign_in && !e.is_prod(),
             Some(None) => false,
         };
@@ -688,5 +735,170 @@ mod tests {
         cx.run_until_parked();
         assert_eq!(user_of_last(&ws, cx), None);
         assert_eq!(typed(&ws, cx).as_deref(), Some(""), "asked again");
+    }
+
+    #[test]
+    fn a_paste_or_a_tab_switch_never_answers() {
+        in_profile("workspace::who_view::tests::held");
+    }
+
+    /// Review ASK_USER_465 R2 M1, S1, S3: a paste inside the grace and the Enter after it do nothing; a question met
+    /// again by switching tabs holds typing back again; a typed address of a PROD session is PROD.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_paste_or_a_tab_switch_never_answers"]
+    fn held(cx: &mut TestAppContext) {
+        cx.executor().allow_parking();
+        let (ws, cx) = open(cx, 1);
+        cx.update(|window, cx| {
+            crate::text_input::bind_keys(cx);
+            window.activate_window();
+        });
+        let paste = crate::platform::key("cmd-v", "ctrl-v");
+        let wait = |cx: &mut VisualTestContext, ms: u64| {
+            cx.executor().advance_clock(Duration::from_millis(ms));
+            cx.run_until_parked();
+        };
+        let quick = |save: bool, text: &str, cx: &mut VisualTestContext| {
+            let target = connect::parse(text).expect("target");
+            ws.update_in(cx, |ws, window, cx| ws.open_quick(target, save, window, cx));
+            cx.run_until_parked();
+        };
+        cx.write_to_clipboard(gpui::ClipboardItem::new_string("hunter2".into()));
+        quick(false, "127.0.0.1:1", cx);
+        wait(cx, 400);
+        cx.simulate_keystrokes(paste);
+        assert_eq!(typed(&ws, cx).as_deref(), Some(""), "held");
+        wait(cx, 300);
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert_eq!(user_of_last(&ws, cx), None, "nothing connected");
+        assert_eq!(typed(&ws, cx).as_deref(), Some(""));
+        wait(cx, 600);
+        cx.simulate_keystrokes(paste);
+        assert_eq!(
+            typed(&ws, cx).as_deref(),
+            Some("hunter2"),
+            "on a quiet card"
+        );
+
+        // Away and back: the keys right after belong to what was there.
+        ws.update_in(cx, |ws, window, cx| {
+            let i = ws.tabs.len() - 1;
+            ws.activate(0, window, cx);
+            ws.activate(i, window, cx);
+        });
+        cx.simulate_keystrokes("l s enter");
+        cx.run_until_parked();
+        assert_eq!(typed(&ws, cx).as_deref(), Some("hunter2"));
+        assert_eq!(user_of_last(&ws, cx), None);
+        cx.simulate_keystrokes("escape");
+        wait(cx, 600);
+
+        // "Save and connect": saved with the name that is given; Esc saves nothing.
+        let saved = |cx: &mut VisualTestContext| ws.read_with(cx, |ws, _| ws.saved_entries().len());
+        let before = saved(cx);
+        quick(true, "127.0.0.1:1", cx);
+        wait(cx, 600);
+        cx.simulate_keystrokes("escape");
+        assert_eq!(saved(cx), before);
+        quick(true, "127.0.0.1:1", cx);
+        wait(cx, 600);
+        cx.simulate_keystrokes("s u e enter");
+        cx.run_until_parked();
+        assert_eq!(user_of_last(&ws, cx), Some(Some("sue".into())));
+        ws.read_with(cx, |ws, _| {
+            let e = ws.saved_entries().last().expect("saved");
+            assert_eq!((e.user.as_deref(), e.port), (Some("sue"), Some(1)));
+        });
+        assert_eq!(saved(cx), before + 1);
+
+        // The address of a saved PROD session: Enter in the empty field takes nothing.
+        session(&ws, cx, "db-prod", Some("PROD"));
+        quick(false, "127.0.0.1:1", cx);
+        wait(cx, 600);
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert_eq!(user_of_last(&ws, cx), None);
+        assert_eq!(typed(&ws, cx).as_deref(), Some(""));
+    }
+
+    #[test]
+    fn a_way_that_cannot_be_saved_is_kept_or_said() {
+        in_profile("workspace::who_view::tests::way_kept");
+    }
+
+    /// BUG-219: an unsaved connection through a jump host is left out of a saved workspace, which says so, and Reopen
+    /// closed tab brings it back with its jump host. Two sessions that ask in one tab are asked one after the other.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_way_that_cannot_be_saved_is_kept_or_said"]
+    fn way_kept(cx: &mut TestAppContext) {
+        cx.executor().allow_parking();
+        let (ws, cx) = open(cx, 1);
+        cx.update(|window, _| window.activate_window());
+        let target = connect::parse("ssh -J bob@127.0.0.1:2 amy@127.0.0.1:1").expect("target");
+        assert!(target.jump.is_some());
+        ws.update_in(cx, |ws, window, cx| {
+            ws.open_quick(target.clone(), false, window, cx)
+        });
+        cx.run_until_parked();
+        assert_eq!(user_of_last(&ws, cx), Some(Some("amy".into())));
+        let tab = |ws: &Workspace| ws.tabs.len() - 1;
+        for closed_cold in [false, true] {
+            ws.update_in(cx, |ws, window, cx| {
+                let i = tab(ws);
+                assert!(ws.saved_tab_of(&ws.tabs[i], true, cx).is_none());
+                assert_eq!(ws.left_out(cx), if closed_cold { 2 } else { 1 });
+                ws.remember_closed_tab(i, cx);
+                ws.reopen_closed_tab(window, cx);
+                match &ws.tabs[tab(ws)] {
+                    Tab::Cold(t) => {
+                        let q = t.ask.quick.as_ref().expect("the whole way");
+                        assert_eq!(q.target.jump, target.jump, "{closed_cold}");
+                        assert_eq!(q.target.user, target.user);
+                    }
+                    _ => panic!("comes back waiting"),
+                }
+            });
+        }
+
+        let two = [session(&ws, cx, "one", None), session(&ws, cx, "two", None)];
+        ws.update_in(cx, |ws, window, cx| {
+            let saved = SavedTab {
+                panes: two
+                    .iter()
+                    .map(|id| SavedPane::session(id, "", None))
+                    .collect(),
+                ..SavedTab::default()
+            };
+            let t = ws.new_cold(saved, cx);
+            let i = ws.push_tab(MAIN_STRIP, Tab::Cold(t));
+            ws.activate(i, window, cx);
+            ws.connect_cold(i, Why::Asked, window, cx);
+        });
+        let pane = |cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, _| match ws.tabs.last() {
+                Some(Tab::Cold(t)) => t.ask.who.as_ref().map(|q| q.pane),
+                _ => None,
+            })
+        };
+        assert_eq!(pane(cx), Some(0));
+        pause(cx);
+        cx.simulate_keystrokes("a n n enter");
+        assert_eq!(pane(cx), Some(1));
+        assert_eq!(user_of_last(&ws, cx), None, "nothing until both are known");
+        // The first session is edited meanwhile: it is asked again after the second answer.
+        ws.update(cx, |ws, _| {
+            let store = ws.store.as_mut().expect("store");
+            let mut e = store.get(&two[0]).cloned().expect("entry");
+            e.port = Some(2);
+            store.update(e).expect("update");
+        });
+        pause(cx);
+        cx.simulate_keystrokes("b o b enter");
+        assert_eq!(pane(cx), Some(0));
+        pause(cx);
+        cx.simulate_keystrokes("e v e enter");
+        cx.run_until_parked();
+        assert_eq!(user_of_last(&ws, cx), Some(Some("eve".into())));
     }
 }

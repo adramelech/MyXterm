@@ -4448,7 +4448,7 @@ impl Workspace {
             #[cfg(feature = "agents")]
             Some(Tab::Agent(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Web(v)) => window.focus(&v.focus_handle(cx), cx),
-            Some(Tab::Cold(t)) => window.focus(&t.default_focus(), cx),
+            Some(Tab::Cold(t)) => t.take_keyboard(window, cx),
             Some(Tab::Workspaces) => window.focus(&self.wsp.page_focus, cx),
             _ => window.focus(&self.root_focus(window), cx),
         }
@@ -4549,7 +4549,7 @@ impl Workspace {
             }
             Tab::Updates => window.focus(&self.focus, cx),
             Tab::Workspaces => window.focus(&self.wsp.page_focus, cx),
-            Tab::Cold(t) => window.focus(&t.default_focus(), cx),
+            Tab::Cold(t) => t.take_keyboard(window, cx),
             Tab::Home => window.focus(&self.home_focus, cx),
         }
         // Hidden RDP tabs draw nothing and ask their server to stop sending (RDP_EMBED_R1 Q4, P-10). Only this
@@ -15599,10 +15599,13 @@ mod tab_width_ui_tests {
         // A PROD session's tab, waiting for Connect (nothing is started). The session is no longer saved, so the
         // environment it was saved with counts.
         ws.update_in(cx, |ws, window, cx| {
-            ws.wsp.closed.push(SavedTab {
-                panes: vec![SavedPane::session("gone-id", "db-primary", Some("prod"))],
-                ..SavedTab::default()
-            });
+            ws.wsp.closed.push(
+                SavedTab {
+                    panes: vec![SavedPane::session("gone-id", "db-primary", Some("prod"))],
+                    ..SavedTab::default()
+                }
+                .into(),
+            );
             ws.reopen_closed_tab(window, cx);
         });
         cx.simulate_mouse_move(gpui::point(px(1.0), px(1.0)), None, Modifiers::none());

@@ -53,19 +53,20 @@ pub(crate) fn answer(typed: &str, suggest: &Suggest) -> Result<Option<String>, S
         };
     }
     if !crate::connect::valid_user(t) {
-        return Err(tr!("invalid user name `{u}`", u = t));
+        // Never repeats what was typed: it may be a password that was meant for another field.
+        return Err(tr!("That can't be a user name.").into());
     }
     Ok(Some(t.to_string()))
 }
 
-/// Keeps typing meant for a shell out of the name field: people press Enter on a host and go on typing. The field takes
-/// nothing until the card has been up, and no key has come, for [`TYPE_AHEAD_GRACE`].
+/// Keeps input meant for a shell out of the name field: people press Enter on a host and go on typing or pasting. The
+/// field takes nothing until the card has been up, and nothing has been typed or pasted, for [`TYPE_AHEAD_GRACE`].
 #[derive(Debug, Clone)]
 pub(crate) struct BurstGuard {
     shown_at: Instant,
-    last_key: Option<Instant>,
+    last_input: Option<Instant>,
     open: bool,
-    /// A key was held back: the card says typing was paused.
+    /// Something was held back: the card says typing was paused.
     pub paused: bool,
 }
 
@@ -73,7 +74,7 @@ impl BurstGuard {
     pub fn new(now: Instant) -> BurstGuard {
         BurstGuard {
             shown_at: now,
-            last_key: None,
+            last_input: None,
             open: false,
             paused: false,
         }
@@ -81,22 +82,36 @@ impl BurstGuard {
 
     fn quiet(&self, now: Instant) -> bool {
         let since = |t: Instant| now.saturating_duration_since(t) >= TYPE_AHEAD_GRACE;
-        since(self.shown_at) && self.last_key.is_none_or(since)
+        since(self.shown_at) && self.last_input.is_none_or(since)
+    }
+
+    /// Whether a key or a text (typed, pasted, composed) is let in now.
+    pub fn lets_in(&mut self, now: Instant) -> bool {
+        if !self.open && !self.quiet(now) {
+            self.last_input = Some(now);
+            self.paused = true;
+            return false;
+        }
+        self.open = true;
+        self.paused = false;
+        true
     }
 
     /// Whether a key-down without Cmd / Ctrl reaches the card. A held Enter never does.
     pub fn key(&mut self, now: Instant, key: &str, held: bool) -> bool {
-        if !self.open {
-            if !held && self.quiet(now) {
-                self.open = true;
-            } else {
-                self.last_key = Some(now);
-                self.paused = true;
-                return false;
-            }
+        if held && !self.open {
+            self.last_input = Some(now);
+            self.paused = true;
+            return false;
         }
-        self.paused = false;
-        !(held && matches!(key, "enter" | "space" | "escape"))
+        self.lets_in(now) && !(held && matches!(key, "enter" | "space" | "escape"))
+    }
+
+    /// A key-down with Cmd or Ctrl: it goes its way, but what follows it at once is still the same burst.
+    pub fn chord(&mut self, now: Instant) {
+        if !self.open {
+            self.last_input = Some(now);
+        }
     }
 
     /// Whether a mouse click on Connect may act: the card may have appeared under a click aimed elsewhere.
@@ -106,14 +121,15 @@ impl BurstGuard {
 }
 
 /// One destination, for the names used in this run: a name given for a host behind one jump host is never offered for
-/// the same address behind another, or on another port.
-pub(crate) type Dest = (String, u16, Option<String>);
+/// the same address behind another, behind another proxy, or on another port.
+pub(crate) type Dest = (String, u16, Option<String>, String);
 
 pub(crate) fn dest(t: &crate::connect::SshTarget) -> Dest {
     (
         t.host.to_ascii_lowercase(),
         t.port.unwrap_or(22),
         t.jump.clone(),
+        format!("{:?} {:?}", t.options.proxy, t.options.proxy_command),
     )
 }
 
@@ -179,7 +195,8 @@ mod tests {
         assert_eq!(answer("", &Suggest::OpenSsh), Ok(None));
         assert_eq!(answer(" bob ", &name("me")), Ok(Some("bob".into())));
         for bad in ["-oProxyCommand=x", "a b", "a;b"] {
-            assert!(answer(bad, &name("me")).is_err(), "{bad}");
+            let e = answer(bad, &name("me")).unwrap_err();
+            assert!(!e.contains(bad), "not repeated: {e}");
         }
     }
 
@@ -204,6 +221,62 @@ mod tests {
         assert!(!g.key(ms(2600), "enter", true));
         assert!(g.key(ms(2700), "enter", false));
         assert!(!BurstGuard::new(t0).click(ms(100)));
+
+        // A paste inside the grace and the Enter after it (review R2 M1); one on a quiet card goes in.
+        let mut g = BurstGuard::new(t0);
+        assert!(!g.lets_in(ms(400)));
+        assert!(!g.key(ms(700), "enter", false));
+        let mut g = BurstGuard::new(t0);
+        assert!(g.lets_in(ms(600)) && g.key(ms(650), "enter", false));
+        // Ctrl+C for the shell, then its next command.
+        let mut g = BurstGuard::new(t0);
+        g.chord(ms(450));
+        assert!(!g.key(ms(600), "l", false));
+    }
+
+    /// Whoever connects a saved session without a person there must refuse one that asks (review R2 S7). A new caller
+    /// of these two functions fails here until it is on the list with its refusal.
+    #[test]
+    fn every_caller_that_resolves_a_session_knows_about_asking() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let known = [
+            // Asks, on the tab's card.
+            ("apps/desktop/src/workspace.rs", "ssh.ask_sign_in"),
+            // Shows and checks a target; connects to nothing.
+            ("apps/desktop/src/session_editor.rs", "ask_sign_in"),
+            // Refuse.
+            ("apps/desktop/src/run_on.rs", "asks_each_time(e)"),
+            ("apps/desktop/src/agents_profiles.rs", "asks_each_time(e)"),
+            ("apps/desktop/src/remote_desktop.rs", "asks_each_time(via)"),
+            ("apps/desktop/src/ssh_tab.rs", "asks_each_time(e)"),
+            ("apps/desktop/src/vnc_view.rs", "v.ssh.ask_sign_in"),
+            ("crates/tunnels/src/lib.rs", "e.ssh.ask_sign_in"),
+            // Defines it; and tests only.
+            ("apps/desktop/src/connect.rs", "fn asks_each_time"),
+            ("apps/desktop/src/reconnect.rs", "mod tests"),
+            ("apps/desktop/src/who.rs", ""),
+        ];
+        let calls = ["connect::from_entry", "SshVia::from_entry"];
+        let mut found = Vec::new();
+        for dir in ["apps/desktop/src", "crates/tunnels/src", "crates/vnc/src"] {
+            let files = std::fs::read_dir(root.join(dir)).expect(dir);
+            for f in files.map(|f| f.expect("entry").path()) {
+                if f.extension().is_none_or(|e| e != "rs") {
+                    continue;
+                }
+                let text = std::fs::read_to_string(&f).expect("read");
+                if calls.iter().any(|c| text.contains(c)) {
+                    let name = f.file_name().expect("name").to_string_lossy();
+                    found.push((format!("{dir}/{name}"), text));
+                }
+            }
+        }
+        assert!(found.len() >= 8, "{}", found.len());
+        for (file, text) in found {
+            let refusal = known.iter().find(|(f, _)| *f == file);
+            let (_, refusal) = refusal.unwrap_or_else(|| panic!("{file} is new here"));
+            assert!(text.contains(refusal), "{file} lost `{refusal}`");
+        }
     }
 
     #[test]
@@ -219,6 +292,9 @@ mod tests {
         assert_eq!(n.get(&dest(&t("db1", Some(22), None))), Some("bob"));
         assert_eq!(n.get(&dest(&t("db1", Some(2222), None))), None);
         assert_eq!(n.get(&dest(&t("db1", None, Some("gw")))), None);
+        let mut proxied = t("db1", None, None);
+        proxied.options.proxy_command = vec!["nc".into(), "%h".into(), "%p".into()];
+        assert_eq!(n.get(&dest(&proxied)), None);
         for i in 0..MAX_NAMES + 5 {
             n.put(dest(&t(&format!("h{i}"), None, None)), "x".into());
         }

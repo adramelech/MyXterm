@@ -448,6 +448,12 @@ kind = "plain"
 src = "VNC engine stopped"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.0577b814b16f89be]
+kind = "plain"
+src_one = "Not kept: {n} unsaved connection with a jump host or key file. Save it as a session to keep it."
+src_other = "Not kept: {n} unsaved connections with a jump host or key file. Save them as sessions to keep them."
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.059bcc539d41a6db]
 kind = "plain"
 src = "PROD count"
@@ -3606,7 +3612,7 @@ files = ["apps/desktop/src/run_on_view.rs"]
 [msg.32741335b9b70d57]
 kind = "plain"
 src = "invalid user name `{u}`"
-files = ["apps/desktop/src/connect.rs", "apps/desktop/src/who.rs"]
+files = ["apps/desktop/src/connect.rs"]
 
 [msg.32810c5c203bc3d0]
 kind = "plain"
@@ -8983,6 +8989,11 @@ kind = "plain"
 src = "It is stored in the keychain only if the sign-in succeeds, never in the sessions file."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.7f440bda49ec8dc2]
+kind = "plain"
+src = "Nothing has connected yet. Type the user name, then ↩."
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.7f4d1c743e2161b1]
 kind = "plain"
 src = "{name} got a second connection: its tab was still signing in with the others."
@@ -14267,6 +14278,11 @@ files = ["apps/desktop/src/drag_out.rs"]
 kind = "button"
 src = "Insert"
 files = ["apps/desktop/src/cmd_history.rs"]
+
+[msg.cb9541fef054e3a7]
+kind = "plain"
+src = "That can't be a user name."
+files = ["apps/desktop/src/who.rs"]
 
 [msg.cbb8d55834fd1af1]
 kind = "plain"

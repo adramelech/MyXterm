@@ -5837,8 +5837,9 @@ severity = "medium"
 status = "fixed"
 # Root cause: a workspace file and "Reopen closed tab" keep an unsaved destination as user@host:port. `ssh -J gw host`
 # typed into the command box was written without `-J` (and without `-i`), so its Connect went straight to the host.
-# Fix: a destination with a jump host or a key file isn't saved as a bare address (`saved_pane_of`, `saved_tab_of`).
-notes = "Confirmed by reading the code. Save the host as a session to keep its jump host in a workspace. Not tried by hand."
+# Fix: a destination with a jump host or a key file isn't saved as a bare address (`saved_pane_of`, `saved_tab_of`);
+# saving a workspace says how many were left out, and Reopen closed tab keeps the whole destination in memory.
+notes = "Confirmed by reading the code. Test: who_view::tests::way_kept. A restored last session leaves such a tab out without a word. Not tried by hand."
 
 [[bug]]
 id = "BUG-220"
