@@ -16,6 +16,9 @@ Opening a workspace **adds** its tabs after the ones you have. Nothing is closed
 
 Saved workspaces are also listed at the top of the **Hosts** page.
 
+The pin on a workspace's row (Tools → Workspaces…) opens that workspace each time MyXterm starts, instead of the tabs of
+the last session. One workspace at most; click the pin again to stop it.
+
 ## From the command line
 
 ```

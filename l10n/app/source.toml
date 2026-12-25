@@ -2452,6 +2452,11 @@ kind = "safety"
 src = "Legacy algorithms on: {what}"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.21caf183e37b3add]
+kind = "plain"
+src = "Opens when MyXterm starts. Click to stop that."
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.21cdf70836023e1f]
 kind = "plain"
 src = "The server stopped waiting for your answer. Answering starts a new connection."
@@ -3494,6 +3499,11 @@ ctx = "drag out"
 src = "Files isn't connected; nothing can be saved."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.30bab35dc862af3a]
+kind = "plain"
+src = "Open at start"
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.30c6dffd74032f4b]
 kind = "plain"
 src = "NLA · handed over"
@@ -4071,6 +4081,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "safety"
 src = "The text on screen says “{text}”, but the link goes to:"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.39b2653f029ef6f1]
+kind = "plain"
+src = "Open this workspace when MyXterm starts, instead of the last session"
+files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.39d775912cc0b6ae]
 kind = "plain"
@@ -12849,6 +12864,11 @@ ctx = "import result"
 src_one = "{n} unsupported setting not applied"
 src_other = "{n} unsupported settings not applied"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.b64bb13d02ee891f]
+kind = "plain"
+src = "opens at start"
+files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.b65974df1b4b47aa]
 kind = "plain"

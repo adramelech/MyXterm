@@ -1580,8 +1580,11 @@ impl Workspace {
         if let Some(r) = crate::cli::asked() {
             ws.wsp.apart = true;
             ws.open_asked(r, window, cx);
-        } else if ws.restore_last && !demo {
-            ws.restore_last_session(window, cx);
+        } else if !demo {
+            ws.wsp.start = settings.start_workspace.clone();
+            if !ws.open_start_workspace(window, cx) && ws.restore_last {
+                ws.restore_last_session(window, cx);
+            }
         }
         // The Hosts page lists the saved workspaces: read after the first frame. A file that can't be read is said
         // where workspaces are used, not here.
@@ -9587,6 +9590,7 @@ impl Workspace {
             sidebar_hidden: !self.sidebar_open,
             sidebar_width: self.sidebar_width.map(|w| w.round() as u16),
             sidebar_right: self.sidebar_right,
+            start_workspace: self.wsp.start.clone(),
             history_panel: self.history.on,
             history_panel_height: self.history.height.map(|h| h.round() as u16),
             home_list: self.home_list,
@@ -13427,6 +13431,25 @@ mod hosts_ui_tests {
         assert!(after > before, "the click opened it");
         let (said, tabs) = ask(&["--workspace", "Night shift"], cx);
         assert!(said.is_none() && tabs > after);
+
+        // "Open at start" on the Workspaces page: kept, one at a time, and gone with the workspace.
+        let id = ws.update(cx, |ws, cx| {
+            let id = ws.saved_workspaces().expect("file").workspaces()[0]
+                .id
+                .clone();
+            ws.toggle_start_workspace(&id, cx);
+            id
+        });
+        assert_eq!(
+            crate::app_settings::load().0.start_workspace,
+            Some(id.clone())
+        );
+        let before = ws.read_with(cx, |ws, _| ws.tabs.len());
+        assert!(ws.update_in(cx, |ws, window, cx| ws.open_start_workspace(window, cx)));
+        assert!(ws.read_with(cx, |ws, _| ws.tabs.len()) > before);
+        ws.update_in(cx, |ws, window, cx| ws.delete_workspace(&id, window, cx));
+        assert_eq!(crate::app_settings::load().0.start_workspace, None);
+        assert!(!ws.update_in(cx, |ws, window, cx| ws.open_start_workspace(window, cx)));
 
         // Apart: this one's tabs are never written as the last session.
         ws.update(cx, |ws, cx| {

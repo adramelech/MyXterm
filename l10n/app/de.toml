@@ -2492,6 +2492,11 @@ src = "Legacy algorithms on: {what}"
 tgt = "Veraltete Algorithmen an: {what}"
 draft = "machine"
 
+[msg.21caf183e37b3add]
+src = "Opens when MyXterm starts. Click to stop that."
+tgt = "Wird beim Start von MyXterm geöffnet. Klicken, um das abzuschalten."
+draft = "machine"
+
 [msg.21cdf70836023e1f]
 src = "The server stopped waiting for your answer. Answering starts a new connection."
 tgt = "Der Server hat nicht mehr auf Ihre Antwort gewartet. Eine Antwort startet eine neue Verbindung."
@@ -3550,6 +3555,11 @@ src = "Files isn't connected; nothing can be saved."
 tgt = "Dateien ist nicht verbunden; nichts kann gespeichert werden."
 draft = "machine"
 
+[msg.30bab35dc862af3a]
+src = "Open at start"
+tgt = "Beim Start öffnen"
+draft = "machine"
+
 [msg.30c6dffd74032f4b]
 src = "NLA · handed over"
 tgt = "NLA · übergeben"
@@ -4129,6 +4139,11 @@ draft = "machine"
 [msg.39abcdf500c94f73]
 src = "The text on screen says “{text}”, but the link goes to:"
 tgt = "Der Text auf dem Bildschirm lautet „{text}“, der Link führt aber zu:"
+draft = "machine"
+
+[msg.39b2653f029ef6f1]
+src = "Open this workspace when MyXterm starts, instead of the last session"
+tgt = "Diesen Workspace beim Start von MyXterm öffnen, statt der letzten Sitzung"
 draft = "machine"
 
 [msg.39d775912cc0b6ae]
@@ -12998,6 +13013,11 @@ src_one = "{n} unsupported setting not applied"
 src_other = "{n} unsupported settings not applied"
 tgt_one = "{n} nicht unterstützte Einstellung nicht angewendet"
 tgt_other = "{n} nicht unterstützte Einstellungen nicht angewendet"
+draft = "machine"
+
+[msg.b64bb13d02ee891f]
+src = "opens at start"
+tgt = "wird beim Start geöffnet"
 draft = "machine"
 
 [msg.b65974df1b4b47aa]

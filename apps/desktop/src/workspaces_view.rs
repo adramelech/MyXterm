@@ -165,6 +165,8 @@ pub(super) struct WsState {
     /// Started to open something named on the command line: this MyXterm neither restores nor remembers the last
     /// session, which belongs to the normal one.
     pub(super) apart: bool,
+    /// The workspace that opens at start instead of the last session (its id).
+    pub(super) start: Option<String>,
     /// Tabs closed in this window, newest last (Reopen closed tab, at most `tab_menu::CLOSED_MAX`).
     pub(super) closed: Vec<Closed>,
 }
@@ -184,6 +186,7 @@ impl WsState {
             last_task: None,
             last_written: None,
             apart: false,
+            start: None,
             closed: Vec::new(),
         }
     }
@@ -2109,6 +2112,31 @@ impl Workspace {
     // ---------------------------------------------------------------- last session
 
     /// Start: the last session's tabs, cold (only with "Restore last session on start").
+    /// Opens the workspace chosen to open at start, if there is one. False: nothing opened.
+    pub(super) fn open_start_workspace(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        let Some(id) = self.wsp.start.clone() else {
+            return false;
+        };
+        // A file that can't be read is said by the workspaces themselves; the choice is kept.
+        if !self.saved_workspaces().is_ok_and(|w| w.get(&id).is_some()) {
+            return false;
+        }
+        self.open_saved_workspace(&id, window, cx);
+        true
+    }
+
+    /// The Workspaces page's "Open at start": one workspace at most.
+    pub(super) fn toggle_start_workspace(&mut self, id: &str, cx: &mut Context<Self>) {
+        let on = self.wsp.start.as_deref() != Some(id);
+        self.wsp.start = on.then(|| id.to_owned());
+        self.save_settings();
+        cx.notify();
+    }
+
     pub(super) fn restore_last_session(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(path) = self.last_path() else { return };
         match wsf::load_last(&path) {
@@ -3183,6 +3211,10 @@ impl Workspace {
                 if self.wsp.current.as_deref() == Some(id) {
                     self.wsp.current = None;
                 }
+                if self.wsp.start.as_deref() == Some(id) {
+                    self.wsp.start = None;
+                    self.save_settings();
+                }
                 self.info = Some(tr!("Deleted.").to_owned());
             }
             Ok(false) => {}
@@ -3292,6 +3324,10 @@ impl Workspace {
             if self.wsp.current.as_deref() == Some(id.as_str()) {
                 facts.push(tr!("opened last").to_owned());
             }
+            let starts = !*template && self.wsp.start.as_deref() == Some(id.as_str());
+            if starts {
+                facts.push(tr!("opens at start").to_owned());
+            }
             let on = page_focused && n == cursor;
             let (id1, id2, id3, id4, id5) =
                 (id.clone(), id.clone(), id.clone(), id.clone(), id.clone());
@@ -3316,6 +3352,43 @@ impl Workspace {
                     }
                 })),
             );
+            if !t {
+                let id6 = id.clone();
+                actions = actions.child(
+                    focusable_flat(div().id(("wsp-start", n)))
+                        .role(gpui::Role::CheckBox)
+                        .aria_label(tr!("Open at start"))
+                        .aria_toggled(starts.into())
+                        .size(px(24.0))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .rounded(px(size::R_MD))
+                        .cursor_pointer()
+                        .hover(|s| s.bg(c(color::HOVER)))
+                        .tooltip(crate::files_panel::tip(
+                            if starts {
+                                tr!("Opens when MyXterm starts. Click to stop that.")
+                            } else {
+                                tr!("Open this workspace when MyXterm starts, instead of the last session")
+                            },
+                            &[],
+                        ))
+                        .on_click(cx.listener(move |ws, _, _, cx| {
+                            ws.toggle_start_workspace(&id6, cx);
+                            cx.stop_propagation();
+                        }))
+                        .child(icon(
+                            "pin",
+                            14.0,
+                            if starts {
+                                color::ACCENT
+                            } else {
+                                color::TEXT_SECONDARY
+                            },
+                        )),
+                );
+            }
             if read_only.is_none() {
                 if !t {
                     actions = actions

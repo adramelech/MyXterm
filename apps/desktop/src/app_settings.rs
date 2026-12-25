@@ -264,6 +264,9 @@ pub struct Settings {
     /// window.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sidebar_width: Option<u16>,
+    /// The saved workspace that opens at start, instead of the last session's tabs (discussion #464). Its id.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_workspace: Option<String>,
     /// The Commands panel under the session tree is shown (issue #202), and its height in px if it was dragged.
     #[serde(default, skip_serializing_if = "is_default")]
     pub history_panel: bool,
@@ -665,6 +668,7 @@ impl Default for Settings {
             home_list: None,
             sidebar_hidden: false,
             sidebar_width: None,
+            start_workspace: None,
             history_panel: false,
             history_panel_height: None,
             sidebar_right: false,

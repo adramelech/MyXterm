@@ -2523,6 +2523,11 @@ src = "Legacy algorithms on: {what}"
 tgt = "Застарілі алгоритми ввімкнено: {what}"
 draft = "machine"
 
+[msg.21caf183e37b3add]
+src = "Opens when MyXterm starts. Click to stop that."
+tgt = "Відкривається під час запуску MyXterm. Натисніть, щоб вимкнути."
+draft = "machine"
+
 [msg.21cdf70836023e1f]
 src = "The server stopped waiting for your answer. Answering starts a new connection."
 tgt = "Сервер перестав чекати на вашу відповідь. Відповідь розпочне нове підключення."
@@ -3598,6 +3603,11 @@ src = "Files isn't connected; nothing can be saved."
 tgt = "Файли не підключено; нічого не можна зберегти."
 draft = "machine"
 
+[msg.30bab35dc862af3a]
+src = "Open at start"
+tgt = "Відкривати під час запуску"
+draft = "machine"
+
 [msg.30c6dffd74032f4b]
 src = "NLA · handed over"
 tgt = "NLA · передано"
@@ -4181,6 +4191,11 @@ draft = "machine"
 [msg.39abcdf500c94f73]
 src = "The text on screen says “{text}”, but the link goes to:"
 tgt = "Текст на екрані: «{text}», але посилання веде на:"
+draft = "machine"
+
+[msg.39b2653f029ef6f1]
+src = "Open this workspace when MyXterm starts, instead of the last session"
+tgt = "Відкривати цю робочу область під час запуску MyXterm замість останнього сеансу"
 draft = "machine"
 
 [msg.39d775912cc0b6ae]
@@ -13146,6 +13161,11 @@ src_other = "{n} unsupported settings not applied"
 tgt_one = "{n} непідтримуване налаштування не застосовано"
 tgt_few = "{n} непідтримувані налаштування не застосовано"
 tgt_many = "{n} непідтримуваних налаштувань не застосовано"
+draft = "machine"
+
+[msg.b64bb13d02ee891f]
+src = "opens at start"
+tgt = "відкривається під час запуску"
 draft = "machine"
 
 [msg.b65974df1b4b47aa]

@@ -2461,6 +2461,11 @@ src = "Legacy algorithms on: {what}"
 tgt = "已启用旧算法：{what}"
 draft = "machine"
 
+[msg.21caf183e37b3add]
+src = "Opens when MyXterm starts. Click to stop that."
+tgt = "在 MyXterm 启动时打开。点击可取消。"
+draft = "machine"
+
 [msg.21cdf70836023e1f]
 src = "The server stopped waiting for your answer. Answering starts a new connection."
 tgt = "服务器已不再等待你的回答。回答将开始新的连接。"
@@ -3502,6 +3507,11 @@ src = "Files isn't connected; nothing can be saved."
 tgt = "文件未连接，无法保存任何内容。"
 draft = "machine"
 
+[msg.30bab35dc862af3a]
+src = "Open at start"
+tgt = "启动时打开"
+draft = "machine"
+
 [msg.30c6dffd74032f4b]
 src = "NLA · handed over"
 tgt = "NLA · 已移交"
@@ -4077,6 +4087,11 @@ draft = "machine"
 [msg.39abcdf500c94f73]
 src = "The text on screen says “{text}”, but the link goes to:"
 tgt = "屏幕上的文字显示为“{text}”，但链接实际指向："
+draft = "machine"
+
+[msg.39b2653f029ef6f1]
+src = "Open this workspace when MyXterm starts, instead of the last session"
+tgt = "在 MyXterm 启动时打开此工作区，而不是上次会话"
 draft = "machine"
 
 [msg.39d775912cc0b6ae]
@@ -12850,6 +12865,11 @@ ctx = "import result"
 src_one = "{n} unsupported setting not applied"
 src_other = "{n} unsupported settings not applied"
 tgt_other = "{n} 项不支持的设置未应用"
+draft = "machine"
+
+[msg.b64bb13d02ee891f]
+src = "opens at start"
+tgt = "启动时打开"
 draft = "machine"
 
 [msg.b65974df1b4b47aa]
