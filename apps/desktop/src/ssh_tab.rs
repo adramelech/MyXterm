@@ -176,6 +176,12 @@ impl myxterm_files::ftp_signin::FtpVault for AppVault {
             .and_then(myxterm_files::ftp_signin::AskFirst::of))
     }
 
+    /// From what was read off the UI thread before connecting ([`crate::vault_io::read_details_blocking`]).
+    fn login_name(&self, id: &str) -> myxterm_files::ftp_signin::LoginName {
+        use myxterm_files::ftp_signin::LoginName;
+        crate::vault_io::cached(id).map_or(LoginName::Unread, |c| LoginName::of(&c))
+    }
+
     fn accepted(&self, id: &str) {
         credential_accepted(id);
     }

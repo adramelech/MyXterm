@@ -992,8 +992,6 @@ struct Control {
     keep_dates: AtomicBool,
     /// [`ConflictPolicy`] as `u8`.
     policy: std::sync::atomic::AtomicU8,
-    /// Transfer and batch ids (the handle's and the files of folder transfers share one space).
-    next_id: AtomicU64,
     /// [`STALL_TIMEOUT`] in milliseconds (tests shorten it).
     stall_ms: AtomicU64,
     /// The first wait before a stalled transfer is tried again, in milliseconds; three times longer each time.
@@ -1037,7 +1035,6 @@ impl Default for Control {
             checksum: AtomicBool::new(true),
             keep_dates: AtomicBool::new(true),
             policy: std::sync::atomic::AtomicU8::new(ConflictPolicy::Ask.to_u8()),
-            next_id: AtomicU64::new(1),
             stall_ms: AtomicU64::new(STALL_TIMEOUT.as_millis() as u64),
             retry_ms: AtomicU64::new(5000),
             committing: tokio::sync::RwLock::new(()),
@@ -1083,8 +1080,11 @@ impl Control {
         }
     }
 
+    /// Unique in this process, not only on this connection: what an old connection still says about a transfer is
+    /// never taken for one of the next.
     fn fresh_id(&self) -> u64 {
-        self.next_id.fetch_add(1, Ordering::Relaxed)
+        static NEXT: AtomicU64 = AtomicU64::new(1);
+        NEXT.fetch_add(1, Ordering::Relaxed)
     }
 
     fn register(&self, id: u64, batch: u64) {
@@ -2760,6 +2760,35 @@ fn told<S: Send + 'static>(
     (Link::Told { lost }, why)
 }
 
+/// How many S3 connections are open, or closing: closing takes the parts of unfinished uploads off the server.
+static S3_OPEN: (Mutex<usize>, std::sync::Condvar) = (Mutex::new(0), std::sync::Condvar::new());
+
+struct S3Open;
+
+impl S3Open {
+    fn new() -> S3Open {
+        *S3_OPEN.0.lock().unwrap_or_else(|p| p.into_inner()) += 1;
+        S3Open
+    }
+}
+
+impl Drop for S3Open {
+    fn drop(&mut self) {
+        *S3_OPEN.0.lock().unwrap_or_else(|p| p.into_inner()) -= 1;
+        S3_OPEN.1.notify_all();
+    }
+}
+
+/// Waits until every S3 connection whose handle was dropped has cleared up behind it, at most `limit`: the app is
+/// about to end, and with it their threads. `false`: some are not through.
+pub fn wait_s3_closed(limit: Duration) -> bool {
+    let open = S3_OPEN.0.lock().unwrap_or_else(|p| p.into_inner());
+    match S3_OPEN.1.wait_timeout_while(open, limit, |n| *n > 0) {
+        Ok((_, t)) => !t.timed_out(),
+        Err(_) => false,
+    }
+}
+
 /// The S3 worker: one signed request as the sign-in, then the same request loop and integrity layer.
 async fn s3_worker(
     mut login: S3Login,
@@ -2768,6 +2797,7 @@ async fn s3_worker(
     notify: &(dyn Fn(Event) + Send + Sync),
     control: &Control,
 ) {
+    let _open = S3Open::new();
     let signed = tokio::select! {
         r = s3_signin::sign_in(&mut login) => match r {
             Ok(s) => s,

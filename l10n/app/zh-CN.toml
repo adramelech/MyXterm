@@ -521,6 +521,11 @@ src = "Site or building"
 tgt = "站点或建筑"
 draft = "machine"
 
+[msg.05489ddb0f006069]
+src = "parts of an unfinished upload take paid space on the server; MyXterm removes them in a while if this tab stays connected"
+tgt = "未完成上传的分段占用服务器上的付费空间；如果此标签页保持连接，MyXterm 稍后会将其删除"
+draft = "machine"
+
 [msg.0553c4120d18f634]
 src = "CPUs: {n}"
 tgt = "CPU：{n}"
@@ -2647,6 +2652,11 @@ src = "Local tabs keep the shared command history: the folder for their own can�
 tgt = "本地标签页仍使用共享的命令历史：无法使用存放单独历史的文件夹（{e}）。"
 draft = "machine"
 
+[msg.1e40949bcbc09fa0]
+src = "Key remembered as “{label}” in the {store}."
+tgt = "密钥已以“{label}”记住到 {store}。"
+draft = "machine"
+
 [msg.1e43d9349a52cdf9]
 src = "Files for {label} (PROD)  {keys}"
 tgt = "{label} 的文件（PROD）  {keys}"
@@ -4510,6 +4520,11 @@ src = "Skip the canary (only when every host is tagged non-PROD)"
 tgt = "跳过金丝雀（仅当所有主机都标记为非 PROD 时）"
 draft = "machine"
 
+[msg.326df1df8c738436]
+src = "For at least one upload, MyXterm could only look at the name right before it wrote. This server hasn't shown that it refuses a write onto a file that changed in that moment, so another program's change could be replaced."
+tgt = "至少有一次上传，MyXterm 只能在写入前一刻查看该名称。此服务器尚未表明会拒绝写入在那一刻发生变化的文件，因此其他程序的更改可能被替换。"
+draft = "machine"
+
 [msg.32741335b9b70d57]
 src = "invalid user name `{u}`"
 tgt = "用户名 `{u}` 无效"
@@ -4650,6 +4665,11 @@ draft = "machine"
 [msg.33d22c4245062fc1]
 src = "Reached by name from the SSH server."
 tgt = "由 SSH 服务器按名称访问。"
+draft = "machine"
+
+[msg.33d473b01d6f54b6]
+src = "parts of an unfinished upload may still take paid space on {server}: connect to it to remove them"
+tgt = "未完成上传的分段可能仍占用 {server} 上的付费空间：请连接到该服务器以删除它们"
 draft = "machine"
 
 [msg.33dfd51d6e6faad2]
@@ -4918,6 +4938,12 @@ src = "Forward a remote port to this computer (e.g. a database or a web console 
 tgt = "将远程端口转发到此计算机（例如堡垒机后面的数据库或 Web 控制台），或运行 SOCKS 代理。"
 draft = "machine"
 
+[msg.380227938ce94b92]
+src_one = "Parts of {n} unfinished upload stay on the server and take paid space there, unless a last try while closing removes them: {names}."
+src_other = "Parts of {n} unfinished uploads stay on the server and take paid space there, unless a last try while closing removes them: {names}."
+tgt_other = "{n} 个未完成上传的分段会留在服务器上并占用付费空间，除非关闭时的最后一次尝试将其删除：{names}。"
+draft = "machine"
+
 [msg.3806dfc6c4be9d43]
 src = "This can't be undone. This server may not tell links from folders: a link to a folder is emptied too."
 tgt = "此操作无法撤销。此服务器可能无法区分链接和文件夹：指向文件夹的链接也会被清空。"
@@ -4971,6 +4997,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Add grant…"
 tgt = "添加授权…"
+draft = "machine"
+
+[msg.3877ebcfbfe42519]
+src = "S3 can't rename: the file ({size}) is copied on the server, then the old name is deleted."
+tgt = "S3 无法重命名：文件（{size}）会先在服务器上复制，然后删除旧名称。"
 draft = "machine"
 
 [msg.387a8a2979c4d47b]
@@ -6378,11 +6409,6 @@ src = "Dismiss"
 tgt = "关闭"
 draft = "machine"
 
-[msg.47bdc0a270ba2a83]
-src = "parts of an unfinished upload use space on the server; MyXterm removes them by itself later"
-tgt = "未完成上传的分段占用服务器空间；MyXterm 稍后会自动删除"
-draft = "machine"
-
 [msg.47c25dd7543bbe33]
 src = "Read this file"
 tgt = "读取此文件"
@@ -7700,6 +7726,11 @@ src = "Updating “{label}” in the {store}…"
 tgt = "正在更新 {store} 中的“{label}”…"
 draft = "machine"
 
+[msg.5676a84961c6f9ff]
+src = "The server may have a new certificate, or somebody on the way answers in its place. Ask its administrator before you connect again."
+tgt = "服务器可能换了新证书，也可能有人在途中冒充它应答。再次连接前请先询问其管理员。"
+draft = "machine"
+
 [msg.5692d4974a91f03f]
 src = "This device has no SFTP, so its folders can't be listed. Files are copied one at a time over SCP."
 tgt = "此设备不支持 SFTP，因此无法列出其文件夹。文件通过 SCP 逐个复制。"
@@ -8680,6 +8711,11 @@ src = "macro snippets history cpu memory"
 tgt = "宏 命令片段 历史 cpu 内存"
 draft = "machine"
 
+[msg.6243477f4310b705]
+src = "parts of an unfinished upload take paid space on the server until they are removed"
+tgt = "未完成上传的分段会一直占用服务器上的付费空间，直到被删除"
+draft = "machine"
+
 [msg.624551fc2d98c158]
 src = "login name (optional)"
 tgt = "登录名（可选）"
@@ -9288,6 +9324,11 @@ draft = "machine"
 [msg.68470a8ea58a559f]
 src = "{what}: `{s}` is not a number"
 tgt = "{what}：`{s}` 不是数字"
+draft = "machine"
+
+[msg.68536c05a393a5c3]
+src = "The certificate of {address} is not the one you trusted. MyXterm stopped before sending anything more."
+tgt = "{address} 的证书不是你信任的那个。MyXterm 已停止，没有再发送任何内容。"
 draft = "machine"
 
 [msg.68573f700fec7851]
@@ -10624,6 +10665,12 @@ src = "{label} · stopped here (the server didn't confirm)"
 tgt = "{label} · 已在本地停止（服务器未确认）"
 draft = "machine"
 
+[msg.77a2b60858d2998f]
+ctx = "commander bar"
+src = "Queue"
+tgt = "队列"
+draft = "machine"
+
 [msg.77b7f79ce126457c]
 src = "↩ installs when you quit · tab, then space to restart · esc cancels"
 tgt = "↩ 退出时安装 · Tab 后按空格重启 · Esc 取消"
@@ -11824,6 +11871,11 @@ src = "ssh-rsa host keys (SHA-1)"
 tgt = "ssh-rsa 主机密钥（SHA-1）"
 draft = "machine"
 
+[msg.8541e3d7dbd750d7]
+src = "not renamed to “{to}”, or not completely: {why}"
+tgt = "未重命名为“{to}”，或未完全完成：{why}"
+draft = "machine"
+
 [msg.856da1227b69feef]
 src = "→ can't log: {e}"
 tgt = "→ 无法记录日志：{e}"
@@ -12488,6 +12540,11 @@ src = "Duplicate tab"
 tgt = "复制标签页"
 draft = "machine"
 
+[msg.8d60337d595fa44e]
+src = "The saved credential below signs in as {name}, and that is the key used."
+tgt = "下方保存的凭据以 {name} 登录，实际使用的就是该密钥。"
+draft = "machine"
+
 [msg.8d61a4c6123cfede]
 ctx = "card title"
 src = "http is not encrypted"
@@ -13012,11 +13069,6 @@ src = "log, lock, audit, compliance, failure, block"
 tgt = "日志, 锁定, 审计, 合规, 失败, 阻止, log, lock, audit, compliance, failure, block"
 draft = "machine"
 
-[msg.94277cb2efe489cd]
-src = "Remove them now. If the server is still finishing this upload, the file won't appear."
-tgt = "立即删除这些分段。如果服务器仍在完成此次上传，文件将不会出现。"
-draft = "machine"
-
 [msg.94293a20e528b1bc]
 ctx = "restore bar"
 src_one = "{n} missing a session"
@@ -13106,6 +13158,11 @@ draft = "machine"
 [msg.94e65efcacf20c54]
 src = "memory: {n}"
 tgt = "内存：{n}"
+draft = "machine"
+
+[msg.94f3a0812c6528d8]
+src = "{why}; it was not started"
+tgt = "{why}；尚未开始"
 draft = "machine"
 
 [msg.94f72326a8ae1c7e]
@@ -13328,6 +13385,12 @@ src = "Reading key files…"
 tgt = "正在读取密钥文件…"
 draft = "machine"
 
+[msg.97a81f1b4c7b0bf8]
+src_one = "{n} more file left parts on the server and isn't listed here"
+src_other = "{n} more files left parts on the server and aren't listed here"
+tgt_other = "另有 {n} 个文件在服务器上留下了分段，未在此列出"
+draft = "machine"
+
 [msg.97b941b908de0e40]
 src_one = "The folders and everything in them go too: {n} more item inside them."
 src_other = "The folders and everything in them go too: {n} more items inside them."
@@ -13489,11 +13552,6 @@ draft = "machine"
 ctx = "hosts list column"
 src = "Address"
 tgt = "地址"
-draft = "machine"
-
-[msg.999bd128f2fe632e]
-src = "This server refuses to write onto a file that appeared or changed after MyXterm looked at it."
-tgt = "如果某个文件在 MyXterm 查看之后才出现或发生更改，此服务器会拒绝写入该文件。"
 draft = "machine"
 
 [msg.99aac9520818bab8]
@@ -13766,6 +13824,11 @@ draft = "machine"
 [msg.9c662f2e60b1d3aa]
 src = "{shown}; and {more} more"
 tgt = "{shown}；以及另外 {more} 项"
+draft = "machine"
+
+[msg.9c6daa88a3bfbfe0]
+src = "{why}; the old name, the new one or both may be there: look before you try again"
+tgt = "{why}；旧名称、新名称或两者可能都在：重试前请先查看"
 draft = "machine"
 
 [msg.9c811527c71d8d85]
@@ -15032,6 +15095,11 @@ src = "Bookmark"
 tgt = "书签"
 draft = "machine"
 
+[msg.a9f0ee7318b4f0c1]
+src = "For the uploads so far, this server refuses to write onto a file that appeared or changed after MyXterm looked at it."
+tgt = "就目前为止的上传而言，如果文件在 MyXterm 查看之后出现或发生变化，此服务器会拒绝写入。"
+draft = "machine"
+
 [msg.aa15e6bea7e5ac71]
 ctx = "settings section"
 src = "Security"
@@ -16178,6 +16246,11 @@ draft = "machine"
 [msg.b5ccadaf13de36b4]
 src = "Suggested on Windows"
 tgt = "Windows 上的建议字体"
+draft = "machine"
+
+[msg.b5d6b5a2fc5827cc]
+src = "This server's certificate was trusted until now. {address} now presents one that this computer doesn't trust, so MyXterm stopped the connection and sent nothing more."
+tgt = "此服务器的证书此前一直受信任。现在 {address} 出示了本计算机不信任的证书，因此 MyXterm 已停止连接，没有再发送任何内容。"
 draft = "machine"
 
 [msg.b5e84a296d5ec193]
@@ -17383,6 +17456,11 @@ src = "{folders}, {sessions}"
 tgt = "{folders}、{sessions}"
 draft = "machine"
 
+[msg.c306b0d0a6afda37]
+src = "region {region}"
+tgt = "区域 {region}"
+draft = "machine"
+
 [msg.c306c160d7fa3e5a]
 src = "This colour scheme leaves no room for a tint: the text would lose contrast. Nothing is tinted."
 tgt = "此配色方案没有着色的余地：文字会失去对比度。不着色。"
@@ -18030,6 +18108,11 @@ draft = "machine"
 [msg.c9c0db8a60c6ff3a]
 src = "Temporary keys aren't remembered: untick Remember, or clear the session token."
 tgt = "临时密钥不会被记住：请取消勾选“记住”，或清除会话令牌。"
+draft = "machine"
+
+[msg.c9c9b1f6d80dd9fb]
+src = "The key was saved as “{label}”, but the session couldn't be updated: {e}. Pick the credential in the session editor."
+tgt = "密钥已保存为“{label}”，但无法更新会话：{e}。请在会话编辑器中选择该凭据。"
 draft = "machine"
 
 [msg.c9d75e049d2b4e91]
@@ -20481,11 +20564,6 @@ src = "Counting what the folders hold…"
 tgt = "正在统计文件夹中的内容…"
 draft = "machine"
 
-[msg.e469353aea7981c3]
-src = "MyXterm looks at the name right before it writes. This server hasn't shown that it refuses a write onto a file that changed in that moment, so another program's change could be replaced."
-tgt = "MyXterm 在写入前一刻会查看该名称。此服务器未表明它会拒绝写入在那一刻发生更改的文件，因此其他程序的更改可能会被替换。"
-draft = "machine"
-
 [msg.e46a26cf1ed9bf7d]
 src = "The key can't be replaced here: {path} line {line} is a @cert-authority or @revoked line for this host."
 tgt = "无法在此替换密钥：{path} 第 {line} 行是此主机的 @cert-authority 或 @revoked 行。"
@@ -21002,6 +21080,11 @@ src = "Write what every new terminal pane receives to a file. Pane → Start or 
 tgt = "将每个新终端窗格收到的内容写入文件。窗格 → 开始或停止记录日志 随时可用。"
 draft = "machine"
 
+[msg.e8ea4c87a622069d]
+src = "PROD {address}: press Enter again. In {folder}, “{from}” is copied to “{to}”, then “{from}” is deleted."
+tgt = "PROD {address}：请再次按 Enter。在 {folder} 中，“{from}”将被复制为“{to}”，然后“{from}”将被删除。"
+draft = "machine"
+
 [msg.e8ec9026dd0ffaf9]
 src = "{why}. This session uses a proxy, so it isn't opened without it: edit the session."
 tgt = "{why}。此会话使用代理，因此不会绕过它直接打开：请编辑会话。"
@@ -21072,6 +21155,11 @@ src = "Remember this key in the {store} (after a successful sign-in)"
 tgt = "在{store}中记住此密钥（成功登录后）"
 draft = "machine"
 
+[msg.e9a7b1d959ed464d]
+src = "The password was saved in Credentials as “{label}”, but not assigned: the session was changed or the connection given up."
+tgt = "密码已在凭据中保存为“{label}”，但未分配：会话已更改或连接已放弃。"
+draft = "machine"
+
 [msg.e9c5950b3d198e50]
 src_one = "{n} item"
 src_other = "{n} items"
@@ -21091,6 +21179,13 @@ draft = "machine"
 [msg.e9f014efb7ce7291]
 src = "It isn't typed at the prompt because this terminal can't take input right now."
 tgt = "路径没有输入到提示符处，因为此终端现在无法接受输入。"
+draft = "machine"
+
+[msg.ea04dd97db0e7a49]
+ctx = "file names"
+src_one = "{n} more"
+src_other = "{n} more"
+tgt_other = "另外 {n} 个"
 draft = "machine"
 
 [msg.ea10748b904d7c05]
@@ -21459,6 +21554,11 @@ draft = "machine"
 src_one = "Saved {n} line from {label} to {place} (a full-screen program was showing: only its screen was saved)."
 src_other = "Saved {n} lines from {label} to {place} (a full-screen program was showing: only its screen was saved)."
 tgt_other = "已将来自 {label} 的 {n} 行保存到 {place}（当时显示的是全屏程序：只保存了其屏幕内容）。"
+draft = "machine"
+
+[msg.ee35e5556cd93acc]
+src = "if the server is still finishing this upload, the file won't appear: press Remove again"
+tgt = "如果服务器仍在完成此上传，该文件将不会出现：请再次按“移除”"
 draft = "machine"
 
 [msg.ee3b934b9111b50b]
@@ -22128,6 +22228,11 @@ draft = "machine"
 [msg.f53a2d68dbd9f423]
 src = "Link {n} of {total}   ·   Tab: next   ·   Enter: open   ·   C: copy   ·   Esc: done"
 tgt = "第 {n} / {total} 个链接   ·   Tab：下一个   ·   Enter：打开   ·   C：复制   ·   Esc：完成"
+draft = "machine"
+
+[msg.f55fe0e5e24ce7db]
+src = "The key was saved in Credentials as “{label}”, but not assigned: the session was changed or the connection given up."
+tgt = "密钥已在凭据中保存为“{label}”，但未分配：会话已更改或连接已放弃。"
 draft = "machine"
 
 [msg.f565d5572a4ca673]
@@ -22877,6 +22982,11 @@ draft = "machine"
 [msg.fcf9839f4517506a]
 src = "Use at least {n} characters."
 tgt = "请至少使用 {n} 个字符。"
+draft = "machine"
+
+[msg.fcfa7d71d198de6f]
+src = "Nobody answered for a while, so what was typed was forgotten. Connect starts again."
+tgt = "一段时间内无人回应，因此已清除输入的内容。点击“连接”将重新开始。"
 draft = "machine"
 
 [msg.fd0fe05a03ec56c4]

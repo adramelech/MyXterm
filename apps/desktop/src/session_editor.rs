@@ -1957,6 +1957,12 @@ impl SessionEditor {
 
     /// The S3 page filled in for a server over http, and Save pressed.
     #[cfg(test)]
+    pub(crate) fn credential_for_test(&mut self, id: String, cx: &mut Context<Self>) {
+        self.credential = Some(id);
+        cx.notify();
+    }
+
+    #[cfg(test)]
     pub(crate) fn save_s3_for_test(
         &mut self,
         server: &str,
@@ -4629,6 +4635,7 @@ impl SessionEditor {
                 // A saved password and "no password" exclude each other.
                 this.blank_password &= id.is_none();
                 this.confirm = None;
+                this.read_key_name(cx);
             });
             (chip, on, pick)
         };
@@ -5781,6 +5788,29 @@ impl SessionEditor {
 
     /// The S3 form (PROTO-007): whose service, where, how, and which bucket. What is wrong is said under its control
     /// once Save was refused, and goes when it is put right.
+    /// The access key ID of the chosen credential, when it isn't the one in the field: the credential's wins.
+    fn key_of_credential(&self, cx: &App) -> Option<String> {
+        let name = crate::vault_io::cached(self.credential.as_deref()?)?.username?;
+        (name != self.text(&self.user, cx).trim()).then_some(name)
+    }
+
+    /// The user picked a credential for an S3 session: its access key ID is read (off the UI thread), for the note
+    /// under the field.
+    fn read_key_name(&self, cx: &mut Context<Self>) {
+        let Some(id) = (self.credential.clone())
+            .filter(|id| self.kind == Kind::S3 && !crate::vault_io::is_cached(id))
+        else {
+            return;
+        };
+        let read = crate::vault_io::spawn(move || crate::vault_io::read_details_blocking(&[id]));
+        cx.spawn(async move |this, cx| {
+            // Without it there is no note; connecting says why it can't be read.
+            let _ = read.await;
+            let _ = this.update(cx, |_, cx| cx.notify());
+        })
+        .detach();
+    }
+
     fn s3_basic(&self, cx: &mut Context<Self>) -> gpui::Div {
         let aws = self.s3.service == S3Service::Aws;
         let plain = !aws && self.s3.security == S3Security::Plain;
@@ -5895,6 +5925,16 @@ impl SessionEditor {
                 .child(half().child(field(region, Field::S3Region)))
                 .child(half().child(self.field(tr!("Access key ID"), Field::User))),
         )
+        .children(self.key_of_credential(cx).map(|name| {
+            div()
+                .debug_selector(|| "s3-other-key".into())
+                .text_size(px(size::UI_SECONDARY))
+                .text_color(c(color::WARN))
+                .child(tr!(
+                    "The saved credential below signs in as {name}, and that is the key used.",
+                    name = crate::file_list::display_name(&name)
+                ))
+        }))
         .child(
             row()
                 .child(half().child(field(tr!("Bucket"), Field::S3Bucket)))

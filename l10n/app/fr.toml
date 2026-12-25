@@ -537,6 +537,11 @@ src = "Site or building"
 tgt = "Site ou bâtiment"
 draft = "machine"
 
+[msg.05489ddb0f006069]
+src = "parts of an unfinished upload take paid space on the server; MyXterm removes them in a while if this tab stays connected"
+tgt = "les morceaux d’un envoi inachevé occupent de l’espace payant sur le serveur ; MyXterm les supprimera dans un moment si cet onglet reste connecté"
+draft = "machine"
+
 [msg.0553c4120d18f634]
 src = "CPUs: {n}"
 tgt = "CPU : {n}"
@@ -2709,6 +2714,11 @@ src = "Local tabs keep the shared command history: the folder for their own can�
 tgt = "Les onglets locaux gardent l'historique de commandes commun : le dossier des historiques séparés est inutilisable ({e})."
 draft = "machine"
 
+[msg.1e40949bcbc09fa0]
+src = "Key remembered as “{label}” in the {store}."
+tgt = "Clé mémorisée sous « {label} » dans {store}."
+draft = "machine"
+
 [msg.1e43d9349a52cdf9]
 src = "Files for {label} (PROD)  {keys}"
 tgt = "Fichiers de {label} (PROD)  {keys}"
@@ -4618,6 +4628,11 @@ src = "Skip the canary (only when every host is tagged non-PROD)"
 tgt = "Ignorer le canari (uniquement si chaque hôte est étiqueté non-PROD)"
 draft = "machine"
 
+[msg.326df1df8c738436]
+src = "For at least one upload, MyXterm could only look at the name right before it wrote. This server hasn't shown that it refuses a write onto a file that changed in that moment, so another program's change could be replaced."
+tgt = "Pour au moins un envoi, MyXterm n’a pu vérifier le nom que juste avant d’écrire. Ce serveur n’a pas montré qu’il refuse d’écrire sur un fichier modifié à cet instant ; la modification d’un autre programme pourrait donc être remplacée."
+draft = "machine"
+
 [msg.32741335b9b70d57]
 src = "invalid user name `{u}`"
 tgt = "nom d’utilisateur invalide `{u}`"
@@ -4760,6 +4775,11 @@ draft = "machine"
 [msg.33d22c4245062fc1]
 src = "Reached by name from the SSH server."
 tgt = "Atteint par son nom depuis le serveur SSH."
+draft = "machine"
+
+[msg.33d473b01d6f54b6]
+src = "parts of an unfinished upload may still take paid space on {server}: connect to it to remove them"
+tgt = "les morceaux d’un envoi inachevé occupent peut-être encore de l’espace payant sur {server} : connectez-vous-y pour les supprimer"
 draft = "machine"
 
 [msg.33dfd51d6e6faad2]
@@ -5032,6 +5052,14 @@ src = "Forward a remote port to this computer (e.g. a database or a web console 
 tgt = "Redirigez un port distant vers cet ordinateur (p. ex. une base de données ou une console web derrière un bastion), ou lancez un proxy SOCKS."
 draft = "machine"
 
+[msg.380227938ce94b92]
+src_one = "Parts of {n} unfinished upload stay on the server and take paid space there, unless a last try while closing removes them: {names}."
+src_other = "Parts of {n} unfinished uploads stay on the server and take paid space there, unless a last try while closing removes them: {names}."
+tgt_one = "Les morceaux de {n} envoi inachevé restent sur le serveur et y occupent de l’espace payant, sauf si une dernière tentative à la fermeture les supprime : {names}."
+tgt_many = "Les morceaux de {n} envois inachevés restent sur le serveur et y occupent de l’espace payant, sauf si une dernière tentative à la fermeture les supprime : {names}."
+tgt_other = "Les morceaux de {n} envois inachevés restent sur le serveur et y occupent de l’espace payant, sauf si une dernière tentative à la fermeture les supprime : {names}."
+draft = "machine"
+
 [msg.3806dfc6c4be9d43]
 src = "This can't be undone. This server may not tell links from folders: a link to a folder is emptied too."
 tgt = "Cette action est irréversible. Ce serveur ne distingue peut-être pas les liens des dossiers : un lien vers un dossier est vidé lui aussi."
@@ -5087,6 +5115,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Add grant…"
 tgt = "Ajouter une autorisation…"
+draft = "machine"
+
+[msg.3877ebcfbfe42519]
+src = "S3 can't rename: the file ({size}) is copied on the server, then the old name is deleted."
+tgt = "S3 ne sait pas renommer : le fichier ({size}) est copié sur le serveur, puis l’ancien nom est supprimé."
 draft = "machine"
 
 [msg.387a8a2979c4d47b]
@@ -6524,11 +6557,6 @@ src = "Dismiss"
 tgt = "Masquer"
 draft = "machine"
 
-[msg.47bdc0a270ba2a83]
-src = "parts of an unfinished upload use space on the server; MyXterm removes them by itself later"
-tgt = "les morceaux d’un envoi inachevé occupent de l’espace sur le serveur ; MyXterm les supprimera de lui-même plus tard"
-draft = "machine"
-
 [msg.47c25dd7543bbe33]
 src = "Read this file"
 tgt = "Lire ce fichier"
@@ -7868,6 +7896,11 @@ src = "Updating “{label}” in the {store}…"
 tgt = "Mise à jour de « {label} » dans {store}…"
 draft = "machine"
 
+[msg.5676a84961c6f9ff]
+src = "The server may have a new certificate, or somebody on the way answers in its place. Ask its administrator before you connect again."
+tgt = "Le serveur a peut-être un nouveau certificat, ou quelqu’un sur le trajet répond à sa place. Demandez à son administrateur avant de vous reconnecter."
+draft = "machine"
+
 [msg.5692d4974a91f03f]
 src = "This device has no SFTP, so its folders can't be listed. Files are copied one at a time over SCP."
 tgt = "Cet appareil n’a pas de SFTP : ses dossiers ne peuvent pas être listés. Les fichiers sont copiés un par un via SCP."
@@ -8866,6 +8899,11 @@ src = "macro snippets history cpu memory"
 tgt = "macro snippets historique cpu mémoire"
 draft = "machine"
 
+[msg.6243477f4310b705]
+src = "parts of an unfinished upload take paid space on the server until they are removed"
+tgt = "les morceaux d’un envoi inachevé occupent de l’espace payant sur le serveur jusqu’à leur suppression"
+draft = "machine"
+
 [msg.624551fc2d98c158]
 src = "login name (optional)"
 tgt = "nom de connexion (facultatif)"
@@ -9486,6 +9524,11 @@ draft = "machine"
 [msg.68470a8ea58a559f]
 src = "{what}: `{s}` is not a number"
 tgt = "{what} : `{s}` n’est pas un nombre"
+draft = "machine"
+
+[msg.68536c05a393a5c3]
+src = "The certificate of {address} is not the one you trusted. MyXterm stopped before sending anything more."
+tgt = "Le certificat de {address} n’est pas celui que vous avez approuvé. MyXterm s’est arrêté avant d’envoyer quoi que ce soit de plus."
 draft = "machine"
 
 [msg.68573f700fec7851]
@@ -10850,6 +10893,12 @@ src = "{label} · stopped here (the server didn't confirm)"
 tgt = "{label} · arrêté ici (le serveur n’a pas confirmé)"
 draft = "machine"
 
+[msg.77a2b60858d2998f]
+ctx = "commander bar"
+src = "Queue"
+tgt = "File"
+draft = "machine"
+
 [msg.77b7f79ce126457c]
 src = "↩ installs when you quit · tab, then space to restart · esc cancels"
 tgt = "↩ installe à la fermeture · Tab puis Espace pour redémarrer · Esc annule"
@@ -12076,6 +12125,11 @@ src = "ssh-rsa host keys (SHA-1)"
 tgt = "Clés d’hôte ssh-rsa (SHA-1)"
 draft = "machine"
 
+[msg.8541e3d7dbd750d7]
+src = "not renamed to “{to}”, or not completely: {why}"
+tgt = "pas renommé en « {to} », ou pas complètement : {why}"
+draft = "machine"
+
 [msg.856da1227b69feef]
 src = "→ can't log: {e}"
 tgt = "→ journalisation impossible : {e}"
@@ -12746,6 +12800,11 @@ src = "Duplicate tab"
 tgt = "Dupliquer l’onglet"
 draft = "machine"
 
+[msg.8d60337d595fa44e]
+src = "The saved credential below signs in as {name}, and that is the key used."
+tgt = "L’identifiant enregistré ci-dessous se connecte en tant que {name} ; c’est cette clé qui est utilisée."
+draft = "machine"
+
 [msg.8d61a4c6123cfede]
 ctx = "card title"
 src = "http is not encrypted"
@@ -13278,11 +13337,6 @@ src = "log, lock, audit, compliance, failure, block"
 tgt = "journal, verrouiller, audit, conformité, échec, bloquer"
 draft = "machine"
 
-[msg.94277cb2efe489cd]
-src = "Remove them now. If the server is still finishing this upload, the file won't appear."
-tgt = "Les supprimer maintenant. Si le serveur est encore en train de terminer cet envoi, le fichier n’apparaîtra pas."
-draft = "machine"
-
 [msg.94293a20e528b1bc]
 ctx = "restore bar"
 src_one = "{n} missing a session"
@@ -13376,6 +13430,11 @@ draft = "machine"
 [msg.94e65efcacf20c54]
 src = "memory: {n}"
 tgt = "mémoire : {n}"
+draft = "machine"
+
+[msg.94f3a0812c6528d8]
+src = "{why}; it was not started"
+tgt = "{why} ; l’opération n’avait pas commencé"
 draft = "machine"
 
 [msg.94f72326a8ae1c7e]
@@ -13602,6 +13661,14 @@ src = "Reading key files…"
 tgt = "Lecture des fichiers de clé…"
 draft = "machine"
 
+[msg.97a81f1b4c7b0bf8]
+src_one = "{n} more file left parts on the server and isn't listed here"
+src_other = "{n} more files left parts on the server and aren't listed here"
+tgt_one = "{n} autre fichier a laissé des morceaux sur le serveur et n’est pas listé ici"
+tgt_many = "{n} autres fichiers ont laissé des morceaux sur le serveur et ne sont pas listés ici"
+tgt_other = "{n} autres fichiers ont laissé des morceaux sur le serveur et ne sont pas listés ici"
+draft = "machine"
+
 [msg.97b941b908de0e40]
 src_one = "The folders and everything in them go too: {n} more item inside them."
 src_other = "The folders and everything in them go too: {n} more items inside them."
@@ -13767,11 +13834,6 @@ draft = "machine"
 ctx = "hosts list column"
 src = "Address"
 tgt = "Adresse"
-draft = "machine"
-
-[msg.999bd128f2fe632e]
-src = "This server refuses to write onto a file that appeared or changed after MyXterm looked at it."
-tgt = "Ce serveur refuse d’écrire sur un fichier apparu ou modifié après la vérification de MyXterm."
 draft = "machine"
 
 [msg.99aac9520818bab8]
@@ -14048,6 +14110,11 @@ draft = "machine"
 [msg.9c662f2e60b1d3aa]
 src = "{shown}; and {more} more"
 tgt = "{shown} ; et {more} autres"
+draft = "machine"
+
+[msg.9c6daa88a3bfbfe0]
+src = "{why}; the old name, the new one or both may be there: look before you try again"
+tgt = "{why} ; l’ancien nom, le nouveau ou les deux existent peut-être : regardez avant de réessayer"
 draft = "machine"
 
 [msg.9c811527c71d8d85]
@@ -15340,6 +15407,11 @@ src = "Bookmark"
 tgt = "Marque-page"
 draft = "machine"
 
+[msg.a9f0ee7318b4f0c1]
+src = "For the uploads so far, this server refuses to write onto a file that appeared or changed after MyXterm looked at it."
+tgt = "Pour les envois effectués jusqu’ici, ce serveur refuse d’écrire sur un fichier apparu ou modifié après la vérification par MyXterm."
+draft = "machine"
+
 [msg.aa15e6bea7e5ac71]
 ctx = "settings section"
 src = "Security"
@@ -16514,6 +16586,11 @@ draft = "machine"
 [msg.b5ccadaf13de36b4]
 src = "Suggested on Windows"
 tgt = "Suggérée sous Windows"
+draft = "machine"
+
+[msg.b5d6b5a2fc5827cc]
+src = "This server's certificate was trusted until now. {address} now presents one that this computer doesn't trust, so MyXterm stopped the connection and sent nothing more."
+tgt = "Le certificat de ce serveur était approuvé jusqu’à présent. {address} en présente maintenant un auquel cet ordinateur ne fait pas confiance ; MyXterm a coupé la connexion et n’a plus rien envoyé."
 draft = "machine"
 
 [msg.b5e84a296d5ec193]
@@ -17739,6 +17816,11 @@ src = "{folders}, {sessions}"
 tgt = "{folders}, {sessions}"
 draft = "machine"
 
+[msg.c306b0d0a6afda37]
+src = "region {region}"
+tgt = "région {region}"
+draft = "machine"
+
 [msg.c306c160d7fa3e5a]
 src = "This colour scheme leaves no room for a tint: the text would lose contrast. Nothing is tinted."
 tgt = "Ce modèle de couleurs ne laisse pas de place à une teinte : le texte perdrait du contraste. Rien n'est teinté."
@@ -18396,6 +18478,11 @@ draft = "machine"
 [msg.c9c0db8a60c6ff3a]
 src = "Temporary keys aren't remembered: untick Remember, or clear the session token."
 tgt = "Les clés temporaires ne sont pas mémorisées : décochez « Mémoriser » ou effacez le jeton de session."
+draft = "machine"
+
+[msg.c9c9b1f6d80dd9fb]
+src = "The key was saved as “{label}”, but the session couldn't be updated: {e}. Pick the credential in the session editor."
+tgt = "La clé a été enregistrée sous « {label} », mais la session n’a pas pu être mise à jour : {e}. Choisissez l’identifiant dans l’éditeur de session."
 draft = "machine"
 
 [msg.c9d75e049d2b4e91]
@@ -20901,11 +20988,6 @@ src = "Counting what the folders hold…"
 tgt = "Comptage du contenu des dossiers…"
 draft = "machine"
 
-[msg.e469353aea7981c3]
-src = "MyXterm looks at the name right before it writes. This server hasn't shown that it refuses a write onto a file that changed in that moment, so another program's change could be replaced."
-tgt = "MyXterm vérifie le nom juste avant d’écrire. Ce serveur n’a pas montré qu’il refuse d’écrire sur un fichier modifié à cet instant ; la modification d’un autre programme pourrait donc être remplacée."
-draft = "machine"
-
 [msg.e46a26cf1ed9bf7d]
 src = "The key can't be replaced here: {path} line {line} is a @cert-authority or @revoked line for this host."
 tgt = "La clé ne peut pas être remplacée ici : la ligne {line} de {path} est une ligne @cert-authority ou @revoked pour cet hôte."
@@ -21430,6 +21512,11 @@ src = "Write what every new terminal pane receives to a file. Pane → Start or 
 tgt = "Écrit dans un fichier tout ce que reçoit chaque nouveau volet de terminal. Volet → Démarrer ou arrêter la journalisation fonctionne à tout moment."
 draft = "machine"
 
+[msg.e8ea4c87a622069d]
+src = "PROD {address}: press Enter again. In {folder}, “{from}” is copied to “{to}”, then “{from}” is deleted."
+tgt = "PROD {address} : appuyez de nouveau sur Entrée. Dans {folder}, « {from} » est copié vers « {to} », puis « {from} » est supprimé."
+draft = "machine"
+
 [msg.e8ec9026dd0ffaf9]
 src = "{why}. This session uses a proxy, so it isn't opened without it: edit the session."
 tgt = "{why}. Cette session utilise un proxy, elle n’est donc pas ouverte sans lui : modifiez la session."
@@ -21504,6 +21591,11 @@ src = "Remember this key in the {store} (after a successful sign-in)"
 tgt = "Mémoriser cette clé dans {store} (après une connexion réussie)"
 draft = "machine"
 
+[msg.e9a7b1d959ed464d]
+src = "The password was saved in Credentials as “{label}”, but not assigned: the session was changed or the connection given up."
+tgt = "Le mot de passe a été enregistré dans Identifiants sous « {label} », mais pas affecté : la session a été modifiée ou la connexion abandonnée."
+draft = "machine"
+
 [msg.e9c5950b3d198e50]
 src_one = "{n} item"
 src_other = "{n} items"
@@ -21525,6 +21617,15 @@ draft = "machine"
 [msg.e9f014efb7ce7291]
 src = "It isn't typed at the prompt because this terminal can't take input right now."
 tgt = "Il n’est pas inséré dans l’invite, car ce terminal n’accepte pas de saisie pour le moment."
+draft = "machine"
+
+[msg.ea04dd97db0e7a49]
+ctx = "file names"
+src_one = "{n} more"
+src_other = "{n} more"
+tgt_one = "{n} autre"
+tgt_many = "{n} autres"
+tgt_other = "{n} autres"
 draft = "machine"
 
 [msg.ea10748b904d7c05]
@@ -21899,6 +22000,11 @@ src_other = "Saved {n} lines from {label} to {place} (a full-screen program was 
 tgt_one = "{n} ligne de {label} enregistrée dans {place} (un programme plein écran était affiché : seul son écran a été enregistré)."
 tgt_many = "{n} lignes de {label} enregistrées dans {place} (un programme plein écran était affiché : seul son écran a été enregistré)."
 tgt_other = "{n} lignes de {label} enregistrées dans {place} (un programme plein écran était affiché : seul son écran a été enregistré)."
+draft = "machine"
+
+[msg.ee35e5556cd93acc]
+src = "if the server is still finishing this upload, the file won't appear: press Remove again"
+tgt = "si le serveur termine encore cet envoi, le fichier n’apparaîtra pas : appuyez de nouveau sur Supprimer"
 draft = "machine"
 
 [msg.ee3b934b9111b50b]
@@ -22576,6 +22682,11 @@ draft = "machine"
 [msg.f53a2d68dbd9f423]
 src = "Link {n} of {total}   ·   Tab: next   ·   Enter: open   ·   C: copy   ·   Esc: done"
 tgt = "Lien {n} sur {total}   ·   Tab : suivant   ·   Enter : ouvrir   ·   C : copier   ·   Esc : terminé"
+draft = "machine"
+
+[msg.f55fe0e5e24ce7db]
+src = "The key was saved in Credentials as “{label}”, but not assigned: the session was changed or the connection given up."
+tgt = "La clé a été enregistrée dans Identifiants sous « {label} », mais pas affectée : la session a été modifiée ou la connexion abandonnée."
 draft = "machine"
 
 [msg.f565d5572a4ca673]
@@ -23345,6 +23456,11 @@ draft = "machine"
 [msg.fcf9839f4517506a]
 src = "Use at least {n} characters."
 tgt = "Utilisez au moins {n} caractères."
+draft = "machine"
+
+[msg.fcfa7d71d198de6f]
+src = "Nobody answered for a while, so what was typed was forgotten. Connect starts again."
+tgt = "Personne n’a répondu pendant un moment : la saisie a été effacée. Se connecter recommence du début."
 draft = "machine"
 
 [msg.fd0fe05a03ec56c4]

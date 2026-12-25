@@ -11,7 +11,7 @@
 //!
 //! Keyboard (list focused): Tab switches panel · Enter opens · Backspace up · Space/Insert mark · Shift+arrows extend ·
 //! Cmd/Ctrl+A all · F5 copy · F6 move (UI_SPEC §6 amendment: Shift+F6 still cycles regions) · F7 new folder · F8
-//! delete · F2 rename · Cmd/Ctrl+R refresh · Cmd/Ctrl+L path · a letter jumps to a name. Every F-key has a non-F chord
+//! delete · F2 rename · Shift+Tab the queue (`commander_queue.rs`) · Cmd/Ctrl+R refresh · Cmd/Ctrl+L path · a letter jumps to a name. Every F-key has a non-F chord
 //! and a button in the function bar (MacBooks need Fn for F-keys).
 //!
 //! Performance: both lists are virtualized; local listings run off the UI thread; nothing polls (refresh on demand
@@ -33,6 +33,8 @@ use crate::theme::{self, c, color, size};
 use crate::workspace::{env_plate, keycap, plate};
 #[path = "ftp_card.rs"]
 mod login_card;
+#[path = "commander_queue.rs"]
+mod queue;
 use gpui::{
     App, Context, Entity, FocusHandle, Focusable, FontWeight, KeyDownEvent, Modifiers, MouseButton,
     MouseDownEvent, Subscription, WeakEntity, Window, canvas, div, prelude::*, px, relative,
@@ -42,12 +44,15 @@ use myxterm_files::{
     DeleteItem, ExistingFolder, FileEntry, Mode, Op, join_remote, local, parent_remote,
 };
 use myxterm_l10n::{tr, trn};
+use queue::QueueRow;
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 /// Below this content width one panel is shown at a time, with a switcher naming both sides (Q4 "narrow").
 pub(crate) const NARROW_W: f32 = 720.0;
+/// Ended transfers the queue shows.
+const HISTORY_ROWS: usize = 5;
 const HEADER_H: f32 = 36.0;
 const BAR_H: f32 = 28.0;
 
@@ -81,6 +86,8 @@ pub(crate) mod aliases {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Cmd {
     SwitchPanel,
+    /// The queue, while something can be done there; else the other panel.
+    Queue,
     Open,
     Up,
     Mark,
@@ -104,7 +111,8 @@ pub(crate) enum Cmd {
 /// taken: they stay region cycling (UI_SPEC §6 amendment).
 pub(crate) fn command_for(k: &str) -> Option<Cmd> {
     Some(match k {
-        "tab" | "shift-tab" => Cmd::SwitchPanel,
+        "tab" => Cmd::SwitchPanel,
+        "shift-tab" => Cmd::Queue,
         "enter" => Cmd::Open,
         k if k == keys::OPEN => Cmd::Open,
         "backspace" => Cmd::Up,
@@ -532,6 +540,10 @@ pub(crate) struct CommanderView {
     conflict_keys: (Option<u64>, CardKeys),
     came_up: crate::held_key::CameUp,
     edit: Option<Edit>,
+    /// An S3 rename in `edit`: the file's size, and on PROD the new name that Enter was pressed for once.
+    rename_size: u64,
+    rename_armed: Option<String>,
+    queue_keys: queue::QueueKeys,
     notice: Option<String>,
     /// Requests for local delete counts (their answers arrive from a background thread).
     local_count: u64,
@@ -653,6 +665,9 @@ impl CommanderView {
             conflict_keys: (None, CardKeys::default()),
             came_up: Default::default(),
             edit: None,
+            rename_size: 0,
+            rename_armed: None,
+            queue_keys: queue::QueueKeys::new(cx),
             notice: None,
             local_count: 0,
             width: Rc::new(Cell::new(1000.0)),
@@ -696,9 +711,18 @@ impl CommanderView {
         c.transfers.active.len() + c.ops_in_flight()
     }
 
-    /// Closing this tab is asked about: it stops work, or it cuts a PROD connection (UI_SPEC §5).
+    /// Files whose unfinished upload left something on the server, a few by name, and how many. Nothing but this tab knows
+    /// of them.
+    pub(crate) fn leftover_names(&self, cx: &App) -> (Vec<String>, usize) {
+        let fc = self.fc.read(cx);
+        (fc.login()).map_or_else(Default::default, |l| l.leftovers().names(5))
+    }
+
+    /// Closing this tab is asked about: it stops work, leaves parts of uploads behind, or cuts a PROD connection
+    /// (UI_SPEC §5).
     pub(crate) fn asks_on_close(&self, cx: &App) -> bool {
         self.work_lost_on_close(cx) > 0
+            || self.leftover_names(cx).1 > 0
             || self.login.is_some() && self.conn == Conn::Ready && self.is_prod()
     }
 
@@ -1490,11 +1514,20 @@ impl CommanderView {
         let Some(edit) = self.edit.as_mut() else {
             return;
         };
+        let side = edit.side();
         match edit.field().edit_key(ev, cx) {
             FieldKey::Ignored => return,
-            FieldKey::Edited => {}
+            FieldKey::Edited => self.rename_armed = None,
+            // PROD: the first Enter says what will be copied and deleted, and where; the second does it.
+            FieldKey::Submit if self.rename_needs_press(cx) => {
+                if !ev.is_held
+                    && let Some(Edit::Rename(_, _, f)) = &self.edit
+                {
+                    self.rename_armed = Some(f.text.trim().to_string());
+                }
+            }
+            FieldKey::Submit if ev.is_held && self.rename_armed.is_some() => {}
             FieldKey::Cancel => {
-                let side = edit.side();
                 self.edit = None;
                 let h = self.side_focus(side, cx);
                 window.focus(&h, cx);
@@ -1510,6 +1543,19 @@ impl CommanderView {
         }
         cx.stop_propagation();
         cx.notify();
+    }
+
+    /// A rename on a PROD S3 server that hasn't been pressed for with this very name. It deletes the old one.
+    fn rename_needs_press(&self, cx: &App) -> bool {
+        let Some(Edit::Rename(Side::Remote, from, f)) = &self.edit else {
+            return false;
+        };
+        let to = f.text.trim();
+        self.is_prod()
+            && self.is_s3(cx)
+            && !to.is_empty()
+            && to != from
+            && self.rename_armed.as_deref() != Some(to)
     }
 
     fn submit_edit(&mut self, edit: Edit, cx: &mut Context<Self>) {
@@ -1657,7 +1703,8 @@ impl CommanderView {
         };
         self.active = side;
         match cmd {
-            Cmd::SwitchPanel => {
+            Cmd::Queue if self.enter_queue(window, cx) => {}
+            Cmd::SwitchPanel | Cmd::Queue => {
                 let other = side.other();
                 self.set_active(other, window, cx);
             }
@@ -1688,7 +1735,9 @@ impl CommanderView {
                     .flatten();
                 if let Some(why) = refused {
                     self.notice = Some(why.into());
-                } else if let Some(name) = selected.map(|e| e.name.clone()) {
+                } else if let Some((name, size)) = selected.map(|e| (e.name.clone(), e.size)) {
+                    self.rename_size = size;
+                    self.rename_armed = None;
                     let mut f = Field::new(name.clone(), cx.focus_handle());
                     if let Some((stem, _)) = name.rsplit_once('.')
                         && !stem.is_empty()
@@ -1992,7 +2041,12 @@ impl CommanderView {
 
     #[cfg(test)]
     pub(crate) fn own_line_for_test(&self, cx: &App) -> String {
-        self.own_connection_line(cx)
+        self.own_connection_whole(cx)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn selected_for_test(&self) -> Option<String> {
+        Some(self.remote.list.selected_entry()?.name.clone())
     }
 
     #[cfg(test)]
@@ -2091,11 +2145,16 @@ fn card_button(
 impl CommanderView {
     /// The panel's identity header. Remote: the non-hideable strip (user@host, environment plate, SFTP, the tab it
     /// rides on); local: "This computer" in the neutral local colour. The active panel has an accent top line.
-    fn panel_header(&self, side: Side, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn panel_header(
+        &self,
+        side: Side,
+        width: f32,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
         let active = self.active == side;
         let hc = !theme::tints();
         let alive = self.source_alive();
-        let transport = self.transport(cx).map(login_card::transport_plate);
+        let transport = self.transport(cx);
         let mut row = div()
             .id(("cmd-header", side as usize))
             .relative()
@@ -2157,13 +2216,11 @@ impl CommanderView {
                         .child(this_computer()),
                 )
                 .child(plate("LOCAL".into(), color::LOCAL, false)),
+            Side::Remote if transport.is_some() => {
+                inner.child(self.own_identity(width, active, cx))
+            }
             Side::Remote => inner
-                .child(icon(
-                    self.own_kind(cx)
-                        .map_or("server", crate::workspace::kind_icon),
-                    16.0,
-                    color::TEXT_SECONDARY,
-                ))
+                .child(icon("server", 16.0, color::TEXT_SECONDARY))
                 .child(
                     div()
                         .min_w_0()
@@ -2179,22 +2236,13 @@ impl CommanderView {
                 .when_some(self.environment.as_deref(), |d, env| {
                     d.child(env_plate(env, true))
                 })
-                .child(match transport {
-                    // Never hidden and never colour alone: the word says it (UI_SPEC §3, R1 Q3).
-                    Some((text, true)) => plate(text.into(), color::WARN, false),
-                    Some((text, false)) => plate(text.into(), color::TEXT_TERTIARY, false),
-                    None => plate("SFTP".into(), color::TEXT_TERTIARY, false),
-                })
+                .child(plate("SFTP".into(), color::TEXT_TERTIARY, false))
                 .when(self.conn != Conn::Ready, |d| {
                     d.child(plate("DISCONNECTED".into(), color::WARN, false))
                 })
                 .child(div().flex_1().min_w_0())
                 .child(
                     div()
-                        .id("cmd-via")
-                        .when_some(self.fc.read(cx).write_guard(), |d, guarded| {
-                            d.tooltip(tip(login_card::guard_text(guarded).1, &[]))
-                        })
                         .flex_none()
                         .max_w(px(260.0))
                         .overflow_hidden()
@@ -2202,9 +2250,7 @@ impl CommanderView {
                         .text_ellipsis()
                         .text_size(px(size::CAPTION))
                         .text_color(c(color::TEXT_TERTIARY))
-                        .child(if transport.is_some() {
-                            self.own_connection_line(cx)
-                        } else if alive {
+                        .child(if alive {
                             tr!("via tab {title}", title = self.source_title)
                         } else {
                             tr!("its tab was closed").to_string()
@@ -2212,6 +2258,118 @@ impl CommanderView {
                 ),
         };
         row.child(inner)
+    }
+
+    /// The identity of a files-only session's own connection: who, where and whether production in the first line, the
+    /// region and a certificate the user trusted at the start of the second. Neither is what gives way when it is narrow
+    /// (S3 stage 2b review, S5).
+    fn own_identity(&self, width: f32, active: bool, cx: &Context<Self>) -> gpui::AnyElement {
+        let Some(t) = self.transport(cx) else {
+            return div().into_any_element();
+        };
+        let (word, warn) = login_card::transport_plate(t);
+        let env = self.environment.as_deref();
+        let label = self.strip_label(width, cx);
+        let (facts, rest) = self.own_connection_line(cx);
+        let whole = self.own_connection_whole(cx);
+        div()
+            .id("cmd-identity")
+            .debug_selector(|| "cmd-identity".into())
+            .aria_label(whole.clone())
+            .tooltip(tip(whole, &[]))
+            .flex_1()
+            .min_w_0()
+            .flex()
+            .items_center()
+            .gap(px(8.0))
+            .child(icon(
+                (self.own_kind(cx)).map_or("server", crate::workspace::kind_icon),
+                16.0,
+                color::TEXT_SECONDARY,
+            ))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .flex()
+                    .flex_col()
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(px(8.0))
+                            .h(px(18.0))
+                            .child(
+                                div()
+                                    .min_w_0()
+                                    .overflow_hidden()
+                                    .whitespace_nowrap()
+                                    .text_ellipsis()
+                                    .font_family(theme::MONO_FONT)
+                                    .text_size(px(size::UI_SECONDARY))
+                                    .text_color(c(if active {
+                                        color::TEXT
+                                    } else {
+                                        color::TEXT_SECONDARY
+                                    }))
+                                    .when(active, |d| d.font_weight(FontWeight::SEMIBOLD))
+                                    .child(label),
+                            )
+                            .when_some(env, |d, env| d.child(env_plate(env, true)))
+                            // Never hidden and never colour alone: the word says it (UI_SPEC §3, R1 Q3).
+                            .child(plate(
+                                word.into(),
+                                if warn {
+                                    color::WARN
+                                } else {
+                                    color::TEXT_TERTIARY
+                                },
+                                false,
+                            ))
+                            .when(self.conn != Conn::Ready, |d| {
+                                d.child(plate("DISCONNECTED".into(), color::WARN, false))
+                            }),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .gap(px(5.0))
+                            .overflow_hidden()
+                            .whitespace_nowrap()
+                            .text_size(px(size::TAG))
+                            .line_height(px(14.0))
+                            .text_color(c(color::TEXT_TERTIARY))
+                            .children((!facts.is_empty()).then(|| {
+                                div()
+                                    .debug_selector(|| "cmd-identity-facts".into())
+                                    .flex_none()
+                                    .text_color(c(color::TEXT_SECONDARY))
+                                    .child(format!("{facts} \u{b7}"))
+                            }))
+                            .child(
+                                div()
+                                    .min_w_0()
+                                    .overflow_hidden()
+                                    .text_ellipsis()
+                                    .child(rest),
+                            ),
+                    ),
+            )
+            .into_any_element()
+    }
+
+    /// The label as far as a panel of `width` has room for it beside the plates.
+    fn strip_label(&self, width: f32, cx: &App) -> String {
+        let plate = |s: &str| s.chars().count() as f32 * 7.5 + 18.0;
+        let mut taken = 20.0 + 16.0 + 8.0;
+        taken +=
+            (self.environment.as_deref()).map_or(0.0, |e| plate(&crate::workspace::env_label(e)));
+        taken += (self.transport(cx)).map_or(0.0, |t| plate(login_card::transport_plate(t).0));
+        if self.conn != Conn::Ready {
+            taken += plate("DISCONNECTED");
+        }
+        let room = ((width - taken) / crate::file_list::MONO_CHAR_PX).max(0.0);
+        myxterm_file_login::fit_label(&self.label, room as usize)
     }
 
     fn path_row(
@@ -2402,7 +2560,44 @@ impl CommanderView {
             _ => return None,
         };
         let focused = f.focus.is_focused(window);
-        Some(
+        let about = match &self.edit {
+            Some(Edit::Rename(Side::Remote, from, _)) if self.is_s3(cx) => {
+                Some(match &self.rename_armed {
+                    Some(to) => (
+                        tr!(
+                            safety,
+                            "PROD {address}: press Enter again. In {folder}, \u{201c}{from}\u{201d} is copied to \u{201c}{to}\u{201d}, then \u{201c}{from}\u{201d} is deleted.",
+                            address = self.label,
+                            folder = display_name(&self.remote.list.path),
+                            from = display_name(from),
+                            to = display_name(to)
+                        ),
+                        color::PROD_TEXT,
+                    ),
+                    None => (
+                        tr!(
+                            "S3 can't rename: the file ({size}) is copied on the server, then the old name is deleted.",
+                            size = human_size(self.rename_size)
+                        ),
+                        color::TEXT_SECONDARY,
+                    ),
+                })
+            }
+            _ => None,
+        };
+        let about = about.map(|(text, col)| {
+            div()
+                .debug_selector(|| "cmd-rename-about".into())
+                .flex_none()
+                .px(px(8.0))
+                .py(px(4.0))
+                .border_b_1()
+                .border_color(c(color::SEPARATOR))
+                .text_size(px(size::CAPTION))
+                .text_color(c(col))
+                .child(text)
+        });
+        let row = Some(
             div()
                 .h(px(BAR_H))
                 .flex_none()
@@ -2433,7 +2628,15 @@ impl CommanderView {
                         .gap(px(2.0))
                         .child(keycap("↵"))
                         .child(keycap("esc")),
-                )
+                ),
+        );
+        Some(
+            div()
+                .flex_none()
+                .flex()
+                .flex_col()
+                .children(row)
+                .children(about)
                 .into_any_element(),
         )
     }
@@ -2669,7 +2872,7 @@ impl CommanderView {
                 .flex()
                 .flex_col()
                 .bg(c(color::SURFACE))
-                .child(self.panel_header(side, cx))
+                .child(self.panel_header(side, width, cx))
                 .child(card);
         }
         div()
@@ -2680,7 +2883,7 @@ impl CommanderView {
             .flex()
             .flex_col()
             .bg(c(color::SURFACE))
-            .child(self.panel_header(side, cx))
+            .child(self.panel_header(side, width, cx))
             .child(self.path_row(side, width, window, cx))
             .children(self.edit_row(side, width, window, cx))
             .when(show_columns, |d| {
@@ -3147,11 +3350,20 @@ impl CommanderView {
 
     /// S3: what happens or is left on the server itself, above the queue: renames that copy there, and the parts of
     /// uploads that never became a file.
-    fn server_rows(&self, cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
-        let row = |id: gpui::ElementId, (icon_name, col), name: &str, text: String| {
+    /// A row of the queue is where the keyboard is.
+    fn queue_mark<E: Styled>(&self, d: E, row: &QueueRow) -> E {
+        if self.queue_keys.at.as_ref() == Some(row) {
+            d.bg(c(color::HOVER)).shadow(theme::focus_ring_inside())
+        } else {
+            d
+        }
+    }
+
+    fn server_rows(&self, cx: &mut Context<Self>) -> Vec<(Option<QueueRow>, gpui::AnyElement)> {
+        let row = |id: gpui::ElementId, (icon_name, col), name: &str, text: String, whole| {
             div()
                 .id(id)
-                .tooltip(tip(text.clone(), &[]))
+                .tooltip(tip(whole, &[]))
                 .min_h(px(22.0))
                 .px(px(10.0))
                 .flex()
@@ -3182,8 +3394,11 @@ impl CommanderView {
         };
         let fc = self.fc.read(cx);
         let ready = fc.takes_transfers();
+        let server = fc.server();
         let renames = fc.renames().to_vec();
-        let left = fc.login().map(|l| l.leftovers().all().to_vec());
+        let left = fc.login().map(|l| l.leftovers());
+        let more = left.map_or(0, |l| l.dropped());
+        let left = left.map(|l| l.all().to_vec());
         let mut rows = Vec::new();
         for r in renames {
             let g = r.generation;
@@ -3195,66 +3410,78 @@ impl CommanderView {
                 )
             };
             let look = ("info", color::TEXT_SECONDARY);
-            rows.push(
-                row(
-                    ("cmd-rename", g as usize).into(),
-                    look,
-                    &r.name,
-                    text.into(),
-                )
-                .when(!r.stopping, |d| {
-                    d.child(
-                        strip_link(
-                            ("cmd-rename-stop", g as usize),
-                            tr!(ctx = "rename on the server", "Stop").into(),
-                        )
-                        .debug_selector(|| "cmd-rename-stop".into())
-                        .on_click(cx.listener(move |v, _, _, cx| {
-                            v.fc.update(cx, |c, cx| c.stop_rename(g, cx))
-                        })),
-                    )
-                })
-                .into_any_element(),
+            let key = QueueRow::Rename(g);
+            let whole = format!(
+                "{} \u{2192} {}: {text}",
+                display_name(&r.name),
+                display_name(&r.to)
             );
+            let d = row(
+                ("cmd-rename", g as usize).into(),
+                look,
+                &r.name,
+                text.into(),
+                whole,
+            )
+            .when(!r.stopping, |d| {
+                let key = key.clone();
+                d.child(
+                    strip_link(
+                        ("cmd-rename-stop", g as usize),
+                        tr!(ctx = "rename on the server", "Stop").into(),
+                    )
+                    .debug_selector(|| "cmd-rename-stop".into())
+                    .on_click(cx.listener(move |v, _, _, cx| v.queue_do(&key, cx))),
+                )
+            });
+            let d = self.queue_mark(d, &key).into_any_element();
+            rows.push((Some(key), d));
         }
         for (i, l) in left.into_iter().flatten().enumerate() {
-            let text = match &l.failed {
-                _ if l.removing => tr!("removing the parts of an unfinished upload\u{2026}").into(),
-                Some(why) => tr!(
-                    "parts of an unfinished upload may still use space on the server; they couldn't be removed: {why}",
-                    why = why
-                ),
-                None => tr!(
-                    "parts of an unfinished upload use space on the server; MyXterm removes them by itself later"
-                )
-                .into(),
-            };
-            let id = l.upload.upload_id.clone();
-            rows.push(
-                row(
-                    ("cmd-leftover", i).into(),
-                    ("warning", color::WARN),
-                    &l.upload.path,
-                    text,
-                )
-                .when(ready && !l.removing, |d| {
-                    d.child(
-                        strip_link(
-                            ("cmd-leftover-remove", i),
-                            tr!(ctx = "unfinished upload", "Remove").into(),
-                        )
-                        .debug_selector(move || format!("cmd-leftover-remove-{i}"))
-                        .tooltip(tip(
-                            tr!("Remove them now. If the server is still finishing this upload, the file won't appear."),
-                            &[],
-                        ))
-                        .on_click(cx.listener(move |v, _, _, cx| {
-                            v.fc.update(cx, |c, cx| c.remove_unfinished(&id, cx))
-                        })),
+            let here = ready && l.server == server;
+            let key = QueueRow::Leftover(l.upload.upload_id.clone());
+            let armed = self.queue_keys.armed.as_ref() == Some(&l.upload.upload_id);
+            let text = queue::leftover_text(&l, here, armed);
+            // The file's name on the row; where it was to be, and all of the text, on hover.
+            let whole = format!("{}: {text}", display_name(&l.upload.path));
+            let d = row(
+                ("cmd-leftover", i).into(),
+                ("warning", color::WARN),
+                l.name(),
+                text,
+                whole,
+            )
+            .when(here && !l.removing, |d| {
+                let key = key.clone();
+                d.child(
+                    strip_link(
+                        ("cmd-leftover-remove", i),
+                        tr!(ctx = "unfinished upload", "Remove").into(),
                     )
-                })
-                .into_any_element(),
+                    .debug_selector(move || format!("cmd-leftover-remove-{i}"))
+                    .on_click(cx.listener(
+                        move |v, ev: &gpui::ClickEvent, _, cx| {
+                            // The second half of a double-click is not the second press.
+                            if ev.click_count() < 2 {
+                                v.queue_do(&key, cx)
+                            }
+                        },
+                    )),
+                )
+            });
+            let d = self.queue_mark(d, &key).into_any_element();
+            rows.push((Some(key), d));
+        }
+        if more > 0 {
+            let text = trn!(
+                n = more,
+                one = "{n} more file left parts on the server and isn't listed here",
+                other = "{n} more files left parts on the server and aren't listed here"
             );
+            let look = ("warning", color::WARN);
+            let whole = text.clone();
+            let d = row("cmd-leftover-more".into(), look, "\u{2026}", text, whole);
+            rows.push((None, d.into_any_element()));
         }
         rows
     }
@@ -3266,10 +3493,11 @@ impl CommanderView {
             return None;
         }
         let ready = self.fc.read(cx).takes_transfers();
-        let mut rows = div().flex().flex_col().children(server_rows);
+        let mut rows = server_rows;
         let links = queue_links(&self.fc, tm, ready);
         if !links.is_empty() {
-            rows = rows.child(
+            rows.push((
+                None,
                 div()
                     .h(px(22.0))
                     .px(px(10.0))
@@ -3277,8 +3505,9 @@ impl CommanderView {
                     .items_center()
                     .justify_end()
                     .gap(px(6.0))
-                    .children(links),
-            );
+                    .children(links)
+                    .into_any_element(),
+            ));
         }
         for t in &tm.active {
             let id = t.id;
@@ -3295,75 +3524,75 @@ impl CommanderView {
                 }
                 None => format!("{} / {}", human_size(t.done), human_size(t.total)),
             };
-            rows =
-                rows.child(
+            let key = QueueRow::Active(id);
+            let row = div()
+                .px(px(10.0))
+                .py(px(3.0))
+                .flex()
+                .items_center()
+                .gap(px(8.0))
+                .text_size(px(size::UI_SECONDARY))
+                .child(icon(
+                    if t.upload { "arrow-up" } else { "arrow-down" },
+                    14.0,
+                    color::TEXT_SECONDARY,
+                ))
+                .child(
                     div()
-                        .px(px(10.0))
-                        .py(px(3.0))
+                        .w(px(180.0))
+                        .flex_none()
+                        .overflow_hidden()
+                        .whitespace_nowrap()
+                        .text_ellipsis()
+                        .text_color(c(color::TEXT))
+                        .child(display_name(&t.name).into_owned()),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .h(px(2.0))
+                        .rounded(px(1.0))
+                        .bg(c(color::SEPARATOR))
+                        .child(
+                            div()
+                                .h_full()
+                                .w(relative(frac))
+                                .rounded(px(1.0))
+                                .bg(c(color::ACCENT)),
+                        ),
+                )
+                .child(
+                    div()
+                        .flex_none()
+                        .font_family(theme::MONO_FONT)
+                        .text_size(px(size::TAG))
+                        .text_color(c(color::TEXT_SECONDARY))
+                        .child(what),
+                )
+                .child(
+                    div()
+                        .id(("cmd-cancel", id as usize))
+                        .size(px(20.0))
+                        .flex_none()
                         .flex()
                         .items_center()
-                        .gap(px(8.0))
-                        .text_size(px(size::UI_SECONDARY))
-                        .child(icon(
-                            if t.upload { "arrow-up" } else { "arrow-down" },
-                            14.0,
-                            color::TEXT_SECONDARY,
+                        .justify_center()
+                        .rounded(px(size::R_SM))
+                        .cursor_pointer()
+                        .hover(|s| s.bg(c(color::HOVER)))
+                        .tooltip(tip(
+                            tr!(ctx = "commander transfers", "Cancel transfer"),
+                            &[],
                         ))
-                        .child(
-                            div()
-                                .w(px(180.0))
-                                .flex_none()
-                                .overflow_hidden()
-                                .whitespace_nowrap()
-                                .text_ellipsis()
-                                .text_color(c(color::TEXT))
-                                .child(display_name(&t.name).into_owned()),
+                        .on_click(
+                            cx.listener(move |v, _, _, cx| v.fc.update(cx, |c, _| c.cancel(id))),
                         )
-                        .child(
-                            div()
-                                .flex_1()
-                                .h(px(2.0))
-                                .rounded(px(1.0))
-                                .bg(c(color::SEPARATOR))
-                                .child(
-                                    div()
-                                        .h_full()
-                                        .w(relative(frac))
-                                        .rounded(px(1.0))
-                                        .bg(c(color::ACCENT)),
-                                ),
-                        )
-                        .child(
-                            div()
-                                .flex_none()
-                                .font_family(theme::MONO_FONT)
-                                .text_size(px(size::TAG))
-                                .text_color(c(color::TEXT_SECONDARY))
-                                .child(what),
-                        )
-                        .child(
-                            div()
-                                .id(("cmd-cancel", id as usize))
-                                .size(px(20.0))
-                                .flex_none()
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .rounded(px(size::R_SM))
-                                .cursor_pointer()
-                                .hover(|s| s.bg(c(color::HOVER)))
-                                .tooltip(tip(
-                                    tr!(ctx = "commander transfers", "Cancel transfer"),
-                                    &[],
-                                ))
-                                .on_click(cx.listener(move |v, _, _, cx| {
-                                    v.fc.update(cx, |c, _| c.cancel(id))
-                                }))
-                                .child(icon("close", 12.0, color::TEXT_SECONDARY)),
-                        ),
+                        .child(icon("close", 12.0, color::TEXT_SECONDARY)),
                 );
+            let row = self.queue_mark(row, &key).into_any_element();
+            rows.push((Some(key), row));
         }
-        for f in tm.history.iter().take(5) {
+        for f in tm.history.iter().take(HISTORY_ROWS) {
             let (icon_name, col, detail) = match &f.outcome {
                 Outcome::Done(at, check) => ("status-ok", color::OK, format!("{check} · {at}")),
                 Outcome::Folder(at, line, complete) => (
@@ -3386,6 +3615,11 @@ impl CommanderView {
                     color::WARN,
                     crate::files_panel::unknown_text(why),
                 ),
+                Outcome::Rename(r, why) => (
+                    "warning",
+                    color::WARN,
+                    crate::files_panel::rename_text(r, why),
+                ),
                 Outcome::Cancelled => (
                     "close",
                     color::TEXT_TERTIARY,
@@ -3395,60 +3629,70 @@ impl CommanderView {
             // Cut on screen, whole on hover: a failure can name an upload that stayed on the server.
             let whole = detail.clone();
             // The one thing to do about an unknown outcome. What it left on the server is a row of its own.
-            let look = match &f.outcome {
-                Outcome::Unknown { target, .. } if ready => Some((f.id, target.clone())),
-                _ => None,
-            };
-            rows = rows.child(
-                div()
-                    .id(("cmd-done", f.id as usize))
-                    .tooltip(tip(whole, &[]))
-                    .h(px(22.0))
-                    .px(px(10.0))
-                    .flex()
-                    .items_center()
-                    .gap(px(8.0))
-                    .text_size(px(size::CAPTION))
-                    .child(icon(icon_name, 14.0, col))
-                    .child(
-                        div()
-                            .w(px(180.0))
-                            .flex_none()
-                            .overflow_hidden()
-                            .whitespace_nowrap()
-                            .text_ellipsis()
-                            .text_color(c(color::TEXT_SECONDARY))
-                            .child(display_name(&f.name).into_owned()),
-                    )
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .overflow_hidden()
-                            .whitespace_nowrap()
-                            .text_ellipsis()
-                            .text_color(c(color::TEXT_TERTIARY))
-                            .child(detail),
-                    )
-                    .when(ready && f.can_retry(), |d| {
-                        d.child(retry_link(&self.fc, f.id))
-                    })
-                    .when_some(look, |d, (id, target)| {
-                        d.child(
-                            strip_link(
-                                ("cmd-look", id as usize),
-                                tr!(ctx = "transfers", "Show").into(),
-                            )
-                            .debug_selector(move || format!("cmd-look-{id}"))
-                            .tooltip(tip(tr!("Open its folder on the server"), &[]))
-                            .on_click(cx.listener(move |v, _, _, cx| v.look_at(&target, cx))),
+            let look = ready && matches!(f.outcome, Outcome::Unknown { .. } | Outcome::Rename(..));
+            let id = f.id;
+            let key = QueueRow::Done(id);
+            let row = div()
+                .id(("cmd-done", f.id as usize))
+                .tooltip(tip(whole, &[]))
+                .h(px(22.0))
+                .px(px(10.0))
+                .flex()
+                .items_center()
+                .gap(px(8.0))
+                .text_size(px(size::CAPTION))
+                .child(icon(icon_name, 14.0, col))
+                .child(
+                    div()
+                        .w(px(180.0))
+                        .flex_none()
+                        .overflow_hidden()
+                        .whitespace_nowrap()
+                        .text_ellipsis()
+                        .text_color(c(color::TEXT_SECONDARY))
+                        .child(display_name(&f.name).into_owned()),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .overflow_hidden()
+                        .whitespace_nowrap()
+                        .text_ellipsis()
+                        .text_color(c(color::TEXT_TERTIARY))
+                        .child(detail),
+                )
+                .when(ready && f.can_retry(), |d| {
+                    d.child(retry_link(&self.fc, f.id))
+                })
+                .when(look, |d| {
+                    let key = key.clone();
+                    d.child(
+                        strip_link(
+                            ("cmd-look", id as usize),
+                            tr!(ctx = "transfers", "Show").into(),
                         )
-                    }),
-            );
+                        .debug_selector(move || format!("cmd-look-{id}"))
+                        .tooltip(tip(tr!("Open its folder on the server"), &[]))
+                        .on_click(cx.listener(move |v, _, _, cx| v.queue_do(&key, cx))),
+                    )
+                });
+            let row = self.queue_mark(row, &key).into_any_element();
+            rows.push((Some(key), row));
+        }
+        if self.queue_keys.moved.take()
+            && let Some(at) = &self.queue_keys.at
+            && let Some(i) = rows.iter().position(|(k, _)| k.as_ref() == Some(at))
+        {
+            self.queue_keys.scroll.scroll_to_item(i);
         }
         Some(
             div()
                 .id("cmd-queue")
+                .debug_selector(|| "cmd-queue".into())
+                .track_focus(&self.queue_keys.focus)
+                .track_scroll(&self.queue_keys.scroll)
+                .on_key_down(cx.listener(Self::queue_key))
                 .flex_none()
                 .max_h(px(140.0))
                 .overflow_y_scroll()
@@ -3456,7 +3700,7 @@ impl CommanderView {
                 .border_color(c(color::SEPARATOR))
                 .bg(c(color::SURFACE))
                 .py(px(2.0))
-                .child(rows)
+                .children(rows.into_iter().map(|(_, row)| row))
                 .into_any_element(),
         )
     }
@@ -3510,6 +3754,9 @@ impl CommanderView {
                             Cmd::Delete => v.begin_delete(side, window, cx),
                             Cmd::Refresh => v.refresh(side, cx),
                             Cmd::SwitchPanel => v.set_active(side.other(), window, cx),
+                            Cmd::Queue => {
+                                v.enter_queue(window, cx);
+                            }
                             Cmd::Mark => v.panel_mut(side).list.toggle_mark_and_advance(),
                             _ => {}
                         }
@@ -3562,6 +3809,10 @@ impl CommanderView {
             ))
             .when(!narrow, |d| {
                 d.child(div().flex_1())
+                    .when(!self.queue_rows(cx).is_empty(), |d| {
+                        let label = tr!(ctx = "commander bar", "Queue");
+                        d.child(item(6, "⇧⇥", label, &[], Cmd::Queue, cx))
+                    })
                     .child(item(4, "⇥", tr!("Switch panel"), &[], Cmd::SwitchPanel, cx))
                     .child(item(
                         5,
@@ -3635,6 +3886,7 @@ impl Render for CommanderView {
         self.sync_conflict(&tm, window, cx);
         self.sync_place(window, cx);
         self.sync_login(window, cx);
+        self.sync_queue(window, cx);
         let width = self.width.get();
         let narrow = width < NARROW_W;
         let measure = self.width.clone();
@@ -3782,6 +4034,7 @@ mod tests {
     #[test]
     fn the_key_map_is_total_commander_with_safe_aliases() {
         assert_eq!(command_for("tab"), Some(Cmd::SwitchPanel));
+        assert_eq!(command_for("shift-tab"), Some(Cmd::Queue));
         assert_eq!(command_for("enter"), Some(Cmd::Open));
         assert_eq!(command_for("backspace"), Some(Cmd::Up));
         assert_eq!(command_for("space"), Some(Cmd::Mark));

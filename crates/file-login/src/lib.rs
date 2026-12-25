@@ -27,5 +27,7 @@ mod target;
 pub use leftovers::{Leftover, Leftovers};
 pub use limits::{Act, Refusal, s3_refuses};
 pub use server::{TypedServer, typed_server};
-pub use signin::{Ask, Login, Note, Records, Retyped, SignIn, SignedIn, Step, Stop, Typed, Why};
-pub use target::{Place, Problem, Target, Transport, short_key_id};
+pub use signin::{
+    Ask, Kept, Login, Note, Records, Retyped, SignIn, SignedIn, Step, Stop, Typed, Why,
+};
+pub use target::{Place, Problem, Target, Transport, fit_label};

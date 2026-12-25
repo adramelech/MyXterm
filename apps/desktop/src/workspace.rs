@@ -29,6 +29,8 @@ use smallvec::SmallVec;
 
 /// How long quitting waits for session logs to reach the disk (F-SEC-3).
 const LOG_FLUSH_AT_QUIT: std::time::Duration = std::time::Duration::from_secs(2);
+/// How long quitting waits for S3 servers that don't answer. One that does needs a request or two.
+const S3_CLOSE_AT_QUIT: std::time::Duration = std::time::Duration::from_secs(5);
 const ROW_H: f32 = 28.0;
 /// APP_REVIEW_R1 #9: room under the Hosts page's last card row or list row, so the fixed 24 px status bar never
 /// cuts it (16-24 px asked; one spacer element, so it counts in the scroll extent whatever the padding rules).
@@ -4087,8 +4089,14 @@ impl Workspace {
         } else {
             self.runs_in(tabs, cx)
         };
+        let (names, left) = if self.pending_pane.is_some() {
+            Default::default()
+        } else {
+            self.files_left_by(tabs, cx)
+        };
         if self.pending_quit {
-            return crate::close_sheet::quit_sheet(&live, runs, &self.quit_work(cx));
+            let sheet = crate::close_sheet::quit_sheet(&live, runs, &self.quit_work(cx));
+            return crate::close_sheet::with_leftovers(sheet, names, left);
         }
         // Each kind once: `close_work` counts what rides on terminal tabs, `files_work_of` a files-only tab's own connection.
         let files = if self.pending_pane.is_some() {
@@ -4097,10 +4105,11 @@ impl Workspace {
             self.files_work_of(tabs, cx)
         };
         let sheet = crate::close_sheet::sheet_with_runs(&scope, &live, runs);
-        crate::close_sheet::with_files_work(
+        let sheet = crate::close_sheet::with_files_work(
             crate::close_sheet::also(sheet, &self.close_work(tabs, cx)),
             files,
-        )
+        );
+        crate::close_sheet::with_leftovers(sheet, names, left)
     }
 
     /// "Close anyway?" for tabs that still hold live sessions. PROD: no keyboard default, a click is required.
@@ -5966,17 +5975,27 @@ impl Workspace {
         label: &str,
         cx: &mut Context<Self>,
     ) {
+        let s3 = (self.entry_by_id(session)).is_some_and(|e| e.kind == myxterm_sessions::Kind::S3);
         let result = match self.store.as_mut() {
             Some(store) => crate::rdp_view::assign_credential(store, session, credential),
             None => Err(tr!("saved sessions are unavailable").to_owned()),
         };
         match result {
             Ok(()) => {
-                self.info = Some(tr!(
-                    "Password remembered as \u{201c}{label}\u{201d} in the {store}.",
-                    label = label,
-                    store = crate::credentials_view::store_name()
-                ));
+                let store = crate::credentials_view::store_name();
+                self.info = Some(if s3 {
+                    tr!(
+                        "Key remembered as \u{201c}{label}\u{201d} in the {store}.",
+                        label = label,
+                        store = store
+                    )
+                } else {
+                    tr!(
+                        "Password remembered as \u{201c}{label}\u{201d} in the {store}.",
+                        label = label,
+                        store = store
+                    )
+                });
                 // An open Credentials tab shows the new row and its usage count.
                 let usage = self.credential_usage();
                 for t in &self.tabs {
@@ -5984,6 +6003,13 @@ impl Workspace {
                         v.update(cx, |v, cx| v.reload(usage.clone(), cx));
                     }
                 }
+            }
+            Err(e) if s3 => {
+                self.banner = Some(tr!(
+                    "The key was saved as \u{201c}{label}\u{201d}, but the session couldn't be updated: {e}. Pick the credential in the session editor.",
+                    label = label,
+                    e = e
+                ));
             }
             Err(e) => {
                 self.banner = Some(tr!(
@@ -10063,6 +10089,19 @@ impl Workspace {
         if pending > 0 {
             eprintln!(
                 "myxterm: {pending} session log(s) still writing after {LOG_FLUSH_AT_QUIT:?} at quit; their end may be missing" // l10n: not-ui stderr log
+            );
+        }
+        // S3 connections take the parts of unfinished uploads off the server as they close; without this the process
+        // would end under them. One with nothing to clear up is closed at once.
+        for tab in &self.tabs {
+            if let Tab::Commander(v) = tab {
+                let fc = v.read(cx).connection().clone();
+                fc.update(cx, |c, _| c.let_go());
+            }
+        }
+        if !myxterm_files::wait_s3_closed(S3_CLOSE_AT_QUIT) {
+            eprintln!(
+                "myxterm: an S3 server didn't answer within {S3_CLOSE_AT_QUIT:?} at quit; parts of unfinished uploads may remain on it" // l10n: not-ui stderr log
             );
         }
         // The last tabs and the window's place, before the update step: "Restart now" starts the new copy from there,

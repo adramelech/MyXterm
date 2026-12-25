@@ -5164,6 +5164,7 @@ impl FilesPanel {
                     tr!("skipped: {why}", why = why),
                 ),
                 Outcome::Unknown { why, .. } => ("warning", color::WARN, unknown_text(why)),
+                Outcome::Rename(r, why) => ("warning", color::WARN, rename_text(r, why)),
                 Outcome::Cancelled => ("close", color::TEXT_TERTIARY, tr!("cancelled").to_string()),
             };
             let reveal = match &f.outcome {
@@ -5290,6 +5291,15 @@ pub(crate) fn unknown_text(why: &str) -> String {
     tr!(
         safety,
         "it may or may not be there: look before you try again ({why})",
+        why = why
+    )
+}
+
+/// What the queue says of a rename on the server that didn't end well.
+pub(crate) fn rename_text(r: &crate::file_conn::SlowRename, why: &str) -> String {
+    tr!(
+        "not renamed to \u{201c}{to}\u{201d}, or not completely: {why}",
+        to = display_name(&r.to),
         why = why
     )
 }

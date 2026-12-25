@@ -9,7 +9,7 @@
 use crate::connect::SshTarget;
 use crate::edit_copy::{EditAsk, EditState, EditTable, Origin};
 use futures::StreamExt;
-use gpui::{Context, EventEmitter, Task};
+use gpui::{Context, EventEmitter};
 use myxterm_files::{
     Channels, Commit, ConflictChoice, Continued, EditAnswer, Event, ExistingFolder, FileEntry,
     Files, Kept, MAX_EDIT_BYTES, MAX_QUEUED_TRANSFERS, Mode, Remote, SourceAfter, Verified,
@@ -170,6 +170,8 @@ pub(crate) enum Outcome {
         target: String,
         why: String,
     },
+    /// A rename that copies on the server and deletes (S3) didn't end well: how far it came, or that nobody knows.
+    Rename(SlowRename, String),
     Cancelled,
 }
 
@@ -177,7 +179,10 @@ pub(crate) enum Outcome {
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct SlowRename {
     pub generation: u64,
+    /// The folder on the server, the name in it, and the new one.
+    pub dir: String,
     pub name: String,
+    pub to: String,
     /// "Stop" was pressed.
     pub stopping: bool,
 }
@@ -189,6 +194,8 @@ pub(crate) struct Finished {
     pub upload: bool,
     pub outcome: Outcome,
     pub again: Option<Again>,
+    /// The connection ended first, for this reason. Its engine is still ending the transfer and says what came of it.
+    pub open: Option<String>,
 }
 
 impl Finished {
@@ -421,6 +428,14 @@ impl TransferModel {
                 if let Some(lost) = self.lost_note(*id) {
                     line = format!("{line} \u{b7} {lost}");
                 }
+                // Cut off with the connection, and nothing is in doubt: like a file, it can be asked for again.
+                if summary.unknown == 0
+                    && !summary.complete()
+                    && let Some(why) = self.open(*id)
+                {
+                    let why = format!("{why} \u{b7} {line}");
+                    return self.end(*id, Outcome::Failed(why));
+                }
                 self.end(*id, Outcome::Folder(at.clone(), line, summary.complete()))
             }
             Event::SettingsLost { id, what, .. } => {
@@ -525,9 +540,27 @@ impl TransferModel {
         ))
     }
 
+    /// See [`Finished::open`].
+    fn open(&self, id: u64) -> Option<&str> {
+        let f = self.history.iter().find(|f| f.id == id)?;
+        f.open.as_deref()
+    }
+
     fn end(&mut self, id: u64, outcome: Outcome) -> Option<Ended> {
         self.lost.remove(&id);
-        let pos = self.active.iter().position(|t| t.id == id)?;
+        let Some(pos) = self.active.iter().position(|t| t.id == id) else {
+            // The last word on a transfer whose connection ended before it.
+            if let Some(f) = self.history.iter_mut().find(|f| f.id == id)
+                && let Some(why) = f.open.take()
+            {
+                f.outcome = match outcome {
+                    // Not by the user.
+                    Outcome::Cancelled => Outcome::Failed(why),
+                    o => o,
+                };
+            }
+            return None;
+        };
         let t = self.active.remove(pos);
         // A folder's questions go with it.
         self.conflicts
@@ -536,7 +569,7 @@ impl TransferModel {
         let cancelled = outcome == Outcome::Cancelled;
         let error = match &outcome {
             Outcome::Failed(m) => Some(m.clone()),
-            Outcome::Unknown { why, .. } => Some(why.clone()),
+            Outcome::Unknown { why, .. } | Outcome::Rename(_, why) => Some(why.clone()),
             Outcome::Folder(_, summary, false) => Some(summary.clone()),
             Outcome::Done(..) | Outcome::Folder(..) | Outcome::Skipped(_) | Outcome::Cancelled => {
                 None
@@ -548,6 +581,7 @@ impl TransferModel {
             upload: t.upload,
             outcome,
             again: t.again.clone(),
+            open: None,
         });
         self.history.truncate(HISTORY_CAP);
         let last_into_dir = !self
@@ -603,13 +637,28 @@ impl TransferModel {
         others + usize::from(card.folder.is_some())
     }
 
+    /// The rename that `r` was didn't end well. It stays on screen like a transfer.
+    fn rename_ended(&mut self, r: SlowRename, why: String) {
+        self.history.push_front(Finished {
+            // Transfers count up from one.
+            id: u64::MAX - r.generation,
+            name: r.name.clone(),
+            upload: true,
+            outcome: Outcome::Rename(r, why),
+            again: None,
+            open: None,
+        });
+        self.history.truncate(HISTORY_CAP);
+    }
+
     /// The connection went away: everything still running failed, and nobody can answer the questions. `staged`: an
-    /// upload appears in one last step (S3), so one that had sent everything may be there.
+    /// upload appears in one last step (S3), so it may be there until the engine, which ends it, says what came of it.
+    /// No amount of bytes sent tells that.
     pub(crate) fn connection_lost(&mut self, why: &str, staged: bool) {
         for t in std::mem::take(&mut self.active) {
             let asked = self.conflicts.iter().any(|c| c.id == t.id);
-            let sent = t.total > 0 && t.done >= t.total;
-            let outcome = if staged && t.upload && t.folder.is_none() && sent && !asked {
+            let open = staged && t.upload && !asked;
+            let outcome = if open {
                 Outcome::Unknown {
                     target: format!("{}/{}", t.dir.trim_end_matches('/'), t.name),
                     why: why.to_string(),
@@ -623,6 +672,7 @@ impl TransferModel {
                 upload: t.upload,
                 outcome,
                 again: t.again,
+                open: open.then(|| why.to_string()),
             });
         }
         // The next connection starts with nothing held.
@@ -737,6 +787,9 @@ pub(crate) struct FileConn {
     /// The folder the dock's downloads go to, once the user chose one ("Download to…"); `None` = Downloads.
     /// Remembered for this tab's connection only (in memory: a stale path never outlives the tab).
     pub download_dir: Option<PathBuf>,
+    /// Counts the engines, and the times one was given up: what an older one still says goes to
+    /// [`FileConn::handle_late`].
+    run: u64,
     /// Changes whenever the engine is replaced or lost (connect, reconnect, disconnect, unavailable): a drag out
     /// started before writes nothing after (SFTP-108, design §4.1).
     epoch: u64,
@@ -744,6 +797,8 @@ pub(crate) struct FileConn {
     write_guard: Option<bool>,
     /// Renames that copy the file on the server (S3), so they can take long and be stopped. Oldest first.
     renames: Vec<SlowRename>,
+    /// The connection is new, and hasn't looked at what earlier ones left on the server.
+    adopts: bool,
     /// Downloads requested, as (items, folder), with or without an engine (UI tests).
     #[cfg(test)]
     pub test_downloads: Vec<TestDownload>,
@@ -752,10 +807,18 @@ pub(crate) struct FileConn {
     pub test_uploads: Option<Vec<TestUpload>>,
     #[cfg(test)]
     pub test_previews: std::cell::RefCell<Vec<(String, u64)>>,
-    _task: Task<()>,
 }
 
 impl EventEmitter<ConnEvent> for FileConn {}
+
+/// See [`FileConn::write_guard`].
+fn guard_after(so_far: Option<bool>, commit: Commit) -> Option<bool> {
+    match commit {
+        Commit::Object => Some(so_far.unwrap_or(true)),
+        Commit::ObjectChecked => Some(false),
+        _ => so_far,
+    }
+}
 
 /// Where the engine's events go.
 type Notify = Box<dyn Fn(Event) + Send + Sync>;
@@ -807,16 +870,17 @@ impl FileConn {
             edits: EditTable::default(),
             edit_look: false,
             download_dir: None,
+            run: 0,
             epoch: 0,
             write_guard: None,
             renames: Vec::new(),
+            adopts: false,
             #[cfg(test)]
             test_downloads: Vec::new(),
             #[cfg(test)]
             test_uploads: None,
             #[cfg(test)]
             test_previews: Default::default(),
-            _task: Task::ready(()),
         }
     }
 
@@ -849,14 +913,15 @@ impl FileConn {
             edits: EditTable::with_root(root),
             edit_look: false,
             download_dir: None,
+            run: 0,
             epoch: 0,
             write_guard: None,
             renames: Vec::new(),
+            adopts: false,
             test_downloads: Vec::new(),
             test_uploads: Some(Vec::new()),
             #[cfg(test)]
             test_previews: Default::default(),
-            _task: Task::ready(()),
         }
     }
 
@@ -872,14 +937,15 @@ impl FileConn {
     pub(crate) fn disconnect(&mut self, cx: &mut Context<Self>) {
         self.epoch += 1;
         let why = tr!("the terminal was disconnected");
+        self.run += 1;
         let staged = self.staged();
         self.transfers.connection_lost(why, staged);
+        self.renames_lost(why);
         self.edits_connection_lost(why);
         self.client = None;
         self.ops.clear();
         self.in_place.clear();
         self.upload_sources.clear();
-        self._task = Task::ready(());
         self.conn = Conn::Unavailable(
             tr!("Disconnected: reconnect the terminal to use Files again.").into(),
         );
@@ -898,8 +964,9 @@ impl FileConn {
         self.login_caps().is_some_and(|c| c.staged_upload)
     }
 
-    /// S3: whether this server was seen to refuse a write onto a name that changed meanwhile (`true`), or MyXterm can
-    /// only look right before it writes. A property of the connection, known from its first upload on.
+    /// S3: whether every upload so far was one that this server refuses when the name changed meanwhile (`true`), or for
+    /// at least one MyXterm could only look right before it wrote. The weaker word stays for the connection: the proof
+    /// for one kind of upload says nothing about another.
     pub(crate) fn write_guard(&self) -> Option<bool> {
         self.write_guard
     }
@@ -981,11 +1048,12 @@ impl FileConn {
     /// The old engine, if any, is gone, and everything that ran on it failed with `why`.
     fn reset(&mut self, why: &str) {
         self.epoch += 1;
+        self.run += 1;
         self.write_guard = None;
-        self.renames.clear();
         self.user_disconnected = false;
         let staged = self.staged();
         self.transfers.connection_lost(why, staged);
+        self.renames_lost(why);
         self.edits_connection_lost(why);
         self.client = None;
         self.ops.clear();
@@ -993,7 +1061,30 @@ impl FileConn {
         self.upload_sources.clear();
     }
 
-    /// Runs the engine `start` makes, and listens to it.
+    /// Renames under way when the connection ended. They run one after another: only the first was started.
+    fn renames_lost(&mut self, why: &str) {
+        let first = self.ops.front().copied();
+        for r in std::mem::take(&mut self.renames) {
+            let why = if first == Some(r.generation) {
+                tr!(
+                    safety,
+                    "{why}; the old name, the new one or both may be there: look before you try again",
+                    why = why
+                )
+            } else {
+                tr!("{why}; it was not started", why = why)
+            };
+            self.transfers.rename_ended(r, why);
+        }
+    }
+
+    /// The app ends, or the view: the engine is told to stop, and clears up behind it.
+    pub(crate) fn let_go(&mut self) {
+        self.client = None;
+    }
+
+    /// Runs the engine `start` makes, and listens to it until it has ended, also when it was given up for the next one:
+    /// it still says what it couldn't clear up.
     fn run(&mut self, start: impl FnOnce(Notify) -> Files, cx: &mut Context<Self>) {
         let (tx, mut rx) = futures::channel::mpsc::unbounded::<Event>();
         let client = start(Box::new(move |e| {
@@ -1004,13 +1095,47 @@ impl FileConn {
         self.client = Some(Rc::new(client));
         self.conn = Conn::Starting;
         cx.emit(ConnEvent::State);
-        self._task = cx.spawn(async move |this, cx| {
+        let run = self.run;
+        let server = (self.login.as_ref()).map_or_else(String::new, |l| l.target().address());
+        cx.spawn(async move |this, cx| {
             while let Some(e) = rx.next().await {
-                if this.update(cx, |c, cx| c.handle(e, cx)).is_err() {
+                let heard = this.update(cx, |c, cx| {
+                    if c.run == run {
+                        c.handle(e, cx)
+                    } else {
+                        c.handle_late(e, &server, cx)
+                    }
+                });
+                if heard.is_err() {
                     break;
                 }
             }
-        });
+        })
+        .detach();
+    }
+
+    /// What the engine of an earlier connection to `server` still says: only what became of what it had begun. It
+    /// changes nothing about the connection that is open.
+    fn handle_late(&mut self, e: Event, server: &str, cx: &mut Context<Self>) {
+        if self.login.is_none() {
+            return;
+        }
+        match e {
+            Event::UnfinishedUpload { upload, state } => {
+                self.unfinished_told(upload, state, server, false, cx)
+            }
+            Event::FtpSignedIn(s) => self.signed_in_late((*s).into(), cx),
+            Event::S3SignedIn(s) => self.signed_in_late((*s).into(), cx),
+            e => {
+                self.transfers.on_event(&e);
+            }
+        }
+        cx.notify();
+    }
+
+    #[cfg(test)]
+    pub(crate) fn told_for_test(&mut self, e: Event, cx: &mut Context<Self>) {
+        self.handle(e, cx);
     }
 
     fn handle(&mut self, e: Event, cx: &mut Context<Self>) {
@@ -1038,9 +1163,9 @@ impl FileConn {
                 self.edits_connection_lost(&reason);
                 self.in_place.clear();
                 self.upload_sources.clear();
+                self.renames_lost(&reason);
                 self.conn = Conn::Unavailable(reason);
                 self.ops.clear();
-                self.renames.clear();
                 self.login_over();
                 cx.emit(ConnEvent::State);
             }
@@ -1063,6 +1188,7 @@ impl FileConn {
                 not_shown,
             } => {
                 self.op_over(generation);
+                self.adopt_leftovers();
                 cx.emit(ConnEvent::Listing {
                     generation,
                     path,
@@ -1103,13 +1229,17 @@ impl FileConn {
                 result: result.map(std::sync::Arc::new),
             }),
             Event::S3Region { bucket, region } => self.region_told(bucket, region),
-            Event::UnfinishedUpload { upload, state } => self.unfinished_told(upload, state, cx),
+            Event::UnfinishedUpload { upload, state } => {
+                let server = self.server();
+                self.unfinished_told(upload, state, &server, true, cx)
+            }
             Event::OperationFailed { message } => {
                 // Operations are served in order and each is followed by its listing: the oldest one in flight.
                 let generation = self.ops.front().copied().unwrap_or(0);
-                if self.renames.iter().any(|r| r.generation == generation) {
-                    // It took a while, so the folder may be another one by now: how far it came is said all the same.
-                    cx.emit(ConnEvent::Notice(message));
+                if let Some(i) = (self.renames.iter()).position(|r| r.generation == generation) {
+                    // It took a while, so the folder may be another one by now: how far it came gets a row that stays.
+                    let r = self.renames.remove(i);
+                    self.transfers.rename_ended(r, message);
                     return cx.notify();
                 }
                 cx.emit(ConnEvent::OperationFailed {
@@ -1150,11 +1280,7 @@ impl FileConn {
                     }
                 }
                 if let Event::TransferDone { commit, .. } = &other {
-                    match commit {
-                        Commit::Object => self.write_guard = Some(true),
-                        Commit::ObjectChecked => self.write_guard = Some(false),
-                        _ => {}
-                    }
+                    self.write_guard = guard_after(self.write_guard, *commit);
                 }
                 if let Some(ended) = self.transfers.on_event(&other) {
                     self.upload_sources.remove(&ended.id);
@@ -1214,14 +1340,18 @@ impl FileConn {
     pub(crate) fn operate(&mut self, dir: String, op: myxterm_files::Op, generation: u64) {
         if let Some(f) = self.files() {
             let slow = match &op {
-                myxterm_files::Op::Rename { from, .. } if self.staged() => Some(from.clone()),
+                myxterm_files::Op::Rename { from, to } if self.staged() => {
+                    Some((dir.clone(), from.clone(), to.clone()))
+                }
                 _ => None,
             };
             f.operate(dir, op, generation);
             self.ops.push_back(generation);
-            self.renames.extend(slow.map(|name| SlowRename {
+            self.renames.extend(slow.map(|(dir, name, to)| SlowRename {
                 generation,
+                dir,
                 name,
+                to,
                 stopping: false,
             }));
         }
@@ -2277,21 +2407,80 @@ mod tests {
         }
         assert_eq!(m.failed(), [2, 3]);
         assert_eq!(m.take_again(1), None);
-        // The connection ends: what had sent everything may be there, the others are not.
-        let progress = |id, done| Event::TransferProgress {
-            id,
+        // The connection ends. Whatever was sent, any of them may be there until the engine says.
+        m.started(vec![(7, "empty".into(), 0)], true, Mode::Copy, "/b".into());
+        m.remember(7, Again::Upload("/tmp/f".into(), "/b".into()));
+        m.on_event(&Event::TransferProgress {
+            id: 4,
             name: String::new(),
-            done,
+            done: 10,
             total: 10,
-        };
-        m.on_event(&progress(4, 10));
-        m.on_event(&progress(5, 9));
+        });
         m.connection_lost("gone", true);
+        assert_eq!(m.failed(), [2, 3]);
+        let unknown = |m: &TransferModel| -> Vec<u64> {
+            let is =
+                |f: &&Finished| matches!(&f.outcome, Outcome::Unknown { .. }) && !f.can_retry();
+            m.history.iter().filter(is).map(|f| f.id).collect()
+        };
+        assert_eq!(unknown(&m), [7, 6, 5, 4, 1]);
+        // It says so late, after the connection: once for each.
+        for id in [4, 7] {
+            let told = m.on_event(&Event::TransferUnknown {
+                id,
+                name: String::new(),
+                target: "/b/f".into(),
+                message: "no answer".into(),
+            });
+            assert!(told.is_none(), "it ended with the connection");
+        }
+        for id in [5, 6, 7] {
+            m.on_event(&Event::TransferCancelled {
+                id,
+                name: String::new(),
+            });
+        }
         assert_eq!(m.failed(), [2, 3, 5, 6]);
-        let unknown = |f: &&Finished| matches!(&f.outcome, Outcome::Unknown { .. });
-        let targets: Vec<_> = m.history.iter().filter(unknown).map(|f| f.id).collect();
-        assert_eq!(targets, [4, 1]);
-        assert!(m.history.iter().filter(unknown).all(|f| !f.can_retry()));
+        assert_eq!(unknown(&m), [7, 4, 1]);
+        let of = |id| m.history.iter().find(|f| f.id == id).map(|f| &f.outcome);
+        assert_eq!(of(5), Some(&Outcome::Failed("gone".into())));
+    }
+
+    /// A folder that was cut off: "failed" and Retry only when no file of it is in doubt.
+    #[test]
+    fn a_folder_cut_off_with_the_connection_waits_for_the_engines_word() {
+        for (unknown, retry) in [(0, true), (1, false)] {
+            let mut m = TransferModel::default();
+            m.started(vec![(1, "d".into(), 0)], true, Mode::Copy, "/b".into());
+            m.remember(1, Again::Upload("/tmp/d".into(), "/b".into()));
+            m.connection_lost("gone", true);
+            assert!(!m.history[0].can_retry());
+            m.on_event(&Event::FolderDone {
+                id: 1,
+                name: "d".into(),
+                upload: true,
+                at: "/b/d".into(),
+                summary: FolderSummary {
+                    unknown,
+                    stopped: Some("ended".into()),
+                    ..FolderSummary::default()
+                },
+            });
+            assert_eq!(m.history[0].can_retry(), retry);
+        }
+    }
+
+    /// Proof for one kind of upload is none for the next: the weaker word stays.
+    #[test]
+    fn writes_are_guarded_only_while_every_one_was() {
+        let seen = [Commit::Object, Commit::ObjectChecked, Commit::Object];
+        let mut said = Vec::new();
+        seen.into_iter().fold(None, |g, c| {
+            said.push(guard_after(g, c));
+            said[said.len() - 1]
+        });
+        assert_eq!(said, [Some(true), Some(false), Some(false)]);
+        assert_eq!(guard_after(None, Commit::Direct), None);
     }
 
     /// What a replaced file lost is on its row; in a folder, how many files did.
