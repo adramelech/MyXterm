@@ -1104,6 +1104,12 @@ kind = "safety"
 src = "This connection is not encrypted"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.0dcbcc58d126acbc]
+kind = "button"
+ctx = "ftp card"
+src = "Send it"
+files = ["apps/desktop/src/ftp_card.rs"]
+
 [msg.0dd7ca14eeb988fa]
 kind = "plain"
 src = "{client}, until {until}"
@@ -2702,6 +2708,11 @@ kind = "plain"
 ctx = "background tint"
 src = "Own colour"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.210cb25bcb7ec27f]
+kind = "plain"
+src = "the host has letters outside a-z: type an international name in its xn-- form"
+files = ["apps/desktop/src/ftp_conn.rs"]
 
 [msg.214670426d49bd18]
 kind = "plain"
@@ -4469,6 +4480,11 @@ kind = "plain"
 src = "Forward a remote port to this computer (e.g. a database or a web console behind a bastion), or run a SOCKS proxy."
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.3806dfc6c4be9d43]
+kind = "safety"
+src = "This can't be undone. This server may not tell links from folders: a link to a folder is emptied too."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.3812ec60c29de51e]
 kind = "plain"
 ctx = "remote desktop"
@@ -5787,6 +5803,11 @@ kind = "safety"
 src = "Types the saved password of this credential once, in clear text. Never sent by itself."
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.477a40bc7e46ea59]
+kind = "plain"
+src = "It is sent only after the server's certificate is verified."
+files = ["apps/desktop/src/ftp_card.rs"]
+
 [msg.478bcfd256d0f36d]
 kind = "plain"
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Microsoft's Windows App (or FreeRDP from Homebrew), which asks for the password itself. With no such app installed, the tab opens."
@@ -6044,6 +6065,11 @@ kind = "plain"
 ctx = "palette search words"
 src = "broadcast type in all terminals multi-exec"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.4a0995cef77e6a09]
+kind = "safety"
+src = "Each source file is deleted after a check of its copy: only the size, unless the server offers a checksum. Anything that fails stays where it is. This server may not tell links from folders: files behind a link to a folder are moved too."
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.4a15925213f1b1ad]
 kind = "plain"
@@ -9640,6 +9666,11 @@ src_one = "{n} of these is open in a tab that isn't connected: it gets a second 
 src_other = "{n} of these are open in tabs that aren't connected: they get a second connection here."
 files = ["apps/desktop/src/open_split.rs"]
 
+[msg.77dd24c8d80482e0]
+kind = "safety"
+src = "It is sent in clear text (plain FTP)."
+files = ["apps/desktop/src/ftp_card.rs"]
+
 [msg.77e6b9eb259fd5a3]
 kind = "plain"
 src_one = "{n} byte of it is not text. MyXterm shows it as a code."
@@ -9827,6 +9858,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "Run this once in a terminal (it adds MyXterm for all your projects):"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.79c4afab085fbd84]
+kind = "safety"
+src = '"{credential}" is sent only when you agree. Send it to {address}?'
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.79c9e142e9dbe0c8]
 kind = "plain"
@@ -14277,7 +14313,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.b3af7982c3480098]
 kind = "safety"
 src = "Send stored password?"
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/ftp_card.rs"]
 
 [msg.b3b72f5967cd4a5f]
 kind = "plain"
@@ -18476,6 +18512,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "More than one saved session is called “{name}”: write its folder too, for example “{example}”."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.e54caec550d51773]
+kind = "plain"
+src_one = "{n} entry is not shown: MyXterm can't read its name or line."
+src_other = "{n} entries are not shown: MyXterm can't read their names or lines."
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.e563035806b4a5d6]
 kind = "plain"

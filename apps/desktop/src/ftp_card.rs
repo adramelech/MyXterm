@@ -4,9 +4,10 @@
 //!
 //! Keyboard: the card takes it when the user opened the session or pressed something on the card before. A card that
 //! appears by itself (a certificate question, a lost connection) never takes it from the local panel, a terminal or
-//! another tab ([`CommanderView::sync_ftp`]). Tab goes through the card's controls and then to the local panel. The
-//! unencrypted and certificate cards have no default button: Enter does nothing until a button is chosen, and on
-//! PROD their button needs a second press (UI_SPEC §5).
+//! another tab ([`CommanderView::sync_ftp`]), and "disconnected" doesn't put it on Reconnect: an Enter meant for the
+//! list must not sign in. Tab goes through the card's controls and then to the local panel. The unencrypted, saved
+//! password and certificate cards have no default button: Enter does nothing until a button is chosen, and on PROD
+//! their button needs a second press (UI_SPEC §5).
 
 use super::{CommanderView, Side};
 use crate::file_conn::Conn;
@@ -58,6 +59,8 @@ pub(super) struct FtpCards {
     no: FocusHandle,
     remember: bool,
     unencrypted: bool,
+    /// The connection the two ticks were given for ([`CommanderView::sync_ftp`]).
+    ticked_for: Option<FtpTarget>,
     /// The card's dangerous button was pressed once (PROD).
     armed: bool,
     /// Why the card didn't go on (nothing typed, …).
@@ -82,6 +85,7 @@ impl FtpCards {
             no: cx.focus_handle(),
             remember: false,
             unencrypted: false,
+            ticked_for: None,
             armed: false,
             problem: None,
             stage: None,
@@ -148,7 +152,9 @@ impl CommanderView {
                 FtpAsk::Connect { .. } => vec![Stop::Yes],
                 FtpAsk::Changed { .. } => vec![Stop::No],
                 // The safe choice first.
-                FtpAsk::Plain | FtpAsk::Certificate(_) => vec![Stop::No, Stop::Yes],
+                FtpAsk::Plain | FtpAsk::Confirm { .. } | FtpAsk::Certificate(_) => {
+                    vec![Stop::No, Stop::Yes]
+                }
                 FtpAsk::Password { .. } => {
                     let mut v = Vec::new();
                     if self.asks_user(cx) {
@@ -189,7 +195,10 @@ impl CommanderView {
             Stage::Lost(_) => Some(Stop::Yes),
             Stage::Ask(a) => match *a {
                 FtpAsk::Connect { .. } => Some(Stop::Yes),
-                FtpAsk::Plain | FtpAsk::Certificate(_) | FtpAsk::Changed { .. } => None,
+                FtpAsk::Plain
+                | FtpAsk::Confirm { .. }
+                | FtpAsk::Certificate(_)
+                | FtpAsk::Changed { .. } => None,
                 FtpAsk::Password { .. } => {
                     if self.asks_user(cx) && f.user.read(cx).text().trim().is_empty() {
                         Some(Stop::User)
@@ -222,7 +231,9 @@ impl CommanderView {
     }
 
     /// Called before every draw: when the card changed, what was typed on the old one is wiped, nothing stays armed,
-    /// and the keyboard follows only if it was on the remote side of this view already.
+    /// and the keyboard follows only if it was on the remote side of this view already. The ticks of the password card
+    /// last from that card over "connecting" to the next one for the same server; any other card, or another server, is
+    /// another question.
     pub(super) fn sync_ftp(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.ftp.is_none() {
             return;
@@ -235,16 +246,42 @@ impl CommanderView {
             || self.remote.focus.is_focused(window)
             // A card of the queue that went away with the connection.
             || self.card.is_none() && self.card_focus.is_focused(window);
+        let target = self.ftp_target(cx).cloned();
+        // Nobody pressed for these two: the card has the keyboard, its button only after a Tab.
+        let by_itself = match &stage {
+            Some(Stage::Lost(_)) => true,
+            Some(Stage::Ask(a)) => matches!(**a, FtpAsk::Connect { note: Some(_) }),
+            Some(Stage::Connecting) | None => false,
+        };
         if let Some(f) = self.ftp.as_mut() {
+            let password = |s: &Option<Stage>| matches!(s, Some(Stage::Ask(a)) if matches!(**a, FtpAsk::Password { .. }));
+            let connecting = stage == Some(Stage::Connecting) && password(&f.stage);
+            let keep = f.ticked_for == target && (connecting || password(&stage));
+            if !keep {
+                f.remember = false;
+                f.unencrypted = false;
+            }
+            f.ticked_for = target.filter(|_| keep || password(&stage));
             f.stage = stage;
             f.armed = false;
             f.problem = None;
             f.password.update(cx, |p, cx| p.clear(cx));
         }
         if had {
-            let h = self.side_focus(Side::Remote, cx);
+            let h = match &self.ftp {
+                Some(f) if by_itself => f.root.clone(),
+                _ => self.side_focus(Side::Remote, cx),
+            };
             window.focus(&h, cx);
         }
+    }
+
+    /// "Remember" and "may be sent unencrypted".
+    #[cfg(test)]
+    pub(crate) fn ftp_ticks_for_test(&self) -> (bool, bool) {
+        self.ftp
+            .as_ref()
+            .map_or((false, false), |f| (f.remember, f.unencrypted))
     }
 
     /// Nothing is connected or being asked: the tab waits for Connect or Reconnect.
@@ -312,13 +349,14 @@ impl CommanderView {
             Stage::Ask(a) => match *a {
                 FtpAsk::Connect { .. } => self.ftp_open(window, cx),
                 FtpAsk::Changed { .. } => {}
-                FtpAsk::Plain | FtpAsk::Certificate(_) => {
+                FtpAsk::Plain | FtpAsk::Confirm { .. } | FtpAsk::Certificate(_) => {
                     let Some(f) = self.ftp.as_mut() else { return };
                     if prod && !f.armed {
                         f.armed = true;
                     } else {
                         self.fc.update(cx, |c, cx| match *a {
                             FtpAsk::Certificate(info) => c.ftp_trust(info.sha256, cx),
+                            FtpAsk::Confirm { .. } => c.ftp_confirm(cx),
                             _ => c.ftp_agree_plain(cx),
                         });
                     }
@@ -522,6 +560,45 @@ impl CommanderView {
                                 )),
                         ),
                 ),
+                FtpAsk::Confirm { label, imported } => card_frame(
+                    prod,
+                    tr!(safety, "Send stored password?").into(),
+                    col()
+                        .child(note(
+                            tr!(
+                                safety,
+                                "\"{credential}\" is sent only when you agree. Send it to {address}?",
+                                credential = label,
+                                address = self.label()
+                            ),
+                            color::TEXT_SECONDARY,
+                        ))
+                        .children(imported.then(|| {
+                            note(crate::credentials_view::unproven_text(), color::TEXT_SECONDARY)
+                        }))
+                        .child(note(
+                            if t.plain() {
+                                tr!(safety, "It is sent in clear text (plain FTP).")
+                            } else {
+                                tr!("It is sent only after the server's certificate is verified.")
+                            },
+                            if t.plain() { color::WARN } else { color::TEXT_TERTIARY },
+                        ))
+                        .child(
+                            row()
+                                .child(no(
+                                    "ftp-confirm-no",
+                                    tr!(button, ctx = "card button", "Cancel"),
+                                    cx,
+                                ))
+                                .child(yes(
+                                    "ftp-confirm-yes",
+                                    &arm(tr!(button, ctx = "ftp card", "Send it")),
+                                    danger(prod),
+                                    cx,
+                                )),
+                        ),
+                ),
                 FtpAsk::Certificate(info) => card_frame(
                     prod,
                     tr!(safety, ctx = "card title", "Untrusted certificate").into(),
@@ -587,11 +664,7 @@ impl CommanderView {
                                 tr!(
                                     safety,
                                     "If the server's certificate was replaced on purpose, remove the line “{line}” from {file} and connect again.",
-                                    line = format!(
-                                        "{} {}",
-                                        crate::file_conn::ftp::PIN_SCOPE,
-                                        t.address().to_ascii_lowercase()
-                                    ),
+                                    line = t.pin_line(),
                                     file = file
                                 ),
                                 color::TEXT_TERTIARY,

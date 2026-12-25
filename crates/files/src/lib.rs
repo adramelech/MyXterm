@@ -30,7 +30,7 @@ mod tree;
 pub use edit::{EditAnswer, EditBaseline, EditQuestionKind, MAX_EDIT_BYTES};
 use edit::{EditApprovals, EditShown};
 pub use preview::{MAX_PREVIEW_BYTES, Preview, Want};
-pub use remote::{Caps, HashCap, NoclobberCommit};
+pub use remote::{Caps, HashCap, NoclobberCommit, NotShown};
 use remote::{ErrorKind, FsError, Meta, NoHash, RemoteFs, Seal};
 use russh_sftp::client::SftpSession;
 use std::collections::HashMap;
@@ -139,6 +139,7 @@ pub enum Event {
         generation: u64,
         path: String,
         entries: Vec<FileEntry>,
+        not_shown: NotShown,
     },
     /// A request failed; the panel stays usable.
     Error { generation: u64, message: String },
@@ -1023,7 +1024,8 @@ pub struct FtpSignedIn {
     pub user: String,
     /// See [`ftp_signin::SignedIn::unencrypted_credential`].
     pub unencrypted_credential: bool,
-    /// See [`ftp_signin::SignedIn::remembered`].
+    /// "Remember", when it was ticked: the new credential (id, label) to assign to the saved session, or why nothing was
+    /// stored ([`ftp_signin::ToRemember::store`]).
     pub remembered: Option<Result<(String, String), String>>,
 }
 
@@ -1070,6 +1072,9 @@ impl FtpStop {
         use ftp_signin::SignInError;
         match e {
             SignInError::Vault(e) => FtpStop::Vault {
+                reason: e.to_string(),
+            },
+            e @ SignInError::NotConfirmed => FtpStop::Vault {
                 reason: e.to_string(),
             },
             SignInError::StoredRejected { credential, reason } => FtpStop::Refused {
@@ -2219,8 +2224,8 @@ async fn ftp_worker(
     control: &Control,
 ) {
     let (lost, over) = tokio::sync::oneshot::channel::<FtpStop>();
-    let signing_in = matches!(start, FtpStart::SignIn(_));
     let connecting = async {
+        let mut signing_in = None;
         let (config, signed) = match start {
             FtpStart::Source(FtpSource {
                 config,
@@ -2234,9 +2239,10 @@ async fn ftp_worker(
                 let signed = ftp_signin::SignedIn {
                     session,
                     credentials: Some(credentials),
+                    stored: None,
                     user: String::new(),
                     unencrypted_credential: false,
-                    remembered: None,
+                    to_remember: ftp_signin::ToRemember::nothing(),
                 };
                 (config, Ok(signed))
             }
@@ -2247,6 +2253,7 @@ async fn ftp_worker(
                 prod,
                 vault,
             }) => {
+                signing_in = Some(vault.clone());
                 let signed = match who {
                     FtpWho::Anonymous => ftp_signin::sign_in_anonymous(&config, prod).await,
                     FtpWho::Password(p) => {
@@ -2260,17 +2267,18 @@ async fn ftp_worker(
         let told = (
             signed.user,
             signed.unencrypted_credential,
-            signed.remembered,
+            signed.to_remember,
         );
         let relogin = ftp::Relogin {
             credentials: signed.credentials,
+            stored: signed.stored.zip(signing_in.clone()),
             prod: control.ftp_prod.clone(),
             lost: Some(lost),
         };
         let fs = ftp::FtpFs::over(signed.session, config, relogin).await;
-        Ok::<_, Event>((fs, told))
+        Ok::<_, Event>((fs, told, signing_in))
     };
-    let (fs, (user, unencrypted_credential, remembered)) = tokio::select! {
+    let (fs, (user, unencrypted_credential, to_remember), signing_in) = tokio::select! {
         r = connecting => match r {
             Ok(v) => v,
             Err(event) => {
@@ -2287,7 +2295,9 @@ async fn ftp_worker(
             return;
         }
     };
-    if signing_in {
+    if let Some(vault) = signing_in {
+        // Only now: a password stored for a connection that never came up would belong to no session.
+        let remembered = to_remember.store(&vault).await;
         notify(Event::FtpSignedIn(Box::new(FtpSignedIn {
             caps: fs.caps(),
             user,
@@ -2783,10 +2793,11 @@ enum ListError {
 
 async fn list_event<F: RemoteFs>(fs: &F, path: &str, generation: u64) -> Event {
     match list(fs, path).await {
-        Ok((path, entries)) => Event::Listing {
+        Ok((path, entries, not_shown)) => Event::Listing {
             generation,
             path,
             entries,
+            not_shown,
         },
         Err(ListError::NotADirectory { path, size }) => Event::NotADirectory {
             generation,
@@ -2800,7 +2811,10 @@ async fn list_event<F: RemoteFs>(fs: &F, path: &str, generation: u64) -> Event {
     }
 }
 
-async fn list<F: RemoteFs>(fs: &F, path: &str) -> Result<(String, Vec<FileEntry>), ListError> {
+async fn list<F: RemoteFs>(
+    fs: &F,
+    path: &str,
+) -> Result<(String, Vec<FileEntry>, NotShown), ListError> {
     let path = fs
         .canonicalize(path)
         .await
@@ -2818,7 +2832,9 @@ async fn list<F: RemoteFs>(fs: &F, path: &str) -> Result<(String, Vec<FileEntry>
             });
         }
     };
+    let not_shown = dir.not_shown;
     let mut entries: Vec<FileEntry> = dir
+        .entries
         .into_iter()
         .filter_map(|e| {
             let name = e.name;
@@ -2838,7 +2854,7 @@ async fn list<F: RemoteFs>(fs: &F, path: &str) -> Result<(String, Vec<FileEntry>
         })
         .collect();
     sort_entries(&mut entries);
-    Ok((path, entries))
+    Ok((path, entries, not_shown))
 }
 
 async fn run_op<F: RemoteFs>(fs: &F, dir: &str, op: &Op, options: Options) -> Result<(), String> {
@@ -2984,15 +3000,16 @@ async fn remove_tree<F: RemoteFs>(
         }
         Ok(())
     };
+    let mut not_shown = 0;
     if recursive {
         if depth >= MAX_DELETE_DEPTH {
             return Err(format!("{path} is nested too deeply; stopped"));
         }
         still_this_dir().await?;
-        let entries: Vec<String> = fs
-            .list(path)
-            .await
-            .map_err(|e| format!("{path}: {e}"))?
+        let listed = fs.list(path).await.map_err(|e| format!("{path}: {e}"))?;
+        not_shown = listed.not_shown.entries;
+        let entries: Vec<String> = listed
+            .entries
             .into_iter()
             .map(|e| e.name)
             .take(
@@ -3009,9 +3026,15 @@ async fn remove_tree<F: RemoteFs>(
         }
     }
     still_this_dir().await?;
-    fs.rmdir(path)
-        .await
-        .map_err(|e| format!("couldn't delete folder {path}: {e} (is it empty?)"))
+    fs.rmdir(path).await.map_err(|e| {
+        if not_shown > 0 {
+            format!(
+                "couldn't delete folder {path}: {e} (the server listed {not_shown} entries MyXterm can't read; they are still there)"
+            )
+        } else {
+            format!("couldn't delete folder {path}: {e} (is it empty?)")
+        }
+    })
 }
 
 /// Entries under (and including) `names` in `dir`, counted without following symlinks; stops at
@@ -3035,7 +3058,7 @@ async fn count_tree<F: RemoteFs>(fs: &F, dir: &str, names: &[String]) -> (u64, b
             && depth < MAX_DELETE_DEPTH
             && let Ok(rd) = fs.list(&path).await
         {
-            for e in rd {
+            for e in rd.entries {
                 if let Some(child) = join_remote(&path, &e.name) {
                     stack.push((child, depth + 1));
                 }

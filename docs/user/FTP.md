@@ -19,7 +19,8 @@ New session > **FTP**: host, user name, port (21 if left empty) and, if you like
 
 The tab asks for the password on the server's side. It is sent only after the certificate was checked. **Remember**
 puts it into your system's keychain after a successful sign-in; for plain FTP you also have to tick that it may be sent
-unencrypted. No password is ever written to the sessions file.
+unencrypted. No password is ever written to the sessions file. A saved password with "Confirm before use", or an imported
+one that no server has accepted yet, is sent only after you agree on a card, at every connection.
 
 **Untrusted certificate**: the card shows whose it is, how long it is valid and its SHA-256. Compare that with what the
 server's administrator sees before you trust it. It is remembered for exactly this host and port. If the server later
@@ -35,12 +36,23 @@ presents another one, MyXterm stops and shows both; to accept the new one, remov
   because an interrupted upload then leaves a damaged file. Such a transfer is marked "written in place, not atomic".
 - **Newer only** is off when the server gives no exact file times.
 - **A lost connection** fails the running transfers. MyXterm signs in once more by itself for your next action, but
-  never on a PROD host: there you press Reconnect.
+  never on a PROD host and never with a password that asks before each use: there you press Reconnect.
+- **Links to folders.** Many FTP servers report a link to a folder as a folder, and FTP has no way to ask. If you delete
+  a folder that contains such a link, the files behind the link are deleted too; moving the folder moves them. The card
+  says so before you agree. When in doubt, delete over SSH.
+- **Entries that can't be shown** (names that aren't UTF-8, lines MyXterm can't read, more than 100,000 in a folder) are
+  counted below the list and in the result of a folder copy. If a listing isn't complete, MyXterm asks the server about
+  the file itself before an upload, and stops if it can't tell whether the name is taken.
 - **On PROD** a folder is deleted alone, not together with other marked items.
 - Closing the tab ends its transfers, so it asks first when there are any.
 
 ## Not in this version
 
 Implicit FTPS (port 990), active mode, resuming a broken transfer, client certificates, `ftp://` addresses in the
-connection box, and FTP sites from other programs. MyXterm 0.1.5 and older can't read a sessions file with an FTP
-session in it: they show no saved sessions and leave the file unchanged.
+connection box, FTP sites from other programs, and editing or previewing a server's file directly. International host
+names are typed in their `xn--` form.
+
+## What was tested
+
+The automated tests use small test servers on the same computer. Uploading, replacing, renaming and deleting on real FTP
+servers from the app is not verified yet; keep a copy of anything you replace.

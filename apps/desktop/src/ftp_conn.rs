@@ -5,7 +5,8 @@
 //! The order is fixed, and each step is a question in the remote panel, never a dialog:
 //! 1. **Plain FTP** ([`FtpAsk::Plain`]): before the first connection of a saved session on this computer, and before
 //!    every one to a PROD host, the user is told that nothing is encrypted (FTP_COMMANDER_R1 Q3).
-//! 2. **Who signs in**: anonymous, the session's saved credential, or a password typed here ([`FtpAsk::Password`]).
+//! 2. **Who signs in**: anonymous, the session's saved credential, or a password typed here ([`FtpAsk::Password`]). A
+//!    credential that asks before each use is sent only after [`FtpAsk::Confirm`], at every connection.
 //! 3. **The certificate** (FTPS): judged by the OS trust store or by the pin for exactly this host and port, before
 //!    the login name or the password is sent. Unknown: [`FtpAsk::Certificate`]. Another one than the pinned:
 //!    [`FtpAsk::Changed`], a stop without "accept once" (Q2). The pins live in the file RDP and VNC use, under their
@@ -56,9 +57,16 @@ impl FtpTarget {
             return Err(tr!("the session has no host").into());
         }
         // The host goes into a pin line and a credential scope: a name or an address, nothing else.
+        // ASCII only: a look-alike letter must not make another host of it than the one the user reads.
+        if !host.is_ascii() {
+            return Err(tr!(
+                "the host has letters outside a-z: type an international name in its xn-- form"
+            )
+            .into());
+        }
         if !host
             .chars()
-            .all(|c| c.is_alphanumeric() || matches!(c, '.' | '-' | '_' | ':'))
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_' | ':'))
         {
             return Err(tr!("the host has characters no host name has").into());
         }
@@ -86,6 +94,15 @@ impl FtpTarget {
         } else {
             format!("{}:{}", self.host, self.port)
         }
+    }
+
+    /// This server's line in the pin file, without the fingerprint: the key as the store writes it.
+    pub(crate) fn pin_line(&self) -> String {
+        format!(
+            "{PIN_SCOPE} {}:{}",
+            self.host.to_ascii_lowercase(),
+            self.port
+        )
     }
 
     /// `user@host:port` as the identity strip shows it. `user`: who really signed in, once known.
@@ -132,6 +149,8 @@ pub(crate) enum FtpAsk {
     Plain,
     /// A password is needed; `why`: what became of the last one.
     Password { why: Option<String> },
+    /// The saved credential asks before each use. `imported`: no server has accepted it yet.
+    Confirm { label: String, imported: bool },
     /// The server's certificate isn't trusted. Nothing was sent.
     Certificate(Box<CertInfo>),
     /// It isn't the one that was trusted. Nothing was sent.
@@ -159,6 +178,8 @@ pub(crate) struct FtpState {
     /// Step 1 was agreed to for this attempt; the value is whether it was as PROD.
     plain_ok: Option<bool>,
     typed: Option<Typed>,
+    /// The credential the user agreed to send, for this attempt only.
+    confirmed: Option<String>,
     /// The saved credential isn't used any more in this tab, and why.
     credential_off: Option<String>,
     vault: Arc<dyn FtpVault>,
@@ -172,6 +193,7 @@ impl FtpState {
             signed: None,
             plain_ok: None,
             typed: None,
+            confirmed: None,
             credential_off: None,
             vault: crate::ssh_tab::ftp_vault(),
         }
@@ -261,6 +283,14 @@ impl FileConn {
         }
     }
 
+    /// A typed password or a yes to a saved one is held for a sign-in.
+    #[cfg(test)]
+    pub(crate) fn ftp_holds_login(&self) -> bool {
+        self.ftp
+            .as_ref()
+            .is_some_and(|f| f.typed.is_some() || f.confirmed.is_some())
+    }
+
     /// The question on screen, if there is one.
     pub(crate) fn ftp_ask(&self) -> Option<&FtpAsk> {
         match &self.conn {
@@ -282,6 +312,7 @@ impl FileConn {
         let Some(f) = self.ftp.as_mut() else { return };
         f.plain_ok = None;
         f.typed = None;
+        f.confirmed = None;
         f.signed = None;
         if let Some(next) = f.next.take() {
             if next.credential != f.target.credential {
@@ -298,10 +329,22 @@ impl FileConn {
         self.reset(tr!("the connection ended"));
         if let Some(f) = self.ftp.as_mut() {
             f.typed = None;
+            f.confirmed = None;
             f.plain_ok = None;
             f.signed = None;
         }
         self.ask(FtpAsk::Connect { note }, cx);
+    }
+
+    /// The attempt ended without an answer to a question (the connection was lost, maybe right after the sign-in):
+    /// nothing typed or agreed to outlives it.
+    pub(super) fn ftp_attempt_over(&mut self) {
+        if let Some(f) = self.ftp.as_mut() {
+            f.typed = None;
+            f.confirmed = None;
+            f.plain_ok = None;
+            f.signed = None;
+        }
     }
 
     /// The next step of the module's list, from what is known now.
@@ -334,9 +377,21 @@ impl FileConn {
             )
         } else if let (Some(id), None) = (&f.target.credential, &f.credential_off) {
             let credential = id.clone();
+            let confirmed = f.confirmed.as_deref() == Some(id);
+            // The index can't be read: the engine asks the same again before the release, and says why.
+            if !confirmed && let Ok(Some(ask)) = f.vault.asks_first(id) {
+                let ask = FtpAsk::Confirm {
+                    label: ask.label,
+                    imported: !ask.every_time,
+                };
+                return self.ask(ask, cx);
+            }
             (
                 f.target.user.clone().unwrap_or_default(),
-                FtpWho::Password(FtpPassword::Stored { credential }),
+                FtpWho::Password(FtpPassword::Stored {
+                    credential,
+                    confirmed,
+                }),
             )
         } else {
             let why = f.credential_off.clone();
@@ -371,6 +426,16 @@ impl FileConn {
         if !prod && let Some(k) = f.target.plain_key() {
             PlainConsent::agree(k);
         }
+        self.ftp_step(cx);
+    }
+
+    /// "Send it" on the confirm card (on PROD the card asked for the second press): this credential, this attempt.
+    pub(crate) fn ftp_confirm(&mut self, cx: &mut Context<Self>) {
+        if !matches!(self.ftp_ask(), Some(FtpAsk::Confirm { .. })) {
+            return;
+        }
+        let Some(f) = self.ftp.as_mut() else { return };
+        f.confirmed = f.target.credential.clone();
         self.ftp_step(cx);
     }
 
@@ -491,6 +556,7 @@ impl FileConn {
     pub(super) fn ftp_signed_in(&mut self, s: FtpSignedIn, cx: &mut Context<Self>) {
         let Some(f) = self.ftp.as_mut() else { return };
         f.typed = None; // wiped: the engine keeps what it needs
+        f.confirmed = None;
         self.label = f.target.label(Some(&s.user));
         match (&s.remembered, &f.target.session) {
             (Some(Ok((credential, label))), Some(session)) => {
@@ -529,9 +595,11 @@ impl FileConn {
         self.reset(&stop.reason());
         let Some(f) = self.ftp.as_mut() else { return };
         f.signed = None;
-        // The certificate question is the one stop the typed password waits for: it hasn't been sent.
+        // The certificate question is the one stop the typed password (or the yes to the saved one) waits for: it
+        // hasn't been sent.
         if !matches!(stop, FtpStop::Untrusted(_)) {
             f.typed = None;
+            f.confirmed = None;
         }
         let ask = match stop {
             FtpStop::Untrusted(info) => FtpAsk::Certificate(info),
@@ -569,5 +637,61 @@ impl FileConn {
             }
         };
         self.ask(ask, cx);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn target(host: &str) -> Result<FtpTarget, String> {
+        FtpTarget::of(&Entry {
+            host: host.into(),
+            kind: myxterm_sessions::Kind::Ftp,
+            ..Entry::default()
+        })
+    }
+
+    /// The changed-certificate card names the line to remove as the store writes it, IPv6 (no brackets) included.
+    #[test]
+    fn the_pin_line_on_the_card_is_the_one_in_the_file() {
+        let dir = std::env::temp_dir().join(format!("mx-ftp-pinline-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("cert_pins.txt");
+        for host in ["2001:db8::1", "Files.Example.net", "192.0.2.7"] {
+            let t = target(host).unwrap();
+            myxterm_tlstrust::pins::PinStore::open(&path)
+                .unwrap()
+                .insert_new(
+                    PIN_SCOPE,
+                    &t.host,
+                    t.port,
+                    myxterm_tlstrust::CertPin([7; 32]),
+                )
+                .unwrap();
+            let text = std::fs::read_to_string(&path).unwrap();
+            let line = t.pin_line();
+            assert!(
+                text.lines().any(|l| l.starts_with(&format!("{line} "))),
+                "{line}: {text}"
+            );
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_host_is_ascii_only() {
+        assert!(target("ftp.example.net").is_ok());
+        assert!(target("xn--mller-kva.example").is_ok());
+        for bad in [
+            "m\u{fc}ller.example",
+            "\u{430}pple.example",
+            "a b",
+            "a/b",
+            "",
+        ] {
+            assert!(target(bad).is_err(), "{bad}");
+        }
     }
 }

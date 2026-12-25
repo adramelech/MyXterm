@@ -31,6 +31,12 @@ pub struct Opts {
     pub slow_stor: Option<std::time::Duration>,
     /// Send downloads slowly, the same way.
     pub slow_retr: Option<std::time::Duration>,
+    /// Lines added to every listing as they are (a form nothing can read, a name that isn't UTF-8).
+    pub extra_lines: Vec<&'static [u8]>,
+    /// Listings leave this name out (its line is one of `extra_lines`).
+    pub unlisted: Option<&'static [u8]>,
+    /// The connection is closed when this command arrives.
+    pub hang_up_at: Option<&'static str>,
 }
 
 /// FEAT of a typical modern server.
@@ -53,6 +59,9 @@ impl Default for Opts {
             plant_on_temp_stor: None,
             slow_stor: None,
             slow_retr: None,
+            extra_lines: Vec::new(),
+            unlisted: None,
+            hang_up_at: None,
         }
     }
 }
@@ -79,6 +88,8 @@ pub struct Fs {
 pub struct State {
     pub log: Vec<Vec<u8>>,
     pub fs: Fs,
+    /// No login is accepted from now on.
+    pub locked: bool,
 }
 
 pub struct Mock {
@@ -302,6 +313,9 @@ async fn handle(sock: TcpStream, opts: Opts, st: Arc<Mutex<State>>) {
             ),
         };
         let arg_s = String::from_utf8_lossy(&arg).into_owned();
+        if c.opts.hang_up_at == Some(verb.as_str()) {
+            return;
+        }
         match verb.as_str() {
             "AUTH" => {
                 send(&mut c.ctl, "500 AUTH not understood").await;
@@ -313,7 +327,8 @@ async fn handle(sock: TcpStream, opts: Opts, st: Arc<Mutex<State>>) {
                 continue;
             }
             "PASS" => {
-                if user_ok && arg_s == c.opts.pass {
+                let locked = c.st.lock().unwrap().locked;
+                if user_ok && arg_s == c.opts.pass && !locked {
                     logged_in = true;
                     send(&mut c.ctl, "230 Login successful").await;
                 } else {
@@ -385,7 +400,11 @@ async fn handle(sock: TcpStream, opts: Opts, st: Arc<Mutex<State>>) {
                     send(&mut c.ctl, "550 No such directory").await;
                     continue;
                 }
-                let lines = listing(&c.st.lock().unwrap(), &dir, verb == "MLSD");
+                let mut lines = listing(&c.st.lock().unwrap(), &dir, verb == "MLSD");
+                if let Some(name) = c.opts.unlisted {
+                    lines.retain(|l| !l.ends_with(name));
+                }
+                lines.extend(c.opts.extra_lines.iter().map(|l| l.to_vec()));
                 match c.data().await {
                     Some(mut d) => {
                         for l in lines {

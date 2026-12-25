@@ -316,9 +316,100 @@ fn a_remembered_password_is_reported_with_the_sign_in() {
     let o = open(c.clone(), typed(PASS, remember), false, v.clone());
     let (id, _) = o.ready().remembered.expect("ticked").expect("stored");
     drop(o);
-    let who = FtpWho::Password(FtpPassword::Stored { credential: id });
+    let who = FtpWho::Password(FtpPassword::Stored {
+        credential: id,
+        confirmed: false,
+    });
     let o = open(c, who, true, v);
     assert!(!o.ready().unencrypted_credential, "FTPS");
+}
+
+/// A credential of the store for the mock's login.
+fn stored(v: &Store, confirm: bool, password: &str) -> String {
+    let mut c = myxterm_vault::Credential::new("ops", myxterm_vault::Kind::Password);
+    c.username = Some("tester".into());
+    c.hosts = vec!["127.0.0.1".into()];
+    c.allow_unencrypted = true;
+    c.require_presence = confirm;
+    let secret = Secret::from_slice(password.as_bytes());
+    v.lock().unwrap().add(c, &secret).unwrap()
+}
+
+/// Security review FTP_APP_R1 MUST-1: "Confirm before use" is agreed to for one sign-in. Unasked nothing is sent, and
+/// after the connection broke nothing signs in again by itself, off PROD too.
+#[test]
+fn a_credential_that_asks_first_is_never_sent_by_itself() {
+    let mock = ftp_mock::Mock::spawn(ftp_mock::Opts::default());
+    let relay = relay(mock.addr);
+    let c = config("127.0.0.1", relay.port, Security::Unencrypted);
+    let v = vault("asks");
+    let id = stored(&v, true, PASS);
+    let who = |confirmed| {
+        FtpWho::Password(FtpPassword::Stored {
+            credential: id.clone(),
+            confirmed,
+        })
+    };
+    let o = open(c.clone(), who(false), false, v.clone());
+    assert!(matches!(o.next(), Event::FtpStopped(FtpStop::Vault { .. })));
+    assert!(mock.log().is_empty(), "{:?}", mock.log());
+
+    let o = open(c, who(true), false, v);
+    o.ready();
+    assert!(matches!(o.list(1), Event::Listing { .. }));
+    break_connections(&relay);
+    assert!(matches!(o.list(2), Event::Error { .. }));
+    assert!(matches!(o.list(3), Event::Error { .. }));
+    assert!(matches!(o.next(), Event::Unavailable { .. }));
+    assert_eq!(logins(&mock), 1);
+}
+
+/// The one login by itself, refused (the password was changed meanwhile): the credential is marked rejected for every
+/// connection.
+#[test]
+fn a_saved_password_refused_at_the_second_login_is_marked_rejected() {
+    let good = ftp_mock::Mock::spawn(ftp_mock::Opts::default());
+    let relay = relay(good.addr);
+    let c = config("127.0.0.1", relay.port, Security::Unencrypted);
+    let v = vault("again");
+    let id = stored(&v, false, PASS);
+    let who = FtpWho::Password(FtpPassword::Stored {
+        credential: id.clone(),
+        confirmed: false,
+    });
+    let o = open(c, who, false, v.clone());
+    o.ready();
+    good.state.lock().unwrap().locked = true;
+    break_connections(&relay);
+    assert!(matches!(o.list(1), Event::Error { .. }));
+    assert!(matches!(o.list(2), Event::Error { .. }));
+    assert!(matches!(o.next(), Event::Unavailable { .. }));
+    match o.next() {
+        Event::FtpStopped(FtpStop::Refused { stored, .. }) => assert_eq!(stored, Some(id.clone())),
+        other => panic!("expected Refused, got {other:?}"),
+    }
+    assert!(v.lock().unwrap().is_rejected(&id));
+}
+
+/// The login works, then the connection ends before the tab is ready: nothing was stored, so there is no credential
+/// that belongs to no session.
+#[test]
+fn a_password_is_remembered_only_once_the_connection_is_there() {
+    let mock = ftp_mock::Mock::spawn(ftp_mock::Opts {
+        hang_up_at: Some("RNFR"),
+        ..Default::default()
+    });
+    let c = config("127.0.0.1", mock.addr.port(), Security::Unencrypted);
+    let v = vault("half");
+    let remember = Some(Remember {
+        session: "s1".into(),
+        allow_unencrypted: true,
+    });
+    let o = open(c, typed(PASS, remember), false, v.clone());
+    assert!(matches!(o.next(), Event::Unavailable { .. }));
+    assert_eq!(logins(&mock), 1, "it did sign in");
+    assert!(v.lock().unwrap().list().is_empty());
+    assert!(v.lock().unwrap().secrets().is_empty());
 }
 
 /// Dropping the handle (the tab was closed, or Cancel) while signing in ends it before the password goes out.

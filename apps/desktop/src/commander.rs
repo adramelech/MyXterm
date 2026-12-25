@@ -238,6 +238,20 @@ pub(crate) struct OpText {
     pub button: String,
 }
 
+/// The footer of a folder whose listing couldn't be shown whole (FTP): never silently less than the server has.
+fn not_shown_note(n: myxterm_files::NotShown, shown: usize) -> Option<String> {
+    if n.more {
+        return Some(tr!("Only the first {max} items are shown.", max = shown));
+    }
+    (n.entries > 0).then(|| {
+        trn!(
+            n = n.entries,
+            one = "{n} entry is not shown: MyXterm can't read its name or line.",
+            other = "{n} entries are not shown: MyXterm can't read their names or lines."
+        )
+    })
+}
+
 fn what(items: &[FileEntry]) -> String {
     let files: u64 = items.iter().filter(|e| !e.is_dir).map(|e| e.size).sum();
     let dirs = items.iter().any(|e| e.is_dir);
@@ -289,7 +303,12 @@ pub(crate) fn op_text(card: &OpCard) -> OpText {
         ),
         OpKind::Move => (
             tr!(safety, "Move {what}", what = what),
-            if ftp {
+            if card.from.ftp.is_some() && card.items.iter().any(|e| e.is_dir) {
+                tr!(
+                    safety,
+                    "Each source file is deleted after a check of its copy: only the size, unless the server offers a checksum. Anything that fails stays where it is. This server may not tell links from folders: files behind a link to a folder are moved too."
+                )
+            } else if ftp {
                 tr!(
                     safety,
                     "Each source file is deleted after a check of its copy: only the size, unless the server offers a checksum. Anything that fails stays where it is."
@@ -331,6 +350,12 @@ pub(crate) fn op_text(card: &OpCard) -> OpText {
                 tr!(
                     safety,
                     "There is no Trash for this folder: this is permanent."
+                )
+            } else if card.from.ftp.is_some() && card.items.iter().any(|e| e.is_dir) {
+                // FTP_APP_R1 S3: there is no lstat to stop at a link.
+                tr!(
+                    safety,
+                    "This can't be undone. This server may not tell links from folders: a link to a folder is emptied too."
                 )
             } else {
                 tr!(safety, "This can't be undone.")
@@ -777,6 +802,7 @@ impl CommanderView {
                 generation,
                 path,
                 entries,
+                not_shown,
             } if generation == self.remote.generation => {
                 if let Some(f) = self.ftp.as_mut() {
                     f.start = None;
@@ -784,6 +810,7 @@ impl CommanderView {
                 let p = &mut self.remote;
                 p.loading = false;
                 p.error = None;
+                p.note = not_shown_note(not_shown, entries.len());
                 let select = p.reselect.take();
                 p.list.set_listing(path, entries, select);
             }
@@ -1780,6 +1807,11 @@ impl CommanderView {
 
 #[cfg(test)]
 impl CommanderView {
+    pub(crate) fn local_names(&self) -> Vec<String> {
+        let l = &self.local.list;
+        l.entries.iter().map(|e| e.name.clone()).collect()
+    }
+
     pub(crate) fn remote_names(&self) -> Vec<String> {
         self.remote
             .list
@@ -1805,6 +1837,23 @@ impl CommanderView {
     pub(crate) fn mark_for_test(&mut self, names: &[&str]) {
         self.active = Side::Remote;
         self.remote.list.marked = names.iter().map(|n| n.to_string()).collect();
+    }
+
+    pub(crate) fn mark_local_for_test(&mut self, names: &[&str]) {
+        self.active = Side::Local;
+        self.local.list.marked = names.iter().map(|n| n.to_string()).collect();
+    }
+
+    pub(crate) fn cursor_for_test(&mut self, name: &str) {
+        self.active = Side::Remote;
+        let l = &mut self.remote.list;
+        l.marked.clear();
+        let row = l.position_of(name).expect("listed");
+        l.select(row);
+    }
+
+    pub(crate) fn go_local_for_test(&mut self, dir: &Path, cx: &mut Context<Self>) {
+        self.list_local(dir.display().to_string(), None, cx);
     }
 
     pub(crate) fn delete_for_test(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -3610,6 +3659,28 @@ mod tests {
             card_press(&mut k, CardAction::Copy, &actions, true),
             Some(CardAction::Copy)
         );
+    }
+
+    /// Security review FTP_APP_R1 S3 and S2: over FTP a folder's card says that links may be followed, and a listing
+    /// that isn't whole says so in the footer.
+    #[test]
+    fn ftp_cards_and_footers_say_what_the_server_cant_tell() {
+        let mut from = remote_ep("/srv", None);
+        from.ftp = Some(FtpMode::ExplicitTls);
+        let mut c = card(OpKind::Delete, from.clone(), None);
+        assert!(op_text(&c).note.contains("may not tell links from folders"));
+        let m = card(OpKind::Move, from, Some(local_ep("/tmp")));
+        assert!(op_text(&m).note.contains("may not tell links from folders"));
+        c.items = vec![entry("a.txt", false, 1)];
+        assert_eq!(op_text(&c).note, "This can't be undone.");
+        let sftp = card(OpKind::Delete, remote_ep("/srv", None), None);
+        assert_eq!(op_text(&sftp).note, "This can't be undone.");
+
+        let note =
+            |entries, more, shown| not_shown_note(myxterm_files::NotShown { entries, more }, shown);
+        assert_eq!(note(0, false, 5), None);
+        assert!(note(2, false, 5).is_some_and(|t| t.starts_with("2 entries are not shown")));
+        assert!(note(0, true, 5).is_some_and(|t| t.contains("first 5 items")));
     }
 
     #[test]

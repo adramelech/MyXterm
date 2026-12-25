@@ -503,6 +503,8 @@ pub(crate) enum ConnEvent {
         generation: u64,
         path: String,
         entries: Vec<FileEntry>,
+        /// What the server's listing had but can't be shown (FTP).
+        not_shown: myxterm_files::NotShown,
     },
     Error {
         generation: u64,
@@ -853,6 +855,7 @@ impl FileConn {
                 self.upload_sources.clear();
                 self.conn = Conn::Unavailable(reason);
                 self.ops.clear();
+                self.ftp_attempt_over();
                 cx.emit(ConnEvent::State);
             }
             Event::FtpSignedIn(s) => self.ftp_signed_in(*s, cx),
@@ -869,12 +872,14 @@ impl FileConn {
                 generation,
                 path,
                 entries,
+                not_shown,
             } => {
                 self.ops.retain(|g| *g != generation);
                 cx.emit(ConnEvent::Listing {
                     generation,
                     path,
                     entries,
+                    not_shown,
                 });
             }
             Event::Error {

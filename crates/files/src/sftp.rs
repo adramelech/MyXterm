@@ -7,8 +7,8 @@
 //! same connection as a constant helper command with the path on stdin (ADR-0006).
 
 use crate::remote::{
-    Caps, DirEntry, ErrorKind, FsError, HashCap, Kind, Meta, NoHash, NoclobberCommit, RemoteFs,
-    Seal,
+    Caps, DirEntry, DirList, ErrorKind, FsError, HashCap, Kind, Meta, NoHash, NoclobberCommit,
+    NotShown, RemoteFs, Seal,
 };
 use crate::{
     CommandOutput, Helper, SFTP_REQUEST_TIMEOUT, SFTP_TRANSFER_REQUEST_TIMEOUT, Transport,
@@ -96,8 +96,8 @@ impl RemoteFs for SftpFs<'_> {
             .map_err(err)
     }
 
-    async fn list(&self, path: &str) -> Result<Vec<DirEntry>, FsError> {
-        Ok(self
+    async fn list(&self, path: &str) -> Result<DirList, FsError> {
+        let entries = self
             .sftp
             .read_dir(path)
             .await
@@ -106,7 +106,11 @@ impl RemoteFs for SftpFs<'_> {
                 name: e.file_name().to_string(),
                 meta: meta(&e.metadata()),
             })
-            .collect())
+            .collect();
+        Ok(DirList {
+            entries,
+            not_shown: NotShown::default(),
+        })
     }
 
     async fn stat(&self, path: &str) -> Result<Meta, FsError> {

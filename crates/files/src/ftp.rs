@@ -12,8 +12,9 @@
 //!   which is never automatic (R1 B6): uploads stop with [`crate::Event::NeedsDirectWrite`] and nothing is written.
 //! - SHA-256 only through `HASH` (SHA-256) or `XSHA256` from FEAT, never MD5/CRC; otherwise "size verified".
 //! - Times only with `MFMT`; permissions are not set (no `SITE CHMOD` in the client yet). No resume in v1.
-//! - Names are bytes on the wire; a name that isn't valid UTF-8 is left out of listings (M6: it can't be shown or
-//!   addressed losslessly yet). CR, LF and NUL in any path are refused by the client before anything is sent (B1).
+//! - Names are bytes on the wire; a name that isn't valid UTF-8 is left out of listings and counted
+//!   ([`NotShown`]; M6: it can't be shown or addressed losslessly yet). A name is "not there" only when a listing that
+//!   left nothing out lacks it, or the server's `SIZE` says so. CR, LF and NUL in any path are refused by the client before anything is sent (B1).
 //!
 //! One login, one command at a time (`concurrent_ops: false`): browsing waits while a transfer holds the connection.
 //! A connection left in an unknown state (an interrupted transfer, a dropped socket) is replaced by a fresh login on
@@ -21,9 +22,10 @@
 //! PROD), and one login that fails, for whatever reason, ends the connection: a refused password is never sent twice.
 
 use crate::FtpStop;
+use crate::ftp_signin::{self, FtpVault};
 use crate::remote::{
-    Caps, DirEntry, ErrorKind, FsError, HashCap, Kind, Meta, NoHash, NoclobberCommit, RemoteFs,
-    Seal,
+    Caps, DirEntry, DirList, ErrorKind, FsError, HashCap, Kind, Meta, NoHash, NoclobberCommit,
+    NotShown, RemoteFs, Seal,
 };
 use myxterm_ftp::{Config, Credentials, EntryKind, Error, Modified, Session};
 use std::future::Future;
@@ -48,6 +50,9 @@ struct Conn {
 pub(crate) struct Relogin {
     /// What to sign in with again; `None`: never by itself.
     pub credentials: Option<Credentials>,
+    /// The stored credential they came from: marked rejected if the server refuses it now, so that no other
+    /// connection sends it once more.
+    pub stored: Option<(String, Arc<dyn FtpVault>)>,
     /// The connection is a PROD one (it may become one while it is open): never sign in again by itself.
     pub prod: Arc<AtomicBool>,
     /// Told once, when the connection is over for good.
@@ -87,7 +92,14 @@ impl Conn {
                 Ok(s) => self.session = Some(s),
                 Err(e) => {
                     let message = e.to_string();
-                    self.relogin.end(FtpStop::from_error(e));
+                    let mut stop = FtpStop::from_error(e);
+                    if let FtpStop::Refused { stored, .. } = &mut stop
+                        && let Some((id, vault)) = self.relogin.stored.take()
+                    {
+                        *stored = Some(id.clone());
+                        ftp_signin::blocking(move || vault.mark_rejected(&id)).await;
+                    }
+                    self.relogin.end(stop);
                     return Err(FsError::other(message));
                 }
             }
@@ -236,7 +248,7 @@ impl FtpFs {
     }
 
     /// The entry `path` names, from `MLST` or, without it (or when `MLST` says 550, which can also mean "no
-    /// permission"), from its parent's listing. [`ErrorKind::NotFound`] only when the parent's listing lacks it.
+    /// permission"), from its parent's listing. [`ErrorKind::NotFound`] only when the parent's whole listing lacks it.
     async fn entry(&self, path: &str) -> Result<Meta, FsError> {
         let Some((parent, name)) = split(path) else {
             return Ok(dir_meta());
@@ -265,6 +277,30 @@ impl FtpFs {
             .iter()
             .find(|e| e.name.raw() == name.as_bytes())
         else {
+            let unread = listing.unrecognised + listing.rejected_names;
+            // The name may be on a line that couldn't be read, or beyond the limit: SIZE decides, or nothing does.
+            // Never "free": an upload would replace the file without a question.
+            if unread > 0 && !listing.truncated && s.features().size {
+                match s.size(path.as_bytes()).await {
+                    Ok(size) => {
+                        return Ok(Meta {
+                            kind: Kind::File,
+                            size: Some(size),
+                            ..dir_meta()
+                        });
+                    }
+                    Err(e) if maybe_missing(&e) => {}
+                    Err(e) => return Err(fs_err(e)),
+                }
+            } else if listing.truncated {
+                return Err(FsError::other(format!(
+                    "{path}: couldn't tell whether it exists: {parent} has more entries than MyXterm reads"
+                )));
+            } else if unread > 0 {
+                return Err(FsError::other(format!(
+                    "{path}: couldn't tell whether it exists: {unread} lines of the server's listing of {parent} can't be read"
+                )));
+            }
             return Err(FsError::new(
                 ErrorKind::NotFound,
                 format!("{path}: no such file or folder"),
@@ -414,10 +450,10 @@ impl RemoteFs for FtpFs {
         Ok(self.normalize(path))
     }
 
-    async fn list(&self, path: &str) -> Result<Vec<DirEntry>, FsError> {
+    async fn list(&self, path: &str) -> Result<DirList, FsError> {
         let mut c = self.conn.lock().await;
         let listing = c.get().await?.list(path.as_bytes()).await.map_err(fs_err)?;
-        Ok(listing
+        let entries: Vec<DirEntry> = listing
             .entries
             .iter()
             .filter_map(|e| {
@@ -428,7 +464,15 @@ impl RemoteFs for FtpFs {
                     meta: meta_of(e),
                 })
             })
-            .collect())
+            .collect();
+        let dropped = listing.entries.len() - entries.len();
+        Ok(DirList {
+            not_shown: NotShown {
+                entries: (dropped + listing.unrecognised + listing.rejected_names) as u64,
+                more: listing.truncated,
+            },
+            entries,
+        })
     }
 
     async fn stat(&self, path: &str) -> Result<Meta, FsError> {

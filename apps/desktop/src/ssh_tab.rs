@@ -165,6 +165,21 @@ impl Vault for AppVault {
 
 /// The app's vault for FTP sign-in: the same store and the same process-wide rejected marks.
 impl myxterm_files::ftp_signin::FtpVault for AppVault {
+    fn asks_first(
+        &self,
+        id: &str,
+    ) -> Result<Option<myxterm_files::ftp_signin::AskFirst>, myxterm_vault::Error> {
+        let store =
+            crate::credentials_view::open_store().map_err(myxterm_vault::Error::Unavailable)?;
+        Ok(store
+            .get(id)
+            .and_then(myxterm_files::ftp_signin::AskFirst::of))
+    }
+
+    fn accepted(&self, id: &str) {
+        credential_accepted(id);
+    }
+
     fn release_to(
         &self,
         id: &str,

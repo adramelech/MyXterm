@@ -1802,6 +1802,27 @@ impl SessionEditor {
         self.agent_notes_allowed = allowed;
     }
 
+    /// The FTP page filled in, and Save pressed.
+    #[cfg(test)]
+    pub(crate) fn save_ftp_for_test(
+        &mut self,
+        host: &str,
+        port: &str,
+        prod: bool,
+        cx: &mut Context<Self>,
+    ) {
+        self.set_kind(Kind::Ftp, cx);
+        self.ftp_mode = myxterm_sessions::ftp::FtpMode::Plain;
+        self.ftp_anonymous = true;
+        for (field, text) in [(&self.host, host), (&self.ftp_port, port)] {
+            field.update(cx, |f, cx| f.set_text(text, cx));
+        }
+        if prod {
+            self.env = Some("prod".into());
+        }
+        self.save(false, cx);
+    }
+
     fn agent_notes_shown(&self) -> bool {
         self.agent_notes_allowed && self.kind == Kind::Ssh
     }

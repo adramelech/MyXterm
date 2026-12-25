@@ -1144,6 +1144,7 @@ impl FilesPanel {
                 generation,
                 path,
                 entries,
+                not_shown: _,
             } if generation == self.generation => {
                 let changed_dir = path != self.list.path;
                 if changed_dir {
@@ -6905,6 +6906,7 @@ mod edit_ui_tests {
                     generation: g,
                     path: "/srv".into(),
                     entries: changed,
+                    not_shown: Default::default(),
                 },
                 cx,
             )

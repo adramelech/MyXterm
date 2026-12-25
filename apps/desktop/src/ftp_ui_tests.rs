@@ -883,3 +883,317 @@ fn lost_child(cx: &mut TestAppContext) {
     ui.click("cmd-reconnect");
     assert!(ui.drawn("ftp-plain-yes"), "from the first question");
 }
+
+#[test]
+fn a_credential_that_asks_first_is_sent_only_after_the_card() {
+    in_profile(&format!("{HERE}confirm_child"));
+}
+
+/// Security review FTP_APP_R1 MUST-1: "Confirm before use" at every connection, with no default button; nothing is
+/// sent before, and nothing signs in again by itself when the connection broke. S4: then the keyboard is on the card,
+/// not on Reconnect.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_credential_that_asks_first_is_sent_only_after_the_card"]
+fn confirm_child(cx: &mut TestAppContext) {
+    let mock = ftp_mock::Mock::spawn(ftp_mock::Opts::default());
+    mock.add_file(b"/a.txt", b"a");
+    let (port, open) = relay(mock.addr);
+    let logins = |m: &ftp_mock::Mock| m.log().iter().filter(|l| l.starts_with("PASS")).count();
+    let mut ui = ui(cx);
+    let vault = vault();
+    let id = {
+        let mut c = myxterm_vault::Credential::new("guarded", myxterm_vault::Kind::Password);
+        c.username = Some("tester".into());
+        c.hosts = vec!["127.0.0.1".into()];
+        c.allow_unencrypted = true;
+        c.require_presence = true;
+        let secret = myxterm_vault::Secret::from_slice(PASS.as_bytes());
+        vault.lock().unwrap().add(c, &secret).unwrap()
+    };
+    let mut e = session("files", port, FtpMode::Plain, None);
+    e.credential = Some(id);
+    let e = ui.add(e);
+    let v = ui.open(&e);
+    ui.with_vault(&v, &vault);
+    ui.click("ftp-plain-yes");
+    let asks = |c: &FileConn| matches!(c.ftp_ask(), Some(FtpAsk::Confirm { label, .. }) if label == "guarded");
+    ui.wait(&v, "the saved password is asked about", asks);
+    std::thread::sleep(Duration::from_millis(200));
+    ui.keys("enter");
+    ui.wait(&v, "Enter presses nothing", asks);
+    assert!(mock.log().is_empty(), "nothing was sent: {:?}", mock.log());
+    ui.click("ftp-confirm-no");
+    assert!(ui.drawn("ftp-connect") && mock.log().is_empty());
+
+    ui.click("ftp-connect");
+    ui.wait(&v, "asked again", asks);
+    ui.click("ftp-confirm-yes");
+    ui.ready(&v);
+    ui.listed(&v, "a.txt");
+    assert_eq!(logins(&mock), 1);
+    assert!(!v.read_with(ui.cx, |v, cx| v.connection().read(cx).ftp_holds_login()));
+
+    let list = v.read_with(ui.cx, |v, cx| v.focus_handle(cx));
+    ui.cx.update(|window, cx| window.focus(&list, cx));
+    for s in open.lock().unwrap().drain(..) {
+        let _ = s.shutdown(std::net::Shutdown::Both);
+    }
+    v.update(ui.cx, |v, cx| {
+        v.connection().clone().update(cx, |c, _| {
+            for _ in 0..2 {
+                let g = c.generation();
+                c.list("/".into(), g);
+            }
+        })
+    });
+    ui.wait(&v, "lost", |c| matches!(c.conn, Conn::Unavailable(_)));
+    assert_eq!(logins(&mock), 1, "nothing signed in again");
+    assert!(ui.drawn("cmd-reconnect"));
+    // An Enter that was meant for the list.
+    ui.keys("enter");
+    assert!(matches!(ui.conn(&v), Conn::Unavailable(_)));
+    ui.keys("tab enter");
+    ui.wait(&v, "Reconnect asks like the first time", asks);
+    assert_eq!(logins(&mock), 1);
+}
+
+#[test]
+fn ticks_and_typed_passwords_end_with_their_question() {
+    in_profile(&format!("{HERE}ticks_child"));
+}
+
+/// FTP_APP_R1 S5: a consent tick stays over a refused password, never over Cancel or another server. S6: a login that
+/// works on a connection that then breaks leaves no typed password behind and no credential in the store.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by ticks_and_typed_passwords_end_with_their_question"]
+fn ticks_child(cx: &mut TestAppContext) {
+    let mock = ftp_mock::Mock::spawn(ftp_mock::Opts {
+        hang_up_at: Some("RNFR"),
+        ..Default::default()
+    });
+    let mut ui = ui(cx);
+    let vault = vault();
+    let e = ui.add(session("files", mock.addr.port(), FtpMode::Plain, None));
+    let v = ui.open(&e);
+    ui.with_vault(&v, &vault);
+    ui.click("ftp-plain-yes");
+    let ticks = |ui: &mut Ui| v.read_with(ui.cx, |v, _| v.ftp_ticks_for_test());
+    ui.cx.simulate_input("wrong");
+    ui.keys("tab space tab space");
+    assert_eq!(ticks(&mut ui), (true, true));
+    ui.keys("shift-tab shift-tab enter");
+    ui.wait(&v, "refused", |c| {
+        matches!(c.ftp_ask(), Some(FtpAsk::Password { why: Some(_) }))
+    });
+    assert_eq!(ticks(&mut ui), (true, true), "the same question");
+
+    ui.type_password(PASS);
+    ui.wait(&v, "lost", |c| matches!(c.conn, Conn::Unavailable(_)));
+    assert!(!v.read_with(ui.cx, |v, cx| v.connection().read(cx).ftp_holds_login()));
+    assert!(vault.lock().unwrap().list().is_empty(), "nothing stored");
+    let saved = ui
+        .ws
+        .read_with(ui.cx, |ws, _| ws.entry_by_id(&e.id).cloned().unwrap());
+    assert_eq!(saved.credential, None);
+    ui.click("cmd-reconnect");
+    ui.wait(&v, "the password card", is_password);
+    assert_eq!(ticks(&mut ui), (false, false));
+
+    // Another host in the session while its card is ticked.
+    ui.keys("tab space tab space");
+    assert_eq!(ticks(&mut ui), (true, true));
+    ui.ws.update(ui.cx, |ws, cx| {
+        let mut n = saved.clone();
+        n.host = "localhost".into();
+        ws.store.as_mut().unwrap().update(n).expect("update");
+        ws.rebind_open(cx);
+        // Without a draw in between.
+        v.update(cx, |v, cx| {
+            v.connection().clone().update(cx, |c, cx| c.ftp_connect(cx))
+        });
+    });
+    ui.cx.run_until_parked();
+    ui.click("ftp-plain-yes");
+    ui.wait(&v, "the other server's card", is_password);
+    assert_eq!(ticks(&mut ui), (false, false));
+}
+
+#[test]
+fn an_anonymous_session_signs_in_without_a_password() {
+    in_profile(&format!("{HERE}anonymous_child"));
+}
+
+/// No password card, nothing of the user's is sent; then the Commander's own keys and cards: a completed download, a
+/// rename, a move in both directions.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by an_anonymous_session_signs_in_without_a_password"]
+fn anonymous_child(cx: &mut TestAppContext) {
+    let mock = ftp_mock::Mock::spawn(ftp_mock::Opts {
+        user: "anonymous",
+        pass: "anonymous@",
+        ..Default::default()
+    });
+    mock.add_file(b"/a.txt", b"from the server");
+    mock.add_file(b"/m.txt", b"moves here");
+    let here = std::path::PathBuf::from(std::env::var_os("HOME").unwrap()).join("work");
+    std::fs::create_dir_all(&here).unwrap();
+    std::fs::write(here.join("up.txt"), b"moves there").unwrap();
+    let mut ui = ui(cx);
+    let mut e = session("public", mock.addr.port(), FtpMode::Plain, None);
+    e.ftp.anonymous = true;
+    e.user = None;
+    let e = ui.add(e);
+    let v = ui.open(&e);
+    ui.click("ftp-plain-yes");
+    ui.ready(&v);
+    ui.listed(&v, "a.txt");
+    assert_eq!(&mock.log()[..2], ["USER anonymous", "PASS anonymous@"]);
+    assert_eq!(
+        v.read_with(ui.cx, |v, _| v.label().to_string()),
+        format!("anonymous@127.0.0.1:{}", mock.addr.port())
+    );
+    v.update(ui.cx, |v, cx| v.go_local_for_test(&here, cx));
+    let until = |ui: &mut Ui, what: &str, done: &dyn Fn() -> bool| {
+        let start = Instant::now();
+        while !done() {
+            assert!(start.elapsed() < Duration::from_secs(20), "{what}");
+            ui.cx.run_until_parked();
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        ui.cx.run_until_parked();
+    };
+    let focus = |ui: &mut Ui, remote: bool| {
+        let h = v.read_with(ui.cx, |v, cx| {
+            if remote {
+                v.focus_handle(cx)
+            } else {
+                v.local_focus_for_test()
+            }
+        });
+        ui.cx.update(|window, cx| window.focus(&h, cx));
+        ui.cx.run_until_parked();
+    };
+    let start = Instant::now();
+    while !v
+        .read_with(ui.cx, |v, _| v.local_names())
+        .contains(&"up.txt".to_string())
+    {
+        assert!(start.elapsed() < Duration::from_secs(20), "the local list");
+        ui.cx.run_until_parked();
+        std::thread::sleep(Duration::from_millis(10));
+    }
+
+    // F5, then Enter on the card (Copy is its default off PROD).
+    focus(&mut ui, true);
+    v.update(ui.cx, |v, _| v.mark_for_test(&["a.txt"]));
+    ui.keys("f5 enter");
+    until(&mut ui, "downloaded", &|| {
+        std::fs::read(here.join("a.txt")).is_ok_and(|b| b == b"from the server")
+    });
+    ui.wait(&v, "in the history", |c| {
+        c.transfers.active.is_empty() && c.transfers.history.len() == 1
+    });
+    assert!(mock.file(b"/a.txt").is_some(), "a copy leaves the source");
+
+    v.update(ui.cx, |v, _| v.mark_for_test(&["m.txt"]));
+    ui.keys("f6 enter");
+    until(&mut ui, "moved here", &|| {
+        std::fs::read(here.join("m.txt")).is_ok_and(|b| b == b"moves here")
+            && mock.file(b"/m.txt").is_none()
+    });
+
+    v.update(ui.cx, |v, _| v.mark_local_for_test(&["up.txt"]));
+    focus(&mut ui, false);
+    ui.keys("f6 enter");
+    until(&mut ui, "moved there", &|| {
+        mock.file(b"/up.txt").is_some_and(|b| b == b"moves there") && !here.join("up.txt").exists()
+    });
+
+    ui.listed(&v, "up.txt");
+    v.update(ui.cx, |v, _| v.cursor_for_test("up.txt"));
+    focus(&mut ui, true);
+    // The caret is before the extension.
+    ui.keys("f2");
+    ui.cx.simulate_input("-2");
+    ui.keys("enter");
+    until(&mut ui, "renamed", &|| {
+        mock.file(b"/up-2.txt").is_some() && mock.file(b"/up.txt").is_none()
+    });
+    ui.listed(&v, "up-2.txt");
+}
+
+#[test]
+fn the_session_editor_saves_ftp_and_the_open_tab_follows() {
+    in_profile(&format!("{HERE}editor_child"));
+}
+
+/// The editor's own Save, and an edit reaches the open tab: PROD at once, host and port from the next connection on. The tab offers no way to edit a
+/// server's file in place: the action does nothing there.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_session_editor_saves_ftp_and_the_open_tab_follows"]
+fn editor_child(cx: &mut TestAppContext) {
+    let mock = ftp_mock::Mock::spawn(ftp_mock::Opts {
+        user: "anonymous",
+        pass: "anonymous@",
+        ..Default::default()
+    });
+    mock.add_file(b"/a.txt", b"a");
+    let port = mock.addr.port().to_string();
+    let mut ui = ui(cx);
+    ui.ws.update_in(ui.cx, |ws, window, cx| {
+        ws.open_editor(None, vec![], window, cx)
+    });
+    let editor = |ui: &mut Ui| {
+        ui.ws
+            .read_with(ui.cx, |ws, _| ws.editor.clone().expect("the editor"))
+    };
+    let ed = editor(&mut ui);
+    ed.update(ui.cx, |ed, cx| {
+        ed.save_ftp_for_test("127.0.0.1", &port, false, cx)
+    });
+    ui.cx.run_until_parked();
+    let e = ui.ws.read_with(ui.cx, |ws, _| {
+        assert!(ws.editor.is_none(), "saved and closed");
+        let all = ws.store.as_ref().unwrap().entries();
+        all.iter().find(|e| e.kind == Kind::Ftp).cloned().unwrap()
+    });
+    assert_eq!((e.host.as_str(), e.port), ("127.0.0.1", port.parse().ok()));
+    assert!(e.ftp.anonymous && e.ftp.mode == FtpMode::Plain);
+    assert!(ui.sessions_file().contains("version = 4"));
+
+    let v = ui.open(&e);
+    ui.click("ftp-plain-yes");
+    ui.ready(&v);
+    ui.listed(&v, "a.txt");
+    v.update(ui.cx, |v, _| v.mark_for_test(&["a.txt"]));
+    let sent = mock.log().len();
+    ui.cx.dispatch_action(crate::EditInLocalEditor);
+    ui.cx.run_until_parked();
+    std::thread::sleep(Duration::from_millis(100));
+    assert_eq!(mock.log().len(), sent, "no file was fetched to edit it");
+
+    ui.ws.update_in(ui.cx, |ws, window, cx| {
+        ws.open_editor(Some(e.id.clone()), vec![], window, cx)
+    });
+    let ed = editor(&mut ui);
+    ed.update(ui.cx, |ed, cx| {
+        ed.save_ftp_for_test("localhost", "1", true, cx)
+    });
+    ui.cx.run_until_parked();
+    v.read_with(ui.cx, |v, cx| {
+        assert!(v.is_prod());
+        let c = v.connection().read(cx);
+        assert_eq!(c.conn, Conn::Ready);
+        assert_eq!(c.ftp().unwrap().target.host, "127.0.0.1");
+    });
+    v.update(ui.cx, |v, cx| {
+        v.connection().clone().update(cx, |c, cx| c.ftp_connect(cx))
+    });
+    ui.cx.run_until_parked();
+    v.read_with(ui.cx, |v, cx| {
+        let c = v.connection().read(cx);
+        assert_eq!(c.ftp_ask(), Some(&FtpAsk::Plain), "asked for the new place");
+        let t = &c.ftp().unwrap().target;
+        assert_eq!((t.host.as_str(), t.port), ("localhost", 1));
+    });
+}

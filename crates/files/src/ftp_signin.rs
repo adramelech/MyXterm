@@ -12,6 +12,10 @@
 //! - A typed password is held until the server accepted the login, then stored scoped to exactly this host; on any
 //!   failure it is wiped. A stored password the server refuses is marked rejected and **never retried**: the caller
 //!   gets [`SignInError::StoredRejected`] and asks the user.
+//! - A credential that asks before each use ("Confirm before use", or an import no server has accepted yet) is released
+//!   only when the caller says a person just agreed ([`FtpPassword::Stored::confirmed`]); the vault leaves that rule to
+//!   its callers, so it is checked here again, right before the release. What was confirmed once is never sent by
+//!   itself: [`SignedIn::credentials`] is `None` for "Confirm before use".
 //! - The keychain is read and written on the blocking pool, never on the caller's (UI) thread.
 
 use myxterm_ftp::{Config, Credentials, Error as FtpError, Password, Security, Session};
@@ -22,12 +26,40 @@ use std::sync::{Arc, Mutex};
 /// The credential store as FTP sign-in uses it. Implemented for a locked [`CredentialStore`]; the app adds its
 /// process-wide rejected marks.
 pub trait FtpVault: Send + Sync + 'static {
+    /// Whether a person is asked before each use of the credential. Reads the index only, never the keychain. `None`
+    /// for a credential that isn't there: the release says so.
+    fn asks_first(&self, id: &str) -> Result<Option<AskFirst>, myxterm_vault::Error>;
     fn release_to(&self, id: &str, to: &Destination<'_>) -> Result<Release, myxterm_vault::Error>;
     fn mark_rejected(&self, id: &str);
+    /// A server accepted it: an imported one is like any other from now on.
+    fn accepted(&self, id: &str);
     fn remember(&self, held: Held) -> Result<(String, String), myxterm_vault::Error>;
 }
 
+/// A credential that is sent only when a person agrees.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AskFirst {
+    pub label: String,
+    /// "Confirm before use": at every use. Else it is an import no server has accepted yet.
+    pub every_time: bool,
+}
+
+impl AskFirst {
+    /// What a credential's index row says.
+    pub fn of(row: &myxterm_vault::IndexEntry) -> Option<AskFirst> {
+        row.asks_first().then(|| AskFirst {
+            label: row.label.clone(),
+            every_time: row.require_presence,
+        })
+    }
+}
+
 impl<S: SecretStore + 'static> FtpVault for Mutex<CredentialStore<S>> {
+    fn asks_first(&self, id: &str) -> Result<Option<AskFirst>, myxterm_vault::Error> {
+        let s = self.lock().unwrap_or_else(|p| p.into_inner());
+        Ok(s.get(id).and_then(AskFirst::of))
+    }
+
     fn release_to(&self, id: &str, to: &Destination<'_>) -> Result<Release, myxterm_vault::Error> {
         self.lock()
             .unwrap_or_else(|p| p.into_inner())
@@ -38,6 +70,10 @@ impl<S: SecretStore + 'static> FtpVault for Mutex<CredentialStore<S>> {
         self.lock()
             .unwrap_or_else(|p| p.into_inner())
             .mark_rejected(id);
+    }
+
+    fn accepted(&self, id: &str) {
+        let _ = self.lock().unwrap_or_else(|p| p.into_inner()).accepted(id);
     }
 
     fn remember(&self, held: Held) -> Result<(String, String), myxterm_vault::Error> {
@@ -76,31 +112,56 @@ pub enum FtpPassword {
         password: myxterm_vault::Secret,
         remember: Option<Remember>,
     },
-    /// The saved session's credential.
-    Stored { credential: String },
+    /// The saved session's credential. `confirmed`: a person just agreed to this use of it.
+    Stored { credential: String, confirmed: bool },
+}
+
+/// "Remember" of a password the server just accepted, not written yet: the caller stores it once the connection is
+/// really there, so a credential is never stored without being reported.
+pub struct ToRemember(Option<Result<Held, String>>);
+
+impl ToRemember {
+    pub(crate) fn nothing() -> ToRemember {
+        ToRemember(None)
+    }
+
+    /// Writes it, on the blocking pool. `None`: the box wasn't ticked. Else the new credential (id, label) to assign to
+    /// the saved session, or why nothing was stored (shown in the pane; never retried).
+    pub async fn store<V: FtpVault + ?Sized>(
+        self,
+        vault: &Arc<V>,
+    ) -> Option<Result<(String, String), String>> {
+        Some(match self.0? {
+            Ok(held) => {
+                let v = vault.clone();
+                blocking(move || v.remember(held).map_err(|e| e.to_string())).await
+            }
+            Err(why) => Err(why),
+        })
+    }
 }
 
 /// A successful sign-in.
 pub struct SignedIn {
     pub session: Session,
     /// What it signed in with, for one more login after the connection broke. `None` on PROD: nothing signs in again
-    /// there without the user.
+    /// there without the user. Nor for a credential that asks before each use.
     pub credentials: Option<Credentials>,
+    /// The stored credential it was, for its rejected mark if the server refuses it later.
+    pub stored: Option<String>,
     /// The login name the server got (a stored credential's own name wins over the session's).
     pub user: String,
     /// The password went over plain FTP from a stored credential marked "may be sent unencrypted": the identity
     /// strip says so.
     pub unencrypted_credential: bool,
-    /// "Remember" outcome, when it was ticked: the new credential (id, label) to assign to the saved session, or
-    /// why nothing was stored (shown in the pane; never retried).
-    pub remembered: Option<Result<(String, String), String>>,
+    /// "Remember", when it was ticked: nothing is stored yet.
+    pub to_remember: ToRemember,
 }
 
 impl std::fmt::Debug for SignedIn {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("SignedIn")
             .field("unencrypted_credential", &self.unencrypted_credential)
-            .field("remembered", &self.remembered)
             .finish_non_exhaustive()
     }
 }
@@ -110,6 +171,8 @@ pub enum SignInError {
     /// The stored credential can't be used here (scope, rejected mark, unencrypted flag, PROD, keychain error).
     /// Nothing was sent; ask for the password.
     Vault(myxterm_vault::Error),
+    /// The stored credential asks before each use, and nobody was asked. Nothing was sent.
+    NotConfirmed,
     /// The server refused the stored password. It is marked rejected and won't be sent again until it is rotated.
     StoredRejected { credential: String, reason: String },
     /// Connecting or the login failed (a typed password: nothing was stored).
@@ -120,6 +183,9 @@ impl std::fmt::Display for SignInError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             SignInError::Vault(e) => write!(f, "the saved credential can't be used: {e}"),
+            SignInError::NotConfirmed => f.write_str(
+                "the saved credential asks before each use, and nobody agreed to this one",
+            ),
             SignInError::StoredRejected { reason, .. } => write!(
                 f,
                 "the server rejected the saved password ({reason}); it won't be sent again until you update it in Credentials"
@@ -131,7 +197,7 @@ impl std::fmt::Display for SignInError {
 
 impl std::error::Error for SignInError {}
 
-async fn blocking<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
+pub(crate) async fn blocking<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     match tokio::runtime::Handle::try_current() {
         Ok(rt) => match rt.spawn_blocking(f).await {
             Ok(v) => v,
@@ -151,22 +217,31 @@ pub async fn sign_in<V: FtpVault + ?Sized>(
 ) -> Result<SignedIn, SignInError> {
     let encrypted = config.security.is_encrypted();
     match password {
-        FtpPassword::Stored { credential } => {
+        FtpPassword::Stored {
+            credential,
+            confirmed,
+        } => {
             let (v, id, host) = (vault.clone(), credential.clone(), config.host.clone());
-            let rel = blocking(move || {
-                v.release_to(
-                    &id,
-                    &Destination {
-                        host: &host,
-                        encrypted,
-                        prod,
-                        exact_scope: false,
-                        confirmed: false,
-                    },
-                )
+            let (rel, asked) = blocking(move || {
+                let asks = v.asks_first(&id).map_err(SignInError::Vault)?;
+                if asks.is_some() && !confirmed {
+                    return Err(SignInError::NotConfirmed);
+                }
+                let rel = v
+                    .release_to(
+                        &id,
+                        &Destination {
+                            host: &host,
+                            encrypted,
+                            prod,
+                            exact_scope: false,
+                            confirmed,
+                        },
+                    )
+                    .map_err(SignInError::Vault)?;
+                Ok((rel, asks))
             })
-            .await
-            .map_err(SignInError::Vault)?;
+            .await?;
             let user = rel.username.clone().unwrap_or_else(|| user.to_string());
             let creds = Credentials::User {
                 user: user.clone(),
@@ -175,13 +250,21 @@ pub async fn sign_in<V: FtpVault + ?Sized>(
             };
             drop(rel);
             match Session::connect(config, &creds).await {
-                Ok(session) => Ok(SignedIn {
-                    session,
-                    credentials: (!prod).then_some(creds),
-                    user,
-                    unencrypted_credential: !encrypted,
-                    remembered: None,
-                }),
+                Ok(session) => {
+                    if asked.is_some() {
+                        let (v, id) = (vault.clone(), credential.clone());
+                        blocking(move || v.accepted(&id)).await;
+                    }
+                    let again = !prod && !asked.is_some_and(|a| a.every_time);
+                    Ok(SignedIn {
+                        session,
+                        credentials: again.then_some(creds),
+                        stored: Some(credential),
+                        user,
+                        unencrypted_credential: !encrypted,
+                        to_remember: ToRemember::nothing(),
+                    })
+                }
                 Err(FtpError::LoginFailed(reply)) => {
                     // Never retried, by this connection or any other using the credential.
                     let (v, id) = (vault.clone(), credential.clone());
@@ -241,19 +324,16 @@ pub async fn sign_in<V: FtpVault + ?Sized>(
             let session = Session::connect(config, &creds)
                 .await
                 .map_err(SignInError::Ftp)?;
-            let remembered = match held {
-                Some(h) => {
-                    let v = vault.clone();
-                    Some(blocking(move || v.remember(h).map_err(|e| e.to_string())).await)
-                }
-                None => refused.map(Err),
-            };
             Ok(SignedIn {
                 session,
                 credentials: (!prod).then_some(creds),
+                stored: None,
                 user: user.to_string(),
                 unencrypted_credential: false,
-                remembered,
+                to_remember: ToRemember(match held {
+                    Some(h) => Some(Ok(h)),
+                    None => refused.map(Err),
+                }),
             })
         }
     }
@@ -267,9 +347,10 @@ pub async fn sign_in_anonymous(config: &Config, prod: bool) -> Result<SignedIn, 
             .await
             .map_err(SignInError::Ftp)?,
         credentials: (!prod).then_some(creds),
+        stored: None,
         user: "anonymous".into(),
         unencrypted_credential: false,
-        remembered: None,
+        to_remember: ToRemember::nothing(),
     })
 }
 
