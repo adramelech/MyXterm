@@ -57,7 +57,7 @@ This is the same for the stream and for file by file, and for single files too.
 ## What you may notice on the server
 
 - During an upload there is a hidden folder `.tar.myxterm-….part` in the new folder. It is removed at the end. If the
-  connection is lost it can stay. The Files panel then shows a line above the transfers with **Delete…**, which asks
+  connection is lost, it goes when the same tab connects again. If one stays all the same, the Files panel shows a line above the transfers with **Delete…**, which asks
   first. Folder downloads leave such a folder out.
 - The server runs `tar`, and `sha256sum` or `shasum` when checksums are on (Settings > Files).
 - MyXterm still asks the server to put every uploaded file safely on the disk, now many in a short time. What that
