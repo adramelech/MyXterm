@@ -376,6 +376,15 @@ struct TermTab {
     narrow_warned: bool,
 }
 
+/// A tab's title with its number among the tabs on the same host: "sw-1", "sw-1 (2)".
+fn twin_title(title: String, n: usize) -> String {
+    if n > 1 {
+        format!("{title} ({n})") // l10n: not-ui a number
+    } else {
+        title
+    }
+}
+
 /// Panes per row for `n` panes in `layout`.
 fn layout_cols(layout: Layout, n: usize) -> usize {
     match layout {
@@ -2921,6 +2930,7 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Pane {
+        view.update(cx, |v, cx| v.set_saved(session.is_some(), cx));
         let sub = self.hub_subscribe(
             &view,
             cx,
@@ -2960,6 +2970,19 @@ impl Workspace {
                 TerminalEvent::AutoUp(token) => ws.auto_up(view, *token, cx),
                 TerminalEvent::AutoChanged => ws.auto_changed(view, cx),
                 TerminalEvent::DuplicateRequested => ws.duplicate_pane(view, window, cx),
+                TerminalEvent::EditSession => {
+                    let id = (ws.tabs.iter())
+                        .filter_map(|t| match t {
+                            Tab::Terminal(t) => Some(&t.panes),
+                            _ => None,
+                        })
+                        .flatten()
+                        .find(|p| p.view == *view)
+                        .and_then(|p| p.session.clone());
+                    if let Some(id) = id {
+                        ws.open_editor(Some(id), Vec::new(), window, cx);
+                    }
+                }
                 TerminalEvent::ContextMenu { at, keyboard } => {
                     ws.follow_pane_focus(view, window, cx);
                     ws.open_pane_menu(view.entity_id(), *at, *keyboard, window, cx);
@@ -5831,6 +5854,38 @@ impl Workspace {
             .unwrap_or_else(|| v.identity().default_title())
     }
 
+    /// Which of the open tabs on the same host this one is (1: the oldest, or the only one), so that two tabs of one
+    /// session don't look the same (usability review 2026-12-25, finding 10). A renamed tab isn't counted: its name
+    /// already tells it apart. Local shells have their folder as title and get no number.
+    fn twin_number(&self, t: &TermTab, cx: &App) -> usize {
+        let place = |t: &TermTab| {
+            (t.panes.len() == 1)
+                .then(|| t.panes[0].session.clone())
+                .flatten()
+        };
+        let host = |t: &TermTab| match t.panes[0].view.read(cx).identity() {
+            Identity::Ssh(target) => Some(target.label()),
+            _ => None,
+        };
+        let mine = (place(t), host(t));
+        let local = matches!(t.panes[0].view.read(cx).identity(), Identity::Local { .. });
+        if t.panes.len() != 1 || local || mine == (None, None) {
+            return 1;
+        }
+        let older = |o: &TermTab| {
+            o.uid < t.uid
+                && o.panes.len() == 1
+                && !self.tab_names.contains_key(&o.uid)
+                && match &mine.0 {
+                    Some(id) => o.panes[0].session.as_ref() == Some(id),
+                    None => o.panes[0].session.is_none() && host(o) == mine.1,
+                }
+        };
+        1 + (self.tabs.iter())
+            .filter(|o| matches!(o, Tab::Terminal(o) if older(o)))
+            .count()
+    }
+
     /// The tab's title: a split shows its first pane's, so the title doesn't follow focus around the tab.
     fn tab_title(&self, tab: &Tab, cx: &App) -> String {
         match tab {
@@ -5846,7 +5901,9 @@ impl Workspace {
                         places.push(place);
                     }
                 }
-                crate::open_split::title(&self.pane_title(&t.panes[0], cx), places.len())
+                let title =
+                    crate::open_split::title(&self.pane_title(&t.panes[0], cx), places.len());
+                twin_title(title, self.twin_number(t, cx))
             }
             Tab::Cold(t) => self.cold_title(t),
             // Two RDP tabs on one host at different ports: each title names its port.
@@ -18979,6 +19036,55 @@ mod pane_menu_ui_tests {
 
     fn has_history(view: &Entity<TerminalView>, cx: &mut VisualTestContext) -> bool {
         view.read_with(cx, |t, _| t.scrollbar_probe().1.is_some())
+    }
+
+    /// Two tabs of one session are told apart by a number; a renamed one keeps its own name and takes no number, and
+    /// closing the first gives the other its plain name back.
+    #[test]
+    fn tabs_of_one_session_get_numbers() {
+        in_profile("workspace::pane_menu_ui_tests::twin_tabs_child");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by tabs_of_one_session_get_numbers"]
+    fn twin_tabs_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 2);
+        let ids = ws.read_with(cx, |ws, _| {
+            let s = ws.store.as_ref().expect("store");
+            s.entries().iter().map(|e| e.id.clone()).collect::<Vec<_>>()
+        });
+        let base = ws.read_with(cx, |ws, _| ws.tabs.len());
+        ws.update_in(cx, |ws, window, cx| {
+            for id in [&ids[0], &ids[0], &ids[1], &ids[0]] {
+                let v = parked(b"", cx);
+                let p = ws.wire_pane(v, Some(id.clone()), window, cx);
+                let tab = TermTab::new(next_tab_uid(cx), vec![p], 0, Layout::Columns);
+                ws.push_tab(MAIN_STRIP, Tab::Terminal(tab));
+            }
+        });
+        let titles = |ws: &Entity<Workspace>, cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, cx| {
+                (ws.tabs[base..].iter())
+                    .map(|t| ws.tab_title(t, cx))
+                    .collect::<Vec<_>>()
+            })
+        };
+        let t = titles(&ws, cx);
+        let (a, b) = (t[0].clone(), t[2].clone());
+        assert_ne!(a, b);
+        assert_eq!(
+            t,
+            [a.clone(), format!("{a} (2)"), b.clone(), format!("{a} (3)")]
+        );
+        ws.update(cx, |ws, _| {
+            let key = ws.tabs[base + 1].key();
+            ws.tab_names.insert(key, "mine".into());
+        });
+        assert_eq!(titles(&ws, cx)[3], format!("{a} (2)"));
+        ws.update(cx, |ws, _| {
+            ws.remove_tab(base);
+        });
+        assert_eq!(titles(&ws, cx)[2], a, "the only one left without a name");
     }
 
     /// The Files list's menu (usability review 2026-12-25): it owns the keyboard while open, greyed rows are skipped and

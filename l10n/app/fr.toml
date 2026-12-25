@@ -12815,6 +12815,12 @@ tgt_many = "Ouvrir {n} sessions avec saisie partagée ?"
 tgt_other = "Ouvrir {n} sessions avec saisie partagée ?"
 draft = "machine"
 
+[msg.a313df800701b79b]
+ctx = "failure card"
+src = "Edit session…"
+tgt = "Modifier la session…"
+draft = "machine"
+
 [msg.a32d19f474527b4a]
 src = "Both"
 tgt = "Les deux"

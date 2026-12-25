@@ -12547,6 +12547,12 @@ src_one = "Open {n} session with shared input?"
 src_other = "Open {n} sessions with shared input?"
 files = ["apps/desktop/src/open_split.rs"]
 
+[msg.a313df800701b79b]
+kind = "button"
+ctx = "failure card"
+src = "Edit session…"
+files = ["apps/desktop/src/auth_card.rs"]
+
 [msg.a32d19f474527b4a]
 kind = "plain"
 src = "Both"

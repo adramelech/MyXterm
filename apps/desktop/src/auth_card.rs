@@ -181,6 +181,8 @@ pub enum AuthEvent {
         credential: String,
         label: String,
     },
+    /// "Edit session…" on the card of a connection that failed.
+    EditSession,
     /// A note for the pane's note bar (terminal_view.rs).
     Note(Note),
     /// "Replace key and connect" replaced the changed host key: connect again now (that press was the user's, on PROD
@@ -300,6 +302,8 @@ impl RememberChoices {
 }
 
 pub struct AuthPane {
+    /// The pane is a saved session: the failure card offers to edit it.
+    pub saved: bool,
     prod: bool,
     /// System OpenSSH (askpass): the terminal stays usable (ssh asks its other questions there); input is held only
     /// while a card is up.
@@ -376,6 +380,7 @@ impl AuthPane {
             }
         });
         AuthPane {
+            saved: false,
             prod,
             pty,
             step: None,
@@ -1591,7 +1596,7 @@ impl AuthPane {
         )
     }
 
-    fn other_failure_view(&self) -> Option<gpui::Div> {
+    fn other_failure_view(&self, cx: &mut Context<Self>) -> Option<gpui::Div> {
         let Some(Failure::Other { message, kind, .. }) = &self.failure else {
             return None;
         };
@@ -1614,6 +1619,22 @@ impl AuthPane {
                         .text_color(c(color::TEXT_SECONDARY))
                         .child(message.clone()),
                 )
+                // A wrong address, port or user name is a likely cause (usability review 2026-12-25, finding 8).
+                .when(self.saved, |d| {
+                    d.child(
+                        div().flex().justify_end().child(
+                            Workspace::button_kind(
+                                "failure-edit",
+                                "",
+                                tr!(button, ctx = "failure card", "Edit session…"),
+                                crate::workspace::ButtonKind::Secondary,
+                            )
+                            .h(px(26.0))
+                            .debug_selector(|| "failure-edit".into())
+                            .on_click(cx.listener(|_, _, _, cx| cx.emit(AuthEvent::EditSession))),
+                        ),
+                    )
+                })
                 .child(hint(tr!("Enter: close this tab").into())),
         )
     }
@@ -1841,7 +1862,7 @@ impl Render for AuthPane {
         });
         let card = match parts {
             Some(p) => Some(self.pinned_card(p, prod, stopped)),
-            None => self.other_failure_view().map(|card| {
+            None => self.other_failure_view(cx).map(|card| {
                 let page = div()
                     .id("auth-card-scroll")
                     .size_full()

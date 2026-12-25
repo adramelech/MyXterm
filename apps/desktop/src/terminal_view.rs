@@ -401,6 +401,8 @@ pub enum TerminalEvent {
     AutoChanged,
     /// "Duplicate as new tab" on the reconnect bar.
     DuplicateRequested,
+    /// "Edit session…" on the failure card.
+    EditSession,
     /// Issue #391: the pane's context menu, at this window position: a right click the setting gives no paste and no
     /// program took, Ctrl+right-click (Cmd on macOS) always, or the Menu key (`keyboard`: the first row is ready).
     ContextMenu {
@@ -526,6 +528,8 @@ pub struct TerminalView {
     /// A changed host key was replaced from this pane's card at this time (HH:MM), and whether the connection made
     /// after it is up: the strip says so for that connection (HOST_KEY_REPLACE_R1 S1).
     key_replaced: Option<(String, bool)>,
+    /// The pane is a saved session (its failure card offers "Edit session…").
+    saved: bool,
     /// System OpenSSH ended by refusing a changed host key: the bar says where that is handled (openssh_changed.rs).
     openssh_changed: bool,
     /// The OSC 8 link under the pointer (TERM-008): underlined; its real target is shown in the link status line.
@@ -1236,6 +1240,7 @@ impl TerminalView {
             pending_paste: None,
             break_note: None,
             key_replaced: None,
+            saved: false,
             openssh_changed: false,
             hover_link: None,
             link_card: None,
@@ -1342,6 +1347,7 @@ impl TerminalView {
     ) {
         let focus = self.focus.clone();
         let auth = cx.new(|cx| AuthPane::new(requests, prod, pty, focus, cx));
+        auth.update(cx, |a, _| a.saved = self.saved);
         // Type-ahead belongs to one connection attempt.
         self.drop_type_ahead(cx);
         self._auth_events = Some(cx.subscribe(&auth, |this, _, ev: &AuthEvent, cx| match ev {
@@ -1373,9 +1379,17 @@ impl TerminalView {
                 push_note(&mut this.notes, n.clone());
                 cx.notify();
             }
+            AuthEvent::EditSession => cx.emit(TerminalEvent::EditSession),
             AuthEvent::KeyReplaced => this.connect_after_replace(cx),
         }));
         self.auth = Some(auth);
+    }
+
+    pub fn set_saved(&mut self, saved: bool, cx: &mut Context<Self>) {
+        self.saved = saved;
+        if let Some(a) = &self.auth {
+            a.update(cx, |a, _| a.saved = saved);
+        }
     }
 
     /// The user replaced this host's changed key on the card with "Replace key and connect": connects again at once.
@@ -9982,6 +9996,39 @@ mod type_ahead_tests {
             settle(cx);
             assert_eq!(wire.text(), "ls");
         }
+    }
+
+    /// The card of a failed connection offers "Edit session…" for a saved session only.
+    #[gpui::test]
+    fn a_failure_card_offers_to_edit_a_saved_session(cx: &mut TestAppContext) {
+        let (term, _wire, tx, cx) = pane(cx);
+        let asked = std::rc::Rc::new(std::cell::Cell::new(0));
+        let seen = asked.clone();
+        let _sub = cx.update(|_, cx| {
+            cx.subscribe(&term, move |_, ev: &TerminalEvent, _| {
+                if matches!(ev, TerminalEvent::EditSession) {
+                    seen.set(seen.get() + 1);
+                }
+            })
+        });
+        tx.try_send(Request::Failed(Failure::Other {
+            message: "connection refused".into(),
+            kind: myxterm_ssh::ErrorKind::Network,
+            unreachable: true,
+            agent_waiting: false,
+        }))
+        .expect("queue");
+        settle(cx);
+        assert!(cx.debug_bounds("auth-card").is_some());
+        assert!(cx.debug_bounds("failure-edit").is_none(), "a typed host");
+        term.update(cx, |t, cx| {
+            t.set_saved(true, cx);
+            cx.notify();
+        });
+        settle(cx);
+        let b = cx.debug_bounds("failure-edit").expect("the button");
+        cx.simulate_click(b.center(), Modifiers::none());
+        assert_eq!(asked.get(), 1);
     }
 
     /// A failed attempt (connection refused, host key refused) drops what was typed; nothing is sent later.
