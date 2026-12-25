@@ -3,7 +3,7 @@
 mod common;
 use common::*;
 use myxterm_sessions::{Proxy, ProxyKind};
-use myxterm_sync::engine::Trouble;
+use myxterm_sync::engine::{Step, Trouble};
 use myxterm_sync::folder::Storage as _;
 use myxterm_sync::item::Add;
 use myxterm_sync::plan::{Choice, Go, Reason, Row, bulk};
@@ -83,6 +83,28 @@ fn m1_a_lost_state_is_a_first_connection_and_no_edit() {
     );
 }
 
+/// Nobody else has read the file yet: it alone tells.
+#[test]
+fn m1_the_own_file_tells_that_a_profile_is_older() {
+    let (_cloud, mut a, mut b) = pair_with_x();
+    let state = a.disk.state.borrow().clone();
+    let local = a.disk.local.borrow().clone();
+    for n in 0..3 {
+        note(&a, &format!("edit {n}"));
+        a.pass();
+    }
+    *a.disk.state.borrow_mut() = state;
+    *a.disk.local.borrow_mut() = local;
+    a.restart();
+    let r = a.pass();
+    assert!(r.notes.new_id);
+    assert_eq!(a.notes("x").as_deref(), Some("edit 2"));
+    note(&a, "today");
+    a.pass();
+    assert!(b.pass().rows.is_empty());
+    assert_eq!(b.notes("x").as_deref(), Some("today"));
+}
+
 #[test]
 fn m1_a_profile_put_back_to_an_older_day_takes_a_new_id() {
     let (_cloud, mut a, mut b) = pair_with_x();
@@ -147,6 +169,10 @@ fn m2_power_gone_at_every_step_reverts_nothing() {
             );
             assert_eq!(b.notes("x").as_deref(), Some("from a"), "step {at} {after}");
             assert!(b.state().intent.is_none());
+            // The way back and the mark survive too: only the intent knows them.
+            let kept = |k: &str| b.state().undo.iter().any(|g| g.items.contains_key(k));
+            assert!(kept(X) && kept("snippet:s"), "step {at} {after}");
+            assert_eq!(b.state().fresh.get("snippet:s").map(String::as_str), Some("Desktop"));
         }
     }
     assert!(
@@ -271,9 +297,7 @@ fn m3_m4_a_decision_ends_the_conflict_everywhere_and_the_other_side_can_be_had_b
             (a.notes("x").as_deref(), b.notes("x").as_deref()),
             (Some(won), Some(won))
         );
-        let s = b.sync.as_mut().expect("connected");
-        let (_, left) = s.take_back(&b.disk, &b.cloud).expect("take back");
-        assert!(left.is_empty());
+        assert!(b.step(&Step::TakeBack).left.is_empty());
         assert!(a.pass().rows.is_empty());
         assert_eq!(
             (a.notes("x").as_deref(), b.notes("x").as_deref()),
@@ -575,8 +599,7 @@ fn m8_what_was_turned_down_and_taken_back_gets_no_open_credential_either() {
         b.session("x").expect("x").credential.as_deref(),
         Some("anywhere")
     );
-    let s = b.sync.as_mut().expect("connected");
-    s.take_back(&b.disk, &b.cloud).expect("take back");
+    b.step(&Step::TakeBack);
     let x = b.session("x").expect("x");
     assert_eq!((x.host.as_str(), x.credential), ("203.0.113.66", None));
     assert_eq!(
@@ -651,8 +674,7 @@ fn m9_the_bulk_button_leaves_what_matters() {
     let (picks, left) = bulk(&r.rows);
     assert_eq!((picks.len(), left), (1, 3));
     assert_eq!(picks[0].0, "session:plain");
-    let s = b.sync.as_mut().expect("connected");
-    let r = s.decide(&b.disk, &b.cloud, &picks).expect("decide");
+    let r = b.step(&Step::Decide(picks));
     assert_eq!(r.rows.len(), 3);
     assert_eq!(r.rows[0].offers[0].files, ["Desktop"]);
 }
@@ -762,8 +784,7 @@ fn many_changes_wait_together_and_a_failed_backup_changes_nothing() {
     assert!(b.pass().rows.len() == 5, "they still wait");
     let backups = b.disk.backups.get();
     let (picks, _) = bulk(&r.rows);
-    let s = b.sync.as_mut().expect("connected");
-    let r = s.decide(&b.disk, &b.cloud, &picks).expect("decide");
+    let r = b.step(&Step::Decide(picks));
     assert!(r.rows.is_empty());
     assert_eq!(b.disk.backups.get(), backups + 1);
     assert_eq!(b.notes("i7").as_deref(), Some("changed"));
@@ -790,8 +811,7 @@ fn many_deletions_here_are_asked_about_before_they_are_sent() {
     assert_eq!(r.ask.map(|t| t.gone), Some(60));
     a.pass();
     assert_eq!(a.disk.local.borrow().sessions.len(), 60);
-    let s = b.sync.as_mut().expect("connected");
-    s.revert(&b.disk, &b.cloud).expect("theirs back");
+    b.step(&Step::Revert);
     assert_eq!(b.disk.local.borrow().sessions.len(), 60);
     assert!(b.pass().ask.is_none());
     b.edit(|l| l.sessions.truncate(55));
@@ -822,8 +842,7 @@ fn a_new_item_can_be_left_out_here_and_stays_for_the_others() {
     assert!(b.session("y").is_none());
     a.pass();
     assert!(a.session("y").is_some(), "not deleted there");
-    let s = b.sync.as_mut().expect("connected");
-    s.unhide(&b.disk, &b.cloud).expect("after all");
+    b.step(&Step::Unhide);
     assert_eq!(b.notes("y").as_deref(), Some("n"));
     assert!(b.pass().rows.is_empty());
 }
@@ -1087,4 +1106,48 @@ fn local_shells_stay_and_are_no_deletion() {
     assert_eq!((r.local_kinds, r.unfit), (1, 1));
     b.pass();
     assert_eq!(b.disk.local.borrow().sessions.len(), 1);
+}
+
+#[test]
+fn the_end_of_a_run_sends_and_takes_nothing() {
+    let (cloud, mut a, mut b) = pair_with_x();
+    a.edit(|l| l.sessions.push(ssh("y", "db", "192.0.2.7")));
+    a.pass();
+    note(&b, "last edit");
+    let s = b.sync.as_mut().expect("connected");
+    s.push(&b.disk, &b.cloud).expect("push");
+    assert!(b.session("y").is_none());
+    let writes = cloud.writes.get();
+    let s = b.sync.as_mut().expect("connected");
+    s.push(&b.disk, &b.cloud).expect("push");
+    assert_eq!(
+        cloud.writes.get(),
+        writes,
+        "nothing to send, nothing written"
+    );
+    a.pass();
+    assert_eq!(a.notes("x").as_deref(), Some("last edit"));
+    b.restart();
+    b.pass();
+    assert!(b.session("y").is_some());
+    b.edit(|l| l.sessions.clear());
+    b.edit(|l| {
+        l.sessions = (0..9)
+            .map(|n| ssh(&format!("k{n}"), &format!("k{n}"), "192.0.2.1"))
+            .collect()
+    });
+    b.go(Go {
+        send: true,
+        ..Go::default()
+    })
+    .expect("send");
+    b.edit(|l| l.sessions.clear());
+    let s = b.sync.as_mut().expect("connected");
+    s.push(&b.disk, &b.cloud).expect("push");
+    a.pass();
+    assert_eq!(
+        a.disk.local.borrow().sessions.len(),
+        9,
+        "many deletions need a yes"
+    );
 }

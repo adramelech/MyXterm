@@ -85,10 +85,44 @@ pub struct Report {
     pub unfit: usize,
     /// Changed here and not in the own file yet.
     pub unsent: bool,
+    /// Names that "Take back" left as they are, because they were edited since.
+    pub left: Vec<String>,
     /// When the changes were taken that "Take back" would undo, and how many.
     pub back: Option<(u64, usize)>,
     /// Local ids of what came in and wasn't looked at, and from whom (M10).
     pub fresh: Vec<(crate::item::What, String, String)>,
+}
+
+/// What a person asks for on the Sync page.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Step {
+    /// Decisions about rows.
+    Decide(Vec<(String, Choice)>),
+    /// Add what was left out here.
+    Unhide,
+    /// Bring back what was last sent and taken, instead of sending what is here now.
+    Revert,
+    /// Take the last changes from other computers back.
+    TakeBack,
+}
+
+/// Changes that the caller writes into the stores before it calls [`Sync::finish`]. Empty ones need no writing.
+#[derive(Default)]
+pub struct Pending {
+    pub changes: Changes,
+    pub took: Tally,
+    big: bool,
+    notes: Notes,
+    missing: usize,
+    left: Vec<String>,
+    /// A person has seen how many there are: they don't count as unseen (S2).
+    confirmed: bool,
+}
+
+pub enum Begun {
+    /// Nothing happened: a person has to answer first.
+    Ask(Box<Report>),
+    Apply(Box<Pending>),
 }
 
 /// The open connection: the state as it is on the disk, and the key.
@@ -264,31 +298,75 @@ impl Sync {
         Ok(local)
     }
 
-    /// Writes the stores between the two saves of the state, and returns what is here then.
-    fn commit(
+    /// The state goes to the disk with its intent before a store is written; a failed backup leaves everything as it was.
+    fn begin(
         &mut self,
         home: &dyn Home,
-        local: Local,
-        changes: &Changes,
+        st: State,
+        changes: Changes,
         always_backup: bool,
-    ) -> Result<Local, Trouble> {
-        if changes.is_empty() {
-            home.save(&self.state).map_err(Trouble::Here)?;
-            return Ok(local);
-        }
+    ) -> Result<Pending, Trouble> {
+        let before = std::mem::replace(&mut self.state, st);
         let day = home.now() / 86_400;
-        if always_backup || self.state.backup_day != day {
-            home.backup().map_err(Trouble::Backup)?;
+        if !changes.is_empty() && (always_backup || self.state.backup_day != day) {
+            if let Err(e) = home.backup() {
+                self.state = before;
+                return Err(Trouble::Backup(e));
+            }
             self.state.backup_day = day;
         }
-        home.save(&self.state).map_err(Trouble::Here)?;
-        let applied = home.apply(changes);
+        if changes.is_empty() || self.state.intent.is_some() {
+            home.save(&self.state).map_err(Trouble::Here)?;
+        }
+        Ok(Pending {
+            changes,
+            ..Pending::default()
+        })
+    }
+
+    /// After the stores were written, or not (`applied`): commits what has arrived and sends what changed here.
+    pub fn finish(
+        &mut self,
+        home: &dyn Home,
+        store: &dyn Storage,
+        p: Pending,
+        applied: Result<(), String>,
+    ) -> Result<Report, Trouble> {
         let local = home.local().map_err(Trouble::Here)?;
-        let idx = local.index(&self.state.links);
-        self.state.settle(&idx);
-        home.save(&self.state).map_err(Trouble::Here)?;
+        if !p.changes.is_empty() {
+            self.state.settle(&local.index(&self.state.links));
+            home.save(&self.state).map_err(Trouble::Here)?;
+        }
         applied.map_err(Trouble::Here)?;
-        Ok(local)
+        if !p.confirmed {
+            self.taken.new += p.took.new;
+            self.taken.changed += p.took.changed;
+            self.taken.gone += p.took.gone;
+        }
+        self.send(home, store)?;
+        Ok(Report {
+            took: p.took,
+            big: p.big,
+            notes: p.notes,
+            missing: p.missing,
+            left: p.left,
+            ..self.report(home, &local)
+        })
+    }
+
+    /// [`Sync::finish`] with the writing in between, for callers that may block.
+    fn through(
+        &mut self,
+        home: &dyn Home,
+        store: &dyn Storage,
+        p: Pending,
+    ) -> Result<Report, Trouble> {
+        let applied = if p.changes.is_empty() {
+            Ok(())
+        } else {
+            home.apply(&p.changes)
+        };
+        self.finish(home, store, p, applied)
     }
 
     /// Writes the own file, if a record changed. Its number is saved first, so a crash skips one and never uses one
@@ -353,15 +431,15 @@ impl Sync {
         Ok(self.report(home, &local))
     }
 
-    /// Takes in what is new, applies what may be applied, and sends what changed here. `rewrite`: the folder was emptied and
-    /// the person wants this computer's data in it again.
-    pub fn pass(
+    /// Takes in what is new and works out what may be applied. `rewrite`: the folder was emptied and the person wants this
+    /// computer's data in it again. Nothing has happened when it returns [`Begun::Ask`].
+    pub fn begin_pass(
         &mut self,
         home: &dyn Home,
         store: &dyn Storage,
         go: Go,
         rewrite: bool,
-    ) -> Result<Report, Trouble> {
+    ) -> Result<Begun, Trouble> {
         let local = self.settle(home)?;
         let objects = store.list().map_err(|e| folder_trouble(&e))?;
         if objects.is_empty() && self.state.wrote && !rewrite {
@@ -375,94 +453,94 @@ impl Sync {
             with_ctx(home, &local, |c| st.plan(files, c, go, taken)).map_err(Trouble::Here)?;
         let ready = match planned {
             Planned::Ask(t) => {
-                return Ok(Report {
+                return Ok(Begun::Ask(Box::new(Report {
                     ask: Some(t),
                     missing,
                     ..self.report(home, &local)
-                });
+                })));
             }
             Planned::Ready(r) => r,
         };
-        let before = std::mem::replace(&mut self.state, st);
-        let local = match self.commit(home, local, &ready.changes, go.take) {
-            Err(e @ Trouble::Backup(_)) => {
-                self.state = before;
-                return Err(e);
-            }
-            r => r?,
-        };
-        self.taken.new += ready.took.new;
-        self.taken.changed += ready.took.changed;
-        self.taken.gone += ready.took.gone;
-        self.send(home, store)?;
-        Ok(Report {
+        let p = self.begin(home, st, ready.changes, go.take)?;
+        Ok(Begun::Apply(Box::new(Pending {
             took: ready.took,
             big: ready.big,
             notes: ready.notes,
             missing,
-            ..self.report(home, &local)
-        })
+            confirmed: go.take,
+            ..p
+        })))
     }
 
-    /// Carries out decisions about rows, and sends them.
-    pub fn decide(
+    pub fn pass(
         &mut self,
         home: &dyn Home,
         store: &dyn Storage,
-        picks: &[(String, Choice)],
+        go: Go,
+        rewrite: bool,
     ) -> Result<Report, Trouble> {
-        self.step(home, store, true, |st, c| st.decide(picks, c))
+        match self.begin_pass(home, store, go, rewrite)? {
+            Begun::Ask(r) => Ok(*r),
+            Begun::Apply(p) => self.through(home, store, *p),
+        }
     }
 
-    /// Adds what was left out here.
-    pub fn unhide(&mut self, home: &dyn Home, store: &dyn Storage) -> Result<Report, Trouble> {
-        self.step(home, store, false, |st, c| Ok(st.unhide(c)))
+    /// Works out what a person's step changes here.
+    pub fn begin_step(&mut self, home: &dyn Home, step: &Step) -> Result<Pending, Trouble> {
+        let local = self.settle(home)?;
+        let mut st = self.state.clone();
+        let mut left = Vec::new();
+        let changes = with_ctx(home, &local, |c| match step {
+            Step::Decide(picks) => st.decide(picks, c),
+            Step::Unhide => Ok(st.unhide(c)),
+            Step::Revert => Ok(st.revert(c)),
+            Step::TakeBack => {
+                let (changes, l) = st.take_back(c);
+                left = l;
+                Ok(changes)
+            }
+        })
+        .map_err(Trouble::Here)?;
+        let p = self.begin(home, st, changes, *step != Step::Unhide)?;
+        Ok(Pending { left, ..p })
     }
 
-    /// Brings back what was last sent and taken, instead of sending what is here now.
-    pub fn revert(&mut self, home: &dyn Home, store: &dyn Storage) -> Result<Report, Trouble> {
-        self.step(home, store, true, |st, c| Ok(st.revert(c)))
-    }
-
-    /// Takes the last changes from other computers back, and sends that. Returns the names that stayed as they are.
-    pub fn take_back(
+    pub fn step(
         &mut self,
         home: &dyn Home,
         store: &dyn Storage,
-    ) -> Result<(Report, Vec<String>), Trouble> {
-        let mut left = Vec::new();
-        self.step(home, store, true, |st, c| {
-            let (changes, l) = st.take_back(c);
-            left = l;
-            Ok(changes)
-        })?;
+        step: &Step,
+    ) -> Result<Report, Trouble> {
+        let p = self.begin_step(home, step)?;
+        let r = self.through(home, store, p)?;
+        if *step != Step::TakeBack {
+            return Ok(r);
+        }
+        // What was taken back is an edit like any other: it goes to the others now.
         let go = Go {
             send: true,
             ..Go::default()
         };
-        Ok((self.pass(home, store, go, false)?, left))
+        Ok(Report {
+            left: r.left,
+            ..self.pass(home, store, go, false)?
+        })
     }
 
-    fn step(
-        &mut self,
-        home: &dyn Home,
-        store: &dyn Storage,
-        backup: bool,
-        f: impl FnOnce(&mut State, &Ctx<'_>) -> Result<Changes, String>,
-    ) -> Result<Report, Trouble> {
+    /// Sends what changed here and takes nothing: for the end of a run. Many deletions aren't sent without a yes.
+    pub fn push(&mut self, home: &dyn Home, store: &dyn Storage) -> Result<(), Trouble> {
         let local = self.settle(home)?;
         let mut st = self.state.clone();
-        let changes = with_ctx(home, &local, |c| f(&mut st, c)).map_err(Trouble::Here)?;
-        let before = std::mem::replace(&mut self.state, st);
-        let local = match self.commit(home, local, &changes, backup) {
-            Err(e @ Trouble::Backup(_)) => {
-                self.state = before;
-                return Err(e);
-            }
-            r => r?,
-        };
-        self.send(home, store)?;
-        Ok(self.report(home, &local))
+        let planned = with_ctx(home, &local, |c| {
+            st.plan(Vec::new(), c, Go::default(), Tally::default())
+        });
+        if let Planned::Ready(_) = planned.map_err(Trouble::Here)? {
+            // Whatever could be taken now is found again by the next pass.
+            st.intent = None;
+            self.state = st;
+            self.send(home, store)?;
+        }
+        Ok(())
     }
 
     /// The person looked at these items (opened the editor, connected, used the snippet): their mark goes (M10).
@@ -727,15 +805,9 @@ impl Joining {
         })
     }
 
-    /// Connects: the key into the keychain, a backup, one write here, one file there. `picks`: what the person decided in
-    /// the preview.
-    pub fn finish(
-        mut self,
-        home: &dyn Home,
-        store: &dyn Storage,
-        link: bool,
-        picks: &[(String, Choice)],
-    ) -> Result<(Sync, Report), Trouble> {
+    /// Connects: the key goes into the keychain and a backup is made. The caller writes the changes and calls
+    /// [`Sync::finish`], which writes the first file; then the decisions of the preview, as a [`Step::Decide`].
+    pub fn begin(mut self, home: &dyn Home, link: bool) -> Result<(Sync, Pending), Trouble> {
         let slot = self.keys.slot().map_err(Trouble::Key)?;
         self.state.slot = hex(&slot);
         let secret = Secrets {
@@ -758,19 +830,42 @@ impl Joining {
         st.first = false;
         home.keep_secret(&st.secret, &secret)
             .map_err(Trouble::Key)?;
+        let id = st.secret.clone();
         let mut sync = Sync {
-            state: st,
+            state: st.clone(),
             keys: self.keys,
             taken: Tally::default(),
         };
-        sync.commit(home, local, &ready.changes, true)?;
-        let report = sync.decide(home, store, picks)?;
-        let report = Report {
+        let p = sync.begin(home, st, ready.changes, true).inspect_err(|_| {
+            let _ = home.forget_secret(&id);
+        })?;
+        let p = Pending {
             took: ready.took,
             notes: ready.notes,
             missing: self.missing,
-            ..report
+            confirmed: true,
+            ..p
         };
-        Ok((sync, report))
+        Ok((sync, p))
+    }
+
+    pub fn finish(
+        self,
+        home: &dyn Home,
+        store: &dyn Storage,
+        link: bool,
+        picks: &[(String, Choice)],
+    ) -> Result<(Sync, Report), Trouble> {
+        let (mut sync, p) = self.begin(home, link)?;
+        let mut r = sync.through(home, store, p)?;
+        if !picks.is_empty() {
+            let d = sync.step(home, store, &Step::Decide(picks.to_vec()))?;
+            r = Report {
+                took: r.took,
+                notes: r.notes,
+                ..d
+            };
+        }
+        Ok((sync, r))
     }
 }

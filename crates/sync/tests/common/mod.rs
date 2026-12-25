@@ -4,7 +4,7 @@
 use myxterm_sessions::env_labels::{EnvColour, EnvLabel, EnvLabels};
 use myxterm_sessions::{Entry, Kind};
 use myxterm_snippets::Snippet;
-use myxterm_sync::engine::{Home, Joining, Report, Sync, Trouble};
+use myxterm_sync::engine::{Home, Joining, Report, Step, Sync, Trouble};
 use myxterm_sync::folder::{Object, Storage};
 use myxterm_sync::item::Local;
 use myxterm_sync::plan::{Changes, Choice, Go, Row};
@@ -291,10 +291,15 @@ impl Pc {
         self.try_pass().expect("pass")
     }
 
+    pub fn step(&mut self, step: &Step) -> Report {
+        let s = self.sync.as_mut().expect("connected");
+        s.step(&self.disk, &self.cloud, step).expect("step")
+    }
+
     pub fn decide(&mut self, key: &str, c: Choice) -> Report {
         let s = self.sync.as_mut().expect("connected");
-        s.decide(&self.disk, &self.cloud, &[(key.to_owned(), c)])
-            .expect("decide")
+        let step = Step::Decide(vec![(key.to_owned(), c)]);
+        s.step(&self.disk, &self.cloud, &step).expect("decide")
     }
 
     /// Takes the first offer of a row.

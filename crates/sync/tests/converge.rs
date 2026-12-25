@@ -2,6 +2,7 @@
 
 mod common;
 use common::*;
+use myxterm_sync::engine::Step;
 use myxterm_sync::plan::{Choice, Go};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -177,8 +178,7 @@ fn run(seed: u64, crash: bool) {
                 pc.take(row);
             }
             // What is left out on one computer on purpose isn't equal: take it in.
-            let s = pc.sync.as_mut().expect("connected");
-            s.unhide(&pc.disk, &pc.cloud).expect("unhide");
+            pc.step(&Step::Unhide);
         }
         if !asked && cloud.writes.get() == writes {
             break;
