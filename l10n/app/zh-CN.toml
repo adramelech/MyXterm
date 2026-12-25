@@ -755,9 +755,19 @@ src = "Couldn't hand the password to the RDP engine."
 tgt = "无法将密码交给 RDP 引擎。"
 draft = "machine"
 
+[msg.083ba7b9db18e92b]
+src = "The file channel is closed. Nothing was uploaded."
+tgt = "文件通道已关闭。没有上传任何文件。"
+draft = "machine"
+
 [msg.085ba02f3957e389]
 src = "The session was changed. Connect uses the new settings."
 tgt = "会话已更改。“连接”将使用新设置。"
+draft = "machine"
+
+[msg.085d1c31528e1586]
+src = "Nothing there is replaced: a taken name gets a number. Then the path is shown here to copy."
+tgt = "不会替换那里的任何文件：重名时会加上编号。随后路径会显示在这里供复制。"
 draft = "machine"
 
 [msg.08686aa6f91a8f59]
@@ -1251,6 +1261,11 @@ src = "no program at that path (for an app, choose the program in its Contents/M
 tgt = "该路径下没有程序（对于应用，请选择其 Contents/MacOS 文件夹中的程序）"
 draft = "machine"
 
+[msg.0ef2718c96f457d1]
+src = "PROD {host}: press Upload again to write on this host."
+tgt = "PROD {host}：再按一次“上传”即可写入此主机。"
+draft = "machine"
+
 [msg.0efb404ec7588b82]
 src_one = "Open {n} session in one split tab?"
 src_other = "Open {n} sessions in one split tab?"
@@ -1350,6 +1365,11 @@ src = "Secret reference"
 tgt = "机密引用"
 draft = "machine"
 
+[msg.10668b291035f9e5]
+src = "Folder"
+tgt = "文件夹"
+draft = "machine"
+
 [msg.107279d1916f5622]
 ctx = "text field menu"
 src = "Select all"
@@ -1365,6 +1385,11 @@ draft = "machine"
 ctx = "field named in an error"
 src = "connect timeout"
 tgt = "连接超时"
+draft = "machine"
+
+[msg.10cfe737b54ebdb2]
+src = "Upload to {host}?"
+tgt = "上传到 {host}？"
 draft = "machine"
 
 [msg.10ea53c242d6ee35]
@@ -1891,6 +1916,11 @@ draft = "machine"
 ctx = "panel title"
 src = "Snippets"
 tgt = "命令片段"
+draft = "machine"
+
+[msg.17149b7f1616e4c6]
+src = "That can't be a folder: it has characters that don't show."
+tgt = "这不能作为文件夹：其中有不可见的字符。"
 draft = "machine"
 
 [msg.1716bef6d6029eb9]
@@ -3423,6 +3453,11 @@ src = "ctrl+c, copy, interrupt, selection, clipboard, windows terminal, shortcut
 tgt = "ctrl+c, 复制, 中断, 选择, 剪贴板, 快捷键, 键盘, copy, interrupt, selection, clipboard, windows terminal, shortcut, keyboard"
 draft = "machine"
 
+[msg.278196bc38c37fa0]
+src = "A new folder that only this login can open. MyXterm doesn't delete it."
+tgt = "一个只有此登录用户能打开的新文件夹。MyXterm 不会删除它。"
+draft = "machine"
+
 [msg.279bdf901ce04542]
 src = "The two passphrases don't match. Type them again."
 tgt = "两次输入的密码短语不一致，请重新输入。"
@@ -3454,6 +3489,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Open Files (SFTP)"
 tgt = "打开文件（SFTP）"
+draft = "machine"
+
+[msg.27feb81535fc4705]
+src = "folder"
+tgt = "文件夹"
 draft = "machine"
 
 [msg.2809fbe176249618]
@@ -4022,6 +4062,11 @@ src = "Join into “{tab}”"
 tgt = "合并到“{tab}”"
 draft = "machine"
 
+[msg.2e68e25b275682b5]
+src = "That's more than {max} files at once. The Files panel takes any number: drop them there."
+tgt = "一次超过了 {max} 个文件。文件面板没有数量限制：请拖放到那里。"
+draft = "machine"
+
 [msg.2e6da5ba9c8149ec]
 src = "Click into MyXterm to decide"
 tgt = "点击 MyXterm 窗口后再做决定"
@@ -4557,6 +4602,11 @@ src = "restart connection lost"
 tgt = "重连 连接断开"
 draft = "machine"
 
+[msg.354317462eb23dad]
+src = "It isn't typed at the prompt because MyXterm can't tell which shell runs on a Windows host."
+tgt = "路径没有输入到提示符处，因为 MyXterm 无法判断 Windows 主机上运行的是哪种 shell。"
+draft = "machine"
+
 [msg.354379efb727e24a]
 src = "Command bar labels"
 tgt = "命令栏标签"
@@ -4601,6 +4651,11 @@ draft = "machine"
 [msg.35d8df8c45b77525]
 src = "Restored from the backup of {date}. The state before it is kept under Settings > Backups."
 tgt = "已从 {date} 的备份还原。此前的状态保留在“设置 > 备份”中。"
+draft = "machine"
+
+[msg.35eb23296b161efc]
+src = "The picture on the clipboard can't be read. Save it as a file and paste that."
+tgt = "无法读取剪贴板中的图片。请将其保存为文件后再粘贴该文件。"
 draft = "machine"
 
 [msg.35ece3bf6ec8149c]
@@ -5614,6 +5669,11 @@ src = "this target's ssh options can't be shared with MyXterm's sign-in helper"
 tgt = "此目标的 ssh 选项无法与 MyXterm 的登录助手共享"
 draft = "machine"
 
+[msg.4107cb1d935e0046]
+src = "Mosh carries only the terminal, so nothing was uploaded. Open an SSH session to this host to send files."
+tgt = "Mosh 只传输终端内容，因此没有上传任何文件。要发送文件，请打开到此主机的 SSH 会话。"
+draft = "machine"
+
 [msg.410a58ab6e98a739]
 src = "Commands, monitor, snippets"
 tgt = "命令、监视器、命令片段"
@@ -5698,6 +5758,11 @@ draft = "machine"
 ctx = "restart sheet"
 src = "Cancel"
 tgt = "取消"
+draft = "machine"
+
+[msg.41f8f1f77b15abe5]
+src = "It isn't typed at the prompt because something was typed in this terminal meanwhile."
+tgt = "路径没有输入到提示符处，因为在此期间此终端中输入了内容。"
 draft = "machine"
 
 [msg.41fc348d6ba88606]
@@ -6207,6 +6272,11 @@ src = "Portable mode: settings, sessions, logs and known hosts are kept in {loca
 tgt = "便携模式：设置、会话、日志和 known_hosts 保存在 {location}。不会向此计算机的用户配置文件写入任何内容。{passwords}"
 draft = "machine"
 
+[msg.47ddcae32aa4acb1]
+src = "This host has no file channel, so nothing was uploaded: {why}"
+tgt = "此主机没有文件通道，因此没有上传任何文件：{why}"
+draft = "machine"
+
 [msg.47fa3d6c84aa4f79]
 src = "MyXterm has no log folder for the audit log."
 tgt = "MyXterm 没有用于审计日志的日志文件夹。"
@@ -6389,6 +6459,11 @@ draft = "machine"
 [msg.49a27cf6b462f599]
 src = "Saving the setup key in the {store}…"
 tgt = "正在将设置密钥保存到 {store}…"
+draft = "machine"
+
+[msg.49ab748388b4c7fc]
+src = "It isn't typed at the prompt because the shell here seems to be on another machine or in a container."
+tgt = "路径没有输入到提示符处，因为这里的 shell 似乎在另一台机器上或在容器中。"
 draft = "machine"
 
 [msg.49afcd94d9e353fe]
@@ -6884,6 +6959,11 @@ src = '"{name}" has no user name to copy. Edit the session to add one.'
 tgt = "“{name}”没有可复制的用户名。编辑会话以添加一个。"
 draft = "machine"
 
+[msg.5044af9b5d2a2264]
+src = "Upload"
+tgt = "上传"
+draft = "machine"
+
 [msg.504ba58e17e98b4a]
 src = "Copy it again from the start; an existing file is asked about"
 tgt = "从头重新复制；如果文件已存在会先询问"
@@ -7056,6 +7136,11 @@ draft = "machine"
 [msg.52b4526a99fec64a]
 src = "It opens in the app your system uses for it. It goes to:"
 tgt = "将用系统中对应的应用打开。实际将前往："
+draft = "machine"
+
+[msg.52b5a468f814eb1c]
+src = "Enter: upload   ·   F: change the folder   ·   Esc: cancel"
+tgt = "Enter：上传   ·   F：更改文件夹   ·   Esc：取消"
 draft = "machine"
 
 [msg.52cb816450d3d8ab]
@@ -7253,6 +7338,11 @@ src = "EXPIRED {when}"
 tgt = "已过期 {when}"
 draft = "machine"
 
+[msg.54c9821702bce338]
+src = "Upload the picture from the clipboard to {host}?"
+tgt = "将剪贴板中的图片上传到 {host}？"
+draft = "machine"
+
 [msg.54cb50332e83326e]
 ctx = "drag out notice"
 src = "Download to…"
@@ -7269,6 +7359,11 @@ draft = "machine"
 src_one = "{n} item is too many to download at once next to the {busy} transfers already queued (at most {max}); nothing was started."
 src_other = "{n} items are too many to download at once next to the {busy} transfers already queued (at most {max}); nothing was started. Select their folder instead: a folder is one transfer."
 tgt_other = "{n} 个项目太多，无法在已排队的 {busy} 个传输之外一次下载（最多 {max} 个）；未启动任何传输。请改为选择它们所在的文件夹：一个文件夹算一个传输。"
+draft = "machine"
+
+[msg.55109577ce3414fb]
+src = "The path of the file"
+tgt = "文件的路径"
 draft = "machine"
 
 [msg.55239885a409d509]
@@ -7565,6 +7660,11 @@ draft = "machine"
 [msg.581021a8cff7f80d]
 src = "Start cancelled; nothing was sent."
 tgt = "已取消启动；未发送任何内容。"
+draft = "machine"
+
+[msg.582915f538e77330]
+src = "Enter: save   ·   Esc: cancel"
+tgt = "Enter：保存   ·   Esc：取消"
 draft = "machine"
 
 [msg.582a3b521372acaf]
@@ -9282,6 +9382,11 @@ src = "Wake-on-LAN"
 tgt = "Wake-on-LAN"
 draft = "machine"
 
+[msg.6cce9f8e6207f29c]
+src = "It is saved on this computer, in a temporary folder that only you can open. MyXterm doesn't delete it."
+tgt = "图片保存在此计算机上只有您能打开的临时文件夹中。MyXterm 不会删除它。"
+draft = "machine"
+
 [msg.6ce1e38a3f656c78]
 src_one = "{n} item ({size})"
 src_other = "{n} items ({size})"
@@ -9726,6 +9831,11 @@ src = "Saved passwords"
 tgt = "已保存的密码"
 draft = "machine"
 
+[msg.7262703574f0fc4b]
+src = "It isn't typed at the prompt because this shell can't quote such a name safely."
+tgt = "路径没有输入到提示符处，因为此 shell 无法安全地给这样的名称加引号。"
+draft = "machine"
+
 [msg.727dbf55be9723a5]
 src_one = "Open {n} in split"
 src_other = "Open {n} in split"
@@ -10008,6 +10118,11 @@ draft = "machine"
 [msg.757581f221bc7374]
 src = "The master password itself isn't stored."
 tgt = "主密码本身不会被保存。"
+draft = "machine"
+
+[msg.757667d8354f2188]
+src = "Save and insert the path"
+tgt = "保存并插入路径"
 draft = "machine"
 
 [msg.75a4bf350c575a29]
@@ -11095,6 +11210,11 @@ src = "This page is the result of a form. Reloading sends the form to {host} aga
 tgt = "此页面是表单提交的结果。重新加载会再次向 {host} 提交表单。"
 draft = "machine"
 
+[msg.8192f7b2e20cf921]
+src = "Telnet carries only the terminal, so nothing was uploaded. If the host has ZMODEM, run `rz` there and choose the file."
+tgt = "Telnet 只传输终端内容，因此没有上传任何文件。如果主机支持 ZMODEM，请在主机上运行 `rz` 并选择文件。"
+draft = "machine"
+
 [msg.81b440b66846512f]
 src = "The full path of the program. If it isn't there when the session opens, the default shell opens and MyXterm says so."
 tgt = "程序的完整路径。如果打开会话时该程序不存在，则会打开默认 Shell，并由 MyXterm 提示。"
@@ -11658,6 +11778,11 @@ draft = "machine"
 src = "Stop sending multi-input to this pane"
 tgt = "停止向此窗格发送同步输入"
 
+[msg.8841499cb090f0bb]
+src = "Transfers are paused in Files."
+tgt = "传输已在文件面板中暂停。"
+draft = "machine"
+
 [msg.8845923e463612e1]
 src = "It may be used without encryption with {host} (http)"
 tgt = "允许在不加密的情况下用于 {host}（http）"
@@ -11887,6 +12012,11 @@ draft = "machine"
 [msg.8b81b2eba22e64da]
 src = "Nothing ran: {path} differs from the file you checked."
 tgt = "未运行任何内容：{path} 与您检查过的文件不同。"
+draft = "machine"
+
+[msg.8b85b8d472de31f1]
+src = "Nothing there is replaced: a taken name gets a number. Then the path is typed at the prompt, without Enter."
+tgt = "不会替换那里的任何文件：重名时会加上编号。随后路径会输入到提示符处，但不会按 Enter。"
 draft = "machine"
 
 [msg.8b9a84308c65d81d]
@@ -12989,6 +13119,12 @@ src = "always on for PROD unless the host is 127.0.0.1, ::1 or localhost on the 
 tgt = "PROD 始终开启，除非主机是 SSH 服务器上的 127.0.0.1、::1 或 localhost"
 draft = "machine"
 
+[msg.99283576338d6f0f]
+ctx = "paste upload"
+src = "Cancel"
+tgt = "取消"
+draft = "machine"
+
 [msg.99348ecd50c9562d]
 src = "this session type has no terminal to log"
 tgt = "此会话类型没有可记录日志的终端"
@@ -12997,6 +13133,11 @@ draft = "machine"
 [msg.9940f013bd18ea68]
 src = "Locked by {origin}: {why}"
 tgt = "由 {origin} 锁定：{why}"
+draft = "machine"
+
+[msg.9947d24921009c92]
+src = "The picture on the clipboard is too large: at most 40 megapixels and {size}."
+tgt = "剪贴板中的图片太大：最多 4000 万像素且不超过 {size}。"
 draft = "machine"
 
 [msg.99511ef6f95e969d]
@@ -13389,6 +13530,11 @@ src = "hashed entry (name not stored)"
 tgt = "哈希条目（未存储名称）"
 draft = "machine"
 
+[msg.9d6eb26434173169]
+src = "Uploading to {host}"
+tgt = "正在上传到 {host}"
+draft = "machine"
+
 [msg.9d748500537fca5b]
 src = "Show hosts from ~/.ssh/config"
 tgt = "显示 ~/.ssh/config 中的主机"
@@ -13699,6 +13845,11 @@ draft = "machine"
 [msg.a0ceea7326d0e096]
 src = "TLS if offered"
 tgt = "如提供则用 TLS"
+draft = "machine"
+
+[msg.a0eb668f741249d6]
+src = "Looking at the clipboard…"
+tgt = "正在读取剪贴板…"
 draft = "machine"
 
 [msg.a0fcf44558042714]
@@ -14056,6 +14207,11 @@ draft = "machine"
 src_one = "Approved {n} time in this grant since MyXterm started"
 src_other = "Approved {n} times in this grant since MyXterm started"
 tgt_other = "自 MyXterm 启动以来，在此授权中已批准 {n} 次"
+draft = "machine"
+
+[msg.a4e1b75ddd900015]
+src = "Nothing was uploaded"
+tgt = "没有上传任何文件"
 draft = "machine"
 
 [msg.a4f95d4a204bd280]
@@ -14434,6 +14590,11 @@ src = "Strong"
 tgt = "强"
 draft = "machine"
 
+[msg.a8a0347654298ba9]
+src = "The folder has to start with / or ~."
+tgt = "文件夹必须以 / 或 ~ 开头。"
+draft = "machine"
+
 [msg.a8a3c8173ed0c6c5]
 ctx = "file dialog"
 src = "Use this image"
@@ -14752,6 +14913,16 @@ draft = "machine"
 [msg.ad3b365cdc287f84]
 src = "No shortcut stops the AI agents. Give “{command}” one, or run it from the search box."
 tgt = "没有可停止 AI 代理的快捷键。请为“{command}”设置一个，或从搜索框运行它。"
+draft = "machine"
+
+[msg.ad3ff94c16be8b9c]
+src = "Uploaded to {host}"
+tgt = "已上传到 {host}"
+draft = "machine"
+
+[msg.ad53de9be68635d3]
+src = "Copy path"
+tgt = "复制路径"
 draft = "machine"
 
 [msg.ad5ebd2d02a20d27]
@@ -15534,6 +15705,12 @@ src = "The server refused the saved password ({reason}). It isn't sent again unt
 tgt = "服务器拒绝了已保存的密码（{reason}）。在“凭据”中更新之前，不会再次发送。"
 draft = "machine"
 
+[msg.b51134f7a549d05c]
+src_one = "Upload {n} item to {host}?"
+src_other = "Upload {n} items to {host}?"
+tgt_other = "将 {n} 个项目上传到 {host}？"
+draft = "machine"
+
 [msg.b514a2529c006988]
 src = "Password for {user}"
 tgt = "{user} 的密码"
@@ -16287,6 +16464,11 @@ src = "Copy public key"
 tgt = "复制公钥"
 draft = "machine"
 
+[msg.bdc42ba92251eab8]
+src = "{name} can't be read: {why}"
+tgt = "无法读取 {name}：{why}"
+draft = "machine"
+
 [msg.bdd1d99e65555fc7]
 src = "Send BREAK (serial)"
 tgt = "发送 BREAK（串口）"
@@ -16755,6 +16937,11 @@ src = "Create it again"
 tgt = "重新创建"
 draft = "machine"
 
+[msg.c2ca4594b6344b8b]
+src = "U, then U again: upload   ·   F: change the folder   ·   Esc: cancel"
+tgt = "按 U，再按一次 U：上传   ·   F：更改文件夹   ·   Esc：取消"
+draft = "machine"
+
 [msg.c2dd4737d6f5c386]
 src = "“{name}” isn't a valid folder name"
 tgt = "“{name}”不是有效的文件夹名称"
@@ -16991,6 +17178,11 @@ draft = "machine"
 [msg.c51bc8c6d9742e90]
 src = "Opens in the system VNC app: the built-in VNC tab is not included in this build."
 tgt = "在系统 VNC 应用中打开：此版本未包含内置 VNC 标签页。"
+draft = "machine"
+
+[msg.c531fe8ed98757d7]
+src = "Type a folder on the server."
+tgt = "请输入服务器上的文件夹。"
 draft = "machine"
 
 [msg.c53212c0b797196d]
@@ -17504,6 +17696,11 @@ src = "Any program running as you can use any paired client. Agents together can
 tgt = "以你的身份运行的任何程序都可以使用任何已配对客户端。所有代理合计可访问下方授予的全部内容。"
 draft = "machine"
 
+[msg.caa2f2d9b66d6d1d]
+src = "The shell here seems to be on another machine or in a container. The file goes to {host}, and its path is shown here to copy."
+tgt = "这里的 shell 似乎在另一台机器上或在容器中。文件将发送到 {host}，其路径会显示在这里供复制。"
+draft = "machine"
+
 [msg.caaeea05437f1815]
 src = "{note} Allowed hosts are required for password managers."
 tgt = "{note} 密码管理器必须设置允许的主机。"
@@ -17628,6 +17825,11 @@ draft = "machine"
 [msg.cc388ddf01133688]
 src = "Sessions that have a password from MobaXterm now: {n}."
 tgt = "现在使用 MobaXterm 密码的会话：{n}。"
+draft = "machine"
+
+[msg.cc4e1f4b9ae4c732]
+src = "A serial line carries only the terminal, so nothing was uploaded. If the device has ZMODEM, run `rz` there and choose the file."
+tgt = "串行线路只传输终端内容，因此没有上传任何文件。如果设备支持 ZMODEM，请在设备上运行 `rz` 并选择文件。"
 draft = "machine"
 
 [msg.cc58faf21c842322]
@@ -17782,6 +17984,11 @@ draft = "machine"
 src_one = "Close with {n} edited file not uploaded?"
 src_other = "Close with {n} edited files not uploaded?"
 tgt_other = "关闭时仍有 {n} 个已编辑的文件未上传，确定关闭？"
+draft = "machine"
+
+[msg.ce4be024065f3c34]
+src = "This host has no SFTP, only SCP, where MyXterm can't make sure that nothing is overwritten. Nothing was uploaded. The Files panel can send single files there."
+tgt = "此主机没有 SFTP，只有 SCP，MyXterm 无法确保不会覆盖文件。没有上传任何文件。可以用文件面板逐个发送文件。"
 draft = "machine"
 
 [msg.ce6986162f553721]
@@ -17980,6 +18187,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Central European"
 tgt = "中欧"
+draft = "machine"
+
+[msg.d0c547f909ac4e9c]
+src = "Upload and insert the path"
+tgt = "上传并插入路径"
 draft = "machine"
 
 [msg.d0cae9f306c6196c]
@@ -19173,6 +19385,11 @@ src = """This session's forwards run in the tab "{tab}"; this tab runs none."""
 tgt = "此会话的转发运行在标签页“{tab}”中；此标签页不运行任何转发。"
 draft = "machine"
 
+[msg.dd9f111b61203ed1]
+src = "The picture can't be saved on this computer: {why}"
+tgt = "无法在此计算机上保存图片：{why}"
+draft = "machine"
+
 [msg.ddb10abf548242ba]
 ctx = "identity strip: a saved password sent over telnet or serial"
 src = "unencrypted"
@@ -19278,6 +19495,11 @@ draft = "machine"
 [msg.df157753f0231181]
 src = "FTP · not encrypted"
 tgt = "FTP · 未加密"
+draft = "machine"
+
+[msg.df2aa0c4d5ed2d27]
+src = "Upload (confirm)"
+tgt = "上传（确认）"
 draft = "machine"
 
 [msg.df311eb88f62ecad]
@@ -19869,6 +20091,11 @@ src_other = "{n} entries are not shown: MyXterm can't read their names or lines.
 tgt_other = "有 {n} 个条目未显示：MyXterm 无法读取它们的名称或所在行。"
 draft = "machine"
 
+[msg.e55723e5f8e8f072]
+src = "{name} has a name that can't be typed at a prompt. Rename it, or use the Files panel."
+tgt = "名称 {name} 无法输入到提示符处。请重命名，或使用文件面板。"
+draft = "machine"
+
 [msg.e563035806b4a5d6]
 ctx = "reconnect bar"
 src = "Not automatic: it connects through a proxy command."
@@ -20357,6 +20584,11 @@ draft = "machine"
 [msg.e9d6d14cf5c47ce6]
 src = "New label, e.g. QA or Acme DR"
 tgt = "新标签，例如 QA 或 Acme DR"
+draft = "machine"
+
+[msg.e9f014efb7ce7291]
+src = "It isn't typed at the prompt because this terminal can't take input right now."
+tgt = "路径没有输入到提示符处，因为此终端现在无法接受输入。"
 draft = "machine"
 
 [msg.ea10748b904d7c05]
@@ -20888,6 +21120,11 @@ src = "Write in place"
 tgt = "原地写入"
 draft = "machine"
 
+[msg.f05ba1e113a1f4e4]
+src = "Folder on the server"
+tgt = "服务器上的文件夹"
+draft = "machine"
+
 [msg.f08278ac7719b471]
 ctx = "agent card"
 src = "{minutes} min"
@@ -21059,6 +21296,11 @@ draft = "machine"
 [msg.f25e75dd53e247ca]
 src = "You have not chosen yet: no checks are made until you do."
 tgt = "你尚未选择：在你选择之前不会进行任何检查。"
+draft = "machine"
+
+[msg.f287568450e41acb]
+src = "Save the picture from the clipboard?"
+tgt = "保存剪贴板中的图片？"
 draft = "machine"
 
 [msg.f28a0ddfe004a5ce]
@@ -21270,6 +21512,11 @@ draft = "machine"
 [msg.f48deda7d93dbb90]
 src = "{client} closed right away"
 tgt = "{client} 立即关闭"
+draft = "machine"
+
+[msg.f4993adb92aaf093]
+src = "asking the host…"
+tgt = "正在询问主机…"
 draft = "machine"
 
 [msg.f4ab5a5e48734f47]
@@ -21602,6 +21849,11 @@ draft = "machine"
 [msg.f81ae22b8dab4580]
 src = "Go to terminal folder (this server doesn't say which folder the terminal is in)"
 tgt = "转到终端所在文件夹（此服务器未告知终端在哪个文件夹）"
+draft = "machine"
+
+[msg.f8234b01e264e5c8]
+src = "It isn't typed at the prompt because this terminal has another connection now."
+tgt = "路径没有输入到提示符处，因为此终端现在使用的是另一个连接。"
 draft = "machine"
 
 [msg.f8291bdc9fff415f]

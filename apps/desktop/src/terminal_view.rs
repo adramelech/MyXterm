@@ -30,6 +30,8 @@ use unicode_width::UnicodeWidthChar;
 
 #[path = "find_bar.rs"]
 mod find_bar;
+#[path = "paste_upload.rs"]
+mod paste_upload;
 #[path = "zmodem_card.rs"]
 mod zmodem_card;
 
@@ -386,6 +388,8 @@ pub enum TerminalEvent {
         /// It came from a mouse button: a PROD or ADMIN receiver shows it first, whatever is in it (issue #467).
         mouse: bool,
     },
+    /// A file was pasted here: the pane's file connection is needed ([`TerminalView::upload_connection`]).
+    FilesWanted,
     /// The shell reported a new working directory (OSC 7); read it with [`TerminalView::cwd`].
     CwdChanged,
     /// The user pressed Enter in this pane (the Files panel asks where the terminal is now, for shells without OSC 7).
@@ -634,6 +638,14 @@ pub struct TerminalView {
     _saved_task: Option<Task<()>>,
     /// In-band ZMODEM transfers (XFER-101); `None` where the session's output can't be filtered.
     zm: Option<zmodem_card::Zm>,
+    /// A pasted picture or file: its card, or its upload (XFER-105).
+    upload: Option<paste_upload::PasteUpload>,
+    /// The keyboard of that card's folder field, as it was at the last render.
+    upload_field: Option<FocusHandle>,
+    /// Grows with everything sent to the shell as input, whoever sent it.
+    inputs: u64,
+    /// Grows with every session this pane starts.
+    sessions: u64,
     /// Notes for this pane (engine notes, X11 status): a bar under the identity strip that pushes the terminal down,
     /// never drawn over its lines (PR #50 live test). Oldest dropped beyond [`MAX_NOTES`].
     notes: Vec<Note>,
@@ -1322,6 +1334,10 @@ impl TerminalView {
             #[cfg(unix)]
             _system: None,
             zm: None,
+            upload: None,
+            upload_field: None,
+            inputs: 0,
+            sessions: 0,
             notes,
             type_ahead: TypeAhead::default(),
             auto: crate::auto_reconnect::Auto::Off,
@@ -2057,6 +2073,8 @@ impl TerminalView {
         self.session.set_line_times(self.line_times);
         // Armed for the session that ended; the new one starts without it.
         self.quiet_timer = None;
+        self.sessions += 1;
+        self.upload_session_over(cx);
         self.attach_zmodem(cx);
         self.type_ahead.discard();
         self.auth = None;
@@ -2686,6 +2704,7 @@ impl TerminalView {
         }
         #[cfg(test)]
         self.mirrored.extend_from_slice(bytes);
+        self.inputs += 1;
         self.session.scroll_to_bottom();
         self.line_buf.poison();
         self.session.write(bytes.to_vec());
@@ -2724,6 +2743,7 @@ impl TerminalView {
         }
         #[cfg(test)]
         self.mirrored.extend_from_slice(text.as_bytes());
+        self.inputs += 1;
         self.session.scroll_to_bottom();
         self.line_buf.poison();
         self.session.paste(text);
@@ -2786,6 +2806,7 @@ impl TerminalView {
         });
         #[cfg(test)]
         self.written.extend_from_slice(&bytes);
+        self.inputs += 1;
         self.session.write(bytes);
         if let Some(command) = command {
             cx.emit(TerminalEvent::Command(command));
@@ -2806,6 +2827,7 @@ impl TerminalView {
         self.settle_type_ahead(cx);
         #[cfg(test)]
         self.written.extend_from_slice(text.as_bytes());
+        self.inputs += 1;
         if self.member && self.can_take_input(cx) {
             cx.emit(TerminalEvent::Pasted {
                 text: text.to_string(),
@@ -2881,6 +2903,7 @@ impl TerminalView {
             // The connection ended before its shell opened: what was typed meanwhile is never sent (BUG-083).
             self.drop_type_ahead(cx);
             self.zmodem_session_ended();
+            self.upload_session_over(cx);
             self.link.dropped(self.session.exit_reason());
             self.openssh_changed = matches!(&self.identity, Identity::Ssh(t) if !t.is_builtin())
                 && crate::openssh_changed::applies(
@@ -3158,6 +3181,11 @@ impl TerminalView {
             cx.stop_propagation();
             return;
         }
+        // The card of a pasted file has the keys while it asks, as the paste card below.
+        if self.upload_key(ev, window, cx) {
+            cx.stop_propagation();
+            return;
+        }
         if let Some(chord) = clip_chord(
             &k.key,
             k.modifiers.control,
@@ -3220,6 +3248,7 @@ impl TerminalView {
                     if mirrored {
                         // Already sent to the other panes by the one it came from: this pane only.
                         if self.can_take_input(cx) {
+                            self.inputs += 1;
                             self.session.scroll_to_bottom();
                             self.line_buf.poison();
                             self.session.paste(&text);
@@ -4347,7 +4376,8 @@ impl TerminalView {
                         false,
                     ));
                 }
-                let text = cx.read_from_clipboard().and_then(|i| i.text());
+                let item = cx.read_from_clipboard();
+                let text = self.pasted_content(item, true, cx);
                 self.paste_from(text, true, cx);
             }
         }
@@ -4773,7 +4803,8 @@ impl TerminalView {
     }
 
     fn paste(&mut self, _: &Paste, _window: &mut Window, cx: &mut Context<Self>) {
-        let text = cx.read_from_clipboard().and_then(|i| i.text());
+        let item = cx.read_from_clipboard();
+        let text = self.pasted_content(item, false, cx);
         self.paste_text(text, cx);
     }
 
@@ -5009,6 +5040,7 @@ impl TerminalView {
             || self.link_card.is_some()
             || self.link_focus.is_some()
             || self.pending_paste.is_some()
+            || self.upload_asks()
         {
             return;
         }
@@ -6414,6 +6446,7 @@ impl Render for TerminalView {
             + f32::from(window.text_system().descent(font_id, font_size)).abs();
         let line_h = px(line_height(self.font_size, glyph_h, scale));
         self.take_frame_damage(cx);
+        self.upload_keeps_focus(window, cx);
         if self.mouse_subs.is_empty() {
             self.bind_mouse_subs(window, cx);
         }
@@ -6495,6 +6528,14 @@ impl Render for TerminalView {
                     .on_mouse_up_out(MouseButton::Right, cx.listener(Self::mouse_up_other))
                     .on_mouse_up_out(MouseButton::Middle, cx.listener(Self::mouse_up_other))
                     .on_scroll(cx.listener(Self::scroll_wheel))
+                    // Files from the file manager: the same card as a paste of them (XFER-105).
+                    .drag_over::<gpui::ExternalPaths>(|s, _, _, _| {
+                        s.border_1().border_dashed().border_color(c(color::ACCENT))
+                    })
+                    .on_drop(cx.listener(|v, paths: &gpui::ExternalPaths, window, cx| {
+                        window.focus(&v.focus, cx);
+                        v.paste_files(paths.paths().to_vec(), true, cx);
+                    }))
                     .on_action(cx.listener(Self::copy))
                     .on_action(cx.listener(Self::paste))
                     .on_action(cx.listener(Self::clear_scrollback))
@@ -6656,6 +6697,7 @@ impl Render for TerminalView {
                     )
                     .when_some(self.overlay(cx), |d, o| d.child(o))
                     .when_some(self.zmodem_overlay(cx), |d, o| d.child(o))
+                    .when_some(self.upload_overlay(cx), |d, o| d.child(o))
                     .when_some(self.link_status(), |d, o| d.child(o))
                     .when_some(self.auth.clone(), |d, a| d.child(a))
                     // Overlay: absolutely positioned, so the canvas bounds (and the grid) stay the same.
@@ -7767,6 +7809,7 @@ impl EntityInputHandler for TerminalView {
         }
         if text.is_empty()
             || self.pending_paste.is_some()
+            || self.upload_asks()
             || self.link_card.is_some()
             || self.link_focus.is_some()
         {

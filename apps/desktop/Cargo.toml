@@ -31,6 +31,8 @@ myxterm-keymap = { path = "../../crates/keymap" }
 # Issue #360: whether MyXterm itself runs elevated ("Administrator:" in the title); the token read is that crate's only unsafe.
 myxterm-elevation = { path = "../../crates/elevation" }
 myxterm-zmodem = { path = "../../crates/zmodem" }
+# A pasted picture or file: what it is, where it goes, how its path is quoted (XFER-105).
+myxterm-paste-upload = { path = "../../crates/paste-upload" }
 myxterm-sessions = { path = "../../crates/sessions" }
 myxterm-paths = { path = "../../crates/paths" }
 myxterm-backup = { path = "../../crates/backup" }

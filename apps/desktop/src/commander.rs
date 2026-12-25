@@ -822,7 +822,7 @@ impl CommanderView {
         // Background events never move focus or change the active panel (FTP_COMMANDER_R1 acceptance 7).
         match e.clone() {
             ConnEvent::State => self.sync_state(cx),
-            ConnEvent::RemoteHost(_) | ConnEvent::TermFolder(_) => {}
+            ConnEvent::RemoteHost(_) | ConnEvent::TermFolder(_) | ConnEvent::TempFolder(_) => {}
             // Edits run from the Files dock; its notice line says these.
             // For the tab that asked (preview_view.rs).
             ConnEvent::Preview { .. } => {}

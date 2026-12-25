@@ -746,10 +746,20 @@ kind = "plain"
 src = "Couldn't hand the password to the RDP engine."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.083ba7b9db18e92b]
+kind = "plain"
+src = "The file channel is closed. Nothing was uploaded."
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.085ba02f3957e389]
 kind = "plain"
 src = "The session was changed. Connect uses the new settings."
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.085d1c31528e1586]
+kind = "plain"
+src = "Nothing there is replaced: a taken name gets a number. Then the path is shown here to copy."
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.08686aa6f91a8f59]
 kind = "safety"
@@ -1242,6 +1252,11 @@ kind = "plain"
 src = "no program at that path (for an app, choose the program in its Contents/MacOS folder)"
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.0ef2718c96f457d1]
+kind = "safety"
+src = "PROD {host}: press Upload again to write on this host."
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.0efb404ec7588b82]
 kind = "plain"
 src_one = "Open {n} session in one split tab?"
@@ -1341,6 +1356,11 @@ kind = "plain"
 src = "Secret reference"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.10668b291035f9e5]
+kind = "plain"
+src = "Folder"
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.107279d1916f5622]
 kind = "plain"
 ctx = "text field menu"
@@ -1357,6 +1377,11 @@ kind = "plain"
 ctx = "field named in an error"
 src = "connect timeout"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.10cfe737b54ebdb2]
+kind = "plain"
+src = "Upload to {host}?"
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.10ea53c242d6ee35]
 kind = "plain"
@@ -1883,6 +1908,11 @@ kind = "plain"
 ctx = "panel title"
 src = "Snippets"
 files = ["apps/desktop/src/sidebar_history.rs"]
+
+[msg.17149b7f1616e4c6]
+kind = "plain"
+src = "That can't be a folder: it has characters that don't show."
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.1716bef6d6029eb9]
 kind = "plain"
@@ -3415,6 +3445,11 @@ ctx = "setting search words"
 src = "ctrl+c, copy, interrupt, selection, clipboard, windows terminal, shortcut, keyboard"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.278196bc38c37fa0]
+kind = "plain"
+src = "A new folder that only this login can open. MyXterm doesn't delete it."
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.279bdf901ce04542]
 kind = "plain"
 src = "The two passphrases don't match. Type them again."
@@ -3447,6 +3482,11 @@ kind = "plain"
 ctx = "tab menu"
 src = "Open Files (SFTP)"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.27feb81535fc4705]
+kind = "plain"
+src = "folder"
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.2809fbe176249618]
 kind = "safety"
@@ -4014,6 +4054,11 @@ ctx = "tab menu"
 src = "Join into “{tab}”"
 files = ["apps/desktop/src/tab_menu.rs"]
 
+[msg.2e68e25b275682b5]
+kind = "plain"
+src = "That's more than {max} files at once. The Files panel takes any number: drop them there."
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.2e6da5ba9c8149ec]
 kind = "plain"
 src = "Click into MyXterm to decide"
@@ -4435,7 +4480,7 @@ files = ["apps/desktop/src/vnc_view.rs"]
 [msg.3350c553085932c9]
 kind = "plain"
 src = "{done} of {size}"
-files = ["apps/desktop/src/zmodem_card.rs"]
+files = ["apps/desktop/src/paste_upload.rs", "apps/desktop/src/zmodem_card.rs"]
 
 [msg.3364b63f56ca911b]
 kind = "plain"
@@ -4550,6 +4595,11 @@ ctx = "palette search words"
 src = "restart connection lost"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.354317462eb23dad]
+kind = "plain"
+src = "It isn't typed at the prompt because MyXterm can't tell which shell runs on a Windows host."
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.354379efb727e24a]
 kind = "plain"
 src = "Command bar labels"
@@ -4595,6 +4645,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Restored from the backup of {date}. The state before it is kept under Settings > Backups."
 files = ["apps/desktop/src/backup_page.rs"]
+
+[msg.35eb23296b161efc]
+kind = "plain"
+src = "The picture on the clipboard can't be read. Save it as a file and paste that."
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.35ece3bf6ec8149c]
 kind = "plain"
@@ -5607,6 +5662,11 @@ kind = "plain"
 src = "this target's ssh options can't be shared with MyXterm's sign-in helper"
 files = ["apps/desktop/src/ssh_tab.rs"]
 
+[msg.4107cb1d935e0046]
+kind = "plain"
+src = "Mosh carries only the terminal, so nothing was uploaded. Open an SSH session to this host to send files."
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.410a58ab6e98a739]
 kind = "plain"
 src = "Commands, monitor, snippets"
@@ -5692,6 +5752,11 @@ kind = "button"
 ctx = "restart sheet"
 src = "Cancel"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.41f8f1f77b15abe5]
+kind = "plain"
+src = "It isn't typed at the prompt because something was typed in this terminal meanwhile."
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.41fc348d6ba88606]
 kind = "plain"
@@ -6200,6 +6265,11 @@ kind = "plain"
 src = "Portable mode: settings, sessions, logs and known hosts are kept in {location}. Nothing is written to this computer's profile. {passwords}"
 files = ["apps/desktop/src/about.rs"]
 
+[msg.47ddcae32aa4acb1]
+kind = "plain"
+src = "This host has no file channel, so nothing was uploaded: {why}"
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.47fa3d6c84aa4f79]
 kind = "plain"
 src = "MyXterm has no log folder for the audit log."
@@ -6383,6 +6453,11 @@ files = ["apps/desktop/src/about.rs"]
 kind = "plain"
 src = "Saving the setup key in the {store}…"
 files = ["apps/desktop/src/session_editor/code.rs"]
+
+[msg.49ab748388b4c7fc]
+kind = "safety"
+src = "It isn't typed at the prompt because the shell here seems to be on another machine or in a container."
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.49afcd94d9e353fe]
 kind = "plain"
@@ -6877,6 +6952,11 @@ kind = "plain"
 src = '"{name}" has no user name to copy. Edit the session to add one.'
 files = ["apps/desktop/src/web_session.rs"]
 
+[msg.5044af9b5d2a2264]
+kind = "button"
+src = "Upload"
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.504ba58e17e98b4a]
 kind = "plain"
 src = "Copy it again from the start; an existing file is asked about"
@@ -7050,6 +7130,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "safety"
 src = "It opens in the app your system uses for it. It goes to:"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.52b5a468f814eb1c]
+kind = "plain"
+src = "Enter: upload   ·   F: change the folder   ·   Esc: cancel"
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.52cb816450d3d8ab]
 kind = "plain"
@@ -7246,6 +7331,11 @@ kind = "plain"
 src = "EXPIRED {when}"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.54c9821702bce338]
+kind = "plain"
+src = "Upload the picture from the clipboard to {host}?"
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.54cb50332e83326e]
 kind = "button"
 ctx = "drag out notice"
@@ -7263,6 +7353,11 @@ kind = "plain"
 src_one = "{n} item is too many to download at once next to the {busy} transfers already queued (at most {max}); nothing was started."
 src_other = "{n} items are too many to download at once next to the {busy} transfers already queued (at most {max}); nothing was started. Select their folder instead: a folder is one transfer."
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.55109577ce3414fb]
+kind = "plain"
+src = "The path of the file"
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.55239885a409d509]
 kind = "plain"
@@ -7559,6 +7654,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Start cancelled; nothing was sent."
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.582915f538e77330]
+kind = "plain"
+src = "Enter: save   ·   Esc: cancel"
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.582a3b521372acaf]
 kind = "plain"
@@ -9276,6 +9376,11 @@ ctx = "network tool"
 src = "Wake-on-LAN"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.6cce9f8e6207f29c]
+kind = "plain"
+src = "It is saved on this computer, in a temporary folder that only you can open. MyXterm doesn't delete it."
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.6ce1e38a3f656c78]
 kind = "plain"
 src_one = "{n} item ({size})"
@@ -9721,6 +9826,11 @@ kind = "plain"
 src = "Saved passwords"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.7262703574f0fc4b]
+kind = "plain"
+src = "It isn't typed at the prompt because this shell can't quote such a name safely."
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.727dbf55be9723a5]
 kind = "plain"
 src_one = "Open {n} in split"
@@ -10004,6 +10114,11 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "The master password itself isn't stored."
 files = ["apps/desktop/src/moba_passwords.rs"]
+
+[msg.757667d8354f2188]
+kind = "button"
+src = "Save and insert the path"
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.75a4bf350c575a29]
 kind = "plain"
@@ -11091,6 +11206,11 @@ kind = "plain"
 src = "This page is the result of a form. Reloading sends the form to {host} again."
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.8192f7b2e20cf921]
+kind = "plain"
+src = "Telnet carries only the terminal, so nothing was uploaded. If the host has ZMODEM, run `rz` there and choose the file."
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.81b440b66846512f]
 kind = "plain"
 src = "The full path of the program. If it isn't there when the session opens, the default shell opens and MyXterm says so."
@@ -11656,6 +11776,11 @@ kind = "safety"
 src = "Stop sending multi-input to this pane"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.8841499cb090f0bb]
+kind = "plain"
+src = "Transfers are paused in Files."
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.8845923e463612e1]
 kind = "safety"
 src = "It may be used without encryption with {host} (http)"
@@ -11886,6 +12011,11 @@ files = ["apps/desktop/src/session_icons.rs"]
 kind = "safety"
 src = "Nothing ran: {path} differs from the file you checked."
 files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
+[msg.8b85b8d472de31f1]
+kind = "plain"
+src = "Nothing there is replaced: a taken name gets a number. Then the path is typed at the prompt, without Enter."
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.8b9a84308c65d81d]
 kind = "plain"
@@ -12624,7 +12754,7 @@ files = ["apps/desktop/src/connect.rs"]
 kind = "button"
 ctx = "zmodem"
 src = "Close"
-files = ["apps/desktop/src/zmodem_card.rs"]
+files = ["apps/desktop/src/paste_upload.rs", "apps/desktop/src/zmodem_card.rs"]
 
 [msg.94cfd6784163b6a0]
 kind = "plain"
@@ -12987,6 +13117,12 @@ kind = "safety"
 src = "always on for PROD unless the host is 127.0.0.1, ::1 or localhost on the SSH server"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.99283576338d6f0f]
+kind = "button"
+ctx = "paste upload"
+src = "Cancel"
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.99348ecd50c9562d]
 kind = "plain"
 src = "this session type has no terminal to log"
@@ -12996,6 +13132,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Locked by {origin}: {why}"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.9947d24921009c92]
+kind = "plain"
+src = "The picture on the clipboard is too large: at most 40 megapixels and {size}."
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.99511ef6f95e969d]
 kind = "plain"
@@ -13387,6 +13528,11 @@ kind = "plain"
 src = "hashed entry (name not stored)"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.9d6eb26434173169]
+kind = "plain"
+src = "Uploading to {host}"
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.9d748500537fca5b]
 kind = "plain"
 src = "Show hosts from ~/.ssh/config"
@@ -13698,6 +13844,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "TLS if offered"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.a0eb668f741249d6]
+kind = "plain"
+src = "Looking at the clipboard…"
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.a0fcf44558042714]
 kind = "plain"
@@ -14056,6 +14207,11 @@ src_one = "Approved {n} time in this grant since MyXterm started"
 src_other = "Approved {n} times in this grant since MyXterm started"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.a4e1b75ddd900015]
+kind = "plain"
+src = "Nothing was uploaded"
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.a4f95d4a204bd280]
 kind = "plain"
 src = "No command matches."
@@ -14190,7 +14346,7 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 [msg.a60f6385fbae9de9]
 kind = "safety"
 src = "PROD {host}: files will be written on this production host."
-files = ["apps/desktop/src/zmodem_card.rs"]
+files = ["apps/desktop/src/paste_upload.rs", "apps/desktop/src/zmodem_card.rs"]
 
 [msg.a612de4e15f6fe82]
 kind = "plain"
@@ -14431,6 +14587,11 @@ kind = "plain"
 ctx = "background image"
 src = "Strong"
 files = ["apps/desktop/src/term_settings.rs"]
+
+[msg.a8a0347654298ba9]
+kind = "plain"
+src = "The folder has to start with / or ~."
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.a8a3c8173ed0c6c5]
 kind = "plain"
@@ -14751,6 +14912,16 @@ files = ["apps/desktop/src/open_split.rs"]
 kind = "safety"
 src = "No shortcut stops the AI agents. Give “{command}” one, or run it from the search box."
 files = ["apps/desktop/src/keys_page.rs"]
+
+[msg.ad3ff94c16be8b9c]
+kind = "plain"
+src = "Uploaded to {host}"
+files = ["apps/desktop/src/paste_upload.rs"]
+
+[msg.ad53de9be68635d3]
+kind = "button"
+src = "Copy path"
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.ad5ebd2d02a20d27]
 kind = "plain"
@@ -15532,6 +15703,12 @@ kind = "plain"
 src = "The server refused the saved password ({reason}). It isn't sent again until you update it in Credentials."
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.b51134f7a549d05c]
+kind = "plain"
+src_one = "Upload {n} item to {host}?"
+src_other = "Upload {n} items to {host}?"
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.b514a2529c006988]
 kind = "plain"
 src = "Password for {user}"
@@ -16285,6 +16462,11 @@ kind = "button"
 src = "Copy public key"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.bdc42ba92251eab8]
+kind = "plain"
+src = "{name} can't be read: {why}"
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.bdd1d99e65555fc7]
 kind = "plain"
 src = "Send BREAK (serial)"
@@ -16754,6 +16936,11 @@ kind = "button"
 src = "Create it again"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.c2ca4594b6344b8b]
+kind = "safety"
+src = "U, then U again: upload   ·   F: change the folder   ·   Esc: cancel"
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.c2dd4737d6f5c386]
 kind = "plain"
 src = "“{name}” isn't a valid folder name"
@@ -16985,12 +17172,17 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.c5168ad8dc2fdf00]
 kind = "plain"
 src = "the connection ended"
-files = ["apps/desktop/src/file_conn.rs", "apps/desktop/src/ftp_conn.rs"]
+files = ["apps/desktop/src/file_conn.rs", "apps/desktop/src/ftp_conn.rs", "apps/desktop/src/paste_upload.rs"]
 
 [msg.c51bc8c6d9742e90]
 kind = "plain"
 src = "Opens in the system VNC app: the built-in VNC tab is not included in this build."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.c531fe8ed98757d7]
+kind = "plain"
+src = "Type a folder on the server."
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.c53212c0b797196d]
 kind = "button"
@@ -17503,6 +17695,11 @@ kind = "plain"
 src = "Any program running as you can use any paired client. Agents together can reach everything granted below."
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.caa2f2d9b66d6d1d]
+kind = "safety"
+src = "The shell here seems to be on another machine or in a container. The file goes to {host}, and its path is shown here to copy."
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.caaeea05437f1815]
 kind = "plain"
 src = "{note} Allowed hosts are required for password managers."
@@ -17628,6 +17825,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "Sessions that have a password from MobaXterm now: {n}."
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.cc4e1f4b9ae4c732]
+kind = "plain"
+src = "A serial line carries only the terminal, so nothing was uploaded. If the device has ZMODEM, run `rz` there and choose the file."
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.cc58faf21c842322]
 kind = "plain"
@@ -17782,6 +17984,11 @@ kind = "safety"
 src_one = "Close with {n} edited file not uploaded?"
 src_other = "Close with {n} edited files not uploaded?"
 files = ["apps/desktop/src/edit_guard.rs"]
+
+[msg.ce4be024065f3c34]
+kind = "plain"
+src = "This host has no SFTP, only SCP, where MyXterm can't make sure that nothing is overwritten. Nothing was uploaded. The Files panel can send single files there."
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.ce6986162f553721]
 kind = "plain"
@@ -17980,6 +18187,11 @@ kind = "plain"
 ctx = "text encoding"
 src = "Central European"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.d0c547f909ac4e9c]
+kind = "button"
+src = "Upload and insert the path"
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.d0cae9f306c6196c]
 kind = "plain"
@@ -18894,7 +19106,7 @@ files = ["apps/desktop/src/file_conn.rs"]
 [msg.dabf717958856816]
 kind = "plain"
 src = "and {more} more"
-files = ["apps/desktop/src/edit_guard.rs", "apps/desktop/src/run_on_view.rs", "apps/desktop/src/zmodem_card.rs"]
+files = ["apps/desktop/src/edit_guard.rs", "apps/desktop/src/paste_upload.rs", "apps/desktop/src/run_on_view.rs", "apps/desktop/src/zmodem_card.rs"]
 
 [msg.daca97b5c2b71876]
 kind = "plain"
@@ -19172,6 +19384,11 @@ kind = "plain"
 src = """This session's forwards run in the tab "{tab}"; this tab runs none."""
 files = ["apps/desktop/src/session_forwards.rs"]
 
+[msg.dd9f111b61203ed1]
+kind = "plain"
+src = "The picture can't be saved on this computer: {why}"
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.ddb10abf548242ba]
 kind = "safety"
 ctx = "identity strip: a saved password sent over telnet or serial"
@@ -19278,6 +19495,11 @@ files = ["apps/desktop/src/command_bar.rs"]
 kind = "plain"
 src = "FTP · not encrypted"
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.df2aa0c4d5ed2d27]
+kind = "button"
+src = "Upload (confirm)"
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.df311eb88f62ecad]
 kind = "plain"
@@ -19868,6 +20090,11 @@ src_one = "{n} entry is not shown: MyXterm can't read its name or line."
 src_other = "{n} entries are not shown: MyXterm can't read their names or lines."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.e55723e5f8e8f072]
+kind = "plain"
+src = "{name} has a name that can't be typed at a prompt. Rename it, or use the Files panel."
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.e563035806b4a5d6]
 kind = "plain"
 ctx = "reconnect bar"
@@ -20357,6 +20584,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "New label, e.g. QA or Acme DR"
 files = ["apps/desktop/src/env_labels_page.rs"]
+
+[msg.e9f014efb7ce7291]
+kind = "plain"
+src = "It isn't typed at the prompt because this terminal can't take input right now."
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.ea10748b904d7c05]
 kind = "button"
@@ -20888,6 +21120,11 @@ kind = "button"
 src = "Write in place"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.f05ba1e113a1f4e4]
+kind = "plain"
+src = "Folder on the server"
+files = ["apps/desktop/src/paste_upload.rs"]
+
 [msg.f08278ac7719b471]
 kind = "button"
 ctx = "agent card"
@@ -21060,6 +21297,11 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 kind = "plain"
 src = "You have not chosen yet: no checks are made until you do."
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.f287568450e41acb]
+kind = "plain"
+src = "Save the picture from the clipboard?"
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.f28a0ddfe004a5ce]
 kind = "safety"
@@ -21271,6 +21513,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "{client} closed right away"
 files = ["apps/desktop/src/remote_desktop.rs"]
+
+[msg.f4993adb92aaf093]
+kind = "plain"
+src = "asking the host…"
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.f4ab5a5e48734f47]
 kind = "plain"
@@ -21603,6 +21850,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Go to terminal folder (this server doesn't say which folder the terminal is in)"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.f8234b01e264e5c8]
+kind = "plain"
+src = "It isn't typed at the prompt because this terminal has another connection now."
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.f8291bdc9fff415f]
 kind = "plain"

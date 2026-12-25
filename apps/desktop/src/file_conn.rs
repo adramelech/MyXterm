@@ -642,6 +642,8 @@ pub(crate) enum ConnEvent {
     RemoteHost(String),
     /// Where the terminal on this connection is, read from the server's `/proc` (shells without OSC 7).
     TermFolder(myxterm_files::TermFolder),
+    /// Answer to [`FileConn::temp_folder`].
+    TempFolder(Option<String>),
     Listing {
         generation: u64,
         path: String,
@@ -693,6 +695,10 @@ pub(crate) enum ConnEvent {
 #[cfg(test)]
 pub(crate) type TestDownload = (Vec<(String, String, u64)>, PathBuf);
 
+/// An upload a UI test asked for.
+#[cfg(test)]
+pub(crate) type TestUpload = (Vec<PathBuf>, String, myxterm_files::Fresh);
+
 pub(crate) struct FileConn {
     source: Option<Source>,
     /// The sign-in of a connection of its own.
@@ -741,6 +747,9 @@ pub(crate) struct FileConn {
     /// Downloads requested, as (items, folder), with or without an engine (UI tests).
     #[cfg(test)]
     pub test_downloads: Vec<TestDownload>,
+    /// `Some`: uploads under free names are noted here and get made-up numbers (UI tests).
+    #[cfg(test)]
+    pub test_uploads: Option<Vec<TestUpload>>,
     #[cfg(test)]
     pub test_previews: std::cell::RefCell<Vec<(String, u64)>>,
     _task: Task<()>,
@@ -804,6 +813,8 @@ impl FileConn {
             #[cfg(test)]
             test_downloads: Vec::new(),
             #[cfg(test)]
+            test_uploads: None,
+            #[cfg(test)]
             test_previews: Default::default(),
             _task: Task::ready(()),
         }
@@ -842,6 +853,7 @@ impl FileConn {
             write_guard: None,
             renames: Vec::new(),
             test_downloads: Vec::new(),
+            test_uploads: Some(Vec::new()),
             #[cfg(test)]
             test_previews: Default::default(),
             _task: Task::ready(()),
@@ -1018,6 +1030,7 @@ impl FileConn {
                 cx.emit(ConnEvent::RemoteHost(name));
             }
             Event::TermFolder(t) => cx.emit(ConnEvent::TermFolder(t)),
+            Event::TempFolder(t) => cx.emit(ConnEvent::TempFolder(t)),
             Event::Unavailable { reason } => {
                 self.epoch += 1;
                 let staged = self.staged();
@@ -1169,6 +1182,26 @@ impl FileConn {
         if let Some(f) = self.files() {
             f.probe_terminal_folder();
         }
+    }
+
+    /// Tests: what the engine would say.
+    #[cfg(test)]
+    pub(crate) fn event_for_test(&mut self, e: Event, cx: &mut Context<Self>) {
+        self.handle(e, cx);
+    }
+
+    /// Asks for the login's folder for temporary files ([`ConnEvent::TempFolder`]).
+    pub(crate) fn temp_folder(&mut self) {
+        if let Some(f) = self.files() {
+            f.temp_folder();
+        }
+    }
+
+    /// How transfer `id` ended, while the history still has it.
+    pub(crate) fn outcome(&self, id: u64) -> Option<&Outcome> {
+        (self.transfers.history.iter())
+            .find(|f| f.id == id)
+            .map(|f| &f.outcome)
     }
 
     pub(crate) fn mkdir(&mut self, dir: String, name: String, generation: u64) {
@@ -1373,6 +1406,50 @@ impl FileConn {
             }
         }
         cx.notify();
+    }
+
+    /// Uploads under names that are free in `remote_dir` ([`Files::upload_new`]): nothing is asked or replaced.
+    /// `again`: a failed one can be started again from the history. Returns the transfers, in the order of `paths`;
+    /// none when there is no connection.
+    pub(crate) fn upload_new(
+        &mut self,
+        paths: Vec<PathBuf>,
+        remote_dir: String,
+        how: myxterm_files::Fresh,
+        again: bool,
+        cx: &mut Context<Self>,
+    ) -> Vec<u64> {
+        #[cfg(test)]
+        let test = self.test_uploads.as_mut().map(|t| {
+            t.push((paths.clone(), remote_dir.clone(), how));
+            let first = 1000 * t.len() as u64;
+            (0..paths.len() as u64).map(|i| first + i).collect()
+        });
+        #[cfg(not(test))]
+        let test = None;
+        let ids: Vec<u64> = match test {
+            Some(ids) => ids,
+            None => match self.files() {
+                Some(f) => f.upload_new(paths.clone(), remote_dir.clone(), how),
+                None => return Vec::new(),
+            },
+        };
+        let started = (ids.iter().zip(&paths))
+            .map(|(id, p)| {
+                let name = p.file_name().map(|n| n.to_string_lossy().into_owned());
+                (*id, name.unwrap_or_default(), 0)
+            })
+            .collect();
+        self.transfers
+            .started(started, true, Mode::Copy, remote_dir.clone());
+        if again {
+            for (id, path) in ids.iter().zip(paths) {
+                self.transfers
+                    .remember(*id, Again::Upload(path, remote_dir.clone()));
+            }
+        }
+        cx.notify();
+        ids
     }
 
     /// The user chose to replace the file of the shown in-place question `id` (SCP): the upload runs again, written

@@ -1,0 +1,17 @@
+[package]
+name = "myxterm-paste-upload"
+version = "0.1.0"
+publish = false
+description = "Pasting a picture or files into a terminal (XFER-105): what the clipboard means, where the file goes, how its path is quoted, and whether it may still be typed"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+# Decoders already in the graph through GPUI, all in safe Rust; used here with size limits (as crates/preview does).
+image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "tiff", "webp"] }
+# Folder names nobody can guess.
+getrandom = "0.3"
+
+[dev-dependencies]
+tempfile = "3"

@@ -53,7 +53,11 @@ pub(super) fn human(n: u64) -> String {
     }
 }
 
-fn button(id: &'static str, label: &'static str, strong: bool) -> gpui::Stateful<gpui::Div> {
+pub(super) fn button(
+    id: &'static str,
+    label: &'static str,
+    strong: bool,
+) -> gpui::Stateful<gpui::Div> {
     div()
         .id(id)
         .h(px(22.0))

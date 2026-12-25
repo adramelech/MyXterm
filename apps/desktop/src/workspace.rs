@@ -3052,6 +3052,11 @@ impl Workspace {
                 }
                 // The pane's Files panel subscribes to this itself (ensure_files).
                 TerminalEvent::CwdChanged | TerminalEvent::Submitted => {}
+                TerminalEvent::FilesWanted => {
+                    if let Some(fc) = ws.file_conn_of(view, cx) {
+                        view.update(cx, |v, cx| v.upload_connection(fc, cx));
+                    }
+                }
                 TerminalEvent::CloseRequested => ws.close_pane_of(view, window, cx),
                 TerminalEvent::Input(bytes) => ws.mirror(view, cx, |v, cx| v.send_input(bytes, cx)),
                 TerminalEvent::Pasted { text, mouse } => {
@@ -4813,6 +4818,36 @@ impl Workspace {
             let view = t.pane().view.clone();
             self.ensure_files_for(&view, cx);
         }
+    }
+
+    /// The file connection of the pane showing `view` (any tab), made on first use: on the pane's own connection, with
+    /// the environment of the pane's own session.
+    fn file_conn_of(
+        &mut self,
+        view: &Entity<TerminalView>,
+        cx: &mut Context<Self>,
+    ) -> Option<Entity<FileConn>> {
+        let at = |t: &Tab| match t {
+            Tab::Terminal(t) => t.panes.iter().position(|p| &p.view == view),
+            _ => None,
+        };
+        let (ti, pi) = (self.tabs.iter().enumerate()).find_map(|(i, t)| Some((i, at(t)?)))?;
+        let env = match &self.tabs[ti] {
+            Tab::Terminal(t) => self.session_env(t.panes[pi].session.as_deref()),
+            _ => None,
+        };
+        let Identity::Ssh(target) = view.read(cx).identity().clone() else {
+            return None;
+        };
+        let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti) else {
+            return None;
+        };
+        let pane = &mut t.panes[pi];
+        if pane.conn.is_none() {
+            let link = pane.link.clone();
+            pane.conn = Some(cx.new(|cx| FileConn::new(&target, link, env, cx)));
+        }
+        pane.conn.clone()
     }
 
     /// Creates the Files panel of the pane showing `view` (any tab) if it has none yet. Built-in-engine panes open
