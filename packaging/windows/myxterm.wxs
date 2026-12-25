@@ -3,9 +3,9 @@
   MyXterm Windows installer (WiX Toolset 3.x, preinstalled on the GitHub windows-latest runner; free, MS-RL).
   Built by .github/workflows/release-build.yml:
     candle -arch x64 -dVersion=<MSI version> -dBinDir=<dir with myxterm.exe and myxterm-admin-shell.exe> -dRepoDir=<repo root> [-dRdpEngine=yes] [-dVncEngine=yes]
-    light  -sice:ICE61 -out myxterm-windows-x86_64-<tag>.msi
+    light  -ext WixUIExtension -ext WixUtilExtension -sice:ICE61 -out myxterm-windows-x86_64-<tag>.msi
   Per-machine install into "Program Files\MyXterm" (owner decision: per-machine scope) with a Start menu shortcut;
-  no UI wizard, no custom actions. Identity values mirror docs/PROJECT_INFO.md.
+  one page before it (Install, desktop shortcut) and one after it (Start MyXterm), issue #433. Identity values mirror docs/PROJECT_INFO.md.
 
   Version (docs/release/WINDOWS_INSTALLER.md): Windows Installer compares only major.minor.build (255.255.65535).
     tag vX.Y.Z        -> X.Y.Z
@@ -18,8 +18,11 @@
   Uninstall removes the program files and the shortcut only. Settings, sessions, logs (%APPDATA%\MyXterm), the cache
   (%LOCALAPPDATA%\MyXterm), known hosts (%USERPROFILE%\.ssh) and saved passwords (Windows Credential Manager) are the
   user's and are never touched: the installer never wrote them.
-  No desktop shortcut: without a UI wizard it could only be a command-line property, and a per-machine desktop shortcut
-  needs ICE43/ICE57 suppressions; pin MyXterm from Start instead.
+  Desktop shortcut: only when asked for, by the box on the first page or DESKTOPSHORTCUT=1 on the command line. The
+  choice is kept in HKLM, so an update leaves the shortcut as it is.
+  Pages show only when the .msi is opened by hand or by the in-app updater; /qn and /passive show none of them. An
+  update skips the first page: there is nothing to ask. "Start MyXterm" runs in the installer's user part, which has
+  no administrator rights unless the .msi was started with them.
 
   UNSIGNED: no Authenticode signature yet (owner gate); SmartScreen warns until it is signed.
   myxterm.ico is written by packaging/icon/build.sh (docs/design/APP_ICON.md).
@@ -61,11 +64,17 @@
     <Property Id="ARPCOMMENTS" Value="Remote infrastructure workstation. Uninstalling keeps your sessions, settings and saved passwords." />
     <Property Id="ARPNOMODIFY" Value="1" />
 
+    <!-- "1": put a shortcut on the desktop. What the last install did comes back from the registry. -->
+    <Property Id="DESKTOPSHORTCUT" Secure="yes">
+      <RegistrySearch Id="DesktopShortcutBefore" Root="HKLM" Key="Software\MyXterm\Installer" Name="DesktopShortcut" Type="raw" Win64="yes" />
+    </Property>
+
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="ProgramFiles64Folder">
         <Directory Id="INSTALLFOLDER" Name="MyXterm" />
       </Directory>
       <Directory Id="ProgramMenuFolder" />
+      <Directory Id="DesktopFolder" />
     </Directory>
 
     <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
@@ -116,9 +125,95 @@
       </Component>
     </DirectoryRef>
 
+    <!-- Desktop (Public Desktop, per-machine), the same pattern. The HKLM value remembers the choice for updates; it is a
+         component of its own because one component can't hold values for the user and for the computer (ICE57). -->
+    <DirectoryRef Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="5E2B7C0D-94A6-4B1D-8D0B-6A7C1F2E3B54">
+        <Condition>DESKTOPSHORTCUT = "1"</Condition>
+        <Shortcut Id="DesktopShortcut"
+                  Name="MyXterm"
+                  Description="Remote infrastructure workstation"
+                  Target="[INSTALLFOLDER]myxterm.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\MyXterm\Installer" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="DesktopShortcutChoice" Guid="A1F4D3B6-2C58-4E7F-9B63-0E5D8C7A4F12" Win64="yes">
+        <Condition>DESKTOPSHORTCUT = "1"</Condition>
+        <RegistryValue Root="HKLM" Key="Software\MyXterm\Installer" Name="DesktopShortcut" Type="string" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
     <Feature Id="Main" Title="MyXterm" Level="1">
       <ComponentGroupRef Id="ProductComponents" />
       <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+      <ComponentRef Id="DesktopShortcutChoice" />
     </Feature>
+
+    <!-- Pages (issue #433). Between ours, WiX's own progress, error and cancel dialogs. Pictures: installer-images.py. -->
+    <WixVariable Id="WixUIDialogBmp" Value="$(var.RepoDir)\packaging\windows\installer-dialog.bmp" />
+    <WixVariable Id="WixUIBannerBmp" Value="$(var.RepoDir)\packaging\windows\installer-banner.bmp" />
+    <Binary Id="MyXtermSide" SourceFile="$(var.RepoDir)\packaging\windows\installer-side.bmp" />
+    <Property Id="WixShellExecTarget" Value="[#MyXtermExeFile]" />
+    <CustomAction Id="StartMyXterm" BinaryKey="WixCA" DllEntry="WixShellExec" Impersonate="yes" />
+    <Property Id="STARTMYXTERM" Value="1" />
+    <UIRef Id="WixUI_Common" />
+    <UI Id="MyXtermUI">
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Tahoma" Size="8" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Tahoma" Size="12" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Tahoma" Size="9" Bold="yes" />
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+      <DialogRef Id="CancelDlg" />
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="ResumeDlg" />
+      <DialogRef Id="UserExit" />
+
+      <Dialog Id="MyXtermInstallDlg" Width="370" Height="270" Title="MyXterm Setup">
+        <Control Id="Install" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" ElevationShield="yes" Text="&amp;Install">
+          <Publish Event="EndDialog" Value="Return">1</Publish>
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="Cancel">
+          <Publish Event="SpawnDialog" Value="CancelDlg">1</Publish>
+        </Control>
+        <Control Id="Side" Type="Bitmap" X="0" Y="0" Width="123" Height="234" TabSkip="no" Text="MyXtermSide" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Title" Type="Text" X="135" Y="20" Width="220" Height="40" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Bigger}Install MyXterm [ProductVersion]" />
+        <Control Id="Where" Type="Text" X="135" Y="70" Width="220" Height="50" Transparent="yes" NoPrefix="yes" Text="MyXterm is installed for everyone who uses this computer, with an entry in the Start menu. Windows asks for administrator permission." />
+        <Control Id="Desktop" Type="CheckBox" X="135" Y="130" Width="220" Height="17" Property="DESKTOPSHORTCUT" CheckBoxValue="1" Text="Put a shortcut on the &amp;desktop" />
+      </Dialog>
+
+      <Dialog Id="MyXtermDoneDlg" Width="370" Height="270" Title="MyXterm Setup">
+        <Control Id="Finish" Type="PushButton" X="304" Y="243" Width="56" Height="17" Default="yes" Cancel="yes" Text="&amp;Finish">
+          <Publish Event="DoAction" Value="StartMyXterm" Order="1">STARTMYXTERM = "1" AND NOT Installed</Publish>
+          <Publish Event="EndDialog" Value="Return" Order="2">1</Publish>
+        </Control>
+        <Control Id="Side" Type="Bitmap" X="0" Y="0" Width="123" Height="234" TabSkip="no" Text="MyXtermSide" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Title" Type="Text" X="135" Y="20" Width="220" Height="40" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Bigger}MyXterm [ProductVersion] is ready">
+          <Condition Action="hide">REMOVE ~= "ALL"</Condition>
+        </Control>
+        <Control Id="Removed" Type="Text" X="135" Y="20" Width="220" Height="60" Transparent="yes" NoPrefix="yes" Hidden="yes" Text="{\WixUI_Font_Bigger}MyXterm was removed. Your sessions and settings are kept.">
+          <Condition Action="show">REMOVE ~= "ALL"</Condition>
+        </Control>
+        <Control Id="Where" Type="Text" X="135" Y="70" Width="220" Height="50" Transparent="yes" NoPrefix="yes" Hidden="yes" Text="You find it in the Start menu.">
+          <Condition Action="show">NOT Installed</Condition>
+        </Control>
+        <Control Id="Start" Type="CheckBox" X="135" Y="130" Width="220" Height="17" Property="STARTMYXTERM" CheckBoxValue="1" Hidden="yes" Text="&amp;Start MyXterm now">
+          <Condition Action="show">NOT Installed</Condition>
+        </Control>
+      </Dialog>
+
+      <InstallUISequence>
+        <Show Dialog="MyXtermInstallDlg" Before="ProgressDlg">NOT Installed AND NOT WIX_UPGRADE_DETECTED</Show>
+        <Show Dialog="MyXtermDoneDlg" OnExit="success" />
+      </InstallUISequence>
+    </UI>
   </Product>
 </Wix>

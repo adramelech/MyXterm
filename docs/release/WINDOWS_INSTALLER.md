@@ -12,8 +12,11 @@ tested by `.github/workflows/release-build.yml`. Feature: APP-102. UNSIGNED unti
   `NOTICE.txt`, `THIRD_PARTY_LICENSES.md`, and `myxterm-rdp-engine.exe` once the build produces it (see below).
   Windows asks for administrator approval.
 - **Start menu** shortcut for all users (`%ProgramData%\Microsoft\Windows\Start Menu\Programs\MyXterm.lnk`), not
-  advertised, so it shows the exe's icon and "Open file location" works. No desktop shortcut (no UI wizard; a
-  per-machine desktop shortcut would need ICE suppressions). Pin MyXterm from Start instead.
+  advertised, so it shows the exe's icon and "Open file location" works.
+- **Two pages** (issue #433) when the `.msi` is opened by hand: **Install** with "Put a shortcut on the desktop" (off by
+  default; Public Desktop, for all users), and at the end **Start MyXterm now** (on). An update, by hand or from the app,
+  shows only the last page and keeps the desktop shortcut as it was. MyXterm is started without administrator rights
+  unless the installer itself was started with them. `/qn` and `/passive` show no page. English only for now.
 - **Installed apps** entry: publisher Pavel Stegnii, icon, "About" link https://myxterm.org, support link
   https://github.com/adramelech/MyXterm/issues, update link to the Windows download page, no "Modify" button.
 - **Never** installs the portable marker (`MyXterm.portable`), so the installed app always uses the per-user folders.
@@ -63,6 +66,7 @@ checkbox for this in the installer.
 
 ```powershell
 msiexec /i .\myxterm-windows-x86_64-<tag>.msi /qn /l*v install.log    # install or upgrade
+msiexec /i .\myxterm-windows-x86_64-<tag>.msi /qn DESKTOPSHORTCUT=1   # with a desktop shortcut
 msiexec /fa .\myxterm-windows-x86_64-<tag>.msi /qn                    # repair
 msiexec /x .\myxterm-windows-x86_64-<tag>.msi /qn                     # uninstall
 ```
@@ -74,10 +78,10 @@ the finished MSI. Then, with a user-data fixture in `%APPDATA%\MyXterm` and a te
 install an older build (`0.0.0`, same files) → upgrade to the new MSI (one Installed-apps entry, version, publisher,
 links, icon, files, shortcut target, `--version`, `--paths` says installed, exe version resource, no portable marker) →
 a downgrade is refused with the message and changes nothing → repair restores a deleted file → silent uninstall removes
-the program folder, the shortcut and the entry, while the fixture file (same hash) and the credential remain. The
-`msiexec` verbose logs are uploaded when a step fails.
+the program folder, the shortcut and the entry, while the fixture file (same hash) and the credential remain. Then once
+more with `DESKTOPSHORTCUT=1`: the shortcut is there, an upgrade keeps it, uninstall removes it. The `msiexec` verbose logs are uploaded when a step fails.
 
-Not verified by hand yet: installing on a Windows 10/11 desktop, the Installed apps page as a user sees it,
+Not verified by hand yet: the two pages (CI installs silently), installing on a Windows 10/11 desktop, the Installed apps page as a user sees it,
 SmartScreen with the MSI.
 
 ## RDP helper slot

@@ -885,6 +885,23 @@ jobs:
           if ($cred -notmatch 'MyXterm-msi-test') { throw 'uninstall touched Credential Manager' }
           cmdkey /delete:MyXterm-msi-test | Out-Null
           Remove-Item -Recurse -Force $data
+
+          # 6. Desktop shortcut (issue #433): none unless asked for; asked for once, an update without the option keeps
+          # it, and uninstall takes it and the remembered choice away.
+          $desk = Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'MyXterm.lnk'
+          if (Test-Path $desk) { throw 'a desktop shortcut nobody asked for' }
+          $c = Msi @('/i', "`"$old`"", 'DESKTOPSHORTCUT=1') 'desktop-older.log'
+          if ($c -ne 0) { throw "install with a desktop shortcut failed: $c" }
+          if (-not (Test-Path $desk)) { throw "no desktop shortcut at $desk" }
+          $target = (New-Object -ComObject WScript.Shell).CreateShortcut($desk).TargetPath
+          if ($target -ne $exe) { throw "the desktop shortcut points to '$target'" }
+          $c = Msi @('/i', "`"$new`"") 'desktop-upgrade.log'
+          if ($c -ne 0) { throw "upgrade with a desktop shortcut failed: $c" }
+          if (-not (Test-Path $desk)) { throw 'the update removed the desktop shortcut' }
+          $c = Msi @('/x', "`"$new`"") 'desktop-uninstall.log'
+          if ($c -ne 0) { throw "uninstall failed: $c" }
+          if (Test-Path $desk) { throw 'uninstall left the desktop shortcut' }
+          if (Test-Path 'HKLM:\SOFTWARE\MyXterm\Installer') { throw 'uninstall left the installer key' }
           Write-Output 'installed, upgraded, refused a downgrade, repaired and uninstalled cleanly; user data and credentials kept'
       - name: MSI ICE validation (smoke)
         if: runner.os == 'Windows'
