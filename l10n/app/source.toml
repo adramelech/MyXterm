@@ -1570,12 +1570,6 @@ kind = "plain"
 src = "Not on Windows yet."
 files = ["apps/desktop/src/tab_history.rs"]
 
-[msg.113731e1c42e7e1a]
-kind = "plain"
-src_one = "{n} ended tab couldn't reconnect (see the tab)"
-src_other = "{n} ended tabs couldn't reconnect (see the tab)"
-files = ["apps/desktop/src/cold.rs"]
-
 [msg.113e0ea1272737e0]
 kind = "plain"
 src = "The saved credential can't be used: {e}"
@@ -3993,7 +3987,7 @@ files = ["apps/desktop/src/import_view.rs"]
 [msg.2a0900d1c0ae1520]
 kind = "plain"
 src = "Not reconnected because of a startup command: {n}."
-files = ["apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/cold.rs"]
 
 [msg.2a1276e67eb1acf1]
 kind = "plain"

@@ -1621,14 +1621,6 @@ src = "Not on Windows yet."
 tgt = "Ainda não no Windows."
 draft = "machine"
 
-[msg.113731e1c42e7e1a]
-src_one = "{n} ended tab couldn't reconnect (see the tab)"
-src_other = "{n} ended tabs couldn't reconnect (see the tab)"
-tgt_one = "{n} aba encerrada não pôde reconectar (veja a aba)"
-tgt_many = "{n} abas encerradas não puderam reconectar (veja as abas)"
-tgt_other = "{n} abas encerradas não puderam reconectar (veja as abas)"
-draft = "machine"
-
 [msg.113e0ea1272737e0]
 src = "The saved credential can't be used: {e}"
 tgt = "Não é possível usar a credencial salva: {e}"

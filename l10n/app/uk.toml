@@ -1621,14 +1621,6 @@ src = "Not on Windows yet."
 tgt = "Поки не у Windows."
 draft = "machine"
 
-[msg.113731e1c42e7e1a]
-src_one = "{n} ended tab couldn't reconnect (see the tab)"
-src_other = "{n} ended tabs couldn't reconnect (see the tab)"
-tgt_one = "{n} завершена вкладка не змогла перепідключитися (див. вкладку)"
-tgt_few = "{n} завершені вкладки не змогли перепідключитися (див. вкладки)"
-tgt_many = "{n} завершених вкладок не змогли перепідключитися (див. вкладки)"
-draft = "machine"
-
 [msg.113e0ea1272737e0]
 src = "The saved credential can't be used: {e}"
 tgt = "Збережені облікові дані не можна використати: {e}"

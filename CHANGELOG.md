@@ -103,7 +103,8 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.
 
 ### Fixed
--- **Uploads cut off by the connection** left hidden temporary files on the server. The tab now removes its own when it connects again; other files are never touched.
+-- **Open all** connects tabs that had ended in turn, four at a time, like all others, and stops when a sign-in fails: an expired password is no longer tried on every host at once. Tabs whose session runs a startup command are left alone and counted.
+- **Uploads cut off by the connection** left hidden temporary files on the server. The tab now removes its own when it connects again; other files are never touched.
  **"Close" on the bar of an ended session asks about edited files (SFTP-006)**: with files changed in your editor and not uploaded, it closed the tab without a word (ordinary copies were kept for the next start). It now shows the same question as closing the tab.
 - **A copied folder says when a file changed meanwhile (BUG-246)**: a big file (over 1 MB) that was written to after its
   own copy was done, while the rest of the folder was still copied, went unmentioned. The transfer's row now isn't green,

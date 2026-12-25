@@ -173,6 +173,8 @@ pub(super) struct WsState {
     /// Tabs the queue connects again in place, with the panes it started: only those tell how the tab is doing (its
     /// other panes may have ended long ago).
     again: std::collections::HashMap<u64, Vec<gpui::EntityId>>,
+    /// Waiting tabs that Open all put there, with the sessions it was for: other panes of theirs stay as they are.
+    pub(super) ended: std::collections::HashMap<u64, Vec<String>>,
     pub(super) queue_task: Option<gpui::Task<()>>,
     /// The restore bar is up (after a restore or a bulk open); dismissed by the user or when nothing is cold.
     pub(super) bar: bool,
@@ -202,6 +204,7 @@ impl WsState {
             current: None,
             queue: cold::ConnectQueue::default(),
             again: Default::default(),
+            ended: Default::default(),
             queue_task: None,
             bar: false,
             sheet: None,
@@ -1011,6 +1014,8 @@ impl Workspace {
         );
         let queue = &self.wsp.queue;
         self.wsp.again.retain(|k, _| queue.holds(*k));
+        // Not those that start now: `reconnect_queued` takes them.
+        (self.wsp.ended).retain(|k, _| queue.position(*k).is_some() || queue.holds(*k));
         start
     }
 
@@ -1744,12 +1749,22 @@ impl Workspace {
         });
         let already = split.live;
         // A tab of one of these sessions that ended (refused, sign-in cancelled, disconnected) connects again in
-        // place, at once, like its own Reconnect (BUG-085); PROD stays as it is.
+        // place, like its own Reconnect (BUG-085); PROD stays as it is. Through the queue, like the others: a password
+        // that expired isn't tried on each.
         let mut retried = cold::Retried::default();
+        let mut startup = 0;
         if !self.open_many_cold {
             for (key, id) in &split.ended {
-                retried += self.reconnect_ended(*key, id, cx);
+                let found = self.ended_panes(*key, id, cx);
+                retried.started += found.views.len();
+                retried.prod += found.prod;
+                startup += found.startup;
+                if !found.views.is_empty() {
+                    self.wsp.ended.entry(*key).or_default().push(id.clone());
+                    self.wsp.queue.push([*key]);
+                }
             }
+            self.queue_run(window, cx);
         }
         let mut tabs = Vec::new();
         for id in &split.new {
@@ -1766,7 +1781,7 @@ impl Workspace {
             self.enqueue_eligible(&split.cold, window, cx);
         }
         if tabs.is_empty() {
-            let notes = cold::open_many_notes(already, retried, 0);
+            let notes = cold::with_startup(cold::open_many_notes(already, retried, 0), startup);
             if !notes.is_empty() {
                 self.info = Some(notes);
                 cx.notify();
@@ -1798,7 +1813,7 @@ impl Workspace {
             })
             .count();
         let prod = if self.open_many_cold { 0 } else { prod };
-        let notes = cold::open_many_notes(already, retried, prod);
+        let notes = cold::with_startup(cold::open_many_notes(already, retried, prod), startup);
         if !notes.is_empty() {
             self.info = Some(notes);
         }

@@ -1579,12 +1579,6 @@ src = "Not on Windows yet."
 tgt = "暂不支持 Windows。"
 draft = "machine"
 
-[msg.113731e1c42e7e1a]
-src_one = "{n} ended tab couldn't reconnect (see the tab)"
-src_other = "{n} ended tabs couldn't reconnect (see the tab)"
-tgt_other = "{n} 个已结束的标签页无法重新连接（请查看对应标签页）"
-draft = "machine"
-
 [msg.113e0ea1272737e0]
 src = "The saved credential can't be used: {e}"
 tgt = "无法使用已保存的凭据：{e}"
