@@ -3934,6 +3934,11 @@ src = "jump {i} of {n}"
 tgt = "salto {i} de {n}"
 draft = "machine"
 
+[msg.320aea7fa2ddcd1d]
+src = "Select the lines to copy first"
+tgt = "Primero seleccione las líneas que quiere copiar"
+draft = "machine"
+
 [msg.320b9242e16b13f7]
 src = "Couldn't save the output to {place}: {e}"
 tgt = "No se pudo guardar la salida en {place}: {e}"
@@ -6291,6 +6296,11 @@ src = "Copied"
 tgt = "Copiado"
 draft = "machine"
 
+[msg.51dfe1f2c80176a6]
+src = "Line times in this pane"
+tgt = "Hora de cada línea en este panel"
+draft = "machine"
+
 [msg.52095f0eef153671]
 src = "This page can't be shown here: the web engine didn't start ({why})."
 tgt = "Esta página no se puede mostrar aquí: el motor web no se inició ({why})."
@@ -6916,6 +6926,11 @@ draft = "machine"
 [msg.5978540c6c7c8c3f]
 src = "Signed in to {who}."
 tgt = "Sesión iniciada en {who}."
+draft = "machine"
+
+[msg.597a2bafd9d5bdd5]
+src = "Line times are on: lines received from now on show theirs at the right"
+tgt = "Las horas de línea están activadas: las líneas que lleguen desde ahora muestran la suya a la derecha"
 draft = "machine"
 
 [msg.5983569d3cd88522]
@@ -9860,6 +9875,11 @@ draft = "machine"
 [msg.7f440bda49ec8dc2]
 src = "Nothing has connected yet. Type the user name, then ↩."
 tgt = "Aún no se ha conectado nada. Escriba el nombre de usuario y pulse ↩."
+draft = "machine"
+
+[msg.7f45533304a983c0]
+src = "Copy with line times"
+tgt = "Copiar con la hora"
 draft = "machine"
 
 [msg.7f4d1c743e2161b1]
@@ -15242,6 +15262,11 @@ src = "Upload anyway"
 tgt = "Subir de todos modos"
 draft = "machine"
 
+[msg.c6429e131c5f0fed]
+src = "Copied with line times"
+tgt = "Copiado con la hora de cada línea"
+draft = "machine"
+
 [msg.c648d71eb6145114]
 ctx = "drag out"
 src = "The system asked for an entry that wasn't dragged; nothing was saved."
@@ -19101,6 +19126,11 @@ src_other = "{n} edited files from last time were not uploaded."
 tgt_one = "No se subió {n} archivo editado de la vez anterior."
 tgt_many = "No se subieron {n} archivos editados de la vez anterior."
 tgt_other = "No se subieron {n} archivos editados de la vez anterior."
+draft = "machine"
+
+[msg.f59f378846b47d52]
+src = "Line times aren't available for programs that run on this Windows computer"
+tgt = "Las horas de línea no están disponibles para programas que se ejecutan en este equipo Windows"
 draft = "machine"
 
 [msg.f5ce30670504a349]

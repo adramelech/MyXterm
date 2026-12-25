@@ -3934,6 +3934,11 @@ src = "jump {i} of {n}"
 tgt = "rebond {i} sur {n}"
 draft = "machine"
 
+[msg.320aea7fa2ddcd1d]
+src = "Select the lines to copy first"
+tgt = "Sélectionnez d'abord les lignes à copier"
+draft = "machine"
+
 [msg.320b9242e16b13f7]
 src = "Couldn't save the output to {place}: {e}"
 tgt = "Impossible d’enregistrer la sortie dans {place} : {e}"
@@ -6291,6 +6296,11 @@ src = "Copied"
 tgt = "Copié"
 draft = "machine"
 
+[msg.51dfe1f2c80176a6]
+src = "Line times in this pane"
+tgt = "Heure des lignes ici"
+draft = "machine"
+
 [msg.52095f0eef153671]
 src = "This page can't be shown here: the web engine didn't start ({why})."
 tgt = "Cette page ne peut pas être affichée ici : le moteur web n'a pas démarré ({why})."
@@ -6916,6 +6926,11 @@ draft = "machine"
 [msg.5978540c6c7c8c3f]
 src = "Signed in to {who}."
 tgt = "Connecté à {who}."
+draft = "machine"
+
+[msg.597a2bafd9d5bdd5]
+src = "Line times are on: lines received from now on show theirs at the right"
+tgt = "Les heures des lignes sont activées : les lignes reçues à partir de maintenant affichent la leur à droite"
 draft = "machine"
 
 [msg.5983569d3cd88522]
@@ -9860,6 +9875,11 @@ draft = "machine"
 [msg.7f440bda49ec8dc2]
 src = "Nothing has connected yet. Type the user name, then ↩."
 tgt = "Rien n’est encore connecté. Saisissez le nom d’utilisateur, puis ↩."
+draft = "machine"
+
+[msg.7f45533304a983c0]
+src = "Copy with line times"
+tgt = "Copier avec l'heure"
 draft = "machine"
 
 [msg.7f4d1c743e2161b1]
@@ -15242,6 +15262,11 @@ src = "Upload anyway"
 tgt = "Téléverser quand même"
 draft = "machine"
 
+[msg.c6429e131c5f0fed]
+src = "Copied with line times"
+tgt = "Copié avec l'heure des lignes"
+draft = "machine"
+
 [msg.c648d71eb6145114]
 ctx = "drag out"
 src = "The system asked for an entry that wasn't dragged; nothing was saved."
@@ -19101,6 +19126,11 @@ src_other = "{n} edited files from last time were not uploaded."
 tgt_one = "{n} fichier modifié de la dernière fois n’a pas été téléversé."
 tgt_many = "{n} fichiers modifiés de la dernière fois n’ont pas été téléversés."
 tgt_other = "{n} fichiers modifiés de la dernière fois n’ont pas été téléversés."
+draft = "machine"
+
+[msg.f59f378846b47d52]
+src = "Line times aren't available for programs that run on this Windows computer"
+tgt = "Les heures des lignes ne sont pas disponibles pour les programmes exécutés sur cet ordinateur Windows"
 draft = "machine"
 
 [msg.f5ce30670504a349]

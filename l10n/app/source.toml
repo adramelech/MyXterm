@@ -3829,6 +3829,11 @@ kind = "plain"
 src = "jump {i} of {n}"
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.320aea7fa2ddcd1d]
+kind = "plain"
+src = "Select the lines to copy first"
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.320b9242e16b13f7]
 kind = "plain"
 src = "Couldn't save the output to {place}: {e}"
@@ -6142,6 +6147,11 @@ ctx = "agents page"
 src = "Copied"
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.51dfe1f2c80176a6]
+kind = "plain"
+src = "Line times in this pane"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.52095f0eef153671]
 kind = "plain"
 src = "This page can't be shown here: the web engine didn't start ({why})."
@@ -6754,6 +6764,11 @@ files = ["apps/desktop/src/moba_passwords.rs"]
 kind = "plain"
 src = "Signed in to {who}."
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.597a2bafd9d5bdd5]
+kind = "plain"
+src = "Line times are on: lines received from now on show theirs at the right"
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.5983569d3cd88522]
 kind = "plain"
@@ -9637,6 +9652,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "Nothing has connected yet. Type the user name, then ↩."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.7f45533304a983c0]
+kind = "plain"
+src = "Copy with line times"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.7f4d1c743e2161b1]
 kind = "plain"
@@ -14919,6 +14939,11 @@ kind = "button"
 src = "Upload anyway"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.c6429e131c5f0fed]
+kind = "plain"
+src = "Copied with line times"
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.c648d71eb6145114]
 kind = "plain"
 ctx = "drag out"
@@ -18704,6 +18729,11 @@ kind = "plain"
 src_one = "{n} edited file from last time was not uploaded."
 src_other = "{n} edited files from last time were not uploaded."
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.f59f378846b47d52]
+kind = "plain"
+src = "Line times aren't available for programs that run on this Windows computer"
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.f5ce30670504a349]
 kind = "plain"

@@ -104,3 +104,26 @@ fn links_and_prompts_allocate_per_sequence_not_per_byte() {
         "linked text length must not drive allocations: {n} vs {m}"
     );
 }
+
+#[test]
+fn line_times_allocate_per_chunk_not_per_byte_or_line() {
+    let mut s = myxterm_alloc_count::serial();
+    let mut t = term();
+    let session = Arc::new(myxterm_terminal::LineTimes::default());
+    session.turn_on_for_tests();
+    let mut f = Feeder::new(Arc::new(LinkTable::new())).with_times(session);
+    let plain = b"drwxr-xr-x  5 user staff  160 Nov 27 10:00 projects\r\n";
+    let (small, large) = (plain.repeat(8), plain.repeat(1024));
+    for _ in 0..40 {
+        f.feed(&mut t, &large);
+    }
+    // One list a chunk, shared by its last lines (the engine allocates once per character pushed onto it).
+    for bytes in [&small, &large] {
+        let n = allocations(&mut s, || {
+            for _ in 0..100 {
+                f.feed(&mut t, bytes);
+            }
+        });
+        assert!(n <= 100 * 16, "{n} allocations in 100 chunks");
+    }
+}

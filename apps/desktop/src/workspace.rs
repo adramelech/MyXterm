@@ -1443,7 +1443,11 @@ impl Workspace {
                 crate::terminal_view::set_ctrl_v_pastes(settings.ctrl_v_pastes);
                 settings.ctrl_v_pastes
             },
-            log_settings: settings.logging.clone(),
+            log_settings: {
+                use crate::app_settings::LogStamps;
+                crate::line_times::set_utc(settings.logging.timestamps == LogStamps::Utc);
+                settings.logging.clone()
+            },
             log_inputs: None,
             store,
             imported,
@@ -9677,6 +9681,10 @@ impl Workspace {
     }
 
     fn save_settings(&mut self) {
+        // Line times (TERM-123) are in the zone of the session logs' time stamps.
+        crate::line_times::set_utc(
+            self.log_settings.timestamps == crate::app_settings::LogStamps::Utc,
+        );
         let s = crate::app_settings::Settings {
             theme: self.theme_choice,
             command_bar_pinned: self.bar_pinned,
@@ -9833,6 +9841,8 @@ impl Workspace {
             "a-history-panel" => self.history.on && self.sidebar_open,
             "a-monitor-panel" => self.side_shown(sidebar_history::Side::Monitor),
             "a-snippets-panel" => self.side_shown(sidebar_history::Side::Snippets),
+            "a-line-times" => matches!(self.tabs.get(self.active_of(s)),
+                Some(Tab::Terminal(t)) if t.pane().view.read(cx).line_times()),
             "a-bar-pin" => self.bar_pinned,
             "a-bar-labels" => self.bar_labels,
             "a-multi" => {

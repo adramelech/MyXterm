@@ -33,7 +33,18 @@ pub const OUTPUT_HERE: char = '\u{FDD2}';
 pub const PENDING: char = '\u{FDD3}';
 pub const EXIT: char = '\u{FDD4}';
 pub const EXIT_OTHER: char = '\u{FDD5}';
+/// When the line was received (`times.rs`), followed by its digits as nibbles.
+pub(crate) const TIME: char = '\u{FDD6}';
 const NIBBLE: u32 = 0xFDE0;
+
+pub(crate) fn nibble_char(n: u8) -> char {
+    char::from_u32(NIBBLE + u32::from(n & 15)).unwrap_or(TIME)
+}
+
+pub(crate) fn nibble(c: char) -> Option<u8> {
+    let v = (c as u32).checked_sub(NIBBLE)?;
+    u8::try_from(v).ok().filter(|v| *v < 16)
+}
 
 /// Whether `c` is one of MyXterm's mark sentinels.
 #[inline]
@@ -115,7 +126,7 @@ impl RowMark {
 /// filled with combining marks gets no marks, so every sentinel sits within the first [`SCAN`] characters.
 const MAX_ZW_FOR_MARK: usize = 24;
 /// How far into a cell's zero-width list readers look: constant work per row, however long the list is (REG-062).
-const SCAN: usize = MAX_ZW_FOR_MARK + 8;
+pub(crate) const SCAN: usize = MAX_ZW_FOR_MARK + 8;
 
 /// The marks on `cell` (column 0 of a row).
 pub fn cell_mark(cell: &Cell) -> RowMark {
@@ -132,11 +143,11 @@ pub fn cell_mark(cell: &Cell) -> RowMark {
     }
 }
 
-fn topmost<T>(t: &Term<T>) -> i32 {
+pub(crate) fn topmost<T>(t: &Term<T>) -> i32 {
     -i32::try_from(t.grid().history_size()).unwrap_or(i32::MAX)
 }
 
-fn bottommost<T>(t: &Term<T>) -> i32 {
+pub(crate) fn bottommost<T>(t: &Term<T>) -> i32 {
     i32::try_from(t.screen_lines()).unwrap_or(1) - 1
 }
 

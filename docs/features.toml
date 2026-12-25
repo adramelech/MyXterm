@@ -3390,10 +3390,10 @@ id = "TERM-123"
 name = "Optional timestamp gutter (receive time per line, local/UTC, ms precision) in the terminal view, copied with selection on request"
 area = "terminal"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "docs/research/USER_WANTS_2026-11-30.md"
-notes = "User research 2026-11-30: Network/ops users compare events across devices; competitors advertise it; cheap if stored per line"
+notes = "User research 2026-11-30: Network/ops users compare events across devices; competitors advertise it; cheap if stored per line. Built 2026-12-25: commands 'Line times in this pane' and 'Copy with line times' in the command box; times drawn in the free space at the right end of a line, never over output; zone as in the session logs. Not done: local programs on Windows (their output can't be observed there), remembering the choice after a restart, a look by hand."
 acceptance = '''
 1. Toggle per pane; no cost when off (budget test). [all]
 2. Timestamps match the session log's line stamps. [all]

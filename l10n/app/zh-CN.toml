@@ -3836,6 +3836,11 @@ src = "jump {i} of {n}"
 tgt = "跳板 {i}/{n}"
 draft = "machine"
 
+[msg.320aea7fa2ddcd1d]
+src = "Select the lines to copy first"
+tgt = "请先选择要复制的行"
+draft = "machine"
+
 [msg.320b9242e16b13f7]
 src = "Couldn't save the output to {place}: {e}"
 tgt = "无法将输出保存到 {place}：{e}"
@@ -6149,6 +6154,11 @@ src = "Copied"
 tgt = "已复制"
 draft = "machine"
 
+[msg.51dfe1f2c80176a6]
+src = "Line times in this pane"
+tgt = "此窗格中的行时间"
+draft = "machine"
+
 [msg.52095f0eef153671]
 src = "This page can't be shown here: the web engine didn't start ({why})."
 tgt = "无法在此显示该页面：网页引擎未启动（{why}）。"
@@ -6760,6 +6770,11 @@ draft = "machine"
 [msg.5978540c6c7c8c3f]
 src = "Signed in to {who}."
 tgt = "已登录 {who}。"
+draft = "machine"
+
+[msg.597a2bafd9d5bdd5]
+src = "Line times are on: lines received from now on show theirs at the right"
+tgt = "行时间已开启：从现在起收到的行会在右侧显示时间"
 draft = "machine"
 
 [msg.5983569d3cd88522]
@@ -9640,6 +9655,11 @@ draft = "machine"
 [msg.7f440bda49ec8dc2]
 src = "Nothing has connected yet. Type the user name, then ↩."
 tgt = "尚未建立任何连接。请输入用户名，然后按 ↩。"
+draft = "machine"
+
+[msg.7f45533304a983c0]
+src = "Copy with line times"
+tgt = "连同行时间复制"
 draft = "machine"
 
 [msg.7f4d1c743e2161b1]
@@ -14920,6 +14940,11 @@ src = "Upload anyway"
 tgt = "仍然上传"
 draft = "machine"
 
+[msg.c6429e131c5f0fed]
+src = "Copied with line times"
+tgt = "已连同行时间复制"
+draft = "machine"
+
 [msg.c648d71eb6145114]
 ctx = "drag out"
 src = "The system asked for an entry that wasn't dragged; nothing was saved."
@@ -18703,6 +18728,11 @@ draft = "machine"
 src_one = "{n} edited file from last time was not uploaded."
 src_other = "{n} edited files from last time were not uploaded."
 tgt_other = "上次有 {n} 个已编辑的文件未上传。"
+draft = "machine"
+
+[msg.f59f378846b47d52]
+src = "Line times aren't available for programs that run on this Windows computer"
+tgt = "在此 Windows 电脑上运行的程序不支持行时间"
 draft = "machine"
 
 [msg.f5ce30670504a349]

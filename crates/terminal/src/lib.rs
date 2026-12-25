@@ -25,6 +25,7 @@ mod palette;
 mod search;
 mod stream;
 mod tee;
+mod times;
 
 pub use feed::Feeder;
 pub use filter::{OutputFilter, RawWriter};
@@ -44,6 +45,7 @@ pub use search::{
 };
 pub use stream::{INPUT_QUEUE, NoControl, READ_BUFFER, Stream, StreamControl, StreamSpec};
 pub use tee::{InputLock, OutputSink};
+pub use times::{LineTimes, RowTime};
 
 use alacritty_terminal::event::{Event, EventListener, WindowSize};
 use alacritty_terminal::event_loop::{EventLoop, EventLoopSender, Msg};
@@ -254,6 +256,8 @@ pub struct SnapshotLine {
     pub runs: Vec<Run>,
     /// OSC 133 marks on this row (TERM-010): prompt row, recorded exit status.
     pub mark: RowMark,
+    /// When the line was received (TERM-123), while line times are on.
+    pub time: RowTime,
 }
 
 /// Identifies one OSC 8 link (same `id` + target = same link) for hover highlighting.
@@ -463,6 +467,8 @@ pub struct Session {
     feeder: Option<Arc<Mutex<Feeder>>>,
     /// OSC 8 targets behind the filter's handles; `None` where output isn't filtered (Windows local shells).
     links: Option<Arc<LinkTable>>,
+    /// Line times (TERM-123); `None` where output isn't filtered (Windows local shells).
+    times: Option<Arc<LineTimes>>,
     /// The link under the pointer / keyboard focus, drawn underlined.
     hover: Mutex<Option<LinkKey>>,
 }
@@ -560,17 +566,18 @@ impl Session {
         #[cfg(unix)]
         let filter_slot = Arc::new(filter::FilterSlot::default());
         #[cfg(unix)]
-        let (feeder, links) = if own_pty_parser() {
+        let (feeder, links, times) = if own_pty_parser() {
             let links = Arc::new(LinkTable::new());
-            (
-                Some(Arc::new(Mutex::new(Feeder::new(links.clone())))),
-                Some(links),
-            )
+            let times = Arc::new(LineTimes::default());
+            let feeder = Feeder::new(links.clone()).with_times(times.clone());
+            (Some(Arc::new(Mutex::new(feeder))), Some(links), Some(times))
         } else {
-            (None, None)
+            (None, None, None)
         };
         #[cfg(not(unix))]
         let (feeder, links): (Option<Arc<Mutex<Feeder>>>, Option<Arc<LinkTable>>) = (None, None);
+        #[cfg(not(unix))]
+        let times: Option<Arc<LineTimes>> = None;
         #[cfg(unix)]
         let pty = {
             let notify = listener.notify.clone();
@@ -623,6 +630,7 @@ impl Session {
             gate,
             feeder,
             links,
+            times,
             hover: Mutex::new(None),
         })
     }
@@ -675,6 +683,7 @@ impl Session {
         let filter_slot = Arc::new(filter::FilterSlot::default());
         let reader_filter = filter::FilterReader::new(filter_slot.clone());
         let links = Arc::new(LinkTable::new());
+        let times = Arc::new(LineTimes::default());
         let handle = stream::start(
             spec,
             term.clone(),
@@ -686,6 +695,7 @@ impl Session {
                 filter: reader_filter,
                 tee: reader_tee,
                 links: links.clone(),
+                times: times.clone(),
             },
         )?;
         Ok(Session {
@@ -706,6 +716,7 @@ impl Session {
             gate,
             feeder: None,
             links: Some(links),
+            times: Some(times),
             hover: Mutex::new(None),
         })
     }
@@ -1033,6 +1044,35 @@ impl Session {
             .filter(|s| !s.is_empty())
     }
 
+    /// The selected text with `format(ms since 1970)` before each line, `unknown` where the time isn't known (TERM-123).
+    pub fn selection_text_with_times(
+        &self,
+        format: &dyn Fn(u64) -> String,
+        unknown: &str,
+    ) -> Option<String> {
+        times::selection(&self.term.lock(), format, unknown).filter(|s| !s.is_empty())
+    }
+
+    /// Whether this session can know when its lines came (not for local shells on Windows, see `myxterm-pty-tap`).
+    pub fn has_line_times(&self) -> bool {
+        self.times.is_some()
+    }
+
+    pub fn line_times(&self) -> bool {
+        self.times.as_ref().is_some_and(|t| t.on())
+    }
+
+    /// Starts or stops storing when each line was received. Lines from before have no time.
+    pub fn set_line_times(&self, on: bool) {
+        if let Some(times) = &self.times {
+            let mut t = self.term.lock();
+            if on && !times.on() {
+                times::mark_unknown(&mut t);
+            }
+            times.set(on);
+        }
+    }
+
     /// What a remote program asked to put on the clipboard (OSC 52) and when, if anything (after a
     /// [`Notice::Clipboard`]); the UI decides whether to apply it. Only the latest request is kept. Re-arms the notice.
     pub fn take_clipboard_request(&self) -> Option<ClipboardRequest> {
@@ -1171,6 +1211,13 @@ impl Session {
             }
         }
         let mode = content.mode;
+        if self.line_times() {
+            let top = -i32::try_from(display_offset).unwrap_or(0);
+            let bottom = top + i32::try_from(rows).unwrap_or(0) - 1;
+            for (line, time) in lines.iter_mut().zip(times::rows(&t, top, bottom)) {
+                line.time = time;
+            }
+        }
         let cursor_point = content.cursor.point;
         let cursor =
             alacritty_terminal::term::point_to_viewport(display_offset, cursor_point).map(|p| {

@@ -7,6 +7,7 @@
 use crate::links::LinkTable;
 use crate::marks::Marks;
 use crate::osc_filter::{FilterStats, Mark, OscFilter, Sink};
+use crate::times::{self, Carrier, LineTimes};
 use alacritty_terminal::event::EventListener;
 use alacritty_terminal::grid::Dimensions;
 use alacritty_terminal::term::Term;
@@ -19,6 +20,9 @@ pub struct Feeder {
     filter: OscFilter,
     marks: Marks,
     links: Arc<LinkTable>,
+    /// Line times (TERM-123); off unless the session turns them on.
+    times: Arc<LineTimes>,
+    carrier: Carrier,
 }
 
 struct FeedSink<'a, T: EventListener> {
@@ -54,11 +58,32 @@ impl Feeder {
             filter: OscFilter::new(),
             marks: Marks::default(),
             links,
+            times: Arc::default(),
+            carrier: Carrier::default(),
         }
+    }
+
+    /// Stamps lines while `times` is on (TERM-123).
+    pub fn with_times(mut self, times: Arc<LineTimes>) -> Feeder {
+        self.times = times;
+        self
     }
 
     /// Filters and parses `bytes` into `term`.
     pub fn feed<T: EventListener>(&mut self, term: &mut Term<T>, bytes: &[u8]) {
+        // The clock is read once per chunk, and only while line times are on.
+        let now = if self.times.on() { times::now_ms() } else { 0 };
+        self.feed_at(term, bytes, now);
+    }
+
+    /// [`Feeder::feed`] with the time of the chunk (0 = no line times).
+    pub(crate) fn feed_at<T: EventListener>(&mut self, term: &mut Term<T>, bytes: &[u8], now: u64) {
+        let stamp = now > 0 && self.times.on();
+        let was = if stamp {
+            times::before(term, bytes)
+        } else {
+            None
+        };
         self.marks.begin_chunk(term, bytes.len());
         let mut sink = FeedSink {
             parser: &mut self.parser,
@@ -69,6 +94,9 @@ impl Feeder {
         self.filter.feed(bytes, &mut sink);
         if self.parser.sync_bytes_count() == 0 {
             self.marks.end_chunk(term);
+            if stamp {
+                times::end_chunk(term, now, was, &mut self.carrier);
+            }
         }
         clamp_display_offset(term);
         drop_blank_history(term);
@@ -102,6 +130,9 @@ impl Feeder {
                 self.parser.stop_sync(term);
                 self.marks.begin_chunk(term, 0);
                 self.marks.end_chunk(term);
+                if self.times.on() {
+                    times::end_chunk(term, times::now_ms(), None, &mut self.carrier);
+                }
                 clamp_display_offset(term);
                 true
             }

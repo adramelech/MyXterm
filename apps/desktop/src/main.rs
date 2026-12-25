@@ -59,6 +59,7 @@ mod interface_size;
 mod keys;
 mod keys_view;
 mod lang;
+mod line_times;
 mod list_picker;
 mod moba_passwords;
 mod monitor;
@@ -223,6 +224,8 @@ actions!(
         PrevPrompt,
         NextPrompt,
         CopyLastOutput,
+        ToggleLineTimes,
+        CopyWithTimes,
         CommandHistory,
         FocusLinks,
         ShowPaneIdentity,

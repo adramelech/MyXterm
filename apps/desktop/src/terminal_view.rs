@@ -6,9 +6,9 @@ use crate::keys::{self, Mods};
 use crate::reconnect::{Ask, Link, Phase, Press, Request};
 use crate::theme::{self, c, color, lit, size};
 use crate::{
-    ClearScrollback, Copy, CopyLastOutput, DismissPaneNotes, Find, FocusLinks, NextPrompt, Paste,
-    PrevPrompt, SendBreak, SendSavedPassword, ShowPaneIdentity, StartXQuartz, ZoomIn, ZoomOut,
-    ZoomReset,
+    ClearScrollback, Copy, CopyLastOutput, CopyWithTimes, DismissPaneNotes, Find, FocusLinks,
+    NextPrompt, Paste, PrevPrompt, SendBreak, SendSavedPassword, ShowPaneIdentity, StartXQuartz,
+    ToggleLineTimes, ZoomIn, ZoomOut, ZoomReset,
 };
 use find_bar::{FindBar, FindBarEvent};
 use futures::StreamExt;
@@ -485,6 +485,8 @@ pub struct TerminalView {
     font_size: f32,
     /// This pane's zoom, in points over or under the base size; ⌘0 / Ctrl+0 sets it back to 0.
     zoom: f32,
+    /// Line times are shown in this pane (TERM-123); kept over a reconnect.
+    line_times: bool,
     /// Whether output in this pane is announced to the workspace (issue #322: the tab's "new output" mark).
     output_watch: OutputWatch,
     /// Output was taken while arming the watch (it re-arms the notice) and not drawn yet: the next frame treats it
@@ -1213,6 +1215,7 @@ impl TerminalView {
             exited: false,
             font_size: size::TERMINAL_FONT,
             zoom: 0.0,
+            line_times: false,
             font: theme::mono_font(),
             look_generation: None,
             output_watch: OutputWatch::Off,
@@ -1953,6 +1956,7 @@ impl TerminalView {
         // The old inbox goes with its task, so a late notice from the old session can't reach this one.
         self._io = Self::pump(inbox, cx);
         self.session = session;
+        self.session.set_line_times(self.line_times);
         self.attach_zmodem(cx);
         self.type_ahead.discard();
         self.auth = None;
@@ -3903,6 +3907,52 @@ impl TerminalView {
         } else {
             self.break_note = None;
         }
+        cx.notify();
+    }
+
+    /// TERM-123.
+    pub(crate) fn line_times(&self) -> bool {
+        self.line_times
+    }
+
+    fn toggle_line_times(
+        &mut self,
+        _: &ToggleLineTimes,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if !self.session.has_line_times() {
+            let why = myxterm_l10n::tr!(
+                "Line times aren't available for programs that run on this Windows computer"
+            );
+            return self.say(why, cx);
+        }
+        self.line_times = !self.line_times;
+        self.session.set_line_times(self.line_times);
+        cx.notify();
+        if self.line_times {
+            let on = myxterm_l10n::tr!(
+                "Line times are on: lines received from now on show theirs at the right"
+            );
+            self.say(on, cx);
+        }
+    }
+
+    fn copy_with_times(&mut self, _: &CopyWithTimes, _window: &mut Window, cx: &mut Context<Self>) {
+        let clock = crate::line_times::Clock::new();
+        let text = self
+            .session
+            .selection_text_with_times(&|ms| clock.full(ms), "- ");
+        let Some(text) = text else {
+            return self.say(myxterm_l10n::tr!("Select the lines to copy first"), cx);
+        };
+        cx.write_to_clipboard(ClipboardItem::new_string(text));
+        self.say(myxterm_l10n::tr!("Copied with line times"), cx);
+    }
+
+    /// A short note on this pane's strip.
+    fn say(&mut self, text: &str, cx: &mut Context<Self>) {
+        self.break_note = Some((text.to_string(), false).into());
         cx.notify();
     }
 
@@ -6222,6 +6272,8 @@ impl Render for TerminalView {
                         cx.listener(|this, _: &NextPrompt, _, cx| this.jump_prompt(false, cx)),
                     )
                     .on_action(cx.listener(Self::copy_last_output))
+                    .on_action(cx.listener(Self::toggle_line_times))
+                    .on_action(cx.listener(Self::copy_with_times))
                     .on_action(cx.listener(Self::focus_links))
                     .on_hover(cx.listener(|this, hovered: &bool, _, cx| {
                         if !*hovered {
@@ -6284,6 +6336,18 @@ impl Render for TerminalView {
                                     cell_w,
                                     line_h,
                                     focused,
+                                    window,
+                                    cx,
+                                );
+                                crate::line_times::paint(
+                                    snapshot,
+                                    &palette,
+                                    crate::line_times::Cells {
+                                        origin: bounds.origin + point(pad.0, pad.1),
+                                        width: cell_w,
+                                        height: line_h,
+                                    },
+                                    (mono.clone(), font_size),
                                     window,
                                     cx,
                                 );
@@ -12748,5 +12812,70 @@ mod tint_tests {
         settle(cx);
         assert_eq!(term.read_with(cx, |t, _| t.tint_percent()), 0);
         set_scope(cx, TintScope::Off);
+    }
+}
+
+/// Line times (TERM-123) in a real pane.
+#[cfg(test)]
+mod line_time_tests {
+    use super::scrollbar_tests::{pane_fed, settle};
+    use super::*;
+    use gpui::TestAppContext;
+    use std::io::Write as _;
+
+    #[gpui::test]
+    fn times_show_only_after_they_are_turned_on_and_never_resize_the_grid(cx: &mut TestAppContext) {
+        let (term, _wire, mut feed, cx) = pane_fed(cx, b"before\r\n");
+        settle(cx);
+        // The reader thread delivers the output: not deterministic for the scheduler, so allowed here.
+        cx.executor().allow_parking();
+        let grid = term.read_with(cx, |t, _| t.session.size());
+        term.update_in(cx, |t, window, cx| {
+            t.toggle_line_times(&ToggleLineTimes, window, cx)
+        });
+        feed.write_all(b"after\r\n").expect("feed");
+        settle(cx);
+        let shown = |term: &Entity<TerminalView>, cx: &mut gpui::VisualTestContext| {
+            term.read_with(cx, |t, _| {
+                let snap = t.session.snapshot(&t.palette);
+                crate::line_times::places(&snap, 12)
+                    .into_iter()
+                    .map(|(row, _)| snap.lines[row].text.trim_end().to_string())
+                    .collect::<Vec<_>>()
+            })
+        };
+        assert_eq!(shown(&term, cx), ["after"]);
+        assert_eq!(term.read_with(cx, |t, _| t.session.size()), grid);
+
+        // Copied: the line with its time, the older one marked as not known.
+        term.update_in(cx, |t, window, cx| {
+            t.session
+                .selection_start(0, 0, CellSide::Left, SelectKind::Simple);
+            t.session.selection_update(4, 1, CellSide::Right);
+            t.copy_with_times(&CopyWithTimes, window, cx);
+        });
+        let copied = cx
+            .read_from_clipboard()
+            .and_then(|c| c.text())
+            .expect("copied");
+        let lines: Vec<_> = copied.lines().collect();
+        assert_eq!(lines[0], "- before");
+        assert!(
+            lines[1].starts_with("20") && lines[1].ends_with(" after"),
+            "{copied}"
+        );
+        assert!(!copied.chars().any(myxterm_terminal::marks::is_sentinel));
+        assert_eq!(
+            term.read_with(cx, |t, _| t.session.selection_text())
+                .as_deref(),
+            Some("before\nafter"),
+            "a plain copy has no times"
+        );
+
+        term.update_in(cx, |t, window, cx| {
+            t.toggle_line_times(&ToggleLineTimes, window, cx)
+        });
+        settle(cx);
+        assert!(shown(&term, cx).is_empty());
     }
 }

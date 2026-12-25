@@ -282,6 +282,23 @@ pub fn commands() -> Vec<Cmd> {
             "",
             CopyLastOutput
         ),
+        // TERM-123: palette only (the menus are at their 12-row cap).
+        p!(
+            "a-line-times",
+            EDIT,
+            "history",
+            tr!("Line times in this pane"),
+            "",
+            ToggleLineTimes
+        ),
+        p!(
+            "a-copy-times",
+            EDIT,
+            "copy",
+            tr!("Copy with line times"),
+            "",
+            CopyWithTimes
+        ),
         c!(
             "a-links",
             EDIT,
