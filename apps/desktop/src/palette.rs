@@ -856,6 +856,14 @@ pub fn commands() -> Vec<Cmd> {
             tr!("tmux sessions of this host\u{2026}"),
             TmuxSessions
         ),
+        // SSH-002: palette only, for the same reason.
+        p!(
+            "a-conn-details",
+            TOOLS,
+            "info",
+            tr!(ctx = "command and its list", "Connection details"),
+            ConnectionDetails
+        ),
         // MON-001: palette only (Tools is at its 12-row cap); View > Commands and host monitor shows the same panel.
         p!(
             "a-monitor-panel",

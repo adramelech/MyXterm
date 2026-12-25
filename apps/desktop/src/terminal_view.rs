@@ -439,6 +439,8 @@ pub enum TerminalEvent {
     DuplicateRequested,
     /// "Edit session…" on the failure card.
     EditSession,
+    /// "Details" on the failure card or the reconnect bar: the steps of this pane's attempts (SSH-002).
+    ConnectionDetails,
     /// Issue #391: the pane's context menu, at this window position: a right click the setting gives no paste and no
     /// program took, Ctrl+right-click (Cmd on macOS) always, or the Menu key (`keyboard`: the first row is ready).
     ContextMenu {
@@ -664,6 +666,14 @@ pub struct TerminalView {
     held_key: crate::held_key::HeldKey,
     /// The reconnect bar's buttons (Reconnect, Duplicate, Close) as Tab stops (RC1 S7.04).
     bar_focus: [FocusHandle; 3],
+    /// Its "Details", there when the last attempt failed at a known step (SSH-002).
+    details_focus: FocusHandle,
+    /// The record of the current attempt; `None` with the system's ssh, and until the engine sent it.
+    record: Option<myxterm_ssh::timeline::Recorder>,
+    /// The attempts before it, newest first, at most [`crate::conn_details::KEPT`] with the current one.
+    past_attempts: std::collections::VecDeque<myxterm_ssh::timeline::Attempt>,
+    /// The current attempt is the built-in engine's.
+    built_in: bool,
     /// The pane's session log (TERM-014).
     log: Option<PaneLog>,
     /// A split divider is being dragged: the grid keeps its size until the drag settles, so the PTY or SSH channel
@@ -1410,6 +1420,10 @@ impl TerminalView {
             bar_key_taken: false,
             held_key: Default::default(),
             bar_focus: [cx.focus_handle(), cx.focus_handle(), cx.focus_handle()],
+            details_focus: cx.focus_handle(),
+            record: None,
+            past_attempts: Default::default(),
+            built_in: false,
             log: None,
             resize_held: false,
             saved_password: None,
@@ -1486,10 +1500,17 @@ impl TerminalView {
         let focus = self.focus.clone();
         let auth = cx.new(|cx| AuthPane::new(requests, prod, pty, focus, cx));
         auth.update(cx, |a, _| a.saved = self.saved);
+        self.built_in = !pty;
         // Type-ahead belongs to one connection attempt.
         self.drop_type_ahead(cx);
         self._auth_events = Some(cx.subscribe(&auth, |this, _, ev: &AuthEvent, cx| match ev {
             AuthEvent::Changed => {
+                if let Some(a) = &this.auth {
+                    let record = a.read(cx).timeline();
+                    if record.is_some() && this.record.as_ref() != record {
+                        this.record = record.cloned();
+                    }
+                }
                 if let Some((_, up)) = &mut this.key_replaced
                     && this
                         .auth
@@ -1527,6 +1548,7 @@ impl TerminalView {
                 cx.notify();
             }
             AuthEvent::EditSession => cx.emit(TerminalEvent::EditSession),
+            AuthEvent::Details => cx.emit(TerminalEvent::ConnectionDetails),
             AuthEvent::KeyReplaced => this.connect_after_replace(cx),
         }));
         self.auth = Some(auth);
@@ -2006,7 +2028,28 @@ impl TerminalView {
             v.push(self.stop_focus.clone());
         }
         v.extend(self.bar_focus.iter().cloned());
+        if self.failed_step().is_some() {
+            v.push(self.details_focus.clone());
+        }
         v
+    }
+
+    /// Which hop and step the current attempt failed at, in words (SSH-002).
+    fn failed_step(&self) -> Option<String> {
+        crate::conn_details::headline(&self.record.as_ref()?.snapshot()?)
+    }
+
+    /// The built-in engine makes this pane's connection, so its steps are known.
+    pub fn steps_known(&self) -> bool {
+        self.built_in
+    }
+
+    /// This pane's last attempts, newest first (SSH-002).
+    pub fn attempts(&self) -> Vec<myxterm_ssh::timeline::Attempt> {
+        let now = self.record.as_ref().and_then(|r| r.snapshot());
+        now.into_iter()
+            .chain(self.past_attempts.iter().cloned())
+            .collect()
     }
 
     /// A reconnect-bar action: the bar's buttons, or "Reconnect this tab" from the tab menu. PROD arms first.
@@ -2179,6 +2222,11 @@ impl TerminalView {
         self.upload_session_over(cx);
         self.attach_zmodem(cx);
         self.type_ahead.discard();
+        if let Some(a) = self.record.take().and_then(|r| r.snapshot()) {
+            self.past_attempts.push_front(a);
+            self.past_attempts.truncate(crate::conn_details::KEPT - 1);
+        }
+        self.built_in = false;
         self.auth = None;
         self.opened = std::time::Instant::now();
         self._auth_events = None;
@@ -7103,6 +7151,7 @@ impl TerminalView {
             _ => ("EXITED", color::WARN), // l10n: not-ui state plate
         };
         let dest = self.identity.default_title();
+        let failed_step = self.failed_step();
         let armed = link
             .armed()
             .and_then(|a| crate::reconnect::armed_text(a, &dest));
@@ -7121,12 +7170,18 @@ impl TerminalView {
                     crate::reconnect::by_user_bar().to_string(),
                     color::TEXT_SECONDARY,
                 ),
-                (None, Some(r)) => (r.to_string(), color::TEXT_SECONDARY),
-                (None, None) if self.identity.is_stream() => (
+                (None, r) if failed_step.is_some() || r.is_some() => (
+                    failed_step
+                        .clone()
+                        .or(r.map(str::to_owned))
+                        .unwrap_or_default(),
+                    color::TEXT_SECONDARY,
+                ),
+                (None, _) if self.identity.is_stream() => (
                     myxterm_l10n::tr!("The connection closed.").to_string(),
                     color::TEXT_SECONDARY,
                 ),
-                (None, None) => (
+                (None, _) => (
                     myxterm_l10n::tr!("The process in this pane has exited.").to_string(),
                     color::TEXT_SECONDARY,
                 ),
@@ -7313,6 +7368,39 @@ impl TerminalView {
                 &self.bar_focus[2],
                 cx,
             ))
+            .when(failed_step.is_some(), |d| {
+                let label = myxterm_l10n::tr!(button, ctx = "reconnect bar", "Details");
+                d.child(
+                    crate::workspace::focusable_flat(div().id("rc-details"))
+                        .debug_selector(|| "rc-details".into())
+                        .track_focus(&self.details_focus)
+                        .role(gpui::Role::Button)
+                        .aria_label(label)
+                        .h(px(20.0))
+                        .px_2()
+                        .flex()
+                        .min_w_0()
+                        .flex_shrink_1()
+                        .whitespace_nowrap()
+                        .items_center()
+                        .rounded(px(size::R_SM))
+                        .cursor_pointer()
+                        .border_1()
+                        .border_color(c(color::SEPARATOR_STRONG))
+                        .hover(|s| s.bg(c(color::HOVER)))
+                        .text_color(c(color::TEXT))
+                        .on_click(
+                            cx.listener(|_, _, _, cx| cx.emit(TerminalEvent::ConnectionDetails)),
+                        )
+                        .child(
+                            div()
+                                .min_w_0()
+                                .overflow_hidden()
+                                .text_ellipsis()
+                                .child(label),
+                        ),
+                )
+            })
             .when(self.openssh_changed, |d| {
                 d.child(
                     div()

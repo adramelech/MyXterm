@@ -547,6 +547,18 @@ impl std::fmt::Debug for Recorder {
     }
 }
 
+impl Recorder {
+    /// A record that already holds `attempt`: for tests of what shows it. No engine writes to it.
+    #[doc(hidden)]
+    pub fn of(attempt: Attempt) -> Recorder {
+        Recorder(Some(Arc::new(Mutex::new(Inner {
+            attempt,
+            began: Instant::now(),
+            now: None,
+        }))))
+    }
+}
+
 struct Inner {
     attempt: Attempt,
     began: Instant,
