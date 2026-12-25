@@ -77,7 +77,13 @@ NLA, but two common Linux servers failed:
 ## Consequences
 - xrdp signs in over TLS without NLA after one consent per host; GNOME Remote Desktop gets the graphics pipeline;
   Windows keeps NLA and now also uses GFX (with RemoteFX Progressive / ClearCodec / Planar instead of bitmaps).
-- Not built: H.264, clipboard, audio, drive redirection, RD Gateway, server redirection, multi-monitor.
+- Not built then: H.264, clipboard, audio, drive redirection, RD Gateway, server redirection, multi-monitor.
+- Shared folders (2026-12-25, PROTO-107): `ironrdp-rdpdr` 0.9.0 in the helper translates MS-RDPEFS into requests on the
+  pipe; the app opens the files (`crates/rdp-folders`), as it does for the clipboard's. The helper sees drive names, never
+  local paths. 0.9.0 is the newest version that fits the pinned `ironrdp-pdu` 0.11.0 and `ironrdp-svc` 0.10.0. What the
+  crate would answer for a file request on its own is never used, and lengths are checked before it decodes.
+- RD Gateway is still open (PROTO-106): `ironrdp-mstsgu` 0.1.0 is the only version that fits, and it makes its own TLS
+  connection without MyXterm's certificate rules.
 - Design review: RDP_TLS_GFX_R1 (review notes are kept outside the repository).
 
 [MS-RDPEGFX]: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpegfx/
