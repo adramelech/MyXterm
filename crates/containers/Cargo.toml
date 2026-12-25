@@ -1,0 +1,10 @@
+[package]
+name = "myxterm-containers"
+version = "0.1.0"
+publish = false
+description = "Docker and podman containers of a host (PROTO-104, CONT-001): the commands that list and use them, and the answers' parser (untrusted text)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
