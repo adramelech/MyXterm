@@ -86,6 +86,45 @@ on, MyXterm keeps them in `last-session.toml` (including unsaved hosts and local
 the tabs change and when you quit. Turning it off deletes that file. **Connect restored tabs automatically** (off) lets
 the eligible tabs connect by themselves, four at a time; PROD never does.
 
+## Own command history per local tab
+
+**Settings → Workspaces → Own command history per local tab** (macOS and Linux, off by default): each local tab opened
+from then on has its own list for the arrow-up key. A workspace, the last session and Reopen closed tab bring a tab back
+with it. A copy of a tab or of a workspace starts with an empty list, and templates carry none.
+
+- **bash** works at once. If your `.bashrc` sets `HISTFILE`, put the zsh lines below after that line.
+- **zsh**, at the end of `~/.zshrc` (Settings has a button that copies the lines):
+
+  ```sh
+  if [ -n "$MYXTERM_HISTORY" ]; then HISTFILE=$MYXTERM_HISTORY; HISTSIZE=10000; SAVEHIST=10000; fi
+  unset MYXTERM_HISTORY
+  ```
+
+- **tcsh**, at the end of `~/.tcshrc` (or `~/.cshrc`, if that is the one you have):
+
+  ```tcsh
+  if ($?MYXTERM_HISTORY) then
+    if ("$MYXTERM_HISTORY" != "") then
+      set savehist = (10000 merge)
+      set histfile = "$MYXTERM_HISTORY"
+    endif
+    unsetenv MYXTERM_HISTORY
+  endif
+  ```
+
+- Other shells, WSL and Windows: not yet; they keep their one history.
+
+Good to know:
+
+- The commands are plain text, in `shell-history` in the data folder, readable by your user only. A password typed as
+  part of a command is in there, as it would be in `~/.bash_history`.
+- The shell writes the file when it ends, also when you close the tab. If it is killed or crashes, the commands of that
+  run are lost.
+- `su` without `-`, `sudo -E`, and tmux or screen started in the tab may write to the tab's file.
+- MyXterm deletes none of these files by itself. The same setting says how many tabs have saved commands and has
+  **Delete saved histories…**.
+- MyXterm 0.1.5 and older open a workspace file with such tabs read-only.
+
 ## Not yet
 
 Switching between workspaces while the other one's tabs stay connected, several windows and their monitor

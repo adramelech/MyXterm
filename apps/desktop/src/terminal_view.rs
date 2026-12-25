@@ -490,6 +490,8 @@ pub struct TerminalView {
     font_size: f32,
     /// This pane's zoom, in points over or under the base size; ⌘0 / Ctrl+0 sets it back to 0.
     zoom: f32,
+    /// A local shell's own history file ([`Self::history`]).
+    history: Option<std::rc::Rc<str>>,
     /// Line times are shown in this pane (TERM-123); kept over a reconnect.
     line_times: bool,
     /// Whether output in this pane is announced to the workspace (issue #322: the tab's "new output" mark).
@@ -1143,10 +1145,13 @@ fn local_notice(identity: &Identity) -> Vec<u8> {
 impl TerminalView {
     /// Starts `cmd` on a PTY and creates the view. Fails if the process can't be started.
     pub fn open(
-        cmd: Command,
+        mut cmd: Command,
         identity: Identity,
         cx: &mut App,
     ) -> std::io::Result<Entity<TerminalView>> {
+        let history = matches!(identity, Identity::Local { .. })
+            .then(|| crate::workspace::give_history(&mut cmd, None, cx))
+            .flatten();
         let (inbox, notify) = notice_inbox();
         let initial = Size {
             cols: 100,
@@ -1156,7 +1161,11 @@ impl TerminalView {
         };
         let prelude = local_notice(&identity);
         let session = Session::spawn_seeded(&cmd, initial, &prelude, notify)?;
-        Ok(cx.new(|cx| TerminalView::from_parts(session, inbox, identity, cx)))
+        Ok(cx.new(|cx| {
+            let mut view = TerminalView::from_parts(session, inbox, identity, cx);
+            view.history = history;
+            view
+        }))
     }
 
     /// Starts a serial or telnet session and creates the view. Connecting runs on the session's I/O thread: the tab
@@ -1232,6 +1241,7 @@ impl TerminalView {
             exited: false,
             font_size: size::TERMINAL_FONT,
             zoom: 0.0,
+            history: None,
             line_times: false,
             font: theme::mono_font(),
             look_generation: None,
@@ -2005,7 +2015,13 @@ impl TerminalView {
         #[cfg(unix)]
         let mut system = None;
         let (session, auth) = match launch {
-            Launch::Pty(cmd) => (Session::spawn_seeded(&cmd, size, &prelude, notify)?, None),
+            Launch::Pty(mut cmd) => {
+                if matches!(identity, Identity::Local { .. }) {
+                    let keep = self.history.take();
+                    self.history = crate::workspace::give_history(&mut cmd, keep, cx);
+                }
+                (Session::spawn_seeded(&cmd, size, &prelude, notify)?, None)
+            }
             #[cfg(unix)]
             Launch::SystemSsh { cmd, plan } => {
                 system = Some(plan);
@@ -2344,6 +2360,11 @@ impl TerminalView {
             b.origin.x + self.pad.0 + cw * f32::from(col),
             b.origin.y + self.pad.1 + lh * (f32::from(row) + 1.0),
         ))
+    }
+
+    /// The name of this local shell's own history file, if it has one (discussion #473).
+    pub(crate) fn history(&self) -> Option<&str> {
+        self.history.as_deref()
     }
 
     pub fn identity(&self) -> &Identity {

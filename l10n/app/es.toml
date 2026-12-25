@@ -1351,6 +1351,11 @@ src = "Login password"
 tgt = "Contraseña de inicio de sesión"
 draft = "machine"
 
+[msg.1133657c8dd55cce]
+src = "Not on Windows yet."
+tgt = "Aún no en Windows."
+draft = "machine"
+
 [msg.113731e1c42e7e1a]
 src_one = "{n} ended tab couldn't reconnect (see the tab)"
 src_other = "{n} ended tabs couldn't reconnect (see the tab)"
@@ -2456,6 +2461,11 @@ draft = "machine"
 [msg.1e36d4dced783bba]
 src = "Edit in local editor: {why}"
 tgt = "Editar en el editor local: {why}"
+draft = "machine"
+
+[msg.1e3eed04ee6714eb]
+src = "Local tabs keep the shared command history: the folder for their own can’t be used ({e})."
+tgt = "Las pestañas locales mantienen el historial de comandos compartido: no se puede usar la carpeta para los propios ({e})."
 draft = "machine"
 
 [msg.1e43d9349a52cdf9]
@@ -4395,6 +4405,11 @@ src_other = "{n} asking who signs in"
 tgt_one = "{n} que pregunta el usuario"
 tgt_many = "{n} que preguntan el usuario"
 tgt_other = "{n} que preguntan el usuario"
+draft = "machine"
+
+[msg.36148af993928675]
+src = "Copy lines for zsh"
+tgt = "Copiar líneas para zsh"
 draft = "machine"
 
 [msg.3616ea831f68d027]
@@ -7094,6 +7109,11 @@ tgt_many = "Se copiaron {n} archivos al equipo remoto ({total})."
 tgt_other = "Se copiaron {n} archivos al equipo remoto ({total})."
 draft = "machine"
 
+[msg.573dd13c61b8cf84]
+src = "Each local tab keeps its own commands for the arrow-up key, and a workspace or the restored last session brings them back. New tabs only. bash works at once, unless your .bashrc sets HISTFILE; zsh and tcsh need a few lines in their start file, copied here. Other shells keep one history. The commands are plain text in the data folder and may contain passwords you typed. Shells started from the tab with su, sudo -E, tmux or screen can write to the same file."
+tgt = "Cada pestaña local guarda sus propios comandos para la tecla de flecha arriba, y un espacio de trabajo o la última sesión restaurada los recupera. Solo en pestañas nuevas. bash funciona directamente, salvo que su .bashrc defina HISTFILE; zsh y tcsh necesitan unas líneas en su archivo de inicio, que se copian aquí. Los demás shells mantienen un solo historial. Los comandos son texto sin cifrar en la carpeta de datos y pueden contener contraseñas que haya escrito. Los shells iniciados en la pestaña con su, sudo -E, tmux o screen pueden escribir en el mismo archivo."
+draft = "machine"
+
 [msg.574da7b071a9b688]
 src = "{source} import: {sessions}, {dup} already present, {skipped} skipped (session types not imported yet), {unsupported}."
 tgt = "Importación de {source}: {sessions}, {dup} ya presentes, {skipped} omitidas (tipos de sesión aún no importables), {unsupported}."
@@ -8043,6 +8063,11 @@ draft = "machine"
 [msg.637e0a1d4f98fbd3]
 src = "{client} closed right away (exit code {code}): {tail}"
 tgt = "{client} se cerró enseguida (código de salida {code}): {tail}"
+draft = "machine"
+
+[msg.6385cd698166ff6e]
+src = "Copy lines for tcsh"
+tgt = "Copiar líneas para tcsh"
 draft = "machine"
 
 [msg.638d88faf8eeff94]
@@ -9028,6 +9053,11 @@ draft = "machine"
 ctx = "folder icon"
 src = "Cloud"
 tgt = "Nube"
+draft = "machine"
+
+[msg.70791e6b661d7c75]
+src = "The saved histories couldn’t all be deleted: {e}"
+tgt = "No se pudieron eliminar todos los historiales guardados: {e}"
 draft = "machine"
 
 [msg.707d430dbed8debb]
@@ -11861,6 +11891,12 @@ src = "{label} · stopped"
 tgt = "{label} · detenido"
 draft = "machine"
 
+[msg.9508387ed8c9891b]
+ctx = "setting search words"
+src = "shell history, commands, bash, zsh, tcsh, arrow up, HISTFILE, per tab"
+tgt = "historial de shell, comandos, bash, zsh, tcsh, flecha arriba, HISTFILE, por pestaña"
+draft = "machine"
+
 [msg.950ce95531cc1a52]
 src_one = "The server asks {n} question (keyboard-interactive). The text below is the server's own; check it before answering."
 src_other = "The server asks {n} questions (keyboard-interactive). The text below is the server's own; check it before answering."
@@ -12761,6 +12797,14 @@ draft = "machine"
 [msg.9fc7ce85836a19b5]
 src = """Can't open "{name}": {why}"""
 tgt = "No se puede abrir «{name}»: {why}"
+draft = "machine"
+
+[msg.9fcdcbf92ae646dc]
+src_one = "{n} tab has saved commands."
+src_other = "{n} tabs have saved commands."
+tgt_one = "{n} pestaña tiene comandos guardados."
+tgt_many = "{n} pestañas tienen comandos guardados."
+tgt_other = "{n} pestañas tienen comandos guardados."
 draft = "machine"
 
 [msg.9fce18ac99c19706]
@@ -14015,9 +14059,20 @@ tgt_many = "Espacio de trabajo «{name}» guardado ({n} pestañas)."
 tgt_other = "Espacio de trabajo «{name}» guardado ({n} pestañas)."
 draft = "machine"
 
+[msg.af43d728e1a47a53]
+ctx = "saved histories"
+src = "Delete"
+tgt = "Eliminar"
+draft = "machine"
+
 [msg.af5ec0b1b7269ddc]
 src = "Not accepted: repeating is not allowed for this host."
 tgt = "No aceptado: no se permite repetir en este host."
+draft = "machine"
+
+[msg.af78f4b7ecf8358a]
+src = "Copied. Paste the lines at the end of ~/.zshrc, then open a new tab."
+tgt = "Copiado. Pegue las líneas al final de ~/.zshrc y abra una pestaña nueva."
 draft = "machine"
 
 [msg.af8b0d83271005f4]
@@ -14863,6 +14918,11 @@ draft = "machine"
 ctx = "zmodem"
 src = "Receive"
 tgt = "Recibir"
+draft = "machine"
+
+[msg.ba418fa8d16b9033]
+src = "Copied. Paste the lines at the end of ~/.tcshrc, then open a new tab."
+tgt = "Copiado. Pegue las líneas al final de ~/.tcshrc y abra una pestaña nueva."
 draft = "machine"
 
 [msg.ba47b5702a8fc9eb]
@@ -16633,6 +16693,11 @@ draft = "machine"
 [msg.cf2e15bc7e9942c7]
 src = "Not remembered: without NLA MyXterm can't tell whether the password was right."
 tgt = "No se recordó: sin NLA MyXterm no puede saber si la contraseña era correcta."
+draft = "machine"
+
+[msg.cf48a8fe976e4a5d]
+src = "Own command history per local tab"
+tgt = "Historial de comandos propio por pestaña local"
 draft = "machine"
 
 [msg.cf8dc871c98b5a41]
@@ -19589,6 +19654,14 @@ tgt_many = "ENTRADA MÚLTIPLE: lo que escriba en este panel se queda aquí · {r
 tgt_other = "ENTRADA MÚLTIPLE: lo que escriba en este panel se queda aquí · {receiving} de {n} paneles en el grupo"
 draft = "machine"
 
+[msg.f168eea3e54bf880]
+src_one = "Delete the commands of {n} tab? A tab that is open writes its own again when it closes."
+src_other = "Delete the commands of {n} tabs? A tab that is open writes its own again when it closes."
+tgt_one = "¿Eliminar los comandos de {n} pestaña? Una pestaña abierta vuelve a escribir los suyos al cerrarse."
+tgt_many = "¿Eliminar los comandos de {n} pestañas? Una pestaña abierta vuelve a escribir los suyos al cerrarse."
+tgt_other = "¿Eliminar los comandos de {n} pestañas? Una pestaña abierta vuelve a escribir los suyos al cerrarse."
+draft = "machine"
+
 [msg.f18ec7e63bcdfa12]
 src = "Couldn't start ssh: {e}"
 tgt = "No se pudo iniciar ssh: {e}"
@@ -20160,6 +20233,11 @@ draft = "machine"
 [msg.f81ae22b8dab4580]
 src = "Go to terminal folder (this server doesn't say which folder the terminal is in)"
 tgt = "Ir a la carpeta del terminal (este servidor no dice en qué carpeta está el terminal)"
+draft = "machine"
+
+[msg.f840ad5fdce33023]
+src = "Delete saved histories…"
+tgt = "Eliminar historiales guardados…"
 draft = "machine"
 
 [msg.f8483c263b6e16f3]

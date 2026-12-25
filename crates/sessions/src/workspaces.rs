@@ -4,7 +4,8 @@
 //! only a **reference**: a saved-session id (with the session's name and environment when saved, so a deleted session
 //! can be explained, never its address), a plain local shell with its folder, or an unsaved SSH destination
 //! (`user@host[:port]`, untrusted on load: the app validates it like a typed quick-connect). Nothing else is ever
-//! written here: no passwords, keys, scrollback, command history, environment variables or typed text.
+//! written here: no passwords, keys, scrollback, typed commands, environment variables or typed text. A local pane may
+//! carry the random name of its own history file (discussion #473); the commands are in that file, not here.
 //!
 //! Migration rules (WORKSPACES_R1 M10):
 //! - Every field added to the format bumps [`WORKSPACES_VERSION`]. A file with a higher version is shown read-only and
@@ -21,8 +22,9 @@
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-/// The newest workspaces format this build writes.
-pub const WORKSPACES_VERSION: u32 = 1;
+/// The newest workspaces format this build writes. 2 added [`SavedPane::history`]; a file without one is still written
+/// as 1, so 0.1.5 and older keep working with it, and open one with it read-only.
+pub const WORKSPACES_VERSION: u32 = 2;
 /// At most this many saved workspaces (and as many templates).
 pub const MAX_WORKSPACES: usize = 200;
 /// At most this many tabs in one workspace.
@@ -80,6 +82,24 @@ pub struct SavedPane {
     /// `Ssh`: `user@host[:port]`. Untrusted on load: validated like typed input before it is used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub address: Option<String>,
+    /// A local shell's own history file ([`is_history_id`]); not in templates, not in copies of a workspace.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub history: Option<String>,
+}
+
+/// Whether `s` is the name of a pane's history file: exactly 32 lower-case hex digits.
+pub fn is_history_id(s: &str) -> bool {
+    s.len() == 32 && s.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+/// The format `all` needs.
+fn version_for<'a>(all: impl IntoIterator<Item = &'a SavedWorkspace>) -> u32 {
+    let mut panes = all.into_iter().flat_map(|w| &w.tabs).flat_map(|t| &t.panes);
+    if panes.any(|p| p.history.is_some()) {
+        2
+    } else {
+        1
+    }
 }
 
 impl SavedPane {
@@ -215,6 +235,8 @@ mod lenient {
         pub cwd: Option<String>,
         #[serde(default)]
         pub address: Option<String>,
+        #[serde(default)]
+        pub history: Option<String>,
     }
     #[derive(Deserialize, Default)]
     pub struct Tab {
@@ -289,6 +311,7 @@ fn from_lenient(w: lenient::Workspace) -> SavedWorkspace {
                             environment: p.environment,
                             cwd: p.cwd,
                             address: p.address,
+                            history: p.history,
                         })
                     })
                     .collect(),
@@ -394,6 +417,9 @@ fn sanitize(w: &mut SavedWorkspace) {
             if p.address.as_deref().is_some_and(|a| !plausible_address(a)) {
                 p.address = None;
             }
+            if p.history.as_deref().is_some_and(|h| !is_history_id(h)) {
+                p.history = None;
+            }
         }
     }
     if w.active >= w.tabs.len() {
@@ -441,7 +467,7 @@ pub fn now_secs() -> u64 {
 }
 
 /// What a template keeps of a workspace (R1 Q6): sessions and plain local shells, tab order, splits and the user's
-/// tab titles. Left out: folders, the active tab and focused pane, and unsaved SSH destinations (a template is
+/// tab titles. Left out: folders, history files, the active tab and focused pane, and unsaved SSH destinations (a template is
 /// sessions only and is the thing people share). Returns the template and how many panes were left out; a tab left
 /// with no pane is dropped.
 pub fn template_of(w: &SavedWorkspace, name: &str) -> (SavedWorkspace, usize) {
@@ -459,7 +485,10 @@ pub fn template_of(w: &SavedWorkspace, name: &str) -> (SavedWorkspace, usize) {
                         None
                     }
                     PaneKind::Local => Some(SavedPane::local(None)),
-                    PaneKind::Session => Some(p.clone()),
+                    PaneKind::Session => Some(SavedPane {
+                        history: None,
+                        ..p.clone()
+                    }),
                 })
                 .collect();
             (!panes.is_empty()).then(|| SavedTab {
@@ -745,7 +774,12 @@ impl Workspaces {
             name = format!("{base} {n}");
             n += 1;
         }
-        self.create(&name, src.tabs, src.active)
+        // Two workspaces never share a history file: the copy's tabs start with an empty one.
+        let mut tabs = src.tabs;
+        for p in tabs.iter_mut().flat_map(|t| &mut t.panes) {
+            p.history = None;
+        }
+        self.create(&name, tabs, src.active)
     }
 
     /// Saves workspace `id` as a template named `name`; returns (template id, panes left out).
@@ -860,7 +894,7 @@ impl Workspaces {
                 }
             };
             let file = File {
-                version: WORKSPACES_VERSION,
+                version: version_for(workspaces.iter().chain(&templates)),
                 workspaces: workspaces.clone(),
                 templates: templates.clone(),
             };
@@ -937,7 +971,7 @@ pub fn load_last(path: &Path) -> Result<Option<SavedWorkspace>, Error> {
 /// Writes the last session (replacing the file).
 pub fn save_last(path: &Path, w: &SavedWorkspace) -> Result<(), Error> {
     let file = LastFile {
-        version: WORKSPACES_VERSION,
+        version: version_for([w]),
         last: Some(w.clone()),
     };
     let text = toml::to_string_pretty(&file)
@@ -965,7 +999,7 @@ pub fn delete_last(path: &Path) -> Result<(), Error> {
 /// The TOML text of the last session, for "skip the write when nothing changed".
 pub fn last_text(w: &SavedWorkspace) -> String {
     let file = LastFile {
-        version: WORKSPACES_VERSION,
+        version: version_for([w]),
         last: Some(w.clone()),
     };
     toml::to_string_pretty(&file).unwrap_or_default()
@@ -1085,11 +1119,85 @@ mod tests {
         assert_eq!(tab.panes[0].session.as_deref(), Some("s-1"));
     }
 
+    /// Discussion #473 (Fable TAB_HISTORY_473_R1 M1 to M3): only a file with a history name asks for the newer format,
+    /// templates and copies leave the names out, and nothing but such a name survives reading.
+    #[test]
+    fn a_history_name_stays_with_its_own_workspace() {
+        let id = "0123456789abcdef0123456789abcdef";
+        let d = dir();
+        let path = d.join("workspaces.toml");
+        let mut ws = Workspaces::load(&path).unwrap();
+        let mut tab = SavedTab {
+            panes: vec![SavedPane::local(None), SavedPane::session("s1", "a", None)],
+            ..SavedTab::default()
+        };
+        let plain = ws.create("Plain", vec![tab.clone()], 0).unwrap();
+        ws.save().unwrap();
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert!(text.contains("version = 1\n"), "{text}");
+        for p in &mut tab.panes {
+            p.history = Some(id.into());
+        }
+        let w = ws.create("Own", vec![tab], 0).unwrap();
+        let copy = ws.duplicate(&w).unwrap();
+        ws.save_template(&w, "T").unwrap();
+        ws.save().unwrap();
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert!(text.contains("version = 2\n"), "{text}");
+        assert_eq!(text.matches(id).count(), 2, "only in its own workspace");
+        let read = Workspaces::load(&path).unwrap();
+        assert!(read.read_only().is_none());
+        let names = |w: &str| -> Vec<Option<String>> {
+            let w = read.get(w).unwrap();
+            w.tabs[0].panes.iter().map(|p| p.history.clone()).collect()
+        };
+        assert_eq!(names(&w), [Some(id.to_string()), Some(id.to_string())]);
+        assert_eq!(names(&copy), [None, None]);
+        assert_eq!(names(&plain), [None, None]);
+
+        for bad in [
+            "../../.bashrc",
+            "0123",
+            &id.to_uppercase(),
+            &format!("{id}0"),
+        ] {
+            std::fs::write(&path, text.replace(id, bad)).unwrap();
+            let read = Workspaces::load(&path).unwrap();
+            let w = read.get(&w).unwrap();
+            assert!(w.tabs[0].panes.iter().all(|p| p.history.is_none()), "{bad}");
+        }
+        // A newer file's names are read as well (they are in use).
+        std::fs::write(&path, text.replace("version = 2", "version = 9")).unwrap();
+        let read = Workspaces::load(&path).unwrap();
+        assert!(read.read_only().is_some());
+        assert_eq!(
+            read.get(&w).unwrap().tabs[0].panes[0].history.as_deref(),
+            Some(id)
+        );
+
+        let last = d.join("last-session.toml");
+        save_last(&last, ws.get(&plain).unwrap()).unwrap();
+        assert!(
+            std::fs::read_to_string(&last)
+                .unwrap()
+                .contains("version = 1\n")
+        );
+        save_last(&last, ws.get(&w).unwrap()).unwrap();
+        assert!(
+            std::fs::read_to_string(&last)
+                .unwrap()
+                .contains("version = 2\n")
+        );
+        let back = load_last(&last).unwrap().unwrap();
+        assert_eq!(back.tabs[0].panes[1].history.as_deref(), Some(id));
+        std::fs::remove_dir_all(d).unwrap();
+    }
+
     #[test]
     fn a_newer_file_is_shown_read_only_and_never_written() {
         let d = dir();
         let p = d.join("workspaces.toml");
-        let text = "version = 2\n\n[[workspace]]\nid = \"w-1\"\nname = \"Future\"\nwindow = \"left\"\n\n[[workspace.tab]]\nlayout = \"spiral\"\n\n[[workspace.tab.pane]]\nkind = \"session\"\nsession = \"s-1\"\ncolour = \"red\"\n\n[[workspace.tab.pane]]\nkind = \"hologram\"\n";
+        let text = "version = 3\n\n[[workspace]]\nid = \"w-1\"\nname = \"Future\"\nwindow = \"left\"\n\n[[workspace.tab]]\nlayout = \"spiral\"\n\n[[workspace.tab.pane]]\nkind = \"session\"\nsession = \"s-1\"\ncolour = \"red\"\n\n[[workspace.tab.pane]]\nkind = \"hologram\"\n";
         std::fs::write(&p, text).unwrap();
         let mut ws = Workspaces::load(&p).unwrap();
         assert!(ws.read_only().is_some());

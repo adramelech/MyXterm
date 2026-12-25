@@ -73,8 +73,11 @@ mod sidebar_snippets;
 mod sidebar_tree;
 #[path = "strips.rs"]
 pub(crate) mod strips;
+#[path = "tab_history.rs"]
+mod tab_history;
 #[path = "tab_menu_view.rs"]
 mod tab_menu_view;
+pub(crate) use tab_history::give as give_history;
 #[path = "tab_split_drag.rs"]
 mod tab_split_drag;
 #[path = "tab_window.rs"]
@@ -884,6 +887,7 @@ pub struct Workspace {
     /// Setting "Recent hosts shown" (0: the Hosts page has no Recent group).
     home_recent: usize,
     connect_restored: bool,
+    tab_history: bool,
     open_many_cold: bool,
     /// Settings > Hosts > "One-click SOCKS proxy on PROD" (issue #335): ask twice (true) or off.
     pub(super) prod_socks_proxy: bool,
@@ -1357,6 +1361,7 @@ impl Workspace {
             wsp: workspaces_view::WsState::new(cx),
             restore_last: settings.restore_last_session,
             connect_restored: settings.connect_restored,
+            tab_history: settings.tab_history,
             open_many_cold: settings.open_many_cold,
             prod_socks_proxy: settings.prod_socks_proxy,
             auto_reconnect: settings.auto_reconnect,
@@ -1574,6 +1579,8 @@ impl Workspace {
                 None => note,
             });
         }
+        // Before any local shell starts (discussion #473).
+        ws.sync_tab_history(cx);
         // The app-level Quit asks this workspace (issue #342, Fable M-2).
         cx.set_global(HubGlobal(cx.weak_entity()));
         // Quit (menu, keys, the drawn close button, "Restart now"): the app's end-of-run work (`shutdown`). A close with
@@ -9919,6 +9926,7 @@ impl Workspace {
             restore_last_session: self.restore_last,
             option_as_meta: self.option_as_meta,
             connect_restored: self.connect_restored,
+            tab_history: self.tab_history,
             open_many_cold: self.open_many_cold,
             prod_socks_proxy: self.prod_socks_proxy,
             auto_reconnect: self.auto_reconnect,

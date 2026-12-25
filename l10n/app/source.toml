@@ -1300,6 +1300,11 @@ kind = "plain"
 src = "Login password"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.1133657c8dd55cce]
+kind = "plain"
+src = "Not on Windows yet."
+files = ["apps/desktop/src/tab_history.rs"]
+
 [msg.113731e1c42e7e1a]
 kind = "plain"
 src_one = "{n} ended tab couldn't reconnect (see the tab)"
@@ -2388,6 +2393,11 @@ files = ["apps/desktop/src/password_change.rs"]
 kind = "plain"
 src = "Edit in local editor: {why}"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.1e3eed04ee6714eb]
+kind = "plain"
+src = "Local tabs keep the shared command history: the folder for their own can’t be used ({e})."
+files = ["apps/desktop/src/tab_history.rs"]
 
 [msg.1e43d9349a52cdf9]
 kind = "plain"
@@ -4285,6 +4295,11 @@ ctx = "restore bar"
 src_one = "{n} asking who signs in"
 src_other = "{n} asking who signs in"
 files = ["apps/desktop/src/cold.rs"]
+
+[msg.36148af993928675]
+kind = "button"
+src = "Copy lines for zsh"
+files = ["apps/desktop/src/tab_history.rs"]
 
 [msg.3616ea831f68d027]
 kind = "plain"
@@ -6931,6 +6946,11 @@ src_one = "Copied {n} file to the remote ({total})."
 src_other = "Copied {n} files to the remote ({total})."
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.573dd13c61b8cf84]
+kind = "plain"
+src = "Each local tab keeps its own commands for the arrow-up key, and a workspace or the restored last session brings them back. New tabs only. bash works at once, unless your .bashrc sets HISTFILE; zsh and tcsh need a few lines in their start file, copied here. Other shells keep one history. The commands are plain text in the data folder and may contain passwords you typed. Shells started from the tab with su, sudo -E, tmux or screen can write to the same file."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.574da7b071a9b688]
 kind = "plain"
 src = "{source} import: {sessions}, {dup} already present, {skipped} skipped (session types not imported yet), {unsupported}."
@@ -7657,7 +7677,7 @@ files = ["apps/desktop/src/tab_menu.rs"]
 kind = "button"
 ctx = "settings"
 src = "Cancel"
-files = ["apps/desktop/src/settings_page.rs"]
+files = ["apps/desktop/src/settings_page.rs", "apps/desktop/src/tab_history.rs"]
 
 [msg.6141ec8e75904eb5]
 kind = "plain"
@@ -7862,6 +7882,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "{client} closed right away (exit code {code}): {tail}"
 files = ["apps/desktop/src/remote_desktop.rs"]
+
+[msg.6385cd698166ff6e]
+kind = "button"
+src = "Copy lines for tcsh"
+files = ["apps/desktop/src/tab_history.rs"]
 
 [msg.638d88faf8eeff94]
 kind = "plain"
@@ -8822,6 +8847,11 @@ kind = "plain"
 ctx = "folder icon"
 src = "Cloud"
 files = ["apps/desktop/src/session_icons.rs"]
+
+[msg.70791e6b661d7c75]
+kind = "plain"
+src = "The saved histories couldn’t all be deleted: {e}"
+files = ["apps/desktop/src/tab_history.rs"]
 
 [msg.707d430dbed8debb]
 kind = "plain"
@@ -11615,6 +11645,12 @@ ctx = "tab menu"
 src = "{label} · stopped"
 files = ["apps/desktop/src/session_forwards.rs"]
 
+[msg.9508387ed8c9891b]
+kind = "plain"
+ctx = "setting search words"
+src = "shell history, commands, bash, zsh, tcsh, arrow up, HISTFILE, per tab"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.950ce95531cc1a52]
 kind = "plain"
 src_one = "The server asks {n} question (keyboard-interactive). The text below is the server's own; check it before answering."
@@ -12498,6 +12534,12 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "plain"
 src = """Can't open "{name}": {why}"""
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.9fcdcbf92ae646dc]
+kind = "plain"
+src_one = "{n} tab has saved commands."
+src_other = "{n} tabs have saved commands."
+files = ["apps/desktop/src/tab_history.rs"]
 
 [msg.9fce18ac99c19706]
 kind = "plain"
@@ -13715,10 +13757,21 @@ src_one = "Saved workspace “{name}” ({n} tab)."
 src_other = "Saved workspace “{name}” ({n} tabs)."
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.af43d728e1a47a53]
+kind = "button"
+ctx = "saved histories"
+src = "Delete"
+files = ["apps/desktop/src/tab_history.rs"]
+
 [msg.af5ec0b1b7269ddc]
 kind = "plain"
 src = "Not accepted: repeating is not allowed for this host."
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.af78f4b7ecf8358a]
+kind = "plain"
+src = "Copied. Paste the lines at the end of ~/.zshrc, then open a new tab."
+files = ["apps/desktop/src/tab_history.rs"]
 
 [msg.af8b0d83271005f4]
 kind = "plain"
@@ -14552,6 +14605,11 @@ kind = "button"
 ctx = "zmodem"
 src = "Receive"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.ba418fa8d16b9033]
+kind = "plain"
+src = "Copied. Paste the lines at the end of ~/.tcshrc, then open a new tab."
+files = ["apps/desktop/src/tab_history.rs"]
 
 [msg.ba47b5702a8fc9eb]
 kind = "plain"
@@ -16293,6 +16351,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "safety"
 src = "Not remembered: without NLA MyXterm can't tell whether the password was right."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.cf48a8fe976e4a5d]
+kind = "plain"
+src = "Own command history per local tab"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.cf8dc871c98b5a41]
 kind = "plain"
@@ -19189,6 +19252,12 @@ src_one = "MULTI-INPUT: typing in this pane stays here · {receiving} of {n} pan
 src_other = "MULTI-INPUT: typing in this pane stays here · {receiving} of {n} panes in the group"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.f168eea3e54bf880]
+kind = "plain"
+src_one = "Delete the commands of {n} tab? A tab that is open writes its own again when it closes."
+src_other = "Delete the commands of {n} tabs? A tab that is open writes its own again when it closes."
+files = ["apps/desktop/src/tab_history.rs"]
+
 [msg.f18ec7e63bcdfa12]
 kind = "plain"
 src = "Couldn't start ssh: {e}"
@@ -19747,6 +19816,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Go to terminal folder (this server doesn't say which folder the terminal is in)"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.f840ad5fdce33023]
+kind = "button"
+src = "Delete saved histories…"
+files = ["apps/desktop/src/tab_history.rs"]
 
 [msg.f8483c263b6e16f3]
 kind = "plain"

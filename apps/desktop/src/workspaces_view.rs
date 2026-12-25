@@ -352,19 +352,26 @@ impl Workspace {
     /// one is known on this machine), or an unsaved SSH destination without jump hosts or key options.
     /// `None`: not saveable (unsaved Telnet, serial or mosh; an SSH destination the file couldn't reproduce).
     fn saved_pane_of(&self, p: &Pane, transient: bool, cx: &App) -> Option<SavedPane> {
+        let v = p.view.read(cx);
+        let history = v.history().map(str::to_owned);
         if let Some(id) = &p.session {
             let e = self.entry_by_id(id);
-            return Some(SavedPane::session(
-                id,
-                e.map_or("", |e| e.name.as_str()),
-                e.and_then(|e| e.environment.as_deref()),
-            ));
+            return Some(SavedPane {
+                history,
+                ..SavedPane::session(
+                    id,
+                    e.map_or("", |e| e.name.as_str()),
+                    e.and_then(|e| e.environment.as_deref()),
+                )
+            });
         }
-        let v = p.view.read(cx);
         match v.identity() {
             Identity::Local { .. } => {
                 let cwd = transient.then(|| v.local_folder()).flatten();
-                Some(SavedPane::local(cwd.as_deref()))
+                Some(SavedPane {
+                    history,
+                    ..SavedPane::local(cwd.as_deref())
+                })
             }
             Identity::Ssh(t) => {
                 // A saved address has no jump host and no key file: without them the tab would come back connecting
@@ -1219,7 +1226,7 @@ impl Workspace {
         let mut slots: Vec<Result<Pane, gpui::EntityId>> = Vec::new();
         let mut failed = Vec::new();
         let mut opened = Vec::new();
-        for (plan, take) in plans.into_iter().zip(takes) {
+        for ((plan, take), saved) in plans.into_iter().zip(takes).zip(&saved.panes) {
             let plan = match (plan, take) {
                 (Some(Ok(plan)), _) => plan,
                 (_, Some(v)) => {
@@ -1238,6 +1245,7 @@ impl Workspace {
                 slots.push(Ok(self.parked_pane_for_test(session, window, cx)));
                 continue;
             }
+            tab_history::next(saved.history.as_deref(), cx);
             let made = match plan {
                 Plan::Entry(e) => {
                     opened.push(e.id.clone());
@@ -1263,6 +1271,7 @@ impl Workspace {
                         .map_err(|e| e.to_string())
                 }
             };
+            tab_history::next(None, cx);
             match made {
                 Ok(p) => slots.push(Ok(p)),
                 Err(e) => failed.push(e),

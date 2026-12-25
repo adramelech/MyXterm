@@ -1309,6 +1309,11 @@ src = "Login password"
 tgt = "登录密码"
 draft = "machine"
 
+[msg.1133657c8dd55cce]
+src = "Not on Windows yet."
+tgt = "暂不支持 Windows。"
+draft = "machine"
+
 [msg.113731e1c42e7e1a]
 src_one = "{n} ended tab couldn't reconnect (see the tab)"
 src_other = "{n} ended tabs couldn't reconnect (see the tab)"
@@ -2396,6 +2401,11 @@ draft = "machine"
 [msg.1e36d4dced783bba]
 src = "Edit in local editor: {why}"
 tgt = "用本地编辑器编辑：{why}"
+draft = "machine"
+
+[msg.1e3eed04ee6714eb]
+src = "Local tabs keep the shared command history: the folder for their own can’t be used ({e})."
+tgt = "本地标签页仍使用共享的命令历史：无法使用存放单独历史的文件夹（{e}）。"
 draft = "machine"
 
 [msg.1e43d9349a52cdf9]
@@ -4291,6 +4301,11 @@ ctx = "restore bar"
 src_one = "{n} asking who signs in"
 src_other = "{n} asking who signs in"
 tgt_other = "{n} 个需询问用户名"
+draft = "machine"
+
+[msg.36148af993928675]
+src = "Copy lines for zsh"
+tgt = "复制 zsh 配置行"
 draft = "machine"
 
 [msg.3616ea831f68d027]
@@ -6938,6 +6953,11 @@ src_other = "Copied {n} files to the remote ({total})."
 tgt_other = "已向远程复制 {n} 个文件（{total}）。"
 draft = "machine"
 
+[msg.573dd13c61b8cf84]
+src = "Each local tab keeps its own commands for the arrow-up key, and a workspace or the restored last session brings them back. New tabs only. bash works at once, unless your .bashrc sets HISTFILE; zsh and tcsh need a few lines in their start file, copied here. Other shells keep one history. The commands are plain text in the data folder and may contain passwords you typed. Shells started from the tab with su, sudo -E, tmux or screen can write to the same file."
+tgt = "每个本地标签页为上箭头键保留自己的命令，工作区或恢复的上次会话会将其带回。仅对新标签页生效。bash 可直接使用，除非您的 .bashrc 设置了 HISTFILE；zsh 和 tcsh 需要在启动文件中加入几行配置，可在此复制。其他 shell 仍使用同一份历史。命令以明文保存在数据文件夹中，可能包含您输入过的密码。在标签页中通过 su、sudo -E、tmux 或 screen 启动的 shell 可能写入同一文件。"
+draft = "machine"
+
 [msg.574da7b071a9b688]
 src = "{source} import: {sessions}, {dup} already present, {skipped} skipped (session types not imported yet), {unsupported}."
 tgt = "{source} 导入：{sessions}，已有 {dup} 个，跳过 {skipped} 个（暂不导入的会话类型），{unsupported}。"
@@ -7867,6 +7887,11 @@ draft = "machine"
 [msg.637e0a1d4f98fbd3]
 src = "{client} closed right away (exit code {code}): {tail}"
 tgt = "{client} 立即关闭（退出代码 {code}）：{tail}"
+draft = "machine"
+
+[msg.6385cd698166ff6e]
+src = "Copy lines for tcsh"
+tgt = "复制 tcsh 配置行"
 draft = "machine"
 
 [msg.638d88faf8eeff94]
@@ -8826,6 +8851,11 @@ draft = "machine"
 ctx = "folder icon"
 src = "Cloud"
 tgt = "云"
+draft = "machine"
+
+[msg.70791e6b661d7c75]
+src = "The saved histories couldn’t all be deleted: {e}"
+tgt = "无法删除所有已保存的历史：{e}"
 draft = "machine"
 
 [msg.707d430dbed8debb]
@@ -11617,6 +11647,12 @@ src = "{label} · stopped"
 tgt = "{label} · 已停止"
 draft = "machine"
 
+[msg.9508387ed8c9891b]
+ctx = "setting search words"
+src = "shell history, commands, bash, zsh, tcsh, arrow up, HISTFILE, per tab"
+tgt = "命令历史, 命令, bash, zsh, tcsh, 上箭头, HISTFILE, 每个标签页"
+draft = "machine"
+
 [msg.950ce95531cc1a52]
 src_one = "The server asks {n} question (keyboard-interactive). The text below is the server's own; check it before answering."
 src_other = "The server asks {n} questions (keyboard-interactive). The text below is the server's own; check it before answering."
@@ -12499,6 +12535,12 @@ draft = "machine"
 [msg.9fc7ce85836a19b5]
 src = """Can't open "{name}": {why}"""
 tgt = "无法打开“{name}”：{why}"
+draft = "machine"
+
+[msg.9fcdcbf92ae646dc]
+src_one = "{n} tab has saved commands."
+src_other = "{n} tabs have saved commands."
+tgt_other = "{n} 个标签页有已保存的命令。"
 draft = "machine"
 
 [msg.9fce18ac99c19706]
@@ -13717,9 +13759,20 @@ src_other = "Saved workspace “{name}” ({n} tabs)."
 tgt_other = "已保存工作区“{name}”（{n} 个标签页）。"
 draft = "machine"
 
+[msg.af43d728e1a47a53]
+ctx = "saved histories"
+src = "Delete"
+tgt = "删除"
+draft = "machine"
+
 [msg.af5ec0b1b7269ddc]
 src = "Not accepted: repeating is not allowed for this host."
 tgt = "未接受：此主机不允许重复。"
+draft = "machine"
+
+[msg.af78f4b7ecf8358a]
+src = "Copied. Paste the lines at the end of ~/.zshrc, then open a new tab."
+tgt = "已复制。请将这些行粘贴到 ~/.zshrc 末尾，然后打开新标签页。"
 draft = "machine"
 
 [msg.af8b0d83271005f4]
@@ -14553,6 +14606,11 @@ draft = "machine"
 ctx = "zmodem"
 src = "Receive"
 tgt = "接收"
+draft = "machine"
+
+[msg.ba418fa8d16b9033]
+src = "Copied. Paste the lines at the end of ~/.tcshrc, then open a new tab."
+tgt = "已复制。请将这些行粘贴到 ~/.tcshrc 末尾，然后打开新标签页。"
 draft = "machine"
 
 [msg.ba47b5702a8fc9eb]
@@ -16293,6 +16351,11 @@ draft = "machine"
 [msg.cf2e15bc7e9942c7]
 src = "Not remembered: without NLA MyXterm can't tell whether the password was right."
 tgt = "未记住：没有 NLA 时，MyXterm 无法判断密码是否正确。"
+draft = "machine"
+
+[msg.cf48a8fe976e4a5d]
+src = "Own command history per local tab"
+tgt = "每个本地标签页使用单独的命令历史"
 draft = "machine"
 
 [msg.cf8dc871c98b5a41]
@@ -19189,6 +19252,12 @@ src_other = "MULTI-INPUT: typing in this pane stays here · {receiving} of {n} p
 tgt_other = "同步输入：在此窗格中的输入只留在这里 · {n} 个窗格中有 {receiving} 个在组内"
 draft = "machine"
 
+[msg.f168eea3e54bf880]
+src_one = "Delete the commands of {n} tab? A tab that is open writes its own again when it closes."
+src_other = "Delete the commands of {n} tabs? A tab that is open writes its own again when it closes."
+tgt_other = "删除 {n} 个标签页的命令？打开的标签页在关闭时会重新写入自己的命令。"
+draft = "machine"
+
 [msg.f18ec7e63bcdfa12]
 src = "Couldn't start ssh: {e}"
 tgt = "无法启动 ssh：{e}"
@@ -19746,6 +19815,11 @@ draft = "machine"
 [msg.f81ae22b8dab4580]
 src = "Go to terminal folder (this server doesn't say which folder the terminal is in)"
 tgt = "转到终端所在文件夹（此服务器未告知终端在哪个文件夹）"
+draft = "machine"
+
+[msg.f840ad5fdce33023]
+src = "Delete saved histories…"
+tgt = "删除已保存的历史…"
 draft = "machine"
 
 [msg.f8483c263b6e16f3]
