@@ -688,8 +688,15 @@ mod tests {
             Tab::Terminal(t) => t.panes[0].view.clone(),
             _ => panic!("terminal"),
         });
+        // Both of them: opening the session goes to a pane that is still connecting before it reconnects one.
+        let all_down = |ws: &Workspace, cx: &App| {
+            ws.tabs[i..].iter().all(|t| match t {
+                Tab::Terminal(t) => t.panes[0].view.read(cx).link().is_down(),
+                _ => true,
+            })
+        };
         let start = std::time::Instant::now();
-        while !view.read_with(cx, |v, _| v.link().is_down()) {
+        while !ws.read_with(cx, all_down) {
             assert!(start.elapsed() < Duration::from_secs(20), "refused");
             std::thread::sleep(Duration::from_millis(20));
             cx.run_until_parked();
