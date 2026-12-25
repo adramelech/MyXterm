@@ -17,7 +17,7 @@ use myxterm_remote_display::side::{Nudge, Side};
 use myxterm_remote_display::supervisor::Frame;
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -35,8 +35,11 @@ const MAX_ANSWER_FRAMES: usize = 4096;
 const MAX_LOCKS: usize = 1024;
 /// How long a request may wait or run before it no longer happens. Shorter than the helper's own 30 s.
 pub const DEADLINE: Duration = Duration::from_secs(25);
-/// Worker threads of the whole app, the ones stuck in a dead network folder included.
-const MAX_WORKERS: usize = 32;
+/// Worker threads of the whole app, the ones stuck in a dead network folder included. Folders in use at one time, not
+/// folders shared: a worker without work leaves ([`IDLE`]).
+const MAX_WORKERS: usize = 256;
+/// A folder where nothing is open and nothing was asked for this long gives its worker back.
+const IDLE: Duration = Duration::from_secs(30);
 static WORKERS: AtomicUsize = AtomicUsize::new(0);
 
 /// A folder to share, as the session says it.
@@ -62,6 +65,8 @@ pub enum OpenFailure {
 pub struct Opened {
     /// The drive's name on the remote computer.
     pub name: String,
+    /// The path it was opened by ([`Spec::path`]).
+    pub written: String,
     /// The real path of the open handle.
     pub real: String,
     pub place: Place,
@@ -77,32 +82,74 @@ impl std::fmt::Debug for Opened {
 }
 
 /// Opens every folder, waiting at most `limit` in all; call it off the UI thread. A thread stuck in a dead network folder
-/// is left behind and ends with its system call.
+/// is left behind and ends with its system call; until then that path isn't tried again, so that a tab that keeps
+/// reconnecting doesn't leave one more each time.
 pub fn open_all(specs: &[Spec], env: &Env, limit: Duration) -> Vec<Result<Opened, OpenFailure>> {
+    open_with(crate::SUPPORTED, specs, env, limit, open_root)
+}
+
+type Root = Result<(Folder, String, bool), OpenFailure>;
+
+/// Opens that didn't come back in time.
+static STUCK: Mutex<Vec<(u64, PathBuf)>> = Mutex::new(Vec::new());
+
+fn stuck() -> MutexGuard<'static, Vec<(u64, PathBuf)>> {
+    STUCK.lock().unwrap_or_else(|p| p.into_inner())
+}
+
+fn open_with(
+    supported: bool,
+    specs: &[Spec],
+    env: &Env,
+    limit: Duration,
+    open: fn(&std::path::Path) -> Root,
+) -> Vec<Result<Opened, OpenFailure>> {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    if !supported {
+        return specs.iter().map(|_| Err(OpenFailure::Denied)).collect();
+    }
     let until = Instant::now() + limit;
     let waiting: Vec<_> = specs
         .iter()
         .take(myxterm_rdp::folders::MAX_SHARES)
         .map(|s| {
+            if stuck().iter().any(|(_, p)| *p == s.path) {
+                return Err(OpenFailure::NoAnswer);
+            }
             let (tx, rx) = std::sync::mpsc::channel();
             let path = s.path.clone();
+            let id = NEXT.fetch_add(1, Ordering::Relaxed);
+            let back = Arc::new(AtomicBool::new(false));
+            let is_back = Arc::clone(&back);
             let started = std::thread::Builder::new()
                 .name("rdp-folder-open".into())
                 .spawn(move || {
-                    let _ = tx.send(open_root(&path));
+                    let r = open(&path);
+                    let mut g = stuck();
+                    is_back.store(true, Ordering::Release);
+                    g.retain(|(i, _)| *i != id);
+                    drop(g);
+                    let _ = tx.send(r);
                 });
-            started.map(|_| rx).map_err(|_| OpenFailure::NoAnswer)
+            started
+                .map(|_| (rx, id, back))
+                .map_err(|_| OpenFailure::NoAnswer)
         })
         .collect();
     let mut taken: Vec<String> = Vec::new();
     specs
         .iter()
         .zip(waiting)
-        .map(|(spec, rx)| {
+        .map(|(spec, started)| {
             let left = until.saturating_duration_since(Instant::now());
-            let (folder, real, mount) = rx?
-                .recv_timeout(left)
-                .map_err(|_| OpenFailure::NoAnswer)??;
+            let (rx, id, back) = started?;
+            let (folder, real, mount) = rx.recv_timeout(left).map_err(|_| {
+                let mut g = stuck();
+                if !back.load(Ordering::Acquire) {
+                    g.push((id, spec.path.clone()));
+                }
+                OpenFailure::NoAnswer
+            })??;
             let place = places::classify(&real, mount, Os::HERE, env);
             if place == Place::Own {
                 return Err(OpenFailure::Own);
@@ -112,6 +159,7 @@ pub fn open_all(specs: &[Spec], env: &Env, limit: Duration) -> Vec<Result<Opened
             taken.push(name.clone());
             Ok(Opened {
                 name,
+                written: spec.path.to_string_lossy().into_owned(),
                 real,
                 place,
                 changes: spec.changes && place.may_change(),
@@ -122,7 +170,7 @@ pub fn open_all(specs: &[Spec], env: &Env, limit: Duration) -> Vec<Result<Opened
 }
 
 #[cfg(unix)]
-fn open_root(path: &std::path::Path) -> Result<(Folder, String, bool), OpenFailure> {
+fn open_root(path: &std::path::Path) -> Root {
     use rustix::fs::{AtFlags, Mode, OFlags};
     use rustix::io::Errno;
     let why = |e: Errno| match e {
@@ -161,7 +209,7 @@ fn open_root(path: &std::path::Path) -> Result<(Folder, String, bool), OpenFailu
 }
 
 #[cfg(windows)]
-fn open_root(path: &std::path::Path) -> Result<(Folder, String, bool), OpenFailure> {
+fn open_root(path: &std::path::Path) -> Root {
     let why = |e: std::io::Error| match e.raw_os_error() {
         Some(2 | 3 | 15 | 53 | 67 | 123) => OpenFailure::NotFound,
         Some(267) => OpenFailure::NotFolder,
@@ -177,8 +225,15 @@ fn open_root(path: &std::path::Path) -> Result<(Folder, String, bool), OpenFailu
         return Err(OpenFailure::NotFolder);
     }
     let real = myxterm_dir_handle::final_path(&root).map_err(why)?;
+    // A disk mounted into a folder is a whole disk. If the folder above can't be asked, it is an ordinary one.
+    let mount = std::path::Path::new(&real)
+        .parent()
+        .and_then(|up| myxterm_dir_handle::open_root(up).ok())
+        .and_then(|up| myxterm_dir_handle::serial(&up).ok())
+        .zip(myxterm_dir_handle::serial(&root).ok())
+        .is_some_and(|(up, here)| up != here);
     let folder = Folder::new(root).map_err(|_| OpenFailure::Denied)?;
-    Ok((folder, real, false))
+    Ok((folder, real, mount))
 }
 
 /// What the remote computer did in the shared folders, counted.
@@ -188,6 +243,8 @@ pub struct Changes {
     pub changed: u32,
     pub deleted: u32,
     pub renamed: u32,
+    /// Files that were only in the cloud and were downloaded because the remote computer opened them.
+    pub fetched: u32,
 }
 
 type Clock = Box<dyn Fn() -> Duration + Send + Sync>;
@@ -216,14 +273,22 @@ struct Inner {
     changed: AtomicU32,
     deleted: AtomicU32,
     renamed: AtomicU32,
+    fetched: AtomicU32,
+    /// [`IDLE`].
+    idle: Duration,
 }
 
-/// Runs a share's worker, once.
+/// Runs a share's worker until the end or until it has been idle; then there is a new one of these.
 type Start = Box<dyn FnOnce(Arc<Inner>, usize) + Send>;
+
+fn starter<F: Fs>(fs: F) -> Start {
+    Box::new(move |inner, share| Worker::new(inner, share, fs).run())
+}
 
 struct Share {
     wake: Condvar,
     changes: bool,
+    /// Full while no worker runs. Taken alone or with the state's lock held, never the other way round.
     start: Mutex<Option<Start>>,
 }
 
@@ -235,6 +300,8 @@ struct State {
     /// Nothing more is done or answered.
     over: bool,
     queues: Vec<VecDeque<Job>>,
+    /// Goes up when the helper has answered everything of a folder with an error ([`Asked::GiveUp`]).
+    given_up: Vec<u64>,
     /// Bytes of write data in `queues`.
     waiting: usize,
     answers: VecDeque<Frame>,
@@ -244,6 +311,8 @@ struct State {
 struct Job {
     request: Request,
     arrived: Duration,
+    /// The server was told that it failed.
+    void: bool,
 }
 
 fn data_len(r: &Request) -> usize {
@@ -259,22 +328,22 @@ impl Folders {
         Folders::with(
             opened.into_iter().map(|o| (o.folder, o.changes)).collect(),
             Box::new(move || start.elapsed()),
+            IDLE,
         )
     }
 
-    fn with<F: Fs>(folders: Vec<(F, bool)>, clock: Clock) -> Folders {
+    fn with<F: Fs>(folders: Vec<(F, bool)>, clock: Clock, idle: Duration) -> Folders {
         let shares: Vec<Share> = folders
             .into_iter()
             .map(|(fs, changes)| Share {
                 wake: Condvar::new(),
                 changes,
-                start: Mutex::new(Some(Box::new(move |inner, share| {
-                    Worker::new(inner, share, fs).run();
-                }))),
+                start: Mutex::new(Some(starter(fs))),
             })
             .collect();
         let state = State {
             queues: shares.iter().map(|_| VecDeque::new()).collect(),
+            given_up: vec![0; shares.len()],
             ..State::default()
         };
         Folders {
@@ -293,6 +362,8 @@ impl Folders {
                 changed: AtomicU32::new(0),
                 deleted: AtomicU32::new(0),
                 renamed: AtomicU32::new(0),
+                fetched: AtomicU32::new(0),
+                idle,
             }),
         }
     }
@@ -317,6 +388,7 @@ impl Folders {
             changed: n(&i.changed),
             deleted: n(&i.deleted),
             renamed: n(&i.renamed),
+            fetched: n(&i.fetched),
         }
     }
 }
@@ -342,6 +414,16 @@ impl Side for Folders {
                 g.drop_waiting();
                 self.inner.wake_all();
             }
+            Some(Asked::GiveUp(share)) => {
+                let share = usize::from(share);
+                if share >= self.inner.shares.len() {
+                    return Err("a request for a folder that isn't shared");
+                }
+                g.given_up[share] += 1;
+                for j in &mut g.queues[share] {
+                    j.void = true;
+                }
+            }
             Some(Asked::Request(request)) => {
                 let share = usize::from(request.share);
                 if share >= self.inner.shares.len() {
@@ -365,6 +447,7 @@ impl Side for Folders {
                 g.queues[share].push_back(Job {
                     request,
                     arrived: now,
+                    void: false,
                 });
                 self.inner.shares[share].wake.notify_all();
                 drop(g);
@@ -432,15 +515,19 @@ impl Inner {
         self.wake_all();
     }
 
-    /// Starts the folder's worker with its first request.
-    fn start(self: &Arc<Self>, share: usize) {
-        let mut slot = self.shares[share]
+    /// The folder's worker while none runs.
+    fn starter(&self, share: usize) -> MutexGuard<'_, Option<Start>> {
+        self.shares[share]
             .start
             .lock()
-            .unwrap_or_else(|p| p.into_inner());
-        if slot.is_none() {
+            .unwrap_or_else(|p| p.into_inner())
+    }
+
+    /// Starts the folder's worker if none runs.
+    fn start(self: &Arc<Self>, share: usize) {
+        let Some(run) = self.starter(share).take() else {
             return;
-        }
+        };
         let room = WORKERS
             .try_update(Ordering::AcqRel, Ordering::Acquire, |n| {
                 (n < MAX_WORKERS).then_some(n + 1)
@@ -454,19 +541,19 @@ impl Inner {
                 }
             }
             let leave = Leave;
-            let run = slot.take();
             let inner = Arc::clone(self);
             let r = std::thread::Builder::new()
                 .name("rdp-folder".into())
                 .spawn(move || {
                     let _leave = leave;
-                    if let Some(run) = run {
-                        run(inner, share);
-                    }
+                    run(inner, share);
                 });
             if r.is_ok() {
                 return;
             }
+        } else {
+            // Before the queue is emptied: who finds none here has its request answered below.
+            *self.starter(share) = Some(run);
         }
         // No worker: say so for everything that waits. (After a failed spawn the folder stays closed.)
         let mut g = self.lock();
@@ -502,6 +589,8 @@ struct OpenFile<F: Fs> {
     doomed: bool,
     /// The server changed its contents.
     dirty: bool,
+    /// Whether its bytes are here was looked at.
+    here: bool,
     listing: Option<(names::Pattern, Option<F::Listing>)>,
 }
 
@@ -513,8 +602,9 @@ struct Worker<F: Fs> {
     generation: u64,
     files: HashMap<u32, OpenFile<F>>,
     locks: Vec<Lock>,
-    /// The answer in hand: its request's arrival.
+    /// The request in hand: its arrival, and [`State::given_up`] when it was taken.
     arrived: Duration,
+    given_up: u64,
 }
 
 /// Counts a running change, for [`Folders::stop`].
@@ -628,19 +718,34 @@ impl<F: Fs> Worker<F> {
             files: HashMap::new(),
             locks: Vec::new(),
             arrived: Duration::ZERO,
+            given_up: 0,
         }
     }
 
     fn run(mut self) {
+        let inner = Arc::clone(&self.inner);
         // Everything that arrived before this moment is void: the server was told so.
         let mut void_before = Duration::ZERO;
         loop {
-            let mut g = self.inner.lock();
+            let mut g = inner.lock();
             while g.generation == self.generation && g.queues[self.share].is_empty() {
-                g = self.inner.shares[self.share]
-                    .wake
-                    .wait(g)
+                let wake = &inner.shares[self.share].wake;
+                if !self.files.is_empty() {
+                    g = wake.wait(g).unwrap_or_else(|p| p.into_inner());
+                    continue;
+                }
+                let (back, time) = wake
+                    .wait_timeout(g, inner.idle)
                     .unwrap_or_else(|p| p.into_inner());
+                g = back;
+                if time.timed_out()
+                    && g.generation == self.generation
+                    && g.queues[self.share].is_empty()
+                {
+                    // Under the state's lock: the next request finds this, or this found the request.
+                    *inner.starter(self.share) = Some(starter(self.fs));
+                    return;
+                }
             }
             if g.generation != self.generation {
                 self.generation = g.generation;
@@ -656,10 +761,16 @@ impl<F: Fs> Worker<F> {
                 continue;
             };
             g.waiting -= data_len(&job.request);
+            self.given_up = g.given_up[self.share];
             drop(g);
             let start = (self.inner.clock)();
             let id = job.request.id;
-            if job.arrived < void_before || start.saturating_sub(job.arrived) > DEADLINE {
+            if job.void || job.arrived < void_before || start.saturating_sub(job.arrived) > DEADLINE
+            {
+                // The server has forgotten this file; nothing is deleted.
+                if let Op::Close { file } = job.request.op {
+                    self.forget(file);
+                }
                 self.send(id, Err(Status::IO_TIMEOUT));
                 continue;
             }
@@ -692,8 +803,12 @@ impl<F: Fs> Worker<F> {
         if (self.inner.clock)().saturating_sub(self.arrived) > DEADLINE {
             return Err(Status::IO_TIMEOUT);
         }
-        if self.inner.lock().generation != self.generation {
+        let g = self.inner.lock();
+        if g.generation != self.generation {
             return Err(Status::CANCELLED);
+        }
+        if g.given_up[self.share] != self.given_up {
+            return Err(Status::IO_TIMEOUT);
         }
         Ok(())
     }
@@ -849,7 +964,13 @@ impl<F: Fs> Worker<F> {
             (false, 4 | 5) => How::Overwritten,
             _ => How::Opened,
         };
-        let number = self.inner.next_file.fetch_add(1, Ordering::Relaxed);
+        // Numbers start over some day: then the ones in use are left out.
+        let number = loop {
+            let n = self.inner.next_file.fetch_add(1, Ordering::Relaxed);
+            if n != 0 && !self.files.contains_key(&n) {
+                break n;
+            }
+        };
         self.files.insert(
             number,
             OpenFile {
@@ -861,6 +982,7 @@ impl<F: Fs> Worker<F> {
                 times: want.times,
                 doomed: doom,
                 dirty: false,
+                here: new,
                 listing: None,
             },
         );
@@ -883,13 +1005,40 @@ impl<F: Fs> Worker<F> {
         }
     }
 
-    fn close(&mut self, file: u32) -> Result<Answer, Status> {
-        let f = self.files.remove(&file).ok_or(Status::INVALID_HANDLE)?;
+    /// Closes a file and deletes nothing.
+    fn forget(&mut self, file: u32) -> Option<OpenFile<F>> {
+        let f = self.files.remove(&file)?;
         self.inner.open.fetch_sub(1, Ordering::AcqRel);
         self.locks.retain(|l| l.file != file);
         if f.dirty {
             self.inner.unsaved.fetch_sub(1, Ordering::AcqRel);
         }
+        Some(f)
+    }
+
+    /// Before a file's bytes are touched for the first time: one kept in the cloud is downloaded whole by that, so it needs
+    /// the same room as if the server had written it.
+    fn bring_here(&mut self, file: u32) -> Result<(), Status> {
+        let f = self.file(file)?;
+        if f.here || f.folder {
+            return Ok(());
+        }
+        let m = self.fs.meta(&f.node)?;
+        let away = m.attributes & crate::fs::CLOUD != 0;
+        if away {
+            crate::fs::room(0, m.size, self.fs.volume()?.1)?;
+        }
+        if let Some(f) = self.files.get_mut(&file) {
+            f.here = true;
+        }
+        if away {
+            count(&self.inner.fetched);
+        }
+        Ok(())
+    }
+
+    fn close(&mut self, file: u32) -> Result<Answer, Status> {
+        let f = self.forget(file).ok_or(Status::INVALID_HANDLE)?;
         if f.doomed {
             let _changing = self.change()?;
             self.fs.delete(&f.node, &f.names)?;
@@ -913,11 +1062,13 @@ impl<F: Fs> Worker<F> {
         }
     }
 
-    fn read_pieces(&self, id: u32, file: u32, offset: u64, len: u32) -> Result<(), Status> {
+    fn read_pieces(&mut self, id: u32, file: u32, offset: u64, len: u32) -> Result<(), Status> {
         let f = self.file(file)?;
         if f.folder || offset.checked_add(u64::from(len)).is_none() {
             return Err(Status::INVALID_PARAMETER);
         }
+        self.bring_here(file)?;
+        let f = self.file(file)?;
         self.free_of_locks(file, f, offset, u64::from(len), false)?;
         let mut done = 0u32;
         loop {
@@ -950,6 +1101,8 @@ impl<F: Fs> Worker<F> {
         {
             return Err(Status::INVALID_PARAMETER);
         }
+        self.bring_here(file)?;
+        let f = self.file(file)?;
         self.free_of_locks(file, f, offset, data.len() as u64, true)?;
         if !data.is_empty() {
             self.fs.write(&f.node, offset, data)?;
@@ -987,12 +1140,17 @@ impl<F: Fs> Worker<F> {
             return Ok(Answer::Entry(self.fs.look_up(&f.node, &name)?));
         };
         let (inner, arrived, generation) = (&self.inner, self.arrived, self.generation);
+        let (share, given_up) = (self.share, self.given_up);
         let go_on = || {
             if (inner.clock)().saturating_sub(arrived) > DEADLINE {
                 return Err(Status::IO_TIMEOUT);
             }
-            if inner.lock().generation != generation {
+            let g = inner.lock();
+            if g.generation != generation {
                 return Err(Status::CANCELLED);
+            }
+            if g.given_up[share] != given_up {
+                return Err(Status::IO_TIMEOUT);
             }
             Ok(())
         };

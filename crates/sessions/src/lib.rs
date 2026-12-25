@@ -1529,7 +1529,12 @@ pub struct Store {
     on_disk: Option<(Tree, myxterm_paths::store::Fingerprint)>,
     /// Explicit folders' looks (issue #343), sorted by path, each path also in `folders`.
     looks: Looks,
+    /// See [`Store::watch`].
+    watcher: Option<Watcher>,
 }
+
+/// Gets the file's path and every session.
+pub type Watcher = fn(&Path, &[Entry]);
 
 /// A process-wide unique revision: a reloaded store never reuses the number of the one it replaces.
 fn next_revision() -> u64 {
@@ -1709,7 +1714,21 @@ impl Store {
             revision: next_revision(),
             disk: myxterm_paths::store::Fingerprint::of(bytes.as_deref()),
             on_disk: None,
+            watcher: None,
         })
+    }
+
+    /// Calls `f` with the sessions now, and again whenever they were saved or taken over from the disk, before the call
+    /// that changed them returns: for what is kept beside the file and must never say more than it (PROTO-107).
+    pub fn watch(&mut self, f: Watcher) {
+        self.watcher = Some(f);
+        self.tell();
+    }
+
+    fn tell(&self) {
+        if let Some(f) = self.watcher {
+            f(&self.path, &self.entries);
+        }
     }
 
     /// Refuses every later change with `why` ([`Error::Invalid`]); nothing is written. For a data folder that
@@ -2512,6 +2531,7 @@ impl Store {
         }
         self.base = (entries, folders, looks);
         self.disk = disk;
+        self.tell();
         Ok(())
     }
 
@@ -2524,6 +2544,7 @@ impl Store {
             self.looks = looks;
             self.disk = disk;
             self.revision = next_revision();
+            self.tell();
         }
     }
 
@@ -4971,6 +4992,36 @@ folder = "2026/december"
         c.add(entry("x", "192.0.2.6", None, None)).expect("c adds");
         let text = std::fs::read_to_string(a.path()).expect("read");
         assert!(text.contains("shade = 3"), "{text}");
+    }
+
+    /// The watcher hears of every state that is on the disk, the one another window wrote included, and of no refused one.
+    #[test]
+    fn the_watcher_hears_of_every_saved_state() {
+        use std::cell::RefCell;
+        thread_local!(static HEARD: RefCell<Vec<Vec<String>>> = const { RefCell::new(Vec::new()) });
+        fn heard(_: &Path, e: &[Entry]) {
+            let mut names: Vec<_> = e.iter().map(|e| e.name.clone()).collect();
+            names.sort();
+            HEARD.with_borrow_mut(|h| h.push(names));
+        }
+        let last = || HEARD.with_borrow(|h| (h.len(), h.last().unwrap().join(" ")));
+        let mut a = store_with("watched", &[("one", &[], None)]);
+        a.watch(heard);
+        assert_eq!(last(), (1, "one".into()), "at once");
+        let mut b = Store::load(a.path()).expect("second window");
+        b.add(entry("two", "192.0.2.5", None, None))
+            .expect("b adds");
+        assert_eq!(last().0, 1, "only the watched one tells");
+        let id = a
+            .add(entry("three", "192.0.2.6", None, None))
+            .expect("a adds");
+        assert_eq!(last(), (2, "one three two".into()));
+        assert!(a.remove(&id).expect("removed"));
+        assert_eq!(last(), (3, "one two".into()));
+        std::fs::write(a.path(), "[[session]\nbroken").expect("damage");
+        a.add(entry("x", "192.0.2.9", None, None))
+            .expect_err("refused");
+        assert_eq!(last().1, "one two");
     }
 
     #[test]

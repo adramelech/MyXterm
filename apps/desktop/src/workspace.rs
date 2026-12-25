@@ -85,6 +85,7 @@ mod sidebar_size;
 mod sidebar_snippets;
 #[path = "sidebar_tree.rs"]
 mod sidebar_tree;
+pub(crate) use sidebar_tree::folders_n;
 #[path = "status_monitor.rs"]
 mod status_monitor;
 pub(crate) use drop_terminal::SWITCH as DROP_SWITCH;
@@ -1350,6 +1351,11 @@ impl Workspace {
             // Demo mode is a status-bar plate, not a banner (DES-007 §5.10).
             (demo_store().0, None)
         } else {
+            let mut store = store;
+            if let Some(s) = &mut store {
+                // What was taken away in a session is taken out of the agreements at once (PROTO-107).
+                s.watch(crate::rdp_shares::sessions_saved);
+            }
             (store, banner)
         };
         // Custom environment labels (discussion #86), before anything is drawn or gated.

@@ -4475,6 +4475,7 @@ name = "myxterm-rdp-folders"
 version = "0.1.0"
 dependencies = [
  "myxterm-dir-handle",
+ "myxterm-paths",
  "myxterm-rdp",
  "myxterm-remote-display",
  "rustix",

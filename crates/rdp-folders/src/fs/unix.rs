@@ -1,8 +1,8 @@
 //! macOS and Linux: every step is one `openat` below an open folder, without following a link.
 
 use super::{
-    CLOUD, DIRECTORY, Fs, HIDDEN, Kind, Make, NORMAL, READ_ONLY, Want, file_time, room, steps,
-    unix_time,
+    CLOUD, DIRECTORY, Fs, HIDDEN, Kind, Make, NORMAL, READ_ONLY, Want, file_time, room,
+    room_to_write, steps, unix_time,
 };
 use crate::names;
 use myxterm_rdp::folders::{Entry, Meta, Status};
@@ -251,7 +251,7 @@ impl Folder {
 
     fn free(&self, fd: &OwnedFd) -> Result<u64, Status> {
         let v = fstatvfs(fd).map_err(status)?;
-        Ok(v.f_bavail.saturating_mul(v.f_frsize))
+        Ok(steps::free(v.f_bavail.saturating_mul(v.f_frsize)))
     }
 }
 
@@ -308,9 +308,7 @@ impl Fs for Folder {
             .checked_add(data.len() as u64)
             .ok_or(Status::INVALID_PARAMETER)?;
         let now = fstat(&node.fd).map_err(status)?.st_size.max(0) as u64;
-        if end > now {
-            room(now, end, self.free(&node.fd)?)?;
-        }
+        room_to_write(now, end, data.len() as u64, self.free(&node.fd)?)?;
         let mut done = 0;
         while done < data.len() {
             match rustix::io::pwrite(&node.fd, &data[done..], offset + done as u64) {

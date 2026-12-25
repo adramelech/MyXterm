@@ -17,7 +17,7 @@ use std::io::{self, Read, Write};
 use zeroize::Zeroizing;
 
 /// Bumped on any layout change; the helper refuses a different version.
-pub const VERSION: u16 = 13;
+pub const VERSION: u16 = 14;
 // Framing and the desktop limits are shared with every remote-desktop protocol (crates/remote-display).
 pub use myxterm_remote_display::framebuffer::{MAX_HEIGHT, MAX_PIXELS, MAX_WIDTH};
 pub use myxterm_remote_display::pipe::{
@@ -703,7 +703,7 @@ pub mod tag {
     pub const CHUNK_FAILED: u8 = 0x97;
     pub const NEED_CHUNK: u8 = 0x98;
     pub const SERVE_REFUSED: u8 = 0x99;
-    // 0x9A to 0x9C: folder requests (`crate::folders`), which never become an `Event`.
+    // 0x9A to 0x9C and 0x9E: folder requests (`crate::folders`), which never become an `Event`.
     pub const FOLDERS: u8 = 0x9D;
 }
 

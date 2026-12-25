@@ -114,6 +114,13 @@ pub(crate) fn room(now: u64, end: u64, free: u64) -> Result<(), Status> {
     Ok(())
 }
 
+/// Writing `len` bytes that end at `end`, when `free` are left. Also inside the file's size: it may have holes, so a server
+/// could make big empty files first and fill the disk without growing one.
+pub(crate) fn room_to_write(now: u64, end: u64, len: u64, free: u64) -> Result<(), Status> {
+    room(now, end, free)?;
+    room(0, len, free)
+}
+
 /// 100 ns since 1601 from a Unix time.
 #[cfg(any(unix, test))]
 pub(crate) fn file_time(secs: i64, nanos: i64) -> i64 {
@@ -132,13 +139,24 @@ pub(crate) fn unix_time(t: i64) -> (i64, i64) {
 #[cfg(test)]
 pub mod steps {
     //! A place in the middle of a system-call sequence where a test can change the folder.
-    use std::cell::RefCell;
+    use std::cell::{Cell, RefCell};
 
     type Hook = Box<dyn FnMut(&str)>;
     thread_local!(static HOOK: RefCell<Option<Hook>> = const { RefCell::new(None) });
 
     pub fn set(f: Option<Hook>) {
         HOOK.with(|h| *h.borrow_mut() = f);
+    }
+
+    thread_local!(static FREE: Cell<Option<u64>> = const { Cell::new(None) });
+
+    /// The free space this thread's folders see from now on.
+    pub fn set_free(bytes: Option<u64>) {
+        FREE.set(bytes);
+    }
+
+    pub fn free(real: u64) -> u64 {
+        FREE.get().unwrap_or(real)
     }
 
     pub fn reached(what: &str) {
@@ -154,6 +172,10 @@ pub mod steps {
 pub(crate) mod steps {
     #[inline(always)]
     pub fn reached(_: &str) {}
+    #[inline(always)]
+    pub fn free(real: u64) -> u64 {
+        real
+    }
 }
 
 #[cfg(test)]

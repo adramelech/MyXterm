@@ -19,5 +19,11 @@ pub mod names;
 pub mod places;
 pub mod service;
 
+/// Whether folders can be shared from a Windows computer. The one switch for it: `false` hides them in the session editor
+/// and opens none (review R2 M1, if the tests turn out red on Windows).
+pub const ON_WINDOWS: bool = true;
+/// Whether folders can be shared from this computer.
+pub const SUPPORTED: bool = ON_WINDOWS || !cfg!(windows);
+
 pub use places::{Env, Place};
 pub use service::{Changes, Folders, OpenFailure, Opened, Spec, open_all};

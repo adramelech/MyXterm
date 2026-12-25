@@ -20069,6 +20069,11 @@ src = "Save"
 tgt = "Guardar"
 draft = "machine"
 
+[msg.d5f7b717aea9cfc6]
+src = "Network folder: it is opened when you agree. This computer may sign in there with your account."
+tgt = "Carpeta de red: se abre cuando usted acepta. Es posible que este equipo inicie sesión allí con su cuenta."
+draft = "machine"
+
 [msg.d5fa4311e2e1175f]
 src = "the archive has no myxterm.exe"
 tgt = "el archivo no contiene myxterm.exe"
@@ -21245,6 +21250,14 @@ draft = "machine"
 [msg.e2222c26cc147ba3]
 src = "Can't copy the ssh command: {why}."
 tgt = "No se puede copiar el comando ssh: {why}."
+draft = "machine"
+
+[msg.e222a00774ab3edd]
+src_one = "{n} file was downloaded from the cloud because the remote computer opened it."
+src_other = "{n} files were downloaded from the cloud because the remote computer opened them."
+tgt_one = "{n} archivo se descargó de la nube porque el equipo remoto lo abrió."
+tgt_many = "{n} de archivos se descargaron de la nube porque el equipo remoto los abrió."
+tgt_other = "{n} archivos se descargaron de la nube porque el equipo remoto los abrió."
 draft = "machine"
 
 [msg.e230b60c29868908]

@@ -320,8 +320,13 @@ impl State {
     }
 
     fn id(&mut self) -> u32 {
-        self.next_id = self.next_id.wrapping_add(1);
-        self.next_id
+        loop {
+            self.next_id = self.next_id.wrapping_add(1);
+            // After 2^32 of them: not one that is still in use.
+            if !self.active.contains_key(&self.next_id) && !self.late.contains_key(&self.next_id) {
+                return self.next_id;
+            }
+        }
     }
 
     fn submit(&mut self, io: DeviceIoRequest, what: What, op: Op, bytes: usize) {
@@ -459,6 +464,8 @@ impl State {
             for (p, _) in waiting {
                 self.out.push(refused(&p.io, Status::IO_TIMEOUT));
             }
+            // Behind the requests it is about: what the app hasn't begun must not happen after this answer.
+            self.asks.push(wire::encode_give_up(share as u8));
         }
     }
 
@@ -472,6 +479,11 @@ impl State {
                         &r.device_io_request,
                         Status::INSUFFICIENT_RESOURCES,
                     ));
+                }
+                if !wire::path_fits(&r.path) {
+                    return self
+                        .out
+                        .push(refused(&r.device_io_request, Status::OBJECT_NAME_INVALID));
                 }
                 // The size to reserve, the attributes and the sharing the server wants have no meaning here.
                 let op = Op::Open(Open {
@@ -524,6 +536,11 @@ impl State {
             }
             R::ServerDriveQueryDirectoryRequest(r) => {
                 let first = r.initial_query != 0;
+                if first && !wire::path_fits(&r.path) {
+                    return self
+                        .out
+                        .push(refused(&r.device_io_request, Status::OBJECT_NAME_INVALID));
+                }
                 let op = Op::List {
                     file: r.device_io_request.file_id,
                     pattern: first.then_some(r.path),

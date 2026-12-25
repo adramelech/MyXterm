@@ -14,6 +14,8 @@ type Hook = Arc<dyn Fn(&str) + Send + Sync>;
 struct Hooked {
     fs: Folder,
     before: Hook,
+    /// Every file's bytes are in the cloud, and so much space is free.
+    cloud: Option<u64>,
 }
 
 macro_rules! hooked {
@@ -30,7 +32,11 @@ impl Fs for Hooked {
         hooked!(self, open(names, want))
     }
     fn meta(&self, n: &Self::Node) -> Result<Meta, Status> {
-        hooked!(self, meta(n))
+        let mut m = hooked!(self, meta(n))?;
+        if self.cloud.is_some() && !m.directory {
+            m.attributes |= crate::fs::CLOUD;
+        }
+        Ok(m)
     }
     fn id(&self, n: &Self::Node) -> Result<(u64, u64), Status> {
         hooked!(self, id(n))
@@ -77,7 +83,8 @@ impl Fs for Hooked {
         hooked!(self, rename(n, f, t, r))
     }
     fn volume(&self) -> Result<(u64, u64), Status> {
-        hooked!(self, volume())
+        let (total, free) = hooked!(self, volume())?;
+        Ok((total, self.cloud.unwrap_or(free)))
     }
     fn same_name(a: &str, b: &str) -> bool {
         Folder::same_name(a, b)
@@ -100,6 +107,10 @@ impl Kit {
     }
 
     fn hooked(shares: &[(&Path, bool)], before: Hook) -> Kit {
+        Kit::made(shares, before, None, IDLE)
+    }
+
+    fn made(shares: &[(&Path, bool)], before: Hook, cloud: Option<u64>, idle: Duration) -> Kit {
         let now = Arc::new(AtomicU64::new(1000));
         let clock = Arc::clone(&now);
         let folders = Folders::with(
@@ -109,11 +120,13 @@ impl Kit {
                     let fs = Hooked {
                         fs: folder(p),
                         before: Arc::clone(&before),
+                        cloud,
                     };
                     (fs, *c)
                 })
                 .collect(),
             Box::new(move || Duration::from_secs(clock.load(Ordering::SeqCst))),
+            idle,
         );
         Kit {
             folders,
@@ -508,7 +521,8 @@ fn files_are_made_read_written_listed_renamed_and_deleted() {
                 created: 1,
                 changed: 1,
                 deleted: 1,
-                renamed: 1
+                renamed: 1,
+                fetched: 0,
             }
         );
     }
@@ -852,6 +866,118 @@ fn a_change_that_waited_too_long_never_happens() {
     );
     // And the folder works again.
     assert_eq!(k.write(f, 0, b"new"), Ok(Answer::Written(3)));
+    // R2 S5: the close closed, without deleting.
+    assert_eq!(k.folders.inner.open.load(Ordering::SeqCst), 1);
+    assert!(k.open("\\d\\b.txt", READ, 1).is_ok(), "not DELETE_PENDING");
+}
+
+/// A late close of a written file: "Stop" doesn't ask twice for it for ever.
+#[test]
+fn a_close_that_came_too_late_leaves_nothing_unsaved() {
+    let t = tree();
+    let (gate, hook) = Gate::new("read");
+    let mut k = Kit::hooked(&[(t.path(), true)], hook);
+    let f = k.open("\\a.txt", WRITE, 1).unwrap();
+    k.write(f, 0, b"x").unwrap();
+    assert!(k.folders.writing());
+    gate.shut.store(true, Ordering::SeqCst);
+    let read = Op::Read {
+        file: f,
+        offset: 0,
+        len: 5,
+    };
+    k.post(0, read);
+    gate.wait_inside();
+    k.post(0, Op::Close { file: f });
+    k.now.fetch_add(30, Ordering::SeqCst);
+    gate.shut.store(false, Ordering::SeqCst);
+    until(|| !k.folders.writing());
+    until(|| k.folders.inner.open.load(Ordering::SeqCst) == 0);
+}
+
+/// R2 S8: the helper told the server that everything of a folder failed. What waits here doesn't happen, however young;
+/// another folder goes on, and so does this one with what comes afterwards.
+#[test]
+fn what_the_helper_gave_up_never_happens() {
+    let (t, u) = (tree(), tree());
+    let (gate, hook) = Gate::new("read");
+    let mut k = Kit::hooked(&[(t.path(), true), (u.path(), true)], hook);
+    let f = k.open("\\a.txt", WRITE, 1).unwrap();
+    gate.shut.store(true, Ordering::SeqCst);
+    let read = Op::Read {
+        file: f,
+        offset: 0,
+        len: 5,
+    };
+    k.post(0, read);
+    gate.wait_inside();
+    let write = k.post(
+        0,
+        Op::Write {
+            file: f,
+            offset: 0,
+            data: b"LATE".to_vec(),
+        },
+    );
+    let g = myxterm_rdp::folders::encode_give_up(0);
+    k.folders.event(g[4], &g[5..]).unwrap();
+    assert!(k.ask_on(1, Op::Volume).is_ok());
+    gate.shut.store(false, Ordering::SeqCst);
+    let late: BTreeMap<_, _> = (0..2)
+        .map(|_| k.reply().unwrap())
+        .map(|r| (r.id, r.result))
+        .collect();
+    assert_eq!(late[&write], Err(Status::IO_TIMEOUT));
+    assert_eq!(gate.count("write"), 0);
+    assert_eq!(k.write(f, 0, b"new"), Ok(Answer::Written(3)));
+    let g = myxterm_rdp::folders::encode_give_up(7);
+    assert!(k.folders.event(g[4], &g[5..]).is_err(), "no such folder");
+}
+
+/// R2 S6: far more folders than workers, one after the other: a folder where nothing is open gives its worker back, and
+/// gets a new one with the next request. One with an open file keeps it.
+#[test]
+fn a_folder_without_work_holds_no_thread() {
+    let t = tree();
+    let quick = Duration::from_millis(2);
+    let mut kits: Vec<Kit> = (0..MAX_WORKERS + 40)
+        .map(|_| {
+            let mut k = Kit::made(&[(t.path(), true)], Arc::new(|_| {}), None, quick);
+            assert!(k.ask(Op::Volume).is_ok());
+            // The others in this process have workers too.
+            until(|| k.folders.inner.starter(0).is_some());
+            k
+        })
+        .collect();
+    let k = &mut kits[0];
+    let f = k.open("\\a.txt", READ, 1).unwrap();
+    std::thread::sleep(quick * 10);
+    assert!(k.folders.inner.starter(0).is_none(), "a file is open");
+    assert_eq!(k.read(f, 0, 7).unwrap(), b"content");
+    k.close(f).unwrap();
+    until(|| k.folders.inner.starter(0).is_some());
+    assert!(k.open("\\a.txt", READ, 1).is_ok());
+}
+
+/// R2 S3: a file that is only in the cloud comes here whole with its first byte, so it needs the room for that.
+#[test]
+fn a_file_from_the_cloud_needs_room() {
+    let t = tree();
+    for (free, ok) in [(RESERVE + 11, false), (RESERVE + 12, true)] {
+        let (gate, hook) = Gate::new("nothing");
+        let mut k = Kit::made(&[(t.path(), true)], hook, Some(free), IDLE);
+        let f = k.open("\\a.txt", WRITE, 1).unwrap();
+        let r = k.read(f, 0, 1);
+        assert_eq!(gate.count("read"), usize::from(ok), "{r:?}");
+        if ok {
+            k.read(f, 1, 1).unwrap();
+        } else {
+            assert_eq!(r, Err(Status::DISK_FULL));
+            assert_eq!(k.write(f, 0, b"x"), Err(Status::DISK_FULL));
+            assert_eq!(gate.count("write"), 0);
+        }
+        assert_eq!(k.folders.changes().fetched, u32::from(ok), "once per file");
+    }
 }
 
 /// Stopping, a new server and the end of the session close files without deleting the ones marked for it.
@@ -1071,6 +1197,16 @@ fn a_new_file_is_marked_as_foreign() {
     assert!(marked("a.txt"));
 }
 
+/// A new folder of the kind that can be shared with changes.
+fn ordinary() -> tempfile::TempDir {
+    if cfg!(windows) {
+        let exe = std::env::current_exe().unwrap();
+        tempfile::tempdir_in(exe.parent().unwrap()).unwrap()
+    } else {
+        tempfile::tempdir().unwrap()
+    }
+}
+
 #[test]
 fn folders_open_under_their_real_path_and_a_wide_one_is_read_only() {
     let t = tree();
@@ -1085,7 +1221,8 @@ fn folders_open_under_their_real_path_and_a_wide_one_is_read_only() {
         own: vec![own],
     };
     let p = t.path();
-    let r = open_all(
+    let r = open_with(
+        true,
         &[
             spec(&p.join("e"), true),
             spec(&p.join("d"), false),
@@ -1095,6 +1232,7 @@ fn folders_open_under_their_real_path_and_a_wide_one_is_read_only() {
         ],
         &env,
         Duration::from_secs(10),
+        open_root,
     );
     let home = r[0].as_ref().unwrap();
     assert_eq!(
@@ -1105,15 +1243,66 @@ fn folders_open_under_their_real_path_and_a_wide_one_is_read_only() {
     assert_eq!(r[2].as_ref().unwrap_err(), &OpenFailure::NotFolder);
     assert_eq!(r[3].as_ref().unwrap_err(), &OpenFailure::NotFound);
     assert_eq!(r[4].as_ref().unwrap_err(), &OpenFailure::NotFound);
-    let r = open_all(
+    // Windows' own folder for temporary files is among the settings (AppData), so it can't be shared with changes.
+    let t = ordinary();
+    let p = t.path();
+    std::fs::create_dir(p.join("d")).unwrap();
+    let r = open_with(
+        true,
         &[spec(&p.join("d"), true), spec(&p.join("d"), true)],
         &Env::default(),
         Duration::from_secs(10),
+        open_root,
     );
     let names: Vec<_> = r.iter().map(|o| o.as_ref().unwrap().name.clone()).collect();
     assert_eq!(names, ["d", "d 2"]);
     assert!(r.iter().all(|o| o.as_ref().unwrap().changes));
     assert!(!format!("{r:?}").contains("d 2"), "no names in logs");
+    assert_eq!(
+        r[0].as_ref().unwrap().written,
+        p.join("d").to_string_lossy()
+    );
+    // The switch: nothing is opened.
+    let off = open_with(
+        false,
+        &[spec(p, false)],
+        &Env::default(),
+        Duration::ZERO,
+        |_| panic!("opened"),
+    );
+    assert_eq!(off[0].as_ref().unwrap_err(), &OpenFailure::Denied);
+}
+
+/// R2 S6: a dead network folder keeps one thread, not one per attempt.
+#[test]
+fn a_path_that_hangs_is_tried_once_at_a_time() {
+    static TRIES: AtomicUsize = AtomicUsize::new(0);
+    static SHUT: AtomicBool = AtomicBool::new(true);
+    fn hang(_: &Path) -> Root {
+        TRIES.fetch_add(1, Ordering::SeqCst);
+        while SHUT.load(Ordering::SeqCst) {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        Err(OpenFailure::NotFound)
+    }
+    let specs = [Spec {
+        path: std::env::temp_dir().join("hangs"),
+        changes: false,
+    }];
+    let try_it = |wait| {
+        let wait = Duration::from_millis(wait);
+        *open_with(true, &specs, &Env::default(), wait, hang)[0]
+            .as_ref()
+            .unwrap_err()
+    };
+    for _ in 0..5 {
+        assert_eq!(try_it(20), OpenFailure::NoAnswer);
+    }
+    until(|| TRIES.load(Ordering::SeqCst) == 1);
+    SHUT.store(false, Ordering::SeqCst);
+    until(|| !stuck().iter().any(|(_, p)| *p == specs[0].path));
+    assert_eq!(try_it(20_000), OpenFailure::NotFound);
+    assert_eq!(TRIES.load(Ordering::SeqCst), 2);
 }
 
 #[test]

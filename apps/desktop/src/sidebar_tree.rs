@@ -1935,7 +1935,7 @@ pub(super) struct UndoItem {
 pub(super) const UNDO_MAX: usize = 20;
 
 /// "3 folders", "1 folder": a count with its noun, one message per noun (the noun agrees with the count).
-fn folders_n(n: usize) -> String {
+pub(crate) fn folders_n(n: usize) -> String {
     trn!(
         ctx = "count of folders",
         n = n,

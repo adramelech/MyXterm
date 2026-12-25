@@ -19672,6 +19672,11 @@ ctx = "snippet sheet"
 src = "Save"
 files = ["apps/desktop/src/snippet_sheet.rs"]
 
+[msg.d5f7b717aea9cfc6]
+kind = "safety"
+src = "Network folder: it is opened when you agree. This computer may sign in there with your account."
+files = ["apps/desktop/src/rdp_shares.rs"]
+
 [msg.d5fa4311e2e1175f]
 kind = "plain"
 src = "the archive has no myxterm.exe"
@@ -20827,6 +20832,12 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 kind = "plain"
 src = "Can't copy the ssh command: {why}."
 files = ["apps/desktop/src/tab_menu_view.rs"]
+
+[msg.e222a00774ab3edd]
+kind = "plain"
+src_one = "{n} file was downloaded from the cloud because the remote computer opened it."
+src_other = "{n} files were downloaded from the cloud because the remote computer opened them."
+files = ["apps/desktop/src/rdp_shares.rs"]
 
 [msg.e230b60c29868908]
 kind = "plain"
