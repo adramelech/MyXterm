@@ -6013,3 +6013,72 @@ status = "fixed"
 # Root cause: pane_title looked at the kind of the pane before it looked for the saved session.
 # Fix: a saved session's name first; two tabs of it are numbered like SSH ones. Other local shells keep their folder.
 notes = "Test: workspace::pane_menu_ui_tests::tabs_of_one_session_get_numbers."
+
+[[bug]]
+id = "BUG-233"
+title = "PROD: one long Enter armed Delete in Files and confirmed it; the same for discarding edited copies and other questions that ask twice"
+source = "bolausson, GitHub discussion #489 (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: a held key repeats as further key-down events, and almost every key handler took them for new presses.
+# Fix: held_key.rs. The root of every window drops the repeats of Enter and Space, except in terminals, remote desktops, text
+# fields (Space) and Find, and there too when the key went down somewhere else. X11 marks no repeats: there a key counts as held
+# until its key-up. Two-step shortcuts (paste into a PROD desktop, Reconnect) count a second press only after a release.
+notes = "Tests: held_key::tests, files_panel::edit_ui_tests::a_held_enter_arms_delete_and_never_confirms_it, tab_window a_held_enter_never_discards_the_edited_copies, rdp_view paste and capture tests. Real key repeat on Windows, Linux X11 and Wayland is not verified by hand."
+
+[[bug]]
+id = "BUG-234"
+title = "Tab did nothing in session questions and in the cards of Files and the Commander"
+source = "bolausson, GitHub discussion #489 (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: Tab is bound to "next control" app-wide, and bindings run before the card's own key handler (see BUG-230).
+# Fix: these cards have the key context CardKeys, where Tab isn't bound. A question that comes up by itself takes no key until
+# nobody has typed for 500 ms: what is typed for the list must not answer it.
+notes = "Tests: files_panel::edit_ui_tests::keys_typed_for_the_list_answer_no_question and the card tests with the app's key bindings; import_view, workspaces_view, agents_ws."
+
+[[bug]]
+id = "BUG-235"
+title = "Windows and Linux: the PuTTY, SecureCRT and Xshell import could pick folders only, no file"
+source = "bolausson, GitHub discussion #489 (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the dialog was asked for files and folders at once. The dialogs of Windows and the Linux portal can't mix them and show
+# folders then.
+# Fix: where they can't be mixed the card has two buttons, "Choose file…" and "Choose folder…".
+notes = "Confirmed by reading the platform code; the system dialogs themselves are not verified by hand. Test: import_view a_file_and_a_folder_can_both_be_chosen_everywhere."
+
+[[bug]]
+id = "BUG-236"
+title = "One unreadable file stopped a whole SecureCRT, Xshell or PuTTY folder import"
+source = "bolausson, GitHub discussion #489 (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the walk over the folder returned the first read error.
+# Fix: files and subfolders that can't be read are listed as skipped with the system's reason; only the chosen folder itself is an error.
+notes = "Tests: myxterm-sessions securecrt what_cannot_be_read_is_listed_and_the_rest_come_in, putty an_unreadable_file_is_listed_and_the_rest_come_in; import_view unreadable_files_are_named."
+
+[[bug]]
+id = "BUG-237"
+title = "\"Update the saved password\" was ticked although several sessions share that password"
+source = "bolausson, GitHub discussion #489 (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the default looked at PROD only, not at the number of sessions that use the credential.
+# Fix: ticked only when exactly this session uses it (sign-in card and RDP); the count is taken again when the offer appears.
+notes = "Tests: auth_card a_shared_password_is_updated_only_with_the_users_tick, myxterm-vault remember."
