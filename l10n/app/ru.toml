@@ -128,6 +128,11 @@ src = "Not verified with {client} on {os} yet."
 tgt = "Ещё не проверено с {client} в {os}."
 draft = "machine"
 
+[msg.0196dfc6bfb55ef0]
+src = "Not in portable mode: Windows would need an entry in the registry, and a portable copy writes nothing there."
+tgt = "Не в портативном режиме: Windows нужна запись в реестре, а портативная копия туда ничего не пишет."
+draft = "machine"
+
 [msg.019c46532a8251c1]
 ctx = "keyboard hint after the keys"
 src = "next"
@@ -3580,6 +3585,11 @@ src = "The page wants to leave HTTPS"
 tgt = "Страница хочет уйти с HTTPS"
 draft = "machine"
 
+[msg.2b7aa0e3dff044a1]
+src = "Command failed after {took} (exit code {code})"
+tgt = "Команда завершилась с ошибкой через {took} (код выхода {code})"
+draft = "machine"
+
 [msg.2b7c737c0baee92f]
 ctx = "count of sessions"
 src_one = "{n} session"
@@ -3665,6 +3675,12 @@ tgt_few = "{n} запроса агентов ждут вашего подтве�
 tgt_many = "{n} запросов агентов ждут вашего подтверждения."
 draft = "machine"
 
+[msg.2c93a862db32f204]
+ctx = "setting search words"
+src = "desktop notification, toast, banner, notification center, alert, popup"
+tgt = "уведомление на рабочем столе, баннер, центр уведомлений, оповещение, всплывающее окно"
+draft = "machine"
+
 [msg.2c95004665eeb973]
 src = "{label}  ·  double-click or Enter to connect, ⇧ for a new tab"
 tgt = "{label}  ·  двойной щелчок или Enter — подключить, ⇧ — в новой вкладке"
@@ -3715,6 +3731,11 @@ draft = "machine"
 [msg.2d0bed14168a3879]
 src = "Download the selection (folders with everything in them) to {dest}"
 tgt = "Скачать выделенное (папки со всем содержимым) в {dest}"
+draft = "machine"
+
+[msg.2d19efdaf4c71e68]
+src = "Mark the tab when a long command ends"
+tgt = "Отмечать вкладку, когда долгая команда завершилась"
 draft = "machine"
 
 [msg.2d1b82bcf0484df8]
@@ -4481,6 +4502,11 @@ src = "Tab or arrows to choose, Enter or Space to press, Esc is the safe choice.
 tgt = "Tab или стрелки: выбрать, Enter или Space: нажать, Esc: безопасный выбор."
 draft = "machine"
 
+[msg.378e3e2e65b82be1]
+src = "Quiet: no output for {n} s"
+tgt = "Тишина: нет вывода {n} с"
+draft = "machine"
+
 [msg.37914587d7a828f5]
 src = "If you trust it, your password will be sent to this computer. Compare the fingerprint with the one its administrator sees (Remote Desktop certificate)."
 tgt = "Если вы доверяете ему, ваш пароль будет отправлен на этот компьютер. Сравните отпечаток с тем, что видит его администратор (сертификат удалённого рабочего стола)."
@@ -4880,6 +4906,12 @@ draft = "machine"
 [msg.3c76ec088bfc8737]
 src = "Download folder"
 tgt = "Папка загрузок"
+draft = "machine"
+
+[msg.3c897961f26f161f]
+ctx = "setting search words"
+src = "seconds, minute, duration, threshold, long command, alert"
+tgt = "секунды, минута, длительность, порог, долгая команда, оповещение"
 draft = "machine"
 
 [msg.3c998448219cc4ae]
@@ -5435,6 +5467,11 @@ draft = "machine"
 [msg.422842ef27924bdb]
 src = "Duplicate selected session"
 tgt = "Дублировать выбранную сессию"
+draft = "machine"
+
+[msg.4239ddbc2a5c8065]
+src = "Stop waiting for quiet"
+tgt = "Больше не ждать тишины"
 draft = "machine"
 
 [msg.423a84b9e97e9640]
@@ -6544,6 +6581,12 @@ draft = "machine"
 ctx = "agents page"
 src = "Cancel"
 tgt = "Отмена"
+draft = "machine"
+
+[msg.507ace94b0bf921f]
+ctx = "duration"
+src = "{s} s"
+tgt = "{s} с"
 draft = "machine"
 
 [msg.507df13f65837fbc]
@@ -8708,6 +8751,11 @@ tgt_few = "{n} настройки журнала указывали за пре�
 tgt_many = "{n} настроек журнала указывали за пределы папки журналов приложения: сброшены на неё."
 draft = "machine"
 
+[msg.6c24723539014aa6]
+src = "The program rang the bell"
+tgt = "Программа подала звуковой сигнал"
+draft = "machine"
+
 [msg.6c271e2ad0c4a1a6]
 src = "Moved {what} to {place}."
 tgt = "Перемещено: {what} → {place}."
@@ -8895,6 +8943,12 @@ draft = "machine"
 [msg.6e5dc86d324b8287]
 src = "{name} got a second connection: it was closed meanwhile."
 tgt = "{name} получил второе подключение: тем временем его закрыли."
+draft = "machine"
+
+[msg.6e609fd9eb710740]
+ctx = "setting search words"
+src = "alert, done, finished, failed, bell, beep, badge, activity, waiting, notify"
+tgt = "оповещение, готово, завершено, ошибка, звонок, сигнал, активность, ожидание, уведомить"
 draft = "machine"
 
 [msg.6e66b35faa318da1]
@@ -11356,6 +11410,12 @@ src = "Security update {v} available, high severity"
 tgt = "Доступно обновление безопасности {v}, высокая важность"
 draft = "machine"
 
+[msg.8de1b2c9aec4e155]
+ctx = "palette search words"
+src = "notify alert monitor silence idle done finished"
+tgt = "уведомить оповещение следить тишина простой готово завершено"
+draft = "machine"
+
 [msg.8dec17764cb68fdc]
 src = "Demo mode: invented hosts on documentation networks. Your saved sessions are not loaded."
 tgt = "Демо-режим: вымышленные хосты в сетях для документации. Ваши сохранённые сессии не загружены."
@@ -11516,6 +11576,11 @@ draft = "machine"
 [msg.903c95eb531c0988]
 src = "name isn't valid text"
 tgt = "имя не является допустимым текстом"
+draft = "machine"
+
+[msg.906062cb64131b21]
+src = "Waiting for quiet: you are told once, when output came and then none for {n} s"
+tgt = "Ожидание тишины: вы узнаете один раз, когда после вывода его не будет {n} с"
 draft = "machine"
 
 [msg.907a79486fa7a1ce]
@@ -11720,6 +11785,11 @@ src = "Can't create the download folder {dir}: {e}"
 tgt = "Не удаётся создать папку для загрузок {dir}: {e}"
 draft = "machine"
 
+[msg.92e562d2e3e75225]
+src = "Already on in this pane"
+tgt = "В этой панели уже включено"
+draft = "machine"
+
 [msg.93041bf783b171b0]
 src = "Needs a terminal tab"
 tgt = "Нужна вкладка с терминалом"
@@ -11749,6 +11819,11 @@ draft = "machine"
 [msg.937d73ae79b6e4a4]
 src = "App setting (off)"
 tgt = "Из настроек приложения (выкл.)"
+draft = "machine"
+
+[msg.938242b813844fe0]
+src = 'A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message or rang the bell. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is "Tell me when it goes quiet" in the command box.'
+tgt = "Вкладка в фоне показывает на значке, что долгая команда завершилась или закончилась с ошибкой либо что программа ждёт вас: прислала сообщение или подала звуковой сигнал. Отметка исчезает, когда вы открываете вкладку. Для долгих команд оболочка должна отмечать свои приглашения: fish делает это сама, bash и zsh — со строками из руководства, страница Alerts. Для всех остальных в командной строке есть «Сообщить, когда затихнет»."
 draft = "machine"
 
 [msg.93c33ea1addf5656]
@@ -11871,6 +11946,11 @@ draft = "machine"
 [msg.94d41342c3b5667b]
 src = "Makes everything in the window larger: sidebar, tabs, menus, dialogs, settings and the terminal (its font size counts from here). Applies at once to every window. What the operating system draws keeps its size: the menu bar, file dialogs and the title bar. A window too small for the new size grows; how small you can make it by hand follows at the next start."
 tgt = "Увеличивает всё в окне: боковую панель, вкладки, меню, диалоги, настройки и терминал (размер его шрифта отсчитывается отсюда). Применяется сразу ко всем окнам. То, что рисует операционная система, сохраняет размер: строка меню, диалоги файлов и заголовок окна. Слишком маленькое окно для нового размера увеличивается; насколько его можно уменьшить вручную, определится при следующем запуске."
+draft = "machine"
+
+[msg.94e600cad9df507f]
+src = "Only while no MyXterm window is in front. It names the session and says what happened; a program's message is quoted in it, so it can appear on a locked screen if your system shows notifications there. Switching this on shows one at once: if you see none, allow notifications for MyXterm in the system's settings."
+tgt = "Только пока ни одно окно MyXterm не на переднем плане. В нём имя сессии и что произошло; сообщение программы приводится там как цитата, поэтому может появиться на экране блокировки, если система показывает там уведомления. При включении одно показывается сразу: если его не видно, разрешите уведомления для MyXterm в настройках системы."
 draft = "machine"
 
 [msg.94e65efcacf20c54]
@@ -12381,6 +12461,11 @@ draft = "machine"
 [msg.9ab1c95b0fe1c2d7]
 src = "{label}: {size} · {when}"
 tgt = "{label}: {size} · {when}"
+draft = "machine"
+
+[msg.9aba559caebebb51]
+src = "Long means"
+tgt = "Долгая — это от"
 draft = "machine"
 
 [msg.9ac62a5afd3470e1]
@@ -13026,6 +13111,11 @@ src = "Disconnected"
 tgt = "Отключено"
 draft = "machine"
 
+[msg.a26d6b891f183e14]
+src = "{m} min {s} s"
+tgt = "{m} мин {s} с"
+draft = "machine"
+
 [msg.a27a8a30c576111e]
 ctx = "reconnect bar"
 src = "Reconnecting automatically at {at}. Esc or Stop cancels."
@@ -13225,6 +13315,11 @@ src_other = "{n} live sessions will be disconnected. Anything still running ther
 tgt_one = "Будет отключена {n} активная сессия. Всё, что там ещё выполняется, будет остановлено."
 tgt_few = "Будут отключены {n} активные сессии. Всё, что там ещё выполняется, будет остановлено."
 tgt_many = "Будут отключены {n} активных сессий. Всё, что там ещё выполняется, будет остановлено."
+draft = "machine"
+
+[msg.a533b9ff43fc27e5]
+src = "Tell me when it goes quiet"
+tgt = "Сообщить, когда затихнет"
 draft = "machine"
 
 [msg.a53cceb3850f09d0]
@@ -13918,6 +14013,11 @@ src_other = "{n} file operations in progress (stops part-way)"
 tgt_one = "{n} текущая файловая операция (остановится на полпути)"
 tgt_few = "{n} текущие файловые операции (остановятся на полпути)"
 tgt_many = "{n} текущих файловых операций (остановятся на полпути)"
+draft = "machine"
+
+[msg.add90290c36d9c17]
+src = "No longer waiting for quiet"
+tgt = "Ожидание тишины отменено"
 draft = "machine"
 
 [msg.addebd70a9d71eaa]
@@ -15079,6 +15179,11 @@ draft = "machine"
 [msg.bbe2e01e4a134177]
 src = "The remote asked for a file that wasn't offered; nothing was sent."
 tgt = "Удалённый компьютер запросил файл, который не предлагался; ничего не отправлено."
+draft = "machine"
+
+[msg.bbf1287acd290473]
+src = "Command finished after {took}"
+tgt = "Команда завершилась через {took}"
 draft = "machine"
 
 [msg.bc2130693a0cf8a1]
@@ -16929,6 +17034,11 @@ src = '"{name}" is PROD and uses HTTP: the login would travel unencrypted to {ho
 tgt = "«{name}» — PROD и использует HTTP: вход будет передан на {host} без шифрования. Откройте ещё раз, чтобы загрузить страницу."
 draft = "machine"
 
+[msg.d1c833f4ab8acc8b]
+src = "Also send a system notification"
+tgt = "Также отправлять системное уведомление"
+draft = "machine"
+
 [msg.d1e671aa8f63b6d7]
 src = "▾ What the CLI printed (untrusted text, not from MyXterm)"
 tgt = "▾ Что вывела CLI (недоверенный текст, не от MyXterm)"
@@ -17199,6 +17309,11 @@ draft = "machine"
 [msg.d4c3ba91d389ec4b]
 src = "Filter open tabs"
 tgt = "Фильтр открытых вкладок"
+draft = "machine"
+
+[msg.d4d1e3c7d28bc2e9]
+src = "Message from the program: “{text}”"
+tgt = "Сообщение от программы: «{text}»"
 draft = "machine"
 
 [msg.d4f38d44a7fe371e]
@@ -18935,6 +19050,11 @@ src = "Workspaces"
 tgt = "Рабочие области"
 draft = "machine"
 
+[msg.e8a5d51fc4e52db0]
+src = "Not on in this pane"
+tgt = "В этой панели не включено"
+draft = "machine"
+
 [msg.e8a96cede3a998d6]
 src = "Waiting for the SSH agent to sign with {fingerprint} (touch or confirm your key if it asks)…"
 tgt = "Ожидание подписи SSH-агента с {fingerprint} (коснитесь или подтвердите ключ, если он запросит)…"
@@ -19917,6 +20037,11 @@ src = "Production-like"
 tgt = "Как PROD"
 draft = "machine"
 
+[msg.f450cc5297bf2859]
+src = "Commands that took less say nothing when they end."
+tgt = "Команды короче этого о своём завершении не сообщают."
+draft = "machine"
+
 [msg.f452dc3d396c6866]
 src = "Administrator shells are not available in the Microsoft Store version yet."
 tgt = "В версии из Microsoft Store оболочки администратора пока недоступны."
@@ -20251,6 +20376,11 @@ draft = "machine"
 [msg.f81ae22b8dab4580]
 src = "Go to terminal folder (this server doesn't say which folder the terminal is in)"
 tgt = "Перейти в папку терминала (этот сервер не сообщает, в какой папке терминал)"
+draft = "machine"
+
+[msg.f8291bdc9fff415f]
+src = "Notifications are on: this is how you hear of a long command that ended."
+tgt = "Уведомления включены: так вы узнаете, что долгая команда завершилась."
 draft = "machine"
 
 [msg.f840ad5fdce33023]

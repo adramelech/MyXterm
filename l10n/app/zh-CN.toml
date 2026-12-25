@@ -123,6 +123,11 @@ src = "Not verified with {client} on {os} yet."
 tgt = "尚未在 {os} 上用 {client} 验证。"
 draft = "machine"
 
+[msg.0196dfc6bfb55ef0]
+src = "Not in portable mode: Windows would need an entry in the registry, and a portable copy writes nothing there."
+tgt = "便携模式下不可用：Windows 需要在注册表中写入一项，而便携版不会向注册表写入任何内容。"
+draft = "machine"
+
 [msg.019c46532a8251c1]
 ctx = "keyboard hint after the keys"
 src = "next"
@@ -3510,6 +3515,11 @@ src = "The page wants to leave HTTPS"
 tgt = "页面想要离开 HTTPS"
 draft = "machine"
 
+[msg.2b7aa0e3dff044a1]
+src = "Command failed after {took} (exit code {code})"
+tgt = "命令失败，用时 {took}（退出码 {code}）"
+draft = "machine"
+
 [msg.2b7c737c0baee92f]
 ctx = "count of sessions"
 src_one = "{n} session"
@@ -3591,6 +3601,12 @@ src_other = "{n} agent requests are waiting for your approval."
 tgt_other = "有 {n} 个代理请求等待你批准。"
 draft = "machine"
 
+[msg.2c93a862db32f204]
+ctx = "setting search words"
+src = "desktop notification, toast, banner, notification center, alert, popup"
+tgt = "桌面通知, 横幅, 通知中心, 提醒, 弹窗"
+draft = "machine"
+
 [msg.2c95004665eeb973]
 src = "{label}  ·  double-click or Enter to connect, ⇧ for a new tab"
 tgt = "{label}  ·  双击或按 Enter 连接，按住 ⇧ 在新标签页中打开"
@@ -3641,6 +3657,11 @@ draft = "machine"
 [msg.2d0bed14168a3879]
 src = "Download the selection (folders with everything in them) to {dest}"
 tgt = "将所选内容（文件夹及其全部内容）下载到 {dest}"
+draft = "machine"
+
+[msg.2d19efdaf4c71e68]
+src = "Mark the tab when a long command ends"
+tgt = "长时间运行的命令结束时标记标签页"
 draft = "machine"
 
 [msg.2d1b82bcf0484df8]
@@ -4393,6 +4414,11 @@ src = "Tab or arrows to choose, Enter or Space to press, Esc is the safe choice.
 tgt = "按 Tab 或方向键选择，按 Enter 或 Space 确认，Esc 是安全的选择。"
 draft = "machine"
 
+[msg.378e3e2e65b82be1]
+src = "Quiet: no output for {n} s"
+tgt = "已安静：{n} 秒没有输出"
+draft = "machine"
+
 [msg.37914587d7a828f5]
 src = "If you trust it, your password will be sent to this computer. Compare the fingerprint with the one its administrator sees (Remote Desktop certificate)."
 tgt = "如果你信任它，你的密码将发送到这台计算机。请将指纹与其管理员看到的指纹（远程桌面证书）进行比对。"
@@ -4788,6 +4814,12 @@ draft = "machine"
 [msg.3c76ec088bfc8737]
 src = "Download folder"
 tgt = "下载文件夹"
+draft = "machine"
+
+[msg.3c897961f26f161f]
+ctx = "setting search words"
+src = "seconds, minute, duration, threshold, long command, alert"
+tgt = "秒, 分钟, 时长, 阈值, 长命令, 提醒"
 draft = "machine"
 
 [msg.3c998448219cc4ae]
@@ -5323,6 +5355,11 @@ draft = "machine"
 [msg.422842ef27924bdb]
 src = "Duplicate selected session"
 tgt = "复制所选会话"
+draft = "machine"
+
+[msg.4239ddbc2a5c8065]
+src = "Stop waiting for quiet"
+tgt = "停止等待安静"
 draft = "machine"
 
 [msg.423a84b9e97e9640]
@@ -6422,6 +6459,12 @@ draft = "machine"
 ctx = "agents page"
 src = "Cancel"
 tgt = "取消"
+draft = "machine"
+
+[msg.507ace94b0bf921f]
+ctx = "duration"
+src = "{s} s"
+tgt = "{s} 秒"
 draft = "machine"
 
 [msg.507df13f65837fbc]
@@ -8540,6 +8583,11 @@ src_other = "{n} log settings pointed outside the app's log folder: reset to it.
 tgt_other = "有 {n} 项日志设置指向应用日志文件夹之外：已重置为该文件夹。"
 draft = "machine"
 
+[msg.6c24723539014aa6]
+src = "The program rang the bell"
+tgt = "程序响铃了"
+draft = "machine"
+
 [msg.6c271e2ad0c4a1a6]
 src = "Moved {what} to {place}."
 tgt = "已将 {what} 移动到 {place}。"
@@ -8717,6 +8765,12 @@ draft = "machine"
 [msg.6e5dc86d324b8287]
 src = "{name} got a second connection: it was closed meanwhile."
 tgt = "{name} 使用了第二个连接：它在此期间已被关闭。"
+draft = "machine"
+
+[msg.6e609fd9eb710740]
+ctx = "setting search words"
+src = "alert, done, finished, failed, bell, beep, badge, activity, waiting, notify"
+tgt = "提醒, 完成, 结束, 失败, 响铃, 蜂鸣, 活动, 等待, 通知"
 draft = "machine"
 
 [msg.6e66b35faa318da1]
@@ -11138,6 +11192,12 @@ src = "Security update {v} available, high severity"
 tgt = "安全更新 {v} 可用，严重程度高"
 draft = "machine"
 
+[msg.8de1b2c9aec4e155]
+ctx = "palette search words"
+src = "notify alert monitor silence idle done finished"
+tgt = "通知 提醒 监视 静默 空闲 完成 结束"
+draft = "machine"
+
 [msg.8dec17764cb68fdc]
 src = "Demo mode: invented hosts on documentation networks. Your saved sessions are not loaded."
 tgt = "演示模式：文档网段上的虚构主机。不会加载你已保存的会话。"
@@ -11298,6 +11358,11 @@ draft = "machine"
 [msg.903c95eb531c0988]
 src = "name isn't valid text"
 tgt = "名称不是有效文本"
+draft = "machine"
+
+[msg.906062cb64131b21]
+src = "Waiting for quiet: you are told once, when output came and then none for {n} s"
+tgt = "正在等待安静：有输出后连续 {n} 秒没有输出时，提醒您一次"
 draft = "machine"
 
 [msg.907a79486fa7a1ce]
@@ -11498,6 +11563,11 @@ src = "Can't create the download folder {dir}: {e}"
 tgt = "无法创建下载文件夹 {dir}：{e}"
 draft = "machine"
 
+[msg.92e562d2e3e75225]
+src = "Already on in this pane"
+tgt = "此窗格中已开启"
+draft = "machine"
+
 [msg.93041bf783b171b0]
 src = "Needs a terminal tab"
 tgt = "需要终端标签页"
@@ -11527,6 +11597,11 @@ draft = "machine"
 [msg.937d73ae79b6e4a4]
 src = "App setting (off)"
 tgt = "应用设置（关）"
+draft = "machine"
+
+[msg.938242b813844fe0]
+src = 'A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message or rang the bell. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is "Tell me when it goes quiet" in the command box.'
+tgt = "后台标签页会在图标上显示：长时间运行的命令已完成或失败，或者有程序在等您（发来了消息或响铃）。打开该标签页后标记消失。要识别长命令，shell 需要标记其提示符：fish 会自动标记，bash 和 zsh 需要加入用户指南 Alerts 页面中的几行。其他情况可在命令框中使用“安静时提醒我”。"
 draft = "machine"
 
 [msg.93c33ea1addf5656]
@@ -11645,6 +11720,11 @@ draft = "machine"
 [msg.94d41342c3b5667b]
 src = "Makes everything in the window larger: sidebar, tabs, menus, dialogs, settings and the terminal (its font size counts from here). Applies at once to every window. What the operating system draws keeps its size: the menu bar, file dialogs and the title bar. A window too small for the new size grows; how small you can make it by hand follows at the next start."
 tgt = "放大窗口中的所有内容：侧边栏、标签页、菜单、对话框、设置和终端（其字号以此为基准）。立即应用于所有窗口。由操作系统绘制的部分保持原大小：菜单栏、文件对话框和标题栏。窗口小于新尺寸时会自动增大；手动缩小的下限在下次启动时生效。"
+draft = "machine"
+
+[msg.94e600cad9df507f]
+src = "Only while no MyXterm window is in front. It names the session and says what happened; a program's message is quoted in it, so it can appear on a locked screen if your system shows notifications there. Switching this on shows one at once: if you see none, allow notifications for MyXterm in the system's settings."
+tgt = "仅当没有 MyXterm 窗口位于前台时发送。通知中会写明会话名称和发生的事情；程序的消息会在其中引用，因此如果系统在锁屏上显示通知，它也可能出现在那里。开启后会立即显示一条：如果没有看到，请在系统设置中允许 MyXterm 发送通知。"
 draft = "machine"
 
 [msg.94e65efcacf20c54]
@@ -12145,6 +12225,11 @@ draft = "machine"
 [msg.9ab1c95b0fe1c2d7]
 src = "{label}: {size} · {when}"
 tgt = "{label}：{size} · {when}"
+draft = "machine"
+
+[msg.9aba559caebebb51]
+src = "Long means"
+tgt = "“长时间”是指"
 draft = "machine"
 
 [msg.9ac62a5afd3470e1]
@@ -12780,6 +12865,11 @@ src = "Disconnected"
 tgt = "已断开连接"
 draft = "machine"
 
+[msg.a26d6b891f183e14]
+src = "{m} min {s} s"
+tgt = "{m} 分 {s} 秒"
+draft = "machine"
+
 [msg.a27a8a30c576111e]
 ctx = "reconnect bar"
 src = "Reconnecting automatically at {at}. Esc or Stop cancels."
@@ -12973,6 +13063,11 @@ draft = "machine"
 src_one = "{n} live session will be disconnected. Anything still running there stops."
 src_other = "{n} live sessions will be disconnected. Anything still running there stops."
 tgt_other = "将断开 {n} 个活动会话。其中仍在运行的内容将停止。"
+draft = "machine"
+
+[msg.a533b9ff43fc27e5]
+src = "Tell me when it goes quiet"
+tgt = "安静时提醒我"
 draft = "machine"
 
 [msg.a53cceb3850f09d0]
@@ -13642,6 +13737,11 @@ draft = "machine"
 src_one = "{n} file operation in progress (stops part-way)"
 src_other = "{n} file operations in progress (stops part-way)"
 tgt_other = "{n} 项文件操作正在进行（将中途停止）"
+draft = "machine"
+
+[msg.add90290c36d9c17]
+src = "No longer waiting for quiet"
+tgt = "已不再等待安静"
 draft = "machine"
 
 [msg.addebd70a9d71eaa]
@@ -14785,6 +14885,11 @@ draft = "machine"
 [msg.bbe2e01e4a134177]
 src = "The remote asked for a file that wasn't offered; nothing was sent."
 tgt = "远程请求了未提供的文件；未发送任何内容。"
+draft = "machine"
+
+[msg.bbf1287acd290473]
+src = "Command finished after {took}"
+tgt = "命令已完成，用时 {took}"
 draft = "machine"
 
 [msg.bc2130693a0cf8a1]
@@ -16603,6 +16708,11 @@ src = '"{name}" is PROD and uses HTTP: the login would travel unencrypted to {ho
 tgt = "“{name}”是 PROD 且使用 HTTP：登录信息将以未加密方式传到 {host}。再次打开以加载页面。"
 draft = "machine"
 
+[msg.d1c833f4ab8acc8b]
+src = "Also send a system notification"
+tgt = "同时发送系统通知"
+draft = "machine"
+
 [msg.d1e671aa8f63b6d7]
 src = "▾ What the CLI printed (untrusted text, not from MyXterm)"
 tgt = "▾ CLI 的输出（不受信任的文本，并非来自 MyXterm）"
@@ -16867,6 +16977,11 @@ draft = "machine"
 [msg.d4c3ba91d389ec4b]
 src = "Filter open tabs"
 tgt = "筛选已打开的标签页"
+draft = "machine"
+
+[msg.d4d1e3c7d28bc2e9]
+src = "Message from the program: “{text}”"
+tgt = "来自程序的消息：“{text}”"
 draft = "machine"
 
 [msg.d4f38d44a7fe371e]
@@ -18569,6 +18684,11 @@ src = "Workspaces"
 tgt = "工作区"
 draft = "machine"
 
+[msg.e8a5d51fc4e52db0]
+src = "Not on in this pane"
+tgt = "此窗格中未开启"
+draft = "machine"
+
 [msg.e8a96cede3a998d6]
 src = "Waiting for the SSH agent to sign with {fingerprint} (touch or confirm your key if it asks)…"
 tgt = "正在等待 SSH 代理使用 {fingerprint} 签名（如有提示，请触摸或确认你的密钥）…"
@@ -19531,6 +19651,11 @@ src = "Production-like"
 tgt = "类生产环境"
 draft = "machine"
 
+[msg.f450cc5297bf2859]
+src = "Commands that took less say nothing when they end."
+tgt = "用时更短的命令结束时不会提醒。"
+draft = "machine"
+
 [msg.f452dc3d396c6866]
 src = "Administrator shells are not available in the Microsoft Store version yet."
 tgt = "Microsoft Store 版本暂不提供管理员 Shell。"
@@ -19851,6 +19976,11 @@ draft = "machine"
 [msg.f81ae22b8dab4580]
 src = "Go to terminal folder (this server doesn't say which folder the terminal is in)"
 tgt = "转到终端所在文件夹（此服务器未告知终端在哪个文件夹）"
+draft = "machine"
+
+[msg.f8291bdc9fff415f]
+src = "Notifications are on: this is how you hear of a long command that ended."
+tgt = "通知已开启：长时间运行的命令结束时，您会这样收到提醒。"
 draft = "machine"
 
 [msg.f840ad5fdce33023]

@@ -69,7 +69,8 @@ MyXterm\
   two, copy the contents of `data\config` to or from the installed settings folder above.
 - A log folder you type yourself in Settings › Logging is used as typed, even in portable mode.
 - Windows may still note that a program ran (Explorer's recent-programs lists, Prefetch); no program can prevent that.
-  MyXterm itself writes nothing to the registry.
+  MyXterm itself writes nothing to the registry. (That is why system notifications are off in portable mode, see
+  [Alerts](ALERTS.md).)
 
 ### Installed with Scoop (Windows)
 

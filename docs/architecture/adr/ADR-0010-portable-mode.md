@@ -50,6 +50,13 @@ macOS cache path used on Linux for SSH control sockets).
    UserAssist/MUICache, Prefetch); no program can prevent that. The `.msi` (not portable) writes one HKCU value as its
    Start-menu shortcut key path.
 
+## Amendment 2026-12-25: system notifications (TERM-145)
+
+Point 8 still holds for portable copies. An installed MyXterm on Windows writes one value once the user switches
+"Also send a system notification" on: `HKCU\Software\Classes\AppUserModelId\org.myxterm.MyXterm`, `DisplayName`
+(GPUI does it; Windows shows no notification of an unpackaged program without it). In portable mode the setting is off
+and says why.
+
 ## Amendment 2026-12-04: macOS app bundles (BUG-071)
 
 Manual QA on RC4/RC5: a marker next to the executable of a Mac app is `MyXterm.app/Contents/MacOS/MyXterm.portable`.

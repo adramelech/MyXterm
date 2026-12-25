@@ -257,6 +257,21 @@ pub fn preferred_languages() -> Vec<String> {
     }
 }
 
+/// The text of a system notification. On Linux it goes through D-Bus as it is, and many servers read `<b>` or `<a>` in
+/// it: a program's words must not become a link there.
+pub fn notification_body(text: &str) -> String {
+    notification_body_for(text, cfg!(target_os = "linux"))
+}
+
+fn notification_body_for(text: &str, linux: bool) -> String {
+    if !linux {
+        return text.to_string();
+    }
+    text.replace('<', "\u{2039}")
+        .replace('>', "\u{203a}")
+        .replace('&', "\u{ff06}")
+}
+
 pub fn home_dir() -> Option<std::path::PathBuf> {
     myxterm_paths::home_dir()
 }
@@ -1000,6 +1015,15 @@ mod tests {
         assert_eq!(find_in(&dirs, "mosh", false, &|_| false), None);
         // Relative PATH entries (".") are never searched.
         assert!(program_dirs().iter().all(|d| d.is_absolute()));
+    }
+
+    #[test]
+    fn a_notification_has_no_markup_on_linux() {
+        let text = "<a href=\"https://x.test\">ok</a> & &lt;b&gt;";
+        let linux = notification_body_for(text, true);
+        assert!(!linux.contains(['<', '>', '&']), "{linux}");
+        assert!(linux.contains("ok"));
+        assert_eq!(notification_body_for(text, false), text);
     }
 
     #[test]

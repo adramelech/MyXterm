@@ -378,6 +378,15 @@ pub struct Settings {
     /// "Own command history per local tab" (discussion #473). Off by default: the files hold what was typed.
     #[serde(default)]
     pub tab_history: bool,
+    /// "Mark the tab when a long command ends" (TERM-145), also for a program's messages and the bell.
+    #[serde(default = "yes")]
+    pub alert_mark: bool,
+    /// "Long means", in seconds: one of `pane_alerts::LONG_CHOICES`.
+    #[serde(default = "alert_after")]
+    pub alert_after: u16,
+    /// "Also send a system notification", while MyXterm isn't in front. Off by default.
+    #[serde(default)]
+    pub alert_notify: bool,
     /// "Open all" / "Open selected" (SESS-102) open cold tabs instead of connecting. Off by default.
     #[serde(default)]
     pub open_many_cold: bool,
@@ -669,6 +678,10 @@ pub const RECENT_MAX: usize = 16;
 /// The choices of "Recent hosts shown".
 pub const HOME_RECENT: [usize; 4] = [0, 4, 8, RECENT_MAX];
 
+fn alert_after() -> u16 {
+    10
+}
+
 fn home_recent() -> usize {
     8
 }
@@ -734,6 +747,9 @@ impl Default for Settings {
             option_as_meta: default_option_as_meta(),
             connect_restored: false,
             tab_history: false,
+            alert_mark: true,
+            alert_after: alert_after(),
+            alert_notify: false,
             open_many_cold: false,
             prod_socks_proxy: true,
             auto_reconnect: false,
@@ -1102,6 +1118,15 @@ pub fn saved_ui_language() -> String {
         .and_then(|t| t.parse::<toml::Table>().ok())
         .map(|t| lenient(&t).0.ui_language)
         .unwrap_or_default()
+}
+
+/// "Also send a system notification" as saved on disk: Windows wants the app's name before the first window. Off on any
+/// problem.
+pub fn saved_alert_notify() -> bool {
+    path()
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|t| t.parse::<toml::Table>().ok())
+        .is_some_and(|t| lenient(&t).0.alert_notify)
 }
 
 /// Writes `settings.toml` (see the module notes). A read-only portable folder saves nothing (the startup banner says so).
