@@ -132,6 +132,8 @@ fn table(mac: bool) -> Vec<Def> {
         def!("long-lines", "a-long-lines", [], [], ToggleLongLines),
         def!("scroll-left", "a-scroll-left", ["cmd-alt-left"], ["ctrl-shift-home"], ScrollLeft, TERMINAL, Guard::Defaults("Terminal && long_lines")), // l10n: not-ui key context
         def!("scroll-right", "a-scroll-right", ["cmd-alt-right"], ["ctrl-shift-end"], ScrollRight, TERMINAL, Guard::Defaults("Terminal && long_lines")), // l10n: not-ui key context
+        // TERM-147: only while suggestions are on; else the program gets the key.
+        def!("suggest-command", "a-suggest", ["cmd-j"], ["ctrl-shift-j"], SuggestCommand, "", Guard::All("Terminal && command_suggestions")), // l10n: not-ui key context
         def!("tell-when-quiet", "a-quiet", [], [], ToggleQuietWatch),
         def!("links-on-screen", "a-links", [], [], FocusLinks),
         def!("clear-scrollback", "a-clear", ["cmd-shift-k"], ["ctrl-alt-k"], ClearScrollback),

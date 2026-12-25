@@ -8837,6 +8837,11 @@ src = "Apply to the other {rest} in this batch ({key}; asks again for a new batc
 tgt = "Auf die übrigen {rest} dieses Stapels anwenden ({key}; fragt bei einem neuen Stapel erneut)"
 draft = "machine"
 
+[msg.5fffd0ffef0b6cf2]
+src = "No suggestions: this shell may be on another host now (its OSC 7 report would tell)"
+tgt = "Keine Vorschläge: Diese Shell ist jetzt vielleicht auf einem anderen Host (ihre OSC-7-Meldung würde es sagen)"
+draft = "machine"
+
 [msg.600463d866558e19]
 src = "Font files (.ttf, .otf) in MyXterm's fonts folder are loaded at the next start, without installing them."
 tgt = "Schriftdateien (.ttf, .otf) im Schriftordner von MyXterm werden beim nächsten Start geladen, ohne sie zu installieren."
@@ -10044,6 +10049,11 @@ src = "It is saved on this computer, in a temporary folder that only you can ope
 tgt = "Es wird auf diesem Computer in einem temporären Ordner gespeichert, den nur Sie öffnen können. MyXterm löscht es nicht."
 draft = "machine"
 
+[msg.6cdb98e4d1f798d7]
+src = "Offers commands you ran on this host since MyXterm started, and one-line snippets. While typing: the rest of the newest one in grey; Right or End takes it, {word} one word. {key} opens a list. Taking one never runs it. Needs a shell that marks its prompts: bash and zsh with the lines from the user guide, page Command suggestions; fish has suggestions of its own. PROD sessions only show the list."
+tgt = "Bietet Befehle an, die Sie seit dem Start von MyXterm auf diesem Host ausgeführt haben, und einzeilige Snippets. Beim Tippen: der Rest des neuesten in Grau; Rechts oder Ende übernimmt ihn, {word} ein Wort. {key} öffnet eine Liste. Übernehmen führt nie etwas aus. Nötig ist eine Shell, die ihre Prompts markiert: bash und zsh mit den Zeilen aus dem Benutzerhandbuch, Seite Command suggestions; fish hat eigene Vorschläge. PROD-Sitzungen zeigen nur die Liste."
+draft = "machine"
+
 [msg.6ce1e38a3f656c78]
 src_one = "{n} item ({size})"
 src_other = "{n} items ({size})"
@@ -10097,6 +10107,11 @@ draft = "machine"
 [msg.6d8c350ff7213e95]
 src = "Some preferences in {name} couldn't be read and use their defaults here: {list}. The file keeps them. Session logging settings are among them: check Settings → Logging."
 tgt = "Einige Einstellungen in {name} ließen sich nicht lesen und verwenden hier ihre Standardwerte: {list}. Die Datei behält sie. Darunter sind Einstellungen der Sitzungsprotokollierung: Prüfen Sie Einstellungen → Protokollierung."
+draft = "machine"
+
+[msg.6d942720b6811dd7]
+src = "Suggest a command"
+tgt = "Befehl vorschlagen"
 draft = "machine"
 
 [msg.6dabae36c1e76fa5]
@@ -11198,6 +11213,12 @@ draft = "machine"
 [msg.78e0fcd16c8e8f9a]
 src = "a proxy command with the system OpenSSH engine isn't supported on Windows yet: use the built-in engine"
 tgt = "ein Proxy-Befehl mit der System-OpenSSH-Engine wird unter Windows noch nicht unterstützt: Verwenden Sie die eingebaute Engine"
+draft = "machine"
+
+[msg.78e12496696d3e0b]
+ctx = "setting search words"
+src = "autocomplete, autosuggestion, complete, completion, history, snippet, grey text, ghost text, inline, prompt, predict"
+tgt = "autovervollständigung, vervollständigen, vorschlag, vorschläge, verlauf, snippet, grauer text, prompt, vorhersage, autocomplete"
 draft = "machine"
 
 [msg.78fe66abbeede046]
@@ -12951,6 +12972,12 @@ src = "the address and the choice of HTTPS or http below don't agree"
 tgt = "die Adresse und die Auswahl von HTTPS oder http darunter passen nicht zusammen"
 draft = "machine"
 
+[msg.8d24a1f365bad1c6]
+ctx = "setting name"
+src = "Command suggestions"
+tgt = "Befehlsvorschläge"
+draft = "machine"
+
 [msg.8d2fc0d4ac54692a]
 src = "Command"
 tgt = "Befehl"
@@ -13087,6 +13114,12 @@ draft = "machine"
 [msg.8ea84fd3930c271b]
 src = '"{label}" is for another user name'
 tgt = "„{label}“ gehört zu einem anderen Benutzernamen"
+draft = "machine"
+
+[msg.8eaa68f54c18fa14]
+ctx = "palette search words"
+src = "autocomplete complete completion autosuggestion history snippet"
+tgt = "autovervollständigung vervollständigen vorschlag verlauf snippet"
 draft = "machine"
 
 [msg.8ebc5dfa6ecf3387]
@@ -16975,6 +17008,11 @@ src = "{address} {stage}"
 tgt = "{address} {stage}"
 draft = "machine"
 
+[msg.b7e37a84e7456c1a]
+src = "No suggestions while several panes get what you type"
+tgt = "Keine Vorschläge, solange mehrere Bereiche Ihre Eingabe bekommen"
+draft = "machine"
+
 [msg.b80ca2608f8354bf]
 ctx = "palette search words"
 src = "password login secret vault"
@@ -17111,6 +17149,11 @@ src = "Sign-in for tunnel “{name}”"
 tgt = "Anmeldung für Tunnel „{name}“"
 draft = "machine"
 
+[msg.b9b1f4e9daa62335]
+src = "No command of this host and no snippet starts like this"
+tgt = "Kein Befehl dieses Hosts und kein Snippet beginnt so"
+draft = "machine"
+
 [msg.b9b3d94dee68610c]
 src = "Add at least one SSH session."
 tgt = "Fügen Sie mindestens eine SSH-Sitzung hinzu."
@@ -17183,6 +17226,12 @@ draft = "machine"
 [msg.ba51e0e203749e40]
 src = "the session no longer exists"
 tgt = "die Sitzung existiert nicht mehr"
+draft = "machine"
+
+[msg.ba534d93bff0ec08]
+ctx = "command suggestions"
+src = "On a key only"
+tgt = "Nur auf Tastendruck"
 draft = "machine"
 
 [msg.ba6600587e5a223b]
@@ -18500,6 +18549,11 @@ draft = "machine"
 [msg.c7c747fa3fe74921]
 src = "Terminal and files over SSH."
 tgt = "Terminal und Dateien über SSH."
+draft = "machine"
+
+[msg.c7d1bc594365c7ff]
+src = "This terminal can't take input right now"
+tgt = "Dieses Terminal kann gerade keine Eingabe annehmen"
 draft = "machine"
 
 [msg.c7da1e64e60fe1a8]
@@ -20518,6 +20572,11 @@ src = "{name} was missing; preferences were restored from {backup}. Check Settin
 tgt = "{name} fehlte; die Einstellungen wurden aus {backup} wiederhergestellt. Prüfen Sie die Einstellungen, auch die Sitzungsprotokollierung."
 draft = "machine"
 
+[msg.dccab1d75f98f9cc]
+src = "Command suggestions are off (Settings > Terminal)"
+tgt = "Befehlsvorschläge sind aus (Einstellungen > Terminal)"
+draft = "machine"
+
 [msg.dcda57ee3d6e33b9]
 src = "login (optional)"
 tgt = "Login (optional)"
@@ -21906,6 +21965,12 @@ src = "Connect {eligible} eligible"
 tgt = "{eligible} geeignete verbinden"
 draft = "machine"
 
+[msg.ea16547ac184c007]
+ctx = "command suggestions"
+src = "While typing"
+tgt = "Beim Tippen"
+draft = "machine"
+
 [msg.ea3f5787656a84db]
 ctx = "agents page"
 src = "Confirm these pins"
@@ -22217,6 +22282,12 @@ draft = "machine"
 ctx = "palette search words"
 src = "preferences options font colour right-click"
 tgt = "Einstellungen Optionen Schrift Farbe Rechtsklick"
+draft = "machine"
+
+[msg.ed0dc020a9486cb8]
+ctx = "command suggestions"
+src = "Snippet"
+tgt = "Snippet"
 draft = "machine"
 
 [msg.ed1cf82a2b122858]
@@ -23439,6 +23510,11 @@ src = "From a newer MyXterm (kept)"
 tgt = "Aus einem neueren MyXterm (beibehalten)"
 draft = "machine"
 
+[msg.f9fa75b64026f459]
+src = "No suggestions: they need prompt marks (OSC 133) and a line typed without Tab or arrow keys"
+tgt = "Keine Vorschläge: Sie brauchen Prompt-Marken (OSC 133) und eine Zeile ohne Tab oder Pfeiltasten"
+draft = "machine"
+
 [msg.f9fbafc1e0966a98]
 src = "A shell on this computer."
 tgt = "Eine Shell auf diesem Computer."
@@ -23871,6 +23947,11 @@ draft = "machine"
 [msg.fe74ff862299ea10]
 src = "serves older notes for agents than the session has; revoke and grant again to change them"
 tgt = "sendet ältere Notizen für Agenten als die Sitzung hat; zum Ändern widerrufen und erneut freigeben"
+draft = "machine"
+
+[msg.fea129e1b871b9bd]
+src = "Enter puts it on the line without running it · Esc closes"
+tgt = "Enter setzt ihn in die Zeile, ohne ihn auszuführen · Esc schließt"
 draft = "machine"
 
 [msg.fea55f89f412f582]

@@ -88,7 +88,6 @@ mod remote_view;
 mod reveal;
 mod run_on;
 mod run_on_view;
-mod secret_hint;
 mod secure_input;
 mod self_check;
 mod session_editor;
@@ -250,6 +249,7 @@ actions!(
         ScrollLeft,
         ScrollRight,
         CopyWithTimes,
+        SuggestCommand,
         ToggleQuietWatch,
         CommandHistory,
         FocusLinks,

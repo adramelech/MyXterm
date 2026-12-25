@@ -85,6 +85,51 @@ impl Workspace {
         }
     }
 
+    /// "Command suggestions" as chosen, or off while a policy holds the setting (TERM-147).
+    pub(super) fn sync_suggestions(&mut self, cx: &mut Context<Self>) {
+        let locked = settings_page::Policy::current()
+            .lock_of(settings_page::SUGGESTIONS)
+            .is_some();
+        crate::terminal_view::suggest_view::set_mode(
+            self.suggestions.mode().in_pane(locked, false),
+        );
+        self.suggest_snippets(cx);
+    }
+
+    /// Gives the panes the snippets a suggestion may offer; none while suggestions are off. A file not read yet is
+    /// read off the UI thread.
+    fn suggest_snippets(&mut self, cx: &mut Context<Self>) {
+        use crate::terminal_view::suggest_view::{mode, set_snippets};
+        let lines = |all: &[Snippet]| -> Vec<String> {
+            all.iter()
+                .filter_map(|s| myxterm_suggest::snippet_line(&s.text))
+                .collect()
+        };
+        if mode() == myxterm_suggest::Mode::Off {
+            return set_snippets(Vec::new(), cx);
+        }
+        if matches!(self.snip.store, Some(Ok(_))) || self.demo {
+            return set_snippets(lines(self.snip.all()), cx);
+        }
+        let Some(dir) = myxterm_sessions::data_dir() else {
+            return;
+        };
+        cx.spawn(async move |ws, cx| {
+            let read = cx
+                .background_spawn(async move { Store::load(dir.join("snippets.toml")) })
+                .await;
+            let _ = ws.update(cx, |ws, cx| {
+                // Turned off, or read and perhaps changed by the Snippets panel meanwhile.
+                if matches!(ws.snip.store, Some(Ok(_))) || mode() == myxterm_suggest::Mode::Off {
+                    ws.suggest_snippets(cx);
+                } else if let Ok(s) = read {
+                    set_snippets(lines(s.all()), cx);
+                }
+            });
+        })
+        .detach();
+    }
+
     /// Every snippet, for the command box.
     pub(super) fn palette_snippets(&self) -> &[Snippet] {
         self.snip.all()
@@ -263,6 +308,7 @@ impl Workspace {
         if saved.is_some() {
             self.snip.selected = saved;
         }
+        self.suggest_snippets(cx);
         if let Err(why) = done {
             sheet.update(cx, |s, cx| s.failed(why, cx));
             return;

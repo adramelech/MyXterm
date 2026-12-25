@@ -8911,6 +8911,11 @@ src = "Apply to the other {rest} in this batch ({key}; asks again for a new batc
 tgt = "Применить к остальным ({rest}) в этом пакете ({key}; для нового пакета спросит снова)"
 draft = "machine"
 
+[msg.5fffd0ffef0b6cf2]
+src = "No suggestions: this shell may be on another host now (its OSC 7 report would tell)"
+tgt = "Нет подсказок: оболочка сейчас может быть на другом хосте (об этом сказало бы её сообщение OSC 7)"
+draft = "machine"
+
 [msg.600463d866558e19]
 src = "Font files (.ttf, .otf) in MyXterm's fonts folder are loaded at the next start, without installing them."
 tgt = "Файлы шрифтов (.ttf, .otf) из папки шрифтов MyXterm загружаются при следующем запуске, без установки."
@@ -10130,6 +10135,11 @@ src = "It is saved on this computer, in a temporary folder that only you can ope
 tgt = "Оно сохраняется на этом компьютере во временной папке, открыть которую можете только вы. MyXterm его не удаляет."
 draft = "machine"
 
+[msg.6cdb98e4d1f798d7]
+src = "Offers commands you ran on this host since MyXterm started, and one-line snippets. While typing: the rest of the newest one in grey; Right or End takes it, {word} one word. {key} opens a list. Taking one never runs it. Needs a shell that marks its prompts: bash and zsh with the lines from the user guide, page Command suggestions; fish has suggestions of its own. PROD sessions only show the list."
+tgt = "Предлагает команды, которые вы запускали на этом хосте с начала работы MyXterm, и сниппеты в одну строку. Во время ввода: остаток самой новой серым; стрелка вправо или End принимает его, {word} — одно слово. {key} открывает список. Принятая команда никогда не запускается сама. Нужна оболочка, которая отмечает свои приглашения: bash и zsh со строками из руководства, страница Command suggestions; у fish свои подсказки. В PROD-сессиях есть только список."
+draft = "machine"
+
 [msg.6ce1e38a3f656c78]
 src_one = "{n} item ({size})"
 src_other = "{n} items ({size})"
@@ -10185,6 +10195,11 @@ draft = "machine"
 [msg.6d8c350ff7213e95]
 src = "Some preferences in {name} couldn't be read and use their defaults here: {list}. The file keeps them. Session logging settings are among them: check Settings → Logging."
 tgt = "Некоторые настройки в {name} не удалось прочитать, и здесь используются значения по умолчанию: {list}. В файле они остаются. Среди них настройки записи журнала сессий: проверьте «Настройки» → «Журналирование»."
+draft = "machine"
+
+[msg.6d942720b6811dd7]
+src = "Suggest a command"
+tgt = "Подсказать команду"
 draft = "machine"
 
 [msg.6dabae36c1e76fa5]
@@ -11298,6 +11313,12 @@ draft = "machine"
 [msg.78e0fcd16c8e8f9a]
 src = "a proxy command with the system OpenSSH engine isn't supported on Windows yet: use the built-in engine"
 tgt = "команда прокси в системном движке OpenSSH пока не поддерживается в Windows: используйте встроенный движок"
+draft = "machine"
+
+[msg.78e12496696d3e0b]
+ctx = "setting search words"
+src = "autocomplete, autosuggestion, complete, completion, history, snippet, grey text, ghost text, inline, prompt, predict"
+tgt = "автодополнение, дополнение, подсказка, подсказки, история, сниппет, серый текст, приглашение, автозаполнение, autocomplete"
 draft = "machine"
 
 [msg.78fe66abbeede046]
@@ -13064,6 +13085,12 @@ src = "the address and the choice of HTTPS or http below don't agree"
 tgt = "адрес и выбор HTTPS или http ниже не согласуются"
 draft = "machine"
 
+[msg.8d24a1f365bad1c6]
+ctx = "setting name"
+src = "Command suggestions"
+tgt = "Подсказки команд"
+draft = "machine"
+
 [msg.8d2fc0d4ac54692a]
 src = "Command"
 tgt = "Команда"
@@ -13201,6 +13228,12 @@ draft = "machine"
 [msg.8ea84fd3930c271b]
 src = '"{label}" is for another user name'
 tgt = "«{label}» предназначено для другого имени пользователя"
+draft = "machine"
+
+[msg.8eaa68f54c18fa14]
+ctx = "palette search words"
+src = "autocomplete complete completion autosuggestion history snippet"
+tgt = "автодополнение дополнить подсказка история сниппет"
 draft = "machine"
 
 [msg.8ebc5dfa6ecf3387]
@@ -17131,6 +17164,11 @@ src = "{address} {stage}"
 tgt = "{address} {stage}"
 draft = "machine"
 
+[msg.b7e37a84e7456c1a]
+src = "No suggestions while several panes get what you type"
+tgt = "Нет подсказок, пока ввод идёт в несколько панелей"
+draft = "machine"
+
 [msg.b80ca2608f8354bf]
 ctx = "palette search words"
 src = "password login secret vault"
@@ -17267,6 +17305,11 @@ src = "Sign-in for tunnel “{name}”"
 tgt = "Вход для туннеля «{name}»"
 draft = "machine"
 
+[msg.b9b1f4e9daa62335]
+src = "No command of this host and no snippet starts like this"
+tgt = "Ни команда этого хоста, ни сниппет так не начинаются"
+draft = "machine"
+
 [msg.b9b3d94dee68610c]
 src = "Add at least one SSH session."
 tgt = "Добавьте хотя бы одну сессию SSH."
@@ -17340,6 +17383,12 @@ draft = "machine"
 [msg.ba51e0e203749e40]
 src = "the session no longer exists"
 tgt = "сессии больше нет"
+draft = "machine"
+
+[msg.ba534d93bff0ec08]
+ctx = "command suggestions"
+src = "On a key only"
+tgt = "Только по клавише"
 draft = "machine"
 
 [msg.ba6600587e5a223b]
@@ -18667,6 +18716,11 @@ draft = "machine"
 [msg.c7c747fa3fe74921]
 src = "Terminal and files over SSH."
 tgt = "Терминал и файлы по SSH."
+draft = "machine"
+
+[msg.c7d1bc594365c7ff]
+src = "This terminal can't take input right now"
+tgt = "Этот терминал сейчас не принимает ввод"
 draft = "machine"
 
 [msg.c7da1e64e60fe1a8]
@@ -20705,6 +20759,11 @@ src = "{name} was missing; preferences were restored from {backup}. Check Settin
 tgt = "Не найден {name}; настройки восстановлены из {backup}. Проверьте настройки, включая запись журнала сессий."
 draft = "machine"
 
+[msg.dccab1d75f98f9cc]
+src = "Command suggestions are off (Settings > Terminal)"
+tgt = "Подсказки команд выключены (Настройки > Терминал)"
+draft = "machine"
+
 [msg.dcda57ee3d6e33b9]
 src = "login (optional)"
 tgt = "логин (необязательно)"
@@ -22111,6 +22170,12 @@ src = "Connect {eligible} eligible"
 tgt = "Подключить подходящие: {eligible}"
 draft = "machine"
 
+[msg.ea16547ac184c007]
+ctx = "command suggestions"
+src = "While typing"
+tgt = "Во время ввода"
+draft = "machine"
+
 [msg.ea3f5787656a84db]
 ctx = "agents page"
 src = "Confirm these pins"
@@ -22424,6 +22489,12 @@ draft = "machine"
 ctx = "palette search words"
 src = "preferences options font colour right-click"
 tgt = "параметры опции шрифт цвет правая кнопка"
+draft = "machine"
+
+[msg.ed0dc020a9486cb8]
+ctx = "command suggestions"
+src = "Snippet"
+tgt = "Сниппет"
 draft = "machine"
 
 [msg.ed1cf82a2b122858]
@@ -23659,6 +23730,11 @@ src = "From a newer MyXterm (kept)"
 tgt = "Из более новой версии MyXterm (сохранён)"
 draft = "machine"
 
+[msg.f9fa75b64026f459]
+src = "No suggestions: they need prompt marks (OSC 133) and a line typed without Tab or arrow keys"
+tgt = "Нет подсказок: нужны метки приглашения (OSC 133) и строка, набранная без Tab и стрелок"
+draft = "machine"
+
 [msg.f9fbafc1e0966a98]
 src = "A shell on this computer."
 tgt = "Оболочка на этом компьютере."
@@ -24093,6 +24169,11 @@ draft = "machine"
 [msg.fe74ff862299ea10]
 src = "serves older notes for agents than the session has; revoke and grant again to change them"
 tgt = "отправляет более старые заметки для агентов, чем в сессии; чтобы изменить, отзовите и выдайте заново"
+draft = "machine"
+
+[msg.fea129e1b871b9bd]
+src = "Enter puts it on the line without running it · Esc closes"
+tgt = "Enter вставит её в строку, не запуская · Esc закроет"
 draft = "machine"
 
 [msg.fea55f89f412f582]
