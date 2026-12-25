@@ -272,6 +272,7 @@ struct Ui<'a> {
 fn ui(cx: &mut TestAppContext) -> Ui<'_> {
     cx.executor().allow_parking();
     let (ws, cx) = open(cx, 0);
+    cx.update(|_, cx| crate::bindings(cx));
     cx.simulate_resize(gpui::size(px(1280.0), px(900.0)));
     Ui { ws, cx }
 }
@@ -784,6 +785,11 @@ fn in_place_child(cx: &mut TestAppContext) {
     // The keyboard: nothing is selected, so Enter answers nothing.
     let focus = v.read_with(ui.cx, |v, _| v.card_focus_for_test());
     ui.cx.update(|window, cx| window.focus(&focus, cx));
+    // BUG-234: typed for the list when the question came up.
+    ui.keys("tab tab enter enter");
+    ui.cx
+        .executor()
+        .advance_clock(crate::auth_card::TYPE_AHEAD_GRACE);
     ui.keys("enter");
     assert!(ui.drawn("cmd-place-card"));
     ui.keys("tab tab enter");
@@ -1006,11 +1012,11 @@ fn prod_delete(cx: &mut TestAppContext, p: Proto) {
         std::thread::sleep(Duration::from_millis(10));
         ui.cx.run_until_parked();
     }
-    // To the last button (Delete): the first Enter arms, the second deletes.
+    // To the last button (Delete): the first Enter arms, however long it is held (BUG-241); the second deletes.
     for _ in 0..actions {
         ui.keys("tab");
     }
-    ui.keys("enter");
+    crate::held_key::hold("enter", p == Ftp, ui.cx);
     ui.cx.run_until_parked();
     assert!(
         v.read_with(ui.cx, |v, _| v.card_ready_for_test()),
@@ -1066,8 +1072,18 @@ fn inexact_child(cx: &mut TestAppContext) {
         })
     });
     ui.wait(&v, "the question", |c| !c.transfers.conflicts.is_empty());
+    // BUG-234: the question took the keyboard from the list by itself. What was typed for the list answers nothing.
     let focus = v.read_with(ui.cx, |v, _| v.card_focus_for_test());
-    ui.cx.update(|window, cx| window.focus(&focus, cx));
+    ui.cx.update(|window, cx| {
+        assert!(focus.is_focused(window));
+        assert!(v.focus_handle(cx) == focus, "also when its tab comes back");
+    });
+    let marked = v.read_with(ui.cx, |v, _| v.conflict_selected_for_test());
+    ui.keys("shift-tab enter");
+    let still = v.read_with(ui.cx, |v, _| v.conflict_selected_for_test());
+    assert_eq!(still, marked);
+    let grace = crate::auth_card::TYPE_AHEAD_GRACE;
+    ui.cx.executor().advance_clock(grace);
     let at = v.read_with(ui.cx, |v, _| v.newer_only_for_test());
     for _ in 0..20 {
         if v.read_with(ui.cx, |v, _| v.conflict_selected_for_test()) == Some(at) {

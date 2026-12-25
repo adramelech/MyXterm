@@ -2617,6 +2617,20 @@ pub fn entry(name: &str, host: &str, user: Option<&str>, port: Option<u16>) -> E
     }
 }
 
+/// Takes every right from a test's file or folder; false when it can be read all the same (root).
+#[cfg(all(test, unix))]
+pub(crate) fn test_lock(p: &std::path::Path) -> bool {
+    use std::os::unix::fs::PermissionsExt as _;
+    std::fs::set_permissions(p, std::fs::Permissions::from_mode(0o000)).expect("chmod");
+    std::fs::File::open(p).is_err()
+}
+
+#[cfg(all(test, unix))]
+pub(crate) fn test_unlock(p: &std::path::Path) {
+    use std::os::unix::fs::PermissionsExt as _;
+    std::fs::set_permissions(p, std::fs::Permissions::from_mode(0o700)).expect("chmod");
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

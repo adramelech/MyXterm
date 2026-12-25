@@ -530,6 +530,7 @@ pub(crate) struct CommanderView {
     card_focus: FocusHandle,
     /// The conflict card shown (its id) and its keyboard state.
     conflict_keys: (Option<u64>, CardKeys),
+    came_up: crate::held_key::CameUp,
     edit: Option<Edit>,
     notice: Option<String>,
     /// Requests for local delete counts (their answers arrive from a background thread).
@@ -589,6 +590,10 @@ impl ListHost for CommanderView {
 
 impl Focusable for CommanderView {
     fn focus_handle(&self, cx: &App) -> FocusHandle {
+        // An open question has the keyboard again when its tab comes back.
+        if self.card.is_some() || self.conflict_keys.0.is_some() || self.place_keys.0.is_some() {
+            return self.card_focus.clone();
+        }
         self.side_focus(self.active, cx)
     }
 }
@@ -646,6 +651,7 @@ impl CommanderView {
             keys: CardKeys::default(),
             card_focus: cx.focus_handle(),
             conflict_keys: (None, CardKeys::default()),
+            came_up: Default::default(),
             edit: None,
             notice: None,
             local_count: 0,
@@ -1730,10 +1736,12 @@ impl CommanderView {
         };
         let k = &ev.keystroke;
         let key = nav_key(k.key.as_str(), k.modifiers.shift);
-        if key == NavKey::ToggleAll {
-            self.fc.update(cx, |c, cx| c.toggle_apply_all(cx));
-        } else if key == NavKey::Ignored {
+        if key == NavKey::Ignored {
             return;
+        } else if (self.came_up).takes_no_key(cx.background_executor().now()) {
+            // Typed for the list.
+        } else if key == NavKey::ToggleAll {
+            self.fc.update(cx, |c, cx| c.toggle_apply_all(cx));
         } else if let Some(a) = {
             let prod = self.is_prod();
             card_input(&mut self.conflict_keys.1, key, CONFLICT_ACTIONS, prod)
@@ -1764,6 +1772,7 @@ impl CommanderView {
         self.fc
             .update(cx, |c, cx| c.resolve(id, conflict_choice(a), cx));
         self.conflict_keys = (None, CardKeys::default());
+        (self.came_up).answered(cx.background_executor().now());
         if refocus {
             let h = self.side_focus(self.active, cx);
             window.focus(&h, cx);
@@ -1786,6 +1795,8 @@ impl CommanderView {
                 },
             );
             let ours = self.local.focus.is_focused(window) || self.remote.focus.is_focused(window);
+            let took = top.is_some() && self.card.is_none() && (ours || had_card);
+            (self.came_up).shown(took, cx.background_executor().now());
             if top.is_some() && self.card.is_none() && ours {
                 window.focus(&self.card_focus, cx);
             } else if top.is_none() && had_card && self.card.is_none() {
@@ -1867,6 +1878,8 @@ impl CommanderView {
             return;
         }
         let ours = self.local.focus.is_focused(window) || self.remote.focus.is_focused(window);
+        let took = top.is_some() && (ours || had_card);
+        (self.came_up).shown(took, cx.background_executor().now());
         if top.is_some() && ours {
             window.focus(&self.card_focus, cx);
         } else if top.is_none() && had_card {
@@ -1883,7 +1896,9 @@ impl CommanderView {
             return;
         }
         let prod = self.is_prod();
-        if let Some(a) = card_input(&mut self.place_keys.1, key, &PLACE_ACTIONS, prod) {
+        if (self.came_up).takes_no_key(cx.background_executor().now()) {
+            // Typed for the list.
+        } else if let Some(a) = card_input(&mut self.place_keys.1, key, &PLACE_ACTIONS, prod) {
             self.answer_place(id, a, window, cx);
         }
         cx.stop_propagation();
@@ -1906,6 +1921,7 @@ impl CommanderView {
             }
         });
         self.place_keys = (None, CardKeys::default());
+        (self.came_up).answered(cx.background_executor().now());
         if refocus {
             let h = self.side_focus(self.active, cx);
             window.focus(&h, cx);
@@ -2759,6 +2775,7 @@ impl CommanderView {
         let mut d = div()
             .id("cmd-op-card")
             .track_focus(&self.card_focus)
+            .key_context(crate::keybinds::CARD_KEYS)
             .on_key_down(cx.listener(Self::card_key))
             .mx(px(8.0))
             .my(px(6.0))
@@ -2923,6 +2940,7 @@ impl CommanderView {
             div()
                 .id("cmd-conflict-card")
                 .track_focus(&self.card_focus)
+                .key_context(crate::keybinds::CARD_KEYS)
                 .on_key_down(cx.listener(Self::conflict_key))
                 .mx(px(8.0))
                 .my(px(6.0))
@@ -3070,6 +3088,7 @@ impl CommanderView {
                 .id("cmd-place-card")
                 .debug_selector(|| "cmd-place-card".into())
                 .track_focus(&self.card_focus)
+                .key_context(crate::keybinds::CARD_KEYS)
                 .on_key_down(cx.listener(Self::place_key))
                 .mx(px(8.0))
                 .my(px(6.0))

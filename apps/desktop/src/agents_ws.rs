@@ -2261,6 +2261,8 @@ mod ui_tests {
             }
             panic!("Tab never reached Save");
         };
+        // With the app's own keys, where Tab is a shortcut (BUG-234).
+        cx.update(|_, cx| crate::bindings(cx));
         to_save(cx);
         click(cx, "agents-draft-filter".into());
         press(cx, "space");

@@ -1550,6 +1550,15 @@ mod ui_tests {
 
     /// Pane `v` holds an edited copy changed on this computer and not uploaded (what the open-edits guard asks about).
     fn attach_dirty(ws: &Entity<Workspace>, v: &Entity<TerminalView>, cx: &mut VisualTestContext) {
+        attach_dirty_on(ws, v, None, cx)
+    }
+
+    fn attach_dirty_on(
+        ws: &Entity<Workspace>,
+        v: &Entity<TerminalView>,
+        env: Option<&str>,
+        cx: &mut VisualTestContext,
+    ) {
         let root = std::path::PathBuf::from(
             std::env::var_os("MYXTERM_TEST_PROFILE").expect("run by in_profile"),
         )
@@ -1558,7 +1567,7 @@ mod ui_tests {
             let fc = cx.new(|_| {
                 crate::file_conn::FileConn::for_test(
                     "ops@files.example",
-                    None,
+                    env.map(str::to_string),
                     crate::file_conn::Conn::Ready,
                     root,
                 )
@@ -1691,6 +1700,51 @@ mod ui_tests {
             "the main window's keyboard never moved"
         );
         assert_focus_in_place(&ws, cx);
+    }
+
+    #[test]
+    fn a_held_enter_never_discards_the_edited_copies() {
+        in_profile("workspace::tab_window::ui_tests::held_discard_child");
+    }
+
+    /// BUG-241, in the real windows (main and detached): on PROD one held Enter arms "Discard" and stops there.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_held_enter_never_discards_the_edited_copies"]
+    fn held_discard_child(cx: &mut TestAppContext) {
+        cx.executor().allow_parking();
+        let (ws, cx) = open(cx, 0);
+        cx.update(|_, cx| crate::bindings(cx));
+        let _keep = scripted_tab(&ws, cx);
+        let (d, vd) = quiet_tab(&ws, cx);
+        attach_dirty_on(&ws, &vd, Some("prod"), cx);
+        let (b, _) = detach(&ws, d, cx);
+        let mut bcx = VisualTestContext::from_window(b, &cx.cx);
+        for marked in [true, false] {
+            assert!(!bcx.simulate_close(), "a changed copy: the guard asks");
+            cx.run_until_parked();
+            bcx.simulate_keystrokes("shift-tab");
+            crate::held_key::hold("enter", marked, &mut bcx);
+            assert!(
+                bcx.debug_bounds("edits-guard").is_some(),
+                "still asked ({marked})"
+            );
+            let dirty = ws.read_with(cx, |ws, cx| {
+                (ws.all_file_conns(cx).iter())
+                    .map(|c| c.read(cx).edits.items.iter().filter(|t| t.dirty()).count())
+                    .sum::<usize>()
+            });
+            assert_eq!(dirty, 1, "nothing was discarded ({marked})");
+            bcx.simulate_keystrokes("escape");
+            cx.run_until_parked();
+        }
+        // A new press after the armed one does it.
+        assert!(!bcx.simulate_close());
+        cx.run_until_parked();
+        bcx.simulate_keystrokes("shift-tab");
+        crate::held_key::hold("enter", true, &mut bcx);
+        crate::held_key::hold("enter", true, &mut bcx);
+        cx.run_until_parked();
+        assert!(ws.read_with(cx, |ws, _| ws.edits_guard.is_none()));
     }
 
     #[test]

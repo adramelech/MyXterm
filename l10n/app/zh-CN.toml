@@ -18957,6 +18957,12 @@ src = "Not deployed: {e}"
 tgt = "未部署：{e}"
 draft = "machine"
 
+[msg.d3f76f2535059199]
+src_one = "{n} couldn't be read: {list}."
+src_other = "{n} couldn't be read: {list}."
+tgt_other = "{n} 个无法读取：{list}。"
+draft = "machine"
+
 [msg.d40bc2bf289d6dc3]
 src = "Language"
 tgt = "语言"
@@ -21495,6 +21501,11 @@ draft = "machine"
 [msg.eeca5e91a9213424]
 src = "Weaker, legacy algorithms are in use on this connection: {names}. Allowed for this session in Edit session > Advanced SSH."
 tgt = "此连接正在使用较弱的旧版算法：{names}。已在“编辑会话 > 高级 SSH”中为此会话允许。"
+draft = "machine"
+
+[msg.eecdd0574a53fb68]
+src = "Choose folder…"
+tgt = "选择文件夹…"
 draft = "machine"
 
 [msg.eeddde436d6a06cf]

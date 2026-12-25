@@ -994,6 +994,7 @@ impl Workspace {
                         .id("agents-draft")
                         .debug_selector(|| "agents-draft".into())
                         .track_focus(&focus)
+                        .key_context(crate::keybinds::CARD_KEYS)
                         .role(gpui::Role::Dialog)
                         .aria_label(tr!("Add a grant"))
                         // Captured, so Tab and Escape work from the filter field too.

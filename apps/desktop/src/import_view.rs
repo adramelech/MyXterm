@@ -116,6 +116,60 @@ fn where_to_find(source: ImportSource) -> Vec<String> {
     lines.iter().map(|l| l.to_string()).collect()
 }
 
+/// The program keeps its sessions in a folder, and can export them to a file.
+fn file_or_folder(source: ImportSource) -> bool {
+    matches!(
+        source,
+        ImportSource::Putty | ImportSource::SecureCrt | ImportSource::Xshell
+    )
+}
+
+/// What the file dialog offers: (files, folders). Windows and Linux have no dialog for both (`mixed`): asked for both,
+/// it shows folders only, so there the card has a button for each (BUG-235).
+fn pick_kinds(source: ImportSource, second: bool, mixed: bool) -> (bool, bool) {
+    match (file_or_folder(source), mixed) {
+        (true, true) => (true, true),
+        (true, false) => (!second, second),
+        (false, _) => (true, false),
+    }
+}
+
+/// The first card of an import: where the file is, and a button to choose it.
+fn pick_card(
+    source: ImportSource,
+    found: Option<std::path::PathBuf>,
+    mixed: bool,
+) -> sidebar_tree::Confirm {
+    let lines = match &found {
+        Some(p) => vec![
+            tr!("MobaXterm on this computer keeps its sessions here:").to_string(),
+            p.display().to_string(),
+        ],
+        None => where_to_find(source),
+    };
+    let alt = if matches!(source, ImportSource::Csv) {
+        Some(tr!(button, "Save a template…"))
+    } else if file_or_folder(source) && !mixed {
+        Some(tr!(button, "Choose folder…"))
+    } else {
+        found.is_some().then(|| tr!(button, "Another file…"))
+    };
+    sidebar_tree::Confirm {
+        title: tr!("Import from {source}", source = source.name()),
+        lines,
+        prod: 0,
+        button: if found.is_some() {
+            tr!(button, "Read this file").into()
+        } else {
+            tr!(button, "Choose file…").into()
+        },
+        alt: alt.map(Into::into),
+        action: sidebar_tree::ConfirmAction::PickImport(source, found),
+        // Reading saves nothing: the summary asks before anything is written.
+        at: sidebar_tree::Stop::Confirm,
+    }
+}
+
 impl PendingImport {
     /// The sessions of a MobaXterm file. `chosen`: the code page the user picked; otherwise the likeliest one.
     fn mobaxterm(
@@ -251,20 +305,24 @@ pub(super) fn summary_lines(
     if matches!(p.source, ImportSource::Csv) {
         lines.extend(skipped_lines(&p.skipped));
     } else if !p.skipped.is_empty() {
+        lines.extend(unreadable_line(&p.skipped));
         // "2 Serial, 1 Telnet, 1 malformed", most first, then by name.
         let mut kinds: std::collections::BTreeMap<&str, usize> = Default::default();
-        for s in &p.skipped {
+        for s in p.skipped.iter().filter(|s| !unreadable(s)) {
             *kinds.entry(s.kind.as_str()).or_default() += 1;
         }
         let mut kinds: Vec<(&str, usize)> = kinds.into_iter().collect();
         kinds.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
         let list: Vec<String> = kinds.iter().map(|(k, c)| format!("{c} {k}")).collect();
-        lines.push(trn!(
-            n = p.skipped.len(),
-            one = "{n} skipped ({kinds}): these session types aren't imported yet.",
-            other = "{n} skipped ({kinds}): these session types aren't imported yet.",
-            kinds = list.join(", ")
-        ));
+        let n: usize = kinds.iter().map(|(_, c)| c).sum();
+        if n > 0 {
+            lines.push(trn!(
+                n = n,
+                one = "{n} skipped ({kinds}): these session types aren't imported yet.",
+                other = "{n} skipped ({kinds}): these session types aren't imported yet.",
+                kinds = list.join(", ")
+            ));
+        }
     }
     if !p.unsupported.is_empty() {
         let shown: Vec<&str> = p.unsupported.iter().take(3).map(String::as_str).collect();
@@ -319,20 +377,41 @@ fn exported_text(n: usize, left_out: usize, path: &std::path::Path) -> String {
     format!("{done} {left}")
 }
 
-/// The lines of a table that were left out, with the reason: the user can put them right and import again.
-fn skipped_lines(skipped: &[Skipped]) -> Option<String> {
+/// The first three with the reason, and how many more.
+fn named<'a>(skipped: impl ExactSizeIterator<Item = &'a Skipped>) -> String {
+    let more = skipped.len().saturating_sub(3);
     let shown: Vec<String> = skipped
-        .iter()
         .take(3)
         .map(|s| format!("{} ({})", s.name, s.reason))
         .collect();
-    let more = skipped.len().saturating_sub(shown.len());
     let shown = shown.join("; ");
-    let list = if more > 0 {
+    if more > 0 {
         tr!("{shown}; and {more} more", shown = shown, more = more)
     } else {
         shown
-    };
+    }
+}
+
+fn unreadable(s: &Skipped) -> bool {
+    s.kind == myxterm_sessions::putty::UNREADABLE
+}
+
+/// Files and folders this computer wouldn't let us read (BUG-236): the rest of the folder came in.
+fn unreadable_line(skipped: &[Skipped]) -> Option<String> {
+    let bad: Vec<&Skipped> = skipped.iter().filter(|s| unreadable(s)).collect();
+    (!bad.is_empty()).then(|| {
+        trn!(
+            n = bad.len(),
+            one = "{n} couldn't be read: {list}.",
+            other = "{n} couldn't be read: {list}.",
+            list = named(bad.iter().copied())
+        )
+    })
+}
+
+/// The lines of a table that were left out, with the reason: the user can put them right and import again.
+fn skipped_lines(skipped: &[Skipped]) -> Option<String> {
+    let list = named(skipped.iter());
     (!skipped.is_empty()).then(|| {
         trn!(
             n = skipped.len(),
@@ -434,61 +513,26 @@ impl Workspace {
             }
             _ => None,
         };
-        let lines = match &found {
-            Some(p) => vec![
-                tr!("MobaXterm on this computer keeps its sessions here:").to_string(),
-                p.display().to_string(),
-            ],
-            None => where_to_find(source),
-        };
-        self.ask(
-            sidebar_tree::Confirm {
-                title: tr!("Import from {source}", source = source.name()),
-                lines,
-                prod: 0,
-                button: if found.is_some() {
-                    tr!(button, "Read this file").into()
-                } else {
-                    tr!(button, "Choose file…").into()
-                },
-                alt: if matches!(source, ImportSource::Csv) {
-                    Some(tr!(button, "Save a template…").into())
-                } else {
-                    (found.is_some()).then(|| tr!(button, "Another file…").to_string())
-                },
-                action: sidebar_tree::ConfirmAction::PickImport(source, found),
-                // Reading saves nothing: the summary asks before anything is written.
-                at: sidebar_tree::Stop::Confirm,
-            },
-            window,
-            cx,
-        );
+        let card = pick_card(source, found, cx.can_select_mixed_files_and_dirs());
+        self.ask(card, window, cx);
     }
 
-    /// The system's file dialog for an import.
-    pub(super) fn pick_import(&mut self, source: ImportSource, cx: &mut Context<Self>) {
-        let (files, directories, prompt) = match source {
-            ImportSource::MobaXterm => (true, false, tr!("Import MobaXterm sessions")),
-            ImportSource::Putty => (
-                true,
-                true,
-                tr!("Import PuTTY sessions (.reg or sessions folder)"),
-            ),
-            ImportSource::SecureCrt => (
-                true,
-                true,
-                tr!("Import SecureCRT sessions (XML or Config folder)"),
-            ),
-            ImportSource::Xshell => (
-                true,
-                true,
-                tr!("Import Xshell sessions (.xsh or Sessions folder)"),
-            ),
-            ImportSource::WindTerm => {
-                (true, false, tr!("Import WindTerm sessions (user.sessions)"))
-            }
-            ImportSource::Csv => (true, false, tr!("Import a CSV table")),
+    /// The system's file dialog for an import. `second`: the card's other button asked for it.
+    pub(super) fn pick_import(
+        &mut self,
+        source: ImportSource,
+        second: bool,
+        cx: &mut Context<Self>,
+    ) {
+        let prompt = match source {
+            ImportSource::MobaXterm => tr!("Import MobaXterm sessions"),
+            ImportSource::Putty => tr!("Import PuTTY sessions (.reg or sessions folder)"),
+            ImportSource::SecureCrt => tr!("Import SecureCRT sessions (XML or Config folder)"),
+            ImportSource::Xshell => tr!("Import Xshell sessions (.xsh or Sessions folder)"),
+            ImportSource::WindTerm => tr!("Import WindTerm sessions (user.sessions)"),
+            ImportSource::Csv => tr!("Import a CSV table"),
         };
+        let (files, directories) = pick_kinds(source, second, cx.can_select_mixed_files_and_dirs());
         let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
             files,
             directories,
@@ -604,9 +648,13 @@ impl Workspace {
                 dup = preview.counts.duplicates + p.known,
                 skipped = p.skipped.len()
             );
-            let m = match skipped_lines(&p.skipped) {
-                Some(why) if matches!(p.source, ImportSource::Csv) => format!("{m} {why}"),
-                _ => m,
+            let why = match p.source {
+                ImportSource::Csv => skipped_lines(&p.skipped),
+                _ => unreadable_line(&p.skipped),
+            };
+            let m = match why {
+                Some(why) => format!("{m} {why}"),
+                None => m,
             };
             let offered = self.offer_moba_passwords(p.offer.as_ref(), cx);
             self.info = Some(if offered {
@@ -1168,6 +1216,48 @@ mod start_tests {
         }
     }
 
+    /// BUG-235: where the system's dialog shows either files or folders, the card has a button for each.
+    #[test]
+    fn a_file_and_a_folder_can_both_be_chosen_everywhere() {
+        for s in [
+            ImportSource::Putty,
+            ImportSource::SecureCrt,
+            ImportSource::Xshell,
+        ] {
+            let card = pick_card(s, None, false);
+            assert_eq!(card.button, "Choose file\u{2026}", "{}", s.name());
+            assert_eq!(card.alt.as_deref(), Some("Choose folder\u{2026}"));
+            assert_eq!(pick_kinds(s, false, false), (true, false));
+            assert_eq!(pick_kinds(s, true, false), (false, true));
+            assert_eq!(pick_card(s, None, true).alt, None, "one dialog for both");
+            assert_eq!(pick_kinds(s, false, true), (true, true));
+        }
+        for mixed in [true, false] {
+            assert_eq!(pick_card(ImportSource::WindTerm, None, mixed).alt, None);
+            assert_eq!(
+                pick_kinds(ImportSource::MobaXterm, true, mixed),
+                (true, false)
+            );
+        }
+    }
+
+    /// BUG-236: what couldn't be read is named with its reason, apart from the session types nobody imports yet.
+    #[test]
+    fn unreadable_files_are_named() {
+        let skip = |name: &str, kind: &str| Skipped {
+            name: name.into(),
+            kind: kind.into(),
+            reason: "Permission denied".into(),
+        };
+        let bad = myxterm_sessions::putty::UNREADABLE;
+        let all = [skip("DC/a.ini", bad), skip("con", "Serial")];
+        assert_eq!(
+            unreadable_line(&all).as_deref(),
+            Some("1 couldn't be read: DC/a.ini (Permission denied).")
+        );
+        assert_eq!(unreadable_line(&all[1..]), None);
+    }
+
     #[test]
     fn import_says_where_the_file_is_and_asks_about_the_mouse() {
         super::hosts_ui_tests::in_profile("workspace::import_view::start_tests::start_child");
@@ -1192,7 +1282,23 @@ mod start_tests {
             assert!(card.lines.iter().any(|l| l.contains("reg export")));
             ws.close_confirm(Stop::Cancel, window, cx);
             assert!(ws.tree.confirm.is_none());
+            // BUG-234: Tab walks the question's buttons.
+            crate::bindings(cx);
+            ws.import_sessions(ImportSource::Csv, window, cx);
         });
+        cx.run_until_parked();
+        let at = |cx: &mut gpui::VisualTestContext| {
+            ws.read_with(cx, |ws, _| ws.tree.confirm.as_ref().map(|c| c.at))
+        };
+        assert_eq!(at(cx), Some(Stop::Confirm));
+        cx.simulate_keystrokes("tab");
+        assert_eq!(at(cx), Some(Stop::Cancel));
+        cx.simulate_keystrokes("shift-tab");
+        assert_eq!(at(cx), Some(Stop::Confirm));
+        cx.simulate_keystrokes("shift-tab");
+        assert_eq!(at(cx), Some(Stop::Alt));
+        cx.simulate_keystrokes("escape");
+        assert_eq!(at(cx), None);
         let import = |n: usize, cx: &mut gpui::VisualTestContext| {
             let p = PendingImport::mobaxterm(
                 file(n).into_bytes().into(),

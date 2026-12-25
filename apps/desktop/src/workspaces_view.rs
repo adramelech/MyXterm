@@ -2883,10 +2883,13 @@ impl Workspace {
                 )));
                 div()
                     .track_focus(&s.buttons)
+                    .key_context(crate::keybinds::CARD_KEYS)
                     .on_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
                         match ev.keystroke.key.as_str() {
                             "tab" | "left" | "right" => {
                                 if let Some(s) = ws.wsp.sheet.as_mut() {
+                                    // Not on a button that was clicked.
+                                    window.focus(&s.buttons, cx);
                                     s.on_replace = !s.on_replace;
                                 }
                                 cx.notify();
@@ -4157,6 +4160,50 @@ mod open_all_ui_tests {
 
     fn all_ended(t: &[(String, Option<(u32, bool)>)]) -> bool {
         t.iter().all(|(_, s)| matches!(s, Some((_, true))))
+    }
+
+    #[test]
+    fn tab_reaches_replace_in_the_save_sheet() {
+        in_profile("workspace::workspaces_view::open_all_ui_tests::save_sheet_child");
+    }
+
+    /// BUG-241 and BUG-234: a name that exists asks with Cancel first; Tab goes to Replace and back, and the Enter
+    /// that typed the name, still held, answers nothing.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by tab_reaches_replace_in_the_save_sheet"]
+    fn save_sheet_child(cx: &mut TestAppContext) {
+        profile();
+        let (ws, cx) = cx.add_window_view(Workspace::new);
+        cx.update(|_, cx| crate::bindings(cx));
+        cx.run_until_parked();
+        ws.update_in(cx, |ws, window, cx| {
+            let id = id_of(ws, "lab-1");
+            ws.open_many(&[id], window, cx);
+        });
+        cx.run_until_parked();
+        let open = |cx: &mut VisualTestContext| {
+            ws.update_in(cx, |ws, window, cx| {
+                ws.open_name_sheet(NameMode::SaveWorkspace, window, cx)
+            });
+            cx.run_until_parked();
+        };
+        open(cx);
+        cx.simulate_keystrokes("enter");
+        open(cx);
+        let asked = |cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, _| {
+                (ws.wsp.sheet.as_ref())
+                    .filter(|s| s.replace.is_some())
+                    .map(|s| s.on_replace)
+            })
+        };
+        assert_eq!(asked(cx), None);
+        crate::held_key::hold("enter", true, cx);
+        assert_eq!(asked(cx), Some(false), "asked, and not answered");
+        cx.simulate_keystrokes("tab");
+        assert_eq!(asked(cx), Some(true));
+        cx.simulate_keystrokes("shift-tab");
+        assert_eq!(asked(cx), Some(false));
     }
 
     /// REG-140 (BUG-085), B15 as QA ran it: lab-1 is open and failed (connection refused), lab-prod too; Open all on

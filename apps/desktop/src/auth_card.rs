@@ -241,7 +241,7 @@ struct Active {
     mistyped: bool,
     /// "Remember this password" ticked (only meaningful when the card offers it). Starts unticked, or as the user
     /// left it on this hop's previous card ([`RememberChoices`]). For "Update the saved password": starts as the
-    /// broker says (ticked, except on PROD), or as the user left it.
+    /// broker says (ticked, except on PROD; never when several sessions use it), or as the user left it.
     remember: bool,
     /// Saved sessions that use the credential an "Update" card would change (said on the card when more than one).
     shared: usize,
@@ -294,9 +294,10 @@ impl RememberChoices {
     }
 
     /// How an "Update the saved password" card for `hop` starts: as the user left it, else `ticked` (the broker's
-    /// default: ticked, except on PROD).
-    fn start_update(&self, hop: Option<&HopLabel>, ticked: bool) -> bool {
-        self.recorded(hop).unwrap_or(ticked)
+    /// default: ticked, except on PROD) unless several `sessions` use that password (BUG-237).
+    fn start_update(&self, hop: Option<&HopLabel>, ticked: bool, sessions: usize) -> bool {
+        self.recorded(hop)
+            .unwrap_or_else(|| myxterm_vault::remember::update_ticked_for(ticked, sessions))
     }
 
     fn recorded(&self, hop: Option<&HopLabel>) -> Option<bool> {
@@ -553,10 +554,10 @@ impl AuthPane {
         let (remember, shared) = match &card.remember {
             RememberOffer::Update {
                 credential, ticked, ..
-            } => (
-                self.choices.start_update(card_hop(&card), *ticked),
-                crate::vault_io::sessions_using(credential),
-            ),
+            } => {
+                let n = crate::vault_io::sessions_using(credential);
+                (self.choices.start_update(card_hop(&card), *ticked, n), n)
+            }
             _ => (remember, 0),
         };
         self.last_activity = std::time::Instant::now();
@@ -2185,7 +2186,7 @@ mod tests {
         assert!(code.contains(".unwrap_or(myxterm_vault::remember::DEFAULT_TICKED)"));
         assert!(code.contains("let remember = self.choices.start(card_hop(&card));"));
         // "Update the saved password" starts as the broker says (ticked except on PROD), or as the user left it.
-        assert!(code.contains("self.choices.start_update(card_hop(&card), *ticked)"));
+        assert!(code.contains("self.choices.start_update(card_hop(&card), *ticked, n)"));
         assert_eq!(
             code.matches("answer(Answer::").count(),
             3,
@@ -2223,6 +2224,19 @@ mod tests {
         assert!(!c.start(None));
         c.record(Some(&db), false);
         assert!(!c.start(Some(&db)), "unticking is kept too");
+    }
+
+    /// BUG-237: the new password would go to every session that uses it, so that takes the user's own tick.
+    #[test]
+    fn a_shared_password_is_updated_only_with_the_users_tick() {
+        let mut c = super::RememberChoices::default();
+        let db = hop("db1.lab.example");
+        for (sessions, ticked) in [(0, true), (1, true), (2, false), (9, false)] {
+            assert_eq!(c.start_update(Some(&db), true, sessions), ticked);
+            assert!(!c.start_update(Some(&db), false, sessions), "PROD");
+        }
+        c.record(Some(&db), true);
+        assert!(c.start_update(Some(&db), true, 9), "as the user left it");
     }
 
     use super::{KeyAt, KeyGuard, TYPE_AHEAD_GRACE};

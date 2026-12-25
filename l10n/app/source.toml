@@ -18958,6 +18958,12 @@ kind = "plain"
 src = "Not deployed: {e}"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.d3f76f2535059199]
+kind = "plain"
+src_one = "{n} couldn't be read: {list}."
+src_other = "{n} couldn't be read: {list}."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.d40bc2bf289d6dc3]
 kind = "plain"
 src = "Language"
@@ -21498,6 +21504,11 @@ files = ["apps/desktop/src/run_on.rs"]
 kind = "safety"
 src = "Weaker, legacy algorithms are in use on this connection: {names}. Allowed for this session in Edit session > Advanced SSH."
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.eecdd0574a53fb68]
+kind = "button"
+src = "Choose folder…"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.eeddde436d6a06cf]
 kind = "plain"
