@@ -79,7 +79,11 @@ impl From<SftpError> for ReadError {
 /// Reads `target` on `conn`. The SFTP channel is closed before this returns.
 pub async fn read(conn: &Connection, target: &str) -> Result<ScriptFile, ReadError> {
     let work = async {
-        let sftp = conn.open_sftp().await.map_err(|_| ReadError::NoSftp)?;
+        // Only the host's own refusal is remembered; a connection that ended says nothing about SFTP.
+        let sftp = conn.open_sftp().await.map_err(|e| match e {
+            myxterm_ssh::Error::SftpUnavailable(_) if !conn.is_closed() => ReadError::NoSftp,
+            _ => ReadError::Other,
+        })?;
         let r = read_on(&sftp, target).await;
         let _ = sftp.close().await;
         r

@@ -20,6 +20,8 @@ pub(crate) trait Backend {
     ) -> Result<(), DecideError>;
     /// The human's "Check the file": sign in, read the one file, disconnect.
     fn check_file(&self, request_id: &str, render: u64) -> Result<(), DecideError>;
+    /// The human opened the content of the checked file.
+    fn file_shown(&self, request_id: &str);
     fn pause_client(&self, client: &str);
 }
 
@@ -44,6 +46,9 @@ impl Backend for ServiceBackend {
     fn check_file(&self, request_id: &str, render: u64) -> Result<(), DecideError> {
         self.0.check_file(request_id, render)
     }
+    fn file_shown(&self, request_id: &str) {
+        self.0.file_shown(request_id);
+    }
     fn pause_client(&self, client: &str) {
         self.0.pause_client(client);
     }
@@ -67,6 +72,9 @@ impl Backend for Service {
     fn check_file(&self, request_id: &str, render: u64) -> Result<(), DecideError> {
         Service::check_file(self, request_id, render)
     }
+    fn file_shown(&self, request_id: &str) {
+        Service::file_shown(self, request_id);
+    }
     fn pause_client(&self, client: &str) {
         Service::pause_client(self, client);
     }
@@ -80,6 +88,7 @@ pub(crate) enum Call {
     Hidden(String),
     Decide(String, u64, UserDecision),
     Check(String, u64),
+    Shown(String),
     Pause(String),
 }
 
@@ -142,6 +151,9 @@ impl Backend for Fake {
             .borrow_mut()
             .push(Call::Check(request_id.into(), render));
         self.refuse.borrow_mut().take().map_or(Ok(()), Err)
+    }
+    fn file_shown(&self, request_id: &str) {
+        self.calls.borrow_mut().push(Call::Shown(request_id.into()));
     }
     fn pause_client(&self, client: &str) {
         self.calls.borrow_mut().push(Call::Pause(client.into()));
@@ -257,6 +269,7 @@ pub(crate) fn demo_events() -> Vec<Event> {
                 at: now,
                 compared: Compared::First,
             })),
+            refused: None,
         },
         ..base.clone()
     };

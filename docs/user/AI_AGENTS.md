@@ -44,12 +44,12 @@ sessions: an agent can't be granted a PROD session at all, and a session without
 "The same command" is not the same action if the script it starts was changed. For the common forms (`./deploy.sh`,
 `bash /opt/x.sh`, `cd /srv/app && python3 job.py`) MyXterm finds the file's name in the command and puts it on the card.
 
-- **Check the file** (⌘⇧Enter, Ctrl+Shift+Enter) signs in to the host now, reads that one file over SFTP and disconnects.
+- **Check the file** (⌘I, Ctrl+I) signs in to the host now, reads that one file over SFTP and disconnects.
   The command is not run. The card then shows the real path, the size, the time of the last change by the host's clock,
-  the SHA-256 and whether the content is the same as the last time MyXterm read it. **Show the file** shows the content
-  with line numbers; characters you can't see are drawn as codes.
+  the SHA-256 and whether the content is the same as the last time you checked it. **Show the file** shows the content
+  with line numbers; characters you can't see and bytes that are not text are drawn as codes.
 - When you approve, MyXterm reads the file again before it sends the command. If it is not the file you checked, nothing
-  runs, and the agent is told that the file changed.
+  runs, and the agent is told that the file changed. The next card for that file says so too.
 - MyXterm also reads the file when you approve without checking it, only to write its SHA-256 into the audit log. The
   content is never stored.
 - If you allow the command to repeat, the file is read before every run. When it changes, nothing runs and repeating ends.
@@ -65,7 +65,10 @@ What this does **not** promise:
   in another folder, and another machine may answer to the same name.
 - Size and time are what the host says.
 - MyXterm doesn't judge the content. And when the card says nothing about a file, that only means MyXterm didn't
-  recognise one.
+  recognise one. Such a command (`make deploy`, a script found through `PATH`) can still be allowed to repeat, and
+  nothing ties the repeats to any file.
+- On a host that forces one command on every sign-in (`ForceCommand`, or `command="…"` on the key), reading the file
+  most likely starts that command once more. We have not tried this yet.
 
 ## Setup
 

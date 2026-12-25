@@ -337,11 +337,6 @@ src = "Preview"
 tgt = "预览"
 draft = "machine"
 
-[msg.040f7ff5b7ccad36]
-src = "It is not a text file, so it is not shown."
-tgt = "这不是文本文件，因此不显示。"
-draft = "machine"
-
 [msg.04116da23bc7148a]
 src = "No dragging, cut and paste, renaming or deleting in the Sessions sidebar. For shared consoles."
 tgt = "禁止在“会话”侧边栏中拖动、剪切粘贴、重命名或删除。适用于共享控制台。"
@@ -1848,11 +1843,6 @@ src = "Stop"
 tgt = "停止"
 draft = "machine"
 
-[msg.1a3c0e276a6aff1f]
-src = "MyXterm has not read this file before since it started."
-tgt = "MyXterm 启动以来尚未读取过此文件。"
-draft = "machine"
-
 [msg.1a445beb66fd73c7]
 src = "Following the terminal folder, but this server doesn't show where the terminal is (Linux /proc or OSC 7 needed: see docs/user/OSC7.md). Click to stop"
 tgt = "正在跟随终端所在文件夹，但此服务器未显示终端位置（需要 Linux /proc 或 OSC 7：见 docs/user/OSC7.md）。点击停止"
@@ -2809,6 +2799,12 @@ src = "Source"
 tgt = "来源"
 draft = "machine"
 
+[msg.24f7c7fbd951900a]
+ctx = "agent card"
+src = "Real path then"
+tgt = "当时的真实路径"
+draft = "machine"
+
 [msg.2501b11548704a85]
 ctx = "web"
 src = "Retry"
@@ -3528,11 +3524,6 @@ draft = "machine"
 ctx = "modified column"
 src = "{month} {year}"
 tgt = "{year}年{month}"
-draft = "machine"
-
-[msg.3042b3946f34611c]
-src = "MyXterm checked this one file. It can change before or while it runs, and files it uses are not checked."
-tgt = "MyXterm 只检查了这一个文件。它可能在运行之前或运行期间改变，它所使用的文件不会被检查。"
 draft = "machine"
 
 [msg.304493971109dc8b]
@@ -5182,6 +5173,11 @@ draft = "machine"
 [msg.4744e395f6e967fb]
 src = """Couldn't start the SSH tunnel for "{name}": {err}."""
 tgt = "无法启动“{name}”的 SSH 隧道：{err}。"
+draft = "machine"
+
+[msg.474dab10bfdeb609]
+src = "MyXterm refused a run at {time}: the file had changed."
+tgt = "MyXterm 在 {time} 拒绝了一次运行：文件已更改。"
 draft = "machine"
 
 [msg.474eeb2aefad0e05]
@@ -6837,6 +6833,11 @@ src = '"{credential}" asks for confirmation before each use. Send it to {user}@{
 tgt = "“{credential}”每次使用前都要求确认。发送给 {user}@{host}:{port}？"
 draft = "machine"
 
+[msg.5f405cda9002b204]
+src = "Another file than when you checked it at {time}."
+tgt = "与您在 {time} 检查的不是同一个文件。"
+draft = "machine"
+
 [msg.5f467f867af696c9]
 src = "no files"
 tgt = "没有文件"
@@ -7042,6 +7043,11 @@ draft = "machine"
 src_one = "{n} selected session no longer exists and is skipped."
 src_other = "{n} selected sessions no longer exist and are skipped."
 tgt_other = "{n} 个所选会话已不存在，已跳过。"
+draft = "machine"
+
+[msg.61f734bb8189ed21]
+src = "Same content as when you checked it at {time}."
+tgt = "内容与您在 {time} 检查时相同。"
 draft = "machine"
 
 [msg.61fac6fbfe722a73]
@@ -8044,6 +8050,11 @@ src = "Continue without NLA"
 tgt = "不使用 NLA 继续"
 draft = "machine"
 
+[msg.6ffb556a22e92a4d]
+src = "Changed since you checked it at {time}: it had {bytes} bytes then."
+tgt = "自您在 {time} 检查后已更改：当时为 {bytes} 字节。"
+draft = "machine"
+
 [msg.701e7819b754eb4e]
 src = "The joined panes don't receive multi-input until you include them."
 tgt = "加入的窗格在您将其纳入之前不会接收多路输入。"
@@ -8650,6 +8661,12 @@ src_other = "{n} of these are open in tabs that aren't connected: they get a sec
 tgt_other = "其中 {n} 个在未连接的标签页中打开：将在此建立第二个连接。"
 draft = "machine"
 
+[msg.77e6b9eb259fd5a3]
+src_one = "{n} byte of it is not text. MyXterm shows it as a code."
+src_other = "{n} bytes of it are not text. MyXterm shows them as codes."
+tgt_other = "其中 {n} 个字节不是文本。MyXterm 以代码显示它们。"
+draft = "machine"
+
 [msg.77fefcedfebfa7a7]
 src = "Save new password"
 tgt = "保存新密码"
@@ -8796,6 +8813,11 @@ src = "Link address copied"
 tgt = "已复制链接地址"
 draft = "machine"
 
+[msg.7991fa33fef110a8]
+src = "The file can still change before or while it runs. Files it uses are not checked."
+tgt = "文件在运行前或运行中仍可能更改。它使用的文件不会被检查。"
+draft = "machine"
+
 [msg.79ae484b3ef0c076]
 src = "Run this once in a terminal (it adds MyXterm for all your projects):"
 tgt = "在终端中运行一次（为你的所有项目添加 MyXterm）："
@@ -8923,6 +8945,11 @@ draft = "machine"
 [msg.7c389de957b60221]
 src = "Connect"
 tgt = "连接"
+draft = "machine"
+
+[msg.7c39b6ce8cb4cfee]
+src = "You have not checked this file before since MyXterm started."
+tgt = "自 MyXterm 启动以来，您尚未检查过此文件。"
 draft = "machine"
 
 [msg.7c50e72e11a0db6e]
@@ -9950,11 +9977,6 @@ draft = "machine"
 [msg.8b544e6f8df596b8]
 src = "The system font of this computer."
 tgt = "此计算机的系统字体。"
-draft = "machine"
-
-[msg.8b5989349250b494]
-src = "Same content as at {time}."
-tgt = "内容与 {time} 时相同。"
 draft = "machine"
 
 [msg.8b5e53da943794ce]
@@ -12064,11 +12086,6 @@ draft = "machine"
 src_one = "Contains {n} character outside ASCII"
 src_other = "Contains {n} characters outside ASCII"
 tgt_other = "包含 {n} 个 ASCII 以外的字符"
-draft = "machine"
-
-[msg.a83e231f047b34a5]
-src = "Another file than at {time}: the path led to {path} then."
-tgt = "与 {time} 时不是同一个文件：当时该路径指向 {path}。"
 draft = "machine"
 
 [msg.a875355fd1b89c39]
@@ -14814,6 +14831,12 @@ src_other = "Close with {n} edited files not uploaded?"
 tgt_other = "关闭时仍有 {n} 个已编辑的文件未上传，确定关闭？"
 draft = "machine"
 
+[msg.ce74083a7231d2fa]
+src_one = "[{n} character not shown]"
+src_other = "[{n} characters not shown]"
+tgt_other = "[{n} 个字符未显示]"
+draft = "machine"
+
 [msg.ce800a1de59e84a1]
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the computer slept. Press R."
@@ -16354,11 +16377,6 @@ draft = "machine"
 [msg.e2c52d068663e768]
 src = "option `{w}` isn't supported in quick connect (use a saved session)"
 tgt = "快速连接不支持选项 `{w}`（请使用已保存的会话）"
-draft = "machine"
-
-[msg.e30111db0462e0c9]
-src = "Changed since {time}: it had {bytes} bytes then."
-tgt = "自 {time} 以来已改变：当时为 {bytes} 字节。"
 draft = "machine"
 
 [msg.e309f5966a44c2da]

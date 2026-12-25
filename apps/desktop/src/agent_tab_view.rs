@@ -356,6 +356,10 @@ impl AgentTabView {
     }
 
     fn decide(&mut self, decision: UserDecision, pause: bool, cx: &mut Context<Self>) {
+        // A key or click handled before the frame that draws the viewer (code review R2 S2).
+        if self.viewer.is_some() {
+            return;
+        }
         let Some(s) = self.shown.as_mut() else {
             return;
         };
@@ -1222,6 +1226,7 @@ fn segment(seg: &Seg) -> Vec<gpui::AnyElement> {
         ],
         Seg::Control(code) => vec![marker(card_text::code(*code))],
         Seg::Invisible(ch) => vec![marker(card_text::code(u32::from(*ch)))],
+        Seg::Byte(b) => vec![marker(format!("0x{b:02X}"))], // l10n: not-ui a byte's value
         Seg::NonAscii(ch) => vec![marker(format!("{ch} {}", card_text::code(u32::from(*ch))))],
     }
 }

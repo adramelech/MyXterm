@@ -134,6 +134,8 @@ pub enum CardFile {
         /// As written in the command, joined with its `cd`.
         path: String,
         state: FileCheck,
+        /// When MyXterm last refused a run of this file because it had changed, until one goes ahead again.
+        refused: Option<jiff::Timestamp>,
     },
 }
 
@@ -154,7 +156,8 @@ pub struct CheckedFile {
     pub compared: Compared,
 }
 
-/// Against the last time MyXterm read this path for this grant and profile since it started.
+/// Against the last time the human checked this file for this grant and profile since MyXterm started. What a run read
+/// is never the baseline: the human didn't see it (code review R2 M1).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Compared {
     First,
@@ -359,7 +362,10 @@ struct Request {
     read: Option<FileBinding>,
 }
 
-/// When MyXterm last read a file, and what it was.
+/// (grant, profile, the file's path as the command writes it).
+type FileKey = (String, String, String);
+
+/// When the human last checked a file, and what it was.
 struct SeenFile {
     binding: FileBinding,
     at: jiff::Timestamp,
@@ -388,8 +394,10 @@ struct State {
     approved_before: HashMap<[u8; 32], u32>,
     /// Per client: when its agent withdrew a card the human was looking at.
     withdrawn_seen: HashMap<String, VecDeque<Instant>>,
-    /// (grant, profile, path as written) → the last reading, for the card's comparison line.
-    files_seen: HashMap<(String, String, String), SeenFile>,
+    /// The human's last check of each path as written, for the card's comparison line.
+    files_seen: HashMap<FileKey, SeenFile>,
+    /// When a run was refused because its file had changed; gone once a run of it goes ahead.
+    files_refused: HashMap<FileKey, jiff::Timestamp>,
     /// (grant, profile) where reading a file can't work: runs don't try again.
     no_sftp: HashSet<(String, String)>,
     /// Per client: the human's "Check the file" clicks.
@@ -589,35 +597,60 @@ fn end_profile_windows(st: &mut State, profile_id: &str) {
     }
 }
 
-/// Remembers a reading and says how it compares with the one before.
-fn remember_file(
+/// Inserts into a map that keeps the newest [`limits::SCRIPTS_REMEMBERED`] entries.
+fn remember<V>(
+    map: &mut HashMap<FileKey, V>,
+    key: FileKey,
+    value: V,
+    at: impl Fn(&V) -> jiff::Timestamp,
+) {
+    if !map.contains_key(&key)
+        && map.len() >= limits::SCRIPTS_REMEMBERED
+        && let Some(oldest) = map
+            .iter()
+            .min_by_key(|(_, v)| at(v))
+            .map(|(k, _)| k.clone())
+    {
+        map.remove(&oldest);
+    }
+    map.insert(key, value);
+}
+
+/// Remembers what the human's check read and says how it compares with their check before. The same path that leads to
+/// another file now is a change; else the file's real path counts, however the command writes it.
+fn compare_check(
     st: &mut State,
-    key: (String, String, String),
+    key: FileKey,
     binding: &FileBinding,
     at: jiff::Timestamp,
 ) -> Compared {
-    if !st.files_seen.contains_key(&key)
-        && st.files_seen.len() >= limits::SCRIPTS_REMEMBERED
-        && let Some(oldest) = st
-            .files_seen
+    let elsewhere = st
+        .files_seen
+        .get(&key)
+        .filter(|s| s.binding.real_path != binding.real_path);
+    let before = elsewhere.or_else(|| {
+        st.files_seen
             .iter()
-            .min_by_key(|(_, s)| s.at)
-            .map(|(k, _)| k.clone())
-    {
-        st.files_seen.remove(&oldest);
-    }
-    let new = SeenFile {
-        binding: binding.clone(),
-        at,
-    };
-    match st.files_seen.insert(key, new) {
+            .filter(|(k, s)| {
+                (&k.0, &k.1) == (&key.0, &key.1) && s.binding.real_path == binding.real_path
+            })
+            .map(|(_, s)| s)
+            .max_by_key(|s| s.at)
+    });
+    let compared = match before {
         None => Compared::First,
         Some(old) if old.binding.same_as(binding) => Compared::Same { at: old.at },
         Some(old) => Compared::Changed {
             at: old.at,
-            old: old.binding,
+            old: old.binding.clone(),
         },
-    }
+    };
+    let new = SeenFile {
+        binding: binding.clone(),
+        at,
+    };
+    remember(&mut st.files_seen, key, new, |s| s.at);
+    compared
 }
 
 /// A reading as audit fields. The path is the host's text: sanitised.
@@ -1157,6 +1190,31 @@ impl Service {
         Inner::check_file(&self.inner, request_id, render)
     }
 
+    /// The human opened the content of the file that was checked: recorded, so the log tells an approval after looking
+    /// from one after a hash appeared (code review R2 S10).
+    pub fn file_shown(&self, request_id: &str) {
+        let f = {
+            let st = lock(&self.inner.state);
+            let Some(r) = st.requests.get(request_id) else {
+                return;
+            };
+            let Some(b) = r.expect.as_ref() else { return };
+            fields(&[
+                ("request_id", r.id.clone().into()),
+                ("client", r.client.clone().into()),
+                ("grant", r.grant.clone().into()),
+                ("profile", r.profile.profile_id.clone().into()),
+                ("sha256", hex::encode(b.sha256).into()),
+            ])
+        };
+        let inner = self.inner.clone();
+        self.inner.rt.spawn(async move {
+            if !inner.record("file_shown", f).await {
+                inner.stop();
+            }
+        });
+    }
+
     /// `cancel_command` on behalf of the bridge connection: the agent cancelled the MCP call that created
     /// `request_id` before it learned the id (review M5).
     pub fn cancel_request(&self, client: &str, request_id: &str) {
@@ -1621,6 +1679,7 @@ impl Inner {
                 (_, Some(path)) => CardFile::File {
                     path,
                     state: FileCheck::NotChecked,
+                    refused: None,
                 },
                 (ScriptUse::Unclear, _) => CardFile::Unclear,
                 _ => CardFile::NotDetected,
@@ -1863,7 +1922,14 @@ impl Inner {
             } else {
                 None
             };
-            let delay = st.velocity.arming_delay(now);
+            let mut delay = st.velocity.arming_delay(now);
+            let refused = st.requests.get(&id).and_then(|r| {
+                let key = (grant.clone(), profile_id.to_string(), r.script.target()?);
+                st.files_refused.get(&key).copied()
+            });
+            if refused.is_some() {
+                delay = delay.max(limits::ARMING_BRAKED);
+            }
             let recent = u32::try_from(st.velocity.recent(now)).unwrap_or(u32::MAX);
             let times = st
                 .approved_before
@@ -1895,7 +1961,7 @@ impl Inner {
                     r.expires_at = Some(Instant::now() + limits::APPROVAL_WAIT);
                     r.arming = Arming::new(delay);
                     r.progress = Some(progress.clone());
-                    let card = Box::new(Inner::card(
+                    let mut card = Box::new(Inner::card(
                         r,
                         (reason, expected),
                         times,
@@ -1903,6 +1969,9 @@ impl Inner {
                         expires,
                         delay,
                     ));
+                    if let CardFile::File { refused: at, .. } = &mut card.file {
+                        *at = refused;
+                    }
                     r.card = Some(card.clone());
                     Next::Card(card)
                 }
@@ -2335,7 +2404,7 @@ impl Inner {
         &self,
         request_id: &str,
         read: Result<ScriptFile, ReadError>,
-        key: Option<(String, String, String)>,
+        key: Option<FileKey>,
     ) {
         let card = {
             let mut st = lock(&self.state);
@@ -2350,13 +2419,25 @@ impl Inner {
             let at = jiff::Timestamp::now();
             let state = match (read, key) {
                 (Ok(file), Some(key)) => {
-                    let compared = remember_file(st, key, &file.binding, at);
+                    st.no_sftp.remove(&(key.0.clone(), key.1.clone()));
+                    let compared = compare_check(st, key, &file.binding, at);
                     FileCheck::Checked(Box::new(CheckedFile { file, at, compared }))
                 }
                 (Ok(_), None) => FileCheck::Failed(ReadError::Other),
-                (Err(e), _) => FileCheck::Failed(e),
+                (Err(e), key) => {
+                    if let Some(key) = key.filter(|_| e.no_use_trying_again()) {
+                        st.no_sftp.insert((key.0, key.1));
+                    }
+                    FileCheck::Failed(e)
+                }
             };
-            let delay = st.velocity.arming_delay(Instant::now().into_std());
+            let mut delay = st.velocity.arming_delay(Instant::now().into_std());
+            // A line to look at gets the time to be looked at (code review R2 S11).
+            if let FileCheck::Checked(c) = &state
+                && matches!(c.compared, Compared::Changed { .. })
+            {
+                delay = delay.max(limits::ARMING_BRAKED);
+            }
             let r = st.requests.get_mut(request_id).expect("checked above");
             r.phase = Phase::Pending;
             r.expect = match &state {
@@ -2420,10 +2501,16 @@ impl Inner {
             if let Some(w) = window.filter(|_| changed) {
                 st.windows.end_window(w);
             }
+            let key = (grant.clone(), profile.clone(), target.to_string());
+            if changed {
+                let now = jiff::Timestamp::now();
+                remember(&mut st.files_refused, key, now, |t| *t);
+            } else {
+                st.files_refused.remove(&key);
+            }
             match &read {
                 Ok(file) => {
-                    let key = (grant, profile.clone(), target.to_string());
-                    remember_file(st, key, &file.binding, jiff::Timestamp::now());
+                    st.no_sftp.remove(&(grant, profile.clone()));
                     if let Some(r) = st.requests.get_mut(request_id) {
                         r.read = Some(file.binding.clone());
                     }

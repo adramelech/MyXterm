@@ -220,16 +220,219 @@ async fn a_file_that_changed_after_the_check_is_not_run() {
         e,
         Event::FileChanged { request_id, window: false, .. } if *request_id == id
     )));
-    // No window; the next request gets a card, which compares with what was read last.
+    // No window. The next card says it before any click, and a check compares with what the human saw, never with what
+    // the refused run read (code review R2 M1).
     let again = ask(r, &f.cmd()).await;
-    let c = checked(r, &again).await;
-    assert!(matches!(c.compared, Compared::Same { .. }), "{c:?}");
-    std::fs::write(&f.script, "echo three\n").unwrap();
-    let c = checked(r, &again).await;
+    let card = latest(r, &again);
+    assert!(refused(&card));
+    assert_eq!(card.armed_after, Duration::from_secs(2));
+    let c = checked_slowly(r, &again).await;
     assert!(
-        matches!(&c.compared, Compared::Changed { old, .. } if old.size == 10),
+        matches!(&c.compared, Compared::Changed { old, .. } if old.size == 9),
         "{c:?}"
     );
+    assert_eq!(latest(r, &again).armed_after, Duration::from_secs(2));
+    // Now the human has seen it.
+    let c = checked_slowly(r, &again).await;
+    assert!(matches!(c.compared, Compared::Same { .. }), "{c:?}");
+    approve_latest(r, &again, None).await.unwrap();
+    assert_eq!(call(r, status(&again, 10)).await.status, Status::Completed);
+    assert!(!refused(&latest(r, &ask(r, &f.cmd()).await)));
+}
+
+fn refused(c: &ApprovalCard) -> bool {
+    matches!(&c.file, CardFile::File { refused, .. } if refused.is_some())
+}
+
+/// Like [`checked`], on a card with the long arming delay.
+async fn checked_slowly(r: &Rig, id: &str) -> CheckedFile {
+    let render = latest(r, id).render;
+    r.service.card_presented(id, render);
+    tokio::time::sleep(Duration::from_millis(2050)).await;
+    r.service.check_file(id, render).unwrap();
+    for _ in 0..500 {
+        let c = latest(r, id);
+        if c.render > render + 1 {
+            match state(&c) {
+                FileCheck::Checked(c) => return *c,
+                other => panic!("{other:?}"),
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    panic!("the check never ended");
+}
+
+/// Code review R2 M1: an approval without a check moves no baseline, and neither does a run inside a window; another
+/// spelling of the path is the same file.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_check_compares_with_what_the_human_saw() {
+    let Some(f) = Files::new() else { return };
+    let r = &f.r;
+    let cmd = f.cmd();
+    let id = ask(r, &cmd).await;
+    assert_eq!(checked(r, &id).await.compared, Compared::First);
+    approve_latest(r, &id, None).await.unwrap();
+    assert_eq!(call(r, status(&id, 10)).await.status, Status::Completed);
+    // Changed, and approved unseen, with a window.
+    std::fs::write(&f.script, "echo two!\n").unwrap();
+    let id = ask(r, &cmd).await;
+    approve_latest(r, &id, Some(LEN)).await.unwrap();
+    assert_eq!(call(r, status(&id, 10)).await.status, Status::Completed);
+    assert_eq!(call(r, run(&cmd, 10)).await.status, Status::Completed);
+    // The run that ends the window reads a third content.
+    std::fs::write(&f.script, "echo three\n").unwrap();
+    let t = call(r, run(&cmd, 10)).await;
+    assert_eq!(t.error, Some(ErrorCode::FileChanged), "{t:?}");
+    let base = f.script.parent().unwrap().display().to_string();
+    for other in [
+        format!("cd {base} && ./deploy.sh"),
+        format!("bash {base}/./deploy.sh"),
+    ] {
+        let id = ask(r, &other).await;
+        let c = checked(r, &id).await;
+        let expect_changed = other.starts_with("cd");
+        match &c.compared {
+            Compared::Changed { old, .. } if expect_changed => assert_eq!(old.size, 9),
+            Compared::Same { .. } if !expect_changed => {}
+            other => panic!("{other:?}"),
+        }
+        r.service.cancel_request(CLIENT, &id);
+        r.service.resume_client(CLIENT);
+    }
+}
+
+/// Code review R2, test 5: a check that failed after one that worked leaves nothing to compare with.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_failed_check_after_a_good_one_leaves_nothing_checked() {
+    let Some(f) = Files::new() else { return };
+    let r = &f.r;
+    let id = ask(r, &f.cmd()).await;
+    checked(r, &id).await;
+    std::fs::remove_file(&f.script).unwrap();
+    assert_eq!(
+        check_again(r, &id).await,
+        FileCheck::Failed(ReadError::NotFound)
+    );
+    assert_eq!(
+        approve_latest(r, &id, Some(LEN)).await,
+        Err(DecideError::RepeatNotAllowed)
+    );
+    approve_latest(r, &id, None).await.unwrap();
+    assert_eq!(call(r, status(&id, 10)).await.status, Status::Completed);
+    let rec = records(r, "file_checked");
+    let last = rec.last().unwrap();
+    assert_eq!(
+        (&last["for"], &last["result"]),
+        (&"run".into(), &"not_found".into())
+    );
+    assert!(records(r, "file_changed").is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn opening_the_content_is_recorded() {
+    let Some(f) = Files::new() else { return };
+    let r = &f.r;
+    let id = ask(r, &f.cmd()).await;
+    r.service.file_shown(&id);
+    checked(r, &id).await;
+    r.service.file_shown(&id);
+    for _ in 0..100 {
+        if !records(r, "file_shown").is_empty() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    let shown = records(r, "file_shown");
+    assert_eq!(shown.len(), 1, "nothing to show before the check");
+    assert_eq!(shown[0]["sha256"], sha(b"echo one\n"));
+}
+
+/// A host whose SFTP takes the request and then says nothing for `secs` seconds.
+#[cfg(unix)]
+fn stuck_sftp(secs: u32) -> (tempfile::TempDir, Rig) {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let prog = dir.path().join("sftp");
+    std::fs::write(&prog, format!("#!/bin/sh\nexec sleep {secs}\n")).unwrap();
+    std::fs::set_permissions(&prog, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let r = rig_on(
+        TestServer::start(3, opts(Some(prog))),
+        EnvClass::Lab,
+        None,
+        true,
+    );
+    (dir, r)
+}
+
+#[cfg(unix)]
+async fn until(what: &str, mut ok: impl FnMut() -> bool) {
+    for _ in 0..500 {
+        if ok() {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    panic!("never: {what}");
+}
+
+/// Code review R2, test 4: a cancel in the middle of the reading, for a check and for a run.
+#[cfg(unix)]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_cancel_while_the_file_is_read_ends_it() {
+    let (_dir, r) = stuck_sftp(60);
+    let reading = |n| r.server.count("subsystem:sftp") == n;
+    let id = ask(&r, "/opt/x.sh").await;
+    let render = armed(&r, &id).await;
+    r.service.check_file(&id, render).unwrap();
+    until("the check reads", || reading(1)).await;
+    r.service.cancel_request(CLIENT, &id);
+    let t = call(&r, status(&id, 5)).await;
+    assert_eq!((t.status, t.ran), (Status::Withdrawn, Some(Ran::No)));
+    r.service.resume_client(CLIENT);
+
+    let id = ask(&r, "/opt/x.sh").await;
+    approve_latest(&r, &id, Some(LEN)).await.unwrap();
+    until("the run reads", || reading(2)).await;
+    r.service.cancel_request(CLIENT, &id);
+    let t = call(&r, status(&id, 5)).await;
+    assert_eq!(t.ran, Some(Ran::No), "{t:?}");
+    assert_eq!(r.server.count("exec:"), 0);
+    r.service.resume_client(CLIENT);
+    let before = cards(&r).len();
+    ask(&r, "/opt/x.sh").await;
+    assert_eq!(cards(&r).len(), before + 1, "no window");
+}
+
+/// Code review R2, test 3: the profile changed while the file was read, and a result that can't be recorded.
+#[cfg(unix)]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_changed_profile_or_a_failed_record_ends_a_check() {
+    let (_dir, r) = stuck_sftp(60);
+    let id = ask(&r, "/opt/x.sh").await;
+    let render = armed(&r, &id).await;
+    r.service.check_file(&id, render).unwrap();
+    until("the check reads", || r.server.count("subsystem:sftp") == 1).await;
+    r.live.0.lock().unwrap().pin.target.port += 1;
+    r.service.recheck_pins();
+    let t = call(&r, status(&id, 5)).await;
+    assert_eq!(
+        (t.status, t.ran),
+        (Status::Withdrawn, Some(Ran::No)),
+        "{t:?}"
+    );
+
+    let (_dir, r) = stuck_sftp(1);
+    let id = ask(&r, "/opt/x.sh").await;
+    let render = armed(&r, &id).await;
+    r.service.check_file(&id, render).unwrap();
+    until("the check reads", || r.server.count("subsystem:sftp") == 1).await;
+    r.hooks
+        .fail
+        .store(true, std::sync::atomic::Ordering::SeqCst);
+    until("the service stops", || r.service.is_stopped()).await;
+    assert!(ended(&r, &id));
+    assert_eq!(state(&latest(&r, &id)), FileCheck::Checking);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

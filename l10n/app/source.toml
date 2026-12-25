@@ -328,11 +328,6 @@ ctx = "run on section"
 src = "Preview"
 files = ["apps/desktop/src/run_on_view.rs"]
 
-[msg.040f7ff5b7ccad36]
-kind = "plain"
-src = "It is not a text file, so it is not shown."
-files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
-
 [msg.04116da23bc7148a]
 kind = "plain"
 src = "No dragging, cut and paste, renaming or deleting in the Sessions sidebar. For shared consoles."
@@ -1839,11 +1834,6 @@ ctx = "network tools"
 src = "Stop"
 files = ["apps/desktop/src/nettools_view.rs"]
 
-[msg.1a3c0e276a6aff1f]
-kind = "safety"
-src = "MyXterm has not read this file before since it started."
-files = ["apps/desktop/src/agents_file.rs"]
-
 [msg.1a445beb66fd73c7]
 kind = "plain"
 src = "Following the terminal folder, but this server doesn't show where the terminal is (Linux /proc or OSC 7 needed: see docs/user/OSC7.md). Click to stop"
@@ -2801,6 +2791,12 @@ ctx = "update source"
 src = "Source"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.24f7c7fbd951900a]
+kind = "plain"
+ctx = "agent card"
+src = "Real path then"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.2501b11548704a85]
 kind = "button"
 ctx = "web"
@@ -3521,11 +3517,6 @@ kind = "plain"
 ctx = "modified column"
 src = "{month} {year}"
 files = ["apps/desktop/src/file_list.rs"]
-
-[msg.3042b3946f34611c]
-kind = "safety"
-src = "MyXterm checked this one file. It can change before or while it runs, and files it uses are not checked."
-files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
 [msg.304493971109dc8b]
 kind = "plain"
@@ -5176,6 +5167,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = """Couldn't start the SSH tunnel for "{name}": {err}."""
 files = ["apps/desktop/src/remote_desktop.rs"]
+
+[msg.474dab10bfdeb609]
+kind = "safety"
+src = "MyXterm refused a run at {time}: the file had changed."
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
 [msg.474eeb2aefad0e05]
 kind = "safety"
@@ -6831,6 +6827,11 @@ kind = "safety"
 src = '"{credential}" asks for confirmation before each use. Send it to {user}@{host}:{port}?'
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.5f405cda9002b204]
+kind = "safety"
+src = "Another file than when you checked it at {time}."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.5f467f867af696c9]
 kind = "plain"
 src = "no files"
@@ -7037,6 +7038,11 @@ kind = "plain"
 src_one = "{n} selected session no longer exists and is skipped."
 src_other = "{n} selected sessions no longer exist and are skipped."
 files = ["apps/desktop/src/open_split.rs"]
+
+[msg.61f734bb8189ed21]
+kind = "safety"
+src = "Same content as when you checked it at {time}."
+files = ["apps/desktop/src/agents_file.rs"]
 
 [msg.61fac6fbfe722a73]
 kind = "plain"
@@ -8039,6 +8045,11 @@ kind = "safety"
 src = "Continue without NLA"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.6ffb556a22e92a4d]
+kind = "safety"
+src = "Changed since you checked it at {time}: it had {bytes} bytes then."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.701e7819b754eb4e]
 kind = "plain"
 src = "The joined panes don't receive multi-input until you include them."
@@ -8646,6 +8657,12 @@ src_one = "{n} of these is open in a tab that isn't connected: it gets a second 
 src_other = "{n} of these are open in tabs that aren't connected: they get a second connection here."
 files = ["apps/desktop/src/open_split.rs"]
 
+[msg.77e6b9eb259fd5a3]
+kind = "plain"
+src_one = "{n} byte of it is not text. MyXterm shows it as a code."
+src_other = "{n} bytes of it are not text. MyXterm shows them as codes."
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.77fefcedfebfa7a7]
 kind = "plain"
 src = "Save new password"
@@ -8792,6 +8809,11 @@ kind = "plain"
 src = "Link address copied"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.7991fa33fef110a8]
+kind = "safety"
+src = "The file can still change before or while it runs. Files it uses are not checked."
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.79ae484b3ef0c076]
 kind = "plain"
 src = "Run this once in a terminal (it adds MyXterm for all your projects):"
@@ -8920,6 +8942,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "Connect"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.7c39b6ce8cb4cfee]
+kind = "safety"
+src = "You have not checked this file before since MyXterm started."
+files = ["apps/desktop/src/agents_file.rs"]
 
 [msg.7c50e72e11a0db6e]
 kind = "plain"
@@ -9949,11 +9976,6 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "The system font of this computer."
 files = ["apps/desktop/src/settings_page.rs"]
-
-[msg.8b5989349250b494]
-kind = "safety"
-src = "Same content as at {time}."
-files = ["apps/desktop/src/agents_file.rs"]
 
 [msg.8b5e53da943794ce]
 kind = "plain"
@@ -12063,11 +12085,6 @@ kind = "plain"
 src_one = "Contains {n} character outside ASCII"
 src_other = "Contains {n} characters outside ASCII"
 files = ["apps/desktop/src/agent_tab_view.rs"]
-
-[msg.a83e231f047b34a5]
-kind = "safety"
-src = "Another file than at {time}: the path led to {path} then."
-files = ["apps/desktop/src/agents_file.rs"]
 
 [msg.a875355fd1b89c39]
 kind = "plain"
@@ -14813,6 +14830,12 @@ src_one = "Close with {n} edited file not uploaded?"
 src_other = "Close with {n} edited files not uploaded?"
 files = ["apps/desktop/src/edit_guard.rs"]
 
+[msg.ce74083a7231d2fa]
+kind = "plain"
+src_one = "[{n} character not shown]"
+src_other = "[{n} characters not shown]"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.ce800a1de59e84a1]
 kind = "plain"
 ctx = "reconnect bar"
@@ -16354,11 +16377,6 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "option `{w}` isn't supported in quick connect (use a saved session)"
 files = ["apps/desktop/src/connect.rs"]
-
-[msg.e30111db0462e0c9]
-kind = "safety"
-src = "Changed since {time}: it had {bytes} bytes then."
-files = ["apps/desktop/src/agents_file.rs"]
 
 [msg.e309f5966a44c2da]
 kind = "plain"

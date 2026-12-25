@@ -92,6 +92,13 @@ fn is_wrapper(word: &str) -> bool {
     WRAPPERS.contains(&base(word))
 }
 
+/// A program of the system written with its folder: the same as its bare name, which names no file either (code review R2
+/// S9). `/usr/local/bin` is not in the list: that is where an administrator's own scripts are.
+fn is_system_program(word: &str) -> bool {
+    word.rsplit_once('/')
+        .is_some_and(|(dir, _)| ["/bin", "/sbin", "/usr/bin", "/usr/sbin"].contains(&dir))
+}
+
 fn plain(c: char) -> bool {
     c.is_ascii_alphanumeric() || "_./-+:,@%".contains(c)
 }
@@ -117,7 +124,7 @@ fn starts_with_a_path(command: &str) -> bool {
     command
         .split(['|', '&', ';', '(', '\n', '{', '`'])
         .filter_map(|part| part.split_whitespace().next())
-        .any(|w| w.contains('/'))
+        .any(|w| w.contains('/') && !is_system_program(w))
 }
 
 /// What `command` says about running a file (see the module notes).
@@ -148,11 +155,22 @@ pub fn classify(command: &str) -> ScriptUse {
         return ScriptUse::NotDetected;
     };
     let first = words.next();
+    // A program named by its path and nothing else is that file, whatever it is called (`./watch`).
+    let named = || {
+        if !program.contains('/') || program.ends_with('/') || is_system_program(program) {
+            ScriptUse::NotDetected
+        } else {
+            ScriptUse::File {
+                cd: cd.clone(),
+                path: program.to_owned(),
+            }
+        }
+    };
     // The base name decides before the path does: `/bin/bash x.sh` runs x.sh, not bash (review R1 M3).
     if is_wrapper(program) {
         return match first {
             Some(_) => ScriptUse::Unclear,
-            None => ScriptUse::NotDetected,
+            None => named(),
         };
     }
     if is_interpreter(program) {
@@ -163,20 +181,10 @@ pub fn classify(command: &str) -> ScriptUse {
             },
             Some("--version" | "-V") if words.next().is_none() => ScriptUse::NotDetected,
             Some(_) => ScriptUse::Unclear,
-            None => ScriptUse::NotDetected,
+            None => named(),
         };
     }
-    if program.contains('/') {
-        return if program.ends_with('/') {
-            ScriptUse::NotDetected
-        } else {
-            ScriptUse::File {
-                cd,
-                path: program.to_owned(),
-            }
-        };
-    }
-    ScriptUse::NotDetected
+    named()
 }
 
 #[cfg(test)]
@@ -227,6 +235,33 @@ mod tests {
             Some("/opt/x")
         );
         assert_eq!(classify("./x").target().as_deref(), Some("./x"));
+    }
+
+    /// Code review R2 S9, N1.
+    #[test]
+    fn a_program_of_the_system_is_no_script_and_a_named_file_is_one() {
+        for cmd in [
+            "/usr/bin/systemctl status nginx",
+            "/usr/bin/systemctl status nginx | head",
+            "/usr/bin/make deploy",
+            "/bin/ls -la",
+            "/usr/sbin/ip a",
+            "/bin/bash",
+            "/usr/bin/sudo",
+        ] {
+            assert_eq!(classify(cmd), ScriptUse::NotDetected, "{cmd}");
+        }
+        for path in [
+            "./bash",
+            "./watch",
+            "scripts/exec",
+            "/opt/bin/time",
+            "/usr/local/bin/deploy",
+            "/usr/bin/../local/x",
+        ] {
+            assert_eq!(classify(path), file(path), "{path}");
+        }
+        assert_eq!(classify("./watch ./x.sh"), ScriptUse::Unclear);
     }
 
     #[test]

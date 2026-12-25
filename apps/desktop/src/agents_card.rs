@@ -214,7 +214,8 @@ pub(crate) enum KeyAct {
     Approve,
     /// ⌘/Ctrl+Backspace: the keyboard path to Reject (3c recheck).
     Reject,
-    /// ⌘/Ctrl+Shift+Enter: check the command's file, or show it once it was checked. Never approves.
+    /// ⌘/Ctrl+I: check the command's file, or show it once it was checked. Shares no key with Approve, so no slip of a
+    /// finger turns looking into approving (code review R2 S1).
     File,
     Nothing,
 }
@@ -228,7 +229,7 @@ pub(crate) fn key_act(key: &str, platform: bool, control: bool, shift: bool, alt
     };
     match key {
         "enter" if chord && !shift && !alt => KeyAct::Approve,
-        "enter" if chord && shift && !alt => KeyAct::File,
+        "i" if chord && !shift && !alt => KeyAct::File,
         "backspace" if chord && !shift && !alt => KeyAct::Reject,
         _ => KeyAct::Nothing,
     }
@@ -437,9 +438,15 @@ mod tests {
         );
         assert_eq!(
             key_act("enter", cmd.0, cmd.1, true, false),
-            KeyAct::File,
+            KeyAct::Nothing,
             "shift never approves"
         );
+        assert_eq!(key_act("i", cmd.0, cmd.1, false, false), KeyAct::File);
+        for (key, shift, alt) in [("i", true, false), ("i", false, true)] {
+            assert_eq!(key_act(key, cmd.0, cmd.1, shift, alt), KeyAct::Nothing);
+        }
+        assert_eq!(key_act("i", false, false, false, false), KeyAct::Nothing);
+        assert_eq!(key_act("i", ctrl.0, ctrl.1, false, false), KeyAct::Nothing);
         assert_eq!(
             key_act("enter", cmd.0, cmd.1, false, true),
             KeyAct::Nothing,

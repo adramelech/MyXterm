@@ -2638,13 +2638,14 @@ mod ui_tests {
         CardFile::File {
             path: "/srv/app/./deploy.sh".into(),
             state,
+            refused: None,
         }
     }
 
     const FILE_CHORD: &str = if cfg!(target_os = "macos") {
-        "cmd-shift-enter"
+        "cmd-i"
     } else {
-        "ctrl-shift-enter"
+        "ctrl-i"
     };
 
     fn approvals(fake: &Fake) -> usize {
@@ -2727,6 +2728,10 @@ mod ui_tests {
             matches!(fake.calls.borrow().last(), Some(Call::Hidden(id)) if id == "r1"),
             "the viewer covers the card"
         );
+        assert_eq!(
+            count(&fake, |c| matches!(c, Call::Shown(id) if id == "r1")),
+            1
+        );
         press(cx, CHORD);
         assert_eq!(approvals(&fake), 0, "not behind the viewer");
         press(cx, "escape");
@@ -2742,6 +2747,19 @@ mod ui_tests {
         press(cx, "escape");
         arm(cx);
         assert_eq!(approvals(&fake), 0);
+        // Code review R2 S2: opening and approving before the viewer's first frame.
+        let view = ws.read_with(cx, |ws, _| match &ws.tabs[i] {
+            Tab::Agent(v) => v.clone(),
+            _ => panic!("an agent tab"),
+        });
+        view.update_in(cx, |v, window, cx| {
+            v.file_act_for_test(window, cx);
+            v.approve_for_test(cx);
+        });
+        assert_eq!(approvals(&fake), 0, "in the same frame");
+        cx.run_until_parked();
+        press(cx, "escape");
+        arm(cx);
         press(cx, CHORD);
         assert_eq!(
             decisions(&fake),
@@ -2820,10 +2838,51 @@ mod ui_tests {
                 with(checked(b"\x7fELF\0", Compared::First)),
                 true,
                 false,
+                true,
+                true,
+            ),
+            (
+                CardFile::File {
+                    path: "/srv/app/./deploy.sh".into(),
+                    state: FileCheck::NotChecked,
+                    refused: Some(at),
+                },
+                true,
+                true,
                 false,
                 true,
             ),
+            // The host's longest path, drawn in codes, twice (code review R2 S3, S4).
+            (
+                {
+                    let long = |c: &str| format!("/srv/{}/x.sh", c.repeat(1300));
+                    let FileCheck::Checked(mut k) = checked(
+                        b"exit 0\n",
+                        Compared::Changed {
+                            at,
+                            old: FileBinding {
+                                real_path: long(" \u{202e}\n"),
+                                sha256: [1; 32],
+                                size: 7,
+                            },
+                        },
+                    ) else {
+                        unreachable!()
+                    };
+                    k.file.binding.real_path = long("\n\u{202e} ");
+                    CardFile::File {
+                        path: "/srv/app/./deploy.sh".into(),
+                        state: FileCheck::Checked(k),
+                        refused: Some(at),
+                    }
+                },
+                true,
+                false,
+                true,
+                true,
+            ),
         ];
+        let last = states.len() - 1;
         for (n, (file, block, check, show_it, repeat)) in states.into_iter().enumerate() {
             let id = format!("s{n}");
             let mut c = file_card(&id, 1, file);
@@ -2839,6 +2898,15 @@ mod ui_tests {
             assert_eq!(drawn("agent-file-show", cx), show_it, "{n}: Show the file");
             assert_eq!(drawn("agent-repeat-open", cx), repeat, "{n}: repeating");
             assert!(!drawn("agent-blocked", cx), "{n}: it can be decided");
+            assert_eq!(drawn("agent-file-refused", cx), n == last - 1, "{n}");
+            if n == last {
+                assert!(drawn("agent-file-old-path", cx), "a row of its own");
+                click("agent-file-show", cx);
+                let viewer = cx.debug_bounds("agent-file-viewer").expect("the viewer");
+                let rows = cx.debug_bounds("agent-file-rows").expect("its rows");
+                assert!(rows.size.height > viewer.size.height * 0.5, "{rows:?}");
+                press(cx, "escape");
+            }
             click("agent-reject", cx);
             assert_eq!(
                 count(&fake, |c| matches!(c, Call::Decide(r, ..) if *r == id)),

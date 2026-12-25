@@ -473,14 +473,20 @@ identical bytes don't mean the same action if `./deploy.sh` changed in between.
   is run.
 - **Check the file** on the card signs in as the pinned identity, reads that one file over SFTP (a regular file, at most
   256 KiB, 10 s) and disconnects. The card returns on a new render with the real path, size, the host's modification
-  time, SHA-256 and a comparison with the last reading since MyXterm started; **Show the file** shows the content.
+  time, SHA-256 and a comparison with the human's own last check of that file since MyXterm started, whatever spelling
+  of the path the command used; **Show the file** shows the content, bytes that are not text as codes. What a run read is
+  never the baseline: the human didn't see it. After a run was refused because of a changed file, the next card for that
+  file says so before any click and takes the longer arming delay, like a card whose check found a change.
 - The file is read again on the run's own connection right before the command is sent. If its real path or hash is not
   what the human checked, nothing is sent and the agent gets `file_changed`.
 - A window on such a command is bound to the file read in the approved run and opens only once that command was sent. If
   the file could not be read, the command still runs once and no window opens. When a later run finds another file,
   nothing is sent and the window ends.
-- At most 10 checks per client in 5 minutes. A check doesn't count as an approval. The agent can't ask for one and isn't
-  told about it; `file_changed` is the only answer that differs.
+- At most 10 checks per client in 5 minutes. A check doesn't count as an approval. The agent can't ask for one and
+  MyXterm doesn't report one; it can notice one, because a second `run_command` during the reading answers `busy`.
+- A program in `/bin`, `/sbin`, `/usr/bin` or `/usr/sbin` written with its folder counts as its bare name: no file is
+  named, and repeating works as for `systemctl status nginx`.
+- The audit log records the click, each reading (path, size, SHA-256), a changed file, and that the content was opened.
 - What the hash doesn't promise is listed in `docs/user/AI_AGENTS.md`.
 
 ### 7.7 Allow and deny lists (v1.1, LAB only)

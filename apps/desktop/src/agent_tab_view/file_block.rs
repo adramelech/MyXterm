@@ -7,7 +7,7 @@ use gpui::{AnyElement, ListAlignment, ListState, list};
 use myxterm_agent_service::{CardFile, CheckedFile, FileCheck};
 
 /// The check chord's key caps.
-const FILE_KEYS: &[&str] = &[crate::platform::SECONDARY, "Shift", "Enter"]; // l10n: not-ui key caps
+const FILE_KEYS: &[&str] = &[crate::platform::SECONDARY, "I"]; // l10n: not-ui key caps
 
 /// The file as the host returned it, open over the card. Dropped with the card's render, and its bytes with the card.
 #[derive(Clone)]
@@ -17,7 +17,7 @@ pub(super) struct Viewer {
 }
 
 impl Viewer {
-    fn new(content: &str) -> Viewer {
+    fn new(content: &[u8]) -> Viewer {
         let rows = file::rows(content);
         Viewer {
             // The end marker is a row too.
@@ -27,14 +27,38 @@ impl Viewer {
     }
 }
 
-fn untrusted(path: &str) -> gpui::Div {
-    div()
+/// The host's path in the command block's style, cut in the middle when it is too long for `room`.
+fn untrusted(path: &str, room: usize) -> gpui::Div {
+    let (head, rest) = file::both_ends(path, room);
+    let drawn = |t: &str| {
+        file::path_segments(t)
+            .iter()
+            .flat_map(segment)
+            .collect::<Vec<_>>()
+    };
+    let d = div()
         .flex_1()
         .min_w_0()
         .flex()
         .flex_wrap()
         .font_family(theme::MONO_FONT)
-        .children(file::path_segments(path).iter().flat_map(segment))
+        .children(drawn(head));
+    match rest {
+        None => d,
+        Some((left_out, tail)) => d
+            .child(
+                div()
+                    .px_1()
+                    .font_family(theme::UI_FONT)
+                    .text_color(c(color::WARN))
+                    .child(trn!(
+                        n = left_out,
+                        one = "[{n} character not shown]",
+                        other = "[{n} characters not shown]"
+                    )),
+            )
+            .children(drawn(tail)),
+    }
 }
 
 /// The line under a log block about its file.
@@ -82,14 +106,30 @@ impl AgentTabView {
                     .map(|e| refusal_text(&e));
             }
             Some(FileAct::Show) => {
-                self.viewer = file::checked(card)
-                    .and_then(|c| file::text(&c.file.bytes))
-                    .map(Viewer::new);
+                self.viewer = file::checked(card).map(|c| Viewer::new(&c.file.bytes));
+                self.backend.file_shown(&s.request_id);
+                // The card counts as covered from now on, not from the next frame (code review R2 S2).
+                self.hidden = Some(Hidden::Covered);
+                if s.state.observe(false, Instant::now()) == Some(false) {
+                    s.presented_at = None;
+                    self.backend.card_hidden(&s.request_id);
+                    self.arm_timer = None;
+                }
                 self.focus.focus(window, cx);
             }
             None => {}
         }
         cx.notify();
+    }
+
+    #[cfg(test)]
+    pub(crate) fn file_act_for_test(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.file_act(window, cx);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn approve_for_test(&mut self, cx: &mut Context<Self>) {
+        self.decide(UserDecision::Approve { repeat: None }, false, cx);
     }
 
     pub(super) fn close_viewer(&mut self, cx: &mut Context<Self>) {
@@ -144,7 +184,7 @@ impl AgentTabView {
             .border_1()
             .border_color(c(color::BORDER))
             .text_size(px(size::UI_SECONDARY));
-        let (path, state) = match &card.file {
+        let (path, state, refused) = match &card.file {
             CardFile::NotDetected => return None,
             CardFile::Unclear => {
                 return Some(
@@ -156,7 +196,11 @@ impl AgentTabView {
                     .into_any_element(),
                 );
             }
-            CardFile::File { path, state } => (path, state),
+            CardFile::File {
+                path,
+                state,
+                refused,
+            } => (path, state, refused),
         };
         let line = || div().w_full();
         let quiet = || line().text_color(c(color::TEXT_SECONDARY));
@@ -176,8 +220,21 @@ impl AgentTabView {
         };
         let mut b = base.child(labelled(
             tr!(ctx = "agent card", "Runs the file"),
-            untrusted(path),
+            untrusted(path, file::PATH_ON_CARD),
         ));
+        // Once the human checked the file, the comparison says more.
+        if let Some(t) = refused.filter(|_| !matches!(state, FileCheck::Checked(_))) {
+            b = b.child(
+                line()
+                    .debug_selector(|| "agent-file-refused".into())
+                    .text_color(c(color::WARN))
+                    .child(tr!(
+                        safety,
+                        "MyXterm refused a run at {time}: the file had changed.",
+                        time = file::at(t)
+                    )),
+            );
+        }
         let again = |text: &'static str| (text, "agent-file-check");
         let mut button = None;
         match state {
@@ -202,14 +259,24 @@ impl AgentTabView {
             }
             FileCheck::Checked(k) => {
                 b = self.checked_facts(b, path, k);
-                if file::act(card) == Some(FileAct::Show) {
-                    button = Some((
-                        tr!(button, ctx = "agent card", "Show the file"),
-                        "agent-file-show",
-                    ));
-                } else {
-                    b = b.child(quiet().child(tr!("It is not a text file, so it is not shown.")));
+                let odd = file::odd_bytes(&k.file.bytes);
+                if odd > 0 {
+                    b = b.child(
+                        line()
+                            .debug_selector(|| "agent-file-odd".into())
+                            .text_color(c(color::WARN))
+                            .child(trn!(
+                                n = odd,
+                                one = "{n} byte of it is not text. MyXterm shows it as a code.",
+                                other =
+                                    "{n} bytes of it are not text. MyXterm shows them as codes."
+                            )),
+                    );
                 }
+                button = Some((
+                    tr!(button, ctx = "agent card", "Show the file"),
+                    "agent-file-show",
+                ));
             }
         }
         if let Some((label, id)) = button {
@@ -249,28 +316,33 @@ impl AgentTabView {
     fn checked_facts(&self, mut b: gpui::Div, path: &str, k: &CheckedFile) -> gpui::Div {
         let quiet = || div().w_full().text_color(c(color::TEXT_SECONDARY));
         let f = &k.file;
+        let path_row = |label: &'static str, path: &str, room| {
+            div()
+                .w_full()
+                .flex()
+                .items_start()
+                .gap_2()
+                .child(
+                    div()
+                        .flex_none()
+                        .text_color(c(color::TEXT_SECONDARY))
+                        .child(label),
+                )
+                .child(untrusted(path, room))
+        };
         if f.binding.real_path != path {
-            b = b.child(
-                div()
-                    .w_full()
-                    .flex()
-                    .items_start()
-                    .gap_2()
-                    .child(
-                        div()
-                            .flex_none()
-                            .text_color(c(color::TEXT_SECONDARY))
-                            .child(tr!(ctx = "agent card", "Real path")),
-                    )
-                    .child(untrusted(&f.binding.real_path)),
-            );
+            b = b.child(path_row(
+                tr!(ctx = "agent card", "Real path"),
+                &f.binding.real_path,
+                file::PATH_ON_CARD,
+            ));
         }
         let mut facts = file::bytes(f.binding.size);
         if let Some(t) = f.modified.and_then(file::modified) {
             facts.push_str(" · ");
             facts.push_str(&tr!("modified {time} by the host's clock", time = t));
         }
-        let (compared, look) = file::compared(k);
+        let compared = file::compared(k);
         b.child(quiet().child(facts))
             .child(
                 quiet()
@@ -283,13 +355,21 @@ impl AgentTabView {
                 div()
                     .debug_selector(|| "agent-file-compared".into())
                     .w_full()
-                    .when(look, |d| d.text_color(c(color::WARN)))
-                    .child(compared),
+                    .when(compared.look, |d| d.text_color(c(color::WARN)))
+                    .child(compared.text),
             )
+            .children(compared.old_path.map(|p| {
+                path_row(
+                    tr!(ctx = "agent card", "Real path then"),
+                    p,
+                    file::OLD_PATH_ON_CARD,
+                )
+                .debug_selector(|| "agent-file-old-path".into())
+            }))
             // The limits belong on the card, not in a tooltip (review M5).
             .child(quiet().child(tr!(
                 safety,
-                "MyXterm checked this one file. It can change before or while it runs, and files it uses are not checked."
+                "The file can still change before or while it runs. Files it uses are not checked."
             )))
     }
 
@@ -375,7 +455,7 @@ impl AgentTabView {
                                     time = file::at(k.at)
                                 )))
                                 .child(
-                                    untrusted(&k.file.binding.real_path)
+                                    untrusted(&k.file.binding.real_path, file::PATH_IN_VIEWER)
                                         .text_size(px(size::UI_SECONDARY)),
                                 ),
                         )
@@ -390,7 +470,14 @@ impl AgentTabView {
                             .on_click(cx.listener(|v, _, _, cx| v.close_viewer(cx))),
                         ),
                 )
-                .child(div().flex_1().min_h_0().py_1().child(body.size_full()))
+                .child(
+                    div()
+                        .debug_selector(|| "agent-file-rows".into())
+                        .flex_1()
+                        .min_h_0()
+                        .py_1()
+                        .child(body.size_full()),
+                )
                 .into_any_element(),
         )
     }

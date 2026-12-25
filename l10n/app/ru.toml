@@ -351,11 +351,6 @@ src = "Preview"
 tgt = "Предпросмотр"
 draft = "machine"
 
-[msg.040f7ff5b7ccad36]
-src = "It is not a text file, so it is not shown."
-tgt = "Это не текстовый файл, поэтому он не показывается."
-draft = "machine"
-
 [msg.04116da23bc7148a]
 src = "No dragging, cut and paste, renaming or deleting in the Sessions sidebar. For shared consoles."
 tgt = "В боковой панели «Сессии» нельзя перетаскивать, вырезать, вставлять, переименовывать или удалять. Для общих консолей."
@@ -1890,11 +1885,6 @@ src = "Stop"
 tgt = "Стоп"
 draft = "machine"
 
-[msg.1a3c0e276a6aff1f]
-src = "MyXterm has not read this file before since it started."
-tgt = "С момента запуска MyXterm ещё не читал этот файл."
-draft = "machine"
-
 [msg.1a445beb66fd73c7]
 src = "Following the terminal folder, but this server doesn't show where the terminal is (Linux /proc or OSC 7 needed: see docs/user/OSC7.md). Click to stop"
 tgt = "Файлы следуют за папкой терминала, но этот сервер не сообщает, где находится терминал (нужны Linux /proc или OSC 7: см. docs/user/OSC7.md). Нажмите, чтобы остановить"
@@ -2868,6 +2858,12 @@ src = "Source"
 tgt = "Источник"
 draft = "machine"
 
+[msg.24f7c7fbd951900a]
+ctx = "agent card"
+src = "Real path then"
+tgt = "Настоящий путь тогда"
+draft = "machine"
+
 [msg.2501b11548704a85]
 ctx = "web"
 src = "Retry"
@@ -3604,11 +3600,6 @@ draft = "machine"
 ctx = "modified column"
 src = "{month} {year}"
 tgt = "{month} {year}"
-draft = "machine"
-
-[msg.3042b3946f34611c]
-src = "MyXterm checked this one file. It can change before or while it runs, and files it uses are not checked."
-tgt = "MyXterm проверил только этот файл. Он может измениться до или во время выполнения, а файлы, которые он использует, не проверяются."
 draft = "machine"
 
 [msg.304493971109dc8b]
@@ -5298,6 +5289,11 @@ src = """Couldn't start the SSH tunnel for "{name}": {err}."""
 tgt = "Не удалось запустить SSH-туннель для «{name}»: {err}."
 draft = "machine"
 
+[msg.474dab10bfdeb609]
+src = "MyXterm refused a run at {time}: the file had changed."
+tgt = "MyXterm отказал в запуске в {time}: файл изменился."
+draft = "machine"
+
 [msg.474eeb2aefad0e05]
 src = "This shell was started with administrator rights. Elevation later inside it (sudo, gsudo, runas) is not tracked."
 tgt = "Эта оболочка запущена с правами администратора. Последующее повышение прав внутри неё (sudo, gsudo, runas) не отслеживается."
@@ -6979,6 +6975,11 @@ src = '"{credential}" asks for confirmation before each use. Send it to {user}@{
 tgt = "«{credential}» требует подтверждения при каждом использовании. Отправить на {user}@{host}:{port}?"
 draft = "machine"
 
+[msg.5f405cda9002b204]
+src = "Another file than when you checked it at {time}."
+tgt = "Это другой файл, не тот, что вы проверяли в {time}."
+draft = "machine"
+
 [msg.5f467f867af696c9]
 src = "no files"
 tgt = "нет файлов"
@@ -7192,6 +7193,11 @@ src_other = "{n} selected sessions no longer exist and are skipped."
 tgt_one = "{n} выбранного сеанса больше нет, он пропущен."
 tgt_few = "{n} выбранных сеансов больше нет, они пропущены."
 tgt_many = "{n} выбранных сеансов больше нет, они пропущены."
+draft = "machine"
+
+[msg.61f734bb8189ed21]
+src = "Same content as when you checked it at {time}."
+tgt = "То же содержимое, что при вашей проверке в {time}."
 draft = "machine"
 
 [msg.61fac6fbfe722a73]
@@ -8222,6 +8228,11 @@ src = "Continue without NLA"
 tgt = "Продолжить без NLA"
 draft = "machine"
 
+[msg.6ffb556a22e92a4d]
+src = "Changed since you checked it at {time}: it had {bytes} bytes then."
+tgt = "Изменился после вашей проверки в {time}: тогда в нём было {bytes} байт."
+draft = "machine"
+
 [msg.701e7819b754eb4e]
 src = "The joined panes don't receive multi-input until you include them."
 tgt = "Присоединённые панели не получают общий ввод, пока вы их не включите."
@@ -8838,6 +8849,14 @@ tgt_few = "{n} из них открыты во вкладках без подк�
 tgt_many = "{n} из них открыты во вкладках без подключения: здесь они получат второе подключение."
 draft = "machine"
 
+[msg.77e6b9eb259fd5a3]
+src_one = "{n} byte of it is not text. MyXterm shows it as a code."
+src_other = "{n} bytes of it are not text. MyXterm shows them as codes."
+tgt_one = "{n} байт в нём не текст. MyXterm показывает его кодом."
+tgt_few = "{n} байта в нём не текст. MyXterm показывает их кодами."
+tgt_many = "{n} байт в нём не текст. MyXterm показывает их кодами."
+draft = "machine"
+
 [msg.77fefcedfebfa7a7]
 src = "Save new password"
 tgt = "Сохранить новый пароль"
@@ -8988,6 +9007,11 @@ src = "Link address copied"
 tgt = "Адрес ссылки скопирован"
 draft = "machine"
 
+[msg.7991fa33fef110a8]
+src = "The file can still change before or while it runs. Files it uses are not checked."
+tgt = "Файл ещё может измениться до запуска или во время него. Файлы, которые он использует, не проверяются."
+draft = "machine"
+
 [msg.79ae484b3ef0c076]
 src = "Run this once in a terminal (it adds MyXterm for all your projects):"
 tgt = "Выполните это один раз в терминале (MyXterm будет добавлен для всех ваших проектов):"
@@ -9115,6 +9139,11 @@ draft = "machine"
 [msg.7c389de957b60221]
 src = "Connect"
 tgt = "Подключиться"
+draft = "machine"
+
+[msg.7c39b6ce8cb4cfee]
+src = "You have not checked this file before since MyXterm started."
+tgt = "Вы ещё не проверяли этот файл с запуска MyXterm."
 draft = "machine"
 
 [msg.7c50e72e11a0db6e]
@@ -10162,11 +10191,6 @@ draft = "machine"
 [msg.8b544e6f8df596b8]
 src = "The system font of this computer."
 tgt = "Системный шрифт этого компьютера."
-draft = "machine"
-
-[msg.8b5989349250b494]
-src = "Same content as at {time}."
-tgt = "Содержимое то же, что в {time}."
 draft = "machine"
 
 [msg.8b5e53da943794ce]
@@ -12320,11 +12344,6 @@ src_other = "Contains {n} characters outside ASCII"
 tgt_one = "Содержит {n} символ вне ASCII"
 tgt_few = "Содержит {n} символа вне ASCII"
 tgt_many = "Содержит {n} символов вне ASCII"
-draft = "machine"
-
-[msg.a83e231f047b34a5]
-src = "Another file than at {time}: the path led to {path} then."
-tgt = "Не тот файл, что в {time}: тогда путь вёл к {path}."
 draft = "machine"
 
 [msg.a875355fd1b89c39]
@@ -15124,6 +15143,14 @@ tgt_few = "Закрыть, не отправив {n} изменённых фай
 tgt_many = "Закрыть, не отправив {n} изменённых файлов?"
 draft = "machine"
 
+[msg.ce74083a7231d2fa]
+src_one = "[{n} character not shown]"
+src_other = "[{n} characters not shown]"
+tgt_one = "[{n} символ не показан]"
+tgt_few = "[{n} символа не показано]"
+tgt_many = "[{n} символов не показано]"
+draft = "machine"
+
 [msg.ce800a1de59e84a1]
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the computer slept. Press R."
@@ -16694,11 +16721,6 @@ draft = "machine"
 [msg.e2c52d068663e768]
 src = "option `{w}` isn't supported in quick connect (use a saved session)"
 tgt = "параметр `{w}` не поддерживается при быстром подключении (используйте сохранённую сессию)"
-draft = "machine"
-
-[msg.e30111db0462e0c9]
-src = "Changed since {time}: it had {bytes} bytes then."
-tgt = "Изменён с {time}: тогда размер был {bytes} байт."
 draft = "machine"
 
 [msg.e309f5966a44c2da]
