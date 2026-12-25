@@ -259,24 +259,24 @@ pub(crate) fn queued_text(n: usize, of: usize) -> String {
 /// What Open all did with tabs of its sessions that had ended (BUG-085).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) struct Retried {
-    /// Panes connecting again in place.
+    /// Panes that connect again in place when their turn comes. One that can't start says why on its reconnect bar.
     pub started: usize,
-    /// Panes whose reconnect couldn't start (the reason is on their reconnect bar).
-    pub failed: usize,
     /// PROD panes left as they were.
     pub prod: usize,
 }
 
-impl std::ops::AddAssign for Retried {
-    fn add_assign(&mut self, o: Retried) {
-        self.started += o.started;
-        self.failed += o.failed;
-        self.prod += o.prod;
-    }
+/// "Not reconnected because of a startup command", if any.
+pub(crate) fn startup_note(n: usize) -> Option<String> {
+    (n > 0).then(|| tr!("Not reconnected because of a startup command: {n}.", n = n))
 }
 
-/// The line Open all leaves after it ran: sessions already open (live), ended tabs connected again in place (or that
-/// couldn't be), ended PROD tabs left as they were, and new PROD tabs opened without connecting. Empty when there is
+/// `notes` and [`startup_note`] in one line.
+pub(crate) fn with_startup(notes: String, n: usize) -> String {
+    let all = [Some(notes).filter(|n| !n.is_empty()), startup_note(n)];
+    all.into_iter().flatten().collect::<Vec<_>>().join(" ")
+}
+
+/// The line Open all leaves after it ran: sessions already open (live), ended tabs connected again in place , ended PROD tabs left as they were, and new PROD tabs opened without connecting. Empty when there is
 /// nothing to say.
 pub(crate) fn open_many_notes(live: usize, retried: Retried, prod_new: usize) -> String {
     let mut notes: Vec<String> = Vec::new();
@@ -287,23 +287,12 @@ pub(crate) fn open_many_notes(live: usize, retried: Retried, prod_new: usize) ->
             other = "{n} were already open"
         ));
     }
-    let Retried {
-        started,
-        failed,
-        prod,
-    } = retried;
+    let Retried { started, prod } = retried;
     if started > 0 {
         notes.push(trn!(
             n = started,
             one = "{n} ended tab connects again",
             other = "{n} ended tabs connect again"
-        ));
-    }
-    if failed > 0 {
-        notes.push(trn!(
-            n = failed,
-            one = "{n} ended tab couldn't reconnect (see the tab)",
-            other = "{n} ended tabs couldn't reconnect (see the tab)"
         ));
     }
     if prod > 0 {
@@ -1804,20 +1793,16 @@ mod tests {
                 ended: vec![(9, "lab-1".into()), (9, "lab-3".into())],
             }
         );
-        let r = |started, failed, prod| Retried {
-            started,
-            failed,
-            prod,
-        };
+        let r = |started, prod| Retried { started, prod };
         assert_eq!(open_many_notes(0, Retried::default(), 0), "");
         assert_eq!(
-            open_many_notes(1, r(1, 0, 0), 0),
+            open_many_notes(1, r(1, 0), 0),
             "1 was already open; 1 ended tab connects again."
         );
         assert_eq!(
-            open_many_notes(0, r(2, 1, 1), 1),
-            "2 ended tabs connect again; 1 ended tab couldn't reconnect (see the tab); 1 ended PROD tab was not \
-             reconnected: press Reconnect in it; 1 PROD tab opened without connecting."
+            with_startup(open_many_notes(0, r(2, 1), 1), 1),
+            "2 ended tabs connect again; 1 ended PROD tab was not reconnected: press Reconnect in it; 1 PROD tab \
+             opened without connecting. Not reconnected because of a startup command: 1."
         );
         // The workspace: a terminal tab is live while any pane of the session runs or connects.
         let ws = include_str!("workspace.rs");
@@ -1828,15 +1813,6 @@ mod tests {
             .expect("fn already_open");
         assert!(body.contains("if mine.any(|p| !p.view.read(cx).link().is_down()) {"));
         assert!(body.contains("(Some(k), _) => AlreadyOpen::Ended(k),"));
-        let retry = ws
-            .split("fn reconnect_ended(")
-            .nth(1)
-            .and_then(|b| b.split("\n    fn ").next())
-            .expect("fn reconnect_ended");
-        assert!(
-            retry.contains("if prod || view.read(cx).link().prod() {"),
-            "PROD is never reconnected by Open all"
-        );
     }
 
     /// REG-133 (BUG-079): a pause outlives nothing it protects. Once every tab it held back is closed (or connected

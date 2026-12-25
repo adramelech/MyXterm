@@ -6,6 +6,7 @@
 #[path = "../../ssh/tests/support/mod.rs"]
 mod support;
 
+use myxterm_ssh::timeline::{Attempt, Outcome, Reason, Recorder, StepKind};
 use myxterm_ssh::{AgentSource, Answer, KnownHosts, PromptKind, PromptKindTag, Secret};
 use myxterm_sshterm::{
     Ask, Card, CredentialPlan, Failure, HardStop, Hop, JumpCredential, ProxyCredential,
@@ -86,9 +87,16 @@ struct PaneLog {
     forwards_ended: Arc<Mutex<usize>>,
     /// Every `Request::Remembered`.
     remembered: Arc<Mutex<Vec<Remembered>>>,
+    /// Every `Request::Timeline`.
+    timelines: Arc<Mutex<Vec<Recorder>>>,
 }
 
 impl PaneLog {
+    /// The latest attempt's record.
+    fn attempt(&self) -> Attempt {
+        let t = self.timelines.lock().unwrap();
+        t.last().and_then(Recorder::snapshot).expect("a timeline")
+    }
     fn cards(&self) -> Vec<String> {
         self.cards.lock().unwrap().clone()
     }
@@ -150,6 +158,7 @@ fn pane(
                     let reply = answer(&card);
                     card.answer(reply);
                 }
+                Request::Timeline(t) => l.timelines.lock().unwrap().push(t),
                 Request::Note(n) => l.notes.lock().unwrap().push(n.text),
                 Request::Failed(f) => l.failures.lock().unwrap().push(f),
                 Request::Connected(_) => *l.connected.lock().unwrap() += 1,
@@ -3779,4 +3788,66 @@ fn a_second_question_gets_no_code_and_waiting_counts_none() {
     });
     connect(&t, broker).expect("the code, then typed");
     assert_eq!(*offers.lock().unwrap(), [true, true, false]);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// SSH-002: the pane gets each attempt's record.
+
+fn steps(a: &Attempt) -> Vec<StepKind> {
+    a.hops
+        .last()
+        .unwrap()
+        .steps
+        .iter()
+        .map(|s| s.kind)
+        .collect()
+}
+
+/// The record comes before anything else, so a failure at once is in it; the Files panel's SFTP joins it; a tab on
+/// the same connection has the connection's steps and a shell of its own.
+#[test]
+fn a_tab_has_its_attempts_record_and_a_duplicate_its_own() {
+    use StepKind::*;
+    let server = password_server(CANARY);
+    let dir = tempfile::tempdir().unwrap();
+    let t = target(&server, "alice", known_hosts(dir.path(), &server));
+    let (_a, a_link, a_log) = tab_a(&server, &t);
+    assert!(a_log.debug.lock().unwrap()[0].starts_with("Timeline("));
+    let shell = [Tcp, KeyExchange, HostKey, SignIn, Channel, Pty, Shell];
+    assert_eq!(steps(&a_log.attempt()), shell);
+    // The fixture refuses SFTP, as a switch does.
+    let rt = myxterm_sshterm::runtime().unwrap();
+    let sftp = rt.block_on(myxterm_files::Channels::open_sftp(&a_link));
+    assert!(sftp.is_err());
+    let a = a_log.attempt();
+    let last = a.hops[0].steps.last().unwrap();
+    assert_eq!(last.kind, Sftp);
+    assert_eq!(last.outcome, Outcome::Failed(Reason::RequestRefused));
+    assert!(a.failure().is_none(), "the terminal works");
+
+    let (_b, b_link, b_log) = tab_b(&t, &a_link);
+    wait_for("B's link up", || b_link.is_up());
+    let b = b_log.attempt();
+    assert_eq!(steps(&b), shell);
+    assert_eq!(b.shares, Some(a.at));
+    assert_eq!(b.hops[0].steps[3], a.hops[0].steps[3], "one sign-in");
+}
+
+#[test]
+fn a_refused_sign_in_is_in_the_panes_record_without_the_password() {
+    let server = password_server("something-else");
+    let dir = tempfile::tempdir().unwrap();
+    let t = target(&server, "alice", known_hosts(dir.path(), &server));
+    let (broker, rx) = UiBroker::new(&t, None, None);
+    let log = pane(rx, type_password(CANARY));
+    let spec = myxterm_sshterm::stream_spec(&t, broker, (100, 30));
+    let _s = Session::spawn_stream(spec, SIZE, |_| {}).unwrap();
+    wait_for("the failure", || !log.failures().is_empty());
+    let a = log.attempt();
+    let f = a.failure().unwrap();
+    assert_eq!(
+        (f.step, f.reason),
+        (StepKind::SignIn, &Reason::SignInRefused)
+    );
+    assert!(!a.report(true).contains(CANARY) && !log.everything().contains(CANARY));
 }

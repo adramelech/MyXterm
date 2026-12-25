@@ -92,7 +92,7 @@ pub(super) fn start_again() {
     }
 }
 
-fn when(t: u64) -> String {
+pub(super) fn when(t: u64) -> String {
     i64::try_from(t)
         .ok()
         .and_then(|t| jiff::Timestamp::from_second(t).ok())
@@ -102,6 +102,15 @@ fn when(t: u64) -> String {
                 .to_string()
         })
         .unwrap_or_default()
+}
+
+/// The button under a list that is cut to its first rows.
+pub(super) fn show_label(all: bool, n: usize) -> String {
+    if all {
+        tr!("Show fewer").into()
+    } else {
+        tr!("Show all ({n})", n = n)
+    }
 }
 
 fn reason_text(r: Reason) -> &'static str {
@@ -685,11 +694,7 @@ impl Workspace {
                 );
         }
         if b.items.len() > SHOWN {
-            let label = if b.show_all {
-                tr!("Show fewer").into()
-            } else {
-                tr!("Show all ({n})", n = b.items.len())
-            };
+            let label = show_label(b.show_all, b.items.len());
             card = card.child(
                 row().child(
                     Self::button_kind("backup-all", "", label, ButtonKind::Ghost)

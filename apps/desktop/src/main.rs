@@ -40,6 +40,7 @@ mod close_sheet;
 mod cmd_history;
 mod cold;
 mod commander;
+mod conn_details;
 mod connect;
 mod credentials_view;
 mod downloads;
@@ -168,7 +169,10 @@ actions!(
         ImportXshell,
         ImportWindTerm,
         ImportCsv,
+        ImportOther,
         ExportCsv,
+        RecentlyDeleted,
+        CheckHosts,
         ShowHosts,
         NewSession,
         EditSession,
@@ -216,6 +220,7 @@ actions!(
         DuplicateTabNewSignIn,
         TmuxSessions,
         HostContainers,
+        ConnectionDetails,
         TerminalColours,
         FocusNextControl,
         FocusPrevControl,

@@ -81,3 +81,15 @@ The first line names the columns, in any order. Only `host` is needed.
 passwords in it. Local shells, serial ports, web pages, FTP and S3 don't fit in a
 table and are left out; the message says how many.
 A table holds less than MyXterm does (no colours, logs or tunnels): to keep everything, use a backup.
+
+## Recently deleted sessions
+
+Right after a deletion, **Undo** brings everything back. Later, open **Settings > Backups > Recently deleted**, or type
+"deleted" in the command box. Each deletion of the last 30 days is one row; **Restore** brings its sessions back with their
+folders, order, icons and favourites. A session you have now is never replaced.
+
+- The list holds up to 100 deletions and 2,000 sessions; the newest deletion always stays.
+- It has no passwords or keys. Those stay in the keychain when a session is deleted, so a restored session finds its
+  password again.
+- **Forget all…** empties the list. Backups that hold the sessions stay.
+- Tunnels, snippets, workspaces and empty folders are not listed; a backup has them.

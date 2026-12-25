@@ -92,6 +92,11 @@ pub enum Event {
         ports: Vec<u16>,
     },
     Port(PortResult),
+    /// One of [`hosts_check`]'s hosts, by its place in the list.
+    Host {
+        index: usize,
+        state: port::HostState,
+    },
     Dns(DnsAnswer),
     Hop(Hop),
     WolSent {
@@ -497,6 +502,35 @@ pub fn port_check(
                 }
             },
             |r| ctx.emit(Event::Port(r)),
+        );
+        match ctx.guard(work).await {
+            Ok(()) => Outcome::Done,
+            Err(o) => o,
+        }
+    })
+}
+
+/// Whether each `(host, port)` accepts a TCP connection: [`port::CONCURRENCY`] at a time, nothing is sent, and the
+/// connection is closed at once. At most [`port::MAX_HOSTS`].
+pub fn hosts_check(
+    hosts: Vec<(String, u16)>,
+    timeout: Duration,
+    notify: impl Fn(Event) + Send + Sync + 'static,
+) -> Result<Run, String> {
+    if hosts.len() > port::MAX_HOSTS {
+        return Err(format!("at most {} hosts at once", port::MAX_HOSTS));
+    }
+    let timeout = timeout.clamp(Duration::from_millis(200), Duration::from_secs(10));
+    let limit = port::hosts_time_limit(hosts.len(), timeout);
+    spawn("hosts", limit, notify, move |ctx| async move {
+        let work = port::for_each_bounded(
+            hosts.into_iter().enumerate().collect(),
+            port::CONCURRENCY,
+            move |(index, (host, p))| async move {
+                let state = port::host_state(&host, p, timeout).await;
+                Event::Host { index, state }
+            },
+            |e| ctx.emit(e),
         );
         match ctx.guard(work).await {
             Ok(()) => Outcome::Done,

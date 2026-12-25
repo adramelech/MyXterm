@@ -69,6 +69,10 @@ pub(crate) mod pane_alerts;
 mod pane_move;
 #[path = "pane_split.rs"]
 mod pane_split;
+#[path = "reach_view.rs"]
+mod reach_view;
+#[path = "removed_page.rs"]
+mod removed_page;
 #[path = "settings_nav.rs"]
 mod settings_nav;
 #[path = "settings_page.rs"]
@@ -103,6 +107,8 @@ pub(crate) mod tab_window;
 #[path = "term_settings.rs"]
 mod term_settings;
 pub(crate) use term_settings::colour_sample;
+#[path = "conn_details_view.rs"]
+mod conn_details_view;
 #[path = "containers_view.rs"]
 mod containers_view;
 #[path = "ftp_open.rs"]
@@ -732,6 +738,15 @@ pub(crate) enum ImportSource {
     Xshell,
     WindTerm,
     Csv,
+    /// "Other programs…": the file or folder says by its content which program wrote it.
+    Other,
+    Kitty,
+    SuperPutty,
+    MRemoteNg,
+    Remmina,
+    Tabby,
+    Electerm,
+    Rdp,
 }
 
 impl ImportSource {
@@ -743,6 +758,14 @@ impl ImportSource {
             ImportSource::Xshell => "Xshell", // l10n: not-ui product name
             ImportSource::WindTerm => "WindTerm",
             ImportSource::Csv => tr!("CSV table"),
+            ImportSource::Other => tr!("another program"),
+            ImportSource::Kitty => "KiTTY",
+            ImportSource::SuperPutty => "SuperPuTTY",
+            ImportSource::MRemoteNg => "mRemoteNG",
+            ImportSource::Remmina => "Remmina", // l10n: not-ui product name
+            ImportSource::Tabby => "Tabby",     // l10n: not-ui product name
+            ImportSource::Electerm => "electerm",
+            ImportSource::Rdp => tr!("Remote Desktop files"),
         }
     }
 }
@@ -838,6 +861,8 @@ pub struct Workspace {
     pending_quit: bool,
     /// Settings > Backups, and the restore it prepares.
     pub(super) backups: backup_page::Backups,
+    pub(super) reach: reach_view::Reach,
+    pub(super) removed: removed_page::Removed,
     /// The close sheet went away by itself (every tab it was about closed): the next frame gives the keyboard back
     /// to the active tab if the sheet still had it.
     close_refocus: bool,
@@ -1024,6 +1049,8 @@ pub struct Workspace {
     tmux_pick: Option<tmux_view::TmuxPick>,
     /// "Containers of this host…" while it is open (PROTO-104).
     containers: Option<containers_view::OpenList>,
+    /// "Connection details" while it is open (SSH-002).
+    conn_details: Option<conn_details_view::OpenDetails>,
     /// The host the list asks instead of a tab's own.
     #[cfg(test)]
     containers_fake: Option<std::sync::Arc<dyn myxterm_files::Channels>>,
@@ -1387,6 +1414,8 @@ impl Workspace {
             close_on_move: false,
             pending_quit: false,
             backups: backup_page::Backups::default(),
+            reach: reach_view::Reach::default(),
+            removed: removed_page::Removed::default(),
             close_refocus: false,
             tunnels: None,
             desktops: None,
@@ -1516,6 +1545,7 @@ impl Workspace {
             monitor: sidebar_monitor::MonitorPanel::new(cx),
             tmux_pick: None,
             containers: None,
+            conn_details: None,
             #[cfg(test)]
             containers_fake: None,
             snip: sidebar_snippets::SnippetsPanel::new(cx),
@@ -3155,6 +3185,7 @@ impl Workspace {
                 TerminalEvent::AutoChanged => ws.auto_changed(view, cx),
                 TerminalEvent::TakenBack => ws.taken_back(view),
                 TerminalEvent::DuplicateRequested => ws.duplicate_pane(view, window, cx),
+                TerminalEvent::ConnectionDetails => ws.open_conn_details_of(view, window, cx),
                 TerminalEvent::EditSession => {
                     let id = (ws.tabs.iter())
                         .filter_map(|t| match t {
@@ -5952,62 +5983,32 @@ impl Workspace {
         }
     }
 
-    /// Open all: the ended panes of session `id` in tab `key` connect again in place, as their reconnect bar's
-    /// Reconnect would (BUG-085). Never a PROD pane: Open all never connects PROD by itself (R1 S3, S7.06); it is
-    /// counted and its bar stays.
-    fn reconnect_ended(
-        &mut self,
-        key: u64,
-        id: &str,
-        cx: &mut Context<Self>,
-    ) -> crate::cold::Retried {
-        let mut done = crate::cold::Retried::default();
-        let Some(Tab::Terminal(tt)) = self.tab_index(key).and_then(|i| self.tabs.get(i)) else {
-            return done;
-        };
-        let views: Vec<Entity<TerminalView>> = tt
-            .panes
-            .iter()
-            .filter(|p| p.is_session(id, cx))
-            .map(|p| p.view.clone())
-            .collect();
-        let prod = self.session_is_prod(Some(id));
-        for view in views {
-            if !view.read(cx).link().is_down() {
-                continue;
+    /// Open all: the ended panes of session `id` in tab `key` that connect again in place, as their reconnect bar's
+    /// Reconnect would (BUG-085), when the queue comes to the tab. Never a PROD pane: Open all never connects PROD by
+    /// itself (R1 S3, S7.06); nor one with a startup command. Those are counted and their bars stay.
+    fn ended_panes(&self, key: u64, id: &str, cx: &App) -> Dropped {
+        let mut found = Dropped::default();
+        if let Some(Tab::Terminal(t)) = self.tab_index(key).and_then(|i| self.tabs.get(i)) {
+            for p in &t.panes {
+                if p.is_session(id, cx) && p.view.read(cx).link().is_down() {
+                    self.sort_dropped(p, &mut found, cx);
+                }
             }
-            if prod || view.read(cx).link().prod() {
-                done.prod += 1;
-                continue;
-            }
-            self.reconnect_one(&view, &mut done, cx);
         }
-        done
+        found
     }
 
-    /// Connects one ended pane again, as its bar's Reconnect would. The caller leaves PROD out.
-    fn reconnect_one(
-        &mut self,
-        view: &Entity<TerminalView>,
-        done: &mut crate::cold::Retried,
-        cx: &mut Context<Self>,
-    ) {
+    /// Connects one ended pane again, as its bar's Reconnect would. The caller leaves PROD out. One that couldn't start
+    /// (the saved session is gone or points elsewhere) says why on its bar.
+    fn reconnect_one(&mut self, view: &Entity<TerminalView>, cx: &mut Context<Self>) {
         // The user opened it: automatic mode ends for the pane first (Fable code review S19), so a timer of its
         // never fires into the session they just started.
         if view.read(cx).auto().token().is_some() {
             self.auto.scheduler.stop(view.entity_id().as_u64());
             view.update(cx, |v, cx| v.set_auto(crate::auto_reconnect::Auto::Off, cx));
         }
-        let req = view.update(cx, |v, cx| v.begin_reconnect(cx));
-        if let Some(req) = req {
+        if let Some(req) = view.update(cx, |v, cx| v.begin_reconnect(cx)) {
             self.reconnect_pane(view, &req, cx);
-            // A reconnect that couldn't start (the saved session is gone or points elsewhere) says why on the
-            // pane's bar, as after its own Reconnect.
-            if view.read(cx).link().is_down() {
-                done.failed += 1;
-            } else {
-                done.started += 1;
-            }
         }
     }
 
@@ -7745,6 +7746,11 @@ impl Workspace {
                 cx.listener(|ws, _: &TmuxSessions, window, cx| ws.open_tmux_picker(window, cx)),
             )
             .on_action(
+                cx.listener(|ws, _: &ConnectionDetails, window, cx| {
+                    ws.open_conn_details(window, cx)
+                }),
+            )
+            .on_action(
                 cx.listener(|ws, _: &HostContainers, window, cx| ws.open_containers(window, cx)),
             )
             .on_action(
@@ -7844,7 +7850,15 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &ImportCsv, window, cx| {
                 ws.import_sessions(ImportSource::Csv, window, cx)
             }))
+            .on_action(cx.listener(|ws, _: &ImportOther, window, cx| {
+                ws.import_sessions(ImportSource::Other, window, cx)
+            }))
             .on_action(cx.listener(|ws, _: &ExportCsv, _, cx| ws.export_csv(cx)))
+            .on_action(cx.listener(|ws, _: &CheckHosts, _, cx| ws.check_selected_hosts(cx)))
+            .on_action(cx.listener(|ws, _: &RecentlyDeleted, window, cx| {
+                ws.open_settings(window, cx);
+                ws.show_settings_section("Backups", cx); // l10n: not-ui key
+            }))
             .on_action(cx.listener(|ws, _: &ShowHosts, window, cx| ws.activate(0, window, cx)))
             .on_action(
                 // R3 P4: one box. "Connect" opens it with a connect-first placeholder.
@@ -8013,6 +8027,10 @@ impl Render for Workspace {
         );
         overlays.extend(
             self.containers_box(main, window)
+                .map(IntoElement::into_any_element),
+        );
+        overlays.extend(
+            self.conn_details_box(main, window)
                 .map(IntoElement::into_any_element),
         );
         overlays.extend(
@@ -9152,8 +9170,7 @@ impl Workspace {
                             "first-import",
                             "import",
                             tr!("Import sessions"),
-                            // l10n: not-ui product names
-                            "MobaXterm, PuTTY, SecureCRT, Xshell, WindTerm, CSV".to_owned(),
+                            tr!("MobaXterm, PuTTY, mRemoteNG, Remmina, Tabby and more").to_owned(),
                             true,
                         )
                         .on_click(cx.listener(
@@ -11324,6 +11341,23 @@ impl Workspace {
                             })
                         }),
                     );
+                if !matches!(e.kind, Kind::Local | Kind::Serial) {
+                    let (id, n) = (id.clone(), self.selection_size_with(id));
+                    let label = match n {
+                        Some(_) => tr!(ctx = "session menu", "Check selected hosts"),
+                        None => tr!(ctx = "session menu", "Check whether it answers"),
+                    };
+                    items = items.child(
+                        sidebar_tree::with_access_key(
+                            Self::menu_item("m-reach", "", label.into(), false),
+                            "k",
+                        )
+                        .on_click(cx.listener(move |ws, _, _, cx| {
+                            ws.menu = None;
+                            ws.check_hosts_with(&id, cx);
+                        })),
+                    );
+                }
                 // Only for a saved session with a stored login password (read when the menu opened).
                 if !read_only && self.menu_password.as_deref() == Some(id.as_str()) {
                     items = items.child(
@@ -11838,6 +11872,12 @@ impl Workspace {
                                 ws.import_sessions(ImportSource::Csv, window, cx)
                             }),
                         ),
+                    )
+                    .child(
+                        Self::menu_item("i-other", "", tr!("Other programs…").into(), false)
+                            .on_click(cx.listener(|ws, _, window, cx| {
+                                ws.import_sessions(ImportSource::Other, window, cx)
+                            })),
                     )
                     .child(
                         div()
@@ -13430,23 +13470,29 @@ impl Workspace {
             {
                 continue;
             }
-            let command = match v.identity() {
-                Identity::Ssh(target) => target.options.remote_command.as_deref(),
-                _ => None,
-            };
-            let container = v.identity().container().is_some();
-            let saved = (p.session.as_deref())
-                .and_then(|id| self.entry_by_id(id))
-                .and_then(|e| e.ssh.remote_command.as_deref());
-            if self.pane_is_prod(p) || v.link().prod() {
-                found.prod += 1;
-            } else if container || command.or(saved).is_some_and(|c| !c.trim().is_empty()) {
-                found.startup += 1;
-            } else {
-                found.views.push(p.view.clone());
-            }
+            self.sort_dropped(p, &mut found, cx);
         }
         found
+    }
+
+    /// Where the pane `p`, which is down, belongs when many connect again at once.
+    fn sort_dropped(&self, p: &Pane, found: &mut Dropped, cx: &App) {
+        let v = p.view.read(cx);
+        let command = match v.identity() {
+            Identity::Ssh(target) => target.options.remote_command.as_deref(),
+            _ => None,
+        };
+        let container = v.identity().container().is_some();
+        let saved = (p.session.as_deref())
+            .and_then(|id| self.entry_by_id(id))
+            .and_then(|e| e.ssh.remote_command.as_deref());
+        if self.pane_is_prod(p) || v.link().prod() {
+            found.prod += 1;
+        } else if container || command.or(saved).is_some_and(|c| !c.trim().is_empty()) {
+            found.startup += 1;
+        } else {
+            found.views.push(p.view.clone());
+        }
     }
 
     /// "Reconnect all dropped tabs", after a VPN or network change: the dropped panes of every window connect again in
@@ -13474,12 +13520,7 @@ impl Workspace {
             self.queue_run(window, cx);
         }
         let mut notes = vec![cold::open_many_notes(0, done, 0)];
-        if startup > 0 {
-            notes.push(tr!(
-                "Not reconnected because of a startup command: {n}.",
-                n = startup
-            ));
-        }
+        notes.extend(cold::startup_note(startup));
         notes.retain(|n| !n.is_empty());
         self.info = Some(if notes.is_empty() {
             tr!("No dropped connections.").to_owned()
@@ -13495,10 +13536,15 @@ impl Workspace {
         let Some(Tab::Terminal(t)) = self.tab_index(key).and_then(|i| self.tabs.get(i)) else {
             return Vec::new();
         };
-        let views = self.dropped_panes(t, cx).views;
-        let mut done = cold::Retried::default();
+        let views = match self.wsp.ended.get(&key) {
+            Some(ids) => (ids.iter())
+                .flat_map(|id| self.ended_panes(key, id, cx).views)
+                .collect(),
+            None => self.dropped_panes(t, cx).views,
+        };
+        self.wsp.ended.remove(&key);
         for view in &views {
-            self.reconnect_one(view, &mut done, cx);
+            self.reconnect_one(view, cx);
         }
         views
             .iter()
@@ -15598,6 +15644,80 @@ mod reopen_dropped_ui_tests {
         cx.run_until_parked();
         assert_eq!(left(cx), 8);
         assert_eq!(down(&prod, cx), (true, 0));
+    }
+
+    #[test]
+    fn open_all_connects_ended_tabs_in_turn() {
+        in_profile("workspace::reopen_dropped_ui_tests::open_all_child");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by open_all_connects_ended_tabs_in_turn"]
+    fn open_all_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let mut open_one = |name: String, env: Option<&str>, command: bool| {
+            let mut e = Entry {
+                name,
+                host: "192.0.2.7".into(),
+                kind: Kind::Telnet,
+                environment: env.map(Into::into),
+                ..Entry::default()
+            };
+            if command {
+                e.ssh.remote_command = Some("reboot".into());
+            }
+            let id = ws.update(cx, |ws, _| {
+                ws.store.as_mut().expect("store").add(e).expect("add")
+            });
+            reopen(&ws, &id, cx);
+            (id, pane(&ws, cx))
+        };
+        let prod = open_one("core1".into(), Some("PROD"), false);
+        let command = open_one("cmd".into(), None, true);
+        let other = open_one("other".into(), None, false);
+        let many: Vec<_> = (0..7)
+            .map(|i| open_one(format!("sw{i}"), None, false))
+            .collect();
+        for (_, v) in many.iter().chain([&prod, &command, &other]) {
+            v.update(cx, |v, cx| v.drop_for_test(cx));
+        }
+        // The user left this one's shell: Open all is for it too, unlike "Reconnect all dropped tabs".
+        many[0].1.update(cx, |v, cx| v.exit_for_test(cx));
+        let ids: Vec<String> = (many.iter().chain([&prod, &command]))
+            .map(|(id, _)| id.clone())
+            .collect();
+        let said = ws.update_in(cx, |ws, window, cx| {
+            ws.open_many(&ids, window, cx);
+            ws.info.clone().unwrap_or_default()
+        });
+        cx.run_until_parked();
+        assert!(said.contains("7 ended tabs connect again"), "{said}");
+        assert!(said.contains("1 ended PROD tab"), "{said}");
+        assert!(said.contains("startup command: 1."), "{said}");
+        let left = |cx: &mut VisualTestContext| many.iter().filter(|(_, v)| down(v, cx).0).count();
+        assert_eq!(left(cx), 3, "four at a time");
+        // One ends while signing in: the password isn't tried on the rest.
+        let first = many.iter().find(|(_, v)| !down(v, cx).0).expect("started");
+        first.1.update(cx, |v, cx| v.drop_for_test(cx));
+        ws.update_in(cx, |ws, window, cx| ws.queue_run(window, cx));
+        cx.run_until_parked();
+        assert_eq!(left(cx), 4);
+        assert!(ws.read_with(cx, |ws, _| ws.wsp.queue.paused().is_some()));
+        ws.update_in(cx, |ws, window, cx| {
+            ws.wsp.queue.resume();
+            ws.queue_run(window, cx);
+        });
+        cx.run_until_parked();
+        assert_eq!(left(cx), 3);
+        for (_, v) in [&prod, &command, &other] {
+            assert_eq!(down(v, cx), (true, 0));
+        }
+        // Nothing is remembered for a queue that was cancelled.
+        ws.update_in(cx, |ws, window, cx| {
+            ws.wsp.queue.cancel();
+            ws.queue_run(window, cx);
+            assert!(ws.wsp.ended.keys().all(|k| ws.wsp.queue.holds(*k)));
+        });
     }
 
     #[gpui::test]

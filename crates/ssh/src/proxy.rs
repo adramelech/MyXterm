@@ -6,13 +6,14 @@
 //! connection timeout. Domain names go to SOCKS5 as `ATYP=DOMAIN` (the proxy resolves them; no local DNS) unless the
 //! target is an IP literal. Credentials are never logged or put in an error message; their wire buffers are wiped.
 
+use crate::timeline::{Place, Reason, Recorder, StepKind};
 use data_encoding::BASE64;
 use std::fmt;
 use std::net::IpAddr;
 use std::pin::Pin;
 use std::sync::Arc;
 use std::task::{Context, Poll};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, ReadBuf};
 use zeroize::Zeroizing;
 
@@ -625,21 +626,31 @@ pub(crate) async fn connect_via(
     host: &str,
     port: u16,
     timeout: Duration,
+    rec: &Recorder,
 ) -> Result<tokio::net::TcpStream, ProxyError> {
-    let password =
-        match &p.auth {
-            None => None,
-            Some(a) => Some((a.password)().await.map_err(|e| {
-                ProxyError::Config(format!("the proxy password is unavailable: {e}"))
-            })?),
-        };
+    let asked = Instant::now();
+    let password = match &p.auth {
+        None => None,
+        Some(a) => Some((a.password)().await.map_err(|e| {
+            rec.enter(Place::Proxy, StepKind::Proxy);
+            rec.fail(Reason::Local);
+            ProxyError::Config(format!("the proxy password is unavailable: {e}"))
+        })?),
+    };
+    let waited = asked.elapsed();
     let work = async {
-        let mut tcp = tokio::net::TcpStream::connect((p.host.as_str(), p.port))
+        let mut tcp = crate::client::open_tcp(&p.host, p.port, rec, Place::Proxy)
             .await
             .map_err(|e| {
+                rec.fail(Reason::of_io(&e));
                 ProxyError::Io(format!("can't reach the proxy {}:{}: {e}", p.host, p.port))
             })?;
         let _ = tcp.set_nodelay(true);
+        rec.enter(Place::Proxy, StepKind::Proxy);
+        if password.is_some() {
+            // Asked before the first step: the proxy needed it here.
+            rec.add_waited(waited);
+        }
         let creds = p
             .auth
             .as_ref()
@@ -648,9 +659,19 @@ pub(crate) async fn connect_via(
         handshake(&mut tcp, p.kind, host, port, creds).await?;
         Ok(tcp)
     };
-    let r = tokio::time::timeout(timeout, work)
-        .await
-        .map_err(|_| ProxyError::Io(format!("proxy handshake timed out after {timeout:?}")))?;
+    let r = tokio::time::timeout(timeout, work).await.map_err(|_| {
+        rec.fail(Reason::TimedOut);
+        ProxyError::Io(format!("proxy handshake timed out after {timeout:?}"))
+    })?;
+    if let Err(e) = &r {
+        rec.fail(match e {
+            ProxyError::Io(_) => Reason::Network,
+            ProxyError::Protocol(_) => Reason::Protocol,
+            ProxyError::AuthRequired(_) | ProxyError::AuthRejected => Reason::ProxySignIn,
+            ProxyError::Refused(_) => Reason::ProxyRefused,
+            ProxyError::Config(_) => Reason::Local,
+        });
+    }
     if matches!(r, Err(ProxyError::AuthRejected))
         && let Some(f) = p.auth.as_ref().and_then(|a| a.on_rejected.as_ref())
     {
@@ -784,7 +805,13 @@ fn stdio_run(args: &[String], timeout: Duration) -> Result<(), String> {
         .build()
         .map_err(|e| e.to_string())?;
     let tcp = rt
-        .block_on(connect_via(&server, thost, tport, timeout))
+        .block_on(connect_via(
+            &server,
+            thost,
+            tport,
+            timeout,
+            &Recorder::off(),
+        ))
         .map_err(|e| e.to_string())?;
     let sock = {
         let _g = rt.enter();

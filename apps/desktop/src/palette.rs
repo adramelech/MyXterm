@@ -354,11 +354,32 @@ pub fn commands() -> Vec<Cmd> {
             ImportCsv
         ),
         p!(
+            "a-imp-other",
+            SESSION,
+            "import",
+            tr!("Import from another program…"),
+            ImportOther
+        ),
+        p!(
             "a-exp-csv",
             SESSION,
             "download",
             tr!("Export sessions as CSV…"),
             ExportCsv
+        ),
+        p!(
+            "a-deleted",
+            SESSION,
+            "trash",
+            tr!("Recently deleted sessions…"),
+            RecentlyDeleted
+        ),
+        p!(
+            "a-reach",
+            SESSION,
+            "pulse",
+            tr!(ctx = "session menu", "Check selected hosts"),
+            CheckHosts
         ),
         c!(
             "a-reconnect",
@@ -863,6 +884,14 @@ pub fn commands() -> Vec<Cmd> {
             "terminal",
             tr!("tmux sessions of this host\u{2026}"),
             TmuxSessions
+        ),
+        // SSH-002: palette only, for the same reason.
+        p!(
+            "a-conn-details",
+            TOOLS,
+            "info",
+            tr!(ctx = "command and its list", "Connection details"),
+            ConnectionDetails
         ),
         // MON-001: palette only (Tools is at its 12-row cap); View > Commands and host monitor shows the same panel.
         p!(

@@ -623,6 +623,9 @@ impl Failure {
 #[derive(Debug)]
 pub enum Request {
     Card(Card),
+    /// The record this connection attempt is written into (SSH-002). The first request of an attempt on the built-in
+    /// engine; system OpenSSH has none.
+    Timeline(myxterm_ssh::timeline::Recorder),
     Progress {
         hop: HopLabel,
         step: Step,
@@ -916,6 +919,11 @@ impl UiBroker {
     fn send(&self, r: Request) {
         // Non-blocking: progress and notes are dropped if a background pane let the queue fill.
         let _ = self.tx.try_send(r);
+    }
+
+    /// The attempt that starts now is written into `rec`.
+    pub(crate) fn timeline(&self, rec: &myxterm_ssh::timeline::Recorder) {
+        self.send(Request::Timeline(rec.clone()));
     }
 
     /// The tab's forwards changed state (issue #335).

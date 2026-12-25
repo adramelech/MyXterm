@@ -103,6 +103,8 @@ pub(super) enum ConfirmAction {
     PickImport(ImportSource, Option<std::path::PathBuf>),
     /// Prepare this backup to be restored at the next start (APP-104).
     Restore(Box<myxterm_backup::Snapshot>),
+    /// Empty the list of recently deleted sessions (SESS-119).
+    ForgetRemoved,
     /// After an import: copy by selecting, paste with a right click, as that program does.
     MouseHabits,
 }
@@ -782,6 +784,13 @@ impl Workspace {
                 self.menu = None;
                 self.open_editor(None, path.to_vec(), window, cx);
             }
+            "k" => {
+                self.menu = None;
+                let ids = (self.store.as_ref())
+                    .map(|s| s.in_folder(path))
+                    .unwrap_or_default();
+                self.check_hosts(&ids, cx);
+            }
             "x" => {
                 self.menu = None;
                 // S4: the menu acts on this folder, never on an invisible earlier selection.
@@ -871,6 +880,10 @@ impl Workspace {
             "e" => {
                 self.menu = None;
                 self.open_editor(Some(id.to_string()), Vec::new(), window, cx);
+            }
+            "k" if !matches!(e.kind, Kind::Local | Kind::Serial) => {
+                self.menu = None;
+                self.check_hosts_with(id, cx);
             }
             // "Change saved password…": offered only when the menu found a stored login password.
             "p" if self.menu_password.as_deref() == Some(id) => {
@@ -1025,6 +1038,7 @@ impl Workspace {
                 ConfirmAction::PickImport(source, _) => self.pick_import(source, true, cx),
                 ConfirmAction::OpenAll(_)
                 | ConfirmAction::Restore(_)
+                | ConfirmAction::ForgetRemoved
                 | ConfirmAction::DeleteWorkspace(_)
                 | ConfirmAction::MouseHabits
                 | ConfirmAction::Delete { .. } => {}
@@ -1044,6 +1058,7 @@ impl Workspace {
                     self.backup_before_import(cx, move |ws, cx| ws.finish_import(*p, cx))
                 }
                 ConfirmAction::Restore(s) => self.stage_restore(*s, cx),
+                ConfirmAction::ForgetRemoved => self.forget_removed(cx),
                 ConfirmAction::PickImport(source, None) => self.pick_import(source, false, cx),
                 ConfirmAction::PickImport(source, Some(path)) => self.read_import(source, path, cx),
                 ConfirmAction::MouseHabits => self.use_mouse_habits(cx),
@@ -1748,6 +1763,11 @@ impl Workspace {
             (None, Some(mark)) => format!("{name}  {detail}  ·  {mark}"),
             (None, None) => format!("{name}  {detail}"),
         };
+        let reach = self.reach.row(&id).filter(|_| !renaming);
+        let tip = match &reach {
+            Some((_, _, what)) => format!("{tip}  ·  {what}"),
+            None => tip,
+        };
         let selected = selected || self.row_in_selection(i);
         let cut = self.row_cut(i);
         let draggable = draggable && !renaming && self.arrangement_locked().is_none();
@@ -1886,6 +1906,10 @@ impl Workspace {
                     )
                 })
             }))
+            // SESS-112: the last check of this session's host, beside the marks.
+            .when_some(reach, |d, (glyph, colour, _)| {
+                d.child(icon(glyph, 14.0, colour))
+            })
             // B-M1: the protocol of a session whose own icon replaced its type's glyph, before the marker column.
             .when_some(mark.filter(|_| !renaming), |d, mark| {
                 d.child(crate::session_icons::protocol_tag(mark))
@@ -2670,7 +2694,7 @@ impl Workspace {
             lines.push(
                 tr!(
                     safety,
-                    "Saved credentials and one-time codes in the keychain are not deleted. Undo brings everything back."
+                    "Saved credentials and one-time codes in the keychain are not deleted. Undo brings everything back; after that, Settings \u{203a} Backups does for 30 days."
                 )
                 .to_owned(),
             );
@@ -2722,12 +2746,19 @@ impl Workspace {
                 .collect();
             self.detached.extend(gone);
         }
+        let kept = self.keep_removed(&sessions, &folders);
         let mut ops: Vec<Op> = folders.iter().cloned().map(Op::DeleteFolder).collect();
         if !sessions.is_empty() {
             ops.push(Op::DeleteSessions(sessions));
         }
         let done = format!("Deleted {label}.");
         if self.tree_apply_or_say(Op::Batch(ops), done, cx) {
+            if let Err(e) = kept {
+                self.banner = Some(tr!(
+                    "Deleted, but not listed under \u{201c}Recently deleted\u{201d}: {e}. Undo still works.",
+                    e = e
+                ));
+            }
             let gone = folders.clone();
             st::rekey(&mut self.tree.collapsed, |p| {
                 (!gone.iter().any(|g| p.starts_with(g))).then(|| p.to_vec())
@@ -2860,6 +2891,16 @@ impl Workspace {
                     other = "Run command on {n} hosts\u{2026}"
                 ),
                 "x",
+                false,
+                false,
+                cx,
+            ))
+            // SESS-112: one TCP connection to each, nothing sent.
+            .child(entry(
+                "f-reach",
+                "pulse",
+                tr!("Check which hosts answer").into(),
+                "k",
                 false,
                 false,
                 cx,

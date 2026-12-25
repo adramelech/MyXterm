@@ -107,7 +107,10 @@ fn table(mac: bool) -> Vec<Def> {
         def!("import-xshell", "a-imp-xsh", [], [], ImportXshell),
         def!("import-windterm", "a-imp-windterm", [], [], ImportWindTerm),
         def!("import-csv", "a-imp-csv", [], [], ImportCsv),
+        def!("import-other", "a-imp-other", [], [], ImportOther),
         def!("export-csv", "a-exp-csv", [], [], ExportCsv),
+        def!("recently-deleted", "a-deleted", [], [], RecentlyDeleted),
+        def!("check-hosts", "a-reach", [], [], CheckHosts),
         def!("reconnect", "a-reconnect", [], [], ReconnectDropped),
         def!("reconnect-all", "a-reconnect-all", [], [], ReconnectAllDropped),
         def!("close-tab", "a-close", ["cmd-w"], ["ctrl-shift-w"], CloseTab),
@@ -150,6 +153,7 @@ fn table(mac: bool) -> Vec<Def> {
         def!("duplicate-tab-new-sign-in", "a-tab-dup-new", [], [], DuplicateTabNewSignIn),
         def!("tmux-sessions", "a-tmux", [], [], TmuxSessions),
         def!("containers", "a-containers", [], [], HostContainers),
+        def!("connection-details", "a-conn-details", [], [], ConnectionDetails),
         def!("terminal-colours", "a-term-scheme", [], [], TerminalColours),
         // View menu. Issue #337: the platforms' own full-screen keys. F11 is the one F-key an app takes off macOS
         // (Windows Terminal, GNOME Terminal, MobaXterm, browsers): full-screen programs in a terminal don't use it.

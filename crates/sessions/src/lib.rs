@@ -10,20 +10,34 @@ pub mod agent_class;
 pub mod code_page;
 pub mod csv;
 pub mod demo;
+pub mod detect;
+pub mod electerm;
 pub mod env_labels;
 pub mod ftp;
+mod hops;
 pub mod icon;
+#[cfg(test)]
+mod import_tests;
+pub mod kitty;
 pub mod look;
 pub mod moba_saved;
 pub mod mobaxterm;
+pub mod mremoteng;
 pub mod putty;
+pub mod rdp_file;
+pub mod remmina;
+pub mod removed;
 pub mod s3;
 pub mod securecrt;
 pub mod ssh_config;
+pub mod superputty;
+pub mod tabby;
 pub mod web;
 pub mod windterm;
 pub mod workspaces;
+mod xml;
 pub mod xshell;
+mod yaml;
 
 pub use agent_class::{EnvClass, LabelState, agent_class};
 
@@ -1171,6 +1185,32 @@ pub fn valid_term(t: &str) -> bool {
 }
 
 impl Entry {
+    /// Host and TCP port this computer itself connects to, for a check whether it answers. `None`: nothing like that
+    /// (a local shell, a serial port), or somebody else connects (a jump host, a tunnel, a proxy).
+    pub fn direct_endpoint(&self) -> Option<(String, u16)> {
+        let routed = self.jump.as_deref().is_some_and(|j| !j.trim().is_empty())
+            || self.ssh.proxy.is_some()
+            || !self.ssh.proxy_command.is_empty()
+            || self.desktop.tunnel_via.is_some();
+        let usual = match self.kind {
+            _ if routed => return None,
+            Kind::Local | Kind::Serial => return None,
+            Kind::Ssh | Kind::Mosh => 22,
+            Kind::Telnet => 23,
+            Kind::Rdp => 3389,
+            Kind::Vnc => 5900,
+            Kind::Ftp => 21,
+            Kind::S3 => self.s3.security.default_port(),
+            Kind::Web => {
+                let u = web::parse_url(&self.web.url).ok()?;
+                let host = u.host.trim_matches(['[', ']']).to_owned();
+                return Some((host, u.port.unwrap_or(if u.https { 443 } else { 80 })));
+            }
+        };
+        let host = self.host.trim();
+        (!host.is_empty()).then(|| (host.to_owned(), self.port.unwrap_or(usual)))
+    }
+
     /// The terminal type to send for this session: its own (checked with [`valid_term`]) or [`DEFAULT_TERM`]. A
     /// hand-edited value that isn't valid is refused here, so it never reaches a server or an environment.
     pub fn term_type(&self) -> Result<&str, String> {
@@ -1566,6 +1606,8 @@ pub enum Op {
     DeleteFolder(Vec<String>),
     /// Delete sessions by id (the tree's Delete key; undoable like every operation here).
     DeleteSessions(Vec<String>),
+    /// Bring back what a deletion took ([`removed`]); sessions that are here stay as they are.
+    Restore(Box<removed::Removal>),
     /// Rename one session (the tree's F2), undoable like the rest (RC1 S12.02). The name is trimmed; empty is refused.
     RenameSession { id: String, name: String },
     /// Arrange a folder by hand (issue #228): `ids` is the folder's order as shown. Listed sessions that are
@@ -2366,6 +2408,7 @@ impl Store {
                 self.entries.retain(|e| !ids.contains(&e.id));
                 self.entries.len() != before
             }
+            Op::Restore(removal) => self.restore_in_memory(*removal),
             Op::RenameSession { id, name } => {
                 let name = name.trim();
                 if name.is_empty() {
@@ -2750,6 +2793,45 @@ mod tests {
 
     /// Issue #465: "Ask for credentials on connect" is in the file only when it is on (older versions refuse a key
     /// they don't know).
+    #[test]
+    fn only_a_direct_connection_has_an_endpoint() {
+        let e = |kind, port| Entry {
+            kind,
+            port,
+            ..entry("a", " 192.0.2.1 ", None, None)
+        };
+        let at = |e: &Entry| e.direct_endpoint();
+        for (kind, port) in [
+            (Kind::Ssh, 22),
+            (Kind::Mosh, 22),
+            (Kind::Telnet, 23),
+            (Kind::Rdp, 3389),
+            (Kind::Vnc, 5900),
+            (Kind::Ftp, 21),
+        ] {
+            assert_eq!(at(&e(kind, None)), Some(("192.0.2.1".into(), port)));
+            assert_eq!(at(&e(kind, Some(7))), Some(("192.0.2.1".into(), 7)));
+        }
+        let mut w = e(Kind::Web, None);
+        w.web.url = "https://[2001:db8::1]/x".into();
+        assert_eq!(at(&w), Some(("2001:db8::1".into(), 443)));
+        w.web.url = "http://fw.example:8080/".into();
+        assert_eq!(at(&w), Some(("fw.example".into(), 8080)));
+        for kind in [Kind::Local, Kind::Serial] {
+            assert_eq!(at(&e(kind, None)), None);
+        }
+        assert_eq!(at(&entry("a", "", None, None)), None);
+        let mut s = e(Kind::Ssh, None);
+        s.jump = Some("ops@192.0.2.9".into());
+        assert_eq!(at(&s), None);
+        let mut s = e(Kind::Ssh, None);
+        s.ssh.proxy_command = vec!["nc".into()];
+        assert_eq!(at(&s), None);
+        let mut s = e(Kind::Rdp, None);
+        s.desktop.tunnel_via = Some("x".into());
+        assert_eq!(at(&s), None);
+    }
+
     #[test]
     fn asking_who_signs_in_is_written_only_when_set() {
         let mut s = store_with("asks", &[("a", &[], None)]);

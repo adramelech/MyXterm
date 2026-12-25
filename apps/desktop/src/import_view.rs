@@ -105,6 +105,26 @@ fn where_to_find(source: ImportSource) -> Vec<String> {
         ImportSource::WindTerm => &[tr!(
             "Choose the file user.sessions in WindTerm's folder, under .wind/profiles."
         )],
+        ImportSource::Other => &[
+            tr!("Choose a file or folder of one of these programs; MyXterm sees which it is."),
+            tr!("mRemoteNG: confCons.xml, in %APPDATA%\\mRemoteNG (Windows)."),
+            tr!("Remmina: the folder ~/.local/share/remmina (Linux)."),
+            tr!(
+                "Tabby: config.yaml, in %APPDATA%\\tabby, ~/.config/tabby or ~/Library/Application Support/tabby."
+            ),
+            tr!("electerm: the file made by exporting the bookmarks."),
+            tr!("Remote Desktop: one .rdp file, or a folder of them."),
+            tr!("KiTTY: its Sessions folder, or a registry export. SuperPuTTY: Sessions.XML."),
+            tr!("Termius and other lists: save them as a CSV table."),
+        ],
+        // Recognised in "Other programs…", which has the card.
+        ImportSource::Kitty
+        | ImportSource::SuperPutty
+        | ImportSource::MRemoteNg
+        | ImportSource::Remmina
+        | ImportSource::Tabby
+        | ImportSource::Electerm
+        | ImportSource::Rdp => &[],
         ImportSource::Csv => &[
             tr!(
                 "Any table saved as CSV, one session a line. The first line names the columns; only host is needed."
@@ -120,7 +140,7 @@ fn where_to_find(source: ImportSource) -> Vec<String> {
 fn file_or_folder(source: ImportSource) -> bool {
     matches!(
         source,
-        ImportSource::Putty | ImportSource::SecureCrt | ImportSource::Xshell
+        ImportSource::Putty | ImportSource::SecureCrt | ImportSource::Xshell | ImportSource::Other
     )
 }
 
@@ -155,7 +175,10 @@ fn pick_card(
         found.is_some().then(|| tr!(button, "Another file…"))
     };
     sidebar_tree::Confirm {
-        title: tr!("Import from {source}", source = source.name()),
+        title: match source {
+            ImportSource::Other => tr!("Import from another program").into(),
+            _ => tr!("Import from {source}", source = source.name()),
+        },
         lines,
         prod: 0,
         button: if found.is_some() {
@@ -422,6 +445,70 @@ fn skipped_lines(skipped: &[Skipped]) -> Option<String> {
     })
 }
 
+/// The chosen file or folder, read and parsed. Nothing is saved.
+fn parse_import(source: ImportSource, path: &std::path::Path) -> Result<PendingImport, String> {
+    use myxterm_sessions::detect::{self, Program, Read};
+    use myxterm_sessions::{csv, putty, securecrt, windterm, xshell};
+    let unread = |e: std::io::Error| tr!("Couldn't read {path}: {e}", path = path.display(), e = e);
+    let moba = |bytes: Vec<u8>| PendingImport::mobaxterm(bytes.into(), None, path.into());
+    let failed =
+        |e: putty::ImportError| tr!("Couldn't import {path}: {e}", path = path.display(), e = e);
+    let mut source = source;
+    let result = match source {
+        ImportSource::MobaXterm => return std::fs::read(path).map_err(unread).map(moba),
+        ImportSource::Other => match detect::read(path).map_err(failed)? {
+            Read::MobaXterm(bytes) => return Ok(moba(bytes)),
+            Read::Sessions(program, import) => {
+                source = match program {
+                    Program::MobaXterm => ImportSource::MobaXterm,
+                    Program::Putty => ImportSource::Putty,
+                    Program::Kitty => ImportSource::Kitty,
+                    Program::SuperPutty => ImportSource::SuperPutty,
+                    Program::SecureCrt => ImportSource::SecureCrt,
+                    Program::Xshell => ImportSource::Xshell,
+                    Program::WindTerm => ImportSource::WindTerm,
+                    Program::MRemoteNg => ImportSource::MRemoteNg,
+                    Program::Remmina => ImportSource::Remmina,
+                    Program::Tabby => ImportSource::Tabby,
+                    Program::Electerm => ImportSource::Electerm,
+                    Program::Rdp => ImportSource::Rdp,
+                    Program::Csv => ImportSource::Csv,
+                };
+                Ok(import)
+            }
+        },
+        _ if path.is_dir() => match source {
+            ImportSource::Putty => putty::parse_unix_dir(path),
+            ImportSource::Xshell => xshell::parse_dir(path),
+            _ => securecrt::parse_ini_dir(path),
+        },
+        _ => {
+            let bytes = std::fs::read(path).map_err(unread)?;
+            match source {
+                ImportSource::Putty => putty::parse_reg(&bytes),
+                ImportSource::Xshell => {
+                    let name = path.file_stem().unwrap_or_default();
+                    xshell::parse_session(&name.to_string_lossy(), &bytes)
+                }
+                ImportSource::WindTerm => windterm::parse(&bytes),
+                ImportSource::Csv => csv::parse(&bytes),
+                _ => securecrt::parse_xml(&bytes),
+            }
+        }
+    };
+    let p = result.map_err(failed)?;
+    Ok(PendingImport {
+        source,
+        entries: p.entries,
+        skipped: p.skipped,
+        unsupported: p.unsupported_fields,
+        passwords: p.saved_passwords,
+        known: 0,
+        offer: None,
+        legacy: None,
+    })
+}
+
 /// Writes a file the user picked a place for: a new one beside it first, then its name.
 async fn save_file(path: std::path::PathBuf, bytes: Vec<u8>) -> Result<(), String> {
     use std::io::Write as _;
@@ -531,6 +618,7 @@ impl Workspace {
             ImportSource::Xshell => tr!("Import Xshell sessions (.xsh or Sessions folder)"),
             ImportSource::WindTerm => tr!("Import WindTerm sessions (user.sessions)"),
             ImportSource::Csv => tr!("Import a CSV table"),
+            _ => tr!("Import from another program"),
         };
         let (files, directories) = pick_kinds(source, second, cx.can_select_mixed_files_and_dirs());
         let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
@@ -559,61 +647,9 @@ impl Workspace {
     ) {
         // The import's question is the main window's (issue #342, Fable M-5: not tied to the window that asked).
         cx.spawn(async move |this, cx| {
-            use myxterm_sessions::{csv, putty, securecrt, windterm, xshell};
-            let parsed: Result<PendingImport, String> = match source {
-                ImportSource::MobaXterm => std::fs::read(&path)
-                    .map_err(|e| tr!("Couldn't read {path}: {e}", path = path.display(), e = e))
-                    .map(|bytes| {
-                        PendingImport::mobaxterm(bytes.into(), None, path.as_path().into())
-                    }),
-                _ => {
-                    let result = if path.is_dir() {
-                        match source {
-                            ImportSource::Putty => putty::parse_unix_dir(&path),
-                            ImportSource::Xshell => xshell::parse_dir(&path),
-                            _ => securecrt::parse_ini_dir(&path),
-                        }
-                    } else {
-                        match std::fs::read(&path) {
-                            Err(e) => {
-                                let _ = this.update(cx, |ws, cx| {
-                                    ws.banner = Some(tr!(
-                                        "Couldn't read {path}: {e}",
-                                        path = path.display(),
-                                        e = e
-                                    ));
-                                    cx.notify();
-                                });
-                                return;
-                            }
-                            Ok(bytes) => match source {
-                                ImportSource::Putty => putty::parse_reg(&bytes),
-                                ImportSource::Xshell => {
-                                    let name = path.file_stem().unwrap_or_default();
-                                    xshell::parse_session(&name.to_string_lossy(), &bytes)
-                                }
-                                ImportSource::WindTerm => windterm::parse(&bytes),
-                                ImportSource::Csv => csv::parse(&bytes),
-                                _ => securecrt::parse_xml(&bytes),
-                            },
-                        }
-                    };
-                    result
-                        .map(|p| PendingImport {
-                            source,
-                            entries: p.entries,
-                            skipped: p.skipped,
-                            unsupported: p.unsupported_fields,
-                            passwords: p.saved_passwords,
-                            known: 0,
-                            offer: None,
-                            legacy: None,
-                        })
-                        .map_err(|e| {
-                            tr!("Couldn't import {path}: {e}", path = path.display(), e = e)
-                        })
-                }
-            };
+            let parsed = cx
+                .background_spawn(async move { parse_import(source, &path) })
+                .await;
             let _ = this.update(cx, |ws, cx| {
                 ws.in_main(cx, move |ws, window, cx| match parsed {
                     Ok(p) => ws.ask_import(p, window, cx),
@@ -858,7 +894,13 @@ impl Workspace {
                 .iter()
                 .all(|id| policy.lock_of(id).is_none());
         if !untouched
-            || !matches!(source, ImportSource::MobaXterm | ImportSource::Putty)
+            || !matches!(
+                source,
+                ImportSource::MobaXterm
+                    | ImportSource::Putty
+                    | ImportSource::Kitty
+                    | ImportSource::SuperPutty
+            )
             || self.tree.confirm.is_some()
         {
             return;
@@ -1164,6 +1206,8 @@ mod tests {
             let at = src.find(&format!("fn {name}(")).expect(name);
             &src[at..at + src[at..].find("\n    }\n").unwrap()]
         };
+        let parse = &src[src.find("\nfn parse_import(").expect("parse_import")..];
+        assert!(!parse[..parse.find("\n}\n").unwrap()].contains(".import("));
         for f in [
             "import_sessions",
             "pick_import",
@@ -1211,6 +1255,7 @@ mod start_tests {
             ImportSource::Xshell,
             ImportSource::WindTerm,
             ImportSource::Csv,
+            ImportSource::Other,
         ] {
             assert!(!where_to_find(s).is_empty(), "{}", s.name());
         }
@@ -1256,6 +1301,27 @@ mod start_tests {
             Some("1 couldn't be read: DC/a.ini (Permission denied).")
         );
         assert_eq!(unreadable_line(&all[1..]), None);
+    }
+
+    /// "Other programs…": the content of the chosen file says whose it is, and the card names that program.
+    #[test]
+    fn another_programs_file_is_told_by_its_content() {
+        let dir = std::env::temp_dir().join(format!("myxterm-other-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("dir");
+        let path = dir.join("anything.dat");
+        std::fs::write(&path, "full address:s:192.0.2.80\r\n").expect("write");
+        let p = parse_import(ImportSource::Other, &path);
+        std::fs::write(&path, "nothing known").expect("write");
+        let none = parse_import(ImportSource::Other, &path);
+        std::fs::remove_dir_all(&dir).ok();
+        let Ok(p) = p else {
+            panic!("an .rdp file under another name");
+        };
+        assert_eq!(
+            (p.source.name(), p.entries.len()),
+            ("Remote Desktop files", 1)
+        );
+        assert!(none.is_err_and(|e| e.contains("doesn't recognise")));
     }
 
     #[test]

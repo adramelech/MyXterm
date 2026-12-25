@@ -38,7 +38,7 @@ mod tree;
 pub use edit::{EditAnswer, EditBaseline, EditQuestionKind, MAX_EDIT_BYTES};
 use edit::{EditApprovals, EditShown};
 pub use kept::Kept;
-use kept::{Part, Taken};
+use kept::{Part, Rest, Stranded, Taken};
 pub use preview::{MAX_PREVIEW_BYTES, Preview, Want};
 pub use remote::{Caps, HashCap, NoclobberCommit, NotShown};
 use remote::{
@@ -1331,6 +1331,13 @@ impl Control {
             Turn(None, Some(self.committing.write().await))
         } else {
             Turn(Some(self.committing.read().await), None)
+        }
+    }
+
+    /// What couldn't be removed from the server is removed by the next connection ([`sweep`]).
+    fn strand(&self, s: Stranded) {
+        if let Some(k) = self.kept() {
+            k.strand(s);
         }
     }
 
@@ -3279,6 +3286,12 @@ async fn serve<F: RemoteFs>(
     };
     // Transfers (files and folder walks) run in their own FIFO loop on this task (tree.rs).
     let transfers = tree::run(&ctx, queue_rx, answer_rx, &ended);
+    let swept = async {
+        tokio::select! {
+            () = sweep(fs, control) => {}
+            () = control.handle_dropped() => {}
+        }
+    };
     // Asked once, alongside browsing; abandoned when the handle goes away or the connection ends.
     let host = async {
         tokio::select! {
@@ -3305,7 +3318,34 @@ async fn serve<F: RemoteFs>(
     let previews = preview::run(fs, preview_rx, |generation, result| {
         notify(Event::Preview { generation, result })
     });
-    tokio::join!(requests, transfers, host, probes, temps, previews);
+    tokio::join!(requests, transfers, host, probes, temps, previews, swept);
+}
+
+/// Removes what uploads of this tab's earlier connections left on the server: their own temporary names only. Never as
+/// root, who would follow somebody else's swapped folder.
+async fn sweep<F: RemoteFs>(fs: &F, control: &Control) {
+    if fs.as_root().is_some() {
+        return;
+    }
+    let Some(kept) = control.kept() else { return };
+    for s in kept.stranded() {
+        let again = s.clone();
+        let work = async {
+            let Ok(m) = fs.lstat(&s.path).await else {
+                // Gone, or the connection is: that ends this loop soon, and what is left then is only clutter.
+                return control.gone.load(Ordering::Relaxed);
+            };
+            match &s.what {
+                Rest::File => m.is_regular() && fs.remove(&s.path).await.is_err(),
+                Rest::Folder { marker, sizes } => {
+                    !batch::clear_folder(fs, &s.path, s.owner, marker, sizes).await
+                }
+            }
+        };
+        if tokio::time::timeout(CLEANUP_WAIT, work).await != Ok(false) {
+            kept.strand(again);
+        }
+    }
 }
 
 /// What [`serve`] may run on the server besides file operations (helper commands on their own channels).
@@ -5767,6 +5807,13 @@ async fn send<F: RemoteFs>(
                     tokio::time::timeout(CLEANUP_WAIT, fs.remove(&part)).await,
                     Ok(Ok(()))
                 );
+                if !removed {
+                    ctx.control.strand(Stranded {
+                        path: part.clone(),
+                        owner: None,
+                        what: Rest::File,
+                    });
+                }
                 // Say so when it stays behind (a link that stopped can't remove it), so nobody wonders what it is.
                 if !removed
                     && let Stop::Failed(message) | Stop::Stalled(message) | Stop::Changed(message) =
