@@ -10,6 +10,7 @@
 //!   `Name=<flags>#<icon>#<type>%<field1>%<field2>…#<terminal settings>#<start mode>#<comments>#<tab colour>`.
 //! - The session type is the first `%` field of the third `#` group: 0 SSH, 1 Telnet, 4 RDP, 5 VNC, 7 SFTP,
 //!   11 browser (2 Rsh, 3 XDMCP, 6 FTP, 8 serial, 9 file, 10 shell, 12 Mosh, 13 S3, 14 WSL per third-party importers).
+//! - Telnet fields (measured with MobaXterm 26.7): 1 host, 2 port, 3 user; 11 to 13 proxy type, host and port.
 //! - SSH fields: 1 host, 2 port, 3 user (empty or `<default>` = MobaXterm's default login), 7 command at login,
 //!   8/9/10 gateway hosts/ports/users (`__PIPE__`-separated), 14 private key, 19 proxy type.
 //! - Escapes inside fields: `__PIPE__` `|`, `__DIEZE__` `#`, `__PERCENT__` `%`, `__PTVIRG__` `;`, `__DBLQUO__` `"`.
@@ -80,10 +81,24 @@ pub fn decode_escapes(s: &str) -> String {
     out
 }
 
-/// Parses the text of a `.mxtsessions` / `.moba` file or `MobaXterm.ini`. Only bookmarks sections are read.
+/// Parses the text of a `.mxtsessions` / `.moba` file or `MobaXterm.ini`. Only bookmarks sections are read. Private
+/// keys are reported, not taken over: see [`parse_with_keys`].
 pub fn parse(text: &str) -> MobaImport {
+    parse_with_keys(text, &|_| None)
+}
+
+/// [`parse`], asking `key` for the file behind each private-key path as MobaXterm wrote it (`_CurrentDrive_:\…`,
+/// `_ProfileDir_\…`). `None` = not usable on this computer: the import then reports it.
+pub fn parse_with_keys(text: &str, key: &dyn Fn(&str) -> Option<String>) -> MobaImport {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
-    let mut p = Parser::default();
+    let mut p = Parser {
+        out: MobaImport::default(),
+        ids: HashSet::new(),
+        unsupported: BTreeMap::new(),
+        seen: 0,
+        limit_reported: false,
+        key,
+    };
     let mut section: Option<Section<'_>> = None;
     for (idx, raw) in text.lines().enumerate() {
         let lineno = idx + 1;
@@ -160,16 +175,16 @@ struct Section<'a> {
     sessions: Vec<(usize, &'a str, &'a str)>,
 }
 
-#[derive(Default)]
-struct Parser {
+struct Parser<'k> {
     out: MobaImport,
     ids: HashSet<String>,
     unsupported: BTreeMap<&'static str, usize>,
     seen: usize,
     limit_reported: bool,
+    key: &'k dyn Fn(&str) -> Option<String>,
 }
 
-impl Parser {
+impl Parser<'_> {
     /// Counts one session-ish line against [`MAX_SESSIONS`]; false once the cap is reached.
     fn admit(&mut self) -> bool {
         if self.seen < MAX_SESSIONS {
@@ -248,6 +263,7 @@ impl Parser {
         };
         match kind {
             0 => {}
+            1 => return self.telnet(key, name, &fields, &groups, folder),
             4 => return self.desktop(key, name, Kind::Rdp, &fields, &groups, folder),
             5 => return self.desktop(key, name, Kind::Vnc, &fields, &groups, folder),
             _ => {
@@ -300,7 +316,10 @@ impl Parser {
                 .entry("command executed at login")
                 .or_default() += 1;
         }
-        if !field(14).is_empty() {
+        let identity_file = Some(field(14))
+            .filter(|k| !k.is_empty() && !k.starts_with('-') && !k.chars().any(char::is_control))
+            .and_then(|k| (self.key)(&k));
+        if !field(14).is_empty() && identity_file.is_none() {
             *self
                 .unsupported
                 .entry("private key path (choose the key again in MyXterm)")
@@ -326,9 +345,70 @@ impl Parser {
             user,
             port,
             jump,
-            identity_file: None,
+            identity_file,
             environment: None,
             notes,
+            origin: Origin::Saved,
+            ..Entry::default()
+        });
+    }
+
+    /// Telnet (type 1). Fields 4, 6, 8 and 9 are empty on a plain session (7 may hold the gateway port's default, 22).
+    /// What fills them isn't known for sure (an SSH gateway, a command at login), and without it the session could reach
+    /// another host: skipped then.
+    fn telnet(
+        &mut self,
+        key: &str,
+        name: String,
+        fields: &[&str],
+        groups: &[&str],
+        folder: &[String],
+    ) {
+        let field = |i: usize| decode_escapes(fields.get(i).map_or("", |f| f.trim()));
+        let host = field(1);
+        if let Err(why) = check_host(&host) {
+            return self.skip(key, "Telnet", format!("host {why}"));
+        }
+        let port = match parse_port(&field(2)) {
+            Ok(p) => p,
+            Err(why) => return self.skip(key, "Telnet", why),
+        };
+        if [4, 6, 8, 9]
+            .iter()
+            .any(|&i| !field(i).replace('|', "").trim().is_empty())
+        {
+            return self.skip(
+                key,
+                "Telnet",
+                "uses a command at login or an SSH gateway; add it in MyXterm by hand".into(),
+            );
+        }
+        let id = stable_id(folder, &name);
+        if !self.ids.insert(id.clone()) {
+            return self.skip(
+                key,
+                "Telnet",
+                "another session with this name is in the same folder (the first one was imported)"
+                    .into(),
+            );
+        }
+        if optional_user(&field(3)).is_some() {
+            *self
+                .unsupported
+                .entry("Telnet user name (type it at the device's prompt)")
+                .or_default() += 1;
+        }
+        if !matches!(field(11).as_str(), "" | "0") {
+            *self.unsupported.entry("proxy settings").or_default() += 1;
+        }
+        self.out.entries.push(Entry {
+            id,
+            name,
+            folder: folder.to_vec(),
+            host,
+            port,
+            notes: comments(groups),
+            kind: Kind::Telnet,
             origin: Origin::Saved,
             ..Entry::default()
         });
@@ -472,7 +552,6 @@ fn comments(groups: &[&str]) -> Option<String> {
 
 fn other_kind(kind: u32) -> (String, String) {
     let label = match kind {
-        1 => "Telnet",
         2 => "Rsh",
         3 => "XDMCP",
         4 => "RDP",
@@ -494,12 +573,10 @@ fn other_kind(kind: u32) -> (String, String) {
         }
     };
     let reason = match kind {
-        1 => "telnet sessions arrive with telnet support (P0, not yet in this build)".to_string(),
-        8 => format!(
-            "{label} sessions are planned for a later tier and are not imported by this build"
-        ),
+        8 => "MyXterm can't read MobaXterm's serial settings yet; add the session by hand"
+            .to_string(),
         6 | 7 => format!(
-            "standalone {label} sessions are not imported by this build; only SSH, RDP and VNC sessions are"
+            "standalone {label} sessions are not imported by this build; only SSH, Telnet, RDP and VNC sessions are"
         ),
         10 | 14 => "local shell sessions are not imported; open a local tab instead".to_string(),
         _ => format!("{label} sessions are not supported by this build"),
@@ -786,15 +863,45 @@ mod tests {
             sh= #97#10%0%%\n\
             wat= #1#99%x\n";
         let imp = parse(text);
-        assert_eq!(imp.entries.len(), 2, "RDP and VNC are imported");
-        assert_eq!(imp.skipped.len(), 5);
-        assert_eq!(
-            reason_for(&imp, "tn"),
-            "telnet sessions arrive with telnet support (P0, not yet in this build)"
-        );
+        assert_eq!(imp.entries.len(), 3, "Telnet, RDP and VNC are imported");
         let kinds: Vec<&str> = imp.skipped.iter().map(|s| s.kind.as_str()).collect();
-        assert_eq!(kinds, vec!["Telnet", "Serial", "SFTP", "Shell", "unknown"]);
+        assert_eq!(kinds, vec!["Serial", "SFTP", "Shell", "unknown"]);
         assert!(reason_for(&imp, "wat").contains("99"));
+    }
+
+    /// Lines as MobaXterm 26.7 wrote them (hosts invented).
+    #[test]
+    fn telnet_sessions_and_key_paths_of_a_current_version() {
+        let telnet = |rest: &str| {
+            format!(
+                "[Bookmarks]\nsw= #98#1%telnet.example%2323%ops%%2%{rest}%0%0%%1080%%%0%-1%0#MobaFont%10#0# #-1\n"
+            )
+        };
+        let imp = parse(&telnet("%%%"));
+        let e = &imp.entries[0];
+        assert_eq!(
+            (e.kind, e.host.as_str(), e.port, e.user.as_deref()),
+            (Kind::Telnet, "telnet.example", Some(2323), None)
+        );
+        assert_eq!(imp.unsupported_fields.len(), 1, "the user name is reported");
+        let other = parse(&telnet("%bastion.example%22%ops"));
+        assert!(other.entries.is_empty(), "never without its gateway");
+
+        let key = "[Bookmarks]\nk= #109#0%ssh-key.example%22%ops%%-1%0%%%%%0%-1%0%_CurrentDrive_:\\keys\\id%%-1%-1%0%0%%1080%%0#x#0# #-1\n";
+        let asked = std::cell::RefCell::new(Vec::new());
+        let imp = parse_with_keys(key, &|raw| {
+            asked.borrow_mut().push(raw.to_string());
+            Some("C:\\keys\\id".into())
+        });
+        assert_eq!(asked.into_inner(), ["_CurrentDrive_:\\keys\\id"]);
+        assert_eq!(
+            imp.entries[0].identity_file.as_deref(),
+            Some("C:\\keys\\id")
+        );
+        assert!(imp.unsupported_fields.is_empty());
+        let imp = parse(key);
+        assert_eq!(imp.entries[0].identity_file, None);
+        assert_eq!(imp.unsupported_fields.len(), 1);
     }
 
     #[test]

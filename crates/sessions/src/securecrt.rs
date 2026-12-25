@@ -425,21 +425,16 @@ fn is_metadata(folder: &[String], name: &str) -> bool {
         || (folder.is_empty() && name.eq_ignore_ascii_case("Default"))
 }
 
-fn protocol(p: &str) -> Result<(), (String, String)> {
+fn protocol(p: &str) -> Result<Kind, (String, String)> {
     let lower = p.trim().to_ascii_lowercase();
     let label = match lower.as_str() {
-        "ssh2" => return Ok(()),
+        "ssh2" => return Ok(Kind::Ssh),
+        "telnet" => return Ok(Kind::Telnet),
         "" => return Err(("malformed".into(), "the session has no protocol".into())),
         "ssh1" => {
             return Err((
                 "SSH1".into(),
                 "SSH-1 is obsolete and insecure; MyXterm connects with SSH-2 only".into(),
-            ));
-        }
-        "telnet" => {
-            return Err((
-                "Telnet".into(),
-                "telnet sessions arrive with telnet support (P0, not yet in this build)".into(),
             ));
         }
         "telnet/ssl" => "Telnet/SSL",
@@ -456,7 +451,9 @@ fn protocol(p: &str) -> Result<(), (String, String)> {
     };
     Err((
         label.into(),
-        format!("{label} sessions are not imported by this build; only SSH sessions are"),
+        format!(
+            "{label} sessions are not imported by this build; only SSH and Telnet sessions are"
+        ),
     ))
 }
 
@@ -482,15 +479,25 @@ fn session(b: &mut Builder, folder: &[String], name: &str, f: &Fields, password:
             "folder path is too deep, too long, or contains control characters".into(),
         );
     }
-    if let Some(bad) = f.unusable(&["hostname", "[ssh2] port", "username", "protocol name"]) {
+    if let Some(bad) = f.unusable(&["hostname", "username", "protocol name"]) {
         return b.skip(&shown, "SSH", bad);
     }
-    if let Err((label, reason)) = protocol(f.get("protocol name").unwrap_or("")) {
-        return b.skip(&shown, &label, reason);
+    let kind = match protocol(f.get("protocol name").unwrap_or("")) {
+        Ok(k) => k,
+        Err((label, reason)) => return b.skip(&shown, &label, reason),
+    };
+    // Telnet keeps its port in a value of its own; without one it is 23 here as there.
+    let port_key = if kind == Kind::Telnet {
+        "port"
+    } else {
+        "[ssh2] port"
+    };
+    if let Some(bad) = f.unusable(&[port_key]) {
+        return b.skip(&shown, kind.name(), bad);
     }
     let host = f.get("hostname").unwrap_or("").trim().to_string();
     if let Err(why) = check_host(&host) {
-        return b.skip(&shown, "SSH", format!("host {why}"));
+        return b.skip(&shown, kind.name(), format!("host {why}"));
     }
     let user = f
         .get("username")
@@ -500,23 +507,26 @@ fn session(b: &mut Builder, folder: &[String], name: &str, f: &Fields, password:
     if let Some(u) = &user
         && let Err(why) = check_user(u)
     {
-        return b.skip(&shown, "SSH", format!("user name {why}"));
+        return b.skip(&shown, kind.name(), format!("user name {why}"));
     }
-    let port = match parse_port(f.get("[ssh2] port").unwrap_or("").trim()) {
+    let port = match parse_port(f.get(port_key).unwrap_or("").trim()) {
         Ok(p) => p,
-        Err(why) => return b.skip(&shown, "SSH", why),
+        Err(why) => return b.skip(&shown, kind.name(), why),
     };
     let id = format!("securecrt:{shown}");
     if !b.claim(&id) {
         return b.skip(
             &shown,
-            "SSH",
+            kind.name(),
             "another session with this name is in the same folder (the first one was imported)"
                 .into(),
         );
     }
     if password {
         b.saved_password();
+    }
+    if kind == Kind::Telnet && user.is_some() {
+        b.unsupported("Telnet user name was not imported (type it at the device's prompt)");
     }
     if f.get("firewall name")
         .map(str::trim)
@@ -535,9 +545,9 @@ fn session(b: &mut Builder, folder: &[String], name: &str, f: &Fields, password:
         name: name.to_string(),
         folder: folder.to_vec(),
         host,
-        user,
+        user: user.filter(|_| kind != Kind::Telnet),
         port,
-        kind: Kind::Ssh,
+        kind,
         origin: Origin::Saved,
         ..Entry::default()
     });
@@ -606,7 +616,7 @@ mod tests {
     #[test]
     fn xml_export_nested_folders() {
         let imp = parse_xml(XML.as_bytes()).expect("parse");
-        assert_eq!(imp.entries.len(), 3, "{:#?}", imp.skipped);
+        assert_eq!(imp.entries.len(), 4, "{:#?}", imp.skipped);
         let e = &imp.entries[0];
         assert_eq!(e.name, "edge-rtr-1");
         assert_eq!(e.folder, vec!["Datacenter & Lab", "Core"]);
@@ -619,14 +629,19 @@ mod tests {
         assert_eq!(j.host, "inner.example.com");
         assert_eq!(j.port, None);
         assert_eq!(j.jump, None, "firewall settings are reported, not applied");
-        let top = &imp.entries[2];
+        let telnet = &imp.entries[2];
+        assert_eq!(
+            (telnet.kind, telnet.host.as_str(), telnet.port),
+            (Kind::Telnet, "198.51.100.20", None)
+        );
+        let top = &imp.entries[3];
         assert_eq!(top.name, "top ☺");
         assert!(top.folder.is_empty());
         assert_eq!(top.id, "securecrt:top ☺");
         assert_eq!(top.host, "web.example.com");
 
         let kinds: Vec<&str> = imp.skipped.iter().map(|s| s.kind.as_str()).collect();
-        assert_eq!(kinds, vec!["Telnet", "Serial"]);
+        assert_eq!(kinds, vec!["Serial"]);
         assert_eq!(imp.saved_passwords, 2);
         assert_eq!(
             imp.unsupported_fields,
@@ -638,6 +653,17 @@ mod tests {
         );
         // Re-import gives the same ids.
         assert_eq!(parse_xml(XML.as_bytes()).expect("again"), imp);
+    }
+
+    #[test]
+    fn a_telnet_session_keeps_its_own_port() {
+        let ini = "S:\"Hostname\"=192.0.2.6\r\nS:\"Protocol Name\"=Telnet\r\nS:\"Username\"=ops\r\n\
+                   D:\"Port\"=00000913\r\nD:\"[SSH2] Port\"=00000016\r\n";
+        let imp = parse_ini_session(&[], "sw", ini);
+        let e = &imp.entries[0];
+        assert_eq!((e.kind, e.port), (Kind::Telnet, Some(2323)));
+        assert_eq!(e.user, None);
+        assert_eq!(imp.unsupported_fields.len(), 1, "{imp:?}");
     }
 
     #[test]
@@ -663,7 +689,7 @@ mod tests {
         let mut u8bom = b"\xEF\xBB\xBF".to_vec();
         u8bom.extend_from_slice(XML.as_bytes());
         assert_eq!(a, parse_xml(&u8bom).expect("bom"));
-        assert_eq!(a.entries.len(), 3);
+        assert_eq!(a.entries.len(), 4);
     }
 
     #[test]
@@ -878,7 +904,7 @@ mod tests {
             if let Some(prefix) = XML.get(..cut)
                 && let Ok(imp) = parse_xml(prefix.as_bytes())
             {
-                assert!(imp.entries.len() <= 3);
+                assert!(imp.entries.len() <= 4);
             }
         }
         const TOKENS: [&str; 22] = [

@@ -7,6 +7,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 ## [Unreleased]
 
 ### Added
+- **Import: more session types**: Telnet sessions come over from PuTTY, SecureCRT and MobaXterm, and serial sessions from PuTTY with their line settings (until now they were skipped as "not in this build", although MyXterm has had both for a while). On Windows, sessions from MobaXterm keep their private key when the file is on this computer. PuTTY sessions with a `.ppk` key no longer ask you to convert it: MyXterm reads the format.
 - **TurboVNC Viewer on Windows as the VNC app (issue #422)**: MyXterm finds an installed TurboVNC by itself, and Settings > Remote desktop > VNC viewer program takes its `vncviewer.bat`. The script itself is never run: MyXterm starts the Java viewer beside it with the same options.
 - **The Windows installer (.msi) has two pages (issue #433)**: Install, with "Put a shortcut on the desktop" (off unless you tick it; `DESKTOPSHORTCUT=1` for silent installs), and at the end "Start MyXterm now". Updates show only the last page and keep the shortcut as it was.
 - **An editor for each file type (issue #437)**: Settings > Files > Edit with > **Editor for a file type**: name the types (`yaml, yml`, `tar.gz`, `Dockerfile`) and the editor's command. F4 in the Files panel then opens those files there and all others in "Edit with". Saving back to the server works the same with every editor.

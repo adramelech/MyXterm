@@ -26,20 +26,67 @@ pub(super) struct PendingImport {
 pub(super) struct Legacy {
     bytes: Arc<[u8]>,
     page: CodePage,
+    /// Where the file is: MobaXterm's key paths can be relative to its drive.
+    from: Arc<std::path::Path>,
+}
+
+/// The key file behind a path as MobaXterm writes it, if this computer has it. Only on Windows, where such a path means
+/// something, and only on a drive letter: asking for a file on `\\server\share` would sign in to a server that the
+/// imported file names. The key itself isn't read.
+fn moba_key(
+    raw: &str,
+    windows: bool,
+    file: &std::path::Path,
+    home: Option<&std::path::Path>,
+    exists: &dyn Fn(&str) -> bool,
+) -> Option<String> {
+    if !windows {
+        return None;
+    }
+    let home = || home.and_then(|h| h.to_str());
+    let path = if let Some(rest) = raw.strip_prefix("_CurrentDrive_") {
+        let drive = file.to_str()?.get(..1)?;
+        format!("{drive}{rest}")
+    } else if let Some(rest) = raw.strip_prefix("_ProfileDir_") {
+        format!("{}{rest}", home()?)
+    } else if let Some(rest) = raw.strip_prefix("_MyDocuments_") {
+        format!("{}\\Documents{rest}", home()?)
+    } else {
+        raw.to_string()
+    };
+    let b = path.as_bytes();
+    let on_a_drive = b.len() > 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && b[2] == b'\\';
+    (on_a_drive && exists(&path)).then_some(path)
 }
 
 impl PendingImport {
     /// The sessions of a MobaXterm file. `chosen`: the code page the user picked; otherwise the likeliest one.
-    fn mobaxterm(bytes: Arc<[u8]>, chosen: Option<CodePage>) -> PendingImport {
+    fn mobaxterm(
+        bytes: Arc<[u8]>,
+        chosen: Option<CodePage>,
+        from: Arc<std::path::Path>,
+    ) -> PendingImport {
         let (text, page) = code_page::read(&bytes, chosen, code_page::system());
-        let p = mobaxterm::parse(&text);
+        // Many sessions share one key: each path is looked up once.
+        let seen = std::cell::RefCell::new(std::collections::HashMap::new());
+        let home = crate::platform::home_dir();
+        let p = mobaxterm::parse_with_keys(&text, &|raw| {
+            seen.borrow_mut()
+                .entry(raw.to_string())
+                .or_insert_with(|| {
+                    moba_key(raw, cfg!(windows), &from, home.as_deref(), &|p| {
+                        std::fs::metadata(p).is_ok_and(|m| m.is_file())
+                    })
+                })
+                .clone()
+        });
         PendingImport {
             source: ImportSource::MobaXterm,
             entries: p.entries,
             skipped: p.skipped,
             unsupported: p.unsupported_fields,
             passwords: 0,
-            legacy: page.map(|page| Legacy { bytes, page }),
+            legacy: page.map(|page| Legacy { bytes, page, from }),
         }
     }
 
@@ -234,7 +281,9 @@ impl Workspace {
             let parsed: Result<PendingImport, String> = match source {
                 ImportSource::MobaXterm => std::fs::read(&path)
                     .map_err(|e| tr!("Couldn't read {path}: {e}", path = path.display(), e = e))
-                    .map(|bytes| PendingImport::mobaxterm(bytes.into(), None)),
+                    .map(|bytes| {
+                        PendingImport::mobaxterm(bytes.into(), None, path.as_path().into())
+                    }),
                 ImportSource::Putty | ImportSource::SecureCrt => {
                     let result = if path.is_dir() {
                         match source {
@@ -347,13 +396,14 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let (Some(Legacy { bytes, page }), Some(store)) = (p.legacy, self.store.as_ref()) else {
+        let (Some(Legacy { bytes, page, from }), Some(store)) = (p.legacy, self.store.as_ref())
+        else {
             return;
         };
         let mut next = page;
         let p = loop {
             next = next.next();
-            let p = PendingImport::mobaxterm(bytes.clone(), Some(next));
+            let p = PendingImport::mobaxterm(bytes.clone(), Some(next), from.clone());
             if next == page || store.import_preview(&p.entries).counts.added > 0 {
                 break p;
             }
@@ -504,6 +554,48 @@ mod tests {
     }
 
     #[test]
+    fn a_mobaxterm_key_path_is_found_only_where_it_means_something() {
+        use std::path::Path;
+        let asked = std::cell::RefCell::new(Vec::new());
+        let key = |raw: &str, windows: bool| {
+            moba_key(
+                raw,
+                windows,
+                Path::new("D:\\Tools\\MobaXterm.ini"),
+                Some(Path::new("C:\\Users\\u")),
+                &|p| {
+                    asked.borrow_mut().push(p.to_string());
+                    !p.contains("missing")
+                },
+            )
+        };
+        for (raw, file) in [
+            ("_CurrentDrive_:\\keys\\id", "D:\\keys\\id"),
+            ("_ProfileDir_\\.ssh\\id", "C:\\Users\\u\\.ssh\\id"),
+            ("_MyDocuments_\\k.ppk", "C:\\Users\\u\\Documents\\k.ppk"),
+            ("E:\\k.ppk", "E:\\k.ppk"),
+        ] {
+            assert_eq!(key(raw, true).as_deref(), Some(file), "{raw}");
+            assert_eq!(key(raw, false), None, "{raw} on macOS and Linux");
+        }
+        assert_eq!(key("C:\\missing", true), None);
+        // Never a question to another computer, or to a folder nobody meant.
+        asked.borrow_mut().clear();
+        for raw in [
+            "\\\\evil.example\\share\\id",
+            "//evil.example/share/id",
+            "\\\\?\\UNC\\evil.example\\s\\id",
+            "_CurrentDrive_\\\\evil.example\\id",
+            "id_rsa",
+            "C:id",
+            "",
+        ] {
+            assert_eq!(key(raw, true), None, "{raw}");
+        }
+        assert!(asked.borrow().is_empty(), "{asked:?}");
+    }
+
+    #[test]
     fn the_import_card_reads_cyrillic_and_offers_other_encodings() {
         super::hosts_ui_tests::in_profile("workspace::import_view::tests::encoding_child");
     }
@@ -525,18 +617,27 @@ mod tests {
         };
         // "Серверы" and "Шлюз" in Windows-1251.
         let bytes = file(b"\xD1\xE5\xF0\xE2\xE5\xF0\xFB", b"\xD8\xEB\xFE\xE7");
+        let from: Arc<std::path::Path> = std::path::Path::new("MobaXterm.ini").into();
         let (ws, cx) = super::hosts_ui_tests::open(cx, 0);
         ws.update_in(cx, |ws, window, cx| {
             for ascii in [
                 file(b"Servers", b"gw"),
                 file("Серверы".as_bytes(), "Шлюз".as_bytes()),
             ] {
-                ws.ask_import(PendingImport::mobaxterm(ascii, None), window, cx);
+                ws.ask_import(
+                    PendingImport::mobaxterm(ascii, None, from.clone()),
+                    window,
+                    cx,
+                );
                 let c = ws.tree.confirm.take().expect("card");
                 assert_eq!(c.alt, None);
                 assert!(!c.lines.iter().any(|l| l.contains("Names are read as")));
             }
-            ws.ask_import(PendingImport::mobaxterm(bytes, None), window, cx);
+            ws.ask_import(
+                PendingImport::mobaxterm(bytes, None, from.clone()),
+                window,
+                cx,
+            );
             let line = |ws: &Workspace| {
                 let c = ws.tree.confirm.as_ref().expect("card");
                 assert_eq!(c.alt.as_deref(), Some("Another encoding"));
