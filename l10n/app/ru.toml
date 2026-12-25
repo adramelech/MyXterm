@@ -7243,6 +7243,11 @@ src = "on: MyXterm can't read its TLS record or trusted certificates (see below)
 tgt = "вкл.: MyXterm не может прочитать запись TLS или доверенные сертификаты (см. ниже)"
 draft = "machine"
 
+[msg.4ba12883ab04aff8]
+src = "What you typed right after sudo's question was not sent to the terminal: it could be part of a password. Stop typing for a second, then the terminal takes it again."
+tgt = "То, что вы набрали сразу после вопроса sudo, не отправлено в терминал: это могла быть часть пароля. Не печатайте одну секунду, и терминал снова примет ввод."
+draft = "machine"
+
 [msg.4bb33a30e1b02f63]
 ctx = "credential kind"
 src = "key passphrase"

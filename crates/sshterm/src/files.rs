@@ -128,8 +128,8 @@ impl EngineLink {
         };
         match withheld {
             Withheld::No => {}
-            Withheld::UntilReconnect => return Err(NoRoot::KeyReplaced),
-            Withheld::NobodyHere => return Err(NoRoot::NobodyHere),
+            // Whoever comes to the tab now can't look at the key any more either: reconnecting by hand shows it.
+            Withheld::UntilReconnect | Withheld::NobodyHere => return Err(NoRoot::KeyReplaced),
         }
         let broker = broker.clone().ok_or(NoRoot::NotUp)?;
         if !broker.somebody_is_here() {
@@ -147,6 +147,17 @@ impl EngineLink {
             tab: self.clone(),
         });
         Ok((RootLogin::new(channels, ask, press), target))
+    }
+
+    /// A person took the tab back that reconnected by itself: Files as root may be asked for on this connection
+    /// (check P2). Nothing else changes: what the sign-in withheld stays withheld.
+    pub fn taken_back(&self) {
+        if let State::Up {
+            broker: Some(b), ..
+        } = &*self.state.borrow()
+        {
+            b.somebody_came();
+        }
     }
 
     /// This tab's connection, for a new shell on it (SESS-106): only while the link is up and the transport alive.

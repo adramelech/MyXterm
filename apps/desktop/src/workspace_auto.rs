@@ -309,6 +309,20 @@ impl Workspace {
         cx.notify();
     }
 
+    /// A person is at the pane again that came back by itself: Files as root may be asked for there (SFTP-101).
+    pub(super) fn taken_back(&self, view: &Entity<TerminalView>) {
+        let panes = self.tabs.iter().filter_map(|t| match t {
+            Tab::Terminal(t) => Some(&t.panes),
+            _ => None,
+        });
+        if let Some(link) = (panes.flatten())
+            .find(|p| p.view == *view)
+            .and_then(|p| p.link.as_ref())
+        {
+            link.taken_back();
+        }
+    }
+
     /// What a try's end means for the panes.
     fn auto_apply(&mut self, outcome: Outcome, pane: u64, cx: &mut Context<Self>) {
         match outcome {
@@ -606,6 +620,13 @@ mod tests {
             "an Enter within a second of a dropped key is dropped too"
         );
         v[0].update(cx, |v, _| v.age_hold_for_test());
+        let back = std::rc::Rc::new(std::cell::Cell::new(0));
+        let seen = back.clone();
+        let _heard = cx.update(|_, cx| {
+            cx.subscribe(&v[0], move |_, e: &TerminalEvent, _| {
+                seen.set(seen.get() + usize::from(matches!(e, TerminalEvent::TakenBack)))
+            })
+        });
         v[0].update(cx, |v, cx| v.type_for_test(b"\r", cx));
         cx.run_until_parked();
         assert_eq!(
@@ -613,6 +634,7 @@ mod tests {
             Auto::Off,
             "Enter after a quiet second acknowledges"
         );
+        assert_eq!(back.get(), 1, "the connection is told");
         assert!(!v[0].read_with(cx, |v, _| v.unattended_for_test()));
         v[1].update(cx, |v, cx| v.type_for_test(b"ls", cx));
         cx.run_until_parked();

@@ -790,6 +790,8 @@ pub struct UiBroker {
     /// Nobody is at the pane (an automatic reconnect, issue #327; set by [`crate::Target::unattended`]): never a
     /// card, never a stored secret; the pane is told with [`Request::NeedsUser`].
     nobody_at_pane: bool,
+    /// Somebody took that pane back since (check P2): sudo may ask there. Of no other use.
+    came: std::sync::atomic::AtomicBool,
     state: Mutex<State>,
 }
 
@@ -868,6 +870,7 @@ impl UiBroker {
             legacy_allowed: target.legacy.any(),
             unattended,
             nobody_at_pane: target.unattended,
+            came: Default::default(),
             state: Mutex::new(State::default()),
         };
         (broker, rx)
@@ -1989,7 +1992,12 @@ pub(crate) fn rejected_text(label: &str) -> String {
 impl UiBroker {
     /// A person is at the pane and may be asked.
     pub(crate) fn somebody_is_here(&self) -> bool {
-        !self.unattended && !self.nobody_at_pane
+        !self.unattended
+            && (!self.nobody_at_pane || self.came.load(std::sync::atomic::Ordering::Acquire))
+    }
+
+    pub(crate) fn somebody_came(&self) {
+        self.came.store(true, std::sync::atomic::Ordering::Release);
     }
 
     /// Asks the pane's person sudo's question. An answer that wasn't typed for it is none.

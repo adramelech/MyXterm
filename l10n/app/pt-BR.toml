@@ -7261,6 +7261,11 @@ src = "on: MyXterm can't read its TLS record or trusted certificates (see below)
 tgt = "ativado: o MyXterm não consegue ler o registro TLS nem os certificados confiáveis (veja abaixo)"
 draft = "machine"
 
+[msg.4ba12883ab04aff8]
+src = "What you typed right after sudo's question was not sent to the terminal: it could be part of a password. Stop typing for a second, then the terminal takes it again."
+tgt = "O que você digitou logo após a pergunta do sudo não foi enviado ao terminal: poderia ser parte de uma senha. Pare de digitar por um segundo e o terminal voltará a aceitar."
+draft = "machine"
+
 [msg.4bb33a30e1b02f63]
 ctx = "credential kind"
 src = "key passphrase"

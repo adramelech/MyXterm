@@ -430,6 +430,8 @@ pub enum TerminalEvent {
     AutoUp(u64),
     /// The user stopped automatic reconnect in this pane (Stop, Esc), or acknowledged a pane that came back.
     AutoChanged,
+    /// Enter in a pane that came back by itself: a person is at it again.
+    TakenBack,
     /// "Duplicate as new tab" on the reconnect bar.
     DuplicateRequested,
     /// "Edit session…" on the failure card.
@@ -1965,6 +1967,7 @@ impl TerminalView {
             self.unattended = false;
             self.held_since = None;
             cx.emit(TerminalEvent::AutoChanged);
+            cx.emit(TerminalEvent::TakenBack);
             cx.notify();
         }
     }
@@ -2372,7 +2375,7 @@ impl TerminalView {
         // is out of multi-input then too.
         self.auto.holds_input()
             || self.unattended
-            || self.sudo.0.is_on()
+            || self.sudo.0.holds(std::time::Instant::now())
             || self
                 .auth
                 .as_ref()
@@ -2449,12 +2452,22 @@ impl TerminalView {
     /// Typed input was just dropped by [`Self::input_blocked`]: if a sign-in card is up, that was type-ahead, and the
     /// card's guard counts it (no key decides the card while typing goes on) and says typing was paused (BUG-066).
     fn input_held_back(&mut self, cx: &mut Context<Self>) {
-        if self.sudo.0.is_on() && !std::mem::replace(&mut self.sudo.1, true) {
-            self.add_note(
-                NoteLevel::Info,
-                myxterm_l10n::tr!("sudo is being asked for Files as root. Until that is done, nothing you type in the terminal is sent.").into(),
-                cx,
-            );
+        let now = std::time::Instant::now();
+        if self.sudo.0.holds(now) {
+            let asks = self.sudo.0.is_on();
+            self.sudo.0.held_back(now);
+            if !std::mem::replace(&mut self.sudo.1, true) {
+                let text = if asks {
+                    myxterm_l10n::tr!(
+                        "sudo is being asked for Files as root. Until that is done, nothing you type in the terminal is sent."
+                    )
+                } else {
+                    myxterm_l10n::tr!(
+                        "What you typed right after sudo's question was not sent to the terminal: it could be part of a password. Stop typing for a second, then the terminal takes it again."
+                    )
+                };
+                self.add_note(NoteLevel::Info, text.into(), cx);
+            }
         }
         if let Some(a) = self.auth.clone() {
             a.update(cx, |a, cx| a.typing_held_back(cx));
@@ -2470,7 +2483,10 @@ impl TerminalView {
         if !asked.is_on() {
             self.sudo.1 = false;
         }
-        self.sudo.0 = asked;
+        // One that just ended still holds back the rest of a word (check P3), also when nothing is left of it.
+        if asked.is_on() || !self.sudo.0.holds(std::time::Instant::now()) {
+            self.sudo.0 = asked;
+        }
         cx.emit(TerminalEvent::Attention);
         cx.notify();
     }
@@ -10537,8 +10553,18 @@ mod type_ahead_tests {
         assert_eq!(said.len(), 1, "{said:?}");
         assert!(said[0].contains("sudo"), "{said:?}");
 
+        // sudo gave up in the middle of a word: its rest and the Enter are held back too (check P3).
         drop(asking);
-        term.update(cx, |t, cx| t.set_sudo_asked(asked, cx));
+        type_line(&term, cx, "ter2", true);
+        term.update(cx, |t, cx| t.set_sudo_asked(Default::default(), cx));
+        type_line(&term, cx, "hunter2", true);
+        settle(cx);
+        assert_eq!(wire.text(), "a");
+        let said = notes(&term, cx);
+        assert_eq!(said.len(), 2, "{said:?}");
+        assert!(said[1].contains("right after"), "{said:?}");
+
+        std::thread::sleep(myxterm_files::root::TYPING_PAUSE);
         assert!(term.read_with(cx, |t, cx| t.can_take_input(cx)));
         type_line(&term, cx, "b", false);
         settle(cx);

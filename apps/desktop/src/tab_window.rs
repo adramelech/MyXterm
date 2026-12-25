@@ -1871,6 +1871,7 @@ mod ui_tests {
         assert!(!v.read_with(cx, |v, cx| v.can_take_input(cx)));
         drop(asking);
         root.update(cx, |_, cx| cx.emit(crate::file_conn::ConnEvent::State));
+        std::thread::sleep(myxterm_files::root::TYPING_PAUSE);
         assert!(v.read_with(cx, |v, cx| v.can_take_input(cx)));
         drop(root);
 
@@ -2019,6 +2020,54 @@ mod ui_tests {
             assert!(ws.dock_visible(s, cx) && panel.read(cx).root_is_on(cx));
             ws.toggle_files(s, cx);
             assert!(!ws.dock_visible(s, cx) && !panel.read(cx).root_is_on(cx));
+        });
+        // Files closed by setting: the keyboard goes to the other pane and back. The mark and End stay on screen, and
+        // Hide from the other pane ends it (check P1).
+        for auto in [false, true] {
+            again(cx);
+            in_main_window(&ws, cx, |ws, window, cx| {
+                again_settings(ws, auto);
+                let Some(Tab::Terminal(t)) = ws.tabs.get_mut(ti) else {
+                    panic!("the tab")
+                };
+                t.focused = 0;
+                let other = t.panes[1].view.focus_handle(cx);
+                ws.activate(ti, window, cx);
+                // By key, and by a click into it.
+                if auto {
+                    ws.focus_pane(1, window, cx);
+                } else {
+                    window.focus(&other, cx);
+                }
+            });
+            cx.run_until_parked();
+            in_main_window(&ws, cx, |ws, window, cx| {
+                // The pane was put in by hand, so nobody listens to it.
+                let Some(Tab::Terminal(t)) = ws.tabs.get(ti) else {
+                    panic!("the tab")
+                };
+                let view = t.panes[1].view.clone();
+                ws.follow_pane_focus(&view, window, cx);
+            });
+            cx.run_until_parked();
+            cx.update(|window, _| window.refresh());
+            cx.run_until_parked();
+            ws.read_with(cx, |ws, cx| {
+                let Tab::Terminal(t) = &ws.tabs[ti] else {
+                    panic!("the tab")
+                };
+                assert_eq!(t.focused, 1);
+                assert!(panel.read(cx).root_is_on(cx));
+            });
+            assert!(cx.debug_bounds("files-root-mark").is_some(), "auto {auto}");
+            in_main_window(&ws, cx, |ws, window, cx| {
+                let s = ws.strip_in(window);
+                ws.toggle_files(s, cx);
+                assert!(!panel.read(cx).root_is_on(cx) && !ws.dock_visible(s, cx));
+            });
+            cx.run_until_parked();
+        }
+        in_main_window(&ws, cx, |ws, _, cx| {
             // Alone again.
             drop(ws.remove_pane(ti, 1, cx));
         });

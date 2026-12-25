@@ -339,10 +339,26 @@ impl Workspace {
         }
     }
 
-    /// Files as root is on in the focused pane of strip `s`'s tab.
+    /// The pane whose Files panel is in strip `s`'s dock: the one in front, unless Files as root is on in another pane of
+    /// the tab. That one then stays in the dock until it ends, so its mark and End are on screen wherever the keyboard
+    /// goes (SFTP-101, check P1).
+    pub(super) fn dock_pane(&self, s: usize, cx: &App) -> Option<&Pane> {
+        let Some(Tab::Terminal(t)) = self.tabs.get(self.active_of(s)) else {
+            return None;
+        };
+        let root = |p: &&Pane| p.files.as_ref().is_some_and(|f| f.read(cx).root_is_on(cx));
+        let front = t.pane();
+        Some(match root(&front) {
+            true => front,
+            false => t.panes.iter().find(root).unwrap_or(front),
+        })
+    }
+
+    /// Files as root is on in strip `s`'s dock.
     pub(super) fn root_in_front(&self, s: usize, cx: &App) -> bool {
-        matches!(self.tabs.get(self.active_of(s)), Some(Tab::Terminal(t))
-            if t.pane().files.as_ref().is_some_and(|f| f.read(cx).root_is_on(cx)))
+        (self.dock_pane(s, cx))
+            .and_then(|p| p.files.as_ref())
+            .is_some_and(|f| f.read(cx).root_is_on(cx))
     }
 
     /// Something about Files as root changed in `panel`, of the pane showing `view`: the pane hears whether sudo is
@@ -451,10 +467,7 @@ impl Workspace {
             self.toggle_files(s, cx);
         }
         self.ensure_files(s, cx);
-        let panel = match self.tabs.get(self.active_of(s)) {
-            Some(Tab::Terminal(t)) => t.pane().files.clone(),
-            _ => None,
-        };
+        let panel = self.dock_pane(s, cx).and_then(|p| p.files.clone());
         if let Some(p) = panel {
             p.update(cx, |p, cx| {
                 if p.root_is_on(cx) {
@@ -468,10 +481,7 @@ impl Workspace {
 
     /// The palette's "Edit in local editor": the file selected in the active tab's Files panel.
     pub(super) fn edit_in_local_editor(&mut self, s: usize, cx: &mut Context<Self>) {
-        let panel = match self.tabs.get(self.active_of(s)) {
-            Some(Tab::Terminal(t)) => t.pane().files.clone(),
-            _ => None,
-        };
+        let panel = self.dock_pane(s, cx).and_then(|p| p.files.clone());
         match panel {
             Some(p) => FilesPanel::shown(&p, cx).update(cx, |p, cx| p.edit_selected(cx)),
             None => {
@@ -486,10 +496,7 @@ impl Workspace {
 
     /// The palette's "Look at the selected file" (F3 in Files).
     pub(super) fn preview_file(&mut self, s: usize, cx: &mut Context<Self>) {
-        let panel = match self.tabs.get(self.active_of(s)) {
-            Some(Tab::Terminal(t)) => t.pane().files.clone(),
-            _ => None,
-        };
+        let panel = self.dock_pane(s, cx).and_then(|p| p.files.clone());
         match panel {
             Some(p) => FilesPanel::shown(&p, cx).update(cx, |p, cx| p.preview_selected(cx)),
             None => {

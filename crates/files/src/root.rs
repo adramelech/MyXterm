@@ -144,22 +144,25 @@ pub enum Lost {
     Unknown,
 }
 
-/// `sh` functions of both programs: `safe PATH` is true when the file that PATH leads to and every folder to it belong
-/// to root and only root can write to them (R2 S1). `run` is then the name to run it by: that file itself, or, when it
-/// goes by another name (BusyBox and the like tell by the name what to be), PATH, checked the same way. No quote `'`, backslash, `!` or line break in any of our programs, so every login shell (also
-/// csh and fish) hands them on unchanged.
+/// `sh` functions of both programs: `safe PATH` is true when the file that PATH leads to, and every folder and link on the
+/// way there, belong to root and only root can write to them (R2 S1, check P5): it goes name by name, as the kernel does,
+/// and looks at a folder before it follows anything in it. `run` is then the name to run it by: that file itself, or, when
+/// it goes by another name (BusyBox and the like tell by the name what to be), PATH. No quote `'`, backslash, `!` or line
+/// break in any of our programs, so every login shell (also csh and fish) hands them on unchanged.
 fn safe_functions(uid: u32) -> String {
     format!(
         "set -f; LC_ALL=C; PATH=/usr/sbin:/usr/bin:/sbin:/bin; export LC_ALL PATH; \
          ours() {{ l=$(ls -ldnL -- \"$1\" 2>/dev/null </dev/null) || return 1; set -- $l; \
          case $1 in ?????w*|????????w*) return 1;; esac; case $3 in 0|{uid}) return 0;; esac; return 1; }}; \
-         safe() {{ real=$(readlink -f \"$1\" 2>/dev/null </dev/null); if [ -z \"$real\" ]; then \
-         [ -L \"$1\" ] && return 1; real=$(cd -P \"${{1%/*}}/\" 2>/dev/null && pwd -P) || return 1; \
-         real=${{real%/}}/${{1##*/}}; fi; case $real in /*) ;; *) return 1;; esac; \
-         way \"$real\" || return 1; run=$real; [ \"${{real##*/}}\" = \"${{1##*/}}\" ] && return 0; \
-         run=$1; way \"$1\"; }}; \
-         way() {{ p=$1; while :; do ours \"$p\" || return 1; [ \"$p\" = / ] && return 0; \
-         p=${{p%/*}}; [ -n \"$p\" ] || p=/; done; }}; "
+         safe() {{ at=; todo=$1; hops=0; case $1 in /*) ;; *) return 1;; esac; \
+         while [ -n \"$todo\" ]; do \
+         case $todo in */*) name=${{todo%%/*}}; todo=${{todo#*/}};; *) name=$todo; todo=;; esac; \
+         case $name in \"\"|.) continue;; ..) at=${{at%/*}}; continue;; esac; \
+         ours \"${{at:-/}}\" || return 1; \
+         if [ -L \"$at/$name\" ]; then hops=$((hops+1)); [ \"$hops\" -le 40 ] || return 1; \
+         to=$(readlink \"$at/$name\" 2>/dev/null </dev/null); [ -n \"$to\" ] || return 1; \
+         case $to in /*) at=;; esac; todo=$to/$todo; else at=$at/$name; fi; done; \
+         ours \"${{at:-/}}\" || return 1; run=$at; [ \"${{at##*/}}\" = \"${{1##*/}}\" ] || run=$1; }}; "
     )
 }
 
@@ -244,7 +247,9 @@ fn marked(said: &str) -> Option<(Option<String>, &str)> {
     let name = &rest[..rest.find(':')?];
     // A sudo that doesn't fill it in, or a name nobody should be shown.
     let name = clean(name).pop().filter(|n| n != "%p" && n.len() <= 64);
-    Some((name, &said[..at]))
+    let before = &said[..at];
+    // sudo-rs (Ubuntu since 25.10) writes "[sudo: PROMPT] Password: ".
+    Some((name, before.strip_suffix("[sudo: ").unwrap_or(before)))
 }
 
 /// What sudo's last words mean.
@@ -256,6 +261,8 @@ fn meaning(said: &str) -> RootStop {
         "may not run sudo",
         "is not allowed to",
         "not allowed to run",
+        // sudo-rs.
+        "i'm afraid i can't do that",
     ]) {
         RootStop::NotAllowed
     } else if any(&["must have a tty", "terminal is required"]) {
@@ -352,6 +359,7 @@ async fn enter(
                                     tokio::spawn(async move { while err.recv().await.is_some() {} });
                                     let again = match (questions, last) {
                                         (0, _) => Some((None, None)),
+                                        // Only a password sudo asked for by its own mark is given again (check P4).
                                         (_, Some((whose, secret))) if !more => Some((whose, Some(secret))),
                                         _ => None,
                                     };
@@ -404,7 +412,11 @@ async fn enter(
                     whose: whose.clone(),
                     wrong,
                     more: questions > 1 && !wrong,
-                    said: clean(&before.replace("Sorry, try again.", "")),
+                    said: clean(
+                        &before
+                            .replace("Sorry, try again.", "")
+                            .replace("sudo: Authentication failed, try again.", ""),
+                    ),
                 });
                 // sudo gives up waiting (its own limit), or the connection ends: the question goes.
                 tokio::select! {
@@ -437,7 +449,7 @@ async fn enter(
             io.flush().await
         };
         sent.await.map_err(|e| RootStop::Failed(e.to_string()))?;
-        last = Some((whose, answer));
+        last = is_marked.then_some((whose, answer));
     }
 }
 
@@ -720,29 +732,74 @@ impl Press {
     }
 }
 
-/// sudo is being asked: from the press until Files as root runs or has stopped, with no gap between two questions. The
-/// terminal pane takes no typing while it is on, so that a password meant for sudo can't reach the shell (R2 N2).
-#[derive(Clone, Default)]
-pub struct SudoAsked(Arc<std::sync::atomic::AtomicBool>);
+/// How long typing must have paused after sudo's last question before the terminal takes it again (check P3): sudo gives
+/// up in the middle of a word as well, and the rest of a password, with its Enter, is not for the shell.
+pub const TYPING_PAUSE: Duration = Duration::from_secs(1);
+
+#[derive(Debug, Default)]
+struct Asked {
+    on: bool,
+    /// When it ended, or when something was held back last.
+    held: Option<std::time::Instant>,
+}
+
+/// Whether sudo is being asked for Files as root. The terminal pane reads it at every key: nothing typed then is for the
+/// shell (R2 N2).
+#[derive(Debug, Clone, Default)]
+pub struct SudoAsked(Arc<std::sync::Mutex<Asked>>);
 
 impl SudoAsked {
+    fn state(&self) -> std::sync::MutexGuard<'_, Asked> {
+        self.0.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
     pub fn is_on(&self) -> bool {
-        self.0.load(std::sync::atomic::Ordering::Acquire)
+        self.state().on
+    }
+
+    /// Whether typing is kept from the terminal at `now`: while it asks, and until typing has paused for
+    /// [`TYPING_PAUSE`] after that.
+    pub fn holds(&self, now: std::time::Instant) -> bool {
+        let s = self.state();
+        s.on || (s.held).is_some_and(|at| now.saturating_duration_since(at) < TYPING_PAUSE)
+    }
+
+    /// Something typed at `now` was kept from the terminal because of [`SudoAsked::holds`].
+    pub fn held_back(&self, now: std::time::Instant) {
+        self.state().held = Some(now);
     }
 
     /// On until what this returns is dropped.
     pub fn start(&self) -> Asking {
-        self.0.store(true, std::sync::atomic::Ordering::Release);
+        self.state().on = true;
         Asking(self.clone())
+    }
+
+    /// Tests: the pause is over.
+    #[cfg(any(test, feature = "fake-root"))]
+    pub fn paused_for_test(&self) {
+        self.state().held = None;
     }
 }
 
 /// See [`SudoAsked::start`].
 pub struct Asking(SudoAsked);
 
+impl Asking {
+    /// The person ended it, so no word is half typed: the terminal takes typing at once.
+    pub(crate) fn cancelled(self) {
+        let asked = self.0.clone();
+        drop(self);
+        asked.state().held = None;
+    }
+}
+
 impl Drop for Asking {
     fn drop(&mut self) {
-        (self.0.0).store(false, std::sync::atomic::Ordering::Release);
+        *self.0.state() = Asked {
+            on: false,
+            held: Some(std::time::Instant::now()),
+        };
     }
 }
 

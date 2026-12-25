@@ -3148,6 +3148,7 @@ impl Workspace {
                 TerminalEvent::ReconnectRequested(req) => ws.reconnect_pane(view, req, cx),
                 TerminalEvent::AutoUp(token) => ws.auto_up(view, *token, cx),
                 TerminalEvent::AutoChanged => ws.auto_changed(view, cx),
+                TerminalEvent::TakenBack => ws.taken_back(view),
                 TerminalEvent::DuplicateRequested => ws.duplicate_pane(view, window, cx),
                 TerminalEvent::EditSession => {
                     let id = (ws.tabs.iter())
@@ -3382,8 +3383,8 @@ impl Workspace {
         }
     }
 
-    /// Whether the Files dock is shown for the active tab (files_auto::dock_open). While Files as root is on in its
-    /// focused pane it always is: the mark and End are in it (SFTP-101, R2 N3).
+    /// Whether the Files dock is shown for the active tab (files_auto::dock_open). While Files as root is on in any of
+    /// its panes it always is: the mark and End are in it (SFTP-101, R2 N3).
     fn dock_visible(&self, s: usize, cx: &App) -> bool {
         self.root_in_front(s, cx)
             || crate::files_auto::dock_open(
@@ -5265,16 +5266,11 @@ impl Workspace {
     }
 
     fn files_dock(&self, s: usize, cx: &App) -> gpui::AnyElement {
-        match self.tabs.get(self.active_of(s)) {
-            Some(Tab::Terminal(t)) if t.pane().files.is_some() => t
-                .pane()
-                .files
-                .clone()
-                .map(|p| p.into_any_element())
-                .unwrap_or_else(|| div().into_any_element()),
-            other => {
-                let local = matches!(other, Some(Tab::Terminal(t)) if matches!(t.pane().view.read(cx).identity(), Identity::Local { .. }));
-                div()
+        if let Some(files) = self.dock_pane(s, cx).and_then(|p| p.files.clone()) {
+            return files.into_any_element();
+        }
+        let local = matches!(self.tabs.get(self.active_of(s)), Some(Tab::Terminal(t)) if matches!(t.pane().view.read(cx).identity(), Identity::Local { .. }));
+        div()
                     .size_full()
                     .p_3()
                     .bg(c(color::SURFACE))
@@ -5290,8 +5286,6 @@ impl Workspace {
                         tr!("Open an SSH session to browse its files.").to_string()
                     })
                     .into_any_element()
-            }
-        }
     }
 
     /// Live (not exited) terminal panes in tab `i`, and whether any of them is a PROD session.

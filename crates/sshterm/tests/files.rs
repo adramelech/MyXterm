@@ -688,6 +688,7 @@ exec "$@"
             host: "127.0.0.1".into(),
             port: open_door.port(),
         }];
+        let again = replaced.clone();
         let (tab, _, _) = tab_with(&open_door, vec![], |t| t.replaced = replaced);
         assert_eq!(
             tab.link.root_login(Press::by_a_person()).err(),
@@ -699,5 +700,20 @@ exec "$@"
             tab.link.root_login(Press::by_a_person()).err(),
             Some(NoRoot::NobodyHere)
         );
+        // Somebody took it back (Enter in the pane): from here on it is a tab like any other.
+        tab.link.taken_back();
+        assert!(tab.link.root_login(Press::by_a_person()).is_ok());
+        // Both: the key was replaced and nobody has looked at the host. Coming to the tab isn't enough for that.
+        let (tab, _, _) = tab_with(&open_door, vec![], |t| {
+            t.unattended = true;
+            t.replaced = again;
+        });
+        for _ in 0..2 {
+            assert_eq!(
+                tab.link.root_login(Press::by_a_person()).err(),
+                Some(NoRoot::KeyReplaced)
+            );
+            tab.link.taken_back();
+        }
     }
 }

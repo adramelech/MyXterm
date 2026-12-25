@@ -2699,7 +2699,11 @@ async fn root_worker(
         r = starting => r,
         () = control.handle_dropped() => return,
     };
-    drop(login.asking.take());
+    let asking = login.asking.take();
+    match &started {
+        Err(RootStop::Cancelled) => asking.into_iter().for_each(root::Asking::cancelled),
+        _ => drop(asking),
+    }
     let (sftp, as_root, heard, eof) = match started {
         Ok(s) => s,
         Err(stop) => {

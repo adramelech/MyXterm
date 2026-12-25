@@ -7099,6 +7099,11 @@ kind = "plain"
 src = "on: MyXterm can't read its TLS record or trusted certificates (see below)"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.4ba12883ab04aff8]
+kind = "plain"
+src = "What you typed right after sudo's question was not sent to the terminal: it could be part of a password. Stop typing for a second, then the terminal takes it again."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.4bb33a30e1b02f63]
 kind = "plain"
 ctx = "credential kind"

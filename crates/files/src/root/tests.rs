@@ -78,6 +78,18 @@ fn sudos_mark_is_read_with_whose_password_it_wants() {
         marked("MYXSUDO1 ask \u{202e}root\u{1b}[2J:"),
         Some((Some("root[2J".into()), ""))
     );
+    // sudo-rs puts its own words around the prompt.
+    assert_eq!(
+        marked(
+            "sudo: Authentication failed, try again.
+[sudo: MYXSUDO1 ask bob:] Password: "
+        ),
+        Some((
+            Some("bob".into()),
+            "sudo: Authentication failed, try again.
+"
+        ))
+    );
     let long = format!("MYXSUDO1 ask {}:", "x".repeat(100));
     assert_eq!(marked(&long), Some((None, "")));
 }
@@ -106,6 +118,10 @@ fn the_end_of_sudo_is_named() {
         ),
         (
             "Sorry, user bob may not run sudo on db01.",
+            RootStop::NotAllowed,
+        ),
+        (
+            "sudo: I'm sorry bob. I'm afraid I can't do that",
             RootStop::NotAllowed,
         ),
         (
@@ -292,6 +308,54 @@ fn the_keeper_gets_no_password_for_another_question() {
             assert!(!started.expect("started").1.keeps());
         });
     }
+}
+
+/// Check P4: what was typed for a question without our mark may be anything; the keeper is not started with it.
+#[test]
+fn an_answer_to_an_unmarked_question_is_never_given_again() {
+    paused(async {
+        let (tx, mut opened) = mpsc::unbounded_channel();
+        let channels = Played(tx);
+        let person = Person::who_says(&[Some("s3cret")]);
+        let place = Place::real();
+        let server = async {
+            let (mut io, err) = opened.recv().await.expect("the first run");
+            err.send(b"Password: ".to_vec()).await.expect("said");
+            tokio::time::sleep(UNMARKED * 2).await;
+            assert_eq!(arrived(&mut io).await, b"s3cret\n");
+            io.write_all(b"MYXSUDO1 in 0\n").await.expect("root");
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            assert!(opened.try_recv().is_err(), "no second run");
+            io
+        };
+        let (started, _io) = tokio::join!(start(&channels, &*person, &place), server);
+        assert!(!started.expect("started").1.keeps());
+    });
+}
+
+/// Check P3: the rest of a word typed when sudo gave up is held back too, until typing has paused.
+#[test]
+fn typing_is_held_back_until_it_has_paused() {
+    let asked = SudoAsked::default();
+    let now = std::time::Instant::now;
+    assert!(!asked.holds(now()));
+    let asking = asked.start();
+    assert!(asked.is_on() && asked.holds(now() + TYPING_PAUSE * 9));
+    drop(asking);
+    let end = now();
+    assert!(!asked.is_on() && asked.holds(end));
+    // Letters half a second apart go on being held back, however many come.
+    let mut at = end;
+    for _ in 0..5 {
+        at += TYPING_PAUSE / 2;
+        assert!(asked.holds(at));
+        asked.held_back(at);
+    }
+    assert!(asked.holds(at + TYPING_PAUSE / 2) && !asked.holds(at + TYPING_PAUSE));
+    // Ended by the person: nothing is half typed.
+    let asking = asked.start();
+    asking.cancelled();
+    assert!(!asked.holds(now()));
 }
 
 #[test]
@@ -942,6 +1006,27 @@ cp "$d/label-$n" "$d/label-$m"
         assert_eq!(run("sudo"), real.display().to_string());
         // By another name it may be another program, so that name stays.
         assert_eq!(run("other"), bin.join("other").display().to_string());
+
+        // Check P5: the first and the last name are fine, one in the middle is where others can write: a file, and a
+        // folder on the way.
+        let mid = r.dir.join("mid");
+        let link = |to: &Path, at: &Path| std::os::unix::fs::symlink(to, at).expect("link");
+        std::fs::create_dir(&mid).expect("folder");
+        link(&real, &mid.join("sudo"));
+        std::fs::remove_file(bin.join("other")).expect("again");
+        link(Path::new("../mid/sudo"), &bin.join("other"));
+        link(&open.join("in"), &mid.join("folder"));
+        link(&mid.join("folder"), &bin.join("folder"));
+        for (mode, fine) in [(0o755, true), (0o777, false)] {
+            std::fs::set_permissions(&mid, std::fs::Permissions::from_mode(mode)).expect("chmod");
+            assert_eq!(!run("other").is_empty(), fine, "{mode:o}");
+            assert_eq!(!run("folder/sudo").is_empty(), fine, "{mode:o}");
+            assert!(!run("sudo").is_empty());
+        }
+        // Links in a circle, nowhere, and a name without a folder.
+        link(&bin.join("round"), &bin.join("round"));
+        link(&bin.join("nothing"), &bin.join("lost"));
+        assert_eq!((run("round"), run("lost")), (String::new(), String::new()));
     }
 
     #[test]
