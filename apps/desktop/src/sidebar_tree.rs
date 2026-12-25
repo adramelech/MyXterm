@@ -101,6 +101,8 @@ pub(super) enum ConfirmAction {
     Import(Box<import_view::PendingImport>),
     /// Import, first card: read the settings file found on this computer, or choose a file.
     PickImport(ImportSource, Option<std::path::PathBuf>),
+    /// Prepare this backup to be restored at the next start (APP-104).
+    Restore(Box<myxterm_backup::Snapshot>),
     /// After an import: copy by selecting, paste with a right click, as that program does.
     MouseHabits,
 }
@@ -1019,8 +1021,10 @@ impl Workspace {
                     ..
                 } => self.open_split_now(&terminals, &desktops, shared, false, window, cx),
                 ConfirmAction::Import(p) => self.import_next_encoding(*p, window, cx),
+                ConfirmAction::PickImport(ImportSource::Csv, _) => self.save_csv_template(cx),
                 ConfirmAction::PickImport(source, _) => self.pick_import(source, cx),
                 ConfirmAction::OpenAll(_)
+                | ConfirmAction::Restore(_)
                 | ConfirmAction::DeleteWorkspace(_)
                 | ConfirmAction::MouseHabits
                 | ConfirmAction::Delete { .. } => {}
@@ -1036,7 +1040,10 @@ impl Workspace {
                 } => self.open_split_now(&terminals, &desktops, shared, move_open, window, cx),
                 ConfirmAction::DeleteWorkspace(id) => self.delete_workspace(&id, window, cx),
                 a @ ConfirmAction::Delete { .. } => self.run_delete(a, cx),
-                ConfirmAction::Import(p) => self.finish_import(*p, cx),
+                ConfirmAction::Import(p) => {
+                    self.backup_before_import(cx, move |ws, cx| ws.finish_import(*p, cx))
+                }
+                ConfirmAction::Restore(s) => self.stage_restore(*s, cx),
                 ConfirmAction::PickImport(source, None) => self.pick_import(source, cx),
                 ConfirmAction::PickImport(source, Some(path)) => self.read_import(source, path, cx),
                 ConfirmAction::MouseHabits => self.use_mouse_habits(cx),

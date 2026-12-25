@@ -193,6 +193,29 @@ struct File {
     lab_class: Vec<String>,
 }
 
+/// How many of the saved sessions `now` would lose the PROD guards if `next` with its `labels` (`None`: the present ones)
+/// took their place. A session that isn't in `next` is not counted.
+pub fn guards_lost(
+    now: &[crate::Entry],
+    next: &[crate::Entry],
+    labels: Option<&EnvLabels>,
+) -> usize {
+    let prod: std::collections::HashSet<&str> = now
+        .iter()
+        .filter(|e| e.is_prod())
+        .map(|e| e.id.as_str())
+        .collect();
+    next.iter()
+        .filter(|e| {
+            prod.contains(e.id.as_str())
+                && !e.environment.as_deref().is_some_and(|env| match labels {
+                    Some(l) => crate::is_prod_alias(env) || l.is_production_like(env),
+                    None => crate::is_prod_env(env),
+                })
+        })
+        .count()
+}
+
 impl EnvLabels {
     /// Validates every label (names trimmed); refused whole on the first problem.
     pub fn new(labels: Vec<EnvLabel>) -> Result<EnvLabels, LabelError> {

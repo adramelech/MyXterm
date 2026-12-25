@@ -90,6 +90,7 @@ impl Workspace {
         // Issue #342: detached windows without tabs close; their titles follow their active tabs.
         self.sync_windows(cx);
         self.raise_main_for_sheet(cx);
+        self.backups_after_change(cx);
     }
 }
 

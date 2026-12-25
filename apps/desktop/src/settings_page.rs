@@ -155,7 +155,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 67] = [
+pub(crate) const SETTINGS: [SettingDef; 68] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -893,6 +893,21 @@ pub(crate) const SETTINGS: [SettingDef; 67] = [
         needs: Needs::Now,
     },
     SettingDef {
+        id: "backups",
+        section: "Backups", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Backup history").into()),
+        help: Msg(|| {
+            tr!("MyXterm keeps copies of your settings on this computer. Inside are sessions, folders, tunnels, snippets, workspaces, environment labels and settings; never passwords or keys. A copy is made after the start, before an import, and after changes at most every 30 minutes. The newest 20 stay, and one a day for 30 more days.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "backup, restore, history, export, undo, copy, save, recover, lost sessions"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
         id: "rdp_client",
         section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("RDP client").into()),
@@ -1193,13 +1208,14 @@ pub(crate) const SETTINGS: [SettingDef; 67] = [
 ];
 
 /// Sections in page order (the English names are the keys; the titles shown are [`section_title`]).
-const SECTIONS: [&str; 10] = [
+const SECTIONS: [&str; 11] = [
     "Appearance",     // l10n: not-ui section key
     "Terminal",       // l10n: not-ui section key
     "Logging",        // l10n: not-ui section key
     "Files",          // l10n: not-ui section key
     "Hosts",          // l10n: not-ui section key
     "Workspaces",     // l10n: not-ui section key
+    "Backups",        // l10n: not-ui section key
     "Remote desktop", // l10n: not-ui section key
     "Security",       // l10n: not-ui section key
     "Updates",        // l10n: not-ui section key
@@ -1223,6 +1239,7 @@ pub(super) fn section_title(section: &'static str) -> &'static str {
         "Files" => tr!(ctx = "settings section", "Files"),           // l10n: not-ui key
         "Hosts" => tr!(ctx = "settings section", "Hosts"),           // l10n: not-ui key
         "Workspaces" => tr!(ctx = "settings section", "Workspaces"), // l10n: not-ui key
+        "Backups" => tr!(ctx = "settings section", "Backups"),       // l10n: not-ui key
         "Remote desktop" => tr!(ctx = "settings section", "Remote desktop"), // l10n: not-ui key
         "Security" => tr!(ctx = "settings section", "Security"),     // l10n: not-ui key
         "Updates" => tr!(ctx = "settings section", "Updates"),       // l10n: not-ui key
@@ -1293,6 +1310,7 @@ impl Workspace {
         self.prod_right_paste_ask = None;
         self.settings_section = None;
         self.env_labels_init(cx);
+        self.backups_refresh(cx);
         self.term_settings_init(window, cx);
         if self.settings_search.is_none() {
             let input = cx.new(|cx| TextInput::new(tr!("Search settings"), "", cx).max_len(80));
@@ -1685,6 +1703,7 @@ impl Workspace {
                 .shadow(theme::elevation(1))
                 .flex()
                 .flex_col();
+            let backups_row = rows.iter().any(|d| d.id == "backups");
             let labels_row = rows.iter().any(|d| d.id == "environment_labels");
             for (i, def) in rows.into_iter().enumerate() {
                 card = card.child(self.setting_row(def, i + 1 == n, searching, &policy, cx));
@@ -1712,7 +1731,8 @@ impl Workspace {
                                 .child(tr!(ctx = "settings", "Environment labels")),
                         )
                         .child(self.env_labels_card(cx))
-                    }),
+                    })
+                    .when(backups_row, |d| d.child(self.backups_card(cx))),
             );
         }
         if !any {
@@ -2712,6 +2732,10 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
+            "backups" => div()
+                .text_color(c(color::TEXT_SECONDARY))
+                .child(self.backups_status())
+                .into_any_element(),
             "terminal_font" => self.term_font_control(locked.is_none(), cx),
             "terminal_font_size" => self.term_size_control(locked.is_none(), cx),
             "terminal_scheme" => self.term_scheme_control(locked.is_none(), cx),
@@ -3299,7 +3323,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 67] = [
+const SETTING_RESET_IDS: [&str; 68] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3348,6 +3372,7 @@ const SETTING_RESET_IDS: [&str; 67] = [
     "reset-sidebar-side",
     "reset-prod-socks",
     "reset-ask-quick-user",
+    "reset-backups",
     "reset-rdp-tab",
     "reset-vnc-client",
     "reset-vnc-viewer",

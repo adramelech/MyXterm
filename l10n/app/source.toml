@@ -652,11 +652,21 @@ kind = "safety"
 src = "The folders hold more than {max} items; delete them from the terminal instead."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.079aa4f294f6e0f8]
+kind = "plain"
+src = "The backup was not restored: {e}. See Settings > Backups."
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.079b0c820b44617f]
 kind = "plain"
 ctx = "session tree"
 src = "New folder"
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.07ca16b758ba2738]
+kind = "plain"
+src = "Restore from a backup file"
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.07d48fb10fc49270]
 kind = "plain"
@@ -724,6 +734,11 @@ kind = "plain"
 ctx = "program card"
 src = "Program"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.08c13d48cf3aec4f]
+kind = "safety"
+src = "Saved passwords, keys, known host keys and what AI agents may do stay as they are."
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.08cb3c8558974276]
 kind = "plain"
@@ -796,6 +811,12 @@ files = ["apps/desktop/src/close_sheet.rs"]
 kind = "plain"
 src = "Pane: {title}"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.09a5ca20e8d0bf3d]
+kind = "plain"
+src_one = "{n} left out: a table can't hold local shells, serial ports or web pages."
+src_other = "{n} left out: a table can't hold local shells, serial ports or web pages."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.09a9952182ac60f4]
 kind = "plain"
@@ -1251,6 +1272,11 @@ ctx = "transfers"
 src = "Retry"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.104ce8b25a465760]
+kind = "plain"
+src = "Show all ({n})"
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.104d2036d069f120]
 kind = "plain"
 src = "Secret reference"
@@ -1326,6 +1352,11 @@ kind = "plain"
 ctx = "agents review"
 src = "legacy algorithms"
 files = ["apps/desktop/src/agents_grant.rs", "apps/desktop/src/agents_ws.rs"]
+
+[msg.11748411a83a0e34]
+kind = "plain"
+src = "Export sessions as CSV…"
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.1190dc58080bf160]
 kind = "plain"
@@ -2175,6 +2206,11 @@ kind = "plain"
 src = "{name} got a second connection: it was in the tab on screen."
 files = ["apps/desktop/src/pane_move.rs"]
 
+[msg.1bc8ddb4b80efc9c]
+kind = "plain"
+src = "MyXterm keeps copies of your settings on this computer. Inside are sessions, folders, tunnels, snippets, workspaces, environment labels and settings; never passwords or keys. A copy is made after the start, before an import, and after changes at most every 30 minutes. The newest 20 stay, and one a day for 30 more days."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.1bcf179332ce72bd]
 kind = "plain"
 src = "Connect all eligible tabs"
@@ -2576,6 +2612,11 @@ kind = "plain"
 src = "e.g. L 8080 db:5432; D 1080; R 9000 localhost:3000"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.1fe3b4992afeda35]
+kind = "plain"
+src = "Show fewer"
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.1ff7c4584c15615a]
 kind = "plain"
 src_one = "in {n} folder: {names}."
@@ -2748,6 +2789,11 @@ src_one = "The remote copied {n} file ({size}): click “Copy to clipboard” or
 src_other = "The remote copied {n} files ({size}): click “Copy to clipboard” or “Save remote files…”."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.21d9de6ddf076cc4]
+kind = "plain"
+src = "Any table saved as CSV, one session a line. The first line names the columns; only host is needed."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.21f4f512521f8994]
 kind = "plain"
 src = "The saved session now points to another host, so its saved sign-in isn't used for this tab."
@@ -2872,6 +2918,12 @@ kind = "plain"
 src = "New folder"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.2358472d9c424dff]
+kind = "plain"
+ctx = "backup history"
+src = "None yet"
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.2363209fe59b26f8]
 kind = "plain"
 src = "No tab waiting to connect can connect in bulk"
@@ -2906,6 +2958,13 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "Theme: light"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.23aa519fa3c24330]
+kind = "plain"
+ctx = "backup contents"
+src_one = "{n} workspace"
+src_other = "{n} workspaces"
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.23af0145e3ef8249]
 kind = "plain"
@@ -3119,6 +3178,13 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 kind = "plain"
 src = "{n} older ones not shown"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.264584810ff48630]
+kind = "plain"
+ctx = "backup contents"
+src_one = "{n} snippet"
+src_other = "{n} snippets"
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.265009eccacba41c]
 kind = "plain"
@@ -3406,6 +3472,12 @@ kind = "plain"
 src = "Not reconnected because of a startup command: {n}."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.2a1276e67eb1acf1]
+kind = "plain"
+ctx = "why a backup was made"
+src = "Automatic"
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.2a14b88585b92504]
 kind = "plain"
 ctx = "host key card"
@@ -3554,7 +3626,7 @@ files = ["apps/desktop/src/terminal_view.rs"]
 [msg.2c29c4b6a165779f]
 kind = "plain"
 src = "Not changed: {e}."
-files = ["apps/desktop/src/env_labels_page.rs"]
+files = ["apps/desktop/src/backup_page.rs", "apps/desktop/src/env_labels_page.rs"]
 
 [msg.2c3056dd47256ad5]
 kind = "safety"
@@ -4075,6 +4147,11 @@ kind = "plain"
 src = "No Trash here ({why})."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.32b3df70a56b29d7]
+kind = "plain"
+src = "Your saved sessions can't be read. The newest backup with sessions is of {date}: {contents}."
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.32bad99f301b315b]
 kind = "plain"
 src = "New command on this host"
@@ -4294,6 +4371,11 @@ ctx = "background tint"
 src = "None"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.35d8df8c45b77525]
+kind = "plain"
+src = "Restored from the backup of {date}. The state before it is kept under Settings > Backups."
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.35ece3bf6ec8149c]
 kind = "plain"
 ctx = "restore bar"
@@ -4310,6 +4392,11 @@ files = ["apps/desktop/src/tab_history.rs"]
 kind = "plain"
 src = "Copy user"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.363bb45c73ccebe0]
+kind = "safety"
+src = "Restore the backup of {date}?"
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.364f2a22bc7363a0]
 kind = "plain"
@@ -4623,6 +4710,12 @@ kind = "plain"
 src = "Esc again closes without saving."
 files = ["apps/desktop/src/snippet_sheet.rs"]
 
+[msg.3a51b8ca713d8ea6]
+kind = "plain"
+src_one = "{n} session exported to {path}. No passwords are in it."
+src_other = "{n} sessions exported to {path}. No passwords are in it."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.3a5fd3502273f9c9]
 kind = "plain"
 src = "Only the first {n} files of {dir} were looked at."
@@ -4788,6 +4881,11 @@ kind = "safety"
 src_one = "Open {n} session?"
 src_other = "Open {n} sessions?"
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.3cb2564371dd5aad]
+kind = "button"
+src = "Cancel restore"
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.3cc272a77145159d]
 kind = "plain"
@@ -5021,6 +5119,12 @@ kind = "plain"
 src = "file name in ~/.ssh"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.3f2e60fba866b42f]
+kind = "button"
+ctx = "backups"
+src = "Restart now"
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.3f3516d98e6bcd3e]
 kind = "plain"
 src = "The stored password isn't sent in this tab: {why}. ssh asks for it in the terminal. The built-in SSH engine (session editor, Advanced) can use stored passwords."
@@ -5146,7 +5250,7 @@ files = ["apps/desktop/src/vnc_view.rs"]
 [msg.407ab81a8d98c53c]
 kind = "plain"
 src = "MyXterm has no data folder."
-files = ["apps/desktop/src/agents_page.rs", "apps/desktop/src/agents_ws.rs"]
+files = ["apps/desktop/src/agents_page.rs", "apps/desktop/src/agents_ws.rs", "apps/desktop/src/backup_page.rs"]
 
 [msg.40817e12a084c0d6]
 kind = "plain"
@@ -5550,6 +5654,12 @@ kind = "plain"
 src = "forwards: {e}"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.45e0aa8ea6c47fe6]
+kind = "plain"
+src_one = "{n} backup file is damaged or from a newer MyXterm, and isn't listed."
+src_other = "{n} backup files are damaged or from a newer MyXterm, and aren't listed."
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.45ecce19789c1703]
 kind = "safety"
 src = "known_hosts marks the key this host presented as @revoked. This can mean an attack. Verify with the host owner."
@@ -5727,7 +5837,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 ctx = "banner"
 src = "Dismiss"
-files = ["apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/backup_page.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.47c25dd7543bbe33]
 kind = "button"
@@ -5837,6 +5947,12 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Order: {stages}"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.48a729084ad0ef1e]
+kind = "plain"
+ctx = "backup contents"
+src = "settings"
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.48aabb21b50d2f2e]
 kind = "plain"
@@ -6102,6 +6218,11 @@ kind = "plain"
 src = "Saved passwords: from MobaXterm only, with its master password."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.4be713cc48d26ae3]
+kind = "safety"
+src = "In it: {contents}. These replace what you have now; anything else stays."
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.4be89baa095ce5e6]
 kind = "plain"
 src = "Saved sessions are unavailable, so sessions can't be created or edited."
@@ -6117,6 +6238,11 @@ files = ["apps/desktop/src/platform.rs"]
 kind = "plain"
 src = "Snippets"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.4bf80086de968ff4]
+kind = "safety"
+src = "Nothing changes now: it happens when MyXterm starts next. The state before it is kept as a backup first."
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.4c1ba3adb65d6f47]
 kind = "plain"
@@ -6593,6 +6719,13 @@ kind = "plain"
 src = "Highlight output"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.52f81a7e7109d568]
+kind = "plain"
+ctx = "backup contents"
+src_one = "{n} tunnel"
+src_other = "{n} tunnels"
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.5310acfe7f4a8fed]
 kind = "button"
 ctx = "multi-input strip"
@@ -6945,6 +7078,11 @@ src_one = "Copied {n} file to the remote ({total})."
 src_other = "Copied {n} files to the remote ({total})."
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.5736dbd78e64bc0f]
+kind = "plain"
+src = "CSV table"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.573dd13c61b8cf84]
 kind = "plain"
 src = "Each local tab keeps its own commands for the arrow-up key, and a workspace or the restored last session brings them back. New tabs only. bash works at once, unless your .bashrc sets HISTFILE; zsh and tcsh need a few lines in their start file, copied here. Other shells keep one history. The commands are plain text in the data folder and may contain passwords you typed. Shells started from the tab with su, sudo -E, tmux or screen can write to the same file."
@@ -7041,6 +7179,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = " from {manager}"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.58369d7a24b277cc]
+kind = "plain"
+src = "Template saved to {path}. Fill it in, then import it here."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.584fc683eb980112]
 kind = "plain"
@@ -7540,6 +7683,11 @@ kind = "plain"
 src = "SHA-1 signatures with my RSA key (ssh-rsa)"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.5f88a2d79dc68ea4]
+kind = "plain"
+src = "Not exported: {e}."
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.5fa12b9e9cdcd8a2]
 kind = "plain"
 src = "Split right: open a terminal first"
@@ -7919,6 +8067,11 @@ ctx = "web"
 src = "Copy user"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.63b716223300ffdc]
+kind = "plain"
+src = "{source} import: {sessions}, {dup} already present, {skipped} left out, {unsupported}."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.63c0b33cb82a1492]
 kind = "plain"
 src = "Allow for this run"
@@ -8118,6 +8271,11 @@ src_one = "{n} item · {hidden} hidden"
 src_other = "{n} items · {hidden} hidden"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.664a6a5134db3f2c]
+kind = "plain"
+src = "A restore waits for the next start, but its file can't be read."
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.6667422397f636b0]
 kind = "plain"
 ctx = "setting search words"
@@ -8138,6 +8296,12 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "exit {code}"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.66adf62a7f00903c]
+kind = "plain"
+ctx = "backup history"
+src = "Off"
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.66b3c5a46e337761]
 kind = "safety"
@@ -8352,6 +8516,11 @@ kind = "plain"
 src = "excluded: {reason}"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.68cd1e9a9feaf4d6]
+kind = "plain"
+src = "No backup yet. The first one is made shortly after the start."
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.68fd47a4185d062c]
 kind = "button"
 ctx = "background image"
@@ -8412,6 +8581,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "Keyboard: input method — passwords need a Latin layout. Nothing was saved: switch to a Latin layout and type it again."
 files = ["apps/desktop/src/secure_input.rs"]
+
+[msg.6a3ed2f4a1bfbc1b]
+kind = "plain"
+src = "The backup of {date} is restored when MyXterm starts next."
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.6a57a56be0b88596]
 kind = "plain"
@@ -8512,6 +8686,11 @@ kind = "plain"
 ctx = "agents page"
 src = "Clients"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.6b93dbf63e625a91]
+kind = "plain"
+src = "A restore is waiting"
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.6bc4699a95f1031d]
 kind = "plain"
@@ -8622,6 +8801,11 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "plain"
 src = "Background image"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.6d16ca1c8c50e799]
+kind = "plain"
+src = "Demo mode keeps no backups."
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.6d1ec73d22930345]
 kind = "plain"
@@ -9308,6 +9492,11 @@ ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the SSH agent asks for a confirmation, so no tab reconnects by itself until you sign in. Press R."
 files = ["apps/desktop/src/auto_reconnect.rs"]
 
+[msg.75b3099028405f8f]
+kind = "plain"
+src = "Import a CSV table"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.75b8990745797f8b]
 kind = "plain"
 src = "{more} more: refine the filter"
@@ -9849,6 +10038,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "safety"
 src = "You have not checked this file before since MyXterm started."
 files = ["apps/desktop/src/agents_file.rs"]
+
+[msg.7c48cd63315a5edb]
+kind = "button"
+src = "Back up now"
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.7c50e72e11a0db6e]
 kind = "plain"
@@ -10424,6 +10618,12 @@ src_one = "{n} of {total} signed in"
 src_other = "{n} of {total} signed in"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.832ea2790a25275e]
+kind = "button"
+ctx = "backups"
+src = "Restore…"
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.83567960c50a5a53]
 kind = "plain"
 ctx = "text field menu"
@@ -10590,6 +10790,12 @@ kind = "safety"
 src = "Enter: show   ·   C: copy address   ·   Esc: cancel"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.85d67f568eb38add]
+kind = "plain"
+ctx = "why a backup was made"
+src = "Before an import"
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.85dd5f00f8c080d3]
 kind = "plain"
 src = "→ {path} (a number is added if it exists)"
@@ -10668,6 +10874,13 @@ files = ["apps/desktop/src/file_conn.rs"]
 kind = "plain"
 src = "Copying {pct} % · Cancel"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.86d6fc874f9a6358]
+kind = "plain"
+ctx = "backup contents"
+src_one = "{n} session"
+src_other = "{n} sessions"
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.86db96afcb4ff3c2]
 kind = "plain"
@@ -11136,6 +11349,12 @@ kind = "safety"
 src = "Security update {v} available, high severity"
 files = ["apps/desktop/src/updates.rs"]
 
+[msg.8ddab33fe27c696e]
+kind = "plain"
+src_one = "{n} line left out: {list}."
+src_other = "{n} lines left out: {list}."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.8dec17764cb68fdc]
 kind = "plain"
 src = "Demo mode: invented hosts on documentation networks. Your saved sessions are not loaded."
@@ -11297,6 +11516,11 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "plain"
 src = "name isn't valid text"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.9049eaa5e3ea618f]
+kind = "plain"
+src = "Backup history"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.907a79486fa7a1ce]
 kind = "button"
@@ -11521,6 +11745,12 @@ files = ["apps/desktop/src/files_menu.rs"]
 kind = "plain"
 src = "Select a file to edit"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.93513bb7c50a7d87]
+kind = "safety"
+src_one = "{n} session that is PROD now loses its PROD guards."
+src_other = "{n} sessions that are PROD now lose their PROD guards."
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.937d73ae79b6e4a4]
 kind = "plain"
@@ -12315,6 +12545,11 @@ kind = "plain"
 src = "Forwards"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.9d17cee424d742dd]
+kind = "plain"
+src = "The backups can't be listed: {e}."
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.9d1d10f1833b1002]
 kind = "plain"
 src = "Background tint"
@@ -12709,6 +12944,12 @@ kind = "plain"
 src = "Telnet is unencrypted: everything you type, passwords included, crosses the network in clear text. Use SSH where the device supports it."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.a1dbf6b80adc5810]
+kind = "plain"
+ctx = "why a backup was made"
+src = "Before a restore"
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.a1e8f4eea10032a1]
 kind = "plain"
 src = "Move tab right"
@@ -12990,6 +13231,11 @@ kind = "plain"
 src = "no home directory, so there is no known_hosts file to verify host keys"
 files = ["apps/desktop/src/connect.rs"]
 
+[msg.a55489eecaacca3f]
+kind = "plain"
+src = "Nothing has changed since the newest backup."
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.a564df632f228e38]
 kind = "safety"
 ctx = "multi-input: why a pane does not receive (it was added after Start)"
@@ -13077,6 +13323,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "safety"
 src = "PROD {host}: files will be written on this production host."
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.a612de4e15f6fe82]
+kind = "plain"
+src = "Couldn't write {path}: {e}"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.a61b321d02ee39bb]
 kind = "plain"
@@ -13504,6 +13755,11 @@ files = ["apps/desktop/src/moba_passwords.rs"]
 kind = "plain"
 src = '"{name}" has no serial port. Edit the session and pick one.'
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.ac97b3bd5c78f9f8]
+kind = "plain"
+src = "Not backed up: {e}."
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.aca2e32015bfc0b8]
 kind = "plain"
@@ -14039,6 +14295,13 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 src = "Move divider left"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.b2b00238d0b03164]
+kind = "plain"
+ctx = "backup contents"
+src_one = "{n} environment label"
+src_other = "{n} environment labels"
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.b3042b361b05ebc8]
 kind = "plain"
@@ -15041,6 +15304,12 @@ src_one = "Open {n} selected"
 src_other = "Open {n} selected"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.bf5215ce871240ca]
+kind = "plain"
+ctx = "settings section"
+src = "Backups"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.bf55c86d3a26cad2]
 kind = "plain"
 src_one = "CPU ({n} core)"
@@ -15260,6 +15529,12 @@ kind = "plain"
 src = "“{name}” changed while its sign-in was read; it wasn't started. Start it again."
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.c17eca17efeeeaf5]
+kind = "plain"
+ctx = "why a backup was made"
+src = "Backed up by you"
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.c17fc93679530ffc]
 kind = "plain"
 src = "Mosh signs in with ssh (keys, agent, or a password typed in the tab), then switches to UDP 60000–61000. The host needs mosh-server; jump hosts aren't supported."
@@ -15419,6 +15694,11 @@ kind = "plain"
 src = "No labels of your own yet. Add DEV, QA, DR, a customer name…"
 files = ["apps/desktop/src/env_labels_page.rs"]
 
+[msg.c3369b6e25ad3a5d]
+kind = "button"
+src = "Export backup…"
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.c3371659471a3440]
 kind = "button"
 ctx = "commander card"
@@ -15522,6 +15802,11 @@ kind = "plain"
 src = "no data folder"
 files = ["apps/desktop/src/env_labels_page.rs"]
 
+[msg.c4a684f13802525f]
+kind = "button"
+src = "Restore at next start"
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.c4c9ceadb109cc0f]
 kind = "plain"
 src = "Couldn't save preferences: {e}"
@@ -15593,6 +15878,16 @@ kind = "button"
 ctx = "agents page"
 src = "Revoke"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.c5523a9db3102172]
+kind = "plain"
+src = "Backup exported to {path}."
+files = ["apps/desktop/src/backup_page.rs"]
+
+[msg.c57d6110bd1186b5]
+kind = "plain"
+src = "An exported file has no passwords in it, but host names, user names, notes and snippets can be read."
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.c58a6b79741dde43]
 kind = "plain"
@@ -15711,6 +16006,11 @@ ctx = "palette search words"
 src = "cpu memory disk load top"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.c72b5d4cfd1fae89]
+kind = "plain"
+src = "Import from a CSV table…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.c73035986adef590]
 kind = "safety"
 src = "Accepts connections from the network (requested from system OpenSSH, which doesn't report whether it is listening): {binds}. Forwards are in the tab menu."
@@ -15720,6 +16020,11 @@ files = ["apps/desktop/src/session_forwards.rs"]
 kind = "plain"
 src = "If the log file exists"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.c7402ba999b00c39]
+kind = "plain"
+src = "The last automatic backup failed: {e}."
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.c740964f5e3045c7]
 kind = "plain"
@@ -15809,6 +16114,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "This looks like a password or a token. Snippets are kept in a plain text file: put a variable such as {example} there, or save again to keep it as it is."
 files = ["apps/desktop/src/snippet_sheet.rs"]
+
+[msg.c85ffc1402881eed]
+kind = "plain"
+src = "The backup was not restored: another MyXterm is running. Close every MyXterm, then start it again; the restore still waits."
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.c86de80ef627ddae]
 kind = "button"
@@ -16292,6 +16602,11 @@ ctx = "transfers"
 src = "Resume"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.ce16065fc0fee459]
+kind = "plain"
+src = "Reading the backups…"
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.ce439802bd5271c8]
 kind = "plain"
 src = "Forgotten: {host}:{port} through {via} will be treated as never seen (other tunnels to it keep theirs)."
@@ -16527,6 +16842,12 @@ files = ["apps/desktop/src/updates.rs"]
 kind = "safety"
 src = "Run this program for {manager}?"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.d1026f959bcbba0b]
+kind = "plain"
+ctx = "setting search words"
+src = "backup, restore, history, export, undo, copy, save, recover, lost sessions"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.d11db99b3261a17b]
 kind = "plain"
@@ -16958,6 +17279,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "Host, user, key, jump host, folder"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.d610c6ce402ab73b]
+kind = "plain"
+src = "The file with your saved sessions is gone. The newest backup with sessions is of {date}: {contents}."
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.d62587472a668f4f]
 kind = "plain"
@@ -18655,6 +18981,11 @@ src_one = "{n} copy couldn't be deleted (open in another MyXterm?)"
 src_other = "{n} copies couldn't be deleted (open in another MyXterm?)"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.e92267b7e319ff78]
+kind = "plain"
+src = "Not restored: this version of MyXterm can't read the sessions in it."
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.e924fb6ae79f9977]
 kind = "plain"
 ctx = "update frequency"
@@ -18719,6 +19050,11 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "button"
 src = "Generating…"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.ea90f3df45b68378]
+kind = "plain"
+src = "There are no saved sessions to export as a table."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.ea965a2c98524c96]
 kind = "plain"
@@ -18967,6 +19303,11 @@ kind = "plain"
 src = "Selecting text in a terminal copies it, and a right click pastes. Text of several lines is still shown first."
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.ecbea9cb7c376bd9]
+kind = "plain"
+src = "Save or close the session editor first, then restart."
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.eccefc783c1c15bc]
 kind = "plain"
 src = "Saving “{label}”…"
@@ -19083,6 +19424,11 @@ kind = "plain"
 src = "{d} d {h} h"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
+[msg.eee7ca76979db52e]
+kind = "plain"
+src = "Backed up."
+files = ["apps/desktop/src/backup_page.rs"]
+
 [msg.eef070005ef090b3]
 kind = "plain"
 src = "Proxy host"
@@ -19108,6 +19454,11 @@ kind = "plain"
 ctx = "list name"
 src = "Font"
 files = ["apps/desktop/src/term_settings.rs"]
+
+[msg.ef236ff81528e179]
+kind = "button"
+src = "Save a template…"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.ef27f8486197b513]
 kind = "button"
@@ -19406,6 +19757,11 @@ kind = "plain"
 src = "Switch to an SSH tab to see how its host is doing."
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
+[msg.f308051e3d276389]
+kind = "plain"
+src = "CSV table…"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.f30ef2e1a56f715b]
 kind = "plain"
 src = "Plain-text terminal for legacy devices. Unencrypted."
@@ -19426,6 +19782,11 @@ kind = "plain"
 ctx = "placeholder, macOS path"
 src = "e.g. ~/Documents/Passwords.kdbx (absolute path or ~/)"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.f31f3dfd7e6583b0]
+kind = "safety"
+src = "Restore only a file you trust: a backup can hold commands and programs that MyXterm runs."
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.f33a91969dd0f81b]
 kind = "plain"
@@ -19494,6 +19855,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "Only hosts that a tab reaches over SSH can be watched."
 files = ["apps/desktop/src/sidebar_monitor.rs"]
+
+[msg.f3d6684194e27479]
+kind = "plain"
+src = "Not restored: {e}."
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.f3e6d225426554ed]
 kind = "plain"
@@ -19641,6 +20007,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "Through SSH: a local forward to this host's port, then the client connects to 127.0.0.1. Keys or agent only."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.f59039fa619f12b2]
+kind = "button"
+src = "Restore from a file…"
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.f5964ffc70a82832]
 kind = "plain"
@@ -20278,6 +20649,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "button"
 src = "Copy results"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.fcc8b4ed31140945]
+kind = "plain"
+src = "Newest: {date}"
+files = ["apps/desktop/src/backup_page.rs"]
 
 [msg.fcdc20b1866fe364]
 kind = "plain"

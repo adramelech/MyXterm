@@ -162,6 +162,8 @@ actions!(
         ImportSecureCrt,
         ImportXshell,
         ImportWindTerm,
+        ImportCsv,
+        ExportCsv,
         ShowHosts,
         NewSession,
         EditSession,
@@ -601,6 +603,28 @@ pub static EARLY_NOTICE: std::sync::Mutex<Option<myxterm_update::boot::Notice>> 
 /// says so once (no network, nothing sent; see `myxterm_paths::crash`).
 pub static CRASH_NOTICE: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
 
+/// What a restore prepared in Settings > Backups came to at this start, handed to the window (APP-104).
+pub static RESTORED: std::sync::Mutex<myxterm_backup::Start> =
+    std::sync::Mutex::new(myxterm_backup::Start::Nothing);
+
+/// How long a start with a prepared restore waits for the MyXterm before it to end ("Restart now").
+const RESTART_WAIT: std::time::Duration = std::time::Duration::from_secs(3);
+
+/// Applies a prepared restore, if this is the only MyXterm on the profile, and marks the profile as in use until this
+/// process ends. `data`: `None` in demo mode. Nothing on read-only media.
+fn restore_backup(data: Option<&std::path::Path>) {
+    static HELD: std::sync::OnceLock<Option<myxterm_backup::InUse>> = std::sync::OnceLock::new();
+    let Some(data) = data.filter(|_| myxterm_sessions::data_writable().is_ok()) else {
+        return;
+    };
+    let history = myxterm_backup::History::new(data, about::version());
+    let (held, start) = history.start(file_list::now_secs(), RESTART_WAIT);
+    let _ = HELD.set(held);
+    if let Ok(mut r) = RESTORED.lock() {
+        *r = start;
+    }
+}
+
 /// Crash reports stay on this computer (`<logs>/crash-reports`). Takes the last run's note first, then installs the
 /// panic hook for this run.
 fn crash_reports() {
@@ -748,6 +772,8 @@ fn main() {
         }
     }
     handover::begin(role, data.as_deref());
+    // Before anything reads a settings file.
+    restore_backup(data.as_deref());
     // Interface size (issue #347): the platform GPUI runs on is wrapped so the whole interface is drawn at the user's
     // factor; read before the first window. At 100 % the wrapper changes nothing.
     // The UI language (APP-111): once, before the first frame, in the GUI path only. Tests and every helper and CLI path

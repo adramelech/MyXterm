@@ -17,6 +17,7 @@ apps/desktop/src/connect.rs
 apps/desktop/src/credentials_view.rs
 apps/desktop/src/edit_copy.rs
 apps/desktop/src/edit_guard.rs
+apps/desktop/src/backup_page.rs
 apps/desktop/src/env_labels_page.rs
 apps/desktop/src/env_tint.rs
 apps/desktop/src/file_conn.rs

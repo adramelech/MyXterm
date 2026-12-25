@@ -348,6 +348,7 @@ impl InUse {
         profile: &Path,
         alone: Option<(Duration, impl FnOnce() -> T)>,
     ) -> std::io::Result<(InUse, Option<T>)> {
+        store::ensure_private_dir(profile)?;
         let path = profile.join(IN_USE);
         let file = OsFile::options()
             .create(true)
@@ -540,8 +541,9 @@ impl History {
         }
     }
 
-    /// Puts a prepared restore in place ([`History::start`] calls it, alone on the profile). The state before it is kept first; if that fails, nothing is changed. A crash in the
-    /// middle leaves the prepared file, and the next start does it all again. Files the snapshot doesn't have stay.
+    /// Puts a prepared restore in place ([`History::start`] calls it, alone on the profile). The state before it is kept
+    /// first; if that fails, nothing is changed. A crash in the middle leaves the prepared file, and the next start does
+    /// it all again. Files the snapshot doesn't have stay.
     fn apply_staged(&self, now: u64) -> Result<Option<Restored>, Error> {
         if !self.staged() {
             return Ok(None);

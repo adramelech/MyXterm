@@ -45,6 +45,8 @@ mod agents_page;
 #[cfg(feature = "agents")]
 #[path = "agents_ws.rs"]
 pub(crate) mod agents_ws;
+#[path = "backup_page.rs"]
+mod backup_page;
 #[path = "command_bar.rs"]
 mod command_bar;
 #[path = "edit_guard.rs"]
@@ -676,6 +678,7 @@ pub(crate) enum ImportSource {
     SecureCrt,
     Xshell,
     WindTerm,
+    Csv,
 }
 
 impl ImportSource {
@@ -686,6 +689,7 @@ impl ImportSource {
             ImportSource::SecureCrt => "SecureCRT",
             ImportSource::Xshell => "Xshell", // l10n: not-ui product name
             ImportSource::WindTerm => "WindTerm",
+            ImportSource::Csv => tr!("CSV table"),
         }
     }
 }
@@ -777,6 +781,8 @@ pub struct Workspace {
     web_ids: std::collections::HashMap<gpui::EntityId, String>,
     /// The pending close is a quit (⌘Q / Ctrl+Shift+Q with live sessions).
     pending_quit: bool,
+    /// Settings > Backups, and the restore it prepares.
+    pub(super) backups: backup_page::Backups,
     /// The close sheet went away by itself (every tab it was about closed): the next frame gives the keyboard back
     /// to the active tab if the sheet still had it.
     close_refocus: bool,
@@ -1284,6 +1290,7 @@ impl Workspace {
             pending_window: None,
             close_on_move: false,
             pending_quit: false,
+            backups: backup_page::Backups::default(),
             close_refocus: false,
             tunnels: None,
             desktops: None,
@@ -1583,6 +1590,7 @@ impl Workspace {
                 None => note,
             });
         }
+        ws.backups_at_start(window, cx);
         // Before any local shell starts (discussion #473).
         ws.sync_tab_history(cx);
         // The app-level Quit asks this workspace (issue #342, Fable M-2).
@@ -5205,6 +5213,7 @@ impl Workspace {
             return;
         }
         if std::mem::take(&mut self.pending_quit) {
+            self.backups.restart.go();
             quit_app(cx);
             return;
         }
@@ -7445,6 +7454,10 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &ImportWindTerm, window, cx| {
                 ws.import_sessions(ImportSource::WindTerm, window, cx)
             }))
+            .on_action(cx.listener(|ws, _: &ImportCsv, window, cx| {
+                ws.import_sessions(ImportSource::Csv, window, cx)
+            }))
+            .on_action(cx.listener(|ws, _: &ExportCsv, _, cx| ws.export_csv(cx)))
             .on_action(cx.listener(|ws, _: &ShowHosts, window, cx| ws.activate(0, window, cx)))
             .on_action(
                 // R3 P4: one box. "Connect" opens it with a connect-first placeholder.
@@ -7666,6 +7679,7 @@ impl Render for Workspace {
                             .when_some(self.crash_notice.clone(), |d, p| {
                                 d.child(self.crash_bar(p, cx))
                             })
+                            .children(self.rescue_bar(cx))
                             .children(self.restore_bar(cx))
                             .child(
                                 div()
@@ -8726,7 +8740,7 @@ impl Workspace {
                             "import",
                             tr!("Import sessions"),
                             // l10n: not-ui product names
-                            "MobaXterm, PuTTY, SecureCRT, Xshell, WindTerm".to_owned(),
+                            "MobaXterm, PuTTY, SecureCRT, Xshell, WindTerm, CSV".to_owned(),
                             true,
                         )
                         .on_click(cx.listener(
@@ -9732,7 +9746,11 @@ impl Workspace {
         #[cfg(feature = "agents")]
         self.agents_quit();
         // A staged update installs now (Unix: renames; Windows: the helper after exit).
-        self.upd.apply_at_quit();
+        let restart = self.backups.restart.going();
+        self.upd.restart_after |= restart;
+        if !self.upd.apply_at_quit() && restart {
+            backup_page::start_again();
+        }
         // Remote files staged for the clipboard don't outlive the app (RDP_LAND_R1 C-1).
         crate::rdp_files::sweep_staging();
         // Edited copies equal to the server's go; changed ones stay for the next start (SFTP-006, R1 B3).
@@ -11283,6 +11301,13 @@ impl Workspace {
                         })),
                     )
                     .child(
+                        Self::menu_item("i-csv", "", tr!("CSV table…").into(), false).on_click(
+                            cx.listener(|ws, _, window, cx| {
+                                ws.import_sessions(ImportSource::Csv, window, cx)
+                            }),
+                        ),
+                    )
+                    .child(
                         div()
                             .px_3()
                             .py_1()
@@ -11291,6 +11316,13 @@ impl Workspace {
                             .child(tr!(
                                 "Saved passwords: from MobaXterm only, with its master password."
                             )),
+                    )
+                    .child(
+                        Self::menu_item("x-csv", "", tr!("Export sessions as CSV…").into(), false)
+                            .on_click(cx.listener(|ws, _, _, cx| {
+                                ws.menu = None;
+                                ws.export_csv(cx)
+                            })),
                     );
             }
             MenuTarget::Folder(path) => {
@@ -13799,6 +13831,7 @@ mod tests {
                 code(include_str!("env_labels_page.rs")),
             ),
             ("import_view.rs", code(include_str!("import_view.rs"))),
+            ("backup_page.rs", code(include_str!("backup_page.rs"))),
             ("session_editor.rs", code(include_str!("session_editor.rs"))),
             ("workspace.rs", ws),
         ];

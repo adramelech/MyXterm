@@ -21,6 +21,8 @@ pub(super) struct PendingImport {
     pub skipped: Vec<Skipped>,
     pub unsupported: Vec<String>,
     pub passwords: usize,
+    /// Left out already: sessions of a table that are saved under another ID.
+    pub known: usize,
     /// Passwords that "Passwords from MobaXterm" can offer after the sessions are saved (VAULT-103).
     pub offer: Option<Arc<Offer>>,
     /// The file wasn't Unicode (issue #431): it can be read again with another code page.
@@ -103,6 +105,13 @@ fn where_to_find(source: ImportSource) -> Vec<String> {
         ImportSource::WindTerm => &[tr!(
             "Choose the file user.sessions in WindTerm's folder, under .wind/profiles."
         )],
+        ImportSource::Csv => &[
+            tr!(
+                "Any table saved as CSV, one session a line. The first line names the columns; only host is needed."
+            ),
+            // l10n: not-ui column names of the file
+            "name, folder, type, host, port, user, jump, key, environment, notes",
+        ],
     };
     lines.iter().map(|l| l.to_string()).collect()
 }
@@ -137,6 +146,7 @@ impl PendingImport {
             skipped: p.skipped,
             unsupported: p.unsupported_fields,
             passwords: count,
+            known: 0,
             offer,
             legacy: page.map(|page| Legacy { bytes, page, from }),
         }
@@ -230,7 +240,7 @@ pub(super) fn summary_lines(
     };
     lines.push(first);
     lines.extend(p.encoding_line());
-    let dup = preview.counts.duplicates;
+    let dup = preview.counts.duplicates + p.known;
     if dup > 0 {
         lines.push(trn!(
             n = dup,
@@ -238,7 +248,9 @@ pub(super) fn summary_lines(
             other = "{n} already saved: left as they are."
         ));
     }
-    if !p.skipped.is_empty() {
+    if matches!(p.source, ImportSource::Csv) {
+        lines.extend(skipped_lines(&p.skipped));
+    } else if !p.skipped.is_empty() {
         // "2 Serial, 1 Telnet, 1 malformed", most first, then by name.
         let mut kinds: std::collections::BTreeMap<&str, usize> = Default::default();
         for s in &p.skipped {
@@ -287,14 +299,122 @@ pub(super) fn summary_lines(
     lines
 }
 
+/// What was written, how much isn't in it, and that it holds no passwords.
+fn exported_text(n: usize, left_out: usize, path: &std::path::Path) -> String {
+    let done = trn!(
+        n = n,
+        one = "{n} session exported to {path}. No passwords are in it.",
+        other = "{n} sessions exported to {path}. No passwords are in it.",
+        path = path.display()
+    );
+    if left_out == 0 {
+        return done;
+    }
+    let left = trn!(
+        n = left_out,
+        one = "{n} left out: a table can't hold local shells, serial ports or web pages.",
+        other = "{n} left out: a table can't hold local shells, serial ports or web pages."
+    );
+    format!("{done} {left}")
+}
+
+/// The lines of a table that were left out, with the reason: the user can put them right and import again.
+fn skipped_lines(skipped: &[Skipped]) -> Option<String> {
+    let shown: Vec<String> = skipped
+        .iter()
+        .take(3)
+        .map(|s| format!("{} ({})", s.name, s.reason))
+        .collect();
+    let more = skipped.len().saturating_sub(shown.len());
+    let shown = shown.join("; ");
+    let list = if more > 0 {
+        tr!("{shown}; and {more} more", shown = shown, more = more)
+    } else {
+        shown
+    };
+    (!skipped.is_empty()).then(|| {
+        trn!(
+            n = skipped.len(),
+            one = "{n} line left out: {list}.",
+            other = "{n} lines left out: {list}.",
+            list = list
+        )
+    })
+}
+
+/// Writes a file the user picked a place for: a new one beside it first, then its name.
+async fn save_file(path: std::path::PathBuf, bytes: Vec<u8>) -> Result<(), String> {
+    use std::io::Write as _;
+    myxterm_sessionlog::save_atomic(&path, |w| w.write_all(&bytes))
+        .map_err(|e| tr!("Couldn't write {path}: {e}", path = path.display(), e = e))
+}
+
 impl Workspace {
+    /// Asks for a place and writes `bytes` there; then says `done`.
+    pub(super) fn save_as(
+        &mut self,
+        name: &str,
+        bytes: Vec<u8>,
+        done: impl FnOnce(&std::path::Path) -> String + 'static,
+        cx: &mut Context<Self>,
+    ) {
+        let dir = crate::platform::home_dir().unwrap_or_else(std::env::temp_dir);
+        let rx = cx.prompt_for_new_path(&dir, Some(name));
+        cx.spawn(async move |this, cx| {
+            let Ok(Ok(Some(path))) = rx.await else { return };
+            let written = cx.background_spawn(save_file(path.clone(), bytes)).await;
+            let _ = this.update(cx, |ws, cx| {
+                match written {
+                    Ok(()) => ws.info = Some(done(&path)),
+                    Err(e) => ws.banner = Some(e),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// "Save a template…": the header and one example line.
+    pub(super) fn save_csv_template(&mut self, cx: &mut Context<Self>) {
+        self.save_as(
+            "myxterm-sessions-template.csv", // l10n: not-ui file name
+            myxterm_sessions::csv::template().into_bytes(),
+            |p| {
+                tr!(
+                    "Template saved to {path}. Fill it in, then import it here.",
+                    path = p.display()
+                )
+            },
+            cx,
+        );
+    }
+
+    /// The saved sessions as a table. Never a password: sessions don't hold any.
+    pub(super) fn export_csv(&mut self, cx: &mut Context<Self>) {
+        self.menu = None;
+        let entries = self.store.as_ref().map_or(&[][..], |s| s.entries());
+        let (text, left_out) = myxterm_sessions::csv::export(entries);
+        let n = entries.len() - left_out;
+        if n == 0 {
+            self.info = Some(tr!("There are no saved sessions to export as a table.").into());
+            cx.notify();
+            return;
+        }
+        self.save_as(
+            "myxterm-sessions.csv", // l10n: not-ui file name
+            text.into_bytes(),
+            move |p| exported_text(n, left_out, p),
+            cx,
+        );
+    }
+
     pub(super) fn import_mobaxterm(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.import_sessions(ImportSource::MobaXterm, window, cx)
     }
 
     /// File > Import: MobaXterm (.mxtsessions / MobaXterm.ini), PuTTY (registry export .reg, or the ~/.putty
     /// sessions folder), SecureCRT (XML export, or its Config folder), Xshell (.xsh or its Sessions folder), WindTerm
-    /// (user.sessions). First a card that says where the file is; an installed MobaXterm's own file is offered.
+    /// (user.sessions), a CSV table. First a card that says where the file is; an installed MobaXterm's own file is offered.
     pub(super) fn import_sessions(
         &mut self,
         source: ImportSource,
@@ -330,7 +450,11 @@ impl Workspace {
                 } else {
                     tr!(button, "Choose file…").into()
                 },
-                alt: (found.is_some()).then(|| tr!(button, "Another file…").to_string()),
+                alt: if matches!(source, ImportSource::Csv) {
+                    Some(tr!(button, "Save a template…").into())
+                } else {
+                    (found.is_some()).then(|| tr!(button, "Another file…").to_string())
+                },
                 action: sidebar_tree::ConfirmAction::PickImport(source, found),
                 // Reading saves nothing: the summary asks before anything is written.
                 at: sidebar_tree::Stop::Confirm,
@@ -362,6 +486,7 @@ impl Workspace {
             ImportSource::WindTerm => {
                 (true, false, tr!("Import WindTerm sessions (user.sessions)"))
             }
+            ImportSource::Csv => (true, false, tr!("Import a CSV table")),
         };
         let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
             files,
@@ -389,7 +514,7 @@ impl Workspace {
     ) {
         // The import's question is the main window's (issue #342, Fable M-5: not tied to the window that asked).
         cx.spawn(async move |this, cx| {
-            use myxterm_sessions::{putty, securecrt, windterm, xshell};
+            use myxterm_sessions::{csv, putty, securecrt, windterm, xshell};
             let parsed: Result<PendingImport, String> = match source {
                 ImportSource::MobaXterm => std::fs::read(&path)
                     .map_err(|e| tr!("Couldn't read {path}: {e}", path = path.display(), e = e))
@@ -423,6 +548,7 @@ impl Workspace {
                                     xshell::parse_session(&name.to_string_lossy(), &bytes)
                                 }
                                 ImportSource::WindTerm => windterm::parse(&bytes),
+                                ImportSource::Csv => csv::parse(&bytes),
                                 _ => securecrt::parse_xml(&bytes),
                             },
                         }
@@ -434,6 +560,7 @@ impl Workspace {
                             skipped: p.skipped,
                             unsupported: p.unsupported_fields,
                             passwords: p.saved_passwords,
+                            known: 0,
                             offer: None,
                             legacy: None,
                         })
@@ -457,21 +584,29 @@ impl Workspace {
 
     /// Shows what the import would save, with Import / Cancel (Cancel has the keyboard). Nothing new to save: says
     /// so and asks nothing.
-    fn ask_import(&mut self, p: PendingImport, window: &mut Window, cx: &mut Context<Self>) {
+    fn ask_import(&mut self, mut p: PendingImport, window: &mut Window, cx: &mut Context<Self>) {
         let Some(store) = self.store.as_ref() else {
             self.banner = Some(tr!("Saved sessions are unavailable.").into());
             cx.notify();
             return;
         };
+        // A table has no IDs: the same session is known by its name, folder, host, user and port.
+        if matches!(p.source, ImportSource::Csv) {
+            p.known += myxterm_sessions::csv::drop_known(&mut p.entries, store.entries());
+        }
         let preview = store.import_preview(&p.entries);
         let n = preview.counts.added;
         if n == 0 {
             let m = tr!(
                 "{source} import: nothing new to save ({dup} already saved, {skipped} skipped).",
                 source = p.source.name(),
-                dup = preview.counts.duplicates,
+                dup = preview.counts.duplicates + p.known,
                 skipped = p.skipped.len()
             );
+            let m = match skipped_lines(&p.skipped) {
+                Some(why) if matches!(p.source, ImportSource::Csv) => format!("{m} {why}"),
+                _ => m,
+            };
             let offered = self.offer_moba_passwords(p.offer.as_ref(), cx);
             self.info = Some(if offered {
                 m
@@ -544,6 +679,7 @@ impl Workspace {
             skipped,
             unsupported,
             passwords,
+            known,
             offer,
             legacy: _,
         } = p;
@@ -568,14 +704,25 @@ impl Workspace {
                     one = "{n} unsupported setting not applied",
                     other = "{n} unsupported settings not applied"
                 );
-                let counts = tr!(
-                    "{source} import: {sessions}, {dup} already present, {skipped} skipped (session types not imported yet), {unsupported}.",
-                    source = source.name(),
-                    sessions = added_text,
-                    dup = dup,
-                    skipped = skipped,
-                    unsupported = unsupported_text
-                );
+                let counts = if matches!(source, ImportSource::Csv) {
+                    tr!(
+                        "{source} import: {sessions}, {dup} already present, {skipped} left out, {unsupported}.",
+                        source = source.name(),
+                        sessions = added_text,
+                        dup = dup + known,
+                        skipped = skipped,
+                        unsupported = unsupported_text
+                    )
+                } else {
+                    tr!(
+                        "{source} import: {sessions}, {dup} already present, {skipped} skipped (session types not imported yet), {unsupported}.",
+                        source = source.name(),
+                        sessions = added_text,
+                        dup = dup,
+                        skipped = skipped,
+                        unsupported = unsupported_text
+                    )
+                };
                 let tail = if offered {
                     String::new()
                 } else if passwords > 0 {
@@ -789,6 +936,7 @@ mod tests {
                 "Font (5 sessions)".into(),
             ],
             passwords: 2,
+            known: 0,
             offer: None,
             legacy: None,
         };
@@ -949,6 +1097,9 @@ mod tests {
                 "nothing saved yet"
             );
             ws.close_confirm(sidebar_tree::Stop::Confirm, window, cx);
+        });
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, _| {
             let store = ws.store.as_ref().expect("store");
             assert_eq!(store.entries()[0].name, "Шлюз");
             assert_eq!(store.entries()[0].folder, ["Серверы"]);
@@ -979,7 +1130,10 @@ mod tests {
         assert!(body("ask_import").contains("ConfirmAction::Import(Box::new(p))"));
         assert!(body("finish_import").contains("s.import(entries)"));
         let tree = include_str!("sidebar_tree.rs");
-        assert!(tree.contains("ConfirmAction::Import(p) => self.finish_import(*p, cx),"));
+        assert!(tree.contains(
+            "ConfirmAction::Import(p) => {
+                    self.backup_before_import(cx, move |ws, cx| ws.finish_import(*p, cx))"
+        ));
     }
 }
 
@@ -1007,6 +1161,7 @@ mod start_tests {
             ImportSource::SecureCrt,
             ImportSource::Xshell,
             ImportSource::WindTerm,
+            ImportSource::Csv,
         ] {
             assert!(!where_to_find(s).is_empty(), "{}", s.name());
         }

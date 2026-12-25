@@ -335,7 +335,7 @@ fn same(a: &Entry, b: &Entry) -> bool {
 
 /// Leaves out sessions that are saved already under another ID (an exported list that comes back after a change).
 /// Returns how many.
-pub fn drop_known(import: &mut Import, saved: &[Entry]) -> usize {
+pub fn drop_known(entries: &mut Vec<Entry>, saved: &[Entry]) -> usize {
     let known: std::collections::HashMap<&str, Vec<&Entry>> =
         saved
             .iter()
@@ -343,13 +343,13 @@ pub fn drop_known(import: &mut Import, saved: &[Entry]) -> usize {
                 m.entry(e.host.as_str()).or_default().push(e);
                 m
             });
-    let before = import.entries.len();
-    import.entries.retain(|e| {
+    let before = entries.len();
+    entries.retain(|e| {
         !known
             .get(e.host.as_str())
             .is_some_and(|v| v.iter().any(|s| same(s, e)))
     });
-    before - import.entries.len()
+    before - entries.len()
 }
 
 /// Characters that make a spreadsheet take a cell for a formula.
@@ -366,6 +366,16 @@ fn cell(out: &mut String, s: &str) {
         out.push_str(guard);
         out.push_str(s);
     }
+}
+
+/// A table to fill in: the header and one example.
+pub fn template() -> String {
+    let example = Entry {
+        folder: vec!["DC-East".into(), "Firewalls".into()],
+        environment: Some("lab".into()),
+        ..crate::entry("fw-01", "192.0.2.10", Some("admin"), Some(22))
+    };
+    export([&example]).0
 }
 
 /// The sessions as CSV (UTF-8 with a byte-order mark, which Excel needs for anything but English), and how many were
@@ -553,6 +563,6 @@ mod tests {
         }
         // Saved under other IDs: known all the same.
         a[0].id = "x".into();
-        assert_eq!(drop_known(&mut back, &a), 2);
+        assert_eq!(drop_known(&mut back.entries, &a), 2);
     }
 }

@@ -661,10 +661,20 @@ src = "The folders hold more than {max} items; delete them from the terminal ins
 tgt = "这些文件夹包含超过 {max} 个项目；请改为在终端中删除。"
 draft = "machine"
 
+[msg.079aa4f294f6e0f8]
+src = "The backup was not restored: {e}. See Settings > Backups."
+tgt = "备份未还原：{e}。请参阅“设置 > 备份”。"
+draft = "machine"
+
 [msg.079b0c820b44617f]
 ctx = "session tree"
 src = "New folder"
 tgt = "新建文件夹"
+draft = "machine"
+
+[msg.07ca16b758ba2738]
+src = "Restore from a backup file"
+tgt = "从备份文件还原"
 draft = "machine"
 
 [msg.07d48fb10fc49270]
@@ -732,6 +742,11 @@ draft = "machine"
 ctx = "program card"
 src = "Program"
 tgt = "程序"
+draft = "machine"
+
+[msg.08c13d48cf3aec4f]
+src = "Saved passwords, keys, known host keys and what AI agents may do stay as they are."
+tgt = "已保存的密码、密钥、已知主机密钥以及 AI 代理的权限保持不变。"
 draft = "machine"
 
 [msg.08cb3c8558974276]
@@ -804,6 +819,12 @@ draft = "machine"
 [msg.09987eddce26c8af]
 src = "Pane: {title}"
 tgt = "窗格：{title}"
+draft = "machine"
+
+[msg.09a5ca20e8d0bf3d]
+src_one = "{n} left out: a table can't hold local shells, serial ports or web pages."
+src_other = "{n} left out: a table can't hold local shells, serial ports or web pages."
+tgt_other = "已跳过 {n} 个：表格无法容纳本地 Shell、串口或网页。"
 draft = "machine"
 
 [msg.09a9952182ac60f4]
@@ -1260,6 +1281,11 @@ src = "Retry"
 tgt = "重试"
 draft = "machine"
 
+[msg.104ce8b25a465760]
+src = "Show all ({n})"
+tgt = "显示全部（{n}）"
+draft = "machine"
+
 [msg.104d2036d069f120]
 src = "Secret reference"
 tgt = "机密引用"
@@ -1334,6 +1360,11 @@ draft = "machine"
 ctx = "agents review"
 src = "legacy algorithms"
 tgt = "旧版算法"
+draft = "machine"
+
+[msg.11748411a83a0e34]
+src = "Export sessions as CSV…"
+tgt = "将会话导出为 CSV…"
 draft = "machine"
 
 [msg.1190dc58080bf160]
@@ -2184,6 +2215,11 @@ src = "{name} got a second connection: it was in the tab on screen."
 tgt = "{name} 使用了第二个连接：它在当前显示的标签页中。"
 draft = "machine"
 
+[msg.1bc8ddb4b80efc9c]
+src = "MyXterm keeps copies of your settings on this computer. Inside are sessions, folders, tunnels, snippets, workspaces, environment labels and settings; never passwords or keys. A copy is made after the start, before an import, and after changes at most every 30 minutes. The newest 20 stay, and one a day for 30 more days."
+tgt = "MyXterm 在此计算机上保留设置的副本。其中包含会话、文件夹、隧道、命令片段、工作区、环境标签和设置；绝不包含密码或密钥。启动后、导入前会创建副本，更改后最多每 30 分钟创建一次。保留最新的 20 份，此外再保留 30 天，每天一份。"
+draft = "machine"
+
 [msg.1bcf179332ce72bd]
 src = "Connect all eligible tabs"
 tgt = "连接所有可连接的标签页"
@@ -2585,6 +2621,11 @@ src = "e.g. L 8080 db:5432; D 1080; R 9000 localhost:3000"
 tgt = "例如 L 8080 db:5432; D 1080; R 9000 localhost:3000"
 draft = "machine"
 
+[msg.1fe3b4992afeda35]
+src = "Show fewer"
+tgt = "显示较少"
+draft = "machine"
+
 [msg.1ff7c4584c15615a]
 src_one = "in {n} folder: {names}."
 src_other = "in {n} folders: {names}."
@@ -2757,6 +2798,11 @@ src_other = "The remote copied {n} files ({size}): click “Copy to clipboard”
 tgt_other = "远程复制了 {n} 个文件（{size}）：请点击“复制到剪贴板”或“保存远程文件…”。"
 draft = "machine"
 
+[msg.21d9de6ddf076cc4]
+src = "Any table saved as CSV, one session a line. The first line names the columns; only host is needed."
+tgt = "任何另存为 CSV 的表格，每行一个会话。第一行是列名；只有 host 是必需的。"
+draft = "machine"
+
 [msg.21f4f512521f8994]
 src = "The saved session now points to another host, so its saved sign-in isn't used for this tab."
 tgt = "已保存的会话现在指向另一台主机，因此此标签页不使用其已保存的登录信息。"
@@ -2880,6 +2926,12 @@ src = "New folder"
 tgt = "新建文件夹"
 draft = "machine"
 
+[msg.2358472d9c424dff]
+ctx = "backup history"
+src = "None yet"
+tgt = "暂无"
+draft = "machine"
+
 [msg.2363209fe59b26f8]
 src = "No tab waiting to connect can connect in bulk"
 tgt = "没有等待连接的标签页可批量连接"
@@ -2913,6 +2965,13 @@ draft = "machine"
 [msg.23a4140c3a748224]
 src = "Theme: light"
 tgt = "主题：浅色"
+draft = "machine"
+
+[msg.23aa519fa3c24330]
+ctx = "backup contents"
+src_one = "{n} workspace"
+src_other = "{n} workspaces"
+tgt_other = "{n} 个工作区"
 draft = "machine"
 
 [msg.23af0145e3ef8249]
@@ -3126,6 +3185,13 @@ draft = "machine"
 [msg.26067813809133d2]
 src = "{n} older ones not shown"
 tgt = "另有 {n} 条较早的记录未显示"
+draft = "machine"
+
+[msg.264584810ff48630]
+ctx = "backup contents"
+src_one = "{n} snippet"
+src_other = "{n} snippets"
+tgt_other = "{n} 个命令片段"
 draft = "machine"
 
 [msg.265009eccacba41c]
@@ -3412,6 +3478,12 @@ draft = "machine"
 [msg.2a0900d1c0ae1520]
 src = "Not reconnected because of a startup command: {n}."
 tgt = "因设有启动命令而未重新连接：{n}。"
+draft = "machine"
+
+[msg.2a1276e67eb1acf1]
+ctx = "why a backup was made"
+src = "Automatic"
+tgt = "自动"
 draft = "machine"
 
 [msg.2a14b88585b92504]
@@ -4082,6 +4154,11 @@ src = "No Trash here ({why})."
 tgt = "此处没有回收站（{why}）。"
 draft = "machine"
 
+[msg.32b3df70a56b29d7]
+src = "Your saved sessions can't be read. The newest backup with sessions is of {date}: {contents}."
+tgt = "无法读取您保存的会话。包含会话的最新备份日期为 {date}：{contents}。"
+draft = "machine"
+
 [msg.32bad99f301b315b]
 src = "New command on this host"
 tgt = "此主机上的新命令"
@@ -4301,6 +4378,11 @@ src = "None"
 tgt = "无"
 draft = "machine"
 
+[msg.35d8df8c45b77525]
+src = "Restored from the backup of {date}. The state before it is kept under Settings > Backups."
+tgt = "已从 {date} 的备份还原。此前的状态保留在“设置 > 备份”中。"
+draft = "machine"
+
 [msg.35ece3bf6ec8149c]
 ctx = "restore bar"
 src_one = "{n} asking who signs in"
@@ -4316,6 +4398,11 @@ draft = "machine"
 [msg.3616ea831f68d027]
 src = "Copy user"
 tgt = "复制用户名"
+draft = "machine"
+
+[msg.363bb45c73ccebe0]
+src = "Restore the backup of {date}?"
+tgt = "还原 {date} 的备份？"
 draft = "machine"
 
 [msg.364f2a22bc7363a0]
@@ -4630,6 +4717,12 @@ src = "Esc again closes without saving."
 tgt = "再按一次 Esc 将关闭而不保存。"
 draft = "machine"
 
+[msg.3a51b8ca713d8ea6]
+src_one = "{n} session exported to {path}. No passwords are in it."
+src_other = "{n} sessions exported to {path}. No passwords are in it."
+tgt_other = "已将 {n} 个会话导出到 {path}。其中不含密码。"
+draft = "machine"
+
 [msg.3a5fd3502273f9c9]
 src = "Only the first {n} files of {dir} were looked at."
 tgt = "仅检查了 {dir} 中的前 {n} 个文件。"
@@ -4794,6 +4887,11 @@ draft = "machine"
 src_one = "Open {n} session?"
 src_other = "Open {n} sessions?"
 tgt_other = "打开 {n} 个会话？"
+draft = "machine"
+
+[msg.3cb2564371dd5aad]
+src = "Cancel restore"
+tgt = "取消还原"
 draft = "machine"
 
 [msg.3cc272a77145159d]
@@ -5026,6 +5124,12 @@ draft = "machine"
 [msg.3f0db935d49b53f8]
 src = "file name in ~/.ssh"
 tgt = "~/.ssh 中的文件名"
+draft = "machine"
+
+[msg.3f2e60fba866b42f]
+ctx = "backups"
+src = "Restart now"
+tgt = "立即重启"
 draft = "machine"
 
 [msg.3f3516d98e6bcd3e]
@@ -5557,6 +5661,12 @@ src = "forwards: {e}"
 tgt = "转发：{e}"
 draft = "machine"
 
+[msg.45e0aa8ea6c47fe6]
+src_one = "{n} backup file is damaged or from a newer MyXterm, and isn't listed."
+src_other = "{n} backup files are damaged or from a newer MyXterm, and aren't listed."
+tgt_other = "{n} 个备份文件已损坏或来自更新版本的 MyXterm，未列出。"
+draft = "machine"
+
 [msg.45ecce19789c1703]
 src = "known_hosts marks the key this host presented as @revoked. This can mean an attack. Verify with the host owner."
 tgt = "known_hosts 将此主机出示的密钥标记为 @revoked。这可能意味着遭到攻击。请与主机所有者核实。"
@@ -5845,6 +5955,12 @@ src = "Order: {stages}"
 tgt = "顺序：{stages}"
 draft = "machine"
 
+[msg.48a729084ad0ef1e]
+ctx = "backup contents"
+src = "settings"
+tgt = "设置"
+draft = "machine"
+
 [msg.48aabb21b50d2f2e]
 ctx = "files menu"
 src = "Copy paths"
@@ -6109,6 +6225,11 @@ src = "Saved passwords: from MobaXterm only, with its master password."
 tgt = "已保存的密码：仅限 MobaXterm，需要其主密码。"
 draft = "machine"
 
+[msg.4be713cc48d26ae3]
+src = "In it: {contents}. These replace what you have now; anything else stays."
+tgt = "其中包含：{contents}。这些将替换您现有的内容；其他内容保持不变。"
+draft = "machine"
+
 [msg.4be89baa095ce5e6]
 src = "Saved sessions are unavailable, so sessions can't be created or edited."
 tgt = "无法使用已保存的会话，因此不能创建或编辑会话。"
@@ -6123,6 +6244,11 @@ draft = "machine"
 [msg.4beed4eaae1b2a5f]
 src = "Snippets"
 tgt = "命令片段"
+draft = "machine"
+
+[msg.4bf80086de968ff4]
+src = "Nothing changes now: it happens when MyXterm starts next. The state before it is kept as a backup first."
+tgt = "现在不会有任何更改：将在 MyXterm 下次启动时进行。此前的状态会先保留为备份。"
 draft = "machine"
 
 [msg.4c1ba3adb65d6f47]
@@ -6600,6 +6726,13 @@ src = "Highlight output"
 tgt = "高亮输出"
 draft = "machine"
 
+[msg.52f81a7e7109d568]
+ctx = "backup contents"
+src_one = "{n} tunnel"
+src_other = "{n} tunnels"
+tgt_other = "{n} 个隧道"
+draft = "machine"
+
 [msg.5310acfe7f4a8fed]
 ctx = "multi-input strip"
 src = "Stop"
@@ -6952,6 +7085,11 @@ src_other = "Copied {n} files to the remote ({total})."
 tgt_other = "已向远程复制 {n} 个文件（{total}）。"
 draft = "machine"
 
+[msg.5736dbd78e64bc0f]
+src = "CSV table"
+tgt = "CSV 表格"
+draft = "machine"
+
 [msg.573dd13c61b8cf84]
 src = "Each local tab keeps its own commands for the arrow-up key, and a workspace or the restored last session brings them back. New tabs only. bash works at once, unless your .bashrc sets HISTFILE; zsh and tcsh need a few lines in their start file, copied here. Other shells keep one history. The commands are plain text in the data folder and may contain passwords you typed. Shells started from the tab with su, sudo -E, tmux or screen can write to the same file."
 tgt = "每个本地标签页为上箭头键保留自己的命令，工作区或恢复的上次会话会将其带回。仅对新标签页生效。bash 可直接使用，除非您的 .bashrc 设置了 HISTFILE；zsh 和 tcsh 需要在启动文件中加入几行配置，可在此复制。其他 shell 仍使用同一份历史。命令以明文保存在数据文件夹中，可能包含您输入过的密码。在标签页中通过 su、sudo -E、tmux 或 screen 启动的 shell 可能写入同一文件。"
@@ -7047,6 +7185,11 @@ draft = "machine"
 [msg.582dfca874ef3010]
 src = " from {manager}"
 tgt = " 来自 {manager}"
+draft = "machine"
+
+[msg.58369d7a24b277cc]
+src = "Template saved to {path}. Fill it in, then import it here."
+tgt = "模板已保存到 {path}。填写后在此处导入。"
 draft = "machine"
 
 [msg.584fc683eb980112]
@@ -7546,6 +7689,11 @@ src = "SHA-1 signatures with my RSA key (ssh-rsa)"
 tgt = "使用我的 RSA 密钥的 SHA-1 签名（ssh-rsa）"
 draft = "machine"
 
+[msg.5f88a2d79dc68ea4]
+src = "Not exported: {e}."
+tgt = "未导出：{e}。"
+draft = "machine"
+
 [msg.5fa12b9e9cdcd8a2]
 src = "Split right: open a terminal first"
 tgt = "向右拆分：请先打开一个终端"
@@ -7925,6 +8073,11 @@ src = "Copy user"
 tgt = "复制用户名"
 draft = "machine"
 
+[msg.63b716223300ffdc]
+src = "{source} import: {sessions}, {dup} already present, {skipped} left out, {unsupported}."
+tgt = "导入（{source}）：{sessions}，{dup} 个已存在，{skipped} 个已跳过，{unsupported}。"
+draft = "machine"
+
 [msg.63c0b33cb82a1492]
 src = "Allow for this run"
 tgt = "本次运行允许"
@@ -8124,6 +8277,11 @@ src_other = "{n} items · {hidden} hidden"
 tgt_other = "{n} 项 · 隐藏 {hidden} 项"
 draft = "machine"
 
+[msg.664a6a5134db3f2c]
+src = "A restore waits for the next start, but its file can't be read."
+tgt = "还原正在等待下次启动，但无法读取其文件。"
+draft = "machine"
+
 [msg.6667422397f636b0]
 ctx = "setting search words"
 src = "language, translation, locale, english, russian, german, spanish, french, portuguese, ukrainian, chinese"
@@ -8143,6 +8301,12 @@ draft = "machine"
 [msg.66904848dc2919a4]
 src = "exit {code}"
 tgt = "退出代码 {code}"
+draft = "machine"
+
+[msg.66adf62a7f00903c]
+ctx = "backup history"
+src = "Off"
+tgt = "关闭"
 draft = "machine"
 
 [msg.66b3c5a46e337761]
@@ -8358,6 +8522,11 @@ src = "excluded: {reason}"
 tgt = "已排除：{reason}"
 draft = "machine"
 
+[msg.68cd1e9a9feaf4d6]
+src = "No backup yet. The first one is made shortly after the start."
+tgt = "尚无备份。启动后不久会创建第一份。"
+draft = "machine"
+
 [msg.68fd47a4185d062c]
 ctx = "background image"
 src = "Remove"
@@ -8417,6 +8586,11 @@ draft = "machine"
 [msg.6a2854443c0e18f3]
 src = "Keyboard: input method — passwords need a Latin layout. Nothing was saved: switch to a Latin layout and type it again."
 tgt = "键盘：输入法 — 密码需要拉丁字母布局。未保存任何内容：请切换到拉丁字母布局后重新输入。"
+draft = "machine"
+
+[msg.6a3ed2f4a1bfbc1b]
+src = "The backup of {date} is restored when MyXterm starts next."
+tgt = "MyXterm 下次启动时将还原 {date} 的备份。"
 draft = "machine"
 
 [msg.6a57a56be0b88596]
@@ -8517,6 +8691,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Clients"
 tgt = "客户端"
+draft = "machine"
+
+[msg.6b93dbf63e625a91]
+src = "A restore is waiting"
+tgt = "还原正在等待"
 draft = "machine"
 
 [msg.6bc4699a95f1031d]
@@ -8627,6 +8806,11 @@ draft = "machine"
 [msg.6d0af63f2a7bd2b4]
 src = "Background image"
 tgt = "背景图像"
+draft = "machine"
+
+[msg.6d16ca1c8c50e799]
+src = "Demo mode keeps no backups."
+tgt = "演示模式不保留备份。"
 draft = "machine"
 
 [msg.6d1ec73d22930345]
@@ -9313,6 +9497,11 @@ src = "Automatic reconnect stopped: the SSH agent asks for a confirmation, so no
 tgt = "自动重连已停止：SSH 代理要求确认，因此在你登录之前，任何标签页都不会自行重连。按 R。"
 draft = "machine"
 
+[msg.75b3099028405f8f]
+src = "Import a CSV table"
+tgt = "导入 CSV 表格"
+draft = "machine"
+
 [msg.75b8990745797f8b]
 src = "{more} more: refine the filter"
 tgt = "还有 {more} 项：请缩小筛选范围"
@@ -9852,6 +10041,11 @@ draft = "machine"
 [msg.7c39b6ce8cb4cfee]
 src = "You have not checked this file before since MyXterm started."
 tgt = "自 MyXterm 启动以来，您尚未检查过此文件。"
+draft = "machine"
+
+[msg.7c48cd63315a5edb]
+src = "Back up now"
+tgt = "立即备份"
 draft = "machine"
 
 [msg.7c50e72e11a0db6e]
@@ -10427,6 +10621,12 @@ src_one = "{n} of {total} signed in"
 src_other = "{n} of {total} signed in"
 tgt_other = "{total} 个中已登录 {n} 个"
 
+[msg.832ea2790a25275e]
+ctx = "backups"
+src = "Restore…"
+tgt = "还原…"
+draft = "machine"
+
 [msg.83567960c50a5a53]
 ctx = "text field menu"
 src = "Cut"
@@ -10593,6 +10793,12 @@ src = "Enter: show   ·   C: copy address   ·   Esc: cancel"
 tgt = "Enter：显示   ·   C：复制地址   ·   Esc：取消"
 draft = "machine"
 
+[msg.85d67f568eb38add]
+ctx = "why a backup was made"
+src = "Before an import"
+tgt = "导入前"
+draft = "machine"
+
 [msg.85dd5f00f8c080d3]
 src = "→ {path} (a number is added if it exists)"
 tgt = "→ {path}（若已存在则加编号）"
@@ -10670,6 +10876,13 @@ draft = "machine"
 [msg.86b428cb29ee0b9f]
 src = "Copying {pct} % · Cancel"
 tgt = "正在复制 {pct}% · 取消"
+draft = "machine"
+
+[msg.86d6fc874f9a6358]
+ctx = "backup contents"
+src_one = "{n} session"
+src_other = "{n} sessions"
+tgt_other = "{n} 个会话"
 draft = "machine"
 
 [msg.86db96afcb4ff3c2]
@@ -11138,6 +11351,12 @@ src = "Security update {v} available, high severity"
 tgt = "安全更新 {v} 可用，严重程度高"
 draft = "machine"
 
+[msg.8ddab33fe27c696e]
+src_one = "{n} line left out: {list}."
+src_other = "{n} lines left out: {list}."
+tgt_other = "已跳过 {n} 行：{list}。"
+draft = "machine"
+
 [msg.8dec17764cb68fdc]
 src = "Demo mode: invented hosts on documentation networks. Your saved sessions are not loaded."
 tgt = "演示模式：文档网段上的虚构主机。不会加载你已保存的会话。"
@@ -11298,6 +11517,11 @@ draft = "machine"
 [msg.903c95eb531c0988]
 src = "name isn't valid text"
 tgt = "名称不是有效文本"
+draft = "machine"
+
+[msg.9049eaa5e3ea618f]
+src = "Backup history"
+tgt = "备份历史"
 draft = "machine"
 
 [msg.907a79486fa7a1ce]
@@ -11522,6 +11746,12 @@ draft = "machine"
 [msg.934c9369ac86edbf]
 src = "Select a file to edit"
 tgt = "选择要编辑的文件"
+draft = "machine"
+
+[msg.93513bb7c50a7d87]
+src_one = "{n} session that is PROD now loses its PROD guards."
+src_other = "{n} sessions that are PROD now lose their PROD guards."
+tgt_other = "{n} 个目前为 PROD 的会话将失去 PROD 防护。"
 draft = "machine"
 
 [msg.937d73ae79b6e4a4]
@@ -12317,6 +12547,11 @@ src = "Forwards"
 tgt = "转发"
 draft = "machine"
 
+[msg.9d17cee424d742dd]
+src = "The backups can't be listed: {e}."
+tgt = "无法列出备份：{e}。"
+draft = "machine"
+
 [msg.9d1d10f1833b1002]
 src = "Background tint"
 tgt = "背景色调"
@@ -12711,6 +12946,12 @@ src = "Telnet is unencrypted: everything you type, passwords included, crosses t
 tgt = "Telnet 不加密：你输入的所有内容（包括密码）都以明文在网络上传输。设备支持时请改用 SSH。"
 draft = "machine"
 
+[msg.a1dbf6b80adc5810]
+ctx = "why a backup was made"
+src = "Before a restore"
+tgt = "还原前"
+draft = "machine"
+
 [msg.a1e8f4eea10032a1]
 src = "Move tab right"
 tgt = "标签页右移"
@@ -12992,6 +13233,11 @@ src = "no home directory, so there is no known_hosts file to verify host keys"
 tgt = "没有主目录，因此没有可用于校验主机密钥的 known_hosts 文件"
 draft = "machine"
 
+[msg.a55489eecaacca3f]
+src = "Nothing has changed since the newest backup."
+tgt = "自最新备份以来没有任何更改。"
+draft = "machine"
+
 [msg.a564df632f228e38]
 ctx = "multi-input: why a pane does not receive (it was added after Start)"
 src = "new pane"
@@ -13078,6 +13324,11 @@ draft = "machine"
 [msg.a60f6385fbae9de9]
 src = "PROD {host}: files will be written on this production host."
 tgt = "PROD {host}：文件将写入这台生产主机。"
+draft = "machine"
+
+[msg.a612de4e15f6fe82]
+src = "Couldn't write {path}: {e}"
+tgt = "无法写入 {path}：{e}"
 draft = "machine"
 
 [msg.a61b321d02ee39bb]
@@ -13505,6 +13756,11 @@ draft = "machine"
 [msg.ac954eef1829d11f]
 src = '"{name}" has no serial port. Edit the session and pick one.'
 tgt = "“{name}”没有串口。请编辑会话并选择一个。"
+draft = "machine"
+
+[msg.ac97b3bd5c78f9f8]
+src = "Not backed up: {e}."
+tgt = "未备份：{e}。"
 draft = "machine"
 
 [msg.aca2e32015bfc0b8]
@@ -14040,6 +14296,13 @@ draft = "machine"
 [msg.b296188a9c1916be]
 src = "Move divider left"
 tgt = "分隔条左移"
+draft = "machine"
+
+[msg.b2b00238d0b03164]
+ctx = "backup contents"
+src_one = "{n} environment label"
+src_other = "{n} environment labels"
+tgt_other = "{n} 个环境标签"
 draft = "machine"
 
 [msg.b3042b361b05ebc8]
@@ -15043,6 +15306,12 @@ src_other = "Open {n} selected"
 tgt_other = "打开所选的 {n} 个"
 draft = "machine"
 
+[msg.bf5215ce871240ca]
+ctx = "settings section"
+src = "Backups"
+tgt = "备份"
+draft = "machine"
+
 [msg.bf55c86d3a26cad2]
 src_one = "CPU ({n} core)"
 src_other = "CPU ({n} cores)"
@@ -15261,6 +15530,12 @@ src = "“{name}” changed while its sign-in was read; it wasn't started. Start
 tgt = "“{name}”在读取其登录信息时已更改，因此未启动。请重新启动。"
 draft = "machine"
 
+[msg.c17eca17efeeeaf5]
+ctx = "why a backup was made"
+src = "Backed up by you"
+tgt = "由您创建"
+draft = "machine"
+
 [msg.c17fc93679530ffc]
 src = "Mosh signs in with ssh (keys, agent, or a password typed in the tab), then switches to UDP 60000–61000. The host needs mosh-server; jump hosts aren't supported."
 tgt = "Mosh 先通过 ssh 登录（密钥、SSH 代理，或在标签页中输入密码），然后切换到 UDP 60000–61000。主机需要 mosh-server；不支持跳板机。"
@@ -15420,6 +15695,11 @@ src = "No labels of your own yet. Add DEV, QA, DR, a customer name…"
 tgt = "还没有你自己的标签。可添加 DEV、QA、DR、客户名称…"
 draft = "machine"
 
+[msg.c3369b6e25ad3a5d]
+src = "Export backup…"
+tgt = "导出备份…"
+draft = "machine"
+
 [msg.c3371659471a3440]
 ctx = "commander card"
 src = "Move"
@@ -15523,6 +15803,11 @@ src = "no data folder"
 tgt = "没有数据文件夹"
 draft = "machine"
 
+[msg.c4a684f13802525f]
+src = "Restore at next start"
+tgt = "下次启动时还原"
+draft = "machine"
+
 [msg.c4c9ceadb109cc0f]
 src = "Couldn't save preferences: {e}"
 tgt = "无法保存首选项：{e}"
@@ -15593,6 +15878,16 @@ draft = "machine"
 ctx = "agents page"
 src = "Revoke"
 tgt = "撤销"
+draft = "machine"
+
+[msg.c5523a9db3102172]
+src = "Backup exported to {path}."
+tgt = "备份已导出到 {path}。"
+draft = "machine"
+
+[msg.c57d6110bd1186b5]
+src = "An exported file has no passwords in it, but host names, user names, notes and snippets can be read."
+tgt = "导出的文件不含密码，但主机名、用户名、备注和命令片段是可读的。"
 draft = "machine"
 
 [msg.c58a6b79741dde43]
@@ -15712,6 +16007,11 @@ src = "cpu memory disk load top"
 tgt = "cpu 内存 磁盘 负载 top"
 draft = "machine"
 
+[msg.c72b5d4cfd1fae89]
+src = "Import from a CSV table…"
+tgt = "从 CSV 表格导入…"
+draft = "machine"
+
 [msg.c73035986adef590]
 src = "Accepts connections from the network (requested from system OpenSSH, which doesn't report whether it is listening): {binds}. Forwards are in the tab menu."
 tgt = "接受来自网络的连接（已向系统 OpenSSH 请求，它不会报告是否正在监听）：{binds}。转发位于标签页菜单中。"
@@ -15720,6 +16020,11 @@ draft = "machine"
 [msg.c7337260ac6153cd]
 src = "If the log file exists"
 tgt = "日志文件已存在时"
+draft = "machine"
+
+[msg.c7402ba999b00c39]
+src = "The last automatic backup failed: {e}."
+tgt = "上次自动备份失败：{e}。"
 draft = "machine"
 
 [msg.c740964f5e3045c7]
@@ -15809,6 +16114,11 @@ draft = "machine"
 [msg.c85e8f69cd79881f]
 src = "This looks like a password or a token. Snippets are kept in a plain text file: put a variable such as {example} there, or save again to keep it as it is."
 tgt = "这看起来像密码或令牌。命令片段保存在未加密的纯文本文件中：请在该处使用 {example} 之类的变量，或再次保存以保持原样。"
+draft = "machine"
+
+[msg.c85ffc1402881eed]
+src = "The backup was not restored: another MyXterm is running. Close every MyXterm, then start it again; the restore still waits."
+tgt = "备份未还原：另一个 MyXterm 正在运行。请关闭所有 MyXterm，然后重新启动；还原仍在等待。"
 draft = "machine"
 
 [msg.c86de80ef627ddae]
@@ -16293,6 +16603,11 @@ src = "Resume"
 tgt = "继续"
 draft = "machine"
 
+[msg.ce16065fc0fee459]
+src = "Reading the backups…"
+tgt = "正在读取备份…"
+draft = "machine"
+
 [msg.ce439802bd5271c8]
 src = "Forgotten: {host}:{port} through {via} will be treated as never seen (other tunnels to it keep theirs)."
 tgt = "已忘记：经 {via} 到 {host}:{port} 的连接将视为从未见过（到它的其他隧道保留各自的记录）。"
@@ -16527,6 +16842,12 @@ draft = "machine"
 [msg.d0f9fab3a8aba5ff]
 src = "Run this program for {manager}?"
 tgt = "为 {manager} 运行此程序？"
+draft = "machine"
+
+[msg.d1026f959bcbba0b]
+ctx = "setting search words"
+src = "backup, restore, history, export, undo, copy, save, recover, lost sessions"
+tgt = "备份, 还原, 恢复, 历史, 导出, 撤销, 副本, 保存, 会话丢失, backup"
 draft = "machine"
 
 [msg.d11db99b3261a17b]
@@ -16958,6 +17279,11 @@ draft = "machine"
 [msg.d6101d2255975dab]
 src = "Host, user, key, jump host, folder"
 tgt = "主机、用户、密钥、跳板机、文件夹"
+draft = "machine"
+
+[msg.d610c6ce402ab73b]
+src = "The file with your saved sessions is gone. The newest backup with sessions is of {date}: {contents}."
+tgt = "保存会话的文件不见了。包含会话的最新备份日期为 {date}：{contents}。"
 draft = "machine"
 
 [msg.d62587472a668f4f]
@@ -18656,6 +18982,11 @@ src_other = "{n} copies couldn't be deleted (open in another MyXterm?)"
 tgt_other = "{n} 个副本无法删除（是否已在另一个 MyXterm 中打开？）"
 draft = "machine"
 
+[msg.e92267b7e319ff78]
+src = "Not restored: this version of MyXterm can't read the sessions in it."
+tgt = "未还原：此版本的 MyXterm 无法读取其中的会话。"
+draft = "machine"
+
 [msg.e924fb6ae79f9977]
 ctx = "update frequency"
 src = "Off"
@@ -18719,6 +19050,11 @@ draft = "machine"
 [msg.ea8ad23b43c133b3]
 src = "Generating…"
 tgt = "生成中…"
+draft = "machine"
+
+[msg.ea90f3df45b68378]
+src = "There are no saved sessions to export as a table."
+tgt = "没有可导出为表格的已保存会话。"
 draft = "machine"
 
 [msg.ea965a2c98524c96]
@@ -18967,6 +19303,11 @@ src = "Selecting text in a terminal copies it, and a right click pastes. Text of
 tgt = "在终端中选中文本即可复制，右键单击即可粘贴。多行文本仍会先显示出来。"
 draft = "machine"
 
+[msg.ecbea9cb7c376bd9]
+src = "Save or close the session editor first, then restart."
+tgt = "请先保存或关闭会话编辑器，然后重启。"
+draft = "machine"
+
 [msg.eccefc783c1c15bc]
 src = "Saving “{label}”…"
 tgt = "正在保存“{label}”…"
@@ -19083,6 +19424,11 @@ src = "{d} d {h} h"
 tgt = "{d} 天 {h} 小时"
 draft = "machine"
 
+[msg.eee7ca76979db52e]
+src = "Backed up."
+tgt = "已备份。"
+draft = "machine"
+
 [msg.eef070005ef090b3]
 src = "Proxy host"
 tgt = "代理主机"
@@ -19107,6 +19453,11 @@ draft = "machine"
 ctx = "list name"
 src = "Font"
 tgt = "字体"
+draft = "machine"
+
+[msg.ef236ff81528e179]
+src = "Save a template…"
+tgt = "保存模板…"
 draft = "machine"
 
 [msg.ef27f8486197b513]
@@ -19406,6 +19757,11 @@ src = "Switch to an SSH tab to see how its host is doing."
 tgt = "切换到 SSH 标签页以查看其主机的状态。"
 draft = "machine"
 
+[msg.f308051e3d276389]
+src = "CSV table…"
+tgt = "CSV 表格…"
+draft = "machine"
+
 [msg.f30ef2e1a56f715b]
 src = "Plain-text terminal for legacy devices. Unencrypted."
 tgt = "面向老旧设备的纯文本终端。未加密。"
@@ -19425,6 +19781,11 @@ draft = "machine"
 ctx = "placeholder, macOS path"
 src = "e.g. ~/Documents/Passwords.kdbx (absolute path or ~/)"
 tgt = "例如 ~/Documents/Passwords.kdbx（绝对路径或 ~/）"
+draft = "machine"
+
+[msg.f31f3dfd7e6583b0]
+src = "Restore only a file you trust: a backup can hold commands and programs that MyXterm runs."
+tgt = "只还原您信任的文件：备份中可能包含 MyXterm 会运行的命令和程序。"
 draft = "machine"
 
 [msg.f33a91969dd0f81b]
@@ -19493,6 +19854,11 @@ draft = "machine"
 [msg.f3d63b204ad8aa8b]
 src = "Only hosts that a tab reaches over SSH can be watched."
 tgt = "只能监视标签页通过 SSH 连接的主机。"
+draft = "machine"
+
+[msg.f3d6684194e27479]
+src = "Not restored: {e}."
+tgt = "未还原：{e}。"
 draft = "machine"
 
 [msg.f3e6d225426554ed]
@@ -19640,6 +20006,11 @@ draft = "machine"
 [msg.f58d2294d3871573]
 src = "Through SSH: a local forward to this host's port, then the client connects to 127.0.0.1. Keys or agent only."
 tgt = "通过 SSH：先本地转发到此主机的端口，客户端再连接到 127.0.0.1。仅限密钥或 SSH 代理。"
+draft = "machine"
+
+[msg.f59039fa619f12b2]
+src = "Restore from a file…"
+tgt = "从文件还原…"
 draft = "machine"
 
 [msg.f5964ffc70a82832]
@@ -20277,6 +20648,11 @@ draft = "machine"
 [msg.fcbad8a86133844a]
 src = "Copy results"
 tgt = "复制结果"
+draft = "machine"
+
+[msg.fcc8b4ed31140945]
+src = "Newest: {date}"
+tgt = "最新：{date}"
 draft = "machine"
 
 [msg.fcdc20b1866fe364]

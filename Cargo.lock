@@ -4110,6 +4110,7 @@ dependencies = [
  "myxterm-agent-service",
  "myxterm-alloc-count",
  "myxterm-auto-reconnect",
+ "myxterm-backup",
  "myxterm-drag-out",
  "myxterm-elevation",
  "myxterm-files",

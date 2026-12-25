@@ -685,10 +685,20 @@ src = "The folders hold more than {max} items; delete them from the terminal ins
 tgt = "Les dossiers contiennent plus de {max} éléments ; supprimez-les plutôt depuis le terminal."
 draft = "machine"
 
+[msg.079aa4f294f6e0f8]
+src = "The backup was not restored: {e}. See Settings > Backups."
+tgt = "La sauvegarde n’a pas été restaurée : {e}. Voir Paramètres > Sauvegardes."
+draft = "machine"
+
 [msg.079b0c820b44617f]
 ctx = "session tree"
 src = "New folder"
 tgt = "Nouveau dossier"
+draft = "machine"
+
+[msg.07ca16b758ba2738]
+src = "Restore from a backup file"
+tgt = "Restaurer depuis un fichier de sauvegarde"
 draft = "machine"
 
 [msg.07d48fb10fc49270]
@@ -756,6 +766,11 @@ draft = "machine"
 ctx = "program card"
 src = "Program"
 tgt = "Programme"
+draft = "machine"
+
+[msg.08c13d48cf3aec4f]
+src = "Saved passwords, keys, known host keys and what AI agents may do stay as they are."
+tgt = "Les mots de passe enregistrés, les clés, les clés d’hôte connues et ce que les agents IA peuvent faire restent inchangés."
 draft = "machine"
 
 [msg.08cb3c8558974276]
@@ -828,6 +843,14 @@ draft = "machine"
 [msg.09987eddce26c8af]
 src = "Pane: {title}"
 tgt = "Volet : {title}"
+draft = "machine"
+
+[msg.09a5ca20e8d0bf3d]
+src_one = "{n} left out: a table can't hold local shells, serial ports or web pages."
+src_other = "{n} left out: a table can't hold local shells, serial ports or web pages."
+tgt_one = "{n} laissée de côté : un tableau ne peut pas contenir de shells locaux, de ports série ni de pages web."
+tgt_many = "{n} laissées de côté : un tableau ne peut pas contenir de shells locaux, de ports série ni de pages web."
+tgt_other = "{n} laissées de côté : un tableau ne peut pas contenir de shells locaux, de ports série ni de pages web."
 draft = "machine"
 
 [msg.09a9952182ac60f4]
@@ -1300,6 +1323,11 @@ src = "Retry"
 tgt = "Réessayer"
 draft = "machine"
 
+[msg.104ce8b25a465760]
+src = "Show all ({n})"
+tgt = "Tout afficher ({n})"
+draft = "machine"
+
 [msg.104d2036d069f120]
 src = "Secret reference"
 tgt = "Référence du secret"
@@ -1378,6 +1406,11 @@ draft = "machine"
 ctx = "agents review"
 src = "legacy algorithms"
 tgt = "algorithmes anciens"
+draft = "machine"
+
+[msg.11748411a83a0e34]
+src = "Export sessions as CSV…"
+tgt = "Exporter sessions en CSV…"
 draft = "machine"
 
 [msg.1190dc58080bf160]
@@ -2242,6 +2275,11 @@ src = "{name} got a second connection: it was in the tab on screen."
 tgt = "{name} a reçu une seconde connexion : il était dans l’onglet affiché."
 draft = "machine"
 
+[msg.1bc8ddb4b80efc9c]
+src = "MyXterm keeps copies of your settings on this computer. Inside are sessions, folders, tunnels, snippets, workspaces, environment labels and settings; never passwords or keys. A copy is made after the start, before an import, and after changes at most every 30 minutes. The newest 20 stay, and one a day for 30 more days."
+tgt = "MyXterm garde des copies de vos paramètres sur cet ordinateur. Elles contiennent les sessions, dossiers, tunnels, snippets, espaces de travail, étiquettes d’environnement et paramètres ; jamais de mots de passe ni de clés. Une copie est faite après le démarrage, avant une importation et, après des modifications, au plus toutes les 30 minutes. Les 20 plus récentes restent, ainsi qu’une par jour pendant 30 jours de plus."
+draft = "machine"
+
 [msg.1bcf179332ce72bd]
 src = "Connect all eligible tabs"
 tgt = "Connecter tous les onglets éligibles"
@@ -2645,6 +2683,11 @@ src = "e.g. L 8080 db:5432; D 1080; R 9000 localhost:3000"
 tgt = "p. ex. L 8080 db:5432; D 1080; R 9000 localhost:3000"
 draft = "machine"
 
+[msg.1fe3b4992afeda35]
+src = "Show fewer"
+tgt = "Afficher moins"
+draft = "machine"
+
 [msg.1ff7c4584c15615a]
 src_one = "in {n} folder: {names}."
 src_other = "in {n} folders: {names}."
@@ -2823,6 +2866,11 @@ tgt_many = "L’ordinateur distant a copié {n} fichiers ({size}) : cliquez sur
 tgt_other = "L’ordinateur distant a copié {n} fichiers ({size}) : cliquez sur « Copier dans le presse-papiers » ou « Enregistrer les fichiers distants… »."
 draft = "machine"
 
+[msg.21d9de6ddf076cc4]
+src = "Any table saved as CSV, one session a line. The first line names the columns; only host is needed."
+tgt = "Tout tableau enregistré en CSV, une session par ligne. La première ligne nomme les colonnes ; seule host est nécessaire."
+draft = "machine"
+
 [msg.21f4f512521f8994]
 src = "The saved session now points to another host, so its saved sign-in isn't used for this tab."
 tgt = "La session enregistrée pointe maintenant vers un autre hôte : son identification enregistrée n’est pas utilisée pour cet onglet."
@@ -2948,6 +2996,12 @@ src = "New folder"
 tgt = "Nouveau dossier"
 draft = "machine"
 
+[msg.2358472d9c424dff]
+ctx = "backup history"
+src = "None yet"
+tgt = "Aucune pour l’instant"
+draft = "machine"
+
 [msg.2363209fe59b26f8]
 src = "No tab waiting to connect can connect in bulk"
 tgt = "Aucun onglet en attente de connexion ne peut se connecter en masse"
@@ -2981,6 +3035,15 @@ draft = "machine"
 [msg.23a4140c3a748224]
 src = "Theme: light"
 tgt = "Thème : clair"
+draft = "machine"
+
+[msg.23aa519fa3c24330]
+ctx = "backup contents"
+src_one = "{n} workspace"
+src_other = "{n} workspaces"
+tgt_one = "{n} espace de travail"
+tgt_many = "{n} espaces de travail"
+tgt_other = "{n} espaces de travail"
 draft = "machine"
 
 [msg.23af0145e3ef8249]
@@ -3204,6 +3267,15 @@ draft = "machine"
 [msg.26067813809133d2]
 src = "{n} older ones not shown"
 tgt = "{n} plus anciens non affichés"
+draft = "machine"
+
+[msg.264584810ff48630]
+ctx = "backup contents"
+src_one = "{n} snippet"
+src_other = "{n} snippets"
+tgt_one = "{n} snippet"
+tgt_many = "{n} snippets"
+tgt_other = "{n} snippets"
 draft = "machine"
 
 [msg.265009eccacba41c]
@@ -3498,6 +3570,12 @@ draft = "machine"
 [msg.2a0900d1c0ae1520]
 src = "Not reconnected because of a startup command: {n}."
 tgt = "Non reconnectés à cause d’une commande de démarrage : {n}."
+draft = "machine"
+
+[msg.2a1276e67eb1acf1]
+ctx = "why a backup was made"
+src = "Automatic"
+tgt = "Automatique"
 draft = "machine"
 
 [msg.2a14b88585b92504]
@@ -4182,6 +4260,11 @@ src = "No Trash here ({why})."
 tgt = "Pas de corbeille ici ({why})."
 draft = "machine"
 
+[msg.32b3df70a56b29d7]
+src = "Your saved sessions can't be read. The newest backup with sessions is of {date}: {contents}."
+tgt = "Vos sessions enregistrées sont illisibles. La dernière sauvegarde avec des sessions date du {date} : {contents}."
+draft = "machine"
+
 [msg.32bad99f301b315b]
 src = "New command on this host"
 tgt = "Nouvelle commande sur cet hôte"
@@ -4403,6 +4486,11 @@ src = "None"
 tgt = "Aucune"
 draft = "machine"
 
+[msg.35d8df8c45b77525]
+src = "Restored from the backup of {date}. The state before it is kept under Settings > Backups."
+tgt = "Restauré depuis la sauvegarde du {date}. L’état précédent est gardé sous Paramètres > Sauvegardes."
+draft = "machine"
+
 [msg.35ece3bf6ec8149c]
 ctx = "restore bar"
 src_one = "{n} asking who signs in"
@@ -4420,6 +4508,11 @@ draft = "machine"
 [msg.3616ea831f68d027]
 src = "Copy user"
 tgt = "Copier l’utilisateur"
+draft = "machine"
+
+[msg.363bb45c73ccebe0]
+src = "Restore the backup of {date}?"
+tgt = "Restaurer la sauvegarde du {date} ?"
 draft = "machine"
 
 [msg.364f2a22bc7363a0]
@@ -4738,6 +4831,14 @@ src = "Esc again closes without saving."
 tgt = "Encore une fois Échap ferme sans enregistrer."
 draft = "machine"
 
+[msg.3a51b8ca713d8ea6]
+src_one = "{n} session exported to {path}. No passwords are in it."
+src_other = "{n} sessions exported to {path}. No passwords are in it."
+tgt_one = "{n} session exportée vers {path}. Aucun mot de passe n’y figure."
+tgt_many = "{n} sessions exportées vers {path}. Aucun mot de passe n’y figure."
+tgt_other = "{n} sessions exportées vers {path}. Aucun mot de passe n’y figure."
+draft = "machine"
+
 [msg.3a5fd3502273f9c9]
 src = "Only the first {n} files of {dir} were looked at."
 tgt = "Seuls les {n} premiers fichiers de {dir} ont été examinés."
@@ -4906,6 +5007,11 @@ src_other = "Open {n} sessions?"
 tgt_one = "Ouvrir {n} session ?"
 tgt_many = "Ouvrir {n} sessions ?"
 tgt_other = "Ouvrir {n} sessions ?"
+draft = "machine"
+
+[msg.3cb2564371dd5aad]
+src = "Cancel restore"
+tgt = "Annuler la restauration"
 draft = "machine"
 
 [msg.3cc272a77145159d]
@@ -5148,6 +5254,12 @@ draft = "machine"
 [msg.3f0db935d49b53f8]
 src = "file name in ~/.ssh"
 tgt = "nom de fichier dans ~/.ssh"
+draft = "machine"
+
+[msg.3f2e60fba866b42f]
+ctx = "backups"
+src = "Restart now"
+tgt = "Redémarrer maintenant"
 draft = "machine"
 
 [msg.3f3516d98e6bcd3e]
@@ -5691,6 +5803,14 @@ src = "forwards: {e}"
 tgt = "redirections : {e}"
 draft = "machine"
 
+[msg.45e0aa8ea6c47fe6]
+src_one = "{n} backup file is damaged or from a newer MyXterm, and isn't listed."
+src_other = "{n} backup files are damaged or from a newer MyXterm, and aren't listed."
+tgt_one = "{n} fichier de sauvegarde est endommagé ou vient d’un MyXterm plus récent, et n’est pas listé."
+tgt_many = "{n} fichiers de sauvegarde sont endommagés ou viennent d’un MyXterm plus récent, et ne sont pas listés."
+tgt_other = "{n} fichiers de sauvegarde sont endommagés ou viennent d’un MyXterm plus récent, et ne sont pas listés."
+draft = "machine"
+
 [msg.45ecce19789c1703]
 src = "known_hosts marks the key this host presented as @revoked. This can mean an attack. Verify with the host owner."
 tgt = "known_hosts marque comme @revoked la clé présentée par cet hôte. Cela peut signifier une attaque. Vérifiez auprès du propriétaire de l’hôte."
@@ -5981,6 +6101,12 @@ src = "Order: {stages}"
 tgt = "Ordre : {stages}"
 draft = "machine"
 
+[msg.48a729084ad0ef1e]
+ctx = "backup contents"
+src = "settings"
+tgt = "paramètres"
+draft = "machine"
+
 [msg.48aabb21b50d2f2e]
 ctx = "files menu"
 src = "Copy paths"
@@ -6247,6 +6373,11 @@ src = "Saved passwords: from MobaXterm only, with its master password."
 tgt = "Mots de passe enregistrés : depuis MobaXterm seulement, avec son mot de passe principal."
 draft = "machine"
 
+[msg.4be713cc48d26ae3]
+src = "In it: {contents}. These replace what you have now; anything else stays."
+tgt = "Contenu : {contents}. Cela remplace ce que vous avez maintenant ; tout le reste est conservé."
+draft = "machine"
+
 [msg.4be89baa095ce5e6]
 src = "Saved sessions are unavailable, so sessions can't be created or edited."
 tgt = "Les sessions enregistrées sont indisponibles : impossible d’en créer ou d’en modifier."
@@ -6261,6 +6392,11 @@ draft = "machine"
 [msg.4beed4eaae1b2a5f]
 src = "Snippets"
 tgt = "Snippets"
+draft = "machine"
+
+[msg.4bf80086de968ff4]
+src = "Nothing changes now: it happens when MyXterm starts next. The state before it is kept as a backup first."
+tgt = "Rien ne change maintenant : cela se fait au prochain démarrage de MyXterm. L’état précédent est d’abord gardé comme sauvegarde."
 draft = "machine"
 
 [msg.4c1ba3adb65d6f47]
@@ -6746,6 +6882,15 @@ src = "Highlight output"
 tgt = "Mettre la sortie en évidence"
 draft = "machine"
 
+[msg.52f81a7e7109d568]
+ctx = "backup contents"
+src_one = "{n} tunnel"
+src_other = "{n} tunnels"
+tgt_one = "{n} tunnel"
+tgt_many = "{n} tunnels"
+tgt_other = "{n} tunnels"
+draft = "machine"
+
 [msg.5310acfe7f4a8fed]
 ctx = "multi-input strip"
 src = "Stop"
@@ -7106,6 +7251,11 @@ tgt_many = "{n} fichiers copiés vers l’ordinateur distant ({total})."
 tgt_other = "{n} fichiers copiés vers l’ordinateur distant ({total})."
 draft = "machine"
 
+[msg.5736dbd78e64bc0f]
+src = "CSV table"
+tgt = "tableau CSV"
+draft = "machine"
+
 [msg.573dd13c61b8cf84]
 src = "Each local tab keeps its own commands for the arrow-up key, and a workspace or the restored last session brings them back. New tabs only. bash works at once, unless your .bashrc sets HISTFILE; zsh and tcsh need a few lines in their start file, copied here. Other shells keep one history. The commands are plain text in the data folder and may contain passwords you typed. Shells started from the tab with su, sudo -E, tmux or screen can write to the same file."
 tgt = "Chaque onglet local garde ses propres commandes pour la touche flèche haut, et un espace de travail ou la dernière session restaurée les ramène. Nouveaux onglets seulement. bash fonctionne tout de suite, sauf si votre .bashrc définit HISTFILE ; zsh et tcsh ont besoin de quelques lignes dans leur fichier de démarrage, à copier ici. Les autres shells gardent un seul historique. Les commandes sont en texte clair dans le dossier de données et peuvent contenir des mots de passe que vous avez tapés. Les shells lancés dans l'onglet avec su, sudo -E, tmux ou screen peuvent écrire dans le même fichier."
@@ -7201,6 +7351,11 @@ draft = "machine"
 [msg.582dfca874ef3010]
 src = " from {manager}"
 tgt = " depuis {manager}"
+draft = "machine"
+
+[msg.58369d7a24b277cc]
+src = "Template saved to {path}. Fill it in, then import it here."
+tgt = "Modèle enregistré dans {path}. Remplissez-le, puis importez-le ici."
 draft = "machine"
 
 [msg.584fc683eb980112]
@@ -7708,6 +7863,11 @@ src = "SHA-1 signatures with my RSA key (ssh-rsa)"
 tgt = "Signatures SHA-1 avec ma clé RSA (ssh-rsa)"
 draft = "machine"
 
+[msg.5f88a2d79dc68ea4]
+src = "Not exported: {e}."
+tgt = "Non exporté : {e}."
+draft = "machine"
+
 [msg.5fa12b9e9cdcd8a2]
 src = "Split right: open a terminal first"
 tgt = "Fractionner à droite : ouvrez d’abord un terminal"
@@ -8099,6 +8259,11 @@ src = "Copy user"
 tgt = "Copier l'utilisateur"
 draft = "machine"
 
+[msg.63b716223300ffdc]
+src = "{source} import: {sessions}, {dup} already present, {skipped} left out, {unsupported}."
+tgt = "Importation ({source}) : {sessions}, {dup} déjà présentes, {skipped} laissées de côté, {unsupported}."
+draft = "machine"
+
 [msg.63c0b33cb82a1492]
 src = "Allow for this run"
 tgt = "Autoriser pour cette exécution"
@@ -8304,6 +8469,11 @@ tgt_many = "{n} éléments · masqués : {hidden}"
 tgt_other = "{n} éléments · masqués : {hidden}"
 draft = "machine"
 
+[msg.664a6a5134db3f2c]
+src = "A restore waits for the next start, but its file can't be read."
+tgt = "Une restauration attend le prochain démarrage, mais son fichier est illisible."
+draft = "machine"
+
 [msg.6667422397f636b0]
 ctx = "setting search words"
 src = "language, translation, locale, english, russian, german, spanish, french, portuguese, ukrainian, chinese"
@@ -8323,6 +8493,12 @@ draft = "machine"
 [msg.66904848dc2919a4]
 src = "exit {code}"
 tgt = "sortie {code}"
+draft = "machine"
+
+[msg.66adf62a7f00903c]
+ctx = "backup history"
+src = "Off"
+tgt = "Désactivé"
 draft = "machine"
 
 [msg.66b3c5a46e337761]
@@ -8540,6 +8716,11 @@ src = "excluded: {reason}"
 tgt = "exclu : {reason}"
 draft = "machine"
 
+[msg.68cd1e9a9feaf4d6]
+src = "No backup yet. The first one is made shortly after the start."
+tgt = "Pas encore de sauvegarde. La première est faite peu après le démarrage."
+draft = "machine"
+
 [msg.68fd47a4185d062c]
 ctx = "background image"
 src = "Remove"
@@ -8601,6 +8782,11 @@ draft = "machine"
 [msg.6a2854443c0e18f3]
 src = "Keyboard: input method — passwords need a Latin layout. Nothing was saved: switch to a Latin layout and type it again."
 tgt = "Clavier : méthode de saisie — les mots de passe nécessitent une disposition latine. Rien n’a été enregistré : passez à une disposition latine et saisissez-le à nouveau."
+draft = "machine"
+
+[msg.6a3ed2f4a1bfbc1b]
+src = "The backup of {date} is restored when MyXterm starts next."
+tgt = "La sauvegarde du {date} sera restaurée au prochain démarrage de MyXterm."
 draft = "machine"
 
 [msg.6a57a56be0b88596]
@@ -8701,6 +8887,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Clients"
 tgt = "Clients"
+draft = "machine"
+
+[msg.6b93dbf63e625a91]
+src = "A restore is waiting"
+tgt = "Une restauration est en attente"
 draft = "machine"
 
 [msg.6bc4699a95f1031d]
@@ -8817,6 +9008,11 @@ draft = "machine"
 [msg.6d0af63f2a7bd2b4]
 src = "Background image"
 tgt = "Image d'arrière-plan"
+draft = "machine"
+
+[msg.6d16ca1c8c50e799]
+src = "Demo mode keeps no backups."
+tgt = "Le mode démo ne garde aucune sauvegarde."
 draft = "machine"
 
 [msg.6d1ec73d22930345]
@@ -9521,6 +9717,11 @@ src = "Automatic reconnect stopped: the SSH agent asks for a confirmation, so no
 tgt = "Reconnexion automatique arrêtée : l’agent SSH demande une confirmation, aucun onglet ne se reconnecte donc seul tant que vous ne vous connectez pas. Appuyez sur R."
 draft = "machine"
 
+[msg.75b3099028405f8f]
+src = "Import a CSV table"
+tgt = "Importer un tableau CSV"
+draft = "machine"
+
 [msg.75b8990745797f8b]
 src = "{more} more: refine the filter"
 tgt = "{more} de plus : affinez le filtre"
@@ -10068,6 +10269,11 @@ draft = "machine"
 [msg.7c39b6ce8cb4cfee]
 src = "You have not checked this file before since MyXterm started."
 tgt = "Vous n’avez pas encore vérifié ce fichier depuis le démarrage de MyXterm."
+draft = "machine"
+
+[msg.7c48cd63315a5edb]
+src = "Back up now"
+tgt = "Sauvegarder maintenant"
 draft = "machine"
 
 [msg.7c50e72e11a0db6e]
@@ -10655,6 +10861,12 @@ tgt_one = "{n} sur {total} connecté"
 tgt_many = "{n} sur {total} connectés"
 tgt_other = "{n} sur {total} connectés"
 
+[msg.832ea2790a25275e]
+ctx = "backups"
+src = "Restore…"
+tgt = "Restaurer…"
+draft = "machine"
+
 [msg.83567960c50a5a53]
 ctx = "text field menu"
 src = "Cut"
@@ -10825,6 +11037,12 @@ src = "Enter: show   ·   C: copy address   ·   Esc: cancel"
 tgt = "Enter : afficher   ·   C : copier l’adresse   ·   Esc : annuler"
 draft = "machine"
 
+[msg.85d67f568eb38add]
+ctx = "why a backup was made"
+src = "Before an import"
+tgt = "Avant une importation"
+draft = "machine"
+
 [msg.85dd5f00f8c080d3]
 src = "→ {path} (a number is added if it exists)"
 tgt = "→ {path} (un numéro est ajouté s’il existe)"
@@ -10902,6 +11120,15 @@ draft = "machine"
 [msg.86b428cb29ee0b9f]
 src = "Copying {pct} % · Cancel"
 tgt = "Copie {pct} % · Annuler"
+draft = "machine"
+
+[msg.86d6fc874f9a6358]
+ctx = "backup contents"
+src_one = "{n} session"
+src_other = "{n} sessions"
+tgt_one = "{n} session"
+tgt_many = "{n} sessions"
+tgt_other = "{n} sessions"
 draft = "machine"
 
 [msg.86db96afcb4ff3c2]
@@ -11374,6 +11601,14 @@ src = "Security update {v} available, high severity"
 tgt = "Mise à jour de sécurité {v} disponible, gravité élevée"
 draft = "machine"
 
+[msg.8ddab33fe27c696e]
+src_one = "{n} line left out: {list}."
+src_other = "{n} lines left out: {list}."
+tgt_one = "{n} ligne laissée de côté : {list}."
+tgt_many = "{n} lignes laissées de côté : {list}."
+tgt_other = "{n} lignes laissées de côté : {list}."
+draft = "machine"
+
 [msg.8dec17764cb68fdc]
 src = "Demo mode: invented hosts on documentation networks. Your saved sessions are not loaded."
 tgt = "Mode démo : hôtes fictifs sur des réseaux de documentation. Vos sessions enregistrées ne sont pas chargées."
@@ -11534,6 +11769,11 @@ draft = "machine"
 [msg.903c95eb531c0988]
 src = "name isn't valid text"
 tgt = "le nom n’est pas un texte valide"
+draft = "machine"
+
+[msg.9049eaa5e3ea618f]
+src = "Backup history"
+tgt = "Historique des sauvegardes"
 draft = "machine"
 
 [msg.907a79486fa7a1ce]
@@ -11762,6 +12002,14 @@ draft = "machine"
 [msg.934c9369ac86edbf]
 src = "Select a file to edit"
 tgt = "Sélectionnez un fichier à modifier"
+draft = "machine"
+
+[msg.93513bb7c50a7d87]
+src_one = "{n} session that is PROD now loses its PROD guards."
+src_other = "{n} sessions that are PROD now lose their PROD guards."
+tgt_one = "{n} session actuellement PROD perd ses protections PROD."
+tgt_many = "{n} sessions actuellement PROD perdent leurs protections PROD."
+tgt_other = "{n} sessions actuellement PROD perdent leurs protections PROD."
 draft = "machine"
 
 [msg.937d73ae79b6e4a4]
@@ -12573,6 +12821,11 @@ src = "Forwards"
 tgt = "Redirections"
 draft = "machine"
 
+[msg.9d17cee424d742dd]
+src = "The backups can't be listed: {e}."
+tgt = "Impossible de lister les sauvegardes : {e}."
+draft = "machine"
+
 [msg.9d1d10f1833b1002]
 src = "Background tint"
 tgt = "Teinte du fond"
@@ -12975,6 +13228,12 @@ src = "Telnet is unencrypted: everything you type, passwords included, crosses t
 tgt = "Telnet n’est pas chiffré : tout ce que vous tapez, mots de passe compris, circule en clair sur le réseau. Utilisez SSH quand l’appareil le permet."
 draft = "machine"
 
+[msg.a1dbf6b80adc5810]
+ctx = "why a backup was made"
+src = "Before a restore"
+tgt = "Avant une restauration"
+draft = "machine"
+
 [msg.a1e8f4eea10032a1]
 src = "Move tab right"
 tgt = "Déplacer l’onglet à droite"
@@ -13264,6 +13523,11 @@ src = "no home directory, so there is no known_hosts file to verify host keys"
 tgt = "pas de dossier personnel, donc pas de fichier known_hosts pour vérifier les clés d’hôte"
 draft = "machine"
 
+[msg.a55489eecaacca3f]
+src = "Nothing has changed since the newest backup."
+tgt = "Rien n’a changé depuis la dernière sauvegarde."
+draft = "machine"
+
 [msg.a564df632f228e38]
 ctx = "multi-input: why a pane does not receive (it was added after Start)"
 src = "new pane"
@@ -13354,6 +13618,11 @@ draft = "machine"
 [msg.a60f6385fbae9de9]
 src = "PROD {host}: files will be written on this production host."
 tgt = "PROD {host} : des fichiers vont être écrits sur cet hôte de production."
+draft = "machine"
+
+[msg.a612de4e15f6fe82]
+src = "Couldn't write {path}: {e}"
+tgt = "Impossible d’écrire {path} : {e}"
 draft = "machine"
 
 [msg.a61b321d02ee39bb]
@@ -13791,6 +14060,11 @@ draft = "machine"
 [msg.ac954eef1829d11f]
 src = '"{name}" has no serial port. Edit the session and pick one.'
 tgt = "« {name} » n’a pas de port série. Modifiez la session et choisissez-en un."
+draft = "machine"
+
+[msg.ac97b3bd5c78f9f8]
+src = "Not backed up: {e}."
+tgt = "Sauvegarde non faite : {e}."
 draft = "machine"
 
 [msg.aca2e32015bfc0b8]
@@ -14342,6 +14616,15 @@ draft = "machine"
 [msg.b296188a9c1916be]
 src = "Move divider left"
 tgt = "Déplacer le séparateur à gauche"
+draft = "machine"
+
+[msg.b2b00238d0b03164]
+ctx = "backup contents"
+src_one = "{n} environment label"
+src_other = "{n} environment labels"
+tgt_one = "{n} étiquette d’environnement"
+tgt_many = "{n} étiquettes d’environnement"
+tgt_other = "{n} étiquettes d’environnement"
 draft = "machine"
 
 [msg.b3042b361b05ebc8]
@@ -15359,6 +15642,12 @@ tgt_many = "Ouvrir {n} sélectionnés"
 tgt_other = "Ouvrir {n} sélectionnés"
 draft = "machine"
 
+[msg.bf5215ce871240ca]
+ctx = "settings section"
+src = "Backups"
+tgt = "Sauvegardes"
+draft = "machine"
+
 [msg.bf55c86d3a26cad2]
 src_one = "CPU ({n} core)"
 src_other = "CPU ({n} cores)"
@@ -15585,6 +15874,12 @@ src = "“{name}” changed while its sign-in was read; it wasn't started. Start
 tgt = "« {name} » a changé pendant la lecture de sa connexion ; il n’a pas été démarré. Démarrez-le à nouveau."
 draft = "machine"
 
+[msg.c17eca17efeeeaf5]
+ctx = "why a backup was made"
+src = "Backed up by you"
+tgt = "Faite par vous"
+draft = "machine"
+
 [msg.c17fc93679530ffc]
 src = "Mosh signs in with ssh (keys, agent, or a password typed in the tab), then switches to UDP 60000–61000. The host needs mosh-server; jump hosts aren't supported."
 tgt = "Mosh se connecte avec ssh (clés, agent ou mot de passe saisi dans l’onglet), puis bascule sur UDP 60000–61000. L’hôte a besoin de mosh-server ; les hôtes de rebond ne sont pas pris en charge."
@@ -15744,6 +16039,11 @@ src = "No labels of your own yet. Add DEV, QA, DR, a customer name…"
 tgt = "Pas encore d’étiquettes personnelles. Ajoutez DEV, QA, DR, un nom de client…"
 draft = "machine"
 
+[msg.c3369b6e25ad3a5d]
+src = "Export backup…"
+tgt = "Exporter une sauvegarde…"
+draft = "machine"
+
 [msg.c3371659471a3440]
 ctx = "commander card"
 src = "Move"
@@ -15851,6 +16151,11 @@ src = "no data folder"
 tgt = "pas de dossier de données"
 draft = "machine"
 
+[msg.c4a684f13802525f]
+src = "Restore at next start"
+tgt = "Restaurer au démarrage"
+draft = "machine"
+
 [msg.c4c9ceadb109cc0f]
 src = "Couldn't save preferences: {e}"
 tgt = "Impossible d’enregistrer les préférences : {e}"
@@ -15921,6 +16226,16 @@ draft = "machine"
 ctx = "agents page"
 src = "Revoke"
 tgt = "Révoquer"
+draft = "machine"
+
+[msg.c5523a9db3102172]
+src = "Backup exported to {path}."
+tgt = "Sauvegarde exportée vers {path}."
+draft = "machine"
+
+[msg.c57d6110bd1186b5]
+src = "An exported file has no passwords in it, but host names, user names, notes and snippets can be read."
+tgt = "Un fichier exporté ne contient aucun mot de passe, mais les noms d’hôte, noms d’utilisateur, notes et snippets y sont lisibles."
 draft = "machine"
 
 [msg.c58a6b79741dde43]
@@ -16040,6 +16355,11 @@ src = "cpu memory disk load top"
 tgt = "cpu mémoire disque charge top"
 draft = "machine"
 
+[msg.c72b5d4cfd1fae89]
+src = "Import from a CSV table…"
+tgt = "Importer un tableau CSV…"
+draft = "machine"
+
 [msg.c73035986adef590]
 src = "Accepts connections from the network (requested from system OpenSSH, which doesn't report whether it is listening): {binds}. Forwards are in the tab menu."
 tgt = "Accepte les connexions venant du réseau (demandé à OpenSSH du système, qui ne signale pas s’il est à l’écoute) : {binds}. Les redirections se trouvent dans le menu de l’onglet."
@@ -16048,6 +16368,11 @@ draft = "machine"
 [msg.c7337260ac6153cd]
 src = "If the log file exists"
 tgt = "Si le fichier journal existe"
+draft = "machine"
+
+[msg.c7402ba999b00c39]
+src = "The last automatic backup failed: {e}."
+tgt = "La dernière sauvegarde automatique a échoué : {e}."
 draft = "machine"
 
 [msg.c740964f5e3045c7]
@@ -16137,6 +16462,11 @@ draft = "machine"
 [msg.c85e8f69cd79881f]
 src = "This looks like a password or a token. Snippets are kept in a plain text file: put a variable such as {example} there, or save again to keep it as it is."
 tgt = "Cela ressemble à un mot de passe ou à un jeton. Les snippets sont conservés dans un fichier en texte clair : mettez-y une variable comme {example}, ou enregistrez à nouveau pour le laisser ainsi."
+draft = "machine"
+
+[msg.c85ffc1402881eed]
+src = "The backup was not restored: another MyXterm is running. Close every MyXterm, then start it again; the restore still waits."
+tgt = "La sauvegarde n’a pas été restaurée : un autre MyXterm est ouvert. Fermez tous les MyXterm, puis relancez-le ; la restauration attend toujours."
 draft = "machine"
 
 [msg.c86de80ef627ddae]
@@ -16631,6 +16961,11 @@ src = "Resume"
 tgt = "Reprendre"
 draft = "machine"
 
+[msg.ce16065fc0fee459]
+src = "Reading the backups…"
+tgt = "Lecture des sauvegardes…"
+draft = "machine"
+
 [msg.ce439802bd5271c8]
 src = "Forgotten: {host}:{port} through {via} will be treated as never seen (other tunnels to it keep theirs)."
 tgt = "Oublié : {host}:{port} via {via} sera traité comme jamais vu (les autres tunnels vers lui conservent le leur)."
@@ -16871,6 +17206,12 @@ draft = "machine"
 [msg.d0f9fab3a8aba5ff]
 src = "Run this program for {manager}?"
 tgt = "Exécuter ce programme pour {manager} ?"
+draft = "machine"
+
+[msg.d1026f959bcbba0b]
+ctx = "setting search words"
+src = "backup, restore, history, export, undo, copy, save, recover, lost sessions"
+tgt = "sauvegarde, backup, restaurer, historique, exporter, annuler, copie, récupérer, sessions perdues"
 draft = "machine"
 
 [msg.d11db99b3261a17b]
@@ -17308,6 +17649,11 @@ draft = "machine"
 [msg.d6101d2255975dab]
 src = "Host, user, key, jump host, folder"
 tgt = "Hôte, utilisateur, clé, hôte de rebond, dossier"
+draft = "machine"
+
+[msg.d610c6ce402ab73b]
+src = "The file with your saved sessions is gone. The newest backup with sessions is of {date}: {contents}."
+tgt = "Le fichier de vos sessions enregistrées a disparu. La dernière sauvegarde avec des sessions date du {date} : {contents}."
 draft = "machine"
 
 [msg.d62587472a668f4f]
@@ -19046,6 +19392,11 @@ tgt_many = "{n} copies n’ont pas pu être supprimées (ouvertes dans un autre 
 tgt_other = "{n} copies n’ont pas pu être supprimées (ouvertes dans un autre MyXterm ?)"
 draft = "machine"
 
+[msg.e92267b7e319ff78]
+src = "Not restored: this version of MyXterm can't read the sessions in it."
+tgt = "Non restauré : cette version de MyXterm ne peut pas lire les sessions qu’elle contient."
+draft = "machine"
+
 [msg.e924fb6ae79f9977]
 ctx = "update frequency"
 src = "Off"
@@ -19111,6 +19462,11 @@ draft = "machine"
 [msg.ea8ad23b43c133b3]
 src = "Generating…"
 tgt = "Génération…"
+draft = "machine"
+
+[msg.ea90f3df45b68378]
+src = "There are no saved sessions to export as a table."
+tgt = "Aucune session enregistrée à exporter en tableau."
 draft = "machine"
 
 [msg.ea965a2c98524c96]
@@ -19363,6 +19719,11 @@ src = "Selecting text in a terminal copies it, and a right click pastes. Text of
 tgt = "Sélectionner du texte dans un terminal le copie, et un clic droit colle. Un texte de plusieurs lignes est toujours affiché d’abord."
 draft = "machine"
 
+[msg.ecbea9cb7c376bd9]
+src = "Save or close the session editor first, then restart."
+tgt = "Enregistrez ou fermez d’abord l’éditeur de session, puis redémarrez."
+draft = "machine"
+
 [msg.eccefc783c1c15bc]
 src = "Saving “{label}”…"
 tgt = "Enregistrement de « {label} »…"
@@ -19481,6 +19842,11 @@ src = "{d} d {h} h"
 tgt = "{d} j {h} h"
 draft = "machine"
 
+[msg.eee7ca76979db52e]
+src = "Backed up."
+tgt = "Sauvegarde faite."
+draft = "machine"
+
 [msg.eef070005ef090b3]
 src = "Proxy host"
 tgt = "Hôte du proxy"
@@ -19505,6 +19871,11 @@ draft = "machine"
 ctx = "list name"
 src = "Font"
 tgt = "Police"
+draft = "machine"
+
+[msg.ef236ff81528e179]
+src = "Save a template…"
+tgt = "Enregistrer un modèle…"
 draft = "machine"
 
 [msg.ef27f8486197b513]
@@ -19810,6 +20181,11 @@ src = "Switch to an SSH tab to see how its host is doing."
 tgt = "Passez à un onglet SSH pour voir l'état de son hôte."
 draft = "machine"
 
+[msg.f308051e3d276389]
+src = "CSV table…"
+tgt = "Tableau CSV…"
+draft = "machine"
+
 [msg.f30ef2e1a56f715b]
 src = "Plain-text terminal for legacy devices. Unencrypted."
 tgt = "Terminal en texte clair pour les appareils anciens. Non chiffré."
@@ -19829,6 +20205,11 @@ draft = "machine"
 ctx = "placeholder, macOS path"
 src = "e.g. ~/Documents/Passwords.kdbx (absolute path or ~/)"
 tgt = "p. ex. ~/Documents/Passwords.kdbx (chemin absolu ou ~/)"
+draft = "machine"
+
+[msg.f31f3dfd7e6583b0]
+src = "Restore only a file you trust: a backup can hold commands and programs that MyXterm runs."
+tgt = "Ne restaurez qu’un fichier de confiance : une sauvegarde peut contenir des commandes et des programmes que MyXterm exécute."
 draft = "machine"
 
 [msg.f33a91969dd0f81b]
@@ -19897,6 +20278,11 @@ draft = "machine"
 [msg.f3d63b204ad8aa8b]
 src = "Only hosts that a tab reaches over SSH can be watched."
 tgt = "Seuls les hôtes qu'un onglet atteint en SSH peuvent être surveillés."
+draft = "machine"
+
+[msg.f3d6684194e27479]
+src = "Not restored: {e}."
+tgt = "Non restauré : {e}."
 draft = "machine"
 
 [msg.f3e6d225426554ed]
@@ -20046,6 +20432,11 @@ draft = "machine"
 [msg.f58d2294d3871573]
 src = "Through SSH: a local forward to this host's port, then the client connects to 127.0.0.1. Keys or agent only."
 tgt = "Via SSH : une redirection locale vers le port de cet hôte, puis le client se connecte à 127.0.0.1. Clés ou agent uniquement."
+draft = "machine"
+
+[msg.f59039fa619f12b2]
+src = "Restore from a file…"
+tgt = "Restaurer depuis un fichier…"
 draft = "machine"
 
 [msg.f5964ffc70a82832]
@@ -20701,6 +21092,11 @@ draft = "machine"
 [msg.fcbad8a86133844a]
 src = "Copy results"
 tgt = "Copier les résultats"
+draft = "machine"
+
+[msg.fcc8b4ed31140945]
+src = "Newest: {date}"
+tgt = "Dernière : {date}"
 draft = "machine"
 
 [msg.fcdc20b1866fe364]

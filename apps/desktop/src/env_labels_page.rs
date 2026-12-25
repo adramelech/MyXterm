@@ -124,6 +124,7 @@ impl Workspace {
         };
         match result {
             Ok(()) => {
+                myxterm_paths::store::count_save();
                 env_labels::install(next);
                 self.envl.notice = Some((done, false));
                 // Plates, bands and guards everywhere follow at once; open panes re-read their PROD state (BUG-072).
@@ -231,12 +232,15 @@ impl Workspace {
     }
 
     fn env_labels_export(&mut self, cx: &mut Context<Self>) {
+        use std::io::Write as _;
         let body = env_labels::installed().to_toml();
         let dir = crate::platform::home_dir().unwrap_or_else(std::env::temp_dir);
         let rx = cx.prompt_for_new_path(&dir, Some("myxterm-environment-labels.toml"));
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(path))) = rx.await else { return };
-            let msg = match myxterm_paths::store::write_atomic(&path, body.as_bytes(), false) {
+            // Not `write_atomic`: it makes the folder private, and this one is the user's own.
+            let written = myxterm_sessionlog::save_atomic(&path, |w| w.write_all(body.as_bytes()));
+            let msg = match written {
                 Ok(()) => (tr!("Exported to {path}.", path = path.display()), false),
                 Err(e) => (
                     tr!(
@@ -312,7 +316,10 @@ impl Workspace {
                     added = added,
                     replaced = replaced
                 );
-                self.env_labels_commit(format!("import {}", path.display()), next, done, cx);
+                let key = format!("import {}", path.display());
+                self.backup_before_import(cx, move |ws, cx| {
+                    ws.env_labels_commit(key, next, done, cx);
+                });
             }
             Err(e) => {
                 self.envl.notice = Some((

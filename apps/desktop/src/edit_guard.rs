@@ -259,6 +259,7 @@ impl Workspace {
             GuardThen::Quit { window_close } => {
                 if self.request_quit(window, cx) {
                     if !window_close {
+                        self.backups.restart.go();
                         quit_app(cx);
                     } else {
                         // What the main window's close handler does when nothing asks (Fable M-3: one function).

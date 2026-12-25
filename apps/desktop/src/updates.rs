@@ -1041,11 +1041,16 @@ impl Updater {
 
     /// Runs at quit: installs a staged update (or a revert), then relaunches if asked. Never elevates, and does
     /// nothing while MyXterm runs elevated ([`Updater::deferred_while_elevated`]).
-    pub fn apply_at_quit(&mut self) {
+    ///
+    /// Whether MyXterm is starting again by this, or must not (an installer is about to replace it). False: nobody else
+    /// starts it.
+    pub fn apply_at_quit(&mut self) -> bool {
         clean_exit();
-        let Some(l) = self.layout.clone() else { return };
+        let Some(l) = self.layout.clone() else {
+            return false;
+        };
         if self.deferred_while_elevated(&l) {
-            return;
+            return false;
         }
         let data = myxterm_sessions::data_dir().unwrap_or_default();
         let now = now_secs();
@@ -1062,14 +1067,13 @@ impl Updater {
                             reason: format!("the revert helper didn't start: {e}"),
                         },
                     );
+                    return false;
                 }
-                return;
+                return true;
             }
             if let Some(rec) = boot::read_installed(&l) {
                 match boot::go_back(&l, &data, &rec, boot::Back::Revert, now) {
-                    Ok(()) if self.restart_after => {
-                        let _ = relaunch();
-                    }
+                    Ok(()) if self.restart_after => return relaunch().is_ok(),
                     Ok(()) => {}
                     Err(e) => boot::set_notice(
                         &l,
@@ -1080,17 +1084,17 @@ impl Updater {
                     ),
                 }
             }
-            return;
+            return false;
         }
         let Some(prepared) = self.prepared.take() else {
-            return;
+            return false;
         };
         // Asked again here, whatever was staged: a package manager's copy never replaces its own files.
         if !target::replaces_itself(&self.kind) {
-            return;
+            return false;
         }
         let Phase::Ready { version: to } = self.phase.clone() else {
-            return;
+            return false;
         };
         match prepared {
             Prepared::Swap { pairs } => {
@@ -1108,17 +1112,16 @@ impl Updater {
                                 reason: format!("the update helper didn't start: {e}"),
                             },
                         );
+                        return false;
                     }
-                    return;
+                    return true;
                 }
                 let Ok(plan) = boot::prepare(&to, &pairs) else {
-                    return;
+                    return false;
                 };
-                if boot::apply(&l, &data, about::version(), &to, plan, now, &mut |_| false).is_ok()
+                boot::apply(&l, &data, about::version(), &to, plan, now, &mut |_| false).is_ok()
                     && self.restart_after
-                {
-                    let _ = relaunch();
-                }
+                    && relaunch().is_ok()
             }
             Prepared::Msi { file, target } => {
                 // A checked helper copy re-verifies the MSI through a write-locked handle after this process has
@@ -1132,9 +1135,11 @@ impl Updater {
                             reason: format!("the installer helper didn't start: {e}"),
                         },
                     );
+                    return false;
                 }
                 #[cfg(not(windows))]
                 let _ = (file, target);
+                true
             }
         }
     }

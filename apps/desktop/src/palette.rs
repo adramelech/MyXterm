@@ -280,6 +280,22 @@ pub fn commands() -> Vec<Cmd> {
             "",
             ImportWindTerm
         ),
+        p!(
+            "a-imp-csv",
+            SESSION,
+            "import",
+            tr!("Import from a CSV table…"),
+            "",
+            ImportCsv
+        ),
+        p!(
+            "a-exp-csv",
+            SESSION,
+            "download",
+            tr!("Export sessions as CSV…"),
+            "",
+            ExportCsv
+        ),
         c!(
             "a-reconnect",
             SESSION,
