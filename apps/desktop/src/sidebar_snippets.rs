@@ -85,7 +85,7 @@ impl Workspace {
         }
     }
 
-    /// "Command suggestions" as chosen, or off while a policy holds the setting (TERM-146).
+    /// "Command suggestions" as chosen, or off while a policy holds the setting (TERM-147).
     pub(super) fn sync_suggestions(&mut self, cx: &mut Context<Self>) {
         let locked = settings_page::Policy::current()
             .lock_of(settings_page::SUGGESTIONS)

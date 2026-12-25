@@ -2,7 +2,7 @@
 name = "myxterm-suggest"
 version = "0.1.0"
 publish = false
-description = "Command suggestions while typing (TERM-146): what may be offered, from the commands of this host and the snippets, and when a command line leaves the host"
+description = "Command suggestions while typing (TERM-147): what may be offered, from the commands of this host and the snippets, and when a command line leaves the host"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

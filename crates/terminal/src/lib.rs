@@ -853,6 +853,11 @@ impl Session {
         self.cwd.take()
     }
 
+    /// The next OSC 7 report gives a [`Notice::Cwd`] even if it equals the last one (which is dropped otherwise).
+    pub fn expect_cwd(&self) {
+        self.cwd.expect_repeat();
+    }
+
     /// Whether this session runs on a byte stream rather than a PTY.
     pub fn is_stream(&self) -> bool {
         matches!(self.io, Io::Stream(_))
@@ -1309,7 +1314,7 @@ impl Session {
         })
     }
 
-    /// TERM-146: whether exactly `typed` stands between the end of a marked prompt (OSC 133 B) and the cursor. That
+    /// TERM-147: whether exactly `typed` stands between the end of a marked prompt (OSC 133 B) and the cursor. That
     /// also says the shell echoes it, no full-screen program runs and the cursor is at the end of what was typed.
     /// `None` when it doesn't. One lock and no allocation; reads the cells of `typed` and the cursor's row.
     pub fn at_prompt(&self, typed: &str) -> Option<AtPrompt> {
@@ -1330,7 +1335,7 @@ impl Session {
         })
     }
 
-    /// TERM-146: the command line at a marked prompt as the screen shows it, up to the end of the cursor's row (a
+    /// TERM-147: the command line at a marked prompt as the screen shows it, up to the end of the cursor's row (a
     /// right prompt too) and from at most `max_cells` cells before it. For what the keys alone don't tell (completion, the shell's history).
     pub fn prompt_input(&self, max_cells: usize) -> Option<String> {
         let t = self.term.lock();
@@ -2212,7 +2217,7 @@ mod tests {
         );
     }
 
-    /// TERM-146 with real line editors (readline, zle) and the lines docs/user/COMMAND_SUGGESTIONS.md gives: what is
+    /// TERM-147 with real line editors (readline, zle) and the lines docs/user/COMMAND_SUGGESTIONS.md gives: what is
     /// typed at the prompt is known, at a no-echo question it isn't, and at the next prompt it is again.
     #[test]
     fn a_real_shell_with_the_guides_lines_is_followed() {

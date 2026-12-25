@@ -123,7 +123,7 @@ fn default_option_as_meta() -> OptionAsMeta {
     }
 }
 
-/// "Command suggestions" (TERM-146): from the user's own commands on this host and the snippets. Off by default.
+/// "Command suggestions" (TERM-147): from the user's own commands on this host and the snippets. Off by default.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "kebab-case")]
 pub enum CommandSuggestions {
@@ -357,7 +357,7 @@ pub struct Settings {
     /// "Paste with the mouse" (TERM-124). Off by default.
     #[serde(default)]
     pub mouse_paste: MousePaste,
-    /// "Command suggestions" (TERM-146). Off by default and then not written.
+    /// "Command suggestions" (TERM-147). Off by default and then not written.
     #[serde(default, skip_serializing_if = "is_default")]
     pub command_suggestions: CommandSuggestions,
     /// "Allow right-click paste in PROD tabs" (issue #467, UI_SPEC §5). Off by default; turning it on asks first.

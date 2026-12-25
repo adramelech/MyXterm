@@ -1,4 +1,4 @@
-//! Command suggestions while typing (TERM-146), without UI: which commands may be offered for what is on the line,
+//! Command suggestions while typing (TERM-147), without UI: which commands may be offered for what is on the line,
 //! how much one key takes, and when a command line leaves the host ([`place`]).
 //!
 //! The caller knows what is typed for sure (a shell prompt with OSC 133 marks) and which commands belong to this host.

@@ -179,7 +179,7 @@ pub struct Entry {
     /// The session's name as shown.
     pub label: Arc<str>,
     pub prod: bool,
-    /// TERM-146: the host it was typed on, when that is sure (a marked prompt, no other host in between). Only such a
+    /// TERM-147: the host it was typed on, when that is sure (a marked prompt, no other host in between). Only such a
     /// command is ever suggested, and only there.
     pub here: Option<Arc<str>>,
 }

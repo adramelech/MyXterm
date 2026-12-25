@@ -1,4 +1,4 @@
-//! Command suggestions in a real pane (TERM-146): a fake shell echoes and marks its prompts through the session's pipe.
+//! Command suggestions in a real pane (TERM-147): a fake shell echoes and marks its prompts through the session's pipe.
 
 use super::super::scrollbar_tests::{pane_fed, settle};
 use super::*;
@@ -299,6 +299,13 @@ fn commands_stay_on_their_host(cx: &mut TestAppContext) {
     assert!(s.list().is_none() && s.note().contains("another host"));
     s.key("ctrl-c");
     s.says(&format!("^C\r\n{PROMPT}"));
+    // web1 reports nothing, and lab comes back in the folder it was in.
+    s.says(&format!("logout\r\n\x1b]7;file://lab/root\x07{PROMPT}"));
+    s.types("up");
+    assert_eq!(s.grey().as_deref(), Some("time"), "back from a silent host");
+    s.key("ctrl-c");
+    s.says(&format!("^C\r\n{PROMPT}"));
+    s.runs("ssh web1");
     s.runs("web1-only");
     s.says("\x1b]7;file://web1/root\x07");
     s.types("up");

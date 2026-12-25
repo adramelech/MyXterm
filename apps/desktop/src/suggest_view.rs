@@ -1,4 +1,4 @@
-//! Command suggestions in a pane (TERM-146): the rest of the line in grey after the cursor, and a small list on a key.
+//! Command suggestions in a pane (TERM-147): the rest of the line in grey after the cursor, and a small list on a key.
 //! What may be offered is decided in `myxterm-suggest`; here is what this pane knows for sure, the drawing and the keys.
 //!
 //! A suggestion shows only when two independent sources agree on what is typed: the keys that were sent
@@ -193,16 +193,22 @@ impl TerminalView {
             && std::str::from_utf8(bytes)
                 .is_ok_and(|s| s.contains(['\r', '\n']) && place::mentions(s));
         if left || ahead {
-            self.sg.place.left(at_prompt && !ahead);
+            self.suggest_left(at_prompt && !ahead);
         }
         here
+    }
+
+    /// Back on the first host the shell may report the very folder it was in before: that report has to come through.
+    fn suggest_left(&mut self, at_prompt: bool) {
+        self.sg.place.left(at_prompt);
+        self.session.expect_cwd();
     }
 
     /// A paste with line breaks runs its lines.
     pub(super) fn suggest_pasted(&mut self, text: &str) {
         self.sg.list = None;
         if text.contains(['\r', '\n']) && place::leaves(&text.replace('\r', "\n")) {
-            self.sg.place.left(false);
+            self.suggest_left(false);
         }
     }
 

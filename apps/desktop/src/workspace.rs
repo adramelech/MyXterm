@@ -1055,7 +1055,7 @@ pub struct Workspace {
     /// Issue #391: the I-beam pointer over terminal text.
     text_pointer: bool,
     mouse_paste: crate::app_settings::MousePaste,
-    /// "Command suggestions" (TERM-146).
+    /// "Command suggestions" (TERM-147).
     suggestions: crate::app_settings::CommandSuggestions,
     /// "Allow right-click paste in PROD tabs" (issue #467), and whether its row asks to confirm right now.
     prod_right_paste: bool,

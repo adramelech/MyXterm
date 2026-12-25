@@ -435,7 +435,7 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Line times in this pane"),
             ToggleLineTimes
         ),
-        // TERM-146: the menus are full.
+        // TERM-147: the menus are full.
         p!(
             "a-suggest",
             EDIT,

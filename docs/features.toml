@@ -4026,7 +4026,7 @@ acceptance = '''
 '''
 
 [[feature]]
-id = "TERM-146"
+id = "TERM-147"
 name = "Command suggestions while typing, from the host's own command history and snippets"
 area = "terminal"
 tier = "P1"

@@ -15,7 +15,7 @@ pub(crate) enum Needs {
     Restart,
 }
 
-/// "Command suggestions" (TERM-146), as a policy and the settings search name it.
+/// "Command suggestions" (TERM-147), as a policy and the settings search name it.
 pub(super) const SUGGESTIONS: &str = "command_suggestions";
 
 /// Its choices, in [`crate::app_settings::CommandSuggestions::ALL`] order.
@@ -721,7 +721,7 @@ pub(crate) const SETTINGS: [SettingDef; 75] = [
         }),
         needs: Needs::Now,
     },
-    // TERM-146. The words must say what it needs: without prompt marks nothing ever shows.
+    // TERM-147. The words must say what it needs: without prompt marks nothing ever shows.
     SettingDef {
         id: SUGGESTIONS,
         section: "Terminal", // l10n: not-ui section key; shown through section_title()

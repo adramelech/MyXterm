@@ -37,7 +37,7 @@ pub const EXIT: char = '\u{FDD4}';
 pub const EXIT_OTHER: char = '\u{FDD5}';
 /// When the line was received (`times.rs`), followed by its digits as nibbles.
 pub(crate) const TIME: char = '\u{FDD6}';
-/// The end of the prompt (TERM-146), on its last visible character, followed by a nibble: how many blanks come after
+/// The end of the prompt (TERM-147), on its last visible character, followed by a nibble: how many blanks come after
 /// it before the cell where the user's typing starts. Not in column 0 like the others, and never on a blank: a blank
 /// with something on it would be copied where a line's trailing blanks are not.
 pub(crate) const INPUT: char = '\u{FDD7}';

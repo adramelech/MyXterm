@@ -457,7 +457,7 @@ pub enum TerminalEvent {
     /// the connection box, never connected to.
     ConnectTo(String),
     /// TERM-125: the user ran this command line here (echo-checked; see `cmd_history`). The workspace records it.
-    /// `here`: the host it belongs to, when that is sure (TERM-146).
+    /// `here`: the host it belongs to, when that is sure (TERM-147).
     Command {
         text: String,
         here: Option<std::sync::Arc<str>>,
@@ -519,7 +519,7 @@ pub struct TerminalView {
     title: String,
     /// TERM-125: the line being typed, followed for the command history.
     line_buf: crate::cmd_history::LineBuffer,
-    /// Command suggestions (TERM-146).
+    /// Command suggestions (TERM-147).
     sg: suggest_view::State,
     exited: bool,
     /// The size this pane draws at: Settings → Terminal's base size plus this pane's own `zoom`, clamped (TERM-103).

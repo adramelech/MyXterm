@@ -285,7 +285,7 @@ fn command_suggestions_follow_the_setting_the_snippets_and_a_policy() {
     in_profile(&format!("{CHILD}suggestions_child"));
 }
 
-/// TERM-146: off by default and then nothing is read; on, the panes get the snippets that are one plain command, also
+/// TERM-147: off by default and then nothing is read; on, the panes get the snippets that are one plain command, also
 /// after a change; a policy lock is off whatever the file says.
 #[gpui::test]
 #[ignore = "runs in a throw-away profile, started by command_suggestions_follow_the_setting_the_snippets_and_a_policy"]
