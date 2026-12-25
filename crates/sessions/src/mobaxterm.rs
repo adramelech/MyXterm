@@ -10,6 +10,9 @@
 //!   `Name=<flags>#<icon>#<type>%<field1>%<field2>…#<terminal settings>#<start mode>#<comments>#<tab colour>`.
 //! - The session type is the first `%` field of the third `#` group: 0 SSH, 1 Telnet, 4 RDP, 5 VNC, 7 SFTP,
 //!   11 browser (2 Rsh, 3 XDMCP, 6 FTP, 8 serial, 9 file, 10 shell, 12 Mosh, 13 S3, 14 WSL per third-party importers).
+//! - Serial fields (measured with MobaXterm 26.7): 1 is -1 for "Choose at session start", 2 speed + 1000000, 3 data
+//!   bits - 5, 4 stop bits - 1, 5 parity (none, odd, even, mark), 6 flow control (none, Xon/Xoff, RTS/CTS, DSR/DTR),
+//!   8 the port with its description.
 //! - Telnet fields (measured with MobaXterm 26.7): 1 host, 2 port, 3 user; 11 to 13 proxy type, host and port.
 //! - SSH fields: 1 host, 2 port, 3 user (empty or `<default>` = MobaXterm's default login), 7 command at login,
 //!   8/9/10 gateway hosts/ports/users (`__PIPE__`-separated), 14 private key, 19 proxy type.
@@ -20,7 +23,7 @@
 //! not read here: MobaXterm keeps them encrypted in other sections (`[Passwords]`, `[Credentials]`), see
 //! [`crate::moba_saved`]. Nothing in this crate decrypts anything (ENGINEERING_RULES §5).
 
-use crate::{Entry, Kind, Origin};
+use crate::{Entry, Flow, Kind, Origin, Parity, SerialOptions};
 use std::collections::{BTreeMap, HashSet};
 
 /// Lines longer than this are ignored (reported in [`MobaImport::skipped`] when inside a bookmarks section).
@@ -263,11 +266,22 @@ impl Parser<'_> {
                 format!("line {lineno}: session type is missing or not a number"),
             );
         };
+        // Terminal settings, field 22 (measured): the macro that runs when the session starts.
+        let macro_name = (groups.get(3)).and_then(|g| g.split('%').nth(22));
+        if matches!(kind, 0 | 1 | 8)
+            && !matches!(macro_name.map(str::trim), None | Some("" | "<none>"))
+        {
+            *self
+                .unsupported
+                .entry("macro at session start")
+                .or_default() += 1;
+        }
         match kind {
             0 => {}
             1 => return self.telnet(key, name, &fields, &groups, folder),
             4 => return self.desktop(key, name, Kind::Rdp, &fields, &groups, folder),
             5 => return self.desktop(key, name, Kind::Vnc, &fields, &groups, folder),
+            8 => return self.serial(key, name, &fields, &groups, folder),
             _ => {
                 let (label, reason) = other_kind(kind);
                 return self.skip(key, &label, reason);
@@ -529,6 +543,39 @@ impl Parser<'_> {
         });
     }
 
+    fn serial(
+        &mut self,
+        key: &str,
+        name: String,
+        fields: &[&str],
+        groups: &[&str],
+        folder: &[String],
+    ) {
+        let serial = match serial_options(fields) {
+            Ok(s) => s,
+            Err(why) => return self.skip(key, "Serial", why),
+        };
+        let id = stable_id(folder, &name);
+        if !self.ids.insert(id.clone()) {
+            return self.skip(
+                key,
+                "Serial",
+                "another session with this name is in the same folder (the first one was imported)"
+                    .into(),
+            );
+        }
+        self.out.entries.push(Entry {
+            id,
+            name,
+            folder: folder.to_vec(),
+            notes: comments(groups),
+            kind: Kind::Serial,
+            serial,
+            origin: Origin::Saved,
+            ..Entry::default()
+        });
+    }
+
     fn finish(mut self) -> MobaImport {
         self.out.unsupported_fields = self
             .unsupported
@@ -540,6 +587,61 @@ impl Parser<'_> {
             .collect();
         self.out
     }
+}
+
+/// The line settings of a serial session. Anything not measured is refused: a console at the wrong settings shows
+/// garbage, or sends it.
+fn serial_options(fields: &[&str]) -> Result<SerialOptions, String> {
+    let num = |i: usize| -> Result<u32, String> {
+        (fields.get(i).map_or("", |f| f.trim()).parse())
+            .map_err(|_| "its serial settings can't be read".to_string())
+    };
+    const SHIFT: u32 = 1_000_000;
+    let baud = match num(2)? {
+        // Written without the shift by older versions, per other importers.
+        n if n < SHIFT => n,
+        n => n - SHIFT,
+    };
+    if baud == 0 {
+        return Err("the serial speed is 0".into());
+    }
+    let port = if fields.get(1).map(|f| f.trim()) == Some("-1") {
+        String::new() // "Choose at session start"
+    } else {
+        // `COM1  (Communications Port (COM1))`
+        let text = decode_escapes(fields.get(8).map_or("", |f| f.trim()));
+        let port = text.split_whitespace().next().unwrap_or("").to_string();
+        if port.starts_with('-') || port.chars().any(|c| c.is_control() || c == '\u{FFFD}') {
+            return Err("the serial port's name has control characters or starts with '-'".into());
+        }
+        port
+    };
+    Ok(SerialOptions {
+        port,
+        baud,
+        data_bits: match num(3)? {
+            n @ 0..=3 => n as u8 + 5,
+            _ => return Err("its serial settings can't be read".into()),
+        },
+        stop_bits: match num(4)? {
+            0 => 1,
+            1 => 2,
+            _ => return Err("1.5 stop bits can't be set in MyXterm".into()),
+        },
+        parity: match num(5)? {
+            0 => Parity::None,
+            1 => Parity::Odd,
+            2 => Parity::Even,
+            _ => return Err("mark and space parity can't be set in MyXterm".into()),
+        },
+        flow: match num(6)? {
+            0 => Flow::None,
+            1 => Flow::XonXoff,
+            2 => Flow::RtsCts,
+            _ => return Err("DSR/DTR flow control can't be set in MyXterm".into()),
+        },
+        break_ms: None,
+    })
 }
 
 /// The session's comment (sixth `#` group), control characters blanked; `None` when empty.
@@ -580,10 +682,8 @@ fn other_kind(kind: u32) -> (String, String) {
         }
     };
     let reason = match kind {
-        8 => "MyXterm can't read MobaXterm's serial settings yet; add the session by hand"
-            .to_string(),
         6 | 7 => format!(
-            "standalone {label} sessions are not imported by this build; only SSH, Telnet, RDP and VNC sessions are"
+            "standalone {label} sessions are not imported by this build; only SSH, Telnet, serial, RDP and VNC sessions are"
         ),
         10 | 14 => "local shell sessions are not imported; open a local tab instead".to_string(),
         _ => format!("{label} sessions are not supported by this build"),
@@ -875,10 +975,106 @@ mod tests {
             sh= #97#10%0%%\n\
             wat= #1#99%x\n";
         let imp = parse(text);
-        assert_eq!(imp.entries.len(), 3, "Telnet, RDP and VNC are imported");
+        assert_eq!(
+            imp.entries.len(),
+            4,
+            "Telnet, RDP, VNC and serial are imported"
+        );
         let kinds: Vec<&str> = imp.skipped.iter().map(|s| s.kind.as_str()).collect();
-        assert_eq!(kinds, vec!["Serial", "SFTP", "Shell", "unknown"]);
+        assert_eq!(kinds, vec!["SFTP", "Shell", "unknown"]);
         assert!(reason_for(&imp, "wat").contains("99"));
+    }
+
+    /// Lines as MobaXterm 26.7 wrote them, the settings as its window showed them.
+    #[test]
+    fn serial_sessions_keep_their_line_settings() {
+        let one = |fields: &str| {
+            let tail =
+                "#MobaFont%10%0%0%-1%15%236,236,236%30,30,30%180,180,192%0%-1%0%%xterm%-1#0# #-1";
+            let imp = parse(&format!(
+                "[Bookmarks]\r\nSubRep=\r\ncon= #131#8%{fields}{tail}\r\n"
+            ));
+            match imp.entries.as_slice() {
+                [e] => {
+                    assert_eq!((e.kind, e.host.as_str()), (Kind::Serial, ""));
+                    let s = &e.serial;
+                    Ok((
+                        s.port.clone(),
+                        s.baud,
+                        s.data_bits,
+                        s.stop_bits,
+                        s.parity,
+                        s.flow,
+                    ))
+                }
+                _ => Err(reason_for(&imp, "con").to_string()),
+            }
+        };
+        use Flow::{RtsCts, XonXoff};
+        use Parity as P;
+        let is = |port: &str, baud, data, stop, parity, flow| {
+            Ok((port.to_string(), baud, data, stop, parity, flow))
+        };
+        let com1 = "COM1 (Communications Port (COM1))";
+        assert_eq!(
+            one(&format!("-2%1009600%3%0%0%0%2%{com1}")),
+            is("COM1", 9600, 8, 1, P::None, Flow::None)
+        );
+        assert_eq!(
+            one("-2%1115200%3%0%0%1%2%COM3"),
+            is("COM3", 115200, 8, 1, P::None, XonXoff)
+        );
+        assert_eq!(
+            one("-2%1019200%2%0%2%2%2%COM3"),
+            is("COM3", 19200, 7, 1, P::Even, RtsCts)
+        );
+        assert_eq!(
+            one("-2%1001200%3%1%1%1%2%COM10"),
+            is("COM10", 1200, 8, 2, P::Odd, XonXoff)
+        );
+        assert_eq!(
+            one("-1%1009600%3%0%0%1%2%Choose at session start"),
+            is("", 9600, 8, 1, P::None, XonXoff)
+        );
+        // DSR/DTR and mark parity: said, not replaced by something else.
+        assert!(
+            one("0%1004800%2%1%0%3%2%COM1")
+                .unwrap_err()
+                .contains("DSR/DTR")
+        );
+        assert!(
+            one("0%1921600%3%0%3%1%2%COM1")
+                .unwrap_err()
+                .contains("mark")
+        );
+        for bad in [
+            "",
+            "0",
+            "0%1000000%3%0%0%0%2%COM1",
+            "0%x%3%0%0%0%2%COM1",
+            "0%1009600%9%0%0%0%2%COM1",
+            "0%1009600%3%0%0%0%2%-x",
+        ] {
+            assert!(one(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_macro_at_the_start_is_reported() {
+        let line = |name: &str| {
+            format!(
+                "[Bookmarks]\nsw= #98#1%telnet.example%23%%%2%%%%%0%0%%1080%%%0%-1%0#MobaFont%10%0%0%-1%15%236,236,236%\
+                 30,30,30%180,180,192%0%-1%0%%xterm%-1%0%_Std_Colors_0_%80%24%0%1%-1%{name}%12:2:0:echo%0%0%-1%0%#0# #-1\n"
+            )
+        };
+        let imp = parse(&line("<custom macro>"));
+        assert_eq!(imp.entries.len(), 1, "{:?}", imp.skipped);
+        assert!(
+            imp.unsupported_fields
+                .iter()
+                .any(|f| f.starts_with("macro at session start (1"))
+        );
+        assert!(parse(&line("<none>")).unsupported_fields.is_empty());
     }
 
     /// Lines as MobaXterm 26.7 wrote them (hosts invented).
