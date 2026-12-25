@@ -18,9 +18,13 @@ It works in MyXterm's own RDP tab, not in the system app (Windows App, mstsc, Re
 ## The question before it connects
 
 The first time a session shares folders with a computer, the tab asks **Share folders with …?** and lists them. **Connect
-without sharing** connects as always; nothing is shared in that tab then. MyXterm remembers a yes for this session, this
+without sharing** connects as always; nothing is shared in that tab then. Folders that can be changed are at the top of the
+list. MyXterm remembers a yes for this session, this
 computer, its trusted certificate and these folders, on this computer only (`rdp_folders.txt` beside your sessions). It
 asks again when one of them changes, and also when a session came to you in a file. An import never brings shared folders.
+
+When you take a folder out of the session, untick **Allow changes** or delete the session, the remembered yes shrinks at
+once. Putting it back, also by restoring a backup or by undoing the deletion, is a new question.
 
 It asks in every tab, each time, for:
 
@@ -30,12 +34,22 @@ It asks in every tab, each time, for:
 
 Those last two kinds can only be read, never changed. MyXterm's own data folder can't be shared at all.
 
+On Windows, opening a folder on another computer (`\\server\share`) can sign in there with your account. So MyXterm doesn't
+open such a folder before you have agreed; the question names it by the path you gave.
+
 ## In the remote desktop
 
 On Windows the folders are under **This PC**, named like "Work on MYXTERM". On Linux servers it depends on the desktop.
 
 - Links, special files such as sockets, other disks mounted inside the folder and names that Windows can't have aren't
   shown. The remote computer gets nothing outside the folder you chose. If something seems to be missing, look here first.
+  Folders on merged disks (mergerfs, overlay) and files that Windows Server has deduplicated may be missing too.
+- On a Windows computer the remote side can't write shortcuts (`.lnk`, `.url` and similar) or files such as `desktop.ini`
+  and `autorun.inf`: Windows acts on them as soon as you look at the folder.
+- A file that is only in the cloud (OneDrive, iCloud and others) is downloaded when the remote computer opens it. That needs
+  its size plus 1 GB of free space; the tooltip in the strip counts these downloads.
+- On macOS, renaming doesn't work in a folder on an exFAT disk: the disk can't promise that nothing is replaced. Explorer's
+  **New folder** makes a folder that keeps its first name there, and programs that save by renaming fail.
 - Changes made here while a remote window shows the folder appear there after a refresh (F5).
 - Deleting there is final: there is no recycle bin.
 - Files the remote computer writes here are marked as downloaded on macOS and Windows, so the system warns before a program
