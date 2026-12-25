@@ -2900,9 +2900,10 @@ id = "PROTO-104"
 name = "Container and Kubernetes exec sessions (docker/podman exec, kubectl exec; hop chain shows host › container/namespace)"
 area = "protocols"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
+notes = "2026-12-25: crates/containers (commands, parser, IDs; tried against podman 5.8 on a lab Linux host) and a shell in a docker or podman container of an SSH host in a tab of its own, with host › container in the strip, titles, logs and questions. Not done: Kubernetes, containers of this computer. Not tried by hand in the app, nor against docker."
 
 # ---------- Added by ARCH-001 (requirements review, 2026-11-27) ----------
 
@@ -3557,10 +3558,10 @@ id = "CONT-001"
 name = "Docker and Kubernetes: inventory, logs and port forwarding (exec is PROTO-104)"
 area = "containers"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 source = "ROADMAP.md (2026-12-07)"
-notes = "Planned, no date. Containers and pods are listed per explicit host or cluster identity; nothing is inferred from prompt text."
+notes = "2026-12-25: list, log, start, stop and restart of an SSH host's docker and podman containers (palette). Not done: Kubernetes, port forwarding, containers of this computer. Containers and pods are listed per explicit host or cluster identity; nothing is inferred from prompt text."
 
 [[feature]]
 id = "VIRT-001"
