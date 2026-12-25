@@ -37,6 +37,9 @@ use windows_sys::Win32::Storage::FileSystem::{
     CreateFileW, FILE_FLAG_FIRST_PIPE_INSTANCE, FILE_FLAG_OVERLAPPED, OPEN_EXISTING,
     PIPE_ACCESS_DUPLEX, ReadFile, SECURITY_IDENTIFICATION, SECURITY_SQOS_PRESENT, WriteFile,
 };
+use windows_sys::Win32::System::Console::{
+    ATTACH_PARENT_PROCESS, AttachConsole, GetStdHandle, STD_OUTPUT_HANDLE,
+};
 use windows_sys::Win32::System::IO::{
     CancelIoEx, GetOverlappedResult, OVERLAPPED, OVERLAPPED_0, OVERLAPPED_0_0,
 };
@@ -332,6 +335,19 @@ pub fn current_user_sid() -> io::Result<String> {
     // SAFETY: a valid token handle nothing else owns.
     let t = unsafe { OwnedHandle::from_raw_handle(t as RawHandle) };
     token_user_sid(&t)
+}
+
+/// Joins the console of the process that started this one, for a window program that prints a line and ends. Does
+/// nothing when the output already goes somewhere (a file, a pipe) or the parent has no console.
+#[allow(unsafe_code)]
+pub fn attach_parent_console() {
+    // SAFETY: plain calls without pointers; the handle is only compared.
+    unsafe {
+        let out = GetStdHandle(STD_OUTPUT_HANDLE);
+        if out == 0 || out == INVALID_HANDLE_VALUE {
+            AttachConsole(ATTACH_PARENT_PROCESS);
+        }
+    }
 }
 
 /// The Terminal Services session this process runs in (the same user logged on twice has two).

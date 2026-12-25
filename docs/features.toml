@@ -3785,13 +3785,15 @@ status = "implemented"
 test_status = "partial"
 mobaxterm = "both"
 source = "GitHub discussion #464 (2026-12-23)"
-notes = "2026-12-25: apps/desktop/src/cli.rs reads --session (path or unique name, exact) and --workspace; Workspace::open_asked opens them through open_many / open_saved_workspace, so PROD and startup-command sessions wait for Connect. A MyXterm started this way neither restores nor writes last-session.toml (WsState::apart). There is no hand-over to a running MyXterm: each start is its own process. Hosts page: up to 8 saved workspaces, read after the first frame. Setting home_recent (0, 4, 8, 16). start_workspace: one workspace opens at start instead of the last session. Discussion #473: the folder of a local shell without OSC 7 is asked from the system (pty-tap folder_of: /proc on Linux, proc_pidinfo on macOS; none on Windows). Tests: cli::tests, workspace::hosts_ui_tests::command_line_child. Not verified by hand yet."
+notes = "2026-12-25: apps/desktop/src/cli.rs reads --session (path or unique name, exact) and --workspace; Workspace::open_asked opens them through open_many / open_saved_workspace, so PROD and startup-command sessions wait for Connect. A MyXterm started this way neither restores nor writes last-session.toml (WsState::apart). Hand-over (same day, review OPEN_IN_RUNNING_464_R1): crates/open-running over crates/local-endpoint (lock, checked socket folder; named pipe on Windows); the instance holding open.lock in the data folder takes names and adds cold tabs only (Workspace::open_handed), others wait for the lock in the kernel; apps/desktop/src/handover.rs decides before crash_reports and early_start. Hosts page: up to 8 saved workspaces, read after the first frame. Setting home_recent (0, 4, 8, 16). start_workspace: one workspace opens at start instead of the last session. Discussion #473: the folder of a local shell without OSC 7 is asked from the system (pty-tap folder_of: /proc on Linux, proc_pidinfo on macOS; none on Windows). Tests: cli::tests, handover::tests, crates/open-running, crates/local-endpoint, workspace::hosts_ui_tests::{command_line_child, handed_child}. Not verified by hand yet."
 acceptance = '''
 1. --session with a full path or a unique name opens that session and connects it; an ambiguous or unknown name opens nothing and says so in the window. [all]
 2. A PROD session named on the command line opens without connecting. [all]
 3. --workspace opens the saved workspace's tabs, not connected. [all]
 4. The last session of the normally started MyXterm is unchanged after such a start. [all]
 5. The Hosts page lists saved workspaces; Recent hosts shown = None removes the Recent group. [all]
+6. With a MyXterm running, --session and --workspace add tabs there that wait for Connect, behind the tab in front; no focus moves and no second window opens. --new opens a separate MyXterm. [all]
+7. Exit codes 0, 2, 3 and 4 as --help lists them; on Windows also from start /wait. [all]
 '''
 
 [[feature]]

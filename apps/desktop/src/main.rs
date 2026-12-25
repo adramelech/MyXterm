@@ -50,6 +50,7 @@ mod file_conn;
 mod file_list;
 mod files_auto;
 mod files_panel;
+mod handover;
 mod host_index;
 #[cfg(test)]
 mod host_index_reference;
@@ -631,6 +632,7 @@ fn main() {
         return;
     }
     if std::env::args().nth(1).as_deref() == Some("--help") {
+        platform::attach_console();
         print!("{}", cli::HELP);
         return;
     }
@@ -689,14 +691,21 @@ fn main() {
             std::process::exit(updates::msi_helper_main(&args[2..]));
         }
     }
-    // From here on this is the app itself (not one of its helpers): panics leave a local report.
-    crash_reports();
-    // Discussion #464. Arguments that aren't Unicode name no saved session.
-    cli::keep(cli::parse(
+    // Discussion #464: names for a MyXterm that is running go there, before anything that counts as a start of the app.
+    // Arguments that aren't Unicode name no saved session.
+    let asked = cli::parse(
         std::env::args_os()
             .skip(1)
             .filter_map(|a| a.into_string().ok()),
-    ));
+    );
+    let data = myxterm_sessions::data_dir().filter(|_| std::env::var_os("MYXTERM_DEMO").is_none());
+    let role = match handover::start(&asked, data.as_deref()) {
+        handover::Start::Exit(code) => std::process::exit(code),
+        handover::Start::Window(role) => role,
+    };
+    cli::keep(asked);
+    // From here on this is the app itself (not one of its helpers): panics leave a local report.
+    crash_reports();
     // Before the session store is read: finish or undo an interrupted update swap, count the new version's starts,
     // roll back after two failed ones (file reads only, no network).
     match updates::early_start() {
@@ -707,6 +716,7 @@ fn main() {
             }
         }
     }
+    handover::begin(role, data.as_deref());
     // Interface size (issue #347): the platform GPUI runs on is wrapped so the whole interface is drawn at the user's
     // factor; read before the first window. At 100 % the wrapper changes nothing.
     // The UI language (APP-111): once, before the first frame, in the GUI path only. Tests and every helper and CLI path

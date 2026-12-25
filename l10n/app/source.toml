@@ -1209,6 +1209,12 @@ ctx = "agents review"
 src = "legacy algorithms"
 files = ["apps/desktop/src/agents_grant.rs", "apps/desktop/src/agents_ws.rs"]
 
+[msg.1190dc58080bf160]
+kind = "plain"
+src_one = "From the command line: {n} tab added, not connected ({names})."
+src_other = "From the command line: {n} tabs added, not connected ({names})."
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.119157c864be6230]
 kind = "plain"
 src = "Tint colour"
@@ -12744,6 +12750,12 @@ kind = "button"
 src = "Ask again"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.b168f2b8fe62ef2f]
+kind = "button"
+ctx = "toast action"
+src = "Show"
+files = ["apps/desktop/src/toasts.rs"]
+
 [msg.b17d1737d1a81a0c]
 kind = "plain"
 src = "When Settings → Terminal tints backgrounds by environment, this session's follows its environment's colour. None keeps it plain. The environment plate and band stay either way."
@@ -18064,7 +18076,7 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src_one = "Only the first {n} of {total} open at once."
 src_other = "Only the first {n} of {total} open at once."
-files = ["apps/desktop/src/cold.rs"]
+files = ["apps/desktop/src/cold.rs", "apps/desktop/src/workspaces_view.rs"]
 
 [msg.f7614d1b6e185141]
 kind = "plain"

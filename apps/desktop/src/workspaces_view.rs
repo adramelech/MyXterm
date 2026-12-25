@@ -167,6 +167,9 @@ pub(super) struct WsState {
     pub(super) apart: bool,
     /// The workspace that opens at start instead of the last session (its id).
     pub(super) start: Option<String>,
+    /// Other starts of MyXterm can hand names to this one while this is kept (discussion #464); dropped at quit.
+    pub(super) handed: Option<(myxterm_open_running::Listening, gpui::Task<()>)>,
+    told: crate::handover::Told,
     /// Tabs closed in this window, newest last (Reopen closed tab, at most `tab_menu::CLOSED_MAX`).
     pub(super) closed: Vec<Closed>,
 }
@@ -187,6 +190,8 @@ impl WsState {
             last_written: None,
             apart: false,
             start: None,
+            handed: None,
+            told: Default::default(),
             closed: Vec::new(),
         }
     }
@@ -1960,34 +1965,14 @@ impl Workspace {
         let mut ids: Vec<String> = Vec::new();
         for o in &r.open {
             match o {
-                Open::Session(name) => {
-                    match crate::cli::sessions(self.saved_entries(), name)[..] {
-                        [] => said.push(tr!(
-                            "No saved session is called \u{201c}{name}\u{201d}.",
-                            name = name
-                        )),
-                        [e] => ids.push(e.id.clone()),
-                        [e, ..] => said.push(tr!(
-                            "More than one saved session is called \u{201c}{name}\u{201d}: write its folder too, for example \u{201c}{example}\u{201d}.",
-                            name = name,
-                            example = crate::cli::path_of(e)
-                        )),
-                    }
-                }
-                Open::Workspace(name) => {
-                    // Names are unique, whatever their letter case.
-                    let found = self
-                        .saved_workspaces()
-                        .map(|w| w.by_name(name).map(|w| w.id.clone()));
-                    match found {
-                        Ok(Some(id)) => self.open_saved_workspace(&id, window, cx),
-                        Ok(None) => said.push(tr!(
-                            "No saved workspace is called \u{201c}{name}\u{201d}.",
-                            name = name
-                        )),
-                        Err(e) => said.push(e),
-                    }
-                }
+                Open::Session(name) => match self.asked_session(name) {
+                    Ok(e) => ids.push(e.id.clone()),
+                    Err(e) => said.push(e),
+                },
+                Open::Workspace(name) => match self.asked_workspace(name).map(|w| w.id) {
+                    Ok(id) => self.open_saved_workspace(&id, window, cx),
+                    Err(e) => said.push(e),
+                },
             }
         }
         if !ids.is_empty() {
@@ -1997,6 +1982,203 @@ impl Workspace {
             self.banner = Some(said.join(" "));
         }
         cx.notify();
+    }
+
+    /// The one saved session the command line means by `name`, or what to say.
+    fn asked_session(&self, name: &str) -> Result<&Entry, String> {
+        match crate::cli::sessions(self.saved_entries(), name)[..] {
+            [] => Err(tr!(
+                "No saved session is called \u{201c}{name}\u{201d}.",
+                name = name
+            )),
+            [e] => Ok(e),
+            [e, ..] => Err(tr!(
+                "More than one saved session is called \u{201c}{name}\u{201d}: write its folder too, for example \u{201c}{example}\u{201d}.",
+                name = name,
+                example = crate::cli::path_of(e)
+            )),
+        }
+    }
+
+    /// The saved workspace called `name` (names are unique, whatever their letter case), or what to say.
+    fn asked_workspace(&mut self, name: &str) -> Result<SavedWorkspace, String> {
+        self.saved_workspaces()?
+            .by_name(name)
+            .cloned()
+            .ok_or_else(|| {
+                tr!(
+                    "No saved workspace is called \u{201c}{name}\u{201d}.",
+                    name = name
+                )
+            })
+    }
+
+    /// Whether everything in saved tab `t` is in a tab already, connected or not.
+    fn tab_is_there(&self, t: &SavedTab, cx: &App) -> bool {
+        self.tabs
+            .iter()
+            .any(|open| matches!(open, Tab::Cold(c) if c.saved == *t))
+            || t.panes.iter().all(|p| {
+                p.session
+                    .as_deref()
+                    .is_some_and(|id| self.already_open(id, cx) != cold::AlreadyOpen::No)
+            })
+    }
+
+    /// Takes what other starts of MyXterm hand over, if this one listens. Called once, when the window is ready.
+    pub(super) fn take_handed(&mut self, cx: &mut Context<Self>) {
+        use futures::StreamExt as _;
+        let Some(inbox) = crate::handover::take() else {
+            return;
+        };
+        let (gate, mut requests) = (inbox.gate, inbox.requests);
+        let task = cx.spawn(async move |ws, cx| {
+            while let Some(r) = requests.next().await {
+                let gate = gate.clone();
+                let up = ws.update(cx, |ws, cx| {
+                    ws.in_main(cx, move |ws, window, cx| {
+                        // One bad request costs itself, never the window and its sessions.
+                        let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                            ws.open_handed(&r.open, window, cx)
+                        }));
+                        if done.is_err() {
+                            eprintln!("myxterm: a request from the command line failed"); // l10n: not-ui stderr log
+                        }
+                        gate.done();
+                    });
+                });
+                if up.is_err() {
+                    break;
+                }
+            }
+        });
+        self.wsp.handed = Some((inbox.listening, task));
+    }
+
+    /// Another start of MyXterm named these (discussion #464, `handover`). They become tabs that wait for Connect,
+    /// after the others: whatever the settings say, nothing connects, no tab comes to the front and no focus moves.
+    /// What is open already adds nothing, so a script that repeats itself doesn't fill the window.
+    pub(super) fn open_handed(
+        &mut self,
+        items: &[myxterm_open_running::Item],
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use myxterm_open_running::Item;
+        const MAX: usize = sidebar_tree::OPEN_ALL_MAX;
+        let (mut said, mut names) = (Vec::new(), Vec::new());
+        let mut tabs: Vec<SavedTab> = Vec::new();
+        let (mut there, mut left_out) = (0, 0);
+        for item in items {
+            let asked = match item {
+                Item::Session(name) => self.asked_session(name).map(|e| {
+                    let pane = SavedPane::session(&e.id, &e.name, e.environment.as_deref());
+                    let tab = SavedTab {
+                        panes: vec![pane],
+                        ..SavedTab::default()
+                    };
+                    (crate::cli::path_of(e), vec![tab])
+                }),
+                Item::Workspace(name) => self.asked_workspace(name).map(|w| (w.name, w.tabs)),
+            };
+            let (name, asked) = match asked {
+                Ok(a) => a,
+                Err(e) => {
+                    said.push(e);
+                    continue;
+                }
+            };
+            let before = tabs.len();
+            for t in asked {
+                if tabs.contains(&t) || self.tab_is_there(&t, cx) {
+                    there += 1;
+                } else if tabs.len() == MAX {
+                    left_out += 1;
+                } else {
+                    tabs.push(t);
+                }
+            }
+            if tabs.len() > before {
+                names.push(name);
+            }
+        }
+        if left_out > 0 {
+            said.push(trn!(
+                n = MAX,
+                one = "Only the first {n} of {total} open at once.",
+                other = "Only the first {n} of {total} open at once.",
+                total = MAX + left_out
+            ));
+        }
+        let added = tabs.len();
+        if added > 0 {
+            let at = self.strip_range(MAIN_STRIP).end;
+            let w = SavedWorkspace {
+                tabs,
+                ..SavedWorkspace::default()
+            };
+            self.add_cold_tabs(&w, false, false, window, cx);
+            if let Some(first) = self.tabs.get(at).map(Tab::key) {
+                self.tell_handed(names, added, first, cx);
+            }
+        } else if there > 0 && said.is_empty() {
+            self.push_toast(cold::open_many_notes(there, Default::default(), 0), cx);
+        }
+        self.say_handed(said, cx);
+        // The one sign outside the window. It is never brought to the front: whoever types somewhere else goes on
+        // typing there, and whoever comes back finds the tab they left.
+        window.request_attention();
+        cx.notify();
+    }
+
+    /// One toast about handed tabs, however many requests came while it is shown.
+    fn tell_handed(&mut self, names: Vec<String>, tabs: usize, first: u64, cx: &mut Context<Self>) {
+        const NAMED: usize = 3;
+        let mut told = std::mem::take(&mut self.wsp.told);
+        if !self.toasts.iter().any(|t| t.id == told.toast) {
+            told = crate::handover::Told {
+                first,
+                ..Default::default()
+            };
+        }
+        self.toasts.retain(|t| t.id != told.toast);
+        told.names.extend(names);
+        told.tabs += tabs;
+        let mut list = told
+            .names
+            .iter()
+            .take(NAMED)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(", ");
+        if told.names.len() > NAMED {
+            list.push_str(", \u{2026}");
+        }
+        let text = trn!(
+            n = told.tabs,
+            one = "From the command line: {n} tab added, not connected ({names}).",
+            other = "From the command line: {n} tabs added, not connected ({names}).",
+            names = list
+        );
+        told.toast = self.push_toast_with(text, Some(toasts::ToastAction::ShowTab(told.first)), cx);
+        self.wsp.told = told;
+    }
+
+    /// What was wrong with a handed request stays until dismissed, beside a banner that is already there; the same
+    /// text is said once, and a banner never grows without end.
+    fn say_handed(&mut self, said: Vec<String>, cx: &mut Context<Self>) {
+        const BANNER_MAX: usize = 600;
+        for s in said {
+            match &mut self.banner {
+                None => self.banner = Some(s),
+                Some(b) if b.contains(&s) => {}
+                Some(b) if b.len() + s.len() <= BANNER_MAX => {
+                    b.push(' ');
+                    b.push_str(&s);
+                }
+                Some(_) => self.push_toast(s, cx),
+            }
+        }
     }
 
     /// The Hosts page's row of saved workspaces (discussion #464): a click opens one, its tabs wait for Connect.

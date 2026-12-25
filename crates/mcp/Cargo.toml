@@ -15,14 +15,15 @@ serde_json = "1"
 hmac = "0.13"
 sha2 = "0.11"
 hex = "0.4"
+myxterm-local-endpoint = { path = "../local-endpoint" }
 getrandom = "0.3"
 zeroize = "1.7"
-# The Windows named pipe (design 5.2); on macOS and Linux only its platform-neutral write verdict.
+
+[target.'cfg(windows)'.dependencies]
+# The Windows named pipe (design 5.2).
 myxterm-agent-pipe = { path = "../agent-pipe" }
 
-[target.'cfg(unix)'.dependencies]
-# Control-directory ownership checks and the socket's peer uid. Same version and features family crates/vault uses.
-nix = { version = "0.31", default-features = false, features = ["socket", "user", "fs"] }
-
 [dev-dependencies]
+# Its platform-neutral write verdict, in the bridge's tests on every OS.
+myxterm-agent-pipe = { path = "../agent-pipe" }
 tempfile = "3"

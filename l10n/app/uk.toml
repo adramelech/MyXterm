@@ -1262,6 +1262,14 @@ src = "legacy algorithms"
 tgt = "застарілі алгоритми"
 draft = "machine"
 
+[msg.1190dc58080bf160]
+src_one = "From the command line: {n} tab added, not connected ({names})."
+src_other = "From the command line: {n} tabs added, not connected ({names})."
+tgt_one = "З командного рядка: додано {n} вкладку, не підключено ({names})."
+tgt_few = "З командного рядка: додано {n} вкладки, не підключено ({names})."
+tgt_many = "З командного рядка: додано {n} вкладок, не підключено ({names})."
+draft = "machine"
+
 [msg.119157c864be6230]
 src = "Tint colour"
 tgt = "Колір відтінку"
@@ -13038,6 +13046,12 @@ draft = "machine"
 [msg.b145c946f7ce59d6]
 src = "Ask again"
 tgt = "Запитати знову"
+draft = "machine"
+
+[msg.b168f2b8fe62ef2f]
+ctx = "toast action"
+src = "Show"
+tgt = "Показати"
 draft = "machine"
 
 [msg.b17d1737d1a81a0c]

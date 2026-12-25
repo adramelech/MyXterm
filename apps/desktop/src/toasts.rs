@@ -49,6 +49,8 @@ pub(crate) enum ToastAction {
     UpdatesOff,
     /// The disclosure's "OK": it doesn't come back.
     UpdatesOk,
+    /// Go to the tab with this key (discussion #464: tabs added from the command line).
+    ShowTab(u64),
 }
 
 impl ToastAction {
@@ -58,6 +60,7 @@ impl ToastAction {
             ToastAction::UpdateDetails => tr!(button, ctx = "toast action", "Details"),
             ToastAction::UpdatesOff => tr!(button, ctx = "toast action", "Turn off"),
             ToastAction::UpdatesOk => tr!(button, ctx = "toast action", "OK"),
+            ToastAction::ShowTab(_) => tr!(button, ctx = "toast action", "Show"),
         }
     }
 
@@ -68,6 +71,7 @@ impl ToastAction {
             ToastAction::UpdateDetails => 1,
             ToastAction::UpdatesOff => 2,
             ToastAction::UpdatesOk => 3,
+            ToastAction::ShowTab(_) => 4,
         }
     }
 }
@@ -151,7 +155,7 @@ impl Workspace {
         text: String,
         action: Option<ToastAction>,
         cx: &mut Context<Self>,
-    ) {
+    ) -> u64 {
         self.toast_seq += 1;
         let id = self.toast_seq;
         self.toasts.push(Toast {
@@ -169,6 +173,7 @@ impl Workspace {
         };
         Self::expire_toast(id, ttl, cx);
         cx.notify();
+        id
     }
 
     /// The "update available" toast (one at a time: a newer one replaces it). Its timer runs only while the window
@@ -318,7 +323,7 @@ impl Workspace {
         self.update_toast_clock(cx);
     }
 
-    fn run_toast_action(
+    pub(crate) fn run_toast_action(
         &mut self,
         id: u64,
         action: ToastAction,
@@ -332,6 +337,11 @@ impl Workspace {
             ToastAction::UpdateDetails => self.open_updates(window, cx),
             ToastAction::UpdatesOff => self.updates_turn_off(cx),
             ToastAction::UpdatesOk => {}
+            ToastAction::ShowTab(key) => {
+                if let Some(i) = self.tab_index(key) {
+                    self.activate(i, window, cx);
+                }
+            }
         }
         cx.notify();
     }

@@ -24,13 +24,11 @@ use std::time::Duration;
 use tokio::runtime::Handle;
 
 #[cfg(unix)]
-use myxterm_mcp::endpoint::{current_uid, ensure_control_dir};
-#[cfg(unix)]
-use std::os::unix::fs::{FileTypeExt, MetadataExt, PermissionsExt};
+use myxterm_local_endpoint::{OwnedSocket, current_uid, peer_uid};
 #[cfg(unix)]
 use std::os::unix::net::{UnixListener, UnixStream};
 #[cfg(unix)]
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 /// The handshake must complete within this (review R2-M8).
 pub const HANDSHAKE_DEADLINE: Duration = Duration::from_secs(5);
@@ -44,24 +42,6 @@ pub const CALL_MAX: usize = 64 * 1024;
 pub const SEND_QUEUE: usize = 64;
 /// A local socket write that takes longer than this means the bridge stopped reading.
 pub const WRITE_TIMEOUT: Duration = Duration::from_secs(5);
-
-/// The peer's uid, from the kernel.
-#[cfg(unix)]
-fn peer_uid(s: &UnixStream) -> io::Result<u32> {
-    #[cfg(any(target_os = "linux", target_os = "android"))]
-    {
-        use nix::sys::socket::{getsockopt, sockopt::PeerCredentials};
-        getsockopt(s, PeerCredentials)
-            .map(|c| c.uid())
-            .map_err(io::Error::from)
-    }
-    #[cfg(not(any(target_os = "linux", target_os = "android")))]
-    {
-        nix::unistd::getpeereid(s)
-            .map(|(uid, _)| uid.as_raw())
-            .map_err(io::Error::from)
-    }
-}
 
 #[derive(Default)]
 struct Counts {
@@ -178,7 +158,8 @@ fn unix_link(s: UnixStream) -> io::Result<Link> {
 /// may be gone (step-3d review M1).
 #[cfg(unix)]
 pub struct Server {
-    path: PathBuf,
+    /// Its name, removed when this drops.
+    socket: Option<OwnedSocket>,
     stop: Arc<AtomicBool>,
     /// Closed to wake the accept thread.
     wake: Option<UnixStream>,
@@ -197,7 +178,7 @@ impl Drop for Server {
         for (_, c) in self.live.lock().unwrap_or_else(|p| p.into_inner()).drain() {
             c.shutdown();
         }
-        let _ = std::fs::remove_file(&self.path);
+        drop(self.socket.take());
     }
 }
 
@@ -238,32 +219,11 @@ fn wait_for_connection(listener: &UnixListener, wake: &UnixStream, stop: &Atomic
     }
 }
 
-/// Removes a socket left by a crashed instance; the caller holds the owner lock, so nothing else serves here. Anything
-/// that is not our own socket is left alone and refused.
-#[cfg(unix)]
-fn clear_stale(path: &Path, uid: u32) -> io::Result<()> {
-    match std::fs::symlink_metadata(path) {
-        Ok(m) if m.file_type().is_socket() && m.uid() == uid => std::fs::remove_file(path),
-        Ok(_) => Err(io::Error::new(
-            io::ErrorKind::AlreadyExists,
-            "the agents endpoint path is taken by something else",
-        )),
-        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
-        Err(e) => Err(e),
-    }
-}
-
 /// Starts serving `service` at `socket`. Call only while holding the owner lock.
 #[cfg(unix)]
 pub fn serve(service: Arc<Service>, socket: PathBuf, rt: Handle) -> io::Result<Server> {
     let uid = current_uid();
-    let dir = socket
-        .parent()
-        .ok_or_else(|| io::Error::other("socket path has no folder"))?;
-    ensure_control_dir(dir, uid).map_err(|e| io::Error::other(e.to_string()))?;
-    clear_stale(&socket, uid)?;
-    let listener = UnixListener::bind(&socket)?;
-    std::fs::set_permissions(&socket, std::fs::Permissions::from_mode(0o600))?;
+    let (socket, listener) = OwnedSocket::bind(&socket)?;
     // Non-blocking, so a connection that went away between the wake-up and accept never blocks the thread.
     listener.set_nonblocking(true)?;
     let (wake, woken) = UnixStream::pair()?;
@@ -298,7 +258,7 @@ pub fn serve(service: Arc<Service>, socket: PathBuf, rt: Handle) -> io::Result<S
             }
         })?;
     Ok(Server {
-        path: socket,
+        socket: Some(socket),
         stop,
         wake: Some(wake),
         live,

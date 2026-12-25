@@ -1,17 +1,31 @@
 //! What to open, said on the command line (discussion #464): `myxterm --session "Folder/Name"` and
-//! `myxterm --workspace "Name"`, each as often as needed. It opens a MyXterm of its own: that one neither restores
-//! nor remembers the last session. PROD sessions and a workspace's tabs wait for Connect, as everywhere.
+//! `myxterm --workspace "Name"`, each as often as needed. A MyXterm that is running gets the names and adds tabs that wait
+//! for Connect (`handover`). Otherwise, or with `--new`, this start opens a window that neither restores nor remembers
+//! the last session; there PROD sessions and a workspace's tabs wait for Connect, as everywhere.
 
 use myxterm_sessions::Entry;
 use std::sync::OnceLock;
 
 /// What `--help` prints. Every other argument is for MyXterm's own helpers.
 pub(crate) const HELP: &str = "\
-Usage: myxterm [--session <folder/name>]... [--workspace <name>]...
+Usage: myxterm [--new] [--session <folder/name>]... [--workspace <name>]...
 
   --session <folder/name>  open a saved session; the name alone is enough if only one session has it.
-                           Production sessions and those with a startup command wait for Connect.
-  --workspace <name>       open a saved workspace; its tabs wait for Connect
+                           For a name that starts with --, write --session=<name>.
+  --workspace <name>       open a saved workspace
+  --new                    open them in a separate MyXterm, also when one is running
+
+If MyXterm is running, it adds them as tabs that wait for Connect, behind the tab in front.
+Otherwise a new window opens: sessions connect, except production sessions and those with
+a startup command; the tabs of a workspace wait for Connect.
+
+Exit codes, when a running MyXterm was asked:
+  0  sent; a name it doesn't know is said in its window
+  2  a name is missing after an option
+  3  no confirmation: it may still open the tabs
+  4  refused, for the reason printed
+On Windows, use `start /wait myxterm ...` in a script to get the code.
+
   --version                print the version
   --paths                  print where MyXterm keeps its files
   --help                   print this text
@@ -26,6 +40,8 @@ pub(crate) enum Open {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Request {
     pub open: Vec<Open>,
+    /// `--new`: never in the MyXterm that is running.
+    pub new: bool,
     /// Options without a name after them.
     pub incomplete: Vec<&'static str>,
 }
@@ -46,6 +62,10 @@ pub(crate) fn parse(args: impl IntoIterator<Item = String>) -> Request {
     let mut out = Request::default();
     let mut args = args.into_iter().peekable();
     while let Some(a) = args.next() {
+        if a == "--new" {
+            out.new = true;
+            continue;
+        }
         for (option, make) in OPTIONS {
             let Some(rest) = a.strip_prefix(option) else {
                 continue;
@@ -123,7 +143,8 @@ mod tests {
             ]
         );
         assert!(r.incomplete.is_empty() && !r.is_empty());
-        assert!(read(&["x", "--other"]).is_empty());
+        assert!(read(&["x", "--other", "--new"]).is_empty());
+        assert!(read(&["--session", "a", "--new"]).new && !r.new);
         // A missing name is said, and never taken from the next option.
         let r = read(&["--session", "--workspace", "w", "--workspace="]);
         assert_eq!(r.open, [Open::Workspace("w".into())]);

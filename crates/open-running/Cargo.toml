@@ -1,0 +1,20 @@
+[package]
+name = "myxterm-open-running"
+version = "0.1.0"
+publish = false
+description = "MyXterm: `myxterm --session …` handed to the MyXterm that is running (discussion #464): names only, over a socket or pipe of this user, answered before anything opens"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-local-endpoint = { path = "../local-endpoint" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+# The named pipe with its user-only security; the crate that holds the unsafe OS calls.
+myxterm-agent-pipe = { path = "../agent-pipe" }
+
+[dev-dependencies]
+tempfile = "3"

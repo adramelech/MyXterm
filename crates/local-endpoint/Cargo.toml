@@ -1,0 +1,18 @@
+[package]
+name = "myxterm-local-endpoint"
+version = "0.1.0"
+publish = false
+description = "MyXterm: what its local endpoints share (AI agents, MCP-001; opening in the running window, discussion #464): names from the data folder, the checked per-user control folder, the owner lock, sockets that are never taken from a live owner"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+sha2 = "0.11"
+hex = "0.4"
+
+[target.'cfg(unix)'.dependencies]
+nix = { version = "0.31", default-features = false, features = ["socket", "user", "fs"] }
+
+[dev-dependencies]
+tempfile = "3"

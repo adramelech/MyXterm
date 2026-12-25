@@ -1596,6 +1596,7 @@ impl Workspace {
                 ws.restore_last_session(window, cx);
             }
         }
+        ws.take_handed(cx);
         // The Hosts page lists the saved workspaces: read after the first frame. A file that can't be read is said
         // where workspaces are used, not here.
         cx.on_next_frame(window, |ws, _, cx| {
@@ -9420,6 +9421,8 @@ impl Workspace {
         }
         #[cfg(test)]
         quit_tests::SHUTDOWNS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        // From here on another start opens a window of its own, or hears that this one is closing.
+        self.wsp.handed = None;
         // F-SEC-3: every session log gets what was received before the quit, its footer, and a flush, before the
         // process ends (bounded: a stalled disk can't hold the quit for more than LOG_FLUSH_AT_QUIT). Before the
         // update swap, which may replace the executable.
@@ -13482,6 +13485,114 @@ mod hosts_ui_tests {
             ws.write_last_session_now(cx);
         });
         assert!(last.exists(), "a normal one writes it");
+    }
+
+    #[test]
+    fn names_from_another_start_only_add_tabs_that_wait() {
+        in_profile("workspace::hosts_ui_tests::handed_child");
+    }
+
+    /// Discussion #464, review M1, S1, S4, S6: a request from another process adds cold tabs behind the one in front,
+    /// whatever the settings say. Nothing connects, the tab in front and the keyboard stay, what is open already adds
+    /// nothing, one toast tells it, and only its Show goes there.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by names_from_another_start_only_add_tabs_that_wait"]
+    fn handed_child(cx: &mut TestAppContext) {
+        use myxterm_open_running::Item;
+        let (ws, cx) = open(cx, 60);
+        cx.executor().allow_parking();
+        let hand = |items: Vec<Item>, cx: &mut VisualTestContext| {
+            ws.update_in(cx, |ws, window, cx| {
+                let focus = window.focused(cx);
+                let front = ws.tabs[ws.active_in(window)].key();
+                ws.open_handed(&items, window, cx);
+                assert_eq!(
+                    ws.tabs[ws.active_in(window)].key(),
+                    front,
+                    "the tab in front stays"
+                );
+                assert_eq!(window.focused(cx), focus, "and the keyboard");
+            });
+            cx.executor()
+                .advance_clock(std::time::Duration::from_secs(2));
+            cx.run_until_parked();
+            ws.read_with(cx, |ws, _| {
+                for t in &ws.tabs[1..] {
+                    assert!(matches!(t, Tab::Cold(_)), "nothing connects");
+                }
+                assert!(!ws.wsp.queue.is_active(), "nothing waits to connect");
+                (
+                    ws.tabs.len() - 1,
+                    ws.toasts
+                        .iter()
+                        .filter(|t| !t.disclosure)
+                        .map(|t| t.text.clone())
+                        .collect::<Vec<_>>(),
+                    ws.banner.clone(),
+                )
+            })
+        };
+        let session = |n: &str| Item::Session(n.into());
+        // Both settings that connect new tabs by themselves are on.
+        ws.update(cx, |ws, _| {
+            ws.connect_restored = true;
+            ws.open_many_cold = false;
+        });
+        let (tabs, toasts, banner) = hand(vec![session("imported-001")], cx);
+        assert_eq!((tabs, banner), (1, None));
+        assert!(
+            toasts.len() == 1 && toasts[0].contains("Imported 0/imported-001"),
+            "{toasts:?}"
+        );
+        // The same again adds nothing; a second name updates the toast.
+        assert_eq!(hand(vec![session("imported-001")], cx).0, 1);
+        let two = vec![session("imported-002"), session("imported-002")];
+        let (tabs, toasts, _) = hand(two, cx);
+        assert_eq!(tabs, 2);
+        let told: Vec<_> = toasts
+            .iter()
+            .filter(|t| t.contains("imported-00"))
+            .collect();
+        assert!(
+            told.len() == 1 && told[0].contains("imported-001") && told[0].contains("imported-002"),
+            "{toasts:?}"
+        );
+        // An unknown name is said once and stays; the others still open.
+        let some = vec![session("nope"), session("imported-003"), session("nope")];
+        let (tabs, _, banner) = hand(some.clone(), cx);
+        let said = banner.expect("a banner");
+        assert_eq!((tabs, said.matches("nope").count()), (3, 1), "{said}");
+        assert_eq!(hand(some, cx).2, Some(said));
+
+        // Show, and only Show, goes to the first of them.
+        ws.update_in(cx, |ws, window, cx| {
+            let t = ws.toasts.iter().find(|t| !t.disclosure).expect("a toast");
+            let (id, action) = (t.id, t.actions[0]);
+            assert_eq!(action, toasts::ToastAction::ShowTab(ws.tabs[1].key()));
+            ws.run_toast_action(id, action, window, cx);
+            assert_eq!(ws.tabs[ws.active_in(window)].key(), ws.tabs[1].key());
+            ws.activate(0, window, cx);
+        });
+
+        // A workspace adds its tabs, and nothing when they are there already. No more than Open all takes at once.
+        ws.update(cx, |ws, cx| {
+            let tabs = ws.snapshot(false, cx).tabs;
+            let mut one = tabs[0].clone();
+            one.title = Some("Mine".into());
+            one.panes
+                .push(myxterm_sessions::workspaces::SavedPane::default());
+            let saved = ws.saved_workspaces().expect("file");
+            saved.create("Night shift", vec![one], 0).expect("create");
+        });
+        let shift = || vec![Item::Workspace("night shift".into())];
+        assert_eq!(hand(shift(), cx).0, 4);
+        assert_eq!(hand(shift(), cx).0, 4);
+        let all: Vec<Item> = (0..60)
+            .map(|i| session(&format!("imported-{i:03}")))
+            .collect();
+        let (tabs, _, banner) = hand(all, cx);
+        assert_eq!(tabs, 4 + sidebar_tree::OPEN_ALL_MAX);
+        assert!(banner.expect("said").contains("50"));
     }
 
     #[test]

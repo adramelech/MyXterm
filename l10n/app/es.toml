@@ -1262,6 +1262,14 @@ src = "legacy algorithms"
 tgt = "algoritmos heredados"
 draft = "machine"
 
+[msg.1190dc58080bf160]
+src_one = "From the command line: {n} tab added, not connected ({names})."
+src_other = "From the command line: {n} tabs added, not connected ({names})."
+tgt_one = "Desde la línea de comandos: se añadió {n} pestaña, sin conectar ({names})."
+tgt_many = "Desde la línea de comandos: se añadieron {n} de pestañas, sin conectar ({names})."
+tgt_other = "Desde la línea de comandos: se añadieron {n} pestañas, sin conectar ({names})."
+draft = "machine"
+
 [msg.119157c864be6230]
 src = "Tint colour"
 tgt = "Color del tinte"
@@ -13038,6 +13046,12 @@ draft = "machine"
 [msg.b145c946f7ce59d6]
 src = "Ask again"
 tgt = "Preguntar de nuevo"
+draft = "machine"
+
+[msg.b168f2b8fe62ef2f]
+ctx = "toast action"
+src = "Show"
+tgt = "Mostrar"
 draft = "machine"
 
 [msg.b17d1737d1a81a0c]
