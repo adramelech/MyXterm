@@ -4,6 +4,7 @@
 //! Nothing here stores a secret: credentials come from the vault (VAULT-001), never from this form.
 
 mod code;
+mod shares;
 
 use crate::assets::icon;
 use crate::connect;
@@ -316,6 +317,8 @@ enum Check {
     Sound,
     /// FTP: the public login, without a user name or a password.
     Anonymous,
+    /// RDP: "Allow changes" of a shared folder, by its place in the list (PROTO-107).
+    ShareChanges(u8),
 }
 
 impl Check {
@@ -326,6 +329,7 @@ impl Check {
             Check::RequireNla => "o-require-nla",
             Check::LegacyGraphics => "o-legacy-graphics",
             Check::Sound => "o-sound",
+            Check::ShareChanges(i) => shares::changes_id(i),
             Check::RequireTls => "o-require-tls",
             Check::Compress => "o-compress",
             Check::X11 => "o-x11",
@@ -369,6 +373,9 @@ enum Button {
     Shell,
     PickLogFolder,
     LogPutty,
+    /// RDP: "Add folder…", and "Remove" of a shared folder by its place in the list (PROTO-107).
+    ShareAdd,
+    ShareRemove(u8),
     CopyCmd,
     Cancel,
     Save,
@@ -449,6 +456,9 @@ struct Shape {
     anonymous: bool,
     /// S3: a server of the user's choice, so its name, port, protection and addressing show.
     s3_server: bool,
+    /// RDP: the shared folders, one bit each: listed, and with a usable "Allow changes" (PROTO-107). `None`:
+    /// they can't be shared on this system.
+    shares: Option<(u8, u8)>,
 }
 
 /// The editor's Tab order: every control of the visible form in visual order (header, type row, basic settings,
@@ -505,6 +515,17 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                     G::Sharp.into(),
                     G::KeepAlive.into(),
                 ]);
+                if let Some((listed, tick)) = s.shares {
+                    for i in (0..8u8).filter(|i| listed & (1 << i) != 0) {
+                        if tick & (1 << i) != 0 {
+                            o.push(C::ShareChanges(i).into());
+                        }
+                        o.push(B::ShareRemove(i).into());
+                    }
+                    if listed != u8::MAX {
+                        o.push(B::ShareAdd.into());
+                    }
+                }
             } else {
                 o.push(G::OpenIn.into());
                 if s.vnc_tls {
@@ -1018,6 +1039,8 @@ pub struct SessionEditor {
     legacy_graphics: bool,
     /// RDP in a tab: play the remote computer's sound (PROTO-107).
     play_sound: bool,
+    /// RDP in a tab: folders of this computer the remote computer sees (PROTO-107).
+    shares: shares::Shares,
     /// RDP in a tab: keep-alive interval in minutes (issue #288), None = off.
     keep_alive: Option<u16>,
     /// RDP in a tab: sharp picture on a scaled display (issue #354), None = as in Settings.
@@ -1804,6 +1827,7 @@ impl SessionEditor {
             blank_password: base.has_no_password(),
             legacy_graphics: base.desktop.legacy_graphics,
             play_sound: base.desktop.play_sound,
+            shares: shares::Shares::new(&base.desktop.shared_folders),
             keep_alive: base.desktop.keep_alive(),
             sharp_picture: base.desktop.sharp_picture,
             require_tls: base.desktop.require_tls,
@@ -1956,6 +1980,12 @@ impl SessionEditor {
     }
 
     /// The S3 page filled in for a server over http, and Save pressed.
+    #[cfg(test)]
+    pub(crate) fn credential_for_test(&mut self, id: String, cx: &mut Context<Self>) {
+        self.credential = Some(id);
+        cx.notify();
+    }
+
     #[cfg(test)]
     pub(crate) fn save_s3_for_test(
         &mut self,
@@ -2299,6 +2329,7 @@ impl SessionEditor {
                     },
                     legacy_graphics: rdp && self.legacy_graphics,
                     play_sound: rdp && self.play_sound,
+                    shared_folders: if rdp { self.shares.saved() } else { Vec::new() },
                     blank_password: rdp && self.blank_password && self.credential.is_none(),
                     keep_alive_mins: self.keep_alive.filter(|_| rdp),
                     sharp_picture: self.sharp_picture.filter(|_| rdp),
@@ -2730,6 +2761,7 @@ impl SessionEditor {
             agent_notes: self.agent_notes_shown(),
             anonymous: self.ftp_anonymous,
             s3_server: self.s3.service == S3Service::Custom,
+            shares: myxterm_rdp_folders::SUPPORTED.then(|| self.shares.shape()),
         }
     }
 
@@ -4629,6 +4661,7 @@ impl SessionEditor {
                 // A saved password and "no password" exclude each other.
                 this.blank_password &= id.is_none();
                 this.confirm = None;
+                this.read_key_name(cx);
             });
             (chip, on, pick)
         };
@@ -5584,6 +5617,9 @@ impl SessionEditor {
                 ))
                 .child(self.sharp_choices(cx))
                 .child(self.keep_alive_choices(cx))
+                .when(myxterm_rdp_folders::SUPPORTED, |d| {
+                    d.child(self.shared_folders(cx))
+                })
             } else {
                 self.vnc_security(open, cx)
             }
@@ -5781,6 +5817,29 @@ impl SessionEditor {
 
     /// The S3 form (PROTO-007): whose service, where, how, and which bucket. What is wrong is said under its control
     /// once Save was refused, and goes when it is put right.
+    /// The access key ID of the chosen credential, when it isn't the one in the field: the credential's wins.
+    fn key_of_credential(&self, cx: &App) -> Option<String> {
+        let name = crate::vault_io::cached(self.credential.as_deref()?)?.username?;
+        (name != self.text(&self.user, cx).trim()).then_some(name)
+    }
+
+    /// The user picked a credential for an S3 session: its access key ID is read (off the UI thread), for the note
+    /// under the field.
+    fn read_key_name(&self, cx: &mut Context<Self>) {
+        let Some(id) = (self.credential.clone())
+            .filter(|id| self.kind == Kind::S3 && !crate::vault_io::is_cached(id))
+        else {
+            return;
+        };
+        let read = crate::vault_io::spawn(move || crate::vault_io::read_details_blocking(&[id]));
+        cx.spawn(async move |this, cx| {
+            // Without it there is no note; connecting says why it can't be read.
+            let _ = read.await;
+            let _ = this.update(cx, |_, cx| cx.notify());
+        })
+        .detach();
+    }
+
     fn s3_basic(&self, cx: &mut Context<Self>) -> gpui::Div {
         let aws = self.s3.service == S3Service::Aws;
         let plain = !aws && self.s3.security == S3Security::Plain;
@@ -5895,6 +5954,16 @@ impl SessionEditor {
                 .child(half().child(field(region, Field::S3Region)))
                 .child(half().child(self.field(tr!("Access key ID"), Field::User))),
         )
+        .children(self.key_of_credential(cx).map(|name| {
+            div()
+                .debug_selector(|| "s3-other-key".into())
+                .text_size(px(size::UI_SECONDARY))
+                .text_color(c(color::WARN))
+                .child(tr!(
+                    "The saved credential below signs in as {name}, and that is the key used.",
+                    name = crate::file_list::display_name(&name)
+                ))
+        }))
         .child(
             row()
                 .child(half().child(field(tr!("Bucket"), Field::S3Bucket)))
@@ -7118,6 +7187,7 @@ mod tests {
             shell_other: false,
             vnc_tls: kind == Kind::Vnc,
             tls_forget: false,
+            shares: Some((0, 0)),
             term_other: false,
             tint_own: false,
             agent_notes: false,
@@ -7292,6 +7362,7 @@ mod tests {
                     c(C::Sound),
                     g(G::Sharp),
                     g(G::KeepAlive),
+                    b(B::ShareAdd),
                     g(G::SignIn),
                     c(C::Blank),
                     f(F::Name),
@@ -7574,6 +7645,11 @@ mod tests {
                             anonymous: bit(1),
                             // Only S3 reads it, and has none of the above on its form.
                             s3_server: bit(1),
+                            // Only RDP reads it, and not these bits.
+                            shares: Some(
+                                [(0, 0), (1, 0), (3, 2), (255, 255)]
+                                    [usize::from(bit(10)) + 2 * usize::from(bit(8))],
+                            ),
                         };
                         let o = tab_order(&s);
                         let unique: std::collections::HashSet<_> = o.iter().collect();
@@ -7688,6 +7764,14 @@ mod tests {
                 C::RequireNla,
                 C::LegacyGraphics,
                 C::Sound,
+                C::ShareChanges(0),
+                C::ShareChanges(1),
+                C::ShareChanges(2),
+                C::ShareChanges(3),
+                C::ShareChanges(4),
+                C::ShareChanges(5),
+                C::ShareChanges(6),
+                C::ShareChanges(7),
                 C::RequireTls,
                 C::Compress,
                 C::X11,
@@ -7728,6 +7812,15 @@ mod tests {
                 B::Shell,
                 B::PickLogFolder,
                 B::LogPutty,
+                B::ShareAdd,
+                B::ShareRemove(0),
+                B::ShareRemove(1),
+                B::ShareRemove(2),
+                B::ShareRemove(3),
+                B::ShareRemove(4),
+                B::ShareRemove(5),
+                B::ShareRemove(6),
+                B::ShareRemove(7),
                 B::CopyCmd,
                 B::Cancel,
                 B::Save,
@@ -8657,6 +8750,55 @@ mod env_custom_ui_tests {
         assert!(again.read_with(cx, |e, _| e.play_sound));
         ed.update(cx, |e, _| e.kind = Kind::Vnc);
         assert!(!saved(cx).play_sound, "not for VNC");
+    }
+
+    /// PROTO-107: a shared folder is read-only until "Allow changes" is ticked, saved for RDP only, and removed again.
+    #[gpui::test]
+    fn rdp_shared_folders_are_read_only_until_ticked(cx: &mut TestAppContext) {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
+        let mut e = myxterm_sessions::entry("desk", "192.0.2.10", Some("admin"), None);
+        e.kind = Kind::Rdp;
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        let saved = |cx: &mut VisualTestContext| {
+            cx.update(|_, cx| ed.read(cx).build(cx))
+                .expect("valid")
+                .desktop
+                .shared_folders
+        };
+        let space = |cx: &mut VisualTestContext| {
+            cx.simulate_keystrokes("space");
+            let keystroke = gpui::Keystroke::parse("space").expect("key");
+            cx.simulate_event(gpui::KeyUpEvent { keystroke });
+            cx.run_until_parked();
+        };
+        assert!(saved(cx).is_empty(), "off by default");
+        ed.update(cx, |e, cx| {
+            e.shares.add("~");
+            e.shares.add("~/Work");
+            cx.notify();
+        });
+        cx.run_until_parked();
+        assert_eq!(saved(cx).iter().filter(|f| f.changes).count(), 0);
+        focus(&ed, Stop::Check(Check::ShareChanges(1)), cx);
+        space(cx);
+        let now = saved(cx);
+        assert_eq!((now[1].path.as_str(), now[1].changes), ("~/Work", true));
+        let shape = ed.read_with(cx, |e, cx| tab_order(&e.shape(cx)));
+        assert!(
+            !shape.contains(&Stop::Check(Check::ShareChanges(0))),
+            "home"
+        );
+        focus(&ed, Stop::Button(Button::ShareRemove(0)), cx);
+        space(cx);
+        assert_eq!(saved(cx), now[1..]);
+        ed.update(cx, |e, _| e.kind = Kind::Vnc);
+        assert!(saved(cx).is_empty(), "not for VNC");
     }
 
     /// Issue #471: "This account has no password" is saved for RDP only and excludes a saved credential both ways.

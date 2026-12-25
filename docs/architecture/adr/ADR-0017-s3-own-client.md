@@ -194,22 +194,40 @@ the certificate and has no Trust button. Pins have the scope `s3`; an FTPS pin o
 http is kept per session, address and protocol, and on PROD not at all.
 
 **An unknown outcome can't be retried**, one by one or with the others: the row has "Show" (its folder) and no Retry. When the
-connection ends while the last bytes of an upload were out, the app calls that unknown too, since the engine sends no event
-for it any more.
+connection ends, every upload that was under way is unknown until the engine that ends it says what came of it; how much had
+been sent tells nothing (an empty file, a slow answer). The app keeps listening to an engine it gave up, for that and for
+unfinished uploads; what it says changes nothing about the connection that is open. For this the numbers of transfers are
+unique in the process.
 
 **What S3 has not** (`file_login::s3_refuses`) is refused before anything is sent: buttons are off and a key says why.
 
-**"Guarded" or "checked before"** (`Commit::Object`, `ObjectChecked`) is said once, in the connection's line, not per file.
+**"Guarded" or "checked before"** (`Commit::Object`, `ObjectChecked`) is said once, in the connection's line, not per file, and
+the weaker word stays: the proof for one kind of upload is none for another.
 
 **What the engine tells since its review**: the strip shows the region of the open bucket as the server gave it. A rename and what
 unfinished uploads left are rows above the transfers, with "Stop" and "Remove"; the upload's ID is not shown, because
-nobody can do anything with it here. The leftovers are kept per server for the life of the tab, at most 100. The engine's own
-refusal of plain http puts the question again.
+nobody can do anything with it here. The engine's own refusal of plain http puts the question again.
+
+**Leftovers have an owner** until the parts are gone. The engine that made them tries again by itself and when it closes; a new
+connection to the same server adopts them after its first listing; closing the tab or quitting names them and is asked about.
+Quitting waits up to 5 s for the engines. A row says "MyXterm removes them" only while an engine really does. At most 100 rows per
+tab; more are counted. Removing takes two presses, because a file the server is still putting together would never appear.
+
+**A rename is a copy and a delete.** The name field says so with the size. On PROD the first Enter names the server, the folder
+and both names, the second starts it. What went wrong is a row that stays, not a message.
+
+**Who signs in** is the credential's own access key ID, not the session's. It is read before the question that names it, after
+the consent for http, and the editor shows a difference. IDs are shown whole or cut in the middle, eight characters on each side:
+keys of one account often begin alike.
+
+**A connection that ends by itself** (refused key, other certificate) leaves the keyboard where it was, with nothing to press by
+accident. A certificate that changed in mid-session can't be trusted from its card; the next connection asks before anything is
+sent.
 
 **The bucket card takes the secret key too.** Some servers answer "access denied" to a wrong secret. An empty field means the key
-from before; one that is typed replaces it, also a saved one, without being remembered.
+from before. One that is typed takes the place of a typed one, with its "Remember"; in place of a saved one it is not remembered.
 
-**Still to be done in the app**: leftovers across restarts; a rename as an item of the queue.
+**Still to be done in the app**: leftovers across restarts; keys for the queue's "Pause" and "Retry failed".
 
 ## Consequences
 - We own the protocol's edge cases, and new AWS features come only when we write them.

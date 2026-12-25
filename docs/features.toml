@@ -1797,7 +1797,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "both"
 source = "M10 T10.4"
-notes = "2026-12-25 (stage 2b): the app creates, saves and opens S3 sessions in a Commander tab (crates/file-login: one GPUI-free sign-in state for FTP and S3; apps/desktop ftp_*.rs, commander.rs, session_editor.rs), with cards for http, sign-in, certificate and bucket, an unknown outcome without Retry, refused actions disabled with the reason, rows for a rename (Stop) and for unfinished uploads (Remove), and the region the server told; window tests against the mock server, the shared ones run for FTP and S3. Not verified by hand. 2026-12-25 (stage 2a, ADR-0017): crates/s3 is a back end of the file engine, with sign-in (crates/files s3.rs, s3_signin.rs) and a session kind (crates/sessions s3.rs, file version 5). Browse, upload with the condition in the commit (staged, no temporary object), download with If-Match, rename of files, folder copy and move, counted delete, two files at once, unknown outcome as an event of its own. After the review: encryption and other settings go along with a copy or a replacement, proof of enforcement per condition, unanswered uploads are cleared up later or on demand, a rename can be stopped, names the local disk takes for one never replace each other (all back ends), plain http needs a confirmation. Tests: mock server that checks every signature (30 engine and 11 sign-in tests; 19 safety checks of stage 2a and 25 after the review broken once each, all noticed) and four real servers in the lab over plain http (RustFS, SeaweedFS, Versity, Garage; docs/testing/S3_LAB_2026-12-25.md). Stage 1: own SigV4 client on hyper 1 + tlstrust. Not done: unfinished uploads kept across restarts, parallel parts, proxy, profiles/SSO, AWS, MinIO, Ceph, R2, B2, HTTPS to a real server, Windows/Linux (not verified), binary-size delta."
+notes = "2026-12-25 (stage 2b): the app creates, saves and opens S3 sessions in a Commander tab (crates/file-login: one GPUI-free sign-in state for FTP and S3; apps/desktop ftp_*.rs, commander.rs, session_editor.rs), with cards for http, sign-in, certificate and bucket, an unknown outcome without Retry, refused actions disabled with the reason, rows for a rename (Stop, and what came of it) and for unfinished uploads (Remove, taken over by the next connection, named before the tab closes or the app quits), the queue by keyboard, a second Enter for a rename on PROD, the credential's own key ID in every question and in the strip, and the region the server told; window tests against the mock server, the shared ones run for FTP and S3. Not verified by hand. 2026-12-25 (stage 2a, ADR-0017): crates/s3 is a back end of the file engine, with sign-in (crates/files s3.rs, s3_signin.rs) and a session kind (crates/sessions s3.rs, file version 5). Browse, upload with the condition in the commit (staged, no temporary object), download with If-Match, rename of files, folder copy and move, counted delete, two files at once, unknown outcome as an event of its own. After the review: encryption and other settings go along with a copy or a replacement, proof of enforcement per condition, unanswered uploads are cleared up later or on demand, a rename can be stopped, names the local disk takes for one never replace each other (all back ends), plain http needs a confirmation. Tests: mock server that checks every signature (30 engine and 11 sign-in tests; 19 safety checks of stage 2a and 25 after the review broken once each, all noticed) and four real servers in the lab over plain http (RustFS, SeaweedFS, Versity, Garage; docs/testing/S3_LAB_2026-12-25.md). Stage 1: own SigV4 client on hyper 1 + tlstrust. Not done: unfinished uploads kept across restarts, parallel parts, proxy, profiles/SSO, AWS, MinIO, Ceph, R2, B2, HTTPS to a real server, Windows/Linux (not verified), binary-size delta."
 acceptance = '''
 1. The signature matches AWS's published examples; it goes only to the endpoint's host: no redirect is followed, a region hint is checked and used once; secrets are in no log, error or Debug output. [all]
 2. An existing object is never replaced unasked; the result says whether the server enforces that or it was only checked before; a write with a lost answer is reported as unknown, never as failed. [all]
@@ -1853,11 +1853,11 @@ mobaxterm = "both"
 source = "M11 T11.2"
 acceptance = '''
 1. Nothing is sent to a host before Start was pressed for it; a PROD host waits for Start in each tab and after each new connection.
-2. A hidden panel, another tab in front or a closed window asks the host nothing.
-3. Figures are never drawn for another host than the one named in the panel's head.
+2. Another tab in front, a minimized window, or neither the panel nor the figures in the status bar shown: the host is asked nothing.
+3. Figures are never drawn for another host than the one named in the panel's head or beside them in the status bar, and those in the status bar are never older than the last change of tab.
 4. A device that isn't a Linux host is told apart and not asked again by itself.
 '''
-notes = "2026-12-25: crates/monitor (one long-lived read-only shell command that answers questions, parsers for /proc and df) and the Monitor side of the panel under the session tree (apps/desktop/src/monitor.rs, sidebar_monitor.rs): CPU, load, memory, swap, network, uptime, disks, busiest processes of the front SSH tab's Linux host. Built-in engine only; asks only while shown; consent per saved session, per connection for PROD. The command ran against Rocky Linux and Alpine, Debian, fish and tcsh containers; the panel has not been tried by hand on a real host, and Windows and Linux builds are not verified. Disks or processes that can't be read are left out and the rest goes on; tabs on one connection share one monitor. Not done: closing the monitor's channel when the server refuses another one, tests against the SSH test server, a fuzz target. A button in the status bar of SSH tabs opens the panel (sidebar_monitor::tests::the_status_bar_opens_the_monitor_and_asks_nothing); figures in the status bar are not built."
+notes = "2026-12-25: crates/monitor (one long-lived read-only shell command that answers questions, parsers for /proc and df) and the Monitor side of the panel under the session tree (apps/desktop/src/monitor.rs, sidebar_monitor.rs): CPU, load, memory, swap, network, uptime, disks, busiest processes of the front SSH tab's Linux host. Built-in engine only; asks only while shown; consent per saved session, per connection for PROD. The command ran against Rocky Linux and Alpine, Debian, fish and tcsh containers; the panel has not been tried by hand on a real host, and Windows and Linux builds are not verified. Disks or processes that can't be read are left out and the rest goes on; tabs on one connection share one monitor. Not done: closing the monitor's channel when the server refuses another one, tests against the SSH test server, a fuzz target. A button in the status bar of SSH tabs opens the panel (sidebar_monitor::tests::the_status_bar_opens_the_monitor_and_asks_nothing). Figures in the status bar (setting monitor_bar, off by default; crates/monitor/src/brief.rs decides what may be shown, apps/desktop/src/status_monitor.rs draws): CPU, memory, fullest disk, network, for hosts the panel's rules allow; tests in status_monitor_tests.rs, cost in benchmarks/results/2026-12-25-monitor-bar, docs/user/HOST_MONITOR.md. Not in detached windows and not for container tabs. The figures have not been looked at by hand on any system."
 
 [[feature]]
 id = "INC-001"
@@ -2050,11 +2050,18 @@ id = "TERM-101"
 name = "Quake-style drop-down terminal on a global hotkey (optional floating window)"
 area = "terminal"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/download-home-edition.html"
-notes = "MobaXterm popup console Ctrl+Alt+M (10.0, floating mode 25.4). Wayland: needs global-shortcut portal; may be unavailable."
+notes = "2026-12-25: crates/quick-terminal (place.rs and rules.rs: state, geometry, which keys are fit, no UI types; one small module per system: Carbon hot key, RegisterHotKey, XGrabKey), apps/desktop/src/drop_terminal.rs (window, settings row, command), docs/user/DROP_DOWN_TERMINAL.md. Off by default; policy id drop_terminal. macOS and Windows hide the window; on Linux it is closed and its tabs stay without one. Wayland: no portal; the row shows `myxterm --drop-terminal` for the desktop's own shortcut, handed over to the running MyXterm. macOS can't tell that another program shares the key; only an exclusive holder is reported. Not verified: Windows, X11 and Wayland by hand; on macOS the window by hand (full-screen spaces, a second screen, focus going back)."
+acceptance = '''
+1. Off by default; the key is registered only while the setting is on, and released when it is turned off, by a policy, and at quit. [all]
+2. A key that can't be had is reported in the settings row with the reason. [all]
+3. The key shows the window on the screen with the pointer and hides it again; hiding ends no program, and the hidden tabs count as background tabs. [macos, windows, linux-x11]
+4. Quit asks about live sessions in the hidden window; menus and questions open there are dropped when it hides. [all]
+5. Escape goes to the terminal. [all]
+'''
 
 [[feature]]
 id = "TERM-102"
@@ -2528,6 +2535,23 @@ acceptance = '''
 3. The path is typed, quoted, without Enter, only when nothing was typed meanwhile and the pane still has the same session and connection; otherwise it is offered with Copy. [all]
 4. Text wins over a picture on the clipboard, files win over their names. [all]
 5. Telnet, serial, Mosh, Windows hosts, hosts without a file channel and local shells each get a result in words. [all]
+'''
+
+[[feature]]
+id = "XFER-106"
+name = "Folders of many small files as one stream (tar over a command channel), file by file as the fallback"
+area = "files"
+tier = "P1"
+status = "partial"
+test_status = "partial"
+mobaxterm = "none"
+source = "docs/user/FOLDER_TRANSFERS.md"
+notes = "2026-12-25: crates/files/src/batch.rs (batches, checks, commits), tar.rs (the part of the format that is needed: no tar crate is in the lock file, and unpacking by path is exactly what must not happen). Built-in SSH engine only, copies only, files up to 1 MiB whose target needs no question; an upload only into folders this transfer made. Constant scripts, folder and names on stdin, nothing sent before the script answers. Archive names are only looked up among the requested files. Any doubt sends the file the usual way; an unanswered move is reported as unknown, never repeated. Measured with 1 KB files: 19 to 35 times faster to a Linux host, at 50 ms RTT 5 to 15 times on 100 files; against 32 files at once there 6 to 8 times with checksums, about 2 times without; an upload without checksums and without delay is not clearly faster (benchmarks/results/2026-12-25-small-files-tar). Checked on macOS bsdtar and by hand GNU tar 1.35; busybox without -T: uploads only. Not verified: MyXterm on Windows and Linux, other servers, the load many fsync calls put on a busy server."
+acceptance = '''
+1. A copied folder has the same files, bytes, times and permissions with and without the stream; a target that exists or appears is asked about as always. [all]
+2. Nothing in an archive from the server can make a file that wasn't asked for, a link, a device or anything outside the folder; bytes read are bounded by the listing. [all]
+3. Cancel, pause and a broken stream leave no temporary file under a final name, and the files on disk are the files counted. [all]
+4. Without tar, a shell, or a free channel the folder is copied file by file with the same result. [all]
 '''
 
 [[feature]]
@@ -3413,7 +3437,7 @@ tier = "P1"
 status = "planned"
 test_status = "none"
 source = "docs/research/USER_WANTS_2026-11-30.md"
-notes = "User research 2026-11-30: mRemoteNG #420 34/84 comments; Remmina #3457; corporate RDP often requires a gateway"
+notes = "User research 2026-11-30: mRemoteNG #420 34/84 comments; Remmina #3457; corporate RDP often requires a gateway. 2026-12-25: not built. ironrdp-mstsgu 0.1.0, the only version that fits the pinned IronRDP crates, opens its own TLS connection and doesn't check the gateway's certificate the way acceptance 2 needs; the plan is to write the WebSocket transport on MyXterm's own TLS"
 acceptance = '''
 1. Gateway credentials via the auth broker (same-as-RDP option). [all]
 2. Gateway certificate checked like any TLS (changed = hard stop). [all]
@@ -3428,7 +3452,7 @@ tier = "P2"
 status = "partial"
 test_status = "partial"
 source = "docs/research/USER_WANTS_2026-11-30.md"
-notes = "User research 2026-11-30: Moderate counts (mRemoteNG #383 8, Remmina #2049 7, #2086); each redirect widens attack surface. 2026-12-25: sound playback built (docs/user/RDP_SOUND.md): per session, off by default, uncompressed PCM only, played by the RDP helper, Mute on the strip and in the tab menu; tested against a simulated server and simulated devices. One real server tried: Windows 10 1809 from macOS, before the last buffer changes, a test tone checked by the player's log, not by ear. Open: a listening test on each system (sound, delay behind the picture), Windows and Linux as the client (whether the PipeWire and PulseAudio plugins load and connect from the hardened helper is not verified), xrdp and GNOME as the server, and by hand that no redirected drive or printer shows up in the remote desktop. On Linux the system's libasound is loaded at run time, never shipped (ADR-0018, accepted by the owner). Acceptance 3 is not applied to playback: it only brings sound here and sends nothing to the PROD host, so there is nothing to confirm; it stands for drives and the microphone. Clipboard files are PROTO-003. Not built: drive folders, microphone"
+notes = "User research 2026-11-30: Moderate counts (mRemoteNG #383 8, Remmina #2049 7, #2086); each redirect widens attack surface. 2026-12-25: sound playback built (docs/user/RDP_SOUND.md): per session, off by default, uncompressed PCM only, played by the RDP helper, Mute on the strip and in the tab menu; tested against a simulated server and simulated devices. One real server tried: Windows 10 1809 from macOS, before the last buffer changes, a test tone checked by the player's log, not by ear. Open: a listening test on each system (sound, delay behind the picture), Windows and Linux as the client (whether the PipeWire and PulseAudio plugins load and connect from the hardened helper is not verified), xrdp and GNOME as the server, and by hand that no redirected drive or printer shows up in the remote desktop. On Linux the system's libasound is loaded at run time, never shipped (ADR-0018, accepted by the owner). Acceptance 3 is not applied to playback: it only brings sound here and sends nothing to the PROD host, so there is nothing to confirm; it stands for drives and the microphone. Clipboard files are PROTO-003. 2026-12-25: shared folders built (docs/user/RDP_FOLDERS.md): per session, off by default, read-only unless 'Allow changes' is ticked, a question in the tab before the first sharing and in every tab for PROD and wide folders, shown on the strip with Stop; file work in the app (crates/rdp-folders, no-follow access relative to the folder's handle), the helper only translates (engines/rdp-engine/src/folders.rs); tested with a simulated server that sends real MS-RDPEFS messages to real folders on macOS. Not verified: any real server, Windows and Linux as the client (the Windows file code is only compiled), the by-hand list. 2026-12-25, after the code review: agreements shrink with the saved session at once, network paths on Windows are opened only after the answer, short names can't get around the name rules, a failed request can't happen late, files from the cloud count against the free space; `ON_WINDOWS` in crates/rdp-folders switches folder sharing off on Windows. Not built: change notifications, more than 8 folders, microphone, renaming on exFAT under macOS"
 acceptance = '''
 1. Every redirect off by default, per session, shown on the identity strip while active. [all]
 2. Drive redirect limited to the chosen folder, read-only option. [all]
@@ -4033,6 +4057,24 @@ acceptance = '''
 3. A joined pane never receives multi-input until included; a moved-out pane receives nothing. [all]
 4. A tab dragged over a terminal lights up the half of the pane it goes to and joins there when dropped; Esc or a drop elsewhere changes nothing; the zones are there only during a drag. [all]
 5. A tab held over another tab for a moment shows that tab, so the active tab can be dropped on its panes. [all]
+'''
+
+[[feature]]
+id = "TERM-146"
+name = "Long lines without wrapping in a pane, scrolled sideways"
+area = "terminal"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "docs/research/COMPETITORS_FULL_2026-12-25.md, item 6 (Windows Terminal #1860)"
+notes = "2026-12-25: a view over the grid that joins the rows marked as wrapped (crates/terminal/src/long_lines.rs, no UI types); the grid, the parser and the size the program sees are untouched. Not a wider grid than the reported size: cursor moves, erasing and wrapping would then happen at another width than the program counts with. Switch per pane (right-click menu, command box) and Settings > Terminal, off at first; bar at the bottom, Shift+wheel, trackpad, keys (apps/desktop/src/long_lines.rs). Kept over a reconnect and in another window, not saved with the session. A line of more than 256 rows is shown in pieces. Cost: benchmarks/results/2026-12-25-long-lines. Not verified by hand: Windows, Linux, a trackpad, an input method."
+acceptance = '''
+1. Off: a frame and the output path cost what they did (benchmark), and nothing is allocated for it. [all]
+2. On: a wrapped line is one line; no size is sent to the program and the grid keeps its columns and rows. [all]
+3. A full-screen program and one that uses the mouse get the plain grid; the joined view comes back after them. [all]
+4. Selection, copy, find, links, prompt jumps, line times, the pointer and the input method's window name the cell that is shown. [all]
+5. The line being typed keeps the cursor in sight; output, typing past the edge, erasing and a resize never move the lines above it. [all]
 '''
 
 [[feature]]

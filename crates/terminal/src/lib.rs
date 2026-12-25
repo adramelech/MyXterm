@@ -17,6 +17,7 @@ mod feed;
 mod filter;
 pub mod keys;
 pub mod links;
+mod long_lines;
 pub mod marks;
 pub mod mouse;
 mod notice;
@@ -31,6 +32,7 @@ mod times;
 pub use feed::Feeder;
 pub use filter::{OutputFilter, RawWriter};
 pub use links::{LinkAction, LinkTable, Why};
+pub use long_lines::Sideways;
 pub use marks::{ExitStatus, RowMark};
 pub use notice::{ClipboardRequest, MAX_TITLE_CHARS, Notice, NoticeInbox, NoticeSet, Recv};
 pub use osc7::{
@@ -54,7 +56,7 @@ use alacritty_terminal::grid::{Dimensions, Scroll};
 use alacritty_terminal::index::{Column, Line, Point, Side};
 use alacritty_terminal::selection::{Selection, SelectionType};
 use alacritty_terminal::sync::FairMutex;
-use alacritty_terminal::term::cell::{Flags, Hyperlink};
+use alacritty_terminal::term::cell::{Cell, Flags, Hyperlink};
 use alacritty_terminal::term::{Config, Term, TermMode};
 use alacritty_terminal::tty;
 pub use myxterm_elevation::Token;
@@ -301,16 +303,23 @@ pub struct Snapshot {
     pub app_cursor: bool,
     pub bracketed_paste: bool,
     pub alt_screen: bool,
+    /// Set while long lines are shown without wrapping (TERM-146).
+    pub sideways: Option<Sideways>,
 }
 
 /// See [`Session::capture_source`].
 #[derive(Clone)]
-pub struct CaptureSource(Arc<FairMutex<Term<Listener>>>);
+pub struct CaptureSource(Arc<FairMutex<Term<Listener>>>, Arc<long_lines::LongLines>);
 
 impl CaptureSource {
     /// Copies the scrollback or the visible screen (see [`export::capture`]).
     pub fn capture(&self, scope: export::Scope, palette: &Palette) -> export::Capture {
-        export::capture(&self.0, scope, palette)
+        export::capture_view(&self.0, scope, palette, |t| {
+            // The lines on the screen, each as a whole (TERM-146).
+            let view =
+                (self.1.active(t.mode())).then(|| long_lines::view(t, &mut self.1.state()))?;
+            Some((view.lines.first()?.first, view.lines.last()?.last))
+        })
     }
 }
 
@@ -477,6 +486,8 @@ pub struct Session {
     alerts: Arc<alerts::AlertSlot>,
     /// The link under the pointer / keyboard focus, drawn underlined.
     hover: Mutex<Option<LinkKey>>,
+    /// Long lines without wrapping (TERM-146).
+    long: Arc<long_lines::LongLines>,
 }
 
 fn alert_slot(notify: &Notify) -> Arc<alerts::AlertSlot> {
@@ -648,6 +659,7 @@ impl Session {
             times,
             alerts,
             hover: Mutex::new(None),
+            long: Default::default(),
         })
     }
 
@@ -744,6 +756,7 @@ impl Session {
             times: Some(times),
             alerts,
             hover: Mutex::new(None),
+            long: Default::default(),
         })
     }
 
@@ -755,6 +768,9 @@ impl Session {
         let bytes = bytes.into();
         if self.gate.blocks(bytes.len()) {
             return;
+        }
+        if self.long.on() && bytes.contains(&b'\r') {
+            self.long.state().sent();
         }
         match &self.io {
             Io::Pty { sender, .. } => {
@@ -902,7 +918,7 @@ impl Session {
     /// A handle that copies this terminal's rows from any thread ("Save output to file…"); it keeps the terminal
     /// state alive, not the session.
     pub fn capture_source(&self) -> CaptureSource {
-        CaptureSource(self.term.clone())
+        CaptureSource(self.term.clone(), self.long.clone())
     }
 
     /// Bytes of input dropped because a stalled stream let the input queue fill (always 0 for PTY sessions).
@@ -938,8 +954,13 @@ impl Session {
         self.size = size;
         {
             let mut t = self.term.lock();
+            let kept = (self.long.active(t.mode()))
+                .then(|| long_lines::before_resize(&mut t, &mut self.long.state()));
             t.resize(size);
             feed::drop_blank_history(&mut t);
+            if let Some(kept) = kept {
+                long_lines::after_resize(&mut t, &mut self.long.state(), &kept);
+            }
         }
         // Reflow moves every cell: an active find recounts on its next step.
         self.output_since_find.store(true, Ordering::Relaxed);
@@ -988,11 +1009,20 @@ impl Session {
 
     /// Scrolls the viewport; positive = up into history.
     pub fn scroll(&self, lines: i32) {
-        self.term.lock().scroll_display(Scroll::Delta(lines));
+        let mut t = self.term.lock();
+        if self.long.active(t.mode()) {
+            return long_lines::scroll(&mut t, &mut self.long.state(), lines);
+        }
+        t.scroll_display(Scroll::Delta(lines));
     }
 
+    /// To the live end, where the user types (the cursor's line stays in sight there, see [`Session::follow_cursor`]).
     pub fn scroll_to_bottom(&self) {
-        self.term.lock().scroll_display(Scroll::Bottom);
+        let mut t = self.term.lock();
+        t.scroll_display(Scroll::Bottom);
+        if self.long.on() {
+            long_lines::follow(&t, &mut self.long.state());
+        }
     }
 
     /// The view's place in the scrollback: (lines scrolled back from the live bottom, lines of history). Cheaper
@@ -1000,6 +1030,9 @@ impl Session {
     pub fn scroll_position(&self) -> (usize, usize) {
         let mut t = self.term.lock();
         feed::drop_blank_history(&mut t);
+        if self.long.active(t.mode()) {
+            return long_lines::view(&mut t, &mut self.long.state()).position(&t);
+        }
         let history = t.grid().history_size();
         (t.grid().display_offset().min(history), history)
     }
@@ -1008,6 +1041,9 @@ impl Session {
     pub fn scroll_to_offset(&self, offset: usize) {
         let mut t = self.term.lock();
         feed::clamp_display_offset(&mut t);
+        if self.long.active(t.mode()) {
+            return long_lines::scroll_to_offset(&mut t, &mut self.long.state(), offset);
+        }
         let history = t.grid().history_size();
         let now = t.grid().display_offset();
         let to = offset.min(history);
@@ -1033,13 +1069,18 @@ impl Session {
     /// half when the other end is to its left (issue #365: dragging upward kept the first character out).
     pub fn selection_start(&self, col: u16, row: u16, side: CellSide, kind: SelectKind) {
         let mut t = self.term.lock();
-        let p = viewport_point(&t, col, row);
         let ty = match kind {
             SelectKind::Simple => SelectionType::Simple,
             SelectKind::Word => SelectionType::Semantic,
             SelectKind::Line => SelectionType::Lines,
             SelectKind::Block => SelectionType::Block,
         };
+        if self.long.active(t.mode()) {
+            let mut s = self.long.state();
+            let p = long_lines::view(&mut t, &mut s).point(&t, col.into(), row.into(), side.into());
+            return long_lines::select(&mut t, &mut s, ty, p);
+        }
+        let p = viewport_point(&t, col, row);
         t.selection = Some(Selection::new(ty, p, side.into()));
     }
 
@@ -1047,6 +1088,11 @@ impl Session {
     /// [`Session::selection_start`]).
     pub fn selection_update(&self, col: u16, row: u16, side: CellSide) {
         let mut t = self.term.lock();
+        if self.long.active(t.mode()) {
+            let mut s = self.long.state();
+            let p = long_lines::view(&mut t, &mut s).point(&t, col.into(), row.into(), side.into());
+            return long_lines::extend(&mut t, &mut s, p);
+        }
         let p = viewport_point(&t, col, row);
         if let Some(sel) = t.selection.as_mut() {
             sel.update(p, side.into());
@@ -1063,9 +1109,12 @@ impl Session {
     }
 
     pub fn selection_text(&self) -> Option<String> {
-        self.term
-            .lock()
-            .selection_to_string()
+        let t = self.term.lock();
+        if let Some(block) = self.long_block(&t) {
+            let text = long_lines::block_text(&t, block?, |_| String::new());
+            return Some(text).filter(|s| !s.is_empty());
+        }
+        t.selection_to_string()
             .map(marks::strip)
             .filter(|s| !s.is_empty())
     }
@@ -1076,7 +1125,22 @@ impl Session {
         format: &dyn Fn(u64) -> String,
         unknown: &str,
     ) -> Option<String> {
-        times::selection(&self.term.lock(), format, unknown).filter(|s| !s.is_empty())
+        let t = self.term.lock();
+        if let Some(block) = self.long_block(&t) {
+            let time = |row| match times::rows(&t, row, row).first().and_then(|r| r.ms) {
+                Some(ms) => format(ms),
+                None => unknown.to_string(),
+            };
+            return Some(long_lines::block_text(&t, block?, time));
+        }
+        times::selection(&t, format, unknown).filter(|s| !s.is_empty())
+    }
+
+    /// A block selection of long lines, as it is shown; the inner `None` while it is empty.
+    fn long_block(&self, t: &Term<Listener>) -> Option<Option<long_lines::Rect>> {
+        (self.long.active(t.mode()))
+            .then(|| long_lines::block(t, &self.long.state()))
+            .flatten()
     }
 
     /// Whether this session can know when its lines came (not for local shells on Windows, see `myxterm-pty-tap`).
@@ -1135,6 +1199,9 @@ impl Session {
         let mut t = self.term.lock();
         feed::clamp_display_offset(&mut t);
         feed::drop_blank_history(&mut t);
+        if self.long.active(t.mode()) {
+            return self.snapshot_long(&mut t, palette);
+        }
         let mut find_slot = self.find.lock().unwrap_or_else(|e| e.into_inner());
         let find = find_slot.as_mut().map(|f| {
             f.refresh_visible(&t);
@@ -1147,6 +1214,11 @@ impl Session {
         let mut match_idx = 0usize;
         let hover = self.hover.lock().unwrap_or_else(|e| e.into_inner()).clone();
         let content = t.renderable_content();
+        let look = Look {
+            palette,
+            colors: content.colors,
+            hover,
+        };
         let cols = t.columns();
         let rows = t.screen_lines();
         let display_offset = content.display_offset;
@@ -1168,79 +1240,13 @@ impl Session {
                 continue;
             };
             let selected = selection.is_some_and(|s| s.contains(indexed.point));
-            let inverse = cell.flags.contains(Flags::INVERSE);
-            let mut fg = palette.resolve(
-                cell.fg,
-                content.colors,
-                true,
-                cell.flags.contains(Flags::BOLD),
-            );
-            let mut bg = palette.resolve_bg(cell.bg, content.colors);
-            if inverse {
-                let b = bg.unwrap_or(palette.background);
-                bg = Some(fg);
-                fg = b;
-            }
-            if cell.flags.contains(Flags::DIM) {
-                fg = palette::dim(fg);
-            }
-            if cell.flags.contains(Flags::HIDDEN) {
-                fg = bg.unwrap_or(palette.background);
-            }
-            if !selected {
-                match search_highlight(visible, current, indexed.point, &mut match_idx) {
-                    Highlight::None => {}
-                    Highlight::Match => bg = Some(palette.search_match),
-                    Highlight::Current => {
-                        bg = Some(palette.search_current);
-                        fg = palette.search_current_text;
-                    }
-                }
-            }
-            let ch = if cell.c == '\0' { ' ' } else { cell.c };
-            let start = line.text.len();
-            line.text.push(ch);
-            if let Some(extra) = cell.zerowidth() {
-                if indexed.point.column.0 == 0 {
-                    line.mark = marks::cell_mark(cell);
-                }
-                // Mark sentinels are never drawn (TERM-010).
-                for z in extra.iter().filter(|z| !marks::is_sentinel(**z)) {
-                    line.text.push(*z);
-                }
-            }
-            let link = cell.hyperlink();
-            let link_hover = match (&link, &hover) {
-                (Some(l), Some(h)) => *l == h.0,
-                _ => false,
+            let highlight = if selected {
+                Highlight::None
+            } else {
+                search_highlight(visible, current, indexed.point, &mut match_idx)
             };
-            let len = line.text.len() - start;
-            let run = Run {
-                len,
-                fg,
-                bg,
-                bold: cell.flags.contains(Flags::BOLD),
-                italic: cell.flags.contains(Flags::ITALIC),
-                underline: cell.flags.intersects(Flags::ALL_UNDERLINES),
-                selected,
-                link: link.is_some(),
-                link_hover,
-            };
-            match line.runs.last_mut() {
-                Some(last)
-                    if last.fg == run.fg
-                        && last.bg == run.bg
-                        && last.bold == run.bold
-                        && last.italic == run.italic
-                        && last.underline == run.underline
-                        && last.selected == run.selected
-                        && last.link == run.link
-                        && last.link_hover == run.link_hover =>
-                {
-                    last.len += run.len
-                }
-                _ => line.runs.push(run),
-            }
+            let first = indexed.point.column.0 == 0;
+            look.cell(line, cell, first, selected, highlight);
         }
         let mode = content.mode;
         if self.line_times() {
@@ -1269,13 +1275,18 @@ impl Session {
             app_cursor: mode.contains(TermMode::APP_CURSOR),
             bracketed_paste: mode.contains(TermMode::BRACKETED_PASTE),
             alt_screen: mode.contains(TermMode::ALT_SCREEN),
+            sideways: None,
         }
     }
 
     /// Scrolls the view so the previous (`older`) or next OSC 133 prompt row is at the top (TERM-010). Returns
     /// whether the view moved.
     pub fn jump_prompt(&self, older: bool) -> bool {
-        marks::jump(&mut *self.term.lock(), older)
+        let mut t = self.term.lock();
+        if self.long.active(t.mode()) {
+            return long_lines::jump_prompt(&mut t, &mut self.long.state(), older);
+        }
+        marks::jump(&mut *t, older)
     }
 
     /// The output of the last command with OSC 133 marks, as plain text (TERM-010).
@@ -1376,7 +1387,21 @@ impl Session {
     /// The OSC 8 link at a viewport cell, its target resolved and validated again (TERM-008). `None` for no link,
     /// an evicted target, or one that fails validation.
     pub fn link_at(&self, col: u16, row: u16) -> Option<LinkHit> {
-        let t = self.term.lock();
+        let mut t = self.term.lock();
+        if self.long.active(t.mode()) {
+            let view = long_lines::view(&mut t, &mut self.long.state());
+            let (p, _) = view.point(&t, col.into(), row.into(), Side::Left);
+            let (link, text, start_col, end_col) = Self::long_link(&t, &view, row.into(), p)?;
+            drop(t);
+            return Some(LinkHit {
+                uri: links::resolve(link.uri(), self.links.as_deref())?,
+                key: LinkKey(link),
+                text,
+                row,
+                start_col,
+                end_col,
+            });
+        }
         let p = viewport_point(&t, col, row);
         let link = t.grid()[p.line][p.column].hyperlink()?;
         let line = &t.grid()[p.line];
@@ -1407,8 +1432,28 @@ impl Session {
     /// access to links, TERM-008 acceptance 1). One pass under one lock; bounded by the screen size.
     pub fn visible_links(&self) -> Vec<LinkHit> {
         let mut runs = Vec::new();
-        {
-            let t = self.term.lock();
+        let mut t = self.term.lock();
+        if self.long.active(t.mode()) {
+            let view = long_lines::view(&mut t, &mut self.long.state());
+            for (i, line) in view.lines.iter().enumerate() {
+                let mut last = None;
+                for (row, from) in view.rows(&t, *line) {
+                    for col in view.visible(&t, row, from) {
+                        let p = Point::new(Line(row), Column(col));
+                        let link = t.grid()[p].hyperlink();
+                        if link.is_some()
+                            && link != last
+                            && let Some((link, text, a, b)) = Self::long_link(&t, &view, i, p)
+                        {
+                            runs.push((i, a.into(), b.into(), link, text));
+                        }
+                        last = link;
+                    }
+                }
+            }
+            drop(t);
+        } else {
+            let t = t;
             let (rows, cols) = (t.screen_lines(), t.columns());
             for row in 0..rows {
                 let p = viewport_point(&t, 0, u16::try_from(row).unwrap_or(u16::MAX));
@@ -1488,6 +1533,95 @@ impl Session {
     pub fn mouse_mode(&self) -> mouse::MouseMode {
         let t = self.term.lock();
         mouse::MouseMode::from_term(*t.mode(), t.grid().display_offset())
+    }
+}
+
+/// What the cells of one frame are drawn with.
+struct Look<'a> {
+    palette: &'a Palette,
+    colors: &'a alacritty_terminal::term::color::Colors,
+    hover: Option<LinkKey>,
+}
+
+impl Look<'_> {
+    /// Adds a cell to the end of `line`; `first`: it is the first of its row, where the marks are.
+    #[inline(always)]
+    fn cell(
+        &self,
+        line: &mut SnapshotLine,
+        cell: &Cell,
+        first: bool,
+        selected: bool,
+        highlight: Highlight,
+    ) {
+        let inverse = cell.flags.contains(Flags::INVERSE);
+        let mut fg =
+            self.palette
+                .resolve(cell.fg, self.colors, true, cell.flags.contains(Flags::BOLD));
+        let mut bg = self.palette.resolve_bg(cell.bg, self.colors);
+        if inverse {
+            let b = bg.unwrap_or(self.palette.background);
+            bg = Some(fg);
+            fg = b;
+        }
+        if cell.flags.contains(Flags::DIM) {
+            fg = palette::dim(fg);
+        }
+        if cell.flags.contains(Flags::HIDDEN) {
+            fg = bg.unwrap_or(self.palette.background);
+        }
+        match highlight {
+            Highlight::None => {}
+            Highlight::Match => bg = Some(self.palette.search_match),
+            Highlight::Current => {
+                bg = Some(self.palette.search_current);
+                fg = self.palette.search_current_text;
+            }
+        }
+        let ch = if cell.c == '\0' { ' ' } else { cell.c };
+        let start = line.text.len();
+        line.text.push(ch);
+        if let Some(extra) = cell.zerowidth() {
+            if first {
+                line.mark = marks::cell_mark(cell);
+            }
+            // Mark sentinels are never drawn (TERM-010).
+            for z in extra.iter().filter(|z| !marks::is_sentinel(**z)) {
+                line.text.push(*z);
+            }
+        }
+        let link = cell.hyperlink();
+        let link_hover = match (&link, &self.hover) {
+            (Some(l), Some(h)) => *l == h.0,
+            _ => false,
+        };
+        let len = line.text.len() - start;
+        let run = Run {
+            len,
+            fg,
+            bg,
+            bold: cell.flags.contains(Flags::BOLD),
+            italic: cell.flags.contains(Flags::ITALIC),
+            underline: cell.flags.intersects(Flags::ALL_UNDERLINES),
+            selected,
+            link: link.is_some(),
+            link_hover,
+        };
+        match line.runs.last_mut() {
+            Some(last)
+                if last.fg == run.fg
+                    && last.bg == run.bg
+                    && last.bold == run.bold
+                    && last.italic == run.italic
+                    && last.underline == run.underline
+                    && last.selected == run.selected
+                    && last.link == run.link
+                    && last.link_hover == run.link_hover =>
+            {
+                last.len += run.len
+            }
+            _ => line.runs.push(run),
+        }
     }
 }
 

@@ -22,6 +22,7 @@
 use crate::framebuffer::{Framebuffer, Rect};
 use crate::pipe::{self, DecodeError};
 use crate::relay::{Relay, Wire, WireSpec};
+use crate::side::Side;
 use std::collections::VecDeque;
 use std::io::{BufReader, Read, Write};
 use std::path::{Path, PathBuf};
@@ -69,6 +70,13 @@ pub trait Protocol: 'static {
     const RECT_TAG: u8;
     /// The wire messages of a relayed session ([`crate::relay`]); `None`: the protocol has none.
     const WIRE: Option<WireSpec> = None;
+    /// Whether a message goes to the session's side service ([`crate::side`]) instead of the UI. One that arrives in a
+    /// session without such a service ends the session.
+    fn side(tag: u8) -> bool {
+        Self::WIRE.is_some_and(|w| w.is_event(tag))
+    }
+    /// Side messages are refused before the first desktop.
+    const SIDE_NEEDS_DESKTOP: bool = false;
 
     fn hello() -> Frame;
     fn connect(request: Self::Request) -> Frame;
@@ -297,11 +305,21 @@ impl<P: Protocol> Client<P> {
         Ok((client, relay))
     }
 
+    /// As [`Client::spawn`] with a side service (shared folders): it gets the messages [`Protocol::side`] names.
+    pub fn spawn_beside(
+        engine: &Path,
+        request: P::Request,
+        notify: Box<dyn Fn() + Send + Sync>,
+        side: Arc<dyn Side>,
+    ) -> std::io::Result<Client<P>> {
+        Self::start(engine, request, notify, Some(side))
+    }
+
     fn start(
         engine: &Path,
         request: P::Request,
         notify: Box<dyn Fn() + Send + Sync>,
-        wire: Option<Arc<Wire>>,
+        side: Option<Arc<dyn Side>>,
     ) -> std::io::Result<Client<P>> {
         let mut child = engine_command(engine, P::extra_env(&request)).spawn()?;
         // Windows: the helper dies with the job when the app's handle closes, also if the app is killed.
@@ -340,15 +358,15 @@ impl<P: Protocol> Client<P> {
         tx.send(P::connect(request))
             .map_err(|_| std::io::Error::other("input queue closed"))?;
         let hangup = Arc::new(Hangup::default());
-        if let Some(w) = &wire {
-            w.set_nudge(Some(tx.clone()));
+        if let Some(s) = &side {
+            s.nudge().set(Some(tx.clone()));
         }
         {
             let hangup = hangup.clone();
-            let wire = wire.clone();
+            let side = side.clone();
             std::thread::Builder::new()
                 .name(format!("{}-input", P::PREFIX))
-                .spawn(move || writer_wired(stdin, rx, &hangup, P::disconnect, wire.as_deref()))?;
+                .spawn(move || writer_beside(stdin, rx, &hangup, P::disconnect, side.as_deref()))?;
         }
 
         let shared = Arc::new(Mutex::new(Shared::default()));
@@ -367,14 +385,14 @@ impl<P: Protocol> Client<P> {
                             notify();
                         }
                     };
-                    let result = reader_wired::<P>(
+                    let result = reader_beside::<P>(
                         BufReader::with_capacity(256 << 10, stdout),
                         &shared,
                         &wake,
-                        wire.as_deref(),
+                        side.as_deref(),
                     );
-                    if let Some(w) = &wire {
-                        w.helper_gone();
+                    if let Some(s) = &side {
+                        s.helper_gone();
                     }
                     // Reap the process so it is not left a zombie; report how it ended. A helper that closed its
                     // output but keeps running is killed after the grace period; one that broke the protocol is
@@ -597,25 +615,25 @@ pub fn writer(
     hangup: &Hangup,
     disconnect: fn() -> Frame,
 ) {
-    writer_wired(pipe, rx, hangup, disconnect, None)
+    writer_beside(pipe, rx, hangup, disconnect, None)
 }
 
-/// [`writer`] with a relay's wire frames: control frames always go first; a wire frame is written only when no
+/// [`writer`] with a side service's frames: control frames always go first; a side frame is written only when no
 /// control frame is waiting, one at a time; after a disconnect none is written (review VNC-TUNNEL-R1 M1).
 #[doc(hidden)]
-pub fn writer_wired(
+pub fn writer_beside(
     mut pipe: impl Write,
     rx: Receiver<Zeroizing<Vec<u8>>>,
     hangup: &Hangup,
     disconnect: fn() -> Frame,
-    wire: Option<&Wire>,
+    side: Option<&dyn Side>,
 ) {
     loop {
         let frame = match rx.try_recv() {
             Ok(f) => f,
             Err(TryRecvError::Disconnected) => break,
             Err(TryRecvError::Empty) => {
-                if let Some(f) = wire.and_then(Wire::take) {
+                if let Some(f) = side.and_then(Side::take) {
                     if hangup.closing.load(Ordering::Acquire) {
                         drop(f);
                         while rx.try_recv().is_ok() {}
@@ -639,10 +657,10 @@ pub fn writer_wired(
             let _ = pipe.write_all(&disconnect());
             break;
         }
-        // An empty frame only wakes the writer for a wire frame.
+        // An empty frame only wakes the writer for a side frame.
         if frame.is_empty() {
-            if let Some(w) = wire {
-                w.nudge_taken();
+            if let Some(s) = side {
+                s.nudge().taken();
             }
             continue;
         }
@@ -652,8 +670,9 @@ pub fn writer_wired(
     }
     // Queue closed (client dropped), disconnect, or a broken pipe: stdin closes here and the helper exits.
     drop(pipe);
-    if let Some(w) = wire {
-        w.writer_gone();
+    if let Some(s) = side {
+        s.nudge().set(None);
+        s.writer_gone();
     }
     hangup.said.store(true, Ordering::Release);
 }
@@ -665,20 +684,21 @@ pub fn reader<P: Protocol>(
     shared: &Mutex<Shared<P::Event>>,
     wake: &dyn Fn(),
 ) -> std::io::Result<()> {
-    reader_wired::<P>(r, shared, wake, None)
+    reader_beside::<P>(r, shared, wake, None)
 }
 
-/// [`reader`] for a relayed session: the helper's wire frames go to `wire`, never to the UI. Without `wire` (a
-/// direct session) a wire frame ends the session, as does one that breaks the credit or size rules.
+/// [`reader`] with a side service: its messages go to `side`, never to the UI. Without `side` such a message ends the
+/// session, as does one that breaks the service's rules.
 #[doc(hidden)]
-pub fn reader_wired<P: Protocol>(
+pub fn reader_beside<P: Protocol>(
     mut r: impl Read,
     shared: &Mutex<Shared<P::Event>>,
     wake: &dyn Fn(),
-    wire: Option<&Wire>,
+    side: Option<&dyn Side>,
 ) -> std::io::Result<()> {
     let mut scratch: Vec<u8> = Vec::new();
     let mut hello = false;
+    let mut desktop = false;
     while let Some((tag, len)) = pipe::read_header(&mut r)? {
         if tag == P::RECT_TAG {
             if len < 8 {
@@ -710,17 +730,18 @@ pub fn reader_wired<P: Protocol>(
             scratch.resize(len, 0);
         }
         r.read_exact(&mut scratch[..len])?;
-        if let Some(spec) = P::WIRE
-            && spec.is_event(tag)
-        {
-            let Some(w) = wire else {
-                return Err(DecodeError("a wire message without a tunnel").into());
+        if P::side(tag) {
+            let Some(s) = side else {
+                return Err(DecodeError("a message nothing here asked for").into());
             };
             if !hello {
                 return Err(DecodeError("no hello").into());
             }
-            w.event(tag, &scratch[..len])
-                .map_err(|v| std::io::Error::other(v.0))?;
+            if P::SIDE_NEEDS_DESKTOP && !desktop {
+                return Err(DecodeError("a side message before the desktop").into());
+            }
+            s.event(tag, &scratch[..len])
+                .map_err(std::io::Error::other)?;
             continue;
         }
         let ev = P::sanitize(P::decode(tag, &scratch[..len])?);
@@ -739,6 +760,7 @@ pub fn reader_wired<P: Protocol>(
             _ if !hello => return Err(DecodeError("no hello").into()),
             // A new desktop starts black: nothing of another session's picture is ever shown under it.
             Control::NewDesktop { width, height } => {
+                desktop = true;
                 let mut s = shared.lock().unwrap_or_else(|p| p.into_inner());
                 if let Err(e) = s.fb.resize(width, height) {
                     return Err(std::io::Error::other(e.to_string()));

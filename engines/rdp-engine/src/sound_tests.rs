@@ -498,14 +498,17 @@ fn connector(sound: Option<&Sound>) -> ironrdp_connector::ClientConnector {
     assert!(!config.enable_audio_capture, "never the microphone");
     let clip = Default::default();
     let addr = std::net::SocketAddr::from(([127, 0, 0, 1], 1));
-    super::with_sound(
+    super::with_devices(
         super::with_clipboard(
             ironrdp_connector::ClientConnector::new(config, addr)
                 .with_static_channel(super::dynamic_channels(false, sound).0),
             myxterm_rdp::proto::ClipboardMode::Text,
             &clip,
         ),
-        sound,
+        &super::Devices {
+            sound: sound.cloned(),
+            folders: None,
+        },
     )
 }
 
@@ -523,6 +526,7 @@ fn request(sound: SoundMode) -> myxterm_rdp::proto::ConnectRequest {
         domain: String::new(),
         legacy_graphics: false,
         clipboard: myxterm_rdp::proto::ClipboardMode::Text,
+        folders: Vec::new(),
         sound,
     }
 }

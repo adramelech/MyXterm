@@ -4180,7 +4180,9 @@ dependencies = [
  "myxterm-paste-upload",
  "myxterm-paths",
  "myxterm-preview",
+ "myxterm-quick-terminal",
  "myxterm-rdp",
+ "myxterm-rdp-folders",
  "myxterm-remote-display",
  "myxterm-runon",
  "myxterm-s3",
@@ -4220,6 +4222,14 @@ dependencies = [
  "unicode-segmentation",
  "unicode-width",
  "zeroize",
+]
+
+[[package]]
+name = "myxterm-dir-handle"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -4270,6 +4280,7 @@ dependencies = [
  "myxterm-vault",
  "rcgen",
  "russh-sftp",
+ "rustix",
  "rustls",
  "sha2 0.11.2",
  "tokio",
@@ -4439,12 +4450,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-quick-terminal"
+version = "0.1.0"
+dependencies = [
+ "myxterm-keymap",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "raw-window-handle",
+ "x11rb",
+]
+
+[[package]]
 name = "myxterm-rdp"
 version = "0.1.0"
 dependencies = [
  "myxterm-remote-display",
  "myxterm-tlstrust",
  "zeroize",
+]
+
+[[package]]
+name = "myxterm-rdp-folders"
+version = "0.1.0"
+dependencies = [
+ "myxterm-dir-handle",
+ "myxterm-paths",
+ "myxterm-rdp",
+ "myxterm-remote-display",
+ "rustix",
+ "tempfile",
 ]
 
 [[package]]
@@ -4527,6 +4562,10 @@ dependencies = [
  "tokio-rustls",
  "zeroize",
 ]
+
+[[package]]
+name = "myxterm-send-room"
+version = "0.1.0"
 
 [[package]]
 name = "myxterm-serial"

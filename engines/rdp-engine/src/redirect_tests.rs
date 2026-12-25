@@ -131,7 +131,7 @@ fn leg(port: u16) -> Leg {
         handovers: 0,
         clipboard: myxterm_rdp::proto::ClipboardMode::Text,
         clip: Default::default(),
-        sound: None,
+        devices: Default::default(),
     }
 }
 
@@ -149,6 +149,7 @@ fn config() -> ironrdp_connector::Config {
         domain: String::new(),
         legacy_graphics: false,
         clipboard: myxterm_rdp::proto::ClipboardMode::Text,
+        folders: Vec::new(),
         sound: myxterm_rdp::proto::SoundMode::Off,
     })
     .unwrap()

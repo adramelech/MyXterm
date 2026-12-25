@@ -98,11 +98,44 @@ pub fn list_capped(path: &Path, cap: usize) -> Result<LocalListing, LocalError> 
     }
     sort_entries(&mut entries);
     Ok(LocalListing {
-        path: canon,
+        path: plain_dir(canon),
         entries,
         truncated,
         unnamed,
     })
+}
+
+/// The folder as people write it: on Windows `canonicalize` answers `\\?\C:\Users`, which nobody typed and which no
+/// other program shows (BUG-242).
+fn plain_dir(canon: PathBuf) -> PathBuf {
+    if !cfg!(windows) {
+        return canon;
+    }
+    match canon.to_str().and_then(without_verbatim) {
+        Some(p) => PathBuf::from(p),
+        None => canon,
+    }
+}
+
+/// `\\?\C:\a` as `C:\a` and `\\?\UNC\server\share` as `\\server\share`. `None` where the short form would mean something
+/// else: Windows drops a dot or a space at the end of a name and takes `con` or `nul.txt` for devices.
+pub fn without_verbatim(path: &str) -> Option<String> {
+    let rest = path.strip_prefix(r"\\?\")?;
+    let (head, tail) = match rest.strip_prefix(r"UNC\") {
+        Some(share) => (r"\\", share),
+        None if rest.as_bytes().get(1..3) == Some(br":\") => ("", rest),
+        None => return None,
+    };
+    let device = |name: &str| {
+        let stem = name.split('.').next().unwrap_or(name).trim_end();
+        let up = stem.to_ascii_uppercase();
+        ["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"].contains(&up.as_str())
+            || (up.starts_with("COM") || up.starts_with("LPT")) && up.chars().count() == 4
+    };
+    let fine = tail
+        .split('\\')
+        .all(|n| !n.ends_with(['.', ' ']) && !n.contains('/') && !device(n));
+    fine.then(|| format!("{head}{tail}"))
 }
 
 fn mtime_secs(m: &std::fs::Metadata) -> Option<u32> {
@@ -481,5 +514,27 @@ mod tests {
             Ok(()) => panic!("an invalid name must never reach the trash program"),
         }
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_windows_folder_is_shown_as_people_write_it() {
+        let plain = |p| without_verbatim(p);
+        assert_eq!(plain(r"\\?\C:\").as_deref(), Some(r"C:\"));
+        assert_eq!(plain(r"\\?\C:\Users\Ülo").as_deref(), Some(r"C:\Users\Ülo"));
+        assert_eq!(
+            plain(r"\\?\UNC\nas\share\a").as_deref(),
+            Some(r"\\nas\share\a")
+        );
+        // The short form would be another folder, or none.
+        for p in [
+            r"C:\Users",
+            r"\\?\C:\a.\b",
+            r"\\?\C:\a \b",
+            r"\\?\C:\NUL",
+            r"\\?\C:\com1.txt\x",
+            r"\\?\Volume{0}\a",
+        ] {
+            assert_eq!(plain(p), None, "{p}");
+        }
     }
 }

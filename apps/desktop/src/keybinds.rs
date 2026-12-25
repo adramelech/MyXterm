@@ -127,6 +127,11 @@ fn table(mac: bool) -> Vec<Def> {
         def!("copy-last-output", "a-copy-output", [], [], CopyLastOutput),
         def!("line-times", "a-line-times", [], [], ToggleLineTimes),
         def!("copy-with-line-times", "a-copy-times", [], [], CopyWithTimes),
+        // Only while the pane doesn't wrap long lines (TERM-146): otherwise the chords go to the program as before. Off
+        // macOS no arrows: Ctrl+Shift+←/→ select words in shells.
+        def!("long-lines", "a-long-lines", [], [], ToggleLongLines),
+        def!("scroll-left", "a-scroll-left", ["cmd-alt-left"], ["ctrl-shift-home"], ScrollLeft, TERMINAL, Guard::Defaults("Terminal && long_lines")), // l10n: not-ui key context
+        def!("scroll-right", "a-scroll-right", ["cmd-alt-right"], ["ctrl-shift-end"], ScrollRight, TERMINAL, Guard::Defaults("Terminal && long_lines")), // l10n: not-ui key context
         def!("tell-when-quiet", "a-quiet", [], [], ToggleQuietWatch),
         def!("links-on-screen", "a-links", [], [], FocusLinks),
         def!("clear-scrollback", "a-clear", ["cmd-shift-k"], ["ctrl-alt-k"], ClearScrollback),
@@ -177,6 +182,7 @@ fn table(mac: bool) -> Vec<Def> {
         // free Ctrl+Shift letter there).
         def!("tab-to-new-window", "a-tab-new-window", ["cmd-alt-n"], [], MoveTabToNewWindow),
         def!("tab-to-main-window", "a-tab-main-window", [], [], MoveTabToMainWindow),
+        def!("drop-terminal", "a-drop-terminal", [], [], ToggleDropTerminal),
         def!("change-split-layout", "a-layout", [], [], CycleLayout),
         def!("equal-pane-sizes", "a-size-eq", [], [], EqualPaneSizes),
         // Keyboard resize of splits (APP_REVIEW_R1 #4): ⌃⌘ arrows move the focused pane's divider 5 %. Windows and Linux

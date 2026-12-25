@@ -155,7 +155,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 72] = [
+pub(crate) const SETTINGS: [SettingDef; 75] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -234,6 +234,22 @@ pub(crate) const SETTINGS: [SettingDef; 72] = [
         help: Msg(|| tr!("The system font of this computer.").into()),
         synonyms: Syns(|| tr!(ctx = "setting search words", "font, typeface, text")),
         needs: Needs::Restart,
+    },
+    // MON-001: off, so that a host is asked only while the Monitor panel is open, unless somebody wants more.
+    SettingDef {
+        id: status_monitor::SETTING,
+        section: "Appearance", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Host load in the status bar").into()),
+        help: Msg(|| {
+            tr!("CPU, memory, fullest disk and network of the host whose SSH tab is in front. Only for hosts you pressed Start for in the Monitor panel, on PROD in each tab. They are then asked every two seconds while their tab is in front and the window can be seen, also with the panel closed.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "monitoring, performance, load, cpu, memory, ram, disk, network, bottom, server status"
+            )
+        }),
+        needs: Needs::Now,
     },
     SettingDef {
         id: "terminal_font",
@@ -548,6 +564,22 @@ pub(crate) const SETTINGS: [SettingDef; 72] = [
         }),
         needs: Needs::Now,
     },
+    // TERM-146.
+    SettingDef {
+        id: "long_lines",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Do not wrap long lines").into()),
+        help: Msg(|| {
+            tr!("Shows a line that is longer than the terminal as one line, and you move sideways: with the trackpad, Shift and the wheel, or the bar at the bottom. Programs still see the same number of columns, and full-screen programs look as always. Each pane has its own switch in its right-click menu.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "wrap, word wrap, line wrap, long lines, horizontal scroll, sideways, wide table, truncate"
+            )
+        }),
+        needs: Needs::Now,
+    },
     SettingDef {
         id: "mouse_paste",
         section: "Terminal", // l10n: not-ui section key; shown through section_title()
@@ -733,6 +765,22 @@ pub(crate) const SETTINGS: [SettingDef; 72] = [
             tr!(
                 ctx = "setting search words",
                 "desktop notification, toast, banner, notification center, alert, popup"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // TERM-101.
+    SettingDef {
+        id: drop_terminal::SETTING,
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Drop-down terminal").into()),
+        help: Msg(|| {
+            tr!("A key that works in every program shows a terminal at the top of the screen with the pointer; the same key hides it. What runs in it goes on while it is hidden. As long as this is on, no other program gets the key. Turned off, the tabs move to the main window.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "quake, guake, dropdown, quick terminal, hotkey, global shortcut, system-wide key, slide down"
             )
         }),
         needs: Needs::Now,
@@ -1504,6 +1552,7 @@ impl Workspace {
             "highlight_rich" => self.highlight_rich != d.highlight_rich,
             "copy_on_select" => self.copy_on_select != d.copy_on_select,
             "text_pointer" => self.text_pointer != d.text_pointer,
+            "long_lines" => self.long_lines != d.long_lines,
             "agents_enabled" => self.agents_enabled != d.agents_enabled,
             "mouse_paste" => self.mouse_paste != d.mouse_paste,
             "prod_right_paste" => self.prod_right_paste != d.prod_right_paste,
@@ -1540,6 +1589,7 @@ impl Workspace {
             "option_as_meta" => self.option_as_meta != d.option_as_meta,
             "connect_restored" => self.connect_restored != d.connect_restored,
             tab_history::SETTING => self.tab_history != d.tab_history,
+            drop_terminal::SETTING => self.drop_changed(&d),
             "alert_mark" => self.alert_mark != d.alert_mark,
             "alert_after" => self.alert_after != d.alert_after,
             "alert_notify" => self.alert_notify != d.alert_notify,
@@ -1550,6 +1600,7 @@ impl Workspace {
                 self.always_type_fingerprint != d.always_type_fingerprint
             }
             sidebar_monitor::SETTING => self.monitor_prod != d.monitor_prod,
+            status_monitor::SETTING => self.monitor_bar != d.monitor_bar,
             "terminal_font" => self.term_look.font != d.terminal_font,
             "terminal_font_size" => self.term_look.size != d.terminal_font_size,
             "terminal_scheme" => self.term_look.scheme != d.terminal_scheme,
@@ -1595,6 +1646,11 @@ impl Workspace {
                 self.text_pointer = d.text_pointer;
                 crate::terminal_view::set_text_pointer(self.text_pointer);
             }
+            "long_lines" => {
+                self.long_lines = d.long_lines;
+                crate::terminal_view::long_lines::set_default(self.long_lines);
+                cx.refresh_windows();
+            }
             "prod_right_paste" => self.set_prod_right_paste(d.prod_right_paste),
             "mouse_paste" => {
                 self.mouse_paste = d.mouse_paste;
@@ -1638,6 +1694,7 @@ impl Workspace {
                 crate::terminal_view::set_option_as_meta(self.option_as_meta);
             }
             "connect_restored" => self.connect_restored = d.connect_restored,
+            drop_terminal::SETTING => self.drop_reset(&d, cx),
             tab_history::SETTING => {
                 self.tab_history = d.tab_history;
                 self.sync_tab_history(cx);
@@ -1652,6 +1709,7 @@ impl Workspace {
             "ask_quick_user" => self.ask_quick_user = d.ask_quick_user,
             "auto_reconnect" => self.auto_reconnect = d.auto_reconnect,
             sidebar_monitor::SETTING => self.monitor_prod = d.monitor_prod,
+            status_monitor::SETTING => self.monitor_bar = d.monitor_bar,
             crate::host_key_rule::SETTING => {
                 self.always_type_fingerprint = d.always_type_fingerprint;
                 self.sync_host_key_rule(cx);
@@ -2079,6 +2137,21 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
+            "long_lines" => self
+                .switch(
+                    "set-long-lines",
+                    self.long_lines,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.long_lines = !ws.long_lines;
+                        crate::terminal_view::long_lines::set_default(ws.long_lines);
+                        ws.save_settings();
+                        cx.refresh_windows();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
             "ctrl_c_copies" => self
                 .switch(
                     "set-ctrl-c-copies",
@@ -2423,6 +2496,7 @@ impl Workspace {
                 )
                 .into_any_element(),
             tab_history::SETTING => self.tab_history_control(locked.is_none(), cx),
+            drop_terminal::SETTING => self.drop_control(locked.is_none(), cx),
             "alert_mark" => self
                 .switch(
                     "set-alert-mark",
@@ -2499,6 +2573,15 @@ impl Workspace {
                         ws.save_settings();
                         cx.notify();
                     },
+                )
+                .into_any_element(),
+            status_monitor::SETTING => self
+                .switch(
+                    "set-monitor-bar",
+                    self.monitor_bar,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| ws.toggle_monitor_bar(cx),
                 )
                 .into_any_element(),
             sidebar_monitor::SETTING => self
@@ -3493,13 +3576,14 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 72] = [
+const SETTING_RESET_IDS: [&str; 75] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
     "reset-pin",
     "reset-labels",
     "reset-ui-font",
+    "reset-monitor-bar",
     "reset-term-font",
     "reset-term-size",
     "reset-term-scheme",
@@ -3520,6 +3604,7 @@ const SETTING_RESET_IDS: [&str; 72] = [
     "reset-highlight-rich",
     "reset-copy-on-select",
     "reset-text-pointer",
+    "reset-long-lines",
     "reset-mouse-paste",
     "reset-prod-right-paste",
     "reset-ctrl-page-tabs",
@@ -3531,6 +3616,7 @@ const SETTING_RESET_IDS: [&str; 72] = [
     "reset-alert-mark",
     "reset-alert-after",
     "reset-alert-notify",
+    "reset-drop-terminal",
     "reset-files",
     "reset-edit-with",
     "reset-download-folder",

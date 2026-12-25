@@ -9,7 +9,7 @@
 use super::{Conn, ConnEvent, FileConn, Source};
 use gpui::Context;
 use myxterm_file_login::{
-    Note, Problem, Records, Retyped, SignIn, SignedIn, Step, Stop, Target, Typed,
+    Kept, Note, Problem, Records, Retyped, SignIn, SignedIn, Step, Stop, Target, Typed,
 };
 use myxterm_files::{Caps, UnfinishedUpload, UploadState};
 
@@ -56,11 +56,29 @@ pub(crate) fn s3_problem_text(p: S3Problem) -> &'static str {
     }
 }
 
+/// How long a typed secret waits for the answer to a question (the certificate, the bucket).
+const TYPED_WAITS: std::time::Duration = std::time::Duration::from_secs(10 * 60);
+
 fn records() -> Records {
     Records {
         pins: crate::rdp_view::pins_path(),
         // The file's name is older than S3.
         consent: myxterm_paths::config_dir().map(|d| d.join("ftp-plain-consent.toml")),
+    }
+}
+
+/// "Remember" stored it, and the session doesn't use it.
+fn kept_text(label: &str, s3: bool) -> String {
+    if s3 {
+        tr!(
+            "The key was saved in Credentials as \u{201c}{label}\u{201d}, but not assigned: the session was changed or the connection given up.",
+            label = label
+        )
+    } else {
+        tr!(
+            "The password was saved in Credentials as \u{201c}{label}\u{201d}, but not assigned: the session was changed or the connection given up.",
+            label = label
+        )
     }
 }
 
@@ -119,9 +137,39 @@ impl FileConn {
         let prod = self.is_prod();
         let Some(l) = self.login.as_mut() else { return };
         let Some(step) = f(l, prod) else { return };
+        // A saved login's name is in its record: read before it is asked about or shown as somebody else's.
+        if let Some(id) = l.unread_for(&step) {
+            let ids = [id.to_string()];
+            self.label = l.label();
+            self.conn = Conn::Starting;
+            let run = self.run;
+            let read = crate::vault_io::spawn(move || crate::vault_io::read_details_blocking(&ids));
+            cx.spawn(async move |this, cx| {
+                // If it can't be read, the engine says why.
+                let _ = read.await;
+                let _ = this.update(cx, |c, cx| {
+                    if c.run == run && c.conn == Conn::Starting {
+                        c.login_step(step, cx);
+                    }
+                });
+            })
+            .detach();
+            cx.emit(ConnEvent::State);
+            return cx.notify();
+        }
+        self.login_step(step, cx);
+    }
+
+    fn login_step(&mut self, step: Step, cx: &mut Context<Self>) {
+        let Some(l) = self.login.as_ref() else { return };
         self.label = l.label();
         match step {
-            Step::Ask(a) => self.conn = Conn::Asking(Box::new(a)),
+            Step::Ask(a) => {
+                if l.holds_login() {
+                    self.wipe_later(a.clone(), cx);
+                }
+                self.conn = Conn::Asking(Box::new(a));
+            }
             Step::Failed(reason) => self.conn = Conn::Unavailable(reason),
             Step::Start(login) => {
                 let label = self.label.clone();
@@ -130,6 +178,20 @@ impl FileConn {
         }
         cx.emit(ConnEvent::State);
         cx.notify();
+    }
+
+    /// A question that nobody answers doesn't hold what was typed for ever.
+    fn wipe_later(&self, asked: Ask, cx: &mut Context<Self>) {
+        let run = self.run;
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(TYPED_WAITS).await;
+            let _ = this.update(cx, |c, cx| {
+                if c.run == run && c.login_ask() == Some(&asked) {
+                    c.login_cancel(Some(Note::Expired), cx);
+                }
+            });
+        })
+        .detach();
     }
 
     /// The user asked to connect (opened the session, pressed Connect or Reconnect).
@@ -141,8 +203,6 @@ impl FileConn {
     /// Stops an attempt, or puts a question away: nothing runs and nothing typed is kept.
     pub(crate) fn login_cancel(&mut self, note: Option<Note>, cx: &mut Context<Self>) {
         self.reset(tr!("the connection ended"));
-        // Nor is anything heard any more that the engine said before it went.
-        self._task = gpui::Task::ready(());
         self.login_do(|l, _| Some(l.cancel(note)), cx);
     }
 
@@ -185,16 +245,39 @@ impl FileConn {
         }
     }
 
-    /// What became of an upload that never got to be a file.
+    /// The address this connection is to, as [`myxterm_file_login::Leftover::server`] has it.
+    pub(crate) fn server(&self) -> String {
+        (self.login.as_ref()).map_or_else(String::new, |l| l.target().address())
+    }
+
+    /// The new connection works: it removes what earlier ones to the same server left behind. After the first listing,
+    /// so that browsing doesn't wait for it.
+    pub(super) fn adopt_leftovers(&mut self) {
+        let server = self.server();
+        let Some(l) = self.login.as_mut().filter(|l| l.signed().is_some()) else {
+            return;
+        };
+        if !std::mem::take(&mut self.adopts) {
+            return;
+        }
+        let left = (l.leftovers_mut()).adopt(&server);
+        if let Some(files) = self.files() {
+            left.into_iter().for_each(|up| files.remove_unfinished(up));
+        }
+    }
+
+    /// What became of an upload that never got to be a file. `now`: the engine of the connection that is open says so.
     pub(super) fn unfinished_told(
         &mut self,
         upload: UnfinishedUpload,
         state: UploadState,
+        server: &str,
+        now: bool,
         cx: &mut Context<Self>,
     ) {
         let Some(l) = self.login.as_mut() else { return };
         let path = upload.path.clone();
-        if l.leftovers_mut().told(upload, state) {
+        if l.leftovers_mut().told(upload, state, server, now) {
             cx.emit(ConnEvent::Notice(tr!(
                 "The parts of the unfinished upload of {name} were removed from the server.",
                 name = crate::file_list::display_name(&path)
@@ -207,7 +290,8 @@ impl FileConn {
         if self.files().is_none() {
             return;
         }
-        let up = (self.login.as_mut()).and_then(|l| l.leftovers_mut().remove(upload_id));
+        let server = self.server();
+        let up = (self.login.as_mut()).and_then(|l| l.leftovers_mut().remove(upload_id, &server));
         if let (Some(files), Some(up)) = (self.files(), up) {
             files.remove_unfinished(up);
             cx.notify();
@@ -271,14 +355,29 @@ impl FileConn {
             };
             cx.emit(ConnEvent::Notice(text.into()));
         }
-        if let Some((session, credential, label)) = l.signed_in(s) {
-            cx.emit(ConnEvent::AssignCredential {
+        match l.signed_in(s) {
+            Some(Kept::Assign {
                 session,
                 credential,
                 label,
-            });
+            }) => cx.emit(ConnEvent::AssignCredential {
+                session,
+                credential,
+                label,
+            }),
+            Some(Kept::Unassigned { label }) => cx.emit(ConnEvent::Notice(kept_text(&label, s3))),
+            None => {}
         }
+        self.adopts = true;
         self.label = l.label();
+    }
+
+    /// The sign-in worked in the moment it was given up.
+    pub(super) fn signed_in_late(&mut self, s: SignedIn, cx: &mut Context<Self>) {
+        if let Some(Ok((_, label))) = &s.remembered {
+            let s3 = s.region.is_some();
+            cx.emit(ConnEvent::Notice(kept_text(label, s3)));
+        }
     }
 
     /// The sign-in failed, or the connection is over for good.

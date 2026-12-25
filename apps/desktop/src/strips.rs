@@ -166,9 +166,10 @@ impl Workspace {
         self.active_of(self.strip_in(window))
     }
 
-    /// Whether tab `ti` is the one its window shows.
+    /// Whether tab `ti` is the one its window shows. A hidden drop-down window shows none (TERM-101).
     pub(super) fn is_shown(&self, ti: usize) -> bool {
-        ti < self.tabs.len() && self.active_of(self.strip_of(ti)) == ti
+        let s = self.strip_of(ti);
+        ti < self.tabs.len() && self.active_of(s) == ti && !self.strip_hidden(s)
     }
 
     /// Makes tab `ti` strip `s`'s active tab (clamped into the strip).

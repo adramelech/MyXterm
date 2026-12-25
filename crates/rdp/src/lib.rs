@@ -8,6 +8,7 @@
 //! - [`negotiation`]: what the X.224 request offers and which server selections are acceptable (helper and tests).
 //! - [`host_security`]: the app's per-host record of NLA / accepted TLS, so a fall to TLS is never silent.
 //! - [`Client`]: spawns and supervises one helper; frames land in a bounded [`Framebuffer`] with damage.
+//! - [`folders`]: the messages for shared folders: file requests to the app, answers to the helper.
 //! - [`input`]: GPUI key names and mouse positions → RDP scancodes, Unicode events and absolute pointer moves.
 //! - Pin decisions use `myxterm-tlstrust`, shared with FTPS (B2): the helper runs the TLS handshake with MyXterm's
 //!   own verifier, so a changed certificate on a pinned host is a hard stop before anything secret is sent.
@@ -16,8 +17,9 @@
 //! offers NLA and TLS (the server picks, NLA when it can); the helper asks for the password only after the
 //! certificate is verified, on both paths, and on the TLS path the app releases it only after the user accepted TLS
 //! without NLA for that host ([`host_security`]); the app checks the order of everything the helper says
-//! ([`Sequence`]); the helper offers no drive, printer or microphone (the device channel is registered with no device, and
-//! only in a session with sound), the clipboard channel only while the session has one, the sound channels (playback)
+//! ([`Sequence`]); the helper offers no printer or microphone, and drives only for the folders the session shares: it knows
+//! their names, and every file request goes to the app ([`folders`], `myxterm-rdp-folders`); without any, the device
+//! channel is registered with no device, and only in a session with sound; the clipboard channel only while the session has one, the sound channels (playback)
 //! only when it asks for sound. Smart-card sign-in
 //! code is in the helper's build (IronRDP's connector enables `sspi`'s `scard` feature) but unreachable: it only
 //! runs with smart-card credentials, which the helper never creates.
@@ -25,6 +27,7 @@
 #![forbid(unsafe_code)]
 
 pub mod client;
+pub mod folders;
 pub mod framebuffer;
 pub mod host_security;
 pub mod input;

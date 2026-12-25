@@ -284,6 +284,9 @@ pub struct Settings {
     /// Hosts of PROD sessions may be monitored, asked for in each tab (UI_SPEC §5); off = not at all.
     #[serde(default = "yes")]
     pub monitor_prod: bool,
+    /// The status bar shows the figures of the host in front, once Start was pressed for it (MON-001).
+    #[serde(default)]
+    pub monitor_bar: bool,
     /// The Sessions sidebar is on the right of the window (issue #448).
     #[serde(default)]
     pub sidebar_right: bool,
@@ -323,6 +326,9 @@ pub struct Settings {
     /// terminals show it. On by default; off keeps the arrow.
     #[serde(default = "yes")]
     pub text_pointer: bool,
+    /// "Do not wrap long lines" (TERM-146) for the panes that have no switch of their own. Off by default.
+    #[serde(default)]
+    pub long_lines: bool,
     /// "Paste with the mouse" (TERM-124). Off by default.
     #[serde(default)]
     pub mouse_paste: MousePaste,
@@ -378,6 +384,17 @@ pub struct Settings {
     /// "Own command history per local tab" (discussion #473). Off by default: the files hold what was typed.
     #[serde(default)]
     pub tab_history: bool,
+    /// "Drop-down terminal" (TERM-101). Off by default: its key is taken from every other program.
+    #[serde(default)]
+    pub drop_terminal: bool,
+    /// Its key, as `myxterm_keymap::Chord` writes it.
+    #[serde(default = "drop_key", skip_serializing_if = "is_drop_key")]
+    pub drop_terminal_key: String,
+    /// Its share of the screen, in percent: `myxterm_quick_terminal::WIDTHS` and `HEIGHTS`.
+    #[serde(default = "drop_width", skip_serializing_if = "is_drop_width")]
+    pub drop_terminal_width: u8,
+    #[serde(default = "drop_height", skip_serializing_if = "is_drop_height")]
+    pub drop_terminal_height: u8,
     /// "Mark the tab when a long command ends" (TERM-145), also for a program's messages and the bell.
     #[serde(default = "yes")]
     pub alert_mark: bool,
@@ -682,6 +699,30 @@ pub const RECENT_MAX: usize = 16;
 /// The choices of "Recent hosts shown".
 pub const HOME_RECENT: [usize; 4] = [0, 4, 8, RECENT_MAX];
 
+fn is_drop_key(v: &str) -> bool {
+    v == drop_key()
+}
+
+fn is_drop_width(v: &u8) -> bool {
+    *v == drop_width()
+}
+
+fn is_drop_height(v: &u8) -> bool {
+    *v == drop_height()
+}
+
+fn drop_key() -> String {
+    "ctrl-`".into()
+}
+
+fn drop_width() -> u8 {
+    100
+}
+
+fn drop_height() -> u8 {
+    45
+}
+
 fn alert_after() -> u16 {
     10
 }
@@ -723,6 +764,7 @@ impl Default for Settings {
             side_panel: String::new(),
             monitor_hosts: Vec::new(),
             monitor_prod: true,
+            monitor_bar: false,
             sidebar_right: false,
             highlight_output: true,
             highlight_rich: false,
@@ -736,6 +778,7 @@ impl Default for Settings {
             vnc_client: VncClient::Builtin,
             copy_on_select: false,
             text_pointer: true,
+            long_lines: false,
             mouse_paste: MousePaste::Off,
             prod_right_paste: false,
             ctrl_page_switches_tabs: true,
@@ -751,6 +794,10 @@ impl Default for Settings {
             option_as_meta: default_option_as_meta(),
             connect_restored: false,
             tab_history: false,
+            drop_terminal: false,
+            drop_terminal_key: drop_key(),
+            drop_terminal_width: drop_width(),
+            drop_terminal_height: drop_height(),
             alert_mark: true,
             alert_after: alert_after(),
             alert_notify: false,

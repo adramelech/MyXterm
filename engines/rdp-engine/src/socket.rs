@@ -1,0 +1,251 @@
+//! The connection's socket: the TLS stream writes to it, and with shared folders the session loop asks it for room.
+//!
+//! A socket takes megabytes at once; a key press after them would wait until they are on the line. With folders shared,
+//! little may wait there unsent ([`limit`]) and folder data is written only when there is room ([`room`]), so the backlog
+//! stays in the helper, where keys and the mouse go first (review RDP_FOLDERS_GATEWAY_R1 M6).
+
+use std::io;
+use std::pin::Pin;
+use std::sync::Arc;
+use std::task::{Context, Poll, ready};
+use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
+use tokio::net::TcpStream;
+
+/// Bytes that may wait unsent.
+#[cfg(unix)]
+const UNSENT: u32 = 4 << 10;
+/// Windows has no limit for unsent bytes alone: the whole send buffer is small there.
+#[cfg(windows)]
+const SEND_BUFFER: usize = 64 << 10;
+
+/// A shared `TcpStream` as a stream.
+pub struct Wire(pub Arc<TcpStream>);
+
+impl AsyncRead for Wire {
+    fn poll_read(
+        self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+        buf: &mut ReadBuf<'_>,
+    ) -> Poll<io::Result<()>> {
+        loop {
+            ready!(self.0.poll_read_ready(cx))?;
+            match self.0.try_read(buf.initialize_unfilled()) {
+                Ok(n) => {
+                    buf.advance(n);
+                    return Poll::Ready(Ok(()));
+                }
+                Err(e) if e.kind() == io::ErrorKind::WouldBlock => {}
+                Err(e) => return Poll::Ready(Err(e)),
+            }
+        }
+    }
+}
+
+impl AsyncWrite for Wire {
+    fn poll_write(
+        self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+        data: &[u8],
+    ) -> Poll<io::Result<usize>> {
+        loop {
+            // Without asking tokio first: after [`room`] said no, tokio takes the socket for full, and a key press would
+            // wait for the folder data before it although the socket still takes it.
+            match socket2::SockRef::from(&*self.0).send(data) {
+                Err(e) if e.kind() == io::ErrorKind::WouldBlock => {}
+                Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+                r => return Poll::Ready(r),
+            }
+            ready!(self.0.poll_write_ready(cx))?;
+            match self.0.try_write(data) {
+                Err(e) if e.kind() == io::ErrorKind::WouldBlock => {}
+                r => return Poll::Ready(r),
+            }
+        }
+    }
+
+    /// Nothing is buffered here.
+    fn poll_flush(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<io::Result<()>> {
+        Poll::Ready(Ok(()))
+    }
+
+    fn poll_shutdown(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<io::Result<()>> {
+        let r = socket2::SockRef::from(&*self.0).shutdown(std::net::Shutdown::Write);
+        Poll::Ready(match r {
+            Err(e) if e.kind() == io::ErrorKind::NotConnected => Ok(()),
+            r => r,
+        })
+    }
+}
+
+/// Keeps the backlog in the socket small. Without it (an old system) everything still works, only keys may wait longer.
+pub fn limit(tcp: &TcpStream) {
+    #[cfg(unix)]
+    let _ = myxterm_send_room::limit_unsent(tcp, UNSENT);
+    #[cfg(windows)]
+    let _ = socket2::SockRef::from(tcp).set_send_buffer_size(SEND_BUFFER);
+    #[cfg(not(any(unix, windows)))]
+    let _ = tcp;
+}
+
+/// Resolves when the socket takes more without a backlog, or is broken (the next write says so).
+#[cfg(unix)]
+pub async fn room(tcp: &TcpStream) {
+    while tcp.writable().await.is_ok() {
+        // "No" clears tokio's readiness, so that the next round waits for the system's event.
+        let r = tcp.try_io(tokio::io::Interest::WRITABLE, || {
+            if myxterm_send_room::has_room(tcp) {
+                Ok(())
+            } else {
+                Err(io::ErrorKind::WouldBlock.into())
+            }
+        });
+        if r.is_ok() {
+            return;
+        }
+    }
+}
+
+/// The send buffer itself is the bound.
+#[cfg(not(unix))]
+pub async fn room(tcp: &TcpStream) {
+    let _ = tcp.writable().await;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Read as _;
+    use std::time::{Duration, Instant};
+    use tokio::io::AsyncWriteExt as _;
+
+    /// The other end of a line of 2 Mbit/s: takes 1250 bytes every 5 ms.
+    struct Line {
+        peer: std::net::TcpStream,
+        taken: u64,
+        peeked: Vec<u8>,
+    }
+
+    impl Line {
+        /// How much of `written` hasn't left the writer's socket. (What lies in the reader's buffer has: macOS lets that
+        /// grow to hundreds of kilobytes whatever it is told, so it can't be made small instead.)
+        fn unsent(&mut self, written: u64) -> u64 {
+            let arrived = self.peer.peek(&mut self.peeked).unwrap_or(0) as u64;
+            written.saturating_sub(self.taken + arrived)
+        }
+    }
+
+    /// What the session loop does during a copy: folder data in slices, keys first. The time from a key press until it is
+    /// on the line, sorted: what it waited for the loop, and what is before it in the socket at the line's speed.
+    /// `limited`: the bound of this module. `load`: folder data at all.
+    fn key_times(limited: bool, load: bool, keys: u8) -> Vec<Duration> {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let tcp = rt
+            .block_on(TcpStream::connect(listener.local_addr().unwrap()))
+            .unwrap();
+        let (peer, _) = listener.accept().unwrap();
+        peer.set_nonblocking(true).unwrap();
+        let line = Arc::new(std::sync::Mutex::new(Line {
+            peer,
+            taken: 0,
+            peeked: vec![0; 8 << 20],
+        }));
+        let reader = std::thread::spawn({
+            let line = Arc::downgrade(&line);
+            move || {
+                let start = Instant::now();
+                let mut buf = [0; 1250];
+                while let Some(line) = line.upgrade() {
+                    let taken = {
+                        let mut l = line.lock().unwrap();
+                        let n = l.peer.read(&mut buf).unwrap_or(0);
+                        l.taken += n as u64;
+                        l.taken
+                    };
+                    drop(line);
+                    let due = start + Duration::from_micros(taken * 4);
+                    let wait = due.saturating_duration_since(Instant::now());
+                    std::thread::sleep(wait.max(Duration::from_millis(1)));
+                }
+            }
+        });
+        let mut times: Vec<Duration> = rt.block_on(async {
+            let tcp = Arc::new(tcp);
+            tcp.set_nodelay(true).unwrap();
+            if limited {
+                limit(&tcp);
+            }
+            let mut w = Wire(tcp.clone());
+            let (tx, mut rx) = tokio::sync::mpsc::channel(16);
+            tokio::spawn(async move {
+                tokio::time::sleep(Duration::from_secs(1)).await;
+                for _ in 0..keys {
+                    tx.send(Instant::now()).await.unwrap();
+                    tokio::time::sleep(Duration::from_millis(15)).await;
+                }
+            });
+            let (mut times, mut written) = (Vec::new(), 0);
+            let slice = [0; crate::folders::SLICE];
+            loop {
+                tokio::select! {
+                    key = rx.recv() => match key {
+                        Some(at) => {
+                            w.write_all(&[1]).await.unwrap();
+                            written += 1;
+                            let before = line.lock().unwrap().unsent(written);
+                            times.push(at.elapsed() + Duration::from_micros(before * 4));
+                        }
+                        None => break times,
+                    },
+                    _ = async {
+                        if limited { room(&tcp).await } else { tcp.writable().await.unwrap() }
+                    }, if load && rx.is_empty() => match tcp.try_write(&slice) {
+                        Ok(n) => written += n as u64,
+                        Err(e) if e.kind() == io::ErrorKind::WouldBlock => {}
+                        Err(e) => panic!("{e}"),
+                    },
+                }
+            }
+        });
+        drop(line);
+        reader.join().unwrap();
+        times.sort();
+        times
+    }
+
+    fn p99(t: &[Duration]) -> Duration {
+        t[(t.len() * 99).div_ceil(100) - 1]
+    }
+
+    /// R1 M6: a key press during a large copy doesn't queue behind it.
+    #[test]
+    fn keys_overtake_folder_data_on_a_slow_line() {
+        let (with, without) = (key_times(true, true, 40), key_times(false, true, 40));
+        assert!(
+            p99(&with) * 2 < p99(&without),
+            "with the bound {:?}, without {:?}",
+            p99(&with),
+            p99(&without)
+        );
+    }
+
+    /// The numbers for docs/performance/PERFORMANCE_BUDGET.md:
+    /// `cargo test --release key_latency -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "a measurement"]
+    fn key_latency() {
+        // The one-time work of the first calls.
+        key_times(true, true, 10);
+        for (name, limited, load) in [
+            ("no folder data", true, false),
+            ("folder data, bounded", true, true),
+            ("folder data, not bounded", false, true),
+        ] {
+            let t = key_times(limited, load, 200);
+            println!("{name}: p50 {:?}, p99 {:?}", t[t.len() / 2], p99(&t));
+        }
+    }
+}

@@ -190,6 +190,10 @@ fn search_words(id: &str) -> Option<&'static str> {
             "clone second session same host"
         ),
         "a-tab-new-window" => tr!(ctx = "palette search words", "detach undock"),
+        "a-drop-terminal" => tr!(
+            ctx = "palette search words",
+            "quake guake hotkey global quick hide"
+        ),
         "a-split-r" => tr!(
             ctx = "palette search words",
             "side by side vertical columns"
@@ -434,6 +438,28 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Copy with line times"),
             CopyWithTimes
         ),
+        // TERM-146: also in the pane's right-click menu.
+        p!(
+            "a-long-lines",
+            EDIT,
+            "arrow-right",
+            tr!("Do not wrap long lines"),
+            ToggleLongLines
+        ),
+        p!(
+            "a-scroll-left",
+            EDIT,
+            "chevron-left",
+            tr!("Scroll to the left"),
+            ScrollLeft
+        ),
+        p!(
+            "a-scroll-right",
+            EDIT,
+            "chevron-right",
+            tr!("Scroll to the right"),
+            ScrollRight
+        ),
         // TERM-145: one switch, listed under the name of what it would do now (the pane menu is at its row cap).
         p!(
             "a-quiet",
@@ -600,6 +626,14 @@ pub fn commands() -> Vec<Cmd> {
             "eye",
             tr!("Theme: high contrast"),
             ThemeHighContrast
+        ),
+        // TERM-101: what its key does, for a desktop that keeps the key and for finding it at all.
+        p!(
+            "a-drop-terminal",
+            VIEW,
+            "terminal",
+            tr!("Show drop-down terminal"),
+            ToggleDropTerminal
         ),
         c!(
             "a-split-r",
@@ -1610,6 +1644,7 @@ mod tests {
             ("fingerprint", "a-keys"),
             ("preferences", "a-settings"),
             ("detach", "a-tab-new-window"),
+            ("quake", "a-drop-terminal"),
         ] {
             assert!(find(q).contains(&id.to_string()), "{q}: {:?}", find(q));
         }

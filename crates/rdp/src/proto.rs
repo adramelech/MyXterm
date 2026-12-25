@@ -17,7 +17,7 @@ use std::io::{self, Read, Write};
 use zeroize::Zeroizing;
 
 /// Bumped on any layout change; the helper refuses a different version.
-pub const VERSION: u16 = 12;
+pub const VERSION: u16 = 14;
 // Framing and the desktop limits are shared with every remote-desktop protocol (crates/remote-display).
 pub use myxterm_remote_display::framebuffer::{MAX_HEIGHT, MAX_PIXELS, MAX_WIDTH};
 pub use myxterm_remote_display::pipe::{
@@ -300,6 +300,38 @@ impl SoundMode {
     }
 }
 
+/// How the session's shared folders are ([`Event::Folders`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum FolderState {
+    /// The server hasn't taken them (yet).
+    #[default]
+    Waiting,
+    /// The server has them as drives.
+    Shared,
+    /// The server refused every one of them.
+    Refused,
+    /// Withdrawn because the app asked.
+    Stopped,
+    /// Withdrawn after an error in the channel, until the next connection.
+    Broken,
+}
+
+impl FolderState {
+    fn code(self) -> u8 {
+        self as u8
+    }
+    fn from_code(c: u8) -> Option<FolderState> {
+        Some(match c {
+            0 => FolderState::Waiting,
+            1 => FolderState::Shared,
+            2 => FolderState::Refused,
+            3 => FolderState::Stopped,
+            4 => FolderState::Broken,
+            _ => return None,
+        })
+    }
+}
+
 /// How the session's sound is ([`Event::Sound`]).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SoundState {
@@ -358,6 +390,9 @@ pub struct ConnectRequest {
     /// without another graphics path (GNOME Remote Desktop) then end the connection.
     pub legacy_graphics: bool,
     pub clipboard: ClipboardMode,
+    /// The shared folders' names as the remote computer shows them, in order (at most
+    /// [`MAX_SHARES`](crate::folders::MAX_SHARES)); empty: no drive is ever offered. Never a local path.
+    pub folders: Vec<String>,
     pub sound: SoundMode,
 }
 
@@ -371,6 +406,7 @@ impl std::fmt::Debug for ConnectRequest {
             .field("pinned", &self.pin.is_some())
             .field("legacy_graphics", &self.legacy_graphics)
             .field("clipboard", &self.clipboard)
+            .field("folders", &self.folders.len())
             .field("sound", &self.sound)
             .field("username", &self.username)
             .finish()
@@ -472,6 +508,10 @@ pub enum Command {
         stream: u32,
         data: Option<Vec<u8>>,
     },
+    /// The answer to a folder request ([`crate::folders`]).
+    Folder(crate::folders::Reply),
+    /// Withdraw the shared folders for the rest of this connection.
+    StopFolders,
 }
 
 /// Helper → app.
@@ -536,6 +576,8 @@ pub enum Event {
     Pointer(PointerShape),
     /// How the session's sound is; sent when it changes, only in a session that asked for sound.
     Sound(SoundState),
+    /// The state of the shared folders changed. Only in a session that shares some.
+    Folders(FolderState),
     /// The clipboard channel is up (the server supports it and the session allows it).
     ClipboardReady,
     /// Text the remote copied. At most [`MAX_CLIPBOARD_TEXT`] bytes; the app decides whether it reaches the OS clipboard.
@@ -633,6 +675,8 @@ pub mod tag {
     pub const OFFER_FILES: u8 = 0x43;
     pub const WITHDRAW_FILES: u8 = 0x44;
     pub const FILE_CHUNK: u8 = 0x45;
+    pub const FOLDER_REPLY: u8 = 0x46;
+    pub const STOP_FOLDERS: u8 = 0x47;
 
     pub const HELLO_ACK: u8 = 0x81;
     pub const STAGE: u8 = 0x82;
@@ -659,6 +703,8 @@ pub mod tag {
     pub const CHUNK_FAILED: u8 = 0x97;
     pub const NEED_CHUNK: u8 = 0x98;
     pub const SERVE_REFUSED: u8 = 0x99;
+    // 0x9A to 0x9C and 0x9E: folder requests (`crate::folders`), which never become an `Event`.
+    pub const FOLDERS: u8 = 0x9D;
 }
 
 /// RDP's own field codecs on top of the shared [`Writer`]: chunks, clipboard text, certificates.
@@ -798,7 +844,11 @@ impl Command {
                     .str(&r.domain)
                     .bool(r.legacy_graphics)
                     .u8(r.clipboard.code())
-                    .u8(r.sound.code());
+                    .u8(r.folders.len().min(crate::folders::MAX_SHARES) as u8);
+                for name in r.folders.iter().take(crate::folders::MAX_SHARES) {
+                    w.str(name);
+                }
+                w.u8(r.sound.code());
                 w.finish()
             }
             Command::Key { scancode, down } => {
@@ -890,6 +940,12 @@ impl Command {
                 }
                 w.finish()
             }
+            Command::Folder(reply) => {
+                let mut w = Writer::new(FOLDER_REPLY);
+                reply.write(&mut w);
+                w.finish()
+            }
+            Command::StopFolders => Writer::new(STOP_FOLDERS).finish(),
             Command::ClipboardText { id, text } => {
                 let mut w = Writer::new(CLIPBOARD_TEXT);
                 w.u32(*id).bool(text.is_some());
@@ -924,6 +980,11 @@ impl Command {
                 let legacy_graphics = r.bool()?;
                 let clipboard =
                     ClipboardMode::from_code(r.u8()?).ok_or(DecodeError("bad clipboard mode"))?;
+                let n = usize::from(r.u8()?);
+                if n > crate::folders::MAX_SHARES {
+                    return Err(DecodeError("too many folders"));
+                }
+                let folders = (0..n).map(|_| r.str()).collect::<Result<_, _>>()?;
                 let sound = SoundMode::from_code(r.u8()?).ok_or(DecodeError("bad sound mode"))?;
                 Command::Connect(Box::new(ConnectRequest {
                     address_host,
@@ -938,6 +999,7 @@ impl Command {
                     domain,
                     legacy_graphics,
                     clipboard,
+                    folders,
                     sound,
                 }))
             }
@@ -1028,6 +1090,10 @@ impl Command {
                 let data = if r.bool()? { Some(r.chunk()?) } else { None };
                 Command::FileChunk { stream, data }
             }
+            tag::FOLDER_REPLY => {
+                Command::Folder(crate::folders::Reply::read(&mut r, payload.len())?)
+            }
+            tag::STOP_FOLDERS => Command::StopFolders,
             tag::CLIPBOARD_TEXT => {
                 let id = r.u32()?;
                 let text = if r.bool()? {
@@ -1117,6 +1183,11 @@ impl Event {
             }
             Event::Sound(state) => {
                 let mut w = Writer::new(SOUND);
+                w.u8(state.code());
+                w.finish()
+            }
+            Event::Folders(state) => {
+                let mut w = Writer::new(FOLDERS);
                 w.u8(state.code());
                 w.finish()
             }
@@ -1235,6 +1306,9 @@ impl Event {
             tag::SOUND => {
                 Event::Sound(SoundState::from_code(r.u8()?).ok_or(DecodeError("bad sound state"))?)
             }
+            tag::FOLDERS => Event::Folders(
+                FolderState::from_code(r.u8()?).ok_or(DecodeError("bad folder state"))?,
+            ),
             tag::CLIPBOARD_READY => Event::ClipboardReady,
             tag::REMOTE_TEXT => Event::RemoteText(r.clip_text()?),
             tag::REMOTE_TEXT_TOO_LARGE => Event::RemoteTextTooLarge,
@@ -1342,6 +1416,7 @@ mod tests {
             domain: "LAB".into(),
             legacy_graphics: true,
             clipboard: ClipboardMode::TextAndFiles,
+            folders: vec!["Reports".into(), "Работа".into()],
             sound: SoundMode::Muted,
         };
         let all = [
@@ -1404,6 +1479,7 @@ mod tests {
                 }],
             },
             Command::WithdrawFiles,
+            Command::StopFolders,
             Command::FileChunk {
                 stream: 1,
                 data: None,
@@ -1478,6 +1554,7 @@ mod tests {
                 domain: String::new(),
                 legacy_graphics: false,
                 clipboard: ClipboardMode::Off,
+                folders: Vec::new(),
                 sound,
             };
             frame(&Command::Connect(Box::new(req)).encode()).1
@@ -1511,6 +1588,7 @@ mod tests {
             domain: String::new(),
             legacy_graphics: false,
             clipboard: ClipboardMode::Text,
+            folders: Vec::new(),
             sound: SoundMode::On,
         };
         let text = format!("{:?}", Command::Connect(Box::new(req)));

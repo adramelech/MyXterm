@@ -17,6 +17,7 @@
 
 #![forbid(unsafe_code)]
 
+mod batch;
 mod content_type;
 mod edit;
 mod ftp;
@@ -30,12 +31,13 @@ mod s3;
 pub mod s3_signin;
 mod scp;
 mod sftp;
+mod tar;
 mod tree;
 
 pub use edit::{EditAnswer, EditBaseline, EditQuestionKind, MAX_EDIT_BYTES};
 use edit::{EditApprovals, EditShown};
 pub use kept::Kept;
-use kept::Part;
+use kept::{Part, Taken};
 pub use preview::{MAX_PREVIEW_BYTES, Preview, Want};
 pub use remote::{Caps, HashCap, NoclobberCommit, NotShown};
 use remote::{
@@ -587,6 +589,8 @@ pub enum Continued {
     From(u64),
     /// The part couldn't be used (the server can't checksum, or the contents differ): it ran from zero.
     StartedOver,
+    /// The server's file has another size or time than the part's: it ran from zero.
+    Changed,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -874,6 +878,15 @@ impl TransferRequest {
         }
     }
 
+    fn set_id(&mut self, new: u64) {
+        match self {
+            TransferRequest::Download { id, .. }
+            | TransferRequest::Upload { id, .. }
+            | TransferRequest::EditDownload { id, .. }
+            | TransferRequest::EditUpload { id, .. } => *id = new,
+        }
+    }
+
     /// Sets the answer to a conflict question. Edit transfers take no conflict answers (R1 M1).
     fn set_answer(&mut self, choice: Option<Given>) {
         match self {
@@ -940,6 +953,8 @@ struct Entry {
     parent: Option<u64>,
     /// The copy waited in the middle while transfers were paused ([`Files::set_paused`]).
     waited: bool,
+    /// What an interrupted try had received was of no use: the server's file has changed since.
+    changed: bool,
 }
 
 /// Transfers started together ("apply to all in this batch").
@@ -1009,8 +1024,6 @@ struct Control {
     keep_dates: AtomicBool,
     /// [`ConflictPolicy`] as `u8`.
     policy: std::sync::atomic::AtomicU8,
-    /// Transfer and batch ids (the handle's and the files of folder transfers share one space).
-    next_id: AtomicU64,
     /// [`STALL_TIMEOUT`] in milliseconds (tests shorten it).
     stall_ms: AtomicU64,
     /// The first wait before a stalled transfer is tried again, in milliseconds; three times longer each time.
@@ -1026,6 +1039,12 @@ struct Control {
     stop_ops: Mutex<std::collections::HashSet<u64>>,
     /// Files of folder transfers being copied now, as (folder, file): the first of a folder reports the progress.
     copying: Mutex<std::collections::BTreeSet<(u64, u64)>>,
+    /// Tests: how a batch made its files durable.
+    #[cfg(test)]
+    flushes: batch::FlushLog,
+    /// Tests: moves of batches so far.
+    #[cfg(test)]
+    placed: AtomicU64,
 }
 
 struct Turn<'a>(
@@ -1054,7 +1073,6 @@ impl Default for Control {
             checksum: AtomicBool::new(true),
             keep_dates: AtomicBool::new(true),
             policy: std::sync::atomic::AtomicU8::new(ConflictPolicy::Ask.to_u8()),
-            next_id: AtomicU64::new(1),
             stall_ms: AtomicU64::new(STALL_TIMEOUT.as_millis() as u64),
             retry_ms: AtomicU64::new(5000),
             committing: tokio::sync::RwLock::new(()),
@@ -1062,6 +1080,10 @@ impl Default for Control {
             kept: Mutex::default(),
             stop_ops: Mutex::default(),
             copying: Mutex::default(),
+            #[cfg(test)]
+            flushes: batch::FlushLog::default(),
+            #[cfg(test)]
+            placed: AtomicU64::new(0),
         }
     }
 }
@@ -1100,8 +1122,11 @@ impl Control {
         }
     }
 
+    /// Unique in this process, not only on this connection: what an old connection still says about a transfer is
+    /// never taken for one of the next.
     fn fresh_id(&self) -> u64 {
-        self.next_id.fetch_add(1, Ordering::Relaxed)
+        static NEXT: AtomicU64 = AtomicU64::new(1);
+        NEXT.fetch_add(1, Ordering::Relaxed)
     }
 
     fn register(&self, id: u64, batch: u64) {
@@ -1117,6 +1142,7 @@ impl Control {
                     batch,
                     parent,
                     waited: false,
+                    changed: false,
                 },
             );
         }
@@ -1204,6 +1230,20 @@ impl Control {
         self.transfers
             .lock()
             .is_ok_and(|t| t.get(&id).is_some_and(|e| e.waited))
+    }
+
+    /// The server's file isn't the one that `id` had begun to receive. Remembered with the transfer: it can run again
+    /// before it is done (a question, a stall).
+    fn note_changed(&self, id: u64) {
+        if let Ok(mut t) = self.transfers.lock()
+            && let Some(e) = t.get_mut(&id)
+        {
+            e.changed = true;
+        }
+    }
+
+    fn changed(&self, id: u64) -> bool {
+        (self.transfers.lock()).is_ok_and(|t| t.get(&id).is_some_and(|e| e.changed))
     }
 
     /// How long one read or write of a transfer may move nothing.
@@ -1445,6 +1485,8 @@ struct Options {
     posix_rename: bool,
     /// Use `hardlink@openssh.com` for no-clobber commits when the server offers it.
     hardlink: bool,
+    /// Many small files of a folder as one `tar` stream where the server can ([`batch`]).
+    tar: bool,
     #[cfg(test)]
     fail: Fail,
 }
@@ -1457,6 +1499,8 @@ struct Fail {
     second_rename: bool,
     /// Putting the old file back fails too.
     restore: bool,
+    /// The answer to this many-th move of a batch is lost (counted from 1; 0: none).
+    lost: u64,
 }
 
 impl Default for Options {
@@ -1464,6 +1508,7 @@ impl Default for Options {
         Options {
             posix_rename: true,
             hardlink: true,
+            tar: true,
             #[cfg(test)]
             fail: Fail::default(),
         }
@@ -2896,6 +2941,35 @@ fn told<S: Send + 'static>(
     (Link::Told { lost }, why)
 }
 
+/// How many S3 connections are open, or closing: closing takes the parts of unfinished uploads off the server.
+static S3_OPEN: (Mutex<usize>, std::sync::Condvar) = (Mutex::new(0), std::sync::Condvar::new());
+
+struct S3Open;
+
+impl S3Open {
+    fn new() -> S3Open {
+        *S3_OPEN.0.lock().unwrap_or_else(|p| p.into_inner()) += 1;
+        S3Open
+    }
+}
+
+impl Drop for S3Open {
+    fn drop(&mut self) {
+        *S3_OPEN.0.lock().unwrap_or_else(|p| p.into_inner()) -= 1;
+        S3_OPEN.1.notify_all();
+    }
+}
+
+/// Waits until every S3 connection whose handle was dropped has cleared up behind it, at most `limit`: the app is
+/// about to end, and with it their threads. `false`: some are not through.
+pub fn wait_s3_closed(limit: Duration) -> bool {
+    let open = S3_OPEN.0.lock().unwrap_or_else(|p| p.into_inner());
+    match S3_OPEN.1.wait_timeout_while(open, limit, |n| *n > 0) {
+        Ok((_, t)) => !t.timed_out(),
+        Err(_) => false,
+    }
+}
+
 /// The S3 worker: one signed request as the sign-in, then the same request loop and integrity layer.
 async fn s3_worker(
     mut login: S3Login,
@@ -2904,6 +2978,7 @@ async fn s3_worker(
     notify: &(dyn Fn(Event) + Send + Sync),
     control: &Control,
 ) {
+    let _open = S3Open::new();
     let signed = tokio::select! {
         r = s3_signin::sign_in(&mut login) => match r {
             Ok(s) => s,
@@ -4477,9 +4552,24 @@ fn same_state(now: Option<Seen>, approved: Approved) -> bool {
     now == approved
 }
 
+/// Moves `part` onto the free name `to`: a hard link, which fails rather than clobber a file that appeared meanwhile
+/// (with a checked rename for file systems without hard links). `AlreadyExists`: the name is taken.
+fn place_new(part: &Path, to: &Path) -> std::io::Result<()> {
+    match std::fs::hard_link(part, to) {
+        Ok(()) => {
+            let _ = std::fs::remove_file(part);
+            Ok(())
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Err(e),
+        Err(_) if std::fs::symlink_metadata(to).is_ok() => {
+            Err(std::io::ErrorKind::AlreadyExists.into())
+        }
+        Err(_) => std::fs::rename(part, to),
+    }
+}
+
 /// Moves a finished local temporary file into place. `replace` = the user chose to overwrite `final_path`: an atomic
-/// rename. Otherwise a hard link onto the free name, which fails rather than clobber a file that appeared meanwhile
-/// (with a checked rename for file systems without hard links). The folder entry is synced afterwards (Unix).
+/// rename. Otherwise [`place_new`]. The folder entry is synced afterwards (Unix).
 async fn commit_local(part: &Path, final_path: &Path, replace: bool) -> Result<(), CommitError> {
     let appeared = || {
         CommitError::appeared(format!(
@@ -4492,19 +4582,14 @@ async fn commit_local(part: &Path, final_path: &Path, replace: bool) -> Result<(
             .await
             .map_err(|e| format!("{}: {e}", final_path.display()))?;
     } else {
-        match tokio::fs::hard_link(part, final_path).await {
-            Ok(()) => {
-                let _ = tokio::fs::remove_file(part).await;
-            }
+        let (from, to) = (part.to_path_buf(), final_path.to_path_buf());
+        let placed = tokio::task::spawn_blocking(move || place_new(&from, &to))
+            .await
+            .map_err(|e| e.to_string())?;
+        match placed {
+            Ok(()) => {}
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => return Err(appeared()),
-            Err(_) => {
-                if tokio::fs::symlink_metadata(final_path).await.is_ok() {
-                    return Err(appeared());
-                }
-                tokio::fs::rename(part, final_path)
-                    .await
-                    .map_err(|e| format!("{}: {e}", final_path.display()))?;
-            }
+            Err(e) => return Err(format!("{}: {e}", final_path.display()).into()),
         }
     }
     #[cfg(unix)]
@@ -4859,7 +4944,11 @@ async fn fetch<F: RemoteFs>(
     let version = (total, meta.mtime);
     let mut src = None;
     let mut begun = None;
-    if let Some(p) = kept.as_ref().and_then(|k| k.take(remote, &dir, version)) {
+    let taken = (kept.as_ref()).map_or(Taken::Nothing, |k| k.take(remote, &dir, version));
+    if let Taken::Changed = taken {
+        ctx.control.note_changed(id);
+    }
+    if let Taken::Part(p) = taken {
         match fs.open_read_from(remote, p.received).await {
             Ok(r) => {
                 begun = p.reopen();
@@ -5037,17 +5126,10 @@ async fn fetch<F: RemoteFs>(
             Err(NoHash::Unavailable(_))
         );
     if let (true, Some(kept), Ok(ident)) = (useful, &kept, &ident) {
-        if let Some(p) = Part::keep(remote, version, &part, *ident, dst).await {
-            let note = format!(
-                "; {} MiB are kept for now, Retry goes on from there",
-                p.received >> 20
-            );
+        if let Some(p) = Part::keep(remote, local_dir, version, &part, *ident, dst).await {
+            // The message doesn't say so: whoever shows it asks `Kept::received`, which also knows when it is gone.
             kept.put(p);
-            return Err(match result {
-                Err(Stop::Cut(m)) => Stop::Cut(m + &note),
-                Err(Stop::Stalled(m)) => Stop::Stalled(m + &note),
-                _ => Stop::Cancelled,
-            });
+            return Err(result.err().unwrap_or(Stop::Cancelled));
         }
     } else {
         drop(dst);
@@ -5133,7 +5215,10 @@ async fn fetch<F: RemoteFs>(
         commit: Commit::Local,
         source: meta.seen(),
         edit: None,
-        continued: (from > 0).then_some(Continued::From(from)),
+        continued: match from {
+            0 => ctx.control.changed(id).then_some(Continued::Changed),
+            _ => Some(Continued::From(from)),
+        },
     })
 }
 
@@ -7914,6 +7999,7 @@ mod tests {
         let fail = Fail {
             second_rename: true,
             restore: false,
+            ..Fail::default()
         };
         let Some(h) = fallback("fallback-restore", fail) else {
             return;
@@ -7937,6 +8023,7 @@ mod tests {
         let fail = Fail {
             second_rename: true,
             restore: true,
+            ..Fail::default()
         };
         let Some(h) = fallback("fallback-lost", fail) else {
             return;
@@ -9849,6 +9936,11 @@ mod tests {
             }
         }
 
+        /// What a failed row can say is kept of big.bin.
+        fn received(&self, kept: &Kept) -> Option<u64> {
+            kept.received(&format!("{}/big.bin", self.remote()), &self.local())
+        }
+
         fn continued(&self) -> (Option<Continued>, Verified) {
             loop {
                 match self.next() {
@@ -9870,9 +9962,11 @@ mod tests {
         let kept = Arc::new(Kept::default());
         h.files.set_kept(kept.clone());
         std::fs::write(h.dir.join("remote/big.bin"), big(0)).expect("write");
-        let message = h.cut_after(at);
-        assert!(message.contains("Retry goes on from there"), "{message}");
+        h.cut_after(at);
         assert_eq!((kept.len(), h.leftovers().len()), (1, 1));
+        let part = std::fs::metadata(h.local().join(&h.leftovers()[0])).expect("part");
+        assert_eq!(h.received(&kept), Some(part.len()));
+        assert!(part.len() >= at, "{}", part.len());
         assert!(!h.local().join("big.bin").exists());
         Some((h, server, kept))
     }
@@ -9943,10 +10037,51 @@ mod tests {
             .expect("open");
         f.set_modified(std::time::UNIX_EPOCH + Duration::from_secs(1_000_000))
             .expect("set time");
-        h.reconnect(Transport::Local(server), &kept);
+        h.reconnect(Transport::Local(server.clone()), &kept);
+        // It stalls and runs once more before it is done: still said.
+        h.files.set_retry_wait(Duration::from_millis(10));
+        h.files.control.stalls.store(1, Ordering::Relaxed);
+        let id = h.get_big();
+        assert_eq!(h.retry(), (id, 1));
+        assert_eq!(h.continued().0, Some(Continued::Changed));
+        assert!(h.leftovers().is_empty());
+        // Nothing kept, nothing to say.
+        std::fs::remove_file(h.local().join("big.bin")).expect("remove");
         h.get_big();
         assert_eq!(h.continued().0, None);
-        assert!(h.leftovers().is_empty());
+    }
+
+    /// The engine is given up under a running download (Disconnect of the terminal, a reconnect): no event tells how
+    /// much is kept, the parts themselves do. Too little to keep: nothing.
+    #[test]
+    fn what_is_kept_is_known_however_the_connection_ended() {
+        let (Some(server), Some(mut h)) = (sftp_server(), Harness::start("cont-gone")) else {
+            return;
+        };
+        std::fs::write(h.dir.join("remote/big.bin"), big(0)).expect("write");
+        for (at, some) in [(2_500_000, true), (300_000, false)] {
+            let kept = Arc::new(Kept::default());
+            h.reconnect(Transport::Local(server.clone()), &kept);
+            h.files.control.pause_at.store(at, Ordering::Relaxed);
+            h.get_big();
+            paused_midway(&h);
+            assert_eq!((h.received(&kept), h.leftovers().len()), (None, 1));
+            h.reconnect(Transport::Local(server.clone()), &Arc::default());
+            let mut settled = false;
+            for _ in 0..100 {
+                settled = match h.received(&kept) {
+                    Some(n) => some && n >= at,
+                    None => !some && h.leftovers().is_empty(),
+                };
+                if settled {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            assert!(settled, "{at}: {:?} {:?}", h.received(&kept), h.leftovers());
+            kept.clear();
+            assert_eq!(h.received(&kept), None);
+        }
     }
 
     /// M3: a server that can't checksum gets no continued download, whatever it kept.

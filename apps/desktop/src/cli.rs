@@ -8,12 +8,15 @@ use std::sync::OnceLock;
 
 /// What `--help` prints. Every other argument is for MyXterm's own helpers.
 pub(crate) const HELP: &str = "\
-Usage: myxterm [--new] [--session <folder/name>]... [--workspace <name>]...
+Usage: myxterm [--new] [--session <folder/name>]... [--workspace <name>]... [--drop-terminal]
 
   --session <folder/name>  open a saved session; the name alone is enough if only one session has it.
                            For a name that starts with --, write --session=<name>.
   --workspace <name>       open a saved workspace
   --new                    open them in a separate MyXterm, also when one is running
+  --drop-terminal          show the drop-down terminal of the MyXterm that is running, or hide it: for a
+                           shortcut of the desktop, where a program can't have a key of its own. It is
+                           turned on in Settings, Terminal.
 
 If MyXterm is running, it adds them as tabs that wait for Connect, behind the tab in front.
 Otherwise a new window opens: sessions connect, except production sessions and those with
@@ -44,11 +47,18 @@ pub(crate) struct Request {
     pub new: bool,
     /// Options without a name after them.
     pub incomplete: Vec<&'static str>,
+    /// `--drop-terminal`: what the drop-down terminal's key does (TERM-101).
+    pub drop_terminal: bool,
 }
 
 impl Request {
     pub fn is_empty(&self) -> bool {
-        self.open.is_empty() && self.incomplete.is_empty()
+        !self.names() && !self.drop_terminal
+    }
+
+    /// Whether sessions or workspaces are asked for.
+    fn names(&self) -> bool {
+        !(self.open.is_empty() && self.incomplete.is_empty())
     }
 }
 
@@ -64,6 +74,10 @@ pub(crate) fn parse(args: impl IntoIterator<Item = String>) -> Request {
     while let Some(a) = args.next() {
         if a == "--new" {
             out.new = true;
+            continue;
+        }
+        if a == crate::workspace::DROP_SWITCH {
+            out.drop_terminal = true;
             continue;
         }
         for (option, make) in OPTIONS {
@@ -94,7 +108,12 @@ pub(crate) fn keep(r: Request) {
 
 /// What this start was asked to open, if anything.
 pub(crate) fn asked() -> Option<&'static Request> {
-    REQUEST.get().filter(|r| !r.is_empty())
+    REQUEST.get().filter(|r| r.names())
+}
+
+/// Whether this process was started to show the drop-down terminal, with no MyXterm running that could.
+pub(crate) fn drop_asked() -> bool {
+    REQUEST.get().is_some_and(|r| r.drop_terminal)
 }
 
 /// `Folder/Sub/Name`, how a session is written on the command line.
@@ -149,6 +168,10 @@ mod tests {
         let r = read(&["--session", "--workspace", "w", "--workspace="]);
         assert_eq!(r.open, [Open::Workspace("w".into())]);
         assert_eq!(r.incomplete, ["--session", "--workspace"]);
+        // TERM-101: handed over on its own, and no session's or workspace's start.
+        let r = read(&["--drop-terminal"]);
+        assert!(r.drop_terminal && !r.is_empty() && !r.names());
+        assert!(!read(&["--new"]).drop_terminal);
     }
 
     #[test]

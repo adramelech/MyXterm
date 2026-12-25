@@ -13,11 +13,10 @@
 //!
 //! Only std: this crate is also built under the RDP helper's own lockfile.
 
+use crate::side::{Nudge, Side};
 use crate::supervisor::Frame;
 use std::collections::VecDeque;
 use std::io::{self, Read, Write};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::SyncSender;
 use std::sync::{Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 use zeroize::Zeroizing;
@@ -180,9 +179,7 @@ pub struct Wire {
     spec: WireSpec,
     m: Mutex<State>,
     cv: Condvar,
-    /// The writer's input queue, to wake it (an empty frame) when a wire frame is ready; at most one in the queue.
-    nudge: Mutex<Option<SyncSender<Frame>>>,
-    nudged: AtomicBool,
+    nudge: Nudge,
 }
 
 impl Wire {
@@ -203,8 +200,7 @@ impl Wire {
                 close_in: false,
             }),
             cv: Condvar::new(),
-            nudge: Mutex::new(None),
-            nudged: AtomicBool::new(false),
+            nudge: Nudge::default(),
         }
     }
 
@@ -220,28 +216,8 @@ impl Wire {
         self.cv.wait(g).unwrap_or_else(|p| p.into_inner())
     }
 
-    /// The writer's queue, woken with an empty frame (never written) when a wire frame is ready.
-    pub(crate) fn set_nudge(&self, tx: Option<SyncSender<Frame>>) {
-        *self.nudge.lock().unwrap_or_else(|p| p.into_inner()) = tx;
-    }
-
     fn wake_writer(&self) {
-        if self.nudged.swap(true, Ordering::AcqRel) {
-            return;
-        }
-        let g = self.nudge.lock().unwrap_or_else(|p| p.into_inner());
-        if let Some(tx) = g.as_ref()
-            && tx.try_send(Zeroizing::new(Vec::new())).is_err()
-        {
-            // Full: the writer is awake and checks the wire before it sleeps. No nudge is queued, so the next
-            // wake-up must try again (a flag left set would let the writer sleep with a wire frame waiting).
-            self.nudged.store(false, Ordering::Release);
-        }
-    }
-
-    /// Writer: the nudge was taken.
-    pub(crate) fn nudge_taken(&self) {
-        self.nudged.store(false, Ordering::Release);
+        self.nudge.wake();
     }
 
     /// Writer: the next wire frame, if any: an ack first, then the data frame, then the end (after all data).
@@ -267,7 +243,7 @@ impl Wire {
     #[doc(hidden)]
     pub fn writer_gone(&self) {
         self.lock().writer_gone = true;
-        self.set_nudge(None);
+        self.nudge.set(None);
         self.cv.notify_all();
     }
 
@@ -275,7 +251,7 @@ impl Wire {
     #[doc(hidden)]
     pub fn helper_gone(&self) {
         self.lock().helper_gone = true;
-        self.set_nudge(None);
+        self.nudge.set(None);
         self.cv.notify_all();
     }
 
@@ -300,6 +276,24 @@ impl Wire {
         }
         self.cv.notify_all();
         Ok(())
+    }
+}
+
+impl Side for Wire {
+    fn event(&self, tag: u8, payload: &[u8]) -> Result<(), &'static str> {
+        Wire::event(self, tag, payload).map_err(|v| v.0)
+    }
+    fn take(&self) -> Option<Frame> {
+        Wire::take(self)
+    }
+    fn nudge(&self) -> &Nudge {
+        &self.nudge
+    }
+    fn writer_gone(&self) {
+        Wire::writer_gone(self);
+    }
+    fn helper_gone(&self) {
+        Wire::helper_gone(self);
     }
 }
 
@@ -473,6 +467,7 @@ impl Relay {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::{AtomicBool, Ordering};
 
     const SPEC: WireSpec = WireSpec {
         data_cmd: 0x40,
@@ -665,7 +660,7 @@ mod tests {
     /// and so does the next one, with no control input to wake the writer: the wake-up flag never sticks.
     #[test]
     fn a_wake_up_on_a_full_queue_never_leaves_the_writer_asleep() {
-        use crate::supervisor::{Hangup, writer_wired};
+        use crate::supervisor::{Hangup, writer_beside};
         use std::sync::Arc;
 
         /// The helper's stdin: the first write waits at the gate, everything is collected.
@@ -701,7 +696,7 @@ mod tests {
 
         let relay = Relay::new(SPEC);
         let (tx, rx) = std::sync::mpsc::sync_channel::<Frame>(2);
-        relay.0.set_nudge(Some(tx.clone()));
+        relay.0.nudge.set(Some(tx.clone()));
         let gate = Arc::new((Mutex::new(false), Condvar::new()));
         let entered = Arc::new(AtomicBool::new(false));
         let out = Arc::new(Mutex::new(Vec::new()));
@@ -713,7 +708,7 @@ mod tests {
         let r = relay.clone();
         let writer = std::thread::spawn(move || {
             let hangup = Hangup::default();
-            writer_wired(
+            writer_beside(
                 pipe,
                 rx,
                 &hangup,
@@ -736,7 +731,7 @@ mod tests {
         // Idle now, no control input: the next wire frame must still wake the writer.
         assert_eq!(relay.pump_out(&b"second"[..]), OutEnd::Eof);
         within("the second wire frame", &|| has(&out, b"second"));
-        relay.0.set_nudge(None);
+        relay.0.nudge.set(None);
         drop(tx);
         writer.join().unwrap();
     }

@@ -388,6 +388,7 @@ mod tests {
             (env(&cmd, VAR), env(&cmd, "HISTFILE"))
         };
         let own = Some(file.to_str().unwrap().to_string());
+        let usual = |name: &str| Path::new("/home/u").join(name).to_str().map(String::from);
         assert_eq!(
             run("/bin/bash", Some(&file), true),
             (own.clone(), own.clone())
@@ -403,11 +404,11 @@ mod tests {
         assert_eq!(run("/bin/bash", None, false), (None, None));
         assert_eq!(
             run("/bin/bash", None, true),
-            (blank.clone(), Some("/home/u/.bash_history".into()))
+            (blank.clone(), usual(".bash_history"))
         );
         assert_eq!(
             run("/bin/zsh", Some(&file), true),
-            (own, Some("/home/u/.zsh_history".into()))
+            (own, usual(".zsh_history"))
         );
         assert_eq!(run("/bin/tcsh", None, true), (blank.clone(), blank));
     }

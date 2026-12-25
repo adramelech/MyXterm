@@ -182,6 +182,24 @@ impl T {
         (m, told)
     }
 
+    /// The handle is dropped: the uploads that end as unknown, until the worker is through.
+    fn heard_after_the_end(self) -> Vec<(u64, String)> {
+        let Open { files, rx, .. } = self.o;
+        drop(files);
+        let mut heard = Vec::new();
+        while let Ok(e) = rx.recv_timeout(Duration::from_secs(20)) {
+            match e {
+                Event::TransferUnknown { id, target, .. } => heard.push((id, target)),
+                Event::FolderDone {
+                    id, at, summary, ..
+                } if summary.unknown == 1 && summary.files == 0 => heard.push((id, at)),
+                Event::TransferDone { .. } | Event::TransferFailed { .. } => panic!("{e:?}"),
+                _ => {}
+            }
+        }
+        heard
+    }
+
     /// The next word about an unfinished upload of `/bucket/f`.
     fn unfinished(&self) -> (UnfinishedUpload, UploadState) {
         loop {
@@ -467,6 +485,45 @@ fn a_lost_answer_is_unknown_and_never_repeated() {
             assert_eq!(states, want[..if n > PART { 2 } else { 0 }]);
         }
     }
+}
+
+/// The tab is closed, or connected again, while the last step has no answer: the file may be there. Said for an empty
+/// one too, whose bytes tell nothing, and in the summary of a folder.
+#[test]
+fn a_commit_given_up_with_the_connection_is_unknown() {
+    let sizes = [(0, "PutObject"), SIZES[0], SIZES[1]];
+    for (n, commit) in sizes {
+        let t = start(Conditions::Enforce);
+        t.m.fail(commit, What::Silence);
+        let id = t.upload(&bytes(n, 4));
+        t.until("the commit", |m| m.count(commit) == 1);
+        assert_eq!(
+            t.heard_after_the_end(),
+            [(id, "/bucket/f".to_string())],
+            "{n}"
+        );
+    }
+    let t = start(Conditions::Enforce);
+    t.file("tree/a", b"a");
+    t.m.fail_n("PutObject", 1, 1, What::Silence);
+    let tree = t.dir.join("tree");
+    let id = (t.o.files).upload_batch_as(vec![tree], "/bucket", Mode::Copy)[0];
+    t.until("the file", |m| m.count("PutObject") == 2);
+    assert_eq!(t.heard_after_the_end(), [(id, "/bucket/tree".to_string())]);
+
+    // Before that step nothing can be there.
+    let t = start(Conditions::Enforce);
+    t.m.fail("UploadPart", What::Silence);
+    t.upload(&bytes(2 * PART, 4));
+    t.until("a part", |m| m.count("UploadPart") > 0);
+    assert!(t.heard_after_the_end().is_empty());
+}
+
+/// An old connection still talks for a moment: what it says of its transfers can't be meant for the next one's.
+#[test]
+fn transfers_of_two_connections_have_different_ids() {
+    let ids = [0, 1].map(|_| start(Conditions::Enforce).upload(b"x"));
+    assert_ne!(ids[0], ids[1]);
 }
 
 #[test]

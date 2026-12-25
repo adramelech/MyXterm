@@ -64,6 +64,24 @@ fn group_title(group: &'static str) -> &'static str {
     }
 }
 
+/// Whether every word of `query` is in `hay` (both in lower case). Beside a modifier, a single character is a key of its
+/// own: "ctrl shift e" is Ctrl+Shift+E, not every Ctrl+Shift command with an "e" in its name.
+fn finds(hay: &str, query: &str) -> bool {
+    let keys = query.split_whitespace().any(|w| {
+        matches!(
+            w,
+            "ctrl" | "shift" | "alt" | "cmd" | "option" | "win" | "super"
+        )
+    });
+    query.split_whitespace().all(|w| {
+        if keys && w.chars().count() == 1 {
+            hay.split([' ', '+']).any(|k| k == w)
+        } else {
+            hay.contains(w)
+        }
+    })
+}
+
 /// Every command that `query` finds, by its name, its group or its keys ("ctrl shift k"), in page order.
 fn rows(map: &Keymap, query: &str) -> Vec<Row> {
     let mac = crate::platform::IS_MAC;
@@ -86,17 +104,14 @@ fn rows(map: &Keymap, query: &str) -> Vec<Row> {
                 hay.push_str(keybinds::shown(c, mac).label);
             }
             let hay = hay.to_lowercase();
-            query
-                .split_whitespace()
-                .all(|w| hay.contains(w))
-                .then(|| Row {
-                    id: d.id,
-                    group,
-                    name,
-                    place: d.place,
-                    chords,
-                    changed: map.changed(d.id),
-                })
+            finds(&hay, &query).then(|| Row {
+                id: d.id,
+                group,
+                name,
+                place: d.place,
+                chords,
+                changed: map.changed(d.id),
+            })
         })
         .collect();
     let at = |g: &str| groups().position(|x| x == g);
@@ -146,7 +161,7 @@ fn refused_text(keys: &str, why: Refused) -> String {
 }
 
 /// The chord of a key press; `None` for a modifier alone and for a key that has no name here.
-fn chord_of(k: &Keystroke) -> Option<Chord> {
+pub(super) fn chord_of(k: &Keystroke) -> Option<Chord> {
     let m = k.modifiers;
     let mut c = Chord::parse(&k.key)?;
     c.ctrl = m.control;
@@ -156,7 +171,7 @@ fn chord_of(k: &Keystroke) -> Option<Chord> {
     Some(c.canonical(crate::platform::IS_MAC))
 }
 
-fn is_modifier(key: &str) -> bool {
+pub(super) fn is_modifier(key: &str) -> bool {
     matches!(
         key,
         "" | "shift"
@@ -171,7 +186,7 @@ fn is_modifier(key: &str) -> bool {
     )
 }
 
-fn label_of(c: &Chord) -> &'static str {
+pub(super) fn label_of(c: &Chord) -> &'static str {
     keybinds::shown(c, crate::platform::IS_MAC).label
 }
 
@@ -272,6 +287,7 @@ impl Workspace {
 
     /// Nothing listens any more. Called when the window is no longer in front, too.
     pub(super) fn keys_stop(&mut self, cx: &mut Context<Self>) {
+        self.drop_listen_stop(cx);
         if self.keys_page.listening.take().is_some() {
             cx.notify();
         }
@@ -279,6 +295,8 @@ impl Workspace {
 
     /// A key pressed while a row listens. Whether it was taken: `false` lets it go on as always.
     fn keys_heard(&mut self, key: &Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        // TERM-101: the system gives this one to the drop-down terminal before any window sees it.
+        let dropped = chord_of(key).filter(|c| self.drop_has_key(c));
         let Some(l) = &mut self.keys_page.listening else {
             return false;
         };
@@ -302,6 +320,17 @@ impl Workspace {
             self.keys_page.said = Some((tr!("That key can't be a shortcut.").into(), true));
             return true;
         };
+        if dropped.is_some() {
+            self.keys_page.said = Some((
+                tr!(
+                    "{keys} shows the drop-down terminal (Settings, Terminal).",
+                    keys = label_of(&chord)
+                ),
+                true,
+            ));
+            l.pressed = Some(chord);
+            return true;
+        }
         let mut after = keybinds::current();
         match after.add(keybinds::here(), id, chord.clone(), false, mac) {
             Err(Error::Refused(why)) => {

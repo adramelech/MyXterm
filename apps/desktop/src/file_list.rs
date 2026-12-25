@@ -1346,6 +1346,9 @@ pub(crate) fn crumbs(path: &str) -> Vec<(String, String)> {
 
 /// Breadcrumbs of a local path (`C:\` style roots on Windows, `/` elsewhere).
 pub(crate) fn local_crumbs(path: &std::path::Path) -> Vec<(String, String)> {
+    if cfg!(windows) {
+        return windows_crumbs(&path.to_string_lossy());
+    }
     let mut out = Vec::new();
     let mut acc = PathBuf::new();
     for comp in path.components() {
@@ -1359,6 +1362,41 @@ pub(crate) fn local_crumbs(path: &std::path::Path) -> Vec<(String, String)> {
     }
     if out.is_empty() {
         out.push(("/".into(), "/".into()));
+    }
+    out
+}
+
+/// A drive or a share is one step: `C:` alone means the current folder of that drive, and `\\?\C:` is no folder at all
+/// (BUG-242). By text, so that it is tested on every system.
+fn windows_crumbs(path: &str) -> Vec<(String, String)> {
+    let (lead, rest) = match (path.strip_prefix(r"\\?\UNC\"), path.strip_prefix(r"\\?\")) {
+        (Some(rest), _) => (r"\\?\UNC\", rest),
+        (None, Some(rest)) => (r"\\?\", rest),
+        (None, None) => match path.strip_prefix(r"\\") {
+            Some(rest) => (r"\\", rest),
+            None => ("", path),
+        },
+    };
+    let share = lead == r"\\" || lead.ends_with(r"UNC\");
+    let mut names = rest.split(['\\', '/']).filter(|n| !n.is_empty());
+    let mut root: Vec<&str> = names.next().into_iter().collect();
+    if share {
+        root.extend(names.next());
+    }
+    let root = root.join(r"\");
+    let label = if share {
+        format!(r"\\{root}")
+    } else {
+        root.clone()
+    };
+    let mut acc = format!(r"{lead}{root}\");
+    let mut out = vec![(label, acc.clone())];
+    for name in names {
+        if !acc.ends_with('\\') {
+            acc.push('\\');
+        }
+        acc.push_str(name);
+        out.push((name.to_string(), acc.clone()));
     }
     out
 }
@@ -1814,6 +1852,34 @@ mod tests {
         );
         let tiny = Columns::for_width(150.0);
         assert!(!tiny.size && !tiny.modified && !tiny.perms, "{tiny:?}");
+    }
+
+    /// BUG-242: the first step of the Commander's local path was `\\?\C:`, and a click on it said "Incorrect function".
+    #[test]
+    fn windows_breadcrumbs_start_at_a_drive_or_a_share() {
+        let c = |p: &str| {
+            let all = windows_crumbs(p);
+            all.iter()
+                .map(|(l, to)| format!("{l} > {to}"))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            c(r"C:\Users\me"),
+            [r"C: > C:\", r"Users > C:\Users", r"me > C:\Users\me"]
+        );
+        assert_eq!(c(r"C:\"), [r"C: > C:\"]);
+        assert_eq!(c(r"\\?\C:\a."), [r"C: > \\?\C:\", r"a. > \\?\C:\a."]);
+        assert_eq!(
+            c(r"\\nas\share\x"),
+            [r"\\nas\share > \\nas\share\", r"x > \\nas\share\x"]
+        );
+        assert_eq!(
+            c(r"\\?\UNC\nas\share\nul"),
+            [
+                r"\\nas\share > \\?\UNC\nas\share\",
+                r"nul > \\?\UNC\nas\share\nul"
+            ]
+        );
     }
 
     #[test]

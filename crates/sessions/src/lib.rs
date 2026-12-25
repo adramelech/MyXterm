@@ -868,7 +868,26 @@ pub struct DesktopOptions {
     /// only when ticked.
     #[serde(default, skip_serializing_if = "is_false")]
     pub play_sound: bool,
+    /// RDP in a tab (PROTO-107): folders of this computer the remote computer sees as drives. Written only when there
+    /// are any. An entry here shares nothing by itself: the tab asks first (docs/design/RDP_FOLDERS_GATEWAY.md §14),
+    /// and an import drops them. Last: it is a list of tables.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub shared_folders: Vec<SharedFolder>,
 }
+
+/// One shared folder ([`DesktopOptions::shared_folders`]).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SharedFolder {
+    /// A full path, or one that starts with `~`.
+    pub path: String,
+    /// "Allow changes"; read-only without it.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub changes: bool,
+}
+
+/// Most shared folders of one session.
+pub const MAX_SHARED_FOLDERS: usize = 8;
 
 /// The keep-alive intervals the session editor offers, in minutes (issue #288). A hand-edited value is clamped to
 /// the first and last.
@@ -912,6 +931,8 @@ struct DesktopOptionsFile {
     sharp_picture: Option<bool>,
     #[serde(default)]
     play_sound: bool,
+    #[serde(default)]
+    shared_folders: Vec<SharedFolder>,
     /// Before RDP_TLS_GFX: "allow TLS without NLA". It maps to `prefer`, which is the default now; an explicit `nla`
     /// beside it wins (both present: the stricter one, since `tls_without_nla` can only loosen).
     #[serde(default)]
@@ -919,7 +940,8 @@ struct DesktopOptionsFile {
 }
 
 impl From<DesktopOptionsFile> for DesktopOptions {
-    fn from(f: DesktopOptionsFile) -> DesktopOptions {
+    fn from(mut f: DesktopOptionsFile) -> DesktopOptions {
+        f.shared_folders.truncate(MAX_SHARED_FOLDERS);
         let nla = match (f.nla, f.tls_without_nla) {
             (Some(n), _) => n,
             (None, true) => RdpNla::Prefer,
@@ -937,6 +959,7 @@ impl From<DesktopOptionsFile> for DesktopOptions {
             blank_password: f.blank_password,
             sharp_picture: f.sharp_picture,
             play_sound: f.play_sound,
+            shared_folders: f.shared_folders,
         }
     }
 }
@@ -1506,7 +1529,12 @@ pub struct Store {
     on_disk: Option<(Tree, myxterm_paths::store::Fingerprint)>,
     /// Explicit folders' looks (issue #343), sorted by path, each path also in `folders`.
     looks: Looks,
+    /// See [`Store::watch`].
+    watcher: Option<Watcher>,
 }
+
+/// Gets the file's path and every session.
+pub type Watcher = fn(&Path, &[Entry]);
 
 /// A process-wide unique revision: a reloaded store never reuses the number of the one it replaces.
 fn next_revision() -> u64 {
@@ -1686,7 +1714,21 @@ impl Store {
             revision: next_revision(),
             disk: myxterm_paths::store::Fingerprint::of(bytes.as_deref()),
             on_disk: None,
+            watcher: None,
         })
+    }
+
+    /// Calls `f` with the sessions now, and again whenever they were saved or taken over from the disk, before the call
+    /// that changed them returns: for what is kept beside the file and must never say more than it (PROTO-107).
+    pub fn watch(&mut self, f: Watcher) {
+        self.watcher = Some(f);
+        self.tell();
+    }
+
+    fn tell(&self) {
+        if let Some(f) = self.watcher {
+            f(&self.path, &self.entries);
+        }
     }
 
     /// Refuses every later change with `why` ([`Error::Invalid`]); nothing is written. For a data folder that
@@ -1766,6 +1808,8 @@ impl Store {
             }
             // MCP-001: notes for agents are typed by the user in MyXterm, never brought in by a file.
             e.agent_notes = None;
+            // PROTO-107: which folders of this computer are shared is chosen here, not by a file from elsewhere.
+            e.desktop.shared_folders.clear();
             if e.id.is_empty() {
                 e.id = new_id();
             }
@@ -2487,6 +2531,7 @@ impl Store {
         }
         self.base = (entries, folders, looks);
         self.disk = disk;
+        self.tell();
         Ok(())
     }
 
@@ -2499,6 +2544,7 @@ impl Store {
             self.looks = looks;
             self.disk = disk;
             self.revision = next_revision();
+            self.tell();
         }
     }
 
@@ -4074,6 +4120,41 @@ folder = "2026/december"
         assert!(!r.get(&plain).expect("without").desktop.play_sound);
     }
 
+    /// PROTO-107: shared folders are absent by default, read-only unless said otherwise, round-trip, and no import
+    /// brings any.
+    #[test]
+    fn rdp_shared_folders_round_trip_and_never_come_from_an_import() {
+        let p = tmp("rdp-folders");
+        let mut s = Store::load(&p).expect("load");
+        let mut rdp = entry("desk", "desk01.lab.example", None, None);
+        rdp.kind = Kind::Rdp;
+        rdp.desktop.legacy_graphics = true;
+        s.add(rdp.clone()).expect("add");
+        let text = std::fs::read_to_string(&p).expect("read");
+        assert!(!text.contains("shared_folders"));
+        let share = |path: &str, changes| SharedFolder {
+            path: path.into(),
+            changes,
+        };
+        rdp.desktop.shared_folders = vec![share("~/Reports", false), share("C:\\Work", true)];
+        assert!(!rdp.desktop.is_default());
+        let id = s.add(rdp.clone()).expect("add");
+        let text = std::fs::read_to_string(&p).expect("read");
+        assert_eq!(text.matches("changes = true").count(), 1);
+        assert!(!text.contains("changes = false"));
+        let r = Store::load(&p).expect("reload");
+        assert_eq!(
+            r.get(&id).expect("saved").desktop.shared_folders,
+            rdp.desktop.shared_folders
+        );
+        let mut theirs = rdp;
+        theirs.id = "from-elsewhere".into();
+        s.import(vec![theirs]).expect("import");
+        let got = s.get("from-elsewhere").expect("imported");
+        assert!(got.desktop.shared_folders.is_empty());
+        assert!(got.desktop.legacy_graphics, "the rest stays");
+    }
+
     /// Issue #288: the RDP keep-alive is off and absent by default, round-trips, and a hand-edited value is clamped.
     #[test]
     fn rdp_keep_alive_round_trips_and_is_absent_by_default() {
@@ -4911,6 +4992,36 @@ folder = "2026/december"
         c.add(entry("x", "192.0.2.6", None, None)).expect("c adds");
         let text = std::fs::read_to_string(a.path()).expect("read");
         assert!(text.contains("shade = 3"), "{text}");
+    }
+
+    /// The watcher hears of every state that is on the disk, the one another window wrote included, and of no refused one.
+    #[test]
+    fn the_watcher_hears_of_every_saved_state() {
+        use std::cell::RefCell;
+        thread_local!(static HEARD: RefCell<Vec<Vec<String>>> = const { RefCell::new(Vec::new()) });
+        fn heard(_: &Path, e: &[Entry]) {
+            let mut names: Vec<_> = e.iter().map(|e| e.name.clone()).collect();
+            names.sort();
+            HEARD.with_borrow_mut(|h| h.push(names));
+        }
+        let last = || HEARD.with_borrow(|h| (h.len(), h.last().unwrap().join(" ")));
+        let mut a = store_with("watched", &[("one", &[], None)]);
+        a.watch(heard);
+        assert_eq!(last(), (1, "one".into()), "at once");
+        let mut b = Store::load(a.path()).expect("second window");
+        b.add(entry("two", "192.0.2.5", None, None))
+            .expect("b adds");
+        assert_eq!(last().0, 1, "only the watched one tells");
+        let id = a
+            .add(entry("three", "192.0.2.6", None, None))
+            .expect("a adds");
+        assert_eq!(last(), (2, "one three two".into()));
+        assert!(a.remove(&id).expect("removed"));
+        assert_eq!(last(), (3, "one two".into()));
+        std::fs::write(a.path(), "[[session]\nbroken").expect("damage");
+        a.add(entry("x", "192.0.2.9", None, None))
+            .expect_err("refused");
+        assert_eq!(last().1, "one two");
     }
 
     #[test]

@@ -21,7 +21,7 @@ pub(crate) struct TabWindow {
 }
 
 impl TabWindow {
-    fn new(
+    pub(super) fn new(
         hub: Entity<Workspace>,
         win: WinId,
         window: &mut Window,
@@ -35,18 +35,21 @@ impl TabWindow {
         let mut subs = Vec::new();
         // As in the main window: leaving the window ends a two-step include; coming back is when an edited file's
         // save is noticed (SFTP-006). A key press in this window ends a two-step include too.
-        subs.push(cx.observe_window_activation(window, |this, window, cx| {
-            let active = window.is_window_active();
-            this.hub.update(cx, |ws, cx| {
-                if active {
-                    ws.sync_alerts(true, cx);
-                    ws.check_all_edits(cx);
-                } else {
-                    ws.disarm(cx);
-                    ws.keys_stop(cx);
-                }
-            });
-        }));
+        subs.push(
+            cx.observe_window_activation(window, move |this, window, cx| {
+                let active = window.is_window_active();
+                this.hub.update(cx, |ws, cx| {
+                    ws.drop_active(win, active);
+                    if active {
+                        ws.sync_alerts(true, cx);
+                        ws.check_all_edits(cx);
+                    } else {
+                        ws.disarm(cx);
+                        ws.keys_stop(cx);
+                    }
+                });
+            }),
+        );
         subs.push(cx.observe_keystrokes(move |this, _, window, cx| {
             if window.window_handle() == here {
                 this.hub.update(cx, |ws, cx| ws.disarm(cx));
@@ -64,7 +67,7 @@ impl TabWindow {
         });
         // Fable M-4: a window that goes away any other way leaves no strip behind: its tabs go to the main window.
         cx.on_release(move |this, cx| {
-            this.hub.update(cx, |ws, cx| ws.window_gone(win, cx));
+            this.hub.update(cx, |ws, cx| ws.window_gone(win, here, cx));
         })
         .detach();
         Self { hub, _subs: subs }
@@ -254,7 +257,7 @@ impl Workspace {
     }
 
     /// The panes of tab `i` are about to be shown by another window (M5 `leave`, in the window that shows them).
-    fn leave_tab(&mut self, i: usize, cx: &mut Context<Self>) {
+    pub(super) fn leave_tab(&mut self, i: usize, cx: &mut Context<Self>) {
         if let Some(Tab::Terminal(t)) = self.tabs.get(i) {
             for p in &t.panes {
                 p.view.update(cx, |v, cx| v.leave_window(cx));
@@ -263,7 +266,7 @@ impl Workspace {
     }
 
     /// The panes of tab `i` are now shown by `window` (M5 `enter`).
-    fn enter_tab(&mut self, i: usize, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn enter_tab(&mut self, i: usize, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(Tab::Terminal(t)) = self.tabs.get(i) {
             for p in &t.panes {
                 p.view.update(cx, |v, cx| v.enter_window(window, cx));
@@ -550,7 +553,9 @@ impl Workspace {
     pub(super) fn sync_windows(&mut self, cx: &mut Context<Self>) {
         let mut s = 1;
         while s < self.strips.len() {
-            if self.strip_range(s).is_empty() && self.strips[s].handle.is_some() {
+            if self.strip_range(s).is_empty()
+                && (self.strips[s].handle.is_some() || self.strip_hidden(s))
+            {
                 let gone = self.remove_strip(s);
                 if let Some(h) = gone.handle {
                     App::defer(cx, move |cx| {
@@ -589,8 +594,13 @@ impl Workspace {
             || self.tree.edit.is_some();
         if open && !self.main_sheet_open && self.strips.len() > 1 {
             let main = self.main;
-            if cx.active_window().is_some_and(|w| w != main) {
+            // Asked for in the drop-down terminal, another program may be the one in front (TERM-101).
+            let dropped = self.drop_has_keyboard();
+            if dropped || cx.active_window().is_some_and(|w| w != main) {
                 App::defer(cx, move |cx| {
+                    if dropped {
+                        cx.activate(true);
+                    }
                     let _ = main.update(cx, |_, w, _| w.activate_window());
                 });
             }
@@ -626,6 +636,7 @@ impl Workspace {
         let win = self.strips[s].win;
         self.watch_focus(s, window, cx);
         self.settle_tab_drag(cx);
+        self.sync_menu_checks(s, window, cx);
         let content: Option<gpui::AnyElement> = match self.tabs.get(self.active_of(s)) {
             Some(Tab::Terminal(t)) => Some(self.panes_view(t, cx)),
             Some(t) => t.view().map(|v| v.into_any_element()),
@@ -779,7 +790,12 @@ impl Workspace {
     /// palette, tab menu, close sheet, Command history and open-edits guard, as if cancelled.
     fn remove_strip(&mut self, s: usize) -> Strip {
         let gone = self.strips.remove(s);
-        let win = gone.win;
+        self.drop_floating_in(gone.win);
+        gone
+    }
+
+    /// What floats in window `win` goes, as if cancelled: it closed (Fable M-4), or was hidden (TERM-101).
+    pub(super) fn drop_floating_in(&mut self, win: WinId) {
         if self.palette.as_ref().is_some_and(|p| p.win == win) {
             self.palette = None;
         }
@@ -802,13 +818,26 @@ impl Workspace {
         if self.edits_guard_in(win) {
             self.edits_guard = None;
         }
-        gone
     }
 
     /// Fable M-4: the window of strip `win` went away without its own close handler finishing (a platform close,
     /// `remove_window`). Its tabs go to the end of the main window's strip, the same tabs with the same sessions,
     /// and the strip goes with what it held. Nothing to do after an ordinary close (its strip is gone already).
-    pub(super) fn window_gone(&mut self, win: WinId, cx: &mut Context<Self>) {
+    /// Nothing either when the strip has another window by now, or waits for one (the hidden drop-down terminal).
+    pub(super) fn window_gone(
+        &mut self,
+        win: WinId,
+        here: AnyWindowHandle,
+        cx: &mut Context<Self>,
+    ) {
+        if (self.strip_ix(win)).is_some_and(|s| self.strips[s].handle == Some(here)) {
+            self.strip_to_main(win, cx);
+        }
+    }
+
+    /// The tabs of window `win` go to the end of the main window's strip, behind the one shown there, and their own
+    /// strip goes.
+    pub(super) fn strip_to_main(&mut self, win: WinId, cx: &mut Context<Self>) {
         let Some(s) = self.strip_ix(win) else {
             return;
         };
@@ -1168,6 +1197,8 @@ mod ui_tests {
         let main = ws.read_with(cx, |ws, _| ws.main);
         s.tx.send(b"one\r\n".to_vec()).expect("send");
         wait_for(&s.view, "one", cx);
+        // TERM-146: a pane's switch goes with it.
+        s.view.update(cx, |v, _| v.set_long_lines_for_test());
 
         in_main_window(&ws, cx, |ws, window, cx| {
             ws.move_tab_to_new_window(s.ti, window, cx)
@@ -1187,6 +1218,7 @@ mod ui_tests {
         );
         assert!(s.view.read_with(cx, |v, _| v.window_bound_for_test()));
         assert!(ws.read_with(cx, |ws, _| ws.is_shown(i)));
+        assert!(s.view.read_with(cx, |v, _| v.long_lines_shown_for_test()));
         s.tx.send(b"two\r\n".to_vec()).expect("send");
         wait_for(&s.view, "two", cx);
 

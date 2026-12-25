@@ -6015,6 +6015,45 @@ status = "fixed"
 notes = "Test: workspace::pane_menu_ui_tests::tabs_of_one_session_get_numbers."
 
 [[bug]]
+id = "BUG-244"
+title = "Windows: Alt+F4 did nothing while a terminal had the keyboard; the key went to the program"
+source = "Design review ALT_KEYS_463_R1, point 10"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the terminal encodes every function key and marks it handled, so Windows never saw the close request.
+# Fix: Alt+F4 alone is left to the system on Windows; the close question is unchanged.
+notes = "Test: terminal_view close_key_tests. The close itself is to be tried by hand on Windows."
+
+[[bug]]
+id = "BUG-243"
+title = "Files and Commander: names and paths took no text from input methods, dead keys, the emoji panel, dictation or Windows' VK_PACKET"
+source = "Lab test of a 0.1.6 test build on Windows (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the fields were hand-made and read only key_char of a key press; they never registered an input handler with the window.
+# Fix: Field in files_panel.rs is the app's TextInput (mode "names": keys by word, the first line of a paste as it is); the hand-made LineEdit is gone.
+notes = "Tests: files_panel::edit_ui_tests names_take_text_that_comes_without_a_key, permissions_follow_text_that_comes_without_a_key, a_composed_name_is_shown_at_the_caret, a_names_editing_keys_stay_in_the_field. Real input methods (Windows, macOS, IBus, Fcitx) are not verified by hand."
+
+[[bug]]
+id = "BUG-242"
+title = "Commander on Windows: a click on the drive in the local path said \"Incorrect function (os error 1)\""
+source = "Lab test of a 0.1.6 test build (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: canonicalize answers in the verbatim form, and the first step of the path was cut before the drive's backslash.
+# Fix: the folder is shown in the usual form where that means the same folder; a drive or a share is one step and ends in a backslash.
+notes = "Tests: myxterm-files local a_windows_folder_is_shown_as_people_write_it, file_list windows_breadcrumbs_start_at_a_drive_or_a_share. To be retested on Windows."
+
+[[bug]]
 id = "BUG-240"
 title = "A shell's own folder reports (OSC 7) were ignored in SSH tabs of the built-in engine"
 source = "Found while writing the containers list (2026-12-25)"
@@ -6108,3 +6147,17 @@ status = "fixed"
 # Root cause: the default looked at PROD only, not at the number of sessions that use the credential.
 # Fix: ticked only when exactly this session uses it (sign-in card and RDP); the count is taken again when the offer appears.
 notes = "Tests: auth_card a_shared_password_is_updated_only_with_the_users_tick, myxterm-vault remember."
+
+[[bug]]
+id = "BUG-245"
+title = "Commander and Files kept the layout of the old width after a resize, until the mouse moved or something else was drawn"
+source = "CI of the joined 0.1.6 branch on Linux and macOS (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the view learns its width while a frame is drawn and asked for the next frame there and then; GPUI only
+# marks the view as changed in that phase and starts no frame.
+# Fix: the request is deferred until the frame is done (commander.rs, files_panel.rs).
+notes = "Test: ftp_ui_tests an_untrusted_certificate_is_trusted_for_this_host_and_port_only changes the sidebar's width both ways. Files panel: the same line, without a test of its own."

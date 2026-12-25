@@ -29,6 +29,8 @@ use smallvec::SmallVec;
 
 /// How long quitting waits for session logs to reach the disk (F-SEC-3).
 const LOG_FLUSH_AT_QUIT: std::time::Duration = std::time::Duration::from_secs(2);
+/// How long quitting waits for S3 servers that don't answer. One that does needs a request or two.
+const S3_CLOSE_AT_QUIT: std::time::Duration = std::time::Duration::from_secs(5);
 const ROW_H: f32 = 28.0;
 /// APP_REVIEW_R1 #9: room under the Hosts page's last card row or list row, so the fixed 24 px status bar never
 /// cuts it (16-24 px asked; one spacer element, so it counts in the scroll extent whatever the padding rules).
@@ -49,6 +51,8 @@ pub(crate) mod agents_ws;
 mod backup_page;
 #[path = "command_bar.rs"]
 mod command_bar;
+#[path = "drop_terminal.rs"]
+mod drop_terminal;
 #[path = "edit_guard.rs"]
 mod edit_guard;
 #[path = "env_labels_page.rs"]
@@ -81,6 +85,10 @@ mod sidebar_size;
 mod sidebar_snippets;
 #[path = "sidebar_tree.rs"]
 mod sidebar_tree;
+pub(crate) use sidebar_tree::folders_n;
+#[path = "status_monitor.rs"]
+mod status_monitor;
+pub(crate) use drop_terminal::SWITCH as DROP_SWITCH;
 #[path = "strips.rs"]
 pub(crate) mod strips;
 #[path = "tab_history.rs"]
@@ -664,9 +672,29 @@ enum MenuTarget {
     Files(gpui::WeakEntity<FilesPanel>, crate::files_menu::MenuFor),
 }
 
+/// The commands [`Workspace::command_checked`] can answer "on" for.
+const CHECKED_COMMANDS: [&str; 16] = [
+    "a-sidebar",
+    "a-files",
+    "a-files-auto",
+    "a-history-panel",
+    "a-monitor-panel",
+    "a-snippets-panel",
+    "a-line-times",
+    "a-long-lines",
+    "a-bar-pin",
+    "a-bar-labels",
+    "a-multi",
+    "a-log",
+    "a-theme-system",
+    "a-theme-dark",
+    "a-theme-light",
+    "a-theme-hc",
+];
+
 /// Issue #391: a terminal pane's right-click menu: (palette command, row id), `None` for a separator. Labels,
 /// icons and shortcuts come from the command itself, so the menu and the palette can't disagree.
-const PANE_MENU: [Option<(&str, &str)>; 15] = [
+const PANE_MENU: [Option<(&str, &str)>; 16] = [
     Some(("a-copy", "pm-copy")),
     Some(("a-paste", "pm-paste")),
     None,
@@ -681,6 +709,7 @@ const PANE_MENU: [Option<(&str, &str)>; 15] = [
     // Issue #457: also with the strip's own buttons gone in a narrow pane.
     Some(("a-pane-to-tab", "pm-to-tab")),
     None,
+    Some(("a-long-lines", "pm-long")),
     Some(("a-term-scheme", "pm-scheme")),
     None,
     Some(("a-close", "pm-close")),
@@ -932,6 +961,8 @@ pub struct Workspace {
     home_recent: usize,
     connect_restored: bool,
     tab_history: bool,
+    /// TERM-101: the drop-down terminal, its settings and its key.
+    drop: drop_terminal::DropTerminal,
     open_many_cold: bool,
     /// Settings > Hosts > "One-click SOCKS proxy on PROD" (issue #335): ask twice (true) or off.
     pub(super) prod_socks_proxy: bool,
@@ -1000,6 +1031,8 @@ pub struct Workspace {
     snip: sidebar_snippets::SnippetsPanel,
     monitor_hosts: Vec<String>,
     monitor_prod: bool,
+    /// Figures of the host in front in the status bar.
+    monitor_bar: bool,
     /// The sidebar's edge is being dragged: terminals keep their grid size until it ends.
     sidebar_drag: bool,
     files_open: bool,
@@ -1024,6 +1057,8 @@ pub struct Workspace {
     copy_on_select: bool,
     /// Issue #391: the I-beam pointer over terminal text.
     text_pointer: bool,
+    /// TERM-146: long lines without wrapping, for panes without a switch of their own.
+    long_lines: bool,
     mouse_paste: crate::app_settings::MousePaste,
     /// "Allow right-click paste in PROD tabs" (issue #467), and whether its row asks to confirm right now.
     prod_right_paste: bool,
@@ -1316,6 +1351,11 @@ impl Workspace {
             // Demo mode is a status-bar plate, not a banner (DES-007 §5.10).
             (demo_store().0, None)
         } else {
+            let mut store = store;
+            if let Some(s) = &mut store {
+                // What was taken away in a session is taken out of the agreements at once (PROTO-107).
+                s.watch(crate::rdp_shares::sessions_saved);
+            }
             (store, banner)
         };
         // Custom environment labels (discussion #86), before anything is drawn or gated.
@@ -1432,6 +1472,7 @@ impl Workspace {
             restore_last: settings.restore_last_session,
             connect_restored: settings.connect_restored,
             tab_history: settings.tab_history,
+            drop: drop_terminal::DropTerminal::new(&settings),
             open_many_cold: settings.open_many_cold,
             prod_socks_proxy: settings.prod_socks_proxy,
             auto_reconnect: settings.auto_reconnect,
@@ -1469,7 +1510,7 @@ impl Workspace {
             sidebar_open: !settings.sidebar_hidden,
             sidebar_width: settings.sidebar_width.map(f32::from),
             sidebar_right: settings.sidebar_right,
-            monitor: sidebar_monitor::MonitorPanel::new(),
+            monitor: sidebar_monitor::MonitorPanel::new(cx),
             tmux_pick: None,
             containers: None,
             #[cfg(test)]
@@ -1477,6 +1518,7 @@ impl Workspace {
             snip: sidebar_snippets::SnippetsPanel::new(cx),
             monitor_hosts: settings.monitor_hosts.clone(),
             monitor_prod: settings.monitor_prod,
+            monitor_bar: settings.monitor_bar,
             history: sidebar_history::HistoryPanel::new(
                 settings.history_panel,
                 settings.history_panel_height,
@@ -1506,6 +1548,10 @@ impl Workspace {
             text_pointer: {
                 crate::terminal_view::set_text_pointer(settings.text_pointer);
                 settings.text_pointer
+            },
+            long_lines: {
+                crate::terminal_view::long_lines::set_default(settings.long_lines);
+                settings.long_lines
             },
             prod_right_paste: {
                 settings_page::apply_prod_right_paste(settings.prod_right_paste);
@@ -1631,6 +1677,10 @@ impl Workspace {
                 ws.geometry.shown(window);
                 ws.geometry
                     .changed(window, cx, |ws: &mut Workspace| &mut ws.geometry);
+                // The figures of the host in front are asked for again.
+                cx.notify();
+            } else {
+                ws.hide_monitor(cx);
             }
         });
         ws._subs.push(sub);
@@ -1759,11 +1809,18 @@ impl Workspace {
             if ws.saved_workspaces().is_ok() {
                 cx.notify();
             }
+            // TERM-101: the drop-down terminal's key, if it has one.
+            if ws.drop.on {
+                ws.sync_drop(cx);
+            }
+            if crate::cli::drop_asked() {
+                ws.drop_toggle(cx);
+            }
         });
         // Issue #360 M6: MyXterm runs as administrator: say what that means, once per install. A banner: not modal,
         // it takes no focus, and it stays until dismissed.
         if let Some(note) =
-            crate::admin::elevated_note(myxterm_elevation::app_elevated(), ws.elevated_note_shown)
+            crate::admin::elevated_note(crate::admin::note_elevated(), ws.elevated_note_shown)
         {
             ws.banner = Some(note.to_string());
             ws.elevated_note_shown = true;
@@ -4075,8 +4132,14 @@ impl Workspace {
         } else {
             self.runs_in(tabs, cx)
         };
+        let (names, left) = if self.pending_pane.is_some() {
+            Default::default()
+        } else {
+            self.files_left_by(tabs, cx)
+        };
         if self.pending_quit {
-            return crate::close_sheet::quit_sheet(&live, runs, &self.quit_work(cx));
+            let sheet = crate::close_sheet::quit_sheet(&live, runs, &self.quit_work(cx));
+            return crate::close_sheet::with_leftovers(sheet, names, left);
         }
         // Each kind once: `close_work` counts what rides on terminal tabs, `files_work_of` a files-only tab's own connection.
         let files = if self.pending_pane.is_some() {
@@ -4085,10 +4148,11 @@ impl Workspace {
             self.files_work_of(tabs, cx)
         };
         let sheet = crate::close_sheet::sheet_with_runs(&scope, &live, runs);
-        crate::close_sheet::with_files_work(
+        let sheet = crate::close_sheet::with_files_work(
             crate::close_sheet::also(sheet, &self.close_work(tabs, cx)),
             files,
-        )
+        );
+        crate::close_sheet::with_leftovers(sheet, names, left)
     }
 
     /// "Close anyway?" for tabs that still hold live sessions. PROD: no keyboard default, a click is required.
@@ -4625,6 +4689,9 @@ impl Workspace {
     fn sync_output_watch(&mut self, cx: &mut Context<Self>) {
         self.sync_alerts(cx.active_window().is_some(), cx);
         for s in 0..self.strips.len() {
+            if self.strip_hidden(s) {
+                continue;
+            }
             if let Some(k) = self.tabs.get(self.active_of(s)).map(Tab::key) {
                 self.new_output.remove(&k);
             }
@@ -4742,16 +4809,23 @@ impl Workspace {
         let s = self.strip_of(i);
         let here = self.strip_of_handle(window.window_handle());
         if here.is_some_and(|h| h != s) || (here.is_none() && s != MAIN_STRIP) {
+            let raise = window.is_window_active();
+            // TERM-101: the user asked for a tab of the hidden drop-down terminal.
+            let hidden = self.strip_hidden(s);
             if self.strips[s].handle.is_none() {
                 self.set_active(s, i);
+                if hidden && raise {
+                    self.drop_show(cx);
+                }
                 return;
             }
             let key = self.tabs[i].key();
-            let raise = window.is_window_active();
             self.in_strip(self.strips[s].win, cx, move |ws, window, cx| {
                 if let Some(i) = ws.tab_index(key) {
                     ws.activate(i, window, cx);
-                    if raise {
+                    if raise && hidden {
+                        ws.drop_show(cx);
+                    } else if raise {
                         window.activate_window();
                     }
                 }
@@ -5958,17 +6032,27 @@ impl Workspace {
         label: &str,
         cx: &mut Context<Self>,
     ) {
+        let s3 = (self.entry_by_id(session)).is_some_and(|e| e.kind == myxterm_sessions::Kind::S3);
         let result = match self.store.as_mut() {
             Some(store) => crate::rdp_view::assign_credential(store, session, credential),
             None => Err(tr!("saved sessions are unavailable").to_owned()),
         };
         match result {
             Ok(()) => {
-                self.info = Some(tr!(
-                    "Password remembered as \u{201c}{label}\u{201d} in the {store}.",
-                    label = label,
-                    store = crate::credentials_view::store_name()
-                ));
+                let store = crate::credentials_view::store_name();
+                self.info = Some(if s3 {
+                    tr!(
+                        "Key remembered as \u{201c}{label}\u{201d} in the {store}.",
+                        label = label,
+                        store = store
+                    )
+                } else {
+                    tr!(
+                        "Password remembered as \u{201c}{label}\u{201d} in the {store}.",
+                        label = label,
+                        store = store
+                    )
+                });
                 // An open Credentials tab shows the new row and its usage count.
                 let usage = self.credential_usage();
                 for t in &self.tabs {
@@ -5976,6 +6060,13 @@ impl Workspace {
                         v.update(cx, |v, cx| v.reload(usage.clone(), cx));
                     }
                 }
+            }
+            Err(e) if s3 => {
+                self.banner = Some(tr!(
+                    "The key was saved as \u{201c}{label}\u{201d}, but the session couldn't be updated: {e}. Pick the credential in the session editor.",
+                    label = label,
+                    e = e
+                ));
             }
             Err(e) => {
                 self.banner = Some(tr!(
@@ -7176,13 +7267,15 @@ impl Workspace {
         if self.agents_enabled {
             left = left.child(self.agents_plate(cx));
         }
-        let mut door = false;
+        let mut figures = false;
+        let mut door = None;
         match self.tabs.get(self.active_in(window)) {
             Some(Tab::Terminal(t)) => {
                 let v = t.pane().view.read(cx);
                 // The monitor knows the main window's tabs only.
-                door =
-                    matches!(v.identity(), Identity::Ssh(_)) && self.strip_in(window) == MAIN_STRIP;
+                if matches!(v.identity(), Identity::Ssh(_)) && self.strip_in(window) == MAIN_STRIP {
+                    door = Some(t.pane().view.entity_id());
+                }
                 let (cols, rows) = v.grid_size();
                 let focused_env = self.session_env(t.pane().session.as_deref());
                 match v.identity() {
@@ -7294,8 +7387,11 @@ impl Workspace {
             }
             None => {}
         }
-        if door {
-            left = left.child(self.monitor_door(cx));
+        if let Some(pane) = door {
+            figures = self.monitor.bar.update(cx, |b, _| b.beside(pane));
+            left = left
+                .when(figures, |d| d.flex_1())
+                .child(self.monitor.bar.clone());
         }
         div()
             .h(px(size::STATUS_BAR))
@@ -7311,7 +7407,8 @@ impl Workspace {
             .text_color(c(color::TEXT_TERTIARY))
             .gap_3()
             .child(left)
-            .child(div().flex_1())
+            // Figures take what is left over themselves.
+            .when(!figures, |d| d.child(div().flex_1()))
             .children(update)
             .when(self.main_width(window, cx) >= 760.0, |d| {
                 // A selected host on Hosts: the keys for it, with "Connect to PROD" said out loud (R2 S1).
@@ -7457,6 +7554,7 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &MoveTabToNewWindow, window, cx| {
                 ws.move_tab_to_new_window(ws.active_in(window), window, cx)
             }))
+            .on_action(cx.listener(|ws, _: &ToggleDropTerminal, _, cx| ws.drop_toggle(cx)))
             .on_action(cx.listener(|ws, _: &MoveTabToMainWindow, window, cx| {
                 ws.move_tab_to_main(ws.active_in(window), window, cx)
             }))
@@ -7833,6 +7931,7 @@ impl Render for Workspace {
             self.settle_sidebar_drag(cx);
         }
         self.updates_after_first_frame(cx);
+        self.sync_menu_checks(MAIN_STRIP, window, cx);
         // Checks decided elsewhere (Settings, the Updates page): the "checks are on" toast has nothing left to say.
         if !self.upd.strip {
             self.toasts.retain(|t| !t.disclosure);
@@ -7852,7 +7951,7 @@ impl Render for Workspace {
         if self.tree.drag.is_some() && !cx.has_active_drag() {
             self.tree.drag = None; // dropped outside the tree
         }
-        self.sync_monitor(cx);
+        self.sync_monitor(window, cx);
         let strip = self.strip_in(window);
         let content: Option<gpui::AnyElement> = match self.tabs.get(self.active_of(strip)) {
             Some(Tab::Home) => Some(self.home(window, cx).into_any_element()),
@@ -10037,6 +10136,8 @@ impl Workspace {
         }
         #[cfg(test)]
         quit_tests::SHUTDOWNS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        // TERM-101: the key belongs to the other programs again.
+        self.drop_release();
         // From here on another start hears that this one is closing. The endpoint stays until the process ends, so nobody
         // starts beside the update step below (OPEN_IN_RUNNING_464 review R2 M1).
         if let Some((listening, _)) = &self.wsp.handed {
@@ -10049,6 +10150,19 @@ impl Workspace {
         if pending > 0 {
             eprintln!(
                 "myxterm: {pending} session log(s) still writing after {LOG_FLUSH_AT_QUIT:?} at quit; their end may be missing" // l10n: not-ui stderr log
+            );
+        }
+        // S3 connections take the parts of unfinished uploads off the server as they close; without this the process
+        // would end under them. One with nothing to clear up is closed at once.
+        for tab in &self.tabs {
+            if let Tab::Commander(v) = tab {
+                let fc = v.read(cx).connection().clone();
+                fc.update(cx, |c, _| c.let_go());
+            }
+        }
+        if !myxterm_files::wait_s3_closed(S3_CLOSE_AT_QUIT) {
+            eprintln!(
+                "myxterm: an S3 server didn't answer within {S3_CLOSE_AT_QUIT:?} at quit; parts of unfinished uploads may remain on it" // l10n: not-ui stderr log
             );
         }
         // The last tabs and the window's place, before the update step: "Restart now" starts the new copy from there,
@@ -10288,11 +10402,13 @@ impl Workspace {
             side_panel: self.history.side.setting().to_owned(),
             monitor_hosts: self.monitor_hosts.clone(),
             monitor_prod: self.monitor_prod,
+            monitor_bar: self.monitor_bar,
             home_list: self.home_list,
             highlight_output: self.highlight,
             highlight_rich: self.highlight_rich,
             copy_on_select: self.copy_on_select,
             text_pointer: self.text_pointer,
+            long_lines: self.long_lines,
             mouse_paste: self.mouse_paste,
             prod_right_paste: self.prod_right_paste,
             ctrl_page_switches_tabs: self.ctrl_page_tabs,
@@ -10316,6 +10432,10 @@ impl Workspace {
             option_as_meta: self.option_as_meta,
             connect_restored: self.connect_restored,
             tab_history: self.tab_history,
+            drop_terminal: self.drop.on,
+            drop_terminal_key: self.drop.key.clone(),
+            drop_terminal_width: self.drop.width,
+            drop_terminal_height: self.drop.height,
             alert_mark: self.alert_mark,
             alert_after: self.alert_after,
             alert_notify: self.alert_notify,
@@ -10397,6 +10517,14 @@ impl Workspace {
                     _ => None,
                 }
             }
+            "a-long-lines" | "a-scroll-left" | "a-scroll-right" if term.is_none() => {
+                Some(tr!("Needs a terminal tab"))
+            }
+            "a-scroll-left" | "a-scroll-right"
+                if term.is_some_and(|t| !t.pane().view.read(cx).long_lines()) =>
+            {
+                Some(tr!("Not on in this pane"))
+            }
             "a-xquartz" if !crate::platform::IS_MAC => Some(tr!("XQuartz is for macOS")),
             "a-xquartz" if term.is_none() => Some(tr!("Needs a terminal tab")),
             "a-layout" | "a-size-eq" | "a-next" | "a-prev" | "a-multi"
@@ -10433,9 +10561,26 @@ impl Workspace {
             "a-term-scheme" => term_settings::scheme_locked(),
             // Issue #342 step 2b.
             "a-tab-new-window" => self.new_window_blocked(self.active_of(s)),
+            "a-drop-terminal" => (!self.drop_on()).then(drop_terminal::off_text),
             "a-tab-main-window" if s == MAIN_STRIP => Some(tab_window::in_main_already()),
             "a-tab-main-window" => self.window_move_blocked(self.active_of(s)),
             _ => None,
+        }
+    }
+
+    /// The check marks of the macOS menu bar follow the window in front.
+    fn sync_menu_checks(&self, s: usize, window: &Window, cx: &mut Context<Self>) {
+        if !(crate::platform::IS_MAC || cfg!(test)) || !window.is_window_active() {
+            return;
+        }
+        let on: Vec<&'static str> = (CHECKED_COMMANDS.iter().copied())
+            .filter(|id| self.command_checked(s, id, cx))
+            .collect();
+        if cx
+            .try_global::<crate::MenuChecks>()
+            .is_none_or(|c| c.0 != on)
+        {
+            cx.defer(move |cx| crate::set_menu_checks(on, cx));
         }
     }
 
@@ -10451,8 +10596,11 @@ impl Workspace {
             "a-snippets-panel" => self.side_shown(sidebar_history::Side::Snippets),
             "a-line-times" => matches!(self.tabs.get(self.active_of(s)),
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).line_times()),
+            "a-long-lines" => matches!(self.tabs.get(self.active_of(s)),
+                Some(Tab::Terminal(t)) if t.pane().view.read(cx).long_lines()),
             "a-bar-pin" => self.bar_pinned,
             "a-bar-labels" => self.bar_labels,
+            "a-drop-terminal" => self.drop_shown(),
             "a-multi" => {
                 matches!(self.tabs.get(self.active_of(s)), Some(Tab::Terminal(t)) if t.broadcast == Broadcast::On)
             }
@@ -10972,10 +11120,11 @@ impl Workspace {
             MenuTarget::Pane(p) => Some(p),
             _ => None,
         };
-        // DES-007 §5.8 / R3 M1: as wide as its rows, 200 to 320 px.
+        // DES-007 §5.8 / R3 M1: as wide as its rows, from 200 px. The upper limit holds the longest translated label
+        // with its shortcut (45 characters in French): 320 px cut German and Russian rows.
         let mut items = div()
             .min_w(px(200.0))
-            .max_w(px(320.0))
+            .max_w(px(480.0))
             .p_1()
             .bg(c(color::RAISED))
             .border_1()
@@ -11486,7 +11635,10 @@ impl Workspace {
                     let action = cmd.action;
                     // Copy with nothing selected is greyed, not hidden: the menu keeps its shape.
                     let enabled = self.pane_menu_on[i];
-                    let mut item = Self::menu_item(row_id, cmd.icon, cmd.label.to_string(), false)
+                    let on = id == "a-long-lines"
+                        && (self.pane_view(pane)).is_some_and(|v| v.read(cx).long_lines());
+                    let icon = if on { "check" } else { cmd.icon };
+                    let mut item = Self::menu_item(row_id, icon, cmd.label.to_string(), false)
                         .role(gpui::Role::MenuItem)
                         .aria_label(cmd.label)
                         .when(!cmd.shortcut.is_empty(), |d| {
@@ -20408,6 +20560,18 @@ mod pane_menu_ui_tests {
         cx.run_until_parked();
         assert!(!has_history(&b, cx), "B was cleared");
         assert!(has_history(&a, cx), "A was not");
+
+        // TERM-146: the switch for long lines is the clicked pane's too.
+        right_click(&b, cx);
+        ws.update(cx, |ws, _| {
+            ws.menu_cursor = PANE_MENU
+                .iter()
+                .position(|r| matches!(r, Some(("a-long-lines", _))))
+        });
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert!(b.read_with(cx, |v, _| v.long_lines()));
+        assert!(!a.read_with(cx, |v, _| v.long_lines()));
 
         // Close and "Move pane to new tab" act on the clicked pane C while A has the focus.
         let c = ws.update_in(cx, |ws, window, cx| {

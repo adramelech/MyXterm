@@ -486,6 +486,10 @@ impl Workspace {
             if transient && matches!(tab, Tab::Cold(t) if t.handed) {
                 continue;
             }
+            // TERM-101: the drop-down terminal's own shell.
+            if self.drop_shell_only(i, cx) {
+                continue;
+            }
             let Some(saved) = self.saved_tab_of(tab, transient, cx) else {
                 continue;
             };
@@ -2190,7 +2194,12 @@ impl Workspace {
                         let _done = done;
                         // One bad request costs itself, never the window and its sessions.
                         let ok = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                            ws.open_handed(&r.open, window, cx)
+                            if !r.open.is_empty() {
+                                ws.open_handed(&r.open, window, cx)
+                            }
+                            if r.drop_terminal {
+                                ws.drop_toggle(cx)
+                            }
                         }));
                         if ok.is_err() {
                             eprintln!("myxterm: a request from the command line failed"); // l10n: not-ui stderr log

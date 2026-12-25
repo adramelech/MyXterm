@@ -419,6 +419,18 @@ pub(crate) trait RemoteFs {
         let _ = stop;
     }
 
+    /// The way to run constant commands on the server that see the same files, for many small files as one stream
+    /// (XFER-106). `None`: file by file.
+    fn commands(&self) -> Option<&crate::Transport> {
+        None
+    }
+
+    /// Makes the data of the file at `path` durable, as far as the server offers it.
+    async fn sync(&self, path: &str) -> Result<(), FsError> {
+        let _ = path;
+        Ok(())
+    }
+
     /// Removes what is stored of an upload that never became a file.
     async fn remove_unfinished(&self, upload: &crate::UnfinishedUpload) -> crate::UploadState {
         let _ = upload;

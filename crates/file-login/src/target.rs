@@ -5,6 +5,8 @@ use myxterm_sessions::s3::{S3Addressing, S3Options, S3Problem, S3Security, S3Ser
 use myxterm_sessions::{Entry, Kind};
 use myxterm_vault::remember::{self, Channel, Offer};
 
+const AMAZON: &str = "Amazon S3";
+
 /// Where and how, without who.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Place {
@@ -120,8 +122,8 @@ impl Target {
         }
     }
 
-    /// Whether `other` shows the same files: the same server and login (and bucket). What was on screen for one is
-    /// never shown under the name of another.
+    /// Whether `other` shows the same files, as far as the session says: the same server, bucket and login name. A name
+    /// typed on the card is not in it, so whoever keeps a folder on screen by this lists it anew.
     pub fn same_files(&self, other: &Target) -> bool {
         self.is_s3() == other.is_s3()
             && self.host_port() == other.host_port()
@@ -138,11 +140,12 @@ impl Target {
         }
     }
 
-    /// `host:port`. AWS has no port anybody chose, so none is shown.
+    /// `host:port`. Amazon's host names are made of regions, and the one in use may not be the session's: the region
+    /// is told apart ([`crate::SignIn::region`]), never as part of a host that isn't asked.
     pub fn address(&self) -> String {
         let (host, port) = self.host_port();
         match &self.place {
-            Place::S3 { endpoint, .. } if endpoint.is_aws() => host,
+            Place::S3 { endpoint, .. } if endpoint.is_aws() => AMAZON.into(),
             _ if host.contains(':') => format!("[{host}]:{port}"),
             _ => format!("{host}:{port}"),
         }
@@ -161,16 +164,19 @@ impl Target {
         }
     }
 
-    /// The identity strip's text: `user@host:port`, for S3 `AKIA…MPLE@host:port/bucket`. `user`: who really signed
-    /// in, once known.
+    /// The identity strip's text: `user@host:port`, for S3 `key ID@host:port/bucket`, with nothing left out: two
+    /// accounts never read the same ([`fit_label`] is for where it doesn't fit). `user`: who really signed in, once
+    /// known.
     pub fn label(&self, user: Option<&str>) -> String {
-        let user = user.or(self.user.as_deref());
-        let who = match &self.place {
-            Place::Ftp {
-                anonymous: true, ..
-            } => Some("anonymous".to_string()),
-            Place::Ftp { .. } => user.map(str::to_string),
-            Place::S3 { .. } => user.map(short_key_id),
+        self.label_of(user.or(self.user.as_deref()))
+    }
+
+    /// [`Target::label`] for exactly `user`; `None`: nobody known.
+    pub(crate) fn label_of(&self, user: Option<&str>) -> String {
+        let who = if self.anonymous() {
+            Some("anonymous")
+        } else {
+            user
         };
         let bucket = self.bucket().map_or(String::new(), |b| format!("/{b}"));
         match who {
@@ -234,15 +240,24 @@ impl Target {
     }
 }
 
-/// An access key ID for a narrow strip: the first and the last four characters. The ID is no secret, but it is 20
-/// characters and more, and its two ends tell keys apart.
-pub fn short_key_id(id: &str) -> String {
-    let c: Vec<char> = id.chars().collect();
-    if c.len() <= 12 {
-        return id.to_string();
+/// A [`Target::label`] for a strip with room for `chars` characters: when it doesn't fit, a long name is cut in its
+/// middle, down to its first and last eight characters, because names of keys often differ only in the middle or at
+/// the end. The whole one belongs on the tooltip.
+pub fn fit_label(label: &str, chars: usize) -> String {
+    const END: usize = 8;
+    let over = label.chars().count().saturating_sub(chars);
+    let Some((user, at)) = label.rsplit_once('@').filter(|_| over > 0) else {
+        return label.to_string();
+    };
+    let c: Vec<char> = user.chars().collect();
+    // What is cut makes room for the ellipsis too.
+    let keep = c.len().saturating_sub(over + 1).max(2 * END);
+    if keep + 1 >= c.len() {
+        return label.to_string();
     }
     let part = |s: &[char]| s.iter().collect::<String>();
-    format!("{}\u{2026}{}", part(&c[..4]), part(&c[c.len() - 4..]))
+    let (head, tail) = (&c[..keep - keep / 2], &c[c.len() - keep / 2..]);
+    format!("{}\u{2026}{}@{at}", part(head), part(tail))
 }
 
 fn ftp_place(e: &Entry) -> Result<Place, Problem> {
@@ -381,7 +396,10 @@ mod tests {
     #[test]
     fn the_strip_names_key_server_and_bucket() {
         let t = s3(|e| e.s3.bucket = Some("backups".into())).unwrap();
-        assert_eq!(t.label(None), "AKIA\u{2026}MPLE@nas.example:9000/backups");
+        assert_eq!(
+            t.label(None),
+            "AKIAIOSFODNN7EXAMPLE@nas.example:9000/backups"
+        );
         assert_eq!(
             t.label(Some("minioadmin")),
             "minioadmin@nas.example:9000/backups"
@@ -394,8 +412,33 @@ mod tests {
             e.s3.region = "eu-central-1".into();
         })
         .unwrap();
-        assert_eq!(aws.label(None), "s3.eu-central-1.amazonaws.com");
+        assert_eq!(aws.label(None), "Amazon S3");
+        assert_eq!(aws.label(Some("AKIA")), "AKIA@Amazon S3");
         assert!(!aws.plain() && !aws.can_pin());
+    }
+
+    /// Accounts that differ in one character, wherever it is, are never the same words; cut only where there is no room.
+    #[test]
+    fn two_key_ids_never_read_the_same() {
+        let t = s3(|_| {}).unwrap();
+        let id = "svc-prod-eu-uploader";
+        for i in 0..id.len() {
+            let mut other = id.as_bytes().to_vec();
+            other[i] = b'#';
+            let other = String::from_utf8(other).unwrap();
+            assert_ne!(t.label(Some(id)), t.label(Some(&other)), "{i}");
+        }
+        let label = "backup-operator-eu-prod-uploader@nas:9000/b";
+        let n = label.chars().count();
+        assert_eq!(fit_label(label, n), label);
+        let near = fit_label(label, n - 3);
+        assert_eq!(near.chars().count(), n - 3, "{near}");
+        assert_eq!(fit_label(label, 10), "backup-o\u{2026}uploader@nas:9000/b");
+        assert_eq!(
+            fit_label("tester@files.example:21", 5),
+            "tester@files.example:21"
+        );
+        assert_eq!(fit_label("nas:9000", 2), "nas:9000");
     }
 
     /// `check` in the sessions crate knows words, not AWS: a word that is no region stops here, before a host name is

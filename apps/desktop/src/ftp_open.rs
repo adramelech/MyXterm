@@ -116,6 +116,20 @@ impl Workspace {
             })
             .sum()
     }
+
+    /// Files whose unfinished uploads only the tabs among `tabs` know of: a few names, and how many there are.
+    pub(super) fn files_left_by(&self, tabs: &[usize], cx: &App) -> (Vec<String>, usize) {
+        let (mut names, mut all) = (Vec::new(), 0);
+        for &i in tabs {
+            if let Some(Tab::Commander(v)) = self.tabs.get(i) {
+                let (some, n) = v.read(cx).leftover_names(cx);
+                all += n;
+                names.extend(some);
+            }
+        }
+        names.truncate(crate::close_sheet::MAX_HOST_LINES);
+        (names, all)
+    }
 }
 
 #[cfg(test)]
