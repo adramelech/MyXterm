@@ -6,7 +6,7 @@
 //! - highlighting scans only the viewport plus [`HIGHLIGHT_MARGIN`] lines, never the whole history;
 //! - the pattern length is capped and the DFA has alacritty's size limits (a too-complex regex is an error, not a hang).
 
-use crate::{Listener, Session};
+use crate::{Listener, Session, long_lines};
 use alacritty_terminal::grid::Dimensions;
 use alacritty_terminal::index::{Boundary, Column, Direction, Line, Point, Side};
 use alacritty_terminal::term::Term;
@@ -175,7 +175,7 @@ fn scan_newest_first(t: &Term<Listener>, regex: &mut RegexSearch, out: &mut Vec<
     false
 }
 
-/// Matches intersecting `first..=last` lines, oldest first, into `out` (cleared first).
+/// Adds the matches intersecting `first..=last` lines, oldest first, to `out`.
 fn scan_lines(
     t: &Term<Listener>,
     regex: &mut RegexSearch,
@@ -183,7 +183,6 @@ fn scan_lines(
     last: Line,
     out: &mut Vec<Match>,
 ) {
-    out.clear();
     let mut point = Point::new(first, Column(0));
     let end = Point::new(last, t.last_column());
     while point <= end {
@@ -235,13 +234,37 @@ impl Find {
         let rows = i32::try_from(t.screen_lines()).unwrap_or(1);
         let top = Line(-offset - HIGHLIGHT_MARGIN).max(t.topmost_line());
         let bottom = Line(rows - 1 - offset + HIGHLIGHT_MARGIN).min(t.bottommost_line());
+        self.visible.clear();
         scan_lines(t, &mut self.regex, top, bottom, &mut self.visible);
+    }
+
+    /// The same for long lines (TERM-146): only the rows in view sideways, and some around them, so that a frame costs the
+    /// same however long the lines are.
+    pub(crate) fn refresh_long(&mut self, t: &Term<Listener>, view: &long_lines::View) {
+        self.visible.clear();
+        for line in &view.lines {
+            let mut rows = view.rows(t, *line).map(|(row, _)| row);
+            let Some(first) = rows.next() else { continue };
+            let last = rows.last().unwrap_or(first);
+            let first = (first - HIGHLIGHT_MARGIN).max(line.first);
+            let last = (last + HIGHLIGHT_MARGIN).min(line.last);
+            scan_lines(
+                t,
+                &mut self.regex,
+                Line(first),
+                Line(last),
+                &mut self.visible,
+            );
+        }
     }
 }
 
-fn scroll_to(t: &mut Term<Listener>, m: &Match) {
+fn scroll_to(t: &mut Term<Listener>, long: &long_lines::LongLines, m: &Match) {
     t.scroll_to_point(*m.end());
     t.scroll_to_point(*m.start());
+    if long.active(t.mode()) {
+        long_lines::reveal(t, &mut long.state(), *m.start(), *m.end());
+    }
 }
 
 impl Session {
@@ -295,7 +318,7 @@ impl Session {
             t.search_next(&mut regex, view_bottom, Direction::Left, Side::Left, None)
         };
         if let Some(m) = &current {
-            scroll_to(&mut t, m);
+            scroll_to(&mut t, &self.long, m);
         }
         let find = Find {
             regex,
@@ -352,7 +375,7 @@ impl Session {
             find.capped = scan_newest_first(&t, &mut find.regex, &mut find.newest_first);
         }
         if let Some(m) = &next {
-            scroll_to(&mut t, m);
+            scroll_to(&mut t, &self.long, m);
         }
         find.current = next;
         Some(find.status())
