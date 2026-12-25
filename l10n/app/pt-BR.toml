@@ -10558,6 +10558,11 @@ src = "Region *"
 tgt = "Região *"
 draft = "machine"
 
+[msg.74aa9f58461ff38e]
+src = "{size} kept, Retry goes on from there · {why}"
+tgt = "{size} mantidos, “Tentar de novo” continua daí · {why}"
+draft = "machine"
+
 [msg.74b10c9ea5591ab0]
 src = "advice for agents, e.g. how to restart the web service"
 tgt = "dicas para agentes, ex.: como reiniciar o serviço web"
@@ -20609,6 +20614,11 @@ draft = "machine"
 ctx = "one-time code"
 src = "Remove"
 tgt = "Remover"
+draft = "machine"
+
+[msg.e091071d106da298]
+src = "started over: the file on the server had changed · {note}"
+tgt = "recomeçado do início: o arquivo no servidor tinha mudado · {note}"
 draft = "machine"
 
 [msg.e0946eeccf653de0]

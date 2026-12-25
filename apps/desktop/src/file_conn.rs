@@ -250,6 +250,10 @@ fn continued_note(note: String, c: Option<Continued>) -> String {
         Some(Continued::StartedOver) => {
             tr!("copied again from the start · {note}", note = note)
         }
+        Some(Continued::Changed) => tr!(
+            "started over: the file on the server had changed · {note}",
+            note = note
+        ),
     }
 }
 
@@ -1118,6 +1122,13 @@ impl FileConn {
     /// changes nothing about the connection that is open.
     fn handle_late(&mut self, e: Event, server: &str, cx: &mut Context<Self>) {
         if self.login.is_none() {
+            // What a download had received is kept by now: its row says how much ([`FileConn::failed_text`]).
+            if matches!(
+                e,
+                Event::TransferFailed { .. } | Event::TransferCancelled { .. }
+            ) {
+                cx.notify();
+            }
             return;
         }
         match e {
@@ -1669,6 +1680,24 @@ impl FileConn {
             f.set_checksum(self.checksum);
         }
         cx.notify();
+    }
+
+    /// What the list says of failed transfer `f`: how much of a download is still here for its Retry, first (a narrow
+    /// row cuts the end off), and `why`. Asked with every draw, because a part can go: another download of the file
+    /// takes it, the oldest of too many is removed.
+    pub(crate) fn failed_text(&self, f: &Finished, why: &str) -> String {
+        let kept = match &f.again {
+            Some(Again::Download(remote, _, dir, _)) => self.kept.received(remote, dir),
+            _ => None,
+        };
+        match kept {
+            Some(n) => tr!(
+                "{size} kept, Retry goes on from there · {why}",
+                size = crate::file_list::human_size(n),
+                why = why
+            ),
+            None => why.to_string(),
+        }
     }
 
     pub(crate) fn clear_history(&mut self, cx: &mut Context<Self>) {
@@ -2267,6 +2296,64 @@ mod tests {
             note(Some(Continued::StartedOver)),
             "copied again from the start · SHA-256 verified"
         );
+        assert_eq!(
+            note(Some(Continued::Changed)),
+            "started over: the file on the server had changed · SHA-256 verified"
+        );
+    }
+
+    /// The row of a failed download says how much is kept as long as it is, whichever event ended the download; an
+    /// upload, or a download of which nothing is kept, only why it failed.
+    #[gpui::test]
+    fn a_failed_download_says_what_is_kept(cx: &mut gpui::TestAppContext) {
+        use gpui::AppContext as _;
+        let dir = std::env::temp_dir();
+        let fc = cx.new(|_| {
+            FileConn::for_test("ops@files.example", None, Conn::Ready, dir.join("unused"))
+        });
+        let drawn = Rc::new(std::cell::Cell::new(0));
+        let seen = drawn.clone();
+        cx.update(|cx| {
+            cx.observe(&fc, move |_, _| seen.set(seen.get() + 1))
+                .detach()
+        });
+        let rows = |cx: &mut gpui::TestAppContext| {
+            fc.read_with(cx, |c, _| {
+                (c.transfers.history.iter().rev())
+                    .map(|f| match &f.outcome {
+                        Outcome::Failed(why) => c.failed_text(f, why),
+                        o => format!("{o:?}"),
+                    })
+                    .collect::<Vec<_>>()
+            })
+        };
+        fc.update(cx, |c, _| {
+            let m = &mut c.transfers;
+            m.started(vec![(1, "a".into(), 9)], false, Mode::Copy, "/tmp".into());
+            m.started(vec![(2, "b".into(), 9)], true, Mode::Copy, "/srv".into());
+            let again = Again::Download("/srv/a".into(), 9, dir.clone(), ExistingFolder::Merge);
+            m.remember(1, again);
+            m.remember(2, Again::Upload("/tmp/b".into(), "/srv".into()));
+            m.connection_lost("it ended", false);
+        });
+        assert_eq!(rows(cx), ["it ended", "it ended"]);
+        // The engine that was given up ends the download last: only then its part is there, and the list is drawn again.
+        let before = drawn.get();
+        fc.update(cx, |c, cx| {
+            c.kept.pretend("/srv/a", &dir, 5 << 20);
+            let name = String::new();
+            c.handle_late(Event::TransferCancelled { id: 1, name }, "", cx);
+        });
+        assert_eq!(drawn.get(), before + 1);
+        assert_eq!(
+            rows(cx),
+            [
+                "5.0 MB kept, Retry goes on from there · it ended",
+                "it ended"
+            ]
+        );
+        fc.read_with(cx, |c, _| c.kept.clear());
+        assert_eq!(rows(cx), ["it ended", "it ended"]);
     }
 
     /// QUEUE2_FTPLAB_R1 B5: a question asked again shows the new state, and "apply to all" takes the other cards of

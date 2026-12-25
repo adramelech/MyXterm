@@ -92,6 +92,8 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.
 
 ### Fixed
+- **A failed download says how much of it is kept** (for example "5.0 MB kept, Retry goes on from there"), also when the whole SSH connection ended, and only as long as it is kept.
+- **A Retry that had to begin again says why** when the file on the server had changed since: "started over: the file on the server had changed".
 - **Commander on Windows: the drive in the path opens again (BUG-242)**: the first step was `\\?\C:` and answered "Incorrect function"; now it is `C:` and opens the drive's root. Shares work the same way.
 - **macOS: the menu bar shows what is on**: the sidebar, the Files panel, the theme, logging and multi-input have their check mark there too, not only in the menus in the window.
 - **The Files panel follows a shell that reports its folder (OSC 7), on SSH too**: the built-in SSH engine ignored these reports, so on servers that aren't Linux the panel couldn't follow the terminal although the help page said so (BUG-240).

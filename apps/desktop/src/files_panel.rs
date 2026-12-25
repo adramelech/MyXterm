@@ -5157,7 +5157,11 @@ impl FilesPanel {
                     if *complete { color::OK } else { color::WARN },
                     format!("{line} · {at}"),
                 ),
-                Outcome::Failed(m) => ("status-error", color::ERROR, m.clone()),
+                Outcome::Failed(m) => (
+                    "status-error",
+                    color::ERROR,
+                    self.fc.read(cx).failed_text(f, m),
+                ),
                 Outcome::Skipped(why) => (
                     "info",
                     color::TEXT_TERTIARY,
