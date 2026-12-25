@@ -1637,6 +1637,11 @@ src = "Enter: disconnect and close this tab"
 tgt = "Enter: trennen und diesen Tab schließen"
 draft = "machine"
 
+[msg.154e9177c8b0c353]
+src = "On: while a remote desktop has the keyboard, the Windows key and shortcuts such as Win+R and Win+E work on the remote computer. Off: they work on this one. Win+L always locks this computer. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
+tgt = "Ein: Solange ein entfernter Desktop die Tastatur hat, wirken die Windows-Taste und Tastenkürzel wie Win+R und Win+E auf dem entfernten Computer. Aus: Sie wirken auf diesem. Win+L sperrt immer diesen Computer. Win+Leertaste wechselt seine Eingabesprache, wenn er mehrere hat; hat er nur eine, geht die Taste an den entfernten Computer. Gilt, sobald Sie das nächste Mal in einen Desktop klicken."
+draft = "machine"
+
 [msg.155bcda946baf2a1]
 src = "Not connected. ↩ connects."
 tgt = "Nicht verbunden. ↩ verbindet."
@@ -5129,6 +5134,11 @@ src = "MyXterm has no data folder."
 tgt = "MyXterm hat keinen Datenordner."
 draft = "machine"
 
+[msg.40817e12a084c0d6]
+src = "Windows key in RDP tabs"
+tgt = "Windows-Taste in RDP-Tabs"
+draft = "machine"
+
 [msg.409000987a91e9ed]
 src = "The session changed while this was open. Check it again."
 tgt = "Die Sitzung hat sich geändert, während dies offen war. Prüfen Sie sie erneut."
@@ -6153,6 +6163,11 @@ draft = "machine"
 [msg.4ccc8d943d33630e]
 src = "a 1024-bit group: within reach of a well-funded attacker"
 tgt = "eine 1024-Bit-Gruppe: für einen gut ausgestatteten Angreifer erreichbar"
+draft = "machine"
+
+[msg.4cd136d688ce8938]
+src = "keyboard and Windows key captured · {chord} releases"
+tgt = "Tastatur und Windows-Taste erfasst · {chord} gibt frei"
 draft = "machine"
 
 [msg.4cd972539f9b5d4b]
@@ -12984,6 +12999,12 @@ draft = "machine"
 [msg.a65209117f73a2c8]
 src = "Flow control"
 tgt = "Flusssteuerung"
+draft = "machine"
+
+[msg.a65865ca027fd101]
+ctx = "setting search words"
+src = "rdp, remote desktop, windows key, win, start menu, win+r, shortcut, keyboard"
+tgt = "rdp, remotedesktop, windows-taste, win, startmenü, win+r, tastenkürzel, tastatur"
 draft = "machine"
 
 [msg.a6869bc223e9fad4]

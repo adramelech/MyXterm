@@ -66,6 +66,7 @@ myxterm-remote-display = { path = "../../crates/remote-display" }
 myxterm-tlstrust = { path = "../../crates/tlstrust" }
 # The keyboard input source for the password-field hint (the OS calls and their unsafe live in that crate).
 myxterm-kbd-probe = { path = "../../crates/kbd-probe" }
+myxterm-win-key = { path = "../../crates/win-key" }
 # Interface size (issue #347): the GPUI platform decorator that scales the whole interface.
 myxterm-ui-scale = { path = "../../crates/ui-scale" }
 # UI translations (APP-111): tr!/trn! and the static tables. Only this crate may depend on it (review M1; deny.toml).

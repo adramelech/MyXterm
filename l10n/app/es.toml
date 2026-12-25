@@ -1662,6 +1662,11 @@ src = "Enter: disconnect and close this tab"
 tgt = "Enter: desconectar y cerrar esta pestaña"
 draft = "machine"
 
+[msg.154e9177c8b0c353]
+src = "On: while a remote desktop has the keyboard, the Windows key and shortcuts such as Win+R and Win+E work on the remote computer. Off: they work on this one. Win+L always locks this computer. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
+tgt = "Activado: mientras un escritorio remoto tiene el teclado, la tecla Windows y los atajos como Win+R y Win+E funcionan en el equipo remoto. Desactivado: funcionan en este. Win+L siempre bloquea este equipo. Win+Espacio cambia su idioma de entrada cuando tiene varios; si solo tiene uno, va al equipo remoto. Se aplica la próxima vez que hagas clic en un escritorio."
+draft = "machine"
+
 [msg.155bcda946baf2a1]
 src = "Not connected. ↩ connects."
 tgt = "Sin conexión. ↩ conecta."
@@ -5193,6 +5198,11 @@ src = "MyXterm has no data folder."
 tgt = "MyXterm no tiene carpeta de datos."
 draft = "machine"
 
+[msg.40817e12a084c0d6]
+src = "Windows key in RDP tabs"
+tgt = "Tecla Windows en pestañas RDP"
+draft = "machine"
+
 [msg.409000987a91e9ed]
 src = "The session changed while this was open. Check it again."
 tgt = "La sesión cambió mientras esto estaba abierto. Revísala de nuevo."
@@ -6223,6 +6233,11 @@ draft = "machine"
 [msg.4ccc8d943d33630e]
 src = "a 1024-bit group: within reach of a well-funded attacker"
 tgt = "un grupo de 1024 bits: al alcance de un atacante con muchos recursos"
+draft = "machine"
+
+[msg.4cd136d688ce8938]
+src = "keyboard and Windows key captured · {chord} releases"
+tgt = "teclado y tecla Windows capturados · {chord} libera"
 draft = "machine"
 
 [msg.4cd972539f9b5d4b]
@@ -13122,6 +13137,12 @@ draft = "machine"
 [msg.a65209117f73a2c8]
 src = "Flow control"
 tgt = "Control de flujo"
+draft = "machine"
+
+[msg.a65865ca027fd101]
+ctx = "setting search words"
+src = "rdp, remote desktop, windows key, win, start menu, win+r, shortcut, keyboard"
+tgt = "rdp, escritorio remoto, tecla windows, win, menú inicio, win+r, atajo, teclado"
 draft = "machine"
 
 [msg.a6869bc223e9fad4]

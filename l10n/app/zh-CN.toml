@@ -1612,6 +1612,11 @@ src = "Enter: disconnect and close this tab"
 tgt = "Enter：断开连接并关闭此标签页"
 draft = "machine"
 
+[msg.154e9177c8b0c353]
+src = "On: while a remote desktop has the keyboard, the Windows key and shortcuts such as Win+R and Win+E work on the remote computer. Off: they work on this one. Win+L always locks this computer. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
+tgt = "开启：当远程桌面占用键盘时，Windows 键以及 Win+R、Win+E 等快捷键在远程计算机上生效。关闭：它们在本机生效。Win+L 始终锁定本机。本机有多种输入语言时，Win+空格切换本机的输入语言；只有一种时，它会发送到远程计算机。下次点击进入桌面时生效。"
+draft = "machine"
+
 [msg.155bcda946baf2a1]
 src = "Not connected. ↩ connects."
 tgt = "未连接。按 ↩ 连接。"
@@ -5065,6 +5070,11 @@ src = "MyXterm has no data folder."
 tgt = "MyXterm 没有数据文件夹。"
 draft = "machine"
 
+[msg.40817e12a084c0d6]
+src = "Windows key in RDP tabs"
+tgt = "RDP 标签页中的 Windows 键"
+draft = "machine"
+
 [msg.409000987a91e9ed]
 src = "The session changed while this was open. Check it again."
 tgt = "此窗口打开期间会话已更改。请重新检查。"
@@ -6083,6 +6093,11 @@ draft = "machine"
 [msg.4ccc8d943d33630e]
 src = "a 1024-bit group: within reach of a well-funded attacker"
 tgt = "1024 位的 Diffie-Hellman 组：资金充足的攻击者有能力破解"
+draft = "machine"
+
+[msg.4cd136d688ce8938]
+src = "keyboard and Windows key captured · {chord} releases"
+tgt = "键盘和 Windows 键已捕获 · {chord} 释放"
 draft = "machine"
 
 [msg.4cd972539f9b5d4b]
@@ -12846,6 +12861,12 @@ draft = "machine"
 [msg.a65209117f73a2c8]
 src = "Flow control"
 tgt = "流控制"
+draft = "machine"
+
+[msg.a65865ca027fd101]
+ctx = "setting search words"
+src = "rdp, remote desktop, windows key, win, start menu, win+r, shortcut, keyboard"
+tgt = "rdp, 远程桌面, windows 键, win, 开始菜单, win+r, 快捷键, 键盘"
 draft = "machine"
 
 [msg.a6869bc223e9fad4]
