@@ -269,6 +269,10 @@ pub struct SshOptions {
     /// file instead of signing in with the saved credential.
     #[serde(default, skip_serializing_if = "is_false")]
     pub ask_sign_in: bool,
+    /// OpenSSH user certificate (`CertificateFile`, SSH-006) for this session's key or one the agent holds. Without it a
+    /// `-cert.pub` file beside the key is used. Written only when set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub certificate_file: Option<String>,
 }
 
 /// Most forwards one session may have.

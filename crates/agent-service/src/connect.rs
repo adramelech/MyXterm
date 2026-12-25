@@ -177,6 +177,7 @@ pub fn hop_config(h: &HopPin) -> HopConfig {
         user,
         credential: _, // released by the broker, under the exact-scope rule
         identity_files,
+        certificate_files,
         default_identities,
         identity_fingerprints,
         methods,
@@ -189,6 +190,7 @@ pub fn hop_config(h: &HopPin) -> HopConfig {
         port: *port,
         user: user.clone(),
         identity_files: identity_files.iter().map(PathBuf::from).collect(),
+        certificate_files: certificate_files.iter().map(PathBuf::from).collect(),
         default_identity_files: if *default_identities {
             myxterm_ssh::default_identity_files()
         } else {

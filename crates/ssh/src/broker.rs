@@ -14,6 +14,7 @@
 //!   offers made before the prompt have already gone out; they are not secrets.)
 //! - a prompt whose future is dropped (the connect was cancelled, the card destroyed) counts as Cancel.
 
+use crate::certs::{AuthorityGap, CertFileProblem, CertProblem, CertifiedHold, UserCertificate};
 use crate::known_hosts::HostKey;
 use std::fmt;
 use std::future::Future;
@@ -69,14 +70,57 @@ pub enum HostKeyStatus {
     /// Pinned mode ([`crate::ConnectConfig::pinned_host_keys`]): the key equals the pin, which a human confirmed when
     /// granting. known_hosts was consulted only to refuse. Never reported for a key that was not pinned.
     Pinned,
+    /// Not recorded itself, but proved by a host certificate of an `@cert-authority` known_hosts names for this host,
+    /// issued for exactly this name (SSH-006). The authority was known before this connection, so the host was.
+    Certified,
+    /// Proved by such a certificate, but known_hosts records another key for the host, or the certificate names the host
+    /// only through a pattern ([`crate::CertifiedHold`]). Connected; no stored secret, no pin for an AI agent (R1 M2, S2).
+    CertifiedUnproven,
 }
 
 impl HostKeyStatus {
-    /// Verified before this connection: found in known_hosts, or equal to a pin. The stored-secret rules require it.
+    /// Verified before this connection: found in known_hosts, vouched for by an authority in it, or equal to a pin. The
+    /// stored-secret rules require it.
     pub fn verified_before(self) -> bool {
         match self {
-            HostKeyStatus::Known | HostKeyStatus::Pinned => true,
-            HostKeyStatus::AcceptedFirstUse | HostKeyStatus::JustReplaced => false,
+            HostKeyStatus::Known | HostKeyStatus::Pinned | HostKeyStatus::Certified => true,
+            HostKeyStatus::AcceptedFirstUse
+            | HostKeyStatus::JustReplaced
+            | HostKeyStatus::CertifiedUnproven => false,
+        }
+    }
+
+    /// The person's own known_hosts vouches for the key (recorded, or certified by an authority in it) and nothing speaks
+    /// against it. Unlike [`HostKeyStatus::verified_before`], a pin doesn't count: it is an AI agent's or a job's.
+    pub fn known_host(self) -> bool {
+        match self {
+            HostKeyStatus::Known | HostKeyStatus::Certified => true,
+            HostKeyStatus::AcceptedFirstUse
+            | HostKeyStatus::JustReplaced
+            | HostKeyStatus::Pinned
+            | HostKeyStatus::CertifiedUnproven => false,
+        }
+    }
+
+    /// The key was accepted by a human's connection, so an AI agent's grant may pin it.
+    pub fn may_be_pinned(self) -> bool {
+        match self {
+            HostKeyStatus::Known
+            | HostKeyStatus::AcceptedFirstUse
+            | HostKeyStatus::JustReplaced
+            | HostKeyStatus::Certified => true,
+            HostKeyStatus::Pinned | HostKeyStatus::CertifiedUnproven => false,
+        }
+    }
+
+    /// How the key was trusted, for "Connected to … (…, known host)".
+    pub fn label(self) -> &'static str {
+        match self {
+            HostKeyStatus::Known => "known host",
+            HostKeyStatus::AcceptedFirstUse => "trusted on this connection",
+            HostKeyStatus::JustReplaced => "host key replaced just now",
+            HostKeyStatus::Pinned => "pinned host key",
+            HostKeyStatus::Certified | HostKeyStatus::CertifiedUnproven => "certified host",
         }
     }
 }
@@ -416,6 +460,10 @@ pub enum PromptKind {
     HostKey {
         algorithm: String,
         fingerprint: String,
+        /// `Some`: known_hosts puts this host under a certificate authority and it didn't prove itself with a certificate.
+        /// Not an ordinary first use: the question warns, has no default answer, and offers saving only if
+        /// [`AuthorityGap::may_save`] (through [`crate::KnownHosts::add_under_authority`]).
+        authority: Option<Box<AuthorityGap>>,
     },
 }
 
@@ -571,6 +619,20 @@ pub enum Notice {
     KeyFileUnavailable {
         name: String,
         problem: KeyFileProblem,
+    },
+    /// The hop's host certificate is good, but no stored secret follows it, and why.
+    HostCertificateHeld(CertifiedHold),
+    /// The host presented a certificate that doesn't count, and is trusted all the same because its plain key is
+    /// recorded. Not sent for a server without a certificate: that is every ordinary host under `@cert-authority *`
+    /// (R1 S6).
+    HostCertificateNotUsed(CertProblem),
+    /// A user certificate was offered and the server refused it; the sign-in goes on with the next key or method. On a
+    /// failed sign-in [`crate::Error::AuthFailed`] says the same.
+    CertificateRefused(Box<UserCertificate>),
+    /// A user certificate (its file name) was never offered.
+    CertificateNotUsed {
+        name: String,
+        problem: CertFileProblem,
     },
 }
 

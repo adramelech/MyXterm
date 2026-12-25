@@ -122,6 +122,7 @@ fn via() -> SshVia {
         destination: "tester@lab.invalid:2222".into(),
         jump: None,
         identity_file: Some("/tmp/key with space".into()),
+        certificate_file: None,
     }
 }
 

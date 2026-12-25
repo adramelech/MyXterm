@@ -1202,6 +1202,176 @@ fn trust_and_save_appends_the_key_and_the_stored_password_waits_for_the_next_con
 // ---------------------------------------------------------------------------------------------------------------------
 // Stored-credential release (release-gate tests).
 
+/// SSH-006: the server's host key with a certificate of authority 50 for `names`, valid for an hour around now unless
+/// `expired`; and the `@cert-authority` line that names it.
+fn certified_server(pw: &str, names: &[&str], expired: bool) -> (TestServer, String) {
+    use russh::keys::ssh_key::certificate::{Builder, CertType};
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    let until = if expired { now - 60 } else { now + 3600 };
+    let key = ed25519(1).public_key().key_data().clone();
+    let mut b = Builder::new(vec![3; 16], key, now - 3600, until).unwrap();
+    b.cert_type(CertType::Host).unwrap();
+    b.key_id("db1").unwrap();
+    for n in names {
+        b.valid_principal(*n).unwrap();
+    }
+    let server = TestServer::start(
+        1,
+        ServerOpts {
+            methods: vec![MethodKind::Password],
+            password: Some(pw.into()),
+            host_certificates: vec![b.sign(&ed25519(50)).unwrap()],
+            ..Default::default()
+        },
+    );
+    let line = format!(
+        "@cert-authority 127.0.0.1 {}\n",
+        host_key_of(&ed25519(50)).to_openssh()
+    );
+    (server, line)
+}
+
+#[test]
+fn a_certified_host_gets_the_stored_password_without_a_card() {
+    let (server, line) = certified_server(CANARY, &["127.0.0.1"], false);
+    let dir = tempfile::tempdir().unwrap();
+    let kh = dir.path().join("known_hosts");
+    std::fs::write(&kh, &line).unwrap();
+    let t = target(&server, "alice", kh);
+    let (store, id) = vault(dir.path(), &["127.0.0.1"], CANARY, Some("alice"));
+    let (broker, rx) = UiBroker::new(&t, Some(plan(&id, Some("alice"))), Some(store));
+    let log = pane(rx, |_| Reply::Answer(Answer::Cancel));
+    let conn = connect(&t, broker).expect("connect");
+    assert!(log.cards().is_empty(), "{:?}", log.cards());
+    assert!(log.notes().is_empty(), "{:?}", log.notes());
+    drop(conn);
+    // The tab says where the trust came from (SSH_CERTIFICATES_R1 S3).
+    let (broker, rx) = UiBroker::new(&t, None, None);
+    let _log = pane(rx, type_password(CANARY));
+    let spec = myxterm_sshterm::stream_spec(&t, broker, (300, 30));
+    let session = Session::spawn_stream(spec, SIZE, |_| {}).unwrap();
+    wait_for("the connected line", || {
+        unwrapped(&session).contains("certified host")
+    });
+    let text = unwrapped(&session);
+    assert!(
+        text.contains("host certificate \"db1\" from the authority SHA256:"),
+        "{text}"
+    );
+    assert!(text.contains("known_hosts line 1"), "{text}");
+}
+
+/// SSH_CERTIFICATES_R1 M2, S2: a certificate that a recorded key contradicts, or that names the host only through a
+/// pattern, connects; the stored password stays home and the pane says why.
+#[test]
+fn a_certificate_that_proves_less_never_releases_the_stored_password() {
+    for (names, recorded, why) in [
+        (
+            &["127.0.0.1"][..],
+            true,
+            "known_hosts line 2 records another key",
+        ),
+        (
+            &["127.0.0.*"][..],
+            false,
+            "names this host only through a pattern",
+        ),
+    ] {
+        let (server, mut line) = certified_server(RIGHT, names, false);
+        if recorded {
+            line += &format!(
+                "[127.0.0.1]:{} {}\n",
+                server.port(),
+                host_key_of(&ed25519(9)).to_openssh()
+            );
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let kh = dir.path().join("known_hosts");
+        std::fs::write(&kh, &line).unwrap();
+        let t = target(&server, "alice", kh);
+        let (store, id) = vault(dir.path(), &["127.0.0.1"], CANARY, Some("alice"));
+        let (broker, rx) = UiBroker::new(&t, Some(plan(&id, Some("alice"))), Some(store.clone()));
+        let log = pane(rx, type_password(RIGHT));
+        let conn = connect(&t, broker.clone()).expect("connect");
+        broker.connected(&conn);
+        let cards = log.cards();
+        assert_eq!(cards.len(), 1, "{cards:?}");
+        assert!(
+            cards[0].starts_with("password") && cards[0].contains(why),
+            "{cards:?}"
+        );
+        wait_for("the note", || {
+            log.notes()
+                .iter()
+                .any(|n| n.contains(why) && n.contains("known_hosts line 1"))
+        });
+        assert!(!log.everything().contains(CANARY));
+        assert_eq!(server.count("auth:password:alice:bad"), 0, "never sent");
+        assert!(
+            myxterm_sshterm::seen_keys::get("127.0.0.1", server.port()).is_none(),
+            "no pin for an AI agent"
+        );
+    }
+}
+
+/// M6: "Trust and save" can't be answered into known_hosts for the key of a failed certificate, whatever the pane says;
+/// without a certificate it can.
+#[test]
+fn the_key_of_a_failed_certificate_is_never_saved() {
+    for (expired, saved) in [(true, false), (false, true)] {
+        let (server, line) = match expired {
+            true => certified_server(RIGHT, &["127.0.0.1"], true),
+            false => (
+                password_server(RIGHT),
+                certified_server(RIGHT, &["x"], false).1,
+            ),
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let kh = dir.path().join("known_hosts");
+        std::fs::write(&kh, &line).unwrap();
+        let t = target(&server, "alice", kh.clone());
+        let (broker, rx) = UiBroker::new(&t, None, None);
+        let log = pane(rx, |card| match &card.ask {
+            Ask::Ssh(p) if matches!(p.kind, PromptKind::HostKey { .. }) => Reply::TrustAndSave,
+            _ => Reply::Answer(Answer::Secret(Secret::new(RIGHT))),
+        });
+        connect(&t, broker).expect("connect");
+        assert_eq!(log.cards().len(), 2);
+        if saved {
+            wait_for("saved", || std::fs::read_to_string(&kh).unwrap() != line);
+        } else {
+            std::thread::sleep(Duration::from_millis(300));
+            assert_eq!(std::fs::read_to_string(&kh).unwrap(), line);
+        }
+    }
+}
+
+/// S12: nobody there and the host's certificate has expired: needs you, nothing shown, nothing sent.
+#[test]
+fn unattended_an_expired_host_certificate_needs_the_user() {
+    let (server, line) = certified_server(CANARY, &["127.0.0.1"], true);
+    let dir = tempfile::tempdir().unwrap();
+    let kh = dir.path().join("known_hosts");
+    std::fs::write(&kh, &line).unwrap();
+    let t = target(&server, "alice", kh);
+    let (store, id) = vault(dir.path(), &["127.0.0.1"], CANARY, Some("alice"));
+    let (broker, rx) = UiBroker::unattended(
+        &t,
+        SignIn {
+            target: Some(plan(&id, Some("alice"))),
+            ..Default::default()
+        },
+        Some(store),
+    );
+    let log = pane(rx, type_password(CANARY));
+    connect(&t, broker).unwrap_err();
+    assert!(log.cards().is_empty());
+    assert_eq!(server.count("auth:"), 0);
+}
+
 #[test]
 fn stored_password_is_released_once_without_a_card() {
     let server = password_server(CANARY);

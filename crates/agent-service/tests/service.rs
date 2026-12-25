@@ -58,6 +58,7 @@ fn pin(server: &TestServer, class: EnvClass, host_key: String) -> ProfilePin {
             user: USER.into(),
             credential: Some("cred-1".into()),
             identity_files: vec![],
+            certificate_files: vec![],
             default_identities: false,
             identity_fingerprints: vec![],
             methods: MethodsPin {

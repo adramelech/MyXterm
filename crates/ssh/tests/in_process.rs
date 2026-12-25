@@ -68,7 +68,9 @@ async fn unknown_host_key_is_asked_first_and_not_persisted() {
         PromptKind::HostKey {
             fingerprint,
             algorithm,
+            authority,
         } => {
+            assert_eq!(*authority, None);
             assert_eq!(fingerprint, &server.host_key.fingerprint());
             assert_eq!(algorithm, "ssh-ed25519");
         }
@@ -305,31 +307,20 @@ async fn unreadable_known_hosts_refuses_instead_of_first_use() {
 }
 
 #[tokio::test]
-async fn revoked_and_cert_authority_hosts_are_refused() {
+async fn a_revoked_host_key_is_refused() {
     let server = password_server("pw1");
-    for line in [
-        format!("@revoked * {}", server.host_key.to_openssh()),
-        format!(
-            "@cert-authority [127.0.0.1]:{} {}",
-            server.port(),
-            host_key_of(&ed25519(50)).to_openssh()
-        ),
-    ] {
-        let (_d, kh) = tmp();
-        std::fs::write(&kh, format!("{line}\n")).unwrap();
-        let broker = ScriptBroker::new(vec![accept_host(), password("pw1")]);
-        let err = connect(cfg(&server, &kh), broker.clone())
-            .await
-            .unwrap_err();
-        assert!(
-            matches!(
-                err,
-                Error::HostKeyRevoked { .. } | Error::HostKeyUnsupported { .. }
-            ),
-            "{err}"
-        );
-        assert!(broker.seen().is_empty());
-    }
+    let (_d, kh) = tmp();
+    std::fs::write(
+        &kh,
+        format!("@revoked * {}\n", server.host_key.to_openssh()),
+    )
+    .unwrap();
+    let broker = ScriptBroker::new(vec![accept_host(), password("pw1")]);
+    let err = connect(cfg(&server, &kh), broker.clone())
+        .await
+        .unwrap_err();
+    assert!(matches!(err, Error::HostKeyRevoked { .. }), "{err}");
+    assert!(broker.seen().is_empty());
     assert_eq!(server.count("auth:"), 0);
 }
 

@@ -157,6 +157,9 @@ pub(crate) fn build(
     if let Some(i) = &via.identity_file {
         args.extend(["-i".to_string(), i.clone()]);
     }
+    if let Some(c) = &via.certificate_file {
+        args.extend(["-o".to_string(), crate::certificate_option(c)?]);
+    }
     if let Some((flag, spec)) = forward_spec(t) {
         args.extend([flag.to_string(), spec]);
     }
@@ -212,6 +215,7 @@ mod tests {
             destination: "ops@bastion.example:2222".into(),
             jump: Some("j1@a.example, j2@b.example:2206".into()),
             identity_file: Some("/Users/me/My Keys/id_ed25519".into()),
+            certificate_file: None,
         };
         let a = ssh_args(&t, &v, None).expect("valid");
         assert_eq!(a[0], "-N");
@@ -241,6 +245,23 @@ mod tests {
         assert!(!a.iter().any(|x| x.contains("Control")));
         // Everything after `--` is the destination only.
         assert_eq!(a.iter().filter(|x| *x == "--").count(), 1);
+    }
+
+    #[test]
+    fn a_certificate_is_one_quoted_option_everywhere() {
+        let mut v = via("h");
+        v.certificate_file = Some("~/my keys/100%-cert.pub".into());
+        let want = "CertificateFile=\"~/my keys/100%%-cert.pub\"";
+        assert!(has_opt(
+            &ssh_args(&local("a", 8080), &v, None).unwrap(),
+            want
+        ));
+        let a = crate::stdio::stdio_args(&v, "10.0.0.5", 80, None).unwrap();
+        assert!(has_opt(&a, want));
+        for bad in ["", " ", "a\"b", "a\nb"] {
+            v.certificate_file = Some(bad.into());
+            assert!(ssh_args(&local("a", 8080), &v, None).is_err(), "{bad:?}");
+        }
     }
 
     #[test]

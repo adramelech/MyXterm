@@ -2,17 +2,20 @@
 //!
 //! Supported: plain host patterns with `*` / `?` wildcards and `!` negation, `[host]:port` entries, hashed `|1|salt|hash`
 //! entries (HMAC-SHA1, as OpenSSH's `HashKnownHosts`), `#` comments and the `@revoked` / `@cert-authority` markers.
-//! Host certificates are not validated yet, so a host that is covered only by an `@cert-authority` line is **refused**
-//! rather than offered as "unknown": trust-on-first-use there would silently downgrade the administrator's CA policy.
+//! A host covered by an `@cert-authority` line is trusted without a question only through a certificate that passes
+//! [`KnownHosts::check_certificate`]. Without one its plain key is [`HostKeyCheck::NotCertified`], never "unknown": the
+//! question for it warns and has no default, and saving the key is a call of its own (SSH_CERTIFICATES_R1 M1, S4).
 //!
 //! A line whose host field parses but whose key does not (an `ssh-dss` key this build can't read, a truncated blob, a broken
 //! `@revoked` line) still pins its host: such a host is never offered as first use, it is refused as
 //! [`HostKeyCheck::Unverifiable`] (SSH_ENGINE_R1 B2). Lines whose host field can't be parsed are skipped and reported.
 //! A UTF-8 byte-order mark at the start of a file is ignored.
 
+use crate::certs::{CertProblem, HostCertCheck, HostsLine, check_host_certificate, fingerprint};
 use data_encoding::BASE64;
 use hmac::{Hmac, KeyInit, Mac};
-use russh::keys::ssh_key::{Algorithm, HashAlg, PublicKey};
+use russh::keys::ssh_key::public::KeyData;
+use russh::keys::ssh_key::{Algorithm, Certificate, HashAlg, PublicKey};
 use sha1::Sha1;
 use std::fmt;
 use std::io::{self, Read, Write};
@@ -174,8 +177,10 @@ pub enum HostKeyCheck {
     },
     /// The presented key is listed under `@revoked` for this host. Always refused.
     Revoked(String),
-    /// The host is only covered by `@cert-authority`, which this engine cannot validate yet. Always refused.
-    CertAuthorityUnsupported(String),
+    /// No plain key is recorded, and an `@cert-authority` line covers the host ([`KnownHosts::authority_line`]): it
+    /// should have proved itself with a certificate. Not a first use like [`HostKeyCheck::Unknown`]. Carries the presented
+    /// key's fingerprint.
+    NotCertified(String),
     /// A recorded entry for this host (plain or `@revoked`) has a key this build cannot read, so the presented key cannot
     /// be compared with it. Always refused, like Changed: the host is pinned, it is not a first use.
     Unverifiable {
@@ -218,6 +223,8 @@ enum Hosts {
 
 #[derive(Debug, Clone)]
 struct Entry {
+    /// Index in [`KnownHosts::files`].
+    file: usize,
     line: usize,
     marker: Marker,
     hosts: Hosts,
@@ -238,10 +245,22 @@ pub struct SkippedLine {
     pub reason: String,
 }
 
+/// What an `@revoked` line for the host says.
+enum Revocation {
+    /// This key (fingerprint) is revoked.
+    Key(String),
+    Unreadable {
+        line: usize,
+        reason: String,
+    },
+}
+
 /// Parsed known_hosts data (possibly from several files, in order).
 #[derive(Debug, Clone, Default)]
 pub struct KnownHosts {
     entries: Vec<Entry>,
+    /// The files the entries came from (empty for parsed text).
+    files: Vec<PathBuf>,
     skipped: Vec<SkippedLine>,
 }
 
@@ -253,6 +272,17 @@ pub fn lookup_name(host: &str, port: u16) -> String {
     } else {
         format!("[{host}]:{port}")
     }
+}
+
+/// The names a marker line may cover a host by: its [`lookup_name`] and, on another port than 22, the bare host name too,
+/// as OpenSSH looks again "without port identifier". One rule for `@cert-authority` and `@revoked`, everywhere (R1 M1, S5).
+/// Plain keys are looked up by the first name only.
+fn marker_names(name: &str) -> impl Iterator<Item = &str> + Clone {
+    let bare = name
+        .strip_prefix('[')
+        .and_then(|n| n.rsplit_once("]:"))
+        .map(|(host, _)| host);
+    std::iter::once(name).chain(bare)
 }
 
 fn parse_key(alg: &str, b64: &str) -> Result<PublicKey, String> {
@@ -305,7 +335,7 @@ fn parse_hosts(field: &str) -> Result<Hosts, String> {
 }
 
 /// OpenSSH `match_pattern`: `*` matches any run (including empty), `?` exactly one character. Inputs are lower-cased.
-fn wildcard_match(name: &[u8], pattern: &[u8]) -> bool {
+pub(crate) fn wildcard_match(name: &[u8], pattern: &[u8]) -> bool {
     let (mut n, mut p) = (0usize, 0usize);
     let mut star: Option<(usize, usize)> = None;
     while n < name.len() {
@@ -365,11 +395,11 @@ impl KnownHosts {
     /// Parses known_hosts text. Never fails: unusable lines are listed in [`KnownHosts::skipped_lines`].
     pub fn parse(text: &str) -> KnownHosts {
         let mut kh = KnownHosts::default();
-        kh.extend_from(text);
+        kh.extend_from(text, 0);
         kh
     }
 
-    fn extend_from(&mut self, text: &str) {
+    fn extend_from(&mut self, text: &str, file: usize) {
         // Notepad writes a BOM; `trim` does not remove U+FEFF, and the first host would then never match.
         let text = text.strip_prefix('\u{feff}').unwrap_or(text);
         for (idx, raw) in text.lines().enumerate() {
@@ -379,7 +409,8 @@ impl KnownHosts {
                 continue;
             }
             match Self::parse_line(trimmed, line) {
-                Ok(entry) => {
+                Ok(mut entry) => {
+                    entry.file = file;
                     if let Err(reason) = &entry.key {
                         self.skipped.push(SkippedLine {
                             line,
@@ -414,6 +445,7 @@ impl KnownHosts {
             _ => Err("missing key type".to_string()),
         };
         Ok(Entry {
+            file: 0,
             line,
             marker,
             hosts,
@@ -424,9 +456,10 @@ impl KnownHosts {
     /// Loads and concatenates the given files in order. A missing file counts as empty; any other I/O error is returned.
     pub fn load(paths: &[PathBuf]) -> io::Result<KnownHosts> {
         let mut kh = KnownHosts::default();
-        for path in paths {
+        for (file, path) in paths.iter().enumerate() {
+            kh.files.push(path.clone());
             match read_bounded(path) {
-                Ok(text) => kh.extend_from(&text),
+                Ok(text) => kh.extend_from(&text, file),
                 Err(e) if truly_absent(path, &e) => {}
                 Err(e) => return Err(e),
             }
@@ -457,41 +490,26 @@ impl KnownHosts {
     fn check_name(&self, name: &str, key: &HostKey) -> HostKeyCheck {
         let got = key.fingerprint();
         let presented = key.public().key_data();
-        let matching: Vec<&Entry> = self
+        let same = |e: &&Entry| e.usable().is_some_and(|k| k.key_data() == presented);
+        match self.revoked(name, &[presented]) {
+            Some(Revocation::Key(_)) => return HostKeyCheck::Revoked(got),
+            Some(Revocation::Unreadable { line, reason }) => {
+                return HostKeyCheck::Unverifiable { got, line, reason };
+            }
+            None => {}
+        }
+        let plain: Vec<&Entry> = self
             .entries
             .iter()
-            .filter(|e| e.hosts.matches(name))
+            .filter(|e| e.marker == Marker::None && e.hosts.matches(name))
             .collect();
-
-        let same = |e: &&Entry| e.usable().is_some_and(|k| k.key_data() == presented);
-        if matching
-            .iter()
-            .any(|e| e.marker == Marker::Revoked && same(e))
-        {
-            return HostKeyCheck::Revoked(got);
-        }
-        // An unreadable @revoked line might be revoking exactly this key: fail closed.
-        if let Some(e) = matching
-            .iter()
-            .find(|e| e.marker == Marker::Revoked && e.usable().is_none())
-        {
-            return HostKeyCheck::Unverifiable {
-                got,
-                line: e.line,
-                reason: e.key.clone().err().unwrap_or_default(),
-            };
-        }
-        let plain: Vec<&&Entry> = matching
-            .iter()
-            .filter(|e| e.marker == Marker::None)
-            .collect();
-        if plain.iter().any(|e| same(e)) {
+        if plain.iter().any(same) {
             return HostKeyCheck::Known;
         }
         // Any recorded plain key for this host that differs is a change, whatever its algorithm: a MITM must not be able to
         // turn a hard stop into a first-use question by presenting another key type. Callers order host-key algorithms so
         // that a genuine server presents a type we already know (see `known_algorithms`), as OpenSSH does.
-        let usable: Vec<(&&&Entry, &PublicKey)> = plain
+        let usable: Vec<(&&Entry, &PublicKey)> = plain
             .iter()
             .filter_map(|e| e.usable().map(|k| (e, k)))
             .collect();
@@ -513,10 +531,96 @@ impl KnownHosts {
                 reason: e.key.clone().err().unwrap_or_default(),
             };
         }
-        if matching.iter().any(|e| e.marker == Marker::CertAuthority) {
-            return HostKeyCheck::CertAuthorityUnsupported(got);
+        if self.marked(Marker::CertAuthority, name).next().is_some() {
+            return HostKeyCheck::NotCertified(got);
         }
         HostKeyCheck::Unknown(got)
+    }
+
+    /// The marker lines that cover the host `name` stands for ([`marker_names`]).
+    fn marked<'a>(&'a self, marker: Marker, name: &'a str) -> impl Iterator<Item = &'a Entry> {
+        let names = marker_names(name);
+        self.entries
+            .iter()
+            .filter(move |e| e.marker == marker && names.clone().any(|n| e.hosts.matches(n)))
+    }
+
+    /// Whether one of `keys` is `@revoked` for the host. An unreadable `@revoked` line might be revoking exactly one of
+    /// them: the caller fails closed.
+    fn revoked(&self, name: &str, keys: &[&KeyData]) -> Option<Revocation> {
+        let mut unreadable = None;
+        for e in self.marked(Marker::Revoked, name) {
+            match &e.key {
+                Ok(k) => {
+                    if let Some(hit) = keys.iter().find(|x| **x == k.key_data()) {
+                        return Some(Revocation::Key(fingerprint(hit)));
+                    }
+                }
+                Err(reason) => {
+                    unreadable.get_or_insert(Revocation::Unreadable {
+                        line: e.line,
+                        reason: reason.clone(),
+                    });
+                }
+            }
+        }
+        unreadable
+    }
+
+    fn at(&self, e: &Entry) -> HostsLine {
+        HostsLine {
+            path: self.files.get(e.file).cloned().unwrap_or_default(),
+            line: e.line,
+        }
+    }
+
+    /// The `@cert-authority` line that covers `host:port`, if any, and whether its key can be read: a readable one before
+    /// an unreadable one. **The** rule for "this host is under an authority" (R1 M1).
+    pub fn authority_line(&self, host: &str, port: u16) -> Option<(HostsLine, bool)> {
+        let name = lookup_name(host, port);
+        let lines: Vec<&Entry> = self.marked(Marker::CertAuthority, &name).collect();
+        lines
+            .iter()
+            .find(|e| e.usable().is_some())
+            .map(|e| (self.at(e), true))
+            .or_else(|| lines.first().map(|e| (self.at(e), false)))
+    }
+
+    /// Whether `cert`, presented by `host:port`, proves the host at the time `now` (seconds since 1970). In this order,
+    /// the first that fails decides: nothing `@revoked` (the certified key or the authority's), an `@cert-authority` line
+    /// for the host with exactly the signing key, then the certificate itself ([`check_host_certificate`]). A signature
+    /// that is wrong or can't be checked refuses only for an authority named here (R1 M5).
+    pub(crate) fn check_certificate(
+        &self,
+        host: &str,
+        port: u16,
+        cert: &Certificate,
+        now: u64,
+    ) -> HostCertCheck {
+        let name = lookup_name(host, port);
+        let ca = cert.signature_key();
+        match self.revoked(&name, &[cert.public_key(), ca]) {
+            Some(Revocation::Key(fp)) => return HostCertCheck::Revoked(fp),
+            Some(Revocation::Unreadable { line, reason }) => {
+                return HostCertCheck::Unverifiable { line, reason };
+            }
+            None => {}
+        }
+        let Some(line) = self
+            .marked(Marker::CertAuthority, &name)
+            .find(|e| e.usable().is_some_and(|k| k.key_data() == ca))
+        else {
+            return HostCertCheck::Unusable(CertProblem::OtherAuthority {
+                fingerprint: fingerprint(ca),
+            });
+        };
+        match check_host_certificate(cert, host, now) {
+            Ok(exact_name) => HostCertCheck::Trusted {
+                line: self.at(line),
+                exact_name,
+            },
+            Err(why) => why,
+        }
     }
 
     /// Algorithms of the plain keys recorded for `host:port`, in file order, without duplicates.
@@ -543,7 +647,8 @@ impl KnownHosts {
     /// directory must exist.
     ///
     /// Refuses unless the host is currently **unknown** for this key, re-checked under the writers' lock: a recorded
-    /// different key (Changed), `@revoked`, `@cert-authority` or an unreadable entry for the host is an error, so this can
+    /// different key (Changed), `@revoked`, `@cert-authority` ([`KnownHosts::add_under_authority`] is the other call) or
+    /// an unreadable entry for the host is an error, so this can
     /// never turn a hard stop into Known. The exact key already recorded is [`AddOutcome::AlreadyKnown`]. Writers in this
     /// process are serialised, and other MyXterm processes wait on the sidecar lock file (OpenSSH itself does not lock).
     /// known_hosts itself is never locked, so readers are never blocked.
@@ -556,6 +661,30 @@ impl KnownHosts {
         port: u16,
         key: &HostKey,
         hashed: bool,
+    ) -> io::Result<AddOutcome> {
+        Self::append(path, host, port, key, hashed, false)
+    }
+
+    /// [`KnownHosts::add`] for a host under an `@cert-authority` line that didn't present a certificate of it. From then on
+    /// the plain key alone vouches for this host. Only after a person read the warning and chose to save
+    /// ([`crate::AuthorityGap`], R1 S4); every other refusal of `add` stays.
+    pub fn add_under_authority(
+        path: &Path,
+        host: &str,
+        port: u16,
+        key: &HostKey,
+        hashed: bool,
+    ) -> io::Result<AddOutcome> {
+        Self::append(path, host, port, key, hashed, true)
+    }
+
+    fn append(
+        path: &Path,
+        host: &str,
+        port: u16,
+        key: &HostKey,
+        hashed: bool,
+        under_authority: bool,
     ) -> io::Result<AddOutcome> {
         validate_host_for_entry(host)?;
         let name = lookup_name(host, port);
@@ -580,6 +709,7 @@ impl KnownHosts {
         let existing = read_text(&mut file)?;
         match KnownHosts::parse(&existing).check(host, port, key) {
             HostKeyCheck::Unknown(_) => {}
+            HostKeyCheck::NotCertified(_) if under_authority => {}
             HostKeyCheck::Known => return Ok(AddOutcome::AlreadyKnown),
             other => {
                 return Err(io::Error::new(
@@ -752,7 +882,7 @@ fn host_lines(text: &str, path: &Path, name: &str) -> Result<HostLines, ReplaceR
         let l = l.trim();
         if l.starts_with('@')
             && let Some(field) = l.split_whitespace().nth(1)
-            && parse_hosts(field).is_ok_and(|h| h.matches(name))
+            && parse_hosts(field).is_ok_and(|h| marker_names(name).any(|n| h.matches(n)))
         {
             return Err(ReplaceRefusal::Marker {
                 path: path.to_path_buf(),
@@ -1113,7 +1243,7 @@ impl KnownHosts {
             HostKeyCheck::Known => return Ok(ReplaceOutcome::AlreadyKnown),
             HostKeyCheck::Unknown(_)
             | HostKeyCheck::Revoked(_)
-            | HostKeyCheck::CertAuthorityUnsupported(_)
+            | HostKeyCheck::NotCertified(_)
             | HostKeyCheck::Unverifiable { .. } => return Err(ReplaceRefusal::NotChanged.into()),
         }
         let lines = host_lines(&text, path, &name)?;
@@ -1897,12 +2027,12 @@ mod tests {
         let kh = KnownHosts::parse(&format!("@cert-authority *.corp.example {ED_A}\n"));
         assert_eq!(
             kh.check("web.corp.example", 22, &key(ED_B)),
-            HostKeyCheck::CertAuthorityUnsupported(key(ED_B).fingerprint())
+            HostKeyCheck::NotCertified(key(ED_B).fingerprint())
         );
         // The CA key itself is not a host key for the host either.
         assert!(matches!(
             kh.check("web.corp.example", 22, &key(ED_A)),
-            HostKeyCheck::CertAuthorityUnsupported(_)
+            HostKeyCheck::NotCertified(_)
         ));
         assert!(matches!(
             kh.check("elsewhere", 22, &key(ED_B)),

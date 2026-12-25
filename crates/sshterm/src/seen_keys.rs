@@ -5,7 +5,7 @@
 //! known_hosts), never an agent connection (its keys are pinned, not learned). Written only from the terminal's
 //! connect path; memory only, bounded, gone when the app quits.
 
-use myxterm_ssh::{HopInfo, HostKey, HostKeyStatus};
+use myxterm_ssh::{HopInfo, HostKey};
 use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
@@ -20,13 +20,8 @@ struct Seen {
 impl Seen {
     fn record(&mut self, hops: &[HopInfo]) {
         for h in hops {
-            // Pinned is an agent connection's status: never a source.
-            if !matches!(
-                h.host_key_status,
-                HostKeyStatus::Known
-                    | HostKeyStatus::AcceptedFirstUse
-                    | HostKeyStatus::JustReplaced
-            ) {
+            // Never a pinned key (an agent connection's), nor one known_hosts speaks against.
+            if !h.host_key_status.may_be_pinned() {
                 continue;
             }
             let at = (h.label.host.to_ascii_lowercase(), h.label.port);
@@ -69,7 +64,7 @@ pub fn get(host: &str, port: u16) -> Option<HostKey> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use myxterm_ssh::HopLabel;
+    use myxterm_ssh::{HopLabel, HostKeyStatus};
 
     const KEY_A: &str =
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
@@ -90,6 +85,8 @@ mod tests {
             authenticated_with: "publickey",
             legacy_used: vec![],
             peer_addr: None,
+            host_certificate: None,
+            user_certificate: None,
         }
     }
 
@@ -100,12 +97,19 @@ mod tests {
             hop("Web1.Lab", 22, HostKeyStatus::Known),
             hop("jump.lab", 2222, HostKeyStatus::AcceptedFirstUse),
             hop("agent.lab", 22, HostKeyStatus::Pinned),
+            hop("cert.lab", 22, HostKeyStatus::Certified),
+            hop("other.lab", 22, HostKeyStatus::CertifiedUnproven),
         ]);
         assert_eq!(
             s.get("web1.lab", 22).map(|k| k.to_openssh()),
             Some(KEY_A.to_string())
         );
         assert!(s.get("jump.lab", 2222).is_some());
+        assert!(s.get("cert.lab", 22).is_some());
+        assert!(
+            s.get("other.lab", 22).is_none(),
+            "a certified key known_hosts speaks against is no pin"
+        );
         assert!(s.get("jump.lab", 22).is_none(), "the port is part of it");
         assert!(
             s.get("agent.lab", 22).is_none(),

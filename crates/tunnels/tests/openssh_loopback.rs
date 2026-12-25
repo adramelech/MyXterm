@@ -39,6 +39,7 @@ fn real_ssh_accepts_our_arguments_and_a_refused_connection_is_transient() {
         destination: format!("myxterm-test@127.0.0.1:{closed}"),
         jump: None,
         identity_file: None,
+        certificate_file: None,
     };
     let (tx, rx) = channel();
     let tx = Mutex::new(tx);

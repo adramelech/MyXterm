@@ -11,7 +11,7 @@ use myxterm_ssh::{
     Secret,
 };
 use russh::keys::ssh_key::private::Ed25519Keypair;
-use russh::keys::ssh_key::{LineEnding, PrivateKey, PublicKey};
+use russh::keys::ssh_key::{Certificate, HashAlg, LineEnding, PrivateKey, PublicKey};
 use russh::server::{self, Auth, Msg, Session};
 use russh::{Channel, ChannelId, MethodKind, MethodSet};
 use std::borrow::Cow;
@@ -82,6 +82,11 @@ pub struct ServerOpts {
     pub max_sessions: Option<usize>,
     /// Listen on this port (default: a free one): the same host after its key was changed.
     pub port: Option<u16>,
+    /// Host certificates to present (for the host key), when the client asks for them.
+    pub host_certificates: Vec<Certificate>,
+    /// Take only certificates of this authority, for a principal that is the user's name, inside their validity. Plain
+    /// keys still go through `accepted_key`.
+    pub user_authority: Option<PublicKey>,
 }
 
 /// Byte `i` of the `pattern` stream: varied enough that a lost, repeated or reordered chunk shows.
@@ -159,6 +164,7 @@ impl TestServer {
                     auth_rejection_time_initial: Some(Duration::ZERO),
                     max_auth_attempts: 20,
                     keys: vec![key],
+                    certificates: opts.host_certificates.clone(),
                     ..Default::default()
                 };
                 if opts.sha1_rsa_only {
@@ -317,7 +323,9 @@ impl server::Handler for Handler {
             .opts
             .accepted_key
             .as_ref()
-            .is_some_and(|k| k.key_data() == offer.public_key.key_data());
+            .is_some_and(|k| k.key_data() == offer.public_key.key_data())
+            // Which certificate the offered key came in is only known once it signed.
+            || self.opts.user_authority.is_some();
         self.log(format!(
             "auth:offer:{}:{}",
             offer.algorithm,
@@ -338,6 +346,29 @@ impl server::Handler for Handler {
             .is_some_and(|k| k.key_data() == key.public_key.key_data());
         self.log(format!(
             "auth:publickey:{user}:{}",
+            if ok { "ok" } else { "bad" }
+        ));
+        Ok(if ok { Auth::Accept } else { self.reject() })
+    }
+
+    async fn auth_openssh_certificate(
+        &mut self,
+        user: &str,
+        certificate: &Certificate,
+    ) -> Result<Auth, Self::Error> {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
+        let ok = self.opts.user_authority.as_ref().is_some_and(|ca| {
+            certificate
+                .validate_at(now, &[ca.fingerprint(HashAlg::Sha256)])
+                .is_ok()
+                && certificate.valid_principals().iter().any(|p| p == user)
+        });
+        self.log(format!(
+            "auth:certificate:{}:{}",
+            certificate.key_id(),
             if ok { "ok" } else { "bad" }
         ));
         Ok(if ok { Auth::Accept } else { self.reject() })

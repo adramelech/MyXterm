@@ -156,6 +156,9 @@ pub struct HopConfig {
     /// OpenSSH's default identities ([`crate::default_identity_files`]), tried after `identity_files` (a path already
     /// there is not offered twice). Missing or unreadable ones are skipped silently, as OpenSSH does.
     pub default_identity_files: Vec<PathBuf>,
+    /// User certificates chosen for this hop (OpenSSH's `CertificateFile`), offered before anything else with whichever key
+    /// of the agent or of the key files belongs to them. With one here, no `<key>-cert.pub` is looked for beside the keys.
+    pub certificate_files: Vec<PathBuf>,
     /// If not empty, only agent identities with these SHA256 fingerprints (`SHA256:...`) are offered, in this order
     /// (OpenSSH's `IdentitiesOnly` idea). Key files are always offered.
     pub identity_fingerprints: Vec<String>,
@@ -171,6 +174,7 @@ impl HopConfig {
             user: user.into(),
             identity_files: Vec::new(),
             default_identity_files: Vec::new(),
+            certificate_files: Vec::new(),
             identity_fingerprints: Vec::new(),
             methods: AuthMethods::default(),
             legacy: LegacyAlgorithms::default(),

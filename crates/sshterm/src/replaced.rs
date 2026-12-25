@@ -134,6 +134,8 @@ mod tests {
             authenticated_with: "password",
             legacy_used: vec![],
             peer_addr: None,
+            host_certificate: None,
+            user_certificate: None,
         }
     }
 

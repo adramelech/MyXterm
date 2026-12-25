@@ -61,13 +61,21 @@ pub enum Error {
         fingerprint: String,
     },
 
-    /// `@cert-authority` covers the host or the server presented a host certificate: not validated by this engine yet.
+    /// A certificate that was presented can't be built on: of the authority known_hosts names, with a signature that is
+    /// wrong or can't be checked here, or one nobody asked for. Never a question.
     #[error("{hop}: host key {fingerprint} can't be verified: {reason}. Not connecting.")]
     HostKeyUnsupported {
         hop: Box<HopLabel>,
         fingerprint: String,
-        reason: &'static str,
+        reason: String,
     },
+
+    /// Host certificates were asked for (an `@cert-authority` line covers the host) and what the server sent could not be
+    /// read as one: an encoding this build doesn't take. Never tried again without certificates by itself (R1 M5).
+    #[error(
+        "{hop}: the server's host certificate can't be read by this version of MyXterm ({reason}). Not connecting."
+    )]
+    HostCertificateUnreadable { hop: Box<HopLabel>, reason: String },
 
     /// A known_hosts entry for this host can't be read (unsupported key type, broken line), so the presented key can't be
     /// compared with it. Treated like Changed: the host is pinned, this is not a first use.
@@ -99,11 +107,15 @@ pub enum Error {
     #[error("{hop}: wrong passphrase for {path}")]
     WrongPassphrase { hop: Box<HopLabel>, path: String },
 
-    #[error("{hop}: authentication failed (tried: {tried}; server accepts: {remaining})")]
+    #[error(
+        "{hop}: authentication failed (tried: {tried}; server accepts: {remaining}){certificates}"
+    )]
     AuthFailed {
         hop: Box<HopLabel>,
         tried: String,
         remaining: String,
+        /// `". The server refused the certificate …"` for each one it refused, else empty.
+        certificates: String,
     },
 
     #[error("{hop}: jump channel to {to} refused: {reason}")]
@@ -195,6 +207,7 @@ impl Error {
             | Error::HostKeyPinMismatch { .. }
             | Error::HostKeyRevoked { .. }
             | Error::HostKeyUnsupported { .. }
+            | Error::HostCertificateUnreadable { .. }
             | Error::HostKeyUnverifiable { .. }
             | Error::HostKeyNotAccepted { .. } => ErrorKind::HostKey,
             Error::Cancelled { .. } | Error::AgentWaiting { .. } => ErrorKind::Cancelled,

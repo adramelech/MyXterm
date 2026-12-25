@@ -450,6 +450,7 @@ mod tests {
                     auth: AuthPlan::Agent,
                 }],
                 auth: AuthPlan::Agent,
+                certificates: vec![],
             }),
         };
         RunPlan::build(

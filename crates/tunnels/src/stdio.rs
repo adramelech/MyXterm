@@ -116,6 +116,9 @@ pub fn stdio_args(
     if let Some(i) = &via.identity_file {
         args.extend(["-i".to_string(), i.clone()]);
     }
+    if let Some(c) = &via.certificate_file {
+        args.extend(["-o".to_string(), crate::certificate_option(c)?]);
+    }
     let target = target_host.trim();
     let target = target
         .strip_prefix('[')
@@ -542,6 +545,7 @@ mod tests {
             destination: "admin@gw.example.test:2222".into(),
             jump: Some("hop1.example.test, hop2.example.test".into()),
             identity_file: Some("/home/u/.ssh/id_ed25519".into()),
+            certificate_file: None,
         };
         let a = stdio_args(&v, "192.0.2.20", 5901, None).unwrap();
         let mut want: Vec<String> = vec!["-T".into()];

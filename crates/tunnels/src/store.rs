@@ -328,6 +328,7 @@ mod tests {
                 destination: "ops@[2001:db8::1]:2222".into(),
                 jump: Some("jump@bastion.example".into()),
                 identity_file: Some("~/.ssh/id_ed25519".into()),
+                certificate_file: None,
             }),
         );
         web.target_host = Some("127.0.0.1".into());

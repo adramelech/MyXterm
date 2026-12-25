@@ -31,6 +31,7 @@ fn target(id: usize, server: &TestServer, user: &str, auth: AuthPlan) -> Target 
         endpoint: Endpoint::new("127.0.0.1", server.port(), user),
         jumps: vec![],
         auth,
+        certificates: vec![],
         also: vec![],
         folded: vec![],
     }
@@ -103,6 +104,84 @@ fn keys(key: &Path) -> AuthPlan {
     AuthPlan::KeyFiles {
         files: vec![key.to_path_buf()],
     }
+}
+
+/// SSH_CERTIFICATES_R1 M4: a host its certificate proves runs like a recorded one; one whose certificate failed isn't
+/// connected, and the row says why; one that a recorded key contradicts never gets the saved password.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn certified_hosts_run_and_doubtful_ones_get_no_password() {
+    use russh::keys::ssh_key::certificate::{Builder, CertType};
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    let server = |until: u64| {
+        let key = ed25519(1).public_key().key_data().clone();
+        let mut b = Builder::new(vec![3; 16], key, now - 3600, until).unwrap();
+        b.cert_type(CertType::Host).unwrap();
+        b.valid_principal("127.0.0.1").unwrap();
+        TestServer::start(
+            1,
+            ServerOpts {
+                methods: vec![MethodKind::Password],
+                password: Some("pw".into()),
+                host_certificates: vec![b.sign(&ed25519(50)).unwrap()],
+                ..Default::default()
+            },
+        )
+    };
+    let (good, expired, differs) = (server(now + 3600), server(now - 60), server(now + 3600));
+    let d = tempfile::tempdir().unwrap();
+    let kh = d.path().join("known_hosts");
+    std::fs::write(
+        &kh,
+        format!(
+            "@cert-authority 127.0.0.1 {}\n[127.0.0.1]:{} {}\n",
+            host_key_of(&ed25519(50)).to_openssh(),
+            differs.port(),
+            host_key_of(&ed25519(9)).to_openssh()
+        ),
+    )
+    .unwrap();
+    let pw = || AuthPlan::StoredPassword {
+        credential: "cred-1".into(),
+        label: "ops".into(),
+    };
+    let secrets = Arc::new(FixedSecret("pw", Mutex::default()));
+    let mut s = settings(&kh);
+    s.concurrency = 1;
+    let rule = StopRule {
+        first_failure: false,
+        max_failures: None,
+    };
+    let targets = [&good, &expired, &differs]
+        .iter()
+        .enumerate()
+        .map(|(i, x)| target(i, x, "tester", pw()))
+        .collect();
+    let (r, _) = run(targets, "uptime", s, secrets.clone(), rule, None).await;
+    assert!(
+        matches!(r[0].1.state, HostState::Finished { .. }),
+        "{:?}",
+        r[0].1.state
+    );
+    let why = |i: usize| match &r[i].1.state {
+        HostState::NotStarted { failure } => format!("{failure:?}"),
+        other => panic!("{other:?}"),
+    };
+    assert!(
+        why(1).starts_with("HostKey") && why(1).contains("it expired on"),
+        "{}",
+        why(1)
+    );
+    assert!(why(2).contains("known_hosts has another key"), "{}", why(2));
+    assert_eq!(
+        secrets.1.lock().unwrap().len(),
+        1,
+        "one password left the store"
+    );
+    assert_eq!(expired.count("auth:"), 0);
+    assert_eq!(differs.count("auth:password"), 0);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

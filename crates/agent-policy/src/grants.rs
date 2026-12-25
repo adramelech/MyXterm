@@ -73,6 +73,9 @@ pub struct HopPin {
     /// Absolute, expanded paths.
     #[serde(default)]
     pub identity_files: Vec<String>,
+    /// Certificate files the session chose (SSH-006), absolute and expanded.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub certificate_files: Vec<String>,
     pub default_identities: bool,
     #[serde(default)]
     pub identity_fingerprints: Vec<String>,
@@ -211,6 +214,7 @@ fn diff_hop(out: &mut Vec<PinChange>, at: &str, pinned: &HopPin, live: &HopPin) 
         user,
         credential,
         identity_files,
+        certificate_files,
         default_identities,
         identity_fingerprints,
         methods,
@@ -232,6 +236,12 @@ fn diff_hop(out: &mut Vec<PinChange>, at: &str, pinned: &HopPin, live: &HopPin) 
         &format!("{at}.identity_files"),
         identity_files,
         &live.identity_files,
+    );
+    diff(
+        out,
+        &format!("{at}.certificate_files"),
+        certificate_files,
+        &live.certificate_files,
     );
     diff(
         out,
@@ -603,6 +613,7 @@ pub(crate) mod tests {
             user: "agent".into(),
             credential: None,
             identity_files: vec!["/home/u/.ssh/id_ed25519".into()],
+            certificate_files: vec![],
             default_identities: false,
             identity_fingerprints: vec![],
             methods: MethodsPin {
@@ -686,6 +697,7 @@ pub(crate) mod tests {
             Box::new(|l| l.target.user = "root".into()),
             Box::new(|l| l.target.credential = Some("c9".into())),
             Box::new(|l| l.target.identity_files.push("/tmp/k".into())),
+            Box::new(|l| l.target.certificate_files.push("/tmp/c".into())),
             Box::new(|l| l.target.default_identities = true),
             Box::new(|l| l.target.methods.password = true),
             Box::new(|l| l.target.legacy.cbc_ciphers = true),

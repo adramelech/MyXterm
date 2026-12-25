@@ -5,6 +5,10 @@ use crate::broker::{
     KeyFileProblem, MAX_ATTEMPTS, MAX_KBD_PROMPTS, Notice, Prompt, PromptKind, PromptKindTag,
     Unverified,
 };
+use crate::certs::{
+    AuthorityGap, CertFileProblem, CertProblem, CertSummary, CertifiedHold, HostCertCheck,
+    HostCertificate, UserCertificate, load_user_certificate,
+};
 use crate::channel::ChannelStream;
 use crate::config::{AgentSource, ConnectConfig, HopConfig, LegacyAlgorithms};
 use crate::error::{Error, Result};
@@ -14,7 +18,11 @@ use crate::x11::InboundGate;
 use russh::client::{self, AuthResult, DisconnectReason, KeyboardInteractiveAuthResponse};
 use russh::keys::agent::AgentIdentity;
 use russh::keys::agent::client::{AgentClient, AgentStream};
-use russh::keys::ssh_key::{Algorithm, EcdsaCurve, HashAlg, PrivateKey};
+use russh::keys::signature::Signer as _;
+use russh::keys::ssh_encoding::Encode as _;
+use russh::keys::ssh_key::private::KeypairData;
+use russh::keys::ssh_key::public::KeyData;
+use russh::keys::ssh_key::{Algorithm, Certificate, EcdsaCurve, HashAlg, PrivateKey, Signature};
 use russh::keys::{PrivateKeyWithHashAlg, PublicKeyOrCertificate};
 use russh::{AgentAuthError, MethodKind, MethodSet, Preferred, Signer};
 use std::borrow::Cow;
@@ -90,6 +98,18 @@ pub struct HopInfo {
     /// The address the TCP connection went to, for the first hop. `None` for a hop reached through a jump host (the
     /// jump host resolves the name, so this side never learns the address).
     pub peer_addr: Option<std::net::SocketAddr>,
+    /// The host certificate the hop was trusted through (`host_key` is then the key it certifies). Also set when that key
+    /// is recorded as well, with [`HostKeyStatus::Known`].
+    pub host_certificate: Option<HostCertificate>,
+    /// The user certificate that signed in, if one did.
+    pub user_certificate: Option<UserCertificate>,
+}
+
+/// Seconds since 1970; 0 for a clock set before that.
+fn unix_now() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -196,6 +216,7 @@ impl Drop for CancelOnDrop {
 #[derive(Default)]
 struct HopShared {
     host_key: Option<(HostKey, HostKeyStatus)>,
+    host_certificate: Option<HostCertificate>,
     refusal: Option<Error>,
     banner: Option<Unverified>,
     negotiated: Option<Negotiated>,
@@ -261,13 +282,61 @@ impl ClientHandler {
             }
             HostKeyCheck::Known
             | HostKeyCheck::Unknown(_)
-            | HostKeyCheck::CertAuthorityUnsupported(_)
+            | HostKeyCheck::NotCertified(_)
             | HostKeyCheck::Unverifiable { .. } => {
                 if let Ok(mut s) = self.shared.lock() {
                     s.host_key = Some((key, HostKeyStatus::Pinned));
                 }
                 true
             }
+        }
+    }
+}
+
+impl ClientHandler {
+    /// The certificate passed every check: records how far the host is trusted. A recorded key that says otherwise, or a
+    /// certificate for a pattern of names, still connects, but no stored secret follows (R1 M2, S2).
+    fn certified(
+        &self,
+        cert: &Certificate,
+        key: HostKey,
+        line: crate::certs::HostsLine,
+        exact_name: bool,
+    ) {
+        let (certified, hold) = match self.known.check(&self.label.host, self.label.port, &key) {
+            HostKeyCheck::Known => (HostKeyStatus::Known, None),
+            HostKeyCheck::Changed { line, .. } | HostKeyCheck::Unverifiable { line, .. } => (
+                HostKeyStatus::CertifiedUnproven,
+                Some(CertifiedHold::KeyDiffers { line }),
+            ),
+            // Revoked is ruled out by the certificate's own check.
+            HostKeyCheck::Unknown(_) | HostKeyCheck::NotCertified(_) | HostKeyCheck::Revoked(_) => {
+                if exact_name {
+                    (HostKeyStatus::Certified, None)
+                } else {
+                    (
+                        HostKeyStatus::CertifiedUnproven,
+                        Some(CertifiedHold::PatternName),
+                    )
+                }
+            }
+        };
+        let status = if self.just_replaced {
+            HostKeyStatus::JustReplaced
+        } else {
+            certified
+        };
+        if let Some(hold) = &hold {
+            self.broker
+                .notice_dyn(&self.label, Notice::HostCertificateHeld(hold.clone()));
+        }
+        if let Ok(mut s) = self.shared.lock() {
+            s.host_key = Some((key, status));
+            s.host_certificate = Some(HostCertificate {
+                summary: CertSummary::of(cert),
+                line,
+                hold,
+            });
         }
     }
 }
@@ -488,25 +557,80 @@ impl client::Handler for ClientHandler {
         &mut self,
         presented: &PublicKeyOrCertificate,
     ) -> std::result::Result<bool, Self::Error> {
-        let key = match presented {
-            PublicKeyOrCertificate::PublicKey { key, .. } => HostKey::new(key.clone()),
-            PublicKeyOrCertificate::Certificate(cert) => {
-                // We never advertise certificate host-key algorithms, so this is unexpected; refuse rather than guess.
-                let fp = HostKey::new(russh::keys::PublicKey::new(cert.public_key().clone(), ""))
-                    .fingerprint();
-                self.refuse(Error::HostKeyUnsupported {
-                    hop: self.label.clone().into(),
-                    fingerprint: fp,
-                    reason: "the server presented a host certificate, which is not supported yet",
-                });
-                return Ok(false);
-            }
-        };
         let hop: Box<HopLabel> = Box::new(self.label.clone());
+        let (key, cert) = match presented {
+            PublicKeyOrCertificate::PublicKey { key, .. } => (HostKey::new(key.clone()), None),
+            PublicKeyOrCertificate::Certificate(cert) => (
+                HostKey::new(russh::keys::PublicKey::new(cert.public_key().clone(), "")),
+                Some(cert),
+            ),
+        };
+        let authority = self.known.authority_line(&hop.host, hop.port);
+        // Certificates are asked for only where an authority covers the host, and never in pinned mode (`russh_config`):
+        // any other one is unexpected; refuse rather than guess.
+        if cert.is_some() && (self.pin.is_some() || !matches!(authority, Some((_, true)))) {
+            self.refuse(Error::HostKeyUnsupported {
+                hop,
+                fingerprint: key.fingerprint(),
+                reason: "the server presented a host certificate nobody asked for".into(),
+            });
+            return Ok(false);
+        }
         if let Some(pin) = &self.pin {
             return Ok(self.check_pinned(pin.clone(), key, hop));
         }
-        match self.known.check(&hop.host, hop.port, &key) {
+        let problem = match cert {
+            None => match authority {
+                Some((_, false)) => CertProblem::AuthorityUnreadable,
+                _ => CertProblem::NotPresented,
+            },
+            Some(cert) => {
+                match self
+                    .known
+                    .check_certificate(&hop.host, hop.port, cert, unix_now())
+                {
+                    HostCertCheck::Trusted { line, exact_name } => {
+                        self.certified(cert, key, line, exact_name);
+                        return Ok(true);
+                    }
+                    HostCertCheck::Unusable(why) => why,
+                    HostCertCheck::Revoked(fingerprint) => {
+                        self.refuse(Error::HostKeyRevoked { hop, fingerprint });
+                        return Ok(false);
+                    }
+                    HostCertCheck::Unverifiable { line, reason } => {
+                        self.refuse(Error::HostKeyUnverifiable {
+                            hop,
+                            got: key.fingerprint(),
+                            line,
+                            reason,
+                        });
+                        return Ok(false);
+                    }
+                    HostCertCheck::Bad(why) => {
+                        self.refuse(Error::HostKeyUnsupported {
+                            hop,
+                            fingerprint: key.fingerprint(),
+                            reason: why.to_string(),
+                        });
+                        return Ok(false);
+                    }
+                }
+            }
+        };
+        // No certificate that counts: the plain key goes through the ordinary check.
+        let check = self.known.check(&hop.host, hop.port, &key);
+        if cert.is_some() && check == HostKeyCheck::Known {
+            self.broker
+                .notice_dyn(&self.label, Notice::HostCertificateNotUsed(problem.clone()));
+        }
+        let gap = match (&check, authority) {
+            (HostKeyCheck::NotCertified(_), Some((line, _))) => {
+                Some(Box::new(AuthorityGap { line, problem }))
+            }
+            _ => None,
+        };
+        match check {
             HostKeyCheck::Known => {
                 let status = if self.just_replaced {
                     HostKeyStatus::JustReplaced
@@ -518,12 +642,13 @@ impl client::Handler for ClientHandler {
                 }
                 Ok(true)
             }
-            HostKeyCheck::Unknown(fingerprint) => {
+            HostKeyCheck::Unknown(fingerprint) | HostKeyCheck::NotCertified(fingerprint) => {
                 let prompt = Prompt {
                     hop: (*hop).clone(),
                     kind: PromptKind::HostKey {
                         algorithm: key.algorithm(),
                         fingerprint: fingerprint.clone(),
+                        authority: gap,
                     },
                     attempt: 1,
                     host_key: key.clone(),
@@ -571,14 +696,6 @@ impl client::Handler for ClientHandler {
             }
             HostKeyCheck::Revoked(fingerprint) => {
                 self.refuse(Error::HostKeyRevoked { hop, fingerprint });
-                Ok(false)
-            }
-            HostKeyCheck::CertAuthorityUnsupported(fingerprint) => {
-                self.refuse(Error::HostKeyUnsupported {
-                    hop,
-                    fingerprint,
-                    reason: "known_hosts trusts a @cert-authority for this host, and host certificates are not supported yet",
-                });
                 Ok(false)
             }
             HostKeyCheck::Unverifiable { got, line, reason } => {
@@ -782,25 +899,36 @@ fn consumer_window(_: &ConnectConfig) -> bool {
     true
 }
 
+/// Whether the server is asked for a host certificate: only where a readable `@cert-authority` line covers the host, so
+/// nothing changes for anybody else, and never in pinned mode (an authority must not widen a pin).
+fn asks_for_certificate(known: &KnownHosts, hop: &HopConfig, pin: Option<&HostKeyPin>) -> bool {
+    pin.is_none() && matches!(known.authority_line(&hop.host, hop.port), Some((_, true)))
+}
+
 fn russh_config(
     cfg: &ConnectConfig,
     hop: &HopConfig,
-    known_algs: &[Algorithm],
+    known: &KnownHosts,
     pin: Option<&HostKeyPin>,
 ) -> Arc<client::Config> {
     let key = match pin {
         // Pinned mode: offer the pin's algorithms only (review R2-M4).
         Some(p) => p.algorithms(hop.legacy.ssh_rsa_host_key),
-        None => host_key_preference(known_algs, &hop.legacy),
+        None => host_key_preference(&known.known_algorithms(&hop.host, hop.port), &hop.legacy),
+    };
+    let certificates: &[Algorithm] = if asks_for_certificate(known, hop, pin) {
+        HOST_KEY_ALGS
+    } else {
+        &[]
     };
     let preferred = Preferred {
         kex: Cow::Owned(kex_preference(&hop.legacy)),
         key: Cow::Owned(key),
+        host_key_certificates: Cow::Owned(certificates.to_vec()),
         cipher: Cow::Owned(cipher_preference(&hop.legacy)),
         mac: Cow::Owned(mac_preference(&hop.legacy)),
         // No compression unless asked for (F22).
         compression: Cow::Borrowed(&[russh::compression::NONE]),
-        ..Preferred::DEFAULT
     };
     Arc::new(client::Config {
         client_id: russh::SshId::Standard(Cow::Borrowed("SSH-2.0-MyXterm")),
@@ -946,12 +1074,8 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
             .iter()
             .any(|r| r.is(&hop_cfg.host, hop_cfg.port)),
     };
-    let rcfg = russh_config(
-        cfg,
-        hop_cfg,
-        &known.known_algorithms(&hop_cfg.host, hop_cfg.port),
-        pin.as_ref(),
-    );
+    let rcfg = russh_config(cfg, hop_cfg, &known, pin.as_ref());
+    let asked_for_certificate = asks_for_certificate(&known, hop_cfg, pin.as_ref());
     let phase = |p: ConnectPhase| broker.notice_dyn(&label, Notice::Phase(p));
     phase(ConnectPhase::Connecting);
 
@@ -1046,6 +1170,17 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
                 timeout: cfg.timeout,
             });
         }
+        // Before any key check: what the server sent as its certificate didn't parse.
+        Some(Err(source @ (russh::Error::SshKey(_) | russh::Error::SshEncoding(_))))
+            if asked_for_certificate =>
+        {
+            return Err(
+                take_refusal().unwrap_or_else(|| Error::HostCertificateUnreadable {
+                    hop: label.into(),
+                    reason: crate::keys::display_safe(&source.to_string()),
+                }),
+            );
+        }
         Some(Err(source)) => {
             let mut message = source.to_string();
             if let Some(hint) = legacy_hint(&source, &hop_cfg.legacy) {
@@ -1107,10 +1242,16 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
     };
     broker.notice_dyn(&label, Notice::Phase(ConnectPhase::Authenticated));
 
-    let (banner, negotiated) = shared
+    let (banner, negotiated, host_certificate) = shared
         .lock()
         .ok()
-        .map(|mut s| (s.banner.take(), s.negotiated.take()))
+        .map(|mut s| {
+            (
+                s.banner.take(),
+                s.negotiated.take(),
+                s.host_certificate.take(),
+            )
+        })
         .unwrap_or_default();
     let mut legacy_used = negotiated
         .as_ref()
@@ -1129,6 +1270,8 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
             authenticated_with: done.method,
             legacy_used,
             peer_addr,
+            host_certificate,
+            user_certificate: done.certificate,
         },
     })
 }
@@ -1210,9 +1353,43 @@ struct AuthState {
     /// Unattended (issue #327): a key or method was left out because it needs a person (a passphrase, a touch, an
     /// agent that asks). A failure then says the sign-in needs you, not that the server refused.
     skipped_for_user: bool,
+    /// The certificates chosen for this hop, until each was offered.
+    chosen: Vec<Chosen>,
+    /// Certificates that look unusable from here, offered after every plain key (R1 S8).
+    doubtful: Vec<(CertSigner, Certificate, String)>,
+    /// What the server refused, in words, for the error.
+    refused_certificates: String,
+    /// The certificate that signed in.
+    certificate: Option<UserCertificate>,
+}
+
+/// A certificate file chosen for the hop.
+struct Chosen {
+    name: String,
+    cert: Certificate,
+    offered: bool,
+}
+
+/// Who holds a certificate's private key.
+enum CertSigner {
+    /// The agent, under this identity.
+    Agent(Box<AgentIdentity>),
+    Key(Arc<PrivateKey>),
 }
 
 impl AuthState {
+    /// Takes the chosen certificates that belong to `key` and weren't offered yet.
+    fn take_chosen(&mut self, key: &KeyData) -> Vec<(Certificate, String)> {
+        self.chosen
+            .iter_mut()
+            .filter(|c| !c.offered && c.cert.public_key() == key)
+            .map(|c| {
+                c.offered = true;
+                (c.cert.clone(), c.name.clone())
+            })
+            .collect()
+    }
+
     fn offers(&self, m: MethodKind) -> bool {
         self.remaining.contains(&m)
     }
@@ -1231,14 +1408,18 @@ impl AuthState {
     }
 }
 
+#[derive(PartialEq)]
 enum Step {
     Done,
     Continue,
+    /// The server took this key and wants another method.
+    Partial,
 }
 
 struct AuthDone {
     method: &'static str,
     legacy_used: Vec<String>,
+    certificate: Option<UserCertificate>,
 }
 
 fn outcome_of(r: &AuthResult) -> AuthOutcome {
@@ -1285,6 +1466,7 @@ async fn authenticate(
             return Ok(AuthDone {
                 method: "none",
                 legacy_used: Vec::new(),
+                certificate: None,
             });
         }
         AuthResult::Failure {
@@ -1296,12 +1478,17 @@ async fn authenticate(
             skipped_for_user: false,
             key_offers_left: cfg.max_key_offers,
             legacy_used: Vec::new(),
+            chosen: Vec::new(),
+            doubtful: Vec::new(),
+            refused_certificates: String::new(),
+            certificate: None,
         },
     };
     let done = |method: &'static str, st: AuthState| {
         Ok(AuthDone {
             method,
             legacy_used: st.legacy_used,
+            certificate: st.certificate,
         })
     };
 
@@ -1315,29 +1502,11 @@ async fn authenticate(
     } else {
         hop.methods
     };
-    if methods.agent
-        && st.can_offer_key()
-        && let Step::Done = auth_agent(handle, cfg, hop, asker, &mut st).await?
+    if (methods.agent || methods.key_files)
+        && st.offers(MethodKind::PublicKey)
+        && let Step::Done = auth_public_keys(handle, cfg, hop, methods, asker, &mut st).await?
     {
         return done("publickey", st);
-    }
-    if methods.key_files {
-        let configured = hop.identity_files.iter().map(|p| (p, true));
-        let defaults = hop
-            .default_identity_files
-            .iter()
-            .filter(|p| !hop.identity_files.contains(p))
-            .map(|p| (p, false));
-        for (path, explicit) in configured.chain(defaults) {
-            if !st.can_offer_key() {
-                break;
-            }
-            if let Step::Done =
-                auth_key_file(handle, cfg, hop, path, explicit, asker, &mut st).await?
-            {
-                return done("publickey", st);
-            }
-        }
     }
     // Keyboard-interactive before password when the server offers both (#359), as OpenSSH
     // (`PreferredAuthentications`) and PuTTY do: a server that needs a second factor asks it only there, and refuses
@@ -1367,7 +1536,204 @@ async fn authenticate(
             st.tried.join(", ")
         },
         remaining: remaining_text(&st),
+        certificates: st.refused_certificates,
     })
+}
+
+/// Every public-key offer of the hop, in this order: the certificates chosen for it (with an agent key, else with one of
+/// its key files), the agent, the key files, and last the certificates that look unusable from here. A certificate found
+/// beside a key or in the agent comes right before its plain key (OpenSSH's order for `CertificateFile`; R1 S8).
+async fn auth_public_keys(
+    handle: &mut SshHandle,
+    cfg: &ConnectConfig,
+    hop: &HopConfig,
+    methods: crate::AuthMethods,
+    asker: &mut Asker,
+    st: &mut AuthState,
+) -> Result<Step> {
+    for path in &hop.certificate_files {
+        let owned = path.clone();
+        let loaded = tokio::task::spawn_blocking(move || load_user_certificate(&owned))
+            .await
+            .unwrap_or(Err(CertFileProblem::Unreadable));
+        match loaded {
+            Ok(cert) => st.chosen.push(Chosen {
+                name: display_name(path),
+                cert,
+                offered: false,
+            }),
+            Err(problem) => certificate_not_used(asker, st, display_name(path), problem),
+        }
+    }
+    let mut agent = match methods.agent {
+        true => open_agent(cfg, hop, st).await,
+        false => None,
+    };
+    if let Some(a) = agent.as_mut()
+        && !st.chosen.is_empty()
+        && auth_agent(handle, cfg, hop, asker, st, a, true).await? == Step::Done
+    {
+        return Ok(Step::Done);
+    }
+    let configured = || hop.identity_files.iter().map(|p| (p, true));
+    let defaults = hop
+        .default_identity_files
+        .iter()
+        .filter(|p| !hop.identity_files.contains(p))
+        .map(|p| (p, false));
+    // A chosen certificate the agent has no key for: its key file comes before the agent's other keys.
+    let files_first = st.chosen.iter().any(|c| !c.offered);
+    let mut files: Vec<(&PathBuf, bool)> = Vec::new();
+    if methods.key_files {
+        if files_first {
+            for (path, explicit) in configured() {
+                if !st.can_offer_key() {
+                    break;
+                }
+                if auth_key_file(handle, cfg, hop, path, explicit, asker, st).await? == Step::Done {
+                    return Ok(Step::Done);
+                }
+            }
+        } else {
+            files.extend(configured());
+        }
+        files.extend(defaults);
+    }
+    if let Some(a) = agent.as_mut()
+        && st.can_offer_key()
+        && auth_agent(handle, cfg, hop, asker, st, a, false).await? == Step::Done
+    {
+        return Ok(Step::Done);
+    }
+    for (path, explicit) in files {
+        if !st.can_offer_key() {
+            break;
+        }
+        if auth_key_file(handle, cfg, hop, path, explicit, asker, st).await? == Step::Done {
+            return Ok(Step::Done);
+        }
+    }
+    for (signer, cert, name) in std::mem::take(&mut st.doubtful) {
+        if !st.can_offer_key() {
+            break;
+        }
+        let step = match signer {
+            CertSigner::Key(key) => {
+                offer_key_certificate(handle, hop, key, cert, name, asker, st).await?
+            }
+            CertSigner::Agent(id) => match agent.as_mut() {
+                Some(a) => {
+                    offer_agent_key(handle, cfg, hop, asker, st, a, *id, Some((cert, name))).await?
+                }
+                None => Step::Continue,
+            },
+        };
+        match step {
+            Step::Done => return Ok(Step::Done),
+            Step::Partial => break,
+            Step::Continue => {}
+        }
+    }
+    for c in std::mem::take(&mut st.chosen) {
+        // One that ran out of offers isn't blamed on a missing key.
+        if !c.offered && st.can_offer_key() {
+            certificate_not_used(asker, st, c.name, CertFileProblem::NoKey);
+        }
+    }
+    Ok(Step::Continue)
+}
+
+fn certificate_not_used(asker: &Asker, st: &mut AuthState, name: String, problem: CertFileProblem) {
+    let name = crate::keys::display_safe(&name);
+    st.tried.push(format!(
+        "certificate {name} (not used: {})",
+        problem.phrase()
+    ));
+    asker.notice(Notice::CertificateNotUsed { name, problem });
+}
+
+/// The server refused a certificate: kept for the error, and told to the broker.
+fn certificate_refused(asker: &Asker, st: &mut AuthState, cert: UserCertificate) {
+    st.refused_certificates.push_str(". ");
+    st.refused_certificates
+        .push_str(cert.refused_text().trim_end_matches('.'));
+    asker.notice(Notice::CertificateRefused(Box::new(cert)));
+}
+
+/// Signs with a private key held here.
+struct KeySigner(Arc<PrivateKey>);
+
+impl Signer for KeySigner {
+    type Error = AgentAuthError;
+
+    #[allow(clippy::manual_async_fn)]
+    fn auth_sign(
+        &mut self,
+        _: &AgentIdentity,
+        hash_alg: Option<HashAlg>,
+        mut to_sign: Vec<u8>,
+    ) -> impl Future<Output = std::result::Result<Vec<u8>, Self::Error>> + Send {
+        let signed = (|| {
+            let signature: Signature = match self.0.key_data() {
+                KeypairData::Rsa(k) => (k, hash_alg).try_sign(&to_sign).ok()?,
+                _ => self.0.try_sign(&to_sign).ok()?,
+            };
+            let mut blob = Vec::new();
+            signature.encode(&mut blob).ok()?;
+            blob.encode(&mut to_sign).ok()?;
+            Some(to_sign)
+        })();
+        async move { signed.ok_or(AgentAuthError::Key(russh::keys::Error::CouldNotReadKey)) }
+    }
+}
+
+/// Offers `cert`, whose private key is `key`. russh's own call for this names every RSA certificate `ssh-rsa-cert-v01`
+/// (SHA-1), which servers refuse; this one names the SHA-2 form that is used.
+async fn offer_key_certificate(
+    handle: &mut SshHandle,
+    hop: &HopConfig,
+    key: Arc<PrivateKey>,
+    cert: Certificate,
+    name: String,
+    asker: &mut Asker,
+    st: &mut AuthState,
+) -> Result<Step> {
+    let hash = match rsa_signature(handle, &key.algorithm(), hop).await {
+        RsaSig::NotRsa => None,
+        RsaSig::Hash(h) => h,
+        // The plain key says so right after.
+        RsaSig::Sha1Refused => return Ok(Step::Continue),
+    };
+    let described = UserCertificate::of(&cert, name, &hop.user, unix_now());
+    st.tried.push(format!("certificate {}", described.source));
+    st.take_key_offer();
+    let res = handle
+        .authenticate_certificate_with(hop.user.clone(), cert, hash, &mut KeySigner(key))
+        .await;
+    match res {
+        Ok(AuthResult::Success) => {
+            st.certificate = Some(described);
+            Ok(Step::Done)
+        }
+        Ok(AuthResult::Failure {
+            remaining_methods,
+            partial_success,
+        }) => {
+            st.failed(remaining_methods);
+            if partial_success {
+                asker.after_partial_success = true;
+                return Ok(Step::Partial);
+            }
+            certificate_refused(asker, st, described);
+            Ok(Step::Continue)
+        }
+        // This key can't sign here: nothing was sent.
+        Err(AgentAuthError::Key(_)) => Ok(Step::Continue),
+        Err(AgentAuthError::Send(_)) => Err(Error::Protocol {
+            hop: asker.label.clone().into(),
+            message: "connection lost during public-key authentication".into(),
+        }),
+    }
 }
 
 /// "server accepts: …" for the error. A server that answers a failed attempt with an empty list ends the sign-in;
@@ -1523,6 +1889,9 @@ struct AgentSigner<'a> {
     gate: &'a PromptGate,
     asker: &'a Asker,
     limit: Duration,
+    /// The identity the agent signs with. For a certificate chosen from a file it is the agent's plain key: the agent
+    /// doesn't know the certificate.
+    identity: AgentIdentity,
     /// The agent did not sign within `limit`.
     timed_out: bool,
 }
@@ -1533,16 +1902,24 @@ impl Signer for AgentSigner<'_> {
     #[allow(clippy::manual_async_fn)]
     fn auth_sign(
         &mut self,
-        key: &AgentIdentity,
+        _: &AgentIdentity,
         hash_alg: Option<HashAlg>,
         to_sign: Vec<u8>,
     ) -> impl Future<Output = std::result::Result<Vec<u8>, Self::Error>> + Send {
-        let fingerprint = key.public_key().fingerprint(HashAlg::Sha256).to_string();
+        let fingerprint = self
+            .identity
+            .public_key()
+            .fingerprint(HashAlg::Sha256)
+            .to_string();
         async move {
             self.asker.notice(Notice::AgentSigning { fingerprint });
             let out = {
                 let _paused = self.gate.pause();
-                tokio::time::timeout(self.limit, self.agent.auth_sign(key, hash_alg, to_sign)).await
+                tokio::time::timeout(
+                    self.limit,
+                    self.agent.auth_sign(&self.identity, hash_alg, to_sign),
+                )
+                .await
             };
             self.asker.notice(Notice::AgentDone);
             match out {
@@ -1556,133 +1933,227 @@ impl Signer for AgentSigner<'_> {
     }
 }
 
+/// The agent and what it holds, as far as this hop uses it.
+struct OpenAgent {
+    agent: DynAgent,
+    ids: Vec<AgentIdentity>,
+}
+
+fn identity_fingerprint(id: &AgentIdentity) -> String {
+    id.public_key().fingerprint(HashAlg::Sha256).to_string()
+}
+
+async fn open_agent(cfg: &ConnectConfig, hop: &HopConfig, st: &mut AuthState) -> Option<OpenAgent> {
+    // A hung agent is skipped, not allowed to fail the hop (M3).
+    let Ok(Some((mut agent, which))) =
+        tokio::time::timeout(cfg.agent_timeout, agent_client(&cfg.agent)).await
+    else {
+        return None;
+    };
+    let ids = match tokio::time::timeout(cfg.agent_timeout, agent.request_identities()).await {
+        Ok(Ok(ids)) => ids,
+        _ => {
+            st.tried.push(format!("agent ({which}, not answering)"));
+            return None;
+        }
+    };
+    // Named keys only, in the order given (M6); otherwise the agent's order. A key and its certificates share one
+    // fingerprint: all of them count.
+    let ids: Vec<AgentIdentity> = if hop.identity_fingerprints.is_empty() {
+        ids
+    } else {
+        hop.identity_fingerprints
+            .iter()
+            .flat_map(|want| {
+                ids.iter()
+                    .filter(move |id| identity_fingerprint(id) == *want)
+            })
+            .cloned()
+            .collect()
+    };
+    if ids.is_empty() {
+        return None;
+    }
+    st.tried.push(format!("agent ({which})"));
+    Some(OpenAgent { agent, ids })
+}
+
+/// Offers what the agent holds. `chosen_only`: only the hop's chosen certificates whose key is in the agent.
 async fn auth_agent(
     handle: &mut SshHandle,
     cfg: &ConnectConfig,
     hop: &HopConfig,
     asker: &mut Asker,
     st: &mut AuthState,
+    agent: &mut OpenAgent,
+    chosen_only: bool,
 ) -> Result<Step> {
-    // A hung agent is skipped, not allowed to fail the hop (M3).
-    let Ok(Some((mut agent, which))) =
-        tokio::time::timeout(cfg.agent_timeout, agent_client(&cfg.agent)).await
-    else {
-        return Ok(Step::Continue);
-    };
-    let ids = match tokio::time::timeout(cfg.agent_timeout, agent.request_identities()).await {
-        Ok(Ok(ids)) => ids,
-        _ => {
-            st.tried.push(format!("agent ({which}, not answering)"));
-            return Ok(Step::Continue);
-        }
-    };
-    let fp = |id: &AgentIdentity| id.public_key().fingerprint(HashAlg::Sha256).to_string();
-    // Named keys only, in the order given (M6); otherwise the agent's order.
-    let ids: Vec<AgentIdentity> = if hop.identity_fingerprints.is_empty() {
-        ids
-    } else {
-        let mut picked = Vec::new();
-        for want in &hop.identity_fingerprints {
-            if let Some(id) = ids.iter().find(|id| &fp(id) == want) {
-                picked.push(id.clone());
+    let mut offers: Vec<(AgentIdentity, Option<(Certificate, String)>)> = Vec::new();
+    let is_cert = |id: &AgentIdentity| matches!(id, AgentIdentity::Certificate { .. });
+    if chosen_only {
+        // The plain key first: an agent that holds only a certificate signs under that one's name.
+        for id in agent
+            .ids
+            .iter()
+            .filter(|id| !is_cert(id))
+            .chain(agent.ids.iter().filter(|id| is_cert(id)))
+        {
+            for c in st.take_chosen(id.public_key().key_data()) {
+                offers.push((id.clone(), Some(c)));
             }
         }
-        picked
-    };
-    if ids.is_empty() {
-        return Ok(Step::Continue);
+    } else {
+        let mut done = Vec::new();
+        for first in &agent.ids {
+            let fp = identity_fingerprint(first);
+            if done.contains(&fp) {
+                continue;
+            }
+            let same = || agent.ids.iter().filter(|id| identity_fingerprint(id) == fp);
+            for id in same() {
+                let AgentIdentity::Certificate { certificate, .. } = id else {
+                    continue;
+                };
+                let name = "SSH agent".to_string();
+                let doubt =
+                    UserCertificate::of(certificate, name.clone(), &hop.user, unix_now()).doubt;
+                if doubt.is_some() {
+                    st.doubtful.push((
+                        CertSigner::Agent(Box::new(id.clone())),
+                        certificate.clone(),
+                        name,
+                    ));
+                } else {
+                    offers.push((id.clone(), Some((certificate.clone(), name))));
+                }
+            }
+            offers.extend(
+                same()
+                    .filter(|id| !is_cert(id))
+                    .map(|id| (id.clone(), None)),
+            );
+            done.push(fp);
+        }
     }
-    st.tried.push(format!("agent ({which})"));
-    for id in ids {
+    for (id, cert) in offers {
         if !st.can_offer_key() {
             break;
         }
-        let alg = id.public_key().algorithm();
-        if cfg.unattended && is_security_key(&alg) {
-            st.tried.push(format!(
-                "agent key {} (security key: not used without you)",
-                fp(&id)
-            ));
-            st.skipped_for_user = true;
-            continue;
-        }
-        let hash = match rsa_signature(handle, &alg, hop).await {
-            RsaSig::NotRsa => None,
-            RsaSig::Hash(h) => {
-                if h.is_none() {
-                    st.legacy_used
-                        .push(format!("SHA-1 RSA signature (agent key {})", fp(&id)));
-                }
-                h
-            }
-            RsaSig::Sha1Refused => {
-                st.tried.push(format!(
-                    "agent key {}: server accepts only SHA-1 RSA signatures (legacy opt-in needed)",
-                    fp(&id)
-                ));
-                continue;
-            }
-        };
-        st.take_key_offer();
-        let id_fp = fp(&id);
-        let mut signer = AgentSigner {
-            agent: &mut agent,
-            gate: &asker.gate,
-            asker,
-            // Issue #327 (Fable code review 6): unattended, an agent that takes longer than a machine would is asking
-            // someone (1Password, Secretive, `ssh-add -c`, pinentry): give up at once instead of waiting 120 s.
-            limit: if cfg.unattended {
-                cfg.unattended_agent_sign_timeout
-            } else {
-                cfg.agent_sign_timeout
-            },
-            timed_out: false,
-        };
-        let res = match id {
-            AgentIdentity::PublicKey { key, .. } => {
-                handle
-                    .authenticate_publickey_with(hop.user.clone(), key, hash, &mut signer)
-                    .await
-            }
-            AgentIdentity::Certificate { certificate, .. } => {
-                handle
-                    .authenticate_certificate_with(hop.user.clone(), certificate, hash, &mut signer)
-                    .await
-            }
-        };
-        match res {
-            Ok(AuthResult::Success) => return Ok(Step::Done),
-            Ok(AuthResult::Failure {
-                remaining_methods,
-                partial_success,
-            }) => {
-                st.failed(remaining_methods);
-                if partial_success {
-                    asker.after_partial_success = true;
-                    break;
-                }
-            }
-            // Unattended: the agent is waiting for a person. Stop the whole sign-in: the next key would ask again.
-            Err(AgentAuthError::Key(_)) if cfg.unattended && signer.timed_out => {
-                st.tried.push(format!(
-                    "agent key {id_fp} (the agent asks for a confirmation: not used without you)"
-                ));
-                return Err(Error::AgentWaiting {
-                    hop: asker.label.clone().into(),
-                });
-            }
-            // The agent declined to sign (locked, confirmation refused, key gone, timed out): next identity.
-            Err(AgentAuthError::Key(_)) => continue,
-            // The transport is gone: not the agent's fault, stop here.
-            Err(AgentAuthError::Send(_)) => {
-                return Err(Error::Protocol {
-                    hop: asker.label.clone().into(),
-                    message: "connection lost during public-key authentication".into(),
-                });
-            }
+        match offer_agent_key(handle, cfg, hop, asker, st, agent, id, cert).await? {
+            Step::Continue => {}
+            step => return Ok(step),
         }
     }
     Ok(Step::Continue)
+}
+
+/// Offers one agent key, or a certificate the agent signs for with `id`.
+#[allow(clippy::too_many_arguments)]
+async fn offer_agent_key(
+    handle: &mut SshHandle,
+    cfg: &ConnectConfig,
+    hop: &HopConfig,
+    asker: &mut Asker,
+    st: &mut AuthState,
+    agent: &mut OpenAgent,
+    id: AgentIdentity,
+    cert: Option<(Certificate, String)>,
+) -> Result<Step> {
+    let id_fp = identity_fingerprint(&id);
+    let alg = id.public_key().algorithm();
+    if cfg.unattended && is_security_key(&alg) {
+        st.tried.push(format!(
+            "agent key {id_fp} (security key: not used without you)"
+        ));
+        st.skipped_for_user = true;
+        return Ok(Step::Continue);
+    }
+    let hash = match rsa_signature(handle, &alg, hop).await {
+        RsaSig::NotRsa => None,
+        RsaSig::Hash(h) => {
+            if h.is_none() {
+                st.legacy_used
+                    .push(format!("SHA-1 RSA signature (agent key {id_fp})"));
+            }
+            h
+        }
+        RsaSig::Sha1Refused => {
+            st.tried.push(format!(
+                "agent key {id_fp}: server accepts only SHA-1 RSA signatures (legacy opt-in needed)"
+            ));
+            return Ok(Step::Continue);
+        }
+    };
+    st.take_key_offer();
+    let mut signer = AgentSigner {
+        agent: &mut agent.agent,
+        gate: &asker.gate,
+        asker,
+        // Issue #327 (Fable code review 6): unattended, an agent that takes longer than a machine would is asking
+        // someone (1Password, Secretive, `ssh-add -c`, pinentry): give up at once instead of waiting 120 s.
+        limit: if cfg.unattended {
+            cfg.unattended_agent_sign_timeout
+        } else {
+            cfg.agent_sign_timeout
+        },
+        identity: id.clone(),
+        timed_out: false,
+    };
+    let mut described = None;
+    let res = match (cert, id) {
+        (Some((cert, name)), _) => {
+            let d = UserCertificate::of(&cert, name, &hop.user, unix_now());
+            st.tried.push(format!("certificate {}", d.source));
+            described = Some(d);
+            handle
+                .authenticate_certificate_with(hop.user.clone(), cert, hash, &mut signer)
+                .await
+        }
+        (None, AgentIdentity::PublicKey { key, .. }) => {
+            handle
+                .authenticate_publickey_with(hop.user.clone(), key, hash, &mut signer)
+                .await
+        }
+        // A certificate identity always comes with its certificate.
+        (None, AgentIdentity::Certificate { .. }) => return Ok(Step::Continue),
+    };
+    let timed_out = signer.timed_out;
+    match res {
+        Ok(AuthResult::Success) => {
+            st.certificate = described;
+            Ok(Step::Done)
+        }
+        Ok(AuthResult::Failure {
+            remaining_methods,
+            partial_success,
+        }) => {
+            st.failed(remaining_methods);
+            if partial_success {
+                asker.after_partial_success = true;
+                return Ok(Step::Partial);
+            }
+            if let Some(d) = described {
+                certificate_refused(asker, st, d);
+            }
+            Ok(Step::Continue)
+        }
+        // Unattended: the agent is waiting for a person. Stop the whole sign-in: the next key would ask again.
+        Err(AgentAuthError::Key(_)) if cfg.unattended && timed_out => {
+            st.tried.push(format!(
+                "agent key {id_fp} (the agent asks for a confirmation: not used without you)"
+            ));
+            Err(Error::AgentWaiting {
+                hop: asker.label.clone().into(),
+            })
+        }
+        // The agent declined to sign (locked, confirmation refused, key gone, timed out): next identity.
+        Err(AgentAuthError::Key(_)) => Ok(Step::Continue),
+        // The transport is gone: not the agent's fault, stop here.
+        Err(AgentAuthError::Send(_)) => Err(Error::Protocol {
+            hop: asker.label.clone().into(),
+            message: "connection lost during public-key authentication".into(),
+        }),
+    }
 }
 
 fn read_key_file(path: &Path) -> std::io::Result<Zeroizing<String>> {
@@ -1905,28 +2376,43 @@ async fn auth_key_file(
     };
     st.tried.push(format!("key {}", display_name(path)));
 
-    // `<key>-cert.pub` next to the key, as OpenSSH does.
-    let mut cert_path = path.as_os_str().to_owned();
-    cert_path.push("-cert.pub");
-    if let Ok(cert) = russh::keys::load_openssh_certificate(&cert_path) {
-        st.take_key_offer();
-        match handle
-            .authenticate_openssh_cert(hop.user.clone(), key.clone(), cert)
+    let mut certs = st.take_chosen(key.public_key().key_data());
+    if hop.certificate_files.is_empty() {
+        // `<key>-cert.pub` next to the key, as OpenSSH does.
+        let mut cert_path = path.as_os_str().to_owned();
+        cert_path.push("-cert.pub");
+        let cert_path = PathBuf::from(cert_path);
+        let name = display_name(&cert_path);
+        let loaded = tokio::task::spawn_blocking(move || load_user_certificate(&cert_path))
             .await
-            .map_err(protocol(&asker.label))?
-        {
-            AuthResult::Success => return Ok(Step::Done),
-            AuthResult::Failure {
-                remaining_methods,
-                partial_success,
-            } => {
-                st.failed(remaining_methods);
-                asker.after_partial_success |= partial_success;
-                if partial_success || !st.can_offer_key() {
-                    return Ok(Step::Continue);
+            .unwrap_or(Err(CertFileProblem::Unreadable));
+        match loaded {
+            Ok(cert) if cert.public_key() != key.public_key().key_data() => {
+                certificate_not_used(asker, st, name, CertFileProblem::OtherKey);
+            }
+            Ok(cert) => {
+                let doubt = UserCertificate::of(&cert, name.clone(), &hop.user, unix_now()).doubt;
+                if doubt.is_some() {
+                    st.doubtful.push((CertSigner::Key(key.clone()), cert, name));
+                } else {
+                    certs.push((cert, name));
                 }
             }
+            Err(CertFileProblem::NotFound) => {}
+            Err(problem) => certificate_not_used(asker, st, name, problem),
         }
+    }
+    for (cert, name) in certs {
+        if !st.can_offer_key() {
+            return Ok(Step::Continue);
+        }
+        match offer_key_certificate(handle, hop, key.clone(), cert, name, asker, st).await? {
+            Step::Continue => {}
+            step => return Ok(step),
+        }
+    }
+    if !st.can_offer_key() {
+        return Ok(Step::Continue);
     }
 
     st.take_key_offer();
@@ -2010,6 +2496,7 @@ async fn auth_kbd(
                     hop: asker.label.clone().into(),
                     tried: st.tried.join(", "),
                     remaining: "the server kept asking keyboard-interactive questions".into(),
+                    certificates: st.refused_certificates.clone(),
                 });
             }
             match resp {
@@ -2036,6 +2523,7 @@ async fn auth_kbd(
                                 "the server asked {} questions in one round (limit {MAX_KBD_PROMPTS})",
                                 prompts.len()
                             ),
+                            certificates: st.refused_certificates.clone(),
                         });
                     }
                     let answers: Vec<String> = if prompts.is_empty() {
@@ -2145,6 +2633,10 @@ mod tests {
             key_offers_left: 0,
             legacy_used: Vec::new(),
             skipped_for_user: false,
+            chosen: Vec::new(),
+            doubtful: Vec::new(),
+            refused_certificates: String::new(),
+            certificate: None,
         };
         use MethodKind::{KeyboardInteractive as Kbd, Password};
         assert_eq!(

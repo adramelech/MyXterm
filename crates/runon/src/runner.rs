@@ -14,7 +14,7 @@ use crate::outcome::{Capture, Failure, HostResult, HostState, STREAM_CAP, StopTr
 use crate::plan::{AuthPlan, Endpoint, HopPlan, Target};
 use myxterm_ssh::{
     AgentSource, Answer, AuthMethods, Broker, ChannelEvent, ConnectConfig, Error as SshError,
-    HopConfig, HopLabel, Keepalive, Notice, Prompt, PromptKind, Secret, connect,
+    HopConfig, HopLabel, HostKeyStatus, Keepalive, Notice, Prompt, PromptKind, Secret, connect,
 };
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -135,7 +135,9 @@ fn hop_config(e: &Endpoint, auth: &AuthPlan) -> HopConfig {
 /// The engine configuration for one target: only the planned method per hop, agent contacted only when a hop plans
 /// it, short keepalive so a lost network is noticed.
 pub fn connect_config(t: &Target, s: &ExecSettings) -> ConnectConfig {
-    let mut c = ConnectConfig::new(hop_config(&t.endpoint, &t.auth), s.known_hosts.clone());
+    let mut target = hop_config(&t.endpoint, &t.auth);
+    target.certificate_files = t.certificates.clone();
+    let mut c = ConnectConfig::new(target, s.known_hosts.clone());
     c.jumps = t
         .jumps
         .iter()
@@ -189,11 +191,21 @@ impl RunBroker {
 impl Broker for RunBroker {
     async fn prompt(&self, p: Prompt) -> Answer {
         match &p.kind {
-            PromptKind::HostKey { fingerprint, .. } => {
-                self.note(format!(
-                    "{} ({fingerprint}) is not in known_hosts: connect to it once in a terminal to check and trust its key",
-                    p.hop.host
-                ));
+            PromptKind::HostKey {
+                fingerprint,
+                authority,
+                ..
+            } => {
+                self.note(match authority {
+                    Some(gap) => format!(
+                        "{} is not trusted: {} says it proves itself with a certificate, but {}",
+                        p.hop.host, gap.line, gap.problem
+                    ),
+                    None => format!(
+                        "{} ({fingerprint}) is not in known_hosts: connect to it once in a terminal to check and trust its key",
+                        p.hop.host
+                    ),
+                });
                 // Not accepted (never Cancel here, so the engine reports it as a host-key failure).
                 Answer::SkipKey
             }
@@ -204,6 +216,13 @@ impl Broker for RunBroker {
                     );
                     return Answer::Cancel;
                 };
+                if p.host_key_status == Some(HostKeyStatus::CertifiedUnproven) {
+                    self.note(
+                        "the saved password wasn't sent: known_hosts has another key for this host, or its certificate names it only through a pattern"
+                            .into(),
+                    );
+                    return Answer::Cancel;
+                }
                 let e = &self.endpoint;
                 let for_plan = p.hop.is_target()
                     && p.hop.host == e.host
@@ -270,6 +289,7 @@ fn classify(e: &SshError, note: Option<String>) -> HostState {
         SshError::HostKeyChanged { .. }
         | SshError::HostKeyRevoked { .. }
         | SshError::HostKeyUnsupported { .. }
+        | SshError::HostCertificateUnreadable { .. }
         | SshError::HostKeyUnverifiable { .. } => Failure::HostKey(e.to_string()),
         SshError::HostKeyNotAccepted { .. } => {
             Failure::HostKey(note.unwrap_or_else(|| e.to_string()))
@@ -606,6 +626,7 @@ mod tests {
             endpoint: Endpoint::new("db", 22, "root"),
             jumps,
             auth,
+            certificates: vec![],
             also: vec![],
             folded: vec![],
         }
