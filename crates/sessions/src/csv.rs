@@ -257,7 +257,12 @@ fn session(b: &mut Builder, line: usize, cols: &[Col], cells: &[String]) {
         // Connecting without it would take another way than the file says.
         return no("a jump host works with ssh sessions only".into());
     }
-    let key = get(Col::Key);
+    let mut key = get(Col::Key);
+    // Termius and others keep the key itself in this column: never taken, the session still is.
+    let inline = key.contains("-----BEGIN");
+    if inline {
+        key = "";
+    }
     if key.chars().any(char::is_control) {
         return no("the key path contains control characters".into());
     }
@@ -297,6 +302,11 @@ fn session(b: &mut Builder, line: usize, cols: &[Col], cells: &[String]) {
     e.notes = some(get(Col::Notes));
     if !get(Col::Password).is_empty() {
         b.saved_password();
+    }
+    if inline {
+        b.unsupported(
+            "private keys kept inside the file were not imported (choose a key file in MyXterm)",
+        );
     }
     b.push(e);
 }
@@ -430,6 +440,22 @@ mod tests {
 
     fn ok(text: &str) -> Import {
         parse(text.as_bytes()).expect("parses")
+    }
+
+    /// The column names Termius's own import template is filled with (as scripts that write it give them; Termius
+    /// publishes no list, so not verified against the program). A key kept inside the file is never taken.
+    #[test]
+    fn a_table_with_termius_columns() {
+        let i = ok(
+            "Groups,Label,Tags,Hostname/IP,Protocol,Port,Username,Password,SSH_KEY\n\
+            Lab/Core,sw1,a,192.0.2.60,SSH,22,ops,SECRET,\"-----BEGIN OPENSSH PRIVATE KEY-----\nSECRETKEY\n\"\n",
+        );
+        let e = &i.entries[0];
+        assert_eq!(e.folder, ["Lab", "Core"]);
+        assert_eq!((e.name.as_str(), e.user.as_deref()), ("sw1", Some("ops")));
+        assert_eq!(e.identity_file, None);
+        assert_eq!((i.saved_passwords, i.unsupported_fields.len()), (1, 2));
+        assert!(!format!("{i:?}").contains("SECRET"), "{i:?}");
     }
 
     #[test]

@@ -10,6 +10,7 @@ pub mod agent_class;
 pub mod code_page;
 pub mod csv;
 pub mod demo;
+pub mod electerm;
 pub mod env_labels;
 pub mod ftp;
 mod hops;
