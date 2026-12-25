@@ -1902,7 +1902,7 @@ impl Workspace {
                             ),
                     )
                     .child(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(
-                        "Saved on this computer in settings.toml. No account, nothing synced."
+                        "Saved on this computer in settings.toml. No account needed."
                     ))),
             )
             .children(self.settings_search.clone().map(|s| {

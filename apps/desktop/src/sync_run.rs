@@ -349,17 +349,18 @@ pub(super) fn new_from(from: &str) -> String {
     tr!(ctx = "sync mark", "New from {computer}", computer = from)
 }
 
-pub(super) fn new_mark(from: &str) -> gpui::Div {
+/// The mark in a row. Short, so the name keeps its place; the tooltip says from whom.
+pub(super) fn new_mark(from: &str) -> gpui::Stateful<gpui::Div> {
+    let whole = new_from(from);
     div()
+        .id("sync-new")
         .debug_selector(|| "sync-new".into())
         .flex_none()
-        .max_w(px(120.0))
-        .overflow_hidden()
         .whitespace_nowrap()
-        .text_ellipsis()
+        .tooltip(crate::files_panel::tip(whole, &[]))
         .text_size(px(size::CAPTION))
         .text_color(c(color::TEXT_SECONDARY))
-        .child(new_from(from))
+        .child(tr!(ctx = "sync mark", "New"))
 }
 
 impl Workspace {

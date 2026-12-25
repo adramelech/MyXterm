@@ -326,7 +326,8 @@ fn second_child(cx: &mut TestAppContext) {
     // The mark stays until somebody looks (M10).
     let mark = |ws: &Workspace| ws.sync_mark(What::Session, "l1").map(str::to_owned);
     ws.read_with(cx, |ws, _| assert_eq!(mark(ws).as_deref(), Some("Laptop")));
-    assert!(cx.debug_bounds("sync-new").is_some(), "in the tree");
+    let mark_at = cx.debug_bounds("sync-new").expect("in the tree");
+    assert!(mark_at.size.width < px(50.0), "the name keeps its place");
     now(&ws, cx);
     ws.read_with(cx, |ws, _| assert!(mark(ws).is_some()));
     let said = ws.update(cx, |ws, cx| ws.sync_connecting("l1", cx));
@@ -669,4 +670,60 @@ fn policy_child(cx: &mut TestAppContext) {
         assert_eq!(ws.entry_by_id("s1").expect("there").notes, None);
         assert_eq!(ws.sync_status(), "Off");
     });
+}
+
+thread_local! {
+    static OTHER: RefCell<Option<Laptop>> = const { RefCell::new(None) };
+}
+
+/// Like `picture_tests::draw`, for the steps of Settings > Sync.
+#[test]
+#[ignore = "draws pictures into MYXTERM_PICTURES"]
+fn draw() {
+    in_profile("workspace::sync_page::tests::draw_child");
+}
+
+#[test]
+#[ignore = "started by draw"]
+fn draw_child() {
+    super::super::picture_tests::draw_these(&[
+        ("sync-off", |ws, w, cx| {
+            ws.open_settings(w, cx);
+            ws.show_settings_section("Sync", cx);
+        }),
+        ("sync-first", |ws, _, cx| ws.sync_picked(shared(), cx)),
+        ("sync-passphrase", |ws, _, cx| {
+            ws.sync_cancel(cx);
+            let db = Entry {
+                environment: Some("prod".into()),
+                folder: vec!["Office".into()],
+                ..ssh("p1", "core-switch", "192.0.2.1")
+            };
+            let all = vec![db, ssh("s1", "lab-one", "192.0.2.2")];
+            OTHER.set(Some(Laptop::first(all)));
+            ws.sync_picked(shared(), cx);
+        }),
+        ("sync-preview", |ws, _, cx| {
+            let key = OTHER.with_borrow(|o| o.as_ref().expect("other").key.clone());
+            let i = ws.syncs.page.input.clone().expect("input");
+            i.update(cx, |i, cx| i.set_text(&key, cx));
+            ws.sync_type(cx);
+        }),
+        ("sync-on", |ws, _, cx| ws.sync_connect(cx)),
+        ("sync-waiting", |ws, _, cx| {
+            OTHER.with_borrow_mut(|o| {
+                o.as_mut().expect("other").edit(|l| {
+                    l.sessions[0].host = "203.0.113.66".into();
+                    l.sessions[0].environment = None;
+                    l.sessions[1].host = "203.0.113.67".into();
+                })
+            });
+            ws.sync_do(Job::pass(), cx);
+        }),
+        ("sync-remove", |ws, _, cx| {
+            let c = &ws.syncs.report.computers[0];
+            let (dev, name) = (c.dev.clone(), c.name.clone());
+            ws.sync_ask(Some(Ask::Remove { dev, name }), cx);
+        }),
+    ]);
 }

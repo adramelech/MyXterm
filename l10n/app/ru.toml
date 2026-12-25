@@ -546,6 +546,12 @@ src = "the Files panel"
 tgt = "панель «Файлы»"
 draft = "machine"
 
+[msg.04f899a43aa97277]
+ctx = "sync"
+src = "Copy"
+tgt = "Копировать"
+draft = "machine"
+
 [msg.050a9efb0818f720]
 ctx = "setting search words"
 src = "log, append, overwrite, exists, existing, putty"
@@ -560,6 +566,12 @@ draft = "machine"
 ctx = "palette search words"
 src = "workspace open"
 tgt = "открыть рабочую область"
+
+[msg.0511f0f9fe168d6a]
+ctx = "session field"
+src = "Open in"
+tgt = "Открыть в"
+draft = "machine"
 
 [msg.051b34c2bc0749f6]
 ctx = "folder icon"
@@ -3462,6 +3474,12 @@ src = "Even"
 tgt = "Чётная"
 draft = "machine"
 
+[msg.22d508e2f4c7f083]
+ctx = "session field"
+src = "Keep alive"
+tgt = "Поддержание связи"
+draft = "machine"
+
 [msg.22e014aa85163b6f]
 ctx = "key form"
 src = "Comment"
@@ -3786,6 +3804,12 @@ draft = "machine"
 [msg.256e8dd827305f6c]
 src = "Named logins shared by many sessions. Secrets are kept only in the {store} or in your password manager (1Password, Bitwarden, KeePassXC); MyXterm never shows them."
 tgt = "Именованные логины, общие для многих сессий. Секреты хранятся только в {store} или в вашем менеджере паролей (1Password, Bitwarden, KeePassXC); MyXterm никогда их не показывает."
+draft = "machine"
+
+[msg.2571ecc16fad059f]
+ctx = "session field"
+src = "Keepalive (s)"
+tgt = "Keepalive (с)"
 draft = "machine"
 
 [msg.25ab3b9524490728]
@@ -4957,6 +4981,12 @@ src = "Files are shown for SSH sessions. This tab is a local shell: use {manager
 tgt = "Файлы показываются для SSH-сессий. Эта вкладка — локальная оболочка: для локальных файлов используйте {manager}."
 draft = "machine"
 
+[msg.317ad2777bf56392]
+ctx = "session field"
+src = "Full screen"
+tgt = "Во весь экран"
+draft = "machine"
+
 [msg.31a7520dd6c91f2a]
 src = "This session is PROD now: nothing more was sent. Connect starts again."
 tgt = "Эта сессия теперь PROD: больше ничего не отправлено. «Подключиться» начнёт заново."
@@ -5406,6 +5436,12 @@ src = "Save here"
 tgt = "Сохранить здесь"
 draft = "machine"
 
+[msg.365762d69e488297]
+ctx = "sync mark"
+src = "New"
+tgt = "Новое"
+draft = "machine"
+
 [msg.3662c5652641c966]
 src = "Another MyXterm is syncing now. Try again in a moment."
 tgt = "Сейчас синхронизируется другой MyXterm. Повторите чуть позже."
@@ -5557,6 +5593,12 @@ draft = "machine"
 [msg.382a0daf93de0d95]
 src = "the host offers no SFTP here."
 tgt = "хост не предоставляет здесь SFTP."
+draft = "machine"
+
+[msg.383178eac943d1e4]
+ctx = "session field"
+src = "Notes"
+tgt = "Заметки"
 draft = "machine"
 
 [msg.3839c0be1e6a5047]
@@ -6359,6 +6401,12 @@ draft = "machine"
 [msg.3fb7e40f729b6048]
 src = "Some of these sessions use passwords that MobaXterm saved. Type the MobaXterm master password to copy them to the {store}, or skip this."
 tgt = "Некоторые из этих сессий используют пароли, сохранённые в MobaXterm. Введите мастер-пароль MobaXterm, чтобы скопировать их (куда: {store}), или пропустите этот шаг."
+draft = "machine"
+
+[msg.3fc0c2fb94aaabb8]
+ctx = "session field"
+src = "Jump hosts"
+tgt = "Промежуточные хосты"
 draft = "machine"
 
 [msg.3fc1cbc7efabf288]
@@ -8310,6 +8358,12 @@ src = "Shows a line that is longer than the terminal as one line, and you move s
 tgt = "Строка длиннее терминала показывается одной строкой, а вбок можно двигаться трекпадом, колесом с Shift или полосой внизу. Программы по-прежнему видят то же число столбцов, а полноэкранные выглядят как всегда. У каждой панели есть свой переключатель в меню по правой кнопке."
 draft = "machine"
 
+[msg.522b4d7948a969bf]
+ctx = "session field"
+src = "Compression"
+tgt = "Сжатие"
+draft = "machine"
+
 [msg.5275915c59260f68]
 src_one = "You're about to paste {n} line."
 src_other = "You're about to paste {n} lines."
@@ -9035,6 +9089,12 @@ draft = "machine"
 [msg.585eea61234bc2aa]
 src = "Connect restored tabs automatically"
 tgt = "Подключать восстановленные вкладки автоматически"
+draft = "machine"
+
+[msg.587f42080b55ed58]
+ctx = "session field"
+src = "Proxy user"
+tgt = "Пользователь прокси"
 draft = "machine"
 
 [msg.5897fe6a233c01f2]
@@ -11144,6 +11204,12 @@ src = "user can't contain control characters"
 tgt = "имя пользователя не может содержать управляющие символы"
 draft = "machine"
 
+[msg.6e58a8c4d6da00b8]
+ctx = "session field"
+src = "Background tint"
+tgt = "Оттенок фона"
+draft = "machine"
+
 [msg.6e5b374eec9ef0a0]
 src_one = "Multi-input on: {receiving} of {n} pane is in the group"
 src_other = "Multi-input on: {receiving} of {n} panes are in the group"
@@ -11785,6 +11851,12 @@ src = "Policy"
 tgt = "Политика"
 draft = "machine"
 
+[msg.74b6cab722d987bf]
+ctx = "session field"
+src = "Agent forwarding"
+tgt = "Перенаправление агента"
+draft = "machine"
+
 [msg.74c1a1ada9997e3d]
 src = "No saved credentials yet"
 tgt = "Пока нет сохранённых учётных данных"
@@ -12084,6 +12156,12 @@ draft = "machine"
 [msg.774b050910b5a11d]
 src = "Starting “{name}”…"
 tgt = "Запуск «{name}»…"
+draft = "machine"
+
+[msg.77514c6edc739cbc]
+ctx = "sync"
+src = "Folder: {folder}"
+tgt = "Папка: {folder}"
 draft = "machine"
 
 [msg.775cb9c968666d3b]
@@ -13219,6 +13297,12 @@ draft = "machine"
 [msg.8281210a33d8cffa]
 src = "No saved passwords were read."
 tgt = "Сохранённые пароли не читались."
+draft = "machine"
+
+[msg.8284269676b44118]
+ctx = "sync"
+src = "Cancel"
+tgt = "Отмена"
 draft = "machine"
 
 [msg.8288956f2dab6f82]
@@ -14715,6 +14799,12 @@ src = "That tab's connection can't be used: {e}"
 tgt = "Подключение этой вкладки использовать нельзя: {e}"
 draft = "machine"
 
+[msg.922d2ff039609724]
+ctx = "session field"
+src = "Proxy port"
+tgt = "Порт прокси"
+draft = "machine"
+
 [msg.923fbc2c28b4d5d2]
 src = "Requests from this agent on this host appear here."
 tgt = "Здесь появляются запросы этого агента на этом хосте."
@@ -15502,6 +15592,12 @@ draft = "machine"
 [msg.9a5689fb820b456c]
 src = "Open in Commander: this computer and this host side by side, on this connection"
 tgt = "Открыть в Commander: этот компьютер и этот хост рядом, в этом соединении"
+draft = "machine"
+
+[msg.9a61c5c8acd28f1d]
+ctx = "session field"
+src = "Bucket"
+tgt = "Бакет"
 draft = "machine"
 
 [msg.9a631a9106a3127b]
@@ -19178,6 +19274,11 @@ src = "not changed"
 tgt = "не изменён"
 draft = "machine"
 
+[msg.bcf90f5a833c7615]
+src = "Saved on this computer in settings.toml. No account needed."
+tgt = "Хранится на этом компьютере в settings.toml. Учётная запись не нужна."
+draft = "machine"
+
 [msg.bd1576643a8c6f3f]
 src = "the session is gone"
 tgt = "сессии больше нет"
@@ -21700,6 +21801,12 @@ src = "XQuartz runs on macOS only"
 tgt = "XQuartz работает только в macOS"
 draft = "machine"
 
+[msg.d443b988b4b1b3d7]
+ctx = "sync"
+src = "Choose folder…"
+tgt = "Выбрать папку…"
+draft = "machine"
+
 [msg.d459d2efbd80ebc4]
 src = "Make the window larger to decide"
 tgt = "Увеличьте окно, чтобы принять решение"
@@ -22353,6 +22460,12 @@ draft = "machine"
 [msg.da6935a5a1f9120e]
 src = "Esc: cancel"
 tgt = "Esc: отмена"
+draft = "machine"
+
+[msg.da83063160676aa5]
+ctx = "session field"
+src = "Proxy host"
+tgt = "Хост прокси"
 draft = "machine"
 
 [msg.da9b46ce2713ac07]
@@ -23121,6 +23234,12 @@ draft = "machine"
 [msg.e1f7f60c593c466d]
 src = "electerm: the file made by exporting the bookmarks."
 tgt = "electerm: файл, созданный при экспорте закладок."
+draft = "machine"
+
+[msg.e203e44e170d1cd8]
+ctx = "session field"
+src = "Environment"
+tgt = "Окружение"
 draft = "machine"
 
 [msg.e205091dfcd0ea7a]
@@ -24095,6 +24214,12 @@ draft = "machine"
 ctx = "command suggestions"
 src = "While typing"
 tgt = "Во время ввода"
+draft = "machine"
+
+[msg.ea33b970a0a81057]
+ctx = "session field"
+src = "Cursor colour"
+tgt = "Цвет курсора"
 draft = "machine"
 
 [msg.ea3f5787656a84db]
@@ -25128,6 +25253,12 @@ src = "Trusted X11"
 tgt = "Доверенный X11"
 draft = "machine"
 
+[msg.f419b2149c3cc5e7]
+ctx = "session field"
+src = "Region"
+tgt = "Регион"
+draft = "machine"
+
 [msg.f42ae503e349303a]
 src = "Can't log this pane: output of local shells can't be logged on this platform yet."
 tgt = "Нельзя вести журнал этой панели: вывод локальных оболочек пока нельзя записывать на этой платформе."
@@ -25881,6 +26012,12 @@ draft = "machine"
 [msg.fab72a40413bd27e]
 src = "key file can't contain control characters"
 tgt = "файл ключа не может содержать управляющие символы"
+draft = "machine"
+
+[msg.fada4036b4303f73]
+ctx = "sync"
+src = "Continue"
+tgt = "Продолжить"
 draft = "machine"
 
 [msg.fae6e906ba7253c7]

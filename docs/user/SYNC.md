@@ -55,7 +55,7 @@ and everything that weakens a guard always have a decision of their own.
 A saved password that may go to any host is taken off a session when you accept another host for it. Pick it again in the session
 editor. A tab that is open keeps the host it was opened with, also when it reconnects.
 
-New sessions and snippets come without a question. They are marked **New from** *computer* until you open them once.
+New sessions and snippets come without a question. They are marked **New** (the tooltip names the computer) until you open them once.
 
 **Take back…** undoes the last changes that came in. Sessions that sync deleted are also under Settings › Backups › Recently
 deleted.

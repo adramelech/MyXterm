@@ -177,20 +177,20 @@ pub(super) fn field_name(f: &str) -> &'static str {
         "host" => tr!(ctx = "session field", "Host"),
         "user" => tr!(ctx = "session field", "User"),
         "port" => tr!(ctx = "session field", "Port"),
-        "jump" => tr!("Jump hosts"),
+        "jump" => tr!(ctx = "session field", "Jump hosts"),
         "kind" => tr!(ctx = "session field", "Type"),
-        "environment" => tr!("Environment"),
-        "notes" => tr!("Notes"),
-        "ssh.compression" => tr!("Compression"),
+        "environment" => tr!(ctx = "session field", "Environment"),
+        "notes" => tr!(ctx = "session field", "Notes"),
+        "ssh.compression" => tr!(ctx = "session field", "Compression"),
         "ssh.x11" => tr!(ctx = "session field", "X11 forwarding"),
         "ssh.x11_trusted" => tr!(ctx = "session field", "Trusted X11"),
-        "ssh.agent_forwarding" => tr!("Agent forwarding"),
-        "ssh.keepalive_secs" => tr!("Keepalive (s)"),
+        "ssh.agent_forwarding" => tr!(ctx = "session field", "Agent forwarding"),
+        "ssh.keepalive_secs" => tr!(ctx = "session field", "Keepalive (s)"),
         "ssh.connect_timeout_secs" => tr!("Connect timeout (s)"),
         "ssh.proxy.kind" => tr!(ctx = "session field", "Proxy type"),
-        "ssh.proxy.host" => tr!("Proxy host"),
-        "ssh.proxy.port" => tr!("Proxy port"),
-        "ssh.proxy.username" => tr!("Proxy user"),
+        "ssh.proxy.host" => tr!(ctx = "session field", "Proxy host"),
+        "ssh.proxy.port" => tr!(ctx = "session field", "Proxy port"),
+        "ssh.proxy.username" => tr!(ctx = "session field", "Proxy user"),
         "ssh.legacy.sha1_kex"
         | "ssh.legacy.group1_kex"
         | "ssh.legacy.ssh_rsa_host_key"
@@ -200,13 +200,13 @@ pub(super) fn field_name(f: &str) -> &'static str {
         "ssh.no_auto_reconnect" => tr!("Never reconnect automatically"),
         "ssh.ask_sign_in" => tr!("Ask for credentials on connect"),
         "desktop.tunnel_via" => tr!(ctx = "session field", "SSH tunnel through"),
-        "desktop.fullscreen" => tr!("Full screen"),
+        "desktop.fullscreen" => tr!(ctx = "session field", "Full screen"),
         "desktop.cert_tofu" => tr!(ctx = "session field", "Trust a new certificate"),
-        "desktop.embed" => tr!("Open in"),
+        "desktop.embed" => tr!(ctx = "session field", "Open in"),
         "desktop.nla" => tr!(ctx = "session field", "Network Level Authentication"),
         "desktop.legacy_graphics" => tr!(ctx = "session field", "Old graphics mode"),
         "desktop.require_tls" => tr!(ctx = "session field", "Require TLS"),
-        "desktop.keep_alive_mins" => tr!("Keep alive"),
+        "desktop.keep_alive_mins" => tr!(ctx = "session field", "Keep alive"),
         "desktop.blank_password" => tr!(ctx = "session field", "Blank password"),
         "desktop.sharp_picture" => tr!("Sharp picture on scaled displays"),
         "desktop.play_sound" => tr!("Play sound from the remote computer"),
@@ -215,17 +215,17 @@ pub(super) fn field_name(f: &str) -> &'static str {
         "ftp.anonymous" => tr!("Anonymous (no account)"),
         "ftp.folder" | "s3.folder" => tr!(ctx = "session field", "Folder on the server"),
         "s3.service" => tr!(ctx = "session field", "Service"),
-        "s3.region" => tr!("Region"),
+        "s3.region" => tr!(ctx = "session field", "Region"),
         "s3.security" => tr!(ctx = "session field", "S3 encryption"),
         "s3.addressing" => tr!(ctx = "session field", "Address style"),
-        "s3.bucket" => tr!("Bucket"),
+        "s3.bucket" => tr!(ctx = "session field", "Bucket"),
         "favorite" => tr!(ctx = "session field", "Favorite"),
         "term" => tr!(ctx = "session field", "Terminal type"),
         "files_auto" => tr!("Open Files automatically"),
-        "look.tint" | "tint" => tr!("Background tint"),
+        "look.tint" | "tint" => tr!(ctx = "session field", "Background tint"),
         "look.icon" | "icon" => tr!(ctx = "session field", "Icon"),
         "look.background" => tr!(ctx = "session field", "Background colour"),
-        "look.cursor" => tr!("Cursor colour"),
+        "look.cursor" => tr!(ctx = "session field", "Cursor colour"),
         "colour" => tr!(ctx = "session field", "Colour"),
         "production_like" => tr!("Counts as PROD"),
         "text" => tr!(ctx = "session field", "Text"),
@@ -879,7 +879,7 @@ impl Workspace {
             )
             .child(self.sync_button(
                 "sync-key-copy",
-                tr!("Copy"),
+                tr!(ctx = "sync", "Copy"),
                 ButtonKind::Secondary,
                 cx,
                 move |_, cx| {
@@ -925,7 +925,7 @@ impl Workspace {
                         .border_b_0()
                         .child(self.sync_button(
                             "sync-choose",
-                            tr!(button, "Choose folder…"),
+                            tr!(button, ctx = "sync", "Choose folder…"),
                             ButtonKind::Secondary,
                             cx,
                             |ws, cx| ws.sync_choose(false, cx),
@@ -940,7 +940,7 @@ impl Workspace {
                     .when(!self.syncs.busy, |d| {
                         d.child(self.sync_button(
                             "sync-cancel",
-                            tr!(button, "Cancel"),
+                            tr!(button, ctx = "sync", "Cancel"),
                             ButtonKind::Ghost,
                             cx,
                             |ws, cx| ws.sync_cancel(cx),
@@ -978,14 +978,14 @@ impl Workspace {
                         )
                         .child(self.sync_button(
                             "sync-type",
-                            tr!(button, "Continue"),
+                            tr!(button, ctx = "sync", "Continue"),
                             ButtonKind::Secondary,
                             cx,
                             |ws, cx| ws.sync_type(cx),
                         ))
                         .child(self.sync_button(
                             "sync-cancel",
-                            tr!(button, "Cancel"),
+                            tr!(button, ctx = "sync", "Cancel"),
                             ButtonKind::Ghost,
                             cx,
                             |ws, cx| ws.sync_cancel(cx),
@@ -997,7 +997,7 @@ impl Workspace {
                 out.push(
                     line()
                         .child(words(
-                            tr!("Folder: {folder}", folder = r.dir.display()),
+                            tr!(ctx = "sync", "Folder: {folder}", folder = r.dir.display()),
                             color::TEXT,
                         ))
                         .into_any_element(),
@@ -1059,7 +1059,7 @@ impl Workspace {
                         ))
                         .child(self.sync_button(
                             "sync-cancel",
-                            tr!(button, "Cancel"),
+                            tr!(button, ctx = "sync", "Cancel"),
                             ButtonKind::Ghost,
                             cx,
                             |ws, cx| ws.sync_cancel(cx),
@@ -1099,7 +1099,7 @@ impl Workspace {
             .debug_selector(|| "sync-state".into())
             .child(words(text, col));
         if let Some(f) = folder {
-            head = head.child(small(tr!("Folder: {folder}", folder = f)));
+            head = head.child(small(tr!(ctx = "sync", "Folder: {folder}", folder = f)));
         }
         if !s.busy {
             head = head.child(self.sync_button(
@@ -1122,7 +1122,7 @@ impl Workspace {
             ) {
                 head = head.child(self.sync_button(
                     "sync-again",
-                    tr!(button, "Choose folder…"),
+                    tr!(button, ctx = "sync", "Choose folder…"),
                     ButtonKind::Ghost,
                     cx,
                     |ws, cx| ws.sync_choose(true, cx),
@@ -1218,7 +1218,7 @@ impl Workspace {
                     .child(div().w(px(320.0)).max_w_full().children(s.page.input.clone()))
                     .child(self.sync_button(
                         "sync-retype",
-                        tr!(button, "Continue"),
+                        tr!(button, ctx = "sync", "Continue"),
                         ButtonKind::Secondary,
                         cx,
                         |ws, cx| {
@@ -1312,7 +1312,7 @@ impl Workspace {
         }
         out.push(self.sync_button(
             "sync-no",
-            tr!(button, "Cancel"),
+            tr!(button, ctx = "sync", "Cancel"),
             ButtonKind::Ghost,
             cx,
             |ws, cx| ws.sync_ask(None, cx),

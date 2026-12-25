@@ -11,7 +11,7 @@ use super::*;
 use gpui::HeadlessAppContext;
 use std::sync::Arc;
 
-type Prepare = fn(&mut Workspace, &mut Window, &mut Context<Workspace>);
+pub(super) type Prepare = fn(&mut Workspace, &mut Window, &mut Context<Workspace>);
 
 /// What is drawn, by file name. Each starts from what the one before left, with its tab in front.
 const PICTURES: &[(&str, Prepare)] = &[
@@ -85,8 +85,13 @@ fn draw() {
 #[test]
 #[ignore = "started by draw"]
 fn draw_child() {
-    let to = std::path::PathBuf::from(std::env::var_os("MYXTERM_PICTURES").expect("a folder"));
     super::hosts_ui_tests::profile(12);
+    draw_these(PICTURES);
+}
+
+/// Draws `pictures` with the profile of the test.
+pub(super) fn draw_these(pictures: &[(&str, Prepare)]) {
+    let to = std::path::PathBuf::from(std::env::var_os("MYXTERM_PICTURES").expect("a folder"));
     let var = |name: &str| std::env::var(name).ok();
     if let Some(l) = var("MYXTERM_PICTURE_LANG") {
         myxterm_l10n::install(myxterm_l10n::Lang::from_code(&l).expect("a language"));
@@ -118,7 +123,7 @@ fn draw_child() {
     if let Some(look) = look {
         theme::set_theme(look);
     }
-    for (name, prepare) in PICTURES {
+    for (name, prepare) in pictures {
         window.update(&mut cx, prepare).expect("prepare");
         cx.run_until_parked();
         // The second frame has what the first one measured.

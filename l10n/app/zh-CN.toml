@@ -531,6 +531,12 @@ src = "the Files panel"
 tgt = "文件面板"
 draft = "machine"
 
+[msg.04f899a43aa97277]
+ctx = "sync"
+src = "Copy"
+tgt = "复制"
+draft = "machine"
+
 [msg.050a9efb0818f720]
 ctx = "setting search words"
 src = "log, append, overwrite, exists, existing, putty"
@@ -546,6 +552,12 @@ draft = "machine"
 ctx = "palette search words"
 src = "workspace open"
 tgt = "打开工作区, workspace open"
+draft = "machine"
+
+[msg.0511f0f9fe168d6a]
+ctx = "session field"
+src = "Open in"
+tgt = "打开方式"
 draft = "machine"
 
 [msg.051b34c2bc0749f6]
@@ -3401,6 +3413,12 @@ src = "Even"
 tgt = "偶"
 draft = "machine"
 
+[msg.22d508e2f4c7f083]
+ctx = "session field"
+src = "Keep alive"
+tgt = "保活"
+draft = "machine"
+
 [msg.22e014aa85163b6f]
 ctx = "key form"
 src = "Comment"
@@ -3714,6 +3732,12 @@ draft = "machine"
 [msg.256e8dd827305f6c]
 src = "Named logins shared by many sessions. Secrets are kept only in the {store} or in your password manager (1Password, Bitwarden, KeePassXC); MyXterm never shows them."
 tgt = "由多个会话共用的命名登录。机密仅保存在 {store} 或你的密码管理器（1Password、Bitwarden、KeePassXC）中；MyXterm 从不显示它们。"
+draft = "machine"
+
+[msg.2571ecc16fad059f]
+ctx = "session field"
+src = "Keepalive (s)"
+tgt = "保活间隔（秒）"
 draft = "machine"
 
 [msg.25ab3b9524490728]
@@ -4861,6 +4885,12 @@ src = "Files are shown for SSH sessions. This tab is a local shell: use {manager
 tgt = "文件仅对 SSH 会话显示。此标签页是本地 Shell：本地文件请使用 {manager}。"
 draft = "machine"
 
+[msg.317ad2777bf56392]
+ctx = "session field"
+src = "Full screen"
+tgt = "全屏"
+draft = "machine"
+
 [msg.31a7520dd6c91f2a]
 src = "This session is PROD now: nothing more was sent. Connect starts again."
 tgt = "此会话现在是 PROD：未再发送任何内容。“连接”将重新开始。"
@@ -5304,6 +5334,12 @@ src = "Save here"
 tgt = "保存到此处"
 draft = "machine"
 
+[msg.365762d69e488297]
+ctx = "sync mark"
+src = "New"
+tgt = "新"
+draft = "machine"
+
 [msg.3662c5652641c966]
 src = "Another MyXterm is syncing now. Try again in a moment."
 tgt = "另一个 MyXterm 正在同步。请稍后重试。"
@@ -5451,6 +5487,12 @@ draft = "machine"
 [msg.382a0daf93de0d95]
 src = "the host offers no SFTP here."
 tgt = "主机在此不提供 SFTP。"
+draft = "machine"
+
+[msg.383178eac943d1e4]
+ctx = "session field"
+src = "Notes"
+tgt = "备注"
 draft = "machine"
 
 [msg.3839c0be1e6a5047]
@@ -6233,6 +6275,12 @@ draft = "machine"
 [msg.3fb7e40f729b6048]
 src = "Some of these sessions use passwords that MobaXterm saved. Type the MobaXterm master password to copy them to the {store}, or skip this."
 tgt = "其中一些会话使用 MobaXterm 保存的密码。输入 MobaXterm 主密码即可复制这些密码（保存到：{store}），也可以跳过。"
+draft = "machine"
+
+[msg.3fc0c2fb94aaabb8]
+ctx = "session field"
+src = "Jump hosts"
+tgt = "跳板机"
 draft = "machine"
 
 [msg.3fc1cbc7efabf288]
@@ -8156,6 +8204,12 @@ src = "Shows a line that is longer than the terminal as one line, and you move s
 tgt = "将超出终端宽度的行显示为一行，并可用触控板、Shift 加滚轮或底部的滚动条左右移动。程序看到的列数不变，全屏程序的显示也照旧。每个窗格的右键菜单中都有自己的开关。"
 draft = "machine"
 
+[msg.522b4d7948a969bf]
+ctx = "session field"
+src = "Compression"
+tgt = "压缩"
+draft = "machine"
+
 [msg.5275915c59260f68]
 src_one = "You're about to paste {n} line."
 src_other = "You're about to paste {n} lines."
@@ -8863,6 +8917,12 @@ draft = "machine"
 [msg.585eea61234bc2aa]
 src = "Connect restored tabs automatically"
 tgt = "自动连接已恢复的标签页"
+draft = "machine"
+
+[msg.587f42080b55ed58]
+ctx = "session field"
+src = "Proxy user"
+tgt = "代理用户"
 draft = "machine"
 
 [msg.5897fe6a233c01f2]
@@ -10926,6 +10986,12 @@ src = "user can't contain control characters"
 tgt = "用户名不能包含控制字符"
 draft = "machine"
 
+[msg.6e58a8c4d6da00b8]
+ctx = "session field"
+src = "Background tint"
+tgt = "背景色调"
+draft = "machine"
+
 [msg.6e5b374eec9ef0a0]
 src_one = "Multi-input on: {receiving} of {n} pane is in the group"
 src_other = "Multi-input on: {receiving} of {n} panes are in the group"
@@ -11549,6 +11615,12 @@ src = "Policy"
 tgt = "策略"
 draft = "machine"
 
+[msg.74b6cab722d987bf]
+ctx = "session field"
+src = "Agent forwarding"
+tgt = "SSH 代理转发"
+draft = "machine"
+
 [msg.74c1a1ada9997e3d]
 src = "No saved credentials yet"
 tgt = "还没有已保存的凭据"
@@ -11846,6 +11918,12 @@ draft = "machine"
 [msg.774b050910b5a11d]
 src = "Starting “{name}”…"
 tgt = "正在启动“{name}”…"
+draft = "machine"
+
+[msg.77514c6edc739cbc]
+ctx = "sync"
+src = "Folder: {folder}"
+tgt = "文件夹：{folder}"
 draft = "machine"
 
 [msg.775cb9c968666d3b]
@@ -12963,6 +13041,12 @@ draft = "machine"
 [msg.8281210a33d8cffa]
 src = "No saved passwords were read."
 tgt = "未读取任何已保存的密码。"
+draft = "machine"
+
+[msg.8284269676b44118]
+ctx = "sync"
+src = "Cancel"
+tgt = "取消"
 draft = "machine"
 
 [msg.8288956f2dab6f82]
@@ -14435,6 +14519,12 @@ src = "That tab's connection can't be used: {e}"
 tgt = "无法使用该标签页的连接：{e}"
 draft = "machine"
 
+[msg.922d2ff039609724]
+ctx = "session field"
+src = "Proxy port"
+tgt = "代理端口"
+draft = "machine"
+
 [msg.923fbc2c28b4d5d2]
 src = "Requests from this agent on this host appear here."
 tgt = "此代理在此主机上的请求显示在这里。"
@@ -15204,6 +15294,12 @@ draft = "machine"
 [msg.9a5689fb820b456c]
 src = "Open in Commander: this computer and this host side by side, on this connection"
 tgt = "在 Commander 中打开：在此连接上并排显示此计算机和此主机"
+draft = "machine"
+
+[msg.9a61c5c8acd28f1d]
+ctx = "session field"
+src = "Bucket"
+tgt = "存储桶"
 draft = "machine"
 
 [msg.9a631a9106a3127b]
@@ -18794,6 +18890,11 @@ src = "not changed"
 tgt = "未更改"
 draft = "machine"
 
+[msg.bcf90f5a833c7615]
+src = "Saved on this computer in settings.toml. No account needed."
+tgt = "保存在此计算机的 settings.toml 中。无需账户。"
+draft = "machine"
+
 [msg.bd1576643a8c6f3f]
 src = "the session is gone"
 tgt = "会话已不存在"
@@ -21268,6 +21369,12 @@ src = "XQuartz runs on macOS only"
 tgt = "XQuartz 仅在 macOS 上运行"
 draft = "machine"
 
+[msg.d443b988b4b1b3d7]
+ctx = "sync"
+src = "Choose folder…"
+tgt = "选择文件夹…"
+draft = "machine"
+
 [msg.d459d2efbd80ebc4]
 src = "Make the window larger to decide"
 tgt = "请放大窗口后再做决定"
@@ -21905,6 +22012,12 @@ draft = "machine"
 [msg.da6935a5a1f9120e]
 src = "Esc: cancel"
 tgt = "Esc：取消"
+draft = "machine"
+
+[msg.da83063160676aa5]
+ctx = "session field"
+src = "Proxy host"
+tgt = "代理主机"
 draft = "machine"
 
 [msg.da9b46ce2713ac07]
@@ -22659,6 +22772,12 @@ draft = "machine"
 [msg.e1f7f60c593c466d]
 src = "electerm: the file made by exporting the bookmarks."
 tgt = "electerm：导出书签时生成的文件。"
+draft = "machine"
+
+[msg.e203e44e170d1cd8]
+ctx = "session field"
+src = "Environment"
+tgt = "环境"
 draft = "machine"
 
 [msg.e205091dfcd0ea7a]
@@ -23605,6 +23724,12 @@ draft = "machine"
 ctx = "command suggestions"
 src = "While typing"
 tgt = "输入时"
+draft = "machine"
+
+[msg.ea33b970a0a81057]
+ctx = "session field"
+src = "Cursor colour"
+tgt = "光标颜色"
 draft = "machine"
 
 [msg.ea3f5787656a84db]
@@ -24624,6 +24749,12 @@ src = "Trusted X11"
 tgt = "受信任的 X11"
 draft = "machine"
 
+[msg.f419b2149c3cc5e7]
+ctx = "session field"
+src = "Region"
+tgt = "区域"
+draft = "machine"
+
 [msg.f42ae503e349303a]
 src = "Can't log this pane: output of local shells can't be logged on this platform yet."
 tgt = "无法记录此窗格的日志：本平台暂不支持记录本地 Shell 的输出。"
@@ -25355,6 +25486,12 @@ draft = "machine"
 [msg.fab72a40413bd27e]
 src = "key file can't contain control characters"
 tgt = "密钥文件不能包含控制字符"
+draft = "machine"
+
+[msg.fada4036b4303f73]
+ctx = "sync"
+src = "Continue"
+tgt = "继续"
 draft = "machine"
 
 [msg.fae6e906ba7253c7]
