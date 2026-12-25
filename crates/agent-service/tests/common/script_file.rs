@@ -500,6 +500,8 @@ async fn a_link_that_moved_is_a_change() {
     assert_eq!(t.error, Some(ErrorCode::FileChanged), "{t:?}");
 }
 
+// The test server runs on this machine, and a Windows path isn't recognised as a script.
+#[cfg(unix)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn without_sftp_the_command_runs_and_opens_no_window() {
     let f = Files::with(opts(None)).unwrap();

@@ -13556,6 +13556,8 @@ mod hosts_ui_tests {
         use myxterm_open_running::Item;
         let (ws, cx) = open(cx, 60);
         cx.executor().allow_parking();
+        // The start's own note, such as "running as administrator" on the Windows runners, isn't what is tested.
+        ws.update(cx, |ws, _| ws.banner = None);
         let hand = |items: Vec<Item>, cx: &mut VisualTestContext| {
             ws.update_in(cx, |ws, window, cx| {
                 let focus = window.focused(cx);
@@ -15442,7 +15444,10 @@ mod settings_scroll_ui_tests {
                     Some(_) => {}
                 }
             }
-            if stops < 5 || (s.max_offset().y > px(40.0) && !scrolled) {
+            // A page that is only a little too long may have nothing but text below its last control; how much that is
+            // depends on the system's font. A control that is cut off is found above.
+            let long = s.max_offset().y > s.bounds().size.height * 0.25;
+            if stops < 5 || (long && !scrolled) {
                 wrong.push(format!(
                     "{name}: {stops} stops, scrolled: {scrolled}, of {:?}",
                     s.max_offset().y
