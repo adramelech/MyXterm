@@ -1423,6 +1423,16 @@ impl RdpView {
         format!("{} (RDP)", self.address())
     }
 
+    /// For the list of last connections (SESS-112).
+    pub(crate) fn link_now(&self) -> crate::workspace::last_view::LinkNow {
+        use crate::workspace::last_view::LinkNow;
+        match self.phase {
+            Phase::Connected => LinkNow::Up,
+            Phase::Ended { error: true, .. } => LinkNow::Broken,
+            _ => LinkNow::Quiet,
+        }
+    }
+
     /// A connection is up or being set up (the close guard asks first).
     pub fn is_live(&self) -> bool {
         matches!(self.phase, Phase::Connected | Phase::Connecting(_))

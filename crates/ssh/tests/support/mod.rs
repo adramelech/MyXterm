@@ -546,6 +546,17 @@ impl server::Handler for Handler {
         Ok(())
     }
 
+    async fn env_request(
+        &mut self,
+        _channel: ChannelId,
+        name: &str,
+        value: &str,
+        _session: &mut Session,
+    ) -> Result<(), Self::Error> {
+        self.log(format!("env:{name}={value}"));
+        Ok(())
+    }
+
     #[allow(clippy::too_many_arguments)]
     async fn pty_request(
         &mut self,

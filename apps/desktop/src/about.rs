@@ -136,12 +136,14 @@ fn macos_version() -> String {
 
 pub struct AboutView {
     copied: bool,
+    ws: gpui::WeakEntity<crate::workspace::Workspace>,
     pub(crate) scroll: crate::page_scroll::PageScroll,
 }
 
 impl AboutView {
-    pub fn new() -> AboutView {
+    pub fn new(ws: gpui::WeakEntity<crate::workspace::Workspace>) -> AboutView {
         AboutView {
+            ws,
             copied: false,
             scroll: crate::page_scroll::PageScroll::new(),
         }
@@ -365,6 +367,16 @@ impl Render for AboutView {
                                     this.copied = true;
                                     cx.notify();
                                 })),
+                            )
+                            .child(
+                                Workspace::button_kind("about-licences", "file", gpui::SharedString::new_static(tr!(button, "Third-party licenses")), ButtonKind::Ghost)
+                                    .on_click(cx.listener(|this, _, window, cx| {
+                                        // The workspace draws this page: it opens the other one once that is done.
+                                        let ws = this.ws.clone();
+                                        window.defer(cx, move |window, cx| {
+                                            let _ = ws.update(cx, |ws, cx| ws.open_help(true, window, cx));
+                                        });
+                                    })),
                             )
                             .child(
                                 Workspace::button_kind("about-issues", "status-error", gpui::SharedString::new_static(tr!(button, "Report an issue")), ButtonKind::Ghost)

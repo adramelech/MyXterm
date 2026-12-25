@@ -558,6 +558,7 @@ fn m8_a_route_shows_what_is_added_here_and_drops_an_open_credential() {
         e.credential = Some("anywhere".into());
         e.identity_file = Some("~/.ssh/id".into());
         e.ssh.remote_command = Some("sudo -i".into());
+        e.ssh.env = vec!["TOKEN=private".into()];
         e.ssh.proxy = Some(Proxy {
             kind: ProxyKind::Http,
             host: "proxy.example".into(),
@@ -591,7 +592,8 @@ fn m8_a_route_shows_what_is_added_here_and_drops_an_open_credential() {
             Add::Credential,
             Add::ProxyCredential,
             Add::KeyFile,
-            Add::StartCommand
+            Add::StartCommand,
+            Add::Variables(1)
         ]
     );
     assert!(row.single);

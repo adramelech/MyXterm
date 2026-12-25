@@ -38,6 +38,12 @@ src_one = "{n} AI agent command running (disconnected; it may keep running on th
 src_other = "{n} AI agent commands running (disconnected; they may keep running on the host)"
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.006168c6ce5448a5]
+kind = "plain"
+ctx = "tab title"
+src = "Help"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.00797a44596b5953]
 kind = "plain"
 src = "Saving the new secret of “{label}” in the {store}…"
@@ -1067,6 +1073,11 @@ kind = "plain"
 src = "Input faster than the connection accepts: some keys were not sent."
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
+[msg.0aaedc05d5d088f7]
+kind = "plain"
+src = "Copy this text"
+files = ["apps/desktop/src/help_view.rs"]
+
 [msg.0abf4a99bad88cc8]
 kind = "plain"
 ctx = "sync: this computer adds"
@@ -1181,6 +1192,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "This container is now called “{name}”. Look at the list again."
 files = ["apps/desktop/src/containers_view.rs"]
+
+[msg.0c027d36779de713]
+kind = "plain"
+src = "Search in help"
+files = ["apps/desktop/src/help_view.rs"]
 
 [msg.0c0da7dff8bb2fe3]
 kind = "plain"
@@ -1601,6 +1617,13 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "plain"
 src = "“Run command on hosts” is busy: its command was left as it is."
 files = ["apps/desktop/src/sidebar_snippets.rs"]
+
+[msg.111eeec6ad3dc3ae]
+kind = "plain"
+ctx = "sync: this computer adds"
+src_one = "{n} environment variable"
+src_other = "{n} environment variables"
+files = ["apps/desktop/src/sync_page.rs"]
 
 [msg.112c352748387c53]
 kind = "safety"
@@ -3538,6 +3561,11 @@ kind = "safety"
 ctx = "card title"
 src = "Certificate changed"
 files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
+
+[msg.24160a82a3e711d6]
+kind = "plain"
+src = "last try {time}: stopped at the server's key"
+files = ["apps/desktop/src/last_view.rs"]
 
 [msg.2426981ee0068d04]
 kind = "plain"
@@ -6555,6 +6583,11 @@ kind = "plain"
 src = "Permissions are 3 or 4 octal digits, like 644 or 0755"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.4326a0ec0c001c7a]
+kind = "plain"
+src = "No page has all these words."
+files = ["apps/desktop/src/help_view.rs"]
+
 [msg.4338270efabe9328]
 kind = "plain"
 src = "Not a folder: {name}"
@@ -6821,6 +6854,11 @@ kind = "button"
 ctx = "edited file"
 src = "Show in folder"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.461b92e933019772]
+kind = "plain"
+src = "environment variables: a quotation mark isn't closed"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.465872a4c8fe7dd9]
 kind = "plain"
@@ -8214,6 +8252,11 @@ ctx = "multi-input strip"
 src = "Stop"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.5315cc6e15be6e30]
+kind = "plain"
+src = "for the server, which takes the names it allows (AcceptEnv); saved as plain text"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.53174c2e02dcad5b]
 kind = "plain"
 src = "mosh isn't available for Windows. Run it in a WSL distribution (sudo apt install mosh) from a WSL local shell session."
@@ -8614,6 +8657,11 @@ kind = "plain"
 src = "contains a path"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.56b668ec3afa3851]
+kind = "plain"
+src = "last try {time}: sign-in failed"
+files = ["apps/desktop/src/last_view.rs"]
+
 [msg.56bda47bd0687521]
 kind = "plain"
 src = "This client was added without a program: no configuration to show."
@@ -8681,6 +8729,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "safety"
 src = "Connect to PROD {address}?"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.57617b1101b1a625]
+kind = "plain"
+src = "last try {time}: the server wasn't reached"
+files = ["apps/desktop/src/last_view.rs"]
 
 [msg.576504abf747af0b]
 kind = "plain"
@@ -9777,6 +9830,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Created folder {place}."
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.62f090530d6ee337]
+kind = "plain"
+src = "environment variables: at most {n}"
+files = ["apps/desktop/src/connect.rs"]
 
 [msg.62f0d94dae1be5db]
 kind = "button"
@@ -11205,6 +11263,11 @@ kind = "plain"
 src = "Ask for credentials on connect"
 files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/sync_page.rs"]
 
+[msg.7204004f0aa6a786]
+kind = "plain"
+src = "environment variables: {name} is there twice"
+files = ["apps/desktop/src/connect.rs"]
+
 [msg.7211263a00e590f8]
 kind = "plain"
 src = "Local terminal"
@@ -12566,6 +12629,11 @@ ctx = "form hint"
 src = " save   "
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.7e6886ba26d35319]
+kind = "button"
+src = "Third-party licenses"
+files = ["apps/desktop/src/about.rs"]
+
 [msg.7e833f41158bfb35]
 kind = "plain"
 src = "Choose the files to send."
@@ -13136,6 +13204,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Can't connect as saved: see below."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.848b8a8fd0fc2256]
+kind = "plain"
+src = "environment variable {name}: with the system OpenSSH the value can't contain a double quote, a backslash, % or {variable}; turn on the built-in SSH engine in Advanced SSH"
+files = ["apps/desktop/src/connect.rs"]
 
 [msg.84a59eec31b98f50]
 kind = "plain"
@@ -13828,6 +13901,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "button"
 src = "Generate key"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.8ce6da312835125e]
+kind = "plain"
+src = "last try {time}: no connection"
+files = ["apps/desktop/src/last_view.rs"]
 
 [msg.8cef362c7ed772ee]
 kind = "plain"
@@ -17546,6 +17624,11 @@ kind = "plain"
 src = "Sign-in in the tab, stored passwords, and Files over the same connection. Doesn't read ~/.ssh/config; no agent forwarding yet."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.b11c8f105612e725]
+kind = "plain"
+src = "last opened {time}"
+files = ["apps/desktop/src/last_view.rs"]
+
 [msg.b12bf5f80a99c23b]
 kind = "plain"
 src = "AI agents need a writable data folder for their audit log; this portable folder is read-only."
@@ -19545,6 +19628,11 @@ ctx = "multi-input: why a pane does not receive"
 src = "input locked"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.c4e12d234e42b6a7]
+kind = "plain"
+src = "environment variable {name}: the value is too long or has a control character"
+files = ["apps/desktop/src/connect.rs"]
+
 [msg.c4ea7728c61bbcf3]
 kind = "plain"
 src = "No known hosts yet. A host is added when you choose “Trust and save” on its first connection."
@@ -19730,6 +19818,11 @@ ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the try took too long. Press R."
 files = ["apps/desktop/src/auto_reconnect.rs"]
 
+[msg.c69163c4e1c0f692]
+kind = "plain"
+src = "environment variables: `{name}` isn't NAME=value with a name of letters, digits and _"
+files = ["apps/desktop/src/connect.rs"]
+
 [msg.c697527976d40c60]
 kind = "plain"
 src = "Files on your clipboard."
@@ -19750,6 +19843,11 @@ kind = "plain"
 ctx = "palette search words"
 src = "cpu memory disk load top"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.c70d3e3be417fc43]
+kind = "plain"
+src = "Environment variables"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.c72b5d4cfd1fae89]
 kind = "plain"
@@ -20836,6 +20934,11 @@ kind = "plain"
 src = "Start directory"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.d1872f02362816a4]
+kind = "plain"
+src = "environment variables: TERM is set with Terminal type on the Terminal page"
+files = ["apps/desktop/src/connect.rs"]
+
 [msg.d193a36f6e4f62b4]
 kind = "plain"
 src = "Automatic · {scheme}"
@@ -21243,6 +21346,11 @@ kind = "safety"
 src = "Nothing was trusted: the characters don't match the end of the fingerprint."
 files = ["apps/desktop/src/auth_card/authority.rs"]
 
+[msg.d4f13ce9d8d2dbfd]
+kind = "plain"
+src = "last connected {time}"
+files = ["apps/desktop/src/last_view.rs"]
+
 [msg.d4f1855310b4a466]
 kind = "plain"
 src_one = "Take {n} change"
@@ -21416,6 +21524,12 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "safety"
 src = "The file is selected in a window; it is never opened or run from here."
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.d69bc05cdbcb3b89]
+kind = "plain"
+ctx = "help page"
+src = "Third-party licenses"
+files = ["apps/desktop/src/help_view.rs"]
 
 [msg.d69d16c086c5b213]
 kind = "plain"
@@ -23413,6 +23527,11 @@ src_one = "{n} copy couldn't be deleted (open in another MyXterm?)"
 src_other = "{n} copies couldn't be deleted (open in another MyXterm?)"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.e9072183d0941a3a]
+kind = "plain"
+src = "Help pages"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.e92267b7e319ff78]
 kind = "plain"
 src = "Not restored: this version of MyXterm can't read the sessions in it."
@@ -23856,6 +23975,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "only the built-in SSH engine reconnects by itself"
 files = ["apps/desktop/src/reconnect.rs"]
+
+[msg.ed414d61d871ab37]
+kind = "plain"
+src = "The help pages are in English for now."
+files = ["apps/desktop/src/help_view.rs"]
 
 [msg.ed722721e901acc8]
 kind = "plain"

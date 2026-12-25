@@ -72,6 +72,7 @@ fn full() -> Entry {
             no_auto_reconnect: true,
             ask_sign_in: true,
             certificate_file: s("MARK/cert"),
+            env: vec!["MARK_NAME=MARK".into()],
         },
         serial: SerialOptions {
             port: "MARK".into(),

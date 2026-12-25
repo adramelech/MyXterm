@@ -47,6 +47,12 @@ src_other = "{n} AI agent commands running (disconnected; they may keep running 
 tgt_other = "{n} 条 AI 智能体命令正在运行（已断开；可能仍在主机上继续运行）"
 draft = "machine"
 
+[msg.006168c6ce5448a5]
+ctx = "tab title"
+src = "Help"
+tgt = "帮助"
+draft = "machine"
+
 [msg.00797a44596b5953]
 src = "Saving the new secret of “{label}” in the {store}…"
 tgt = "正在将“{label}”的新机密保存到 {store}…"
@@ -1076,6 +1082,11 @@ src = "Input faster than the connection accepts: some keys were not sent."
 tgt = "输入速度超过了连接可接受的范围：部分按键未发送。"
 draft = "machine"
 
+[msg.0aaedc05d5d088f7]
+src = "Copy this text"
+tgt = "复制此文本"
+draft = "machine"
+
 [msg.0abf4a99bad88cc8]
 ctx = "sync: this computer adds"
 src_one = "{n} shared folder"
@@ -1189,6 +1200,11 @@ draft = "machine"
 [msg.0c0142a81cf6be0c]
 src = "This container is now called “{name}”. Look at the list again."
 tgt = "此容器现在名为“{name}”。请重新查看列表。"
+draft = "machine"
+
+[msg.0c027d36779de713]
+src = "Search in help"
+tgt = "在帮助中搜索"
 draft = "machine"
 
 [msg.0c0da7dff8bb2fe3]
@@ -1609,6 +1625,13 @@ draft = "machine"
 [msg.110acbbb910175a3]
 src = "“Run command on hosts” is busy: its command was left as it is."
 tgt = "“在主机上运行命令”正忙：其中的命令保持不变。"
+draft = "machine"
+
+[msg.111eeec6ad3dc3ae]
+ctx = "sync: this computer adds"
+src_one = "{n} environment variable"
+src_other = "{n} environment variables"
+tgt_other = "{n} 个环境变量"
 draft = "machine"
 
 [msg.112c352748387c53]
@@ -3544,6 +3567,11 @@ draft = "machine"
 ctx = "card title"
 src = "Certificate changed"
 tgt = "证书已更改"
+draft = "machine"
+
+[msg.24160a82a3e711d6]
+src = "last try {time}: stopped at the server's key"
+tgt = "上次尝试 {time}：在服务器密钥处停止"
 draft = "machine"
 
 [msg.2426981ee0068d04]
@@ -6561,6 +6589,11 @@ src = "Permissions are 3 or 4 octal digits, like 644 or 0755"
 tgt = "权限为 3 或 4 位八进制数字，例如 644 或 0755"
 draft = "machine"
 
+[msg.4326a0ec0c001c7a]
+src = "No page has all these words."
+tgt = "没有页面包含所有这些词。"
+draft = "machine"
+
 [msg.4338270efabe9328]
 src = "Not a folder: {name}"
 tgt = "不是文件夹：{name}"
@@ -6826,6 +6859,11 @@ draft = "machine"
 ctx = "edited file"
 src = "Show in folder"
 tgt = "在文件夹中显示"
+draft = "machine"
+
+[msg.461b92e933019772]
+src = "environment variables: a quotation mark isn't closed"
+tgt = "环境变量：引号没有闭合"
 draft = "machine"
 
 [msg.465872a4c8fe7dd9]
@@ -8220,6 +8258,11 @@ src = "Stop"
 tgt = "停止"
 draft = "machine"
 
+[msg.5315cc6e15be6e30]
+src = "for the server, which takes the names it allows (AcceptEnv); saved as plain text"
+tgt = "发送给服务器，服务器只接受其允许的名称（AcceptEnv）；以明文保存"
+draft = "machine"
+
 [msg.53174c2e02dcad5b]
 src = "mosh isn't available for Windows. Run it in a WSL distribution (sudo apt install mosh) from a WSL local shell session."
 tgt = "mosh 不适用于 Windows。请在 WSL 本地 Shell 会话中，于 WSL 发行版内运行它（sudo apt install mosh）。"
@@ -8620,6 +8663,11 @@ src = "contains a path"
 tgt = "包含路径"
 draft = "machine"
 
+[msg.56b668ec3afa3851]
+src = "last try {time}: sign-in failed"
+tgt = "上次尝试 {time}：登录失败"
+draft = "machine"
+
 [msg.56bda47bd0687521]
 src = "This client was added without a program: no configuration to show."
 tgt = "此客户端添加时未选择程序：没有可显示的配置。"
@@ -8686,6 +8734,11 @@ draft = "machine"
 [msg.5754165373c5ed6e]
 src = "Connect to PROD {address}?"
 tgt = "连接到 PROD {address}？"
+draft = "machine"
+
+[msg.57617b1101b1a625]
+src = "last try {time}: the server wasn't reached"
+tgt = "上次尝试 {time}：无法到达服务器"
 draft = "machine"
 
 [msg.576504abf747af0b]
@@ -9781,6 +9834,11 @@ draft = "machine"
 [msg.62e867fa6d2ee1bc]
 src = "Created folder {place}."
 tgt = "已创建文件夹 {place}。"
+draft = "machine"
+
+[msg.62f090530d6ee337]
+src = "environment variables: at most {n}"
+tgt = "环境变量：最多 {n} 个"
 draft = "machine"
 
 [msg.62f0d94dae1be5db]
@@ -11209,6 +11267,11 @@ src = "Ask for credentials on connect"
 tgt = "连接时询问凭据"
 draft = "machine"
 
+[msg.7204004f0aa6a786]
+src = "environment variables: {name} is there twice"
+tgt = "环境变量：{name} 出现了两次"
+draft = "machine"
+
 [msg.7211263a00e590f8]
 src = "Local terminal"
 tgt = "本地终端"
@@ -12569,6 +12632,11 @@ src = " save   "
 tgt = " 保存     "
 draft = "machine"
 
+[msg.7e6886ba26d35319]
+src = "Third-party licenses"
+tgt = "第三方许可证"
+draft = "machine"
+
 [msg.7e833f41158bfb35]
 src = "Choose the files to send."
 tgt = "请选择要发送的文件。"
@@ -13137,6 +13205,11 @@ draft = "machine"
 [msg.84864959259c40a5]
 src = "Can't connect as saved: see below."
 tgt = "无法按已保存的设置连接：见下。"
+draft = "machine"
+
+[msg.848b8a8fd0fc2256]
+src = "environment variable {name}: with the system OpenSSH the value can't contain a double quote, a backslash, % or {variable}; turn on the built-in SSH engine in Advanced SSH"
+tgt = "环境变量 {name}：使用系统 OpenSSH 时，值不能包含双引号、反斜杠、% 或 {variable}；请在高级 SSH 中启用内置 SSH 引擎"
 draft = "machine"
 
 [msg.84a59eec31b98f50]
@@ -13827,6 +13900,11 @@ draft = "machine"
 [msg.8ce18da9ef35bda5]
 src = "Generate key"
 tgt = "生成密钥"
+draft = "machine"
+
+[msg.8ce6da312835125e]
+src = "last try {time}: no connection"
+tgt = "上次尝试 {time}：未能连接"
 draft = "machine"
 
 [msg.8cef362c7ed772ee]
@@ -17546,6 +17624,11 @@ src = "Sign-in in the tab, stored passwords, and Files over the same connection.
 tgt = "在标签页中登录、使用已保存的密码，并在同一连接上使用文件。不读取 ~/.ssh/config；暂不支持 SSH 代理转发。"
 draft = "machine"
 
+[msg.b11c8f105612e725]
+src = "last opened {time}"
+tgt = "上次打开 {time}"
+draft = "machine"
+
 [msg.b12bf5f80a99c23b]
 src = "AI agents need a writable data folder for their audit log; this portable folder is read-only."
 tgt = "AI 代理需要可写的数据文件夹来保存审计日志；此便携文件夹为只读。"
@@ -19544,6 +19627,11 @@ src = "input locked"
 tgt = "输入已锁定"
 draft = "machine"
 
+[msg.c4e12d234e42b6a7]
+src = "environment variable {name}: the value is too long or has a control character"
+tgt = "环境变量 {name}：值过长或含有控制字符"
+draft = "machine"
+
 [msg.c4ea7728c61bbcf3]
 src = "No known hosts yet. A host is added when you choose “Trust and save” on its first connection."
 tgt = "还没有已知主机。首次连接某主机时选择“信任并保存”，才会将其添加进来。"
@@ -19729,6 +19817,11 @@ src = "Automatic reconnect stopped: the try took too long. Press R."
 tgt = "自动重连已停止：尝试耗时过长。请按 R。"
 draft = "machine"
 
+[msg.c69163c4e1c0f692]
+src = "environment variables: `{name}` isn't NAME=value with a name of letters, digits and _"
+tgt = "环境变量：`{name}` 不是 名称=值 的形式（名称只能含字母、数字和 _）"
+draft = "machine"
+
 [msg.c697527976d40c60]
 src = "Files on your clipboard."
 tgt = "文件已在你的剪贴板中。"
@@ -19748,6 +19841,11 @@ draft = "machine"
 ctx = "palette search words"
 src = "cpu memory disk load top"
 tgt = "cpu 内存 磁盘 负载 top"
+draft = "machine"
+
+[msg.c70d3e3be417fc43]
+src = "Environment variables"
+tgt = "环境变量"
 draft = "machine"
 
 [msg.c72b5d4cfd1fae89]
@@ -20835,6 +20933,11 @@ src = "Start directory"
 tgt = "起始目录"
 draft = "machine"
 
+[msg.d1872f02362816a4]
+src = "environment variables: TERM is set with Terminal type on the Terminal page"
+tgt = "环境变量：TERM 由“终端”页的终端类型设置"
+draft = "machine"
+
 [msg.d193a36f6e4f62b4]
 src = "Automatic · {scheme}"
 tgt = "自动 · {scheme}"
@@ -21242,6 +21345,11 @@ src = "Nothing was trusted: the characters don't match the end of the fingerprin
 tgt = "未信任任何内容：输入的字符与指纹末尾不符。"
 draft = "machine"
 
+[msg.d4f13ce9d8d2dbfd]
+src = "last connected {time}"
+tgt = "上次连接 {time}"
+draft = "machine"
+
 [msg.d4f1855310b4a466]
 src_one = "Take {n} change"
 src_other = "Take {n} changes"
@@ -21414,6 +21522,12 @@ draft = "machine"
 [msg.d68807e2d2bf6516]
 src = "The file is selected in a window; it is never opened or run from here."
 tgt = "文件会在窗口中被选中；绝不会从这里打开或运行。"
+draft = "machine"
+
+[msg.d69bc05cdbcb3b89]
+ctx = "help page"
+src = "Third-party licenses"
+tgt = "第三方许可证"
 draft = "machine"
 
 [msg.d69d16c086c5b213]
@@ -23412,6 +23526,11 @@ src_other = "{n} copies couldn't be deleted (open in another MyXterm?)"
 tgt_other = "{n} 个副本无法删除（是否已在另一个 MyXterm 中打开？）"
 draft = "machine"
 
+[msg.e9072183d0941a3a]
+src = "Help pages"
+tgt = "帮助页面"
+draft = "machine"
+
 [msg.e92267b7e319ff78]
 src = "Not restored: this version of MyXterm can't read the sessions in it."
 tgt = "未还原：此版本的 MyXterm 无法读取其中的会话。"
@@ -23853,6 +23972,11 @@ draft = "machine"
 [msg.ed3cb8b3aa9cbd46]
 src = "only the built-in SSH engine reconnects by itself"
 tgt = "只有内置 SSH 引擎会自行重连"
+draft = "machine"
+
+[msg.ed414d61d871ab37]
+src = "The help pages are in English for now."
+tgt = "帮助页面目前仅提供英文版。"
 draft = "machine"
 
 [msg.ed722721e901acc8]

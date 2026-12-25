@@ -940,7 +940,14 @@ fn a_server_doesnt_leave_the_folder() {
     std::fs::create_dir(&inner).unwrap();
     std::fs::write(outer.path().join("secret.txt"), b"secret").unwrap();
     #[cfg(unix)]
-    std::os::unix::fs::symlink("../secret.txt", inner.join("link.txt")).unwrap();
+    let linked = std::os::unix::fs::symlink("../secret.txt", inner.join("link.txt"));
+    #[cfg(windows)]
+    let linked = std::os::windows::fs::symlink_file("..\\secret.txt", inner.join("link.txt"));
+    // Windows lets only an administrator (as on CI) or developer mode make one. Without the link the name is free, and
+    // a new file there is allowed.
+    if cfg!(unix) || std::env::var_os("CI").is_some() {
+        linked.as_ref().expect("a link out of the folder");
+    }
     let mut r = Real::new(&[(&inner, true)]);
     for p in [
         "\\..\\secret.txt",
@@ -951,6 +958,9 @@ fn a_server_doesnt_leave_the_folder() {
         "\\\\host\\share\\secret.txt",
         "\\C:\\secret.txt",
     ] {
+        if p == "\\link.txt" && linked.is_err() {
+            continue;
+        }
         for (access, how) in [(READ, OPEN), (WRITE, 3), (WRITE, 5)] {
             assert!(r.open(1, p, access, how, 0).is_err(), "{p}");
         }

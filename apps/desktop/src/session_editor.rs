@@ -194,6 +194,8 @@ enum Field {
     Key,
     Certificate,
     RemoteCmd,
+    /// SSH-103: variables sent to the server.
+    SendEnv,
     Keepalive,
     /// Issue #335: the session's port forwards, `;`-separated rules.
     Forwards,
@@ -649,6 +651,7 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                     B::PickCertificate.into(),
                     F::RemoteCmd.into(),
                     G::Become.into(),
+                    F::SendEnv.into(),
                     F::Keepalive.into(),
                     C::Compress.into(),
                     C::X11.into(),
@@ -980,6 +983,7 @@ pub struct SessionEditor {
     /// SSH: the user certificate (SSH-006).
     certificate: Entity<TextInput>,
     remote_cmd: Entity<TextInput>,
+    send_env: Entity<TextInput>,
     keepalive: Entity<TextInput>,
     /// Issue #335: the session's forwards (see `myxterm_sessions::parse_forward_lines`).
     forwards: Entity<TextInput>,
@@ -1328,6 +1332,12 @@ pub(crate) fn risky_changes(old: &Entry, new: &Entry, is_new: bool) -> Vec<Strin
         old.ssh.remote_command.as_deref(),
         new.ssh.remote_command.as_deref(),
     );
+    let env = |e: &Entry| (!e.ssh.env.is_empty()).then(|| connect::join_args(&e.ssh.env));
+    diff(
+        "environment variables", // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
+        env(old).as_deref(),
+        env(new).as_deref(),
+    );
     // Issue #335: a PROD session's forwards are part of what it reaches.
     let (of, nf) = (
         myxterm_sessions::forward_lines(&old.ssh.forwards),
@@ -1535,6 +1545,13 @@ impl SessionEditor {
             opt(&e.ssh.remote_command),
             true,
             1024,
+            cx,
+        );
+        let send_env = field(
+            "LANG=de_DE.UTF-8 EDITOR=vim", // l10n: not-ui example values
+            &connect::join_args(&e.ssh.env),
+            true,
+            4096,
             cx,
         );
         let keepalive = field(
@@ -1894,6 +1911,7 @@ impl SessionEditor {
             key,
             certificate,
             remote_cmd,
+            send_env,
             keepalive,
             forwards,
             forward_consent: Default::default(),
@@ -2477,6 +2495,8 @@ impl SessionEditor {
                 e.files_auto = self.files_auto;
                 e.ssh.certificate_file = none_if_empty(self.text(&self.certificate, cx));
                 e.ssh.remote_command = none_if_empty(self.text(&self.remote_cmd, cx));
+                e.ssh.env = connect::split_args(&self.text(&self.send_env, cx))
+                    .map_err(|_| tr!("environment variables: a quotation mark isn't closed"))?;
                 e.ssh.forwards =
                     myxterm_sessions::parse_forward_lines(&self.text(&self.forwards, cx))
                         .and_then(|f| myxterm_sessions::validate_forwards(&f).map(|_| f))
@@ -2999,6 +3019,7 @@ impl SessionEditor {
             Field::Key => &self.key,
             Field::Certificate => &self.certificate,
             Field::RemoteCmd => &self.remote_cmd,
+            Field::SendEnv => &self.send_env,
             Field::Keepalive => &self.keepalive,
             Field::Forwards => &self.forwards,
             Field::Jump => &self.jump,
@@ -3748,6 +3769,7 @@ impl SessionEditor {
                 .child(self.certificate_row(cx))
                 .child(Self::row(tr!("Remote command"), self.input(Field::RemoteCmd), None))
                 .child(self.become_choices(cx))
+                .child(Self::row(tr!("Environment variables"), self.input(Field::SendEnv), Some(tr!("for the server, which takes the names it allows (AcceptEnv); saved as plain text"))))
                 .child(Self::row(tr!("Keepalive (s)"), div().w(px(96.0)).child(self.input(Field::Keepalive)), Some(tr!("sends a probe when idle"))))
                 .child(
                     div()
@@ -7281,6 +7303,7 @@ mod tests {
                     b(B::PickCertificate),
                     f(F::RemoteCmd),
                     g(G::Become),
+                    f(F::SendEnv),
                     f(F::Keepalive),
                     c(C::Compress),
                     c(C::X11),
@@ -7701,6 +7724,7 @@ mod tests {
             F::Key,
             F::Certificate,
             F::RemoteCmd,
+            F::SendEnv,
             F::Keepalive,
             F::Forwards,
             F::Jump,
@@ -8654,6 +8678,38 @@ mod env_custom_ui_tests {
             Some("tmux attach"),
             "a custom command stays"
         );
+    }
+
+    /// SSH-103: the line in the editor is the session's list; what can't be sent is refused with the name, not the value.
+    #[gpui::test]
+    fn variables_for_the_server_are_one_line(cx: &mut TestAppContext) {
+        let (ed, cx) = open(cx, None);
+        let field = ed.read_with(cx, |e, _| e.send_env.clone());
+        let mut build = |text: &str, builtin: bool| {
+            cx.update(|_, cx| field.update(cx, |t, cx| t.set_text(text, cx)));
+            ed.update(cx, |e, _| {
+                e.engine = if builtin {
+                    Engine::Builtin
+                } else {
+                    Engine::System
+                }
+            });
+            cx.update(|_, cx| ed.read(cx).build(cx))
+        };
+        let good = "LANG=de_DE.UTF-8 'GREETING=hello there'";
+        for builtin in [true, false] {
+            let e = build(good, builtin).expect("valid");
+            assert_eq!(e.ssh.env, ["LANG=de_DE.UTF-8", "GREETING=hello there"]);
+            assert_eq!(connect::join_args(&e.ssh.env), good);
+        }
+        assert!(build("A=100%", true).is_ok());
+        for (text, builtin) in [("A=100%secret", false), ("A=1 'B", true), ("A", true)] {
+            let why = build(text, builtin).expect_err("refused");
+            assert!(
+                why.contains("environment variable") && !why.contains("secret"),
+                "{why}"
+            );
+        }
     }
 
     /// Issue #288: RDP keep-alive is off for a new session, a chip saves the interval, Off clears it, and a session

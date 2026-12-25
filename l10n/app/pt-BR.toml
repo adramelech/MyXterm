@@ -49,6 +49,12 @@ tgt_many = "{n} comandos de agentes de IA em execução (desconectados; podem co
 tgt_other = "{n} comandos de agentes de IA em execução (desconectados; podem continuar rodando no host)"
 draft = "machine"
 
+[msg.006168c6ce5448a5]
+ctx = "tab title"
+src = "Help"
+tgt = "Ajuda"
+draft = "machine"
+
 [msg.00797a44596b5953]
 src = "Saving the new secret of “{label}” in the {store}…"
 tgt = "Salvando o novo segredo de “{label}” em {store}…"
@@ -1104,6 +1110,11 @@ src = "Input faster than the connection accepts: some keys were not sent."
 tgt = "A entrada foi mais rápida do que a conexão aceita: algumas teclas não foram enviadas."
 draft = "machine"
 
+[msg.0aaedc05d5d088f7]
+src = "Copy this text"
+tgt = "Copiar este texto"
+draft = "machine"
+
 [msg.0abf4a99bad88cc8]
 ctx = "sync: this computer adds"
 src_one = "{n} shared folder"
@@ -1223,6 +1234,11 @@ draft = "machine"
 [msg.0c0142a81cf6be0c]
 src = "This container is now called “{name}”. Look at the list again."
 tgt = "Este contêiner agora se chama “{name}”. Veja a lista de novo."
+draft = "machine"
+
+[msg.0c027d36779de713]
+src = "Search in help"
+tgt = "Pesquisar na ajuda"
 draft = "machine"
 
 [msg.0c0da7dff8bb2fe3]
@@ -1653,6 +1669,15 @@ draft = "machine"
 [msg.110acbbb910175a3]
 src = "“Run command on hosts” is busy: its command was left as it is."
 tgt = "“Executar comando em hosts” está ocupado: o comando de lá ficou como estava."
+draft = "machine"
+
+[msg.111eeec6ad3dc3ae]
+ctx = "sync: this computer adds"
+src_one = "{n} environment variable"
+src_other = "{n} environment variables"
+tgt_one = "{n} variável de ambiente"
+tgt_many = "{n} variáveis de ambiente"
+tgt_other = "{n} variáveis de ambiente"
 draft = "machine"
 
 [msg.112c352748387c53]
@@ -3626,6 +3651,11 @@ draft = "machine"
 ctx = "card title"
 src = "Certificate changed"
 tgt = "Certificado alterado"
+draft = "machine"
+
+[msg.24160a82a3e711d6]
+src = "last try {time}: stopped at the server's key"
+tgt = "última tentativa {time}: parou na chave do servidor"
 draft = "machine"
 
 [msg.2426981ee0068d04]
@@ -6709,6 +6739,11 @@ src = "Permissions are 3 or 4 octal digits, like 644 or 0755"
 tgt = "As permissões são 3 ou 4 dígitos octais, como 644 ou 0755"
 draft = "machine"
 
+[msg.4326a0ec0c001c7a]
+src = "No page has all these words."
+tgt = "Nenhuma página contém todas essas palavras."
+draft = "machine"
+
 [msg.4338270efabe9328]
 src = "Not a folder: {name}"
 tgt = "Não é uma pasta: {name}"
@@ -6982,6 +7017,11 @@ draft = "machine"
 ctx = "edited file"
 src = "Show in folder"
 tgt = "Mostrar na pasta"
+draft = "machine"
+
+[msg.461b92e933019772]
+src = "environment variables: a quotation mark isn't closed"
+tgt = "variáveis de ambiente: há aspas não fechadas"
 draft = "machine"
 
 [msg.465872a4c8fe7dd9]
@@ -8396,6 +8436,11 @@ src = "Stop"
 tgt = "Parar"
 draft = "machine"
 
+[msg.5315cc6e15be6e30]
+src = "for the server, which takes the names it allows (AcceptEnv); saved as plain text"
+tgt = "para o servidor, que aceita os nomes que permite (AcceptEnv); salvas como texto simples"
+draft = "machine"
+
 [msg.53174c2e02dcad5b]
 src = "mosh isn't available for Windows. Run it in a WSL distribution (sudo apt install mosh) from a WSL local shell session."
 tgt = "O mosh não está disponível para Windows. Execute-o em uma distribuição WSL (sudo apt install mosh) a partir de uma sessão de shell local do WSL."
@@ -8804,6 +8849,11 @@ src = "contains a path"
 tgt = "contém um caminho"
 draft = "machine"
 
+[msg.56b668ec3afa3851]
+src = "last try {time}: sign-in failed"
+tgt = "última tentativa {time}: falha ao entrar"
+draft = "machine"
+
 [msg.56bda47bd0687521]
 src = "This client was added without a program: no configuration to show."
 tgt = "Este cliente foi adicionado sem programa: não há configuração para mostrar."
@@ -8872,6 +8922,11 @@ draft = "machine"
 [msg.5754165373c5ed6e]
 src = "Connect to PROD {address}?"
 tgt = "Conectar a PROD {address}?"
+draft = "machine"
+
+[msg.57617b1101b1a625]
+src = "last try {time}: the server wasn't reached"
+tgt = "última tentativa {time}: o servidor não foi alcançado"
 draft = "machine"
 
 [msg.576504abf747af0b]
@@ -9993,6 +10048,11 @@ draft = "machine"
 [msg.62e867fa6d2ee1bc]
 src = "Created folder {place}."
 tgt = "Pasta {place} criada."
+draft = "machine"
+
+[msg.62f090530d6ee337]
+src = "environment variables: at most {n}"
+tgt = "variáveis de ambiente: no máximo {n}"
 draft = "machine"
 
 [msg.62f0d94dae1be5db]
@@ -11455,6 +11515,11 @@ src = "Ask for credentials on connect"
 tgt = "Pedir as credenciais ao conectar"
 draft = "machine"
 
+[msg.7204004f0aa6a786]
+src = "environment variables: {name} is there twice"
+tgt = "variáveis de ambiente: {name} aparece duas vezes"
+draft = "machine"
+
 [msg.7211263a00e590f8]
 src = "Local terminal"
 tgt = "Terminal local"
@@ -12839,6 +12904,11 @@ src = " save   "
 tgt = " salvar   "
 draft = "machine"
 
+[msg.7e6886ba26d35319]
+src = "Third-party licenses"
+tgt = "Licenças de terceiros"
+draft = "machine"
+
 [msg.7e833f41158bfb35]
 src = "Choose the files to send."
 tgt = "Escolha os arquivos a enviar."
@@ -13415,6 +13485,11 @@ draft = "machine"
 [msg.84864959259c40a5]
 src = "Can't connect as saved: see below."
 tgt = "Não é possível conectar como salvo: veja abaixo."
+draft = "machine"
+
+[msg.848b8a8fd0fc2256]
+src = "environment variable {name}: with the system OpenSSH the value can't contain a double quote, a backslash, % or {variable}; turn on the built-in SSH engine in Advanced SSH"
+tgt = "variável de ambiente {name}: com o OpenSSH do sistema, o valor não pode conter aspas duplas, barra invertida, % nem {variable}; ative o mecanismo SSH integrado em SSH avançado"
 draft = "machine"
 
 [msg.84a59eec31b98f50]
@@ -14115,6 +14190,11 @@ draft = "machine"
 [msg.8ce18da9ef35bda5]
 src = "Generate key"
 tgt = "Gerar chave"
+draft = "machine"
+
+[msg.8ce6da312835125e]
+src = "last try {time}: no connection"
+tgt = "última tentativa {time}: sem conexão"
 draft = "machine"
 
 [msg.8cef362c7ed772ee]
@@ -17922,6 +18002,11 @@ src = "Sign-in in the tab, stored passwords, and Files over the same connection.
 tgt = "Login na aba, senhas armazenadas e Arquivos pela mesma conexão. Não lê ~/.ssh/config; sem encaminhamento de agente ainda."
 draft = "machine"
 
+[msg.b11c8f105612e725]
+src = "last opened {time}"
+tgt = "aberta pela última vez {time}"
+draft = "machine"
+
 [msg.b12bf5f80a99c23b]
 src = "AI agents need a writable data folder for their audit log; this portable folder is read-only."
 tgt = "Agentes de IA precisam de uma pasta de dados gravável para o registro de auditoria; esta pasta portátil é somente leitura."
@@ -19964,6 +20049,11 @@ src = "input locked"
 tgt = "entrada bloqueada"
 draft = "machine"
 
+[msg.c4e12d234e42b6a7]
+src = "environment variable {name}: the value is too long or has a control character"
+tgt = "variável de ambiente {name}: o valor é longo demais ou contém um caractere de controle"
+draft = "machine"
+
 [msg.c4ea7728c61bbcf3]
 src = "No known hosts yet. A host is added when you choose “Trust and save” on its first connection."
 tgt = "Nenhum host conhecido ainda. Um host é adicionado quando você escolhe “Confiar e salvar” na primeira conexão com ele."
@@ -20151,6 +20241,11 @@ src = "Automatic reconnect stopped: the try took too long. Press R."
 tgt = "Reconexão automática interrompida: a tentativa demorou demais. Pressione R."
 draft = "machine"
 
+[msg.c69163c4e1c0f692]
+src = "environment variables: `{name}` isn't NAME=value with a name of letters, digits and _"
+tgt = "variáveis de ambiente: `{name}` não é NOME=valor com um nome de letras, dígitos e _"
+draft = "machine"
+
 [msg.c697527976d40c60]
 src = "Files on your clipboard."
 tgt = "Arquivos na sua área de transferência."
@@ -20170,6 +20265,11 @@ draft = "machine"
 ctx = "palette search words"
 src = "cpu memory disk load top"
 tgt = "cpu memória disco carga top"
+draft = "machine"
+
+[msg.c70d3e3be417fc43]
+src = "Environment variables"
+tgt = "Variáveis de ambiente"
 draft = "machine"
 
 [msg.c72b5d4cfd1fae89]
@@ -21275,6 +21375,11 @@ src = "Start directory"
 tgt = "Diretório inicial"
 draft = "machine"
 
+[msg.d1872f02362816a4]
+src = "environment variables: TERM is set with Terminal type on the Terminal page"
+tgt = "variáveis de ambiente: TERM é definido pelo tipo de terminal na página Terminal"
+draft = "machine"
+
 [msg.d193a36f6e4f62b4]
 src = "Automatic · {scheme}"
 tgt = "Automático · {scheme}"
@@ -21692,6 +21797,11 @@ src = "Nothing was trusted: the characters don't match the end of the fingerprin
 tgt = "Nada foi marcado como confiável: os caracteres não correspondem ao final da impressão digital."
 draft = "machine"
 
+[msg.d4f13ce9d8d2dbfd]
+src = "last connected {time}"
+tgt = "última conexão {time}"
+draft = "machine"
+
 [msg.d4f1855310b4a466]
 src_one = "Take {n} change"
 src_other = "Take {n} changes"
@@ -21868,6 +21978,12 @@ draft = "machine"
 [msg.d68807e2d2bf6516]
 src = "The file is selected in a window; it is never opened or run from here."
 tgt = "O arquivo é selecionado em uma janela; nunca é aberto nem executado a partir daqui."
+draft = "machine"
+
+[msg.d69bc05cdbcb3b89]
+ctx = "help page"
+src = "Third-party licenses"
+tgt = "Licenças de terceiros"
 draft = "machine"
 
 [msg.d69d16c086c5b213]
@@ -23914,6 +24030,11 @@ tgt_many = "Não foi possível excluir {n} cópias (abertas em outro MyXterm?)"
 tgt_other = "Não foi possível excluir {n} cópias (abertas em outro MyXterm?)"
 draft = "machine"
 
+[msg.e9072183d0941a3a]
+src = "Help pages"
+tgt = "Páginas de ajuda"
+draft = "machine"
+
 [msg.e92267b7e319ff78]
 src = "Not restored: this version of MyXterm can't read the sessions in it."
 tgt = "Não restaurado: esta versão do MyXterm não consegue ler as sessões que ele contém."
@@ -24363,6 +24484,11 @@ draft = "machine"
 [msg.ed3cb8b3aa9cbd46]
 src = "only the built-in SSH engine reconnects by itself"
 tgt = "só o mecanismo SSH integrado reconecta sozinho"
+draft = "machine"
+
+[msg.ed414d61d871ab37]
+src = "The help pages are in English for now."
+tgt = "Por enquanto, as páginas de ajuda estão em inglês."
 draft = "machine"
 
 [msg.ed722721e901acc8]

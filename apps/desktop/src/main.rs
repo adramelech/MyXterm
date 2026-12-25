@@ -54,6 +54,7 @@ mod files_menu;
 mod files_panel;
 mod handover;
 mod held_key;
+mod help_view;
 mod host_index;
 #[cfg(test)]
 mod host_index_reference;
@@ -140,6 +141,8 @@ actions!(
         NextTab,
         PrevTab,
         OpenAbout,
+        /// The built-in help pages (APP-108).
+        OpenHelp,
         ShowShortcuts,
         ChangeShortcuts,
         QuickConnect,

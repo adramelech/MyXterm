@@ -80,6 +80,8 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("ssh.no_auto_reconnect", Col::Off),
     ("ssh.ask_sign_in", Col::Off),
     ("ssh.certificate_file", Col::Local),
+    // Values can be private, and names such as BASH_ENV run something.
+    ("ssh.env", Col::Local),
     ("serial", Col::Local),
     ("working_dir", Col::Local),
     ("shell", Col::Local),
@@ -700,7 +702,7 @@ pub fn env(known: &Body) -> Option<&str> {
     known.get("environment").and_then(Value::as_str)
 }
 
-/// What a session here has that the synced fields don't show (M8). `Forwards` and `SharedFolders`: how many.
+/// What a session here has that the synced fields don't show (M8). `Forwards`, `SharedFolders`, `Variables`: how many.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Add {
     Credential,
@@ -712,6 +714,7 @@ pub enum Add {
     StartCommand,
     ProxyCommand,
     SharedFolders(usize),
+    Variables(usize),
 }
 
 pub fn adds(e: &Entry) -> Vec<Add> {
@@ -736,6 +739,7 @@ pub fn adds(e: &Entry) -> Vec<Add> {
     add(!s.proxy_command.is_empty(), Add::ProxyCommand);
     let folders = e.desktop.shared_folders.len();
     add(folders > 0, Add::SharedFolders(folders));
+    add(!s.env.is_empty(), Add::Variables(s.env.len()));
     out
 }
 

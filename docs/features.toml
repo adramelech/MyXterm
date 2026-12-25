@@ -158,7 +158,7 @@ tier = "P0"
 status = "partial"
 test_status = "none"
 source = "DES-002 §9; PROJECT_INFO.md"
-notes = "v0.1: About tab with developer credit, links, copy version info; no licence viewer yet"
+notes = "v0.1: About tab with developer credit, links, copy version info. 0.1.6: licence viewer (help tab), the generated file of the release build inside the program"
 acceptance = '''
 1. About opens as a tool tab (on macOS the app-menu "About" item opens the tab, not a sheet) and shows name, version, build commit and date, and update status; values equal docs/PROJECT_INFO.md and build metadata (generated-value test). [all]
 2. Credit "Developed by Pavel Stegnii", e-mail and https://myxterm.org are visible text with Copy; links open only on explicit click; the credit is still shown with a policy fixture that tries to hide it. [all]
@@ -2029,11 +2029,18 @@ id = "APP-108"
 name = "Offline built-in help and documentation viewer (no network)"
 area = "app"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#5_4"
 notes = "MobaXterm -doc / Ctrl+Shift+H embedded help; Quick-connect 'Help' (26.0)."
+acceptance = '''
+1. Help > Help pages opens a tab with every page of docs/user, without a network connection; a page added there appears without a change in the code. [all] (tested)
+2. The search finds pages with all words typed, best page first, and shows the place; no hit says so and leaves what was read on screen. [all] (tested)
+3. Every link between pages leads to an existing page and heading; web links open the browser only on a click. [all] (tested)
+4. The keyboard reaches everything: search box, list, links, copy buttons, scrolling. [all] (not tried by hand)
+5. The pages exist in the languages of the interface. (not started: English only)
+'''
 
 [[feature]]
 id = "APP-109"
@@ -2304,11 +2311,17 @@ id = "SSH-103"
 name = "Locale and environment forwarding (SendEnv LANG/LC_*, custom env vars) per session"
 area = "ssh"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#4_1"
-notes = "MobaXterm 'Adapt locales on remote server' (docs §4.1)."
+acceptance = '''
+1. A session's list of NAME=value (at most 32, names of letters, digits and _, values up to 1,024 bytes without control characters) is sent after the terminal and before the shell or command, by both SSH engines, to the target only and never to a jump host. [all]
+2. A server that refuses or ignores a variable never delays or ends the session. [all]
+3. With the system OpenSSH, sessions with different variables never share a master; a value ssh would change is refused with the variable's name, never its value. [all]
+4. The local language settings (LANG, LC_*) can be sent as they are here. [all]
+'''
+notes = "2026-12-25: 1 to 3 built (Edit session > Advanced SSH > Environment variables; [session.ssh] env), tested against the in-process server and the ssh command line on macOS, not by hand; 4 not started (LANG=... can be written in the list). MobaXterm 'Adapt locales on remote server' (docs §4.1)."
 
 [[feature]]
 id = "SSH-104"
@@ -3021,7 +3034,7 @@ acceptance = '''
 4. Nothing is checked without the user's action: no timer, no background polling. [all]
 5. The last connection and its result per session are kept on this computer only, never in the session file. [all]
 '''
-notes = "2026-12-25: 1 to 4 built (crates/nettools hosts_check, reach_view.rs), unit and window tests against loopback on macOS, not tried by hand; 5 not started. No background polling (ENGINEERING_RULES §4 idle 0 %); check only on user action or on connect; metadata is local, never in shared/linked files."
+notes = "2026-12-25: 1 to 5 built (crates/nettools hosts_check, reach_view.rs; crates/sessions last.rs, last_view.rs), unit and window tests on macOS, not tried by hand; system OpenSSH, FTP, Telnet, Mosh and web sessions only say when they were opened. No background polling (ENGINEERING_RULES §4 idle 0 %); check only on user action or on connect; metadata is local, never in shared/linked files."
 
 [[feature]]
 id = "SESS-113"

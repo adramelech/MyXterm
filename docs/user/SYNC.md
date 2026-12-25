@@ -30,7 +30,7 @@ you press **Sync now**. In between it does nothing.
 |---|---|
 | Sessions: name, folder, host, port, user, jump hosts, proxy address, environment, notes, look, and most options | Saved passwords, private keys, one-time codes, and which of them a session uses |
 | Folders with their icon and heading | Known hosts, certificates and everything you trusted |
-| Environment labels | Port forwards, start commands, proxy commands, key files, shared RDP folders, session logs |
+| Environment labels | Port forwards, start commands, proxy commands, environment variables, key files, shared RDP folders, session logs |
 | Snippets | Local shells and serial sessions; settings, workspaces and tunnels |
 | | What AI agents may do, and notes for them |
 

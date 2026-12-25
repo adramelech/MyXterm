@@ -740,6 +740,16 @@ impl VncView {
         }
     }
 
+    /// For the list of last connections (SESS-112).
+    pub(crate) fn link_now(&self) -> crate::workspace::last_view::LinkNow {
+        use crate::workspace::last_view::LinkNow;
+        match self.phase {
+            Phase::Connected => LinkNow::Up,
+            Phase::Ended { .. } => LinkNow::Broken,
+            _ => LinkNow::Quiet,
+        }
+    }
+
     /// Whether a helper runs for this tab (every state that holds one: closing asks first).
     pub fn is_live(&self) -> bool {
         self.session.is_some() && !matches!(self.phase, Phase::Start | Phase::Ended { .. })

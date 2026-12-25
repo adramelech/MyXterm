@@ -40,7 +40,7 @@ pub fn stream_spec_linked(
 ) -> StreamSpec {
     let config = target.connect_config();
     let label = target.label();
-    let term = target.term.clone();
+    let (term, env) = (target.term.clone(), target.env.clone());
     let x11 = target.x11;
     let command = target.command.clone();
     let forwards = target.forwards.clone();
@@ -81,7 +81,7 @@ pub fn stream_spec_linked(
                 let command = command.filter(|_| note_command(&b, withheld));
                 let x11 = x11.filter(|_| note_x11(&b, withheld));
                 let runs_command = command.is_some();
-                let pty = Pty::new(term, u32::from(initial.0), u32::from(initial.1)).recorded(&rec);
+                let pty = Pty::new(term, u32::from(initial.0), u32::from(initial.1)).with_env(env).recorded(&rec);
                 let shell = tokio::select! {
                     r = open_shell(&conn, pty, x11, command.as_deref(), &b) => r,
                     () = b.pane_closed() => return Err(io::Error::new(ErrorKind::Interrupted, "cancelled: the tab was closed")),
@@ -217,7 +217,7 @@ pub fn stream_spec_shared(
     fallback: StreamSpec,
 ) -> StreamSpec {
     let label = target.label();
-    let term = target.term.clone();
+    let (term, env) = (target.term.clone(), target.env.clone());
     let x11 = target.x11.is_some();
     let command = target.command.clone();
     let forwards = target.forwards.clone();
@@ -273,7 +273,9 @@ pub fn stream_spec_shared(
             let timeline = rec.clone();
             let opened = rt.block_on(async move {
                 b.progress(target_label, Step::OpeningShell);
-                let pty = Pty::new(term, u32::from(initial.0), u32::from(initial.1)).recorded(&rec);
+                let pty = Pty::new(term, u32::from(initial.0), u32::from(initial.1))
+                    .with_env(env)
+                    .recorded(&rec);
                 tokio::select! {
                     r = open_shell(&c, pty, None, command.as_deref(), &b) => Some(r),
                     () = b.pane_closed() => None,

@@ -3199,7 +3199,8 @@ mod tests {
         // Asked for in clear text: the replaced line was hashed, so the new one is too.
         KnownHosts::replace(&path, "db", 2222, &plan.seen, &key(ED_B), false).unwrap();
         let text = std::fs::read_to_string(&path).unwrap();
-        assert!(text.starts_with("|1|") && !text.contains("db"), "{text}");
+        // "[db]", not "db": the random salt in Base64 may well have a "db" in it.
+        assert!(text.starts_with("|1|") && !text.contains("[db]"), "{text}");
         assert!(!text.contains(&mine));
         assert!(text.ends_with(&format!("\n{other} {ED_A}\n")));
         let kh = KnownHosts::load(&files).unwrap();

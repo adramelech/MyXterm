@@ -314,6 +314,12 @@ fn add_text(a: &Add) -> String {
             one = "{n} shared folder",
             other = "{n} shared folders"
         ),
+        Add::Variables(n) => trn!(
+            ctx = "sync: this computer adds",
+            n = *n,
+            one = "{n} environment variable",
+            other = "{n} environment variables"
+        ),
     }
 }
 
