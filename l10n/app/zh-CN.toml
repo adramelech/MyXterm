@@ -4796,6 +4796,11 @@ src_other = "Delete {label} and its {n} sessions?"
 tgt_other = "删除 {label} 及其 {n} 个会话？"
 draft = "machine"
 
+[msg.3b7834cadf5b4161]
+src = "copied again from the start · {note}"
+tgt = "已从头重新复制 · {note}"
+draft = "machine"
+
 [msg.3b7d4eb03eab0c2f]
 src = "SHA-256 is of what arrived (integrity, not proof of origin)."
 tgt = "SHA-256 针对的是实际收到的内容（用于校验完整性，不能证明来源）。"
@@ -6994,6 +6999,11 @@ draft = "machine"
 [msg.564b67bcfc7503c2]
 src = "That terminal can't take input right now: nothing was inserted."
 tgt = "该终端目前无法接收输入：未插入任何内容。"
+draft = "machine"
+
+[msg.5669688c1e24f20d]
+src = "continued at {size} · {note}"
+tgt = "从 {size} 处继续 · {note}"
 draft = "machine"
 
 [msg.5669d868aa5cc7f3]

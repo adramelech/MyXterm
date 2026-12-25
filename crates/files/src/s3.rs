@@ -245,6 +245,7 @@ impl S3Fs {
                 out.not_shown = NotShown {
                     entries: all.skipped.count,
                     more: all.truncated,
+                    dots: false,
                 };
             }
             Err(e @ (Error::AccessDenied(_) | Error::Unsupported(_))) => match &self.bucket {
@@ -297,6 +298,7 @@ impl S3Fs {
             not_shown: NotShown {
                 entries: l.skipped.count + hidden,
                 more: l.truncated,
+                dots: false,
             },
         })
     }
@@ -545,6 +547,7 @@ impl RemoteFs for S3Fs {
             in_place_new: false,
             staged_upload: true,
             implicit_folders: true,
+            read_from: false,
         }
     }
 

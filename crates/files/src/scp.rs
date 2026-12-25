@@ -690,6 +690,7 @@ impl RemoteFs for ScpFs<'_> {
             in_place_new: true,
             staged_upload: false,
             implicit_folders: false,
+            read_from: false,
         }
     }
 

@@ -265,6 +265,7 @@ pub(crate) async fn download_edit<F: RemoteFs>(
         }
     };
     Ok(Done {
+        continued: None,
         at: local_file.display().to_string(),
         bytes: total,
         verified,
@@ -468,6 +469,7 @@ fn ask<F>(
     shown: EditShown,
     detail: String,
 ) -> Stop {
+    ctx.control.set_asked(id, true);
     (ctx.notify)(Event::EditQuestion {
         id,
         name: name.to_string(),
@@ -690,6 +692,7 @@ async fn upload_snapshot<F: RemoteFs>(
     .await;
     match result {
         Ok((verified, commit, next)) => Ok(Done {
+            continued: None,
             at: target.clone(),
             bytes: total,
             verified,
@@ -736,6 +739,7 @@ mod tests {
             in_place_new: false,
             staged_upload: false,
             implicit_folders: false,
+            read_from: false,
         }
     }
 
@@ -755,6 +759,7 @@ mod tests {
         let scp = Caps {
             noclobber_commit: NoclobberCommit::None,
             in_place_new: true,
+            read_from: false,
             ..ftp
         };
         for caps in [ftp, scp] {

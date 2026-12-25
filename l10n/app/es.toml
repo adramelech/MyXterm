@@ -4906,6 +4906,11 @@ tgt_many = "¿Eliminar {label} y sus {n} sesiones?"
 tgt_other = "¿Eliminar {label} y sus {n} sesiones?"
 draft = "machine"
 
+[msg.3b7834cadf5b4161]
+src = "copied again from the start · {note}"
+tgt = "copiado de nuevo desde el principio · {note}"
+draft = "machine"
+
 [msg.3b7d4eb03eab0c2f]
 src = "SHA-256 is of what arrived (integrity, not proof of origin)."
 tgt = "SHA-256 corresponde a lo que llegó (integridad, no prueba de origen)."
@@ -7146,6 +7151,11 @@ draft = "machine"
 [msg.564b67bcfc7503c2]
 src = "That terminal can't take input right now: nothing was inserted."
 tgt = "Ese terminal no puede recibir entrada ahora: no se insertó nada."
+draft = "machine"
+
+[msg.5669688c1e24f20d]
+src = "continued at {size} · {note}"
+tgt = "continuado desde {size} · {note}"
 draft = "machine"
 
 [msg.5669d868aa5cc7f3]

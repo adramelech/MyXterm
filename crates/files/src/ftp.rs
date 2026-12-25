@@ -214,6 +214,7 @@ impl FtpFs {
             in_place_new: false,
             staged_upload: false,
             implicit_folders: false,
+            read_from: false,
         };
         Ok(FtpFs {
             conn: Arc::new(Mutex::new(Conn {
