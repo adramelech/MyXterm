@@ -280,11 +280,6 @@ ctx = "update severity"
 src = "critical"
 files = ["apps/desktop/src/update_view.rs"]
 
-[msg.032ecb9c80b93a19]
-kind = "plain"
-src = "What a click on “+” in the tab strip opens: a local terminal, New session…, Connect… (pick a host), or one saved session, chosen below from the sessions you opened recently (an open one is shown, not opened twice). A right click on “+”, or the arrow next to it, offers all of these and your recent saved sessions, whatever this says."
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.03361efebd205c06]
 kind = "safety"
 src = "{client} and its model provider will receive the output."
@@ -10905,6 +10900,12 @@ ctx = "tab menu"
 src = "Only terminal tabs can move to another window"
 files = ["apps/desktop/src/tab_window.rs"]
 
+[msg.8a8a99bff66b39d4]
+kind = "plain"
+ctx = "setting search words"
+src = "plus, +, new tab, tab strip, button, default, open, saved session, menu, drop-down"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.8a9340a614055f3c]
 kind = "plain"
 src = "Puts files on the remote clipboard; then paste them into a remote folder with Ctrl+V. You can also drop files on the desktop, or copy them in Finder and paste here. They are taken off again when you leave this tab."
@@ -17466,6 +17467,11 @@ kind = "plain"
 src = "Name, e.g. Disk use"
 files = ["apps/desktop/src/snippet_sheet.rs"]
 
+[msg.dca907b71ce5ef32]
+kind = "plain"
+src = "What a click on “+” in the tab strip opens: a local terminal, New session…, Connect… (pick a host), one saved session, chosen below from the sessions you opened recently (an open one is shown, not opened twice), or a menu with all of these and your recent saved sessions. A right click on “+”, or the arrow next to it, always opens that menu."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.dcbd26f115df9de4]
 kind = "plain"
 src = "Windows did not open the administrator shell (error {code})."
@@ -18714,12 +18720,6 @@ kind = "button"
 src = "Generating…"
 files = ["apps/desktop/src/keys_view.rs"]
 
-[msg.ea8f2f6091841e87]
-kind = "plain"
-ctx = "setting search words"
-src = "plus, +, new tab, tab strip, button, default, open, saved session"
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.ea965a2c98524c96]
 kind = "plain"
 src = "proxy host is required"
@@ -18933,7 +18933,7 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 [msg.eca0771ae547d6d7]
 kind = "plain"
 src = "Open a terminal, a new session, or a recent saved session"
-files = ["apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/tab_menu_view.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.eca29d52c5c31523]
 kind = "button"
@@ -20369,6 +20369,12 @@ kind = "plain"
 ctx = "session menu"
 src = "Edit…"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.fdecf243dd8fcd8a]
+kind = "plain"
+ctx = "new-tab button action"
+src = "Menu"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.fdeffbaf946422e4]
 kind = "plain"

@@ -46,6 +46,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **RDP tab on Windows: the Windows key goes to the remote desktop (issue #462)**: while the desktop has the keyboard, the Windows key opens its Start menu, and Win+R, Win+E and the other shortcuts work there. Win+L still locks your own computer, and Win+Space still switches its input language; with only one language there, Win+Space goes to the remote desktop. Settings > Remote desktop > **Windows key in RDP tabs** turns it off. Not yet checked by hand on Windows.
 - **RDP tab: Reconnect while connected (issue #475)**: on the tab's strip and in its right-click menu. It goes straight to the sign-in card, where you can paste a password that the locked Windows screen doesn't take. Programs on the remote computer keep running.
 - Settings > Security > **Always type the fingerprint** (off by default, a policy can lock it on): asks for the typed characters on every host.
+- **A plain click on "+" can open its menu (issue #356)**: Settings > Workspaces > "New tab button (+)" has a fifth choice, "Menu": local terminal, New session..., Connect... and the recent saved sessions. The arrow beside "+" is gone then, as it would open the same menu.
 
 ### Changed
 - **First start**: the empty Hosts page begins with the box to type `user@host` into, and one **Import sessions** tile lists all five programs MyXterm reads. The session editor has the **Folder** on its first page.

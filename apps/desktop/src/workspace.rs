@@ -6335,7 +6335,11 @@ impl Workspace {
             let fixed = lead
                 + home.map_or(0.0, |_| ov::HOME_W + ov::TAB_GAP)
                 + ov::NEW_TAB_W
-                + ov::PLUS_MENU_W
+                + if self.plus_has_arrow() {
+                    ov::PLUS_MENU_W
+                } else {
+                    0.0
+                }
                 + self.tab_bar_tail_w(window);
             ov::plan(&mins, home, active_tab.saturating_sub(base), avail, fixed)
                 .unwrap_or_else(|| (0..n_tabs).collect())
@@ -6770,7 +6774,7 @@ impl Workspace {
                 .rounded(px(size::R_MD))
                 .cursor_pointer()
                 .hover(|s| s.bg(c(color::HOVER)))
-                .on_click(cx.listener(|ws, _, window, cx| ws.plus_click(window, cx)))
+                .on_click(cx.listener(|ws, ev, window, cx| ws.plus_click(ev, window, cx)))
                 // Issue #356: the right click offers every way to open a tab, as the arrow does.
                 .on_mouse_down(
                     MouseButton::Right,
@@ -6783,7 +6787,7 @@ impl Workspace {
                 .tooltip(crate::files_panel::tip(plus_tip, plus_keys))
                 .child(icon("plus", 16.0, color::TEXT_SECONDARY)),
         )
-        .child(
+        .children(self.plus_has_arrow().then(|| {
             focusable_flat(
                 div()
                     .id("new-tab-menu")
@@ -6798,19 +6802,13 @@ impl Workspace {
             .rounded(px(size::R_MD))
             .cursor_pointer()
             .hover(|s| s.bg(c(color::HOVER)))
-            .on_click(cx.listener(|ws, ev: &gpui::ClickEvent, window, cx| {
-                let (at, keyboard) = match ev {
-                    gpui::ClickEvent::Keyboard(k) => (k.bounds.bottom_left(), true),
-                    _ => (ev.position(), false),
-                };
-                ws.open_plus_menu(at, keyboard, window, cx);
-            }))
+            .on_click(cx.listener(|ws, ev, window, cx| ws.plus_menu_click(ev, window, cx)))
             .tooltip(crate::files_panel::tip(
                 tr!("Open a terminal, a new session, or a recent saved session"),
                 &[],
             ))
-            .child(icon("chevron-down", 12.0, color::TEXT_TERTIARY)),
-        )
+            .child(icon("chevron-down", 12.0, color::TEXT_TERTIARY))
+        }))
         .child(self.tab_bar_tail(window, cx))
     }
 
@@ -16927,6 +16925,12 @@ mod plus_ui_tests {
         let (palette, _, info) = click(&ws, cx, PlusOpens::Saved, None);
         assert!(palette);
         assert!(info.is_some_and(|i| i.contains("No saved session is chosen")));
+        // "Menu": a plain click opens the menu, and the arrow that would do the same is gone.
+        assert!(cx.debug_bounds("new-tab-menu").is_some());
+        click(&ws, cx, PlusOpens::Menu, None);
+        assert!(matches!(target(&ws, cx), Some(MenuTarget::Plus(_))));
+        assert!(cx.debug_bounds("new-tab-menu").is_none());
+        assert_eq!(ws.read_with(cx, |ws, _| ws.tabs.len()), tabs);
     }
 }
 

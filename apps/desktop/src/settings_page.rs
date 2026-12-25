@@ -68,6 +68,7 @@ fn plus_opens_labels() -> [&'static str; crate::app_settings::PlusOpens::ALL.len
         tr!(ctx = "new-tab button action", "New session\u{2026}"),
         tr!(ctx = "new-tab button action", "Connect\u{2026}"),
         tr!("Saved session"),
+        tr!(ctx = "new-tab button action", "Menu"),
     ]
 }
 
@@ -990,12 +991,12 @@ pub(crate) const SETTINGS: [SettingDef; 67] = [
         section: "Workspaces", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("New tab button (+)").into()),
         help: Msg(|| {
-            tr!("What a click on \u{201c}+\u{201d} in the tab strip opens: a local terminal, New session\u{2026}, Connect\u{2026} (pick a host), or one saved session, chosen below from the sessions you opened recently (an open one is shown, not opened twice). A right click on \u{201c}+\u{201d}, or the arrow next to it, offers all of these and your recent saved sessions, whatever this says.").into()
+            tr!("What a click on \u{201c}+\u{201d} in the tab strip opens: a local terminal, New session\u{2026}, Connect\u{2026} (pick a host), one saved session, chosen below from the sessions you opened recently (an open one is shown, not opened twice), or a menu with all of these and your recent saved sessions. A right click on \u{201c}+\u{201d}, or the arrow next to it, always opens that menu.").into()
         }),
         synonyms: Syns(|| {
             tr!(
                 ctx = "setting search words",
-                "plus, +, new tab, tab strip, button, default, open, saved session"
+                "plus, +, new tab, tab strip, button, default, open, saved session, menu, drop-down"
             )
         }),
         needs: Needs::Now,

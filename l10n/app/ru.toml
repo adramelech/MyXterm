@@ -304,11 +304,6 @@ src = "critical"
 tgt = "критическая"
 draft = "machine"
 
-[msg.032ecb9c80b93a19]
-src = "What a click on “+” in the tab strip opens: a local terminal, New session…, Connect… (pick a host), or one saved session, chosen below from the sessions you opened recently (an open one is shown, not opened twice). A right click on “+”, or the arrow next to it, offers all of these and your recent saved sessions, whatever this says."
-tgt = "Что открывает щелчок по «+» на панели вкладок: локальный терминал, «Новая сессия…», «Подключиться…» (выбор хоста) или одну сохранённую сессию, выбранную ниже из недавно открытых (открытая показывается, а не открывается дважды). Щелчок правой кнопкой по «+» или стрелка рядом с ним предлагают всё это и ваши недавние сохранённые сессии, что бы ни было выбрано здесь."
-draft = "machine"
-
 [msg.03361efebd205c06]
 src = "{client} and its model provider will receive the output."
 tgt = "{client} и его поставщик модели получат вывод."
@@ -11125,6 +11120,12 @@ src = "Only terminal tabs can move to another window"
 tgt = "В другое окно можно перенести только вкладки терминала"
 draft = "machine"
 
+[msg.8a8a99bff66b39d4]
+ctx = "setting search words"
+src = "plus, +, new tab, tab strip, button, default, open, saved session, menu, drop-down"
+tgt = "плюс, +, новая вкладка, панель вкладок, кнопка, по умолчанию, открыть, сохранённая сессия, меню, выпадающий список"
+draft = "machine"
+
 [msg.8a9340a614055f3c]
 src = "Puts files on the remote clipboard; then paste them into a remote folder with Ctrl+V. You can also drop files on the desktop, or copy them in Finder and paste here. They are taken off again when you leave this tab."
 tgt = "Помещает файлы в буфер обмена удалённого компьютера; затем вставьте их в удалённую папку через Ctrl+V. Файлы можно также перетащить на рабочий стол или скопировать в Finder и вставить здесь. Они убираются из буфера, когда вы покидаете эту вкладку."
@@ -17811,6 +17812,11 @@ src = "Name, e.g. Disk use"
 tgt = "Название, например «Место на диске»"
 draft = "machine"
 
+[msg.dca907b71ce5ef32]
+src = "What a click on “+” in the tab strip opens: a local terminal, New session…, Connect… (pick a host), one saved session, chosen below from the sessions you opened recently (an open one is shown, not opened twice), or a menu with all of these and your recent saved sessions. A right click on “+”, or the arrow next to it, always opens that menu."
+tgt = "Что открывает щелчок по «+» на панели вкладок: локальный терминал, «Новая сессия…», «Подключиться…» (выбор хоста), одну сохранённую сессию, выбранную ниже из недавно открытых (открытая показывается, а не открывается дважды), или меню со всем этим и вашими недавними сохранёнными сессиями. Щелчок правой кнопкой по «+» или стрелка рядом с ним всегда открывают это меню."
+draft = "machine"
+
 [msg.dcbd26f115df9de4]
 src = "Windows did not open the administrator shell (error {code})."
 tgt = "Windows не открыла оболочку администратора (ошибка {code})."
@@ -19087,12 +19093,6 @@ draft = "machine"
 [msg.ea8ad23b43c133b3]
 src = "Generating…"
 tgt = "Создание…"
-draft = "machine"
-
-[msg.ea8f2f6091841e87]
-ctx = "setting search words"
-src = "plus, +, new tab, tab strip, button, default, open, saved session"
-tgt = "плюс, +, новая вкладка, панель вкладок, кнопка, по умолчанию, открыть, сохранённая сессия"
 draft = "machine"
 
 [msg.ea965a2c98524c96]
@@ -20774,6 +20774,12 @@ draft = "machine"
 ctx = "session menu"
 src = "Edit…"
 tgt = "Изменить…"
+draft = "machine"
+
+[msg.fdecf243dd8fcd8a]
+ctx = "new-tab button action"
+src = "Menu"
+tgt = "Меню"
 draft = "machine"
 
 [msg.fdeffbaf946422e4]

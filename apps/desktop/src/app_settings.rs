@@ -49,14 +49,17 @@ pub enum PlusOpens {
     Connect,
     /// One saved session ([`Settings::plus_session`]); the host picker when it is gone.
     Saved,
+    /// The menu with all of these and the recent saved sessions, as a right click does. "+" has no arrow then.
+    Menu,
 }
 
 impl PlusOpens {
-    pub const ALL: [PlusOpens; 4] = [
+    pub const ALL: [PlusOpens; 5] = [
         PlusOpens::Local,
         PlusOpens::NewSession,
         PlusOpens::Connect,
         PlusOpens::Saved,
+        PlusOpens::Menu,
     ];
 }
 
@@ -1336,6 +1339,7 @@ mod tests {
         for (text, want) in [
             ("new-session", PlusOpens::NewSession),
             ("connect", PlusOpens::Connect),
+            ("menu", PlusOpens::Menu),
             ("local", PlusOpens::Local),
         ] {
             let s: Settings = toml::from_str(&format!("plus_opens = \"{text}\"")).expect(text);

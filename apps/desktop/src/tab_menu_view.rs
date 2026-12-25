@@ -198,11 +198,36 @@ impl Workspace {
         self.open_tab_menu(MenuTarget::Plus(ids), at, keyboard, window, cx);
     }
 
+    /// The arrow after "+", or "+" itself with [`crate::app_settings::PlusOpens::Menu`].
+    pub(super) fn plus_menu_click(
+        &mut self,
+        ev: &gpui::ClickEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let (at, keyboard) = match ev {
+            gpui::ClickEvent::Keyboard(k) => (k.bounds.bottom_left(), true),
+            _ => (ev.position(), false),
+        };
+        self.open_plus_menu(at, keyboard, window, cx);
+    }
+
+    /// Whether "+" has its own arrow: not when a click on it opens the same menu.
+    pub(super) fn plus_has_arrow(&self) -> bool {
+        self.plus_opens != crate::app_settings::PlusOpens::Menu
+    }
+
     /// A click on "+" (issue #356): what Settings → "New tab button" says. A saved session that is gone opens the
     /// host picker with a note, never something else in its place.
-    pub(super) fn plus_click(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn plus_click(
+        &mut self,
+        ev: &gpui::ClickEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         use crate::app_settings::PlusOpens;
         match self.plus_opens {
+            PlusOpens::Menu => self.plus_menu_click(ev, window, cx),
             PlusOpens::Local => self.open_local(window, cx),
             PlusOpens::NewSession => self.open_editor(None, Vec::new(), window, cx),
             PlusOpens::Connect => self.open_palette_with(connect_placeholder(), "", window, cx),
@@ -240,6 +265,10 @@ impl Workspace {
                 crate::platform::keys(&["⌘", "N"], &["Ctrl", "Shift", "N"]), // l10n: not-ui key name
             ),
             PlusOpens::Connect => (tr!("Connect… (pick a host)").into(), &[]),
+            PlusOpens::Menu => (
+                tr!("Open a terminal, a new session, or a recent saved session").into(),
+                &[],
+            ),
             PlusOpens::Saved => (
                 match self
                     .plus_session
