@@ -490,7 +490,16 @@ pub fn commands() -> Vec<Cmd> {
             "",
             MovePaneToTab
         ),
-        // Issue #342: the tab menu has them too (Move tab ›).
+        // Issue #213: opens the tab menu's list of the tabs this one can join.
+        p!(
+            "a-split-with-tab",
+            PANE,
+            "split-right",
+            tr!("Split with an open tab\u{2026}"),
+            "",
+            SplitWithTab
+        ),
+        // Issue #342: the tab menu has them too (Move or split tab ›).
         p!(
             "a-tab-new-window",
             PANE,

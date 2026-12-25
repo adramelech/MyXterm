@@ -3593,12 +3593,6 @@ kind = "plain"
 src = "{n} ACTIVE"
 files = ["apps/desktop/src/files_panel.rs"]
 
-[msg.322869d79b787245]
-kind = "plain"
-ctx = "tab menu"
-src = "Move tab ›"
-files = ["apps/desktop/src/tab_menu.rs"]
-
 [msg.32621b7a85fae938]
 kind = "plain"
 src = "New from template: {name}"
@@ -5272,6 +5266,12 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "On: Ctrl+PgUp and Ctrl+PgDn go to the previous and next tab. Off: in a terminal they go to the program (vim -p, tmux, mc), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.496cb69cf9260d6c]
+kind = "plain"
+ctx = "tab menu"
+src = "Move or split tab ›"
+files = ["apps/desktop/src/tab_menu.rs"]
 
 [msg.49717aa3afbfd803]
 kind = "plain"
@@ -8119,6 +8119,11 @@ kind = "plain"
 ctx = "plus button tooltip"
 src = "New local terminal"
 files = ["apps/desktop/src/tab_menu_view.rs"]
+
+[msg.73abc35f74a134b5]
+kind = "plain"
+src = "Split with an open tab…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.73aeaec24b584428]
 kind = "plain"
@@ -11126,6 +11131,11 @@ files = ["apps/desktop/src/auto_reconnect.rs"]
 kind = "plain"
 src = "Only sessions on the built-in SSH engine can be used by agents."
 files = ["apps/desktop/src/agents_profiles.rs"]
+
+[msg.9fb09c28d6a2595d]
+kind = "plain"
+src = "There is no other terminal tab in this window to split with."
+files = ["apps/desktop/src/tab_split_drag.rs"]
 
 [msg.9fb227429d873b8e]
 kind = "plain"

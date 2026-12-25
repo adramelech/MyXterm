@@ -69,6 +69,8 @@ mod sidebar_tree;
 pub(crate) mod strips;
 #[path = "tab_menu_view.rs"]
 mod tab_menu_view;
+#[path = "tab_split_drag.rs"]
+mod tab_split_drag;
 #[path = "tab_window.rs"]
 pub(crate) mod tab_window;
 #[path = "term_settings.rs"]
@@ -790,6 +792,8 @@ pub struct Workspace {
     download_folder_input: Option<Entity<TextInput>>,
     /// A split divider being dragged (APP_REVIEW_R1 #4); its tab's terminals hold their size until it settles.
     split_drag: Option<pane_split::SplitDrag>,
+    /// A tab being dragged (issue #213: it can join the tab on screen).
+    tab_drag: Option<tab_split_drag::TabDrag>,
     menu: Option<ContextMenu>,
     /// The tab and strip menus own the keyboard while open (TAB_MENU_R1 M3): this is their focus, and
     /// `menu_return` is what had focus before, given back exactly on Esc, click-out or a row that stays here.
@@ -1277,6 +1281,7 @@ impl Workspace {
             edit_with_input: None,
             download_folder_input: None,
             split_drag: None,
+            tab_drag: None,
             menu: None,
             menu_focus: cx.focus_handle(),
             menu_return: None,
@@ -6277,17 +6282,27 @@ impl Workspace {
                 // tab will land; a drop outside the strip does nothing. Hosts neither moves nor takes a drop.
                 .when(!home && !is_renaming, |d| {
                     let title: gpui::SharedString = custom_title_for_drag.clone().into();
+                    let this = cx.weak_entity();
                     d.on_drag(
                         tab_menu_view::DraggedTab {
                             key,
                             from: i,
                             title,
                         },
-                        |v, _, _, cx| cx.new(|_| tab_menu_view::TabChip(v.title.clone())),
+                        move |v, _, _, cx| {
+                            let _ = this.update(cx, |ws, cx| ws.tab_drag_started(key, cx));
+                            cx.new(|_| tab_menu_view::TabChip(v.title.clone()))
+                        },
                     )
                 })
                 .when(!home, |d| {
-                    d.drag_over::<tab_menu_view::DraggedTab>(move |style, dragged, _, _| {
+                    d.on_drag_move(cx.listener(
+                        move |ws, ev: &gpui::DragMoveEvent<tab_menu_view::DraggedTab>, _, cx| {
+                            let inside = ev.bounds.contains(&ev.event.position);
+                            ws.tab_drag_on_pill(key, inside, cx);
+                        },
+                    ))
+                    .drag_over::<tab_menu_view::DraggedTab>(move |style, dragged, _, _| {
                         if dragged.key == key {
                             style
                         } else if dragged.from < i {
@@ -6891,6 +6906,10 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &MovePaneToTab, window, cx| {
                 ws.pane_to_new_tab(ws.active_in(window), window, cx)
             }))
+            // Issue #213: the tabs the active one can be joined with.
+            .on_action(
+                cx.listener(|ws, _: &SplitWithTab, window, cx| ws.open_join_menu(window, cx)),
+            )
             // Issue #342 step 2b: the active tab into a window of its own, and back.
             .on_action(cx.listener(|ws, _: &MoveTabToNewWindow, window, cx| {
                 ws.move_tab_to_new_window(ws.active_in(window), window, cx)
@@ -7238,6 +7257,7 @@ impl Render for Workspace {
         if self.split_drag.is_some() && !cx.has_active_drag() {
             self.settle_split_drag(cx);
         }
+        self.settle_tab_drag(cx);
         if self.sidebar_drag && !cx.has_active_drag() {
             self.settle_sidebar_drag(cx);
         }
@@ -10840,7 +10860,16 @@ impl Workspace {
         let n = t.panes.len();
         let on = t.broadcast == Broadcast::On;
         if n == 1 && !on {
-            return t.panes[0].view.clone().into_any_element();
+            let view = t.panes[0].view.clone();
+            return match self.tab_drop_zone(t.uid, 0, cx) {
+                None => view.into_any_element(),
+                Some(zone) => div()
+                    .relative()
+                    .size_full()
+                    .child(view)
+                    .child(zone)
+                    .into_any_element(),
+            };
         }
         let cols = t.cols();
         let mut cell =
@@ -10930,6 +10959,7 @@ impl Workspace {
                             false,
                         )))
                     })
+                    .children(self.tab_drop_zone(t.uid, i, cx))
             };
         // APP_REVIEW_R1 #4: rows and panes with their shares, 1 px grabbable dividers and the grab zones.
         let grid =
@@ -16804,6 +16834,107 @@ mod multi_input_ui_tests {
             t.ends_with(&format!("incl. PROD/{}: db1, db2", crate::admin::TAG)),
             "{t}"
         );
+    }
+
+    #[test]
+    fn a_tab_dropped_on_a_pane_joins_it() {
+        in_profile("workspace::multi_input_ui_tests::tab_drop_child");
+    }
+
+    /// Issue #213: a tab dragged onto the terminal goes to the lit side of the pane, with the same terminal view;
+    /// Escape changes nothing; resting on another tab shows it, so the active tab can be joined into it; more than
+    /// two panes only go before or after a pane; a tab never offers its own panes.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_tab_dropped_on_a_pane_joins_it"]
+    fn tab_drop_child(cx: &mut TestAppContext) {
+        use gpui::{MouseButton, Pixels, Point, point};
+        let (ws, cx) = open(cx, 0);
+        cx.simulate_resize(gpui::size(px(1200.0), px(700.0)));
+        let (a, va) = tab(&ws, &[false], cx);
+        let (b, vb) = tab(&ws, &[false], cx);
+        let (_, vc) = tab(&ws, &[false], cx);
+        let key = |i: usize, cx: &mut VisualTestContext| ws.read_with(cx, |ws, _| ws.tabs[i].key());
+        let (ka, kb) = (key(a, cx), key(b, cx));
+        let kc = key(b + 1, cx);
+        let none = gpui::Modifiers::none();
+        let pill = |k: u64, cx: &mut VisualTestContext| -> Point<Pixels> {
+            let i = ws.read_with(cx, |ws, _| ws.tab_index(k)).expect("tab");
+            let s: &'static str = Box::leak(format!("tab-pill-{i}").into_boxed_str());
+            let b = cx.debug_bounds(s).expect("drawn");
+            point(b.left() + px(20.0), b.center().y)
+        };
+        let to = |at: Point<Pixels>, cx: &mut VisualTestContext| {
+            cx.simulate_mouse_move(at, MouseButton::Left, none);
+            cx.run_until_parked();
+        };
+        let lift = |k: u64, cx: &mut VisualTestContext| {
+            let at = pill(k, cx);
+            cx.simulate_mouse_move(at, None, none);
+            cx.simulate_mouse_down(at, MouseButton::Left, none);
+            to(at + point(px(8.0), px(0.0)), cx);
+            to(at + point(px(12.0), px(0.0)), cx);
+            let state = ws.read_with(cx, |ws, cx| (ws.tab_drag.is_some(), cx.has_active_drag()));
+            assert_eq!(state, (true, true), "lifted");
+        };
+        let panes = |k: u64, cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, _| match &ws.tabs[ws.tab_index(k).expect("tab")] {
+                Tab::Terminal(t) => (
+                    t.panes.iter().map(|p| p.view.clone()).collect::<Vec<_>>(),
+                    t.layout,
+                    t.focused,
+                ),
+                _ => panic!("terminal"),
+            })
+        };
+
+        // The active tab (c) over its own terminal: nothing to drop on.
+        lift(kc, cx);
+        assert!(cx.debug_bounds("tab-drop-0").is_none(), "its own pane");
+        cx.simulate_keystrokes("escape");
+        cx.simulate_mouse_up(point(px(600.0), px(400.0)), MouseButton::Left, none);
+        cx.run_until_parked();
+
+        // a onto the upper part of c: Escape first, then for real.
+        for drop in [false, true] {
+            lift(ka, cx);
+            let zone = cx.debug_bounds("tab-drop-0").expect("a zone over the pane");
+            let at = point(zone.center().x, zone.top() + px(12.0));
+            to(at, cx);
+            if !drop {
+                cx.simulate_keystrokes("escape");
+            }
+            cx.simulate_mouse_up(at, MouseButton::Left, none);
+            cx.run_until_parked();
+            assert!(
+                cx.debug_bounds("tab-drop-0").is_none(),
+                "gone after the drag"
+            );
+            if !drop {
+                assert_eq!(panes(kc, cx).0.len(), 1, "Escape: nothing moved");
+            }
+        }
+        let (got, layout, focused) = panes(kc, cx);
+        assert_eq!(got, [va[0].clone(), vc[0].clone()], "above, the same views");
+        assert!(layout == Layout::Rows && focused == 0);
+        assert!(ws.read_with(cx, |ws, _| ws.tab_index(ka)).is_none());
+
+        // The active tab rests on b: b is shown, and takes both panes after its own (a grid: right half).
+        lift(kc, cx);
+        let on_b = pill(kb, cx);
+        to(on_b, cx);
+        cx.executor()
+            .advance_clock(std::time::Duration::from_millis(700));
+        cx.run_until_parked();
+        let shown = ws.read_with(cx, |ws, _| ws.tabs[ws.active_of(MAIN_STRIP)].key());
+        assert_eq!(shown, kb, "shown while dragging");
+        let zone = cx.debug_bounds("tab-drop-0").expect("a zone over b");
+        let at = point(zone.right() - px(200.0), zone.bottom() - px(10.0));
+        to(at, cx);
+        cx.simulate_mouse_up(at, MouseButton::Left, none);
+        cx.run_until_parked();
+        let (got, layout, _) = panes(kb, cx);
+        assert_eq!(got, [vb[0].clone(), va[0].clone(), vc[0].clone()]);
+        assert!(layout == Layout::Grid);
     }
 
     #[test]

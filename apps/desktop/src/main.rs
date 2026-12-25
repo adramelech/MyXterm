@@ -147,6 +147,7 @@ actions!(
         SplitRight,
         SplitDown,
         MovePaneToTab,
+        SplitWithTab,
         MoveTabToNewWindow,
         MoveTabToMainWindow,
         NextPane,

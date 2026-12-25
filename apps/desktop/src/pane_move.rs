@@ -124,6 +124,13 @@ pub(crate) fn check(f: MoveFacts) -> Result<(), Refusal> {
     }
 }
 
+/// Where joined panes go (a tab dropped on a pane, issue #213): their first index, and the arrangement of two panes.
+#[derive(Clone, Copy)]
+pub(crate) struct JoinPlace {
+    pub at: usize,
+    pub layout: Layout,
+}
+
 impl Workspace {
     /// A move is refused while a close sheet, a Disconnect sheet, a tab rename or a split drag is in progress: each
     /// of them names tabs or panes by place or key, and a move under them would change what they act on.
@@ -373,6 +380,18 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.join_tab_at(src, dst, None, window, cx)
+    }
+
+    /// [`Self::join_tab_into`] at `place`; `None`: after the focused pane, side by side.
+    pub(super) fn join_tab_at(
+        &mut self,
+        src: u64,
+        dst: u64,
+        place: Option<JoinPlace>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if let Some(why) = self.move_blocked() {
             self.banner = Some(why.to_owned());
             cx.notify();
@@ -407,10 +426,14 @@ impl Workspace {
             self.set_active_pos(ss, pos - 1);
         }
         let first = match self.tabs.get(di) {
-            Some(Tab::Terminal(d)) => d.focused.min(d.panes.len() - 1) + 1,
+            Some(Tab::Terminal(d)) => match place {
+                Some(p) => p.at.min(d.panes.len()),
+                None => d.focused.min(d.panes.len() - 1) + 1,
+            },
             _ => return,
         };
-        let layout = (moved.panes.len() == 1).then_some(Layout::Columns);
+        let layout =
+            (moved.panes.len() == 1).then_some(place.map_or(Layout::Columns, |p| p.layout));
         for (at, pane) in (first..).zip(moved.panes) {
             // `insert_pane` makes it a non-member; it is marked as joined so the strip says why.
             self.insert_pane(di, at, pane, layout, cx);
@@ -520,10 +543,10 @@ mod tests {
     fn moves_never_leave_multi_input_on() {
         let me = include_str!("pane_move.rs");
         let join = me
-            .split("fn join_tab_into(")
+            .split("fn join_tab_at(")
             .nth(1)
             .and_then(|s| s.split("\n    pub(super) fn ").next())
-            .expect("fn join_tab_into");
+            .expect("fn join_tab_at");
         assert!(join.contains("self.insert_pane(di, at, pane, layout, cx)"));
         assert!(join.contains("p.member = Member::out(Why::Joined);"));
         assert!(!join.contains("is_in") && !join.contains("included"));

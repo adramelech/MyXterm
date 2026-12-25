@@ -3600,12 +3600,6 @@ src = "{n} ACTIVE"
 tgt = "{n} 个活动"
 draft = "machine"
 
-[msg.322869d79b787245]
-ctx = "tab menu"
-src = "Move tab ›"
-tgt = "移动标签页 ›"
-draft = "machine"
-
 [msg.32621b7a85fae938]
 src = "New from template: {name}"
 tgt = "从模板新建：{name}"
@@ -5278,6 +5272,12 @@ draft = "machine"
 [msg.496a5a404949b8e6]
 src = "On: Ctrl+PgUp and Ctrl+PgDn go to the previous and next tab. Off: in a terminal they go to the program (vim -p, tmux, mc), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab."
 tgt = "开：Ctrl+PgUp 和 Ctrl+PgDn 切换到上一个和下一个标签页。关：在终端中它们会传给程序（vim -p、tmux、mc），标签页用 Ctrl+Tab 和 Ctrl+Shift+Tab 切换。"
+draft = "machine"
+
+[msg.496cb69cf9260d6c]
+ctx = "tab menu"
+src = "Move or split tab ›"
+tgt = "移动或拆分标签页 ›"
 draft = "machine"
 
 [msg.49717aa3afbfd803]
@@ -8123,6 +8123,11 @@ draft = "machine"
 ctx = "plus button tooltip"
 src = "New local terminal"
 tgt = "新建本地终端"
+draft = "machine"
+
+[msg.73abc35f74a134b5]
+src = "Split with an open tab…"
+tgt = "与已打开的标签页拆分…"
 draft = "machine"
 
 [msg.73aeaec24b584428]
@@ -11127,6 +11132,11 @@ draft = "machine"
 [msg.9f9fa1919f14b31b]
 src = "Only sessions on the built-in SSH engine can be used by agents."
 tgt = "代理只能使用内置 SSH 引擎的会话。"
+draft = "machine"
+
+[msg.9fb09c28d6a2595d]
+src = "There is no other terminal tab in this window to split with."
+tgt = "此窗口中没有其他可用于拆分的终端标签页。"
 draft = "machine"
 
 [msg.9fb227429d873b8e]

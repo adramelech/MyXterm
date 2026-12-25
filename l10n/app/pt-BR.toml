@@ -3696,12 +3696,6 @@ src = "{n} ACTIVE"
 tgt = "ATIVOS: {n}"
 draft = "machine"
 
-[msg.322869d79b787245]
-ctx = "tab menu"
-src = "Move tab ›"
-tgt = "Mover aba ›"
-draft = "machine"
-
 [msg.32621b7a85fae938]
 src = "New from template: {name}"
 tgt = "Novo a partir do modelo: {name}"
@@ -5412,6 +5406,12 @@ draft = "machine"
 [msg.496a5a404949b8e6]
 src = "On: Ctrl+PgUp and Ctrl+PgDn go to the previous and next tab. Off: in a terminal they go to the program (vim -p, tmux, mc), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab."
 tgt = "Ativado: Ctrl+PgUp e Ctrl+PgDn vão para a aba anterior e a próxima. Desativado: em um terminal eles vão para o programa (vim -p, tmux, mc), e as abas mudam com Ctrl+Tab e Ctrl+Shift+Tab."
+draft = "machine"
+
+[msg.496cb69cf9260d6c]
+ctx = "tab menu"
+src = "Move or split tab ›"
+tgt = "Mover ou dividir aba ›"
 draft = "machine"
 
 [msg.49717aa3afbfd803]
@@ -8323,6 +8323,11 @@ draft = "machine"
 ctx = "plus button tooltip"
 src = "New local terminal"
 tgt = "Novo terminal local"
+draft = "machine"
+
+[msg.73abc35f74a134b5]
+src = "Split with an open tab…"
+tgt = "Dividir com uma aba aberta…"
 draft = "machine"
 
 [msg.73aeaec24b584428]
@@ -11377,6 +11382,11 @@ draft = "machine"
 [msg.9f9fa1919f14b31b]
 src = "Only sessions on the built-in SSH engine can be used by agents."
 tgt = "Os agentes só podem usar sessões do mecanismo SSH integrado."
+draft = "machine"
+
+[msg.9fb09c28d6a2595d]
+src = "There is no other terminal tab in this window to split with."
+tgt = "Não há outra aba de terminal nesta janela para dividir."
 draft = "machine"
 
 [msg.9fb227429d873b8e]
