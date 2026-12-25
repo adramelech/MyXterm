@@ -65,6 +65,8 @@ pub struct Target {
     pub timeout: Option<Duration>,
     /// `TERM` sent with the PTY request.
     pub term: String,
+    /// Variables sent before the shell starts (SSH-103).
+    pub env: Vec<(String, String)>,
     /// SOCKS5 / HTTP proxy or ProxyCommand in front of the first hop (SSH-010).
     pub proxy: Option<Proxy>,
     /// X11 forwarding for the shell (SSH-018); `None` = off.
@@ -94,6 +96,7 @@ impl Target {
             keepalive: None,
             timeout: None,
             term: "xterm-256color".into(),
+            env: Vec::new(),
             proxy: None,
             x11: None,
             command: None,

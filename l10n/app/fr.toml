@@ -6778,6 +6778,11 @@ src = "Show in folder"
 tgt = "Afficher dans le dossier"
 draft = "machine"
 
+[msg.461b92e933019772]
+src = "environment variables: a quotation mark isn't closed"
+tgt = "variables d’environnement : un guillemet n’est pas fermé"
+draft = "machine"
+
 [msg.465872a4c8fe7dd9]
 src = "Heading: {heading}."
 tgt = "Titre : {heading}."
@@ -8122,6 +8127,11 @@ draft = "machine"
 ctx = "multi-input strip"
 src = "Stop"
 tgt = "Arrêter"
+draft = "machine"
+
+[msg.5315cc6e15be6e30]
+src = "for the server, which takes the names it allows (AcceptEnv); saved as plain text"
+tgt = "pour le serveur, qui prend les noms qu’il autorise (AcceptEnv) ; enregistrées en clair"
 draft = "machine"
 
 [msg.53174c2e02dcad5b]
@@ -9641,6 +9651,11 @@ src = "Created folder {place}."
 tgt = "Dossier {place} créé."
 draft = "machine"
 
+[msg.62f090530d6ee337]
+src = "environment variables: at most {n}"
+tgt = "variables d’environnement : {n} au plus"
+draft = "machine"
+
 [msg.62f0d94dae1be5db]
 ctx = "sudo card"
 src = "Continue"
@@ -11042,6 +11057,11 @@ draft = "machine"
 [msg.71e1d7f7ee8c68fe]
 src = "Ask for credentials on connect"
 tgt = "Demander les identifiants à la connexion"
+draft = "machine"
+
+[msg.7204004f0aa6a786]
+src = "environment variables: {name} is there twice"
+tgt = "variables d’environnement : {name} y figure deux fois"
 draft = "machine"
 
 [msg.7211263a00e590f8]
@@ -12933,6 +12953,11 @@ draft = "machine"
 [msg.84864959259c40a5]
 src = "Can't connect as saved: see below."
 tgt = "Connexion impossible telle qu’enregistrée : voir ci-dessous."
+draft = "machine"
+
+[msg.848b8a8fd0fc2256]
+src = "environment variable {name}: with the system OpenSSH the value can't contain a double quote, a backslash, % or {variable}; turn on the built-in SSH engine in Advanced SSH"
+tgt = "variable d’environnement {name} : avec l’OpenSSH du système, la valeur ne peut contenir ni guillemet double, ni barre oblique inverse, ni %, ni {variable} ; activez le moteur SSH intégré dans SSH avancé"
 draft = "machine"
 
 [msg.84a59eec31b98f50]
@@ -19245,6 +19270,11 @@ src = "input locked"
 tgt = "saisie verrouillée"
 draft = "machine"
 
+[msg.c4e12d234e42b6a7]
+src = "environment variable {name}: the value is too long or has a control character"
+tgt = "variable d’environnement {name} : la valeur est trop longue ou contient un caractère de contrôle"
+draft = "machine"
+
 [msg.c4ea7728c61bbcf3]
 src = "No known hosts yet. A host is added when you choose “Trust and save” on its first connection."
 tgt = "Aucun hôte connu pour le moment. Un hôte est ajouté lorsque vous choisissez « Faire confiance et enregistrer » à sa première connexion."
@@ -19408,6 +19438,11 @@ src = "Automatic reconnect stopped: the try took too long. Press R."
 tgt = "Reconnexion automatique arrêtée : la tentative a pris trop de temps. Appuyez sur R."
 draft = "machine"
 
+[msg.c69163c4e1c0f692]
+src = "environment variables: `{name}` isn't NAME=value with a name of letters, digits and _"
+tgt = "variables d’environnement : `{name}` n’est pas de la forme NOM=valeur avec un nom fait de lettres, de chiffres et de _"
+draft = "machine"
+
 [msg.c697527976d40c60]
 src = "Files on your clipboard."
 tgt = "Fichiers dans votre presse-papiers."
@@ -19427,6 +19462,11 @@ draft = "machine"
 ctx = "palette search words"
 src = "cpu memory disk load top"
 tgt = "cpu mémoire disque charge top"
+draft = "machine"
+
+[msg.c70d3e3be417fc43]
+src = "Environment variables"
+tgt = "Variables d’environnement"
 draft = "machine"
 
 [msg.c72b5d4cfd1fae89]
@@ -20472,6 +20512,11 @@ draft = "machine"
 [msg.d177dba7716159f8]
 src = "Start directory"
 tgt = "Dossier de démarrage"
+draft = "machine"
+
+[msg.d1872f02362816a4]
+src = "environment variables: TERM is set with Terminal type on the Terminal page"
+tgt = "variables d’environnement : TERM se règle avec le type de terminal sur la page Terminal"
 draft = "machine"
 
 [msg.d193a36f6e4f62b4]

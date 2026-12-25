@@ -6630,6 +6630,11 @@ src = "Show in folder"
 tgt = "在文件夹中显示"
 draft = "machine"
 
+[msg.461b92e933019772]
+src = "environment variables: a quotation mark isn't closed"
+tgt = "环境变量：引号没有闭合"
+draft = "machine"
+
 [msg.465872a4c8fe7dd9]
 src = "Heading: {heading}."
 tgt = "标题：{heading}。"
@@ -7956,6 +7961,11 @@ draft = "machine"
 ctx = "multi-input strip"
 src = "Stop"
 tgt = "停止"
+draft = "machine"
+
+[msg.5315cc6e15be6e30]
+src = "for the server, which takes the names it allows (AcceptEnv); saved as plain text"
+tgt = "发送给服务器，服务器只接受其允许的名称（AcceptEnv）；以明文保存"
 draft = "machine"
 
 [msg.53174c2e02dcad5b]
@@ -9445,6 +9455,11 @@ src = "Created folder {place}."
 tgt = "已创建文件夹 {place}。"
 draft = "machine"
 
+[msg.62f090530d6ee337]
+src = "environment variables: at most {n}"
+tgt = "环境变量：最多 {n} 个"
+draft = "machine"
+
 [msg.62f0d94dae1be5db]
 ctx = "sudo card"
 src = "Continue"
@@ -10818,6 +10833,11 @@ draft = "machine"
 [msg.71e1d7f7ee8c68fe]
 src = "Ask for credentials on connect"
 tgt = "连接时询问凭据"
+draft = "machine"
+
+[msg.7204004f0aa6a786]
+src = "environment variables: {name} is there twice"
+tgt = "环境变量：{name} 出现了两次"
 draft = "machine"
 
 [msg.7211263a00e590f8]
@@ -12677,6 +12697,11 @@ draft = "machine"
 [msg.84864959259c40a5]
 src = "Can't connect as saved: see below."
 tgt = "无法按已保存的设置连接：见下。"
+draft = "machine"
+
+[msg.848b8a8fd0fc2256]
+src = "environment variable {name}: with the system OpenSSH the value can't contain a double quote, a backslash, % or {variable}; turn on the built-in SSH engine in Advanced SSH"
+tgt = "环境变量 {name}：使用系统 OpenSSH 时，值不能包含双引号、反斜杠、% 或 {variable}；请在高级 SSH 中启用内置 SSH 引擎"
 draft = "machine"
 
 [msg.84a59eec31b98f50]
@@ -18861,6 +18886,11 @@ src = "input locked"
 tgt = "输入已锁定"
 draft = "machine"
 
+[msg.c4e12d234e42b6a7]
+src = "environment variable {name}: the value is too long or has a control character"
+tgt = "环境变量 {name}：值过长或含有控制字符"
+draft = "machine"
+
 [msg.c4ea7728c61bbcf3]
 src = "No known hosts yet. A host is added when you choose “Trust and save” on its first connection."
 tgt = "还没有已知主机。首次连接某主机时选择“信任并保存”，才会将其添加进来。"
@@ -19024,6 +19054,11 @@ src = "Automatic reconnect stopped: the try took too long. Press R."
 tgt = "自动重连已停止：尝试耗时过长。请按 R。"
 draft = "machine"
 
+[msg.c69163c4e1c0f692]
+src = "environment variables: `{name}` isn't NAME=value with a name of letters, digits and _"
+tgt = "环境变量：`{name}` 不是 名称=值 的形式（名称只能含字母、数字和 _）"
+draft = "machine"
+
 [msg.c697527976d40c60]
 src = "Files on your clipboard."
 tgt = "文件已在你的剪贴板中。"
@@ -19043,6 +19078,11 @@ draft = "machine"
 ctx = "palette search words"
 src = "cpu memory disk load top"
 tgt = "cpu 内存 磁盘 负载 top"
+draft = "machine"
+
+[msg.c70d3e3be417fc43]
+src = "Environment variables"
+tgt = "环境变量"
 draft = "machine"
 
 [msg.c72b5d4cfd1fae89]
@@ -20070,6 +20110,11 @@ draft = "machine"
 [msg.d177dba7716159f8]
 src = "Start directory"
 tgt = "起始目录"
+draft = "machine"
+
+[msg.d1872f02362816a4]
+src = "environment variables: TERM is set with Terminal type on the Terminal page"
+tgt = "环境变量：TERM 由“终端”页的终端类型设置"
 draft = "machine"
 
 [msg.d193a36f6e4f62b4]

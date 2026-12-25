@@ -51,6 +51,7 @@ pub(crate) fn live_profile(
         timeout: _,
         // Terminal-only settings: agent connections are exec channels without a PTY.
         term: _,
+        env: _,
         command: _,
         x11: _,
         // Forwards belong to the human's tab that owns them, never to an agent connection.

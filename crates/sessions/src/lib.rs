@@ -314,6 +314,57 @@ pub struct SshOptions {
     /// `-cert.pub` file beside the key is used. Written only when set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub certificate_file: Option<String>,
+    /// Variables sent to the server at sign-in, each `NAME=value` (`SetEnv`, SSH-103). The server takes only the names
+    /// its `AcceptEnv` allows. Plain text in this file. Checked by [`check_env`]. Written only when there are any.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub env: Vec<String>,
+}
+
+/// Most variables one session may send.
+pub const MAX_ENV: usize = 32;
+
+/// Why [`SshOptions::env`] can't be used. No variant carries a value: it may be private.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum EnvProblem {
+    TooMany,
+    /// Not `NAME=value`, or the name has something else than letters, digits and `_`.
+    Name(String),
+    /// `TERM` goes with the terminal itself (the session's terminal type).
+    Term,
+    /// The same name twice.
+    Twice(String),
+    /// Longer than 1,024 bytes, or with a control character.
+    Value(String),
+}
+
+/// The variables as name and value, in their order.
+pub fn check_env(env: &[String]) -> Result<Vec<(&str, &str)>, EnvProblem> {
+    if env.len() > MAX_ENV {
+        return Err(EnvProblem::TooMany);
+    }
+    let mut out: Vec<(&str, &str)> = Vec::with_capacity(env.len());
+    for e in env {
+        let (name, value) = e.split_once('=').unwrap_or((e, ""));
+        let shown = || name.chars().filter(|c| !c.is_control()).take(40).collect();
+        let good = name.len() <= 64
+            && !name.starts_with(|c: char| c.is_ascii_digit())
+            && !name.is_empty()
+            && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+        if !good || !e.contains('=') {
+            return Err(EnvProblem::Name(shown()));
+        }
+        if name == "TERM" {
+            return Err(EnvProblem::Term);
+        }
+        if out.iter().any(|(n, _)| *n == name) {
+            return Err(EnvProblem::Twice(shown()));
+        }
+        if value.len() > 1024 || value.chars().any(char::is_control) {
+            return Err(EnvProblem::Value(shown()));
+        }
+        out.push((name, value));
+    }
+    Ok(out)
 }
 
 /// Most forwards one session may have.
@@ -1192,8 +1243,10 @@ impl Entry {
             || self.ssh.proxy.is_some()
             || !self.ssh.proxy_command.is_empty()
             || self.desktop.tunnel_via.is_some();
+        if routed {
+            return None;
+        }
         let usual = match self.kind {
-            _ if routed => return None,
             Kind::Local | Kind::Serial => return None,
             Kind::Ssh | Kind::Mosh => 22,
             Kind::Telnet => 23,
@@ -2741,6 +2794,49 @@ mod tests {
 
     /// Issue #465: "Ask for credentials on connect" is in the file only when it is on (older versions refuse a key
     /// they don't know).
+    #[test]
+    fn variables_for_the_server_are_checked_and_kept() {
+        let v = |l: &[&str]| l.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let ok = v(&["LANG=de_DE.UTF-8", "A_1=x=y z", "EMPTY="]);
+        assert_eq!(
+            check_env(&ok),
+            Ok(vec![
+                ("LANG", "de_DE.UTF-8"),
+                ("A_1", "x=y z"),
+                ("EMPTY", "")
+            ])
+        );
+        use EnvProblem as P;
+        for (bad, why) in [
+            (v(&["LANG"]), P::Name("LANG".into())),
+            (v(&["=x"]), P::Name(String::new())),
+            (v(&["1A=x"]), P::Name("1A".into())),
+            (v(&["A B=x"]), P::Name("A B".into())),
+            (v(&["A\u{7}=x"]), P::Name("A".into())),
+            (v(&["TERM=vt100"]), P::Term),
+            (v(&["A=1", "A=2"]), P::Twice("A".into())),
+            (v(&["A=secret\nB=2"]), P::Value("A".into())),
+            (
+                vec![format!("A={}", "x".repeat(1025))],
+                P::Value("A".into()),
+            ),
+            ((0..33).map(|i| format!("A{i}=x")).collect(), P::TooMany),
+        ] {
+            assert_eq!(check_env(&bad), Err(why), "{bad:?}");
+        }
+        let o = SshOptions {
+            env: ok,
+            ..SshOptions::default()
+        };
+        let text = toml::to_string(&o).expect("write");
+        assert_eq!(toml::from_str::<SshOptions>(&text).expect("read"), o);
+        assert!(
+            !toml::to_string(&SshOptions::default())
+                .expect("write")
+                .contains("env")
+        );
+    }
+
     #[test]
     fn only_a_direct_connection_has_an_endpoint() {
         let e = |kind, port| Entry {

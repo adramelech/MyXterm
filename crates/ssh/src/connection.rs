@@ -259,6 +259,7 @@ impl Connection {
             .await
             .map_err(|e| Error::Channel(e.to_string()))?;
         channel::wait_reply(&mut ch, &mut pending, "pty", self.request_timeout).await?;
+        send_env(&ch, &pty).await?;
         rec.enter_target(StepKind::Shell);
         self.start(&mut ch, &mut pending, command).await?;
         let (reader, writer) =
@@ -333,6 +334,7 @@ impl Connection {
             .await
             .map_err(|e| Error::Channel(e.to_string()))?;
         channel::wait_reply(&mut ch, &mut pending, "pty", self.request_timeout).await?;
+        send_env(&ch, &pty).await?;
         // The local xauth run is this computer's time.
         let waiting = rec.wait();
         let prepared = match (&mut prepared.0).await {
@@ -658,6 +660,15 @@ pub const MAX_COMMAND: usize = 1024;
 /// A remote command for [`Connection::open_command`]: not empty, at most [`MAX_COMMAND`] bytes, and no control
 /// characters (a line break would start a second command; NUL ends the string on the server side). The callers check
 /// this too; this is the last line before the wire.
+async fn send_env(ch: &channel::Opening, pty: &Pty) -> Result<()> {
+    for (name, value) in &pty.env {
+        ch.set_env(false, name.as_str(), value.as_str())
+            .await
+            .map_err(|e| Error::Channel(e.to_string()))?;
+    }
+    Ok(())
+}
+
 fn check_command(command: &str) -> Result<()> {
     if command.trim().is_empty() {
         return Err(Error::Channel("the remote command is empty".into()));

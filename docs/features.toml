@@ -2304,11 +2304,17 @@ id = "SSH-103"
 name = "Locale and environment forwarding (SendEnv LANG/LC_*, custom env vars) per session"
 area = "ssh"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#4_1"
-notes = "MobaXterm 'Adapt locales on remote server' (docs §4.1)."
+acceptance = '''
+1. A session's list of NAME=value (at most 32, names of letters, digits and _, values up to 1,024 bytes without control characters) is sent after the terminal and before the shell or command, by both SSH engines, to the target only and never to a jump host. [all]
+2. A server that refuses or ignores a variable never delays or ends the session. [all]
+3. With the system OpenSSH, sessions with different variables never share a master; a value ssh would change is refused with the variable's name, never its value. [all]
+4. The local language settings (LANG, LC_*) can be sent as they are here. [all]
+'''
+notes = "2026-12-25: 1 to 3 built (Edit session > Advanced SSH > Environment variables; [session.ssh] env), tested against the in-process server and the ssh command line on macOS, not by hand; 4 not started (LANG=... can be written in the list). MobaXterm 'Adapt locales on remote server' (docs §4.1)."
 
 [[feature]]
 id = "SSH-104"

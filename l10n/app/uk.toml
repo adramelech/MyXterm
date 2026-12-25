@@ -6778,6 +6778,11 @@ src = "Show in folder"
 tgt = "Показати в папці"
 draft = "machine"
 
+[msg.461b92e933019772]
+src = "environment variables: a quotation mark isn't closed"
+tgt = "змінні середовища: не закрито лапки"
+draft = "machine"
+
 [msg.465872a4c8fe7dd9]
 src = "Heading: {heading}."
 tgt = "Заголовок: {heading}."
@@ -8122,6 +8127,11 @@ draft = "machine"
 ctx = "multi-input strip"
 src = "Stop"
 tgt = "Зупинити"
+draft = "machine"
+
+[msg.5315cc6e15be6e30]
+src = "for the server, which takes the names it allows (AcceptEnv); saved as plain text"
+tgt = "для сервера: він бере лише дозволені імена (AcceptEnv); зберігаються відкритим текстом"
 draft = "machine"
 
 [msg.53174c2e02dcad5b]
@@ -9641,6 +9651,11 @@ src = "Created folder {place}."
 tgt = "Створено папку {place}."
 draft = "machine"
 
+[msg.62f090530d6ee337]
+src = "environment variables: at most {n}"
+tgt = "змінні середовища: не більше {n}"
+draft = "machine"
+
 [msg.62f0d94dae1be5db]
 ctx = "sudo card"
 src = "Continue"
@@ -11042,6 +11057,11 @@ draft = "machine"
 [msg.71e1d7f7ee8c68fe]
 src = "Ask for credentials on connect"
 tgt = "Запитувати облікові дані під час підключення"
+draft = "machine"
+
+[msg.7204004f0aa6a786]
+src = "environment variables: {name} is there twice"
+tgt = "змінні середовища: {name} вказано двічі"
 draft = "machine"
 
 [msg.7211263a00e590f8]
@@ -12933,6 +12953,11 @@ draft = "machine"
 [msg.84864959259c40a5]
 src = "Can't connect as saved: see below."
 tgt = "Не вдається підключитися так, як збережено: див. нижче."
+draft = "machine"
+
+[msg.848b8a8fd0fc2256]
+src = "environment variable {name}: with the system OpenSSH the value can't contain a double quote, a backslash, % or {variable}; turn on the built-in SSH engine in Advanced SSH"
+tgt = "змінна середовища {name}: із системним OpenSSH значення не може містити подвійних лапок, зворотної скісної риски, % і {variable}; увімкніть вбудований рушій SSH у розділі «Розширений SSH»"
 draft = "machine"
 
 [msg.84a59eec31b98f50]
@@ -19245,6 +19270,11 @@ src = "input locked"
 tgt = "введення заблоковано"
 draft = "machine"
 
+[msg.c4e12d234e42b6a7]
+src = "environment variable {name}: the value is too long or has a control character"
+tgt = "змінна середовища {name}: значення задовге або містить керівний символ"
+draft = "machine"
+
 [msg.c4ea7728c61bbcf3]
 src = "No known hosts yet. A host is added when you choose “Trust and save” on its first connection."
 tgt = "Відомих хостів поки немає. Хост додається, коли ви вибираєте «Довіряти й зберегти» під час його першого підключення."
@@ -19408,6 +19438,11 @@ src = "Automatic reconnect stopped: the try took too long. Press R."
 tgt = "Автоматичне перепідключення зупинено: спроба тривала надто довго. Натисніть R."
 draft = "machine"
 
+[msg.c69163c4e1c0f692]
+src = "environment variables: `{name}` isn't NAME=value with a name of letters, digits and _"
+tgt = "змінні середовища: `{name}` не має вигляду ІМ’Я=значення з іменем із латинських літер, цифр і _"
+draft = "machine"
+
 [msg.c697527976d40c60]
 src = "Files on your clipboard."
 tgt = "Файли у вашому буфері обміну."
@@ -19427,6 +19462,11 @@ draft = "machine"
 ctx = "palette search words"
 src = "cpu memory disk load top"
 tgt = "процесор пам’ять диск навантаження top"
+draft = "machine"
+
+[msg.c70d3e3be417fc43]
+src = "Environment variables"
+tgt = "Змінні середовища"
 draft = "machine"
 
 [msg.c72b5d4cfd1fae89]
@@ -20472,6 +20512,11 @@ draft = "machine"
 [msg.d177dba7716159f8]
 src = "Start directory"
 tgt = "Початкова папка"
+draft = "machine"
+
+[msg.d1872f02362816a4]
+src = "environment variables: TERM is set with Terminal type on the Terminal page"
+tgt = "змінні середовища: TERM задається типом термінала на сторінці «Термінал»"
 draft = "machine"
 
 [msg.d193a36f6e4f62b4]

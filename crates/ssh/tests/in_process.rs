@@ -899,6 +899,33 @@ async fn key_server(seed: u8) -> (TestServer, ConnectConfig, tempfile::TempDir) 
     (server, c, d)
 }
 
+/// SSH-103: between the terminal and the shell, or the command; without an answer from the server.
+#[tokio::test]
+async fn variables_go_before_the_shell() {
+    let (server, c, _d) = key_server(7).await;
+    let conn = connect(c, ScriptBroker::new(vec![])).await.unwrap();
+    let env = vec![
+        ("LANG".to_string(), "de_DE.UTF-8".to_string()),
+        ("A".to_string(), "x=y z".to_string()),
+    ];
+    let pty = || Pty::new("xterm", 80, 24).with_env(env.clone());
+    let _shell = conn.open_shell(pty()).await.unwrap();
+    let _command = conn.open_command(pty(), "true").await.unwrap();
+    let ev: Vec<String> = (server.events().into_iter())
+        .filter(|e| {
+            ["pty:", "env:", "shell", "exec:"]
+                .iter()
+                .any(|p| e.starts_with(p))
+        })
+        .collect();
+    let (first, second) = ev.split_at(4);
+    let sent = ["pty:xterm:80x24", "env:LANG=de_DE.UTF-8", "env:A=x=y z"];
+    assert_eq!(first[..3], sent);
+    assert_eq!(first[3], "shell");
+    assert_eq!(second[..3], sent);
+    assert!(second[3].starts_with("exec:"), "{ev:?}");
+}
+
 #[tokio::test]
 async fn shell_echo_resize_exec_and_missing_sftp() {
     let (server, c, _d) = key_server(7).await;

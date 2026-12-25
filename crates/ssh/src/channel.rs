@@ -127,6 +127,9 @@ pub struct Pty {
     pub term: String,
     pub cols: u32,
     pub rows: u32,
+    /// Sent after the terminal and before the shell (SSH-103), without asking for an answer: a server drops the names it
+    /// doesn't accept, and old equipment that knows no such request isn't waited for.
+    pub env: Vec<(String, String)>,
     pub(crate) timeline: Recorder,
 }
 
@@ -136,8 +139,14 @@ impl Pty {
             term: term.into(),
             cols,
             rows,
+            env: Vec::new(),
             timeline: Recorder::off(),
         }
+    }
+
+    pub fn with_env(mut self, env: Vec<(String, String)>) -> Pty {
+        self.env = env;
+        self
     }
 
     /// Opening the channel, the terminal and the shell are written down in `timeline` (SSH-002).

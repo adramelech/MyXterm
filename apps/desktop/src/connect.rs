@@ -122,7 +122,9 @@ impl SshTarget {
             // #346: a session with legacy algorithms never shares a master with one without them (or with other
             // switches): `%C` doesn't cover the algorithm options, and a modern tab must not ride a connection that
             // was set up with SHA-1 key exchange.
-            let legacy = self.legacy_options();
+            let mut legacy = self.legacy_options();
+            // SSH-103: ssh's master sends its own variables with every session it carries.
+            legacy.extend(self.env_option());
             // Issue #335: the tab that runs forwards is always its own master (never a client of another tab's
             // master, which would keep its listeners after this tab closes), and no other tab rides it.
             let forwards = self.forward_args();
@@ -173,6 +175,9 @@ impl SshTarget {
         for o in self.legacy_options() {
             args.extend(["-o".to_string(), o]);
         }
+        if let Some(o) = self.env_option() {
+            args.extend(["-o".to_string(), o]);
+        }
         args
     }
 
@@ -213,6 +218,14 @@ impl SshTarget {
     }
 
     /// `KexAlgorithms=+…` and friends for system OpenSSH, in a fixed order; empty when no switch is on.
+    /// `SetEnv="A=1" "B=2"` (SSH-103): one option, since ssh takes the first `SetEnv` only. [`from_entry`] refuses values
+    /// that need more than the quotes.
+    fn env_option(&self) -> Option<String> {
+        let env = &self.options.env;
+        let quoted: Vec<String> = env.iter().map(|e| format!("\"{e}\"")).collect();
+        (!env.is_empty()).then(|| format!("SetEnv={}", quoted.join(" ")))
+    }
+
     fn legacy_options(&self) -> Vec<String> {
         self.legacy().openssh_options()
     }
@@ -911,6 +924,29 @@ fn clean_text(what: TextField, v: &str, max: usize) -> Result<(), String> {
 }
 
 /// Validated SSH target of a saved session (the session editor shows the error next to the field).
+/// The session's variables (SSH-103), or why they can't be used.
+fn check_env(env: &[String]) -> Result<Vec<(&str, &str)>, String> {
+    use myxterm_sessions::EnvProblem as P;
+    myxterm_sessions::check_env(env).map_err(|p| match p {
+        P::TooMany => tr!(
+            "environment variables: at most {n}",
+            n = myxterm_sessions::MAX_ENV
+        ),
+        P::Name(name) => tr!(
+            "environment variables: `{name}` isn't NAME=value with a name of letters, digits and _",
+            name = name
+        ),
+        P::Term => {
+            tr!("environment variables: TERM is set with Terminal type on the Terminal page").into()
+        }
+        P::Twice(name) => tr!("environment variables: {name} is there twice", name = name),
+        P::Value(name) => tr!(
+            "environment variable {name}: the value is too long or has a control character",
+            name = name
+        ),
+    })
+}
+
 pub fn from_entry(e: &Entry) -> Result<SshTarget, String> {
     let host = e.host.trim();
     if host.is_empty() {
@@ -947,6 +983,7 @@ pub fn from_entry(e: &Entry) -> Result<SshTarget, String> {
     if let Some(cmd) = e.ssh.remote_command.as_deref() {
         clean_text(TextField::RemoteCommand, cmd, 1024)?;
     }
+    check_env(&e.ssh.env)?;
     e.ssh.validate_proxy()?;
     if let Some(v) = e.ssh.keepalive_secs
         && !(1..=3600).contains(&v)
@@ -974,6 +1011,15 @@ pub fn from_entry(e: &Entry) -> Result<SshTarget, String> {
         container: None,
     };
     if !t.is_builtin() {
+        // ssh's own quoting differs between its versions, and newer ones fill in % and ${…} here.
+        let odd = |v: &str| v.contains(['"', '\\', '%']) || v.contains("${");
+        if let Some((name, _)) = check_env(&t.options.env)?.into_iter().find(|(_, v)| odd(v)) {
+            return Err(tr!(
+                "environment variable {name}: with the system OpenSSH the value can't contain a double quote, a backslash, % or {variable}; turn on the built-in SSH engine in Advanced SSH",
+                name = name,
+                variable = "${"
+            ));
+        }
         if t.has_proxy() && t.jump.is_some() {
             return Err(tr!(
                 "system ssh can't combine a proxy with jump hosts (it would drop the proxy): turn on the built-in SSH engine in Advanced SSH, or remove the jump hosts"
@@ -1337,6 +1383,9 @@ impl SshTarget {
         if let Some(term) = &self.term {
             t.term = term.clone();
         }
+        t.env = (check_env(&self.options.env)?.into_iter())
+            .map(|(n, v)| (n.to_owned(), v.to_owned()))
+            .collect();
         Ok(t)
     }
 }
@@ -2055,6 +2104,39 @@ mod tests {
     /// R1 B3: `%C` doesn't cover the ProxyCommand, so a proxied session gets its own control socket and never
     /// attaches to a direct session's master to the same user@host:port (terminal and Files alike).
     #[cfg(unix)]
+    /// SSH-103: one `SetEnv`, on a master of its own (a master sends its own variables with every session it carries).
+    #[test]
+    fn variables_go_to_both_engines() {
+        use myxterm_sessions::Engine;
+        let mut e = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
+        e.ssh.engine = Engine::System;
+        let plain = from_entry(&e).unwrap();
+        assert!(!plain.command().args.iter().any(|a| a.starts_with("SetEnv")));
+        e.ssh.env = vec!["LANG=de_DE.UTF-8".into(), "A=x y".into()];
+        let t = from_entry(&e).unwrap();
+        let args = t.command().args;
+        assert!(
+            args.iter()
+                .any(|a| a == r#"SetEnv="LANG=de_DE.UTF-8" "A=x y""#),
+            "{args:?}"
+        );
+        assert_ne!(plain.control_key(), t.control_key());
+        let path = |a: &[String]| a.iter().find(|a| a.starts_with("ControlPath=")).cloned();
+        if control_dir().is_some() {
+            assert_ne!(path(&plain.command().args), path(&args));
+        }
+        for bad in ["A=a\"b", "A=a\\b", "A=%h", "A=${HOME}"] {
+            e.ssh.engine = Engine::System;
+            e.ssh.env = vec![bad.into()];
+            assert!(from_entry(&e).is_err(), "{bad}");
+            e.ssh.engine = Engine::Builtin;
+            let b = from_entry(&e).unwrap().builtin(Some("me")).unwrap();
+            assert_eq!(b.env, [("A".to_string(), bad[2..].to_string())]);
+        }
+        e.ssh.env = vec!["TERM=vt100".into()];
+        assert!(from_entry(&e).is_err());
+    }
+
     #[test]
     fn proxied_and_direct_sessions_never_share_a_control_master() {
         use myxterm_sessions::{Engine, ProxyKind};
