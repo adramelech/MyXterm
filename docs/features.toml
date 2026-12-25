@@ -3726,7 +3726,7 @@ tier = "P2"
 status = "partial"
 test_status = "partial"
 source = "ROADMAP.md (2026-12-07)"
-notes = "2026-12-25 (partial): Settings > Sync, off by default: sessions, folders, environment labels and snippets through a folder the person chooses (crates/sync, ADR-0019, docs/user/SYNC.md). Encrypted with the vault file format, passphrase made by MyXterm, key in the OS keychain. Changes that move a session or weaken a guard wait. Independent review of the design with its 13 conditions met. Open: settings, workspaces, WebDAV, git, portable mode, a signing key per computer. Not verified: real cloud apps between two computers, Windows, Linux."
+notes = "2026-12-25 (partial): Settings > Sync, off by default: sessions, folders, environment labels and snippets through a folder the person chooses (crates/sync, ADR-0019, docs/user/SYNC.md). Encrypted with the vault file format, passphrase made by MyXterm, key in the OS keychain. Changes that move a session or weaken a guard wait. Independent reviews of the design (13 conditions met) and of the code (5 conditions met). Open: settings, workspaces, WebDAV, git, portable mode, a signing key per computer. Not verified: real cloud apps between two computers, Windows, Linux."
 acceptance = '''
 1. Off by default; nothing is written before the preview is confirmed, and a backup is made before the first merge. [all]
 2. Two computers end with the same sessions, folders, labels and snippets, whatever the order of edits and passes; a crash at any step loses and reverts nothing. [all]

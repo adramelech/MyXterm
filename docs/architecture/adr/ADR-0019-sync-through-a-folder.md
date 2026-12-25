@@ -26,6 +26,8 @@ sync is a way to redirect it.
    computer; they come with sync for teams, if at all.
 7. **Mine or theirs, no "keep both".** Two people pressing "keep both" at the same time make four sessions and the conflict again.
    What loses goes to a store for one step back.
+   A deletion is no way around that: this computer keeps what a deleted item was, and one that comes back under its id is judged
+   against it. Only what waits because very much came at once can be taken together.
 8. **An open tab keeps the entry it was opened with**, also when it reconnects.
 
 ## Consequences
@@ -35,6 +37,9 @@ sync is a way to redirect it.
 - Names count as taken for as long as somebody remembers them: a rename through a name that was free for one pass waits too.
 - The stores are written by the app between two halves of a pass. The intent is on the disk before, and what arrived is found out
   by reading, so a crash at any point loses nothing.
+- Tunnels are not synced, but go through sessions that are. When a person takes another place for a session, its tunnels lose what
+  runs without a person: autostart, reconnecting, and listening for other computers.
+- A version vector names at most 64 computers. An item that would need more is left as it is, and all others go on.
 - Every pass writes the whole file; with 10,000 sessions that is about 2 MB.
 
 ## Alternatives

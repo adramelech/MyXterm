@@ -45,25 +45,42 @@ Most changes are taken over quietly. These wait, and the status bar says **Sync:
 - its name is easily taken for that of another session;
 - the text of a snippet has changed;
 - it was changed here and on another computer;
+- a new session is a lab here, where AI agents may do more;
+- it was deleted elsewhere, and here it is PROD, or has a saved password, a port forward, a start command, a proxy command or a
+  tunnel;
 - very many changes came at once.
 
+A session or snippet that was deleted and comes back is compared with what it was before. So deleting it and making it again is
+no way around this list.
+
 Until you decide, the session works as before, and says so in one line when you connect to it. Each row shows the old and the
-new value and what this computer adds to the session, such as a saved password or port forwards. **Take theirs** takes it,
-**Keep mine** keeps yours, also for the other computers. **Take 5 changes** takes the simple ones together; PROD sessions
-and everything that weakens a guard always have a decision of their own.
+new value, with what matters most first and in full, and what this computer adds to the session, such as a saved password or port
+forwards. **Take theirs** takes it,
+**Keep mine** keeps yours, also for the other computers. For something you deleted that is **Keep it deleted everywhere**.
+
+**Take 5 changes** takes together what waits only because very much came at once. A change of the place, of a guard, of a name that
+is easily mistaken or of a snippet's text always has a decision of its own.
 
 A saved password that may go to any host is taken off a session when you accept another host for it. Pick it again in the session
-editor. A tab that is open keeps the host it was opened with, also when it reconnects.
+editor. A tab that is open keeps the host it was opened with, also when it reconnects. Tunnels through the session don't start or
+reconnect by themselves any more and accept only this computer, until you set them up again on the Tunnels page. One that is running
+goes on to the old place.
 
-New sessions and snippets come without a question. They are marked **New** (the tooltip names the computer) until you open them once.
+New sessions and snippets come without a question. They are marked **New** (the tooltip names the computer) until you open them
+or their editor yourself; opening a whole folder doesn't count. AI agents can't use a session while it is new.
 
-**Take back…** undoes the last changes that came in. Sessions that sync deleted are also under Settings › Backups › Recently
+**Take back…** undoes the last changes that came in; what was new is deleted again, on every computer. After **Keep mine** it does
+the opposite: it brings the version you turned down. The question says which of the two it is. Sessions that sync deleted are also under Settings › Backups › Recently
 deleted.
 
 ## When you delete or change a lot
 
-If five or more items are gone here, or many were changed, MyXterm sends nothing and asks. This also catches a sessions file that
-was lost or restored from an old backup. **Bring back the last sync…** puts everything back as it was.
+If five or more items are gone here, or many were changed (20, or five and more than a tenth), MyXterm sends nothing and asks. This also
+catches a sessions file that was lost or emptied. **Bring back the last sync…** puts everything back as it was.
+
+An older backup that you restore, or an old sessions file that something else puts back, is **not** always caught: if it differs in
+fewer items than that, the old values look like edits you have just made, and go to your other computers. Those changes can be
+taken back there. After restoring a backup, look at Settings › Sync first.
 
 ## The passphrase
 
@@ -93,6 +110,7 @@ so. A new computer can't know that; it shows the dates of the files instead.
 | The sync folder is empty, and it had files before | If you emptied it yourself: **Write my data again**. Nothing is deleted here in any case |
 | Still on the old passphrase | Type the new one on that computer |
 | Under another passphrase | Type the new passphrase if you changed it elsewhere. Otherwise the file isn't yours |
+| An item was edited on more computers than sync can count | It stays as it is on each computer. To sync it again, stop syncing on every computer and connect with a new folder |
 | Files aren't on this computer yet | The cloud app hasn't brought them. MyXterm tries again when you come back |
 
 **Stop syncing…** ends it on this computer. Your sessions stay.
