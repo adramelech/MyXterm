@@ -585,6 +585,11 @@ src = "Send BREAK"
 tgt = "Envoyer BREAK"
 draft = "machine"
 
+[msg.05714a8d1c3fb20c]
+src = "Continue"
+tgt = "Continuer"
+draft = "machine"
+
 [msg.05736e1416c2dfa4]
 ctx = "toolbar"
 src = "Show hidden files"
@@ -978,6 +983,14 @@ src = "Download it, install when I quit"
 tgt = "Télécharger, installer à la fermeture"
 draft = "machine"
 
+[msg.0964dce3fc2ac17c]
+src_one = "{n} item is left out on this computer."
+src_other = "{n} items are left out on this computer."
+tgt_one = "{n} élément est laissé de côté sur cet ordinateur."
+tgt_many = "{n} éléments sont laissés de côté sur cet ordinateur."
+tgt_other = "{n} éléments sont laissés de côté sur cet ordinateur."
+draft = "machine"
+
 [msg.097cfa0e703ad76a]
 src = "Couldn't save imported sessions: {e}"
 tgt = "Impossible d’enregistrer les sessions importées : {e}"
@@ -1091,6 +1104,15 @@ src = "Input faster than the connection accepts: some keys were not sent."
 tgt = "La saisie est plus rapide que ce que la connexion accepte : certaines touches n’ont pas été envoyées."
 draft = "machine"
 
+[msg.0abf4a99bad88cc8]
+ctx = "sync: this computer adds"
+src_one = "{n} shared folder"
+src_other = "{n} shared folders"
+tgt_one = "{n} dossier partagé"
+tgt_many = "{n} dossiers partagés"
+tgt_other = "{n} dossiers partagés"
+draft = "machine"
+
 [msg.0ac2e61d976b09d8]
 src = "Show this file in the file manager?"
 tgt = "Afficher ce fichier dans le gestionnaire de fichiers ?"
@@ -1165,6 +1187,11 @@ draft = "machine"
 [msg.0bacbed3c22ef06e]
 src = "This session's proxy settings do not resolve to one route."
 tgt = "Les réglages de proxy de cette session ne mènent pas à une seule route."
+draft = "machine"
+
+[msg.0bcbd8df5f7c404d]
+src = "Sessions here use this label."
+tgt = "Des sessions ici utilisent cette étiquette."
 draft = "machine"
 
 [msg.0bd588579cfae5b2]
@@ -1495,6 +1522,11 @@ draft = "machine"
 [msg.0f19b59ce58c441b]
 src = "Allow unencrypted"
 tgt = "Autoriser sans chiffrement"
+draft = "machine"
+
+[msg.0f214421ad8f1930]
+src = "Take them as one"
+tgt = "Les prendre pour une seule"
 draft = "machine"
 
 [msg.0f352c33250c3caa]
@@ -1829,6 +1861,11 @@ draft = "machine"
 [msg.1353fc250e5e72b5]
 src = "Moved {what}. This folder now keeps your order; its menu has {sort}."
 tgt = "{what} déplacé. Ce dossier conserve désormais votre ordre ; son menu propose {sort}."
+draft = "machine"
+
+[msg.136ab49bdd8c40d3]
+src = "Another computer has connected to this folder meanwhile. Choose it again."
+tgt = "Entre-temps, un autre ordinateur s’est connecté à ce dossier. Choisissez-le à nouveau."
 draft = "machine"
 
 [msg.13714663ea85890f]
@@ -2168,6 +2205,16 @@ src = "Serial port *"
 tgt = "Port série *"
 draft = "machine"
 
+[msg.16abf88be3d05ec6]
+src = "Write my data again"
+tgt = "Réécrire mes données"
+draft = "machine"
+
+[msg.16b09dfc1014f4e5]
+src = "Deleted, says the file of {computer}."
+tgt = "Supprimé, d’après le fichier de {computer}."
+draft = "machine"
+
 [msg.16c772fc0b66670e]
 src = "demo memory store (discarded on quit)"
 tgt = "magasin en mémoire de démonstration (supprimé à la fermeture)"
@@ -2252,6 +2299,11 @@ tgt_many = "et {n} lignes de plus"
 tgt_other = "et {n} lignes de plus"
 draft = "machine"
 
+[msg.17f63dd772757c9c]
+src = "Sync is off. Your sessions stay here."
+tgt = "La synchronisation est désactivée. Vos sessions restent ici."
+draft = "machine"
+
 [msg.18144c08d657d9b3]
 src = "Asking the host…"
 tgt = "Interrogation de l'hôte…"
@@ -2297,6 +2349,14 @@ draft = "machine"
 [msg.18394546aa936ea6]
 src = "The host or the user changed meanwhile. Set the code up again."
 tgt = "L'hôte ou l'utilisateur a changé entre-temps. Configurez le code à nouveau."
+draft = "machine"
+
+[msg.184a0b530a8a8296]
+src_one = "{n} item in the folder breaks a rule or needs a newer MyXterm, and was not used."
+src_other = "{n} items in the folder break a rule or need a newer MyXterm, and were not used."
+tgt_one = "{n} élément du dossier enfreint une règle ou demande un MyXterm plus récent, et n’a pas été utilisé."
+tgt_many = "{n} éléments du dossier enfreignent une règle ou demandent un MyXterm plus récent, et n’ont pas été utilisés."
+tgt_other = "{n} éléments du dossier enfreignent une règle ou demandent un MyXterm plus récent, et n’ont pas été utilisés."
 draft = "machine"
 
 [msg.184d2dd474aee849]
@@ -2530,6 +2590,11 @@ draft = "machine"
 [msg.1af57adaea0aee4c]
 src = "Trusted: {fingerprint}"
 tgt = "Approuvé : {fingerprint}"
+draft = "machine"
+
+[msg.1b105077d1770e81]
+src = "The sync folder isn't here now: a drive that isn't connected, or a cloud app that isn't running. Your sessions are untouched, and sync goes on when it is back."
+tgt = "Le dossier de synchronisation n’est pas là pour l’instant : un disque non connecté ou une application cloud qui ne tourne pas. Vos sessions n’ont pas été touchées, et la synchronisation reprendra à son retour."
 draft = "machine"
 
 [msg.1b1edfc331f8b6c6]
@@ -2941,6 +3006,11 @@ draft = "machine"
 [msg.1e91bb43c4ec9a64]
 src = "A serial port can only be open in one tab."
 tgt = "Un port série ne peut être ouvert que dans un seul onglet."
+draft = "machine"
+
+[msg.1e9aa2b71ac1a63f]
+src = "Take theirs"
+tgt = "Prendre la leur"
 draft = "machine"
 
 [msg.1e9cc85e3bd2ffd2]
@@ -3691,6 +3761,11 @@ src = "Remove this editor"
 tgt = "Retirer cet éditeur"
 draft = "machine"
 
+[msg.25532f7b843b41bf]
+src = "The sync folder can't be used: {e}."
+tgt = "Le dossier de synchronisation est inutilisable : {e}."
+draft = "machine"
+
 [msg.25679236452b4868]
 src = "Type the user name first."
 tgt = "Saisissez d’abord le nom d’utilisateur."
@@ -3699,6 +3774,12 @@ draft = "machine"
 [msg.256e8dd827305f6c]
 src = "Named logins shared by many sessions. Secrets are kept only in the {store} or in your password manager (1Password, Bitwarden, KeePassXC); MyXterm never shows them."
 tgt = "Identifiants nommés partagés par de nombreuses sessions. Les secrets sont conservés uniquement dans {store} ou dans votre gestionnaire de mots de passe (1Password, Bitwarden, KeePassXC) ; MyXterm ne les affiche jamais."
+draft = "machine"
+
+[msg.25ab3b9524490728]
+ctx = "session field"
+src = "Address style"
+tgt = "Style d’adresse"
 draft = "machine"
 
 [msg.25ac5b131fbe6fef]
@@ -3710,6 +3791,12 @@ draft = "machine"
 [msg.25b239c96a3e6c66]
 src = "Files as root has ended; press Files as root again, then Upload (the copy is kept)"
 tgt = "« Fichiers en root » est terminé ; relancez-le, puis appuyez sur Téléverser (la copie est conservée)"
+draft = "machine"
+
+[msg.25ce22b4855b395f]
+ctx = "session field"
+src = "Colour"
+tgt = "Couleur"
 draft = "machine"
 
 [msg.25e9ad80989cc57c]
@@ -3761,6 +3848,11 @@ src = "Vendor values follow each vendor's console documentation. On Linux, seria
 tgt = "Les valeurs par fabricant suivent la documentation console de chaque fabricant. Sous Linux, les périphériques série nécessitent le groupe dialout (uucp sous Arch)."
 draft = "machine"
 
+[msg.2679c9fde1b2e5e5]
+src = "New passphrase…"
+tgt = "Nouvelle phrase secrète…"
+draft = "machine"
+
 [msg.2689f4cac126f7c2]
 ctx = "empty folder"
 src = "Show hidden files"
@@ -3788,6 +3880,11 @@ draft = "machine"
 [msg.26b7fb977f0c6a66]
 src = "No sudo that can be trusted on {host}: it isn't installed, or someone other than root can change it or a folder it is in."
 tgt = "Pas de sudo digne de confiance sur {host} : il n’est pas installé, ou quelqu’un d’autre que root peut le modifier, lui ou un dossier où il se trouve."
+draft = "machine"
+
+[msg.26cc461884fc1ad1]
+src = "Delete it here too"
+tgt = "Supprimer ici aussi"
 draft = "machine"
 
 [msg.26d6a3fdd06ed1a4]
@@ -3820,6 +3917,11 @@ draft = "machine"
 ctx = "hosts page title"
 src = "Hosts"
 tgt = "Hôtes"
+draft = "machine"
+
+[msg.27341a8abf125146]
+src = "Bring back the last sync…"
+tgt = "Rétablir la dernière synchronisation…"
 draft = "machine"
 
 [msg.27599ce0f5925b40]
@@ -3935,6 +4037,12 @@ draft = "machine"
 ctx = "name of the list"
 src = "Containers"
 tgt = "Conteneurs"
+draft = "machine"
+
+[msg.2837569f8b504db1]
+ctx = "session field"
+src = "Terminal type"
+tgt = "Type de terminal"
 draft = "machine"
 
 [msg.284317f4bea1829f]
@@ -4155,6 +4263,12 @@ draft = "machine"
 [msg.2a5359ee2e20ed74]
 src = "Looking for shells…"
 tgt = "Recherche des shells…"
+draft = "machine"
+
+[msg.2a673d3c54dff980]
+ctx = "session field"
+src = "Old graphics mode"
+tgt = "Ancien mode graphique"
 draft = "machine"
 
 [msg.2a86dd552d993b9a]
@@ -4506,6 +4620,12 @@ src = "Question from the server, not verified: {text}"
 tgt = "Question du serveur, non vérifiée : {text}"
 draft = "machine"
 
+[msg.2da02353e5b1f80f]
+ctx = "session field"
+src = "Favorite"
+tgt = "Favori"
+draft = "machine"
+
 [msg.2da52fe3c7cf0f4a]
 src_one = "{n} row"
 src_other = "{n} rows"
@@ -4603,6 +4723,11 @@ draft = "machine"
 [msg.2ecf5c825edfb3d9]
 src = "Default · {shell}"
 tgt = "Par défaut · {shell}"
+draft = "machine"
+
+[msg.2ed26fc4666c98d4]
+src = "Keep them apart"
+tgt = "Les garder séparées"
 draft = "machine"
 
 [msg.2edac3759fb9e5d7]
@@ -4799,6 +4924,12 @@ src = "Couldn't save the template: {e}"
 tgt = "Impossible d’enregistrer le modèle : {e}"
 draft = "machine"
 
+[msg.314a7e15891032ac]
+ctx = "session field"
+src = "Name"
+tgt = "Nom"
+draft = "machine"
+
 [msg.31610b4250d7db00]
 src = "No new client id could be made. Try again."
 tgt = "Aucun nouvel identifiant de client n’a pu être créé. Réessayez."
@@ -4860,6 +4991,11 @@ draft = "machine"
 [msg.31dfff555aabf728]
 src = "Middle click"
 tgt = "Clic central"
+draft = "machine"
+
+[msg.31e04e045f8532e4]
+src = "Left as they are, because they were edited since: {names}."
+tgt = "Laissés tels quels, car modifiés depuis : {names}."
 draft = "machine"
 
 [msg.31f547707c6d01c4]
@@ -4947,6 +5083,12 @@ draft = "machine"
 [msg.32bad99f301b315b]
 src = "New command on this host"
 tgt = "Nouvelle commande sur cet hôte"
+draft = "machine"
+
+[msg.32d5d45f98c53b2b]
+ctx = "session field"
+src = "Heading"
+tgt = "Titre"
 draft = "machine"
 
 [msg.32da312360af8d4d]
@@ -5143,6 +5285,12 @@ src = "Allow unencrypted?"
 tgt = "Autoriser sans chiffrement ?"
 draft = "machine"
 
+[msg.35239bf3cfb8cf5c]
+ctx = "session field"
+src = "FTP encryption"
+tgt = "Chiffrement FTP"
+draft = "machine"
+
 [msg.35295c76f6656cb1]
 src = "The address hides its real host (user info or escaped characters). It goes to:"
 tgt = "L’adresse masque son véritable hôte (informations utilisateur ou caractères échappés). Elle mène à :"
@@ -5244,6 +5392,11 @@ draft = "machine"
 ctx = "folder dialog"
 src = "Save here"
 tgt = "Enregistrer ici"
+draft = "machine"
+
+[msg.3662c5652641c966]
+src = "Another MyXterm is syncing now. Try again in a moment."
+tgt = "Un autre MyXterm synchronise en ce moment. Réessayez dans un instant."
 draft = "machine"
 
 [msg.3673b1d1548bb64b]
@@ -5375,6 +5528,12 @@ draft = "machine"
 ctx = "remote desktop"
 src = "Disconnected."
 tgt = "Déconnecté."
+draft = "machine"
+
+[msg.3814cd46825c14f0]
+ctx = "session field value"
+src = "none"
+tgt = "aucun"
 draft = "machine"
 
 [msg.382157fef763c049]
@@ -5569,6 +5728,12 @@ src = "Editing needs SFTP: over SCP a file can't be replaced safely. Download it
 tgt = "La modification nécessite SFTP : via SCP, un fichier ne peut pas être remplacé en toute sécurité. Téléchargez-le plutôt."
 draft = "machine"
 
+[msg.39a958369b5b1cfe]
+ctx = "sync"
+src = "Remove…"
+tgt = "Supprimer…"
+draft = "machine"
+
 [msg.39a9c58b1e069484]
 src = "Rename tab…"
 tgt = "Renommer l’onglet…"
@@ -5582,6 +5747,12 @@ draft = "machine"
 [msg.39afd090bc1736da]
 src = "Files as root ended: {why}"
 tgt = "« Fichiers en root » est terminé : {why}"
+draft = "machine"
+
+[msg.39b1b261bbde51cf]
+ctx = "session field"
+src = "Require TLS"
+tgt = "Exiger TLS"
 draft = "machine"
 
 [msg.39b2653f029ef6f1]
@@ -6048,6 +6219,12 @@ src = "socks, proxy, prod, production, forward, tunnel, one-click, dynamic"
 tgt = "socks, proxy, prod, production, redirection, tunnel, un clic, dynamique"
 draft = "machine"
 
+[msg.3eb27debea2e80f8]
+ctx = "session field"
+src = "Text"
+tgt = "Texte"
+draft = "machine"
+
 [msg.3eb42b808a66f1ce]
 src = "unavailable (no home folder)"
 tgt = "indisponible (pas de dossier personnel)"
@@ -6144,6 +6321,11 @@ draft = "machine"
 [msg.3f7c9df0dcdf31da]
 src = "This is a folder: Enter opens it"
 tgt = "C'est un dossier : Entrée l'ouvre"
+draft = "machine"
+
+[msg.3f90a796071930b0]
+src = "Demo mode doesn't sync."
+tgt = "Le mode démo ne synchronise pas."
 draft = "machine"
 
 [msg.3f92f34bab909144]
@@ -6474,6 +6656,11 @@ src = "SSH login"
 tgt = "Connexion SSH"
 draft = "machine"
 
+[msg.429b744df72c096a]
+src = "Nothing new."
+tgt = "Rien de nouveau."
+draft = "machine"
+
 [msg.42cf3fccb3e5f9b3]
 src = "Drag to resize · double-click for the default height"
 tgt = "Faites glisser pour redimensionner · double-clic pour la hauteur par défaut"
@@ -6683,6 +6870,11 @@ src = "Firewall"
 tgt = "Pare-feu"
 draft = "machine"
 
+[msg.4522503140b8e893]
+src = "No file could be read yet. Let the cloud app finish, then try again."
+tgt = "Aucun fichier n’a encore pu être lu. Laissez l’application cloud finir, puis réessayez."
+draft = "machine"
+
 [msg.45378a881bf3c37c]
 ctx = "session tree"
 src = "Folder name"
@@ -6733,6 +6925,12 @@ src = "start directory can't contain control characters"
 tgt = "le dossier de démarrage ne peut pas contenir de caractères de contrôle"
 draft = "machine"
 
+[msg.45a08e06ab3baebe]
+ctx = "sync: this computer adds"
+src = "a saved proxy password"
+tgt = "un mot de passe de proxy enregistré"
+draft = "machine"
+
 [msg.45af17930ba492fc]
 src = "The terminal's colours, separate from the app's theme. Automatic follows the theme. Session and production markings keep their colours whatever you choose."
 tgt = "Les couleurs du terminal, distinctes du thème de l’app. Automatique suit le thème. Les marquages de session et de production conservent leurs couleurs quel que soit votre choix."
@@ -6764,6 +6962,14 @@ draft = "machine"
 [msg.45ecce19789c1703]
 src = "known_hosts marks the key this host presented as @revoked. This can mean an attack. Verify with the host owner."
 tgt = "known_hosts marque comme @revoked la clé présentée par cet hôte. Cela peut signifier une attaque. Vérifiez auprès du propriétaire de l’hôte."
+draft = "machine"
+
+[msg.45fee8f6f70283a2]
+src_one = "and {n} more field"
+src_other = "and {n} more fields"
+tgt_one = "et {n} champ de plus"
+tgt_many = "et {n} champs de plus"
+tgt_other = "et {n} champs de plus"
 draft = "machine"
 
 [msg.4603200565f47040]
@@ -6850,6 +7056,14 @@ draft = "machine"
 [msg.46b38c8b3cc68d51]
 src = "Type the secret access key first."
 tgt = "Saisissez d’abord la clé d’accès secrète."
+draft = "machine"
+
+[msg.46c79e85af4e19f9]
+src_one = "{n} item can't be synced, because its name or address has characters that mislead."
+src_other = "{n} items can't be synced, because their names or addresses have characters that mislead."
+tgt_one = "{n} élément ne peut pas être synchronisé, car son nom ou son adresse contient des caractères trompeurs."
+tgt_many = "{n} éléments ne peuvent pas être synchronisés, car leurs noms ou adresses contiennent des caractères trompeurs."
+tgt_other = "{n} éléments ne peuvent pas être synchronisés, car leurs noms ou adresses contiennent des caractères trompeurs."
 draft = "machine"
 
 [msg.46d2d476dbea0309]
@@ -6959,6 +7173,11 @@ draft = "machine"
 [msg.478bcfd256d0f36d]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Microsoft's Windows App (or FreeRDP from Homebrew), which asks for the password itself. With no such app installed, the tab opens."
 tgt = "S’ouvre dans un onglet MyXterm, sauf si « Ouvrir dans » ou Paramètres > Client RDP indique l’app du système : Windows App de Microsoft (ou FreeRDP de Homebrew), qui demande lui-même le mot de passe. Si aucune de ces apps n’est installée, l’onglet s’ouvre."
+draft = "machine"
+
+[msg.4790b25fbe666daf]
+src = "Take back…"
+tgt = "Annuler ces changements…"
 draft = "machine"
 
 [msg.47996c33df69f4e5]
@@ -7216,6 +7435,11 @@ draft = "machine"
 [msg.49717aa3afbfd803]
 src = "MyXterm's own program file changed or is no longer where it started (an update or an unmounted AppImage); restart MyXterm"
 tgt = "Le fichier programme de MyXterm a changé ou n’est plus à l’endroit où il a démarré (mise à jour ou AppImage démontée) ; redémarrez MyXterm"
+draft = "machine"
+
+[msg.4973f492ad76cb2e]
+src = "What this computer knew about its sync folder can't be read, so it is not connected any more. Your sessions are untouched. Connect again to go on."
+tgt = "Ce que cet ordinateur savait de son dossier de synchronisation est illisible ; il n’est donc plus connecté. Vos sessions n’ont pas été touchées. Connectez-le à nouveau pour continuer."
 draft = "machine"
 
 [msg.4994e6e70e379f27]
@@ -7534,6 +7758,12 @@ src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says
 tgt = "S’ouvre dans un onglet MyXterm, sauf si « Ouvrir dans » ou Paramètres > Client VNC indique l’app du système : TigerVNC, RealVNC, TightVNC, UltraVNC ou TurboVNC s’il est installé, qui demande lui-même le mot de passe."
 draft = "machine"
 
+[msg.4c6451a6cb4115e8]
+ctx = "sync"
+src = "Connect"
+tgt = "Connecter"
+draft = "machine"
+
 [msg.4c844342c6a7c4bb]
 src = "Asks the server for SFTP again on the same connection"
 tgt = "Redemande SFTP au serveur sur la même connexion"
@@ -7612,6 +7842,11 @@ draft = "machine"
 [msg.4d3ec5e11816c90b]
 src = "Imported from {path}: {added} added, {replaced} updated."
 tgt = "Importé depuis {path} : {added} ajouté(s), {replaced} mis à jour."
+draft = "machine"
+
+[msg.4d40b6c594dd4236]
+src = "The saved sessions are from a newer MyXterm."
+tgt = "Les sessions enregistrées viennent d’un MyXterm plus récent."
 draft = "machine"
 
 [msg.4d42302e30738383]
@@ -7700,6 +7935,11 @@ src = "Not added: {e}."
 tgt = "Non ajouté : {e}."
 draft = "machine"
 
+[msg.4e1f6d1a8f00af83]
+src = "They become again what they were before, here and on your other computers. What was edited since stays."
+tgt = "Ils redeviennent ce qu’ils étaient, ici et sur vos autres ordinateurs. Ce qui a été modifié depuis reste."
+draft = "machine"
+
 [msg.4e24e4bc2e661847]
 ctx = "setting help"
 src = "More"
@@ -7716,6 +7956,11 @@ draft = "machine"
 ctx = "VNC"
 src = "Control"
 tgt = "Contrôle"
+draft = "machine"
+
+[msg.4e3271e1bb965943]
+src = "It is PROD on the other computer and would not be PROD here."
+tgt = "Elle est PROD sur l’autre ordinateur et ne serait pas PROD ici."
 draft = "machine"
 
 [msg.4e3578c40a34cbda]
@@ -7742,6 +7987,11 @@ draft = "machine"
 ctx = "key tag"
 src = "IN AGENT"
 tgt = "DANS L’AGENT"
+draft = "machine"
+
+[msg.4eace2d4070763a3]
+src = "Keeps sessions, folders, environment labels and snippets the same on all your computers, through a folder that you choose and a cloud app or a share carries. The files are encrypted before they are written. No account, no server of ours."
+tgt = "Garde les sessions, dossiers, étiquettes d’environnement et snippets identiques sur tous vos ordinateurs, au moyen d’un dossier que vous choisissez et que transporte une application cloud ou un partage. Les fichiers sont chiffrés avant d’être écrits. Pas de compte, pas de serveur à nous."
 draft = "machine"
 
 [msg.4eb58dc327e93098]
@@ -8001,9 +8251,21 @@ src = "Line times in this pane"
 tgt = "Heure des lignes ici"
 draft = "machine"
 
+[msg.51e63bc1e434a748]
+ctx = "sync: this computer adds"
+src = "a saved password or key"
+tgt = "un mot de passe ou une clé enregistrés"
+draft = "machine"
+
 [msg.52095f0eef153671]
 src = "This page can't be shown here: the web engine didn't start ({why})."
 tgt = "Cette page ne peut pas être affichée ici : le moteur web n'a pas démarré ({why})."
+draft = "machine"
+
+[msg.5217353f38e1aa3e]
+ctx = "session field"
+src = "Icon"
+tgt = "Icône"
 draft = "machine"
 
 [msg.5220e860bc6af068]
@@ -8064,6 +8326,11 @@ src = "Not used: {why}."
 tgt = "Non utilisé : {why}."
 draft = "machine"
 
+[msg.52a651d9e96ca886]
+src = "Under another passphrase: it was changed on another computer, or the file isn't yours."
+tgt = "Sous une autre phrase secrète : elle a été changée sur un autre ordinateur, ou le fichier n’est pas à vous."
+draft = "machine"
+
 [msg.52a908d880fdfafd]
 src = "Open a saved session once to choose it here. Until then “+” opens Connect…."
 tgt = "Ouvrez une fois une session enregistrée pour la choisir ici. D’ici là, « + » ouvre « Connecter… »."
@@ -8116,6 +8383,11 @@ src_other = "{n} tunnels"
 tgt_one = "{n} tunnel"
 tgt_many = "{n} tunnels"
 tgt_other = "{n} tunnels"
+draft = "machine"
+
+[msg.53108ff870f86289]
+src = "Up to date. Checked at {date}."
+tgt = "À jour. Vérifié : {date}."
 draft = "machine"
 
 [msg.5310acfe7f4a8fed]
@@ -8304,6 +8576,11 @@ tgt_many = "Afficher toutes les notes ({n} lignes)"
 tgt_other = "Afficher toutes les notes ({n} lignes)"
 draft = "machine"
 
+[msg.54e043302f115915]
+src = "It is the colour of a label that counts as PROD."
+tgt = "C’est la couleur d’une étiquette qui compte comme PROD."
+draft = "machine"
+
 [msg.54faf1de60326be6]
 src_one = "{n} item is too many to download at once next to the {busy} transfers already queued (at most {max}); nothing was started."
 src_other = "{n} items are too many to download at once next to the {busy} transfers already queued (at most {max}); nothing was started. Select their folder instead: a folder is one transfer."
@@ -8371,6 +8648,11 @@ draft = "machine"
 [msg.5574d592f32f8ddf]
 src = "Files as root: sudo"
 tgt = "Fichiers en root : sudo"
+draft = "machine"
+
+[msg.5583c7f2755df548]
+src = "Show passphrase"
+tgt = "Afficher la phrase secrète"
 draft = "machine"
 
 [msg.558802f80d33b5ca]
@@ -8543,6 +8825,11 @@ src = "Version"
 tgt = "Version"
 draft = "machine"
 
+[msg.56d90c14a2fa4d7d]
+src = "Remove and make a new passphrase"
+tgt = "Supprimer et créer une nouvelle phrase secrète"
+draft = "machine"
+
 [msg.56ebb18b5dbd124f]
 src = "Multi-input will be ready, not on: press Start once each host is signed in."
 tgt = "La saisie multiple sera prête, pas active : appuyez sur Démarrer une fois chaque hôte connecté."
@@ -8695,6 +8982,14 @@ src = "In SecureCRT, Tools > Export Settings… saves an XML file. Or choose Sec
 tgt = "Dans SecureCRT, Tools > Export Settings… enregistre un fichier XML. Ou choisissez le dossier Config de SecureCRT."
 draft = "machine"
 
+[msg.5855cbcf56d3fbdd]
+src_one = "{n} to review"
+src_other = "{n} to review"
+tgt_one = "{n} à vérifier"
+tgt_many = "{n} à vérifier"
+tgt_other = "{n} à vérifier"
+draft = "machine"
+
 [msg.585925dbc59b9ad2]
 src = "Shells from /etc/shells and PATH; they start as login shells."
 tgt = "Shells de /etc/shells et de PATH ; ils démarrent comme shells de connexion."
@@ -8737,6 +9032,11 @@ draft = "machine"
 [msg.58f30a833218d714]
 src = "Open with shared input"
 tgt = "Ouvrir avec saisie partagée"
+draft = "machine"
+
+[msg.58f91a48db4304ce]
+src = "Nothing was synced: {e}."
+tgt = "Rien n’a été synchronisé : {e}."
 draft = "machine"
 
 [msg.58ff677a46f3f49b]
@@ -8821,6 +9121,14 @@ draft = "machine"
 [msg.59af1b6f0b9b047a]
 src = "Only the {n} fullest are shown."
 tgt = "Seuls les {n} plus remplis sont affichés."
+draft = "machine"
+
+[msg.59be41a36e5d8afc]
+src_one = "{n} session here has the same type, host, port and user as one in the folder, but another name or folder."
+src_other = "{n} sessions here have the same type, host, port and user as one in the folder, but another name or folder."
+tgt_one = "{n} session d’ici a le même type, hôte, port et utilisateur qu’une session du dossier, mais un autre nom ou dossier."
+tgt_many = "{n} sessions d’ici ont le même type, hôte, port et utilisateur qu’une session du dossier, mais un autre nom ou dossier."
+tgt_other = "{n} sessions d’ici ont le même type, hôte, port et utilisateur qu’une session du dossier, mais un autre nom ou dossier."
 draft = "machine"
 
 [msg.59d47c3a6ef3bca6]
@@ -8985,6 +9293,14 @@ src = "Notes"
 tgt = "Notes"
 draft = "machine"
 
+[msg.5b93567885c56bcd]
+src_one = "This leaves {n} change that needs a decision of its own."
+src_other = "This leaves {n} changes that need a decision of their own."
+tgt_one = "Il reste {n} changement à décider à part."
+tgt_many = "Il reste {n} changements à décider un par un."
+tgt_other = "Il reste {n} changements à décider un par un."
+draft = "machine"
+
 [msg.5b9fec74459eca21]
 src = "tmux sessions of this host…"
 tgt = "Sessions tmux de cet hôte…"
@@ -9014,6 +9330,11 @@ draft = "machine"
 ctx = "session tree menu"
 src = "Rename"
 tgt = "Renommer"
+draft = "machine"
+
+[msg.5be91373e8d76cec]
+src = "If the passphrase was changed on another computer, type the new one here."
+tgt = "Si la phrase secrète a été changée sur un autre ordinateur, saisissez la nouvelle ici."
 draft = "machine"
 
 [msg.5bf0b27423da6f33]
@@ -9084,6 +9405,11 @@ src = "via {name}"
 tgt = "via {name}"
 draft = "machine"
 
+[msg.5c9f2f2949386462]
+src = "Connected."
+tgt = "Connecté."
+draft = "machine"
+
 [msg.5ca2c08bb5931970]
 src = "Mouse paste off in PROD:"
 tgt = "Collage à la souris désactivé en PROD :"
@@ -9116,10 +9442,21 @@ src = "{host}, not the container"
 tgt = "{host}, pas le conteneur"
 draft = "machine"
 
+[msg.5cee89e64425289c]
+ctx = "session field"
+src = "User"
+tgt = "Utilisateur"
+draft = "machine"
+
 [msg.5cf57cdcf7ea7c37]
 ctx = "zmodem"
 src = "Send"
 tgt = "Envoyer"
+draft = "machine"
+
+[msg.5d64b8b8da894393]
+src = "Make a new passphrase? Every other computer stops syncing until you type the new one there. Whoever had the old one can still read copies of the old files."
+tgt = "Créer une nouvelle phrase secrète ? Les autres ordinateurs cessent de synchroniser tant que vous n’y saisissez pas la nouvelle. Qui avait l’ancienne peut encore lire d’anciennes copies des fichiers."
 draft = "machine"
 
 [msg.5d73f8494b278120]
@@ -9252,6 +9589,12 @@ src = "no files"
 tgt = "aucun fichier"
 draft = "machine"
 
+[msg.5f585510cd43e0c0]
+ctx = "settings section"
+src = "Sync"
+tgt = "Synchronisation"
+draft = "machine"
+
 [msg.5f7188e2b865423e]
 src = "Press again: {discard}"
 tgt = "Appuyez de nouveau : {discard}"
@@ -9318,6 +9661,12 @@ draft = "machine"
 [msg.5ff593bac6a1bf73]
 src = "Apply to the other {rest} in this batch ({key}; asks again for a new batch)"
 tgt = "Appliquer aux {rest} autres de ce lot ({key} ; redemande pour un nouveau lot)"
+draft = "machine"
+
+[msg.5ff7a3755b67c9a6]
+ctx = "session field"
+src = "X11 forwarding"
+tgt = "Redirection X11"
 draft = "machine"
 
 [msg.5fffd0ffef0b6cf2]
@@ -9396,6 +9745,11 @@ draft = "machine"
 [msg.60ab977539436a0f]
 src = "needed an answer from you ({step})"
 tgt = "attendait une réponse de votre part ({step})"
+draft = "machine"
+
+[msg.60ade7985baf1048]
+src = "A password that may go to any host is taken off the session when you take this. Pick it again in the session editor."
+tgt = "Un mot de passe autorisé pour tous les hôtes est retiré de la session si vous prenez ce changement. Choisissez-le à nouveau dans l’éditeur de session."
 draft = "machine"
 
 [msg.60bf30674ea1ed40]
@@ -9924,6 +10278,14 @@ src = "MyXterm signs in with a blank password, inside Network Level Authenticati
 tgt = "MyXterm se connecte avec un mot de passe vide, dans l’authentification au niveau du réseau (NLA), après vérification du certificat ; un serveur sans NLA affiche son propre écran de connexion."
 draft = "machine"
 
+[msg.65a71212e399fd8f]
+src_one = "{n} item comes to this computer."
+src_other = "{n} items come to this computer."
+tgt_one = "{n} élément arrive sur cet ordinateur."
+tgt_many = "{n} éléments arrivent sur cet ordinateur."
+tgt_other = "{n} éléments arrivent sur cet ordinateur."
+draft = "machine"
+
 [msg.65a9c152a3c4838d]
 src = "Sound from the remote computer is muted in this tab."
 tgt = "Le son de l’ordinateur distant est coupé dans cet onglet."
@@ -10272,6 +10634,12 @@ src = "No backup yet. The first one is made shortly after the start."
 tgt = "Pas encore de sauvegarde. La première est faite peu après le démarrage."
 draft = "machine"
 
+[msg.68f3492cc63b6d01]
+ctx = "why a backup was made"
+src = "Before a sync"
+tgt = "Avant une synchronisation"
+draft = "machine"
+
 [msg.68fd24717997a990]
 ctx = "setting search words"
 src = "tar, folder, many files, speed, fast, sftp, copy, upload, download, log, audit"
@@ -10319,6 +10687,11 @@ draft = "machine"
 ctx = "label list"
 src = "Production-like"
 tgt = "Type production"
+draft = "machine"
+
+[msg.698f64740fccdb73]
+src = "Its name is easily taken for “{other}”, which was here before."
+tgt = "Son nom se confond facilement avec « {other} », qui était ici avant."
 draft = "machine"
 
 [msg.69a57d0e9a92a3f3]
@@ -10611,6 +10984,11 @@ src = "No results"
 tgt = "Aucun résultat"
 draft = "machine"
 
+[msg.6cf44d582904711f]
+src = "Only remove its file"
+tgt = "Supprimer seulement son fichier"
+draft = "machine"
+
 [msg.6cfda415df509318]
 src = "Agent's description (unverified)"
 tgt = "Description de l’agent (non vérifiée)"
@@ -10814,6 +11192,11 @@ src = '"{credential}" is sent only when you agree. Send it to {user}@{host}:{por
 tgt = "« {credential} » n'est envoyé qu'avec votre accord. L'envoyer à {user}@{host}:{port} ?"
 draft = "machine"
 
+[msg.6f4238dd539ff475]
+src = "This is the passphrase of the sync folder. Every other computer needs it once. Keep it in a password manager: whoever has it and the folder can read your sessions and send changes to your computers."
+tgt = "Voici la phrase secrète du dossier de synchronisation. Chaque autre ordinateur en a besoin une fois. Gardez-la dans un gestionnaire de mots de passe : qui a la phrase et le dossier peut lire vos sessions et envoyer des changements à vos ordinateurs."
+draft = "machine"
+
 [msg.6f4771d1defde3fa]
 ctx = "setting search words"
 src = "clipboard, copy, paste, rdp, remote desktop"
@@ -10834,6 +11217,14 @@ draft = "machine"
 [msg.6f91c2853c636d2b]
 src = "app log folder   (or a folder inside it, e.g. DC-East/Core)"
 tgt = "dossier des journaux de l’app   (ou un dossier à l’intérieur, p. ex. DC-East/Core)"
+draft = "machine"
+
+[msg.6fc0643df9d941da]
+src_one = "{n} change from your other computers was taken over."
+src_other = "{n} changes from your other computers were taken over."
+tgt_one = "{n} changement de vos autres ordinateurs a été repris."
+tgt_many = "{n} changements de vos autres ordinateurs ont été repris."
+tgt_other = "{n} changements de vos autres ordinateurs ont été repris."
 draft = "machine"
 
 [msg.6fc7d81a1f93acb2]
@@ -10899,6 +11290,14 @@ src = "Cloud"
 tgt = "Cloud"
 draft = "machine"
 
+[msg.7049a8df47a71336]
+src_one = "{n} item is the same on both sides."
+src_other = "{n} items are the same on both sides."
+tgt_one = "{n} élément est identique des deux côtés."
+tgt_many = "{n} éléments sont identiques des deux côtés."
+tgt_other = "{n} éléments sont identiques des deux côtés."
+draft = "machine"
+
 [msg.70791e6b661d7c75]
 src = "The saved histories couldn’t all be deleted: {e}"
 tgt = "Impossible de supprimer tous les historiques enregistrés : {e}"
@@ -10908,6 +11307,12 @@ draft = "machine"
 ctx = "connect stage"
 src = "Connecting…"
 tgt = "Connexion en cours…"
+draft = "machine"
+
+[msg.7087991ce20381a5]
+ctx = "sync row"
+src = "Environment label"
+tgt = "Étiquette d’environnement"
 draft = "machine"
 
 [msg.70a044a4414ce900]
@@ -10973,6 +11378,12 @@ draft = "machine"
 ctx = "commander card"
 src = "folders"
 tgt = "dossiers"
+draft = "machine"
+
+[msg.71415b6dce0c0a55]
+ctx = "sync: this computer adds"
+src = "a key file"
+tgt = "un fichier de clé"
 draft = "machine"
 
 [msg.714170a4d4a4afb1]
@@ -11091,6 +11502,11 @@ tgt_many = "Ouvrir {n} en partage d’écran"
 tgt_other = "Ouvrir {n} en partage d’écran"
 draft = "machine"
 
+[msg.729c99b7aa4e8dbc]
+src = "Passphrase of the sync folder"
+tgt = "Phrase secrète du dossier de synchronisation"
+draft = "machine"
+
 [msg.72ac2ad88907c4d8]
 src = "the saved session has no serial port any more"
 tgt = "la session enregistrée n’a plus de port série"
@@ -11099,6 +11515,11 @@ draft = "machine"
 [msg.72acdd67a475330a]
 src = "the remote sent more than the file's size"
 tgt = "l’ordinateur distant a envoyé plus que la taille du fichier"
+draft = "machine"
+
+[msg.72b170d513e4374a]
+src = "This folder can't be opened."
+tgt = "Ce dossier ne peut pas être ouvert."
 draft = "machine"
 
 [msg.72b6b35c55aa45c3]
@@ -11207,6 +11628,12 @@ src = "Left out, not saved for the SSH login of an imported session: {n}"
 tgt = "Laissés de côté, pas enregistrés pour la connexion SSH d’une session importée : {n}"
 draft = "machine"
 
+[msg.73cbf30e63716a43]
+ctx = "session field"
+src = "Proxy type"
+tgt = "Type de proxy"
+draft = "machine"
+
 [msg.73d5e081a5dddadb]
 src = "{text} See Tools → Updates for what changed."
 tgt = "{text} Voir Outils → Mises à jour pour les changements."
@@ -11285,6 +11712,11 @@ src = "MyXterm can't read its list of trusted certificates ({file}): {e}. Withou
 tgt = "MyXterm ne peut pas lire sa liste de certificats approuvés ({file}) : {e}. Sans elle, le certificat de {host}:{port} ne peut pas être vérifié ; rien n’a donc été envoyé. Réparez le fichier, ou supprimez-le pour repartir de zéro (chaque serveur demandera à nouveau à être approuvé), puis cliquez sur « Connexion »."
 draft = "machine"
 
+[msg.748dea9af233a95c]
+src = "Choose a folder on the drive, not the whole drive."
+tgt = "Choisissez un dossier du disque, pas le disque entier."
+draft = "machine"
+
 [msg.74a978546b77fb5f]
 src = "Region *"
 tgt = "Région *"
@@ -11330,6 +11762,11 @@ draft = "machine"
 [msg.750d946a55aaaa4e]
 src = "PROD: every item listed above is deleted on {host}."
 tgt = "PROD : chaque élément listé ci-dessus est supprimé sur {host}."
+draft = "machine"
+
+[msg.75174a2f6b32bdad]
+src = "It would be protected less: {what}."
+tgt = "Elle serait moins protégée : {what}."
 draft = "machine"
 
 [msg.7521bbff4a1f5d3e]
@@ -11435,6 +11872,11 @@ draft = "machine"
 [msg.75daa9a93dc2a280]
 src = "Paste with the mouse"
 tgt = "Coller avec la souris"
+draft = "machine"
+
+[msg.75e124a121087235]
+src = "Hide"
+tgt = "Masquer"
 draft = "machine"
 
 [msg.75e2c98683966d40]
@@ -11545,6 +11987,11 @@ src = "MyXterm will forget that this host and port used TLS and its trusted cert
 tgt = "MyXterm oubliera que cet hôte et ce port ont utilisé TLS ainsi que son certificat approuvé : un serveur qui ne propose plus TLS ne sera plus arrêté comme rétrogradation. Ne le faites que si le serveur a réellement été reconfiguré."
 draft = "machine"
 
+[msg.76cf4df6a5f58ecc]
+src = "This computer adds: {what}."
+tgt = "Cet ordinateur ajoute : {what}."
+draft = "machine"
+
 [msg.76dcc5b30875bcdd]
 src = "The text has a control character in it: type it again."
 tgt = "Le texte contient un caractère de contrôle : saisissez-le à nouveau."
@@ -11600,6 +12047,11 @@ draft = "machine"
 [msg.7768700a059a210a]
 src = "Each file is written to a temporary name, verified, then moved into place; existing files are asked about."
 tgt = "Chaque fichier est écrit sous un nom temporaire, vérifié, puis déplacé à sa place ; les fichiers existants font l’objet d’une question."
+draft = "machine"
+
+[msg.7777bf0f06610e0d]
+src = "Leave it out here"
+tgt = "Le laisser de côté ici"
 draft = "machine"
 
 [msg.778793842d3a32b4]
@@ -11730,6 +12182,11 @@ src = "Quit and keep the copies"
 tgt = "Quitter et conserver les copies"
 draft = "machine"
 
+[msg.78638c73efeb8d17]
+src = "This session is new from {computer}. Check that it is the host you mean."
+tgt = "Cette session est nouvelle et vient de {computer}. Vérifiez que c’est bien l’hôte voulu."
+draft = "machine"
+
 [msg.786ab5ab2158a4ad]
 src = "Starting “{name}” on {host} didn't work. {why}"
 tgt = "Le démarrage de « {name} » sur {host} a échoué. {why}"
@@ -11787,6 +12244,11 @@ draft = "machine"
 [msg.78dbf555621471dc]
 src = "Saved by a newer MyXterm. Read-only here: changes to sessions and folders are off."
 tgt = "Enregistré par un MyXterm plus récent. Lecture seule ici : les modifications des sessions et des dossiers sont désactivées."
+draft = "machine"
+
+[msg.78e0ec84fbf0a493]
+src = "No file in the folder opens with this passphrase."
+tgt = "Aucun fichier du dossier ne s’ouvre avec cette phrase secrète."
 draft = "machine"
 
 [msg.78e0fcd16c8e8f9a]
@@ -11980,6 +12442,11 @@ src = "Enter: sign in · Esc: type it in the terminal instead"
 tgt = "Enter : se connecter · Esc : le saisir dans le terminal à la place"
 draft = "machine"
 
+[msg.7ad043c6e9e58d8a]
+src = "Checked at {date}. Changes made here are not in the folder yet."
+tgt = "Vérifié : {date}. Les changements faits ici ne sont pas encore dans le dossier."
+draft = "machine"
+
 [msg.7ae541d246b01d2f]
 src = "Changed by the remote computer so far: {created} created, {changed} changed, {renamed} renamed, {deleted} deleted."
 tgt = "Modifications de l’ordinateur distant jusqu’ici : {created} créés, {changed} modifiés, {renamed} renommés, {deleted} supprimés."
@@ -12118,6 +12585,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "More ({n}) ›"
 tgt = "Plus ({n}) ›"
+draft = "machine"
+
+[msg.7c58f5ca894bc274]
+src = "Everything is in sync."
+tgt = "Tout est synchronisé."
 draft = "machine"
 
 [msg.7c5ccae2e2e4558a]
@@ -12462,6 +12934,11 @@ src = "Apr"
 tgt = "avr."
 draft = "machine"
 
+[msg.7fcd0dece93c0400]
+src = "Ask me again"
+tgt = "Me redemander"
+draft = "machine"
+
 [msg.7fd62d257a618d66]
 src = "{reason}. The built-in engine can't validate this host's key yet; the system ssh may."
 tgt = "{reason}. Le moteur intégré ne peut pas encore valider la clé de cet hôte ; le ssh du système le peut peut-être."
@@ -12527,6 +13004,11 @@ draft = "machine"
 [msg.8053a3cb09444c59]
 src = "What is sent"
 tgt = "Ce qui est envoyé"
+draft = "machine"
+
+[msg.80682c8f9b9a2830]
+src = "Still on the old passphrase. Type the new one on that computer."
+tgt = "Encore avec l’ancienne phrase secrète. Saisissez la nouvelle sur cet ordinateur."
 draft = "machine"
 
 [msg.80c716860089681f]
@@ -13179,6 +13661,11 @@ src = "Copy"
 tgt = "Copier"
 draft = "machine"
 
+[msg.87a9761407d365db]
+src = "Computers in the folder: {names}."
+tgt = "Ordinateurs dans le dossier : {names}."
+draft = "machine"
+
 [msg.87ad67a14b1d9608]
 src = "Next check"
 tgt = "Prochaine vérification"
@@ -13239,6 +13726,11 @@ draft = "machine"
 [msg.882dca48100912aa]
 src = "the host's answer made no sense."
 tgt = "la réponse de l’hôte était incompréhensible."
+draft = "machine"
+
+[msg.8830e7bfff9d52aa]
+src = "A backup of your settings is made first. Nothing was written so far."
+tgt = "Une sauvegarde de vos paramètres est faite d’abord. Rien n’a été écrit jusqu’ici."
 draft = "machine"
 
 [msg.8839d4b128dd0c12]
@@ -13388,6 +13880,14 @@ src = "Open second connections"
 tgt = "Ouvrir des secondes connexions"
 draft = "machine"
 
+[msg.89d0b75fd0c2f778]
+src_one = "{n} item goes from this computer into the folder."
+src_other = "{n} items go from this computer into the folder."
+tgt_one = "{n} élément va de cet ordinateur vers le dossier."
+tgt_many = "{n} éléments vont de cet ordinateur vers le dossier."
+tgt_other = "{n} éléments vont de cet ordinateur vers le dossier."
+draft = "machine"
+
 [msg.89f34d9816e43e93]
 ctx = "workspace sheet"
 src = "Rename"
@@ -13426,6 +13926,11 @@ draft = "machine"
 [msg.8a9bdd25996e95b0]
 src = "serial port can't contain control characters"
 tgt = "le port série ne peut pas contenir de caractères de contrôle"
+draft = "machine"
+
+[msg.8aaec7a5e061135b]
+src = "Other computers use {folder}. Type the passphrase that MyXterm showed on the first one. There it is under Settings > Sync."
+tgt = "D’autres ordinateurs utilisent {folder}. Saisissez la phrase secrète que MyXterm a montrée sur le premier. Là-bas, elle est dans Paramètres > Synchronisation."
 draft = "machine"
 
 [msg.8ac8ef5105795a3f]
@@ -13734,6 +14239,12 @@ src = "Demo mode: invented hosts on documentation networks. Your saved sessions 
 tgt = "Mode démo : hôtes fictifs sur des réseaux de documentation. Vos sessions enregistrées ne sont pas chargées."
 draft = "machine"
 
+[msg.8e0bb83f8ffbf3d2]
+ctx = "session field"
+src = "S3 encryption"
+tgt = "Chiffrement S3"
+draft = "machine"
+
 [msg.8e0c9f510d961f75]
 src = "system keyring (Secret Service)"
 tgt = "trousseau du système (Secret Service)"
@@ -13749,6 +14260,12 @@ draft = "machine"
 ctx = "port state"
 src = "error"
 tgt = "erreur"
+draft = "machine"
+
+[msg.8e2ea919baa12ed2]
+ctx = "session field"
+src = "Service"
+tgt = "Service"
 draft = "machine"
 
 [msg.8e52a1ad97311b68]
@@ -13892,9 +14409,19 @@ src = "Run command on hosts…"
 tgt = "Exécuter la commande sur les hôtes…"
 draft = "machine"
 
+[msg.9023d671d2408387]
+src = "Send"
+tgt = "Envoyer"
+draft = "machine"
+
 [msg.90257d05771b0ee8]
 src = "Security update: {name} {version} is available"
 tgt = "Mise à jour de sécurité : {name} {version} est disponible"
+draft = "machine"
+
+[msg.90289dda36ceb5d6]
+src = "Your sessions, folders, environment labels and snippets on all your computers, through a folder you choose: iCloud Drive, OneDrive, Dropbox, Syncthing or a network share. The files in it are encrypted; there is no account and no server of ours."
+tgt = "Vos sessions, dossiers, étiquettes d’environnement et snippets sur tous vos ordinateurs, au moyen d’un dossier de votre choix : iCloud Drive, OneDrive, Dropbox, Syncthing ou un partage réseau. Les fichiers y sont chiffrés ; il n’y a ni compte ni serveur à nous."
 draft = "machine"
 
 [msg.903079fd85d56373]
@@ -14207,6 +14734,11 @@ src = 'A tab in the background shows on its icon that a long command finished or
 tgt = "Un onglet en arrière-plan montre sur son icône qu’une longue commande est terminée ou a échoué, ou qu’un programme vous attend : il a envoyé un message ou fait sonner la cloche. La marque disparaît quand vous ouvrez l’onglet. Pour les longues commandes, le shell doit marquer ses invites : fish le fait tout seul, bash et zsh avec les lignes du guide de l’utilisateur, page Alerts. Pour tous les autres, il y a « Prévenir quand c’est calme » dans la zone de commande."
 draft = "machine"
 
+[msg.93a2cdcdd5364f60]
+src = "{what} That is a lot at once, so nothing was sent. Send it to your other computers?"
+tgt = "{what} C’est beaucoup d’un coup, donc rien n’a été envoyé. L’envoyer à vos autres ordinateurs ?"
+draft = "machine"
+
 [msg.93c33ea1addf5656]
 src = "Replace {name} on {host}?"
 tgt = "Remplacer {name} sur {host} ?"
@@ -14282,6 +14814,11 @@ draft = "machine"
 [msg.9432132b7306de8a]
 src = "a server given by its IP address can't have the bucket in its name"
 tgt = "un serveur indiqué par son adresse IP ne peut pas avoir le bucket dans son nom"
+draft = "machine"
+
+[msg.943301f00f5872e8]
+src = "A change from {computer} waits for this session: Settings > Sync."
+tgt = "Un changement de {computer} attend pour cette session : Paramètres > Synchronisation."
 draft = "machine"
 
 [msg.944f281fb8700e7d]
@@ -14465,6 +15002,11 @@ draft = "machine"
 [msg.95b5e910f9b2dbb3]
 src = "Ask me to confirm before each use (Touch ID / system prompt, coming with the sign-in broker)"
 tgt = "Me demander de confirmer avant chaque utilisation (Touch ID / invite système, à venir avec le courtier de connexion)"
+draft = "machine"
+
+[msg.95bdcefa5791b7ce]
+src = "Syncing…"
+tgt = "Synchronisation…"
 draft = "machine"
 
 [msg.95c090c63212fc44]
@@ -14785,6 +15327,11 @@ src = "Zoom in"
 tgt = "Zoom avant"
 draft = "machine"
 
+[msg.995faba959d28579]
+src = "Its name is easily taken for “{other}”, which is here."
+tgt = "Son nom se confond facilement avec « {other} », qui est ici."
+draft = "machine"
+
 [msg.99650f262875b875]
 src = "Not connected: TLS required"
 tgt = "Non connecté : TLS requis"
@@ -14982,6 +15529,12 @@ src = "Trust once"
 tgt = "Faire confiance une fois"
 draft = "machine"
 
+[msg.9b04180f731f6558]
+ctx = "session field"
+src = "Port"
+tgt = "Port"
+draft = "machine"
+
 [msg.9b06553b3b17f7fe]
 src = "List view"
 tgt = "Vue en liste"
@@ -15032,6 +15585,12 @@ src = "the folder you choose each time"
 tgt = "le dossier choisi à chaque fois"
 draft = "machine"
 
+[msg.9bc9e83002adc2ce]
+ctx = "session field"
+src = "Old, weak algorithms"
+tgt = "Algorithmes anciens et faibles"
+draft = "machine"
+
 [msg.9bdc76ac1c443061]
 src = "This pane is not in the multi-input group"
 tgt = "Ce volet ne fait pas partie du groupe de saisie multiple"
@@ -15052,9 +15611,22 @@ src = "Switch to a terminal tab to see its commands."
 tgt = "Passez à un onglet de terminal pour voir ses commandes."
 draft = "machine"
 
+[msg.9bf4faff38907fdd]
+src = "Stop and leave its file"
+tgt = "Arrêter et laisser son fichier"
+draft = "machine"
+
 [msg.9bf9c4ebb02e76bb]
 src = "the address has no host"
 tgt = "l’adresse n’a pas d’hôte"
+draft = "machine"
+
+[msg.9bfb7992b26681aa]
+src_one = "On {date}, {n} item here was changed by sync."
+src_other = "On {date}, {n} items here were changed by sync."
+tgt_one = "Le {date}, la synchronisation a modifié {n} élément ici."
+tgt_many = "Le {date}, la synchronisation a modifié {n} éléments ici."
+tgt_other = "Le {date}, la synchronisation a modifié {n} éléments ici."
 draft = "machine"
 
 [msg.9c07bbc21e860496]
@@ -15299,6 +15871,11 @@ src = "Not a saved session"
 tgt = "Pas une session enregistrée"
 draft = "machine"
 
+[msg.9eaecebce21ce82f]
+src = "Last file: {date}"
+tgt = "Dernier fichier : {date}"
+draft = "machine"
+
 [msg.9eb98f1d2893a259]
 src = "keyboard captured · {chord} releases"
 tgt = "clavier capturé · {chord} libère"
@@ -15457,6 +16034,19 @@ src = "Delete"
 tgt = "Supprimer"
 draft = "machine"
 
+[msg.a01d1468beb6a8b8]
+src_one = "{n} session here would be guarded less."
+src_other = "{n} sessions here would be guarded less."
+tgt_one = "{n} session d’ici serait moins protégée."
+tgt_many = "{n} sessions d’ici seraient moins protégées."
+tgt_other = "{n} sessions d’ici seraient moins protégées."
+draft = "machine"
+
+[msg.a01ee46561b59f06]
+src = "Written by a newer MyXterm. Update this one."
+tgt = "Écrit par un MyXterm plus récent. Mettez celui-ci à jour."
+draft = "machine"
+
 [msg.a03961c0976dfec0]
 src = "Send the saved password"
 tgt = "Envoyer le mot de passe enregistré"
@@ -15508,6 +16098,11 @@ draft = "machine"
 [msg.a0b3cec385779cf7]
 src = "http is unencrypted: every file, its name, the access key ID and a session token cross the network in clear text. The secret key itself is never sent."
 tgt = "http n’est pas chiffré : chaque fichier, son nom, l’ID de la clé d’accès et un jeton de session circulent en clair sur le réseau. La clé secrète elle-même n’est jamais envoyée."
+draft = "machine"
+
+[msg.a0b87c6a86576e19]
+src = "The text of the snippet is another one."
+tgt = "Le texte du snippet a changé."
 draft = "machine"
 
 [msg.a0baaffff5fb59e0]
@@ -15617,6 +16212,11 @@ src = "Telnet is unencrypted: everything you type, passwords included, crosses t
 tgt = "Telnet n’est pas chiffré : tout ce que vous tapez, mots de passe compris, circule en clair sur le réseau. Utilisez SSH quand l’appareil le permet."
 draft = "machine"
 
+[msg.a1d92c655574ab1b]
+src = "Keep mine"
+tgt = "Garder la mienne"
+draft = "machine"
+
 [msg.a1dbf6b80adc5810]
 ctx = "why a backup was made"
 src = "Before a restore"
@@ -15695,6 +16295,12 @@ draft = "machine"
 [msg.a26d6b891f183e14]
 src = "{m} min {s} s"
 tgt = "{m} min {s} s"
+draft = "machine"
+
+[msg.a27820be3ae28003]
+ctx = "sync: this computer adds"
+src = "agent forwarding"
+tgt = "la redirection de l’agent"
 draft = "machine"
 
 [msg.a27a8a30c576111e]
@@ -15838,6 +16444,12 @@ src = "also selected as {names}"
 tgt = "également sélectionné comme {names}"
 draft = "machine"
 
+[msg.a4219133af202074]
+ctx = "sync: this computer adds"
+src = "trusted X11"
+tgt = "X11 approuvé"
+draft = "machine"
+
 [msg.a43618e3d1ed306d]
 src = "AI agents are not available while MyXterm runs as administrator."
 tgt = "Les agents IA ne sont pas disponibles tant que MyXterm s’exécute en administrateur."
@@ -15887,6 +16499,12 @@ draft = "machine"
 [msg.a4c00396a4deb15b]
 src = "Type the folder on the device to upload into (for example /tmp or flash:)."
 tgt = "Saisissez le dossier de l’appareil où téléverser (par exemple /tmp ou flash:)."
+draft = "machine"
+
+[msg.a4c64f0c427461ad]
+ctx = "session field"
+src = "Address"
+tgt = "Adresse"
 draft = "machine"
 
 [msg.a4cbe5b38af2bb29]
@@ -16195,6 +16813,14 @@ src = "Queued: {n} of {of}"
 tgt = "En file : {n} sur {of}"
 draft = "machine"
 
+[msg.a72dfb0704c4de6a]
+src_one = "{n} item was changed here."
+src_other = "{n} items were changed here."
+tgt_one = "{n} élément a été modifié ici."
+tgt_many = "{n} éléments ont été modifiés ici."
+tgt_other = "{n} éléments ont été modifiés ici."
+draft = "machine"
+
 [msg.a72f2c591829a9dd]
 src = "Connect to a host"
 tgt = "Se connecter à un hôte"
@@ -16270,6 +16896,12 @@ draft = "machine"
 [msg.a7b414cb86b9fd94]
 src = "CPU, memory, fullest disk and network of the host whose SSH tab is in front. Only for hosts you pressed Start for in the Monitor panel, on PROD in each tab. They are then asked every two seconds while their tab is in front and the window can be seen, also with the panel closed."
 tgt = "CPU, mémoire, disque le plus rempli et réseau de l'hôte dont l'onglet SSH est au premier plan. Seulement pour les hôtes pour lesquels vous avez appuyé sur Démarrer dans le panneau Moniteur, et en PROD dans chaque onglet. Ils sont alors interrogés toutes les deux secondes tant que leur onglet est au premier plan et que la fenêtre est visible, même panneau fermé."
+draft = "machine"
+
+[msg.a7b70effaf1d6da0]
+ctx = "session field"
+src = "Trusted X11"
+tgt = "X11 approuvé"
 draft = "machine"
 
 [msg.a7c2979e416bf7ef]
@@ -16449,6 +17081,14 @@ src = "For the uploads so far, this server refuses to write onto a file that app
 tgt = "Pour les envois effectués jusqu’ici, ce serveur refuse d’écrire sur un fichier apparu ou modifié après la vérification par MyXterm."
 draft = "machine"
 
+[msg.aa14c09787404c34]
+src_one = "{n} item is gone here."
+src_other = "{n} items are gone here."
+tgt_one = "{n} élément a disparu ici."
+tgt_many = "{n} éléments ont disparu ici."
+tgt_other = "{n} éléments ont disparu ici."
+draft = "machine"
+
 [msg.aa15e6bea7e5ac71]
 ctx = "settings section"
 src = "Security"
@@ -16586,6 +17226,11 @@ src = "Back"
 tgt = "Retour"
 draft = "machine"
 
+[msg.abc8830f6df8d8b6]
+src = "The file is damaged or not complete yet."
+tgt = "Le fichier est endommagé ou pas encore complet."
+draft = "machine"
+
 [msg.abd49e5ec25fb23f]
 src = "Verifying the download…"
 tgt = "Vérification du téléchargement…"
@@ -16602,6 +17247,11 @@ src_other = "ZMODEM: sent {n} files"
 tgt_one = "ZMODEM : {n} fichier envoyé"
 tgt_many = "ZMODEM : {n} fichiers envoyés"
 tgt_other = "ZMODEM : {n} fichiers envoyés"
+draft = "machine"
+
+[msg.abf16810217f9e86]
+src = "Sync now"
+tgt = "Synchroniser maintenant"
 draft = "machine"
 
 [msg.abfdb63aa5752a3f]
@@ -16664,6 +17314,11 @@ draft = "machine"
 [msg.ac893e3d0f395470]
 src = "Containers of {host}"
 tgt = "Conteneurs de {host}"
+draft = "machine"
+
+[msg.ac8becb985406529]
+src = "Remove {name}? What it has stays on it. Only a new passphrase keeps it out: without one it writes its file again when it syncs next."
+tgt = "Supprimer {name} ? Ce qu’il a reste chez lui. Seule une nouvelle phrase secrète le tient à l’écart : sans elle, il réécrit son fichier à sa prochaine synchronisation."
 draft = "machine"
 
 [msg.ac954eef1829d11f]
@@ -17029,6 +17684,14 @@ src = "Files isn't connected"
 tgt = "Fichiers n’est pas connecté"
 draft = "machine"
 
+[msg.af374a7721ee8805]
+src_one = "Sync: {n} to review"
+src_other = "Sync: {n} to review"
+tgt_one = "Synchronisation : {n} à vérifier"
+tgt_many = "Synchronisation : {n} à vérifier"
+tgt_other = "Synchronisation : {n} à vérifier"
+draft = "machine"
+
 [msg.af376b7fa04aa2e4]
 src_one = "Saved workspace “{name}” ({n} tab)."
 src_other = "Saved workspace “{name}” ({n} tabs)."
@@ -17079,6 +17742,11 @@ src_other = "Offers {n} folders"
 tgt_one = "Propose {n} dossier"
 tgt_many = "Propose {n} de dossiers"
 tgt_other = "Propose {n} dossiers"
+draft = "machine"
+
+[msg.af928b5155ce6f66]
+src = "From the file of {computer}."
+tgt = "D’après le fichier de {computer}."
 draft = "machine"
 
 [msg.afa78d64bd4a095d]
@@ -17185,6 +17853,12 @@ src = "running"
 tgt = "en cours"
 draft = "machine"
 
+[msg.b0b624d8c4ee66bb]
+ctx = "sync row"
+src = "Snippet"
+tgt = "Snippet"
+draft = "machine"
+
 [msg.b0b71a97a33578db]
 src = "Sound is on, but the remote computer has no sound channel open right now."
 tgt = "Le son est activé, mais l’ordinateur distant n’a aucun canal audio ouvert pour le moment."
@@ -17281,6 +17955,11 @@ src_other = "{n} saved passwords in the file were not read: add them as credenti
 tgt_one = "{n} mot de passe enregistré dans le fichier n’a pas été lu : ajoutez-le comme identifiant."
 tgt_many = "{n} mots de passe enregistrés dans le fichier n’ont pas été lus : ajoutez-les comme identifiants."
 tgt_other = "{n} mots de passe enregistrés dans le fichier n’ont pas été lus : ajoutez-les comme identifiants."
+draft = "machine"
+
+[msg.b179791e41ecb248]
+src = "Your sessions, labels and snippets here become again what they were at the last sync. A backup is made first."
+tgt = "Vos sessions, étiquettes et snippets ici redeviennent ce qu’ils étaient à la dernière synchronisation. Une sauvegarde est faite d’abord."
 draft = "machine"
 
 [msg.b17d1737d1a81a0c]
@@ -17490,6 +18169,12 @@ draft = "machine"
 [msg.b3fee6eac042ebd7]
 src = "Password for {user}@{host} (a jump host, not the target)."
 tgt = "Mot de passe de {user}@{host} (un hôte de rebond, pas la cible)."
+draft = "machine"
+
+[msg.b403c03610f8694f]
+ctx = "sync: this computer adds"
+src = "a start command"
+tgt = "une commande de démarrage"
 draft = "machine"
 
 [msg.b4057b8c2e8293f4]
@@ -17818,6 +18503,11 @@ src = "Looking for fixed-width fonts…"
 tgt = "Recherche de polices à chasse fixe…"
 draft = "machine"
 
+[msg.b69dfe3cccf7d5df]
+src = "Sessions with the same type, host, port and user are taken as one session."
+tgt = "Les sessions de mêmes type, hôte, port et utilisateur sont prises pour une seule."
+draft = "machine"
+
 [msg.b6cc5dc2409d7d02]
 src = "Resume"
 tgt = "Reprendre"
@@ -17853,6 +18543,11 @@ draft = "machine"
 ctx = "details toggle"
 src = "Details"
 tgt = "Détails"
+draft = "machine"
+
+[msg.b78b014d8b47ec9d]
+src = "Its file is older than one seen before, so it is ignored."
+tgt = "Son fichier est plus ancien qu’un fichier déjà vu ; il est donc ignoré."
 draft = "machine"
 
 [msg.b78b7fb95b71c063]
@@ -18098,6 +18793,12 @@ draft = "machine"
 [msg.ba418fa8d16b9033]
 src = "Copied. Paste the lines at the end of ~/.tcshrc, then open a new tab."
 tgt = "Copié. Collez les lignes à la fin de ~/.tcshrc, puis ouvrez un nouvel onglet."
+draft = "machine"
+
+[msg.ba445c126a91e47a]
+ctx = "session field"
+src = "SSH tunnel through"
+tgt = "Tunnel SSH via"
 draft = "machine"
 
 [msg.ba47b5702a8fc9eb]
@@ -18815,6 +19516,11 @@ src = "Import sessions"
 tgt = "Importer des sessions"
 draft = "machine"
 
+[msg.c0e23c7bee08cd01]
+src = "The file of {names} is older than one seen before, so it is ignored. Somebody may have put an old copy back."
+tgt = "Le fichier de {names} est plus ancien qu’un fichier déjà vu ; il est donc ignoré. Quelqu’un a peut-être remis une ancienne copie."
+draft = "machine"
+
 [msg.c102dd37328a0ef6]
 src_one = "Put {n} file on clipboard"
 src_other = "Put {n} files on clipboard"
@@ -19191,6 +19897,11 @@ src = "WSL distributions are only available on Windows"
 tgt = "Les distributions WSL ne sont disponibles que sous Windows"
 draft = "machine"
 
+[msg.c44d182d93218dfa]
+src = "Make a new passphrase"
+tgt = "Créer une nouvelle phrase secrète"
+draft = "machine"
+
 [msg.c45ed185a22ff952]
 src = "It ended: {reason}"
 tgt = "Il s’est terminé : {reason}"
@@ -19222,6 +19933,14 @@ draft = "machine"
 [msg.c4a684f13802525f]
 src = "Restore at next start"
 tgt = "Restaurer au démarrage"
+draft = "machine"
+
+[msg.c4a7cbfd9b6ed75b]
+src_one = "{n} file isn't on this computer yet; the cloud app still has to bring it."
+src_other = "{n} files aren't on this computer yet; the cloud app still has to bring them."
+tgt_one = "{n} fichier n’est pas encore sur cet ordinateur ; l’application cloud doit encore l’apporter."
+tgt_many = "{n} fichiers ne sont pas encore sur cet ordinateur ; l’application cloud doit encore les apporter."
+tgt_other = "{n} fichiers ne sont pas encore sur cet ordinateur ; l’application cloud doit encore les apporter."
 draft = "machine"
 
 [msg.c4c9ceadb109cc0f]
@@ -19265,6 +19984,14 @@ src = "Clear"
 tgt = "Effacer"
 draft = "machine"
 
+[msg.c503002a6d4a0b76]
+src_one = "{n} item differs or needs a look. It stays as it is here and waits for your decision."
+src_other = "{n} items differ or need a look. They stay as they are here and wait for your decision."
+tgt_one = "{n} élément diffère ou mérite un coup d’œil. Il reste ici tel quel et attend votre décision."
+tgt_many = "{n} éléments diffèrent ou méritent un coup d’œil. Ils restent ici tels quels et attendent votre décision."
+tgt_other = "{n} éléments diffèrent ou méritent un coup d’œil. Ils restent ici tels quels et attendent votre décision."
+draft = "machine"
+
 [msg.c5105273bf74f5a0]
 src = "App setting (on)"
 tgt = "Paramètre de l’app (activé)"
@@ -19304,6 +20031,11 @@ draft = "machine"
 [msg.c57d6110bd1186b5]
 src = "An exported file has no passwords in it, but host names, user names, notes and snippets can be read."
 tgt = "Un fichier exporté ne contient aucun mot de passe, mais les noms d’hôte, noms d’utilisateur, notes et snippets y sont lisibles."
+draft = "machine"
+
+[msg.c583d026fff4de99]
+src = "Sync is off. Your sessions stay here. This computer's file couldn't be deleted from the folder; you can delete it yourself."
+tgt = "La synchronisation est désactivée. Vos sessions restent ici. Le fichier de cet ordinateur n’a pas pu être supprimé du dossier ; vous pouvez le supprimer vous-même."
 draft = "machine"
 
 [msg.c58a6b79741dde43]
@@ -19354,9 +20086,20 @@ src = "the host has no such file."
 tgt = "l’hôte n’a pas ce fichier."
 draft = "machine"
 
+[msg.c613e84656dc7bf1]
+src = "Stop and delete its file"
+tgt = "Arrêter et supprimer son fichier"
+draft = "machine"
+
 [msg.c62ec5e4a5f030ed]
 src = "proxy {proxy}"
 tgt = "proxy {proxy}"
+draft = "machine"
+
+[msg.c62ef691310ad131]
+ctx = "sync"
+src = "Add"
+tgt = "Ajouter"
 draft = "machine"
 
 [msg.c634e13cded197dd]
@@ -19478,6 +20221,11 @@ draft = "machine"
 [msg.c7648684184e4d6f]
 src = "Custom colours"
 tgt = "Couleurs personnalisées"
+draft = "machine"
+
+[msg.c76de0575de74790]
+src = "Another MyXterm has connected this profile meanwhile."
+tgt = "Entre-temps, un autre MyXterm a connecté ce profil."
 draft = "machine"
 
 [msg.c77d5dbdcfd08602]
@@ -19678,6 +20426,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, resolution"
 tgt = "rdp, bureau à distance, dpi, échelle, flou, net, retina, hidpi, résolution"
+draft = "machine"
+
+[msg.c958e3ab47df74dc]
+src = "Working…"
+tgt = "En cours…"
 draft = "machine"
 
 [msg.c95f161ed777ffed]
@@ -19959,6 +20712,11 @@ src = "Sessions that have a password from MobaXterm now: {n}."
 tgt = "Sessions qui ont maintenant un mot de passe de MobaXterm : {n}."
 draft = "machine"
 
+[msg.cc4794777932d3d4]
+src = "The session it is tunnelled through isn't here."
+tgt = "La session par laquelle passe son tunnel n’est pas ici."
+draft = "machine"
+
 [msg.cc4e1f4b9ae4c732]
 src = "A serial line carries only the terminal, so nothing was uploaded. If the device has ZMODEM, run `rz` there and choose the file."
 tgt = "Une liaison série ne transporte que le terminal ; rien n’a donc été envoyé. Si l’appareil dispose de ZMODEM, lancez-y `rz` et choisissez le fichier."
@@ -20044,6 +20802,11 @@ src = "no folder"
 tgt = "aucun dossier"
 draft = "machine"
 
+[msg.cd430c172d694a34]
+src = "Stop syncing…"
+tgt = "Arrêter la synchronisation…"
+draft = "machine"
+
 [msg.cd4358c3364d281f]
 ctx = "run stage"
 src = "PROD canary"
@@ -20105,6 +20868,11 @@ src = "The server refused the saved key ({reason}). The key is marked and isn't 
 tgt = "Le serveur a refusé la clé enregistrée ({reason}). La clé est marquée et n’est plus utilisée tant que vous ne l’avez pas mise à jour dans Identifiants."
 draft = "machine"
 
+[msg.cdefdfd0918214d7]
+src = "Open Settings > Sync"
+tgt = "Ouvrir Paramètres > Synchronisation"
+draft = "machine"
+
 [msg.ce012be45c1ef2ba]
 src = "Connect without encryption"
 tgt = "Connecter sans chiffrement"
@@ -20119,6 +20887,11 @@ draft = "machine"
 [msg.ce16065fc0fee459]
 src = "Reading the backups…"
 tgt = "Lecture des sauvegardes…"
+draft = "machine"
+
+[msg.ce381dddbd6fb971]
+src = "Another session here is tunnelled through it."
+tgt = "Le tunnel d’une autre session d’ici passe par elle."
 draft = "machine"
 
 [msg.ce439802bd5271c8]
@@ -20175,6 +20948,11 @@ src = "shell"
 tgt = "shell"
 draft = "machine"
 
+[msg.cee80e671a8a5fd7]
+src = "Folder: {folder}"
+tgt = "Dossier : {folder}"
+draft = "machine"
+
 [msg.ceed8731521157ab]
 ctx = "setting search words"
 src = "ctrl+v, paste, clipboard, windows terminal, shortcut, keyboard"
@@ -20227,6 +21005,12 @@ src = "Not remembered: without NLA MyXterm can't tell whether the password was r
 tgt = "Non mémorisé : sans NLA, MyXterm ne peut pas savoir si le mot de passe était le bon."
 draft = "machine"
 
+[msg.cf420d4536cba339]
+ctx = "session field"
+src = "Host"
+tgt = "Hôte"
+draft = "machine"
+
 [msg.cf48a8fe976e4a5d]
 src = "Own command history per local tab"
 tgt = "Historique de commandes propre à chaque onglet local"
@@ -20266,6 +21050,12 @@ src = "Stay"
 tgt = "Rester"
 draft = "machine"
 
+[msg.cfc12eac53e757ab]
+ctx = "session field"
+src = "Network Level Authentication"
+tgt = "Authentification au niveau du réseau (NLA)"
+draft = "machine"
+
 [msg.cfd7caf199676a9e]
 src = "Editor for a file type"
 tgt = "Éditeur pour un type de fichier"
@@ -20299,6 +21089,12 @@ src = "Database password"
 tgt = "Mot de passe de la base"
 draft = "machine"
 
+[msg.d00df49dbacfd01b]
+ctx = "session field"
+src = "Folder"
+tgt = "Dossier"
+draft = "machine"
+
 [msg.d01e17a5e72bb4c8]
 src = "High contrast never tints the background."
 tgt = "En contraste élevé, le fond n'est jamais teinté."
@@ -20317,6 +21113,11 @@ draft = "machine"
 [msg.d04a3451fa50a16e]
 src = "The list of one-time codes can't be read: {e}"
 tgt = "Impossible de lire la liste des codes à usage unique : {e}"
+draft = "machine"
+
+[msg.d05fa0ff9e61b5a1]
+src = "Not checked yet."
+tgt = "Pas encore vérifié."
 draft = "machine"
 
 [msg.d064ff45d9a86e7f]
@@ -20489,6 +21290,11 @@ src = "Move divider up"
 tgt = "Monter le séparateur"
 draft = "machine"
 
+[msg.d1a410aaa9a7103a]
+src = "I have saved it. Connect"
+tgt = "Je l’ai enregistrée. Connecter"
+draft = "machine"
+
 [msg.d1a687ca6a4e197a]
 src = "Cancel transfer"
 tgt = "Annuler le transfert"
@@ -20600,6 +21406,11 @@ src = "Start “{name}”?"
 tgt = "Démarrer « {name} » ?"
 draft = "machine"
 
+[msg.d24c96d3df5d2c9d]
+src = "Sync isn't available in portable mode yet: its key belongs in the keychain of a computer."
+tgt = "La synchronisation n’est pas encore disponible en mode portable : sa clé doit être dans le trousseau d’un ordinateur."
+draft = "machine"
+
 [msg.d25362889386a913]
 src = "Deploy the public key “{name}”"
 tgt = "Déployer la clé publique « {name} »"
@@ -20649,6 +21460,11 @@ draft = "machine"
 [msg.d2ce45842ee3d1eb]
 src = "Enter: sign in · Tab: the checkbox, Space ticks it · Esc: type it in the terminal instead"
 tgt = "Enter : se connecter · Tab : la case, Espace la coche · Esc : le saisir dans le terminal à la place"
+draft = "machine"
+
+[msg.d2d0266144706065]
+src = "Not used: it is too large or breaks a rule."
+tgt = "Non utilisé : il est trop gros ou enfreint une règle."
 draft = "machine"
 
 [msg.d2d25a1bcb6e1817]
@@ -20750,6 +21566,11 @@ tgt_many = "{n} n’ont pas pu être lus : {list}."
 tgt_other = "{n} n’ont pas pu être lus : {list}."
 draft = "machine"
 
+[msg.d4071dc33bb5f187]
+src = "Stop syncing on this computer? Your sessions stay here. The other computers keep theirs."
+tgt = "Arrêter la synchronisation sur cet ordinateur ? Vos sessions restent ici. Les autres ordinateurs gardent les leurs."
+draft = "machine"
+
 [msg.d40bc2bf289d6dc3]
 src = "Language"
 tgt = "Langue"
@@ -20774,6 +21595,12 @@ draft = "machine"
 [msg.d436aedccc418fb6]
 src = "Jump host {n} of {total}"
 tgt = "Hôte de rebond {n} sur {total}"
+draft = "machine"
+
+[msg.d43a4834683465b8]
+ctx = "sync mark"
+src = "New from {computer}"
+tgt = "Nouveau, de {computer}"
 draft = "machine"
 
 [msg.d43ae7f53b334d9c]
@@ -20807,6 +21634,12 @@ src_other = "{n} ended tabs connect again"
 tgt_one = "{n} onglet terminé se reconnecte"
 tgt_many = "{n} onglets terminés se reconnectent"
 tgt_other = "{n} onglets terminés se reconnectent"
+draft = "machine"
+
+[msg.d47869b79e3e3a9b]
+ctx = "sync: this computer adds"
+src = "a proxy command"
+tgt = "une commande proxy"
 draft = "machine"
 
 [msg.d47e678e78076fe3]
@@ -20859,6 +21692,14 @@ src = "Nothing was trusted: the characters don't match the end of the fingerprin
 tgt = "Aucune confiance accordée : les caractères ne correspondent pas à la fin de l’empreinte."
 draft = "machine"
 
+[msg.d4f1855310b4a466]
+src_one = "Take {n} change"
+src_other = "Take {n} changes"
+tgt_one = "Prendre {n} changement"
+tgt_many = "Prendre {n} changements"
+tgt_other = "Prendre {n} changements"
+draft = "machine"
+
 [msg.d4f38d44a7fe371e]
 ctx = "unsaved edits"
 src = "Cancel"
@@ -20893,6 +21734,14 @@ draft = "machine"
 [msg.d555e57c648a8634]
 src = "{setting}: “{program}” opens files by their type, which can run them; name a text editor instead"
 tgt = "{setting} : « {program} » ouvre les fichiers selon leur type, ce qui peut les exécuter ; indiquez plutôt un éditeur de texte"
+draft = "machine"
+
+[msg.d56740faeea3ba9c]
+src_one = "{n} local shell or serial session stays on this computer only."
+src_other = "{n} local shells and serial sessions stay on this computer only."
+tgt_one = "{n} shell local ou session série reste sur cet ordinateur seulement."
+tgt_many = "{n} shells locaux et sessions série restent sur cet ordinateur seulement."
+tgt_other = "{n} shells locaux et sessions série restent sur cet ordinateur seulement."
 draft = "machine"
 
 [msg.d570c94929e82bee]
@@ -21004,6 +21853,11 @@ draft = "machine"
 [msg.d6589155340f22ae]
 src = "Forget TLS record…"
 tgt = "Oublier l’enregistrement TLS…"
+draft = "machine"
+
+[msg.d659377d2b289240]
+src = "Sync through a folder"
+tgt = "Synchroniser par un dossier"
 draft = "machine"
 
 [msg.d675587f94da1269]
@@ -21205,6 +22059,11 @@ src = "Import"
 tgt = "Importer"
 draft = "machine"
 
+[msg.d8819a5de7645547]
+src = "On the other computer it goes through a proxy command. Commands are not synced."
+tgt = "Sur l’autre ordinateur, elle passe par une commande proxy. Les commandes ne sont pas synchronisées."
+draft = "machine"
+
 [msg.d891b29cd1808897]
 ctx = "setting value"
 src = "Ask twice"
@@ -21252,6 +22111,12 @@ draft = "machine"
 [msg.d944e69b5682ed7b]
 src = "Couldn't put the files on the clipboard: {e}."
 tgt = "Impossible de placer les fichiers dans le presse-papiers : {e}."
+draft = "machine"
+
+[msg.d9453bd6e3233394]
+ctx = "session field"
+src = "Blank password"
+tgt = "Mot de passe vide"
 draft = "machine"
 
 [msg.d946c931e2b5da0a]
@@ -21310,6 +22175,11 @@ draft = "machine"
 ctx = "conflict card"
 src = "On {host}"
 tgt = "Sur {host}"
+draft = "machine"
+
+[msg.d9dec29250b96bec]
+src = "The sync folder is empty, and it had files before. Nothing was deleted here."
+tgt = "Le dossier de synchronisation est vide, alors qu’il contenait des fichiers. Rien n’a été supprimé ici."
 draft = "machine"
 
 [msg.d9e01a7637e9050b]
@@ -21746,6 +22616,11 @@ draft = "machine"
 [msg.ddf6fb0e97175ba6]
 src = "Delete now"
 tgt = "Supprimer maintenant"
+draft = "machine"
+
+[msg.de1470fb632317ce]
+src = "Never synced: passwords, keys, known hosts, port forwards, commands and programs that start by themselves. A change that would send a session to another host or guard it less waits for you."
+tgt = "Jamais synchronisés : mots de passe, clés, hôtes connus, redirections de ports, commandes et programmes qui se lancent seuls. Un changement qui enverrait une session vers un autre hôte ou la protégerait moins attend votre décision."
 draft = "machine"
 
 [msg.de151648ec5653b4]
@@ -22512,6 +23387,11 @@ src = "CPU {cpu}, memory {memory}, fullest disk {disk}, network {network}"
 tgt = "CPU {cpu}, mémoire {memory}, disque le plus rempli {disk}, réseau {network}"
 draft = "machine"
 
+[msg.e54f84346fc8fb42]
+src = "Not on this computer"
+tgt = "Pas sur cet ordinateur"
+draft = "machine"
+
 [msg.e55723e5f8e8f072]
 src = "{name} has a name that can't be typed at a prompt. Rename it, or use the Files panel."
 tgt = "Le nom {name} ne peut pas être saisi dans une invite. Renommez-le ou utilisez le panneau Fichiers."
@@ -22640,6 +23520,11 @@ src = "Couldn't remove all of the imported passwords: {e}"
 tgt = "Impossible de supprimer tous les mots de passe importés : {e}"
 draft = "machine"
 
+[msg.e624082d4146d44c]
+src = "This folder belongs to MyXterm or holds your keys. Choose another one."
+tgt = "Ce dossier appartient à MyXterm ou contient vos clés. Choisissez-en un autre."
+draft = "machine"
+
 [msg.e628f52aaf4e301a]
 src = "uploaded · {check}"
 tgt = "téléversé · {check}"
@@ -22675,6 +23560,11 @@ draft = "machine"
 ctx = "files as root"
 src = "End"
 tgt = "Terminer"
+draft = "machine"
+
+[msg.e6dfb42683adbfcf]
+src = "Sync has stopped"
+tgt = "La synchronisation est arrêtée"
 draft = "machine"
 
 [msg.e6e32b43eed631cf]
@@ -22741,6 +23631,15 @@ draft = "machine"
 [msg.e74f0ac64c38bc7d]
 src = "Empty: Notepad"
 tgt = "Vide : Notepad"
+draft = "machine"
+
+[msg.e75ff161676f2ca8]
+ctx = "sync: this computer adds"
+src_one = "{n} port forward"
+src_other = "{n} port forwards"
+tgt_one = "{n} redirection de port"
+tgt_many = "{n} redirections de ports"
+tgt_other = "{n} redirections de ports"
 draft = "machine"
 
 [msg.e76d1f82952f88b1]
@@ -23277,6 +24176,17 @@ src = "Session actions…"
 tgt = "Actions de la session…"
 draft = "machine"
 
+[msg.ebe421b70a5a3c81]
+ctx = "session field"
+src = "Background colour"
+tgt = "Couleur de fond"
+draft = "machine"
+
+[msg.ebedd9da4f1eadac]
+src = "The saved sessions can't be read."
+tgt = "Les sessions enregistrées sont illisibles."
+draft = "machine"
+
 [msg.ebf886310cf8cc2c]
 src = "The certificate of {address} is not the one you trusted. MyXterm stopped before sending anything."
 tgt = "Le certificat de {address} n’est pas celui que vous aviez approuvé. MyXterm s’est arrêté avant d’envoyer quoi que ce soit."
@@ -23300,6 +24210,12 @@ draft = "machine"
 [msg.ec099024227f3d55]
 src = "Window"
 tgt = "Fenêtre"
+draft = "machine"
+
+[msg.ec0ba2ec4c6616d7]
+ctx = "session field"
+src = "Type"
+tgt = "Type"
 draft = "machine"
 
 [msg.ec1037f914cfdeed]
@@ -23422,10 +24338,21 @@ src = "Snippet"
 tgt = "Snippet"
 draft = "machine"
 
+[msg.ed1ce65788ab28c0]
+ctx = "setting search words"
+src = "sync, cloud, icloud, dropbox, onedrive, syncthing, share, other computer, laptop, devices, encrypted"
+tgt = "sync, synchroniser, synchronisation, cloud, icloud, dropbox, onedrive, syncthing, partage, autre ordinateur, portable, appareils, chiffré"
+draft = "machine"
+
 [msg.ed1cf82a2b122858]
 ctx = "s3 port field"
 src = "usual"
 tgt = "habituel"
+draft = "machine"
+
+[msg.ed243a769f19a586]
+src = "It would connect to another place."
+tgt = "Elle se connecterait ailleurs."
 draft = "machine"
 
 [msg.ed2c41b7c3f36fd6]
@@ -23516,6 +24443,12 @@ draft = "machine"
 [msg.eeb55999ad51a20e]
 src = "Reconnect"
 tgt = "Reconnecter"
+draft = "machine"
+
+[msg.eeb8343232900d22]
+ctx = "session field"
+src = "Folder on the server"
+tgt = "Dossier sur le serveur"
 draft = "machine"
 
 [msg.eec9d3487f5a449f]
@@ -23642,6 +24575,12 @@ src = "accepted by you at this connect"
 tgt = "acceptée par vous lors de cette connexion"
 draft = "machine"
 
+[msg.ef7dd2c8f8a565cd]
+ctx = "session field"
+src = "Trust a new certificate"
+tgt = "Approuver un nouveau certificat"
+draft = "machine"
+
 [msg.efaced0d17de4afb]
 ctx = "reconnect bar"
 src = "Not automatic: turned off by policy."
@@ -23687,6 +24626,11 @@ draft = "machine"
 [msg.f0442f8cec49e368]
 src = "Ends Files as root. Unchanged copies on this computer are deleted; changed ones wait for you."
 tgt = "Termine « Fichiers en root ». Les copies inchangées sur cet ordinateur sont supprimées ; les copies modifiées vous attendent."
+draft = "machine"
+
+[msg.f04a193651444fb9]
+src = "No backup could be made, so nothing was taken over: {e}."
+tgt = "Aucune sauvegarde n’a pu être faite, donc rien n’a été repris : {e}."
 draft = "machine"
 
 [msg.f05ba1e113a1f4e4]
@@ -23871,6 +24815,11 @@ draft = "machine"
 [msg.f25e75dd53e247ca]
 src = "You have not chosen yet: no checks are made until you do."
 tgt = "Vous n’avez pas encore choisi : aucune vérification n’est faite tant que vous ne l’avez pas fait."
+draft = "machine"
+
+[msg.f27035ec55831719]
+src = "Take back"
+tgt = "Annuler ces changements"
 draft = "machine"
 
 [msg.f287568450e41acb]
@@ -24123,6 +25072,14 @@ src = "Open workspace: {name}"
 tgt = "Ouvrir l’espace de travail : {name}"
 draft = "machine"
 
+[msg.f4afdbd295e78dad]
+src_one = "{n} change waits for you. Until you decide, everything works as before."
+src_other = "{n} changes wait for you. Until you decide, everything works as before."
+tgt_one = "{n} changement vous attend. Tant que vous n’avez pas décidé, tout marche comme avant."
+tgt_many = "{n} changements vous attendent. Tant que vous n’avez pas décidé, tout marche comme avant."
+tgt_other = "{n} changements vous attendent. Tant que vous n’avez pas décidé, tout marche comme avant."
+draft = "machine"
+
 [msg.f4b0e3b104a1d705]
 src = 'Off: a right click never pastes in a PROD session. On: it does what "Paste with the mouse" says there too. The click that brings the terminal forward pastes nothing. Text with a line break or a hidden character is shown first, and so is every mouse paste while multi-input is on: Enter pastes, Esc cancels. A middle click never pastes in PROD.'
 tgt = "Désactivé : un clic droit ne colle jamais dans une session PROD. Activé : il y fait aussi ce que dit « Coller avec la souris ». Le clic qui amène le terminal au premier plan ne colle rien. Un texte avec un saut de ligne ou un caractère caché est d’abord montré, comme tout collage à la souris quand la saisie multiple est active : Enter colle, Esc annule. Un clic du milieu ne colle jamais en PROD."
@@ -24273,6 +25230,11 @@ src = "Unknown kind of link ({scheme}:)"
 tgt = "Type de lien inconnu ({scheme}:)"
 draft = "machine"
 
+[msg.f5dda154af938ceb]
+src = "The keychain of this computer didn't give the key of the sync folder: {e}."
+tgt = "Le trousseau de cet ordinateur n’a pas donné la clé du dossier de synchronisation : {e}."
+draft = "machine"
+
 [msg.f605631b7f2866a9]
 ctx = "identity strip: try the session log again"
 src = "Retry"
@@ -24376,6 +25338,11 @@ src = "The labels couldn't be saved ({e}); nothing changed."
 tgt = "Les étiquettes n’ont pas pu être enregistrées ({e}) ; rien n’a changé."
 draft = "machine"
 
+[msg.f6e82d40e12f946a]
+src = "Bring them back"
+tgt = "Les rétablir"
+draft = "machine"
+
 [msg.f7251cc3624b4cfc]
 ctx = "file dialog"
 src = "Use this folder"
@@ -24402,6 +25369,11 @@ draft = "machine"
 [msg.f73bcca094f18141]
 src = "{prod}No default: click a button, or Tab to one and press Enter. Trust and save adds the key to known_hosts; Trust once is for this connection only · Esc: cancel"
 tgt = "{prod}Pas de choix par défaut : cliquez sur un bouton, ou Tab jusqu’à l’un d’eux puis Enter. Faire confiance et enregistrer ajoute la clé à known_hosts ; Faire confiance une fois ne vaut que pour cette connexion · Esc : annuler"
+draft = "machine"
+
+[msg.f7400bb0b7ff0f46]
+src = "not everything in the folder could be read, so the passphrase wasn't changed"
+tgt = "tout le contenu du dossier n’a pas pu être lu, donc la phrase secrète n’a pas été changée"
 draft = "machine"
 
 [msg.f74e943548c94ddb]
@@ -24553,6 +25525,11 @@ draft = "machine"
 ctx = "permissions"
 src = "Group"
 tgt = "Groupe"
+draft = "machine"
+
+[msg.f88ac5bac1cfcfe1]
+src = "Changed here and on another computer"
+tgt = "Modifié ici et sur un autre ordinateur"
 draft = "machine"
 
 [msg.f88adf7a1a4ec6e6]
@@ -25067,6 +26044,12 @@ src = "rdp, remote desktop, windows, windows app, embedded, built-in, mstsc, tab
 tgt = "rdp, bureau à distance, windows, windows app, intégré, mstsc, onglet"
 draft = "machine"
 
+[msg.fd45b952313e147a]
+ctx = "sync row"
+src = "Folder"
+tgt = "Dossier"
+draft = "machine"
+
 [msg.fd512f881b2aa08c]
 ctx = "commander transfers"
 src = "queued"
@@ -25118,6 +26101,11 @@ draft = "machine"
 ctx = "session menu"
 src = "Edit…"
 tgt = "Modifier…"
+draft = "machine"
+
+[msg.fde90eb5e1993472]
+src = "Last edited by {name}."
+tgt = "Dernière modification : {name}."
 draft = "machine"
 
 [msg.fdecf243dd8fcd8a]
@@ -25260,6 +26248,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Stop"
 tgt = "Arrêter"
+draft = "machine"
+
+[msg.ff539b44ce28f502]
+src = "It came together with many other changes."
+tgt = "Il est arrivé avec beaucoup d’autres changements."
 draft = "machine"
 
 [msg.ff557a01ced7866f]

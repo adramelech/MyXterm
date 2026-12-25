@@ -3690,6 +3690,14 @@ status = "partial"
 test_status = "partial"
 source = "ROADMAP.md (2026-12-07)"
 notes = "2026-12-25 (partial): Settings > Sync, off by default: sessions, folders, environment labels and snippets through a folder the person chooses (crates/sync, ADR-0019, docs/user/SYNC.md). Encrypted with the vault file format, passphrase made by MyXterm, key in the OS keychain. Changes that move a session or weaken a guard wait. Independent review of the design with its 13 conditions met. Open: settings, workspaces, WebDAV, git, portable mode, a signing key per computer. Not verified: real cloud apps between two computers, Windows, Linux."
+acceptance = '''
+1. Off by default; nothing is written before the preview is confirmed, and a backup is made before the first merge. [all]
+2. Two computers end with the same sessions, folders, labels and snippets, whatever the order of edits and passes; a crash at any step loses and reverts nothing. [all]
+3. The files, the state file and the settings hold neither the passphrase nor the key; secrets, trust, forwards and commands never leave a computer (every field is in a table, a test fails for a new one). [all]
+4. A change of the route, a weaker guard, a loss of PROD, an easily mistaken name or a new snippet text waits for the person; an open tab keeps the place it was opened with. [all]
+5. No pass, timer or write while nothing changes. [all]
+6. Tried between two computers with iCloud Drive, OneDrive, Dropbox and Syncthing. [all]
+'''
 
 [[feature]]
 id = "XFER-104"

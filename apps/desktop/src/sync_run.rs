@@ -25,6 +25,10 @@ const LOOK_AGAIN: Duration = Duration::from_secs(10);
 /// The quit waits this long for the last changes. What isn't sent goes at the next start.
 const AT_QUIT: Duration = Duration::from_secs(2);
 
+/// How many jobs have run.
+#[cfg(test)]
+pub(super) static JOBS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
 /// An open connection at rest.
 pub(super) struct Core {
     pub sync: Sync,
@@ -434,6 +438,8 @@ impl Workspace {
             return;
         }
         self.syncs.busy = true;
+        #[cfg(test)]
+        JOBS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         let mut core = self.syncs.core.take();
         if let Some(c) = core
             .as_mut()

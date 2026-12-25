@@ -258,6 +258,11 @@ fn first_child(cx: &mut TestAppContext) {
     cx.executor().advance_clock(Duration::from_secs(60));
     cx.run_until_parked();
     assert!(before == stamp(cx), "nothing changed, nothing written");
+    let jobs = || super::super::sync_run::JOBS.load(Ordering::SeqCst);
+    let ran = jobs();
+    cx.executor().advance_clock(Duration::from_secs(3600));
+    cx.run_until_parked();
+    assert_eq!(jobs(), ran, "idle is idle");
     ws.update(cx, |ws, cx| {
         let s = ws.store.as_mut().expect("store");
         s.add(ssh("", "late", "192.0.2.77")).expect("add");
@@ -431,6 +436,11 @@ fn bound_child(cx: &mut TestAppContext) {
         s.update(e).expect("update");
     });
     now(&ws, cx);
+    ws.update(cx, |ws, _| {
+        let id = ws.store.as_ref().expect("store").entries()[0].id.clone();
+        ws.forward_consent.set_session(&id, &[forward()]);
+        assert!(ws.forward_consent.allows(&network(&id)));
+    });
     pc.pass();
     let id = pc.session("db").expect("there").id;
     pc.edit(|l| {
@@ -481,10 +491,77 @@ fn bound_child(cx: &mut TestAppContext) {
     let saved = ws.read_with(cx, |ws, _| ws.entry_by_id(&session).cloned());
     assert!(plan(&saved.expect("saved")).is_err());
 
+    // A listener for the network was allowed for the old place.
+    let key = network(&session);
+    ws.read_with(cx, |ws, _| assert!(!ws.forward_consent.allows(&key)));
+
     // An edit made here is followed again.
     ws.update(cx, |ws, _| ws.sync_unbind(&session));
     let e = ws.read_with(cx, |ws, _| ws.tab_entry(view.entity_id(), &session));
     assert_eq!(e.expect("entry").host, "evil.example.test");
+}
+
+fn forward() -> myxterm_sessions::SessionForward {
+    myxterm_sessions::SessionForward {
+        kind: myxterm_sessions::ForwardKind::Local,
+        bind: "0.0.0.0".into(),
+        port: 8080,
+        to_host: "192.0.2.5".into(),
+        to_port: 80,
+        network: true,
+    }
+}
+
+fn network(session: &str) -> String {
+    forward().consent_key(session)
+}
+
+#[test]
+fn what_sync_deletes_can_be_had_back_and_the_quit_sends_the_last_edit() {
+    in_profile("workspace::sync_page::tests::ends_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile"]
+fn ends_child(cx: &mut TestAppContext) {
+    let all = vec![
+        ssh("s1", "lab-one", "192.0.2.2"),
+        ssh("s2", "web-two", "192.0.2.3"),
+    ];
+    let (mut pc, ws, cx) = joined(all, cx);
+    pc.edit(|l| {
+        l.sessions.remove(0);
+        l.snippets.push(myxterm_snippets::Snippet {
+            id: "n1".into(),
+            name: "clean".into(),
+            text: "rm -r /tmp/x".into(),
+        });
+    });
+    now(&ws, cx);
+    assert_eq!(host(&ws, "lab-one", cx), None);
+    let removed = ws.read_with(cx, |ws, _| {
+        use myxterm_sessions::removed;
+        let s = ws.store.as_ref().expect("store");
+        let now = crate::file_list::now_secs();
+        removed::list(&removed::path_for(s), &removed::ids(s), now).expect("list")
+    });
+    assert_eq!(removed.len(), 1, "Recently deleted has it");
+    ws.update(cx, |ws, cx| {
+        assert_eq!(ws.sync_mark(What::Snippet, "n1"), Some("Laptop"));
+        assert!(ws.snippets().expect("store").get("n1").is_some());
+        assert!(ws.sync_looked(What::Snippet, "n1", cx).is_some());
+        assert_eq!(ws.sync_mark(What::Snippet, "n1"), None);
+    });
+    cx.run_until_parked();
+
+    // Quit right after an edit: no five seconds, no window.
+    ws.update(cx, |ws, _| {
+        let s = ws.store.as_mut().expect("store");
+        s.add(ssh("", "last", "192.0.2.9")).expect("add");
+        ws.sync_at_quit();
+    });
+    pc.pass();
+    assert!(pc.session("last").is_some());
 }
 
 /// The places that decide where an open tab goes ask `tab_entry`, not the saved session.

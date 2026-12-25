@@ -3,7 +3,7 @@
 mod common;
 use common::*;
 use myxterm_sessions::{Proxy, ProxyKind};
-use myxterm_sync::engine::{Step, Trouble};
+use myxterm_sync::engine::{Report, Step, Trouble};
 use myxterm_sync::folder::Storage as _;
 use myxterm_sync::item::Add;
 use myxterm_sync::plan::{Choice, Go, Reason, Row, bulk};
@@ -312,20 +312,25 @@ fn m3_m4_a_decision_ends_the_conflict_everywhere_and_the_other_side_can_be_had_b
 /// A decision is an edit of its own: without a number of its own two opposite ones would look the same and never meet.
 #[test]
 fn m3_opposite_decisions_at_one_moment_meet_again() {
-    let (_cloud, mut a, mut b) = pair_with_x();
-    note(&a, "of a");
-    note(&b, "of b");
-    a.pass();
-    b.pass();
-    a.pass();
-    a.decide(X, Choice::Mine);
-    // Decided before B reads the new file of A.
-    b.decide(X, Choice::Mine);
-    a.pass();
-    b.pass();
-    a.pass();
-    assert_ne!(a.notes("x"), b.notes("x"));
-    assert!(one(&a.pass().rows).conflict && one(&b.pass().rows).conflict);
+    for mine in [true, false] {
+        let (_cloud, mut a, mut b) = pair_with_x();
+        note(&a, "of a");
+        note(&b, "of b");
+        a.pass();
+        let rb = b.pass();
+        let ra = a.pass();
+        let choice = |r: &Report| match mine {
+            true => Choice::Mine,
+            false => Choice::Theirs(one(&r.rows).offers[0].hash.clone()),
+        };
+        a.decide(X, choice(&ra));
+        // Decided before B reads the new file of A.
+        b.decide(X, choice(&rb));
+        a.pass();
+        b.pass();
+        assert_ne!(a.notes("x"), b.notes("x"));
+        assert!(one(&a.pass().rows).conflict && one(&b.pass().rows).conflict);
+    }
 }
 
 #[test]
