@@ -8,11 +8,14 @@
 //! alacritty PTY (BUG-045; it used to read from a `dup` of the master, one more descriptor per tab). On Windows the
 //! ConPTY reader can't be wrapped; there [`SettlePty`] only holds the child's exit back until its last output was read.
 //!
-//! This crate exists so that the one `unsafe` item it needs, forwarding alacritty's `unsafe fn register`, lives in
-//! ~100 reviewed lines and `myxterm-terminal` stays `#![forbid(unsafe_code)]` (design review PTY_TAP_AND_FILES_R1,
+//! This crate exists so that the `unsafe` items it needs, forwarding alacritty's `unsafe fn register` and one macOS
+//! system call ([`folder_of`]), live in ~150 reviewed lines and `myxterm-terminal` stays `#![forbid(unsafe_code)]` (design review PTY_TAP_AND_FILES_R1,
 //! minor 1). The long-term replacement is an own PTY loop (ADR-0001), which needs no `unsafe` at all.
 
 #![deny(unsafe_code)]
+
+mod folder;
+pub use folder::folder_of;
 
 #[cfg(unix)]
 mod unix {

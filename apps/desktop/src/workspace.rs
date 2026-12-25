@@ -3669,8 +3669,8 @@ impl Workspace {
                 self.open_ssh_with(target, session, shared, window, cx);
                 return;
             }
-            // A plain local shell duplicates into the directory it last reported (OSC 7), when that is a directory
-            // here; a saved local session keeps its own command and folder.
+            // A plain local shell duplicates into the folder it is in, when that is known and still there; a saved
+            // local session keeps its own command and folder.
             Identity::Local { .. }
                 if session
                     .as_deref()
@@ -3678,7 +3678,7 @@ impl Workspace {
                     .is_none_or(|e| e.kind != Kind::Local) =>
             {
                 local_command(crate::tab_menu::local_dir(
-                    p.view.read(cx).cwd().map(|d| d.path.as_str()),
+                    p.view.read(cx).local_folder().as_deref(),
                 ))
             }
             Identity::Local { .. } => self.local_pane_command(session.as_deref()),

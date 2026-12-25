@@ -323,7 +323,7 @@ impl Workspace {
     // ---------------------------------------------------------------- snapshot
 
     /// A pane as it is saved: a saved-session reference, a plain local shell (with its folder when `transient` and
-    /// the shell reported one on this machine), or an unsaved SSH destination without jump hosts or key options.
+    /// one is known on this machine), or an unsaved SSH destination without jump hosts or key options.
     /// `None`: not saveable (unsaved Telnet, serial or mosh; an SSH destination the file couldn't reproduce).
     fn saved_pane_of(&self, p: &Pane, transient: bool, cx: &App) -> Option<SavedPane> {
         if let Some(id) = &p.session {
@@ -337,14 +337,7 @@ impl Workspace {
         let v = p.view.read(cx);
         match v.identity() {
             Identity::Local { .. } => {
-                let cwd = transient
-                    .then(|| v.cwd())
-                    .flatten()
-                    .filter(|d| {
-                        let host = gethostname::gethostname().to_string_lossy().into_owned();
-                        cold::cwd_is_local(&d.host, &host)
-                    })
-                    .map(|d| d.path.clone());
+                let cwd = transient.then(|| v.local_folder()).flatten();
                 Some(SavedPane::local(cwd.as_deref()))
             }
             Identity::Ssh(t) => {

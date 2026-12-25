@@ -919,6 +919,20 @@ impl Session {
         self.child_pid
     }
 
+    /// The folder the PTY child is in now, asked from the system: for a shell that doesn't report it (OSC 7), which
+    /// is what most do without a prompt hook (discussion #473). `None` on Windows, for stream sessions, and once the
+    /// child has exited (its number may belong to another process by then).
+    pub fn child_folder(&self) -> Option<PathBuf> {
+        let running = self
+            .exit
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .is_none();
+        self.child_pid
+            .filter(|_| running)
+            .and_then(myxterm_pty_tap::folder_of)
+    }
+
     /// Whether the PTY child was started elevated, as read when it started (issue #360). [`Token::NotRead`] for
     /// stream sessions and off Windows. Fixed for this process: a restarted shell is a new session with its own read.
     pub fn shell_token(&self) -> Token {
@@ -2004,6 +2018,31 @@ mod tests {
         }
         assert!(saw_damage, "got a damage notice");
         assert!(saw_exit, "got an exit notice");
+    }
+
+    /// Discussion #473: a shell that says nothing about its folder is asked for it through the system.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn the_folder_of_a_silent_shell_comes_from_the_system() {
+        let dir = tempfile::tempdir().expect("dir");
+        let real = dir.path().canonicalize().expect("path");
+        let cmd = Command {
+            program: Some("/bin/sh".into()),
+            args: vec![
+                "-c".into(),
+                format!("cd '{}'; echo there; read x; exit", real.display()),
+            ],
+            ..Default::default()
+        };
+        let s = Session::spawn(&cmd, size(), |_| {}).expect("spawn");
+        assert!(wait_for(&s, "there"));
+        assert_eq!(s.child_folder(), Some(real));
+        s.write(b"\n".to_vec());
+        let end = Instant::now() + Duration::from_secs(10);
+        while s.child_folder().is_some() && Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert_eq!(s.child_folder(), None, "nothing once it has exited");
     }
 
     #[test]

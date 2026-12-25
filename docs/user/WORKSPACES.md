@@ -4,6 +4,9 @@ A **workspace** is a named set of tabs: which sessions are open, in what order, 
 the keyboard, the names you gave tabs, and the folder of a local terminal. It is saved by reference: the file names
 your saved sessions, never their passwords, keys or what was on screen.
 
+The folder of a local terminal is known with any shell on macOS and Linux. On Windows it is known only when the shell
+reports it (OSC 7).
+
 ## Save and open
 
 - **Tools → Save workspace…** saves the open tabs under a name. Saving under an existing name asks before it replaces

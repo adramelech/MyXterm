@@ -2260,6 +2260,24 @@ impl TerminalView {
         &self.identity
     }
 
+    /// The folder a new or reopened local shell should start in: the one this shell reported, when that is on this
+    /// machine (a remote shell inside it reports its own), else the one the system says it is in (discussion #473).
+    pub fn local_folder(&self) -> Option<String> {
+        self.cwd
+            .as_ref()
+            .filter(|d| {
+                let host = gethostname::gethostname().to_string_lossy().into_owned();
+                !d.path.is_empty() && crate::cold::cwd_is_local(&d.host, &host)
+            })
+            .map(|d| d.path.clone())
+            .or_else(|| {
+                self.session
+                    .child_folder()
+                    .filter(|p| p.is_dir())
+                    .and_then(|p| p.into_os_string().into_string().ok())
+            })
+    }
+
     /// The last directory the shell reported with OSC 7, if any (unverified: the host is the shell's claim).
     pub fn cwd(&self) -> Option<&myxterm_terminal::WorkingDir> {
         self.cwd.as_ref()

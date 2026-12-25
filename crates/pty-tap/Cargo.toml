@@ -2,7 +2,7 @@
 name = "myxterm-pty-tap"
 version = "0.1.0"
 publish = false
-description = "MyXterm: a PTY wrapper that lets an observer see the child's output before alacritty_terminal parses it (the workspace's only unsafe forwarding)"
+description = "MyXterm: a PTY wrapper that lets an observer see the child's output before alacritty_terminal parses it (the workspace's only unsafe forwarding), and the folder that child is in"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -14,3 +14,7 @@ license.workspace = true
 alacritty_terminal = "=0.26.0"
 # The polling types in alacritty's EventedReadWrite trait (same major).
 polling = "3.8"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# proc_pidinfo: the shell's current folder (discussion #473). Already in the graph.
+libc = "0.2"
