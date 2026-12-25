@@ -500,7 +500,7 @@ mod tests {
             return;
         }
         cx.executor().allow_parking();
-        let dir = tempfile::tempdir().unwrap();
+        let dir = rdp_shares::tests::ordinary_dir();
         let work = dir.path().join("Work");
         std::fs::create_dir(&work).unwrap();
         let file = dir.path().join("agreed.txt");
@@ -586,7 +586,7 @@ mod tests {
             return;
         }
         cx.executor().allow_parking();
-        let dir = tempfile::tempdir().unwrap();
+        let dir = rdp_shares::tests::ordinary_dir();
         let work = dir.path().join("Work");
         std::fs::create_dir(&work).unwrap();
         let file = dir.path().join("agreed.txt");
@@ -674,7 +674,7 @@ mod tests {
         if !myxterm_rdp_folders::SUPPORTED {
             return;
         }
-        let dir = tempfile::tempdir().unwrap();
+        let dir = rdp_shares::tests::ordinary_dir();
         let specs: Vec<Spec> = ["A", "B"]
             .map(|n| {
                 let path = dir.path().join(n);
@@ -707,7 +707,7 @@ mod tests {
             return;
         }
         cx.executor().allow_parking();
-        let dir = tempfile::tempdir().unwrap();
+        let dir = rdp_shares::tests::ordinary_dir();
         let (tab, _, cx) = connected(cx);
         let paths: Vec<PathBuf> = (0..8).map(|i| dir.path().join(format!("F{i}"))).collect();
         for p in &paths {
@@ -730,7 +730,7 @@ mod tests {
             return;
         }
         cx.executor().allow_parking();
-        let dir = tempfile::tempdir().unwrap();
+        let dir = rdp_shares::tests::ordinary_dir();
         let (tab, _, cx) = connected(cx);
         press_connect(&tab, &[(&dir.path().join("Reports"), false)], cx);
         assert_eq!(sent(&tab, cx), ["Dial(share: false)"]);
@@ -741,7 +741,7 @@ mod tests {
     /// Disconnect while the folders are opened ends the attempt; an answer that comes later starts nothing.
     #[gpui::test]
     fn disconnect_while_the_folders_open_stays_disconnected(cx: &mut TestAppContext) {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = rdp_shares::tests::ordinary_dir();
         let (tab, _, cx) = connected(cx);
         cx.update(|_, cx| {
             tab.update(cx, |v, cx| {
@@ -805,7 +805,7 @@ mod tests {
         if !myxterm_rdp_folders::SUPPORTED {
             return;
         }
-        let dir = tempfile::tempdir().unwrap();
+        let dir = rdp_shares::tests::ordinary_dir();
         let (tab, _, cx) = connected(cx);
         assert!(cx.debug_bounds("rdp-shares").is_none());
         assert!(!cx.update(|_, cx| tab.read(cx).sharing()));

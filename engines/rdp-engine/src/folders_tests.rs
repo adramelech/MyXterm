@@ -756,12 +756,22 @@ const OPEN: u32 = 1;
 const CREATE: u32 = 2;
 const FOLDER: u32 = 1;
 
+/// A new folder of the kind that can be shared with changes: Windows' own one for temporary files is among the settings (AppData).
+fn ordinary() -> tempfile::TempDir {
+    if cfg!(windows) {
+        let exe = std::env::current_exe().unwrap();
+        tempfile::tempdir_in(exe.parent().unwrap()).unwrap()
+    } else {
+        tempfile::tempdir().unwrap()
+    }
+}
+
 #[test]
 fn a_server_works_with_files_in_a_writable_folder() {
     if !myxterm_rdp_folders::SUPPORTED {
         return;
     }
-    let dir = tempfile::tempdir().unwrap();
+    let dir = ordinary();
     std::fs::write(dir.path().join("old.txt"), b"old").unwrap();
     let mut r = Real::new(&[(dir.path(), true)]);
     // More than one piece on the pipe.
@@ -820,7 +830,7 @@ fn a_server_changes_nothing_in_a_read_only_folder() {
     if !myxterm_rdp_folders::SUPPORTED {
         return;
     }
-    let dirs = [tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap()];
+    let dirs = [ordinary(), ordinary()];
     for d in &dirs {
         std::fs::write(d.path().join("a.txt"), b"keep").unwrap();
     }
@@ -878,7 +888,7 @@ fn a_server_doesnt_leave_the_folder() {
     if !myxterm_rdp_folders::SUPPORTED {
         return;
     }
-    let outer = tempfile::tempdir().unwrap();
+    let outer = ordinary();
     let inner = outer.path().join("inner");
     std::fs::create_dir(&inner).unwrap();
     std::fs::write(outer.path().join("secret.txt"), b"secret").unwrap();

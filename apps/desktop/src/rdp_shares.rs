@@ -501,8 +501,18 @@ pub(crate) fn ended_text(s: FolderState) -> Option<(&'static str, &'static str)>
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
+
+    /// A new folder of the kind that can be shared with changes: Windows' own one for temporary files is among the settings (AppData).
+    pub(crate) fn ordinary_dir() -> tempfile::TempDir {
+        if cfg!(windows) {
+            let exe = std::env::current_exe().unwrap();
+            tempfile::tempdir_in(exe.parent().unwrap()).unwrap()
+        } else {
+            tempfile::tempdir().unwrap()
+        }
+    }
 
     fn ready(dir: &std::path::Path, changes: bool) -> Ready {
         let spec = Spec {
@@ -529,7 +539,7 @@ mod tests {
         if !myxterm_rdp_folders::SUPPORTED {
             return;
         }
-        let dir = tempfile::tempdir().unwrap();
+        let dir = ordinary_dir();
         let file = dir.path().join("agreed.txt");
         let shared = dir.path().join("Work");
         std::fs::create_dir(&shared).unwrap();
@@ -575,7 +585,7 @@ mod tests {
         if !myxterm_rdp_folders::SUPPORTED {
             return;
         }
-        let dir = tempfile::tempdir().unwrap();
+        let dir = ordinary_dir();
         let work = dir.path().join("Work");
         std::fs::create_dir(&work).unwrap();
         let file = dir.path().join(AGREEMENTS);
@@ -639,7 +649,7 @@ mod tests {
         if !myxterm_rdp_folders::SUPPORTED {
             return;
         }
-        let dir = tempfile::tempdir().unwrap();
+        let dir = ordinary_dir();
         let list: Vec<Spec> = (0..8)
             .map(|i| {
                 let path = dir.path().join(format!("F{i}"));
@@ -664,7 +674,7 @@ mod tests {
         if !myxterm_rdp_folders::SUPPORTED {
             return;
         }
-        let dir = tempfile::tempdir().unwrap();
+        let dir = ordinary_dir();
         let r = ready(&dir.path().join("gone"), false);
         assert_eq!(r.failed, ["Folder not found: gone"]);
         assert!(!Shares::default().must_ask(&r, true, &wanted(&r, None), false));

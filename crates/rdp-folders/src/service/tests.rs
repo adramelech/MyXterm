@@ -1197,6 +1197,16 @@ fn a_new_file_is_marked_as_foreign() {
     assert!(marked("a.txt"));
 }
 
+/// A new folder of the kind that can be shared with changes.
+fn ordinary() -> tempfile::TempDir {
+    if cfg!(windows) {
+        let exe = std::env::current_exe().unwrap();
+        tempfile::tempdir_in(exe.parent().unwrap()).unwrap()
+    } else {
+        tempfile::tempdir().unwrap()
+    }
+}
+
 #[test]
 fn folders_open_under_their_real_path_and_a_wide_one_is_read_only() {
     let t = tree();
@@ -1233,6 +1243,10 @@ fn folders_open_under_their_real_path_and_a_wide_one_is_read_only() {
     assert_eq!(r[2].as_ref().unwrap_err(), &OpenFailure::NotFolder);
     assert_eq!(r[3].as_ref().unwrap_err(), &OpenFailure::NotFound);
     assert_eq!(r[4].as_ref().unwrap_err(), &OpenFailure::NotFound);
+    // Windows' own folder for temporary files is among the settings (AppData), so it can't be shared with changes.
+    let t = ordinary();
+    let p = t.path();
+    std::fs::create_dir(p.join("d")).unwrap();
     let r = open_with(
         true,
         &[spec(&p.join("d"), true), spec(&p.join("d"), true)],
@@ -1272,7 +1286,7 @@ fn a_path_that_hangs_is_tried_once_at_a_time() {
         Err(OpenFailure::NotFound)
     }
     let specs = [Spec {
-        path: "/nowhere/hangs".into(),
+        path: std::env::temp_dir().join("hangs"),
         changes: false,
     }];
     let try_it = |wait| {

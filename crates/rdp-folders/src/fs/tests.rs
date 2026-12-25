@@ -21,15 +21,14 @@ fn link(at: &Path, to: &Path) {
     std::os::unix::fs::symlink(to, at).unwrap();
     #[cfg(windows)]
     {
-        let ok = std::process::Command::new("cmd")
+        // cmd takes what follows a `/` for an option.
+        let path = |p: &Path| p.to_str().unwrap().replace('/', "\\");
+        let out = std::process::Command::new("cmd")
             .args(["/c", "mklink", "/J"])
-            .arg(at)
-            .arg(to)
+            .args([path(at), path(to)])
             .output()
-            .expect("cmd")
-            .status
-            .success();
-        assert!(ok, "no junction");
+            .expect("cmd");
+        assert!(out.status.success(), "no junction: {out:?}");
     }
 }
 
@@ -104,11 +103,16 @@ impl Two {
         }
     }
 
-    /// Exchanges `in/<which>` for a link to the matching folder outside.
-    fn swap(&self, which: &str) {
+    /// Exchanges `in/<which>` for a link to the matching folder outside. `false`: Windows doesn't move a folder while
+    /// something in it is open.
+    fn swap(&self, which: &str) -> bool {
         let at = self.shared.join(which);
         if at.symlink_metadata().is_ok_and(|m| m.is_dir()) {
-            std::fs::rename(&at, self.shared.join("aside")).unwrap();
+            if let Err(e) = std::fs::rename(&at, self.shared.join("aside")) {
+                let open = cfg!(windows) && matches!(e.raw_os_error(), Some(5 | 32));
+                assert!(open, "{e}");
+                return false;
+            }
             let to = if which == "a" {
                 self.out.clone()
             } else {
@@ -116,6 +120,7 @@ impl Two {
             };
             link(&at, &to);
         }
+        true
     }
 }
 
@@ -234,26 +239,37 @@ fn links_to_files_pipes_and_strange_names_are_no_files() {
 
 /// Runs `act` once for every step it has, exchanging `which` at that step. Returns whether anything from outside was seen.
 fn at_every_step(which: &str, act: impl Fn(&Two) -> Vec<Vec<u8>>, check: bool) -> bool {
-    let mut leaked = false;
+    let (mut leaked, mut swapped) = (false, 0);
     for k in 0..64 {
         let t = Rc::new(two());
         let n = Rc::new(Cell::new(0));
+        let did = Rc::new(Cell::new(None));
         let (tt, nn, w) = (Rc::clone(&t), Rc::clone(&n), which.to_string());
+        let d = Rc::clone(&did);
         steps::set(Some(Box::new(move |_| {
             if nn.get() == k {
-                tt.swap(&w);
+                d.set(Some(tt.swap(&w)));
             }
             nn.set(nn.get() + 1);
         })));
         let seen = act(&t);
         steps::set(None);
         leaked |= seen.iter().any(|b| b == SECRET);
+        swapped += u32::from(did.get() == Some(true));
+        if did.get() == Some(false) {
+            // It really was the open file: with everything closed the same exchange works.
+            let end = std::time::Instant::now() + std::time::Duration::from_secs(10);
+            while !t.swap(which) {
+                assert!(std::time::Instant::now() < end, "step {k}: never exchanged");
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+        }
         if check {
             assert!(!leaked, "step {k}");
             t.untouched();
         }
         if n.get() <= k {
-            assert!(k > 0, "no step was reached");
+            assert!(swapped > 0, "nothing was exchanged");
             return leaked;
         }
     }
