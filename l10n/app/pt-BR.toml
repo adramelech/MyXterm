@@ -3972,6 +3972,11 @@ src = "Left out, MyXterm can't use the user name or the address: {names}"
 tgt = "Deixadas de fora, o MyXterm não pode usar o nome de usuário ou o endereço: {names}"
 draft = "machine"
 
+[msg.308fe34e936617da]
+src = "Left out, sessions reach this address by different jump hosts or proxies: {names}"
+tgt = "Deixadas de fora, sessões chegam a este endereço por jump hosts ou proxies diferentes: {names}"
+draft = "machine"
+
 [msg.30b2c19c772c06f6]
 ctx = "drag out"
 src = "Files isn't connected; nothing can be saved."
@@ -8660,11 +8665,6 @@ tgt_many = "{n} itens ({size})"
 tgt_other = "{n} itens ({size})"
 draft = "machine"
 
-[msg.6ceae2dd6f441bde]
-src = "Left out, saved for one session and not under a name: {n}"
-tgt = "Deixadas de fora, salvas para uma única sessão e não com um nome: {n}"
-draft = "machine"
-
 [msg.6cec22e4184a7754]
 src = "No results"
 tgt = "Nenhum resultado"
@@ -9167,6 +9167,11 @@ src_other = "{path} · {n} sessions"
 tgt_one = "{path} · {n} sessão"
 tgt_many = "{path} · {n} sessões"
 tgt_other = "{path} · {n} sessões"
+draft = "machine"
+
+[msg.73c62c99dc588e6f]
+src = "Left out, not saved for the SSH login of an imported session: {n}"
+tgt = "Deixadas de fora, não salvas para o login SSH de uma sessão importada: {n}"
 draft = "machine"
 
 [msg.73d5e081a5dddadb]

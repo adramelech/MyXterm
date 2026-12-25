@@ -2,8 +2,8 @@
 //! `MobaXterm.ini` are saved, a sheet asks for the MobaXterm master password and copies the passwords those sessions
 //! name into the OS keychain.
 //!
-//! - Only passwords that a session of this same file names (`[name]` in its user field), and only for the hosts of
-//!   those sessions. A crafted file can give passwords to its own sessions and to nothing else.
+//! - Only passwords that a session of this same file names (`[name]` in its user field), or that were saved for its own
+//!   SSH login (user, host and port), and only for the hosts of those sessions. A crafted file can give passwords to its own sessions and to nothing else.
 //! - The master password goes from its field into the key and is wiped; the key lives until the sheet closes. A password
 //!   is in plain text for as long as it takes to check it, and once more to store it.
 //! - Every one is marked as imported: MyXterm asks before the first use, until a server has accepted it. See
@@ -31,12 +31,51 @@ const HOSTS: usize = 64;
 /// What writes the file of an installed MobaXterm. The same in the command prompt and in PowerShell.
 const EXPORT: &str = r"reg export HKCU\Software\Mobatek\MobaXterm MobaXterm.reg";
 
+/// The entry of the file that holds a session's password.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+enum Named {
+    /// `[name]` in the session's user field.
+    Credential(String),
+    /// Saved for this login on this host ([`moba_saved::ssh_name`]).
+    Login(String),
+}
+
+impl Named {
+    /// The user and the value in the file.
+    fn find<'a>(&self, saved: &'a Saved, of: &'a Entry) -> Option<(&'a str, &'a str)> {
+        match self {
+            Named::Credential(n) => {
+                (saved.credential_named(n)).map(|c| (c.user.as_str(), c.value.as_str()))
+            }
+            Named::Login(n) => (of.user.as_deref()).zip(saved.hosts.get(n).map(String::as_str)),
+        }
+    }
+
+    /// Names that are one entry of the file.
+    fn key(&self) -> Named {
+        match self {
+            Named::Credential(n) => Named::Credential(n.to_lowercase()),
+            Named::Login(n) => Named::Login(n.clone()),
+        }
+    }
+}
+
+/// The login an SSH session of the file would have a password saved for.
+fn login_of(e: &Entry) -> Option<Named> {
+    let user = e
+        .user
+        .as_deref()
+        .filter(|_| e.kind == myxterm_sessions::Kind::Ssh)?;
+    let name = moba_saved::ssh_name(user, e.host.trim(), e.port.unwrap_or(22));
+    Some(Named::Login(name))
+}
+
 /// What a MobaXterm file offers besides its sessions.
 #[derive(Debug)]
 pub(crate) struct Offer {
     saved: Saved,
     /// The sessions that name a saved credential, as the file has them, and that name.
-    refs: Vec<(Entry, String)>,
+    refs: Vec<(Entry, Named)>,
 }
 
 impl Offer {
@@ -46,18 +85,25 @@ impl Offer {
         refs: Vec<(String, String)>,
         entries: &[Entry],
     ) -> Option<Offer> {
-        let usable = |name: &str| {
-            let v = saved
-                .credential_named(name)
-                .map(|c| Sealed::parse(&c.value));
+        let usable = |e: &Entry, name: &Named| {
+            let v = name.find(&saved, e).map(|(_, v)| Sealed::parse(v));
             saved.in_registry || matches!(v, Some(Ok(_)))
         };
         let by_id: std::collections::HashMap<&str, &Entry> =
             entries.iter().map(|e| (e.id.as_str(), e)).collect();
-        let refs: Vec<(Entry, String)> = refs
+        // A session that names a credential doesn't have a user of its own.
+        let named: std::collections::HashSet<String> =
+            refs.iter().map(|(id, _)| id.clone()).collect();
+        let own = (entries.iter())
+            .filter(|e| !named.contains(&e.id))
+            .filter_map(|e| Some((e.clone(), login_of(e)?)));
+        let refs: Vec<(Entry, Named)> = refs
             .into_iter()
-            .filter(|(_, name)| usable(name))
-            .filter_map(|(id, name)| Some(((*by_id.get(id.as_str())?).clone(), name)))
+            .filter_map(|(id, name)| {
+                Some(((*by_id.get(id.as_str())?).clone(), Named::Credential(name)))
+            })
+            .chain(own)
+            .filter(|(e, name)| usable(e, name))
             .collect();
         (!refs.is_empty()).then_some(Offer { saved, refs })
     }
@@ -83,7 +129,7 @@ impl Offer {
 #[derive(Debug, Clone)]
 pub(crate) struct Target {
     file: Entry,
-    name: String,
+    name: Named,
     prod: bool,
 }
 
@@ -108,6 +154,7 @@ enum Why {
     Older,
     Unreadable,
     Unusable,
+    Routes,
 }
 
 /// One password to import, still encrypted.
@@ -126,6 +173,8 @@ pub(crate) struct Plan {
     left: BTreeMap<Why, Vec<String>>,
     /// Passwords with a `?`: MobaXterm writes one for a letter its code page doesn't have.
     question: Vec<String>,
+    /// Entries saved for one login that no session of the file has.
+    others: usize,
 }
 
 /// Why a master password isn't taken.
@@ -169,8 +218,9 @@ fn key_for(master: &str, saved: &Saved) -> Result<Key, Refused> {
 fn plan(saved: &Saved, targets: &[Target], key: &Key) -> Result<Plan, Refused> {
     // A right master password with mostly unreadable values means that something else is off: take nothing then.
     let (mut good, mut bad) = (0usize, 0usize);
-    for c in saved.credentials.values() {
-        match Sealed::parse(&c.value) {
+    let values = saved.credentials.values().map(|c| &c.value);
+    for value in values.chain(saved.hosts.values()) {
+        match Sealed::parse(value) {
             Ok(s) if key.open(&s).is_ok() => good += 1,
             Ok(_) | Err(Form::Damaged) => bad += 1,
             Err(Form::Empty | Form::Other) => {}
@@ -179,23 +229,53 @@ fn plan(saved: &Saved, targets: &[Target], key: &Key) -> Result<Plan, Refused> {
     if bad > good {
         return Err(Refused::MostUnreadable);
     }
-    let mut by_name: BTreeMap<String, Vec<Target>> = BTreeMap::new();
+    let mut by_name: BTreeMap<Named, Vec<Target>> = BTreeMap::new();
     for t in targets {
-        (by_name.entry(t.name.to_lowercase()).or_default()).push(t.clone());
+        (by_name.entry(t.name.key()).or_default()).push(t.clone());
     }
+    let mut unused: std::collections::BTreeSet<&str> =
+        saved.hosts.keys().map(String::as_str).collect();
     let mut out = Plan::default();
     for sessions in by_name.into_values() {
         // As the first session writes it.
-        let name = sessions[0].name.clone();
-        let name = name.as_str();
-        let Some(c) = saved.credential_named(name) else {
+        let first = sessions[0].clone();
+        let shown = match &first.name {
+            Named::Credential(n) => n.clone(),
+            Named::Login(n) => {
+                let login = format!(
+                    "{}@{}",
+                    first.file.user.as_deref().unwrap_or_default(),
+                    first.file.host.trim()
+                );
+                if unused.remove(n.as_str()) {
+                    // The same password, saved a second time.
+                    unused.remove(login.as_str());
+                }
+                match first.file.port {
+                    None | Some(22) => login,
+                    Some(p) => format!("{login}:{p}"),
+                }
+            }
+        };
+        let name = shown.as_str();
+        let Some((user, value)) = first.name.find(saved, &first.file) else {
+            if matches!(first.name, Named::Login(_)) {
+                // Most sessions have none; nothing in the file is left behind.
+                continue;
+            }
             out.left
                 .entry(Why::NoPassword)
                 .or_default()
                 .push(name.into());
             continue;
         };
-        let why = match Sealed::parse(&c.value) {
+        // One address by two routes can be two machines, and the entry doesn't say which one it was saved for.
+        let one_route = sessions.iter().all(|t| {
+            let (a, b) = (&t.file, &first.file);
+            a.jump == b.jump && a.ssh.proxy == b.ssh.proxy
+        });
+        let why = match Sealed::parse(value) {
+            _ if matches!(first.name, Named::Login(_)) && !one_route => Why::Routes,
             Err(Form::Empty) => Why::NoPassword,
             Err(Form::Other) => Why::Older,
             Err(Form::Damaged) => Why::Unreadable,
@@ -204,7 +284,7 @@ fn plan(saved: &Saved, targets: &[Target], key: &Key) -> Result<Plan, Refused> {
                 Ok(text) => {
                     let item = Item {
                         name: name.into(),
-                        user: c.user.clone(),
+                        user: user.to_string(),
                         sealed,
                         sessions,
                     };
@@ -223,6 +303,7 @@ fn plan(saved: &Saved, targets: &[Target], key: &Key) -> Result<Plan, Refused> {
         };
         out.left.entry(why).or_default().push(name.into());
     }
+    out.others = unused.len();
     Ok(out)
 }
 
@@ -473,6 +554,10 @@ fn report(plan: &Plan, saved: &Saved, stale: usize, prod: bool) -> Vec<String> {
                 "Left out, can't be read (a letter outside English, or another master password): {names}",
                 names = names
             ),
+            Why::Routes => tr!(
+                "Left out, sessions reach this address by different jump hosts or proxies: {names}",
+                names = names
+            ),
             Why::Unusable => tr!(
                 "Left out, MyXterm can't use the user name or the address: {names}",
                 names = names
@@ -485,10 +570,10 @@ fn report(plan: &Plan, saved: &Saved, stale: usize, prod: bool) -> Vec<String> {
             names = names(&plan.question)
         ));
     }
-    if saved.passwords > 0 {
+    if plan.others > 0 {
         out.push(tr!(
-            "Left out, saved for one session and not under a name: {n}",
-            n = saved.passwords
+            "Left out, not saved for the SSH login of an imported session: {n}",
+            n = plan.others
         ));
     }
     if saved.unread > 0 {
@@ -1158,9 +1243,51 @@ mod tests {
             "{lines:?}"
         );
         assert!(
-            lines.iter().any(|l| l.contains("under a name: 1")),
+            lines.iter().any(|l| l.contains("an imported session: 1")),
             "{lines:?}"
         );
+    }
+
+    /// A password saved for one SSH login (the names as MobaXterm 26.7 writes them) goes to the sessions with exactly that
+    /// user, host and port, unless they take different routes to it.
+    #[test]
+    fn a_password_saved_for_a_login_goes_to_its_sessions() {
+        let logins = format!(
+            "[Passwords]\r\nssh22:root@192.0.2.3={VALUE}\r\nroot@192.0.2.3={VALUE}\r\n\
+             ssh2222:root@192.0.2.3={VALUE}\r\nssh22:Root@192.0.2.3={VALUE}\r\n"
+        );
+        let text = ini().replace("[Passwords]\r\n", &logins);
+        let (offer, mut entries) = offer(&text);
+        let offer = offer.expect("offer");
+        let own = entries.iter().position(|e| e.name == "own").expect("own");
+        let mut twin = entries[own].clone();
+        (twin.id, twin.name) = ("moba-twin".into(), "twin".into());
+        entries.push(twin.clone());
+        let s = sessions("login", entries.clone());
+        let key = key_for(MASTER, &offer.saved).expect("the right one");
+        let p = plan(&offer.saved, &offer.targets(&s), &key).expect("a plan");
+        let item = p.items.iter().find(|i| i.name == "root@192.0.2.3");
+        let item = item.expect("the login's");
+        assert_eq!((item.user.as_str(), item.sessions.len()), ("root", 1));
+        let (c, _) = &item.credentials(true)[0];
+        assert_eq!(c.hosts, ["192.0.2.3"]);
+        assert_eq!(p.items.len(), 2, "and the named one");
+        assert_eq!(p.new_users(true), ["switches \u{2192} admin (3)"]);
+        // Another port, another user (they differ in case) and x@y: no session has them.
+        assert_eq!(p.others, 3);
+
+        let mut both = |jump: Option<&str>| {
+            twin.jump = jump.map(Into::into);
+            let mut entries = entries.clone();
+            *entries.last_mut().expect("twin") = twin.clone();
+            let offer = Offer::new(moba_saved::from_ini(&text), Vec::new(), &entries);
+            let offer = offer.expect("offer");
+            let s = sessions("routes", entries);
+            let p = plan(&offer.saved, &offer.targets(&s), &key).expect("a plan");
+            (p.items.len(), p.left.get(&Why::Routes).map(Vec::len))
+        };
+        assert_eq!(both(None), (1, None));
+        assert_eq!(both(Some("ops@gw.lab")), (0, Some(1)));
     }
 
     /// Every credential a session names is accounted for, also when nothing about it can be imported.
@@ -1173,7 +1300,7 @@ mod tests {
         let targets: Vec<Target> = (p.refs.iter())
             .map(|(id, name)| Target {
                 file: s.get(id).expect("saved").clone(),
-                name: name.clone(),
+                name: Named::Credential(name.clone()),
                 prod: false,
             })
             .collect();
@@ -1293,7 +1420,7 @@ mod tests {
                 host: format!("h{i}.example"),
                 ..Entry::default()
             },
-            name: "n".into(),
+            name: Named::Credential("n".into()),
             prod: false,
         };
         let item = Item {

@@ -3872,6 +3872,11 @@ src = "Left out, MyXterm can't use the user name or the address: {names}"
 tgt = "已略过，MyXterm 无法使用其用户名或地址：{names}"
 draft = "machine"
 
+[msg.308fe34e936617da]
+src = "Left out, sessions reach this address by different jump hosts or proxies: {names}"
+tgt = "已跳过，会话通过不同的跳板机或代理到达此地址：{names}"
+draft = "machine"
+
 [msg.30b2c19c772c06f6]
 ctx = "drag out"
 src = "Files isn't connected; nothing can be saved."
@@ -8468,11 +8473,6 @@ src_other = "{n} items ({size})"
 tgt_other = "{n} 项（{size}）"
 draft = "machine"
 
-[msg.6ceae2dd6f441bde]
-src = "Left out, saved for one session and not under a name: {n}"
-tgt = "已略过，仅为单个会话保存而没有名称：{n}"
-draft = "machine"
-
 [msg.6cec22e4184a7754]
 src = "No results"
 tgt = "无结果"
@@ -8959,6 +8959,11 @@ draft = "machine"
 src_one = "{path} · {n} session"
 src_other = "{path} · {n} sessions"
 tgt_other = "{path} · {n} 个会话"
+draft = "machine"
+
+[msg.73c62c99dc588e6f]
+src = "Left out, not saved for the SSH login of an imported session: {n}"
+tgt = "已跳过，不是为已导入会话的 SSH 登录保存的：{n}"
 draft = "machine"
 
 [msg.73d5e081a5dddadb]

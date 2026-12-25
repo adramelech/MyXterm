@@ -4,7 +4,7 @@
 //!
 //! - `[Credentials]` / `C`: `name=user:value`. A session names one as `[name]` in its user field
 //!   ([`crate::mobaxterm::MobaImport::refs`]).
-//! - `[Passwords]` / `P`: `name=value`; the entry `mobauser@mobaserver` tells whether a master password is right.
+//! - `[Passwords]` / `P`: `name=value`, a password for one login on one host ([`ssh_name`]); the entry `mobauser@mobaserver` tells whether a master password is right.
 //! - `M` (the remembered master password), `SessionP` and `[Sesspass]` are never read.
 //!
 //! Untrusted input: never panics; bounded lines and counts; errors carry nothing of the file.
@@ -19,6 +19,13 @@ pub const MAX_FILE_BYTES: usize = 16 * 1024 * 1024;
 pub const MAX_ITEMS: usize = 10_000;
 /// The entry of the password list that the master password is checked with.
 pub const CHECK_NAME: &str = "mobauser@mobaserver";
+
+/// The name MobaXterm 26.7 saves an SSH password under, measured with an SSH session, one that asked for the user name
+/// and an SFTP session. It writes the same password again as `user@host`. Names are composed and compared, never taken
+/// apart: what an unknown one means isn't guessed.
+pub fn ssh_name(user: &str, host: &str, port: u16) -> String {
+    format!("ssh{port}:{user}@{host}")
+}
 
 /// One entry of `[Credentials]`.
 #[derive(Clone, PartialEq, Eq)]
@@ -35,6 +42,8 @@ pub struct Saved {
     pub credentials: BTreeMap<String, Named>,
     /// How many entries `[Passwords]` has besides the check entry.
     pub passwords: usize,
+    /// Those entries, by their exact name ([`ssh_name`]). The first of two equal names counts.
+    pub hosts: BTreeMap<String, String>,
     /// The value of [`CHECK_NAME`].
     pub check: Option<String>,
     /// `PasswordsInRegistry` of the `.ini`: the passwords are in the registry, not here.
@@ -104,6 +113,8 @@ impl Saved {
             self.check.get_or_insert_with(|| value.trim().to_string());
         } else if self.len() < MAX_ITEMS {
             self.passwords += 1;
+            (self.hosts.entry(decode_escapes(name.trim())))
+                .or_insert_with(|| value.trim().to_string());
         } else {
             self.unread += 1;
         }
@@ -242,6 +253,10 @@ mod tests {
         let s = from_ini(&text);
         assert_eq!(s.check.as_deref(), Some(C), "with its padding");
         assert_eq!((s.passwords, s.unread, s.in_registry), (1, 3, true));
+        assert_eq!(
+            s.hosts.get(&ssh_name("a", "b", 22)).map(String::as_str),
+            Some(V)
+        );
         let names: Vec<&str> = s.credentials.keys().map(String::as_str).collect();
         assert_eq!(names, ["empty", "switches", "with|bar"]);
         let first = &s.credentials["switches"];

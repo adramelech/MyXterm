@@ -3864,6 +3864,11 @@ kind = "plain"
 src = "Left out, MyXterm can't use the user name or the address: {names}"
 files = ["apps/desktop/src/moba_passwords.rs"]
 
+[msg.308fe34e936617da]
+kind = "plain"
+src = "Left out, sessions reach this address by different jump hosts or proxies: {names}"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.30b2c19c772c06f6]
 kind = "plain"
 ctx = "drag out"
@@ -8462,11 +8467,6 @@ src_one = "{n} item ({size})"
 src_other = "{n} items ({size})"
 files = ["apps/desktop/src/commander.rs"]
 
-[msg.6ceae2dd6f441bde]
-kind = "plain"
-src = "Left out, saved for one session and not under a name: {n}"
-files = ["apps/desktop/src/moba_passwords.rs"]
-
 [msg.6cec22e4184a7754]
 kind = "plain"
 src = "No results"
@@ -8955,6 +8955,11 @@ kind = "plain"
 src_one = "{path} · {n} session"
 src_other = "{path} · {n} sessions"
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.73c62c99dc588e6f]
+kind = "plain"
+src = "Left out, not saved for the SSH login of an imported session: {n}"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.73d5e081a5dddadb]
 kind = "plain"
