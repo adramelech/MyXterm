@@ -3027,7 +3027,7 @@ acceptance = '''
 4. Nothing is checked without the user's action: no timer, no background polling. [all]
 5. The last connection and its result per session are kept on this computer only, never in the session file. [all]
 '''
-notes = "2026-12-25: 1 to 4 built (crates/nettools hosts_check, reach_view.rs), unit and window tests against loopback on macOS, not tried by hand; 5 not started. No background polling (ENGINEERING_RULES §4 idle 0 %); check only on user action or on connect; metadata is local, never in shared/linked files."
+notes = "2026-12-25: 1 to 5 built (crates/nettools hosts_check, reach_view.rs; crates/sessions last.rs, last_view.rs), unit and window tests on macOS, not tried by hand; system OpenSSH, FTP, Telnet, Mosh and web sessions only say when they were opened. No background polling (ENGINEERING_RULES §4 idle 0 %); check only on user action or on connect; metadata is local, never in shared/linked files."
 
 [[feature]]
 id = "SESS-113"

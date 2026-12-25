@@ -3475,6 +3475,11 @@ ctx = "card title"
 src = "Certificate changed"
 files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
+[msg.24160a82a3e711d6]
+kind = "plain"
+src = "last try {time}: stopped at the server's key"
+files = ["apps/desktop/src/last_view.rs"]
+
 [msg.2426981ee0068d04]
 kind = "plain"
 src_one = "Delete {n} item in all"
@@ -8352,6 +8357,11 @@ kind = "plain"
 src = "contains a path"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.56b668ec3afa3851]
+kind = "plain"
+src = "last try {time}: sign-in failed"
+files = ["apps/desktop/src/last_view.rs"]
+
 [msg.56bda47bd0687521]
 kind = "plain"
 src = "This client was added without a program: no configuration to show."
@@ -8414,6 +8424,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "safety"
 src = "Connect to PROD {address}?"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.57617b1101b1a625]
+kind = "plain"
+src = "last try {time}: the server wasn't reached"
+files = ["apps/desktop/src/last_view.rs"]
 
 [msg.576504abf747af0b]
 kind = "plain"
@@ -13373,6 +13388,11 @@ kind = "button"
 src = "Generate key"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.8ce6da312835125e]
+kind = "plain"
+src = "last try {time}: no connection"
+files = ["apps/desktop/src/last_view.rs"]
+
 [msg.8cef362c7ed772ee]
 kind = "plain"
 src = "This isn't a file that the Windows registry was exported to."
@@ -16930,6 +16950,11 @@ files = ["apps/desktop/src/tab_menu.rs"]
 kind = "plain"
 src = "Sign-in in the tab, stored passwords, and Files over the same connection. Doesn't read ~/.ssh/config; no agent forwarding yet."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.b11c8f105612e725]
+kind = "plain"
+src = "last opened {time}"
+files = ["apps/desktop/src/last_view.rs"]
 
 [msg.b12bf5f80a99c23b]
 kind = "plain"
@@ -20492,6 +20517,11 @@ files = ["apps/desktop/src/pane_alerts.rs"]
 kind = "safety"
 src = "Nothing was trusted: the characters don't match the end of the fingerprint."
 files = ["apps/desktop/src/auth_card/authority.rs"]
+
+[msg.d4f13ce9d8d2dbfd]
+kind = "plain"
+src = "last connected {time}"
+files = ["apps/desktop/src/last_view.rs"]
 
 [msg.d4f38d44a7fe371e]
 kind = "button"

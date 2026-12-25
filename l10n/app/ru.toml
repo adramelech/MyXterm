@@ -3541,6 +3541,11 @@ src = "Certificate changed"
 tgt = "Сертификат изменился"
 draft = "machine"
 
+[msg.24160a82a3e711d6]
+src = "last try {time}: stopped at the server's key"
+tgt = "последняя попытка {time}: остановлена на ключе сервера"
+draft = "machine"
+
 [msg.2426981ee0068d04]
 src_one = "Delete {n} item in all"
 src_other = "Delete {n} items in all"
@@ -8514,6 +8519,11 @@ src = "contains a path"
 tgt = "содержит путь"
 draft = "machine"
 
+[msg.56b668ec3afa3851]
+src = "last try {time}: sign-in failed"
+tgt = "последняя попытка {time}: вход не удался"
+draft = "machine"
+
 [msg.56bda47bd0687521]
 src = "This client was added without a program: no configuration to show."
 tgt = "Этот клиент добавлен без программы: показывать нечего."
@@ -8577,6 +8587,11 @@ draft = "machine"
 [msg.5754165373c5ed6e]
 src = "Connect to PROD {address}?"
 tgt = "Подключиться к PROD {address}?"
+draft = "machine"
+
+[msg.57617b1101b1a625]
+src = "last try {time}: the server wasn't reached"
+tgt = "последняя попытка {time}: сервер недоступен"
 draft = "machine"
 
 [msg.576504abf747af0b]
@@ -13619,6 +13634,11 @@ src = "Generate key"
 tgt = "Создать ключ"
 draft = "machine"
 
+[msg.8ce6da312835125e]
+src = "last try {time}: no connection"
+tgt = "последняя попытка {time}: подключиться не удалось"
+draft = "machine"
+
 [msg.8cef362c7ed772ee]
 src = "This isn't a file that the Windows registry was exported to."
 tgt = "Это не файл экспорта реестра Windows."
@@ -17255,6 +17275,11 @@ src = "Sign-in in the tab, stored passwords, and Files over the same connection.
 tgt = "Вход во вкладке, сохранённые пароли и «Файлы» через то же соединение. ~/.ssh/config не читается; перенаправления агента пока нет."
 draft = "machine"
 
+[msg.b11c8f105612e725]
+src = "last opened {time}"
+tgt = "последний раз открыта {time}"
+draft = "machine"
+
 [msg.b12bf5f80a99c23b]
 src = "AI agents need a writable data folder for their audit log; this portable folder is read-only."
 tgt = "ИИ-агентам нужна папка данных с правом записи для журнала аудита; эта переносная папка доступна только для чтения."
@@ -20884,6 +20909,11 @@ draft = "machine"
 [msg.d4dccb484039cdbe]
 src = "Nothing was trusted: the characters don't match the end of the fingerprint."
 tgt = "Доверие не установлено: символы не совпадают с концом отпечатка."
+draft = "machine"
+
+[msg.d4f13ce9d8d2dbfd]
+src = "last connected {time}"
+tgt = "последнее подключение {time}"
 draft = "machine"
 
 [msg.d4f38d44a7fe371e]

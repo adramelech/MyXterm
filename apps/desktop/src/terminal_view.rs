@@ -1844,6 +1844,22 @@ impl TerminalView {
         self.was_up
     }
 
+    /// How this pane's present attempt went (SESS-112), with what tells one attempt from the next. `None`: still
+    /// going, ended by the user, or a kind of session that doesn't say.
+    pub(crate) fn attempt_outcome(
+        &self,
+        cx: &App,
+    ) -> Option<(gpui::EntityId, myxterm_sessions::last::Outcome)> {
+        let pane = self.auth.as_ref()?;
+        let auth = pane.read(cx);
+        let how = match auth.failure() {
+            _ if auth.connected().is_some() => myxterm_sessions::last::Outcome::Connected,
+            Some(f) => crate::workspace::last_view::outcome_of(f)?,
+            None => return None,
+        };
+        Some((pane.entity_id(), how))
+    }
+
     /// How the pane's session ended (Fable M8), once it has.
     pub fn end_kind(&self) -> Option<myxterm_terminal::end::EndKind> {
         #[cfg(test)]

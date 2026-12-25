@@ -3520,6 +3520,11 @@ src = "Certificate changed"
 tgt = "Zertifikat geändert"
 draft = "machine"
 
+[msg.24160a82a3e711d6]
+src = "last try {time}: stopped at the server's key"
+tgt = "letzter Versuch {time}: beim Schlüssel des Servers angehalten"
+draft = "machine"
+
 [msg.2426981ee0068d04]
 src_one = "Delete {n} item in all"
 src_other = "Delete {n} items in all"
@@ -8445,6 +8450,11 @@ src = "contains a path"
 tgt = "enthält einen Pfad"
 draft = "machine"
 
+[msg.56b668ec3afa3851]
+src = "last try {time}: sign-in failed"
+tgt = "letzter Versuch {time}: Anmeldung fehlgeschlagen"
+draft = "machine"
+
 [msg.56bda47bd0687521]
 src = "This client was added without a program: no configuration to show."
 tgt = "Dieser Client wurde ohne Programm hinzugefügt: Es gibt keine Konfiguration."
@@ -8507,6 +8517,11 @@ draft = "machine"
 [msg.5754165373c5ed6e]
 src = "Connect to PROD {address}?"
 tgt = "Mit PROD {address} verbinden?"
+draft = "machine"
+
+[msg.57617b1101b1a625]
+src = "last try {time}: the server wasn't reached"
+tgt = "letzter Versuch {time}: Server nicht erreicht"
 draft = "machine"
 
 [msg.576504abf747af0b]
@@ -13505,6 +13520,11 @@ src = "Generate key"
 tgt = "Schlüssel erzeugen"
 draft = "machine"
 
+[msg.8ce6da312835125e]
+src = "last try {time}: no connection"
+tgt = "letzter Versuch {time}: keine Verbindung"
+draft = "machine"
+
 [msg.8cef362c7ed772ee]
 src = "This isn't a file that the Windows registry was exported to."
 tgt = "Das ist keine aus der Windows-Registrierung exportierte Datei."
@@ -17102,6 +17122,11 @@ src = "Sign-in in the tab, stored passwords, and Files over the same connection.
 tgt = "Anmeldung im Tab, gespeicherte Passwörter und Dateien über dieselbe Verbindung. Liest ~/.ssh/config nicht; noch keine Agent-Weiterleitung."
 draft = "machine"
 
+[msg.b11c8f105612e725]
+src = "last opened {time}"
+tgt = "zuletzt geöffnet {time}"
+draft = "machine"
+
 [msg.b12bf5f80a99c23b]
 src = "AI agents need a writable data folder for their audit log; this portable folder is read-only."
 tgt = "KI-Agenten brauchen für ihr Prüfprotokoll einen beschreibbaren Datenordner; dieser portable Ordner ist schreibgeschützt."
@@ -20696,6 +20721,11 @@ draft = "machine"
 [msg.d4dccb484039cdbe]
 src = "Nothing was trusted: the characters don't match the end of the fingerprint."
 tgt = "Es wurde nichts als vertrauenswürdig eingestuft: Die Zeichen stimmen nicht mit dem Ende des Fingerabdrucks überein."
+draft = "machine"
+
+[msg.d4f13ce9d8d2dbfd]
+src = "last connected {time}"
+tgt = "zuletzt verbunden {time}"
 draft = "machine"
 
 [msg.d4f38d44a7fe371e]

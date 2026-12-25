@@ -63,6 +63,8 @@ mod hub_route;
 mod import_view;
 #[path = "keys_page.rs"]
 mod keys_page;
+#[path = "last_view.rs"]
+pub(crate) mod last_view;
 #[path = "pane_alerts.rs"]
 pub(crate) mod pane_alerts;
 #[path = "pane_move.rs"]
@@ -862,6 +864,7 @@ pub struct Workspace {
     /// Settings > Backups, and the restore it prepares.
     pub(super) backups: backup_page::Backups,
     pub(super) reach: reach_view::Reach,
+    pub(super) last: last_view::LastUse,
     pub(super) removed: removed_page::Removed,
     /// The close sheet went away by itself (every tab it was about closed): the next frame gives the keyboard back
     /// to the active tab if the sheet still had it.
@@ -1415,6 +1418,7 @@ impl Workspace {
             pending_quit: false,
             backups: backup_page::Backups::default(),
             reach: reach_view::Reach::default(),
+            last: last_view::LastUse::new(),
             removed: removed_page::Removed::default(),
             close_refocus: false,
             tunnels: None,
@@ -1926,6 +1930,7 @@ impl Workspace {
         if !entry.id.is_empty() {
             crate::app_settings::push_recent(&mut self.recent, &entry.id);
             self.save_settings();
+            self.note_last(&entry.id, myxterm_sessions::last::Outcome::Opened, cx);
         }
         // A web session opens in its web tab (PROTO-008): no terminal pane, no credential read, nothing copied.
         if entry.kind == Kind::Web {
@@ -2841,6 +2846,8 @@ impl Workspace {
         // The tunnel session, looked up now and again at every edit (its environment counts: review VNC-TUNNEL-R1 M8).
         let via = self.vnc_via(entry).cloned();
         let view = cx.new(|cx| crate::vnc_view::VncView::new(entry, via.as_ref(), window, cx));
+        let last = self.watch_last(&view, &entry.id, crate::vnc_view::VncView::link_now, cx);
+        self._subs.push(last);
         let sub = self.hub_subscribe(
             &view,
             cx,
@@ -2899,6 +2906,8 @@ impl Workspace {
             self.credential_usage();
         }
         let view = cx.new(|cx| crate::rdp_view::RdpView::new(entry, saved, window, cx));
+        let last = self.watch_last(&view, &entry.id, crate::rdp_view::RdpView::link_now, cx);
+        self._subs.push(last);
         let sub = self.hub_subscribe(
             &view,
             cx,
@@ -3156,6 +3165,7 @@ impl Workspace {
                         ws.auto_note_connect(view, cx);
                     }
                     ws.note_signed_in(view, cx);
+                    ws.note_last_of(view, cx);
                     if matches!(ev, TerminalEvent::Exited) {
                         ws.auto_exited(view, cx);
                     }
@@ -10154,6 +10164,7 @@ impl Workspace {
         quit_tests::SHUTDOWNS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         // TERM-101: the key belongs to the other programs again.
         self.drop_release();
+        self.flush_last();
         // From here on another start hears that this one is closing. The endpoint stays until the process ends, so nobody
         // starts beside the update step below (OPEN_IN_RUNNING_464 review R2 M1).
         if let Some((listening, _)) = &self.wsp.handed {

@@ -1769,6 +1769,10 @@ impl Workspace {
             Some((_, _, what)) => format!("{tip}  ·  {what}"),
             None => tip,
         };
+        let tip = match self.last.row(&id) {
+            Some(last) => format!("{tip}  ·  {last}"),
+            None => tip,
+        };
         let selected = selected || self.row_in_selection(i);
         let cut = self.row_cut(i);
         let draggable = draggable && !renaming && self.arrangement_locked().is_none();

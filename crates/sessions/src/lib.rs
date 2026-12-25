@@ -19,6 +19,7 @@ pub mod icon;
 #[cfg(test)]
 mod import_tests;
 pub mod kitty;
+pub mod last;
 pub mod look;
 pub mod moba_saved;
 pub mod mobaxterm;

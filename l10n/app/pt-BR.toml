@@ -3558,6 +3558,11 @@ src = "Certificate changed"
 tgt = "Certificado alterado"
 draft = "machine"
 
+[msg.24160a82a3e711d6]
+src = "last try {time}: stopped at the server's key"
+tgt = "última tentativa {time}: parou na chave do servidor"
+draft = "machine"
+
 [msg.2426981ee0068d04]
 src_one = "Delete {n} item in all"
 src_other = "Delete {n} items in all"
@@ -8532,6 +8537,11 @@ src = "contains a path"
 tgt = "contém um caminho"
 draft = "machine"
 
+[msg.56b668ec3afa3851]
+src = "last try {time}: sign-in failed"
+tgt = "última tentativa {time}: falha ao entrar"
+draft = "machine"
+
 [msg.56bda47bd0687521]
 src = "This client was added without a program: no configuration to show."
 tgt = "Este cliente foi adicionado sem programa: não há configuração para mostrar."
@@ -8595,6 +8605,11 @@ draft = "machine"
 [msg.5754165373c5ed6e]
 src = "Connect to PROD {address}?"
 tgt = "Conectar a PROD {address}?"
+draft = "machine"
+
+[msg.57617b1101b1a625]
+src = "last try {time}: the server wasn't reached"
+tgt = "última tentativa {time}: o servidor não foi alcançado"
 draft = "machine"
 
 [msg.576504abf747af0b]
@@ -13637,6 +13652,11 @@ src = "Generate key"
 tgt = "Gerar chave"
 draft = "machine"
 
+[msg.8ce6da312835125e]
+src = "last try {time}: no connection"
+tgt = "última tentativa {time}: sem conexão"
+draft = "machine"
+
 [msg.8cef362c7ed772ee]
 src = "This isn't a file that the Windows registry was exported to."
 tgt = "Este não é um arquivo exportado do Registro do Windows."
@@ -17273,6 +17293,11 @@ src = "Sign-in in the tab, stored passwords, and Files over the same connection.
 tgt = "Login na aba, senhas armazenadas e Arquivos pela mesma conexão. Não lê ~/.ssh/config; sem encaminhamento de agente ainda."
 draft = "machine"
 
+[msg.b11c8f105612e725]
+src = "last opened {time}"
+tgt = "aberta pela última vez {time}"
+draft = "machine"
+
 [msg.b12bf5f80a99c23b]
 src = "AI agents need a writable data folder for their audit log; this portable folder is read-only."
 tgt = "Agentes de IA precisam de uma pasta de dados gravável para o registro de auditoria; esta pasta portátil é somente leitura."
@@ -20902,6 +20927,11 @@ draft = "machine"
 [msg.d4dccb484039cdbe]
 src = "Nothing was trusted: the characters don't match the end of the fingerprint."
 tgt = "Nada foi marcado como confiável: os caracteres não correspondem ao final da impressão digital."
+draft = "machine"
+
+[msg.d4f13ce9d8d2dbfd]
+src = "last connected {time}"
+tgt = "última conexão {time}"
 draft = "machine"
 
 [msg.d4f38d44a7fe371e]
