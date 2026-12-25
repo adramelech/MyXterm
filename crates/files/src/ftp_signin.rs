@@ -29,11 +29,30 @@ pub trait FtpVault: Send + Sync + 'static {
     /// Whether a person is asked before each use of the credential. Reads the index only, never the keychain. `None`
     /// for a credential that isn't there: the release says so.
     fn asks_first(&self, id: &str) -> Result<Option<AskFirst>, myxterm_vault::Error>;
+    /// The credential's own login name (S3: access key ID), which wins over the session's: what a question before the
+    /// sign-in must name. Never waits for the system's keychain, so it may not be known yet.
+    fn login_name(&self, id: &str) -> LoginName;
     fn release_to(&self, id: &str, to: &Destination<'_>) -> Result<Release, myxterm_vault::Error>;
     fn mark_rejected(&self, id: &str);
     /// A server accepted it: an imported one is like any other from now on.
     fn accepted(&self, id: &str);
     fn remember(&self, held: Held) -> Result<(String, String), myxterm_vault::Error>;
+}
+
+/// Whose login a stored credential is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LoginName {
+    Own(String),
+    /// It has none: the session's is used.
+    Sessions,
+    /// Its record wasn't read (yet).
+    Unread,
+}
+
+impl LoginName {
+    pub fn of(c: &myxterm_vault::Credential) -> LoginName {
+        (c.username.clone()).map_or(LoginName::Sessions, LoginName::Own)
+    }
 }
 
 /// A credential that is sent only when a person agrees.
@@ -58,6 +77,12 @@ impl<S: SecretStore + 'static> FtpVault for Mutex<CredentialStore<S>> {
     fn asks_first(&self, id: &str) -> Result<Option<AskFirst>, myxterm_vault::Error> {
         let s = self.lock().unwrap_or_else(|p| p.into_inner());
         Ok(s.get(id).and_then(AskFirst::of))
+    }
+
+    /// Reads the record: for a store that answers at once (tests). The app has its own.
+    fn login_name(&self, id: &str) -> LoginName {
+        let s = self.lock().unwrap_or_else(|p| p.into_inner());
+        (s.details(id)).map_or(LoginName::Unread, |c| LoginName::of(&c))
     }
 
     fn release_to(&self, id: &str, to: &Destination<'_>) -> Result<Release, myxterm_vault::Error> {
