@@ -10,7 +10,6 @@ use crate::list_picker::{ListPicker, PickItem, PickerEvent};
 use futures::future::{Either, select};
 use myxterm_files::Channels;
 use myxterm_tmux::{Answer, Session, Target};
-use std::sync::Arc;
 use std::time::Duration;
 
 /// The host has this long to answer.
@@ -18,12 +17,14 @@ const ANSWER: Duration = Duration::from_secs(10);
 const NEW: &str = "new";
 
 pub(super) struct TmuxPick {
+    /// The window it is drawn in.
+    win: strips::WinId,
     picker: Entity<ListPicker>,
     /// The pane it was opened from: its host is the one the new tab goes to, whatever is in front by then.
     view: Entity<TerminalView>,
     found: Vec<Session>,
     _sub: Subscription,
-    _ask: Task<()>,
+    _ask: gpui::Task<()>,
 }
 
 /// Why the host in front can't be asked.
@@ -134,6 +135,8 @@ impl Workspace {
                 return;
             }
         };
+        let win = self.strips[self.strip_in(window)].win;
+        self.drop_floating_elsewhere(win, cx);
         let picker = cx.new(|cx| {
             let mut p = ListPicker::new(
                 tr!(ctx = "list name", "tmux sessions"),
@@ -162,6 +165,7 @@ impl Workspace {
         });
         window.focus(&picker.read(cx).focus_handle(cx), cx);
         self.tmux_pick = Some(TmuxPick {
+            win,
             picker,
             view,
             found: Vec::new(),
@@ -248,8 +252,12 @@ impl Workspace {
         Some(p)
     }
 
-    pub(super) fn tmux_picker_box(&self, window: &Window) -> Option<impl IntoElement + use<>> {
-        let p = self.tmux_pick.as_ref()?;
+    pub(super) fn tmux_picker_box(
+        &self,
+        win: strips::WinId,
+        window: &Window,
+    ) -> Option<impl IntoElement + use<>> {
+        let p = self.tmux_pick.as_ref().filter(|p| p.win == win)?;
         let x = (window.viewport_size().width - px(crate::list_picker::WIDTH)) / 2.0;
         Some(
             gpui::deferred(
@@ -274,6 +282,95 @@ pub(super) fn tab_note(target: &SshTarget) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use futures::future::BoxFuture;
+    use gpui::TestAppContext;
+    use myxterm_files::{CommandOutput, OpenError, SftpIo};
+
+    /// A host that prints `0` to the question and hangs up, says nothing (`None`), or refuses (`Err`).
+    struct Fake(Result<Option<String>, &'static str>);
+
+    impl Channels for Fake {
+        fn is_ready(&self) -> bool {
+            true
+        }
+        fn ready(&self) -> BoxFuture<'_, Result<(), String>> {
+            Box::pin(async { Ok(()) })
+        }
+        fn open_sftp(&self) -> BoxFuture<'_, Result<Box<dyn SftpIo>, OpenError>> {
+            Box::pin(async { Err(OpenError::Failed("no".into())) })
+        }
+        fn exec(
+            &self,
+            _: Vec<String>,
+            _: Vec<u8>,
+            _: usize,
+        ) -> BoxFuture<'_, Result<CommandOutput, String>> {
+            Box::pin(async { Err("no".into()) })
+        }
+        fn closed(&self) -> BoxFuture<'static, String> {
+            Box::pin(std::future::pending())
+        }
+        fn open_exec(&self, command: String) -> BoxFuture<'_, Result<Box<dyn SftpIo>, String>> {
+            assert_eq!(command, myxterm_tmux::LIST, "nothing else is ever sent");
+            Box::pin(async move {
+                match &self.0 {
+                    Err(e) => Err(e.to_string()),
+                    Ok(said) => {
+                        let (ours, mut theirs) = tokio::io::duplex(1 << 20);
+                        match said {
+                            Some(t) => {
+                                use tokio::io::AsyncWriteExt as _;
+                                theirs.write_all(t.as_bytes()).await.expect("write");
+                            }
+                            // Kept open, and silent.
+                            None => std::mem::forget(theirs),
+                        }
+                        Ok(Box::new(ours) as Box<dyn SftpIo>)
+                    }
+                }
+            })
+        }
+    }
+
+    #[gpui::test]
+    async fn a_host_that_answers_refuses_or_keeps_silent(cx: &mut TestAppContext) {
+        let exec = cx.background_executor.clone();
+        let say = |t: String| Fake(Ok(Some(t)));
+        let text = "Welcome\nMYXTMUX1 tmux 3.4\n$0 1 0 1 web\nMYXTMUX1 end\n";
+        let Ok(Answer::Sessions { list, more }) = ask(say(text.into()), exec.clone()).await else {
+            panic!("a list");
+        };
+        assert_eq!((list.len(), more), (1, false));
+        assert_eq!(
+            ask(say("MYXTMUX1 none\n".into()), exec.clone()).await,
+            Ok(Answer::NoTmux)
+        );
+        // Far more than is read: it ends, and nothing of it is taken for a list.
+        assert_eq!(
+            ask(say("x".repeat(500_000)), exec.clone()).await,
+            Ok(Answer::NotUnderstood)
+        );
+        assert_eq!(
+            ask(Fake(Err("prohibited")), exec.clone()).await,
+            Err("prohibited".to_owned())
+        );
+        let silent = exec.spawn(ask(Fake(Ok(None)), exec.clone()));
+        exec.advance_clock(ANSWER + Duration::from_secs(1));
+        assert!(silent.await.is_err());
+    }
+
+    #[test]
+    fn a_tab_says_which_session_it_shows_and_only_for_our_own_command() {
+        let mut t = SshTarget {
+            host: "web.example.test".into(),
+            ..Default::default()
+        };
+        assert_eq!(tab_note(&t), None);
+        t.options.remote_command = myxterm_tmux::attach(&Target::Name("web 1".into()));
+        assert_eq!(tab_note(&t).as_deref(), Some("tmux web 1"));
+        t.options.remote_command = Some("tmux ls".into());
+        assert_eq!(tab_note(&t), None, "a command the user typed");
+    }
 
     fn found(text: &str) -> Vec<Session> {
         match myxterm_tmux::parse(format!("MYXTMUX1 tmux 3.4\n{text}MYXTMUX1 end\n").as_bytes()) {

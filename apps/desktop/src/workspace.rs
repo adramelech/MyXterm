@@ -7622,7 +7622,7 @@ impl Render for Workspace {
         overlays.extend(self.move_picker_box(cx).map(IntoElement::into_any_element));
         overlays.extend(self.icon_picker_box().map(IntoElement::into_any_element));
         overlays.extend(
-            self.tmux_picker_box(window)
+            self.tmux_picker_box(main, window)
                 .map(IntoElement::into_any_element),
         );
         if self.palette.as_ref().is_none_or(|p| p.win == main) {

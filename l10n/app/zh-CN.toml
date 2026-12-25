@@ -3264,6 +3264,12 @@ src = "There is no home directory, so there is no known_hosts file."
 tgt = "没有主目录，因此没有 known_hosts 文件。"
 draft = "machine"
 
+[msg.284317f4bea1829f]
+ctx = "list name"
+src = "tmux sessions"
+tgt = "tmux 会话"
+draft = "machine"
+
 [msg.2848b0ca4d7c03ee]
 ctx = "host key stop"
 src = "Disconnect"
@@ -3352,6 +3358,11 @@ draft = "machine"
 [msg.2921543dc34f5ad5]
 src = "{name} got a second connection: a dialog was open."
 tgt = "{name} 使用了第二个连接：当时有对话框打开。"
+draft = "machine"
+
+[msg.292cddee5d52b29c]
+src = "There are more sessions than this list shows."
+tgt = "会话数量超出此列表所显示的。"
 draft = "machine"
 
 [msg.293b611109fc0e40]
@@ -3957,6 +3968,11 @@ draft = "machine"
 [msg.30c6dffd74032f4b]
 src = "NLA · handed over"
 tgt = "NLA · 已移交"
+draft = "machine"
+
+[msg.30c76e0b2b06e582]
+src = "{windows}, open elsewhere"
+tgt = "{windows}，已在别处打开"
 draft = "machine"
 
 [msg.30c8403af63c0c67]
@@ -6653,6 +6669,11 @@ src = "Keys are ignored while you type. Pause for a second, then press R."
 tgt = "正在输入时按键会被忽略。请停顿一秒，然后按 R。"
 draft = "machine"
 
+[msg.53afb40c0fdafb10]
+src = "No tmux session is running on this host."
+tgt = "此主机上没有正在运行的 tmux 会话。"
+draft = "machine"
+
 [msg.53bb2957c8b94073]
 src = "Other…"
 tgt = "其他…"
@@ -6831,6 +6852,12 @@ draft = "machine"
 [msg.55c5ee0818b97fe0]
 src = "Send BREAK in the tab; 250 ms default"
 tgt = "在标签页中发送 BREAK；默认 250 毫秒"
+draft = "machine"
+
+[msg.55d0ed246ccfbe3a]
+src_one = "{n} window"
+src_other = "{n} windows"
+tgt_other = "{n} 个窗口"
 draft = "machine"
 
 [msg.55ffe02fe4b607ea]
@@ -7186,6 +7213,11 @@ src = '"{credential}" asks for confirmation before each use. Send it as {user} t
 tgt = "“{credential}”每次使用前都要求确认。以 {user} 的身份发送给 {proxy} 代理？"
 draft = "machine"
 
+[msg.59d8aaf1c6dc4b4c]
+src = "The host didn't answer."
+tgt = "主机没有响应。"
+draft = "machine"
+
 [msg.59dba72d14688637]
 src = "Workspaces are unavailable."
 tgt = "无法使用工作区。"
@@ -7316,6 +7348,11 @@ draft = "machine"
 [msg.5b86d391b0e3dd62]
 src = "Notes"
 tgt = "备注"
+draft = "machine"
+
+[msg.5b9fec74459eca21]
+src = "tmux sessions of this host…"
+tgt = "此主机的 tmux 会话…"
 draft = "machine"
 
 [msg.5bb1aebafc449d9d]
@@ -7725,6 +7762,11 @@ draft = "machine"
 [msg.61da823ff16ab989]
 src = "Password managers as credential sources are not available on Windows yet: MyXterm can't yet stop a CLI together with the helpers it starts there."
 tgt = "Windows 上暂不支持将密码管理器作为凭据来源：MyXterm 目前还无法在那里同时停止 CLI 及其启动的辅助进程。"
+draft = "machine"
+
+[msg.61ecdb28864e4423]
+src = "tmux sessions can be listed in an SSH tab."
+tgt = "只能在 SSH 标签页中列出 tmux 会话。"
 draft = "machine"
 
 [msg.61ee5e5e0e2220b9]
@@ -8362,6 +8404,11 @@ draft = "machine"
 ctx = "background image"
 src = "Remove"
 tgt = "移除"
+draft = "machine"
+
+[msg.691448180f8ad92b]
+src = "tmux isn't installed on this host."
+tgt = "此主机未安装 tmux。"
 draft = "machine"
 
 [msg.691901ef4d5d08c0]
@@ -10462,6 +10509,11 @@ draft = "machine"
 [msg.83e857f0b4611990]
 src = "Continue although the canary failed"
 tgt = "尽管金丝雀失败仍继续"
+draft = "machine"
+
+[msg.8426d2f886c1481f]
+src = "New session “{name}”"
+tgt = "新建会话“{name}”"
 draft = "machine"
 
 [msg.8427c0eda78b98d3]
@@ -16859,6 +16911,11 @@ src = "Or, in MobaXterm, right-click User sessions, export the sessions and choo
 tgt = "或者在 MobaXterm 中右键单击 User sessions，导出会话并选择该 .mxtsessions 文件。"
 draft = "machine"
 
+[msg.d4b66c1fb35eb85b]
+src = "This host doesn't run commands beside the terminal."
+tgt = "此主机不在终端之外运行命令。"
+draft = "machine"
+
 [msg.d4bad45483d74253]
 src = "Settings › Files › Edit with"
 tgt = "设置 › 文件 › 编辑方式"
@@ -17827,6 +17884,11 @@ draft = "machine"
 [msg.e0c51096f8c545c4]
 src = "Empty: vncviewer or Remmina from PATH"
 tgt = "留空：使用 PATH 中的 vncviewer 或 Remmina"
+draft = "machine"
+
+[msg.e0e69856a51580ad]
+src = "Not supported: this host doesn't run OpenSSH or Dropbear. Nothing was sent."
+tgt = "不支持：此主机未运行 OpenSSH 或 Dropbear。未发送任何内容。"
 draft = "machine"
 
 [msg.e0f08cabc82d50e6]

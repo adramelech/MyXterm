@@ -7,6 +7,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 ## [Unreleased]
 
 ### Added
+- **tmux sessions of a host (SSH-108)**: "tmux sessions of this host…" (command palette) lists the tmux sessions that run on the host of the SSH tab in front, with their windows and whether they are open elsewhere. Pick one and it opens in a new tab on the same connection, or start a new one. If the connection drops, a tab that reconnects by itself opens the same session again, where you left it; production tabs never reconnect by themselves. Needs MyXterm's own SSH engine and tmux on the host.
 - **Help > Keyboard shortcuts**: every command that has keys, grouped by menu. Type a word or the keys themselves (`ctrl shift k`) to filter it; Enter runs the chosen one.
 - **Settings in the search box**: type a setting's name or a word for it (`wallpaper`, `history`, `proxy`) into "Search or connect…" and Enter opens Settings at that row.
 - **Own command history per local tab (discussion #473)**: Settings > Workspaces, macOS and Linux, off by default. Each local tab keeps its own commands for the arrow-up key, and a workspace, the last session or Reopen closed tab brings them back. bash works at once; zsh and tcsh need a few lines in their start file, which Settings copies for you. Nothing is deleted by itself: the same setting has a button for that. MyXterm 0.1.5 and older open a workspace file with such tabs read-only.
