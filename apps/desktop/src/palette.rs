@@ -359,6 +359,14 @@ pub fn commands() -> Vec<Cmd> {
             key("", ""),
             NarrowSidebar
         ),
+        p!(
+            "a-sort-top",
+            VIEW,
+            "arrow-down",
+            tr!("Sort top level by name"),
+            key("", ""),
+            SortTopLevel
+        ),
         c!(
             "a-files",
             VIEW,

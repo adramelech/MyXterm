@@ -409,6 +409,11 @@ ctx = "setting search words"
 src = "log, append, overwrite, exists, existing, putty"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.050cb154f053e6b2]
+kind = "plain"
+src = "Sidebar position"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.050fc6831ba6d8aa]
 kind = "plain"
 ctx = "palette search words"
@@ -2961,7 +2966,7 @@ files = ["apps/desktop/src/pane_move.rs"]
 [msg.293b611109fc0e40]
 kind = "plain"
 src = "Sort top level by name"
-files = ["apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.295b5b3486af7ede]
 kind = "plain"
@@ -3083,6 +3088,11 @@ files = ["apps/desktop/src/run_on_view.rs"]
 kind = "button"
 src = "Type in terminal"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.2bb326a58fd9e3bc]
+kind = "plain"
+src = "Can't add a heading: {why}."
+files = ["apps/desktop/src/sidebar_tree.rs"]
 
 [msg.2bbd1f150d44b58f]
 kind = "safety"
@@ -4121,6 +4131,12 @@ ctx = "page title"
 src = "Credentials"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.3b4089a9ea71f1b3]
+kind = "plain"
+ctx = "setting search words"
+src = "sidebar, side, left, right, sessions, panel, width"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.3b4bc520c9f268cc]
 kind = "plain"
 src_one = "{n} saved password in the file was not read: add them as credentials."
@@ -4350,6 +4366,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "safety"
 src = "The new installer runs after you quit. Windows then asks for permission to run msiexec with the MyXterm installer, which is not code-signed yet, so the prompt shows an unknown publisher. MyXterm never elevates itself."
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.3e1c862143ce5862]
+kind = "plain"
+src = "Moved {what}. The top level now keeps your order; the button beside Saved sorts it by name."
+files = ["apps/desktop/src/sidebar_tree.rs"]
 
 [msg.3e285d73e4b69abd]
 kind = "plain"
@@ -4921,6 +4942,11 @@ ctx = "edited file"
 src = "Show in folder"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.465872a4c8fe7dd9]
+kind = "plain"
+src = "Heading: {heading}."
+files = ["apps/desktop/src/sidebar_tree.rs"]
+
 [msg.4661bdd0846150b5]
 kind = "plain"
 src = "This session has no saved password to change (or it lives in a password manager)."
@@ -4936,6 +4962,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "page up, page down, pgup, pgdn, tabs, next tab, previous tab, vim, shortcut, keyboard"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.4686812e98b82464]
+kind = "plain"
+src = "Drag to resize · double-click for the default width"
+files = ["apps/desktop/src/sidebar_size.rs"]
 
 [msg.468821b9a50fe956]
 kind = "safety"
@@ -6455,6 +6486,12 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "Open in this tab"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.5c06696fb907aab7]
+kind = "plain"
+ctx = "sidebar position"
+src = "Left"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.5c2377d02b57322d]
 kind = "button"
@@ -7978,6 +8015,11 @@ ctx = "session tree"
 src = "Cancel"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.730efeea3378e42f]
+kind = "plain"
+src = "Widen the sidebar"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.732a2f8c35dd7747]
 kind = "plain"
 src = "Rename template"
@@ -8422,6 +8464,11 @@ files = ["apps/desktop/src/open_split.rs"]
 kind = "plain"
 src = "home folder"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.787c7fc7908fa5e9]
+kind = "plain"
+src = "Heading removed."
+files = ["apps/desktop/src/sidebar_tree.rs"]
 
 [msg.7883847f997d3085]
 kind = "plain"
@@ -9686,6 +9733,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "Generate an SSH key"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.8cdbd90674a762b9]
+kind = "plain"
+src = "Narrow the sidebar"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.8ce18da9ef35bda5]
 kind = "button"
@@ -12113,6 +12165,11 @@ kind = "plain"
 src = "Class {class} (label {label})"
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.b04fe8819e2d8a1c]
+kind = "plain"
+src = "Which side of the window the Sessions sidebar is on. Drag its edge to change its width; double-click the edge for the default width."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.b061c20c30615b4c]
 kind = "plain"
 src = '"{name}": {why}; signing in without it.'
@@ -13496,6 +13553,11 @@ ctx = "network tools hint"
 src = "send"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.c2fd5a4f7cac7e08]
+kind = "plain"
+src = "You arranged the top level by hand. Click to sort it by name."
+files = ["apps/desktop/src/sidebar_tree.rs"]
+
 [msg.c30042ccb0e68ccb]
 kind = "plain"
 ctx = "drag chip"
@@ -13834,6 +13896,12 @@ files = ["apps/desktop/src/drag_out.rs"]
 kind = "plain"
 src = "Terminal and files over SSH."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.c7da1e64e60fe1a8]
+kind = "plain"
+ctx = "sidebar position"
+src = "Right"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.c7f275a430f2c612]
 kind = "plain"
@@ -16630,6 +16698,12 @@ kind = "plain"
 src = "Use a saved session instead"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.ec9000037d86fd05]
+kind = "plain"
+ctx = "session tree"
+src = "Heading (empty: none)"
+files = ["apps/desktop/src/sidebar_tree.rs"]
+
 [msg.eca0771ae547d6d7]
 kind = "plain"
 src = "Open a terminal, a new session, or a recent saved session"
@@ -16822,6 +16896,12 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "plain"
 src = "Created {path} ({kind}, no passphrase). Fingerprint {fp}. Public key: {public}."
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.f024277a9bd2fe75]
+kind = "plain"
+ctx = "session tree menu"
+src = "Heading above…"
+files = ["apps/desktop/src/sidebar_tree.rs"]
 
 [msg.f02974ae36e399fa]
 kind = "safety"

@@ -42,6 +42,13 @@ pub struct Look {
     pub other: BTreeMap<String, Kept>,
 }
 
+/// Keys of a folder's look since 0.1.6 (issue #448), held in [`Look::other`]: 0.1.5 keeps them as read, so a file
+/// arranged here loses nothing there.
+const ORDER: &str = "order";
+const HEADING: &str = "heading";
+/// Longest folder heading, in characters (so always within [`MAX_VALUE`]).
+pub const MAX_HEADING: usize = 64;
+
 /// The word [`Look::tint`] holds for "None".
 pub const TINT_NONE: &str = "none";
 
@@ -79,10 +86,62 @@ impl Look {
             .and_then(crate::icon::FolderIcon::parse)
     }
 
+    /// The folder's place among its sibling folders when they are arranged by hand (issue #448). A value that isn't a
+    /// place reads as absent.
+    pub fn order(&self) -> Option<u32> {
+        match self.other.get(ORDER) {
+            Some(Kept::Int(n)) => u32::try_from(*n).ok(),
+            _ => None,
+        }
+    }
+
+    pub fn set_order(&mut self, at: Option<u32>) {
+        self.set(ORDER, at.map(|n| Kept::Int(n.into())));
+    }
+
+    /// The heading shown above the folder (issue #448). One that couldn't have been typed reads as absent.
+    pub fn heading(&self) -> Option<&str> {
+        match self.other.get(HEADING) {
+            Some(Kept::Text(t)) if valid_heading(t).is_ok_and(|v| v == *t) => Some(t),
+            _ => None,
+        }
+    }
+
+    /// `text` as [`valid_heading`] returned it.
+    pub fn set_heading(&mut self, text: Option<String>) {
+        self.set(HEADING, text.map(Kept::Text));
+    }
+
+    fn set(&mut self, key: &str, value: Option<Kept>) {
+        match value {
+            Some(v) => {
+                self.other.insert(key.into(), v);
+            }
+            None => {
+                self.other.remove(key);
+            }
+        }
+    }
+
     /// Sets the icon id (`None` = the default glyph).
     pub fn set_icon(&mut self, id: Option<&str>) {
         self.icon = id.map(str::to_string);
     }
+}
+
+/// A folder heading, trimmed; or why it is refused.
+pub fn valid_heading(text: &str) -> Result<String, String> {
+    let t = text.trim();
+    if t.is_empty() {
+        return Err("A heading needs some text.".into());
+    }
+    if t.chars().count() > MAX_HEADING {
+        return Err(format!("Headings are at most {MAX_HEADING} characters."));
+    }
+    if t.chars().any(char::is_control) {
+        return Err("Headings can't contain control characters.".into());
+    }
+    Ok(t.to_string())
 }
 
 #[derive(Serialize, Deserialize)]
@@ -106,7 +165,9 @@ impl TryFrom<LookFile> for Look {
     type Error = String;
 
     fn try_from(f: LookFile) -> Result<Look, String> {
-        if f.other.len() > MAX_OTHER {
+        let ours = [ORDER, HEADING];
+        let unknown = f.other.keys().filter(|k| !ours.contains(&k.as_str()));
+        if unknown.count() > MAX_OTHER {
             return Err(format!(
                 "look: more than {MAX_OTHER} settings this MyXterm doesn't know"
             ));

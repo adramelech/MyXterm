@@ -434,6 +434,11 @@ src = "log, append, overwrite, exists, existing, putty"
 tgt = "registro, anexar, sobrescribir, existe, existente, putty"
 draft = "machine"
 
+[msg.050cb154f053e6b2]
+src = "Sidebar position"
+tgt = "Posición de la barra lateral"
+draft = "machine"
+
 [msg.050fc6831ba6d8aa]
 ctx = "palette search words"
 src = "workspace open"
@@ -3173,6 +3178,11 @@ src = "Type in terminal"
 tgt = "Escribir en el terminal"
 draft = "machine"
 
+[msg.2bb326a58fd9e3bc]
+src = "Can't add a heading: {why}."
+tgt = "No se puede agregar un encabezado: {why}."
+draft = "machine"
+
 [msg.2bbd1f150d44b58f]
 src = "This session is now marked PROD, and PROD never connects without encryption. This connection has no TLS, so MyXterm ended it. {way_out}"
 tgt = "Esta sesión ahora está marcada como PROD, y PROD nunca se conecta sin cifrado. Esta conexión no tiene TLS, así que MyXterm la cerró. {way_out}"
@@ -4223,6 +4233,12 @@ src = "Credentials"
 tgt = "Credenciales"
 draft = "machine"
 
+[msg.3b4089a9ea71f1b3]
+ctx = "setting search words"
+src = "sidebar, side, left, right, sessions, panel, width"
+tgt = "barra lateral, lado, izquierda, derecha, sesiones, panel, ancho"
+draft = "machine"
+
 [msg.3b4bc520c9f268cc]
 src_one = "{n} saved password in the file was not read: add them as credentials."
 src_other = "{n} saved passwords in the file were not read: add them as credentials."
@@ -4456,6 +4472,11 @@ draft = "machine"
 [msg.3e1459a536632083]
 src = "The new installer runs after you quit. Windows then asks for permission to run msiexec with the MyXterm installer, which is not code-signed yet, so the prompt shows an unknown publisher. MyXterm never elevates itself."
 tgt = "El nuevo instalador se ejecuta al salir. Windows pedirá permiso para ejecutar msiexec con el instalador de MyXterm, que aún no tiene firma de código, así que el aviso mostrará un editor desconocido. MyXterm nunca eleva sus propios privilegios."
+draft = "machine"
+
+[msg.3e1c862143ce5862]
+src = "Moved {what}. The top level now keeps your order; the button beside Saved sorts it by name."
+tgt = "Se movió {what}. El nivel superior ahora conserva su orden; el botón junto a Guardadas lo ordena por nombre."
 draft = "machine"
 
 [msg.3e285d73e4b69abd]
@@ -5046,6 +5067,11 @@ src = "Show in folder"
 tgt = "Mostrar en la carpeta"
 draft = "machine"
 
+[msg.465872a4c8fe7dd9]
+src = "Heading: {heading}."
+tgt = "Encabezado: {heading}."
+draft = "machine"
+
 [msg.4661bdd0846150b5]
 src = "This session has no saved password to change (or it lives in a password manager)."
 tgt = "Esta sesión no tiene una contraseña guardada que cambiar (o está en un administrador de contraseñas)."
@@ -5060,6 +5086,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "page up, page down, pgup, pgdn, tabs, next tab, previous tab, vim, shortcut, keyboard"
 tgt = "re pág, av pág, pgup, pgdn, pestañas, pestaña siguiente, pestaña anterior, vim, atajo, teclado"
+draft = "machine"
+
+[msg.4686812e98b82464]
+src = "Drag to resize · double-click for the default width"
+tgt = "Arrastre para cambiar el ancho · doble clic para el ancho predeterminado"
 draft = "machine"
 
 [msg.468821b9a50fe956]
@@ -6607,6 +6638,12 @@ src = "Open in this tab"
 tgt = "Abrir en esta pestaña"
 draft = "machine"
 
+[msg.5c06696fb907aab7]
+ctx = "sidebar position"
+src = "Left"
+tgt = "Izquierda"
+draft = "machine"
+
 [msg.5c2377d02b57322d]
 src = "Report an issue"
 tgt = "Informar de un problema"
@@ -6774,11 +6811,6 @@ draft = "machine"
 [msg.5ee344be194992ec]
 src = "Approve this command, and the same command again without a card for:"
 tgt = "Aprobar este comando y el mismo comando de nuevo sin tarjeta durante:"
-draft = "machine"
-
-[msg.5eed5aac239a84c5]
-src = 'Off: a right click never pastes in a PROD session. On: it does what "Paste with the mouse" says there too. The click that brings the terminal forward only selects it, and text with a line break or a hidden character is shown first: Enter pastes, Esc cancels. A middle click never pastes in PROD.'
-tgt = "Desactivado: un clic derecho nunca pega en una sesión PROD. Activado: también allí hace lo que dice «Pegar con el ratón». El clic que trae el terminal al frente solo lo selecciona, y el texto con un salto de línea o un carácter oculto se muestra primero: Enter pega, Esc cancela. Un clic central nunca pega en PROD."
 draft = "machine"
 
 [msg.5efe5942921c9f5e]
@@ -8174,6 +8206,11 @@ src = "Cancel"
 tgt = "Cancelar"
 draft = "machine"
 
+[msg.730efeea3378e42f]
+src = "Widen the sidebar"
+tgt = "Ensanchar la barra lateral"
+draft = "machine"
+
 [msg.732a2f8c35dd7747]
 src = "Rename template"
 tgt = "Cambiar nombre de la plantilla"
@@ -8622,6 +8659,11 @@ draft = "machine"
 [msg.787860ec4a9975da]
 src = "home folder"
 tgt = "carpeta personal"
+draft = "machine"
+
+[msg.787c7fc7908fa5e9]
+src = "Heading removed."
+tgt = "Encabezado eliminado."
 draft = "machine"
 
 [msg.7883847f997d3085]
@@ -9904,6 +9946,11 @@ draft = "machine"
 [msg.8cd9b4f3d677b7a8]
 src = "Generate an SSH key"
 tgt = "Generar una clave SSH"
+draft = "machine"
+
+[msg.8cdbd90674a762b9]
+src = "Narrow the sidebar"
+tgt = "Estrechar la barra lateral"
 draft = "machine"
 
 [msg.8ce18da9ef35bda5]
@@ -12394,6 +12441,11 @@ src = "Class {class} (label {label})"
 tgt = "Clase {class} (etiqueta {label})"
 draft = "machine"
 
+[msg.b04fe8819e2d8a1c]
+src = "Which side of the window the Sessions sidebar is on. Drag its edge to change its width; double-click the edge for the default width."
+tgt = "En qué lado de la ventana está la barra lateral Sesiones. Arrastre su borde para cambiar el ancho; haga doble clic en el borde para el ancho predeterminado."
+draft = "machine"
+
 [msg.b061c20c30615b4c]
 src = '"{name}": {why}; signing in without it.'
 tgt = "«{name}»: {why}; se inicia sesión sin ella."
@@ -12791,11 +12843,6 @@ draft = "machine"
 ctx = "network tools form"
 src = "Ports"
 tgt = "Puertos"
-draft = "machine"
-
-[msg.b52c2c76de4a6e03]
-src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions it pastes only if you allow it below (copying works there): paste with ⌘V (Ctrl+Shift+V on Windows and Linux).'
-tgt = "Un clic derecho, un clic central o cualquiera de los dos pega el portapapeles en el terminal, como en PuTTY. «Derecho: copiar o pegar» funciona como en Windows Terminal: un clic derecho copia la selección y la borra, o pega cuando no hay nada seleccionado; seleccionar por sí solo no copia nada. Varias líneas o caracteres ocultos siguen esperando a Enter. En sesiones PROD solo pega si lo permite abajo (copiar sí funciona): pegue con ⌘V (Ctrl+Shift+V en Windows y Linux)."
 draft = "machine"
 
 [msg.b532b6b480a8fd6a]
@@ -13801,6 +13848,11 @@ src = "send"
 tgt = "enviar"
 draft = "machine"
 
+[msg.c2fd5a4f7cac7e08]
+src = "You arranged the top level by hand. Click to sort it by name."
+tgt = "Ordenó el nivel superior a mano. Haga clic para ordenarlo por nombre."
+draft = "machine"
+
 [msg.c30042ccb0e68ccb]
 ctx = "drag chip"
 src = "{folders}, {sessions}"
@@ -14142,6 +14194,12 @@ draft = "machine"
 [msg.c7c747fa3fe74921]
 src = "Terminal and files over SSH."
 tgt = "Terminal y archivos mediante SSH."
+draft = "machine"
+
+[msg.c7da1e64e60fe1a8]
+ctx = "sidebar position"
+src = "Right"
+tgt = "Derecha"
 draft = "machine"
 
 [msg.c7f275a430f2c612]
@@ -16995,6 +17053,12 @@ src = "Use a saved session instead"
 tgt = "Usar una sesión guardada en su lugar"
 draft = "machine"
 
+[msg.ec9000037d86fd05]
+ctx = "session tree"
+src = "Heading (empty: none)"
+tgt = "Encabezado (vacío: ninguno)"
+draft = "machine"
+
 [msg.eca0771ae547d6d7]
 src = "Open a terminal, a new session, or a recent saved session"
 tgt = "Abrir un terminal, una sesión nueva o una sesión guardada reciente"
@@ -17188,6 +17252,12 @@ draft = "machine"
 [msg.f01b59962e058cf3]
 src = "Created {path} ({kind}, no passphrase). Fingerprint {fp}. Public key: {public}."
 tgt = "Se creó {path} ({kind}, sin frase de contraseña). Huella digital {fp}. Clave pública: {public}."
+draft = "machine"
+
+[msg.f024277a9bd2fe75]
+ctx = "session tree menu"
+src = "Heading above…"
+tgt = "Encabezado encima…"
 draft = "machine"
 
 [msg.f02974ae36e399fa]
@@ -18320,11 +18390,6 @@ draft = "machine"
 [msg.ff684617be458fb1]
 src = "name can't be used on the remote"
 tgt = "el nombre no se puede usar en el equipo remoto"
-draft = "machine"
-
-[msg.ff83d18d815b44c0]
-src = "ProxyJump, in order"
-tgt = "ProxyJump, en orden"
 draft = "machine"
 
 [msg.ff83e7dd13058057]

@@ -45,8 +45,32 @@ fn row_prefix(slot: Option<gpui::AnyElement>, glyph: gpui::AnyElement) -> gpui::
         .child(glyph)
 }
 
-/// (index key, filter, collapse generation, Local matches, new-folder parent, `~/.ssh/config` shown).
-type RowsKey = ((u64, u64), String, u64, bool, Option<Vec<String>>, bool);
+/// The line a drop beside a row draws, at that row's indent.
+fn drop_line(indent: f32, after: bool) -> gpui::Div {
+    div()
+        .absolute()
+        .left(px(indent))
+        .right_0()
+        .h(px(2.0))
+        .map(|d| if after { d.bottom_0() } else { d.top_0() })
+        .bg(c(if theme::tints() {
+            color::ACCENT
+        } else {
+            color::TEXT
+        }))
+}
+
+/// (index key, filter, collapse generation, Local matches, new-folder parent, `~/.ssh/config` shown, the folder whose
+/// heading is typed).
+type RowsKey = (
+    (u64, u64),
+    String,
+    u64,
+    bool,
+    Option<Vec<String>>,
+    bool,
+    Option<Vec<String>>,
+);
 
 /// A drag's origin and what it moves: (session id, folder) pairs and top-most folders.
 pub(super) type DragPayload = (Key, Vec<(String, Vec<String>)>, Vec<Vec<String>>);
@@ -248,7 +272,7 @@ impl Workspace {
             let folders = self.store.as_ref().map(|s| s.folders()).unwrap_or_default();
             self.tree.index = Index::build(self.saved_entries(), &folders, &self.imported);
             if let Some(store) = self.store.as_ref() {
-                self.tree.index.set_folder_icons(store.folder_looks());
+                self.tree.index.set_folder_looks(store.folder_looks());
             }
             if !self.tree.collapsed_saved && self.tree.index_of.is_none() {
                 // First run: a big inventory starts with its top level collapsed (R1 §4 #1).
@@ -273,6 +297,10 @@ impl Workspace {
             Some(EditTarget::NewFolder(p)) => Some(p.clone()),
             _ => None,
         };
+        let heading_of = match self.tree.edit.as_ref().map(|e| &e.target) {
+            Some(EditTarget::Heading(p)) => Some(p.clone()),
+            _ => None,
+        };
         let rows_key = (
             index_key,
             self.filter.clone(),
@@ -280,6 +308,7 @@ impl Workspace {
             local,
             new_in,
             self.tree.show_ssh_config,
+            heading_of,
         );
         if self.tree.rows_of.as_ref() != Some(&rows_key) {
             self.tree.rows = st::rows(
@@ -289,6 +318,7 @@ impl Workspace {
                     collapsed: &self.tree.collapsed,
                     local,
                     new_folder_in: rows_key.4.as_deref(),
+                    heading_of: rows_key.6.as_deref(),
                     ssh_config: self.tree.show_ssh_config,
                 },
             );
@@ -711,7 +741,7 @@ impl Workspace {
     }
 
     /// Folder menu by access key: new **S**ession here, **N**ew subfolder, **O**pen all, **R**ename, change **I**con…,
-    /// **U**ngroup, **D**elete folder….
+    /// **H**eading above…, **U**ngroup, **D**elete folder….
     pub(super) fn folder_menu_key(
         &mut self,
         path: &[String],
@@ -750,6 +780,10 @@ impl Workspace {
             "u" => {
                 self.menu = None;
                 self.ungroup(path, cx);
+            }
+            "h" => {
+                self.menu = None;
+                self.start_heading(path, window, cx);
             }
             "b" if self.arranged_by_hand(path) => {
                 self.menu = None;
@@ -1269,6 +1303,7 @@ impl Workspace {
                 self.session_row(i, data, tree_focused, wide, cx)
             }
             Row::NewFolder { depth } => self.new_folder_row(i, depth),
+            Row::Heading { folder, depth } => self.heading_row(i, folder, depth, cx),
         }
     }
 
@@ -1285,7 +1320,8 @@ impl Workspace {
             Group::Saved => tr!(ctx = "session tree group", "Saved"),
             Group::SshConfig => "~/.ssh/config", // l10n: not-ui a file path
         };
-        let _ = cx;
+        let sorts =
+            g == Group::Saved && self.arranged_by_hand(&[]) && self.arrangement_locked().is_none();
         // ENV_COLOUR_R1 §5.3: caps 11 px secondary with 12 px above, so the labels read as headings and not as two
         // more rows (kept rather than dropped: "Saved" is the top level's drop target). The file path keeps its case.
         let label = if g == Group::SshConfig {
@@ -1323,6 +1359,27 @@ impl Workspace {
             .child(label)
             .when(g == Group::SshConfig, |d| {
                 d.child(icon("lock", 12.0, color::TEXT_TERTIARY))
+            })
+            .when(sorts, |d| {
+                d.child(
+                    div()
+                        .id("saved-sort")
+                        .debug_selector(|| "saved-sort".into())
+                        .ml_auto()
+                        .size(px(16.0))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .rounded(px(size::R_SM))
+                        .cursor_pointer()
+                        .hover(|s| s.bg(c(color::HOVER)))
+                        .tooltip(crate::files_panel::tip(
+                            tr!("You arranged the top level by hand. Click to sort it by name."),
+                            &[],
+                        ))
+                        .on_click(cx.listener(|ws, _, _, cx| ws.sort_by_name(&[], cx)))
+                        .child(icon("arrow-down", 12.0, color::TEXT_TERTIARY)),
+                )
             })
             .when(count > 0 && g != Group::Saved, |d| {
                 d.child(
@@ -1374,6 +1431,13 @@ impl Workspace {
             .as_ref()
             .and_then(DropTarget::highlight)
             .is_some_and(|p| p == path.as_slice());
+        let place_line = self
+            .tree
+            .drag
+            .as_ref()
+            .and_then(|t| t.place.as_ref())
+            .filter(|p| matches!(&p.anchor, Anchor::Folder(a) if *a == path))
+            .map(|p| p.after);
         let draggable = !renaming && self.arrangement_locked().is_none();
         let (p_menu, p_click, p_chev) = (path.clone(), path.clone(), path.clone());
         let k_release = Key::Folder(path.clone());
@@ -1406,6 +1470,9 @@ impl Workspace {
         };
         div()
             .id(("folder-row", i))
+            .debug_selector(move || format!("folder-row-{i}"))
+            .relative()
+            .children(place_line.map(|after| drop_line(indent, after)))
             .w_full()
             .h(px(ROW_H))
             .flex_none()
@@ -1645,7 +1712,8 @@ impl Workspace {
             .as_ref()
             .and_then(|t| t.place.as_ref())
             .filter(|p| {
-                p.anchor == id && matches!(self.tree.rows.get(i), Some(Row::Session { .. }))
+                matches!(&p.anchor, Anchor::Session(a) if *a == id)
+                    && matches!(self.tree.rows.get(i), Some(Row::Session { .. }))
             })
             .map(|p| p.after);
         let (k_menu, k_drag, k_middle, k_release) = (key.clone(), key.clone(), key.clone(), key);
@@ -1654,22 +1722,7 @@ impl Workspace {
             .id(("session-row", i))
             .debug_selector(move || format!("session-row-{i}"))
             .relative()
-            .when_some(place_line, |d, after| {
-                d.child(
-                    div()
-                        .absolute()
-                        .left(px(indent))
-                        .right_0()
-                        .h(px(2.0))
-                        .when(after, |d| d.bottom_0())
-                        .when(!after, |d| d.top_0())
-                        .bg(c(if theme::tints() {
-                            color::ACCENT
-                        } else {
-                            color::TEXT
-                        })),
-                )
-            })
+            .children(place_line.map(|after| drop_line(indent, after)))
             .w_full()
             .h(px(ROW_H))
             .flex_none()
@@ -1805,6 +1858,8 @@ pub(super) enum EditTarget {
     NewFolder(Vec<String>),
     RenameFolder(Vec<String>),
     RenameSession(String),
+    /// The heading above this folder (issue #448).
+    Heading(Vec<String>),
 }
 
 pub(super) struct TreeEdit {
@@ -2031,6 +2086,31 @@ impl Workspace {
         );
     }
 
+    /// "Heading above…" on a folder (issue #448): typed in place; empty takes the heading away.
+    pub(super) fn start_heading(
+        &mut self,
+        path: &[String],
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(why) = self.arrangement_locked() {
+            self.banner = Some(tr!("Can't add a heading: {why}.", why = why));
+            cx.notify();
+            return;
+        }
+        if !self.filter.is_empty() {
+            self.set_filter(String::new(), cx);
+        }
+        self.set_cursor(Some(Key::Folder(path.to_vec())));
+        let now = self
+            .tree
+            .index
+            .folder(path)
+            .and_then(|f| f.heading.clone())
+            .unwrap_or_default();
+        self.begin_edit(EditTarget::Heading(path.to_vec()), &now, window, cx);
+    }
+
     /// F2: rename the cursor's folder or saved session inline.
     pub(super) fn start_rename(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(why) = self.tree_lock_reason() {
@@ -2077,6 +2157,7 @@ impl Workspace {
         self.menu = None;
         let placeholder = match target {
             EditTarget::RenameSession(_) => tr!(ctx = "session tree", "Session name"),
+            EditTarget::Heading(_) => tr!(ctx = "session tree", "Heading (empty: none)"),
             _ => tr!(ctx = "session tree", "Folder name"),
         };
         let max = if matches!(target, EditTarget::RenameSession(_)) {
@@ -2120,6 +2201,10 @@ impl Workspace {
                 .iter()
                 .position(|r| matches!(r, Row::NewFolder { .. })),
             EditTarget::RenameFolder(p) => self.row_of(&Key::Folder(p.clone())),
+            // Its row is right above the folder's.
+            EditTarget::Heading(p) => self
+                .row_of(&Key::Folder(p.clone()))
+                .and_then(|i| i.checked_sub(1)),
             // The row the rename started on (the cursor's: a folder row, a Favorites or a Local copy), else any.
             EditTarget::RenameSession(id) => self
                 .cursor_row()
@@ -2218,6 +2303,21 @@ impl Workspace {
                     Err(why) => fail(self, why, window, cx),
                 }
             }
+            EditTarget::Heading(path) => {
+                let name = Some(name).filter(|n| !n.is_empty());
+                let done = match &name {
+                    Some(h) => tr!("Heading: {heading}.", heading = h),
+                    None => tr!("Heading removed.").to_owned(),
+                };
+                let op = Op::SetFolderHeading {
+                    path,
+                    heading: name,
+                };
+                match self.tree_apply(op, done, cx) {
+                    Ok(_) => self.end_edit(from_blur, window, cx),
+                    Err(why) => fail(self, why, window, cx),
+                }
+            }
             EditTarget::RenameSession(id) => {
                 let Some(old) = self
                     .store
@@ -2283,6 +2383,74 @@ impl Workspace {
                 .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
                 .into_any_element(),
         )
+    }
+
+    /// The heading above a folder (issue #448). A click selects nothing; its menu is the folder's, which edits it.
+    fn heading_row(
+        &self,
+        i: usize,
+        folder: u32,
+        depth: u16,
+        cx: &mut Context<Self>,
+    ) -> gpui::AnyElement {
+        let node = &self.tree.index.folders[folder as usize];
+        let editing = matches!(
+            self.tree.edit.as_ref().map(|e| &e.target),
+            Some(EditTarget::Heading(p)) if *p == node.path
+        );
+        let (p_menu, p_edit) = (node.path.clone(), node.path.clone());
+        div()
+            .id(("heading-row", i))
+            .debug_selector(move || format!("heading-row-{i}"))
+            .w_full()
+            .h(px(ROW_H))
+            .flex_none()
+            .pl(px(row_x0(depth)))
+            .pr_2()
+            .flex()
+            .items_center()
+            .gap(px(8.0))
+            .text_size(px(size::UI_SECONDARY))
+            .font_weight(FontWeight::MEDIUM)
+            .text_color(c(color::TEXT_TERTIARY))
+            .when(editing, |d| d.children(self.edit_field()))
+            .when_some(node.heading.clone().filter(|_| !editing), |d, text| {
+                d.on_mouse_down(
+                    MouseButton::Right,
+                    cx.listener(move |ws, ev: &MouseDownEvent, window, cx| {
+                        ws.tree.sel.clear();
+                        ws.set_cursor(Some(Key::Folder(p_menu.clone())));
+                        window.focus(&ws.tree.focus, cx);
+                        ws.open_menu(MenuTarget::Folder(p_menu.clone()), ev.position, cx)
+                    }),
+                )
+                .on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(move |ws, ev: &MouseDownEvent, window, cx| {
+                        if ev.click_count == 2 {
+                            ws.start_heading(&p_edit, window, cx);
+                            window.prevent_default();
+                        }
+                    }),
+                )
+                .tooltip(crate::files_panel::tip(text.clone(), &[]))
+                .child(
+                    div()
+                        .min_w_0()
+                        .overflow_hidden()
+                        .whitespace_nowrap()
+                        .text_ellipsis()
+                        .child(text),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w(px(8.0))
+                        .h(px(1.0))
+                        .bg(c(color::SEPARATOR)),
+                )
+            })
+            .into_any_element()
     }
 
     fn new_folder_row(&self, i: usize, depth: u16) -> gpui::AnyElement {
@@ -2669,6 +2837,15 @@ impl Workspace {
                 cx,
             ))
             .child(entry(
+                "f-heading",
+                "",
+                tr!(ctx = "session tree menu", "Heading above…").into(),
+                "h",
+                false,
+                true,
+                cx,
+            ))
+            .child(entry(
                 "f-ungroup",
                 "folder",
                 tr!("Ungroup").into(),
@@ -2819,13 +2996,20 @@ pub(super) struct DropTarget {
     pub hint: Option<&'static str>,
 }
 
-/// A drop between sessions (issue #228).
+/// The row a drop goes beside.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) enum Anchor {
+    Session(String),
+    Folder(Vec<String>),
+}
+
+/// A drop between sessions (issue #228) or between folders (issue #448).
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Place {
-    /// The session row the pointer is over, and whether the drop goes below it (else above).
-    pub anchor: String,
+    /// The row the pointer is over, and whether the drop goes below it (else above).
+    pub anchor: Anchor,
     pub after: bool,
-    /// The folder's sessions (ids) in their new order.
+    /// The folder's sessions (ids), or its folders (names), in their new order.
     pub order: Vec<String>,
 }
 
@@ -3113,8 +3297,16 @@ impl Workspace {
         if !self.tree_apply_or_say(Op::Batch(ops), done, cx) {
             return false;
         }
-        // Collapse state and the cursor follow moved folders.
-        for f in &folders {
+        self.folders_moved(&folders, to);
+        if !to.is_empty() {
+            self.set_collapsed(to, false);
+        }
+        true
+    }
+
+    /// After `folders` moved into `to`: the collapse state, the cursor and the selection follow them.
+    fn folders_moved(&mut self, folders: &[Vec<String>], to: &[String]) {
+        for f in folders {
             let mut dest = to.to_vec();
             dest.push(f[f.len() - 1].clone());
             st::rekey(&mut self.tree.collapsed, |p| Some(st::rebase(p, f, &dest)));
@@ -3137,10 +3329,66 @@ impl Workspace {
         if !folders.is_empty() {
             self.collapsed_changed();
         }
+    }
+
+    /// Issue #448: the folders directly in `to` take `order` (names as shown); `moved` are the ones the user moved,
+    /// some perhaps from elsewhere. One write, one Undo.
+    pub(super) fn arrange_folders(
+        &mut self,
+        to: &[String],
+        order: Vec<String>,
+        moved: &[Vec<String>],
+        cx: &mut Context<Self>,
+    ) -> bool {
+        let what = match moved {
+            [f] => f.last().cloned().unwrap_or_default(),
+            m => folders_n(m.len()),
+        };
+        let from_elsewhere: Vec<Vec<String>> = moved
+            .iter()
+            .filter(|f| f[..f.len() - 1] != *to)
+            .cloned()
+            .collect();
+        let done = if !from_elsewhere.is_empty() {
+            tr!("Moved {what} to {place}.", what = what, place = place(to))
+        } else {
+            self.arranged_note(&what, to)
+        };
+        let mut ops: Vec<Op> = from_elsewhere
+            .iter()
+            .map(|f| Op::MoveFolder {
+                path: f.clone(),
+                parent: to.to_vec(),
+            })
+            .collect();
+        ops.push(Op::ArrangeFolders {
+            parent: to.to_vec(),
+            names: order,
+        });
+        if !self.tree_apply_or_say(Op::Batch(ops), done, cx) {
+            return false;
+        }
+        self.folders_moved(&from_elsewhere, to);
         if !to.is_empty() {
             self.set_collapsed(to, false);
         }
         true
+    }
+
+    /// What a hand-made order in `to` says, with the way back.
+    fn arranged_note(&self, what: &str, to: &[String]) -> String {
+        if to.is_empty() {
+            tr!(
+                "Moved {what}. The top level now keeps your order; the button beside Saved sorts it by name.",
+                what = what
+            )
+        } else {
+            tr!(
+                "Moved {what}. This folder now keeps your order; its menu has {sort}.",
+                what = what,
+                sort = tr!(ctx = "session tree menu", "Sort by name")
+            )
+        }
     }
 
     /// The keys a drag that started on `origin` moves.
@@ -3199,8 +3447,13 @@ impl Workspace {
 
     /// Where a drop on row `row` (`None` = below the last row) would go, and whether it would move anything. Over a
     /// session row, sessions (no folders) go above it in its upper half and below it in its lower half (issue #228).
-    fn drop_target(&self, row: Option<usize>, payload: &DragPayload, lower: bool) -> DropTarget {
-        if let Some(t) = self.place_target(row, payload, lower) {
+    /// Folders (no sessions) go above a folder row in its upper quarter and below it in its lower one (issue #448),
+    /// into it between them. `part` is the pointer's place in the row, 0 to 1.
+    fn drop_target(&self, row: Option<usize>, payload: &DragPayload, part: f32) -> DropTarget {
+        if let Some(t) = self
+            .place_target(row, payload, part >= 0.5)
+            .or_else(|| self.folder_place_target(row, payload, part))
+        {
             return t;
         }
         let over = row.and_then(|i| self.tree.rows.get(i));
@@ -3219,6 +3472,10 @@ impl Workspace {
             Some(Row::Group(Group::Saved, _)) => Some(Vec::new()),
             Some(Row::Folder { folder, .. }) => {
                 Some(self.tree.index.folders[*folder as usize].path.clone())
+            }
+            Some(Row::Heading { folder, .. }) => {
+                let p = &self.tree.index.folders[*folder as usize].path;
+                Some(p[..p.len() - 1].to_vec())
             }
             Some(Row::Session { entry, .. }) => self
                 .saved_entries()
@@ -3272,7 +3529,52 @@ impl Workspace {
             to: Some(anchor.folder.clone()),
             valid: order.is_some(),
             place: order.map(|order| Place {
-                anchor: anchor.id.clone(),
+                anchor: Anchor::Session(anchor.id.clone()),
+                after,
+                order,
+            }),
+            hint: None,
+        })
+    }
+
+    /// A drop of folders beside a folder (issue #448); `None` for anything else: sessions dragged too, the middle of
+    /// the row (into it), or below an open folder, where the line would be above its first row.
+    fn folder_place_target(
+        &self,
+        row: Option<usize>,
+        payload: &DragPayload,
+        part: f32,
+    ) -> Option<DropTarget> {
+        let (folder, after) = match *row.and_then(|i| self.tree.rows.get(i))? {
+            Row::Heading { folder, .. } => (folder, false),
+            Row::Folder { folder, .. } if part < 0.25 => (folder, false),
+            Row::Folder {
+                folder, expanded, ..
+            } if part >= 0.75 && !expanded => (folder, true),
+            _ => return None,
+        };
+        let (sessions, folders) = (&payload.1, &payload.2);
+        if folders.is_empty() || !sessions.is_empty() {
+            return None;
+        }
+        let path = &self.tree.index.folders[folder as usize].path;
+        let (name, to) = path.split_last()?;
+        // Beside itself, or beside a folder inside itself: the ordinary answer (nothing moves).
+        if folders.iter().any(|f| path.starts_with(f)) {
+            return None;
+        }
+        let moved: Vec<String> = folders.iter().filter_map(|f| f.last().cloned()).collect();
+        let current = self.tree.index.folder_names_in(to);
+        let from_elsewhere = folders.iter().any(|f| f[..f.len() - 1] != *to);
+        // The same order still moves a folder that comes from elsewhere (one that is there by the same name makes
+        // the store refuse it, with the reason).
+        let order = st::arranged(&current, &moved, name, after)
+            .or_else(|| from_elsewhere.then(|| current.clone()));
+        Some(DropTarget {
+            to: Some(to.to_vec()),
+            valid: order.is_some(),
+            place: order.map(|order| Place {
+                anchor: Anchor::Folder(path.clone()),
                 after,
                 order,
             }),
@@ -3305,7 +3607,7 @@ impl Workspace {
         let y = f32::from(pos.y - b.origin.y) - off;
         let i = (y / ROW_H).floor().max(0.0) as usize;
         let row = (i < self.tree.rows.len()).then_some(i);
-        let lower = y - i as f32 * ROW_H >= ROW_H / 2.0;
+        let part = y / ROW_H - i as f32;
         if self
             .tree
             .drag_payload
@@ -3318,14 +3620,14 @@ impl Workspace {
         let Some(payload) = self.tree.drag_payload.as_ref() else {
             return;
         };
-        let target = self.drop_target(row, payload, lower);
+        let target = self.drop_target(row, payload, part);
         // Auto-expand: a collapsed folder under the pointer, keyed by path (indices shift on expand).
         match row.and_then(|i| self.tree.rows.get(i).copied()) {
             Some(Row::Folder {
                 folder,
                 expanded: false,
                 ..
-            }) if target.valid => {
+            }) if target.valid && target.place.is_none() => {
                 let path = self.tree.index.folders[folder as usize].path.clone();
                 self.arm_expand(path, cx);
             }
@@ -3434,9 +3736,16 @@ impl Workspace {
                 place: Some(place),
                 ..
             }) => {
-                let (moved, _) = self.payload(&self.drag_keys(&d.origin));
-                let moved: Vec<String> = moved.into_iter().map(|(id, _)| id).collect();
-                self.arrange(&to, place.order, &moved, cx);
+                let (sessions, folders) = self.payload(&self.drag_keys(&d.origin));
+                match place.anchor {
+                    Anchor::Session(_) => {
+                        let moved: Vec<String> = sessions.into_iter().map(|(id, _)| id).collect();
+                        self.arrange(&to, place.order, &moved, cx);
+                    }
+                    Anchor::Folder(_) => {
+                        self.arrange_folders(&to, place.order, &folders, cx);
+                    }
+                }
             }
             Some(DropTarget {
                 to: Some(to),
@@ -3481,11 +3790,7 @@ impl Workspace {
         let done = if from_elsewhere {
             tr!("Moved {what} to {place}.", what = what, place = place(to))
         } else {
-            tr!(
-                "Moved {what}. This folder now keeps your order; its menu has {sort}.",
-                what = what,
-                sort = tr!(ctx = "session tree menu", "Sort by name")
-            )
+            self.arranged_note(&what, to)
         };
         if !self.tree_apply_or_say(
             Op::Arrange {
@@ -3503,21 +3808,39 @@ impl Workspace {
         true
     }
 
-    /// Whether sessions directly in `path` keep a hand-made order (issue #228).
+    /// Whether sessions or folders directly in `path` keep a hand-made order (issues #228, #448).
     pub(super) fn arranged_by_hand(&self, path: &[String]) -> bool {
         self.saved_entries()
             .iter()
             .any(|e| e.folder == path && e.order.is_some())
+            || self.tree.index.folders.iter().any(|f| {
+                f.order.is_some() && f.path.len() == path.len() + 1 && f.path.starts_with(path)
+            })
     }
 
-    /// "Sort by name" (issue #228): the folder's sessions go back to name order. One write, one Undo.
+    /// "Sort by name" (issue #228): the folder's sessions and folders go back to name order. One write, one Undo.
     pub(super) fn sort_by_name(&mut self, path: &[String], cx: &mut Context<Self>) {
         let done = tr!("Sorted {place} by name.", place = place(path));
         self.tree_apply_or_say(Op::SortByName(path.to_vec()), done, cx);
     }
 
-    /// Alt+Up / Alt+Down on a saved session (issue #228): one place up or down inside its folder.
+    /// Alt+Up / Alt+Down on a saved session or a folder (issues #228, #448): one place up or down inside its folder.
     fn nudge_session(&mut self, delta: isize, cx: &mut Context<Self>) {
+        if let Some(Key::Folder(path)) = self.tree.cursor.clone() {
+            if let Some(why) = self.arrangement_locked() {
+                self.banner = Some(tr!("Can't move: {why}.", why = why));
+                cx.notify();
+                return;
+            }
+            if let Some((name, to)) = path.split_last()
+                && let Some(order) = st::nudged(&self.tree.index.folder_names_in(to), name, delta)
+            {
+                self.tree.sel.clear();
+                self.arrange_folders(to, order, std::slice::from_ref(&path), cx);
+                self.scroll_to_cursor();
+            }
+            return;
+        }
         let Some(Key::Session(id)) = self.tree.cursor.clone() else {
             return;
         };
@@ -4311,6 +4634,123 @@ mod focus_tests {
             typed_after_double_click(cx, true),
             (String::new(), "ls".to_string(), true)
         );
+    }
+}
+
+/// Issue #448: folders arranged by hand and headings above them in the real sidebar, in a throw-away profile.
+#[cfg(test)]
+mod folder_order_ui_tests {
+    use super::super::hosts_ui_tests::{in_profile, open};
+    use super::*;
+    use gpui::{Entity, Modifiers, TestAppContext, VisualTestContext};
+
+    fn top(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> Vec<String> {
+        ws.update(cx, |ws, _| {
+            ws.refresh_tree();
+            ws.tree.index.folder_names_in(&[])
+        })
+    }
+
+    fn folder_row(ws: &Entity<Workspace>, name: &str, cx: &mut VisualTestContext) -> usize {
+        ws.update(cx, |ws, _| {
+            ws.refresh_tree();
+            ws.row_of(&Key::Folder(vec![name.to_string()])).expect(name)
+        })
+    }
+
+    /// Drags folder `from` onto folder `onto`, to `part` of its height.
+    fn drag(ws: &Entity<Workspace>, from: &str, onto: &str, part: f32, cx: &mut VisualTestContext) {
+        let at = |name: &str, cx: &mut VisualTestContext| {
+            let i = folder_row(ws, name, cx);
+            let s: &'static str = Box::leak(format!("folder-row-{i}").into_boxed_str());
+            cx.debug_bounds(s).expect(s)
+        };
+        let (start, b) = (at(from, cx).center(), at(onto, cx));
+        let end = gpui::point(b.center().x, b.top() + b.size.height * part);
+        cx.simulate_mouse_down(start, MouseButton::Left, Modifiers::none());
+        let near = start + gpui::point(px(0.0), px(4.0));
+        cx.simulate_mouse_move(near, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_move(end, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_up(end, MouseButton::Left, Modifiers::none());
+        cx.run_until_parked();
+    }
+
+    #[test]
+    fn folders_are_arranged_by_hand() {
+        in_profile("workspace::sidebar_tree::folder_order_ui_tests::folders_arranged_child");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by folders_are_arranged_by_hand"]
+    fn folders_arranged_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 250);
+        ws.update(cx, |ws, cx| {
+            for i in 0..3 {
+                ws.set_collapsed(&[format!("Imported {i}")], true);
+            }
+            cx.notify();
+        });
+        cx.run_until_parked();
+        assert_eq!(top(&ws, cx), ["Imported 0", "Imported 1", "Imported 2"]);
+        assert!(cx.debug_bounds("saved-sort").is_none());
+
+        // Above, below, and by keyboard.
+        drag(&ws, "Imported 2", "Imported 0", 0.1, cx);
+        assert_eq!(top(&ws, cx), ["Imported 2", "Imported 0", "Imported 1"]);
+        drag(&ws, "Imported 2", "Imported 0", 0.9, cx);
+        assert_eq!(top(&ws, cx), ["Imported 0", "Imported 2", "Imported 1"]);
+        ws.update_in(cx, |ws, window, cx| {
+            ws.set_cursor(Some(Key::Folder(vec!["Imported 1".into()])));
+            window.focus(&ws.tree.focus, cx);
+        });
+        cx.simulate_keystrokes("alt-up alt-up");
+        cx.run_until_parked();
+        assert_eq!(top(&ws, cx), ["Imported 1", "Imported 0", "Imported 2"]);
+
+        // A heading, typed in place; Escape leaves none behind.
+        cx.simulate_keystrokes("alt-down");
+        ws.update_in(cx, |ws, window, cx| {
+            ws.start_heading(&["Imported 0".to_string()], window, cx)
+        });
+        cx.run_until_parked();
+        let i = folder_row(&ws, "Imported 0", cx);
+        assert_eq!(ws.read_with(cx, |ws, _| ws.edit_row()), Some(i - 1));
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        assert_eq!(
+            folder_row(&ws, "Imported 0", cx),
+            i - 1,
+            "no empty heading row"
+        );
+        ws.update_in(cx, |ws, window, cx| {
+            ws.start_heading(&["Imported 0".to_string()], window, cx)
+        });
+        cx.simulate_keystrokes("l a b enter");
+        cx.run_until_parked();
+        let data = myxterm_sessions::data_dir().expect("data dir");
+        let store = Store::load(data.join("sessions.toml")).expect("reload");
+        let looks = store.folder_looks();
+        assert_eq!(looks[0].1.heading(), Some("lab"));
+        assert_eq!(looks[0].1.order(), Some(0));
+
+        // The middle of a folder is still "into it".
+        drag(&ws, "Imported 1", "Imported 2", 0.5, cx);
+        assert_eq!(top(&ws, cx), ["Imported 0", "Imported 2"]);
+
+        // The button beside "Saved" sorts by name; the heading stays.
+        let b = cx.debug_bounds("saved-sort").expect("the button").center();
+        cx.simulate_click(b, Modifiers::none());
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("saved-sort").is_none());
+        ws.update(cx, |ws, _| {
+            ws.refresh_tree();
+            let f = ws
+                .tree
+                .index
+                .folder(&["Imported 0".to_string()])
+                .expect("folder");
+            assert_eq!((f.order, f.heading.as_deref()), (None, Some("lab")));
+        });
     }
 }
 

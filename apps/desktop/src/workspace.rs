@@ -7083,6 +7083,11 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &WidenSidebar, window, cx| {
                 ws.step_sidebar(sidebar_size::STEP, window, cx)
             }))
+            .on_action(cx.listener(|ws, _: &SortTopLevel, _, cx| {
+                if ws.arranged_by_hand(&[]) {
+                    ws.sort_by_name(&[], cx);
+                }
+            }))
             .on_action(cx.listener(|ws, _: &NarrowSidebar, window, cx| {
                 ws.step_sidebar(-sidebar_size::STEP, window, cx)
             }))

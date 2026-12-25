@@ -434,6 +434,11 @@ src = "log, append, overwrite, exists, existing, putty"
 tgt = "журнал, додавати, перезаписати, існує, наявний, putty"
 draft = "machine"
 
+[msg.050cb154f053e6b2]
+src = "Sidebar position"
+tgt = "Розташування бічної панелі"
+draft = "machine"
+
 [msg.050fc6831ba6d8aa]
 ctx = "palette search words"
 src = "workspace open"
@@ -3173,6 +3178,11 @@ src = "Type in terminal"
 tgt = "Ввести в терміналі"
 draft = "machine"
 
+[msg.2bb326a58fd9e3bc]
+src = "Can't add a heading: {why}."
+tgt = "Не вдалося додати заголовок: {why}."
+draft = "machine"
+
 [msg.2bbd1f150d44b58f]
 src = "This session is now marked PROD, and PROD never connects without encryption. This connection has no TLS, so MyXterm ended it. {way_out}"
 tgt = "Цей сеанс тепер позначено як PROD, а PROD ніколи не підключається без шифрування. У цьому підключенні немає TLS, тому MyXterm його завершив. {way_out}"
@@ -4223,6 +4233,12 @@ src = "Credentials"
 tgt = "Облікові дані"
 draft = "machine"
 
+[msg.3b4089a9ea71f1b3]
+ctx = "setting search words"
+src = "sidebar, side, left, right, sessions, panel, width"
+tgt = "бічна панель, бік, ліворуч, праворуч, сеанси, панель, ширина"
+draft = "machine"
+
 [msg.3b4bc520c9f268cc]
 src_one = "{n} saved password in the file was not read: add them as credentials."
 src_other = "{n} saved passwords in the file were not read: add them as credentials."
@@ -4456,6 +4472,11 @@ draft = "machine"
 [msg.3e1459a536632083]
 src = "The new installer runs after you quit. Windows then asks for permission to run msiexec with the MyXterm installer, which is not code-signed yet, so the prompt shows an unknown publisher. MyXterm never elevates itself."
 tgt = "Новий інсталятор запуститься після виходу. Потім Windows запитає дозвіл на запуск msiexec з інсталятором MyXterm, який поки не підписано кодом, тому в запиті буде невідомий видавець. MyXterm сам ніколи не підвищує права."
+draft = "machine"
+
+[msg.3e1c862143ce5862]
+src = "Moved {what}. The top level now keeps your order; the button beside Saved sorts it by name."
+tgt = "Переміщено {what}. Тепер верхній рівень зберігає ваш порядок; кнопка поруч зі «Збережені» сортує його за назвою."
 draft = "machine"
 
 [msg.3e285d73e4b69abd]
@@ -5046,6 +5067,11 @@ src = "Show in folder"
 tgt = "Показати в папці"
 draft = "machine"
 
+[msg.465872a4c8fe7dd9]
+src = "Heading: {heading}."
+tgt = "Заголовок: {heading}."
+draft = "machine"
+
 [msg.4661bdd0846150b5]
 src = "This session has no saved password to change (or it lives in a password manager)."
 tgt = "У цього сеансу немає збереженого пароля, який можна змінити (або він зберігається в менеджері паролів)."
@@ -5060,6 +5086,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "page up, page down, pgup, pgdn, tabs, next tab, previous tab, vim, shortcut, keyboard"
 tgt = "page up, page down, pgup, pgdn, вкладки, наступна вкладка, попередня вкладка, vim, скорочення, клавіатура"
+draft = "machine"
+
+[msg.4686812e98b82464]
+src = "Drag to resize · double-click for the default width"
+tgt = "Тягніть, щоб змінити ширину · подвійне клацання поверне звичайну"
 draft = "machine"
 
 [msg.468821b9a50fe956]
@@ -6607,6 +6638,12 @@ src = "Open in this tab"
 tgt = "Відкрити в цій вкладці"
 draft = "machine"
 
+[msg.5c06696fb907aab7]
+ctx = "sidebar position"
+src = "Left"
+tgt = "Ліворуч"
+draft = "machine"
+
 [msg.5c2377d02b57322d]
 src = "Report an issue"
 tgt = "Повідомити про проблему"
@@ -6774,11 +6811,6 @@ draft = "machine"
 [msg.5ee344be194992ec]
 src = "Approve this command, and the same command again without a card for:"
 tgt = "Схвалити цю команду й ту саму команду повторно без картки протягом:"
-draft = "machine"
-
-[msg.5eed5aac239a84c5]
-src = 'Off: a right click never pastes in a PROD session. On: it does what "Paste with the mouse" says there too. The click that brings the terminal forward only selects it, and text with a line break or a hidden character is shown first: Enter pastes, Esc cancels. A middle click never pastes in PROD.'
-tgt = "Вимк.: клацання правою кнопкою ніколи не вставляє текст у сеансі PROD. Увімк.: і там воно робить те, що задано у «Вставляння мишею». Клацання, яке переводить на термінал, лише вибирає його, а текст із переведенням рядка або прихованим символом спершу показується: Enter вставляє, Esc скасовує. Клацання середньою кнопкою у PROD не вставляє ніколи."
 draft = "machine"
 
 [msg.5efe5942921c9f5e]
@@ -8174,6 +8206,11 @@ src = "Cancel"
 tgt = "Скасувати"
 draft = "machine"
 
+[msg.730efeea3378e42f]
+src = "Widen the sidebar"
+tgt = "Розширити бічну панель"
+draft = "machine"
+
 [msg.732a2f8c35dd7747]
 src = "Rename template"
 tgt = "Перейменувати шаблон"
@@ -8622,6 +8659,11 @@ draft = "machine"
 [msg.787860ec4a9975da]
 src = "home folder"
 tgt = "домашня папка"
+draft = "machine"
+
+[msg.787c7fc7908fa5e9]
+src = "Heading removed."
+tgt = "Заголовок прибрано."
 draft = "machine"
 
 [msg.7883847f997d3085]
@@ -9904,6 +9946,11 @@ draft = "machine"
 [msg.8cd9b4f3d677b7a8]
 src = "Generate an SSH key"
 tgt = "Згенерувати ключ SSH"
+draft = "machine"
+
+[msg.8cdbd90674a762b9]
+src = "Narrow the sidebar"
+tgt = "Звузити бічну панель"
 draft = "machine"
 
 [msg.8ce18da9ef35bda5]
@@ -12394,6 +12441,11 @@ src = "Class {class} (label {label})"
 tgt = "Клас {class} (мітка {label})"
 draft = "machine"
 
+[msg.b04fe8819e2d8a1c]
+src = "Which side of the window the Sessions sidebar is on. Drag its edge to change its width; double-click the edge for the default width."
+tgt = "З якого боку вікна розташована бічна панель «Сеанси». Тягніть її край, щоб змінити ширину; подвійне клацання по краю поверне звичайну ширину."
+draft = "machine"
+
 [msg.b061c20c30615b4c]
 src = '"{name}": {why}; signing in without it.'
 tgt = "«{name}»: {why}; вхід без нього."
@@ -12791,11 +12843,6 @@ draft = "machine"
 ctx = "network tools form"
 src = "Ports"
 tgt = "Порти"
-draft = "machine"
-
-[msg.b52c2c76de4a6e03]
-src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions it pastes only if you allow it below (copying works there): paste with ⌘V (Ctrl+Shift+V on Windows and Linux).'
-tgt = "Праве або середнє клацання вставляє вміст буфера обміну в термінал, як у PuTTY. «Права кнопка: копіювати або вставити» працює як у Windows Terminal: праве клацання копіює виділене й знімає виділення, а якщо нічого не виділено — вставляє; саме виділення нічого не копіює. Кілька рядків або приховані символи все одно чекають на Enter. У сеансах PROD вставляє, лише якщо ви дозволите це нижче (копіювання працює): вставляйте за допомогою ⌘V (Ctrl+Shift+V у Windows і Linux)."
 draft = "machine"
 
 [msg.b532b6b480a8fd6a]
@@ -13801,6 +13848,11 @@ src = "send"
 tgt = "надіслати"
 draft = "machine"
 
+[msg.c2fd5a4f7cac7e08]
+src = "You arranged the top level by hand. Click to sort it by name."
+tgt = "Верхній рівень упорядковано вручну. Натисніть, щоб сортувати його за назвою."
+draft = "machine"
+
 [msg.c30042ccb0e68ccb]
 ctx = "drag chip"
 src = "{folders}, {sessions}"
@@ -14142,6 +14194,12 @@ draft = "machine"
 [msg.c7c747fa3fe74921]
 src = "Terminal and files over SSH."
 tgt = "Термінал і файли через SSH."
+draft = "machine"
+
+[msg.c7da1e64e60fe1a8]
+ctx = "sidebar position"
+src = "Right"
+tgt = "Праворуч"
 draft = "machine"
 
 [msg.c7f275a430f2c612]
@@ -16995,6 +17053,12 @@ src = "Use a saved session instead"
 tgt = "Використати натомість збережений сеанс"
 draft = "machine"
 
+[msg.ec9000037d86fd05]
+ctx = "session tree"
+src = "Heading (empty: none)"
+tgt = "Заголовок (порожньо: немає)"
+draft = "machine"
+
 [msg.eca0771ae547d6d7]
 src = "Open a terminal, a new session, or a recent saved session"
 tgt = "Відкрити термінал, новий сеанс або нещодавній збережений сеанс"
@@ -17188,6 +17252,12 @@ draft = "machine"
 [msg.f01b59962e058cf3]
 src = "Created {path} ({kind}, no passphrase). Fingerprint {fp}. Public key: {public}."
 tgt = "Створено {path} ({kind}, без парольної фрази). Відбиток {fp}. Відкритий ключ: {public}."
+draft = "machine"
+
+[msg.f024277a9bd2fe75]
+ctx = "session tree menu"
+src = "Heading above…"
+tgt = "Заголовок над папкою…"
 draft = "machine"
 
 [msg.f02974ae36e399fa]
@@ -18320,11 +18390,6 @@ draft = "machine"
 [msg.ff684617be458fb1]
 src = "name can't be used on the remote"
 tgt = "ім’я не можна використовувати на віддаленому комп’ютері"
-draft = "machine"
-
-[msg.ff83d18d815b44c0]
-src = "ProxyJump, in order"
-tgt = "ProxyJump, по порядку"
 draft = "machine"
 
 [msg.ff83e7dd13058057]

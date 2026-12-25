@@ -418,6 +418,11 @@ src = "log, append, overwrite, exists, existing, putty"
 tgt = "日志, 追加, 覆盖, 已存在, putty, log, append, overwrite, exists"
 draft = "machine"
 
+[msg.050cb154f053e6b2]
+src = "Sidebar position"
+tgt = "侧边栏位置"
+draft = "machine"
+
 [msg.050fc6831ba6d8aa]
 ctx = "palette search words"
 src = "workspace open"
@@ -3087,6 +3092,11 @@ src = "Type in terminal"
 tgt = "在终端中输入"
 draft = "machine"
 
+[msg.2bb326a58fd9e3bc]
+src = "Can't add a heading: {why}."
+tgt = "无法添加标题：{why}。"
+draft = "machine"
+
 [msg.2bbd1f150d44b58f]
 src = "This session is now marked PROD, and PROD never connects without encryption. This connection has no TLS, so MyXterm ended it. {way_out}"
 tgt = "此会话现已标记为 PROD，而 PROD 绝不在无加密的情况下连接。此连接没有 TLS，因此 MyXterm 已将其结束。{way_out}"
@@ -4123,6 +4133,12 @@ src = "Credentials"
 tgt = "凭据"
 draft = "machine"
 
+[msg.3b4089a9ea71f1b3]
+ctx = "setting search words"
+src = "sidebar, side, left, right, sessions, panel, width"
+tgt = "侧边栏, 侧, 左, 右, 会话, 面板, 宽度"
+draft = "machine"
+
 [msg.3b4bc520c9f268cc]
 src_one = "{n} saved password in the file was not read: add them as credentials."
 src_other = "{n} saved passwords in the file were not read: add them as credentials."
@@ -4346,6 +4362,11 @@ draft = "machine"
 [msg.3e1459a536632083]
 src = "The new installer runs after you quit. Windows then asks for permission to run msiexec with the MyXterm installer, which is not code-signed yet, so the prompt shows an unknown publisher. MyXterm never elevates itself."
 tgt = "新的安装程序会在你退出后运行。随后 Windows 会请求允许用 MyXterm 安装程序运行 msiexec；该安装程序尚未进行代码签名，因此提示中会显示未知发布者。MyXterm 绝不会自行提升权限。"
+draft = "machine"
+
+[msg.3e1c862143ce5862]
+src = "Moved {what}. The top level now keeps your order; the button beside Saved sorts it by name."
+tgt = "已移动 {what}。顶层现在保持你的排序，“已保存”旁边的按钮可将其按名称排序。"
 draft = "machine"
 
 [msg.3e285d73e4b69abd]
@@ -4918,6 +4939,11 @@ src = "Show in folder"
 tgt = "在文件夹中显示"
 draft = "machine"
 
+[msg.465872a4c8fe7dd9]
+src = "Heading: {heading}."
+tgt = "标题：{heading}。"
+draft = "machine"
+
 [msg.4661bdd0846150b5]
 src = "This session has no saved password to change (or it lives in a password manager)."
 tgt = "此会话没有可更改的已保存密码（或密码保存在密码管理器中）。"
@@ -4932,6 +4958,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "page up, page down, pgup, pgdn, tabs, next tab, previous tab, vim, shortcut, keyboard"
 tgt = "page up, page down, pgup, pgdn, 标签页, 下一个标签页, 上一个标签页, vim, 快捷键, 键盘, tabs, next tab, previous tab, shortcut, keyboard"
+draft = "machine"
+
+[msg.4686812e98b82464]
+src = "Drag to resize · double-click for the default width"
+tgt = "拖动可调整宽度 · 双击恢复默认宽度"
 draft = "machine"
 
 [msg.468821b9a50fe956]
@@ -6453,6 +6484,12 @@ src = "Open in this tab"
 tgt = "在此标签页中打开"
 draft = "machine"
 
+[msg.5c06696fb907aab7]
+ctx = "sidebar position"
+src = "Left"
+tgt = "左侧"
+draft = "machine"
+
 [msg.5c2377d02b57322d]
 src = "Report an issue"
 tgt = "报告问题"
@@ -6618,11 +6655,6 @@ draft = "machine"
 [msg.5ee344be194992ec]
 src = "Approve this command, and the same command again without a card for:"
 tgt = "批准此命令，并在以下时间内无需卡片即可再次运行同一命令："
-draft = "machine"
-
-[msg.5eed5aac239a84c5]
-src = 'Off: a right click never pastes in a PROD session. On: it does what "Paste with the mouse" says there too. The click that brings the terminal forward only selects it, and text with a line break or a hidden character is shown first: Enter pastes, Esc cancels. A middle click never pastes in PROD.'
-tgt = "关闭：在 PROD 会话中右键单击从不粘贴。开启：在那里也按“用鼠标粘贴”的设置执行。将终端切换到前面的那次单击只会选中它；含有换行或隐藏字符的文本会先显示：Enter 粘贴，Esc 取消。中键单击在 PROD 中从不粘贴。"
 draft = "machine"
 
 [msg.5efe5942921c9f5e]
@@ -7978,6 +8010,11 @@ src = "Cancel"
 tgt = "取消"
 draft = "machine"
 
+[msg.730efeea3378e42f]
+src = "Widen the sidebar"
+tgt = "加宽侧边栏"
+draft = "machine"
+
 [msg.732a2f8c35dd7747]
 src = "Rename template"
 tgt = "重命名模板"
@@ -8420,6 +8457,11 @@ draft = "machine"
 [msg.787860ec4a9975da]
 src = "home folder"
 tgt = "主文件夹"
+draft = "machine"
+
+[msg.787c7fc7908fa5e9]
+src = "Heading removed."
+tgt = "已移除标题。"
 draft = "machine"
 
 [msg.7883847f997d3085]
@@ -9682,6 +9724,11 @@ draft = "machine"
 [msg.8cd9b4f3d677b7a8]
 src = "Generate an SSH key"
 tgt = "生成 SSH 密钥"
+draft = "machine"
+
+[msg.8cdbd90674a762b9]
+src = "Narrow the sidebar"
+tgt = "收窄侧边栏"
 draft = "machine"
 
 [msg.8ce18da9ef35bda5]
@@ -12110,6 +12157,11 @@ src = "Class {class} (label {label})"
 tgt = "类别 {class}（标签 {label}）"
 draft = "machine"
 
+[msg.b04fe8819e2d8a1c]
+src = "Which side of the window the Sessions sidebar is on. Drag its edge to change its width; double-click the edge for the default width."
+tgt = "会话侧边栏位于窗口的哪一侧。拖动其边缘可更改宽度；双击边缘可恢复默认宽度。"
+draft = "machine"
+
 [msg.b061c20c30615b4c]
 src = '"{name}": {why}; signing in without it.'
 tgt = "“{name}”：{why}；将不使用它登录。"
@@ -12505,11 +12557,6 @@ draft = "machine"
 ctx = "network tools form"
 src = "Ports"
 tgt = "端口"
-draft = "machine"
-
-[msg.b52c2c76de4a6e03]
-src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions it pastes only if you allow it below (copying works there): paste with ⌘V (Ctrl+Shift+V on Windows and Linux).'
-tgt = "右键、中键或两者均可将剪贴板内容粘贴到终端，与 PuTTY 相同。“右键：复制或粘贴”的行为与 Windows Terminal 相同：右键会复制所选内容并取消选择，没有选择时则粘贴；仅选择不会复制。多行文本或隐藏字符仍需按 Enter 确认。在 PROD 会话中，只有在下方允许后才会粘贴（仍可复制）：请用 ⌘V 粘贴（Windows 和 Linux 上为 Ctrl+Shift+V）。"
 draft = "machine"
 
 [msg.b532b6b480a8fd6a]
@@ -13497,6 +13544,11 @@ src = "send"
 tgt = "发送"
 draft = "machine"
 
+[msg.c2fd5a4f7cac7e08]
+src = "You arranged the top level by hand. Click to sort it by name."
+tgt = "你已手动排列顶层。点击可按名称排序。"
+draft = "machine"
+
 [msg.c30042ccb0e68ccb]
 ctx = "drag chip"
 src = "{folders}, {sessions}"
@@ -13834,6 +13886,12 @@ draft = "machine"
 [msg.c7c747fa3fe74921]
 src = "Terminal and files over SSH."
 tgt = "通过 SSH 使用终端和文件。"
+draft = "machine"
+
+[msg.c7da1e64e60fe1a8]
+ctx = "sidebar position"
+src = "Right"
+tgt = "右侧"
 draft = "machine"
 
 [msg.c7f275a430f2c612]
@@ -16625,6 +16683,12 @@ src = "Use a saved session instead"
 tgt = "改用已保存的会话"
 draft = "machine"
 
+[msg.ec9000037d86fd05]
+ctx = "session tree"
+src = "Heading (empty: none)"
+tgt = "标题（留空则无）"
+draft = "machine"
+
 [msg.eca0771ae547d6d7]
 src = "Open a terminal, a new session, or a recent saved session"
 tgt = "打开终端、新建会话或最近保存的会话"
@@ -16816,6 +16880,12 @@ draft = "machine"
 [msg.f01b59962e058cf3]
 src = "Created {path} ({kind}, no passphrase). Fingerprint {fp}. Public key: {public}."
 tgt = "已创建 {path}（{kind}，无密码短语）。指纹 {fp}。公钥：{public}。"
+draft = "machine"
+
+[msg.f024277a9bd2fe75]
+ctx = "session tree menu"
+src = "Heading above…"
+tgt = "在上方添加标题…"
 draft = "machine"
 
 [msg.f02974ae36e399fa]
@@ -17926,11 +17996,6 @@ draft = "machine"
 [msg.ff684617be458fb1]
 src = "name can't be used on the remote"
 tgt = "该名称无法在远程使用"
-draft = "machine"
-
-[msg.ff83d18d815b44c0]
-src = "ProxyJump, in order"
-tgt = "ProxyJump，按顺序"
 draft = "machine"
 
 [msg.ff83e7dd13058057]

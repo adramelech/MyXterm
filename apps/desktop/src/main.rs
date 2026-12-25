@@ -131,6 +131,7 @@ actions!(
         ToggleSidebar,
         WidenSidebar,
         NarrowSidebar,
+        SortTopLevel,
         ToggleFiles,
         ToggleFilesAuto,
         EditInLocalEditor,

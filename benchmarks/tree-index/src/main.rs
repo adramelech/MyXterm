@@ -123,6 +123,7 @@ fn main() {
         local: true,
         ssh_config: true,
         new_folder_in: None,
+        heading_of: None,
     };
     let mut all = Vec::new();
     let mut count = 0;

@@ -1433,8 +1433,19 @@ pub enum Op {
         folder: Vec<String>,
         ids: Vec<String>,
     },
-    /// Back to name order in one folder (issue #228): every session in it loses its place.
+    /// Back to name order in one folder (issues #228, #448): every session and folder directly in it loses its place.
     SortByName(Vec<String>),
+    /// Arrange the folders directly in `parent` by hand (issue #448): `names` is their order as shown. A name that
+    /// isn't there is skipped; any other folder there loses its place and follows by name.
+    ArrangeFolders {
+        parent: Vec<String>,
+        names: Vec<String>,
+    },
+    /// Sets or clears the heading above a folder (issue #448). It goes with the folder when that moves.
+    SetFolderHeading {
+        path: Vec<String>,
+        heading: Option<String>,
+    },
     /// Sets (`Some`, a [`icon::SessionIcon`] id) or clears (`None`) the icon of these sessions (issue #343). Only the
     /// icon changes; other look keys stay.
     SetIcon {
@@ -1793,6 +1804,45 @@ impl Store {
         Ok(n)
     }
 
+    /// The folders directly in `parent` (empty = the top level).
+    fn folders_in(&self, parent: &[String]) -> std::collections::BTreeSet<Vec<String>> {
+        self.folders
+            .iter()
+            .chain(self.entries.iter().map(|e| &e.folder))
+            .filter(|f| f.len() > parent.len() && f.starts_with(parent))
+            .map(|f| f[..=parent.len()].to_vec())
+            .collect()
+    }
+
+    /// Changes the look of the existing folder `path`; returns whether it changed. An implied folder gets a record
+    /// for its look, and loses it with the last thing in the look.
+    fn edit_look(&mut self, path: &[String], edit: impl FnOnce(&mut look::Look)) -> bool {
+        let at = self.looks.iter().position(|(p, _)| p == path);
+        let old = at.map(|i| self.looks[i].1.clone()).unwrap_or_default();
+        let mut new = old.clone();
+        edit(&mut new);
+        if new == old {
+            return false;
+        }
+        match at {
+            Some(i) if new.is_empty() => {
+                self.looks.remove(i);
+                if self.entries.iter().any(|e| e.folder.starts_with(path)) {
+                    // The sessions inside keep the folder; the record was only there for the look (B-M4).
+                    self.folders.retain(|f| f != path);
+                }
+            }
+            Some(i) => self.looks[i].1 = new,
+            None => {
+                self.looks.push((path.to_vec(), new));
+                if !self.folders.iter().any(|f| f == path) {
+                    self.folders.push(path.to_vec());
+                }
+            }
+        }
+        true
+    }
+
     fn folder_exists(&self, path: &[String]) -> bool {
         path.is_empty()
             || self.folders.iter().any(|f| f.starts_with(path))
@@ -1938,6 +1988,9 @@ impl Store {
                         changed = true;
                     }
                 }
+                for path in self.folders_in(&folder) {
+                    changed |= self.edit_look(&path, |l| l.set_order(None));
+                }
                 changed
             }
             Op::MoveFolder { path, parent } => {
@@ -1970,6 +2023,8 @@ impl Store {
                 self.entries.iter_mut().for_each(|e| rebase(&mut e.folder));
                 self.folders.iter_mut().for_each(rebase);
                 self.looks.iter_mut().for_each(|(p, _)| rebase(p));
+                // Arrives after the arranged folders, by name, as a moved session does.
+                self.edit_look(&target, |l| l.set_order(None));
                 // Keep the moved folder even if it has no sessions.
                 if !self.folders.contains(&target) {
                     self.folders.push(target.clone());
@@ -2013,6 +2068,14 @@ impl Store {
                         e.folder.remove(at);
                     }
                 }
+                let joined: Vec<Vec<String>> = self
+                    .folders_in(&path)
+                    .into_iter()
+                    .map(|mut f| {
+                        f.remove(at);
+                        f
+                    })
+                    .collect();
                 self.folders.retain(|f| f != &path);
                 for f in &mut self.folders {
                     if f.starts_with(&path) {
@@ -2025,6 +2088,10 @@ impl Store {
                     if f.starts_with(&path) {
                         f.remove(at);
                     }
+                }
+                // Its sub-folders join the parent's: they follow the arranged ones by name.
+                for f in joined {
+                    self.edit_look(&f, |l| l.set_order(None));
                 }
                 true
             }
@@ -2082,37 +2149,32 @@ impl Store {
                 {
                     return invalid("That icon isn't one MyXterm has.");
                 }
-                let at = self.looks.iter().position(|(p, _)| *p == path);
-                let now = at.and_then(|i| self.looks[i].1.icon.clone());
-                if now == icon {
-                    return Ok(false);
+                self.edit_look(&path, |l| l.set_icon(icon.as_deref()))
+            }
+            Op::ArrangeFolders { parent, names } => {
+                if !self.folder_exists(&parent) {
+                    return invalid("The target folder no longer exists.");
                 }
-                match (at, icon) {
-                    (Some(i), icon) => {
-                        self.looks[i].1.set_icon(icon.as_deref());
-                        if self.looks[i].1.is_empty() {
-                            self.looks.remove(i);
-                        }
-                    }
-                    (None, Some(icon)) => {
-                        let mut l = look::Look::default();
-                        l.set_icon(Some(&icon));
-                        self.looks.push((path.clone(), l));
-                    }
-                    (None, None) => {}
+                let mut changed = false;
+                for path in self.folders_in(&parent) {
+                    let place = path
+                        .last()
+                        .and_then(|n| names.iter().position(|m| m == n))
+                        .map(|p| p as u32);
+                    changed |= self.edit_look(&path, |l| l.set_order(place));
                 }
-                let has_look = self.looks.iter().any(|(p, _)| *p == path);
-                let has_sessions = self.entries.iter().any(|e| e.folder.starts_with(&path));
-                if has_look {
-                    // The icon lives on the folder's record (an implied folder gets one).
-                    if !self.folders.contains(&path) {
-                        self.folders.push(path);
-                    }
-                } else if has_sessions {
-                    // The sessions inside keep the folder; the record was only there for the icon (B-M4).
-                    self.folders.retain(|f| *f != path);
+                changed
+            }
+            Op::SetFolderHeading { path, heading } => {
+                if path.is_empty() || !self.folder_exists(&path) {
+                    return invalid("That folder no longer exists.");
                 }
-                true
+                let heading = match heading.as_deref().map(look::valid_heading) {
+                    None => None,
+                    Some(Ok(h)) => Some(h),
+                    Some(Err(why)) => return Err(Error::Invalid(why)),
+                };
+                self.edit_look(&path, |l| l.set_heading(heading))
             }
             Op::Batch(ops) => {
                 let mut changed = false;
@@ -2604,6 +2666,78 @@ host = "192.0.2.1"
         assert!(matches!(r, Err(Error::Invalid(_))), "{r:?}");
         assert_eq!(s.rename_folder(&path(&["A"]), "C").expect("rename"), 1);
         assert!(s.folders().contains(&path(&["C"])) && !s.folders().contains(&path(&["A"])));
+    }
+
+    /// Issue #448: folders keep a hand-made order and a heading, in the file and through moves; an older build keeps
+    /// the keys it doesn't know.
+    #[test]
+    fn folders_are_arranged_and_have_headings() {
+        let file = tmp("folder-order");
+        let mut s = Store::load(&file).unwrap();
+        let path = |p: &[&str]| p.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        for f in ["a", "b", "c"] {
+            s.add(Entry {
+                name: f.into(),
+                host: "192.0.2.1".into(),
+                folder: path(&[f]),
+                ..Entry::default()
+            })
+            .unwrap();
+        }
+        s.apply(Op::CreateFolder(path(&["b", "in"]))).unwrap();
+        let look = |s: &Store, p: &[&str]| {
+            s.folder_looks()
+                .iter()
+                .find(|(q, _)| *q == path(p))
+                .map(|(_, l)| (l.order(), l.heading().map(str::to_string)))
+                .unwrap_or_default()
+        };
+        let arrange = |names: &[&str]| Op::ArrangeFolders {
+            parent: vec![],
+            names: path(names),
+        };
+        let heading = |p: &[&str], h: Option<&str>| Op::SetFolderHeading {
+            path: path(p),
+            heading: h.map(str::to_string),
+        };
+        let undo = s
+            .apply(arrange(&["c", "a", "b"]))
+            .unwrap()
+            .expect("changed");
+        assert!(s.apply(arrange(&["c", "a", "b"])).unwrap().is_none());
+        s.apply(heading(&["a"], Some("  Office  "))).unwrap();
+        let s2 = Store::load(&file).unwrap();
+        assert_eq!(look(&s2, &["a"]), (Some(1), Some("Office".into())));
+        assert_eq!(look(&s2, &["c"]).0, Some(0));
+        assert!(s.apply(heading(&["a"], Some(" "))).is_err());
+        assert!(s.apply(heading(&["a"], Some("x\ny"))).is_err());
+        assert!(s.apply(heading(&["zz"], Some("x"))).is_err());
+        // Moved elsewhere: the heading goes along, the place among its old siblings doesn't.
+        s.apply(Op::MoveFolder {
+            path: path(&["a"]),
+            parent: path(&["b"]),
+        })
+        .unwrap();
+        assert_eq!(look(&s, &["b", "a"]), (None, Some("Office".into())));
+        s.apply(Op::ArrangeFolders {
+            parent: path(&["b"]),
+            names: path(&["in", "a"]),
+        })
+        .unwrap();
+        // Ungrouped: they join the top level without a place there.
+        s.apply(Op::Ungroup(path(&["b"]))).unwrap();
+        assert_eq!(look(&s, &["a"]), (None, Some("Office".into())));
+        assert_eq!(look(&s, &["in"]).0, None);
+        // Back to names: nothing is left in the file for a folder that only held a place.
+        s.apply(Op::SortByName(vec![])).unwrap();
+        s.apply(heading(&["a"], None)).unwrap();
+        assert!(s.folder_looks().is_empty());
+        let text = std::fs::read_to_string(&file).unwrap();
+        assert!(
+            !text.contains("order") && !text.contains("heading"),
+            "{text}"
+        );
+        drop(undo);
     }
 
     /// Issue #228: a hand-made order is kept in the file, survives a reload, is undoable, and is dropped by
