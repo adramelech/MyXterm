@@ -60,7 +60,7 @@ mod pane_move;
 #[path = "pane_split.rs"]
 mod pane_split;
 #[path = "settings_page.rs"]
-mod settings_page;
+pub(crate) mod settings_page;
 #[path = "sidebar_history.rs"]
 mod sidebar_history;
 #[path = "sidebar_monitor.rs"]
@@ -13851,7 +13851,7 @@ fn close_setting_hint() -> &'static str {
 /// profile (HOME and the config folders of the test process point at a temporary directory; nextest runs each test
 /// in its own process).
 #[cfg(test)]
-mod hosts_ui_tests {
+pub(crate) mod hosts_ui_tests {
     use super::*;
     use gpui::{
         Modifiers, ScrollDelta, ScrollEvent, TestAppContext, TouchPhase, VisualTestContext,
@@ -13867,7 +13867,7 @@ mod hosts_ui_tests {
     }
 
     /// [`in_profile`], with more variables for the child.
-    pub(super) fn in_profile_with(name: &str, vars: &[(&str, &str)]) {
+    pub(crate) fn in_profile_with(name: &str, vars: &[(&str, &str)]) {
         let leaf = name.rsplit("::").next().unwrap_or(name);
         let dir =
             std::env::temp_dir().join(format!("myxterm-hosts-ui-{}-{leaf}", std::process::id()));

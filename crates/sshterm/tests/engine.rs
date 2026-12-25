@@ -13,6 +13,7 @@ use myxterm_sshterm::{
 };
 use myxterm_terminal::end::EndKind;
 use myxterm_terminal::{Palette, Session, Size};
+use myxterm_vault::otp::Pressed;
 use myxterm_vault::{Credential, CredentialStore, Kind, MemoryStore, Secret as VaultSecret};
 use russh::MethodKind;
 use std::path::{Path, PathBuf};
@@ -3122,4 +3123,284 @@ fn a_proxy_that_fails_to_open_leaves_no_row_and_can_be_opened_again() {
         "the terminal is unaffected"
     );
     drop(session);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Stored one-time codes (OTP-001, OTP_STORE_R1).
+
+/// A vault whose code store notes what it was asked for; the binding itself is tested in `myxterm_vault::otp`.
+struct Codes {
+    inner: Arc<Store>,
+    passwords: AtomicUsize,
+    asked: Mutex<Vec<String>>,
+    answers: Mutex<Vec<Result<&'static str, myxterm_vault::otp::NoCode>>>,
+}
+
+impl Vault for Codes {
+    fn release_to(
+        &self,
+        id: &str,
+        to: &myxterm_vault::Destination<'_>,
+    ) -> Result<myxterm_vault::Release, myxterm_vault::Error> {
+        self.passwords.fetch_add(1, Ordering::SeqCst);
+        self.inner.release_to(id, to)
+    }
+    fn mark_rejected(&self, id: &str) {
+        self.inner.mark_rejected(id)
+    }
+    fn release_code(
+        &self,
+        id: &str,
+        to: &myxterm_vault::otp::OtpDestination<'_>,
+        _now: u64,
+        _pressed: Pressed,
+    ) -> Result<VaultSecret, myxterm_vault::otp::NoCode> {
+        self.asked.lock().unwrap().push(format!(
+            "{id} {}@{}:{} known={} {}",
+            to.user,
+            to.host,
+            to.port,
+            to.key_known,
+            to.key.starts_with("SHA256:")
+        ));
+        let mut a = self.answers.lock().unwrap();
+        if a.is_empty() {
+            panic!("asked for a code too often");
+        }
+        a.remove(0).map(|c| VaultSecret::from(c.to_string()))
+    }
+}
+
+fn codes(
+    store: Arc<Store>,
+    answers: Vec<Result<&'static str, myxterm_vault::otp::NoCode>>,
+) -> Arc<Codes> {
+    Arc::new(Codes {
+        inner: store,
+        passwords: AtomicUsize::new(0),
+        asked: Mutex::default(),
+        answers: Mutex::new(answers),
+    })
+}
+
+fn code_row(server: &TestServer) -> myxterm_vault::otp::OtpRow {
+    myxterm_vault::otp::OtpRow {
+        id: "otp-1".into(),
+        user: "alice".into(),
+        host: "127.0.0.1".into(),
+        port: server.port(),
+        period: 30,
+    }
+}
+
+fn fill(card: &Card) -> Reply {
+    match &card.code {
+        Some(c) if !c.target.is_empty() => Reply::FillCode(Pressed::by_a_person()),
+        _ => Reply::Answer(Answer::Cancel),
+    }
+}
+
+#[test]
+fn the_password_goes_by_itself_and_the_code_only_when_pressed() {
+    let server = kbd_server(
+        &[("Password: ", RIGHT), ("Verification code: ", "424242")],
+        1,
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let t = target(&server, "alice", known_hosts(dir.path(), &server));
+    let (store, id) = vault(dir.path(), &["127.0.0.1"], RIGHT, None);
+    let v = codes(store, vec![Ok("424242")]);
+    let sign_in = SignIn {
+        target: Some(plan(&id, None)),
+        codes: vec![code_row(&server)],
+        ..SignIn::default()
+    };
+    let (broker, rx) = UiBroker::with_sign_in(&t, sign_in, Some(v.clone()));
+    let offers = Arc::new(Mutex::new(Vec::new()));
+    let seen = offers.clone();
+    let log = pane(rx, move |card| {
+        seen.lock().unwrap().push(card.code.clone());
+        fill(card)
+    });
+    connect(&t, broker).expect("password, then the code");
+    assert_eq!(log.cards().len(), 1, "{:?}", log.cards());
+    let offers = offers.lock().unwrap();
+    let offer = offers[0].as_ref().expect("offered");
+    assert_eq!(
+        offer.target, "alice@127.0.0.1",
+        "the button names where it goes"
+    );
+    assert_eq!(offer.saved, None);
+    assert_eq!(
+        *v.asked.lock().unwrap(),
+        [format!(
+            "otp-1 alice@127.0.0.1:{} known=true true",
+            server.port()
+        )]
+    );
+    assert_eq!(v.passwords.load(Ordering::SeqCst), 1);
+}
+
+/// M3: a first question that doesn't say what it wants gets neither secret by itself; the person picks.
+#[test]
+fn an_unclear_first_question_offers_the_code_and_the_password() {
+    let server = kbd_server(&[("Answer: ", "424242")], 1);
+    let dir = tempfile::tempdir().unwrap();
+    let t = target(&server, "alice", known_hosts(dir.path(), &server));
+    let (store, id) = vault(dir.path(), &["127.0.0.1"], RIGHT, None);
+    let v = codes(store, vec![Ok("424242")]);
+    let sign_in = SignIn {
+        target: Some(plan(&id, None)),
+        codes: vec![code_row(&server)],
+        ..SignIn::default()
+    };
+    let (broker, rx) = UiBroker::with_sign_in(&t, sign_in, Some(v.clone()));
+    pane(rx, fill);
+    connect(&t, broker).expect("the code");
+    assert_eq!(
+        v.passwords.load(Ordering::SeqCst),
+        0,
+        "no password was read"
+    );
+
+    let server = kbd_server(&[("Answer: ", RIGHT)], 1);
+    let dir = tempfile::tempdir().unwrap();
+    let t = target(&server, "alice", known_hosts(dir.path(), &server));
+    let (store, id) = vault(dir.path(), &["127.0.0.1"], RIGHT, None);
+    let v = codes(store, vec![]);
+    let sign_in = SignIn {
+        target: Some(plan(&id, None)),
+        codes: vec![code_row(&server)],
+        ..SignIn::default()
+    };
+    let (broker, rx) = UiBroker::with_sign_in(&t, sign_in, Some(v.clone()));
+    pane(rx, |card| {
+        match card.code.as_ref().and_then(|c| c.saved.as_ref()) {
+            Some(label) => {
+                assert_eq!(label, "lab-root");
+                Reply::SendSaved
+            }
+            None => Reply::Answer(Answer::Cancel),
+        }
+    });
+    connect(&t, broker).expect("the saved password, by a press");
+    assert_eq!(v.passwords.load(Ordering::SeqCst), 1);
+    assert!(v.asked.lock().unwrap().is_empty());
+}
+
+/// M4: two codes per connection, the second only after the server refused the first.
+#[test]
+fn a_third_code_is_never_offered() {
+    let server = kbd_server(&[("Verification code: ", "424242")], 1);
+    let dir = tempfile::tempdir().unwrap();
+    let t = target(&server, "alice", known_hosts(dir.path(), &server));
+    let v = codes(empty_vault(dir.path()), vec![Ok("000001"), Ok("000002")]);
+    let sign_in = SignIn {
+        codes: vec![code_row(&server)],
+        ..SignIn::default()
+    };
+    let (broker, rx) = UiBroker::with_sign_in(&t, sign_in, Some(v.clone()));
+    let offers = Arc::new(Mutex::new(Vec::new()));
+    let seen = offers.clone();
+    pane(rx, move |card| {
+        seen.lock().unwrap().push(card.code.is_some());
+        fill(card)
+    });
+    assert!(connect(&t, broker).is_err());
+    assert_eq!(*offers.lock().unwrap(), [true, true, false]);
+    assert_eq!(v.asked.lock().unwrap().len(), 2);
+}
+
+/// A round with two questions, the `password` method and an unattended reconnect never offer a code (M3, M7).
+#[test]
+fn no_code_where_it_does_not_belong() {
+    let offered = |server: &TestServer, unattended: bool| {
+        let dir = tempfile::tempdir().unwrap();
+        let mut t = target(server, "alice", known_hosts(dir.path(), server));
+        t.unattended = unattended;
+        let v = codes(empty_vault(dir.path()), vec![]);
+        let sign_in = SignIn {
+            codes: vec![code_row(server)],
+            ..SignIn::default()
+        };
+        let (broker, rx) = UiBroker::with_sign_in(&t, sign_in, Some(v.clone()));
+        let any = Arc::new(Mutex::new(false));
+        let seen = any.clone();
+        pane(rx, move |card| {
+            *seen.lock().unwrap() |= card.code.is_some();
+            Reply::Answer(Answer::Cancel)
+        });
+        assert!(connect(&t, broker).is_err());
+        assert!(v.asked.lock().unwrap().is_empty());
+        *any.lock().unwrap()
+    };
+    assert!(!offered(&kbd_server(&[("Password: ", RIGHT)], 2), false));
+    assert!(!offered(&password_server(RIGHT), false));
+    assert!(!offered(
+        &kbd_server(&[("Verification code: ", "1")], 1),
+        true
+    ));
+    assert!(offered(
+        &kbd_server(&[("Verification code: ", "1")], 1),
+        false
+    ));
+}
+
+/// A host key accepted during this very connection gets no code, and the card says why.
+#[test]
+fn a_host_trusted_just_now_gets_no_code() {
+    let server = kbd_server(&[("Verification code: ", "424242")], 1);
+    let dir = tempfile::tempdir().unwrap();
+    let t = target(&server, "alice", dir.path().join("known_hosts"));
+    let v = codes(empty_vault(dir.path()), vec![]);
+    let sign_in = SignIn {
+        codes: vec![code_row(&server)],
+        ..SignIn::default()
+    };
+    let (broker, rx) = UiBroker::with_sign_in(&t, sign_in, Some(v.clone()));
+    let notes = Arc::new(Mutex::new(Vec::new()));
+    let seen = notes.clone();
+    pane(rx, move |card| match &card.ask {
+        Ask::Ssh(p) if matches!(p.kind, PromptKind::HostKey { .. }) => Reply::TrustAndSave,
+        _ => {
+            assert!(card.code.is_none());
+            seen.lock()
+                .unwrap()
+                .push(card.note.clone().unwrap_or_default());
+            Reply::Answer(Answer::Responses(vec![Secret::new("424242")]))
+        }
+    });
+    connect(&t, broker).expect("typed by hand");
+    assert!(notes.lock().unwrap()[0].contains("accepted just now"));
+    assert!(v.asked.lock().unwrap().is_empty());
+}
+
+/// The binding doesn't match: the card comes back with the reason, without the button, and typing still works.
+#[test]
+fn a_refused_release_leaves_the_card_to_type_in() {
+    let server = kbd_server(&[("Verification code: ", "424242")], 1);
+    let dir = tempfile::tempdir().unwrap();
+    let t = target(&server, "alice", known_hosts(dir.path(), &server));
+    let v = codes(
+        empty_vault(dir.path()),
+        vec![Err(myxterm_vault::otp::NoCode::OtherKey)],
+    );
+    let sign_in = SignIn {
+        codes: vec![code_row(&server)],
+        ..SignIn::default()
+    };
+    let (broker, rx) = UiBroker::with_sign_in(&t, sign_in, Some(v));
+    let log = pane(rx, |card| {
+        if card.code.is_some() {
+            return Reply::FillCode(Pressed::by_a_person());
+        }
+        assert!(
+            card.note
+                .as_ref()
+                .is_some_and(|n| n.contains("host key changed"))
+        );
+        Reply::Answer(Answer::Responses(vec![Secret::new("424242")]))
+    });
+    connect(&t, broker).expect("typed after the refusal");
+    assert_eq!(log.cards().len(), 2);
 }

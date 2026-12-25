@@ -12,6 +12,12 @@ serde = { version = "1", features = ["derive"] }
 toml = "0.9"
 zeroize = "1.9"
 getrandom = "0.3"
+# One-time codes (OTP-001): HMAC over SHA-1/256/512, base32 setup keys, otpauth links.
+hmac = "0.13"
+sha1 = "0.11"
+sha2 = "0.11"
+data-encoding = "2.11"
+percent-encoding = "2.3"
 # Atomic, durable, private writes of credentials.toml with a change check against a second instance (F-SEC-1).
 myxterm-paths = { path = "../paths" }
 

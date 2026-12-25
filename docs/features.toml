@@ -3045,6 +3045,23 @@ mobaxterm = "none"
 source = "Warp notebooks (warp.dev/all-features)"
 
 [[feature]]
+id = "OTP-001"
+name = "One-time codes (TOTP) kept in the OS keychain and filled in on the sign-in card by a press"
+area = "vault"
+tier = "P2"
+status = "partial"
+test_status = "partial"
+mobaxterm = "none"
+source = "NyaTerm comparison (N3, owner 2026-12-21)"
+notes = "2026-12-25: crates/vault/src/otp.rs (RFC 6238, own record format, own index one-time-codes.toml, own keychain accounts), crates/sshterm/src/broker.rs (Fill code, Send saved password), apps/desktop/src/session_editor/code.rs (set up, replace, remove), Credentials page (list, remove). Built-in SSH engine only. Not done: counter-based codes, QR codes, export, showing a code. Known limits: a host whose key changes (also with every renewal of a certified host key) needs the code set up again; two MyXterm processes don't know of each other's last used code. Not tried by hand and not against a real PAM server yet."
+acceptance = '''
+1. A code is bound to user, host, port and the host's known keys, all shown before it is stored; a host whose key isn't known can't be set up. [all]
+2. A code is sent only after a press on the sign-in card, only as the answer to a single keyboard-interactive question of that host, at most two per hop and connection, and never the same one twice. [all]
+3. AI agents, Run on hosts, multi-input and automatic reconnects can't get a code. [all]
+4. Neither the setup key nor a code is shown, logged, written to a file or repeated in an error. [all]
+'''
+
+[[feature]]
 id = "VAULT-103"
 name = "Opt-in import of MobaXterm saved passwords with the user's master password, straight into the OS keychain"
 area = "vault"

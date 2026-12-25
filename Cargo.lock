@@ -4545,13 +4545,18 @@ dependencies = [
 name = "myxterm-vault"
 version = "0.1.0"
 dependencies = [
+ "data-encoding",
  "getrandom 0.3.4",
+ "hmac 0.13.0",
  "keyring-core",
  "myxterm-paths",
  "nix 0.31.4",
+ "percent-encoding",
  "secret-service",
  "security-framework",
  "serde",
+ "sha1",
+ "sha2 0.11.2",
  "subtle",
  "tempfile",
  "toml 0.9.12+spec-1.1.0",

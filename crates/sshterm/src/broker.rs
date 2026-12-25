@@ -54,6 +54,7 @@ use myxterm_ssh::{
     HostKeyStatus, KeyFileProblem, KnownHosts, MAX_ATTEMPTS, Notice, Prompt, PromptKind,
     PromptKindTag, Secret, Unverified,
 };
+use myxterm_vault::otp::{NoCode, OtpDestination, OtpRow, Pressed};
 use myxterm_vault::remember::{Held, HeldUpdate};
 use myxterm_vault::{CredentialStore, Destination, ProviderKind, Release, SecretStore};
 use std::collections::{HashMap, HashSet};
@@ -153,6 +154,18 @@ pub trait Vault: Send + Sync + 'static {
     fn update(&self, held: HeldUpdate) -> Result<(String, String), myxterm_vault::Error> {
         drop(held);
         Err(myxterm_vault::Error::Unsupported)
+    }
+    /// One code of the person's stored generator `id` for exactly `to` (OTP-001): the vault checks the binding itself.
+    /// Runs on the blocking pool. Default: no store.
+    fn release_code(
+        &self,
+        id: &str,
+        to: &OtpDestination<'_>,
+        now: u64,
+        pressed: Pressed,
+    ) -> Result<myxterm_vault::Secret, NoCode> {
+        let _ = (id, to, now, pressed);
+        Err(NoCode::Store(myxterm_vault::Error::Unsupported))
     }
     /// The store's name for messages ("macOS Keychain").
     fn store_name(&self) -> String {
@@ -266,6 +279,8 @@ pub struct SignIn {
     pub jumps: Vec<JumpCredential>,
     /// Hops with a saved session, for "Remember this password".
     pub remember: Vec<RememberSlot>,
+    /// One-time codes set up for hops with a saved session (no seed here). Offered on a card, never sent by itself.
+    pub codes: Vec<OtpRow>,
     /// The session is PROD: no any-host credential is released.
     pub prod: bool,
 }
@@ -336,9 +351,26 @@ impl RememberOffer {
     }
 }
 
+/// The buttons a card gets on a hop with a one-time code set up (OTP_STORE_R1 M3).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CodeOffer {
+    /// "Fill code" and whom it goes to (`user@host`); `None` when only the saved password is offered.
+    pub target: String,
+    /// The next unused code exists from this Unix time on; `None` = now.
+    pub available_at: Option<u64>,
+    /// The saved password (its label) that wasn't sent by itself, because this question may be for the code: the card
+    /// offers it too.
+    pub saved: Option<String>,
+}
+
 /// The pane's answer to a card.
 #[derive(Debug)]
 pub enum Reply {
+    /// "Fill code" was pressed: the broker takes the code from the vault for the very question this card asks, and
+    /// sends it. The code never passes through the pane.
+    FillCode(Pressed),
+    /// "Send saved password" was pressed ([`CodeOffer::saved`]).
+    SendSaved,
     Answer(Answer),
     /// The answer, with "Remember this password" (or "Update the saved password") ticked: stored after a successful
     /// sign-in on this hop.
@@ -358,6 +390,8 @@ pub struct Card {
     pub note: Option<String>,
     /// Whether the card offers "Remember this password".
     pub remember: RememberOffer,
+    /// Whether the card offers a stored one-time code.
+    pub code: Option<CodeOffer>,
     pub(crate) reply: oneshot::Sender<Reply>,
 }
 
@@ -384,10 +418,18 @@ impl Card {
                 ask,
                 note,
                 remember,
+                code: None,
                 reply,
             },
             rx,
         )
+    }
+
+    /// UI tests only: this card with a one-time code offer.
+    #[cfg(feature = "test-cards")]
+    pub fn with_code(mut self, code: CodeOffer) -> Card {
+        self.code = Some(code);
+        self
     }
 }
 
@@ -687,6 +729,8 @@ struct State {
     /// Hops a person's answer was sent to (a password, keyboard-interactive answers, "send the stored password: yes"):
     /// what ends the holds after a replaced host key (HOST_KEY_REPLACE_R2 MF1, R3 N1).
     answered: HashSet<usize>,
+    /// Stored one-time codes sent per hop: how many, and in which attempt the last one.
+    codes: HashMap<usize, (u32, u32)>,
 }
 
 /// What an unattended broker ([`UiBroker::unattended`]) refused to ask, so the owner can say what the user must do.
@@ -769,11 +813,15 @@ impl UiBroker {
     ) -> (UiBroker, mpsc::Receiver<Request>) {
         let (tx, rx) = mpsc::channel(REQUEST_QUEUE);
         // Unattended: no stored secret is ever released (Fable M5), so no plan is kept at all.
-        let plan = if target.unattended {
+        let mut plan = if target.unattended {
             SignIn::default()
         } else {
             plan
         };
+        if unattended {
+            // A code needs a person's press (OTP_STORE_R1 M7): nothing to offer, nothing to look up.
+            plan.codes.clear();
+        }
         let broker = UiBroker {
             tx,
             scope: Scope {
@@ -934,6 +982,16 @@ impl UiBroker {
     }
 
     async fn ask(&self, ask: Ask, note: Option<String>, remember: RememberOffer) -> Reply {
+        self.ask_with(ask, note, remember, None).await
+    }
+
+    async fn ask_with(
+        &self,
+        ask: Ask,
+        note: Option<String>,
+        remember: RememberOffer,
+        code: Option<CodeOffer>,
+    ) -> Reply {
         let credential = !matches!(&ask, Ask::Ssh(p) if p.kind.tag() == PromptKindTag::HostKey);
         // The hop the answer goes to. A key file's passphrase stays on this machine: it says nothing about the host
         // (HOST_KEY_REPLACE_R3 N1).
@@ -968,6 +1026,7 @@ impl UiBroker {
                 ask,
                 note,
                 remember,
+                code,
                 reply,
             }))
             .await
@@ -982,6 +1041,8 @@ impl UiBroker {
                 Reply::Answer(Answer::Secret(_) | Answer::Responses(_))
                     | Reply::AnswerAndRemember(Answer::Secret(_) | Answer::Responses(_))
                     | Reply::Confirm(true)
+                    | Reply::FillCode(_)
+                    | Reply::SendSaved
             )
         {
             self.state().answered.insert(hop);
@@ -1012,6 +1073,63 @@ impl UiBroker {
                     prod: self.plan.prod || j.prod,
                 })
         }
+    }
+
+    /// The one-time code set up for this question's hop, when the card may offer it: a keyboard-interactive round with
+    /// exactly one question, whatever its place and text (M3), and at most two codes per hop and connection, the
+    /// second only after the server refused the first (M4).
+    fn code_for(&self, p: &Prompt) -> Option<&OtpRow> {
+        let PromptKind::KeyboardInteractive { prompts, .. } = &p.kind else {
+            return None;
+        };
+        if prompts.len() != 1 {
+            return None;
+        }
+        let row = self
+            .plan
+            .codes
+            .iter()
+            .find(|c| c.is_for(&p.hop.user, &p.hop.host, p.hop.port))?;
+        match self.state().codes.get(&p.hop.index) {
+            None => Some(row),
+            Some((1, attempt)) if p.attempt > *attempt => Some(row),
+            Some(_) => None,
+        }
+    }
+
+    /// Takes one code for the question `p` from the vault. The destination is what the engine verified for this very
+    /// question, never what a window shows (M1).
+    async fn take_code(&self, p: &Prompt, id: &str, pressed: Pressed) -> Result<Secret, NoCode> {
+        let Some(vault) = self.vault.clone() else {
+            return Err(NoCode::Store(myxterm_vault::Error::Unsupported));
+        };
+        let (id, hop, key) = (id.to_string(), p.hop.clone(), p.host_key.fingerprint());
+        let key_known = key_known_before(p);
+        let work = move || {
+            let to = OtpDestination {
+                user: &hop.user,
+                host: &hop.host,
+                port: hop.port,
+                key: &key,
+                key_known,
+            };
+            vault.release_code(&id, &to, unix_now(), pressed)
+        };
+        let code = match tokio::runtime::Handle::try_current() {
+            Ok(rt) => rt.spawn_blocking(work).await.unwrap_or_else(|_| {
+                Err(NoCode::Store(myxterm_vault::Error::Backend(
+                    "reading it failed unexpectedly".into(),
+                )))
+            }),
+            Err(_) => work(),
+        }?;
+        let text = std::str::from_utf8(code.expose()).map_err(|_| {
+            NoCode::Store(myxterm_vault::Error::Backend("the code isn't text".into()))
+        })?;
+        let mut st = self.state();
+        let sent = st.codes.entry(p.hop.index).or_insert((0, 0));
+        *sent = (sent.0 + 1, p.attempt);
+        Ok(Secret::new(text))
     }
 
     /// The stored password for `p`, or why not (a note for the manual card; `None` = nothing worth saying).
@@ -1622,6 +1740,57 @@ fn kbd_failed_text(label: &str, answered_after: u32) -> String {
     }
 }
 
+fn unix_now() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
+}
+
+/// The host's key was trusted before this connection: neither accepted nor replaced during it, nor pinned.
+fn key_known_before(p: &Prompt) -> bool {
+    p.host_key_status == Some(HostKeyStatus::Known) && !p.host_key_first_use
+}
+
+/// Why no stored code was sent, in plain words.
+fn no_code_text(why: &NoCode) -> String {
+    match why {
+        NoCode::OtherDestination => {
+            "The stored one-time code belongs to another sign-in. Type the code.".into()
+        }
+        NoCode::OtherKey => {
+            "The host key changed since this code was set up, so it wasn't sent. Type the code; to use the stored one again, set it up anew in Edit session.".into()
+        }
+        NoCode::KeyJustTrusted => {
+            "The one-time code wasn't sent: this host's key was accepted just now. Type the code.".into()
+        }
+        NoCode::Wait(_) => "The next code isn't there yet.".into(),
+        NoCode::Store(e) => format!("The stored one-time code couldn't be used: {e}. Type the code."),
+    }
+}
+
+/// Whether a question names a password, in the languages of common PAM translations. Only for hops with a one-time
+/// code, where a question that doesn't is left to the person: it can withhold a password, never cause one to be sent
+/// that wouldn't be sent without a code.
+fn names_password(p: &Prompt) -> bool {
+    const WORDS: &[&str] = &[
+        "password",
+        "passwort",
+        "kennwort",
+        "mot de passe",
+        "contrase",
+        "senha",
+        "пароль",
+        "密码",
+    ];
+    let PromptKind::KeyboardInteractive { prompts, .. } = &p.kind else {
+        return false;
+    };
+    prompts.iter().any(|q| {
+        let text = q.text.as_str().to_lowercase();
+        WORDS.iter().any(|w| text.contains(w))
+    })
+}
+
 /// Server text that names a second factor. Matching server text can only *withhold* a stored password (never send
 /// one): a question that mentions a code, token or similar is never answered automatically or remembered.
 fn looks_like_second_factor(p: &Prompt) -> bool {
@@ -1766,7 +1935,28 @@ impl Broker for UiBroker {
         } else {
             None
         };
-        if secret_question {
+        let code_row = self.code_for(&p).cloned();
+        // With a code set up, a first question that doesn't name the password may be for the code: nothing is sent by
+        // itself, the card offers both (OTP_STORE_R1 M3).
+        let mut saved = None;
+        if self
+            .plan
+            .codes
+            .iter()
+            .any(|c| c.is_for(&p.hop.user, &p.hop.host, p.hop.port))
+            && kbd_first
+            && p.may_answer_with_stored_secret()
+            && !looks_like_second_factor(&p)
+            && !names_password(&p)
+        {
+            saved = self.planned(&p.hop).map(|pl| pl.plan.label.clone());
+        }
+        if saved.is_some() {
+            note = Some(
+                "The saved password wasn't sent by itself: this question may be for the one-time code."
+                    .to_string(),
+            );
+        } else if secret_question {
             match self.try_release(&p, kbd_first).await {
                 Ok(secret) => {
                     if let Some(k) = key_files {
@@ -1810,7 +2000,66 @@ impl Broker for UiBroker {
         // A password-like question after an ambiguous failure on this hop: does the typed answer equal the stored
         // password? Decided now, used when the outcome is known.
         let probes = tag == PromptKindTag::Password || (kbd_first && p.is_single_secret_question());
-        let reply = self.ask(Ask::Ssh(Box::new(p)), note, offer.clone()).await;
+        let mut code_row = code_row;
+        if code_row.is_some() {
+            let more = if !key_known_before(&p) {
+                code_row = None;
+                Some(
+                    "The one-time code isn't offered: this host's key was accepted just now. Type the code.",
+                )
+            } else if self.state().codes.contains_key(&p.hop.index) {
+                Some("If that was a fresh code, check this computer's clock: codes depend on it.")
+            } else {
+                None
+            };
+            if let Some(more) = more {
+                note = Some(match note {
+                    Some(n) => format!("{n} {more}"),
+                    None => more.into(),
+                });
+            }
+        }
+        let reply = loop {
+            let code = (code_row.is_some() || saved.is_some()).then(|| CodeOffer {
+                target: code_row
+                    .as_ref()
+                    .map(|_| format!("{}@{}", p.hop.user, p.hop.host))
+                    .unwrap_or_default(),
+                available_at: code_row
+                    .as_ref()
+                    .and_then(|r| myxterm_vault::otp::available_at(r, unix_now())),
+                saved: saved.clone(),
+            });
+            let ask = Ask::Ssh(Box::new(p.clone()));
+            match self.ask_with(ask, note.take(), offer.clone(), code).await {
+                Reply::FillCode(pressed) => {
+                    let Some(row) = &code_row else {
+                        return Answer::Cancel;
+                    };
+                    match self.take_code(&p, &row.id, pressed).await {
+                        Ok(code) => return Answer::Responses(vec![code]),
+                        Err(NoCode::Wait(_)) => {
+                            note = Some(
+                                "The current code was used already or is about to change. The next one can be filled in a moment."
+                                    .into(),
+                            );
+                        }
+                        Err(why) => {
+                            note = Some(no_code_text(&why));
+                            code_row = None;
+                        }
+                    }
+                }
+                Reply::SendSaved if saved.take().is_some() => {
+                    match self.try_release(&p, kbd_first).await {
+                        Ok(secret) => return Answer::Responses(vec![secret]),
+                        Err(n) => note = n,
+                    }
+                }
+                Reply::SendSaved => return Answer::Cancel,
+                r => break r,
+            }
+        };
         if probes {
             let typed = match &reply {
                 Reply::Answer(Answer::Secret(s)) | Reply::AnswerAndRemember(Answer::Secret(s)) => {

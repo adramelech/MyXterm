@@ -3,6 +3,8 @@
 //! (DES-004). It adds a live, copyable preview of the equivalent OpenSSH command and field-level validation.
 //! Nothing here stores a secret: credentials come from the vault (VAULT-001), never from this form.
 
+mod code;
+
 use crate::assets::icon;
 use crate::connect;
 use crate::secure_input::SecureInput;
@@ -172,6 +174,8 @@ enum Field {
     ViaQuery,
     PwSecret,
     PwAgain,
+    /// The setup key of a one-time code (OTP-001).
+    CodeKey,
     Name,
     /// The custom environment's name (shown after "Custom…" is picked).
     EnvCustom,
@@ -321,6 +325,10 @@ enum Button {
     PwForget,
     PwSave,
     PwCancel,
+    CodeSet,
+    CodeRemove,
+    CodeSave,
+    CodeCancel,
     TlsForget,
     EngineHint,
     PickKey,
@@ -382,6 +390,8 @@ struct Shape {
     pw_fields: bool,
     /// Windows: the "stored passwords need the built-in engine" link shows.
     engine_hint: bool,
+    /// The one-time code row (OTP-001).
+    code: code::CodeShape,
     x11: bool,
     builtin: bool,
     proxy: ProxyMode,
@@ -507,6 +517,20 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
         }
         if s.engine_hint {
             o.push(B::EngineHint.into());
+        }
+        let (set_up, remove, fields) = s.code;
+        if set_up {
+            o.push(B::CodeSet.into());
+        }
+        if remove {
+            o.push(B::CodeRemove.into());
+        }
+        if fields {
+            o.extend([
+                Stop::from(F::CodeKey),
+                B::CodeSave.into(),
+                B::CodeCancel.into(),
+            ]);
         }
     }
     o.extend([Stop::from(F::Name), G::Env.into()]);
@@ -947,6 +971,8 @@ pub struct SessionEditor {
     pw_forget_armed: bool,
     /// A Change / Forget running on the vault thread (BUG-019): what it is doing.
     pw_busy: Option<String>,
+    /// The one-time code of this destination (OTP-001).
+    code: code::CodeRow,
     /// The outcome of the last Change / Forget: text and whether it failed.
     pw_notice: Option<(String, bool)>,
     _pw_task: Option<gpui::Task<()>>,
@@ -1637,6 +1663,7 @@ impl SessionEditor {
             pw_change: None,
             pw_forget_armed: false,
             pw_busy: None,
+            code: code::CodeRow::load(),
             pw_notice: None,
             _pw_task: None,
             credentials,
@@ -2265,6 +2292,10 @@ impl SessionEditor {
         let k = &ev.keystroke;
         match k.key.as_str() {
             // The Change password fields take Enter and Escape while they are open.
+            "escape" if self.code.setup.is_some() => self.close_code_setup(window, cx),
+            "enter" if self.code.setup.is_some() && !k.modifiers.secondary(cx) => {
+                self.save_code(window, cx)
+            }
             "escape" if self.pw_change.is_some() => self.close_password_change(window, cx),
             "enter" if self.pw_change.is_some() && !k.modifiers.secondary(cx) => {
                 self.save_password(window, cx)
@@ -2303,6 +2334,7 @@ impl SessionEditor {
                 && self.kind == Kind::Ssh
                 && pw_listed
                 && self.engine == Engine::System,
+            code: self.code_shape(cx),
             x11: self.x11,
             builtin: self.engine == Engine::Builtin,
             proxy: self.proxy_mode,
@@ -2542,7 +2574,7 @@ impl SessionEditor {
             Field::Baud => &self.baud,
             Field::ViaQuery => &self.via_query,
             // Secret fields are not text inputs: see `secret_entity`.
-            Field::PwSecret | Field::PwAgain => return None,
+            Field::PwSecret | Field::PwAgain | Field::CodeKey => return None,
             Field::Name => &self.name,
             Field::EnvCustom => &self.env_text,
             Field::Key => &self.key,
@@ -2569,6 +2601,9 @@ impl SessionEditor {
 
     /// The two Change password fields.
     fn secret_entity(&self, f: Field) -> Option<&Entity<SecureInput>> {
+        if f == Field::CodeKey {
+            return self.code.setup.as_ref().map(|s| &s.key);
+        }
         let p = self.pw_change.as_ref()?;
         match f {
             Field::PwSecret => Some(&p.secret),
@@ -3807,6 +3842,7 @@ impl SessionEditor {
     }
 
     fn open_password_change(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.close_code_setup(window, cx);
         let change = PasswordChange::new(cx);
         window.focus(&change.secret.focus_handle(cx), cx);
         self.pw_change = Some(change);
@@ -4242,6 +4278,7 @@ impl SessionEditor {
                         .child(tr!("On Windows, stored passwords need the built-in SSH engine: turn it on in Advanced SSH.")),
                 )
             })
+            .children(self.code_row(cx))
     }
 
     /// "Proxy" (SSH-010): None / SOCKS5 / HTTP / Command, then the fields that apply. In front of the first hop.
@@ -6388,6 +6425,7 @@ mod tests {
             pw_listed: false,
             pw_fields: false,
             engine_hint: false,
+            code: (false, false, false),
             x11: false,
             builtin: true,
             proxy: ProxyMode::None,
@@ -6786,6 +6824,7 @@ mod tests {
                             pw_listed: bit(2),
                             pw_fields: bit(3),
                             engine_hint: bit(4),
+                            code: (bit(3), bit(4), bit(5)),
                             x11: bit(5),
                             builtin: bit(6),
                             proxy,
@@ -6865,6 +6904,7 @@ mod tests {
             F::Folder,
             F::Notes,
             F::AgentNotes,
+            F::CodeKey,
         ]
         .map(Stop::Field)
         .into_iter()
@@ -6932,6 +6972,10 @@ mod tests {
                 B::PwForget,
                 B::PwSave,
                 B::PwCancel,
+                B::CodeSet,
+                B::CodeRemove,
+                B::CodeSave,
+                B::CodeCancel,
                 B::TlsForget,
                 B::EngineHint,
                 B::PickKey,

@@ -26,6 +26,7 @@ pub mod credentials;
 pub mod external;
 #[cfg(target_os = "macos")]
 mod keychain;
+pub mod otp;
 pub mod remember;
 #[cfg(target_os = "linux")]
 mod secret_service;

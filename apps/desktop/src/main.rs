@@ -68,6 +68,7 @@ mod multi_input;
 #[cfg(test)]
 mod multi_input_tests;
 mod nettools_view;
+mod one_time_codes;
 mod open_split;
 mod openssh_changed;
 mod page_scroll;

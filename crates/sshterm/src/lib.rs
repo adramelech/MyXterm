@@ -36,9 +36,9 @@ pub mod target;
 pub mod tunnel;
 
 pub use broker::{
-    Ask, Card, Connected, CredentialPlan, Failure, HardStop, HopSummary, JumpCredential, Note,
-    NoteAction, NoteLevel, ProxyCredential, Refusal, RememberOffer, RememberSlot, Reply, Request,
-    SignIn, Step, UiBroker, Vault,
+    Ask, Card, CodeOffer, Connected, CredentialPlan, Failure, HardStop, HopSummary, JumpCredential,
+    Note, NoteAction, NoteLevel, ProxyCredential, Refusal, RememberOffer, RememberSlot, Reply,
+    Request, SignIn, Step, UiBroker, Vault,
 };
 pub use files::{EngineLink, SharedConnection};
 pub use forwards::{

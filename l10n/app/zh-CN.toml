@@ -1829,6 +1829,11 @@ src = "Asking the host…"
 tgt = "正在询问主机…"
 draft = "machine"
 
+[msg.181fb8fe761f472a]
+src = "Not set up: {e}."
+tgt = "未设置：{e}。"
+draft = "machine"
+
 [msg.1823ed92470f5902]
 src = "Disconnect this pane?"
 tgt = "断开此窗格？"
@@ -1854,6 +1859,11 @@ draft = "machine"
 ctx = "palette hint"
 src = "Close"
 tgt = "关闭"
+draft = "machine"
+
+[msg.18394546aa936ea6]
+src = "The host or the user changed meanwhile. Set the code up again."
+tgt = "主机或用户已在此期间更改。请重新设置验证码。"
 draft = "machine"
 
 [msg.184d2dd474aee849]
@@ -2411,6 +2421,11 @@ src = "System"
 tgt = "跟随系统"
 draft = "machine"
 
+[msg.1e78ee730f52b68a]
+src = "For servers that ask for a code from an authenticator app: the sign-in card can fill it in when you press a button."
+tgt = "适用于要求输入身份验证器应用验证码的服务器：按下按钮后，登录卡片可代为填写。"
+draft = "machine"
+
 [msg.1e91bb43c4ec9a64]
 src = "A serial port can only be open in one tab."
 tgt = "一个串口只能在一个标签页中打开。"
@@ -2879,6 +2894,11 @@ draft = "machine"
 src_one = "Run command on {n} hosts…"
 src_other = "Run command on {n} hosts…"
 tgt_other = "在 {n} 台主机上运行命令…"
+draft = "machine"
+
+[msg.23bb3b91576f897b]
+src = "Your administrator turned stored one-time codes off."
+tgt = "管理员已关闭保存一次性验证码的功能。"
 draft = "machine"
 
 [msg.23c2701369211ea4]
@@ -4715,6 +4735,11 @@ src = "SHA-256 verified (checked by name)"
 tgt = "已校验 SHA-256（按名称检查）"
 draft = "machine"
 
+[msg.3c3ab1875a7b38b2]
+src = "MyXterm can fill in codes from an authenticator app only with the built-in SSH engine (Advanced SSH)."
+tgt = "只有使用内置 SSH 引擎（高级 SSH）时，MyXterm 才能填写身份验证器应用的验证码。"
+draft = "machine"
+
 [msg.3c3d67a216a99132]
 src = "Install when I quit"
 tgt = "退出时安装"
@@ -5327,6 +5352,11 @@ src = "Permissions are 3 or 4 octal digits, like 644 or 0755"
 tgt = "权限为 3 或 4 位八进制数字，例如 644 或 0755"
 draft = "machine"
 
+[msg.4340e32d7e2a52e6]
+src = "Remove? Click again"
+tgt = "移除？请再次点击"
+draft = "machine"
+
 [msg.435f81b044ae7124]
 src = "Empty: open -t (the default text editor)"
 tgt = "留空：open -t（默认文本编辑器）"
@@ -5884,6 +5914,11 @@ draft = "machine"
 [msg.49973ff90b3fafde]
 src = "Saved passwords stay on this computer: they are kept in its system keychain, never in the portable folder. The encrypted vault file (coming) will make them portable."
 tgt = "已保存的密码保留在此计算机上：存放在其系统钥匙串中，绝不放进便携文件夹。加密密码库文件（即将推出）将使它们可随身携带。"
+draft = "machine"
+
+[msg.49a27cf6b462f599]
+src = "Saving the setup key in the {store}…"
+tgt = "正在将设置密钥保存到 {store}…"
 draft = "machine"
 
 [msg.49afcd94d9e353fe]
@@ -6903,6 +6938,11 @@ src = "Connect to PROD {address}?"
 tgt = "连接到 PROD {address}？"
 draft = "machine"
 
+[msg.576f1446c9e72d55]
+src = "Replace…"
+tgt = "替换…"
+draft = "machine"
+
 [msg.576f5e2014d42a2e]
 src = "echo requests (1–100), 2 s wait for each reply"
 tgt = "回显请求（1–100 次），每次等待回复 2 s"
@@ -7057,6 +7097,11 @@ draft = "machine"
 ctx = "edit state"
 src = "uploading…"
 tgt = "正在上传…"
+draft = "machine"
+
+[msg.597741e471c65842]
+src = "Send saved password “{label}”"
+tgt = "发送已保存的密码“{label}”"
 draft = "machine"
 
 [msg.5978505b955e9bc9]
@@ -8196,6 +8241,11 @@ src = "Apply to the rest (A); on PROD each overwrite is still asked"
 tgt = "应用于其余项（A）；在 PROD 上每次覆盖仍会询问"
 draft = "machine"
 
+[msg.67e7926075555bc6]
+src = "Couldn't remove the one-time code: {e}"
+tgt = "无法移除一次性验证码：{e}"
+draft = "machine"
+
 [msg.67ef3bfe4b810214]
 src = "MyXterm's VNC engine ({engine}) isn't installed next to the app."
 tgt = "MyXterm 的 VNC 引擎（{engine}）未安装在应用旁边。"
@@ -8290,6 +8340,11 @@ draft = "machine"
 [msg.69a57d0e9a92a3f3]
 src = "size verified (no checksum: {why})"
 tgt = "已校验大小（无校验和：{why}）"
+draft = "machine"
+
+[msg.69bd600675834f64]
+src = "The setup key is kept in your system's keyring. This computer then holds both the password and the second factor. While the keyring is unlocked, any program that runs under your account can read the key there, copy it and make codes for years, with no press and no trace."
+tgt = "设置密钥保存在系统的密钥环中。这样，这台计算机就同时拥有密码和第二因素。密钥环解锁期间，以您的帐户运行的任何程序都可以读取并复制该密钥，在多年内生成验证码，无需按键，也不留痕迹。"
 draft = "machine"
 
 [msg.69c2d08b58d34041]
@@ -8422,6 +8477,11 @@ draft = "machine"
 [msg.6bc4699a95f1031d]
 src = "Advanced SSH"
 tgt = "高级 SSH"
+draft = "machine"
+
+[msg.6bd89f06efcc0c35]
+src = "One-time codes"
+tgt = "一次性验证码"
 draft = "machine"
 
 [msg.6c0fbe845bebeb5a]
@@ -9992,6 +10052,11 @@ src = "Saved session"
 tgt = "已保存的会话"
 draft = "machine"
 
+[msg.7f1c952164335bf5]
+src = "Connect to {host} once first. The code is bound to the host's key, and this computer doesn't know that key yet."
+tgt = "请先连接一次 {host}。验证码会绑定到主机密钥，而这台计算机还不知道该密钥。"
+draft = "machine"
+
 [msg.7f26468bbad22b16]
 src = "It is stored in the keychain only if the sign-in succeeds, never in the sessions file."
 tgt = "仅当登录成功时才会存入钥匙串，绝不会写入会话文件。"
@@ -10264,6 +10329,11 @@ src = "AI agents"
 tgt = "AI 代理"
 draft = "machine"
 
+[msg.832020febb6f1d1f]
+src = "This is a PROD session. Make sure your organisation allows the second factor on the computer that holds the password."
+tgt = "这是 PROD 会话。请确认您的组织允许将第二因素保存在存有密码的计算机上。"
+draft = "machine"
+
 [msg.83253551cadcfde8]
 ctx = "tab menu"
 src = "This tab already has a window of its own"
@@ -10289,6 +10359,11 @@ draft = "machine"
 [msg.835dcfa781ca1ec5]
 src = "… truncated: the server sent more text than is shown"
 tgt = "… 已截断：服务器发送的文本多于此处显示的内容"
+draft = "machine"
+
+[msg.83711255f012b604]
+src = "One-time code"
+tgt = "一次性验证码"
 draft = "machine"
 
 [msg.8378cd9e9eb97350]
@@ -12216,6 +12291,11 @@ src = "Folder name"
 tgt = "文件夹名称"
 draft = "machine"
 
+[msg.9dd11b31a32d372a]
+src = "The setup key is kept in Windows Credential Manager. This computer then holds both the password and the second factor. Any program that runs under your account can read the key there, copy it and make codes for years, with no press and no trace."
+tgt = "设置密钥保存在 Windows 凭据管理器中。这样，这台计算机就同时拥有密码和第二因素。以您的帐户运行的任何程序都可以读取并复制该密钥，在多年内生成验证码，无需按键，也不留痕迹。"
+draft = "machine"
+
 [msg.9ddb7cb1fd8bd66e]
 src = "Accepts connections from the network (listening): {binds}. Forwards are in the tab menu."
 tgt = "接受来自网络的连接（正在监听）：{binds}。转发位于标签页菜单中。"
@@ -12729,6 +12809,11 @@ draft = "machine"
 [msg.a469936bd35caf8b]
 src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password sent over RDP without NLA or over Telnet is never confirmed, even if it works."
 tgt = "要移除的密码：{n}。当前使用它们的会话：{used}。通过不带 NLA 的 RDP 或通过 Telnet 发送的密码永远不会被确认，即使它有效。"
+draft = "machine"
+
+[msg.a477b3c740246ab2]
+src = "Saved credentials and one-time codes in the keychain are not deleted. Undo brings everything back."
+tgt = "不会删除钥匙串中已保存的凭据和一次性验证码。撤销可恢复全部内容。"
 draft = "machine"
 
 [msg.a47f077a44b67138]
@@ -14277,6 +14362,11 @@ src = "Notes for agents:"
 tgt = "给代理的备注："
 draft = "machine"
 
+[msg.b85cabfcc16df283]
+src = "The setup key is kept in the macOS Keychain. This computer then holds both the password and the second factor. macOS asks before another program may read the key; a program that was allowed once can copy it and make codes for years, with no press and no trace."
+tgt = "设置密钥保存在 macOS 钥匙串中。这样，这台计算机就同时拥有密码和第二因素。其他程序读取该密钥前，macOS 会询问；曾被允许一次的程序可以复制密钥，在多年内生成验证码，无需按键，也不留痕迹。"
+draft = "machine"
+
 [msg.b8600471b1611f2d]
 src = "Needs MyXterm's own SSH engine; this tab uses the system's ssh (Edit session > Advanced SSH)."
 tgt = "需要 MyXterm 自己的 SSH 引擎；此标签页使用系统的 ssh（编辑会话 > 高级 SSH）。"
@@ -14539,6 +14629,11 @@ draft = "machine"
 [msg.bbc3afed5d915704]
 src = "Couldn't save the trusted certificate: {e}"
 tgt = "无法保存受信任的证书：{e}"
+draft = "machine"
+
+[msg.bbcce27ce0e8899d]
+src = "Fill code for {target}"
+tgt = "为 {target} 填写验证码"
 draft = "machine"
 
 [msg.bbd3d2e66e2440fb]
@@ -15485,6 +15580,11 @@ draft = "machine"
 [msg.c7337260ac6153cd]
 src = "If the log file exists"
 tgt = "日志文件已存在时"
+draft = "machine"
+
+[msg.c7403bb1fe4f7845]
+src = "Codes go only to {who}, only to a host with this key, and only when you press “Fill code”:"
+tgt = "验证码只会发送到 {who}、只发送给持有此密钥的主机，并且只在您按下“填写验证码”时发送："
 draft = "machine"
 
 [msg.c740964f5e3045c7]
@@ -17522,6 +17622,12 @@ src = "Changes a PROD session: {changes}. Nothing is saved yet: press Confirm sa
 tgt = "更改 PROD 会话：{changes}。尚未保存任何内容：点击“确认保存”（或“确认并连接”）才会生效。"
 draft = "machine"
 
+[msg.e07086daa35f435c]
+ctx = "one-time code"
+src = "Remove"
+tgt = "移除"
+draft = "machine"
+
 [msg.e0946eeccf653de0]
 src = "Update the saved password “{label}” in the {store} (after a successful sign-in)"
 tgt = "在 {store} 中更新已保存的密码“{label}”（登录成功后）"
@@ -18003,6 +18109,11 @@ src = "Select an SSH pane to open its files"
 tgt = "选择一个 SSH 窗格以打开其文件"
 draft = "machine"
 
+[msg.e5e0fe077c8f88b7]
+src = "The one-time code was removed. Sign-ins ask for it again."
+tgt = "一次性验证码已移除。登录时会再次要求输入。"
+draft = "machine"
+
 [msg.e5e290c2703aabca]
 src = "No passphrase"
 tgt = "无密码短语"
@@ -18073,6 +18184,11 @@ draft = "machine"
 [msg.e658341e426d01f4]
 src = "Press again to control"
 tgt = "再按一次以控制"
+draft = "machine"
+
+[msg.e672ccc3b048e929]
+src = "Set up one-time code…"
+tgt = "设置一次性验证码…"
 draft = "machine"
 
 [msg.e6ccc07385a3383f]
@@ -18464,6 +18580,11 @@ src = "New credential"
 tgt = "新建凭据"
 draft = "machine"
 
+[msg.eae14e0ef6acd8ce]
+src = "Save setup key"
+tgt = "保存设置密钥"
+draft = "machine"
+
 [msg.eae4f6e50a252932]
 src = "Port {port} is not 22: you allowed sending the password there in this grant."
 tgt = "端口 {port} 不是 22：你在此授权中允许将密码发送到该端口。"
@@ -18576,11 +18697,6 @@ draft = "machine"
 [msg.ebfaf465ad949031]
 src = "System ({language})"
 tgt = "跟随系统（{language}）"
-draft = "machine"
-
-[msg.ebfcbba8d0113ea9]
-src = "Saved credentials in the keychain are not deleted. Undo brings everything back."
-tgt = "不会删除钥匙串中已保存的凭据。撤销可恢复全部内容。"
 draft = "machine"
 
 [msg.ec099024227f3d55]
@@ -18884,6 +19000,11 @@ src = "Remove every entry for {name}"
 tgt = "移除 {name} 的所有条目"
 draft = "machine"
 
+[msg.f0506e1d12205321]
+src = "Set up for {who}. The sign-in card offers “Fill code”; nothing is sent without that press."
+tgt = "已为 {who} 设置。登录卡片会提供“填写验证码”；不按下按钮就不会发送任何内容。"
+draft = "machine"
+
 [msg.f08278ac7719b471]
 ctx = "agent card"
 src = "{minutes} min"
@@ -19107,6 +19228,11 @@ src = "via {name} ({mark})"
 tgt = "经 {name}（{mark}）"
 draft = "machine"
 
+[msg.f313911d1ddfe976]
+src = "Removing the one-time code…"
+tgt = "正在移除一次性验证码…"
+draft = "machine"
+
 [msg.f31d87af26f439b2]
 ctx = "placeholder, macOS path"
 src = "e.g. ~/Documents/Passwords.kdbx (absolute path or ~/)"
@@ -19149,6 +19275,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "editor, text editor, vim, code, notepad, f4, file type, extension"
 tgt = "编辑器, 文本编辑器, vim, code, 记事本, notepad, f4, 文件类型, 扩展名"
+draft = "machine"
+
+[msg.f3920089ccef54f1]
+src = "setup key or otpauth:// link"
+tgt = "设置密钥或 otpauth:// 链接"
 draft = "machine"
 
 [msg.f3922186380bebd0]
@@ -19291,6 +19422,11 @@ draft = "machine"
 [msg.f526f89f7ae33c3b]
 src = "Open SSH session"
 tgt = "打开 SSH 会话"
+draft = "machine"
+
+[msg.f52b3c6ca45cf9af]
+src = "The code of this moment was used. Next stored code at {time}."
+tgt = "当前验证码已使用。下一个验证码将在 {time} 可用。"
 draft = "machine"
 
 [msg.f53a2d68dbd9f423]
@@ -19626,6 +19762,11 @@ src = "Protection"
 tgt = "保护"
 draft = "machine"
 
+[msg.f95163e8bbb4c5db]
+src = "Set up in a session's editor. Deleting a session keeps its code here."
+tgt = "在会话编辑器中设置。删除会话后，其验证码仍保留在此处。"
+draft = "machine"
+
 [msg.f952e1763af7ddc3]
 src = "Updates…"
 tgt = "更新…"
@@ -19715,6 +19856,11 @@ draft = "machine"
 [msg.fa4dbe3e032d8f29]
 src = "Check this address before opening it"
 tgt = "打开前请检查此地址"
+draft = "machine"
+
+[msg.fa5db76d22f2c222]
+src = "Set up for {user}@{host}. The sign-in card offers “Fill code”."
+tgt = "已为 {user}@{host} 设置。登录卡片会提供“填写验证码”。"
 draft = "machine"
 
 [msg.fa6f52a2e985f65e]

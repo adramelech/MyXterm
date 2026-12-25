@@ -43,6 +43,7 @@ use myxterm_ssh::{Answer, HopLabel, PromptKind, Secret, Unverified};
 use myxterm_sshterm::{
     Ask, Card, Connected, Failure, HardStop, Note, RememberOffer, Reply, Request, Step,
 };
+use myxterm_vault::otp::Pressed;
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
@@ -247,6 +248,8 @@ struct Active {
     /// Since when the card is on screen in the focused window with the keyboard on the card itself.
     looked_at: Option<Instant>,
     _ready: Option<Task<()>>,
+    /// Waits for the next unused one-time code: one timer, no countdown.
+    _next_code: Option<Task<()>>,
 }
 
 /// A card that decides trust: no field to type into, no default button, no key acts on it until typing paused.
@@ -349,6 +352,8 @@ pub struct AuthPane {
     /// The card's buttons, in order, as Tab stops after the fields and the checkbox (RC1 S7.04: Tab never reached
     /// them). Enter or Space on a focused button presses that button and nothing else.
     button_focus: [FocusHandle; 3],
+    /// "Fill code" and "Send saved password" ([`myxterm_sshterm::CodeOffer`]).
+    code_focus: [FocusHandle; 2],
     /// Where focus goes back after a card is answered.
     terminal_focus: FocusHandle,
     /// The card scrolls, with a visible bar, when the pane is too short for it (BUG-160: a long server menu, a small
@@ -415,6 +420,7 @@ impl AuthPane {
             focus: cx.focus_handle(),
             remember_focus: cx.focus_handle(),
             button_focus: [cx.focus_handle(), cx.focus_handle(), cx.focus_handle()],
+            code_focus: [cx.focus_handle(), cx.focus_handle()],
             terminal_focus,
             card_scroll: crate::page_scroll::PageScroll::new(),
             field_rows: Vec::new(),
@@ -558,6 +564,21 @@ impl AuthPane {
         // The first field takes the keyboard: it is scrolled into view once drawn (Fable M4).
         self.field_rows.clear();
         self.scroll_field = (!fields.is_empty()).then_some(0);
+        let next_code = card.code.as_ref().and_then(|o| o.available_at).map(|at| {
+            let wait = at.saturating_sub(unix_now()).max(1);
+            let timer = cx
+                .background_executor()
+                .timer(std::time::Duration::from_secs(wait));
+            cx.spawn(async move |this, cx| {
+                timer.await;
+                let _ = this.update(cx, |p: &mut Self, cx| {
+                    if let Some(o) = p.active.as_mut().and_then(|a| a.card.code.as_mut()) {
+                        o.available_at = None;
+                        cx.notify();
+                    }
+                });
+            })
+        });
         self.active = Some(Active {
             card,
             fields,
@@ -569,6 +590,7 @@ impl AuthPane {
                 .is_some_and(|t| now.saturating_duration_since(t) < DEFAULT_AFTER),
             looked_at: None,
             _ready: None,
+            _next_code: next_code,
         });
     }
 
@@ -695,6 +717,7 @@ impl AuthPane {
             KeyAt::Field
         } else if self.remember_focus.is_focused(window)
             || self.button_focus.iter().any(|h| h.is_focused(window))
+            || self.code_focus.iter().any(|h| h.is_focused(window))
         {
             KeyAt::Control
         } else {
@@ -726,6 +749,14 @@ impl AuthPane {
         let mut v: Vec<FocusHandle> = a.fields.iter().map(|f| f.focus(cx)).collect();
         if self.remember_offered() {
             v.push(self.remember_focus.clone());
+        }
+        if let Some(o) = &a.card.code {
+            if fills(o) {
+                v.push(self.code_focus[0].clone());
+            }
+            if o.saved.is_some() {
+                v.push(self.code_focus[1].clone());
+            }
         }
         v.extend(
             self.button_focus
@@ -917,7 +948,9 @@ impl AuthPane {
         // Keys reach this only past the card's guard ([`Self::guard_key`]). No card has a single-key shortcut
         // (BUG-066: the S and O typed for the terminal trusted a host key), and a trust card has no default button.
         let trust = decides_trust(&a.card.ask);
-        let on_button = self.button_focus.iter().any(|h| h.is_focused(window));
+        let on_button = (self.button_focus.iter())
+            .chain(&self.code_focus)
+            .any(|h| h.is_focused(window));
         let n_fields = a.fields.len();
         match k.key.as_str() {
             // The body scrolls from the keyboard (BUG-180, Fable M4); Up / Down only where no field takes them.
@@ -1243,6 +1276,17 @@ fn hint(text: String) -> gpui::Div {
         .child(text)
 }
 
+fn unix_now() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
+}
+
+/// The card shows "Fill code", ready to be pressed.
+fn fills(o: &myxterm_sshterm::CodeOffer) -> bool {
+    !o.target.is_empty() && o.available_at.is_none()
+}
+
 /// How many buttons a card shows (see [`AuthPane::buttons`]).
 fn button_count(ask: &Ask) -> usize {
     match ask {
@@ -1268,6 +1312,60 @@ impl AuthPane {
                 f(p, w, cx)
             }
         })
+    }
+
+    /// The stored one-time code's button, and the saved password's when it wasn't sent by itself (OTP-001). In a row of
+    /// their own, away from Sign in; the field keeps the keyboard, and the card's guard holds back early clicks (S2).
+    fn code_row(&self, cx: &mut Context<Self>) -> Option<gpui::Div> {
+        let o = self.active.as_ref()?.card.code.as_ref()?;
+        let button = |id: &'static str, label: String, focus: &FocusHandle| {
+            Workspace::button_kind(id, "key", label, crate::workspace::ButtonKind::Secondary)
+                .h(px(26.0))
+                .flex_shrink(1.0)
+                .min_w_0()
+                .max_w_full()
+                .overflow_hidden()
+                .track_focus(focus)
+                .debug_selector(move || id.to_string())
+        };
+        let mut row = div().flex().flex_wrap().items_center().gap_2().pt_1();
+        if fills(o) {
+            row = row.child(
+                button(
+                    "code-fill",
+                    tr!(safety, "Fill code for {target}", target = o.target),
+                    &self.code_focus[0],
+                )
+                .on_click(Self::press(cx, |p, w, cx| {
+                    p.finish(Reply::FillCode(Pressed::by_a_person()), Some(w), cx)
+                })),
+            );
+        } else if let Some(at) = o.available_at {
+            row = row.child(
+                hint(tr!(
+                    "The code of this moment was used. Next stored code at {time}.",
+                    time = crate::one_time_codes::clock_at(at)
+                ))
+                .debug_selector(|| "code-wait".into()),
+            );
+        }
+        if let Some(label) = &o.saved {
+            row = row.child(
+                button(
+                    "code-saved",
+                    tr!(
+                        safety,
+                        "Send saved password \u{201c}{label}\u{201d}",
+                        label = label
+                    ),
+                    &self.code_focus[1],
+                )
+                .on_click(Self::press(cx, |p, w, cx| {
+                    p.finish(Reply::SendSaved, Some(w), cx)
+                })),
+            );
+        }
+        Some(row)
     }
 
     fn buttons(&self, cx: &mut Context<Self>) -> gpui::Div {
@@ -1533,6 +1631,7 @@ impl AuthPane {
                             }));
                     }
                     parts
+                        .footer_some(self.code_row(cx))
                         .footer_some(self.remember_row(cx))
                         .footer(self.buttons(cx))
                         .footer(hint(
@@ -2990,6 +3089,89 @@ mod ui_tests {
     #[gpui::test]
     fn header_and_buttons_stay_in_the_pane_at_maximum_server_text(cx: &mut TestAppContext) {
         header_and_buttons_stay_in_the_pane(cx, false);
+    }
+
+    fn code_card(
+        cx: &mut TestAppContext,
+        offer: myxterm_sshterm::CodeOffer,
+    ) -> (
+        Entity<AuthPane>,
+        oneshot::Receiver<Reply>,
+        &mut VisualTestContext,
+    ) {
+        let (pane, _old, cx) = open(cx, false, password());
+        let (card, reply) = Card::for_test(
+            kbd_round("", "", &[("Verification code: ", false)]),
+            None,
+            RememberOffer::None,
+        );
+        pane.update(cx, |p, cx| {
+            p.active = None;
+            p.show(card.with_code(offer), cx);
+            cx.notify();
+        });
+        cx.update(|window, cx| {
+            let target = pane.read(cx).focus_target(cx).expect("a card is up");
+            window.focus(&target, cx);
+        });
+        cx.run_until_parked();
+        (pane, reply, cx)
+    }
+
+    /// OTP_STORE_R1 S2: the field has the keyboard, a click in the card's first moment does nothing, and Enter never
+    /// sends a stored code.
+    #[gpui::test]
+    fn a_stored_code_needs_a_click_after_the_cards_first_moment(cx: &mut TestAppContext) {
+        let offer = myxterm_sshterm::CodeOffer {
+            target: "ops@gate.example".into(),
+            available_at: None,
+            saved: Some("lab".into()),
+        };
+        let (pane, mut reply, cx) = code_card(cx, offer.clone());
+        click(cx, "code-fill");
+        unanswered(&pane, &mut reply, cx);
+        wait(cx, 1_000);
+        click(cx, "code-fill");
+        assert!(matches!(reply.try_recv(), Ok(Reply::FillCode(_))));
+
+        let (_pane, mut reply, cx) = code_card(cx, offer.clone());
+        wait(cx, 1_000);
+        click(cx, "code-saved");
+        assert!(matches!(reply.try_recv(), Ok(Reply::SendSaved)));
+
+        // By keyboard: Tab from the field reaches it first.
+        let (_pane, mut reply, cx) = code_card(cx, offer.clone());
+        wait(cx, 1_000);
+        cx.simulate_keystrokes("tab");
+        wait(cx, 1_000);
+        press(cx, "enter");
+        assert!(matches!(reply.try_recv(), Ok(Reply::FillCode(_))));
+
+        let (_pane, mut reply, cx) = code_card(cx, offer);
+        wait(cx, 1_000);
+        press(cx, "enter");
+        assert!(
+            !matches!(reply.try_recv(), Ok(Reply::FillCode(_) | Reply::SendSaved)),
+            "Enter in the field answers with the field"
+        );
+    }
+
+    /// S7: a used code shows when the next one comes, with one timer; then the button is back.
+    #[gpui::test]
+    fn the_next_code_is_waited_for_without_a_countdown(cx: &mut TestAppContext) {
+        let (_pane, _reply, cx) = code_card(
+            cx,
+            myxterm_sshterm::CodeOffer {
+                target: "ops@gate.example".into(),
+                available_at: Some(unix_now() + 20),
+                saved: None,
+            },
+        );
+        assert!(cx.debug_bounds("code-fill").is_none());
+        assert!(cx.debug_bounds("code-wait").is_some());
+        wait(cx, 21_000);
+        assert!(cx.debug_bounds("code-fill").is_some());
+        assert!(cx.debug_bounds("code-wait").is_none());
     }
 
     /// UI_SPEC §5 release gate, PROD variant: the PROD plate never scrolls away.

@@ -385,6 +385,9 @@ pub struct CredentialsView {
     /// The page's scroll position and scrollbar (BUG-110).
     pub(crate) scroll: crate::page_scroll::PageScroll,
     store: Result<Store, String>,
+    /// Stored one-time codes (OTP-001): listed under the credentials, removed here.
+    codes: Vec<myxterm_vault::otp::OtpRow>,
+    confirm_code: Option<String>,
     /// credential id → number of saved sessions that reference it.
     usage: HashMap<String, usize>,
     form: Option<Form>,
@@ -416,6 +419,12 @@ impl Focusable for CredentialsView {
 
 /// Opens the credential index next to the sessions file, backed by this platform's secret store.
 pub fn open_store() -> Result<Store, String> {
+    let (dir, secrets) = store_place()?;
+    CredentialStore::load(dir.join("credentials.toml"), secrets).map_err(|e| e.to_string())
+}
+
+/// The folder of the index files and the secret store that goes with it.
+pub(crate) fn store_place() -> Result<(PathBuf, Box<dyn SecretStore>), String> {
     // Demo mode (screenshots, UI tests): a throw-away index and an in-memory secret store, so the real
     // keychain is never touched. The memory store lives for the whole process.
     if std::env::var_os("MYXTERM_DEMO").is_some() {
@@ -424,18 +433,11 @@ pub fn open_store() -> Result<Store, String> {
         let mem = DEMO
             .get_or_init(|| Arc::new(myxterm_vault::MemoryStore::default()))
             .clone();
-        let path = std::env::temp_dir()
-            .join(format!("myxterm-demo-{}", std::process::id()))
-            .join("credentials.toml");
-        return CredentialStore::load(path, Box::new(mem) as Box<dyn SecretStore>)
-            .map_err(|e| e.to_string());
+        let dir = std::env::temp_dir().join(format!("myxterm-demo-{}", std::process::id()));
+        return Ok((dir, Box::new(mem)));
     }
     let dir = myxterm_sessions::data_dir().ok_or_else(|| tr!("no home directory").to_string())?;
-    CredentialStore::load(
-        dir.join("credentials.toml"),
-        myxterm_vault::platform_store(),
-    )
-    .map_err(|e| e.to_string())
+    Ok((dir, myxterm_vault::platform_store()))
 }
 
 /// Ids and labels for pickers (never touches the keychain).
@@ -470,6 +472,8 @@ impl CredentialsView {
         CredentialsView {
             scroll: crate::page_scroll::PageScroll::new(),
             store: open_store(),
+            codes: crate::one_time_codes::rows(),
+            confirm_code: None,
             usage,
             form: None,
             confirm_delete: None,
@@ -494,8 +498,114 @@ impl CredentialsView {
     /// Re-reads the index (a credential was added elsewhere, e.g. "Remember this password") and the usage counts.
     pub fn reload(&mut self, usage: HashMap<String, usize>, cx: &mut Context<Self>) {
         self.store = open_store();
+        self.codes = crate::one_time_codes::rows();
         self.usage = usage;
         cx.notify();
+    }
+
+    /// Removes a stored one-time code (after a second click): its setup key goes from the system's store.
+    fn remove_code(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        if self.confirm_code.as_deref() != Some(id) {
+            self.confirm_code = Some(id.to_string());
+            cx.notify();
+            return;
+        }
+        self.confirm_code = None;
+        let id = id.to_string();
+        self.store_job(
+            tr!("Removing the one-time code\u{2026}").into(),
+            move |_| crate::one_time_codes::remove_locked(&id),
+            |v, r, _, _| {
+                match r {
+                    Ok(()) => {
+                        v.notice = Some(
+                            tr!("The one-time code was removed. Sign-ins ask for it again.").into(),
+                        )
+                    }
+                    Err(e) => {
+                        v.failure = Some(tr!("Couldn't remove the one-time code: {e}", e = e))
+                    }
+                }
+                v.codes = crate::one_time_codes::rows();
+            },
+            window,
+            cx,
+        );
+    }
+
+    fn codes_view(&self, cx: &mut Context<Self>) -> Option<gpui::Div> {
+        if self.codes.is_empty() {
+            return None;
+        }
+        let mut list = div()
+            .flex()
+            .flex_col()
+            .rounded(px(8.0))
+            .border_1()
+            .border_color(c(color::SEPARATOR))
+            .overflow_hidden();
+        for (i, r) in self.codes.iter().enumerate() {
+            let id = r.id.clone();
+            let armed = self.confirm_code.as_deref() == Some(r.id.as_str());
+            list =
+                list.child(
+                    div()
+                        .min_h(px(40.0))
+                        .py_1()
+                        .px_3()
+                        .flex()
+                        .items_center()
+                        .gap_3()
+                        .bg(c(color::SURFACE))
+                        .when(i > 0, |d| d.border_t_1().border_color(c(color::SEPARATOR)))
+                        .child(icon("lock", 16.0, color::TEXT_SECONDARY).flex_none())
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w_0()
+                                .text_color(c(color::TEXT))
+                                .child(format!("{}@{}:{}", r.user, r.host, r.port)),
+                        )
+                        .child(
+                            Workspace::button(
+                                "code-del",
+                                "close",
+                                if armed {
+                                    tr!(button, "Remove? Click again")
+                                } else {
+                                    tr!(button, ctx = "one-time code", "Remove")
+                                },
+                                false,
+                            )
+                            .id(("code-del", i))
+                            .h(px(28.0))
+                            .when(armed, |d| d.text_color(c(color::ERROR)))
+                            .on_click(cx.listener(
+                                move |this, _, window, cx| this.remove_code(&id, window, cx),
+                            )),
+                        ),
+                );
+        }
+        Some(
+            div()
+                .flex()
+                .flex_col()
+                .gap_2()
+                .child(
+                    div()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .child(tr!("One-time codes")),
+                )
+                .child(
+                    div()
+                        .text_size(px(size::UI_SECONDARY))
+                        .text_color(c(color::TEXT_TERTIARY))
+                        .child(tr!(
+                            "Set up in a session's editor. Deleting a session keeps its code here."
+                        )),
+                )
+                .child(list),
+        )
     }
 
     /// Turns "may be sent unencrypted" on (after a second click) or off for credential `id`. The flag lives in the
@@ -2416,6 +2526,7 @@ impl Render for CredentialsView {
                 body = body.child(list);
             }
         }
+        body = body.children(self.codes_view(cx));
 
         let page = div()
             .id("credentials")

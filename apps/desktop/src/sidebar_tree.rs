@@ -2652,7 +2652,7 @@ impl Workspace {
             lines.push(
                 tr!(
                     safety,
-                    "Saved credentials in the keychain are not deleted. Undo brings everything back."
+                    "Saved credentials and one-time codes in the keychain are not deleted. Undo brings everything back."
                 )
                 .to_owned(),
             );

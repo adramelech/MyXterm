@@ -440,7 +440,7 @@ const RECORD_MAGIC_V2: &[u8; 4] = b"MXK\x02";
 const RECORD_MAGIC_V3: &[u8; 4] = b"MXK\x03";
 const FLAG_UNENCRYPTED: u8 = 0x01;
 
-fn push_text(out: &mut Vec<u8>, s: &str) {
+pub(crate) fn push_text(out: &mut Vec<u8>, s: &str) {
     out.extend_from_slice(&(s.len() as u16).to_be_bytes());
     out.extend_from_slice(s.as_bytes());
 }
@@ -625,10 +625,10 @@ impl Record {
     }
 }
 
-struct Reader<'a>(&'a [u8]);
+pub(crate) struct Reader<'a>(pub(crate) &'a [u8]);
 
 impl<'a> Reader<'a> {
-    fn take(&mut self, n: usize) -> Option<&'a [u8]> {
+    pub(crate) fn take(&mut self, n: usize) -> Option<&'a [u8]> {
         if self.0.len() < n {
             return None;
         }
@@ -636,10 +636,10 @@ impl<'a> Reader<'a> {
         self.0 = b;
         Some(a)
     }
-    fn u8(&mut self) -> Option<u8> {
+    pub(crate) fn u8(&mut self) -> Option<u8> {
         self.take(1).map(|b| b[0])
     }
-    fn u16(&mut self) -> Option<u16> {
+    pub(crate) fn u16(&mut self) -> Option<u16> {
         self.take(2).map(|b| u16::from_be_bytes([b[0], b[1]]))
     }
     fn u32(&mut self) -> Option<u32> {
@@ -1005,6 +1005,12 @@ impl<S: SecretStore> CredentialStore<S> {
             return Err(Error::Rejected(id.to_string()));
         }
         let (entry, rec) = self.record(id)?;
+        if rec.kind != Kind::Password {
+            // Only a login password goes to a server; a key's passphrase stays on this computer.
+            return Err(Error::Invalid(
+                "this credential is a key passphrase; it is never sent to a server".into(),
+            ));
+        }
         if entry.imported.is_some() && !to.confirmed {
             return Err(Error::NotAccepted(id.to_string()));
         }
