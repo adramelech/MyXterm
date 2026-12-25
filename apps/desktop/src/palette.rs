@@ -1043,6 +1043,8 @@ pub enum Item {
     Workspace(String),
     /// A template, by id: a new set of cold tabs from it.
     Template(String),
+    /// A setting, by index into the settings table: opens Settings at its row.
+    Setting(usize),
     /// A snippet, by id: its text goes into the terminal in front, without Enter (AUTO-001).
     Snippet(String),
 }
@@ -1059,6 +1061,7 @@ impl Item {
                 Some(tr!(ctx = "palette group", "Workspaces"))
             }
             Item::Snippet(_) => Some(tr!(ctx = "palette group", "Snippets")),
+            Item::Setting(_) => Some(tr!(ctx = "palette group", "Settings")),
             Item::Connect(_) => None,
         }
     }
@@ -1090,6 +1093,37 @@ pub struct Sources<'a> {
     pub workspaces: &'a [WorkspaceRow],
     /// Typed queries only, after the hosts and commands and before the workspaces; never preselected.
     pub snippets: &'a [myxterm_snippets::Snippet],
+    /// Typed queries only, after the snippets (UI_SPEC §3.2).
+    pub settings: &'a [crate::workspace::settings_page::SettingDef],
+}
+
+/// At most this many settings: a short word fits many of them.
+const MAX_SETTINGS: usize = 6;
+
+/// The settings whose name matches `lowered`, or that have a search word starting with it. Their long help is not
+/// searched here: Settings' own search does that.
+fn setting_rows(
+    lowered: &str,
+    all: &[crate::workspace::settings_page::SettingDef],
+) -> Vec<(i32, Item)> {
+    let word = lowered.trim();
+    let mut out: Vec<(i32, Item)> = (all.iter().enumerate())
+        .filter_map(|(i, d)| {
+            let (label, en) = (d.label.t(), d.label.en());
+            let named = fuzzy_lowered(lowered, &label);
+            let named = named.max(fuzzy_lowered(lowered, &en).map(|s| s - 1));
+            let other = word.chars().count() > 2
+                && [d.synonyms.t(), d.synonyms.en()]
+                    .iter()
+                    .any(|w| has_word_start(w, word));
+            named
+                .max(other.then_some(0))
+                .map(|sc| (sc, Item::Setting(i)))
+        })
+        .collect();
+    out.sort_by_key(|a| std::cmp::Reverse(a.0));
+    out.truncate(MAX_SETTINGS);
+    out
 }
 
 /// A saved workspace or template as the palette sees it.
@@ -1317,6 +1351,7 @@ pub fn items_with(query: &str, src: &Sources, hosts: &HostHits) -> (Vec<Item>, u
         .collect();
     snippets.sort_by_key(|a| std::cmp::Reverse(a.0));
     scored.extend(snippets);
+    scored.extend(setting_rows(&lowered, src.settings));
     // Workspaces after every tab, command and host, so typing a host name never puts "open a workspace" first.
     let mut ws: Vec<(i32, Item)> = src
         .workspaces
@@ -1421,14 +1456,16 @@ pub fn preselect(
     }
     match items.first()? {
         Item::Host(id) => {
-            let only_host = items
-                .iter()
-                .skip(1)
-                .all(|i| matches!(i, Item::Command(_) | Item::Connect(_) | Item::Snippet(_)));
+            let only_host = items.iter().skip(1).all(|i| {
+                matches!(
+                    i,
+                    Item::Command(_) | Item::Connect(_) | Item::Snippet(_) | Item::Setting(_)
+                )
+            });
             ((only_host || named == Some(id.as_str())) && !prod(id)).then_some(0)
         }
         Item::Workspace(_) | Item::Template(_) | Item::Snippet(_) => None,
-        Item::Tab(_) | Item::Command(_) | Item::Connect(_) => Some(0),
+        Item::Tab(_) | Item::Command(_) | Item::Connect(_) | Item::Setting(_) => Some(0),
     }
 }
 
@@ -1486,8 +1523,57 @@ mod tests {
                 Item::Workspace(w) => format!("ws:{w}"),
                 Item::Template(w) => format!("tpl:{w}"),
                 Item::Snippet(s) => format!("snip:{s}"),
+                Item::Setting(i) => {
+                    format!("set:{}", crate::workspace::settings_page::SETTINGS[*i].id)
+                }
             })
             .collect()
+    }
+
+    /// UI_SPEC §3.2: settings are found by their name and by the words people type, after the commands and hosts, and
+    /// never keep Enter from the one host that matches.
+    #[test]
+    fn settings_are_found_from_the_box() {
+        let find = |q: &str, hosts: &[&myxterm_sessions::Entry]| {
+            let cmds = commands();
+            let none = |_: &str| false;
+            let src = Sources {
+                tabs: &[],
+                hosts,
+                recent: &[],
+                cmds: &cmds,
+                hidden: &none,
+                workspaces: &[],
+                snippets: &[],
+                settings: &crate::workspace::settings_page::SETTINGS,
+            };
+            let (rows, _) = items(q, &src);
+            let pick = preselect(&rows, q, None, &|_| false);
+            (ids(&rows, &cmds), pick)
+        };
+        assert_eq!(find("histfile", &[]).0, ["set:tab_history"]);
+        assert_eq!(
+            find("wallpaper", &[]),
+            (vec!["set:terminal_image".into()], Some(0))
+        );
+        assert!(
+            find("copy on sel", &[])
+                .0
+                .contains(&"set:copy_on_select".into())
+        );
+        assert!(find("", &[]).0.iter().all(|r| !r.starts_with("set:")));
+        assert!(
+            find("e", &[])
+                .0
+                .iter()
+                .filter(|r| r.starts_with("set:"))
+                .count()
+                <= MAX_SETTINGS
+        );
+        let h = host("h1", "wallpaper01", None, false);
+        let (rows, pick) = find("wallpaper", &[&h]);
+        assert_eq!(rows, ["host:h1", "set:terminal_image"]);
+        assert_eq!(pick, Some(0));
     }
 
     /// Words people type that no label has. Fails while only labels are searched.
@@ -1504,6 +1590,7 @@ mod tests {
                 hidden: &none,
                 workspaces: &[],
                 snippets: &[],
+                settings: &[],
             };
             ids(&items(q, &src).0, &cmds)
         };
@@ -1541,6 +1628,7 @@ mod tests {
                 hidden: &none,
                 workspaces: &[],
                 snippets: &[],
+                settings: &[],
             };
             ids(&items(q, &src).0, &cmds)
         };
@@ -1586,6 +1674,7 @@ mod tests {
             hidden: &none,
             workspaces: &ws,
             snippets: &[],
+            settings: &[],
         };
         let (found, _) = items("core", &src);
         assert_eq!(ids(&found, &[]), ["host:h1", "ws:w1", "tpl:t1"]);
@@ -1707,6 +1796,7 @@ mod tests {
             hidden: &none,
             workspaces: &[],
             snippets: &[],
+            settings: &[],
         };
         let (got, total) = items("", &src);
         assert_eq!(total, got.len());
@@ -1767,6 +1857,7 @@ mod tests {
             hidden: &hidden,
             workspaces: &[],
             snippets: &[],
+            settings: &[],
         };
         let (got, _) = items("", &src);
         assert_eq!(
@@ -1794,6 +1885,7 @@ mod tests {
             hidden: &none,
             workspaces: &[],
             snippets: &[],
+            settings: &[],
         };
         let (got, _) = items("web07", &src);
         assert_eq!(got.first(), Some(&Item::Tab(1)));
@@ -1820,6 +1912,7 @@ mod tests {
             hidden: &none,
             workspaces: &[],
             snippets: &[],
+            settings: &[],
         };
         for q in [
             "admin@192.0.2.10",
@@ -1881,6 +1974,7 @@ mod tests {
             hidden: &none,
             workspaces: &[],
             snippets: &[],
+            settings: &[],
         };
         let (got, _) = items("conn", &src);
         let got = ids(&got, &cmds);
@@ -1906,6 +2000,7 @@ mod tests {
             hidden: &none,
             workspaces: &[],
             snippets: &[],
+            settings: &[],
         };
         let (got, _) = items("zzprod", &src);
         assert_eq!(got.first(), Some(&Item::Host("p".into())));
@@ -1937,6 +2032,7 @@ mod tests {
             hidden: &none,
             workspaces: &[],
             snippets: &[],
+            settings: &[],
         };
         let prod = |id: &str| id == "p";
         let (got, _) = items("web07", &src);

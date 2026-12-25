@@ -11866,6 +11866,7 @@ impl Workspace {
                 hidden: &hidden,
                 workspaces: &workspaces,
                 snippets: self.palette_snippets(),
+                settings: &settings_page::SETTINGS,
             },
             &hits,
         )
@@ -11926,6 +11927,11 @@ impl Workspace {
             PaletteItem::Workspace(id) => self.open_saved_workspace(&id, window, cx),
             PaletteItem::Template(id) => self.open_template(&id, window, cx),
             PaletteItem::Snippet(id) => self.use_snippet(&id, window, cx),
+            PaletteItem::Setting(i) => {
+                if let Some(d) = settings_page::SETTINGS.get(i) {
+                    self.open_settings_at(d, window, cx);
+                }
+            }
             PaletteItem::Tab(_) => {}
         }
         cx.notify();
@@ -12070,6 +12076,13 @@ impl Workspace {
                                 _ => String::new(),
                             };
                             (t.icon(cx), self.tab_title(t, cx), host, self.tab_env(t, cx))
+                        }
+                        None => continue,
+                    },
+                    PaletteItem::Setting(i) => match settings_page::SETTINGS.get(*i) {
+                        Some(d) => {
+                            let section = settings_page::section_title(d.section);
+                            ("gear", d.label.t().into_owned(), section.to_owned(), None)
                         }
                         None => continue,
                     },
@@ -12219,7 +12232,7 @@ impl Workspace {
                                     .child(tr!("Connect to PROD")),
                             ),
                     ),
-                    PaletteItem::Host(_) | PaletteItem::Tab(_) => {
+                    PaletteItem::Host(_) | PaletteItem::Tab(_) | PaletteItem::Setting(_) => {
                         hints.child(hint(&["↩"], tr!(ctx = "palette hint", "Open")))
                     }
                     PaletteItem::Command(_) => {
@@ -15909,6 +15922,17 @@ mod settings_scroll_ui_tests {
         click(cx, "segment-settings-section-2");
         assert!(cx.debug_bounds("setting-row-theme").is_none());
         assert!(cx.debug_bounds("setting-row-terminal_font").is_some());
+        // From the search box: Settings opens at that row.
+        let i = settings_page::SETTINGS
+            .iter()
+            .position(|d| d.id == "tab_width")
+            .expect("a setting");
+        ws.update_in(cx, |ws, window, cx| {
+            ws.run_palette_item(PaletteItem::Setting(i), false, false, window, cx)
+        });
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("setting-row-tab_width").is_some());
+        assert!(cx.debug_bounds("setting-row-theme").is_none());
         // A search looks in every section and shows the help whole; opening Settings again shows everything.
         ws.update(cx, |ws, cx| {
             let search = ws.settings_search.clone().expect("the search field");

@@ -1214,7 +1214,7 @@ fn sections_here() -> Vec<&'static str> {
 }
 
 /// The title of a section in the language shown. `section` is one of [`SECTIONS`] (anything else shows as it is).
-fn section_title(section: &'static str) -> &'static str {
+pub(super) fn section_title(section: &'static str) -> &'static str {
     match section {
         "Appearance" => tr!(ctx = "settings section", "Appearance"), // l10n: not-ui key
         "Terminal" => tr!(ctx = "settings section", "Terminal"),     // l10n: not-ui key
@@ -1354,6 +1354,20 @@ impl Workspace {
         self.activate(i, window, cx);
         if let Some(s) = &self.settings_search {
             window.focus(&s.focus_handle(cx), cx);
+        }
+    }
+
+    /// Settings with only `def`'s row and those that match its name (the search box above can be cleared).
+    pub(super) fn open_settings_at(
+        &mut self,
+        def: &SettingDef,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.open_settings(window, cx);
+        if let Some(s) = &self.settings_search {
+            let name = def.label.t();
+            s.update(cx, |s, cx| s.set_text(&name, cx));
         }
     }
 
