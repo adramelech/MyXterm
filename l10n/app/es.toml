@@ -15114,6 +15114,11 @@ src = "Copy list"
 tgt = "Copiar lista"
 draft = "machine"
 
+[msg.bc3aa7205017a07d]
+src = "nothing moved, trying again ({n} of {of})"
+tgt = "sin avance, se reintenta ({n} de {of})"
+draft = "machine"
+
 [msg.bc73c86ab046844c]
 src = "“{name}” didn't reach the remote: files stay on the remote clipboard for {minutes} minutes. Copy it again."
 tgt = "«{name}» no llegó al equipo remoto: los archivos permanecen en el portapapeles remoto durante {minutes} minutos. Cópielo de nuevo."

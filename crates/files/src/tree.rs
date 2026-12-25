@@ -1,6 +1,7 @@
 //! The transfer loop, and folder transfers (FTP_COMMANDER_R1 M1).
 //!
-//! Transfers run one at a time from the FIFO queue. A folder is one queue item that is *walked lazily*: one folder
+//! Transfers start in the order of the FIFO queue, [`PARALLEL_FILES`] at a time where the connection can carry them;
+//! two that touch the same file never run together. A folder is one queue item that is *walked lazily*: one folder
 //! listing at a time is held, and each regular file in it becomes a file transfer of its own (same temp-file,
 //! verification, conflict and cleanup code as a single file), so a tree of any size is never capped by the
 //! transfer queue and memory stays bounded by one listing plus the stack of folders still to visit.
@@ -18,6 +19,47 @@
 
 use super::*;
 use std::collections::VecDeque;
+use std::future::Future;
+use std::pin::Pin;
+use std::task::Poll;
+
+/// Files copied at once where the connection carries more than one operation (SFTP). More handles, not a wider
+/// window: it helps many small files, not a big one.
+const PARALLEL_FILES: usize = 2;
+/// How often a file that stopped moving is started again.
+const RETRIES: u32 = 3;
+
+type Copying<'f> = Pin<Box<dyn Future<Output = (TransferRequest, Result<Done, Stop>)> + 'f>>;
+
+/// The next copy that ends; waits forever when none runs.
+async fn next_ended(running: &mut Vec<Copying<'_>>) -> (TransferRequest, Result<Done, Stop>) {
+    std::future::poll_fn(|cx| {
+        for i in 0..running.len() {
+            if let Poll::Ready(r) = running[i].as_mut().poll(cx) {
+                drop(running.swap_remove(i));
+                return Poll::Ready(r);
+            }
+        }
+        Poll::Pending
+    })
+    .await
+}
+
+/// Takes a step of the loop while the running copies go on moving; those that end meanwhile are put in `ended`.
+async fn beside<T>(
+    running: &mut Vec<Copying<'_>>,
+    ended: &mut VecDeque<(TransferRequest, Result<Done, Stop>)>,
+    step: impl Future<Output = T>,
+) -> T {
+    let mut step = std::pin::pin!(step);
+    loop {
+        tokio::select! {
+            biased;
+            out = &mut step => return out,
+            r = next_ended(running) => ended.push_back(r),
+        }
+    }
+}
 
 /// Runs queued transfers until the queue closes (handle dropped or connection ended) and nothing waits for an answer.
 pub(super) async fn run<F: RemoteFs>(
@@ -32,16 +74,34 @@ pub(super) async fn run<F: RemoteFs>(
         parked: HashMap::new(),
         rerun: VecDeque::new(),
         backlog: VecDeque::new(),
+        later: Vec::new(),
+        tries: HashMap::new(),
+        running: Vec::new(),
+        early: HashMap::new(),
         trees: HashMap::new(),
         walking: None,
     };
+    let limit = if ctx.fs.caps().concurrent_ops {
+        PARALLEL_FILES
+    } else {
+        1
+    };
+    let mut running: Vec<Copying<'_>> = Vec::with_capacity(limit);
+    let mut done: VecDeque<(TransferRequest, Result<Done, Stop>)> = VecDeque::new();
     let mut queue_open = true;
     let mut answers_open = true;
     loop {
+        while let Some((t, result)) = done.pop_front() {
+            let id = t.id();
+            beside(&mut running, &mut done, l.copied(t, result)).await;
+            if let Some(a) = l.early.remove(&id) {
+                beside(&mut running, &mut done, l.answer(a)).await;
+            }
+        }
         // Answers that arrived while a transfer or a walk step ran.
         while answers_open {
             match answer_rx.try_recv() {
-                Ok(a) => l.answer(a).await,
+                Ok(a) => beside(&mut running, &mut done, l.answer(a)).await,
                 Err(mpsc::error::TryRecvError::Empty) => break,
                 Err(mpsc::error::TryRecvError::Disconnected) => answers_open = false,
             }
@@ -51,49 +111,64 @@ pub(super) async fn run<F: RemoteFs>(
             tokio::pin!(wake);
             // Registered before the look: a resume or a cancel between the two isn't missed.
             wake.as_mut().enable();
-            l.end_stopped().await;
-            if ctx.control.paused() {
+            beside(&mut running, &mut done, l.end_stopped()).await;
+            if ctx.control.paused() && done.is_empty() {
                 tokio::select! {
                     () = wake => {}
+                    r = next_ended(&mut running) => done.push_back(r),
                     // Taken in while paused, so that cancelling a waiting one ends it now.
                     t = queue_rx.recv(), if queue_open && l.backlog.len() < MAX_QUEUED_TRANSFERS => match t {
                         Some(t) => l.backlog.push_back(t),
                         None => queue_open = false,
                     },
                     a = answer_rx.recv(), if answers_open => match a {
-                        Some(a) => l.answer(a).await,
+                        Some(a) => beside(&mut running, &mut done, l.answer(a)).await,
                         None => answers_open = false,
                     },
                 }
             }
             continue;
         }
-        let t = if let Some(t) = l.rerun.pop_front() {
-            t
-        } else if let Some(t) = l.walk_next().await {
-            t
-        } else if let Some(t) = l.backlog.pop_front() {
-            t
-        } else {
-            if !queue_open && (l.parked.is_empty() || !answers_open) {
-                break;
+        l.take_due();
+        let mut room = running.len() < limit;
+        if room {
+            let mut next = l.rerun.pop_front();
+            if next.is_none() {
+                next = beside(&mut running, &mut done, l.walk_next()).await;
             }
-            tokio::select! {
-                t = queue_rx.recv(), if queue_open => match t {
-                    // Paused while the queue was empty: it waits like the others.
-                    Some(t) => { l.backlog.push_back(t); continue; }
-                    None => { queue_open = false; continue; }
-                },
-                a = answer_rx.recv(), if answers_open => {
-                    match a {
-                        None => answers_open = false,
-                        Some(a) => l.answer(a).await,
+            if let Some(t) = next.or_else(|| l.backlog.pop_front()) {
+                if l.must_wait(&t) {
+                    l.rerun.push_front(t);
+                    room = false;
+                } else {
+                    if let Some(t) = beside(&mut running, &mut done, l.prepare(t)).await {
+                        l.running.push(t.clone());
+                        running.push(Box::pin(copy(l.ctx, t)));
                     }
                     continue;
                 }
             }
-        };
-        l.run_one(t).await;
+        }
+        if !done.is_empty() {
+            continue;
+        }
+        if running.is_empty() && !queue_open && (l.parked.is_empty() || !answers_open) {
+            break;
+        }
+        let due = l.later.iter().map(|(at, _)| *at).min();
+        tokio::select! {
+            r = next_ended(&mut running) => done.push_back(r),
+            // Paused while the queue was empty: it waits like the others.
+            t = queue_rx.recv(), if queue_open && room => match t {
+                Some(t) => l.backlog.push_back(t),
+                None => queue_open = false,
+            },
+            a = answer_rx.recv(), if answers_open => match a {
+                Some(a) => beside(&mut running, &mut done, l.answer(a)).await,
+                None => answers_open = false,
+            },
+            () = tokio::time::sleep_until(due.unwrap_or_else(tokio::time::Instant::now)), if due.is_some() => {}
+        }
     }
     l.abandon().await;
 }
@@ -170,6 +245,14 @@ struct Loop<'c, 'a, F> {
     rerun: VecDeque<TransferRequest>,
     /// Taken from the queue and not started, because transfers were paused (at most [`MAX_QUEUED_TRANSFERS`]).
     backlog: VecDeque<TransferRequest>,
+    /// Stopped moving; started again from zero at that time (TRANSFER_QUEUE_R1 M8).
+    later: Vec<(tokio::time::Instant, TransferRequest)>,
+    /// How often a transfer was started again.
+    tries: HashMap<u64, u32>,
+    /// What is being copied now.
+    running: Vec<TransferRequest>,
+    /// Answers to questions of a copy that asked and is still cleaning up: used once it waits.
+    early: HashMap<u64, Answer>,
     trees: HashMap<u64, Tree>,
     /// The folder transfer being walked. While it walks, nothing new is taken from the queue (FIFO).
     walking: Option<u64>,
@@ -178,9 +261,18 @@ struct Loop<'c, 'a, F> {
 impl<F: RemoteFs> Loop<'_, '_, F> {
     async fn answer(&mut self, a: Answer) {
         let control = self.ctx.control;
+        if let Answer::Resolve { id, .. } | Answer::Edit { id, .. } = &a
+            && self.running.iter().any(|t| t.id() == *id)
+        {
+            self.early.entry(*id).or_insert(a);
+            return;
+        }
         match a {
             Answer::Cancel(id) => {
                 if let Some((t, _)) = self.parked.remove(&id) {
+                    self.finished(t, Err(Stop::Cancelled)).await;
+                } else if let Some(i) = self.later.iter().position(|(_, t)| t.id() == id) {
+                    let (_, t) = self.later.swap_remove(i);
                     self.finished(t, Err(Stop::Cancelled)).await;
                 } else if self.trees.contains_key(&id) {
                     // The folder: its waiting questions go away now; a running file stops before its next chunk.
@@ -197,6 +289,13 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                     }
                     let mut queued = Vec::new();
                     self.rerun.retain(|t| {
+                        let mine = t.folder() == Some(id);
+                        if mine {
+                            queued.push(t.clone());
+                        }
+                        !mine
+                    });
+                    self.later.retain(|(_, t)| {
                         let mine = t.folder() == Some(id);
                         if mine {
                             queued.push(t.clone());
@@ -283,6 +382,14 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
             // Only ends the walk: a stopped folder hands out nothing.
             self.walk_next().await;
         }
+        // They would only be looked at when due.
+        self.later.retain(|(_, t)| {
+            let on = !control.stopped(t.id());
+            if !on {
+                self.rerun.push_back(t.clone());
+            }
+            on
+        });
         let waiting = self.rerun.len() + self.backlog.len();
         let mut stopped = Vec::with_capacity(waiting.min(16));
         for queue in [&mut self.rerun, &mut self.backlog] {
@@ -300,103 +407,118 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
         }
     }
 
-    async fn run_one(&mut self, t: TransferRequest) {
-        let ctx = self.ctx;
-        let id = t.id();
-        let result = if self.ended.get() {
-            Err(Stop::Failed("the SSH connection ended".into()))
-        } else if ctx.control.stopped(id) {
-            Err(Stop::Cancelled)
-        } else if t.folder().is_none() {
+    /// Stalled transfers whose wait is over run before anything new.
+    fn take_due(&mut self) {
+        let now = tokio::time::Instant::now();
+        self.later.retain(|(at, t)| {
+            let due = *at <= now;
+            if due {
+                self.rerun.push_back(t.clone());
+            }
+            !due
+        });
+    }
+
+    /// Whether `t` can't run beside what runs now.
+    fn must_wait(&self, t: &TransferRequest) -> bool {
+        let moving = |r: &TransferRequest| r.folder().is_some() && r.mode() == Mode::Move;
+        self.running.iter().any(|r| {
+            t.alone()
+                || r.alone()
+                || t.shares_file(r)
+                // Something asked for after moving a folder finds the folder moved.
+                || (t.folder().is_none() && moving(r))
+        })
+    }
+
+    /// Looks at what is about to run. `Some`: a file to copy; otherwise it was a folder (its walk starts) or it ended.
+    async fn prepare(&mut self, t: TransferRequest) -> Option<TransferRequest> {
+        let stop = if self.ended.get() {
+            Stop::Failed("the SSH connection ended".into())
+        } else if self.ctx.control.stopped(t.id()) {
+            Stop::Cancelled
+        } else if t.folder().is_some() {
+            return Some(t);
+        } else {
             match self.folder_root(&t).await {
-                Ok(true) if matches!(t, TransferRequest::Upload { direct: true, .. }) => Err(
-                    Stop::Failed("in-place writes are chosen per file, never for a folder".into()),
-                ),
+                Ok(true) if matches!(t, TransferRequest::Upload { direct: true, .. }) => {
+                    Stop::Failed("in-place writes are chosen per file, never for a folder".into())
+                }
                 Ok(true) => {
                     self.start_tree(t).await;
-                    return;
+                    return None;
                 }
-                Ok(false) => self.transfer(&t).await,
-                Err(message) => Err(Stop::Failed(message)),
+                Ok(false) => return Some(t),
+                Err(message) => Stop::Failed(message),
             }
-        } else {
-            self.transfer(&t).await
         };
+        self.finished(t, Err(stop)).await;
+        None
+    }
+
+    /// A copy ended: done, failed, or it waits (for an answer, or to be tried again).
+    async fn copied(&mut self, mut t: TransferRequest, result: Result<Done, Stop>) {
+        let id = t.id();
+        self.running.retain(|r| r.id() != id);
         let result = match result {
             Err(Stop::Park(shown)) => {
-                let mut t = t;
                 t.set_answer(None);
-                self.parked.insert(id, (t, Shown::Conflict(shown)));
+                if self.early.contains_key(&id)
+                    || self.ctx.control.policy_for(id) == ConflictPolicy::Ask
+                {
+                    self.parked.insert(id, (t, Shown::Conflict(shown)));
+                } else {
+                    // "Apply to all" was answered for another file while this one was asking.
+                    self.rerun.push_back(t);
+                }
                 return;
             }
             Err(Stop::Ask(shown)) => {
                 self.parked.insert(id, (t, Shown::Edit(*shown)));
                 return;
             }
+            Err(Stop::Stalled(message)) => match self.try_later(&t, &message) {
+                Some(at) => {
+                    self.later.push((at, t));
+                    return;
+                }
+                None => Err(Stop::Failed(match self.tries.get(&id) {
+                    Some(n) => format!("{message} (tried again {n} times)"),
+                    None => message,
+                })),
+            },
             r => r,
         };
         self.finished(t, result).await;
     }
 
-    /// Runs one file transfer. Files of a folder report their progress under the folder's id.
-    async fn transfer(&self, t: &TransferRequest) -> Result<Done, Stop> {
-        let name = t.name();
-        let folder = t.folder();
-        let notify = self.ctx.notify;
-        let remap = move |e: Event| match (e, folder) {
-            (
-                Event::TransferProgress {
-                    name, done, total, ..
-                },
-                Some(parent),
-            ) => notify(Event::TransferProgress {
-                id: parent,
-                name,
-                done,
-                total,
-            }),
-            (e, _) => notify(e),
-        };
-        let ctx = Ctx {
-            notify: &remap,
-            ..self.ctx
-        };
-        let strict = folder.is_some();
-        match t {
-            TransferRequest::Download {
-                id,
-                remote,
-                local_dir,
-                answer,
-                ..
-            } => download(&ctx, remote, local_dir, *id, &name, *answer, strict).await,
-            TransferRequest::Upload {
-                id,
-                local,
-                remote_dir,
-                answer,
-                direct,
-                ..
-            } => {
-                let kind = match (strict, *direct) {
-                    (true, _) => UploadKind::InFolder,
-                    (false, true) => UploadKind::InPlace,
-                    (false, false) => UploadKind::File,
-                };
-                upload(&ctx, local, remote_dir, *id, &name, *answer, kind).await
-            }
-            TransferRequest::EditDownload {
-                id,
-                remote,
-                local_file,
-            } => edit::download_edit(&ctx, remote, local_file, *id, &name).await,
-            TransferRequest::EditUpload {
-                id,
-                local,
-                baseline,
-                approvals,
-            } => edit::upload_edit(&ctx, local, baseline, approvals, *id, &name).await,
+    /// When a stalled transfer starts again; `None` when it doesn't. Only on SFTP: elsewhere a new copy may need a new
+    /// sign-in, which nobody asked for. Edits and writes in place are never repeated by themselves.
+    fn try_later(&mut self, t: &TransferRequest, message: &str) -> Option<tokio::time::Instant> {
+        let control = self.ctx.control;
+        let id = t.id();
+        if t.alone()
+            || self.ended.get()
+            || control.stopped(id)
+            || !self.ctx.fs.caps().concurrent_ops
+        {
+            return None;
         }
+        let n = self.tries.entry(id).or_insert(0);
+        if *n == RETRIES {
+            return None;
+        }
+        let wait = Duration::from_millis(control.retry_ms.load(Ordering::Relaxed) * 3u64.pow(*n));
+        *n += 1;
+        (self.ctx.notify)(Event::TransferRetry {
+            id: t.folder().unwrap_or(id),
+            name: t.name(),
+            message: message.to_owned(),
+            attempt: *n,
+            of: RETRIES,
+            wait,
+        });
+        Some(tokio::time::Instant::now() + wait)
     }
 
     /// Whether a top-level request names a folder (`Ok(true)`), a file (`Ok(false)`), or a link to a folder (refused:
@@ -686,6 +808,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
     async fn finished(&mut self, t: TransferRequest, result: Result<Done, Stop>) {
         let ctx = self.ctx;
         let (id, name) = (t.id(), t.name());
+        self.tries.remove(&id);
         let notify = ctx.notify;
         let Some(parent) = t.folder() else {
             ctx.control.finish(id);
@@ -732,7 +855,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 }
                 Err(Stop::Cancelled) => Event::TransferCancelled { id, name },
                 Err(Stop::Skipped(reason)) => Event::TransferSkipped { id, name, reason },
-                Err(Stop::Failed(message) | Stop::FailedKeep(message)) => {
+                Err(Stop::Failed(message) | Stop::Stalled(message) | Stop::FailedKeep(message)) => {
                     Event::TransferFailed { id, name, message }
                 }
                 Err(Stop::NeedsDirect { target, reason }) => Event::NeedsDirectWrite {
@@ -778,7 +901,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 match stop {
                     Stop::Cancelled => tree.summary.cancelled = true,
                     Stop::Skipped(_) => tree.summary.skipped += 1,
-                    Stop::Failed(m) | Stop::FailedKeep(m) => tree.error(format!("{name}: {m}")),
+                    Stop::Failed(m) | Stop::Stalled(m) | Stop::FailedKeep(m) => tree.error(format!("{name}: {m}")),
                     Stop::NeedsDirect { reason, .. } => tree.error(format!(
                         "{name}: {reason}; nothing was written (in-place writes are chosen per file)"
                     )),
@@ -813,7 +936,10 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
             .parked
             .keys()
             .any(|k| control.parent_of(*k) == Some(tid))
-            || self.rerun.iter().any(|t| t.folder() == Some(tid));
+            || (self.rerun.iter())
+                .chain(&self.running)
+                .chain(self.later.iter().map(|(_, t)| t))
+                .any(|t| t.folder() == Some(tid));
         if busy {
             return;
         }
@@ -855,8 +981,10 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
             )
             .await;
         }
-        let rest: Vec<TransferRequest> =
-            self.rerun.drain(..).chain(self.backlog.drain(..)).collect();
+        let rest: Vec<TransferRequest> = (self.rerun.drain(..))
+            .chain(self.later.drain(..).map(|(_, t)| t))
+            .chain(self.backlog.drain(..))
+            .collect();
         for t in rest {
             self.finished(t, Err(Stop::Failed("the connection ended".into())))
                 .await;
@@ -1108,5 +1236,91 @@ async fn remove_remote_dir<F: RemoteFs>(fs: &F, path: &str) -> bool {
         Ok(m) if m.is_dir() && !m.is_symlink() => fs.rmdir(path).await.is_ok(),
 
         _ => false,
+    }
+}
+
+/// Copies one file. Files of a folder report their progress under the folder's id, one of them at a time.
+async fn copy<F: RemoteFs>(
+    ctx: Ctx<'_, F>,
+    t: TransferRequest,
+) -> (TransferRequest, Result<Done, Stop>) {
+    let copying = &ctx.control.copying;
+    let key = t.folder().map(|f| (f, t.id()));
+    if let (Some(key), Ok(mut c)) = (key, copying.lock()) {
+        c.insert(key);
+    }
+    let result = copy_file(ctx, &t).await;
+    if let (Some(key), Ok(mut c)) = (key, copying.lock()) {
+        c.remove(&key);
+    }
+    (t, result)
+}
+
+async fn copy_file<F: RemoteFs>(ctx: Ctx<'_, F>, t: &TransferRequest) -> Result<Done, Stop> {
+    let control = ctx.control;
+    let id = t.id();
+    let leads = move |parent| {
+        (control.copying.lock()).is_ok_and(|c| c.range((parent, 0)..).next() == Some(&(parent, id)))
+    };
+    let name = t.name();
+    let folder = t.folder();
+    let notify = ctx.notify;
+    let remap = move |e: Event| match (e, folder) {
+        (
+            Event::TransferProgress {
+                name, done, total, ..
+            },
+            Some(parent),
+        ) => {
+            if leads(parent) {
+                notify(Event::TransferProgress {
+                    id: parent,
+                    name,
+                    done,
+                    total,
+                });
+            }
+        }
+        (e, _) => notify(e),
+    };
+    let ctx = Ctx {
+        notify: &remap,
+        ..ctx
+    };
+    let strict = folder.is_some();
+    match t {
+        TransferRequest::Download {
+            id,
+            remote,
+            local_dir,
+            answer,
+            ..
+        } => download(&ctx, remote, local_dir, *id, &name, *answer, strict).await,
+        TransferRequest::Upload {
+            id,
+            local,
+            remote_dir,
+            answer,
+            direct,
+            ..
+        } => {
+            let kind = match (strict, *direct) {
+                (true, _) => UploadKind::InFolder,
+                (false, true) => UploadKind::InPlace,
+                (false, false) => UploadKind::File,
+            };
+            upload(&ctx, local, remote_dir, *id, &name, *answer, kind).await
+        }
+        TransferRequest::EditDownload {
+            id,
+            remote,
+            local_file,
+        } => edit::download_edit(&ctx, remote, local_file, *id, &name).await,
+        TransferRequest::EditUpload {
+            id,
+            local,
+            baseline,
+            approvals,
+        } => edit::upload_edit(&ctx, local, baseline, approvals, *id, &name).await,
     }
 }

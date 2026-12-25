@@ -705,7 +705,7 @@ async fn upload_snapshot<F: RemoteFs>(
                     tokio::time::timeout(CLEANUP_WAIT, fs.remove(&part)).await,
                     Ok(Ok(()))
                 );
-                if !removed && let Stop::Failed(message) = e {
+                if !removed && let Stop::Failed(message) | Stop::Stalled(message) = e {
                     return Err(Stop::Failed(format!(
                         "{message}; the temporary file {part} couldn't be removed"
                     )));

@@ -14802,6 +14802,11 @@ src = "Copy list"
 tgt = "复制列表"
 draft = "machine"
 
+[msg.bc3aa7205017a07d]
+src = "nothing moved, trying again ({n} of {of})"
+tgt = "无数据传输，正在重试（{n}/{of}）"
+draft = "machine"
+
 [msg.bc73c86ab046844c]
 src = "“{name}” didn't reach the remote: files stay on the remote clipboard for {minutes} minutes. Copy it again."
 tgt = "“{name}”未到达远程：文件在远程剪贴板中保留 {minutes} 分钟。请重新复制。"

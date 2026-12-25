@@ -2482,6 +2482,7 @@ impl CommanderView {
                 0.0
             };
             let what = match t.folder {
+                _ if t.retry.is_some() => t.waits().unwrap_or_default(),
                 Some((done, seen)) => tr!("{done} / {seen}+ files", done = done, seen = seen),
                 None if t.total == 0 && t.done == 0 => {
                     tr!(ctx = "commander transfers", "queued").to_string()

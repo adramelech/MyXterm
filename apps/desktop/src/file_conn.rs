@@ -112,6 +112,16 @@ pub(crate) struct Transfer {
     pub folder: Option<(u64, u64)>,
     /// What to ask for to start it again.
     pub again: Option<Again>,
+    /// It stopped moving and starts again by itself: which try of how many, until data moves again.
+    pub retry: Option<(u32, u32)>,
+}
+
+impl Transfer {
+    /// What the lists say instead of an amount while it waits to start again.
+    pub(crate) fn waits(&self) -> Option<String> {
+        self.retry
+            .map(|(n, of)| tr!("nothing moved, trying again ({n} of {of})", n = n, of = of))
+    }
 }
 
 /// What a copy was asked for, to start it again after it failed or was cancelled. It starts from zero, and an
@@ -266,6 +276,7 @@ impl TransferModel {
                 batch,
                 folder: None,
                 again: None,
+                retry: None,
             });
         }
     }
@@ -311,6 +322,17 @@ impl TransferModel {
                 if let Some(t) = self.active.iter_mut().find(|t| t.id == *id) {
                     t.done = *done;
                     t.total = *total;
+                    t.retry = None;
+                }
+                None
+            }
+            Event::TransferRetry {
+                id, attempt, of, ..
+            } => {
+                if let Some(t) = self.active.iter_mut().find(|t| t.id == *id) {
+                    // From zero.
+                    t.done = 0;
+                    t.retry = Some((*attempt, *of));
                 }
                 None
             }
@@ -1583,6 +1605,23 @@ mod tests {
             total: 10,
         });
         assert_eq!(m.active[0].done, 5);
+        m.on_event(&Event::TransferRetry {
+            id: 1,
+            name: "a".into(),
+            message: "no data moved".into(),
+            attempt: 2,
+            of: 3,
+            wait: std::time::Duration::from_secs(15),
+        });
+        assert_eq!(m.active[0].done, 0, "from the start");
+        assert!(m.active[0].waits().is_some_and(|w| w.contains("2 of 3")));
+        m.on_event(&Event::TransferProgress {
+            id: 1,
+            name: "a".into(),
+            done: 5,
+            total: 10,
+        });
+        assert!(m.active[0].waits().is_none());
         let ended = m
             .on_event(&Event::TransferFailed {
                 id: 1,

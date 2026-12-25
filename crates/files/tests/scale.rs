@@ -982,17 +982,6 @@ fn expect_cancelled(rx: &mpsc::Receiver<Event>, id: u64, secs: u64) {
     }
 }
 
-/// The next event must be transfer `id`'s failure; returns its message.
-fn expect_failed(rx: &mpsc::Receiver<Event>, id: u64, secs: u64) -> String {
-    let what = format!("the failure of transfer {id} ({secs} s)");
-    match next_until(rx, Instant::now() + Duration::from_secs(secs), &what) {
-        Event::TransferFailed {
-            id: got, message, ..
-        } if got == id => message,
-        e => panic!("expected the failure of {id}, got {e:?}"),
-    }
-}
-
 fn is_sha256(v: &Verified) -> bool {
     matches!(v, Verified::Sha256(_))
 }
@@ -1162,9 +1151,16 @@ fn many_small(t: &Target, s: &Sizes) {
         .collect();
     let t0 = Instant::now();
     let ids = files.upload_batch(locals, t.remote_path("queued"));
-    for id in &ids {
-        let (_, verified) = done(&rx, *id, 600);
-        assert!(is_sha256(&verified));
+    // Two at a time: they may end in another order than asked for.
+    let mut left: std::collections::HashSet<u64> = ids.iter().copied().collect();
+    let deadline = Instant::now() + Duration::from_secs(600);
+    while !left.is_empty() {
+        match next_until(&rx, deadline, "the queued uploads") {
+            Event::TransferDone { id, verified, .. } => {
+                assert!(left.remove(&id) && is_sha256(&verified));
+            }
+            e => panic!("unexpected {e:?}"),
+        }
     }
     report(
         t.name,
@@ -1562,9 +1558,10 @@ fn cancel_on_a_stalled_link_is_prompt() {
 
 /// A link that stops dead mid-transfer (no bytes, no close): the stall watch, not a cancel and not the long
 /// per-request limit, ends the transfer with a message naming the side that stopped; once the link moves again the
-/// cleanup removes the temporary file and the old file is untouched. Both directions.
+/// cleanup removes the temporary file, the old file is untouched, and the transfer starts again by itself. Both
+/// directions.
 #[test]
-fn a_stalled_link_fails_the_transfer_and_cleans_up() {
+fn a_stalled_link_ends_the_copy_cleans_up_and_tries_again() {
     let Some(t) = Target::local() else {
         eprintln!("no sftp-server on this machine; skipped");
         return;
@@ -1575,7 +1572,7 @@ fn a_stalled_link_fails_the_transfer_and_cleans_up() {
     let size = 8 * MIB;
     let src_dir = t.local_dir("stall2-src");
     let src = src_dir.join("s.bin");
-    let _ = generate(&src, size, 0x5a11);
+    let whole = generate(&src, size, 0x5a11);
     std::fs::create_dir_all(Path::new(&t.remote).join("up")).expect("mkdir");
     let old_remote = Path::new(&t.remote).join("up").join("s.bin");
     let old_remote_hash = generate(&old_remote, 1234, 0x2);
@@ -1586,6 +1583,7 @@ fn a_stalled_link_fails_the_transfer_and_cleans_up() {
     let (files, rx) = t.files();
     files.set_conflict_policy(ConflictPolicy::Overwrite);
     files.set_stall_timeout(Duration::from_secs(2));
+    files.set_retry_wait(Duration::from_secs(4));
 
     for upload in [true, false] {
         let id = if upload {
@@ -1602,8 +1600,25 @@ fn a_stalled_link_fails_the_transfer_and_cleans_up() {
             std::thread::sleep(Duration::from_secs(5));
             thaw.store(false, Ordering::Relaxed);
         });
-        let message = expect_failed(&rx, id, 60);
+        let what = format!("the stall of {id}");
+        let message = match next_until(&rx, Instant::now() + Duration::from_secs(60), &what) {
+            Event::TransferRetry {
+                id: got,
+                message,
+                attempt: 1,
+                ..
+            } if got == id => message,
+            e => panic!("expected the stall of {id}, got {e:?}"),
+        };
         thawer.join().unwrap();
+        // Nothing half-way anywhere while it waits.
+        assert_eq!(
+            sha256_file(&old_remote),
+            if upload { &old_remote_hash } else { &whole }.clone()
+        );
+        assert_eq!(sha256_file(&down.join("s.bin")), old_local_hash);
+        assert!(t.remote_temp_files().is_empty(), "no remote temp file left");
+        assert!(local_temp_files(&down).is_empty(), "no local temp left");
         let side = if upload {
             "sending to the server"
         } else {
@@ -1623,17 +1638,11 @@ fn a_stalled_link_fails_the_transfer_and_cleans_up() {
             if upload { "upload" } else { "download" },
             frozen_at.elapsed()
         );
+        // Tried again from zero by itself.
+        let (at, verified) = done(&rx, id, 120);
+        assert!(is_sha256(&verified), "{verified:?}");
+        assert_eq!(sha256_file(Path::new(&at)), whole);
     }
-    assert_eq!(
-        sha256_file(&old_remote),
-        old_remote_hash,
-        "old remote file intact"
-    );
-    assert_eq!(
-        sha256_file(&down.join("s.bin")),
-        old_local_hash,
-        "old local file intact"
-    );
     assert!(t.remote_temp_files().is_empty(), "no remote temp file left");
     assert!(
         local_temp_files(&down).is_empty(),

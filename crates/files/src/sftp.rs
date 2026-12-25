@@ -17,10 +17,24 @@ use crate::{
 use russh_sftp::client::SftpSession;
 use russh_sftp::client::fs::{File, Metadata};
 use std::future::Future;
+use std::time::Duration;
 use tokio::io::AsyncWriteExt;
 
 /// How long an aborted upload waits for its writes in flight before the handle is dropped (closed without waiting).
 const ABORT_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// Copies moving data now: the long request timeout stays until the last one is done (TRANSFER_QUEUE_R1 M4).
+#[derive(Default)]
+struct Moving(std::cell::Cell<usize>);
+
+impl Moving {
+    /// One more, or one less. Whether any is left.
+    fn step(&self, on: bool) -> bool {
+        let n = self.0.get();
+        self.0.set(if on { n + 1 } else { n.saturating_sub(1) });
+        self.0.get() > 0
+    }
+}
 
 pub(crate) struct SftpFs<'a> {
     pub sftp: &'a SftpSession,
@@ -28,7 +42,13 @@ pub(crate) struct SftpFs<'a> {
     /// Set once the server showed it can't run the checksum command (pure SFTP, restricted shell …), so later
     /// transfers don't try again; the reason is shown with "size verified".
     pub exec_unavailable: std::cell::RefCell<Option<String>>,
+    moving: Moving,
+    /// Checksum commands running at once, each on a channel of its own (M5).
+    helpers: tokio::sync::Semaphore,
 }
+
+/// Servers allow few channels per connection (`MaxSessions`), and terminals need them too.
+const HELPERS: u32 = 2;
 
 impl<'a> SftpFs<'a> {
     pub fn new(sftp: &'a SftpSession, transport: &'a Transport) -> SftpFs<'a> {
@@ -36,12 +56,26 @@ impl<'a> SftpFs<'a> {
             sftp,
             transport,
             exec_unavailable: std::cell::RefCell::new(None),
+            moving: Moving::default(),
+            helpers: tokio::sync::Semaphore::new(HELPERS as usize),
         }
     }
 }
 
+/// The command got no channel: an error, or OpenSSH's own exit code with nothing said.
+fn refused(ran: &Result<CommandOutput, String>) -> bool {
+    ran.as_ref()
+        .map_or(true, |o| o.exit_status == Some(255) && o.stdout.is_empty())
+}
+
 fn err(e: impl std::fmt::Display) -> FsError {
-    FsError::other(crate::io_message(&e.to_string()))
+    let e = e.to_string();
+    let kind = if e == crate::TIMED_OUT {
+        ErrorKind::TimedOut
+    } else {
+        ErrorKind::Other
+    };
+    FsError::new(kind, crate::io_message(&e))
 }
 
 fn meta(m: &Metadata) -> Meta {
@@ -223,6 +257,7 @@ impl RemoteFs for SftpFs<'_> {
     fn hash<'s>(
         &'s self,
         path: &'s str,
+        limit: Duration,
     ) -> Result<impl Future<Output = Result<String, NoHash>> + 's, NoHash> {
         if let Some(reason) = self.exec_unavailable.borrow().clone() {
             return Err(NoHash::Unavailable(reason));
@@ -232,16 +267,30 @@ impl RemoteFs for SftpFs<'_> {
         }
         Ok(async move {
             let stdin = format!("{path}\n");
-            let ran = run_helper(self.transport, Helper::Hash, stdin.as_bytes(), 16 * 1024).await;
+            let run = async |turns| {
+                // Never closed.
+                let _turn = self.helpers.acquire_many(turns).await;
+                let helper = run_helper(self.transport, Helper::Hash, stdin.as_bytes(), 16 * 1024);
+                (tokio::time::timeout(limit, helper).await)
+                    .map_err(|_| NoHash::ThisFile("the checksum command timed out".into()))
+            };
+            let mut ran = run(1).await?;
+            // The server may allow only one more channel, which the other file's checksum has: once more, alone (M5).
+            if refused(&ran) {
+                // The server may still be putting away the last one.
+                tokio::time::sleep(Duration::from_millis(300)).await;
+                ran = run(HELPERS).await?;
+            }
             let CommandOutput {
                 stdout: out,
                 exit_status,
             } = match ran {
                 Ok(o) => o,
+                // For this file only: there may be room for the next one.
                 Err(e) => {
-                    let reason = format!("couldn't run the checksum command: {e}");
-                    *self.exec_unavailable.borrow_mut() = Some(reason.clone());
-                    return Err(NoHash::Unavailable(reason));
+                    return Err(NoHash::ThisFile(format!(
+                        "couldn't run the checksum command: {e}"
+                    )));
                 }
             };
             if let Some(h) = parse_sha256(&out) {
@@ -264,7 +313,7 @@ impl RemoteFs for SftpFs<'_> {
 
     fn transferring(&self, on: bool) {
         self.sftp.set_timeout(
-            if on {
+            if self.moving.step(on) {
                 SFTP_TRANSFER_REQUEST_TIMEOUT
             } else {
                 SFTP_REQUEST_TIMEOUT
@@ -275,5 +324,21 @@ impl RemoteFs for SftpFs<'_> {
 
     async fn close(&self) {
         let _ = self.sftp.close().await;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_long_timeout_stays_until_the_last_copy_ends() {
+        let m = Moving::default();
+        assert!(m.step(true));
+        assert!(m.step(true));
+        assert!(m.step(false), "one still fills the link");
+        assert!(!m.step(false));
+        assert!(!m.step(false));
+        assert!(m.step(true));
     }
 }
