@@ -408,7 +408,8 @@ pub enum Error {
     /// VeNCrypt without any allowed X.509 subtype (only anonymous TLS or Plain, say). Nothing was sent after it.
     /// `outer` lets the card offer a new attempt without VeNCrypt when the policy allows it (never automatic).
     VeNCryptNoX509 { subtypes: Subtypes, outer: Offered },
-    /// The server did not accept our VeNCrypt subtype.
+    /// The server did not accept our VeNCrypt subtype. TurboVNC does this when it offers X.509 without having a
+    /// certificate, and then sends a failed SecurityResult: its reason is in [`Handshake::reason`] (issue #445).
     VeNCryptSubtypeRefused,
     /// Bytes arrived in clear after the subtype acknowledgement, before TLS.
     BytesBeforeTls,
@@ -521,6 +522,8 @@ enum Why {
     Refused,
     /// 3.3 below the policy refused (type 0).
     RefusedBelowPolicy,
+    /// The VeNCrypt subtype was refused.
+    SubtypeRefused,
     AuthFailed {
         too_many: bool,
     },
@@ -531,6 +534,7 @@ impl Why {
         match self {
             Why::Refused => Error::ServerRefused,
             Why::RefusedBelowPolicy => Error::RefusedBelowPolicy { version },
+            Why::SubtypeRefused => Error::VeNCryptSubtypeRefused,
             Why::AuthFailed { too_many } => Error::AuthFailed { too_many },
         }
     }
@@ -554,6 +558,8 @@ enum State {
     VencCount,
     VencTypes,
     VencSubAck(Choice),
+    /// The subtype was refused: a SecurityResult may follow.
+    VencSubRefused,
     AwaitTlsStart(Choice),
     AwaitTlsDone(Choice),
     Challenge,
@@ -673,7 +679,10 @@ impl Handshake {
             | State::VencAck
             | State::VencCount
             | State::VencTypes
-            | State::VencSubAck(_) => Stage::VeNCrypt,
+            | State::VencSubAck(_)
+            | State::VencSubRefused
+            | State::ReasonLen(Why::SubtypeRefused)
+            | State::Reason(Why::SubtypeRefused) => Stage::VeNCrypt,
             State::AwaitTlsStart(_) | State::AwaitTlsDone(_) => Stage::Tls,
             State::Challenge33 | State::Challenge | State::AwaitPassword(_) => Stage::Auth,
             State::SecResult
@@ -690,13 +699,15 @@ impl Handshake {
         self.version
     }
 
-    /// The server's failure reason after [`Error::ServerRefused`] or [`Error::AuthFailed`] (3.8): raw bytes, at most
+    /// The server's failure reason after [`Error::ServerRefused`], [`Error::VeNCryptSubtypeRefused`] or
+    /// [`Error::AuthFailed`] (3.8): raw bytes, at most
     /// [`MAX_TEXT`], empty when the server sent a longer one. Server text: the app escapes and caps it, and shows it
     /// only under Details.
     pub fn reason(&self) -> &[u8] {
         match self.state {
             State::Failed(Error::ServerRefused)
             | State::Failed(Error::RefusedBelowPolicy { .. })
+            | State::Failed(Error::VeNCryptSubtypeRefused)
             | State::Failed(Error::AuthFailed { .. }) => {
                 self.buf.get(..self.text_len).unwrap_or(&[])
             }
@@ -715,13 +726,17 @@ impl Handshake {
 
     /// What a stream end, read error or timeout means now: while a 3.3 server below the policy owes its type word
     /// (or its refusal reason), it is the policy failure, never a network one, so a close can't hide a downgrade.
-    pub fn below_policy(&self) -> Option<Error> {
+    /// After a refused VeNCrypt subtype it stays that refusal: the reason that may follow is optional.
+    pub fn cut_off(&self) -> Option<Error> {
         match self.state {
             State::BelowPolicy33
             | State::ReasonLen(Why::RefusedBelowPolicy)
             | State::Reason(Why::RefusedBelowPolicy) => Some(Error::VersionCannotMeetPolicy {
                 version: self.version,
             }),
+            State::VencSubRefused
+            | State::ReasonLen(Why::SubtypeRefused)
+            | State::Reason(Why::SubtypeRefused) => Some(Error::VeNCryptSubtypeRefused),
             _ => None,
         }
     }
@@ -737,9 +752,10 @@ impl Handshake {
         self.challenge.zeroize();
         // Keep a reason (or nothing) in the buffer; wipe the rest.
         let keep = match e {
-            Error::ServerRefused | Error::RefusedBelowPolicy { .. } | Error::AuthFailed { .. } => {
-                self.text_len
-            }
+            Error::ServerRefused
+            | Error::RefusedBelowPolicy { .. }
+            | Error::VeNCryptSubtypeRefused
+            | Error::AuthFailed { .. } => self.text_len,
             _ => 0,
         };
         if let Some(rest) = self.buf.get_mut(keep..) {
@@ -1088,10 +1104,18 @@ impl Handshake {
                 }
                 State::VencSubAck(chosen) => {
                     // Subtype acknowledgement: 1 = accepted (rfbproto "VeNCrypt": "Non-one value means failure").
-                    if msg.first() != Some(&1) {
+                    if msg.first() == Some(&1) {
+                        self.expect(State::AwaitTlsStart(chosen), 0);
+                    } else {
+                        // Over either way: only a failed SecurityResult with its reason is still read.
+                        self.expect(State::VencSubRefused, 4);
+                    }
+                }
+                State::VencSubRefused => {
+                    if be32(msg, 0) == 0 {
                         return Err(Error::VeNCryptSubtypeRefused);
                     }
-                    self.expect(State::AwaitTlsStart(chosen), 0);
+                    self.expect(State::ReasonLen(Why::SubtypeRefused), 4);
                 }
                 State::Challenge => {
                     self.challenge

@@ -498,8 +498,8 @@ async fn read_hs(
 ) -> Result<usize, End> {
     let phase = glue::phase(hs.stage());
     // Review F2: while a 3.3 server below the policy owes its answer, a close, read error or timeout is the policy
-    // failure, never a network one: a close must not hide a downgrade.
-    let below = || hs.below_policy().map(|e| hs_end(hs, e));
+    // failure, never a network one: a close must not hide a downgrade. The same after a refused VeNCrypt subtype.
+    let below = || hs.cut_off().map(|e| hs_end(hs, e));
     loop {
         tokio::select! {
             r = conn.read(buf) => return match r {

@@ -623,6 +623,11 @@ fn self_signed() -> Cert {
 
 /// The server side of VeNCrypt up to the subtype acknowledgement (subtype `sub`), plus `junk` in clear after it.
 fn vencrypt(s: &mut TcpStream, sub: u32, junk: &[u8]) {
+    vencrypt_answer(s, sub, 1, junk);
+}
+
+/// The same with the subtype acknowledgement `ack` (1 = accepted).
+fn vencrypt_answer(s: &mut TcpStream, sub: u32, ack: u8, junk: &[u8]) {
     s.write_all(b"RFB 003.008\n").unwrap();
     read_n(s, 12);
     s.write_all(&[1, 19]).unwrap();
@@ -633,7 +638,7 @@ fn vencrypt(s: &mut TcpStream, sub: u32, junk: &[u8]) {
     v.extend_from_slice(&sub.to_be_bytes());
     s.write_all(&v).unwrap();
     assert_eq!(read_n(s, 4), sub.to_be_bytes());
-    let mut ack = vec![1];
+    let mut ack = vec![ack];
     ack.extend_from_slice(junk);
     s.write_all(&ack).unwrap();
 }
@@ -743,6 +748,32 @@ fn a_changed_certificate_is_a_hard_stop_naming_the_pin() {
     }
     app.quiet_exit();
     assert!(!srv.join().unwrap());
+}
+
+/// Issue #445: TurboVNC offers X.509 also without a certificate. It then refuses the subtype and says why in a failed
+/// SecurityResult; a server that only closes gives the same failure without a reason.
+#[test]
+fn a_refused_subtype_brings_the_servers_reason() {
+    for why in [&b"Couldn't load certificate"[..], b""] {
+        let (port, srv) = server(move |mut s| {
+            let mut result = Vec::new();
+            if !why.is_empty() {
+                result.extend_from_slice(&1u32.to_be_bytes());
+                result.extend_from_slice(&(why.len() as u32).to_be_bytes());
+                result.extend_from_slice(why);
+            }
+            vencrypt_answer(&mut s, 261, 0, &result);
+        });
+        let mut app = App::start(request(port, allowed::TLS | allowed::VNC_AUTH, None));
+        app.go();
+        let (phase, kind, _, detail) = app.failure();
+        assert_eq!(
+            (phase, kind),
+            (FailPhase::Negotiate, FailKind::VeNCryptNotStarted)
+        );
+        assert_eq!(detail, String::from_utf8_lossy(why));
+        srv.join().unwrap();
+    }
 }
 
 #[test]

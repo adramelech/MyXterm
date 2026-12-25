@@ -426,16 +426,17 @@ impl Sequence {
         self.chosen
     }
 
-    /// After VeNCrypt offered no X.509 subtype and the user chose "Connect without TLS…" (ADR point 6): the next
+    /// After VeNCrypt offered no X.509 subtype, or didn't start the one it offered, and the user chose "Connect without TLS…" (ADR point 6): the next
     /// attempt, which allows only what the server offered outside VeNCrypt and this request allowed. `None` for
     /// PROD (unless the path is a loopback literal through a tunnel), with a pin, when the request was TLS-only (a record, Require TLS) or when the server
     /// offered nothing else usable. The only way to build that request; the new attempt shows the first-unencrypted
     /// card as any other.
     pub fn retry_without_tls(&self) -> Option<Request> {
-        if self.failed != Some(FailKind::VeNCryptNoX509)
-            || self.request.pin.is_some()
-            || self.route.tls_only()
-        {
+        let no_tls = matches!(
+            self.failed,
+            Some(FailKind::VeNCryptNoX509 | FailKind::VeNCryptNotStarted)
+        );
+        if !no_tls || self.request.pin.is_some() || self.route.tls_only() {
             return None;
         }
         let offered = self.offered?;
@@ -1107,17 +1108,21 @@ mod tests {
     }
 
     fn vencrypt_failed(request: Request, route: Route, offered: &[u8]) -> Sequence {
+        vencrypt_failed_as(FailKind::VeNCryptNoX509, request, route, offered)
+    }
+
+    fn vencrypt_failed_as(
+        kind: FailKind,
+        request: Request,
+        route: Route,
+        offered: &[u8],
+    ) -> Sequence {
         let mut s = Sequence::new(request, route);
         s.accept(&security(8, offered, 19)).unwrap();
         s.go().unwrap();
         let mut numbers = [0u32; 10];
         numbers[0] = 1 << 7; // subtype 263 (some non-X.509 subtype) offered
-        let f = crate::proto::failed_frame(
-            FailPhase::Negotiate,
-            FailKind::VeNCryptNoX509,
-            numbers,
-            b"",
-        );
+        let f = crate::proto::failed_frame(FailPhase::Negotiate, kind, numbers, b"");
         s.accept(&Event::decode(f[4], &f[5..]).unwrap()).unwrap();
         s
     }
@@ -1165,6 +1170,9 @@ mod tests {
         assert_eq!(s.offered(), Some(Offered::from_types(&[2, 19])));
         assert_eq!(s.failed(), Some(FailKind::VeNCryptNoX509));
         let r = s.retry_without_tls().expect("a retry");
+        // Issue #445: a server that offered X.509 and couldn't start it gets the same retry.
+        let refused = vencrypt_failed_as(FailKind::VeNCryptNotStarted, request(), DIRECT, &[2, 19]);
+        assert_eq!(refused.retry_without_tls(), Some(r.clone()));
         assert_eq!(
             r.allowed,
             allowed::VNC_AUTH,

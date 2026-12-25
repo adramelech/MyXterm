@@ -416,14 +416,30 @@ pub fn card_for(kind: FailKind, numbers: &[u32; 10], ctx: &Context) -> Card {
                 )
             }
         }
-        FailKind::VeNCryptNoX509 => {
-            let what = if numbers[8] == 1 {
-                "The server's VeNCrypt list is empty.".to_string()
+        FailKind::VeNCryptNoX509 | FailKind::VeNCryptNotStarted => {
+            let (what, offers) = if kind == FailKind::VeNCryptNotStarted {
+                (
+                    "The server offered TLS with a certificate but could not start it. Most often no certificate is \
+                     set up on the server.",
+                    "VeNCrypt that did not start TLS",
+                )
+            } else if numbers[8] == 1 {
+                (
+                    "The server's VeNCrypt list is empty.",
+                    "VeNCrypt without X.509",
+                )
             } else {
-                "The server's VeNCrypt offers no X.509 certificate.".to_string()
+                (
+                    "The server's VeNCrypt offers no X.509 certificate.",
+                    "VeNCrypt without X.509",
+                )
             };
+            let mut what = what.to_string();
+            if ctx.has_detail {
+                what.push_str(" Its reason is under Details.");
+            }
             if ctx.narrowed.had_tls() {
-                downgrade_card(ctx.prod, u32::from(ctx.minor), "VeNCrypt without X.509")
+                downgrade_card(ctx.prod, u32::from(ctx.minor), offers)
             } else {
                 let mut c = policy_card(ctx, what);
                 if ctx.can_retry_without_tls && !ctx.narrowed.any() && !ctx.prod {
@@ -1062,6 +1078,7 @@ mod tests {
                     [3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
                 ),
                 (FailKind::VeNCryptNoX509, [0; 10]),
+                (FailKind::VeNCryptNotStarted, [0; 10]),
             ] {
                 let c = card_for(kind, &nums, &ctx(n.prod, n));
                 assert_eq!(c.kind, CardKind::Downgrade, "{kind:?} {n:?}");
@@ -1226,6 +1243,44 @@ mod tests {
                 .buttons
                 .contains(&Button::ConnectWithoutTls)
         );
+    }
+
+    /// Issue #445: a TurboVNC server without a certificate. Plain words, the server's reason, and "Connect without
+    /// TLS…" under the same conditions as a server without X.509: never for PROD or Require TLS.
+    #[test]
+    fn a_server_that_cannot_start_tls_is_explained() {
+        let card = |prod: bool, n: Narrowed| {
+            let mut c = ctx(prod, n);
+            c.can_retry_without_tls = true;
+            c.has_detail = true;
+            card_for(FailKind::VeNCryptNotStarted, &[0; 10], &c)
+        };
+        let c = card(false, Narrowed::default());
+        assert_eq!(c.kind, CardKind::Policy);
+        assert!(c.body.contains("could not start it"), "{}", c.body);
+        assert!(c.body.contains("under Details"), "{}", c.body);
+        assert_ne!(c.buttons.first(), Some(&Button::ConnectWithoutTls));
+        assert_eq!(c.buttons.last(), Some(&Button::ConnectWithoutTls));
+        for (prod, n) in [
+            (
+                true,
+                Narrowed {
+                    prod: true,
+                    ..Default::default()
+                },
+            ),
+            (
+                false,
+                Narrowed {
+                    require_tls: true,
+                    ..Default::default()
+                },
+            ),
+            (true, Narrowed::default()),
+        ] {
+            let c = card(prod, n);
+            assert!(!c.buttons.contains(&Button::ConnectWithoutTls), "{n:?}");
+        }
     }
 
     #[test]

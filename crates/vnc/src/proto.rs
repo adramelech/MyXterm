@@ -435,6 +435,9 @@ pub enum FailKind {
     ClosedBeforeConnected,
     /// More desktop size changes than the engine allows per second.
     TooManyResizes,
+    /// The server offered an X.509 subtype and then didn't start TLS, as TurboVNC does without a certificate (issue
+    /// #445); its reason (if any) is the detail text.
+    VeNCryptNotStarted,
 }
 
 /// Network failure codes (MyXterm's own, not an OS error number).
@@ -623,7 +626,7 @@ const PHASES: [FailPhase; 8] = [
     FailPhase::Engine,
 ];
 
-const KINDS: [FailKind; 22] = [
+const KINDS: [FailKind; 23] = [
     FailKind::Network,
     FailKind::Timeout,
     FailKind::NotRfb,
@@ -646,6 +649,7 @@ const KINDS: [FailKind; 22] = [
     FailKind::UnexpectedData,
     FailKind::ClosedBeforeConnected,
     FailKind::TooManyResizes,
+    FailKind::VeNCryptNotStarted,
 ];
 
 fn code_of<T: PartialEq>(table: &[T], v: &T) -> u8 {
@@ -663,7 +667,10 @@ fn from_code<T: Copy>(table: &[T], c: u8, what: &'static str) -> Result<T, Decod
 impl FailKind {
     /// Whether the server's own text may come with it.
     pub fn has_detail(self) -> bool {
-        matches!(self, FailKind::Refused | FailKind::AuthFailed)
+        matches!(
+            self,
+            FailKind::Refused | FailKind::AuthFailed | FailKind::VeNCryptNotStarted
+        )
     }
 }
 
