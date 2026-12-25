@@ -8571,6 +8571,7 @@ impl Workspace {
     ) -> gpui::Stateful<gpui::Div> {
         // The text column wraps inside the tile and the tile grows (lab finding: text ran past the border).
         focusable(div().id(id))
+            .debug_selector(move || id.into())
             .w(px(284.0))
             .max_w_full()
             .min_h(px(72.0))
@@ -8648,8 +8649,48 @@ impl Workspace {
                 "Your hosts will live here. Nothing leaves this machine."
             )))
             .child(
-                div()
+                // Looks like the box it opens, and is a button: there is one box to type in (UI_SPEC §3).
+                focusable(div().id("first-connect"))
+                    .debug_selector(|| "first-connect".into())
+                    .role(gpui::Role::Button)
+                    .aria_label(tr!("Connect to a host"))
                     .mt_6()
+                    .w(px(584.0))
+                    .max_w_full()
+                    .h(px(40.0))
+                    .px_4()
+                    .flex()
+                    .items_center()
+                    .gap_3()
+                    .rounded(px(6.0))
+                    .bg(c(color::APP))
+                    .border_1()
+                    .border_color(c(color::CONTROL_BORDER))
+                    .cursor_text()
+                    .hover(|s| s.border_color(c(color::ACCENT)))
+                    .child(icon("bolt", 16.0, color::TEXT_SECONDARY).flex_none())
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .truncate()
+                            .text_color(c(color::TEXT_TERTIARY))
+                            .child(connect_placeholder()),
+                    )
+                    .child(
+                        hint(
+                            crate::platform::keys(&["⌘", "K"], &["Ctrl", "⇧", "K"]), // l10n: not-ui key names
+                            "",
+                        )
+                        .flex_none(),
+                    )
+                    .on_click(cx.listener(|ws, _, window, cx| {
+                        ws.open_palette_with(connect_placeholder(), "", window, cx)
+                    })),
+            )
+            .child(
+                div()
+                    .mt_4()
                     .w(px(584.0))
                     .max_w_full()
                     .flex()
@@ -8659,11 +8700,16 @@ impl Workspace {
                         Self::action_tile(
                             "first-import",
                             "import",
-                            tr!("Import from MobaXterm"),
-                            tr!("Choose a .mxtsessions or MobaXterm.ini file…").to_owned(),
+                            tr!("Import sessions"),
+                            // l10n: not-ui product names
+                            "MobaXterm, PuTTY, SecureCRT, Xshell, WindTerm".to_owned(),
                             true,
                         )
-                        .on_click(cx.listener(|ws, _, window, cx| ws.import_mobaxterm(window, cx))),
+                        .on_click(cx.listener(
+                            |ws, ev: &gpui::ClickEvent, _, cx| {
+                                ws.open_menu(MenuTarget::Import, ev.position(), cx)
+                            },
+                        )),
                     )
                     .child(
                         Self::action_tile(
@@ -8687,26 +8733,6 @@ impl Workspace {
                         )
                         .on_click(cx.listener(|ws, _, window, cx| ws.open_local(window, cx))),
                     ),
-            )
-            .child(
-                div()
-                    .mt_6()
-                    .flex()
-                    .items_center()
-                    .gap_2()
-                    .text_color(c(color::TEXT_TERTIARY))
-                    .child(tr!(
-                        ctx = "text before the keys of the box shortcut",
-                        "or press"
-                    ))
-                    .child(hint(
-                        crate::platform::keys(&["⌘", "K"], &["Ctrl", "⇧", "K"]), // l10n: not-ui key names
-                        "",
-                    ))
-                    .child(tr!(
-                        ctx = "text after the keys of the box shortcut",
-                        "and type user@host"
-                    )),
             )
             .into_any_element()
     }
@@ -13907,6 +13933,37 @@ mod hosts_ui_tests {
         cx.simulate_resize(gpui::size(px(1024.0), px(700.0)));
         cx.run_until_parked();
         (ws, cx)
+    }
+
+    #[test]
+    fn the_empty_hosts_page_connects_and_imports() {
+        in_profile("workspace::hosts_ui_tests::empty_page_child");
+    }
+
+    /// Usability review 2026-12-25, finding 7: with no session saved, the page starts with the box to type a host into,
+    /// and one Import tile offers every program MyXterm reads.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_empty_hosts_page_connects_and_imports"]
+    fn empty_page_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let click = |id: &'static str, cx: &mut VisualTestContext| {
+            let at = cx.debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn"));
+            assert!(at.right() <= px(1024.0), "{id} inside the window");
+            cx.simulate_click(at.center(), Modifiers::none());
+            cx.run_until_parked();
+        };
+        click("first-connect", cx);
+        ws.update(cx, |ws, cx| {
+            assert!(ws.palette.is_some(), "the one box is open");
+            ws.palette = None;
+            cx.notify();
+        });
+        cx.run_until_parked();
+        click("first-import", cx);
+        ws.update(cx, |ws, _| {
+            let menu = ws.menu.as_ref().expect("the import menu");
+            assert!(matches!(menu.target, MenuTarget::Import));
+        });
     }
 
     #[test]

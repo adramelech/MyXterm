@@ -12936,6 +12936,11 @@ kind = "plain"
 src = "Queued: {n} of {of}"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.a72f2c591829a9dd]
+kind = "plain"
+src = "Connect to a host"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.a73f0d1aa33b16f2]
 kind = "plain"
 ctx = "setting search words"
@@ -14589,12 +14594,6 @@ kind = "plain"
 src = "An installed MobaXterm keeps its saved passwords in the Windows registry. Run this command on that computer, then choose the file it writes. The file contains the passwords, encrypted with your master password."
 files = ["apps/desktop/src/moba_passwords.rs"]
 
-[msg.bd264aa98ee4dbbb]
-kind = "plain"
-ctx = "text before the keys of the box shortcut"
-src = "or press"
-files = ["apps/desktop/src/workspace.rs"]
-
 [msg.bd2d6290322cc546]
 kind = "plain"
 ctx = "agents review"
@@ -14920,6 +14919,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "Copy and paste with the mouse as in {source}?"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.c0dce1f48964f7c9]
+kind = "plain"
+src = "Import sessions"
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.c102dd37328a0ef6]
 kind = "plain"
@@ -15975,16 +15979,6 @@ ctx = "snippets"
 src = "Run on hosts…"
 files = ["apps/desktop/src/sidebar_snippets.rs"]
 
-[msg.cd8d4d55774973a9]
-kind = "plain"
-src = "Import from MobaXterm"
-files = ["apps/desktop/src/workspace.rs"]
-
-[msg.cdbc36f7966142ed]
-kind = "plain"
-src = "Choose a .mxtsessions or MobaXterm.ini file…"
-files = ["apps/desktop/src/workspace.rs"]
-
 [msg.cdc2aa02a3a6df49]
 kind = "safety"
 src_one = "Delete {n} selected item from {dir} on {host}? This can't be undone."
@@ -16485,12 +16479,6 @@ kind = "plain"
 ctx = "setting search words"
 src = "password, keychain, credential manager, secrets, vault, portable"
 files = ["apps/desktop/src/settings_page.rs"]
-
-[msg.d4201e5cd3dd5bce]
-kind = "plain"
-ctx = "text after the keys of the box shortcut"
-src = "and type user@host"
-files = ["apps/desktop/src/workspace.rs"]
 
 [msg.d427cb0b9b953367]
 kind = "plain"

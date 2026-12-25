@@ -12938,6 +12938,11 @@ src = "Queued: {n} of {of}"
 tgt = "排队中：{n} / {of}"
 draft = "machine"
 
+[msg.a72f2c591829a9dd]
+src = "Connect to a host"
+tgt = "连接到主机"
+draft = "machine"
+
 [msg.a73f0d1aa33b16f2]
 ctx = "setting search words"
 src = "ssh config, openssh, imported hosts, hide group, sidebar"
@@ -14591,12 +14596,6 @@ src = "An installed MobaXterm keeps its saved passwords in the Windows registry.
 tgt = "已安装的 MobaXterm 将密码保存在 Windows 注册表中。请在那台电脑上运行此命令，然后选择它生成的文件。该文件包含用您的主密码加密的密码。"
 draft = "machine"
 
-[msg.bd264aa98ee4dbbb]
-ctx = "text before the keys of the box shortcut"
-src = "or press"
-tgt = "或按"
-draft = "machine"
-
 [msg.bd2d6290322cc546]
 ctx = "agents review"
 src = "suspended"
@@ -14920,6 +14919,11 @@ draft = "machine"
 [msg.c0cd5d699227af55]
 src = "Copy and paste with the mouse as in {source}?"
 tgt = "像 {source} 一样用鼠标复制和粘贴？"
+draft = "machine"
+
+[msg.c0dce1f48964f7c9]
+src = "Import sessions"
+tgt = "导入会话"
 draft = "machine"
 
 [msg.c102dd37328a0ef6]
@@ -15976,16 +15980,6 @@ src = "Run on hosts…"
 tgt = "在主机上运行…"
 draft = "machine"
 
-[msg.cd8d4d55774973a9]
-src = "Import from MobaXterm"
-tgt = "从 MobaXterm 导入"
-draft = "machine"
-
-[msg.cdbc36f7966142ed]
-src = "Choose a .mxtsessions or MobaXterm.ini file…"
-tgt = "选择 .mxtsessions 或 MobaXterm.ini 文件…"
-draft = "machine"
-
 [msg.cdc2aa02a3a6df49]
 src_one = "Delete {n} selected item from {dir} on {host}? This can't be undone."
 src_other = "Delete these {n} selected items from {dir} on {host}? This can't be undone."
@@ -16485,12 +16479,6 @@ draft = "machine"
 ctx = "setting search words"
 src = "password, keychain, credential manager, secrets, vault, portable"
 tgt = "密码, 钥匙串, 凭据管理器, 机密, 密码库, 便携, password, keychain, credential manager, secrets, vault, portable"
-draft = "machine"
-
-[msg.d4201e5cd3dd5bce]
-ctx = "text after the keys of the box shortcut"
-src = "and type user@host"
-tgt = "并输入 user@host"
 draft = "machine"
 
 [msg.d427cb0b9b953367]

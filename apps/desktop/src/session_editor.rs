@@ -513,6 +513,10 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
     if s.env_custom {
         o.push(F::EnvCustom.into());
     }
+    o.push(F::Folder.into());
+    if s.folders {
+        o.push(G::Folders.into());
+    }
     o.push(G::Pages.into());
     match s.page {
         Page::Advanced => {
@@ -594,10 +598,6 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
             }
         }
         Page::Bookmark => {
-            o.push(F::Folder.into());
-            if s.folders {
-                o.push(G::Folders.into());
-            }
             o.extend([Stop::from(B::Icon), F::Notes.into()]);
             if s.agent_notes {
                 o.push(F::AgentNotes.into());
@@ -3457,38 +3457,7 @@ impl SessionEditor {
             }
             Page::Logging => self.logging_page(cx),
             Page::Bookmark => {
-                let folder = self.text(&self.folder, cx);
-                let mut chips = Vec::new();
-                for f in self.folders.iter().take(12) {
-                    let f2 = f.clone();
-                    chips.push((
-                        div()
-                            .id(gpui::SharedString::from(format!("fold-{f}")))
-                            .h(px(22.0))
-                            .px_2()
-                            .flex()
-                            .items_center()
-                            .gap_1()
-                            .rounded(px(size::R_SM))
-                            .bg(c(color::RAISED))
-                            .cursor_pointer()
-                            .hover(|s| s.bg(c(color::HOVER)))
-                            .text_size(px(size::UI_SECONDARY))
-                            .text_color(c(color::TEXT_SECONDARY))
-                            .child(icon("folder", 12.0, color::TEXT_TERTIARY))
-                            .child(f.clone()),
-                        folder.trim() == f,
-                        pick(move |this, _, cx| {
-                            this.folder.update(cx, |i, cx| i.set_text(&f2, cx));
-                        }),
-                    ));
-                }
-                let chips = (!chips.is_empty()).then(|| {
-                    self.choices(Group::Folders, div().flex().flex_wrap().gap_1(), chips, cx)
-                });
-                body.child(Self::row(tr!(ctx = "session editor", "Folder"), self.input(Field::Folder), None))
-                    .children(chips.map(|g| div().pl(px(162.0)).pt_1().child(g)))
-                    .child(Self::row(tr!(ctx = "session editor", "Icon"), self.icon_button(cx), None))
+                body.child(Self::row(tr!(ctx = "session editor", "Icon"), self.icon_button(cx), None))
                     .child(Self::row(tr!("Notes"), self.input(Field::Notes), None))
                     .when(self.agent_notes_shown(), |d| {
                         d.child(Self::row(
@@ -3508,6 +3477,38 @@ impl SessionEditor {
                     .into_any_element()
             }
         }
+    }
+
+    /// The folders that exist, one click each, under the Folder field.
+    fn folder_chips(&self, cx: &mut Context<Self>) -> Option<gpui::Stateful<gpui::Div>> {
+        let folder = self.text(&self.folder, cx);
+        let mut chips = Vec::new();
+        for f in self.folders.iter().take(12) {
+            let f2 = f.clone();
+            chips.push((
+                div()
+                    .id(gpui::SharedString::from(format!("fold-{f}")))
+                    .h(px(22.0))
+                    .px_2()
+                    .flex()
+                    .items_center()
+                    .gap_1()
+                    .rounded(px(size::R_SM))
+                    .bg(c(color::RAISED))
+                    .cursor_pointer()
+                    .hover(|s| s.bg(c(color::HOVER)))
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::TEXT_SECONDARY))
+                    .child(icon("folder", 12.0, color::TEXT_TERTIARY))
+                    .child(f.clone()),
+                folder.trim() == f,
+                pick(move |this, _, cx| {
+                    this.folder.update(cx, |i, cx| i.set_text(&f2, cx));
+                }),
+            ));
+        }
+        (!chips.is_empty())
+            .then(|| self.choices(Group::Folders, div().flex().flex_wrap().gap_1(), chips, cx))
     }
 
     /// The Bookmark page's icon button (issue #343): the glyph and name in use; Enter, Space, a click or Down opens
@@ -5782,6 +5783,14 @@ impl Render for SessionEditor {
                             )
                             .children(self.env_custom_note()),
                     ),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(4.0))
+                    .child(self.field(tr!(ctx = "session editor", "Folder"), Field::Folder))
+                    .children(self.folder_chips(cx)),
             );
         let kind_items = KINDS
             .iter()
@@ -6434,6 +6443,7 @@ mod tests {
                     c(C::AskSignIn),
                     f(F::Name),
                     g(G::Env),
+                    f(F::Folder),
                     g(G::Pages),
                     f(F::RemoteCmd),
                     g(G::Become),
@@ -6461,6 +6471,7 @@ mod tests {
                     f(F::Port),
                     f(F::Name),
                     g(G::Env),
+                    f(F::Folder),
                     g(G::Pages),
                     f(F::Key),
                     b(B::PickKey),
@@ -6474,8 +6485,8 @@ mod tests {
                     g(G::SignIn),
                     f(F::Name),
                     g(G::Env),
-                    g(G::Pages),
                     f(F::Folder),
+                    g(G::Pages),
                     b(B::Icon),
                     f(F::Notes),
                     c(C::Favorite),
@@ -6495,6 +6506,7 @@ mod tests {
                     g(G::SignIn),
                     f(F::Name),
                     g(G::Env),
+                    f(F::Folder),
                     g(G::Pages),
                     g(G::Presets),
                     f(F::BreakMs),
@@ -6519,8 +6531,8 @@ mod tests {
                     c(C::Blank),
                     f(F::Name),
                     g(G::Env),
-                    g(G::Pages),
                     f(F::Folder),
+                    g(G::Pages),
                     b(B::Icon),
                     f(F::Notes),
                     c(C::Favorite),
@@ -6537,8 +6549,8 @@ mod tests {
                     c(C::RequireTls),
                     f(F::Name),
                     g(G::Env),
-                    g(G::Pages),
                     f(F::Folder),
+                    g(G::Pages),
                     b(B::Icon),
                     f(F::Notes),
                     c(C::Favorite),
@@ -6551,8 +6563,8 @@ mod tests {
                     b(B::Shell),
                     f(F::Name),
                     g(G::Env),
-                    g(G::Pages),
                     f(F::Folder),
+                    g(G::Pages),
                     b(B::Icon),
                     f(F::Notes),
                     c(C::Favorite),
@@ -6736,7 +6748,7 @@ mod tests {
         s.env_custom = true;
         assert_eq!(
             after(&s, Stop::Group(G::Env))[..2],
-            [Stop::Field(F::EnvCustom), Stop::Group(G::Pages)]
+            [Stop::Field(F::EnvCustom), Stop::Field(F::Folder)]
         );
         // Folder suggestions and the copyable command preview.
         let mut s = new_shape(Kind::Local);
@@ -6950,12 +6962,13 @@ mod tests {
         assert_eq!(pages_for(Kind::Web)[0].0, Page::Bookmark);
         let o = tab_order(&s);
         assert_eq!(
-            o[2..6],
+            o[2..7],
             [
                 Stop::Field(Field::Url),
                 Stop::Field(Field::User),
                 Stop::Field(Field::Name),
                 Stop::Group(Group::Env),
+                Stop::Field(Field::Folder),
             ]
         );
         assert!(!o.contains(&Stop::Group(Group::SignIn)));
@@ -8043,7 +8056,7 @@ mod env_custom_ui_tests {
         cx.simulate_keystrokes("q a");
         assert_eq!(saved_env(&ed, cx).as_deref(), Some("qa"));
         cx.simulate_keystrokes("tab");
-        assert!(focused(&ed, Stop::Group(Group::Pages), cx));
+        assert!(focused(&ed, Stop::Field(Field::Folder), cx));
         cx.simulate_keystrokes("shift-tab");
         assert!(focused(&ed, field, cx));
         cx.simulate_keystrokes("shift-tab");
@@ -8053,7 +8066,7 @@ mod env_custom_ui_tests {
         assert_eq!(saved_env(&ed, cx), None);
         cx.simulate_keystrokes("tab");
         assert!(
-            focused(&ed, Stop::Group(Group::Pages), cx),
+            focused(&ed, Stop::Field(Field::Folder), cx),
             "no hidden field in the way"
         );
     }

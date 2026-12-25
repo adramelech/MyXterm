@@ -5759,9 +5759,12 @@ impl Render for FilesPanel {
                     .flex_col()
                     .pt(px(2.0))
                     .track_focus(&self.list_focus)
-                    .key_context("FilesList")
+                    .key_context("FilesList FilesPanel")
                     .on_key_down(cx.listener(Self::list_key))
                     .on_action(cx.listener(|p, _: &crate::Copy, _, cx| p.copy_path(cx)))
+                    .on_action(cx.listener(|p, _: &crate::NewFolder, window, cx| {
+                        p.begin_new_folder(window, cx)
+                    }))
                     .on_action(cx.listener(|p, _: &crate::SessionActions, window, cx| {
                         let at = p.list.menu_point();
                         p.ask_menu(at, true, window, cx);
@@ -6698,6 +6701,20 @@ mod edit_ui_tests {
             .read_with(o.cx, |p, _| (p.rename.is_some(), p.notice.clone()));
         assert!(!renaming);
         assert!(notice.is_some_and(|n| n.contains("one item")));
+    }
+
+    /// BUG-230: on Windows and Linux Ctrl+Shift+N in the list opened New session (an app-wide key), and Ctrl+C, which the
+    /// menu names, did nothing.
+    #[gpui::test]
+    fn the_lists_keys_win_over_the_apps_off_macos(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.bind_keys(crate::key_bindings_for(false)));
+        let o = &mut open(cx, false);
+        listed(o, &[("a", false), ("b", false)]);
+        o.cx.simulate_keystrokes("down down ctrl-c");
+        let copied = o.cx.read_from_clipboard().and_then(|c| c.text());
+        assert_eq!(copied.as_deref(), Some("/srv/a"));
+        o.cx.simulate_keystrokes("ctrl-shift-n");
+        assert!(o.panel.read_with(o.cx, |p, _| p.new_folder.is_some()));
     }
 
     /// One card for the whole selection; on PROD the button needs a second press; moving the selection while the card

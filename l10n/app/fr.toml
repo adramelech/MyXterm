@@ -13216,6 +13216,11 @@ src = "Queued: {n} of {of}"
 tgt = "En file : {n} sur {of}"
 draft = "machine"
 
+[msg.a72f2c591829a9dd]
+src = "Connect to a host"
+tgt = "Se connecter à un hôte"
+draft = "machine"
+
 [msg.a73f0d1aa33b16f2]
 ctx = "setting search words"
 src = "ssh config, openssh, imported hosts, hide group, sidebar"
@@ -14903,12 +14908,6 @@ src = "An installed MobaXterm keeps its saved passwords in the Windows registry.
 tgt = "Un MobaXterm installé conserve ses mots de passe dans le registre Windows. Exécutez cette commande sur cet ordinateur, puis choisissez le fichier créé. Le fichier contient les mots de passe, chiffrés avec votre mot de passe principal."
 draft = "machine"
 
-[msg.bd264aa98ee4dbbb]
-ctx = "text before the keys of the box shortcut"
-src = "or press"
-tgt = "ou appuyez sur"
-draft = "machine"
-
 [msg.bd2d6290322cc546]
 ctx = "agents review"
 src = "suspended"
@@ -15240,6 +15239,11 @@ draft = "machine"
 [msg.c0cd5d699227af55]
 src = "Copy and paste with the mouse as in {source}?"
 tgt = "Copier et coller à la souris comme dans {source} ?"
+draft = "machine"
+
+[msg.c0dce1f48964f7c9]
+src = "Import sessions"
+tgt = "Importer des sessions"
 draft = "machine"
 
 [msg.c102dd37328a0ef6]
@@ -16310,16 +16314,6 @@ src = "Run on hosts…"
 tgt = "Exécuter sur des hôtes…"
 draft = "machine"
 
-[msg.cd8d4d55774973a9]
-src = "Import from MobaXterm"
-tgt = "Importer depuis MobaXterm"
-draft = "machine"
-
-[msg.cdbc36f7966142ed]
-src = "Choose a .mxtsessions or MobaXterm.ini file…"
-tgt = "Choisir un fichier .mxtsessions ou MobaXterm.ini…"
-draft = "machine"
-
 [msg.cdc2aa02a3a6df49]
 src_one = "Delete {n} selected item from {dir} on {host}? This can't be undone."
 src_other = "Delete these {n} selected items from {dir} on {host}? This can't be undone."
@@ -16831,12 +16825,6 @@ draft = "machine"
 ctx = "setting search words"
 src = "password, keychain, credential manager, secrets, vault, portable"
 tgt = "mot de passe, trousseau, gestionnaire d’identification, secrets, coffre, portable"
-draft = "machine"
-
-[msg.d4201e5cd3dd5bce]
-ctx = "text after the keys of the box shortcut"
-src = "and type user@host"
-tgt = "et saisissez user@host"
 draft = "machine"
 
 [msg.d427cb0b9b953367]

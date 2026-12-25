@@ -427,6 +427,14 @@ fn key_bindings_for(mac: bool) -> Vec<KeyBinding> {
         // Linux/Windows terminal conventions for the clipboard.
         b.push(KeyBinding::new("shift-insert", Paste, None));
         b.push(KeyBinding::new("ctrl-insert", Copy, None));
+        // The Files panel's list, off macOS (BUG-230): its menu names Ctrl+C, and its Ctrl+Shift+N is the app's New
+        // session everywhere else.
+        b.push(KeyBinding::new("ctrl-c", Copy, Some("FilesPanel"))); // l10n: not-ui key context
+        b.push(KeyBinding::new(
+            "ctrl-shift-n",
+            NewFolder,
+            Some("FilesPanel"),
+        ));
         // Shift+punctuation as Windows and Linux report it: the shifted character without Shift (Ctrl+Shift+,
         // arrives as `ctrl-<`, see `platform::us_shifted`). Without these the chords above never match there and the
         // key reaches the shell as text (RC4 S14.01). US-layout characters; the test requires one per chord.

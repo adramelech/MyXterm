@@ -5971,3 +5971,16 @@ status = "fixed"
 # keys sent by a program (the lab test) it doesn't, and the L went to the desktop. Not known whether real keys did the same.
 # Fix: the hook asks Windows to lock and keeps the L.
 notes = "Test: myxterm-win-key tests::locking_leaves_no_key_held. To be repeated in the lab with the next Windows build."
+
+[[bug]]
+id = "BUG-230"
+title = "Windows and Linux: Ctrl+Shift+N in the Files panel opened New session, and Ctrl+C there copied nothing"
+source = "Dot, check of the first 0.1.6 build (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the app-wide key bindings are matched before the list's own key handler; Copy was bound to Ctrl+Shift+C only.
+# Fix: both keys are bound for the list (key context FilesPanel).
+notes = "Test: files_panel::edit_ui_tests::the_lists_keys_win_over_the_apps_off_macos."
