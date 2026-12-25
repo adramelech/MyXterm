@@ -1272,13 +1272,18 @@ async fn wait_for_password(
 fn connector_config(req: &ConnectRequest) -> Result<ironrdp_connector::Config, Fail> {
     let requested = negotiation::requested(req.policy);
     let size = desktop_size(req.width, req.height);
+    let scale = u32::from(req.scale.clamp(100, 500));
     let config = ironrdp_connector::Config {
         desktop_size: size,
         monitor_layout: None,
-        desktop_scale_factor: u32::from(req.scale.clamp(100, 500)),
+        desktop_scale_factor: scale,
         desktop_physical_size: None,
         desktop_orientation: None,
-        device_scale_factor: None,
+        // The same value a later resize sends (review of #354, F8).
+        device_scale_factor: Some(
+            ironrdp_displaycontrol::pdu::DeviceScaleFactor::from_desktop_scale_factor(scale)
+                .value(),
+        ),
         monitor_extended_layout: None,
         relative_mouse_input: false,
         // `requestedProtocols` exactly as `negotiation::requested` says (asserted in the tests).
@@ -2295,6 +2300,13 @@ mod tests {
             assert!(!cfg.enable_standard_rdp_security);
             assert!(cfg.support_dyn_vc_gfx_protocol, "GFX advertised by default");
             assert_eq!(cfg.bitmap.as_ref().map(|b| b.color_depth), Some(32));
+        }
+        for (desktop, device) in [(100, 100), (150, 140), (250, 180)] {
+            let mut r = req(NlaPolicy::Prefer);
+            r.scale = desktop;
+            let cfg = connector_config(&r).unwrap();
+            assert_eq!(cfg.desktop_scale_factor, u32::from(desktop));
+            assert_eq!(cfg.device_scale_factor, Some(device));
         }
         let mut r = req(NlaPolicy::Prefer);
         r.legacy_graphics = true;
