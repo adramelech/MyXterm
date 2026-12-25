@@ -654,6 +654,11 @@ src = "Line {line} goes (hashed name): {key}"
 tgt = "Рядок {line} вилучається (хешоване ім’я): {key}"
 draft = "machine"
 
+[msg.087021bf03df77e8]
+src = "Ask for the user name of a typed host"
+tgt = "Запитувати ім’я користувача для введеного хоста"
+draft = "machine"
+
 [msg.087b38e7ab12e782]
 src = "Open {name}"
 tgt = "Відкрити {name}"
@@ -739,6 +744,11 @@ draft = "machine"
 [msg.09a9952182ac60f4]
 src = "Allow AI agents to use MyXterm"
 tgt = "Дозволити ШІ-агентам використовувати MyXterm"
+draft = "machine"
+
+[msg.09aa8080204fc93c]
+src = '''couldn't start “{program}” ({e}); set {setting}. If the program's path has spaces, put it in double quotes, like "C:\Program Files\Editor\editor.exe" or "/Applications/My Editor.app/Contents/MacOS/editor"'''
+tgt = 'не вдалося запустити «{program}» ({e}); задайте {setting}. Якщо в шляху до програми є пробіли, візьміть його в подвійні лапки, наприклад "C:\Program Files\Editor\editor.exe" або "/Applications/My Editor.app/Contents/MacOS/editor"'
 draft = "machine"
 
 [msg.09e102d953c6f99a]
@@ -3331,6 +3341,11 @@ src = "Multi-input: include pane"
 tgt = "Групове введення: увімкнути панель"
 draft = "machine"
 
+[msg.2d6feb3c18524e22]
+src = "The user name is asked each time, before anything connects; keys and the agent are tried first, then the server's own questions. The credential chosen above stays stored but isn't used here, and no password is remembered. Tunnels, agents and commands on several hosts can't use this session. With the system's OpenSSH, a second tab with the same name may use the connection that is already open."
+tgt = "Ім’я користувача запитується щоразу, до будь-якого підключення; спершу пробуються ключі й агент, потім запитує сам сервер. Вибрані вище облікові дані лишаються збереженими, але тут не використовуються, і пароль не запам’ятовується. Тунелі, агенти й команди на кількох хостах не можуть використовувати цей сеанс. Із системним OpenSSH друга вкладка з тим самим іменем може використати вже відкрите підключення."
+draft = "machine"
+
 [msg.2d784d7fff2b8e5b]
 src = "unsaved host: never connects in bulk"
 tgt = "незбережений хост: ніколи не підключається масово"
@@ -3904,6 +3919,15 @@ src = "None"
 tgt = "Немає"
 draft = "machine"
 
+[msg.35ece3bf6ec8149c]
+ctx = "restore bar"
+src_one = "{n} asking who signs in"
+src_other = "{n} asking who signs in"
+tgt_one = "{n} із запитом імені"
+tgt_few = "{n} із запитом імені"
+tgt_many = "{n} із запитом імені"
+draft = "machine"
+
 [msg.3616ea831f68d027]
 src = "Copy user"
 tgt = "Копіювати користувача"
@@ -4358,6 +4382,11 @@ draft = "machine"
 [msg.3ce30e2c32bcf749]
 src = "{expected}  (known_hosts line {line})"
 tgt = "{expected}  (рядок known_hosts {line})"
+draft = "machine"
+
+[msg.3d084420ed5691e9]
+src = "Updates install the next time MyXterm starts normally (not as administrator)."
+tgt = "Оновлення встановляться під час наступного звичайного запуску MyXterm (не від імені адміністратора)."
 draft = "machine"
 
 [msg.3d331da344262456]
@@ -5225,6 +5254,11 @@ draft = "machine"
 [msg.47c41be377db7282]
 src = "No clients yet. Add one for the program your agent runs in."
 tgt = "Клієнтів ще немає. Додайте клієнт для програми, у якій працює ваш агент."
+draft = "machine"
+
+[msg.47c951b7410b19c8]
+src = "{host}, through {jump}"
+tgt = "{host}, через {jump}"
 draft = "machine"
 
 [msg.47d9fd3971948710]
@@ -6305,6 +6339,11 @@ draft = "machine"
 [msg.576f5e2014d42a2e]
 src = "echo requests (1–100), 2 s wait for each reply"
 tgt = "ехо-запити (1–100), очікування відповіді на кожен 2 с"
+draft = "machine"
+
+[msg.577a2ccfac9c1422]
+src = "Type the user name for {place}."
+tgt = "Введіть ім’я користувача для {place}."
 draft = "machine"
 
 [msg.577c6f7bacfcbd5f]
@@ -8041,6 +8080,11 @@ tgt_few = "Сюди переміщено {n} відкриті сеанси: во
 tgt_many = "Сюди переміщено {n} відкритих сеансів: вони не перепідключалися."
 draft = "machine"
 
+[msg.702d6e8db8c9b246]
+src = "When you type a host without a user name, the tab asks who signs in before anything connects. Off: your local user name is used (with the system's OpenSSH, the one from your ssh config). A saved session has its own switch: “Ask for credentials on connect”."
+tgt = "Якщо ввести хост без імені користувача, вкладка запитає, хто входить, до будь-якого підключення. Вимкнено: використовується ваше локальне ім’я (із системним OpenSSH — ім’я з вашої конфігурації ssh). Збережений сеанс має власний прапорець: «Запитувати облікові дані під час підключення»."
+draft = "machine"
+
 [msg.70351daa571e9b9d]
 src = "passphrase (at least 5 characters)"
 tgt = "парольна фраза (щонайменше 5 символів)"
@@ -8147,6 +8191,11 @@ draft = "machine"
 [msg.71db237bba27801f]
 src = "Security issues: SECURITY.md (private advisories). Third-party licences: THIRD_PARTY_LICENSES.md (JetBrains Mono, OFL-1.1; russh, Apache-2.0, modified copy in third_party/russh)."
 tgt = "Проблеми безпеки: SECURITY.md (приватні повідомлення про вразливості). Ліцензії третіх сторін: THIRD_PARTY_LICENSES.md (JetBrains Mono, OFL-1.1; russh, Apache-2.0, змінена копія в third_party/russh)."
+draft = "machine"
+
+[msg.71e1d7f7ee8c68fe]
+src = "Ask for credentials on connect"
+tgt = "Запитувати облікові дані під час підключення"
 draft = "machine"
 
 [msg.7211263a00e590f8]
@@ -8671,6 +8720,12 @@ src = "{source} import: nothing new to save ({dup} already saved, {skipped} skip
 tgt = "Імпорт {source}: немає нового для збереження ({dup} уже збережено, {skipped} пропущено)."
 draft = "machine"
 
+[msg.788ea176fb318440]
+ctx = "setting search words"
+src = "user, username, login, sign in, ask, quick connect, credentials"
+tgt = "користувач, ім’я користувача, логін, вхід, запитувати, швидке підключення, облікові дані"
+draft = "machine"
+
 [msg.78a0e84e3c58bf59]
 src = "Waiting for the terminal to sign in"
 tgt = "Очікування входу терміналу"
@@ -8997,6 +9052,11 @@ src_other = "{n} sessions added"
 tgt_one = "{n} сеанс додано"
 tgt_few = "{n} сеанси додано"
 tgt_many = "{n} сеансів додано"
+draft = "machine"
+
+[msg.7d4f971803af9542]
+src = '"{name}" asks who signs in on every connect, so it can only be opened by hand'
+tgt = "«{name}» під час кожного підключення запитує, хто входить, тому відкрити його можна лише вручну"
 draft = "machine"
 
 [msg.7d510d9c736e9522]
@@ -10267,6 +10327,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Start"
 tgt = "Запустити"
+draft = "machine"
+
+[msg.91a2976a71de4dd4]
+src = "OpenSSH picks the name for {place}: User in your ssh config, else your local name."
+tgt = "Ім’я для {place} вибере OpenSSH: User із вашої конфігурації ssh, інакше ваше локальне ім’я."
 draft = "machine"
 
 [msg.91e3ad74934e3ec6]
@@ -11914,6 +11979,11 @@ src_other = "after {n} reconnects"
 tgt_one = "після {n} перепідключення"
 tgt_few = "після {n} перепідключень"
 tgt_many = "після {n} перепідключень"
+draft = "machine"
+
+[msg.a82b7e7ac6bda11d]
+src = "Nothing has connected yet. ↩ signs in."
+tgt = "Поки нічого не підключено. ↩ — увійти."
 draft = "machine"
 
 [msg.a8365d456eb4d907]
@@ -15508,6 +15578,11 @@ src = "Can't copy the ssh command: {why}"
 tgt = "Не вдається скопіювати команду ssh: {why}"
 draft = "machine"
 
+[msg.da0aeb49ac8cf7bc]
+src = "Reverting works the next time MyXterm starts normally (not as administrator)."
+tgt = "Повернути попередню версію можна буде під час наступного звичайного запуску MyXterm (не від імені адміністратора)."
+draft = "machine"
+
 [msg.da1c2d05961cccb2]
 src_one = "Copied {n} line of output"
 src_other = "Copied {n} lines of output"
@@ -17041,6 +17116,11 @@ draft = "machine"
 ctx = "file dialog"
 src = "Download here"
 tgt = "Завантажити сюди"
+draft = "machine"
+
+[msg.ec45ce4e00a9fc0d]
+src = "Signs in as {user} on {place}."
+tgt = "Вхід як {user} на {place}."
 draft = "machine"
 
 [msg.ec46bb6d416a6b43]

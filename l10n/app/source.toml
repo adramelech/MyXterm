@@ -623,6 +623,11 @@ kind = "safety"
 src = "Line {line} goes (hashed name): {key}"
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.087021bf03df77e8]
+kind = "plain"
+src = "Ask for the user name of a typed host"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.087b38e7ab12e782]
 kind = "plain"
 src = "Open {name}"
@@ -835,7 +840,7 @@ files = ["apps/desktop/src/files_panel.rs"]
 [msg.0b934e5a8dd14f08]
 kind = "plain"
 src = "Couldn't save the session: {e}"
-files = ["apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/who_view.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.0bacbed3c22ef06e]
 kind = "plain"
@@ -3238,6 +3243,11 @@ kind = "plain"
 src = "Multi-input: include pane"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.2d6feb3c18524e22]
+kind = "plain"
+src = "The user name is asked each time, before anything connects; keys and the agent are tried first, then the server's own questions. The credential chosen above stays stored but isn't used here, and no password is remembered. Tunnels, agents and commands on several hosts can't use this session. With the system's OpenSSH, a second tab with the same name may use the connection that is already open."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.2d784d7fff2b8e5b]
 kind = "plain"
 src = "unsaved host: never connects in bulk"
@@ -3596,7 +3606,7 @@ files = ["apps/desktop/src/run_on_view.rs"]
 [msg.32741335b9b70d57]
 kind = "plain"
 src = "invalid user name `{u}`"
-files = ["apps/desktop/src/connect.rs"]
+files = ["apps/desktop/src/connect.rs", "apps/desktop/src/who.rs"]
 
 [msg.32810c5c203bc3d0]
 kind = "plain"
@@ -3805,6 +3815,13 @@ kind = "plain"
 ctx = "background tint"
 src = "None"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.35ece3bf6ec8149c]
+kind = "plain"
+ctx = "restore bar"
+src_one = "{n} asking who signs in"
+src_other = "{n} asking who signs in"
+files = ["apps/desktop/src/cold.rs"]
 
 [msg.3616ea831f68d027]
 kind = "plain"
@@ -4113,7 +4130,7 @@ files = ["apps/desktop/src/ssh_tab.rs"]
 [msg.3ad3e5062b24c023]
 kind = "safety"
 src = "Typing was paused for a moment when this card appeared: nothing typed was sent."
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/who_view.rs"]
 
 [msg.3aed44d829e616de]
 kind = "plain"
@@ -5099,6 +5116,11 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "plain"
 src = "No clients yet. Add one for the program your agent runs in."
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.47c951b7410b19c8]
+kind = "plain"
+src = "{host}, through {jump}"
+files = ["apps/desktop/src/who_view.rs"]
 
 [msg.47d9fd3971948710]
 kind = "plain"
@@ -6161,6 +6183,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "echo requests (1–100), 2 s wait for each reply"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.577a2ccfac9c1422]
+kind = "plain"
+src = "Type the user name for {place}."
+files = ["apps/desktop/src/who_view.rs"]
 
 [msg.577c6f7bacfcbd5f]
 kind = "plain"
@@ -7854,6 +7881,11 @@ src_one = "Moved {n} open session here: it didn't reconnect."
 src_other = "Moved {n} open sessions here: they didn't reconnect."
 files = ["apps/desktop/src/open_split.rs"]
 
+[msg.702d6e8db8c9b246]
+kind = "plain"
+src = "When you type a host without a user name, the tab asks who signs in before anything connects. Off: your local user name is used (with the system's OpenSSH, the one from your ssh config). A saved session has its own switch: “Ask for credentials on connect”."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.70351daa571e9b9d]
 kind = "plain"
 src = "passphrase (at least 5 characters)"
@@ -7961,6 +7993,11 @@ files = ["apps/desktop/src/tab_menu.rs"]
 kind = "plain"
 src = "Security issues: SECURITY.md (private advisories). Third-party licences: THIRD_PARTY_LICENSES.md (JetBrains Mono, OFL-1.1; russh, Apache-2.0, modified copy in third_party/russh)."
 files = ["apps/desktop/src/about.rs"]
+
+[msg.71e1d7f7ee8c68fe]
+kind = "plain"
+src = "Ask for credentials on connect"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.7211263a00e590f8]
 kind = "plain"
@@ -8294,7 +8331,7 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 ctx = "session editor"
 src = "Username"
-files = ["apps/desktop/src/session_editor.rs"]
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/who_view.rs"]
 
 [msg.765cfe0435d32d21]
 kind = "safety"
@@ -8474,6 +8511,12 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "{source} import: nothing new to save ({dup} already saved, {skipped} skipped)."
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.788ea176fb318440]
+kind = "plain"
+ctx = "setting search words"
+src = "user, username, login, sign in, ask, quick connect, credentials"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.78a0e84e3c58bf59]
 kind = "plain"
@@ -8797,6 +8840,11 @@ src_one = "{n} session added"
 src_other = "{n} sessions added"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.7d4f971803af9542]
+kind = "plain"
+src = '"{name}" asks who signs in on every connect, so it can only be opened by hand'
+files = ["apps/desktop/src/connect.rs"]
+
 [msg.7d510d9c736e9522]
 kind = "plain"
 src = "Multi-input is off in this tab"
@@ -9110,7 +9158,7 @@ files = ["apps/desktop/src/command_bar.rs"]
 [msg.8288956f2dab6f82]
 kind = "plain"
 src = "Type the user name."
-files = ["apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/vnc_view.rs", "apps/desktop/src/who.rs"]
 
 [msg.829600d2bff15890]
 kind = "plain"
@@ -10052,6 +10100,11 @@ kind = "plain"
 ctx = "tab menu"
 src = "Start"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.91a2976a71de4dd4]
+kind = "plain"
+src = "OpenSSH picks the name for {place}: User in your ssh config, else your local name."
+files = ["apps/desktop/src/who_view.rs"]
 
 [msg.91e3ad74934e3ec6]
 kind = "plain"
@@ -11659,6 +11712,11 @@ kind = "plain"
 src_one = "after {n} reconnect"
 src_other = "after {n} reconnects"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.a82b7e7ac6bda11d]
+kind = "plain"
+src = "Nothing has connected yet. ↩ signs in."
+files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.a8365d456eb4d907]
 kind = "safety"
@@ -16687,6 +16745,11 @@ kind = "plain"
 ctx = "file dialog"
 src = "Download here"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.ec45ce4e00a9fc0d]
+kind = "plain"
+src = "Signs in as {user} on {place}."
+files = ["apps/desktop/src/who_view.rs"]
 
 [msg.ec46bb6d416a6b43]
 kind = "safety"

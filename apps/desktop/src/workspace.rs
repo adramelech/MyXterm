@@ -81,6 +81,8 @@ mod tree_shift;
 mod update_view;
 #[path = "web_open.rs"]
 mod web_open;
+#[path = "who_view.rs"]
+mod who_view;
 #[path = "workspace_auto.rs"]
 mod workspace_auto;
 #[path = "workspaces_view.rs"]
@@ -835,6 +837,10 @@ pub struct Workspace {
     /// Settings → Workspaces → "Reconnect lost sessions automatically" (issue #327). Off by default; a policy can only
     /// keep it off.
     auto_reconnect: bool,
+    /// Settings > Hosts > "Ask for the user name of a typed host" (issue #465).
+    ask_quick_user: bool,
+    /// The names that signed in on hosts that ask, in this run.
+    who_names: crate::who::Names,
     /// "Always type the fingerprint" (host_key_rule.rs).
     always_type_fingerprint: bool,
     /// The automatic reconnect's scheduler and its one timer (workspace_auto.rs).
@@ -1093,6 +1099,7 @@ pub(crate) fn assign_credential(
 
 fn target_of(e: &Entry) -> Result<SshTarget, String> {
     if e.user.is_none()
+        && !e.ssh.ask_sign_in
         && let Some(id) = &e.credential
         && let Some(user) = crate::vault_io::cached(id).and_then(|c| c.username)
     {
@@ -1290,6 +1297,8 @@ impl Workspace {
             open_many_cold: settings.open_many_cold,
             prod_socks_proxy: settings.prod_socks_proxy,
             auto_reconnect: settings.auto_reconnect,
+            ask_quick_user: settings.ask_quick_user,
+            who_names: Default::default(),
             always_type_fingerprint: settings.always_type_fingerprint,
             auto: Default::default(),
             term_look: term_settings::TermLook::from_settings(&settings),
@@ -1981,6 +1990,11 @@ impl Workspace {
                 self.open_web(entry, window, cx);
                 return;
             }
+            // Issue #465: its tab asks who signs in before anything connects.
+            Kind::Ssh if entry.ssh.ask_sign_in => {
+                self.open_asking_session(entry, window, cx);
+                return;
+            }
             Kind::Ssh | Kind::Local => {}
         }
         let target = match target_of(entry) {
@@ -2395,14 +2409,20 @@ impl Workspace {
         // the same case). The session's PROD marking still applies.
         let moved = entry.as_ref().is_some_and(|e| {
             e.kind == Kind::Ssh
-                && target_of(e).is_ok_and(|now| {
+                && target_of(e).is_ok_and(|mut now| {
+                    crate::who::keep_name(e, &target, &mut now);
                     !crate::reconnect::same_destination(
                         &Identity::Ssh(now),
                         &Identity::Ssh(target.clone()),
                     )
                 })
         });
-        let sign_in_entry = if moved { None } else { entry.as_ref() };
+        let without = entry.as_ref().map(crate::ssh_tab::without_saved_sign_in);
+        let sign_in_entry = if moved {
+            without.as_ref()
+        } else {
+            entry.as_ref()
+        };
         let opened = match share {
             Some(shared) => {
                 crate::ssh_tab::open_duplicate(&target, sign_in_entry, &sessions, prod, shared, cx)
@@ -2851,6 +2871,7 @@ impl Workspace {
                     {
                         ws.auto_note_connect(view, cx);
                     }
+                    ws.note_signed_in(view, cx);
                     if matches!(ev, TerminalEvent::Exited) {
                         ws.auto_exited(view, cx);
                     }
@@ -9559,6 +9580,7 @@ impl Workspace {
             open_many_cold: self.open_many_cold,
             prod_socks_proxy: self.prod_socks_proxy,
             auto_reconnect: self.auto_reconnect,
+            ask_quick_user: self.ask_quick_user,
             always_type_fingerprint: self.always_type_fingerprint,
             terminal_font: self.term_look.font.clone(),
             terminal_font_size: self.term_look.size,
@@ -11350,16 +11372,7 @@ impl Workspace {
                 if let Some(e) = crate::palette::desktop_entry(&text) {
                     self.open_entry(&e, new_tab, window, cx);
                 } else if let Ok(target) = connect::parse(&text) {
-                    let mut session = None;
-                    if save {
-                        match self.save_target(&target) {
-                            Ok(id) => session = Some(id),
-                            Err(e) => {
-                                self.banner = Some(tr!("Couldn't save the session: {e}", e = e))
-                            }
-                        }
-                    }
-                    self.open_ssh(target, session, window, cx);
+                    self.open_quick(target, save, window, cx);
                 }
             }
             PaletteItem::Workspace(id) => self.open_saved_workspace(&id, window, cx),
@@ -12053,6 +12066,9 @@ impl Workspace {
             entry.as_ref(),
             |e| {
                 target_of(e).map(|mut t| {
+                    if let Identity::Ssh(c) = &current {
+                        crate::who::keep_name(e, c, &mut t);
+                    }
                     t.options.forwards = run.clone();
                     t
                 })

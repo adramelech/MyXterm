@@ -654,6 +654,11 @@ src = "Line {line} goes (hashed name): {key}"
 tgt = "A linha {line} sai (nome com hash): {key}"
 draft = "machine"
 
+[msg.087021bf03df77e8]
+src = "Ask for the user name of a typed host"
+tgt = "Pedir o nome de usuário de um host digitado"
+draft = "machine"
+
 [msg.087b38e7ab12e782]
 src = "Open {name}"
 tgt = "Abrir {name}"
@@ -739,6 +744,11 @@ draft = "machine"
 [msg.09a9952182ac60f4]
 src = "Allow AI agents to use MyXterm"
 tgt = "Permitir que agentes de IA usem o MyXterm"
+draft = "machine"
+
+[msg.09aa8080204fc93c]
+src = '''couldn't start “{program}” ({e}); set {setting}. If the program's path has spaces, put it in double quotes, like "C:\Program Files\Editor\editor.exe" or "/Applications/My Editor.app/Contents/MacOS/editor"'''
+tgt = 'não foi possível iniciar “{program}” ({e}); defina {setting}. Se o caminho do programa tiver espaços, coloque-o entre aspas duplas, como "C:\Program Files\Editor\editor.exe" ou "/Applications/My Editor.app/Contents/MacOS/editor"'
 draft = "machine"
 
 [msg.09e102d953c6f99a]
@@ -3331,6 +3341,11 @@ src = "Multi-input: include pane"
 tgt = "Entrada múltipla: incluir painel"
 draft = "machine"
 
+[msg.2d6feb3c18524e22]
+src = "The user name is asked each time, before anything connects; keys and the agent are tried first, then the server's own questions. The credential chosen above stays stored but isn't used here, and no password is remembered. Tunnels, agents and commands on several hosts can't use this session. With the system's OpenSSH, a second tab with the same name may use the connection that is already open."
+tgt = "O nome de usuário é pedido todas as vezes, antes de qualquer conexão; as chaves e o agente são tentados primeiro, depois vêm as perguntas do próprio servidor. A credencial escolhida acima continua salva, mas não é usada aqui, e nenhuma senha é lembrada. Túneis, agentes e comandos em vários hosts não podem usar esta sessão. Com o OpenSSH do sistema, uma segunda aba com o mesmo nome pode usar a conexão que já está aberta."
+draft = "machine"
+
 [msg.2d784d7fff2b8e5b]
 src = "unsaved host: never connects in bulk"
 tgt = "host não salvo: nunca conecta em massa"
@@ -3904,6 +3919,15 @@ src = "None"
 tgt = "Nenhuma"
 draft = "machine"
 
+[msg.35ece3bf6ec8149c]
+ctx = "restore bar"
+src_one = "{n} asking who signs in"
+src_other = "{n} asking who signs in"
+tgt_one = "{n} que pergunta o usuário"
+tgt_many = "{n} que perguntam o usuário"
+tgt_other = "{n} que perguntam o usuário"
+draft = "machine"
+
 [msg.3616ea831f68d027]
 src = "Copy user"
 tgt = "Copiar usuário"
@@ -4358,6 +4382,11 @@ draft = "machine"
 [msg.3ce30e2c32bcf749]
 src = "{expected}  (known_hosts line {line})"
 tgt = "{expected}  (linha {line} de known_hosts)"
+draft = "machine"
+
+[msg.3d084420ed5691e9]
+src = "Updates install the next time MyXterm starts normally (not as administrator)."
+tgt = "As atualizações são instaladas na próxima vez que o MyXterm iniciar normalmente (não como administrador)."
 draft = "machine"
 
 [msg.3d331da344262456]
@@ -5225,6 +5254,11 @@ draft = "machine"
 [msg.47c41be377db7282]
 src = "No clients yet. Add one for the program your agent runs in."
 tgt = "Ainda não há clientes. Adicione um para o programa em que seu agente roda."
+draft = "machine"
+
+[msg.47c951b7410b19c8]
+src = "{host}, through {jump}"
+tgt = "{host}, através de {jump}"
 draft = "machine"
 
 [msg.47d9fd3971948710]
@@ -6305,6 +6339,11 @@ draft = "machine"
 [msg.576f5e2014d42a2e]
 src = "echo requests (1–100), 2 s wait for each reply"
 tgt = "requisições de eco (1–100), espera de 2 s por cada resposta"
+draft = "machine"
+
+[msg.577a2ccfac9c1422]
+src = "Type the user name for {place}."
+tgt = "Digite o nome de usuário para {place}."
 draft = "machine"
 
 [msg.577c6f7bacfcbd5f]
@@ -8041,6 +8080,11 @@ tgt_many = "{n} sessões abertas movidas para cá: elas não se reconectaram."
 tgt_other = "{n} sessões abertas movidas para cá: elas não se reconectaram."
 draft = "machine"
 
+[msg.702d6e8db8c9b246]
+src = "When you type a host without a user name, the tab asks who signs in before anything connects. Off: your local user name is used (with the system's OpenSSH, the one from your ssh config). A saved session has its own switch: “Ask for credentials on connect”."
+tgt = "Quando você digita um host sem nome de usuário, a aba pergunta quem vai entrar antes de qualquer conexão. Desligado: seu nome de usuário local é usado (com o OpenSSH do sistema, o da sua configuração de SSH). Uma sessão salva tem sua própria opção: “Pedir as credenciais ao conectar”."
+draft = "machine"
+
 [msg.70351daa571e9b9d]
 src = "passphrase (at least 5 characters)"
 tgt = "frase secreta (pelo menos 5 caracteres)"
@@ -8147,6 +8191,11 @@ draft = "machine"
 [msg.71db237bba27801f]
 src = "Security issues: SECURITY.md (private advisories). Third-party licences: THIRD_PARTY_LICENSES.md (JetBrains Mono, OFL-1.1; russh, Apache-2.0, modified copy in third_party/russh)."
 tgt = "Problemas de segurança: SECURITY.md (avisos privados). Licenças de terceiros: THIRD_PARTY_LICENSES.md (JetBrains Mono, OFL-1.1; russh, Apache-2.0, cópia modificada em third_party/russh)."
+draft = "machine"
+
+[msg.71e1d7f7ee8c68fe]
+src = "Ask for credentials on connect"
+tgt = "Pedir as credenciais ao conectar"
 draft = "machine"
 
 [msg.7211263a00e590f8]
@@ -8671,6 +8720,12 @@ src = "{source} import: nothing new to save ({dup} already saved, {skipped} skip
 tgt = "Importação de {source}: nada novo para salvar ({dup} já salvas, {skipped} ignoradas)."
 draft = "machine"
 
+[msg.788ea176fb318440]
+ctx = "setting search words"
+src = "user, username, login, sign in, ask, quick connect, credentials"
+tgt = "usuário, nome de usuário, login, entrar, perguntar, conexão rápida, credenciais"
+draft = "machine"
+
 [msg.78a0e84e3c58bf59]
 src = "Waiting for the terminal to sign in"
 tgt = "Aguardando o login no terminal"
@@ -8997,6 +9052,11 @@ src_other = "{n} sessions added"
 tgt_one = "{n} sessão adicionada"
 tgt_many = "{n} sessões adicionadas"
 tgt_other = "{n} sessões adicionadas"
+draft = "machine"
+
+[msg.7d4f971803af9542]
+src = '"{name}" asks who signs in on every connect, so it can only be opened by hand'
+tgt = "“{name}” pergunta quem vai entrar a cada conexão, por isso só pode ser aberta manualmente"
 draft = "machine"
 
 [msg.7d510d9c736e9522]
@@ -10267,6 +10327,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Start"
 tgt = "Iniciar"
+draft = "machine"
+
+[msg.91a2976a71de4dd4]
+src = "OpenSSH picks the name for {place}: User in your ssh config, else your local name."
+tgt = "O OpenSSH escolhe o nome para {place}: User da sua configuração de SSH ou, na falta dele, seu nome local."
 draft = "machine"
 
 [msg.91e3ad74934e3ec6]
@@ -11914,6 +11979,11 @@ src_other = "after {n} reconnects"
 tgt_one = "após {n} reconexão"
 tgt_many = "após {n} reconexões"
 tgt_other = "após {n} reconexões"
+draft = "machine"
+
+[msg.a82b7e7ac6bda11d]
+src = "Nothing has connected yet. ↩ signs in."
+tgt = "Nada foi conectado ainda. ↩ entra."
 draft = "machine"
 
 [msg.a8365d456eb4d907]
@@ -15508,6 +15578,11 @@ src = "Can't copy the ssh command: {why}"
 tgt = "Não é possível copiar o comando ssh: {why}"
 draft = "machine"
 
+[msg.da0aeb49ac8cf7bc]
+src = "Reverting works the next time MyXterm starts normally (not as administrator)."
+tgt = "A reversão funciona na próxima vez que o MyXterm iniciar normalmente (não como administrador)."
+draft = "machine"
+
 [msg.da1c2d05961cccb2]
 src_one = "Copied {n} line of output"
 src_other = "Copied {n} lines of output"
@@ -17041,6 +17116,11 @@ draft = "machine"
 ctx = "file dialog"
 src = "Download here"
 tgt = "Baixar aqui"
+draft = "machine"
+
+[msg.ec45ce4e00a9fc0d]
+src = "Signs in as {user} on {place}."
+tgt = "Entra como {user} em {place}."
 draft = "machine"
 
 [msg.ec46bb6d416a6b43]

@@ -259,6 +259,7 @@ enum Check {
     LegacyMac,
     LegacyRsaSig,
     NoAutoReconnect,
+    AskSignIn,
 }
 
 impl Check {
@@ -282,6 +283,7 @@ impl Check {
             Check::LegacyMac => "o-legacy-hmac-sha1",
             Check::LegacyRsaSig => "o-legacy-rsa-sig",
             Check::NoAutoReconnect => "o-no-auto-reconnect",
+            Check::AskSignIn => "o-ask-sign-in",
         }
     }
 }
@@ -445,6 +447,9 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
     }
     if matches!(s.kind, Kind::Ssh | Kind::Rdp | Kind::Telnet | Kind::Serial) {
         o.push(G::SignIn.into());
+        if s.kind == Kind::Ssh {
+            o.push(C::AskSignIn.into());
+        }
         if s.pw_listed {
             if !s.pw_fields {
                 o.push(B::PwChange.into());
@@ -480,6 +485,7 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                     C::X11.into(),
                     C::Agent.into(),
                 ]);
+                o.push(C::NoAutoReconnect.into());
                 if s.x11 {
                     o.push(C::X11Trusted.into());
                 }
@@ -858,6 +864,7 @@ pub struct SessionEditor {
     agent: bool,
     /// "Never reconnect automatically" (issue #327, Fable S2).
     no_auto_reconnect: bool,
+    ask_sign_in: bool,
     /// Which SSH implementation opens the terminal (ADR-0004).
     engine: Engine,
     /// Legacy algorithms for old network equipment (#346): each switch separate, off by default.
@@ -1529,6 +1536,7 @@ impl SessionEditor {
             x11_trusted: base.ssh.x11_trusted,
             agent: base.ssh.agent_forwarding,
             no_auto_reconnect: base.ssh.no_auto_reconnect,
+            ask_sign_in: base.ssh.ask_sign_in,
             engine: base.ssh.engine,
             legacy: base.ssh.legacy,
             files_auto: base.files_auto,
@@ -2016,6 +2024,7 @@ impl SessionEditor {
                 e.ssh.x11_trusted = self.x11 && self.x11_trusted;
                 e.ssh.agent_forwarding = self.agent;
                 e.ssh.no_auto_reconnect = self.no_auto_reconnect;
+                e.ssh.ask_sign_in = self.ask_sign_in;
                 e.ssh.engine = self.engine;
                 e.ssh.legacy = self.legacy;
                 e.files_auto = self.files_auto;
@@ -3971,7 +3980,17 @@ impl SessionEditor {
             .flex_col()
             .gap(px(4.0))
             .child(Self::label(tr!("Sign in with")))
-            .child(row)
+            .child(row.when(ssh && self.ask_sign_in, |d| d.opacity(0.5)))
+            .when(ssh, |d| {
+                d.child(self.checkbox(
+                    Check::AskSignIn,
+                    self.ask_sign_in,
+                    tr!("Ask for credentials on connect"),
+                    None,
+                    |t| t.ask_sign_in = !t.ask_sign_in,
+                    cx,
+                ))
+            })
             .child(
                 div()
                     .text_size(px(size::UI_SECONDARY))
@@ -3982,6 +4001,8 @@ impl SessionEditor {
                         tr!("RDP in a tab only: the credential's password is sent for you inside Network Level Authentication, after the server's certificate is verified. The system client always asks itself.")
                     } else if !ssh {
                         telnet_saved_hint()
+                    } else if self.ask_sign_in {
+                        tr!("The user name is asked each time, before anything connects; keys and the agent are tried first, then the server's own questions. The credential chosen above stays stored but isn't used here, and no password is remembered. Tunnels, agents and commands on several hosts can't use this session. With the system's OpenSSH, a second tab with the same name may use the connection that is already open.")
                     } else if self.credentials.is_empty() {
                         tr!("Add named logins in Shell > Credentials. Secrets stay in the system store.")
                     } else if self.engine == Engine::Builtin {
@@ -6062,6 +6083,7 @@ mod tests {
                     f(F::User),
                     f(F::Port),
                     g(G::SignIn),
+                    c(C::AskSignIn),
                     f(F::Name),
                     g(G::Env),
                     g(G::Pages),
@@ -6073,6 +6095,7 @@ mod tests {
                     c(C::Compress),
                     c(C::X11),
                     c(C::Agent),
+                    c(C::NoAutoReconnect),
                     c(C::Engine),
                     g(G::FilesAuto),
                     f(F::Forwards),
@@ -6283,8 +6306,8 @@ mod tests {
         let mut s = new_shape(Kind::Ssh);
         s.x11 = true;
         assert_eq!(
-            after(&s, Stop::Check(C::Agent))[..2],
-            [Stop::Check(C::X11Trusted), Stop::Check(C::Engine)]
+            after(&s, Stop::Check(C::Agent))[..3],
+            [C::NoAutoReconnect, C::X11Trusted, C::Engine].map(Stop::Check)
         );
 
         s.page = Page::Network;
@@ -6331,12 +6354,12 @@ mod tests {
         let mut s = new_shape(Kind::Ssh);
         s.pw_listed = true;
         assert_eq!(
-            after(&s, Stop::Group(G::SignIn))[..2],
+            after(&s, Stop::Check(C::AskSignIn))[..2],
             [Stop::Button(B::PwChange), Stop::Button(B::PwForget)]
         );
         s.pw_fields = true;
         assert_eq!(
-            after(&s, Stop::Group(G::SignIn))[..5],
+            after(&s, Stop::Check(C::AskSignIn))[..5],
             [
                 Stop::Button(B::PwForget),
                 Stop::Field(F::PwSecret),
@@ -6526,6 +6549,8 @@ mod tests {
                 C::LegacyCbc,
                 C::LegacyMac,
                 C::LegacyRsaSig,
+                C::NoAutoReconnect,
+                C::AskSignIn,
             ]
             .map(Stop::Check),
         )

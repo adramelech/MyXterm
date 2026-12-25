@@ -632,6 +632,11 @@ src = "Line {line} goes (hashed name): {key}"
 tgt = "第 {line} 行将移除（主机名已哈希）：{key}"
 draft = "machine"
 
+[msg.087021bf03df77e8]
+src = "Ask for the user name of a typed host"
+tgt = "对手动输入的主机询问用户名"
+draft = "machine"
+
 [msg.087b38e7ab12e782]
 src = "Open {name}"
 tgt = "打开 {name}"
@@ -717,6 +722,11 @@ draft = "machine"
 [msg.09a9952182ac60f4]
 src = "Allow AI agents to use MyXterm"
 tgt = "允许 AI 代理使用 MyXterm"
+draft = "machine"
+
+[msg.09aa8080204fc93c]
+src = '''couldn't start “{program}” ({e}); set {setting}. If the program's path has spaces, put it in double quotes, like "C:\Program Files\Editor\editor.exe" or "/Applications/My Editor.app/Contents/MacOS/editor"'''
+tgt = '无法启动“{program}”（{e}）；请设置 {setting}。如果程序路径包含空格，请用英文双引号括起来，例如 "C:\Program Files\Editor\editor.exe" 或 "/Applications/My Editor.app/Contents/MacOS/editor"'
 draft = "machine"
 
 [msg.09e102d953c6f99a]
@@ -3241,6 +3251,11 @@ src = "Multi-input: include pane"
 tgt = "同步输入：加入窗格"
 draft = "machine"
 
+[msg.2d6feb3c18524e22]
+src = "The user name is asked each time, before anything connects; keys and the agent are tried first, then the server's own questions. The credential chosen above stays stored but isn't used here, and no password is remembered. Tunnels, agents and commands on several hosts can't use this session. With the system's OpenSSH, a second tab with the same name may use the connection that is already open."
+tgt = "每次连接前都会先询问用户名；先尝试密钥和代理，然后由服务器自行提问。上面选择的凭据仍会保存，但此处不使用，也不会记住密码。隧道、AI 代理和多主机命令无法使用此会话。使用系统 OpenSSH 时，用户名相同的第二个标签页可能会复用已打开的连接。"
+draft = "machine"
+
 [msg.2d784d7fff2b8e5b]
 src = "unsaved host: never connects in bulk"
 tgt = "未保存的主机：不参与批量连接"
@@ -3808,6 +3823,13 @@ src = "None"
 tgt = "无"
 draft = "machine"
 
+[msg.35ece3bf6ec8149c]
+ctx = "restore bar"
+src_one = "{n} asking who signs in"
+src_other = "{n} asking who signs in"
+tgt_other = "{n} 个需询问用户名"
+draft = "machine"
+
 [msg.3616ea831f68d027]
 src = "Copy user"
 tgt = "复制用户名"
@@ -4252,6 +4274,11 @@ draft = "machine"
 [msg.3ce30e2c32bcf749]
 src = "{expected}  (known_hosts line {line})"
 tgt = "{expected}（known_hosts 第 {line} 行）"
+draft = "machine"
+
+[msg.3d084420ed5691e9]
+src = "Updates install the next time MyXterm starts normally (not as administrator)."
+tgt = "更新将在 MyXterm 下次正常启动（非管理员身份）时安装。"
 draft = "machine"
 
 [msg.3d331da344262456]
@@ -5095,6 +5122,11 @@ draft = "machine"
 [msg.47c41be377db7282]
 src = "No clients yet. Add one for the program your agent runs in."
 tgt = "还没有客户端。请为运行代理的程序添加一个。"
+draft = "machine"
+
+[msg.47c951b7410b19c8]
+src = "{host}, through {jump}"
+tgt = "{host}（经由 {jump}）"
 draft = "machine"
 
 [msg.47d9fd3971948710]
@@ -6157,6 +6189,11 @@ draft = "machine"
 [msg.576f5e2014d42a2e]
 src = "echo requests (1–100), 2 s wait for each reply"
 tgt = "回显请求（1–100 次），每次等待回复 2 s"
+draft = "machine"
+
+[msg.577a2ccfac9c1422]
+src = "Type the user name for {place}."
+tgt = "请输入 {place} 的用户名。"
 draft = "machine"
 
 [msg.577c6f7bacfcbd5f]
@@ -7849,6 +7886,11 @@ src_other = "Moved {n} open sessions here: they didn't reconnect."
 tgt_other = "已将 {n} 个打开的会话移到此处，没有重新连接。"
 draft = "machine"
 
+[msg.702d6e8db8c9b246]
+src = "When you type a host without a user name, the tab asks who signs in before anything connects. Off: your local user name is used (with the system's OpenSSH, the one from your ssh config). A saved session has its own switch: “Ask for credentials on connect”."
+tgt = "输入不带用户名的主机时，标签页会在连接之前先询问以谁的身份登录。关闭：使用你的本地用户名（使用系统 OpenSSH 时为 ssh 配置中的用户名）。已保存的会话有自己的开关：“连接时询问凭据”。"
+draft = "machine"
+
 [msg.70351daa571e9b9d]
 src = "passphrase (at least 5 characters)"
 tgt = "密码短语（至少 5 个字符）"
@@ -7955,6 +7997,11 @@ draft = "machine"
 [msg.71db237bba27801f]
 src = "Security issues: SECURITY.md (private advisories). Third-party licences: THIRD_PARTY_LICENSES.md (JetBrains Mono, OFL-1.1; russh, Apache-2.0, modified copy in third_party/russh)."
 tgt = "安全问题：SECURITY.md（私密公告）。第三方许可证：THIRD_PARTY_LICENSES.md（JetBrains Mono，OFL-1.1；russh，Apache-2.0，修改版副本位于 third_party/russh）。"
+draft = "machine"
+
+[msg.71e1d7f7ee8c68fe]
+src = "Ask for credentials on connect"
+tgt = "连接时询问凭据"
 draft = "machine"
 
 [msg.7211263a00e590f8]
@@ -8469,6 +8516,12 @@ src = "{source} import: nothing new to save ({dup} already saved, {skipped} skip
 tgt = "{source} 导入：没有需要保存的新内容（已保存 {dup} 个，跳过 {skipped} 个）。"
 draft = "machine"
 
+[msg.788ea176fb318440]
+ctx = "setting search words"
+src = "user, username, login, sign in, ask, quick connect, credentials"
+tgt = "用户, 用户名, 登录, 询问, 快速连接, 凭据"
+draft = "machine"
+
 [msg.78a0e84e3c58bf59]
 src = "Waiting for the terminal to sign in"
 tgt = "正在等待终端登录"
@@ -8789,6 +8842,11 @@ ctx = "import result"
 src_one = "{n} session added"
 src_other = "{n} sessions added"
 tgt_other = "已添加 {n} 个会话"
+draft = "machine"
+
+[msg.7d4f971803af9542]
+src = '"{name}" asks who signs in on every connect, so it can only be opened by hand'
+tgt = "“{name}”每次连接都会询问登录用户，因此只能手动打开"
 draft = "machine"
 
 [msg.7d510d9c736e9522]
@@ -10043,6 +10101,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Start"
 tgt = "启动"
+draft = "machine"
+
+[msg.91a2976a71de4dd4]
+src = "OpenSSH picks the name for {place}: User in your ssh config, else your local name."
+tgt = "{place} 的用户名由 OpenSSH 决定：ssh 配置中的 User，否则为本地用户名。"
 draft = "machine"
 
 [msg.91e3ad74934e3ec6]
@@ -11650,6 +11713,11 @@ draft = "machine"
 src_one = "after {n} reconnect"
 src_other = "after {n} reconnects"
 tgt_other = "重新连接 {n} 次后"
+draft = "machine"
+
+[msg.a82b7e7ac6bda11d]
+src = "Nothing has connected yet. ↩ signs in."
+tgt = "尚未建立任何连接。按 ↩ 登录。"
 draft = "machine"
 
 [msg.a8365d456eb4d907]
@@ -15176,6 +15244,11 @@ src = "Can't copy the ssh command: {why}"
 tgt = "无法复制 ssh 命令：{why}"
 draft = "machine"
 
+[msg.da0aeb49ac8cf7bc]
+src = "Reverting works the next time MyXterm starts normally (not as administrator)."
+tgt = "需在 MyXterm 下次正常启动（非管理员身份）时才能恢复旧版本。"
+draft = "machine"
+
 [msg.da1c2d05961cccb2]
 src_one = "Copied {n} line of output"
 src_other = "Copied {n} lines of output"
@@ -16671,6 +16744,11 @@ draft = "machine"
 ctx = "file dialog"
 src = "Download here"
 tgt = "下载到此处"
+draft = "machine"
+
+[msg.ec45ce4e00a9fc0d]
+src = "Signs in as {user} on {place}."
+tgt = "以 {user} 身份登录 {place}。"
 draft = "machine"
 
 [msg.ec46bb6d416a6b43]

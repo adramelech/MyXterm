@@ -5825,3 +5825,17 @@ status = "fixed"
 # Fix: the file's header says whether it is locked (`keys::locked_ppk`), with a limit on the memory and work it may ask of
 # Argon2. An encrypted PEM key with an unsupported cipher names the cipher.
 notes = "Tests: in_process::encrypted_ppk_keys_ask_for_their_passphrase (formats 2 and 3, Ed25519 and RSA, against the in-process server), keys::tests::ppk_costs_are_bounded_and_pem_ciphers_named. Not tried by hand with a key of one's own."
+
+[[bug]]
+id = "BUG-219"
+title = "An unsaved tab opened through a jump host was saved without the jump host"
+source = "Found while building issue #465 (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: a workspace file and "Reopen closed tab" keep an unsaved destination as user@host:port. `ssh -J gw host`
+# typed into the command box was written without `-J` (and without `-i`), so its Connect went straight to the host.
+# Fix: a destination with a jump host or a key file isn't saved as a bare address (`saved_pane_of`, `saved_tab_of`).
+notes = "Confirmed by reading the code. Save the host as a session to keep its jump host in a workspace. Not tried by hand."

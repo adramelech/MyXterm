@@ -34,6 +34,7 @@ pub(crate) fn live_profile(
     if e.kind != Kind::Ssh {
         return Err(tr!("This is not an SSH session.").into());
     }
+    crate::connect::asks_each_time(e)?;
     let ssh = crate::connect::from_entry(e)?;
     if !ssh.is_builtin() {
         return Err(tr!("Only sessions on the built-in SSH engine can be used by agents.").into());

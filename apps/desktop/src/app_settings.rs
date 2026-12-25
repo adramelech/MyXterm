@@ -360,6 +360,9 @@ pub struct Settings {
     /// built-in-engine SSH session that signs in with a key or the agent; never PROD.
     #[serde(default)]
     pub auto_reconnect: bool,
+    /// Quick Connect asks for a user name when the address has none (issue #465); off = the local name, as before.
+    #[serde(default = "yes")]
+    pub ask_quick_user: bool,
     /// "Always type the fingerprint" (UI_SPEC §5): replacing or removing a recorded host key asks for the end of the
     /// fingerprint on every host, not only on PROD ones. Off by default.
     #[serde(default)]
@@ -671,6 +674,7 @@ impl Default for Settings {
             open_many_cold: false,
             prod_socks_proxy: true,
             auto_reconnect: false,
+            ask_quick_user: true,
             always_type_fingerprint: false,
             terminal_font: None,
             terminal_font_size: default_terminal_font_size(),

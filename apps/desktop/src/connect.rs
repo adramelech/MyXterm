@@ -675,6 +675,17 @@ pub(crate) fn valid_host(h: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_' | ':' | '%'))
 }
 
+/// Why nothing may connect saved session `e` with nobody there to answer (issue #465): it asks who signs in each time.
+pub(crate) fn asks_each_time(e: &Entry) -> Result<(), String> {
+    if e.kind == myxterm_sessions::Kind::Ssh && e.ssh.ask_sign_in {
+        return Err(tr!(
+            "\"{name}\" asks who signs in on every connect, so it can only be opened by hand",
+            name = e.name
+        ));
+    }
+    Ok(())
+}
+
 pub(crate) fn valid_user(u: &str) -> bool {
     // `@` is allowed (issue #261, BUG-132): e-mail-style names (`a@b.com`) and bastion/PAM gateways that carry the
     // target in the user name (`admin@target`). `user@host` is split at the last `@`, here and by OpenSSH (`ssh`,

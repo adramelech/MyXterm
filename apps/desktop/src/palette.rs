@@ -988,6 +988,26 @@ pub fn looks_like_connect(query: &str) -> bool {
     q.contains('@') || q.starts_with("ssh ") || q.starts_with("ssh://")
 }
 
+/// A typed address with no user that is clearly one (issue #465): an IP address, `host:port` or a name with a dot. A
+/// single word is a search; `ssh word` connects to it.
+fn bare_address(query: &str) -> bool {
+    let q = query.trim();
+    if looks_like_connect(q) || q.contains(char::is_whitespace) || q.contains("://") {
+        return false;
+    }
+    if q.parse::<std::net::IpAddr>().is_ok() {
+        return true;
+    }
+    let Ok((_, host, port)) = crate::connect::parse_destination(q) else {
+        return false;
+    };
+    let dotted = host.contains('.')
+        && host.split('.').all(|l| !l.is_empty())
+        && !host.chars().all(|c| c.is_ascii_digit() || c == '.');
+    crate::connect::parse(q).is_ok()
+        && (dotted || port.is_some() || host.parse::<std::net::IpAddr>().is_ok())
+}
+
 /// Rows for `query`, best first, and how many matched in all (the footer's "N of M").
 ///
 /// Empty query: open tabs (most recent first, at most 5) → recent hosts (at most 5; favourites when there is no
@@ -1132,6 +1152,11 @@ pub fn items_with(query: &str, src: &Sources, hosts: &HostHits) -> (Vec<Item>, u
         || (looks_like_connect(query) && crate::connect::parse(query).is_ok())
     {
         out.insert(0, Item::Connect(query.trim().to_string()));
+        total += 1;
+    } else if bare_address(query) {
+        // Below what matches: a saved session with this address comes first.
+        out.truncate(MAX_ROWS - 1);
+        out.push(Item::Connect(query.trim().to_string()));
         total += 1;
     }
     (out, total)
@@ -1553,6 +1578,22 @@ mod tests {
         // Not a destination: no connect row.
         let (got, _) = items("split", &src);
         assert!(!got.iter().any(|i| matches!(i, Item::Connect(_))));
+        // Issue #465: an address alone connects (the user name is asked); a word alone is a search.
+        for q in [
+            "192.0.2.77",
+            "2001:db8::7",
+            "[2001:db8::7]:2222",
+            "db1:2222",
+            "db1.example.test",
+        ] {
+            let (got, _) = items(q, &src);
+            assert_eq!(got.last(), Some(&Item::Connect(q.to_string())), "{q}");
+        }
+        for q in [
+            "db1", "10.0", "192.0.2.", "1.2.3", "a b.c", "-x.y", "v1.2 ", "db1:",
+        ] {
+            assert!(!bare_address(q) || q == "v1.2 ", "{q}");
+        }
         // RDP and VNC addresses get a connect row too.
         for q in [
             "rdp://192.0.2.5",

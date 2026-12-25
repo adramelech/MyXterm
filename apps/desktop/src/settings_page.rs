@@ -154,7 +154,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 60] = [
+pub(crate) const SETTINGS: [SettingDef; 61] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -830,6 +830,21 @@ pub(crate) const SETTINGS: [SettingDef; 60] = [
         needs: Needs::Now,
     },
     SettingDef {
+        id: "ask_quick_user",
+        section: "Hosts", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Ask for the user name of a typed host").into()),
+        help: Msg(|| {
+            tr!("When you type a host without a user name, the tab asks who signs in before anything connects. Off: your local user name is used (with the system's OpenSSH, the one from your ssh config). A saved session has its own switch: \u{201c}Ask for credentials on connect\u{201d}.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "user, username, login, sign in, ask, quick connect, credentials"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
         id: "rdp_client",
         section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("RDP client").into()),
@@ -1289,6 +1304,7 @@ impl Workspace {
             "option_as_meta" => self.option_as_meta != d.option_as_meta,
             "connect_restored" => self.connect_restored != d.connect_restored,
             "open_many_cold" => self.open_many_cold != d.open_many_cold,
+            "ask_quick_user" => self.ask_quick_user != d.ask_quick_user,
             "auto_reconnect" => self.auto_reconnect != d.auto_reconnect,
             crate::host_key_rule::SETTING => {
                 self.always_type_fingerprint != d.always_type_fingerprint
@@ -1375,6 +1391,7 @@ impl Workspace {
             }
             "connect_restored" => self.connect_restored = d.connect_restored,
             "open_many_cold" => self.open_many_cold = d.open_many_cold,
+            "ask_quick_user" => self.ask_quick_user = d.ask_quick_user,
             "auto_reconnect" => self.auto_reconnect = d.auto_reconnect,
             crate::host_key_rule::SETTING => {
                 self.always_type_fingerprint = d.always_type_fingerprint;
@@ -2076,6 +2093,19 @@ impl Workspace {
                     cx,
                     |ws, _, cx| {
                         ws.connect_restored = !ws.connect_restored;
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
+            "ask_quick_user" => self
+                .switch(
+                    "set-ask-quick-user",
+                    self.ask_quick_user,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.ask_quick_user = !ws.ask_quick_user;
                         ws.save_settings();
                         cx.notify();
                     },
@@ -2991,7 +3021,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 60] = [
+const SETTING_RESET_IDS: [&str; 61] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3036,6 +3066,7 @@ const SETTING_RESET_IDS: [&str; 60] = [
     "reset-ssh-config",
     "reset-sidebar-side",
     "reset-prod-socks",
+    "reset-ask-quick-user",
     "reset-rdp-tab",
     "reset-vnc-client",
     "reset-vnc-viewer",

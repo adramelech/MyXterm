@@ -1343,6 +1343,7 @@ fn launch_is_prod(e: &Entry, via: Option<&Entry>, protocol: Protocol) -> bool {
 /// The SSH carrier for an RDP/VNC tunnel through saved session `via`. A session with a proxy is refused: the tunnel
 /// runner can't use proxies yet, and connecting to its host directly would bypass the proxy (SSH_PROXIES_R1 B4).
 fn tunnel_carrier(via: &myxterm_sessions::Entry) -> Result<SshVia, String> {
+    crate::connect::asks_each_time(via)?;
     if via.ssh.proxy.is_some() || !via.ssh.proxy_command.is_empty() {
         return Err(tr!(
             "\"{name}\" goes through a proxy, and remote-desktop tunnels can't use proxies yet. Pick another session for the tunnel.",

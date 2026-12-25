@@ -642,6 +642,8 @@ pub enum TunnelEnd {
     ViaMissing,
     ViaNotSsh,
     ViaProxied,
+    /// The session asks who signs in on every connect (issue #465); a tunnel has nobody to ask.
+    ViaAsks,
     ViaJump(JumpRefused),
     /// Anything else; `n` is ssh's exit status.
     Other(Option<i32>),
@@ -774,6 +776,9 @@ pub fn tunnel_card(end: TunnelEnd, n: &TunnelNames) -> Card {
         )),
         TunnelEnd::ViaProxied => cant(format!(
             "\u{201c}{via}\u{201d} goes through a proxy, and tunnels can't use proxies yet. Edit the session."
+        )),
+        TunnelEnd::ViaAsks => cant(format!(
+            "\u{201c}{via}\u{201d} asks who signs in on every connect, so a tunnel can't use it. Edit the session."
         )),
         TunnelEnd::ViaJump(w) => cant(format!(
             "\u{201c}{via}\u{201d} connects through a jump host, and the VNC tab {} can't use jump hosts yet. \
@@ -1384,6 +1389,11 @@ mod tests {
             ),
             (
                 TunnelEnd::ViaProxied,
+                "Tunnel can't be used",
+                vec![EditSession, Close],
+            ),
+            (
+                TunnelEnd::ViaAsks,
                 "Tunnel can't be used",
                 vec![EditSession, Close],
             ),

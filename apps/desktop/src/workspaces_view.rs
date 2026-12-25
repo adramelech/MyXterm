@@ -48,6 +48,8 @@ pub(super) struct ColdTab {
     /// another tab that moves into this tab when it connects, or why none can (that session connects anew). Each
     /// move is checked again when it runs.
     pub moves: std::collections::HashMap<String, Result<gpui::EntityId, pane_move::Refusal>>,
+    /// Issue #465: a user name to ask for before the tab connects.
+    pub ask: Box<who_view::Asking>,
 }
 
 #[cfg(test)]
@@ -60,8 +62,11 @@ thread_local! {
 impl ColdTab {
     /// Where the keyboard goes when the tab is shown: Connect (one Enter) unless PROD, which needs Tab then Enter.
     pub fn default_focus(&self) -> FocusHandle {
+        if let Some(q) = &self.ask.who {
+            return q.focus.clone();
+        }
         match cold::card_start(self.prod) {
-            cold::CardFocus::Body => self.body_focus.clone(),
+            cold::CardFocus::Body | cold::CardFocus::Name => self.body_focus.clone(),
             cold::CardFocus::Connect => self.connect_focus.clone(),
             cold::CardFocus::Ready => self.ready_focus.clone(),
         }
@@ -178,6 +183,8 @@ pub(super) enum Plan {
     Entry(Box<Entry>),
     Local(Option<std::path::PathBuf>),
     Ssh(Box<SshTarget>),
+    /// A saved session that asks who signs in, with the name that was given (issue #465).
+    Named(Box<SshTarget>, String),
 }
 
 /// "3 tabs", "1 tab".
@@ -303,6 +310,11 @@ impl Workspace {
                 Some(SavedPane::local(cwd.as_deref()))
             }
             Identity::Ssh(t) => {
+                // A saved address has no jump host and no key file: without them the tab would come back connecting
+                // straight to the host, so it isn't saved (BUG-219).
+                if t.jump.is_some() || t.identity_file.is_some() {
+                    return None;
+                }
                 let label = t.label();
                 adhoc_target(&label).ok().map(|_| SavedPane::ssh(&label))
             }
@@ -334,6 +346,11 @@ impl Workspace {
                 }
             }
             Tab::Cold(t) => {
+                if let Some(q) = &t.ask.quick
+                    && (q.target.jump.is_some() || q.target.identity_file.is_some())
+                {
+                    return None; // as for a connected one (BUG-219)
+                }
                 let mut s = t.saved.clone();
                 s.title = title;
                 if !transient {
@@ -435,7 +452,7 @@ impl Workspace {
     // ---------------------------------------------------------------- cold tabs
 
     /// Whether `p` is PROD for gating: the current entry *or* the saved snapshot (never downgraded, R1 M1).
-    fn pane_prod(&self, p: &SavedPane) -> bool {
+    pub(super) fn pane_prod(&self, p: &SavedPane) -> bool {
         let now = p
             .session
             .as_deref()
@@ -447,7 +464,7 @@ impl Workspace {
     /// A saved (or imported) session by id, for what a cold tab will connect to. Unlike `entry_by_id` this skips the
     /// identities kept for open tabs of deleted sessions: a deleted session is missing here (RC1 S12.06: a
     /// workspace tab of a session deleted while open still showed its endpoint and a working Connect).
-    fn saved_entry(&self, id: &str) -> Option<&Entry> {
+    pub(super) fn saved_entry(&self, id: &str) -> Option<&Entry> {
         self.store
             .as_ref()
             .and_then(|s| s.get(id))
@@ -473,6 +490,7 @@ impl Workspace {
                             .as_deref()
                             .is_some_and(|c| !c.trim().is_empty())
                     }),
+                    asks: e.is_some_and(|e| e.kind == Kind::Ssh && e.ssh.ask_sign_in),
                     unsaved: false,
                     system_client: e.is_some_and(|e| self.desktop_leaves_app(e)),
                 }
@@ -528,6 +546,7 @@ impl Workspace {
             ready_asked: false,
             ready_queued: false,
             moves: std::collections::HashMap::new(),
+            ask: Default::default(),
             ready_focus: cx.focus_handle(),
         }
     }
@@ -954,7 +973,11 @@ impl Workspace {
         let uid = t.uid;
         let had_focus = t.connect_focus.is_focused(window)
             || t.body_focus.is_focused(window)
-            || t.ready_focus.is_focused(window);
+            || t.ready_focus.is_focused(window)
+            || t.ask
+                .who
+                .as_ref()
+                .is_some_and(|q| q.focus.is_focused(window));
         // Opened with shared input: Ready only from that act, its queue run or the card's own button (§3a step 7).
         let (ready_flag, ready_asked) = (t.ready_on_connect, t.ready_asked);
         let own_run = match why {
@@ -1046,6 +1069,34 @@ impl Workspace {
             cx.notify();
             return false;
         }
+        // Issue #465: a pane that needs a user name asks for it on the card, one pane after another, before anything of
+        // this tab starts.
+        let ask = match self.tabs.get(i) {
+            Some(Tab::Cold(t)) => self.pane_to_ask(t, |j| takes[j].is_none()),
+            _ => None,
+        };
+        if let Some(j) = ask {
+            let focus = cold::keyboard_follows(trigger, self.is_shown(i), had_focus);
+            self.ask_who(i, j, focus, window, cx);
+            return false;
+        }
+        let plans: Vec<Option<Result<Plan, String>>> = match self.tabs.get(i) {
+            Some(Tab::Cold(t)) => plans
+                .into_iter()
+                .enumerate()
+                .map(|(j, plan)| match (plan, self.named_target(t, j)) {
+                    (Some(Ok(Plan::Entry(e))), Some(target)) => {
+                        Some(Ok(Plan::Named(Box::new(target), e.id.clone())))
+                    }
+                    (Some(Ok(Plan::Ssh(_))), Some(target)) => Some(Ok(Plan::Ssh(Box::new(target)))),
+                    (plan, _) => plan,
+                })
+                .collect(),
+            _ => plans,
+        };
+        if let Some(Tab::Cold(t)) = self.tabs.get_mut(i) {
+            t.ask.names.clear();
+        }
         // In saved order: a pane made here, or the pane that moves here (taken once every new one exists).
         let mut slots: Vec<Result<Pane, gpui::EntityId>> = Vec::new();
         let mut failed = Vec::new();
@@ -1063,6 +1114,7 @@ impl Workspace {
             if PARKED_PANES.with(std::cell::Cell::get) {
                 let session = match &plan {
                     Plan::Entry(e) => Some(e.id.clone()),
+                    Plan::Named(_, id) => Some(id.clone()),
                     _ => None,
                 };
                 slots.push(Ok(self.parked_pane_for_test(session, window, cx)));
@@ -1087,6 +1139,11 @@ impl Workspace {
                 Plan::Ssh(target) => self
                     .ssh_pane(*target, None, window, cx)
                     .map_err(|e| e.to_string()),
+                Plan::Named(target, id) => {
+                    opened.push(id.clone());
+                    self.ssh_pane(*target, Some(id), window, cx)
+                        .map_err(|e| e.to_string())
+                }
             };
             match made {
                 Ok(p) => slots.push(Ok(p)),
@@ -1288,6 +1345,7 @@ impl Workspace {
                     t.moves.remove(&id);
                 }
                 t.errors = vec![None; t.saved.panes.len()];
+                *t.ask = Default::default();
                 t.saved.focused = t.saved.focused.min(t.saved.panes.len().saturating_sub(1));
                 t.saved.panes.is_empty()
             }
@@ -2408,7 +2466,10 @@ impl Workspace {
     /// leaves the card (RC2 S7.06). Enter then presses Connect only where Connect has the focus ring.
     fn cold_card_tab(&mut self, key: u64, back: bool, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(Tab::Cold(t)) = self.tab_index(key).and_then(|i| self.tabs.get(i)) {
-            let at = if t.connect_focus.is_focused(window) {
+            let name = t.ask.who.as_ref().map(|q| q.focus.clone());
+            let at = if name.as_ref().is_some_and(|f| f.is_focused(window)) {
+                cold::CardFocus::Name
+            } else if t.connect_focus.is_focused(window) {
                 cold::CardFocus::Connect
             } else if t.ready_on_connect && t.ready_focus.is_focused(window) {
                 cold::CardFocus::Ready
@@ -2416,9 +2477,10 @@ impl Workspace {
                 cold::CardFocus::Body
             };
             // With "Connect, shared input ready" the ring goes card, Connect, that button, card (Shift+Tab back).
-            let target = match cold::card_ring(at, t.ready_on_connect, back) {
+            let target = match cold::card_ring(at, name.is_some(), t.ready_on_connect, back) {
                 cold::CardFocus::Connect => t.connect_focus.clone(),
                 cold::CardFocus::Ready => t.ready_focus.clone(),
+                cold::CardFocus::Name => name.unwrap_or_else(|| t.body_focus.clone()),
                 cold::CardFocus::Body => t.body_focus.clone(),
             };
             window.focus(&target, cx);
@@ -2588,9 +2650,12 @@ impl Workspace {
                         }),
                 );
             }
-            panes = panes.child(row);
+            panes = panes.child(row.children(self.who_row(t, j, cx)));
         }
         let status = match queued {
+            _ if t.ask.who.is_some() => {
+                tr!("Nothing has connected yet. \u{21a9} signs in.").to_owned()
+            }
             Some((n, of)) => cold::queued_text(n, of),
             None if missing => tr!("Can't connect as saved: see below.").to_owned(),
             // Opened with shared input: Enter on Connect drops it, so the line says so (Fable MI-B S5).
@@ -2624,18 +2689,14 @@ impl Workspace {
         .track_focus(&t.connect_focus)
         .when(connect_on, |d| d.shadow(theme::focus_ring()))
         .when(missing, |d| d.opacity(0.5))
-        .on_click(cx.listener(move |ws, _, window, cx| {
-            if let Some(i) = ws.tab_index(key) {
-                ws.connect_cold(i, Why::Asked, window, cx);
-            }
+        .on_click(cx.listener(move |ws, ev, window, cx| {
+            ws.cold_connect_clicked(key, ev, window, cx);
         }))
         .on_key_down(cx.listener(move |ws, ev: &KeyDownEvent, window, cx| {
             if matches!(ev.keystroke.key.as_str(), "enter" | "space")
                 && !ev.keystroke.modifiers.modified()
             {
-                if let Some(i) = ws.tab_index(key) {
-                    ws.connect_cold(i, Why::Asked, window, cx);
-                }
+                ws.press_cold_connect(key, window, cx);
                 cx.stop_propagation();
             }
         }));
@@ -2647,9 +2708,16 @@ impl Workspace {
                     if let Some(Tab::Cold(t)) = ws.tabs.get_mut(i) {
                         t.ready_asked = true;
                     }
-                    ws.connect_cold(i, Why::Asked, window, cx);
-                    // Still cold (it couldn't start): the next plain Connect must not inherit it (S1).
-                    if let Some(Tab::Cold(t)) = ws.tab_index(key).and_then(|i| ws.tabs.get_mut(i)) {
+                    if matches!(ws.tabs.get(i), Some(Tab::Cold(t)) if t.ask.who.is_some()) {
+                        ws.answer_who(key, window, cx);
+                    } else {
+                        ws.connect_cold(i, Why::Asked, window, cx);
+                    }
+                    // Still cold (it couldn't start): the next plain Connect must not inherit it (S1). A question it
+                    // put on the card does, until it is answered.
+                    if let Some(Tab::Cold(t)) = ws.tab_index(key).and_then(|i| ws.tabs.get_mut(i))
+                        && t.ask.who.is_none()
+                    {
                         t.ready_asked = false;
                     }
                 }
@@ -2687,6 +2755,9 @@ impl Workspace {
                     .id(("cold-card", key as usize))
                     .track_focus(&body_focus)
                     .key_context("ColdTab")
+                    .capture_key_down(cx.listener(move |ws, ev: &KeyDownEvent, window, cx| {
+                        ws.who_key(key, ev, window, cx)
+                    }))
                     // R1 M8: there is no terminal behind a cold tab, so typed keys reach nothing and nothing is kept
                     // for later. Tab / Shift+Tab move between the card and Connect; every other key goes on to app
                     // shortcuts. Tab is the workspace's FocusNextControl binding, which runs before key handlers and

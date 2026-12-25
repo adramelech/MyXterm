@@ -100,6 +100,7 @@ mod vault_io;
 mod vnc_view;
 mod web_session;
 mod web_tab;
+mod who;
 mod window_geometry;
 mod workspace;
 

@@ -37,6 +37,9 @@ pub(crate) enum Exclusion {
     Prod,
     /// A pane runs a command on connect (`RemoteCommand`): never run without consent (M07 T7.3, R1 M2).
     StartupCommand,
+    /// A pane's session asks who signs in on every connect (issue #465): a card in a background tab would only hold a
+    /// place in the queue.
+    Asks,
     /// A pane is an unsaved destination: nothing ever classified it (R1 M9).
     Unsaved,
     /// A remote desktop that opens in another application (the system RDP/VNC client): a background queue never
@@ -61,6 +64,12 @@ impl Exclusion {
                 one = "{n} with a startup command",
                 other = "{n} with startup commands"
             ),
+            Exclusion::Asks => trn!(
+                ctx = "restore bar",
+                n = n,
+                one = "{n} asking who signs in",
+                other = "{n} asking who signs in"
+            ),
             Exclusion::Unsaved => trn!(
                 ctx = "restore bar",
                 n = n,
@@ -83,6 +92,8 @@ pub(crate) struct PaneFacts {
     pub missing: bool,
     pub prod: bool,
     pub startup_command: bool,
+    /// Its session asks who signs in on every connect.
+    pub asks: bool,
     pub unsaved: bool,
     /// Opening it may start the system RDP/VNC client.
     pub system_client: bool,
@@ -96,6 +107,8 @@ pub(crate) fn exclusion(panes: &[PaneFacts]) -> Option<Exclusion> {
         Some(Exclusion::Prod)
     } else if panes.iter().any(|p| p.startup_command) {
         Some(Exclusion::StartupCommand)
+    } else if panes.iter().any(|p| p.asks) {
+        Some(Exclusion::Asks)
     } else if panes.iter().any(|p| p.unsaved) {
         Some(Exclusion::Unsaved)
     } else if panes.iter().any(|p| p.system_client) {
@@ -353,6 +366,8 @@ pub(crate) enum CardFocus {
     Connect,
     /// "Connect, shared input ready" (a tab opened with shared input, MULTI_HOST_SPLIT.md §3a).
     Ready,
+    /// The user name's field (issue #465).
+    Name,
 }
 
 /// Where a cold tab's keyboard starts: Connect (one Enter connects) unless PROD, which starts on the card so that
@@ -385,13 +400,18 @@ pub(crate) fn ready_card_status(prod: bool) -> &'static str {
 ///
 /// The card's ring with its optional third stop, "Connect, shared input ready" (`ready`): card, Connect, that
 /// button, card; `back` (Shift+Tab) goes the other way (Fable MI-B S4).
-pub(crate) fn card_ring(at: CardFocus, ready: bool, back: bool) -> CardFocus {
+///
+/// With a question up (`name`) its field comes first, then Connect.
+pub(crate) fn card_ring(at: CardFocus, name: bool, ready: bool, back: bool) -> CardFocus {
     use CardFocus::*;
-    let ring: &[CardFocus] = if ready {
-        &[Body, Connect, Ready]
-    } else {
-        &[Body, Connect]
-    };
+    let ring: Vec<CardFocus> = [Body, Name, Connect, Ready]
+        .into_iter()
+        .filter(|f| match f {
+            Name => name,
+            Ready => ready,
+            Body | Connect => true,
+        })
+        .collect();
     let i = ring.iter().position(|&f| f == at).unwrap_or(0);
     let n = ring.len();
     ring[if back { (i + n - 1) % n } else { (i + 1) % n }]
@@ -731,7 +751,7 @@ mod tests {
             let tabs = if prod { 2 } else { 1 };
             let mut at = card_start(prod);
             for _ in 0..tabs {
-                at = card_ring(at, true, false);
+                at = card_ring(at, false, true, false);
             }
             assert_eq!(at, CardFocus::Ready, "{line}");
             assert!(
@@ -745,6 +765,7 @@ mod tests {
         PaneFacts {
             prod,
             startup_command: cmd,
+            asks: false,
             unsaved,
             missing,
             system_client: false,
@@ -920,6 +941,13 @@ mod tests {
             exclusion(&[f(false, false, true, false)]),
             Some(Exclusion::Unsaved)
         );
+        let asks = PaneFacts {
+            asks: true,
+            ..PaneFacts::default()
+        };
+        assert_eq!(exclusion(&[asks]), Some(Exclusion::Asks));
+        assert!(!may_start(Trigger::Queue, false, exclusion(&[asks])));
+        assert!(may_start(Trigger::Asked, false, exclusion(&[asks])));
         assert_eq!(
             exclusion(&[f(true, true, true, true)]),
             Some(Exclusion::Missing)
@@ -1221,15 +1249,47 @@ mod tests {
     fn a_prod_cold_card_is_tab_then_enter() {
         assert_eq!(card_start(true), CardFocus::Body);
         assert_eq!(card_start(false), CardFocus::Connect);
-        assert_eq!(card_ring(CardFocus::Body, false, false), CardFocus::Connect);
-        assert_eq!(card_ring(CardFocus::Connect, false, false), CardFocus::Body);
+        assert_eq!(
+            card_ring(CardFocus::Body, false, false, false),
+            CardFocus::Connect
+        );
+        assert_eq!(
+            card_ring(CardFocus::Connect, false, false, false),
+            CardFocus::Body
+        );
         // With shared input's third stop: forward card, Connect, ready, card; Shift+Tab back.
-        assert_eq!(card_ring(CardFocus::Body, true, false), CardFocus::Connect);
-        assert_eq!(card_ring(CardFocus::Connect, true, false), CardFocus::Ready);
-        assert_eq!(card_ring(CardFocus::Ready, true, false), CardFocus::Body);
-        assert_eq!(card_ring(CardFocus::Connect, true, true), CardFocus::Body);
-        assert_eq!(card_ring(CardFocus::Body, true, true), CardFocus::Ready);
-        assert_eq!(card_ring(CardFocus::Ready, true, true), CardFocus::Connect);
+        assert_eq!(
+            card_ring(CardFocus::Body, false, true, false),
+            CardFocus::Connect
+        );
+        assert_eq!(
+            card_ring(CardFocus::Connect, false, true, false),
+            CardFocus::Ready
+        );
+        assert_eq!(
+            card_ring(CardFocus::Ready, false, true, false),
+            CardFocus::Body
+        );
+        assert_eq!(
+            card_ring(CardFocus::Connect, false, true, true),
+            CardFocus::Body
+        );
+        assert_eq!(
+            card_ring(CardFocus::Body, false, true, true),
+            CardFocus::Ready
+        );
+        assert_eq!(
+            card_ring(CardFocus::Ready, false, true, true),
+            CardFocus::Connect
+        );
+        assert_eq!(
+            card_ring(CardFocus::Name, true, false, false),
+            CardFocus::Connect
+        );
+        assert_eq!(
+            card_ring(CardFocus::Connect, true, false, true),
+            CardFocus::Name
+        );
         let src = include_str!("workspaces_view.rs");
         let card = src
             .split("pub(super) fn cold_card(")

@@ -112,6 +112,7 @@ fn resolve_inner(
     if e.ssh.engine != Engine::Builtin {
         return Err(Exclusion::SystemEngine);
     }
+    connect::asks_each_time(e).map_err(Exclusion::NeedsSignIn)?;
     let mut target = connect::from_entry(e).map_err(Exclusion::Invalid)?;
     if target.user.is_none() {
         target.user = cred.and_then(|c| c.username.clone());
@@ -328,6 +329,13 @@ mod tests {
             matches!(run(&e, &agent(), None), Err(Exclusion::Invalid(_))),
             "forwarding is never used"
         );
+        // Issue #465: nobody can be asked who signs in on many hosts.
+        let mut e = entry("a");
+        e.ssh.ask_sign_in = true;
+        assert!(matches!(
+            run(&e, &agent(), None),
+            Err(Exclusion::NeedsSignIn(_))
+        ));
     }
 
     #[test]

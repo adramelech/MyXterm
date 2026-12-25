@@ -259,6 +259,11 @@ pub struct SshOptions {
     /// stay readable by earlier versions, which refuse unknown keys.
     #[serde(default, skip_serializing_if = "is_false")]
     pub no_auto_reconnect: bool,
+    /// "Ask for credentials on connect" (issue #465): the user name is asked each time and the saved credential isn't
+    /// used, so nothing connects this session with nobody there. Written only when set: earlier versions refuse the
+    /// file instead of signing in with the saved credential.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub ask_sign_in: bool,
 }
 
 /// Most forwards one session may have.
@@ -2458,6 +2463,21 @@ mod tests {
             s.add(e).expect("add");
         }
         s
+    }
+
+    /// Issue #465: "Ask for credentials on connect" is in the file only when it is on (older versions refuse a key
+    /// they don't know).
+    #[test]
+    fn asking_who_signs_in_is_written_only_when_set() {
+        let mut s = store_with("asks", &[("a", &[], None)]);
+        let text = |s: &Store| std::fs::read_to_string(s.path()).expect("read");
+        assert!(!text(&s).contains("ask_sign_in"));
+        let mut e = s.entries()[0].clone();
+        e.ssh.ask_sign_in = true;
+        s.update(e).expect("update");
+        assert!(text(&s).contains("ask_sign_in = true"));
+        let back = Store::load(s.path()).expect("reload");
+        assert!(back.entries()[0].ssh.ask_sign_in);
     }
 
     #[test]

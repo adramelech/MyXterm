@@ -3761,6 +3761,22 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "SESS-131"
+name = "Ask who signs in: the user name is asked before a typed host or a chosen saved session connects"
+area = "sessions"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+source = "GitHub issue #465"
+notes = "2026-12-25 issue #465: the question is on the tab that is not connected yet, so nothing (process, DNS, socket) starts before the answer. A typed host without a user asks (Settings > Hosts > \"Ask for the user name of a typed host\", on by default); a saved SSH session asks on every connect with \"Ask for credentials on connect\" (`ssh.ask_sign_in`, written only when set). Such a session never uses or remembers a credential and is refused where nobody can answer: tunnels, agents, Run on hosts, RDP and VNC through it, bulk connects. PROD: the name must be typed, nothing is suggested. Typing meant for a shell is held back until half a second without keys. Reconnect, Duplicate and split keep the name and don't ask. The palette offers an address without a user. Tests: who::tests, who_view::tests (real workspace, throw-away profile, refused connections). Not checked by hand on any OS."
+acceptance = '''
+1. A typed host without a user name opens a tab that asks for it; nothing connects before Enter. [all]
+2. A saved session with "Ask for credentials on connect" asks each time; its saved credential is not used and no password is remembered. [all]
+3. PROD: Enter in the empty field does nothing. [all]
+4. Tunnels, agents and commands on several hosts refuse such a session and say why. [all]
+'''
+
+[[feature]]
 id = "APP-120"
 name = "Full-screen window and a Commander shortcut"
 area = "app"
