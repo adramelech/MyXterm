@@ -5984,3 +5984,16 @@ status = "fixed"
 # Root cause: the app-wide key bindings are matched before the list's own key handler; Copy was bound to Ctrl+Shift+C only.
 # Fix: both keys are bound for the list (key context FilesPanel).
 notes = "Test: files_panel::edit_ui_tests::the_lists_keys_win_over_the_apps_off_macos."
+
+[[bug]]
+id = "BUG-231"
+title = "The tab of a saved Local shell session was named after its shell or folder, not after the session"
+source = "Dot, check of the first 0.1.6 build (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: pane_title looked at the kind of the pane before it looked for the saved session.
+# Fix: a saved session's name first; two tabs of it are numbered like SSH ones. Other local shells keep their folder.
+notes = "Test: workspace::pane_menu_ui_tests::tabs_of_one_session_get_numbers."

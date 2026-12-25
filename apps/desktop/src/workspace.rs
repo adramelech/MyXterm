@@ -361,6 +361,8 @@ fn prod_first(prod: &[bool]) -> SmallVec<[usize; MAX_PANES]> {
 struct TermTab {
     /// Stable identity for the tab-recency list (see `next_tab_uid`).
     uid: u64,
+    /// Counts up with every tab, for "which of two is older": `uid` can't tell, GPUI reuses freed slots.
+    opened: u64,
     panes: Vec<Pane>,
     focused: usize,
     layout: Layout,
@@ -398,8 +400,10 @@ fn layout_cols(layout: Layout, n: usize) -> usize {
 impl TermTab {
     /// A tab of `panes` in `layout` with equal split sizes and multi-input off.
     fn new(uid: u64, panes: Vec<Pane>, focused: usize, layout: Layout) -> Self {
+        static OPENED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let mut t = Self {
             uid,
+            opened: OPENED.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             panes,
             focused,
             layout,
@@ -5859,7 +5863,9 @@ impl Workspace {
     /// which changes with every prompt.
     fn pane_title(&self, p: &Pane, cx: &App) -> String {
         let v = p.view.read(cx);
-        if let Identity::Local { shell } = v.identity() {
+        let saved = p.session.as_deref().and_then(|id| self.entry_by_id(id));
+        // A saved session is found by the name it was saved under, a local one too; any other local shell is its folder.
+        if let (Identity::Local { shell }, None) = (v.identity(), saved) {
             return match v.cwd() {
                 Some(d) if !d.path.is_empty() => {
                     let home =
@@ -5869,16 +5875,14 @@ impl Workspace {
                 _ => shell.clone(),
             };
         }
-        p.session
-            .as_deref()
-            .and_then(|id| self.entry_by_id(id))
+        saved
             .map(|e| e.name.clone())
             .unwrap_or_else(|| v.identity().default_title())
     }
 
     /// Which of the open tabs on the same host this one is (1: the oldest, or the only one), so that two tabs of one
     /// session don't look the same (usability review 2026-12-25, finding 10). A renamed tab isn't counted: its name
-    /// already tells it apart. Local shells have their folder as title and get no number.
+    /// already tells it apart. A local shell that isn't a saved session has its folder as title and gets no number.
     fn twin_number(&self, t: &TermTab, cx: &App) -> usize {
         let place = |t: &TermTab| {
             (t.panes.len() == 1)
@@ -5890,12 +5894,13 @@ impl Workspace {
             _ => None,
         };
         let mine = (place(t), host(t));
-        let local = matches!(t.panes[0].view.read(cx).identity(), Identity::Local { .. });
+        let local = matches!(t.panes[0].view.read(cx).identity(), Identity::Local { .. })
+            && (t.panes[0].session.as_deref()).is_none_or(|id| self.entry_by_id(id).is_none());
         if t.panes.len() != 1 || local || mine == (None, None) {
             return 1;
         }
         let older = |o: &TermTab| {
-            o.uid < t.uid
+            o.opened < t.opened
                 && o.panes.len() == 1
                 && !self.tab_names.contains_key(&o.uid)
                 && match &mine.0 {
@@ -19327,6 +19332,14 @@ mod pane_menu_ui_tests {
 
     /// A pane on a stream that never opens (see scrollbar_ui_tests), showing `out`.
     fn parked(out: &[u8], cx: &mut App) -> Entity<TerminalView> {
+        let host = Identity::Telnet {
+            host: "127.0.0.1".into(),
+            port: 23,
+        };
+        parked_as(host, out, cx)
+    }
+
+    fn parked_as(identity: Identity, out: &[u8], cx: &mut App) -> Entity<TerminalView> {
         let spec = StreamSpec {
             connecting: None,
             connect: Box::new(|| {
@@ -19335,16 +19348,7 @@ mod pane_menu_ui_tests {
                 }
             }),
         };
-        TerminalView::open_stream_seeded(
-            spec,
-            Identity::Telnet {
-                host: "127.0.0.1".into(),
-                port: 23,
-            },
-            out,
-            cx,
-        )
-        .expect("view")
+        TerminalView::open_stream_seeded(spec, identity, out, cx).expect("view")
     }
 
     fn right_click(view: &Entity<TerminalView>, cx: &mut VisualTestContext) {
@@ -19412,6 +19416,24 @@ mod pane_menu_ui_tests {
             ws.remove_tab(base);
         });
         assert_eq!(titles(&ws, cx)[2], a, "the only one left without a name");
+
+        // A saved local session keeps its name when its shell runs, and is numbered; a shell opened without one is not.
+        let base = ws.read_with(cx, |ws, _| ws.tabs.len());
+        ws.update_in(cx, |ws, window, cx| {
+            for id in [Some(&ids[1]), Some(&ids[1]), None, None] {
+                let shell = "powershell".to_string();
+                let v = parked_as(Identity::Local { shell }, b"", cx);
+                let p = ws.wire_pane(v, id.cloned(), window, cx);
+                let tab = TermTab::new(next_tab_uid(cx), vec![p], 0, Layout::Columns);
+                ws.push_tab(MAIN_STRIP, Tab::Terminal(tab));
+            }
+        });
+        let t = ws.read_with(cx, |ws, cx| {
+            (ws.tabs[base..].iter().map(|t| ws.tab_title(t, cx))).collect::<Vec<_>>()
+        });
+        let shell = || "powershell".to_string();
+        let want = [format!("{b} (2)"), format!("{b} (3)"), shell(), shell()];
+        assert_eq!(t, want, "one tab of it was open already");
     }
 
     /// The Files list's menu (usability review 2026-12-25): it owns the keyboard while open, greyed rows are skipped and
