@@ -546,6 +546,8 @@ pub struct FolderSummary {
     pub special_skipped: u64,
     /// Names that can't be represented on the other side (not UTF-8, unsafe on this OS).
     pub names_skipped: u64,
+    /// The server may leave names that start with a dot out of its listings: such files, if any, were not copied.
+    pub dots_unlisted: bool,
     pub cancelled: bool,
     /// The walk stopped at a limit (entries or depth), or because the connection ended: why.
     pub stopped: Option<String>,
@@ -618,6 +620,9 @@ impl FolderSummary {
         }
         if self.names_skipped > 0 {
             parts.push(format!("{} names not representable", self.names_skipped));
+        }
+        if self.dots_unlisted {
+            parts.push("names starting with a dot, if any, not listed by the server".into());
         }
         if let Some(why) = &self.stopped {
             parts.push(format!("stopped: {why}"));

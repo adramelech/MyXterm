@@ -284,8 +284,10 @@ impl Session {
     /// in clear text.
     pub async fn connect(config: &Config, creds: &Credentials) -> Result<Session, Error> {
         match Session::connect_with(config, creds, &TLS12).await {
-            // Refused in the handshake, before any login: the server has only TLS 1.3 ([`crate::tls`]).
-            Err(Error::TlsVersion(_)) => Session::connect_with(config, creds, &TLS13).await,
+            // Ended in the handshake, before any login, and not over the certificate: the server may have only TLS 1.3
+            // ([`crate::tls`]). Servers say so in different ways (an alert of another kind, or just a closed
+            // connection), so any such end is tried once more.
+            Err(Error::TlsHandshake(_)) => Session::connect_with(config, creds, &TLS13).await,
             r => r,
         }
     }

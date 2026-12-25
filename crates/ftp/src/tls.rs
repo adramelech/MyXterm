@@ -51,13 +51,12 @@ impl TlsContext {
                 pinned,
                 presented: Box::new(presented),
             },
-            None if is_version_refusal(&e) => Error::TlsVersion(describe_handshake_io_error(&e)),
-            None => Error::Tls(describe_handshake_io_error(&e)),
+            None => Error::TlsHandshake(describe_handshake_io_error(&e)),
         }
     }
 }
 
-pub(crate) use myxterm_tlstrust::{describe_handshake_io_error, is_version_refusal};
+pub(crate) use myxterm_tlstrust::describe_handshake_io_error;
 
 #[cfg(test)]
 mod tests {

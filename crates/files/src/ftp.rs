@@ -293,13 +293,22 @@ impl FtpFs {
                     Ok(size) => Some(size),
                     Err(e) if maybe_missing(&e) => {
                         // `SIZE` refuses folders as well.
-                        if dotted && !ours && s.cwd(path.as_bytes()).await.is_ok() {
-                            return Ok(dir_meta());
+                        if dotted && !ours {
+                            match s.cwd(path.as_bytes()).await {
+                                Ok(()) => return Ok(dir_meta()),
+                                Err(e) if maybe_missing(&e) => {}
+                                // Anything else says nothing about the name.
+                                Err(e) => return Err(fs_err(e)),
+                            }
                         }
-                        return Err(FsError::new(
-                            ErrorKind::NotFound,
-                            format!("{path}: no such file or folder"),
-                        ));
+                        // A server that doesn't offer `SIZE` may answer 550 to say so: that isn't "no such file".
+                        if s.features().size {
+                            return Err(FsError::new(
+                                ErrorKind::NotFound,
+                                format!("{path}: no such file or folder"),
+                            ));
+                        }
+                        None
                     }
                     Err(e) => match fs_err(e) {
                         e if e.kind == ErrorKind::Unsupported => None,
@@ -513,6 +522,12 @@ impl RemoteFs for FtpFs {
             not_shown: NotShown {
                 entries: (dropped + listing.unrecognised + listing.rejected_names) as u64,
                 more: listing.truncated,
+                // `LIST` (vsftpd's, for one) leaves them out without a word; one shown means this server doesn't.
+                dots: !self.mlst
+                    && !listing
+                        .entries
+                        .iter()
+                        .any(|e| e.name.raw().starts_with(b".")),
             },
             entries,
         })

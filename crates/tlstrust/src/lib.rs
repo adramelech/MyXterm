@@ -451,16 +451,6 @@ impl TlsTrust {
     }
 }
 
-/// Whether the server ended the handshake because it speaks none of the offered protocol versions.
-pub fn is_version_refusal(e: &std::io::Error) -> bool {
-    matches!(
-        (e.get_ref()).and_then(|inner| inner.downcast_ref::<rustls::Error>()),
-        Some(rustls::Error::AlertReceived(
-            rustls::AlertDescription::ProtocolVersion
-        ))
-    )
-}
-
 /// Plain words for a handshake the server ended. A bare "received fatal alert: HandshakeFailure" reads like a
 /// client bug; in practice (seen on a public server) it means the server offers nothing MyXterm accepts: TLS 1.2+
 /// with a modern cipher, or no certificate is set up at all.

@@ -3683,8 +3683,16 @@ mod tests {
         let sftp = card(OpKind::Delete, remote_ep("/srv", None), None);
         assert_eq!(op_text(&sftp).note, "This can't be undone.");
 
-        let note =
-            |entries, more, shown| not_shown_note(myxterm_files::NotShown { entries, more }, shown);
+        let note = |entries, more, shown| {
+            not_shown_note(
+                myxterm_files::NotShown {
+                    entries,
+                    more,
+                    dots: false,
+                },
+                shown,
+            )
+        };
         assert_eq!(note(0, false, 5), None);
         assert!(note(2, false, 5).is_some_and(|t| t.starts_with("2 entries are not shown")));
         assert!(note(0, true, 5).is_some_and(|t| t.contains("first 5 items")));
