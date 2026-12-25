@@ -5872,6 +5872,11 @@ src = "unavailable (no home folder)"
 tgt = "недоступно (немає домашньої папки)"
 draft = "machine"
 
+[msg.3eb6a69189f1940f]
+src = "Transfers that were running stopped; each row says whether Retry goes on from there."
+tgt = "Передавання, що виконувалися, зупинено; у кожному рядку вказано, чи «Повторити» продовжить із цього місця."
+draft = "machine"
+
 [msg.3ecffc792e5e2ab4]
 src = "This computer doesn't trust the certificate {address} presented. Nothing was sent."
 tgt = "Цей комп’ютер не довіряє сертифікату, який надав {address}. Нічого не надіслано."
@@ -9005,11 +9010,6 @@ draft = "machine"
 [msg.60906bcd3f39607a]
 src = "Session tree locked: click to unlock"
 tgt = "Дерево сеансів заблоковано: клацніть, щоб розблокувати"
-draft = "machine"
-
-[msg.60b0eacf3ec9965b]
-src = "Transfers that were running failed; nothing half-written was kept."
-tgt = "Передавання, що виконувалися, завершилися помилкою; частково записані файли не збережено."
 draft = "machine"
 
 [msg.60bf30674ea1ed40]

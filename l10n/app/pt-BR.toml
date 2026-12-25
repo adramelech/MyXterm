@@ -5872,6 +5872,11 @@ src = "unavailable (no home folder)"
 tgt = "indisponível (sem pasta pessoal)"
 draft = "machine"
 
+[msg.3eb6a69189f1940f]
+src = "Transfers that were running stopped; each row says whether Retry goes on from there."
+tgt = "As transferências em andamento pararam; cada linha diz se Tentar novamente continua dali."
+draft = "machine"
+
 [msg.3ecffc792e5e2ab4]
 src = "This computer doesn't trust the certificate {address} presented. Nothing was sent."
 tgt = "Este computador não confia no certificado apresentado por {address}. Nada foi enviado."
@@ -9005,11 +9010,6 @@ draft = "machine"
 [msg.60906bcd3f39607a]
 src = "Session tree locked: click to unlock"
 tgt = "Árvore de sessões bloqueada: clique para desbloquear"
-draft = "machine"
-
-[msg.60b0eacf3ec9965b]
-src = "Transfers that were running failed; nothing half-written was kept."
-tgt = "As transferências em andamento falharam; nada escrito pela metade foi mantido."
 draft = "machine"
 
 [msg.60bf30674ea1ed40]

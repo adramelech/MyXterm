@@ -5738,6 +5738,11 @@ src = "unavailable (no home folder)"
 tgt = "不可用（没有主文件夹）"
 draft = "machine"
 
+[msg.3eb6a69189f1940f]
+src = "Transfers that were running stopped; each row says whether Retry goes on from there."
+tgt = "正在进行的传输已停止；每一行都会说明“重试”能否从该处继续。"
+draft = "machine"
+
 [msg.3ecffc792e5e2ab4]
 src = "This computer doesn't trust the certificate {address} presented. Nothing was sent."
 tgt = "这台计算机不信任 {address} 出示的证书。未发送任何内容。"
@@ -8821,11 +8826,6 @@ draft = "machine"
 [msg.60906bcd3f39607a]
 src = "Session tree locked: click to unlock"
 tgt = "会话树已锁定：点击解锁"
-draft = "machine"
-
-[msg.60b0eacf3ec9965b]
-src = "Transfers that were running failed; nothing half-written was kept."
-tgt = "正在进行的传输已失败；未保留任何写到一半的文件。"
 draft = "machine"
 
 [msg.60bf30674ea1ed40]

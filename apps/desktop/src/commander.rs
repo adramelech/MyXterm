@@ -2691,7 +2691,7 @@ impl CommanderView {
                         vec![
                             reason.clone(),
                             if alive {
-                                tr!("Transfers that were running failed; nothing half-written was kept.")
+                                tr!("Transfers that were running stopped; each row says whether Retry goes on from there.")
                                     .into()
                             } else {
                                 tr!("Its tab was closed. The Commander never connects anywhere else on its own.").into()

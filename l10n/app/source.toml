@@ -5732,6 +5732,11 @@ kind = "plain"
 src = "unavailable (no home folder)"
 files = ["apps/desktop/src/about.rs"]
 
+[msg.3eb6a69189f1940f]
+kind = "plain"
+src = "Transfers that were running stopped; each row says whether Retry goes on from there."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.3ecffc792e5e2ab4]
 kind = "safety"
 src = "This computer doesn't trust the certificate {address} presented. Nothing was sent."
@@ -8817,11 +8822,6 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Session tree locked: click to unlock"
 files = ["apps/desktop/src/workspace.rs"]
-
-[msg.60b0eacf3ec9965b]
-kind = "plain"
-src = "Transfers that were running failed; nothing half-written was kept."
-files = ["apps/desktop/src/commander.rs"]
 
 [msg.60bf30674ea1ed40]
 kind = "plain"
