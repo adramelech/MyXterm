@@ -91,10 +91,77 @@ impl Chord {
         Some(c)
     }
 
+    /// `self` as it is kept and compared. Windows and Linux report Shift with a punctuation or digit key as the character
+    /// it gives, without Shift (Ctrl+Shift+, arrives as `ctrl-<`, see [`us_shifted`]): here it is Ctrl+Shift+, again. `+`
+    /// stays: it is a key of its own on many keyboards, and the zoom key on all of them.
+    pub fn canonical(mut self, mac: bool) -> Chord {
+        if mac {
+            return self;
+        }
+        if self.shift && self.key == "=" {
+            self.shift = false;
+            self.key = "+".into();
+        } else if !self.shift
+            && let Some(base) = (self.character().filter(|c| *c != '+'))
+                .and_then(|c| US_KEYS.chars().find(|b| us_shifted(*b) == Some(c)))
+        {
+            self.shift = true;
+            self.key = base.into();
+        }
+        self
+    }
+
+    /// Every way the system may report this chord: what has to be bound.
+    pub fn reported(&self, mac: bool) -> Vec<Chord> {
+        let mut out = vec![self.clone()];
+        if !mac
+            && self.shift
+            && let Some(c) = self.character().and_then(us_shifted)
+        {
+            out.push(Chord {
+                shift: false,
+                key: c.into(),
+                ..self.clone()
+            });
+        }
+        out
+    }
+
     fn character(&self) -> Option<char> {
         let mut c = self.key.chars();
         c.next().filter(|_| c.next().is_none())
     }
+}
+
+/// The keys [`us_shifted`] knows.
+const US_KEYS: &str = "`1234567890-=[]\\;',./";
+
+/// The character Shift gives on a US key, for the punctuation and digit keys that have one.
+pub const fn us_shifted(c: char) -> Option<char> {
+    Some(match c {
+        '`' => '~',
+        '1' => '!',
+        '2' => '@',
+        '3' => '#',
+        '4' => '$',
+        '5' => '%',
+        '6' => '^',
+        '7' => '&',
+        '8' => '*',
+        '9' => '(',
+        '0' => ')',
+        '-' => '_',
+        '=' => '+',
+        '[' => '{',
+        ']' => '}',
+        '\\' => '|',
+        ';' => ':',
+        '\'' => '"',
+        ',' => '<',
+        '.' => '>',
+        '/' => '?',
+        _ => return None,
+    })
 }
 
 impl fmt::Display for Chord {
@@ -113,12 +180,6 @@ impl fmt::Display for Chord {
     }
 }
 
-impl Serialize for Chord {
-    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        s.collect_str(self)
-    }
-}
-
 /// Why a chord can't be a shortcut of the app.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Refused {
@@ -130,16 +191,48 @@ pub enum Refused {
     AltGr,
     /// The system or an input method uses it.
     System,
+    /// MyXterm's own forms, file lists and remote desktops use it themselves: [`OWN_MAC`], [`OWN_OTHER`].
+    Own,
 }
+
+/// Keys that forms, the file lists and the remote desktops take themselves, not through the table of commands. An app
+/// shortcut runs before them, so one on such a key would switch off what the screen beside it says the key does.
+const OWN_MAC: [&str; 15] = [
+    "cmd-enter",
+    "shift-cmd-enter",
+    "cmd-;",
+    "cmd-r",
+    "cmd-i",
+    "cmd-l",
+    "shift-cmd-.",
+    "shift-cmd-c",
+    "shift-cmd-x",
+    "shift-cmd-n",
+    "cmd-backspace",
+    "cmd-a",
+    "cmd-x",
+    "cmd-up",
+    "cmd-down",
+];
+const OWN_OTHER: [&str; 4] = [
+    "ctrl-enter",
+    "ctrl-shift-enter",
+    "ctrl-shift-space",
+    "ctrl-shift-.",
+];
 
 /// Whether the app may take `c` on macOS (`mac`) or on Windows and Linux.
 pub fn refused(c: &Chord, mac: bool) -> Option<Refused> {
     let f = function_key(&c.key);
     let ch = c.character();
+    let own: &[&str] = if mac { &OWN_MAC } else { &OWN_OTHER };
+    if own.contains(&c.to_string().as_str()) {
+        return Some(Refused::Own);
+    }
     if mac {
         let system = c.cmd
             && match c.key.as_str() {
-                "tab" | "space" | "escape" => true,
+                "tab" | "space" | "escape" | "`" => true,
                 "h" | "m" => !c.shift && !c.ctrl,
                 "3" | "4" | "5" | "6" => c.shift,
                 "q" => c.ctrl || c.shift,
@@ -179,6 +272,10 @@ pub fn refused(c: &Chord, mac: bool) -> Option<Refused> {
         {
             return Some(Refused::System);
         }
+        // Shift makes these the control characters ^@, ^^ (Cisco's break, vim's other file), ^_ (undo) and ^?.
+        if c.ctrl && c.shift && matches!(c.key.as_str(), "2" | "6" | "-" | "/") {
+            return Some(Refused::Program);
+        }
         if c.ctrl && c.shift && ch.is_some() {
             return None;
         }
@@ -210,7 +307,8 @@ pub struct Command {
     pub id: &'static str,
     /// Its shortcuts on this system.
     pub default: &'static [&'static str],
-    /// Where it works; two commands with one chord are in each other's way only in the same place. `""` = everywhere.
+    /// Where it works; two commands with one chord are in each other's way only in the same place. `""` = everywhere. Where
+    /// two defaults share a chord, the one with the narrower place is meant to win there: that is no conflict.
     pub place: &'static str,
 }
 
@@ -220,6 +318,12 @@ impl Command {
             .iter()
             .filter_map(|t| Chord::parse(t))
             .collect()
+    }
+
+    /// Whether `self` and `other` can't both have `chord`.
+    fn clash(&self, other: &Command, chord: &Chord) -> bool {
+        let overlap = self.place.is_empty() || other.place.is_empty() || self.place == other.place;
+        overlap && !(self.defaults().contains(chord) && other.defaults().contains(chord))
     }
 }
 
@@ -233,9 +337,11 @@ pub enum Error {
 }
 
 /// The user's changes. A command that isn't here has its defaults; an empty list = no shortcut.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Keymap {
     changes: BTreeMap<String, Vec<Chord>>,
+    /// Lines of commands this version doesn't know, written in a way it doesn't know: they go back as they came.
+    foreign: BTreeMap<String, toml::Value>,
 }
 
 #[derive(Deserialize)]
@@ -246,7 +352,7 @@ struct FileIn {
 
 #[derive(Serialize)]
 struct FileOut<'a> {
-    keys: &'a BTreeMap<String, Vec<Chord>>,
+    keys: BTreeMap<&'a str, toml::Value>,
 }
 
 impl Keymap {
@@ -264,29 +370,39 @@ impl Keymap {
         let mut map = Keymap::default();
         let mut problems = Vec::new();
         for (id, value) in file.keys {
-            let list: Option<Vec<Chord>> = match value {
-                toml::Value::String(s) => Chord::parse(&s).map(|c| vec![c]),
+            let known = commands.iter().find(|c| c.id == id);
+            let list: Option<Vec<Chord>> = match &value {
+                toml::Value::String(s) => Chord::parse(s).map(|c| vec![c]),
                 toml::Value::Array(a) => a
                     .iter()
                     .map(|v| v.as_str().and_then(Chord::parse))
                     .collect(),
                 _ => None,
             };
+            let Some(cmd) = known else {
+                map.foreign.insert(id, value);
+                continue;
+            };
             let Some(list) = list else {
                 problems.push(format!("{id}: not a shortcut"));
                 continue;
             };
-            let Some(cmd) = commands.iter().find(|c| c.id == id) else {
-                map.changes.insert(id, list);
-                continue;
-            };
             // Typed by hand or from another system: the same rules as in the settings.
-            let kept: Vec<Chord> = (list.iter())
-                .filter(|c| cmd.defaults().contains(c) || refused(c, mac).is_none())
-                .take(MAX_CHORDS)
-                .cloned()
-                .collect();
-            if kept.len() < list.len() {
+            let mut kept: Vec<Chord> = Vec::new();
+            let mut lost = false;
+            for c in list.into_iter().map(|c| c.canonical(mac)) {
+                if kept.contains(&c) {
+                    continue;
+                }
+                if kept.len() < MAX_CHORDS
+                    && (cmd.defaults().contains(&c) || refused(&c, mac).is_none())
+                {
+                    kept.push(c);
+                } else {
+                    lost = true;
+                }
+            }
+            if lost {
                 problems.push(format!("{id}: a shortcut that MyXterm can't use"));
                 if kept.is_empty() {
                     continue;
@@ -297,17 +413,15 @@ impl Keymap {
         // Two commands on one chord: which one ran would be chance. The later ID gives way.
         for (i, a) in commands.iter().enumerate() {
             for b in &commands[i + 1..] {
-                if !overlap(a, b) || !(map.changed(a.id) || map.changed(b.id)) {
+                if !(map.changed(a.id) || map.changed(b.id)) {
                     continue;
                 }
                 let ka = map.keys(a);
-                let kb = map.keys(b);
-                if kb.iter().any(|k| ka.contains(k)) {
+                let (lost, kept): (Vec<_>, Vec<_>) =
+                    (map.keys(b).into_iter()).partition(|k| ka.contains(k) && a.clash(b, k));
+                if !lost.is_empty() {
                     problems.push(format!("{}: {} has one of its shortcuts", b.id, a.id));
-                    map.changes.insert(
-                        b.id.into(),
-                        kb.into_iter().filter(|k| !ka.contains(k)).collect(),
-                    );
+                    map.changes.insert(b.id.into(), kept);
                 }
             }
         }
@@ -315,10 +429,14 @@ impl Keymap {
     }
 
     pub fn write(&self) -> String {
-        toml::to_string(&FileOut {
-            keys: &self.changes,
-        })
-        .unwrap_or_default()
+        let list = |v: &Vec<Chord>| {
+            toml::Value::Array((v.iter().map(|c| toml::Value::String(c.to_string()))).collect())
+        };
+        let keys = (self.changes.iter())
+            .map(|(id, v)| (id.as_str(), list(v)))
+            .chain(self.foreign.iter().map(|(id, v)| (id.as_str(), v.clone())))
+            .collect();
+        toml::to_string(&FileOut { keys }).unwrap_or_default()
     }
 
     pub fn changed(&self, id: &str) -> bool {
@@ -334,12 +452,17 @@ impl Keymap {
         (self.changes.get(c.id).cloned()).unwrap_or_else(|| c.defaults())
     }
 
-    /// Who has `chord` where `c` works.
-    pub fn holder(&self, commands: &[Command], c: &Command, chord: &Chord) -> Option<&'static str> {
-        commands
-            .iter()
-            .find(|o| o.id != c.id && overlap(o, c) && self.keys(o).contains(chord))
+    /// Who has `chord` where `c` works. More than one only when they are in different places.
+    pub fn holders(&self, commands: &[Command], c: &Command, chord: &Chord) -> Vec<&'static str> {
+        (commands.iter())
+            .filter(|o| o.id != c.id && o.clash(c, chord) && self.keys(o).contains(chord))
             .map(|o| o.id)
+            .collect()
+    }
+
+    /// The first of [`Keymap::holders`].
+    pub fn holder(&self, commands: &[Command], c: &Command, chord: &Chord) -> Option<&'static str> {
+        self.holders(commands, c, chord).first().copied()
     }
 
     /// Gives `chord` to the command `id`, beside the ones it has. `take`: away from the command that has it now, which
@@ -353,6 +476,7 @@ impl Keymap {
         mac: bool,
     ) -> Result<(), Error> {
         let cmd = commands.iter().find(|c| c.id == id).ok_or(Error::Unknown)?;
+        let chord = chord.canonical(mac);
         let mut keys = self.keys(cmd);
         if keys.contains(&chord) {
             return Ok(());
@@ -397,6 +521,7 @@ impl Keymap {
         lost
     }
 
+    /// Back to the defaults of every command. What a newer version's file says about its own stays.
     pub fn reset_all(&mut self) {
         self.changes.clear();
     }
@@ -408,10 +533,6 @@ impl Keymap {
             self.changes.insert(cmd.id.into(), keys);
         }
     }
-}
-
-fn overlap(a: &Command, b: &Command) -> bool {
-    a.place.is_empty() || b.place.is_empty() || a.place == b.place
 }
 
 #[cfg(test)]
@@ -502,6 +623,12 @@ mod tests {
             ("alt-f4", System),
             ("ctrl-alt-delete", System),
             ("ctrl-left", Program),
+            // Ctrl+Shift+6 breaks out of a command on a Cisco device.
+            ("ctrl-shift-6", Program),
+            ("ctrl-^", Program),
+            ("ctrl-shift--", Program),
+            ("ctrl-shift-space", Own),
+            ("ctrl-enter", Own),
         ] {
             assert_eq!(refused(&k(s), false), Some(why), "{s}");
         }
@@ -528,6 +655,9 @@ mod tests {
             ("cmd-space", System),
             ("shift-cmd-4", System),
             ("ctrl-cmd-q", System),
+            ("cmd-`", System),
+            ("cmd-enter", Own),
+            ("shift-cmd-.", Own),
         ] {
             assert_eq!(refused(&k(s), true), Some(why), "mac {s}");
         }
@@ -623,8 +753,69 @@ mod tests {
             (0, 1),
             "one chord, one command"
         );
+        let (mut m, _) = Keymap::read(text, &C, false).unwrap();
+        m.reset_all();
+        assert!(!m.changed("files-rename") && m.write().contains("future"));
         assert!(Keymap::read("[keys", &C, false).is_err());
         assert!(Keymap::read("", &C, false).unwrap().0.is_default());
         assert!(Keymap::read(&"#".repeat(MAX_FILE + 1), &C, false).is_err());
+    }
+
+    /// Ctrl+Shift+, arrives as `ctrl-<` on Windows and Linux: one chord however it is written, bound in both forms.
+    #[test]
+    fn shift_with_a_punctuation_key_is_one_chord_in_two_forms() {
+        let c = |s: &str, mac| k(s).canonical(mac).to_string();
+        assert_eq!(c("ctrl-<", false), "ctrl-shift-,");
+        assert_eq!(c("ctrl-shift-,", false), "ctrl-shift-,");
+        assert_eq!(c("ctrl-shift-=", false), "ctrl-+");
+        assert_eq!(c("ctrl-+", false), "ctrl-+");
+        assert_eq!(c("ctrl-shift-a", false), "ctrl-shift-a");
+        assert_eq!(c("shift-cmd-,", true), "shift-cmd-,");
+        let forms = |s: &str, mac| -> Vec<String> {
+            (k(s).reported(mac).iter()).map(|c| c.to_string()).collect()
+        };
+        assert_eq!(forms("ctrl-shift-,", false), ["ctrl-shift-,", "ctrl-<"]);
+        assert_eq!(forms("ctrl-shift-a", false), ["ctrl-shift-a"]);
+        assert_eq!(forms("shift-cmd-,", true), ["shift-cmd-,"]);
+        let mut m = Keymap::default();
+        m.add(&C, "new-tab", k("ctrl-<"), false, false).unwrap();
+        assert_eq!(
+            m.add(&C, "close-tab", k("ctrl-shift-,"), false, false),
+            Err(Error::Taken("new-tab"))
+        );
+    }
+
+    /// Find everywhere and "filter the sessions" in the tree have one key by design. A change to either, a reset and
+    /// the file must not take it from the other.
+    #[test]
+    fn a_key_two_defaults_share_is_no_conflict() {
+        const S: [Command; 3] = [
+            Command {
+                id: "find",
+                default: &["ctrl-shift-f"],
+                place: "",
+            },
+            Command {
+                id: "tree-filter",
+                default: &["ctrl-shift-f"],
+                place: "tree",
+            },
+            Command {
+                id: "new-tab",
+                default: &["ctrl-shift-t"],
+                place: "",
+            },
+        ];
+        let f = k("ctrl-shift-f");
+        let mut m = Keymap::default();
+        m.add(&S, "find", k("ctrl-shift-y"), false, false).unwrap();
+        let (mut m, problems) = Keymap::read(&m.write(), &S, false).unwrap();
+        assert_eq!((m.keys(&S[1]), problems), (vec![f.clone()], vec![]));
+        assert_eq!(m.reset(&S, "find"), []);
+        assert!(m.is_default());
+        // Anybody else is told about both.
+        assert_eq!(m.holders(&S, &S[2], &f), ["find", "tree-filter"]);
+        m.add(&S, "new-tab", f, true, false).unwrap();
+        assert!(m.keys(&S[0]).is_empty() && m.keys(&S[1]).is_empty());
     }
 }
