@@ -1394,8 +1394,8 @@ id = "SESS-007"
 name = "Import CSV/JSON and native backup/restore"
 area = "sessions"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "M07 T7.2"
 acceptance = '''
@@ -1406,6 +1406,7 @@ acceptance = '''
 Regression requirements: REG-013, REG-025, REG-032
 '''
 wave = 3
+notes = "2026-12-25 (partial): CSV import (Hosts > Import > CSV table, dry run with line numbers and reasons, duplicates left out, password column never read) and CSV export; native backup and restore (APP-104) with export to one file. Open: JSON import, encrypted export, restore on a clean profile tried on a real computer. Not tried by hand."
 
 [[feature]]
 id = "SESS-008"
@@ -1962,8 +1963,8 @@ id = "APP-104"
 name = "Automatic versioned config/session-store backups (last N snapshots, verified writes) with one-click restore"
 area = "app"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/download-home-edition.html"
 acceptance = '''
@@ -1974,7 +1975,7 @@ acceptance = '''
 Regression requirements: REG-013, REG-032
 '''
 wave = 2
-notes = "MobaXterm keeps the last 16 INI versions in a backup zip and verifies writes (changelog 7.1, 9.2, 10.7). Data-integrity priority."
+notes = "MobaXterm keeps the last 16 INI versions in a backup zip and verifies writes (changelog 7.1, 9.2, 10.7). Data-integrity priority. | 2026-12-25 (partial): crates/backup and Settings > Backups: snapshots after the start, before imports and after changes (at most every 30 minutes), newest 20 and one a day for 30 days, each checked when written; restore at the next start, only as the single MyXterm on the profile; damaged or missing sessions.toml offers the newest backup. Tested in throw-away profiles. Open: encrypted export, the damaged-store test on a real computer. Not tried by hand on any system."
 
 [[feature]]
 id = "APP-105"
