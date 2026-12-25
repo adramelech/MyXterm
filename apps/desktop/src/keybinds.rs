@@ -150,6 +150,7 @@ fn table(mac: bool) -> Vec<Def> {
         def!("duplicate-tab-new-sign-in", "a-tab-dup-new", [], [], DuplicateTabNewSignIn),
         def!("tmux-sessions", "a-tmux", [], [], TmuxSessions),
         def!("containers", "a-containers", [], [], HostContainers),
+        def!("connection-details", "a-conn-details", [], [], ConnectionDetails),
         def!("terminal-colours", "a-term-scheme", [], [], TerminalColours),
         // View menu. Issue #337: the platforms' own full-screen keys. F11 is the one F-key an app takes off macOS
         // (Windows Terminal, GNOME Terminal, MobaXterm, browsers): full-screen programs in a terminal don't use it.

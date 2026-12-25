@@ -22,6 +22,7 @@
 //! always has three quarters of a window.
 
 use crate::error::{Error, Result};
+use crate::timeline::Recorder;
 use bytes::{Bytes, BytesMut};
 use russh::client::Msg;
 use russh::{Channel, ChannelMsg, ChannelWriteHalf, WindowCredit};
@@ -126,6 +127,7 @@ pub struct Pty {
     pub term: String,
     pub cols: u32,
     pub rows: u32,
+    pub(crate) timeline: Recorder,
 }
 
 impl Pty {
@@ -134,7 +136,14 @@ impl Pty {
             term: term.into(),
             cols,
             rows,
+            timeline: Recorder::off(),
         }
+    }
+
+    /// Opening the channel, the terminal and the shell are written down in `timeline` (SSH-002).
+    pub fn recorded(mut self, timeline: &Recorder) -> Pty {
+        self.timeline = timeline.clone();
+        self
     }
 }
 
@@ -1050,7 +1059,7 @@ pub(crate) async fn wait_reply(
                 Some(ChannelMsg::Success) => return Ok(()),
                 Some(ChannelMsg::Failure) => return Err(Error::RequestRefused(what)),
                 None | Some(ChannelMsg::Close) => {
-                    return Err(Error::Channel(format!("closed before the {what} reply")));
+                    return Err(Error::ClosedBeforeReply(what));
                 }
                 Some(other) => {
                     let n = window_bytes(&other);
@@ -1070,7 +1079,7 @@ pub(crate) async fn wait_reply(
     };
     let r = tokio::time::timeout(timeout, fut)
         .await
-        .map_err(|_| Error::Channel(format!("no reply to the {what} request within {timeout:?}")));
+        .map_err(|_| Error::NoReply { what, timeout });
     // Data we did not keep (other extended-data types) frees its window, once per request (R3 S6).
     if dropped > 0 {
         pending.credited += dropped as u64;

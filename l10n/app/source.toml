@@ -464,6 +464,11 @@ kind = "plain"
 src = "couldn't start “{program}” ({e}); set {setting}"
 files = ["apps/desktop/src/platform.rs"]
 
+[msg.047e62df550c59a4]
+kind = "plain"
+src = "MyXterm offered: {names}"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.04a0f1f063d75a51]
 kind = "safety"
 src = "Right-click paste is allowed in PROD (Settings > Terminal)"
@@ -791,6 +796,12 @@ ctx = "commander"
 src = "This PC"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.0801ff9e1bb8d5a0]
+kind = "plain"
+ctx = "kind of algorithm"
+src = "host key"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.0802ea8ac6f0732b]
 kind = "plain"
 src = "sudo on {host} said nothing for two minutes."
@@ -1067,6 +1078,12 @@ kind = "plain"
 src = "{language} (not reviewed yet)"
 files = ["apps/desktop/src/lang.rs"]
 
+[msg.0b0bc45fb16f1769]
+kind = "plain"
+ctx = "connection step"
+src = "connection from the previous host"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.0b1d6ea2e66e2bc2]
 kind = "plain"
 src = "Apply to the other {rest} in this batch (A)"
@@ -1284,6 +1301,11 @@ kind = "button"
 ctx = "ftp card"
 src = "Send it"
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.0dd5dea079263445]
+kind = "safety"
+src = "the host key is revoked"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.0dd7ca14eeb988fa]
 kind = "plain"
@@ -1558,6 +1580,12 @@ files = ["apps/desktop/src/cold.rs"]
 kind = "plain"
 src = "The saved credential can't be used: {e}"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.113f07645f1499d2]
+kind = "plain"
+ctx = "state of a step"
+src = "done"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.114a5ae2663b12ef]
 kind = "plain"
@@ -1900,7 +1928,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "button"
 ctx = "reconnect bar"
 src = "Close"
-files = ["apps/desktop/src/terminal_view.rs"]
+files = ["apps/desktop/src/conn_details_view.rs", "apps/desktop/src/terminal_view.rs"]
 
 [msg.1522ce5c5384a24a]
 kind = "plain"
@@ -2181,6 +2209,11 @@ kind = "plain"
 ctx = "palette hint"
 src = "Close"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.18336a674298e93c]
+kind = "plain"
+src = "the proxy opened no connection"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.18394546aa936ea6]
 kind = "plain"
@@ -2985,6 +3018,12 @@ kind = "safety"
 src = "{address} signed in with Network Level Authentication (NLA) before, and now asks for a sign-in without it (it selected TLS only). Nothing was sent."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.20739c72b1f38040]
+kind = "plain"
+ctx = "connection step"
+src = "host key check"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.20774956207b998a]
 kind = "plain"
 ctx = "setting search words"
@@ -3737,6 +3776,11 @@ ctx = "tab menu"
 src = "Open Files (SFTP)"
 files = ["apps/desktop/src/tab_menu.rs"]
 
+[msg.27f77ac49441d5bc]
+kind = "plain"
+src = "refused ({step})"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.27fa2ea74ed16872]
 kind = "plain"
 src = "Programs that use it lose their connection."
@@ -3969,6 +4013,12 @@ ctx = "text encoding"
 src = "Traditional Chinese"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.2a360a93c120c5b5]
+kind = "plain"
+ctx = "the host a connection goes to"
+src = "Target"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.2a457f833daa4eb0]
 kind = "plain"
 src = "MAC address"
@@ -4025,6 +4075,12 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "missing session"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.2b246a4d5c63e10d]
+kind = "button"
+ctx = "failure card"
+src = "Details"
+files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.2b30d8148b62d893]
 kind = "button"
@@ -4238,6 +4294,11 @@ files = ["apps/desktop/src/close_sheet.rs"]
 kind = "plain"
 src = "Download the selection (folders with everything in them) to {dest}"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.2d0f5f86e9aecf55]
+kind = "plain"
+src = "no answer in time ({step})"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.2d19efdaf4c71e68]
 kind = "plain"
@@ -5825,6 +5886,11 @@ kind = "plain"
 src = "Transfers that were running stopped; each row says whether Retry goes on from there."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.3ec99b8bc5590be8]
+kind = "plain"
+src = "the proxy refused the sign-in"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.3ecffc792e5e2ab4]
 kind = "safety"
 src = "This computer doesn't trust the certificate {address} presented. Nothing was sent."
@@ -6072,6 +6138,11 @@ files = ["apps/desktop/src/web_session.rs"]
 kind = "plain"
 src = "this target's ssh options can't be shared with MyXterm's sign-in helper"
 files = ["apps/desktop/src/ssh_tab.rs"]
+
+[msg.40ff04ea549244ef]
+kind = "plain"
+src = "no route to the host"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.4107cb1d935e0046]
 kind = "plain"
@@ -6337,6 +6408,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "No records yet."
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.43f60d45b1e976e2]
+kind = "plain"
+src = "{host}, not reached"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.4400cb505f3e3e60]
 kind = "plain"
@@ -6651,6 +6727,12 @@ kind = "safety"
 src = "Every file, its name, the access key ID and any session token cross the network to {address} in clear text. Anyone on the way can read them and change what you see. The secret key itself is never sent. Nothing was sent yet."
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.47527bbc61a9018c]
+kind = "plain"
+ctx = "connection step"
+src = "sign-in"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.47557e4591ba7184]
 kind = "plain"
 src = "Files aren't available for this tab yet"
@@ -6901,6 +6983,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "This device has no SFTP"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.494c080cc5a86f36]
+kind = "plain"
+src = "{state}; waited {time} for an answer here"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.4951b64bd2248f3d]
 kind = "button"
@@ -7196,6 +7283,11 @@ kind = "safety"
 src = "Nothing changes now: it happens when MyXterm starts next. The state before it is kept as a backup first."
 files = ["apps/desktop/src/backup_page.rs"]
 
+[msg.4bf8346bc18f29a1]
+kind = "plain"
+src = "This tab uses the system's ssh. MyXterm sees only what ssh prints in the terminal, not its steps or their times."
+files = ["apps/desktop/src/conn_details_view.rs"]
+
 [msg.4c00009cf3eb3215]
 kind = "plain"
 src = "{engine}: it failed without a message."
@@ -7338,6 +7430,11 @@ ctx = "card title"
 src = "Not connected"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.4d728d6ad61f3088]
+kind = "plain"
+src = "network error ({step})"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.4d9f423dd268b8a2]
 kind = "plain"
 src = "Not imported from {path}: {e}."
@@ -7414,6 +7511,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "Starting sudo"
 files = ["apps/desktop/src/root_panel.rs"]
+
+[msg.4e4227368489ec48]
+kind = "plain"
+src = "The server offered: {names}"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.4e5488477bc10b6f]
 kind = "plain"
@@ -8494,6 +8596,11 @@ kind = "plain"
 src = "Permissions work on one item: select just that one."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.5a23f05468a8a008]
+kind = "plain"
+src = "sign-in refused"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.5a24b2c260964787]
 kind = "plain"
 src = "Withdrawn: the client, grant or host changed since the card was shown ({code})."
@@ -9016,6 +9123,11 @@ kind = "plain"
 src = "Session tree locked: click to unlock"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.60ab977539436a0f]
+kind = "plain"
+src = "needed an answer from you ({step})"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.60bf30674ea1ed40]
 kind = "plain"
 ctx = "environment tint"
@@ -9037,6 +9149,12 @@ kind = "safety"
 src_one = "Close “{name}” and {n} other host?"
 src_other = "Close “{name}” and {n} other hosts?"
 files = ["apps/desktop/src/close_sheet.rs"]
+
+[msg.60d93e279d88b6a4]
+kind = "plain"
+ctx = "connection step"
+src = "TCP connection"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.60e0817b6987871a]
 kind = "plain"
@@ -10149,6 +10267,11 @@ kind = "plain"
 src = "Edit session"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.6cb652c69662d1ef]
+kind = "plain"
+src = "name not found"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.6cc8b306a18b4408]
 kind = "plain"
 src = "Local → remote"
@@ -10414,6 +10537,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "Empty: TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.6ffb08f64f8a1030]
+kind = "plain"
+src = "stopped before the first step: a problem on this computer"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.6ffb556a22e92a4d]
 kind = "safety"
@@ -12024,6 +12152,12 @@ kind = "plain"
 src = "The text ends with a line break (↵): the last line runs too."
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.803392b7b2a5fa36]
+kind = "plain"
+ctx = "kind of algorithm"
+src = "cipher"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.804736a362273baa]
 kind = "plain"
 ctx = "when an update is found"
@@ -12078,6 +12212,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "SecureCRT (XML or folder)…"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.81551082b598ee1f]
+kind = "plain"
+src = "the previous host couldn't reach it"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.815612aa4665ad94]
 kind = "plain"
@@ -12155,6 +12294,12 @@ kind = "plain"
 ctx = "button: stop a container, asks first"
 src = "Stop…"
 files = ["apps/desktop/src/containers_view.rs"]
+
+[msg.826524d226ba0f85]
+kind = "plain"
+ctx = "connection step"
+src = "key exchange"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.826c95394411eb85]
 kind = "plain"
@@ -13321,6 +13466,11 @@ ctx = "password field"
 src = "MobaXterm master password"
 files = ["apps/desktop/src/moba_passwords.rs"]
 
+[msg.8fc0b7f0b4646d7e]
+kind = "plain"
+src = "a problem on this computer ({step})"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.8fcfbe872bab10ca]
 kind = "plain"
 ctx = "text encoding"
@@ -13400,6 +13550,11 @@ files = ["apps/desktop/src/admin.rs"]
 kind = "plain"
 src = "Make canary"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.90c9f4652ee16e01]
+kind = "safety"
+src = "the host key has changed"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.90e204f0ffbba76b]
 kind = "safety"
@@ -14101,6 +14256,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "The saved password wasn't updated: without NLA MyXterm can't tell whether the new one was right."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.984bd59e0f9fdda9]
+kind = "plain"
+ctx = "kind of algorithm"
+src = "compression"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.985a8f4ff67dd2a5]
 kind = "plain"
@@ -15247,6 +15408,12 @@ kind = "plain"
 src = "Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab has no clipboard or file transfer yet. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm’s VNC engine isn’t installed, the system app opens. A session’s own “Open in” choice wins. Through an SSH tunnel the tab runs this computer’s OpenSSH client with your SSH keys or agent (no password prompt); the tunnel’s SSH session must have been opened once so its host key is saved."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.a43f2f380172dd07]
+kind = "plain"
+ctx = "state of a connection"
+src = "connected"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.a4487cb96e9e9af0]
 kind = "plain"
 src = "Duplicated."
@@ -15417,6 +15584,11 @@ ctx = "drag chip"
 src_one = "{n} item"
 src_other = "{n} items"
 files = ["apps/desktop/src/file_list.rs"]
+
+[msg.a5e92f97ade34059]
+kind = "plain"
+src = "connection refused"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.a5ea5dcf2492ad47]
 kind = "plain"
@@ -15855,6 +16027,11 @@ ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the session was edited. Press R."
 files = ["apps/desktop/src/auto_reconnect.rs"]
 
+[msg.aa81caf38b9b1ed0]
+kind = "plain"
+src = "Copy host and user names too"
+files = ["apps/desktop/src/conn_details_view.rs"]
+
 [msg.aa865f4d12618266]
 kind = "button"
 src = "How to get one"
@@ -15962,6 +16139,12 @@ kind = "plain"
 src = "While the tab is idle, moves the remote pointer one pixel and back at this interval so the remote doesn't lock or sign you out. No keys are sent. MyXterm tab only."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.ac035c9b679073e1]
+kind = "plain"
+ctx = "command and its list"
+src = "Connection details"
+files = ["apps/desktop/src/conn_details_view.rs", "apps/desktop/src/palette.rs"]
+
 [msg.ac1625a563114f7c]
 kind = "plain"
 src = "server.example or 192.0.2.10"
@@ -16050,6 +16233,12 @@ src_one = "Saved {n} row from {label} to {place} (a full-screen program was show
 src_other = "Saved {n} rows from {label} to {place} (a full-screen program was showing: only its screen was saved)."
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.acdb62b6a8e2ac1a]
+kind = "button"
+ctx = "connection details"
+src = "Copy"
+files = ["apps/desktop/src/conn_details_view.rs"]
+
 [msg.ace4a6f9aaf3ea30]
 kind = "plain"
 src_one = "Multi-input is on: typing goes to {receiving} of {n} pane in this tab. PROD panes are left out unless you include them in the strip. Click to turn off.  {keys}"
@@ -16065,6 +16254,12 @@ files = ["apps/desktop/src/admin.rs"]
 kind = "plain"
 src = "Remote Desktop · {address}"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.ad168adde6ebd4bf]
+kind = "plain"
+ctx = "after a copy"
+src = "Copied"
+files = ["apps/desktop/src/conn_details_view.rs"]
 
 [msg.ad26afad3ff8372e]
 kind = "plain"
@@ -16265,6 +16460,11 @@ kind = "plain"
 src = "{client} closed right away: {tail}"
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.aebca08850d9c27f]
+kind = "plain"
+src = "connecting"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.aebcf16e84bcb993]
 kind = "plain"
 src = "Colours of all terminals…"
@@ -16296,6 +16496,11 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 kind = "plain"
 src = "Connecting to {address}…"
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.af00ec0e38e25ae0]
+kind = "plain"
+src = "no algorithm in common ({kind})"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.af0290961d1f7bf0]
 kind = "plain"
@@ -16471,6 +16676,12 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 src = " · imported, not confirmed by a server"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.b0b4b54651f0e4f9]
+kind = "plain"
+ctx = "state of a step"
+src = "running"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.b0b71a97a33578db]
 kind = "plain"
@@ -18413,6 +18624,11 @@ kind = "plain"
 src = "WSL distributions are only available on Windows"
 files = ["apps/desktop/src/shells.rs"]
 
+[msg.c45ed185a22ff952]
+kind = "plain"
+src = "It ended: {reason}"
+files = ["apps/desktop/src/conn_details_view.rs"]
+
 [msg.c46c7560398dbc3c]
 kind = "plain"
 src = "{keys} does nothing here: the system refused it ({error}). Choose another key."
@@ -19364,6 +19580,12 @@ kind = "safety"
 src = "Forward {label} would accept connections from the network. It stays off until you allow that on this computer in Edit session > Advanced SSH > Forwards (an imported or shared session never allows it by itself)."
 files = ["apps/desktop/src/session_forwards.rs"]
 
+[msg.cebfc98e373823ed]
+kind = "plain"
+ctx = "connection step"
+src = "shell"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.ceed8731521157ab]
 kind = "plain"
 ctx = "setting search words"
@@ -19538,6 +19760,12 @@ kind = "safety"
 src_one = "{n} is PROD: it opens without connecting; press Connect in each."
 src_other = "{n} are PROD: they open without connecting; press Connect in each."
 files = ["apps/desktop/src/cold.rs"]
+
+[msg.d0a761ac9ccc1ed7]
+kind = "plain"
+ctx = "connection step"
+src = "proxy"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.d0ad0ff11a7cba93]
 kind = "plain"
@@ -19857,6 +20085,12 @@ ctx = "port state"
 src = "closed"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.d32d3c4956d78040]
+kind = "plain"
+ctx = "connection step"
+src = "name lookup"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.d355bc343bd1f243]
 kind = "plain"
 src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with "Allow right-click paste in PROD tabs" on; otherwise paste with {key}. Copying works there.'
@@ -19941,6 +20175,11 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "plain"
 src = "shown while typing (server's choice)"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.d436aedccc418fb6]
+kind = "plain"
+src = "Jump host {n} of {total}"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.d43ae7f53b334d9c]
 kind = "plain"
@@ -20206,6 +20445,12 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "choose files first"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.d6e6a3b06e19957b]
+kind = "button"
+ctx = "reconnect bar"
+src = "Details"
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.d6e79b3f9066722a]
 kind = "safety"
@@ -21546,6 +21791,11 @@ ctx = "placeholder"
 src = "off"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.e4d6004bffde8e85]
+kind = "plain"
+src = "This tab shares a connection made at {time}: the steps up to the sign-in are from then."
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.e4e7f4dd93397514]
 kind = "plain"
 ctx = "reconnect bar"
@@ -21776,6 +22026,11 @@ ctx = "files toolbar"
 src = "Delete the selection…"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.e6ead03903715db2]
+kind = "safety"
+src = "the host key wasn't accepted"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.e6fa6ad31026f5cb]
 kind = "plain"
 src = "{path} ({size} bytes)"
@@ -21795,6 +22050,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Search tabs, hosts and commands, or type user@host to connect  {keys}"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.e713468025857f19]
+kind = "plain"
+src = "wrong passphrase for the key"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.e71357fc71985178]
 kind = "safety"
@@ -21925,6 +22185,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "Enter: unlock (on an empty field: skip this key) · Esc: cancel"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.e83b286d0922306d]
+kind = "plain"
+src = "unexpected answer ({step})"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.e8405bad8d8287e9]
 kind = "plain"
@@ -22299,6 +22564,12 @@ kind = "plain"
 src_one = "{n} ended PROD tab was not reconnected: press Reconnect in it"
 src_other = "{n} ended PROD tabs were not reconnected: press Reconnect in each"
 files = ["apps/desktop/src/cold.rs"]
+
+[msg.eb73ceb91719e5d0]
+kind = "plain"
+ctx = "connection step"
+src = "terminal request"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.eba7de8534121fd8]
 kind = "plain"
@@ -23370,6 +23641,11 @@ src_one = "{n} subfolder."
 src_other = "{n} subfolders."
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.f6a232f7d1efa923]
+kind = "safety"
+src = "the host key can't be verified"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.f6ba22baa87153d8]
 kind = "plain"
 src = "A picture behind the text of your terminals, held back so far that the text stays readable. Never behind production sessions, tinted panes or in high contrast. The file stays where it is; only its path is saved."
@@ -23528,6 +23804,11 @@ files = ["apps/desktop/src/pane_alerts.rs"]
 kind = "button"
 src = "Delete saved histories…"
 files = ["apps/desktop/src/tab_history.rs"]
+
+[msg.f844a66056c37d57]
+kind = "plain"
+src = "closed the connection ({step})"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.f8483c263b6e16f3]
 kind = "plain"
@@ -23790,6 +24071,12 @@ kind = "safety"
 src = "Security update, severity {severity}."
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.fab6725ca776ba88]
+kind = "plain"
+ctx = "connection step"
+src = "channel"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.fab72a40413bd27e]
 kind = "plain"
 src = "key file can't contain control characters"
@@ -23997,6 +24284,11 @@ kind = "plain"
 src = "Newest: {date}"
 files = ["apps/desktop/src/backup_page.rs"]
 
+[msg.fccc229b03adef56]
+kind = "plain"
+src = "the previous host doesn't let connections go on through it"
+files = ["apps/desktop/src/conn_details.rs"]
+
 [msg.fcdc20b1866fe364]
 kind = "plain"
 ctx = "command bar button"
@@ -24017,6 +24309,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "safety"
 src = "The remote computer is writing a file to a shared folder. Press Stop again within {secs} s to stop anyway; that file stays incomplete."
 files = ["apps/desktop/src/rdp_view/folders.rs"]
+
+[msg.fce54370fc615e84]
+kind = "plain"
+src = "Proxy ({kind})"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.fcf9839f4517506a]
 kind = "plain"
@@ -24186,6 +24483,11 @@ kind = "safety"
 src = "Mouse paste is off in PROD sessions:"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.fedd39cdffe47888]
+kind = "plain"
+src = "Connection details are there for SSH tabs."
+files = ["apps/desktop/src/conn_details_view.rs"]
+
 [msg.fee9fc85099c9b34]
 kind = "plain"
 src = "Copies the selected lines, or all of them"
@@ -24269,6 +24571,11 @@ files = ["apps/desktop/src/main.rs"]
 kind = "plain"
 src = "{state} · your copy is kept"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.ffbaa1177a919edd]
+kind = "plain"
+src = "cancelled ({step})"
+files = ["apps/desktop/src/conn_details.rs"]
 
 [msg.ffce6a5875ec402b]
 kind = "plain"

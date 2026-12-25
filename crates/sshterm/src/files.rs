@@ -15,6 +15,7 @@ use crate::broker::UiBroker;
 use crate::replaced::Withheld;
 use myxterm_files::root::{AskSudo, Press, RootLogin, SudoQuestion};
 use myxterm_files::{BoxFuture, Channels, CommandOutput, OpenError, SftpIo};
+use myxterm_ssh::timeline::Recorder;
 use myxterm_ssh::{ChannelEvent, Connection, Error};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Weak};
@@ -37,6 +38,8 @@ enum State {
         withheld: Withheld,
         /// Whom sudo's questions go to ([`EngineLink::root_login`]): this tab's pane, also when the connection is shared.
         broker: Option<Arc<UiBroker>>,
+        /// This tab's record of its connection (SSH-002): the Files panel's SFTP is a step in it.
+        timeline: Recorder,
     },
     /// Will never be up again (sign-in failed or cancelled, shell ended, tab closed).
     Ended(String),
@@ -92,11 +95,18 @@ impl EngineLink {
     }
 
     pub(crate) fn set_up(&self, conn: &Arc<Connection>, rt: Handle) {
-        self.set_up_counted(conn, rt, Arc::default(), Withheld::No, None);
+        self.set_up_counted(
+            conn,
+            rt,
+            Arc::default(),
+            Withheld::No,
+            None,
+            Recorder::off(),
+        );
     }
 
     /// [`EngineLink::set_up`] with the connection's shell count (shared by every tab on the connection) and whether the
-    /// session's own acts were withheld on it.
+    /// session's own acts were withheld on it. `timeline` is this tab's record.
     pub(crate) fn set_up_counted(
         &self,
         conn: &Arc<Connection>,
@@ -104,6 +114,7 @@ impl EngineLink {
         shells: Arc<AtomicUsize>,
         withheld: Withheld,
         broker: Option<Arc<UiBroker>>,
+        timeline: Recorder,
     ) {
         self.state.send_replace(State::Up {
             conn: Arc::downgrade(conn),
@@ -111,6 +122,7 @@ impl EngineLink {
             shells,
             withheld,
             broker,
+            timeline,
         });
     }
 
@@ -449,10 +461,14 @@ impl Channels for EngineLink {
     fn open_sftp(&self) -> BoxFuture<'_, Result<Box<dyn SftpIo>, OpenError>> {
         Box::pin(async move {
             let (conn, rt) = self.conn().map_err(OpenError::Failed)?;
+            let timeline = match &*self.state.borrow() {
+                State::Up { timeline, .. } => timeline.clone(),
+                _ => Recorder::off(),
+            };
             // Opened on the connection's runtime (its timers and channel pumps live there); the stream itself is
             // runtime-agnostic and is driven by the Files thread.
             let opened = AbortOnDrop(rt.spawn(async move {
-                let r = conn.open_sftp_stream().await;
+                let r = conn.open_sftp_stream_recorded(&timeline).await;
                 drop(conn);
                 r
             }))

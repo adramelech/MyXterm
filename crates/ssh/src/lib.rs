@@ -41,6 +41,7 @@ pub mod keys;
 mod known_hosts;
 mod paths;
 pub mod proxy;
+pub mod timeline;
 pub mod x11;
 
 pub use broker::{
@@ -64,7 +65,7 @@ pub use config::{
     AgentConnectSpec, AgentSource, AuthMethods, ConnectConfig, HopConfig, Keepalive,
     LegacyAlgorithms, ReplacedHost,
 };
-pub use connection::{Connection, ExecFailure, SftpStream, connect};
+pub use connection::{Connection, ExecFailure, SftpStream, connect, connect_recorded};
 pub use error::{Error, ErrorKind, Result};
 pub use forward::{
     DynamicForward, ForwardHandle, LocalForward, REMOTE_CANCEL_TIMEOUT, RemoteForward,
