@@ -111,7 +111,7 @@ pub(crate) fn places(snap: &Snapshot, cells: usize) -> Vec<(usize, u64)> {
 }
 
 /// Quieter than the output, but readable (4.5:1) on this pane's background.
-fn colour(palette: &Palette) -> u32 {
+pub(crate) fn colour(palette: &Palette) -> u32 {
     let quiet = mix(palette.foreground, palette.background, 40);
     if contrast_ratio(quiet, palette.background) >= 4.5 {
         quiet

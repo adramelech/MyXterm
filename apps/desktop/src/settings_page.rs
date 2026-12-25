@@ -15,6 +15,18 @@ pub(crate) enum Needs {
     Restart,
 }
 
+/// "Command suggestions" (TERM-147), as a policy and the settings search name it.
+pub(super) const SUGGESTIONS: &str = "command_suggestions";
+
+/// Its choices, in [`crate::app_settings::CommandSuggestions::ALL`] order.
+fn suggestion_labels() -> [&'static str; crate::app_settings::CommandSuggestions::ALL.len()] {
+    [
+        tr!(ctx = "setting value", "Off"),
+        tr!(ctx = "command suggestions", "On a key only"),
+        tr!(ctx = "command suggestions", "While typing"),
+    ]
+}
+
 /// The "Paste with the mouse" choices, in [`crate::app_settings::MousePaste::ALL`] order (one per value: the length
 /// is checked when compiling).
 fn mouse_paste_labels() -> [&'static str; crate::app_settings::MousePaste::ALL.len()] {
@@ -155,7 +167,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 75] = [
+pub(crate) const SETTINGS: [SettingDef; 77] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -725,6 +737,26 @@ pub(crate) const SETTINGS: [SettingDef; 75] = [
         }),
         needs: Needs::Now,
     },
+    // TERM-147. The words must say what it needs: without prompt marks nothing ever shows.
+    SettingDef {
+        id: SUGGESTIONS,
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!(ctx = "setting name", "Command suggestions").into()),
+        help: Msg(|| {
+            tr!(
+                "Offers commands you ran on this host since MyXterm started, and one-line snippets. While typing: the rest of the newest one in grey; Right or End takes it, {word} one word. {key} opens a list. Taking one never runs it. Needs a shell that marks its prompts: bash and zsh with the lines from the user guide, page Command suggestions; fish has suggestions of its own. PROD sessions only show the list.",
+                key = crate::keybinds::how("suggest-command"),
+                word = crate::platform::key("⌥→", "Ctrl+→"),
+            ).into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "autocomplete, autosuggestion, complete, completion, history, snippet, grey text, ghost text, inline, prompt, predict"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // TERM-145.
     SettingDef {
         id: "alert_mark",
@@ -858,6 +890,22 @@ pub(crate) const SETTINGS: [SettingDef; 75] = [
             tr!(
                 ctx = "setting search words",
                 "download, date, time, modified, mtime, timestamp, server"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // XFER-106.
+    SettingDef {
+        id: "files_one_stream",
+        section: "Files", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Copy small files as one stream").into()),
+        help: Msg(|| {
+            tr!("Folders with many small files copy faster over SSH: tar packs them on the server. A server that logs SFTP then doesn't list these files one by one. Off: file by file, and no tar runs on the server. Applies to the next copy.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "tar, folder, many files, speed, fast, sftp, copy, upload, download, log, audit"
             )
         }),
         needs: Needs::Now,
@@ -1548,6 +1596,7 @@ impl Workspace {
             "download_folder" => crate::downloads::folder() != d.download_folder,
             "download_ask" => crate::downloads::ask() != d.download_ask,
             "download_dates" => crate::downloads::keep_dates() != d.download_keep_dates,
+            "files_one_stream" => crate::downloads::one_stream() != d.files_one_stream,
             "highlight_output" => self.highlight != d.highlight_output,
             "highlight_rich" => self.highlight_rich != d.highlight_rich,
             "copy_on_select" => self.copy_on_select != d.copy_on_select,
@@ -1555,6 +1604,7 @@ impl Workspace {
             "long_lines" => self.long_lines != d.long_lines,
             "agents_enabled" => self.agents_enabled != d.agents_enabled,
             "mouse_paste" => self.mouse_paste != d.mouse_paste,
+            SUGGESTIONS => self.suggestions != d.command_suggestions,
             "prod_right_paste" => self.prod_right_paste != d.prod_right_paste,
             "ctrl_page_tabs" => self.ctrl_page_tabs != d.ctrl_page_switches_tabs,
             "alt_digit_tabs" => self.alt_digit_tabs != d.alt_digits_switch_tabs,
@@ -1624,6 +1674,7 @@ impl Workspace {
             "download_folder" => self.reset_download_folder(&d.download_folder, cx),
             "download_ask" => crate::downloads::set_ask(d.download_ask),
             "download_dates" => crate::downloads::set_keep_dates(d.download_keep_dates),
+            "files_one_stream" => crate::downloads::set_one_stream(d.files_one_stream),
             "rdp_client" => self.rdp_client = d.rdp_client,
             "vnc_client" => self.vnc_client = d.vnc_client,
             "vnc_viewer" => {
@@ -1652,6 +1703,11 @@ impl Workspace {
                 cx.refresh_windows();
             }
             "prod_right_paste" => self.set_prod_right_paste(d.prod_right_paste),
+            SUGGESTIONS => {
+                self.suggestions = d.command_suggestions;
+                self.sync_suggestions(cx);
+                window.refresh();
+            }
             "mouse_paste" => {
                 self.mouse_paste = d.mouse_paste;
                 crate::terminal_view::set_mouse_paste(self.mouse_paste);
@@ -2236,6 +2292,27 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
+            SUGGESTIONS => self
+                .segments_live(
+                    "set-suggestions",
+                    &suggestion_labels(),
+                    crate::app_settings::CommandSuggestions::ALL
+                        .iter()
+                        .position(|m| *m == self.suggestions)
+                        .unwrap_or(0),
+                    locked.is_none(),
+                    cx,
+                    |ws, i, window, cx| {
+                        ws.suggestions = crate::app_settings::CommandSuggestions::ALL
+                            .get(i)
+                            .copied()
+                            .unwrap_or_default();
+                        ws.sync_suggestions(cx);
+                        ws.save_settings();
+                        window.refresh();
+                    },
+                )
+                .into_any_element(),
             "mouse_paste" => self
                 .segments(
                     "set-mouse-paste",
@@ -2736,6 +2813,20 @@ impl Workspace {
                         cx.notify();
                     },
                 )
+                .into_any_element(),
+            "files_one_stream" => self
+                .switch(
+                    "set-one-stream",
+                    crate::downloads::one_stream(),
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        crate::downloads::set_one_stream(!crate::downloads::one_stream());
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .debug_selector(|| "set-one-stream".into())
                 .into_any_element(),
             "download_ask" => self
                 .switch(
@@ -3576,7 +3667,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 75] = [
+const SETTING_RESET_IDS: [&str; 77] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3613,6 +3704,7 @@ const SETTING_RESET_IDS: [&str; 75] = [
     "reset-ctrl-c-copies",
     "reset-ctrl-v-pastes",
     "reset-option-meta",
+    "reset-command-suggestions",
     "reset-alert-mark",
     "reset-alert-after",
     "reset-alert-notify",
@@ -3622,6 +3714,7 @@ const SETTING_RESET_IDS: [&str; 75] = [
     "reset-download-folder",
     "reset-download-ask",
     "reset-download-dates",
+    "reset-files-one-stream",
     "reset-env-labels",
     "reset-recent",
     "reset-home-recent",

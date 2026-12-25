@@ -201,6 +201,10 @@ fn search_words(id: &str) -> Option<&'static str> {
         "a-split-d" => tr!(ctx = "palette search words", "horizontal rows"),
         "a-zoom-in" => tr!(ctx = "palette search words", "bigger font text size"),
         "a-find" => tr!(ctx = "palette search words", "search text"),
+        "a-suggest" => tr!(
+            ctx = "palette search words",
+            "autocomplete complete completion autosuggestion history snippet"
+        ),
         "a-quiet" | "a-quiet-stop" => tr!(
             ctx = "palette search words",
             "notify alert monitor silence idle done finished"
@@ -430,6 +434,14 @@ pub fn commands() -> Vec<Cmd> {
             "history",
             tr!("Line times in this pane"),
             ToggleLineTimes
+        ),
+        // TERM-147: the menus are full.
+        p!(
+            "a-suggest",
+            EDIT,
+            "history",
+            tr!("Suggest a command"),
+            SuggestCommand
         ),
         p!(
             "a-copy-times",

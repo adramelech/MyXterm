@@ -827,6 +827,12 @@ fn guard_after(so_far: Option<bool>, commit: Commit) -> Option<bool> {
 /// Where the engine's events go.
 type Notify = Box<dyn Fn(Event) + Send + Sync>;
 
+/// What Settings › Files says for copies that start now.
+fn from_settings(f: &Files) {
+    f.set_keep_dates(crate::downloads::keep_dates());
+    f.set_one_stream(crate::downloads::one_stream());
+}
+
 impl FileConn {
     /// The connection of `target`'s pane. Built-in-engine tabs pass their pane's `link` (SFTP opens on that
     /// connection); system ssh tabs pass `None` and share the control master.
@@ -1428,7 +1434,7 @@ impl FileConn {
         #[cfg(test)]
         self.test_downloads.push((items.clone(), local_dir.clone()));
         let Some(f) = self.files() else { return };
-        f.set_keep_dates(crate::downloads::keep_dates());
+        from_settings(f);
         let remotes: Vec<String> = items.iter().map(|(r, _, _)| r.clone()).collect();
         let ids = f.download_batch_with(remotes, local_dir.clone(), mode, existing);
         let started = ids
@@ -1457,7 +1463,7 @@ impl FileConn {
             return Some((0, self.transfers.new_batch()));
         }
         let f = self.files()?;
-        f.set_keep_dates(crate::downloads::keep_dates());
+        from_settings(f);
         let engine = f.begin_batch();
         Some((engine, self.transfers.new_batch()))
     }
@@ -1528,6 +1534,7 @@ impl FileConn {
                     .unwrap_or_default()
             })
             .collect();
+        from_settings(f);
         let ids = f.upload_batch_as(paths.clone(), remote_dir.clone(), mode);
         for (id, path) in ids.iter().zip(&paths) {
             self.upload_sources
@@ -1571,7 +1578,10 @@ impl FileConn {
         let ids: Vec<u64> = match test {
             Some(ids) => ids,
             None => match self.files() {
-                Some(f) => f.upload_new(paths.clone(), remote_dir.clone(), how),
+                Some(f) => {
+                    from_settings(f);
+                    f.upload_new(paths.clone(), remote_dir.clone(), how)
+                }
                 None => return Vec::new(),
             },
         };
@@ -2097,6 +2107,18 @@ mod tests {
             remote_size: 2,
             remote_mtime: None,
             folder,
+        }
+    }
+
+    /// XFER-106: the switch in Settings reaches the engine.
+    #[test]
+    fn copies_are_told_whether_small_files_may_go_as_one_stream() {
+        let link = std::sync::Arc::new(myxterm_sshterm::EngineLink::default());
+        let f = Files::start_on(link, "test", |_| {});
+        for on in [false, true] {
+            crate::downloads::set_one_stream(on);
+            from_settings(&f);
+            assert_eq!(f.one_stream(), on);
         }
     }
 

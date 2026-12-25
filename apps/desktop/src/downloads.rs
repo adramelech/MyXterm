@@ -13,6 +13,9 @@ static ASK: AtomicBool = AtomicBool::new(false);
 /// Downloaded files keep the server's modification time (issue #434).
 static KEEP_DATES: AtomicBool = AtomicBool::new(true);
 
+/// Many small files of a folder may go as one stream over SSH (XFER-106); uploads too.
+static ONE_STREAM: AtomicBool = AtomicBool::new(true);
+
 /// Sets the folder from Settings; only text [`check_folder`] accepts (or empty).
 pub(crate) fn set_folder(text: &str) {
     *FOLDER.lock().unwrap_or_else(|e| e.into_inner()) = text.trim().to_string();
@@ -37,6 +40,14 @@ pub(crate) fn set_keep_dates(on: bool) {
 
 pub(crate) fn keep_dates() -> bool {
     KEEP_DATES.load(Ordering::Relaxed)
+}
+
+pub(crate) fn set_one_stream(on: bool) {
+    ONE_STREAM.store(on, Ordering::Relaxed);
+}
+
+pub(crate) fn one_stream() -> bool {
+    ONE_STREAM.load(Ordering::Relaxed)
 }
 
 /// Whether `text` can be the download folder: empty (the system's Downloads), or the full path of a folder that

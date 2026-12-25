@@ -1775,6 +1775,11 @@ src = "Each download from this tab asks where to save it (Settings › Files). C
 tgt = "Cada descarga de esta pestaña pregunta dónde guardarla (Ajustes › Archivos). Haz clic para elegir una carpeta para esta pestaña"
 draft = "machine"
 
+[msg.13e641fe5e900059]
+src = "Asks first. Leave it if somebody is copying into this folder now."
+tgt = "Pregunta antes. Déjela si alguien está copiando en esta carpeta ahora."
+draft = "machine"
+
 [msg.13ec90f183df27e3]
 src = "{account} is PROD. Press “Add key to PROD” once more to add the key there."
 tgt = "{account} es PROD. Pulse «Agregar clave a PROD» una vez más para agregar la clave allí."
@@ -4378,6 +4383,11 @@ draft = "machine"
 [msg.2e1bff5a01be0aa8]
 src = "Leaves the remote desktop and shows the sign-in card, where you can paste a password. Programs on the remote computer keep running."
 tgt = "Sale del escritorio remoto y muestra la tarjeta de inicio de sesión, donde puedes pegar una contraseña. Los programas del equipo remoto siguen en marcha."
+draft = "machine"
+
+[msg.2e1feef685b37920]
+src = "Folders with many small files copy faster over SSH: tar packs them on the server. A server that logs SFTP then doesn't list these files one by one. Off: file by file, and no tar runs on the server. Applies to the next copy."
+tgt = "Las carpetas con muchos archivos pequeños se copian más rápido por SSH: tar los empaqueta en el servidor. Un servidor que registra SFTP no anota entonces estos archivos uno por uno. Desactivado: archivo por archivo, y no se ejecuta tar en el servidor. Se aplica a la próxima copia."
 draft = "machine"
 
 [msg.2e21f99436622baa]
@@ -7882,6 +7892,11 @@ src = "Since this card came, {address} was marked as using TLS (it connected wit
 tgt = "Desde que apareció esta tarjeta, {address} se marcó como que usa TLS (se conectó con TLS, se confió en un certificado para él o se activó «Requerir TLS»), y este intento no tenía TLS. MyXterm se detuvo antes de enviar una contraseña o cualquier entrada."
 draft = "machine"
 
+[msg.540377d72d0cb2d0]
+src = "Copy small files as one stream"
+tgt = "Copiar archivos pequeños en un solo flujo"
+draft = "machine"
+
 [msg.5406094204e91dd9]
 src = "no key file"
 tgt = "sin archivo de clave"
@@ -8929,6 +8944,11 @@ src = "Apply to the other {rest} in this batch ({key}; asks again for a new batc
 tgt = "Aplicar a los otros {rest} de este lote ({key}; vuelve a preguntar en un lote nuevo)"
 draft = "machine"
 
+[msg.5fffd0ffef0b6cf2]
+src = "No suggestions: this shell may be on another host now (its OSC 7 report would tell)"
+tgt = "Sin sugerencias: esta shell puede estar ahora en otro host (su aviso OSC 7 lo diría)"
+draft = "machine"
+
 [msg.600463d866558e19]
 src = "Font files (.ttf, .otf) in MyXterm's fonts folder are loaded at the next start, without installing them."
 tgt = "Los archivos de fuente (.ttf, .otf) de la carpeta de fuentes de MyXterm se cargan en el próximo inicio, sin instalarlos."
@@ -9844,6 +9864,12 @@ src = "No backup yet. The first one is made shortly after the start."
 tgt = "Aún no hay copias de seguridad. La primera se hace poco después del inicio."
 draft = "machine"
 
+[msg.68fd24717997a990]
+ctx = "setting search words"
+src = "tar, folder, many files, speed, fast, sftp, copy, upload, download, log, audit"
+tgt = "tar, carpeta, muchos archivos, velocidad, rápido, sftp, copiar, subir, descargar, registro, auditoría"
+draft = "machine"
+
 [msg.68fd47a4185d062c]
 ctx = "background image"
 src = "Remove"
@@ -10148,6 +10174,11 @@ src = "It is saved on this computer, in a temporary folder that only you can ope
 tgt = "Se guarda en este equipo, en una carpeta temporal que solo usted puede abrir. MyXterm no la elimina."
 draft = "machine"
 
+[msg.6cdb98e4d1f798d7]
+src = "Offers commands you ran on this host since MyXterm started, and one-line snippets. While typing: the rest of the newest one in grey; Right or End takes it, {word} one word. {key} opens a list. Taking one never runs it. Needs a shell that marks its prompts: bash and zsh with the lines from the user guide, page Command suggestions; fish has suggestions of its own. PROD sessions only show the list."
+tgt = "Ofrece comandos que ejecutó en este host desde que se inició MyXterm y snippets de una línea. Al escribir: el resto del más reciente en gris; Derecha o Fin lo acepta, {word} una palabra. {key} abre una lista. Aceptar uno nunca lo ejecuta. Necesita una shell que marque sus prompts: bash y zsh con las líneas de la guía del usuario, página Command suggestions; fish tiene sus propias sugerencias. Las sesiones PROD solo muestran la lista."
+draft = "machine"
+
 [msg.6ce1e38a3f656c78]
 src_one = "{n} item ({size})"
 src_other = "{n} items ({size})"
@@ -10203,6 +10234,11 @@ draft = "machine"
 [msg.6d8c350ff7213e95]
 src = "Some preferences in {name} couldn't be read and use their defaults here: {list}. The file keeps them. Session logging settings are among them: check Settings → Logging."
 tgt = "Algunas preferencias de {name} no se pudieron leer y aquí usan sus valores predeterminados: {list}. El archivo las conserva. Entre ellas están los ajustes del registro de sesiones: revise Configuración → Registro."
+draft = "machine"
+
+[msg.6d942720b6811dd7]
+src = "Suggest a command"
+tgt = "Sugerir un comando"
 draft = "machine"
 
 [msg.6dabae36c1e76fa5]
@@ -11316,6 +11352,12 @@ draft = "machine"
 [msg.78e0fcd16c8e8f9a]
 src = "a proxy command with the system OpenSSH engine isn't supported on Windows yet: use the built-in engine"
 tgt = "un comando de proxy con el motor OpenSSH del sistema aún no es compatible en Windows: use el motor integrado"
+draft = "machine"
+
+[msg.78e12496696d3e0b]
+ctx = "setting search words"
+src = "autocomplete, autosuggestion, complete, completion, history, snippet, grey text, ghost text, inline, prompt, predict"
+tgt = "autocompletar, completar, sugerencia, sugerencias, historial, snippet, texto gris, prompt, predicción, autocomplete"
 draft = "machine"
 
 [msg.78fe66abbeede046]
@@ -13082,6 +13124,12 @@ src = "the address and the choice of HTTPS or http below don't agree"
 tgt = "la dirección y la elección de HTTPS o http de abajo no coinciden"
 draft = "machine"
 
+[msg.8d24a1f365bad1c6]
+ctx = "setting name"
+src = "Command suggestions"
+tgt = "Sugerencias de comandos"
+draft = "machine"
+
 [msg.8d2fc0d4ac54692a]
 src = "Command"
 tgt = "Comando"
@@ -13219,6 +13267,12 @@ draft = "machine"
 [msg.8ea84fd3930c271b]
 src = '"{label}" is for another user name'
 tgt = "«{label}» es para otro nombre de usuario"
+draft = "machine"
+
+[msg.8eaa68f54c18fa14]
+ctx = "palette search words"
+src = "autocomplete complete completion autosuggestion history snippet"
+tgt = "autocompletar completar sugerencia historial snippet"
 draft = "machine"
 
 [msg.8ebc5dfa6ecf3387]
@@ -17159,6 +17213,11 @@ src = "{address} {stage}"
 tgt = "{address} {stage}"
 draft = "machine"
 
+[msg.b7e37a84e7456c1a]
+src = "No suggestions while several panes get what you type"
+tgt = "Sin sugerencias mientras varios paneles reciben lo que escribe"
+draft = "machine"
+
 [msg.b80ca2608f8354bf]
 ctx = "palette search words"
 src = "password login secret vault"
@@ -17295,6 +17354,11 @@ src = "Sign-in for tunnel “{name}”"
 tgt = "Inicio de sesión del túnel «{name}»"
 draft = "machine"
 
+[msg.b9b1f4e9daa62335]
+src = "No command of this host and no snippet starts like this"
+tgt = "Ningún comando de este host ni snippet empieza así"
+draft = "machine"
+
 [msg.b9b3d94dee68610c]
 src = "Add at least one SSH session."
 tgt = "Agregue al menos una sesión SSH."
@@ -17368,6 +17432,12 @@ draft = "machine"
 [msg.ba51e0e203749e40]
 src = "the session no longer exists"
 tgt = "la sesión ya no existe"
+draft = "machine"
+
+[msg.ba534d93bff0ec08]
+ctx = "command suggestions"
+src = "On a key only"
+tgt = "Solo con una tecla"
 draft = "machine"
 
 [msg.ba6600587e5a223b]
@@ -18325,6 +18395,14 @@ src = "Folder not found: {name}"
 tgt = "Carpeta no encontrada: {name}"
 draft = "machine"
 
+[msg.c38d0de07a35ec2e]
+src_one = "An upload that broke off left {n} temporary folder here."
+src_other = "Uploads that broke off left {n} temporary folders here."
+tgt_one = "Una subida interrumpida dejó aquí {n} carpeta temporal."
+tgt_many = "Subidas interrumpidas dejaron aquí {n} de carpetas temporales."
+tgt_other = "Subidas interrumpidas dejaron aquí {n} carpetas temporales."
+draft = "machine"
+
 [msg.c38fc06e77d82a1f]
 ctx = "host key stop"
 src = "Back"
@@ -18695,6 +18773,11 @@ draft = "machine"
 [msg.c7c747fa3fe74921]
 src = "Terminal and files over SSH."
 tgt = "Terminal y archivos mediante SSH."
+draft = "machine"
+
+[msg.c7d1bc594365c7ff]
+src = "This terminal can't take input right now"
+tgt = "Este terminal no puede recibir texto ahora"
 draft = "machine"
 
 [msg.c7da1e64e60fe1a8]
@@ -19597,6 +19680,12 @@ draft = "machine"
 ctx = "setting search words"
 src = "portable, usb, data folder, profile, appdata, location, config"
 tgt = "portátil, usb, carpeta de datos, perfil, appdata, ubicación, configuración"
+draft = "machine"
+
+[msg.d1374d242ee4a745]
+ctx = "temporary folder"
+src = "Delete…"
+tgt = "Eliminar…"
 draft = "machine"
 
 [msg.d13cef3512f346d4]
@@ -20731,6 +20820,11 @@ draft = "machine"
 [msg.dcca24396e64ecf8]
 src = "{name} was missing; preferences were restored from {backup}. Check Settings, including session logging."
 tgt = "Faltaba {name}; las preferencias se restauraron desde {backup}. Revise la configuración, incluido el registro de sesiones."
+draft = "machine"
+
+[msg.dccab1d75f98f9cc]
+src = "Command suggestions are off (Settings > Terminal)"
+tgt = "Las sugerencias de comandos están desactivadas (Configuración > Terminal)"
 draft = "machine"
 
 [msg.dcda57ee3d6e33b9]
@@ -22139,6 +22233,12 @@ src = "Connect {eligible} eligible"
 tgt = "Conectar {eligible} aptas"
 draft = "machine"
 
+[msg.ea16547ac184c007]
+ctx = "command suggestions"
+src = "While typing"
+tgt = "Al escribir"
+draft = "machine"
+
 [msg.ea3f5787656a84db]
 ctx = "agents page"
 src = "Confirm these pins"
@@ -22452,6 +22552,12 @@ draft = "machine"
 ctx = "palette search words"
 src = "preferences options font colour right-click"
 tgt = "preferencias opciones fuente color clic derecho"
+draft = "machine"
+
+[msg.ed0dc020a9486cb8]
+ctx = "command suggestions"
+src = "Snippet"
+tgt = "Snippet"
 draft = "machine"
 
 [msg.ed1cf82a2b122858]
@@ -23687,6 +23793,11 @@ src = "From a newer MyXterm (kept)"
 tgt = "De un MyXterm más reciente (se conserva)"
 draft = "machine"
 
+[msg.f9fa75b64026f459]
+src = "No suggestions: they need prompt marks (OSC 133) and a line typed without Tab or arrow keys"
+tgt = "Sin sugerencias: necesitan marcas de prompt (OSC 133) y una línea escrita sin Tab ni flechas"
+draft = "machine"
+
 [msg.f9fbafc1e0966a98]
 src = "A shell on this computer."
 tgt = "Un shell en este equipo."
@@ -24121,6 +24232,11 @@ draft = "machine"
 [msg.fe74ff862299ea10]
 src = "serves older notes for agents than the session has; revoke and grant again to change them"
 tgt = "envía notas para agentes más antiguas que las de la sesión; revoca y vuelve a conceder para cambiarlas"
+draft = "machine"
+
+[msg.fea129e1b871b9bd]
+src = "Enter puts it on the line without running it · Esc closes"
+tgt = "Intro lo pone en la línea sin ejecutarlo · Esc cierra"
 draft = "machine"
 
 [msg.fea55f89f412f582]
