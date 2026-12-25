@@ -33,6 +33,7 @@ mod assets;
 mod auth_card;
 mod auto_reconnect;
 mod backends;
+mod cli;
 mod close_sheet;
 mod cmd_history;
 mod cold;
@@ -626,6 +627,10 @@ fn main() {
         println!("{} {} ({})", about::NAME, about::version(), about::commit());
         return;
     }
+    if std::env::args().nth(1).as_deref() == Some("--help") {
+        print!("{}", cli::HELP);
+        return;
+    }
     // Where this copy keeps its files (APP-101): CI checks the portable zip and tarball with it on every OS.
     if std::env::args().nth(1).as_deref() == Some("--paths") {
         let l = myxterm_paths::layout();
@@ -683,6 +688,12 @@ fn main() {
     }
     // From here on this is the app itself (not one of its helpers): panics leave a local report.
     crash_reports();
+    // Discussion #464. Arguments that aren't Unicode name no saved session.
+    cli::keep(cli::parse(
+        std::env::args_os()
+            .skip(1)
+            .filter_map(|a| a.into_string().ok()),
+    ));
     // Before the session store is read: finish or undo an interrupted update swap, count the new version's starts,
     // roll back after two failed ones (file reads only, no network).
     match updates::early_start() {

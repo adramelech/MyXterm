@@ -3777,6 +3777,24 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "SESS-132"
+name = "Open a saved session or workspace from the command line; workspaces and number of recent hosts on the Hosts page"
+area = "sessions"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "both"
+source = "GitHub discussion #464 (2026-12-23)"
+notes = "2026-12-25: apps/desktop/src/cli.rs reads --session (path or unique name, exact) and --workspace; Workspace::open_asked opens them through open_many / open_saved_workspace, so PROD and startup-command sessions wait for Connect. A MyXterm started this way neither restores nor writes last-session.toml (WsState::apart). There is no hand-over to a running MyXterm: each start is its own process. Hosts page: up to 8 saved workspaces, read after the first frame. Setting home_recent (0, 4, 8, 16). Tests: cli::tests, workspace::hosts_ui_tests::command_line_child. Not verified by hand yet."
+acceptance = '''
+1. --session with a full path or a unique name opens that session and connects it; an ambiguous or unknown name opens nothing and says so in the window. [all]
+2. A PROD session named on the command line opens without connecting. [all]
+3. --workspace opens the saved workspace's tabs, not connected. [all]
+4. The last session of the normally started MyXterm is unchanged after such a start. [all]
+5. The Hosts page lists saved workspaces; Recent hosts shown = None removes the Recent group. [all]
+'''
+
+[[feature]]
 id = "APP-120"
 name = "Full-screen window and a Commander shortcut"
 area = "app"

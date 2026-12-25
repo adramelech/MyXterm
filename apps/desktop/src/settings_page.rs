@@ -154,7 +154,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 61] = [
+pub(crate) const SETTINGS: [SettingDef; 62] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -751,6 +751,22 @@ pub(crate) const SETTINGS: [SettingDef; 61] = [
         synonyms: Syns(|| tr!(ctx = "setting search words", "history, recent, last used")),
         needs: Needs::Now,
     },
+    // Discussion #464.
+    SettingDef {
+        id: "home_recent",
+        section: "Hosts", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Recent hosts shown").into()),
+        help: Msg(|| {
+            tr!("How many recent hosts the Hosts page lists. None takes the group away. With few saved hosts the page never shows it: they are all in view.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "recent, number, count, home page, hide, last used"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // Issue #466.
     SettingDef {
         id: "click_goes_to_tab",
@@ -1280,6 +1296,7 @@ impl Workspace {
             "ctrl_c_copies" => self.ctrl_c_copies != d.ctrl_c_copies,
             "ctrl_v_pastes" => self.ctrl_v_pastes != d.ctrl_v_pastes,
             "recent" => !self.recent.is_empty(),
+            "home_recent" => self.home_recent != d.home_recent,
             "log_sessions" => self.log_settings.enabled != d.logging.enabled,
             "log_folder" => self.log_settings.folder != d.logging.folder,
             "log_template" => self.log_settings.template != d.logging.template,
@@ -1414,6 +1431,7 @@ impl Workspace {
                 window.refresh();
             }
             "recent" => self.recent.clear(),
+            "home_recent" => self.home_recent = d.home_recent,
             "plus_opens" => {
                 self.plus_opens = d.plus_opens;
                 self.plus_session = d.plus_session;
@@ -2219,6 +2237,23 @@ impl Workspace {
                 )
                 .into_any_element()
             }
+            "home_recent" => {
+                use crate::app_settings::HOME_RECENT;
+                // Another number (a hand-edited file) works too; then no choice is marked.
+                let choice = HOME_RECENT
+                    .iter()
+                    .position(|n| *n == self.home_recent)
+                    .unwrap_or(HOME_RECENT.len());
+                self.segments(
+                    "set-home-recent",
+                    &[tr!(ctx = "number of recent hosts", "None"), "4", "8", "16"],
+                    choice,
+                    locked.is_none(),
+                    cx,
+                    |ws, i| ws.home_recent = HOME_RECENT.get(i).copied().unwrap_or(8),
+                )
+                .into_any_element()
+            }
             "recent" => div()
                 .text_color(c(color::TEXT_SECONDARY))
                 .child(tr!("{n} saved", n = self.recent.len()))
@@ -3021,7 +3056,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 61] = [
+const SETTING_RESET_IDS: [&str; 62] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3061,6 +3096,7 @@ const SETTING_RESET_IDS: [&str; 61] = [
     "reset-download-ask",
     "reset-env-labels",
     "reset-recent",
+    "reset-home-recent",
     "reset-click-goes-to-tab",
     "reset-tree-lock",
     "reset-ssh-config",

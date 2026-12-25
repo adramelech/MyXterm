@@ -14,6 +14,26 @@ your saved sessions, never their passwords, keys or what was on screen.
 
 Opening a workspace **adds** its tabs after the ones you have. Nothing is closed.
 
+Saved workspaces are also listed at the top of the **Hosts** page.
+
+## From the command line
+
+```
+myxterm --session "Lab/web01"
+myxterm --workspace "Night shift"
+```
+
+- A session is named with its folders, `Folder/Sub/Name`. The name alone is enough if only one session has it. Letter
+  case counts. If the name fits several sessions, or none, MyXterm says so and opens nothing for it.
+- Both options can be repeated: `myxterm --session a --session b`.
+- This starts a MyXterm of its own, also while another one is running. It neither restores nor remembers the last
+  session; that stays with the MyXterm you start normally.
+- PROD sessions and sessions with a startup command open without connecting, and so do the tabs of a workspace. The
+  setting "Open folders and selections without connecting" applies here too.
+- Windows: use the full path of `MyXterm.exe`, or its folder in `PATH`. macOS:
+  `open -n -a MyXterm --args --session "Lab/web01"` (`-n` starts a new one; without it macOS only brings the running
+  MyXterm to the front).
+
 ## Cold tabs
 
 Tabs from a workspace, a restored session or a bulk open start **cold**: they show the session's name, address,

@@ -4775,6 +4775,11 @@ src = "Network tools"
 tgt = "Мережеві інструменти"
 draft = "machine"
 
+[msg.416b685fd3f4954c]
+src = "Recent hosts shown"
+tgt = "Скільки нещодавніх хостів показувати"
+draft = "machine"
+
 [msg.41717d4b84c84797]
 src = "When an update is found"
 tgt = "Коли знайдено оновлення"
@@ -7736,6 +7741,11 @@ src = "Settings"
 tgt = "Налаштування"
 draft = "machine"
 
+[msg.6a682b76d4b9ff36]
+src = "All {n} workspaces…"
+tgt = "Усі робочі області ({n})…"
+draft = "machine"
+
 [msg.6a787cc66e80b228]
 src = "via tab {title}"
 tgt = "через вкладку {title}"
@@ -8451,6 +8461,12 @@ draft = "machine"
 [msg.750d946a55aaaa4e]
 src = "PROD: every item listed above is deleted on {host}."
 tgt = "PROD: кожен елемент зі списку вище буде видалено на {host}."
+draft = "machine"
+
+[msg.7521bbff4a1f5d3e]
+ctx = "hosts page group"
+src = "Workspaces"
+tgt = "Робочі області"
 draft = "machine"
 
 [msg.752afbba7c5834cf]
@@ -9419,6 +9435,11 @@ src = "“{name}” didn't reach the remote: it was no longer on the remote clip
 tgt = "«{name}» не дійшов до віддаленого комп’ютера: його уже не було в буфері обміну віддаленого комп’ютера, коли той його запитав. Скопіюйте його знову."
 draft = "machine"
 
+[msg.82a4be03d14c234b]
+src = "No saved workspace is called “{name}”."
+tgt = "Немає збереженої робочої області з назвою «{name}»."
+draft = "machine"
+
 [msg.82aa00e21f9eb8d7]
 src = "Add this to ~/.codex/config.toml (add to the existing file; do not replace it):"
 tgt = "Додайте це до ~/.codex/config.toml (допишіть в наявний файл, не замінюйте його):"
@@ -9735,6 +9756,11 @@ src = "Read the card first: the key can be replaced 5 seconds after this step is
 tgt = "Спершу прочитайте картку: ключ можна замінити через 5 секунд після показу цього кроку."
 draft = "machine"
 
+[msg.87604d5601c77dd4]
+src = "Manage workspaces…"
+tgt = "Керування робочими областями…"
+draft = "machine"
+
 [msg.876d819c11efb2be]
 src = "too many files with this name"
 tgt = "забагато файлів з такою назвою"
@@ -10039,6 +10065,11 @@ draft = "machine"
 [msg.8cb79f17d8ebefd6]
 src = "Send it over the connection of:"
 tgt = "Надіслати через підключення: "
+draft = "machine"
+
+[msg.8cbf798a0705126a]
+src = "No saved session is called “{name}”."
+tgt = "Немає збереженої сесії з назвою «{name}»."
 draft = "machine"
 
 [msg.8cd9b4f3d677b7a8]
@@ -11494,6 +11525,11 @@ src = "TLS if offered"
 tgt = "TLS, якщо доступний"
 draft = "machine"
 
+[msg.a0fcf44558042714]
+src = "How many recent hosts the Hosts page lists. None takes the group away. With few saved hosts the page never shows it: they are all in view."
+tgt = "Скільки нещодавніх хостів показувати на сторінці «Хости». Якщо вибрати «Жодного», групи не буде. Коли збережених хостів мало, вона не показується: їх і так усі видно."
+draft = "machine"
+
 [msg.a1083c77fb8691ea]
 src = "Saved “{label}” in the {store}."
 tgt = "«{label}» збережено в {store}."
@@ -11590,6 +11626,12 @@ draft = "machine"
 [msg.a217a75e8f8e0848]
 src = "size verified"
 tgt = "розмір перевірено"
+draft = "machine"
+
+[msg.a248ff113ba4ad5e]
+ctx = "setting search words"
+src = "recent, number, count, home page, hide, last used"
+tgt = "нещодавні, кількість, число, головна сторінка, приховати, останні"
 draft = "machine"
 
 [msg.a259411ac35a3a4c]
@@ -15086,6 +15128,12 @@ src = "PROD: the password is sent to the production host {address}."
 tgt = "PROD: пароль надсилається на продакшн-хост {address}."
 draft = "machine"
 
+[msg.d22255da0801223d]
+ctx = "number of recent hosts"
+src = "None"
+tgt = "Жодного"
+draft = "machine"
+
 [msg.d2266599c92968b5]
 src = "Copying “{name}” to the remote: {done} of {total}…"
 tgt = "Копіювання «{name}» на віддалений комп’ютер: {done} з {total}…"
@@ -16439,6 +16487,11 @@ tgt_few = "Вилучено {n} рядки; попередній файл збе
 tgt_many = "Вилучено {n} рядків; попередній файл збережено поруч із додаванням .old до назви. Хост, який не має інших записів, пропонується як перше використання під час наступного підключення."
 draft = "machine"
 
+[msg.e3f8f3255421913c]
+src = "{option} needs a name after it."
+tgt = "Після {option} потрібно вказати назву."
+draft = "machine"
+
 [msg.e41ab2bffd6c113d]
 ctx = "short month"
 src = "Sep"
@@ -16569,6 +16622,11 @@ draft = "machine"
 [msg.e5349e806e1a1cfd]
 src = "Compression"
 tgt = "Стиснення"
+draft = "machine"
+
+[msg.e537c00617f70208]
+src = "More than one saved session is called “{name}”: write its folder too, for example “{example}”."
+tgt = "Є кілька збережених сесій із назвою «{name}»: вкажіть і папку, наприклад «{example}»."
 draft = "machine"
 
 [msg.e563035806b4a5d6]

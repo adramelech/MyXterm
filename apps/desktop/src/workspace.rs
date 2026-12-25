@@ -834,6 +834,8 @@ pub struct Workspace {
     wsp: workspaces_view::WsState,
     /// Settings → Workspaces (see `app_settings::Settings`).
     restore_last: bool,
+    /// Setting "Recent hosts shown" (0: the Hosts page has no Recent group).
+    home_recent: usize,
     connect_restored: bool,
     open_many_cold: bool,
     /// Settings > Hosts > "One-click SOCKS proxy on PROD" (issue #335): ask twice (true) or off.
@@ -1254,6 +1256,7 @@ impl Workspace {
             drag_armed: false,
             bar_metrics: None,
             recent: settings.recent.clone(),
+            home_recent: settings.home_recent,
             tab_mru: Vec::new(),
             tab_nav: false,
             settings_search: None,
@@ -1565,9 +1568,19 @@ impl Workspace {
         ws.push_tab(MAIN_STRIP, Tab::Home);
         ws.activate(0, window, cx);
         // WS-001: the last session's tabs come back cold (nothing connects; local shells start when looked at).
-        if ws.restore_last && !demo {
+        if let Some(r) = crate::cli::asked() {
+            ws.wsp.apart = true;
+            ws.open_asked(r, window, cx);
+        } else if ws.restore_last && !demo {
             ws.restore_last_session(window, cx);
         }
+        // The Hosts page lists the saved workspaces: read after the first frame. A file that can't be read is said
+        // where workspaces are used, not here.
+        cx.on_next_frame(window, |ws, _, cx| {
+            if ws.saved_workspaces().is_ok() {
+                cx.notify();
+            }
+        });
         // Issue #360 M6: MyXterm runs as administrator: say what that means, once per install. A banner: not modal,
         // it takes no focus, and it stays until dismissed.
         if let Some(note) =
@@ -8543,6 +8556,7 @@ impl Workspace {
                     .recent
                     .iter()
                     .filter_map(|id| saved.iter().copied().find(|e| &e.id == id))
+                    .take(self.home_recent)
                     .collect();
                 // With a handful of hosts every card is already on screen: "Recent" would only repeat them.
                 if !recent.is_empty() && saved.len() + self.imported.len() > RECENT_SHORTCUT_MIN {
@@ -8769,7 +8783,6 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> gpui::Div {
         let searching = !f.is_empty();
-        let _ = searching;
         div()
             .size_full()
             .flex()
@@ -8944,6 +8957,7 @@ impl Workspace {
                         ),
                     ),
             )
+            .children((!searching).then(|| self.home_workspaces(cx)).flatten())
             .child(body)
     }
 
@@ -9572,6 +9586,7 @@ impl Workspace {
             ctrl_c_copies: self.ctrl_c_copies,
             ctrl_v_pastes: self.ctrl_v_pastes,
             recent: self.recent.clone(),
+            home_recent: self.home_recent,
             logging: self.log_settings.clone(),
             collapsed_folders: self.tree.collapsed_for_settings(),
             lock_arrangement: self.tree.locked,
@@ -13304,6 +13319,112 @@ mod hosts_ui_tests {
         cx.simulate_resize(gpui::size(px(1024.0), px(700.0)));
         cx.run_until_parked();
         (ws, cx)
+    }
+
+    #[test]
+    fn the_command_line_opens_what_it_names() {
+        in_profile("workspace::hosts_ui_tests::command_line_child");
+    }
+
+    /// Discussion #464: a named session opens and connects like a click, PROD waits for Connect, nothing is guessed,
+    /// and such a MyXterm leaves the last session alone. The Hosts page lists workspaces; Recent can be taken away.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_command_line_opens_what_it_names"]
+    fn command_line_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 12);
+        cx.executor().allow_parking();
+        ws.update(cx, |ws, _| {
+            let store = ws.store.as_mut().expect("store");
+            for (folder, name, env) in [
+                ("Lab", "web", None),
+                ("Prod", "web", Some("prod")),
+                ("Prod", "db", Some("prod")),
+            ] {
+                store
+                    .add(Entry {
+                        name: name.into(),
+                        host: "127.0.0.1".into(),
+                        port: Some(1),
+                        user: Some("u".into()),
+                        folder: vec![folder.into()],
+                        environment: env.map(Into::into),
+                        ..Entry::default()
+                    })
+                    .expect("add");
+            }
+        });
+        let ask = |args: &[&str], cx: &mut VisualTestContext| {
+            let r = crate::cli::parse(args.iter().map(|s| s.to_string()));
+            ws.update_in(cx, |ws, window, cx| {
+                ws.banner = None;
+                ws.open_asked(&r, window, cx);
+                (ws.banner.clone(), ws.tabs.len())
+            })
+        };
+        // Two are called web, no one is called nope, and one option has no name: said, nothing opens.
+        let (said, tabs) = ask(
+            &["--session", "web", "--session", "nope", "--workspace"],
+            cx,
+        );
+        let said = said.expect("a banner");
+        assert_eq!(tabs, 1, "only Hosts");
+        assert!(
+            ["Lab/web", "nope", "--workspace"]
+                .iter()
+                .all(|w| said.contains(w)),
+            "{said}"
+        );
+        // The path tells them apart; the PROD one stays unconnected.
+        let (said, tabs) = ask(&["--session=Prod/web"], cx);
+        assert_eq!((said, tabs), (None, 2));
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, _| {
+            assert!(
+                matches!(&ws.tabs[1], Tab::Cold(t) if t.prod),
+                "waits for Connect"
+            )
+        });
+        let (said, tabs) = ask(&["--session", "Lab/web"], cx);
+        assert_eq!((said, tabs), (None, 3));
+        cx.executor()
+            .advance_clock(std::time::Duration::from_secs(2));
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, _| {
+            assert!(!matches!(&ws.tabs[2], Tab::Cold(_)), "connects")
+        });
+
+        // A workspace by name, and its place on the Hosts page.
+        ws.update_in(cx, |ws, window, cx| {
+            let w = ws.snapshot(false, cx);
+            let saved = ws.saved_workspaces().expect("file");
+            saved.create("Night shift", w.tabs, 0).expect("create");
+            ws.activate(0, window, cx);
+        });
+        cx.run_until_parked();
+        let before = ws.read_with(cx, |ws, _| ws.tabs.len());
+        let chip = cx.debug_bounds("home-ws-0").expect("on the Hosts page");
+        cx.simulate_click(chip.center(), gpui::Modifiers::none());
+        cx.run_until_parked();
+        let after = ws.read_with(cx, |ws, _| ws.tabs.len());
+        assert!(after > before, "the click opened it");
+        let (said, tabs) = ask(&["--workspace", "Night shift"], cx);
+        assert!(said.is_none() && tabs > after);
+
+        // Apart: this one's tabs are never written as the last session.
+        ws.update(cx, |ws, cx| {
+            ws.restore_last = true;
+            ws.wsp.apart = true;
+            ws.write_last_session_now(cx);
+        });
+        let last = myxterm_sessions::data_dir()
+            .expect("dir")
+            .join("last-session.toml");
+        assert!(!last.exists());
+        ws.update(cx, |ws, cx| {
+            ws.wsp.apart = false;
+            ws.write_last_session_now(cx);
+        });
+        assert!(last.exists(), "a normal one writes it");
     }
 
     #[test]

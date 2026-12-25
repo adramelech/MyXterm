@@ -4644,6 +4644,11 @@ kind = "plain"
 src = "Network tools"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.416b685fd3f4954c]
+kind = "plain"
+src = "Recent hosts shown"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.41717d4b84c84797]
 kind = "plain"
 src = "When an update is found"
@@ -7550,6 +7555,11 @@ kind = "plain"
 src = "Settings"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.6a682b76d4b9ff36]
+kind = "plain"
+src = "All {n} workspaces…"
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.6a787cc66e80b228]
 kind = "plain"
 src = "via tab {title}"
@@ -8245,6 +8255,12 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "safety"
 src = "PROD: every item listed above is deleted on {host}."
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.7521bbff4a1f5d3e]
+kind = "plain"
+ctx = "hosts page group"
+src = "Workspaces"
+files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.752afbba7c5834cf]
 kind = "safety"
@@ -9201,6 +9217,11 @@ kind = "plain"
 src = "“{name}” didn't reach the remote: it was no longer on the remote clipboard when the remote asked for it. Copy it again."
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.82a4be03d14c234b]
+kind = "plain"
+src = "No saved workspace is called “{name}”."
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.82aa00e21f9eb8d7]
 kind = "plain"
 src = "Add this to ~/.codex/config.toml (add to the existing file; do not replace it):"
@@ -9510,6 +9531,11 @@ kind = "safety"
 src = "Read the card first: the key can be replaced 5 seconds after this step is shown."
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.87604d5601c77dd4]
+kind = "plain"
+src = "Manage workspaces…"
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.876d819c11efb2be]
 kind = "plain"
 src = "too many files with this name"
@@ -9812,6 +9838,11 @@ files = ["apps/desktop/src/auto_reconnect.rs"]
 kind = "plain"
 src = "Send it over the connection of:"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.8cbf798a0705126a]
+kind = "plain"
+src = "No saved session is called “{name}”."
+files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.8cd9b4f3d677b7a8]
 kind = "plain"
@@ -11240,6 +11271,11 @@ kind = "plain"
 src = "TLS if offered"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.a0fcf44558042714]
+kind = "plain"
+src = "How many recent hosts the Hosts page lists. None takes the group away. With few saved hosts the page never shows it: they are all in view."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.a1083c77fb8691ea]
 kind = "plain"
 src = "Saved “{label}” in the {store}."
@@ -11337,6 +11373,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "size verified"
 files = ["apps/desktop/src/file_conn.rs"]
+
+[msg.a248ff113ba4ad5e]
+kind = "plain"
+ctx = "setting search words"
+src = "recent, number, count, home page, hide, last used"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.a259411ac35a3a4c]
 kind = "plain"
@@ -14755,6 +14797,12 @@ kind = "safety"
 src = "PROD: the password is sent to the production host {address}."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.d22255da0801223d]
+kind = "plain"
+ctx = "number of recent hosts"
+src = "None"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.d2266599c92968b5]
 kind = "plain"
 src = "Copying “{name}” to the remote: {done} of {total}…"
@@ -16080,6 +16128,11 @@ src_one = "Removed {n} line; the previous file is kept next to it with .old adde
 src_other = "Removed {n} lines; the previous file is kept next to it with .old added to its name. A host with no other entry left is offered as a first use on its next connection."
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.e3f8f3255421913c]
+kind = "plain"
+src = "{option} needs a name after it."
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.e41ab2bffd6c113d]
 kind = "plain"
 ctx = "short month"
@@ -16207,6 +16260,11 @@ files = ["apps/desktop/src/vault_io.rs"]
 kind = "plain"
 src = "Compression"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.e537c00617f70208]
+kind = "plain"
+src = "More than one saved session is called “{name}”: write its folder too, for example “{example}”."
+files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.e563035806b4a5d6]
 kind = "plain"

@@ -235,6 +235,9 @@ pub struct Settings {
     /// Ids of the sessions opened most recently, newest first (at most [`RECENT_MAX`]). Ids only, no secrets.
     #[serde(default)]
     pub recent: Vec<String>,
+    /// How many of them the Hosts page shows (discussion #464): one of [`HOME_RECENT`], 0 for none.
+    #[serde(default = "home_recent", skip_serializing_if = "is_home_recent")]
+    pub home_recent: usize,
     /// SSH tabs open the Files dock by themselves once SFTP is up on their connection (MobaXterm behaviour). Devices
     /// without SFTP (switches, routers) keep it closed and quiet.
     #[serde(default = "yes")]
@@ -620,8 +623,19 @@ pub fn logging_allowed() -> Result<(), &'static str> {
     }
 }
 
-/// How many recent sessions the Hosts page shows.
-pub const RECENT_MAX: usize = 8;
+/// How many recent sessions are kept.
+pub const RECENT_MAX: usize = 16;
+
+/// The choices of "Recent hosts shown".
+pub const HOME_RECENT: [usize; 4] = [0, 4, 8, RECENT_MAX];
+
+fn home_recent() -> usize {
+    8
+}
+
+fn is_home_recent(n: &usize) -> bool {
+    *n == home_recent()
+}
 
 /// `id` becomes the newest recent session (deduplicated, capped).
 pub fn push_recent(list: &mut Vec<String>, id: &str) {
@@ -650,6 +664,7 @@ impl Default for Settings {
             highlight_output: true,
             highlight_rich: false,
             recent: Vec::new(),
+            home_recent: home_recent(),
             logging: LogSettings::default(),
             collapsed_folders: None,
             lock_arrangement: false,
@@ -1377,10 +1392,19 @@ mod tests {
         for id in ["a", "b", "c", "a", "d", "e", "f", "g", "h", "i", "j"] {
             push_recent(&mut r, id);
         }
-        // At most eight (the "+" menu lists eight, issue #356).
-        assert_eq!(r, ["j", "i", "h", "g", "f", "e", "d", "a"]);
-        let s: Settings = toml::from_str("").expect("empty");
+        assert_eq!(r, ["j", "i", "h", "g", "f", "e", "d", "a", "c", "b"]);
+        for i in 0..20 {
+            push_recent(&mut r, &i.to_string());
+        }
+        assert_eq!((r.len(), r[0].as_str()), (RECENT_MAX, "19"));
+        let mut s: Settings = toml::from_str("").expect("empty");
         assert!(s.recent.is_empty());
+        // Discussion #464: eight on the Hosts page by default, written only when changed.
+        assert_eq!(s.home_recent, 8);
+        assert!(!toml::to_string(&s).expect("write").contains("home_recent"));
+        s.home_recent = 0;
+        let back: Settings = toml::from_str(&toml::to_string(&s).expect("write")).expect("read");
+        assert_eq!(back.home_recent, 0);
     }
 
     #[test]

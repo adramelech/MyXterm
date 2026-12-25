@@ -162,6 +162,9 @@ pub(super) struct WsState {
     page_cursor: usize,
     last_task: Option<gpui::Task<()>>,
     last_written: Option<String>,
+    /// Started to open something named on the command line: this MyXterm neither restores nor remembers the last
+    /// session, which belongs to the normal one.
+    pub(super) apart: bool,
     /// Tabs closed in this window, newest last (Reopen closed tab, at most `tab_menu::CLOSED_MAX`).
     pub(super) closed: Vec<Closed>,
 }
@@ -180,6 +183,7 @@ impl WsState {
             page_cursor: 0,
             last_task: None,
             last_written: None,
+            apart: false,
             closed: Vec::new(),
         }
     }
@@ -1944,6 +1948,152 @@ impl Workspace {
         cx.notify();
     }
 
+    /// Opens what the command line named (discussion #464). What can't be told apart or found is said, not guessed.
+    pub(super) fn open_asked(
+        &mut self,
+        r: &crate::cli::Request,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use crate::cli::Open;
+        let mut said: Vec<String> = r
+            .incomplete
+            .iter()
+            .map(|o| tr!("{option} needs a name after it.", option = o))
+            .collect();
+        let mut ids: Vec<String> = Vec::new();
+        for o in &r.open {
+            match o {
+                Open::Session(name) => {
+                    match crate::cli::sessions(self.saved_entries(), name)[..] {
+                        [] => said.push(tr!(
+                            "No saved session is called \u{201c}{name}\u{201d}.",
+                            name = name
+                        )),
+                        [e] => ids.push(e.id.clone()),
+                        [e, ..] => said.push(tr!(
+                            "More than one saved session is called \u{201c}{name}\u{201d}: write its folder too, for example \u{201c}{example}\u{201d}.",
+                            name = name,
+                            example = crate::cli::path_of(e)
+                        )),
+                    }
+                }
+                Open::Workspace(name) => {
+                    // Names are unique, whatever their letter case.
+                    let found = self
+                        .saved_workspaces()
+                        .map(|w| w.by_name(name).map(|w| w.id.clone()));
+                    match found {
+                        Ok(Some(id)) => self.open_saved_workspace(&id, window, cx),
+                        Ok(None) => said.push(tr!(
+                            "No saved workspace is called \u{201c}{name}\u{201d}.",
+                            name = name
+                        )),
+                        Err(e) => said.push(e),
+                    }
+                }
+            }
+        }
+        if !ids.is_empty() {
+            self.open_many(&ids, window, cx);
+        }
+        if !said.is_empty() {
+            self.banner = Some(said.join(" "));
+        }
+        cx.notify();
+    }
+
+    /// The Hosts page's row of saved workspaces (discussion #464): a click opens one, its tabs wait for Connect.
+    /// `None` while there are none, or before they were read (after the first frame).
+    pub(super) fn home_workspaces(&self, cx: &mut Context<Self>) -> Option<gpui::Div> {
+        const SHOWN: usize = 8;
+        let all = self.wsp.saved.as_ref()?.workspaces();
+        if all.is_empty() {
+            return None;
+        }
+        let mut row = div().flex().flex_wrap().gap_2();
+        for (i, w) in all.iter().take(SHOWN).enumerate() {
+            let id = w.id.clone();
+            let tabs = tabs_n(w.tabs.len());
+            let prod = self.workspace_prod(w) > 0;
+            row = row.child(
+                focusable_flat(div().id(("home-ws", i)))
+                    .debug_selector(move || format!("home-ws-{i}"))
+                    .role(gpui::Role::Button)
+                    .aria_label(tr!("Open workspace: {name}", name = w.name))
+                    .h(px(32.0))
+                    .max_w(px(320.0))
+                    .px_3()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .rounded(px(size::R_MD))
+                    .border_1()
+                    .border_color(c(color::BORDER))
+                    .bg(c(color::RAISED))
+                    .cursor_pointer()
+                    .hover(|s| s.bg(c(color::HOVER)))
+                    .tooltip(crate::files_panel::tip(w.name.clone(), &[]))
+                    .on_click(cx.listener(move |ws, _, window, cx| {
+                        ws.open_saved_workspace(&id, window, cx)
+                    }))
+                    .child(icon("grid", 14.0, color::TEXT_SECONDARY))
+                    .child(
+                        div()
+                            .min_w_0()
+                            .overflow_hidden()
+                            .whitespace_nowrap()
+                            .text_ellipsis()
+                            .text_color(c(color::TEXT))
+                            .child(w.name.clone()),
+                    )
+                    .child(
+                        div()
+                            .flex_none()
+                            .text_size(px(size::CAPTION))
+                            .text_color(c(color::TEXT_TERTIARY))
+                            .child(tabs),
+                    )
+                    .when(prod, |d| {
+                        d.child(
+                            div()
+                                .flex_none()
+                                .text_size(px(size::CAPTION))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(c(color::PROD_TEXT))
+                                .child("PROD"), // l10n: not-ui the PROD plate's word
+                        )
+                    }),
+            );
+        }
+        let all_label = if all.len() > SHOWN {
+            tr!("All {n} workspaces\u{2026}", n = all.len())
+        } else {
+            tr!("Manage workspaces\u{2026}").to_owned()
+        };
+        row = row.child(
+            Self::button_kind("home-ws-all", "", all_label, ButtonKind::Ghost)
+                .on_click(cx.listener(|ws, _, window, cx| ws.open_workspaces_page(window, cx))),
+        );
+        Some(
+            div()
+                .px_6()
+                .pt_2()
+                .flex_none()
+                .flex()
+                .flex_col()
+                .gap_2()
+                .child(
+                    div()
+                        .text_size(px(size::UI_TEXT))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(c(color::TEXT))
+                        .child(tr!(ctx = "hosts page group", "Workspaces")),
+                )
+                .child(row),
+        )
+    }
+
     pub(super) fn open_workspaces_page(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.menu = None;
         if let Err(e) = self.saved_workspaces() {
@@ -1978,7 +2128,7 @@ impl Workspace {
 
     /// The tabs changed: write the last session a few seconds later (coalesced; nothing while the setting is off).
     pub(super) fn tabs_changed(&mut self, cx: &mut Context<Self>) {
-        if !self.restore_last || self.demo || self.wsp.last_task.is_some() {
+        if !self.restore_last || self.demo || self.wsp.apart || self.wsp.last_task.is_some() {
             return;
         }
         self.wsp.last_task = Some(cx.spawn(async move |ws, cx| {
@@ -1992,7 +2142,7 @@ impl Workspace {
 
     /// Writes the last session now (skipped when the text is unchanged; an empty window removes the file).
     pub(super) fn write_last_session_now(&mut self, cx: &mut Context<Self>) {
-        if !self.restore_last {
+        if !self.restore_last || self.wsp.apart {
             return;
         }
         let Some(path) = self.last_path() else { return };
