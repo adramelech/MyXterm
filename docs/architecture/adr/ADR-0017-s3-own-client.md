@@ -1,8 +1,7 @@
 # ADR-0017: S3 is our own small client on hyper 1 and `myxterm-tlstrust`, not the AWS SDK
 
 Status: accepted for the protocol crate (2026-12-25); the independent review is still to be done. Feature: PROTO-007.
-Stage 1 is `crates/s3`, stage 2a (below) the file engine's back end, the sign-in and the session record. The app can't
-open an S3 session yet. The protocol crate and the engine ran against four servers in the lab (docs/testing/S3_LAB_2026-12-25.md).
+Stage 1 is `crates/s3`, stage 2a (below) the file engine's back end, the sign-in and the session record, stage 2b the app. The protocol crate and the engine ran against four servers in the lab (docs/testing/S3_LAB_2026-12-25.md).
 
 ## Context
 S3 and compatible storage (MinIO, Ceph, Wasabi, R2, B2) should become a remote side of the file manager. What the
@@ -124,8 +123,31 @@ holds browsing until it is done; closing the tab stops it.
 **The record** says "AWS" or "custom" and "https" or "plain" in words, and both the service and the region must be there. One
 that lost its server name is invalid, not a session for AWS. The file becomes version 5; older builds refuse it whole.
 
-**Not in stage 2a**: the app's UI; content types (the server's default applies); keeping the local date (S3 has only its own);
+**Not in stage 2a**: content types (the server's default applies); keeping the local date (S3 has only its own);
 metadata of a replaced object (it is a new object); storing session tokens.
+
+## Stage 2b: S3 in the app (2026-12-25)
+**One sign-in state for FTP and S3**, in `crates/file-login`: no UI types, no text, no process. It holds the target, the open
+question, the pins and the agreements, and hands the engine a login only when every question before it was answered. The
+order is fixed: without encryption, who signs in, certificate, bucket. The app draws it and has one card for each question.
+
+**No guess about where a session goes.** The editor asks "S3-compatible server" or "Amazon S3" instead of taking an empty
+server name for Amazon, because one that got lost must not send the key's signature there.
+
+**A pin only where it can hold**: https and path-style addressing. With the bucket in the host name, and for AWS, the card shows
+the certificate and has no Trust button. Pins have the scope `s3`; an FTPS pin of the same server isn't one for S3. Consent to
+http is kept per session, address and protocol, and on PROD not at all.
+
+**An unknown outcome can't be retried**, one by one or with the others: the row has "Show" (its folder) and no Retry. When the
+connection ends while the last bytes of an upload were out, the app calls that unknown too, since the engine sends no event
+for it any more.
+
+**What S3 has not** (`file_login::s3_refuses`) is refused before anything is sent: buttons are off and a key says why.
+
+**"Guarded" or "checked before"** (`Commit::Object`, `ObjectChecked`) is said once, in the connection's line, not per file.
+
+**Waiting for the engine**, each with its place marked in the code: the region the bucket really is in (the strip shows the
+session's), the consent flag for http in `S3Login`, removing an unfinished upload, and a rename that can be stopped.
 
 ## Consequences
 - We own the protocol's edge cases, and new AWS features come only when we write them.
