@@ -156,7 +156,8 @@ mod tests {
     #[test]
     fn a_host_answers_refuses_or_has_no_name() {
         rt().block_on(async {
-            let t = Duration::from_secs(2);
+            // Windows asks a port that refuses three times, for about 2 seconds, before it says so.
+            let t = Duration::from_secs(8);
             let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
             let port = l.local_addr().unwrap().port();
             assert!(matches!(
