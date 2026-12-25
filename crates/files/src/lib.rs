@@ -18,6 +18,7 @@
 #![forbid(unsafe_code)]
 
 mod batch;
+pub mod compare;
 mod content_type;
 pub mod drives;
 mod edit;

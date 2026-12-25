@@ -149,7 +149,7 @@ fn up_from_a_drive_root_leads_to_the_drives(cx: &mut TestAppContext) {
 fn nothing_acts_on_the_list_of_drives(cx: &mut TestAppContext) {
     let mut o = open(cx);
     o.go(PLACE);
-    for key in ["f5", "f6", "f7", "f8", "f2", "space"] {
+    for key in ["f5", "f6", "f7", "f8", "f2", "space", "shift-f2"] {
         o.keys(key);
         o.refused();
     }
@@ -226,4 +226,49 @@ fn the_path_field_takes_a_drive(cx: &mut TestAppContext) {
         o.keys("enter");
         assert_eq!(o.path(), r"C:\", "{typed}");
     }
+}
+
+/// SFTP-103: the marks are what F5 then copies; hidden items get none, and a cut list is refused.
+#[gpui::test]
+fn comparing_marks_what_the_other_side_lacks_and_copies_nothing(cx: &mut TestAppContext) {
+    let mut o = open(cx);
+    let file = |name: &str, size, mtime| FileEntry {
+        name: name.into(),
+        is_dir: false,
+        is_symlink: false,
+        size,
+        mtime: Some(mtime),
+        permissions: None,
+    };
+    o.v.update(o.cx, |v, _| {
+        let here = vec![file("a", 1, 10), file("b", 1, 90), file(".c", 1, 1)];
+        let there = vec![file("b", 1, 10), file("d", 1, 1)];
+        for (p, list) in [(&mut v.local, here), (&mut v.remote, there)] {
+            (p.loading, p.error, p.note) = (false, None, None);
+            p.list.set_listing("/x".into(), list, None);
+            p.list.captions = None;
+        }
+    });
+    o.keys("shift-f2");
+    let marks = |v: &CommanderView| {
+        [&v.local, &v.remote].map(|p| {
+            let mut m: Vec<_> = p.list.marked.iter().cloned().collect();
+            m.sort();
+            m
+        })
+    };
+    o.v.update(o.cx, |v, _| {
+        assert_eq!(marks(v), [vec!["a", "b"], vec!["d"]]);
+        assert!(v.card.is_none(), "nothing is copied");
+        let said = v.notice.take().expect("said");
+        assert!(said.contains("2 here, 1 on the server"), "{said}");
+        v.local.list.marked.clear();
+        v.remote.note = Some("Only the first 10 items are shown.".into());
+    });
+    o.keys("shift-f2");
+    o.v.update(o.cx, |v, _| {
+        assert!(marks(v)[0].is_empty());
+        let said = v.notice.take().expect("said");
+        assert!(said.contains("can't be compared"), "{said}");
+    });
 }

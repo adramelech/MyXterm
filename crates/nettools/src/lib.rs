@@ -1,4 +1,5 @@
-//! Network tools for the "Network tools" tab (TOOL-001): ping, TCP port check, DNS lookup, traceroute, Wake-on-LAN.
+//! Network tools for the "Network tools" tab (TOOL-001): ping, TCP port check, DNS lookup, traceroute, Wake-on-LAN,
+//! and this computer's own ports (TOOL-103).
 //!
 //! Every run gets its own short-lived thread with a current-thread Tokio runtime, so nothing here can block the UI
 //! or another tab, and nothing exists while no tool is running (no timers, no idle threads). Every run:
@@ -17,6 +18,7 @@
 pub mod dns;
 pub mod ping;
 pub mod port;
+pub mod sockets;
 pub mod trace;
 pub mod validate;
 pub mod wol;
@@ -24,6 +26,7 @@ pub mod wol;
 pub use dns::DnsAnswer;
 pub use ping::{PingEvent, PingOptions, PingSummary, Reply};
 pub use port::{PortResult, PortState};
+pub use sockets::Socket;
 pub use trace::Hop;
 
 use std::future::Future;
@@ -103,6 +106,11 @@ pub enum Event {
         mac: String,
         to: SocketAddrV4,
         copies: u32,
+    },
+    /// This computer's ports ([`list_sockets`]); `cut`: there were more.
+    Sockets {
+        list: Vec<Socket>,
+        cut: bool,
     },
     /// A hint, or tool output MyXterm didn't parse (bounded).
     Note(String),
@@ -273,6 +281,15 @@ async fn kill(child: &mut tokio::process::Child) {
 async fn run_process(
     ctx: &Ctx,
     inv: &ping::Invocation,
+    on_line: impl FnMut(&str),
+) -> Result<ProcEnd, Outcome> {
+    run_process_up_to(MAX_LINES, ctx, inv, on_line).await
+}
+
+async fn run_process_up_to(
+    max_lines: usize,
+    ctx: &Ctx,
+    inv: &ping::Invocation,
     mut on_line: impl FnMut(&str),
 ) -> Result<ProcEnd, Outcome> {
     let mut cmd = tokio::process::Command::new(&inv.program);
@@ -313,7 +330,7 @@ async fn run_process(
             l = out.next_line(), if out_open => match l {
                 Some(l) => {
                     lines += 1;
-                    if lines <= MAX_LINES {
+                    if lines <= max_lines {
                         on_line(&l);
                     }
                 }
@@ -663,6 +680,116 @@ pub fn wake_on_lan(
     )
 }
 
+/// Lists this computer's listening ports, with `connections` its connections too, that match `filter`
+/// ([`Socket::matches`]). Sends nothing to the network.
+pub fn list_sockets(
+    filter: &str,
+    connections: bool,
+    notify: impl Fn(Event) + Send + Sync + 'static,
+) -> Result<Run, String> {
+    let filter = filter.trim().to_string();
+    spawn(
+        "sockets",
+        Duration::from_secs(20),
+        notify,
+        move |ctx| async move {
+            let found = match Os::current() {
+                Os::Mac => sockets_mac(&ctx, connections).await,
+                Os::Windows => sockets_windows(&ctx).await,
+                Os::Linux => sockets_linux(&ctx),
+            };
+            let mut found = match found {
+                Ok(f) => f,
+                Err(o) => return o,
+            };
+            found.retain(|s| connections || s.remote.is_none());
+            let (list, cut) = sockets::tidy(found, &filter);
+            ctx.emit(Event::Sockets { list, cut });
+            Outcome::Done
+        },
+    )
+}
+
+/// Several lines for each socket; the rest is drained and ignored.
+const MAX_SOCKET_LINES: usize = 60_000;
+
+async fn sockets_mac(ctx: &Ctx, connections: bool) -> Result<Vec<Socket>, Outcome> {
+    let inv = sockets::lsof(connections);
+    ctx.emit(Event::Started(command_line(&inv)));
+    let mut p = sockets::Lsof::default();
+    let end = run_process_up_to(MAX_SOCKET_LINES, ctx, &inv, |l| p.line(l)).await?;
+    p.end_socket();
+    // It ends with 1 when nothing was found, and says nothing then.
+    if p.found.is_empty() && !end.success && !end.stderr.is_empty() {
+        return Err(failure(&end, &[]));
+    }
+    Ok(p.found)
+}
+
+async fn sockets_windows(ctx: &Ctx) -> Result<Vec<Socket>, Outcome> {
+    let inv = sockets::netstat();
+    ctx.emit(Event::Started(command_line(&inv)));
+    let mut found = Vec::new();
+    let end = run_process_up_to(MAX_SOCKET_LINES, ctx, &inv, |l| {
+        found.extend(sockets::netstat_line(l));
+    })
+    .await?;
+    if found.is_empty() && !end.success {
+        return Err(failure(&end, &[]));
+    }
+    let mut names = std::collections::HashMap::new();
+    // Without the names the ports are still worth showing.
+    match run_process_up_to(MAX_SOCKET_LINES, ctx, &sockets::tasklist(), |l| {
+        names.extend(sockets::tasklist_line(l));
+    })
+    .await
+    {
+        Ok(_) | Err(Outcome::Failed(_)) => {}
+        Err(o) => return Err(o),
+    }
+    for s in &mut found {
+        s.program = s.pid.and_then(|p| names.get(&p).cloned());
+    }
+    Ok(found)
+}
+
+fn sockets_linux(ctx: &Ctx) -> Result<Vec<Socket>, Outcome> {
+    ctx.emit(Event::Started("/proc/net/{tcp,tcp6,udp,udp6}".into()));
+    let mut found = Vec::new();
+    let mut problem = None;
+    for (path, proto) in sockets::PROC_NET {
+        match std::fs::read_to_string(path) {
+            Ok(text) => found.extend(
+                (text.lines())
+                    .take(MAX_SOCKET_LINES)
+                    .filter_map(|l| sockets::proc_line(proto, l)),
+            ),
+            // Without IPv6 its files aren't there.
+            Err(e) if path.ends_with('6') && e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => problem = Some(format!("{path}: {e}")),
+        }
+    }
+    if let Some(p) = problem.filter(|_| found.is_empty()) {
+        return Err(Outcome::Failed(p));
+    }
+    let late = || tokio::time::Instant::now() >= ctx.deadline;
+    // `has_changed` fails when the `Run` was dropped.
+    let stopped = || *ctx.stop.borrow() || ctx.stop.has_changed().is_err();
+    let who = sockets::owners(std::path::Path::new("/proc"), &|| !stopped() && !late());
+    if stopped() {
+        return Err(Outcome::Stopped);
+    }
+    Ok(found
+        .into_iter()
+        .map(|(inode, mut s)| {
+            if let Some((pid, name)) = who.get(&inode) {
+                (s.pid, s.program) = (Some(*pid), Some(name.clone()));
+            }
+            s
+        })
+        .collect())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -892,5 +1019,22 @@ mod tests {
             assert_eq!(r.next_line().await.as_deref(), Some("last"));
             assert_eq!(r.next_line().await, None);
         });
+    }
+
+    /// The real thing on the system the test runs on: this process's own port, by its number.
+    #[test]
+    fn this_programs_own_port_is_listed_with_its_name() {
+        let own = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = own.local_addr().unwrap().port();
+        let events = collect(|n| list_sockets(&port.to_string(), false, n));
+        assert_eq!(events.last(), Some(&Event::Finished(Outcome::Done)));
+        let Some(Event::Sockets { list, cut: false }) = events.iter().rev().nth(1) else {
+            panic!("{events:?}");
+        };
+        let s = (list.iter())
+            .find(|s| s.port == port && s.pid == Some(std::process::id()))
+            .unwrap_or_else(|| panic!("{list:?}"));
+        assert_eq!(s.addr, "127.0.0.1".parse::<IpAddr>().unwrap());
+        assert!(s.remote.is_none() && s.program.is_some(), "{s:?}");
     }
 }

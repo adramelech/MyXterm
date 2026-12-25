@@ -8,8 +8,8 @@ use crate::theme::{self, c, color, lit, size};
 use crate::{
     ClearScrollback, Copy, CopyLastOutput, CopyWithTimes, DismissPaneNotes, Find, FocusLinks,
     NextPrompt, Paste, PrevPrompt, ScrollLeft, ScrollRight, SendBreak, SendSavedPassword,
-    ShowPaneIdentity, StartXQuartz, SuggestCommand, ToggleLineTimes, ToggleQuietWatch, ZoomIn,
-    ZoomOut, ZoomReset,
+    ShowPaneIdentity, StartXQuartz, SuggestCommand, ToggleLineTimes, ToggleQuietWatch,
+    ToggleWatchOnly, ZoomIn, ZoomOut, ZoomReset,
 };
 use find_bar::{FindBar, FindBarEvent};
 use futures::StreamExt;
@@ -31,11 +31,21 @@ use unicode_width::UnicodeWidthChar;
 
 #[path = "long_lines.rs"]
 pub(crate) mod long_lines;
+#[path = "pane_bell.rs"]
+mod pane_bell;
+pub(crate) use pane_bell::REST as BELL_REST;
+#[path = "pane_title.rs"]
+mod pane_title;
+#[path = "watch_only.rs"]
+mod watch_only;
+pub(crate) use watch_only::TAG as LOCKED_TAG;
 
 #[path = "find_bar.rs"]
 mod find_bar;
 #[path = "paste_upload.rs"]
 mod paste_upload;
+#[path = "slow_paste.rs"]
+mod slow_paste;
 #[path = "suggest_view.rs"]
 pub(crate) mod suggest_view;
 #[path = "x_offer.rs"]
@@ -415,6 +425,8 @@ pub enum TerminalEvent {
         /// It came from a mouse button: a PROD or ADMIN receiver shows it first, whatever is in it (issue #467).
         mouse: bool,
     },
+    /// The user stopped a slow paste that the other members of the group run too.
+    PasteStopped,
     /// A file was pasted here: the pane's file connection is needed ([`TerminalView::upload_connection`]).
     FilesWanted,
     /// The shell reported a new working directory (OSC 7); read it with [`TerminalView::cwd`].
@@ -542,6 +554,16 @@ pub struct TerminalView {
     line_times: bool,
     /// Long lines without wrapping (TERM-146): this pane's own switch, `None` as in Settings. Kept over a reconnect.
     long_lines: Option<bool>,
+    /// The saved session's own terminal options.
+    options: myxterm_sessions::terminal::TerminalOptions,
+    /// TERM-109.
+    /// A paste that is being sent slowly (TERM-104).
+    slow: Option<slow_paste::SlowPaste>,
+    bell: pane_bell::Bell,
+    /// TERM-110: the next title is looked at when this is over.
+    title_rest: Option<Task<()>>,
+    /// SAFE-002.
+    watch: watch_only::Watch,
     /// The bar for moving sideways then.
     side: long_lines::SideBar,
     /// "Tell me when it goes quiet": runs only from the first output after arming to the silence or the cancel.
@@ -1361,6 +1383,11 @@ impl TerminalView {
             history: None,
             line_times: false,
             long_lines: None,
+            options: Default::default(),
+            slow: None,
+            bell: Default::default(),
+            title_rest: None,
+            watch: Default::default(),
             side: Default::default(),
             quiet_timer: None,
             font: theme::mono_font(),
@@ -1759,6 +1786,7 @@ impl TerminalView {
             Identity::Telnet { .. } | Identity::Serial { .. }
         ) || self.exited
             || self._saved_task.is_some()
+            || self.locked_out(cx)
         {
             return;
         }
@@ -1792,6 +1820,12 @@ impl TerminalView {
                 v._saved_task = None;
                 v.break_note = Some(
                     match result {
+                        // Locked since.
+                        Ok(_) if v.locked_out(cx) => return,
+                        Ok(_) if v.slow.is_some() => {
+                            v.break_note = Some(slow_paste::busy_note());
+                            return cx.notify();
+                        }
                         Ok(secret) if !v.exited => {
                             v.session.scroll_to_bottom();
                             v.line_buf.poison();
@@ -2238,9 +2272,13 @@ impl TerminalView {
         // The old inbox goes with its task, so a late notice from the old session can't reach this one.
         self._io = Self::pump(inbox, cx);
         self.session = session;
+        self.lock_session();
+        self.slow = None;
         self.session.set_line_times(self.line_times);
         // Armed for the session that ended; the new one starts without it.
         self.quiet_timer = None;
+        self.bell_reset();
+        self.title_rest = None;
         self.sessions += 1;
         self.upload_session_over(cx);
         self.attach_zmodem(cx);
@@ -2923,6 +2961,9 @@ impl TerminalView {
         #[cfg(test)]
         self.mirrored.extend_from_slice(bytes);
         self.inputs += 1;
+        if self.slow_mirrored(bytes, cx) {
+            return;
+        }
         self.session.scroll_to_bottom();
         if bytes.contains(&b'\r') {
             self.suggest_line_sent(bytes, None, false);
@@ -2968,7 +3009,7 @@ impl TerminalView {
         self.session.scroll_to_bottom();
         self.suggest_pasted(text);
         self.line_buf.poison();
-        self.session.paste(text);
+        self.paste_now(text, cx);
         cx.notify();
     }
 
@@ -3003,9 +3044,17 @@ impl TerminalView {
             return;
         }
         if self.input_blocked(cx) {
-            if !self.hold_type_ahead(&bytes, cx) {
+            // A locked pane keeps nothing for later either.
+            if self.watch_only() || !self.hold_type_ahead(&bytes, cx) {
                 self.input_held_back(cx);
             }
+            self.locked_out(cx);
+            return;
+        }
+        if self.locked_out(cx) {
+            return;
+        }
+        if self.slow_keys(&bytes, cx) {
             return;
         }
         // Kept type-ahead always goes first (the shell just opened and its event may not have been handled yet).
@@ -3054,6 +3103,9 @@ impl TerminalView {
             self.input_held_back(cx);
             return;
         }
+        if self.locked_out(cx) {
+            return;
+        }
         self.settle_type_ahead(cx);
         #[cfg(test)]
         self.written.extend_from_slice(text.as_bytes());
@@ -3067,7 +3119,7 @@ impl TerminalView {
         self.suggest_pasted(text);
         let session = &self.session;
         self.line_buf.paste(text, || session.cursor_point());
-        self.session.paste(text);
+        self.paste_now(text, cx);
     }
 
     /// The frames painted since the last call: (grid size of the screen drawn, session grid size then).
@@ -3087,10 +3139,7 @@ impl TerminalView {
     fn handle(&mut self, got: NoticeSet, cx: &mut Context<Self>) {
         let mut redraw = false;
         if got.contains(Notice::Bell) {
-            // Coalesced until taken: a program that rings without end gives one event per wake-up.
-            if self.session.take_bell() {
-                cx.emit(TerminalEvent::Alert(Alert::Bell));
-            }
+            self.bell_notice(cx);
         }
         if got.contains(Notice::Alert) {
             for alert in self.session.alerts().take().into_iter().flatten() {
@@ -3105,15 +3154,8 @@ impl TerminalView {
         {
             self.folder_reported(wd, cx);
         }
-        // The latest title only, at most MAX_TITLE_CHARS; listeners hear about it only when it really changed (a
-        // program that sets the same title on every prompt, or floods titles, doesn't redraw the window chrome).
-        if got.contains(Notice::Title)
-            && let Some(t) = self.session.take_title()
-            && let Some(title) = next_title(&self.title, t, || self.identity.default_title())
-        {
-            self.title = title;
-            cx.emit(TerminalEvent::TitleChanged);
-            redraw = true;
+        if got.contains(Notice::Title) {
+            self.title_notice(cx);
         }
         // OSC 52 clipboard writes (tmux, vim, neovim "yank to system clipboard"): applied only when the request
         // arrived within 3 s after you typed in this pane, and only up to 1 MB, so a remote program can't replace
@@ -3127,6 +3169,7 @@ impl TerminalView {
         }
         if got.contains(Notice::Exited) {
             self.exited = true;
+            self.stop_slow(cx);
             self.stop_quiet_watch();
             self.auto_session_ended(cx);
             // The connection ended before its shell opened: what was typed meanwhile is never sent (BUG-083).
@@ -3485,7 +3528,7 @@ impl TerminalView {
                             self.session.scroll_to_bottom();
                             self.suggest_pasted(&text);
                             self.line_buf.poison();
-                            self.session.paste(&text);
+                            self.paste_now(&text, cx);
                         }
                     } else {
                         self.pasted(&text, mouse, cx);
@@ -3876,6 +3919,7 @@ impl TerminalView {
         self.link_card.is_some()
             || self.link_focus.is_some()
             || self.pending_paste.is_some()
+            || self.slow.is_some()
             || self.input_blocked(cx)
             || self.zmodem_attention()
     }
@@ -4758,7 +4802,11 @@ impl TerminalView {
         }
         if !shift && mode.wheel_as_arrows() {
             // While sign-in holds input back (a card is up), the wheel sends no arrow keys either.
-            if self.link_card.is_some() || self.link_focus.is_some() || self.input_blocked(cx) {
+            if self.link_card.is_some()
+                || self.link_focus.is_some()
+                || self.slow.is_some()
+                || self.input_blocked(cx)
+            {
                 return;
             }
             // Alternate screen (vim, less) with 1007 on, as xterm and alacritty do: the wheel becomes cursor keys.
@@ -5091,11 +5139,16 @@ impl TerminalView {
         let Identity::Serial { break_len, .. } = &self.identity else {
             return;
         };
-        if self.exited {
+        let break_len = *break_len;
+        if self.exited || self.locked_out(cx) {
             return;
         }
+        if self.slow.is_some() {
+            self.break_note = Some(slow_paste::busy_note());
+            return cx.notify();
+        }
         self.break_note = Some(
-            match self.session.send_break(*break_len) {
+            match self.session.send_break(break_len) {
                 Ok(()) => (
                     myxterm_l10n::tr!("BREAK sent ({ms} ms)", ms = break_len.as_millis()),
                     false,
@@ -5130,6 +5183,12 @@ impl TerminalView {
         if self.exited {
             return Err(myxterm_l10n::tr!(
                 "That terminal has ended: nothing was inserted."
+            ));
+        }
+        if self.watch_only() {
+            return Err(myxterm_l10n::tr!(
+                safety,
+                "That terminal is watch only: nothing was inserted."
             ));
         }
         if self.input_blocked(cx) || self.link_card.is_some() || self.link_focus.is_some() {
@@ -5355,6 +5414,13 @@ impl TerminalView {
         {
             return;
         }
+        if self.locked_out(cx) {
+            return;
+        }
+        if self.slow.is_some() {
+            self.break_note = Some(slow_paste::busy_note());
+            return cx.notify();
+        }
         // Paste guard (TERM-009 / SAFE-101, UI_SPEC §5): never send multi-line or hidden-character pastes without a
         // deliberate Enter, and on PROD or ADMIN nothing with a line break at all (BUG-021, issue #360 M1).
         let check = crate::paste_guard::check(&text);
@@ -5380,21 +5446,31 @@ impl TerminalView {
         cx.notify();
     }
 
-    /// "Save output to file…" (TERM-014): copies the scrollback or the visible screen *now* (off the UI thread, while
-    /// the save dialog is open, so lines can't scroll away meanwhile; R1 Q6), then writes it as text or HTML through a
-    /// private temp file renamed into place. The result (lines, host, path) is a toast or a warning banner.
+    /// "Save output to file…" (TERM-014, TERM-106): copies the scrollback, the visible screen or the selection *now*
+    /// (off the UI thread, while the save dialog is open, so lines can't scroll away meanwhile; R1 Q6), then writes it
+    /// through a private temp file renamed into place. The name's extension decides the format, `format` the one of a
+    /// name without. The result (lines, host, path) is a toast or a warning banner.
     pub fn save_output(
         &mut self,
         scope: myxterm_terminal::export::Scope,
-        html: bool,
+        format: myxterm_terminal::export::Format,
         folder: Option<std::path::PathBuf>,
         cx: &mut Context<Self>,
     ) {
+        if scope == myxterm_terminal::export::Scope::Selection
+            && self.session.selection_text().is_none()
+        {
+            let text = myxterm_l10n::tr!("Select text in the terminal first, then save it.");
+            cx.emit(TerminalEvent::Log(crate::session_log::Tell::Warn(
+                text.into(),
+            )));
+            return;
+        }
         let src = self.session.capture_source();
         // Without the environment tint: a saved transcript looks the same whatever the pane showed (#330, A-S12).
         let palette = self.palette_plain.clone();
         let captured = cx.background_spawn(async move { src.capture(scope, &palette) });
-        let ext = if html { "html" } else { "txt" };
+        let ext = format.extensions()[0];
         let label = match &self.environment {
             Some(env) => format!("{} ({})", self.title, env.to_uppercase()),
             None => self.title.clone(),
@@ -5429,14 +5505,9 @@ impl TerminalView {
             let capture = captured.await;
             let result = cx
                 .background_spawn(async move {
-                    let path = saved_name(path, html);
-                    let title = label.clone();
+                    let (path, format) = saved_name(path, format);
                     let n = myxterm_sessionlog::save_atomic(&path, |w| {
-                        if html {
-                            capture.write_html(&title, w)
-                        } else {
-                            capture.write_text(w)
-                        }
+                        capture.write(format, &label, w)
                     });
                     (n, path, label, capture.alt_screen)
                 })
@@ -5448,30 +5519,16 @@ impl TerminalView {
                         myxterm_terminal::export::Scope::Scrollback
                     ) && alt;
                     let place = path.display().to_string();
-                    // Whole messages: the unit and the note are not assembled from English fragments.
-                    crate::session_log::Tell::Info(match (html, screen_only) {
-                        (true, false) => myxterm_l10n::trn!(
-                            n = n,
-                            one = "Saved {n} row from {label} to {place}.",
-                            other = "Saved {n} rows from {label} to {place}.",
-                            label = label,
-                            place = place
-                        ),
-                        (true, true) => myxterm_l10n::trn!(
-                            n = n,
-                            one = "Saved {n} row from {label} to {place} (a full-screen program was showing: only its screen was saved).",
-                            other = "Saved {n} rows from {label} to {place} (a full-screen program was showing: only its screen was saved).",
-                            label = label,
-                            place = place
-                        ),
-                        (false, false) => myxterm_l10n::trn!(
+                    // Whole messages: the note is not assembled from English fragments.
+                    crate::session_log::Tell::Info(match screen_only {
+                        false => myxterm_l10n::trn!(
                             n = n,
                             one = "Saved {n} line from {label} to {place}.",
                             other = "Saved {n} lines from {label} to {place}.",
                             label = label,
                             place = place
                         ),
-                        (false, true) => myxterm_l10n::trn!(
+                        true => myxterm_l10n::trn!(
                             n = n,
                             one = "Saved {n} line from {label} to {place} (a full-screen program was showing: only its screen was saved).",
                             other = "Saved {n} lines from {label} to {place} (a full-screen program was showing: only its screen was saved).",
@@ -5714,6 +5771,7 @@ impl TerminalView {
             let name = container.map_or(text.as_str(), |p| p.name.as_str());
             mi_words(m, name, env_text.as_deref(), mi_keyboard)
         });
+        let watch = self.watch_words(&text, env_text.as_deref());
         let widths = crate::strip_fit::measure(
             &mut crate::strip_fit::Shaper { window },
             &crate::strip_fit::Parts {
@@ -5721,6 +5779,7 @@ impl TerminalView {
                 local: kind == "LOCAL",
                 admin,
                 container: container.map(|p| p.engine.plate()),
+                locked: watch.as_deref(),
                 text: &text,
                 user: Some(user_text.as_str()).filter(|u| !u.is_empty()),
                 via: Some(via_text.as_str()).filter(|v| !v.is_empty()),
@@ -5880,6 +5939,7 @@ impl TerminalView {
                                 )),
                         )
                     })
+                    .when_some(watch, |d, words| d.child(self.watch_plate(words, cx)))
                     .when_some(mi, |d, (word, why)| {
                         d.child(self.mi_control(word, why.filter(|_| fit.mi_why), cx))
                     })
@@ -6915,6 +6975,7 @@ impl Render for TerminalView {
                     )
                     .on_action(cx.listener(Self::copy_last_output))
                     .on_action(cx.listener(Self::toggle_line_times))
+                    .on_action(cx.listener(Self::toggle_watch))
                     .on_action(cx.listener(Self::toggle_long_lines))
                     .on_action(
                         cx.listener(|this, _: &ScrollLeft, _, cx| this.step_sideways(false, cx)),
@@ -7086,6 +7147,7 @@ impl Render for TerminalView {
                         )
                         .size_full(),
                     )
+                    .children(self.bell_edge())
                     .when_some(self.overlay(cx), |d, o| d.child(o))
                     .when_some(self.zmodem_overlay(cx), |d, o| d.child(o))
                     .when_some(self.upload_overlay(cx), |d, o| d.child(o))
@@ -7093,6 +7155,7 @@ impl Render for TerminalView {
                     .when_some(self.suggest_overlay(cx), |d, o| d.child(o))
                     .when_some(self.auth.clone(), |d, a| d.child(a))
                     .when(self.x_offer, |d| d.child(self.x_offer_card(cx)))
+                    .when_some(self.slow_card(cx), |d, card| d.child(card))
                     // Overlay: absolutely positioned, so the canvas bounds (and the grid) stay the same.
                     .when_some(self.find.clone(), |d, bar| {
                         d.child(
@@ -8705,25 +8768,21 @@ fn next_title(current: &str, reported: String, default: impl FnOnce() -> String)
     (title != current).then_some(title)
 }
 
-/// The file a save writes: the chosen name with a `.html` / `.txt` (or `.log`) extension. When the extension had to
-/// be added and a file with that new name exists, a number is added instead of replacing it: the save dialog only
-/// confirmed replacing the name it showed.
-pub(crate) fn saved_name(chosen: std::path::PathBuf, html: bool) -> std::path::PathBuf {
-    let ext_ok = chosen
+/// The file a save writes and its format: the chosen name's extension says it, else the one of `asked` is added. When
+/// it had to be added and a file with that new name exists, a number is added instead of replacing it: the save dialog
+/// only confirmed replacing the name it showed.
+fn saved_name(
+    chosen: std::path::PathBuf,
+    asked: myxterm_terminal::export::Format,
+) -> (std::path::PathBuf, myxterm_terminal::export::Format) {
+    let named = chosen
         .extension()
         .and_then(|e| e.to_str())
-        .is_some_and(|e| {
-            let ok: &[&str] = if html {
-                &["html", "htm"]
-            } else {
-                &["txt", "log"]
-            };
-            ok.iter().any(|x| e.eq_ignore_ascii_case(x))
-        });
-    if ext_ok {
-        return chosen;
+        .and_then(myxterm_terminal::export::Format::of_extension);
+    if let Some(format) = named {
+        return (chosen, format);
     }
-    let ext = if html { "html" } else { "txt" };
+    let ext = asked.extensions()[0];
     let base = chosen
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
@@ -8734,7 +8793,7 @@ pub(crate) fn saved_name(chosen: std::path::PathBuf, html: bool) -> std::path::P
         p = chosen.with_file_name(format!("{base}-{n}.{ext}"));
         n += 1;
     }
-    p
+    (p, asked)
 }
 
 #[cfg(test)]
@@ -9680,13 +9739,23 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("myxterm-saved-name-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("dir");
-        assert_eq!(saved_name(dir.join("a.txt"), false), dir.join("a.txt"));
-        assert_eq!(saved_name(dir.join("a.LOG"), false), dir.join("a.LOG"));
-        assert_eq!(saved_name(dir.join("a.htm"), true), dir.join("a.htm"));
-        assert_eq!(saved_name(dir.join("a"), true), dir.join("a.html"));
+        use myxterm_terminal::export::Format::{Ansi, Html, Text};
         std::fs::write(dir.join("b.txt"), b"keep").expect("w");
-        assert_eq!(saved_name(dir.join("b"), false), dir.join("b-1.txt"));
-        assert_eq!(saved_name(dir.join("c.sh"), false), dir.join("c.sh.txt"));
+        for (name, asked, want) in [
+            ("a.txt", Text, ("a.txt", Text)),
+            ("a.LOG", Text, ("a.LOG", Text)),
+            ("a.htm", Html, ("a.htm", Html)),
+            ("a", Html, ("a.html", Html)),
+            ("b", Text, ("b-1.txt", Text)),
+            ("c.sh", Text, ("c.sh.txt", Text)),
+            // What the name says wins.
+            ("a.ansi", Text, ("a.ansi", Ansi)),
+            ("a.html", Text, ("a.html", Html)),
+            ("a.v2", Ansi, ("a.v2.ansi", Ansi)),
+        ] {
+            let got = saved_name(dir.join(name), asked);
+            assert_eq!(got, (dir.join(want.0), want.1), "{name}");
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
@@ -13035,7 +13104,8 @@ mod command_history_tests {
             {
                 fn_name = rest.split(['(', '<']).next().unwrap_or("");
             }
-            if !(t.contains("session.write(") || t.contains("session.paste(")) {
+            // `paste_now` is every paste's way to the session (TERM-104).
+            if !(t.contains("session.write(") || t.contains("self.paste_now(")) {
                 continue;
             }
             seen += 1;

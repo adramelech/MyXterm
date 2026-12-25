@@ -85,11 +85,18 @@ log files are created readable by you only (0600).
   everything and copying, with soft-wrapped lines joined and trailing spaces removed.
 - Edit › **Save output as HTML…** saves them as a web page that keeps the colours, bold, italic and underline. The page
   has no scripts, no links and loads nothing from the network.
+- **Save output with colours…** (in the command palette) saves them as text with ANSI colour codes: `cat file.ansi` or
+  `less -R file.ansi` shows them as the terminal did. The file has no other escape sequences.
 - **Save visible screen to file…** (in the command palette) saves only the rows the pane shows now.
+- **Save selection to file…** (in the command palette) saves the selected text, a block selection too.
+
+The name you type decides the format: `.txt` or `.log` is plain text, `.ansi` has the colours, `.html` is the web page.
+So a selection named `core1.html` is saved with its colours. The new file is readable by you only (0600).
 
 The copy is taken when you choose the command, so output that arrives while the save dialog is open doesn't push lines
-out. The file is written to a temporary file in the same folder and then renamed, so you never get half a file. A
-message names the number of lines, the host and the path.
+out. The file is written to a temporary file in the same folder and then renamed, so you never get half a file. If the
+name is a link to another file, the link is replaced and that other file stays as it is. A message names the number of
+lines, the host and the path. Printing isn't offered: print the HTML file from your browser.
 
 If a full-screen program such as vim, less or htop is showing, only its screen is saved, and the message says so.
 Text that a program hid (SGR 8) is in the text file, and is hidden but present in the HTML file. Check before you

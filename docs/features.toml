@@ -1473,16 +1473,17 @@ id = "SAFE-002"
 name = "Input lock / observe mode"
 area = "safety"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "UI_SPEC §5"
 acceptance = '''
-1. Cmd+Shift+R (macOS) / Ctrl+Shift+R (Win/Linux) toggles input lock on the focused pane; while locked, keystrokes, paste and dropped text send 0 bytes to the PTY/channel (byte capture at the fixture). [all]
+1. Cmd+Option+L (macOS; Cmd+Shift+R is Rename tab) / Ctrl+Shift+R (Win/Linux) toggles input lock on the focused pane; while locked, keystrokes, paste and dropped text send 0 bytes to the PTY/channel (byte capture at the fixture). [all]
 2. A LOCKED tag shows in the strip and tab while locked; output keeps rendering; selection, copy and search still work. [all]
-3. Unlock needs an explicit action and the lock survives moving or detaching the pane (ambiguity: whether unlock needs a confirmation not specified). [all]
+3. Unlock needs an explicit action and the lock survives moving or detaching the pane; it survives a reconnect too, and unlocking a PROD or ADMIN pane takes two presses. [all]
 '''
 wave = 2
+notes = "2026-12-26: closed at one place, Session::admits (crates/terminal/src/lib.rs); apps/desktop/src/watch_only.rs is the switch, the plate and the note; watch_only_tests.rs lists every way that writes to a pane and fails when the sources have a new one. The terminal's own replies and a transfer that already runs go on. Not kept over a restart of the app. Not tried by hand."
 
 # ---------- P1 ----------
 [[feature]]
@@ -2115,8 +2116,8 @@ id = "TERM-104"
 name = "Paste pacing for slow devices: per-line / per-chunk delay and wait-for-echo mode"
 area = "terminal"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#4_9"
 acceptance = '''
@@ -2127,7 +2128,7 @@ acceptance = '''
 Regression requirements: REG-036
 '''
 wave = 2
-notes = "MobaXterm 'Paste delay' per session (docs §4.9, changelog 9.2). Critical for serial consoles and network gear."
+notes = "MobaXterm 'Paste delay' per session (docs §4.9, changelog 9.2). Critical for serial consoles and network gear. 2026-12-25: crates/terminal/src/paced.rs decides (no clock, no session; bytes not taken are offered again, a pause begins when the bytes left), apps/desktop/src/slow_paste.rs has the timer and the card; `[session.terminal] paste_line_ms, paste_block, paste_block_ms, paste_wait`. Echo or prompt missing for 10 s: it waits for the user, never goes on by itself. Typing is held back (a key in the middle of a line would corrupt it), Esc and Ctrl+C stop it, keys go through while a program asks something. After a stop nothing more is sent, except the closing mark of a bracketed paste. Not tried on a real console."
 
 [[feature]]
 id = "TERM-105"
@@ -2152,11 +2153,17 @@ id = "TERM-106"
 name = "Save/export scrollback or selection to file (plain, ANSI, HTML) and print"
 area = "terminal"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#5_3"
-notes = "MobaXterm Ctrl+Shift+S save terminal text, Ctrl+Shift+P print (docs §5.3)."
+acceptance = '''
+1. The scrollback, the visible screen or the selection (a block too) is saved as plain text, as text with SGR colours or as HTML; the file name's extension decides the format. [all]
+2. Lines that the terminal wrapped are one line in every format; the text is what Copy gives. [all]
+3. The ANSI file played back into a terminal gives the same cells and has no escape sequence but SGR; the HTML file has no script, no link and loads nothing. [all]
+4. The file is created 0600 next to its target and renamed over it; a link at the target is replaced, never followed. [macOS, Linux]
+'''
+notes = "MobaXterm Ctrl+Shift+S save terminal text, Ctrl+Shift+P print (docs §5.3). 2026-12-25: TERM-014 had text and HTML of the scrollback and the screen; added the selection, text with SGR colours, the format by the name's extension, wrapped lines joined in HTML. The cells are copied once under one lock (bounded by the scrollback limit; a copy in parts would tear, SESSION_LOGGING_R1 Q6) and encoded line by line into the file. No printing: the HTML file prints from a browser."
 
 [[feature]]
 id = "TERM-107"
@@ -2193,8 +2200,8 @@ id = "TERM-109"
 name = "Bell handling: visual/audible/badge/notification per session, rate-limited, never steals focus"
 area = "terminal"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://blog.mobatek.net/post/mobaxterm-configuration-settings/"
 acceptance = '''
@@ -2204,18 +2211,24 @@ acceptance = '''
 Regression requirements: REG-038
 '''
 wave = 2
-notes = "MobaXterm BellSound/BellFlash INI keys (blog: configuration settings). UI_SPEC §8 lists bell 2.15 in P0 but features.toml had no row. 2026-12-25 (TERM-145): a bell in a background tab marks it (one event per wake-up, however many BELs) and can send a system notification; it never moves the focus. Still planned: a visual and an audible bell and the choice per session."
+notes = "MobaXterm BellSound/BellFlash INI keys (blog: configuration settings). UI_SPEC §8 lists bell 2.15 in P0 but features.toml had no row. 2026-12-25 (TERM-145): a bell in a background tab marks it (one event per wake-up, however many BELs) and can send a system notification; it never moves the focus. 2026-12-25 (TERM-109): Settings > Terminal > Bell: Off, Mark, Mark and flash, Mark and sound; a session's own choice in the session editor (`[session.terminal] bell`, crates/sessions/src/terminal.rs). apps/desktop/src/pane_bell.rs: one bell a second per pane, the notice is re-armed only after that, so a flood wakes nothing. The lit edge is steady, not blinking (no reduced-motion switch needed) and only drawn where the pane is shown; one sound a second for all panes. Not tried by hand: the system sound on macOS, Windows and Linux."
 
 [[feature]]
 id = "TERM-110"
 name = "Tab-title policy: session name vs remote OSC title, lock title, rate-limit title updates"
 area = "terminal"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#4_11"
-notes = "MobaXterm 'Lock terminal title' (docs §4.11) and title-flood fix CVE-2021-28847 (21.0). Identity strip stays authoritative regardless of title."
+acceptance = '''
+1. Settings > Workspaces > Tab title: session name (default), the program's title, or both; without a title from the program a tab shows the session's name. [all]
+2. "Lock tab title" keeps the title shown now for one tab, whatever arrives later; again, it follows. [all]
+3. A title from the other side has no control, direction or invisible characters, at most 256 characters, and reaches the window at most four times a second, the last one always. [all]
+4. The identity strip and the tooltip show the real session whatever the title says. [all]
+'''
+notes = "MobaXterm 'Lock terminal title' (docs §4.11) and title-flood fix CVE-2021-28847 (21.0). Identity strip stays authoritative regardless of title. 2026-12-26: apps/desktop/src/pane_title.rs, TabTitle in crates/sessions/src/terminal.rs. The setting is for all sessions, not per session."
 
 [[feature]]
 id = "TERM-111"
@@ -2701,11 +2714,17 @@ id = "TOOL-103"
 name = "Local listening ports and connections view with owning process (helps tunnel conflicts)"
 area = "toolbox"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#2_3"
 notes = "MobaXterm MobaListPorts (docs §2.3); Customizer can disable it (24.3)."
+acceptance = '''
+Built 2026-12-26: Network tools > Local ports lists listening TCP and UDP ports, on request connections too, with program
+and process number; a search by port, program or number (crates/nettools/src/sockets.rs). macOS lsof, Windows netstat
+and tasklist, Linux /proc. A test finds its own port on the system it runs on.
+Open: not tried by hand on Windows and Linux; a tunnel whose port is taken doesn't lead here yet.
+'''
 
 [[feature]]
 id = "EDIT-101"
@@ -2834,9 +2853,14 @@ id = "SFTP-103"
 name = "Directory compare and synchronize with dry-run preview (one/two-way, deletes opt-in, PROD confirms host+path)"
 area = "files"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
+acceptance = '''
+Built 2026-12-26: Compare (Shift+F2) in the Commander marks what is missing or older on the other side, for the two open
+folders (crates/files/src/compare.rs); unit and window tests on macOS. Copying is F5 with its usual questions.
+Open: sub-folders, a preview of a whole synchronization, deleting what is gone, not tried by hand.
+'''
 
 [[feature]]
 id = "SFTP-104"

@@ -41,6 +41,7 @@ use gpui::{
     MouseDownEvent, Subscription, WeakEntity, Window, canvas, div, prelude::*, px, relative,
 };
 use myxterm_file_login::{Act, Refusal, Target, Transport, s3_refuses};
+use myxterm_files::compare::compare;
 use myxterm_files::drives::{self, Drives};
 use myxterm_files::{
     DeleteItem, ExistingFolder, FileEntry, Mode, Op, join_remote, local, parent_remote,
@@ -106,6 +107,8 @@ pub(crate) enum Cmd {
     Refresh,
     EditPath,
     ToggleHidden,
+    /// Marks what the other panel lacks or has older.
+    Compare,
     Escape,
 }
 
@@ -138,6 +141,7 @@ pub(crate) fn command_for(k: &str) -> Option<Cmd> {
         "f8" => Cmd::Delete,
         k if k == keys::DELETE => Cmd::Delete,
         "f2" => Cmd::Rename,
+        "shift-f2" => Cmd::Compare,
         k if k == keys::REFRESH => Cmd::Refresh,
         k if k == keys::EDIT_PATH => Cmd::EditPath,
         k if k == keys::TOGGLE_HIDDEN => Cmd::ToggleHidden,
@@ -725,6 +729,79 @@ impl CommanderView {
         refused
     }
 
+    /// Marks in both panels what the other one lacks or has older, and says what wasn't compared (SFTP-103).
+    /// Only visible items are marked, as everywhere; nothing is copied.
+    fn compare(&mut self, cx: &App) {
+        if self.on_drives() {
+            self.notice = Some(drives_refusal().into());
+            return;
+        }
+        let sides = [&self.local, &self.remote];
+        if sides.iter().any(|p| p.loading || p.error.is_some()) {
+            self.notice = Some(tr!("Both folders have to be open to compare them.").into());
+            return;
+        }
+        // A name missing from a cut list says nothing about the folder.
+        if sides.iter().any(|p| p.note.is_some()) {
+            self.notice = Some(
+                tr!("Not everything in these folders is shown, so they can't be compared.").into(),
+            );
+            return;
+        }
+        // FTP and S3 tell the time of the upload, or a time without its zone.
+        let dates = self.transport(cx).is_none();
+        let found = compare(&self.local.list.entries, &self.remote.list.entries, dates);
+        for (p, names) in [
+            (&mut self.local, found.left),
+            (&mut self.remote, found.right),
+        ] {
+            let list = &mut p.list;
+            list.marked = (list.view.iter())
+                .map(|&i| &list.entries[i].name)
+                .filter(|n| names.contains(*n))
+                .cloned()
+                .collect();
+        }
+        let marks = [&self.local, &self.remote].map(|p| p.list.marked.len());
+        let mut said = vec![if marks == [0, 0] {
+            tr!("No differences in the items shown.").to_string()
+        } else if dates {
+            tr!(
+                "Marked what is missing or older on the other side: {here} here, {there} on the server.",
+                here = marks[0],
+                there = marks[1]
+            )
+        } else {
+            tr!(
+                "Marked what is missing or has another size on the other side: {here} here, {there} on the server.",
+                here = marks[0],
+                there = marks[1]
+            )
+        }];
+        if dates && found.unknown > 0 {
+            said.push(trn!(
+                n = found.unknown,
+                one = "{n} file differs in size only and is marked on both sides.",
+                other = "{n} files differ in size only and are marked on both sides."
+            ));
+        }
+        if found.not_looked_into > 0 {
+            said.push(trn!(
+                n = found.not_looked_into,
+                one = "{n} folder or link on both sides wasn't looked into.",
+                other = "{n} folders or links on both sides weren't looked into."
+            ));
+        }
+        if found.clash > 0 {
+            said.push(trn!(
+                n = found.clash,
+                one = "{n} name is a file on one side and a folder on the other.",
+                other = "{n} names are a file on one side and a folder on the other."
+            ));
+        }
+        self.notice = Some(said.join(" "));
+    }
+
     /// The connection this Commander shows (one Commander per connection).
     pub(crate) fn connection(&self) -> &Entity<FileConn> {
         &self.fc
@@ -1264,7 +1341,7 @@ impl CommanderView {
         let on_it = self.active == Side::Local;
         if self.on_drives()
             && match cmd {
-                Cmd::Copy | Cmd::Move => true,
+                Cmd::Copy | Cmd::Move | Cmd::Compare => true,
                 Cmd::MakeDir | Cmd::Delete | Cmd::Mark => on_it,
                 _ => false,
             }
@@ -1930,6 +2007,7 @@ impl CommanderView {
                 self.begin_edit(Edit::Path(side, f), window, cx);
             }
             Cmd::ToggleHidden => self.panel_mut(side).list.toggle_hidden(),
+            Cmd::Compare => self.compare(cx),
             Cmd::Escape => {
                 // A conflict question on screen is answered first, with Skip (S8.05: Esc is the safe choice even
                 // while the keyboard is on a list, not on the card).
@@ -3952,6 +4030,7 @@ impl CommanderView {
                                 v.enter_queue(window, cx);
                             }
                             Cmd::Mark => v.panel_mut(side).list.toggle_mark_and_advance(),
+                            Cmd::Compare => v.compare(cx),
                             _ => {}
                         }
                         cx.notify();
@@ -4007,6 +4086,14 @@ impl CommanderView {
                         let label = tr!(ctx = "commander bar", "Queue");
                         d.child(item(6, "⇧⇥", label, &[], Cmd::Queue, cx))
                     })
+                    .child(item(
+                        7,
+                        "⇧F2",
+                        tr!(ctx = "commander bar", "Compare"),
+                        &[],
+                        Cmd::Compare,
+                        cx,
+                    ))
                     .child(item(4, "⇥", tr!("Switch panel"), &[], Cmd::SwitchPanel, cx))
                     .child(item(
                         5,

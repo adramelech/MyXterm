@@ -220,6 +220,11 @@ pub(super) fn field_name(f: &str) -> &'static str {
         "s3.addressing" => tr!(ctx = "session field", "Address style"),
         "s3.bucket" => tr!(ctx = "session field", "Bucket"),
         "favorite" => tr!(ctx = "session field", "Favorite"),
+        "terminal.bell" => tr!(ctx = "setting name", "Bell"),
+        "terminal.paste_line_ms"
+        | "terminal.paste_block"
+        | "terminal.paste_block_ms"
+        | "terminal.paste_wait" => tr!("Slow paste, for consoles that lose pasted text"),
         "term" => tr!(ctx = "session field", "Terminal type"),
         "files_auto" => tr!("Open Files automatically"),
         "look.tint" | "tint" => tr!(ctx = "session field", "Background tint"),

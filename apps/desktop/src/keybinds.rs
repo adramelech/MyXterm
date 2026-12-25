@@ -122,6 +122,8 @@ fn table(mac: bool) -> Vec<Def> {
         def!("save-output", "a-save-out", [], [], SaveOutput),
         def!("save-output-html", "a-save-html", [], [], SaveOutputHtml),
         def!("save-screen", "a-save-screen", [], [], SaveScreen),
+        def!("save-output-ansi", "a-save-ansi", [], [], SaveOutputAnsi),
+        def!("save-selection", "a-save-selection", [], [], SaveSelection),
         // Shell-integration prompts (TERM-010): ⌘↑/⌘↓ like Terminal.app and iTerm2; Ctrl+Shift+PgUp/PgDn elsewhere
         // (Ghostty's choice: Ctrl+Shift+↑/↓ scroll by line in Windows Terminal and GNOME Terminal; Ctrl+PgUp/PgDn
         // switch tabs here).
@@ -211,6 +213,7 @@ fn table(mac: bool) -> Vec<Def> {
         // Rename the active tab from anywhere (owner test 2026-12-01: F2 is brightness on a Mac keyboard and belongs to
         // the remote program inside a terminal). Shift-qualified, so a terminal never loses a chord (UI_SPEC §6).
         def!("rename-tab", "a-rename-tab", ["cmd-shift-r"], ["ctrl-shift-f2"], RenameTab),
+        def!("lock-tab-title", "a-lock-title", [], [], ToggleTitleLock),
         def!("tab-actions", "a-tab-actions", [], [], TabActions),
         // ⌘1…⌘9 on macOS; Alt+1…Alt+9 on Windows/Linux (GNOME Terminal, Konsole).
         def!("tab-1", "", ["cmd-1"], ["alt-1"], SelectTab1),
@@ -224,6 +227,8 @@ fn table(mac: bool) -> Vec<Def> {
         def!("last-tab", "", ["cmd-9"], ["alt-9"], SelectTab9),
         // Serial BREAK (SER-001). Off macOS a Ctrl+Shift function key: never a shell chord, AltGr text or a key pressed
         // by accident, and no Alt+Shift (BUG-048).
+        // SAFE-002. ⌘⇧R is "Rename tab" on macOS since 2026-12-01.
+        def!("watch-only", "a-watch", ["cmd-alt-l"], ["ctrl-shift-r"], ToggleWatchOnly, TERMINAL),
         def!("send-break", "", ["cmd-alt-b"], ["ctrl-shift-f9"], SendBreak, TERMINAL),
         // Telnet / serial "Send saved password" (VAULT_R1 §5): one press, one send; never automatic.
         def!("send-saved-password", "", ["cmd-alt-p"], ["ctrl-shift-f8"], SendSavedPassword, TERMINAL),

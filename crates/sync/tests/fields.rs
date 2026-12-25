@@ -123,6 +123,13 @@ fn full() -> Entry {
             format: Some(LogFormat::Raw),
             timestamps: Some(LogStamps::Utc),
         },
+        terminal: terminal::TerminalOptions {
+            bell: Some(terminal::BellMode::Flash),
+            paste_line_ms: Some(200),
+            paste_block: Some(16),
+            paste_block_ms: Some(20),
+            paste_wait: terminal::PasteWait::Echo,
+        },
         term: s("xterm"),
         order: Some(3),
         files_auto: Some(true),

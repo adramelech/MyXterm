@@ -137,6 +137,11 @@ fn hidden(c: char) -> bool {
 /// Untrusted text as one line of at most [`MAX_SHOWN`] characters: controls and every kind of space become one space,
 /// characters nobody sees go.
 pub fn clean(text: &str) -> String {
+    clean_to(text, MAX_SHOWN)
+}
+
+/// [`clean`] with another limit.
+pub(crate) fn clean_to(text: &str, max: usize) -> String {
     let mut out = String::new();
     let mut n = 0;
     let mut gap = false;
@@ -145,9 +150,9 @@ pub fn clean(text: &str) -> String {
             gap = n > 0;
             continue;
         }
-        if n + usize::from(gap) >= MAX_SHOWN {
+        if n + usize::from(gap) >= max {
             // Room for the mark that says there was more.
-            while n >= MAX_SHOWN {
+            while n >= max {
                 out.pop();
                 n -= 1;
             }

@@ -23,6 +23,7 @@ pub mod mouse;
 mod notice;
 mod osc7;
 pub mod osc_filter;
+pub mod paced;
 mod palette;
 mod search;
 mod stream;
@@ -190,6 +191,7 @@ impl EventListener for Listener {
         match event {
             Event::Wakeup => {
                 self.output.store(true, Ordering::Relaxed);
+                self.pending.outputs.fetch_add(1, Ordering::Release);
                 self.alerts.output();
                 // Edge-triggered: one notice until the UI takes the damage, however many chunks arrive.
                 if Pending::raise(&self.pending.damage) {
@@ -315,10 +317,15 @@ impl CaptureSource {
     /// Copies the scrollback or the visible screen (see [`export::capture`]).
     pub fn capture(&self, scope: export::Scope, palette: &Palette) -> export::Capture {
         export::capture_view(&self.0, scope, palette, |t| {
-            // The lines on the screen, each as a whole (TERM-146).
-            let view =
-                (self.1.active(t.mode())).then(|| long_lines::view(t, &mut self.1.state()))?;
-            Some((view.lines.first()?.first, view.lines.last()?.last))
+            // The lines on the screen, each as a whole, and a block of their columns (TERM-146).
+            let mut long = (self.1.active(t.mode())).then(|| self.1.state())?;
+            if scope == export::Scope::Selection {
+                let block = long_lines::block(t, &long)?;
+                return Some(block.map_or_else(Vec::new, |r| long_lines::block_pieces(t, r)));
+            }
+            let view = long_lines::view(t, &mut long);
+            let (first, last) = (view.lines.first()?.first, view.lines.last()?.last);
+            Some(export::whole(t, first, last))
         })
     }
 }
@@ -477,6 +484,8 @@ pub struct Session {
     /// Received-output observer mailbox (TERM-014); `None` where output can't be observed (Windows PTY).
     tee: Option<Arc<tee::Tee>>,
     input_lock: InputLock,
+    /// "Watch only" ([`Session::set_watch_only`]).
+    watch: AtomicBool,
     /// The PTY child's process id (PTY sessions on Unix).
     child_pid: Option<u32>,
     /// Whether the PTY child was started elevated (issue #360): read once from its own process handle when it
@@ -672,6 +681,7 @@ impl Session {
             alerts,
             hover: Mutex::new(None),
             long: Default::default(),
+            watch: AtomicBool::new(false),
         })
     }
 
@@ -769,26 +779,56 @@ impl Session {
             alerts,
             hover: Mutex::new(None),
             long: Default::default(),
+            watch: AtomicBool::new(false),
         })
+    }
+
+    /// "Watch only" (SAFE-002): while on, nothing that comes from this side as input reaches the child or stream:
+    /// typing, pastes, mouse reports, BREAK, a transfer that starts now. The terminal's own replies still go out, or
+    /// programs that ask for the cursor's place would hang, and a transfer that runs already ends in order.
+    pub fn set_watch_only(&self, on: bool) {
+        self.watch.store(on, Ordering::Release);
+    }
+
+    fn watched(&self) -> bool {
+        self.watch.load(Ordering::Acquire)
+    }
+
+    /// Whether `bytes` of user input may go out now: the one door for all of it.
+    fn admits(&self, bytes: &[u8]) -> bool {
+        if self.watched() || tee::locked(&self.input_lock) || self.gate.blocks(bytes.len()) {
+            return false;
+        }
+        if self.long.on() && bytes.contains(&b'\r') {
+            self.long.state().sent();
+        }
+        true
     }
 
     /// Writes user input (keystrokes, paste) to the child or stream. Dropped while the input lock is set.
     pub fn write(&self, bytes: impl Into<Cow<'static, [u8]>>) {
-        if tee::locked(&self.input_lock) {
-            return;
-        }
         let bytes = bytes.into();
-        if self.gate.blocks(bytes.len()) {
+        if !self.admits(&bytes) {
             return;
-        }
-        if self.long.on() && bytes.contains(&b'\r') {
-            self.long.state().sent();
         }
         match &self.io {
             Io::Pty { sender, .. } => {
                 let _ = sender.send(Msg::Input(bytes));
             }
             Io::Stream(h) => h.write(bytes),
+        }
+    }
+
+    /// [`Session::write`] for a paste sent piece by piece ([`paced`]): `false` when nothing was taken, because input
+    /// is dropped now, the session is closed, its queue is full or the last piece is still on its way.
+    #[must_use]
+    pub fn offer(&self, bytes: Vec<u8>) -> bool {
+        if !self.admits(&bytes) {
+            return false;
+        }
+        match &self.io {
+            Io::Pty { sender, .. } => sender.send(Msg::Input(bytes.into())).is_ok(),
+            Io::Stream(h) => h.offer(bytes.into()),
         }
     }
 
@@ -822,7 +862,12 @@ impl Session {
         RawWriter {
             sink: Arc::new(sink),
             gate: self.gate.clone(),
-            input_lock: self.input_lock.clone(),
+            // Asked when the transfer starts, not at each of its blocks.
+            input_lock: if self.watched() {
+                Arc::new(AtomicBool::new(true))
+            } else {
+                self.input_lock.clone()
+            },
         }
     }
 
@@ -855,7 +900,7 @@ impl Session {
     /// Whether ordinary input is dropped right now: the input lock is set, or a protocol (an in-band file transfer)
     /// owns the wire. The mouse stays the terminal's own then (TERM-102): a report would only be dropped.
     pub fn input_dropped(&self) -> bool {
-        tee::locked(&self.input_lock) || self.gate.owned()
+        self.watched() || tee::locked(&self.input_lock) || self.gate.owned()
     }
 
     /// The session's input lock: while set, nothing reaches the child or stream (typed input, pastes and the
@@ -886,6 +931,12 @@ impl Session {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::ResourceBusy,
                 "a file transfer is using the connection",
+            ));
+        }
+        if !self.admits(&[]) {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::PermissionDenied,
+                "the session's input is locked",
             ));
         }
         match &self.io {
@@ -946,17 +997,15 @@ impl Session {
         }
     }
 
+    /// Whether the program asked for bracketed pastes.
+    pub fn bracketed_paste(&self) -> bool {
+        self.term.lock().mode().contains(TermMode::BRACKETED_PASTE)
+    }
+
     /// Pastes text, honouring bracketed-paste mode; the paste guard (TERM-009) runs in the UI before this.
     pub fn paste(&self, text: &str) {
-        let bracketed = self.term.lock().mode().contains(TermMode::BRACKETED_PASTE);
-        // Normalise newlines to CR like a typed Enter; strip ESC so pasted text can't close the bracket early.
-        let clean: String = text
-            .replace("\r\n", "\r")
-            .replace('\n', "\r")
-            .chars()
-            .filter(|c| *c != '\x1b')
-            .collect();
-        let bytes = if bracketed {
+        let clean = paced::clean(text);
+        let bytes = if self.bracketed_paste() {
             format!("\x1b[200~{clean}\x1b[201~")
         } else {
             clean
@@ -1193,10 +1242,12 @@ impl Session {
         Pending::lower(&self.pending.damage)
     }
 
-    /// The latest window title since the last call (after a [`Notice::Title`]), at most [`MAX_TITLE_CHARS`]
-    /// characters; empty = back to the default. Re-arms the notice.
+    /// The latest window title since the last call (after a [`Notice::Title`]): one line of at most
+    /// [`MAX_TITLE_CHARS`] characters without controls and characters nobody sees (it comes from the other side);
+    /// empty = back to the default. Re-arms the notice.
     pub fn take_title(&self) -> Option<String> {
         Pending::take(&self.pending.title_text, &self.pending.title)
+            .map(|t| alerts::clean_to(&t, MAX_TITLE_CHARS))
     }
 
     /// What the session has to tell the user (after a [`Notice::Alert`]), and "tell me when it goes quiet". Local shells
@@ -1430,6 +1481,21 @@ impl Session {
             out.cells.drain(..drop_chars);
         }
         Some(out)
+    }
+
+    /// The last `max` characters of the cursor's line, soft wraps joined, with the last cell of a full row (the cursor
+    /// waits on it). `None` on the alternate screen.
+    fn typed_line(&self, max: usize) -> Option<String> {
+        let mut line = self.line_before_cursor(max)?.text;
+        let t = self.term.lock();
+        let cursor = &t.grid().cursor;
+        if cursor.input_needs_wrap {
+            let cell = &t.grid()[cursor.point];
+            if !cell.flags.contains(Flags::WIDE_CHAR_SPACER) {
+                line.push(cell.c);
+            }
+        }
+        Some(line)
     }
 
     /// The OSC 8 link at a viewport cell, its target resolved and validated again (TERM-008). `None` for no link,

@@ -7,9 +7,10 @@
 //!
 //! **The order things give way**, narrowest last:
 //!
-//! 1. Never: the environment plate (PROD, STG, a label) and LOCAL / ADMIN / TELNET / DOCKER / PODMAN. They lead the strip; a pane
-//!    narrower than they and the host's floor clips the strip's right end. Nor, while multi-input is on, the pane's
-//!    own control's mark and word ("● Receiving" / "○ Not receiving", or its armed question): only its reason goes.
+//! 1. Never: the environment plate (PROD, STG, a label) and LOCAL / ADMIN / TELNET / DOCKER / PODMAN / LOCKED. They
+//!    lead the strip; a pane narrower than they and the host's floor clips the strip's right end. Nor, while
+//!    multi-input is on, the pane's own control's mark and word ("● Receiving" / "○ Not receiving", or its armed
+//!    question): only its reason goes.
 //! 2. The reason after "Not receiving" ("· PROD", "· signing in") goes (MULTI_HOST_SPLIT.md §3b).
 //!    2a. The explanation after the confidence word ("system OpenSSH") shrinks with an ellipsis before anything else
 //!    (BUG-081). The word itself ("connecting", "reported", "new host key") stays to the last step: a strip without
@@ -221,6 +222,16 @@ pub(crate) mod words {
             label = label
         )
     }
+    /// The first press of an unlock (SAFE-002) of a PROD or ADMIN pane stands.
+    pub(crate) fn unlock_armed(host: &str, tag: &str) -> String {
+        tr!(
+            safety,
+            ctx = "identity strip: second press that unlocks a watch-only pane",
+            "Unlock {host} ({tag})? Press again",
+            host = host,
+            tag = tag
+        )
+    }
     /// Multi-input (MULTI_HOST_SPLIT.md §3b): what the pane's own control says.
     pub(crate) fn receiving() -> &'static str {
         tr!(
@@ -257,6 +268,8 @@ pub(crate) struct Parts<'a> {
     pub admin: bool,
     /// The engine's plate of a pane that is in a container ("DOCKER"): never cut. Its name is then in `account`.
     pub container: Option<&'a str>,
+    /// The plate of a pane that is watch only ("LOCKED", or the question before it is unlocked): never cut.
+    pub locked: Option<&'a str>,
     /// Who and where: the host (or the shell, the port, the line settings), in the terminal font.
     pub text: &'a str,
     /// "user@" before the host; it goes before the host is cut.
@@ -400,6 +413,7 @@ pub(crate) fn measure(m: &mut impl Measure, p: &Parts<'_>) -> Widths {
             Face::Semibold,
             false,
         ),
+        (p.locked, p.locked.unwrap_or_default(), Face::Semibold, true),
     ] {
         if on.is_some() {
             let w = plate(m, label, face, filled);
@@ -783,6 +797,22 @@ pub(crate) mod tests {
         short: Some("Mouse paste off in PROD:"),
         key: "use Ctrl+Shift+V",
     };
+
+    /// SAFE-002: the plate counts like the environment's, so nothing else is squeezed out by it unseen.
+    #[test]
+    fn a_locked_pane_keeps_room_for_its_plate() {
+        let open = measure(&mut Fixed, &prod_ssh("ops@db-01", None));
+        let locked = measure(
+            &mut Fixed,
+            &Parts {
+                locked: Some("LOCKED"),
+                ..prod_ssh("ops@db-01", None)
+            },
+        );
+        let w = plate(&mut Fixed, "LOCKED", Face::Semibold, true) + GAP;
+        assert_eq!(locked.base - open.base, w);
+        assert_eq!(locked.lead - open.lead, w);
+    }
 
     #[test]
     fn the_order_gives_way_from_the_buttons_to_the_note_key_and_the_host() {

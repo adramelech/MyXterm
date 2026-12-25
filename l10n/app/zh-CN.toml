@@ -371,6 +371,12 @@ src = "PROD {host}: press Receive again to accept files from this host."
 tgt = "PROD {host}：请再按一次“接收”以接受来自此主机的文件。"
 draft = "machine"
 
+[msg.03762da912c4f5ff]
+ctx = "network tools form"
+src = "Find"
+tgt = "查找"
+draft = "machine"
+
 [msg.037cf134fd57196b]
 src = "Never sent by itself. The tab shows Send saved password (one key press, one send) when the credential is marked “May be sent unencrypted” in Credentials and lists this host (for serial: serial: plus the port name, e.g. serial:ttyUSB0 or serial:COM3). Never on PROD sessions."
 tgt = "不会自动发送。当凭据在“凭据”中标记为“可明文发送”并列出此主机时（串口为 serial: 加端口名，如 serial:ttyUSB0 或 serial:COM3），标签页会显示“发送已保存的密码”（按一次键发送一次）。PROD 会话中永不发送。"
@@ -571,6 +577,12 @@ src = "parts of an unfinished upload take paid space on the server; MyXterm remo
 tgt = "未完成上传的分段占用服务器上的付费空间；如果此标签页保持连接，MyXterm 稍后会将其删除"
 draft = "machine"
 
+[msg.0553bdbd2b0d096a]
+src_one = "{n} name is a file on one side and a folder on the other."
+src_other = "{n} names are a file on one side and a folder on the other."
+tgt_other = "{n} 个名称在一侧是文件，在另一侧是文件夹。"
+draft = "machine"
+
 [msg.0553c4120d18f634]
 src = "CPUs: {n}"
 tgt = "CPU：{n}"
@@ -696,6 +708,12 @@ src = "add host server ssh rdp vnc serial"
 tgt = "添加 主机 服务器 ssh rdp vnc 串口"
 draft = "machine"
 
+[msg.069e1396eb4190e8]
+ctx = "slow paste"
+src = "The prompt"
+tgt = "提示符"
+draft = "machine"
+
 [msg.06a91ddeb9457ffa]
 src = "{key} copies only outside PROD sessions:"
 tgt = "{key} 仅在非 PROD 会话中复制："
@@ -709,6 +727,11 @@ draft = "machine"
 [msg.06f3c05beae90860]
 src = "Type the access key ID first."
 tgt = "请先输入访问密钥 ID。"
+draft = "machine"
+
+[msg.06ff3f3983c691ca]
+src = "open on every address ({v})"
+tgt = "在所有地址上开放（{v}）"
 draft = "machine"
 
 [msg.070c15783241a58a]
@@ -746,6 +769,12 @@ draft = "machine"
 [msg.073b45482c996690]
 src = "Import SecureCRT sessions (XML or Config folder)"
 tgt = "导入 SecureCRT 会话（XML 或 Config 文件夹）"
+draft = "machine"
+
+[msg.07466fc6b03f6456]
+ctx = "bell"
+src = "Mark and flash"
+tgt = "标记和边框"
 draft = "machine"
 
 [msg.075593609cbbe137]
@@ -965,6 +994,11 @@ draft = "machine"
 [msg.0944c093ada5c895]
 src = "Saved sessions are unavailable"
 tgt = "无法使用已保存的会话"
+draft = "machine"
+
+[msg.094b36508d88e604]
+src = "Nothing found."
+tgt = "未找到任何内容。"
 draft = "machine"
 
 [msg.09536002f3652365]
@@ -1756,6 +1790,12 @@ src = "{short} console"
 tgt = "{short} 控制台"
 draft = "machine"
 
+[msg.1263a674da496241]
+src_one = "{n} folder or link on both sides wasn't looked into."
+src_other = "{n} folders or links on both sides weren't looked into."
+tgt_other = "两侧都有的 {n} 个文件夹或链接未比较其内容。"
+draft = "machine"
+
 [msg.126dcde0c7960963]
 src = "Files as root ended: the Files panel was hidden."
 tgt = "以 root 打开文件已结束：文件面板已隐藏。"
@@ -1834,6 +1874,11 @@ draft = "machine"
 ctx = "web"
 src = "Back"
 tgt = "后退"
+draft = "machine"
+
+[msg.132bb3a04690c77a]
+src = "The paste stopped inside line {line} of {lines}. The start of that line was sent."
+tgt = "粘贴在第 {line} 行（共 {lines} 行）中间停止。该行的开头已发送。"
 draft = "machine"
 
 [msg.132e23b545821180]
@@ -2561,6 +2606,12 @@ draft = "machine"
 [msg.1af57adaea0aee4c]
 src = "Trusted: {fingerprint}"
 tgt = "受信任：{fingerprint}"
+draft = "machine"
+
+[msg.1b000a49df5b91a9]
+ctx = "tab title setting"
+src = "Both"
+tgt = "两者"
 draft = "machine"
 
 [msg.1b105077d1770e81]
@@ -3398,6 +3449,11 @@ src = "Send (confirm)"
 tgt = "发送（确认）"
 draft = "machine"
 
+[msg.22a28d704c9b66fb]
+src = "Which program on this computer holds which port. Nothing is sent to the network."
+tgt = "本机上哪个程序占用了哪个端口。不会向网络发送任何内容。"
+draft = "machine"
+
 [msg.22b2cb08ca3b4efd]
 src = "The connection ended before the file was read."
 tgt = "文件读取完成前连接已结束。"
@@ -3406,6 +3462,12 @@ draft = "machine"
 [msg.22b383f77c563d11]
 src = "Every program has its client."
 tgt = "每个程序都已有客户端。"
+draft = "machine"
+
+[msg.22bb968e3d0adf8b]
+ctx = "placeholder, slow paste"
+src = "whole line"
+tgt = "整行"
 draft = "machine"
 
 [msg.22cbc4b8e4c3eea9]
@@ -3889,6 +3951,11 @@ src = "invalid host `{host}`"
 tgt = "主机无效 `{host}`"
 draft = "machine"
 
+[msg.276245d9709afa06]
+src = "Pause after them (ms)"
+tgt = "其后暂停（毫秒）"
+draft = "machine"
+
 [msg.276674a651429e6c]
 ctx = "file dialog"
 src = "Upload"
@@ -4050,6 +4117,11 @@ draft = "machine"
 ctx = "tunnel form title"
 src = "Edit tunnel"
 tgt = "编辑隧道"
+draft = "machine"
+
+[msg.28b6d94f6a5cff83]
+src = "Your typing is not sent until it ends; Esc stops it."
+tgt = "结束前您的输入不会发送；按 Esc 停止。"
 draft = "machine"
 
 [msg.28bb523c2de3f222]
@@ -5227,6 +5299,11 @@ src = "Allow unencrypted?"
 tgt = "允许不加密？"
 draft = "machine"
 
+[msg.350a748c1be74c40]
+src = "Marked what is missing or older on the other side: {here} here, {there} on the server."
+tgt = "已标记另一侧缺少或较旧的项目：此处 {here} 个，服务器上 {there} 个。"
+draft = "machine"
+
 [msg.35239bf3cfb8cf5c]
 ctx = "session field"
 src = "FTP encryption"
@@ -5868,6 +5945,12 @@ src = "SHA-256 is of what arrived (integrity, not proof of origin)."
 tgt = "SHA-256 针对的是实际收到的内容（用于校验完整性，不能证明来源）。"
 draft = "machine"
 
+[msg.3b9405e467555cc0]
+ctx = "setting search words"
+src = "bell, beep, sound, noise, mute, silent, visual bell, flash, BEL, alert"
+tgt = "响铃, 蜂鸣, 声音, 噪音, 静音, 可视响铃, 闪烁, BEL, 提醒"
+draft = "machine"
+
 [msg.3ba5d7839fe0e1e4]
 src = "Go to terminal folder"
 tgt = "转到终端所在文件夹"
@@ -5924,6 +6007,12 @@ src = "Only a weak (DES) proof of the password is sent through the SSH tunnel to
 tgt = "通过 SSH 隧道到“{via}”只发送密码的弱（DES）证明，随后未加密地发送到 {address}；之后的会话在该网络上是可读的。"
 draft = "machine"
 
+[msg.3c6ca22447164c73]
+ctx = "slow paste"
+src = "Stop"
+tgt = "停止"
+draft = "machine"
+
 [msg.3c76ec088bfc8737]
 src = "Download folder"
 tgt = "下载文件夹"
@@ -5955,6 +6044,12 @@ draft = "machine"
 ctx = "commander path bar"
 src = "Rename to"
 tgt = "重命名为"
+draft = "machine"
+
+[msg.3cda2d4859821d39]
+ctx = "bell"
+src = "Mark"
+tgt = "标记"
 draft = "machine"
 
 [msg.3ce031ea7d133a02]
@@ -6087,6 +6182,11 @@ src_other = "{n} files done"
 tgt_other = "已完成 {n} 个文件"
 draft = "machine"
 
+[msg.3e00081fb90d168b]
+src = "{what}: at most {max}"
+tgt = "{what}：最大 {max}"
+draft = "machine"
+
 [msg.3e01c6264b71d0af]
 ctx = "hosts page"
 src = "New session"
@@ -6183,6 +6283,11 @@ src_other = "{n} waiting to sign in"
 tgt_other = "{n} 个等待登录"
 draft = "machine"
 
+[msg.3eec831c7defc252]
+src = "Save output with colours…"
+tgt = "保存带颜色的输出…"
+draft = "machine"
+
 [msg.3f001bc5fbf27d60]
 ctx = "tunnels"
 src = "Start"
@@ -6192,6 +6297,12 @@ draft = "machine"
 [msg.3f00aaaa956edbbe]
 src = "Remove from favorites"
 tgt = "从收藏中移除"
+draft = "machine"
+
+[msg.3f075a8d6a6408db]
+ctx = "bell"
+src = "Mark and sound"
+tgt = "标记和声音"
 draft = "machine"
 
 [msg.3f0db935d49b53f8]
@@ -6400,6 +6511,11 @@ src = "Database"
 tgt = "数据库"
 draft = "machine"
 
+[msg.40c651f07d77cc54]
+src = "The paste stopped after line {line} of {lines}."
+tgt = "粘贴在第 {line} 行（共 {lines} 行）之后停止。"
+draft = "machine"
+
 [msg.40d10221b2176ee3]
 src = "Also colours IP and MAC addresses, interface names, URLs and words like ok or running, as MobaXterm does. Busier: every line of network output gets several colours."
 tgt = "同时为 IP 和 MAC 地址、接口名、URL 以及 ok、running 等词着色，与 MobaXterm 相同。更花哨：网络输出的每一行都会有多种颜色。"
@@ -6408,6 +6524,12 @@ draft = "machine"
 [msg.40d755fef2986ace]
 src = "With jump hosts (built-in engine only), the proxy carries the first one."
 tgt = "使用跳板机时（仅内置引擎），代理用于连接第一个跳板机。"
+draft = "machine"
+
+[msg.40de504a77808135]
+ctx = "setting search words"
+src = "alert, done, finished, failed, badge, activity, waiting, notify"
+tgt = "提醒, 完成, 结束, 失败, 活动, 等待, 通知"
 draft = "machine"
 
 [msg.40e8d694bc70ac43]
@@ -6454,6 +6576,11 @@ draft = "machine"
 [msg.411956ba5b53d4b6]
 src = "Network tools"
 tgt = "网络工具"
+draft = "machine"
+
+[msg.411b1550428119b5]
+src = "Save selection to file…"
+tgt = "将所选内容保存到文件…"
 draft = "machine"
 
 [msg.416b685fd3f4954c]
@@ -7774,6 +7901,11 @@ src = "MyXterm doesn't save this password."
 tgt = "MyXterm 不会保存此密码。"
 draft = "machine"
 
+[msg.4d4d8c4143a4ef1f]
+src = "No differences in the items shown."
+tgt = "显示的项目没有差异。"
+draft = "machine"
+
 [msg.4d635c70bdc085d9]
 src = "From “{via}” to this host the connection is not encrypted unless the server offers TLS."
 tgt = "从“{via}”到此主机的连接不加密，除非服务器提供 TLS。"
@@ -8473,6 +8605,11 @@ src = "Sessions sidebar"
 tgt = "会话侧边栏"
 draft = "machine"
 
+[msg.54bbea253a3d184d]
+src = "Not sent: a paste is still running here (Esc stops it)"
+tgt = "未发送：此处仍在粘贴（按 Esc 停止）"
+draft = "machine"
+
 [msg.54c1fa6360804b6a]
 src = "EXPIRED {when}"
 tgt = "已过期 {when}"
@@ -8635,6 +8772,11 @@ draft = "machine"
 [msg.561909a0a185720f]
 src = "Keyboard: {name} — passwords usually need a Latin layout"
 tgt = "键盘：{name} — 密码通常需要拉丁字母布局"
+draft = "machine"
+
+[msg.561f5a0a1ca4014d]
+src = "Watch only: nothing you type, paste or send reaches this program. Press to unlock."
+tgt = "仅查看：您输入、粘贴或发送的任何内容都不会到达此程序。按下即可解锁。"
 draft = "machine"
 
 [msg.5629d49dfb964277]
@@ -9142,6 +9284,11 @@ src = "Environment labels"
 tgt = "环境标签"
 draft = "machine"
 
+[msg.5ad4879596654eca]
+src = "The echo: the device shows the line before Enter is sent. The prompt: it also asks for the next command. If that doesn't come in 10 seconds, the paste stops and waits for you."
+tgt = "回显：设备先显示该行，然后才发送 Enter。提示符：设备还会请求下一条命令。如果 10 秒内没有出现，粘贴会停下来等您。"
+draft = "machine"
+
 [msg.5af26e15f7ef54b0]
 src = "proxy sign-in needs the built-in SSH engine: turn it on in Advanced SSH, or clear the proxy user and password"
 tgt = "代理登录需要内置 SSH 引擎：请在“高级 SSH”中启用，或清除代理的用户名和密码"
@@ -9160,6 +9307,12 @@ draft = "machine"
 [msg.5b0ac9a6c82ece21]
 src = "Administrator shells need MyXterm installed with the MSI installer. This copy's folder can be changed without administrator rights, so a file planted there could run as administrator."
 tgt = "管理员 Shell 需要使用 MSI 安装程序安装 MyXterm。此副本所在的文件夹无需管理员权限即可修改，放入其中的文件可能会以管理员身份运行。"
+draft = "machine"
+
+[msg.5b0fc3f16bd6318c]
+ctx = "network tool"
+src = "Local ports"
+tgt = "本机端口"
 draft = "machine"
 
 [msg.5b21782bc4cc249a]
@@ -9250,6 +9403,11 @@ draft = "machine"
 [msg.5be91373e8d76cec]
 src = "If the passphrase was changed on another computer, type the new one here."
 tgt = "如果已在另一台计算机上更改了密码短语，请在此输入新的。"
+draft = "machine"
+
+[msg.5befe23b884681ef]
+src = "Show open connections too"
+tgt = "同时显示已打开的连接"
 draft = "machine"
 
 [msg.5bf0b27423da6f33]
@@ -9511,6 +9669,11 @@ draft = "machine"
 [msg.5f7188e2b865423e]
 src = "Press again: {discard}"
 tgt = "请再按一次：{discard}"
+draft = "machine"
+
+[msg.5f7d2948512e3643]
+src = "Not sent, watch only:"
+tgt = "未发送，仅查看："
 draft = "machine"
 
 [msg.5f7dbbf07fb92939]
@@ -9883,6 +10046,11 @@ draft = "machine"
 [msg.62b64ba77ae0377d]
 src = "Open here"
 tgt = "在此打开"
+draft = "machine"
+
+[msg.62d00f4e220d944c]
+src = "Watch only (lock input)"
+tgt = "仅查看（锁定输入）"
 draft = "machine"
 
 [msg.62e37c81d7f2c3f2]
@@ -10272,6 +10440,11 @@ draft = "machine"
 [msg.66904848dc2919a4]
 src = "exit {code}"
 tgt = "退出代码 {code}"
+draft = "machine"
+
+[msg.66a2bc419bd4a616]
+src = "Marked what is missing or has another size on the other side: {here} here, {there} on the server."
+tgt = "已标记另一侧缺少或大小不同的项目：此处 {here} 个，服务器上 {there} 个。"
 draft = "machine"
 
 [msg.66adf62a7f00903c]
@@ -11095,6 +11268,11 @@ src = "Full screen"
 tgt = "全屏"
 draft = "machine"
 
+[msg.6f6b3858d87a642e]
+src = "Slow paste, for consoles that lose pasted text"
+tgt = "慢速粘贴，用于会丢失粘贴文本的控制台"
+draft = "machine"
+
 [msg.6f8bab9a4a67a383]
 src = "Storing the passwords in the {store}…"
 tgt = "正在保存密码（{store}）…"
@@ -11589,6 +11767,11 @@ src = "MyXterm can't read its list of trusted certificates ({file}): {e}. Withou
 tgt = "MyXterm 无法读取其受信任证书列表（{file}）：{e}。没有它就无法检查 {host}:{port} 的证书，因此未发送任何内容。请修复该文件，或删除它以重新开始（每台服务器都会再次请求信任），然后点击“连接”。"
 draft = "machine"
 
+[msg.74848f6e79cd5895]
+src = "That terminal is watch only: nothing was inserted."
+tgt = "该终端仅供查看：未插入任何内容。"
+draft = "machine"
+
 [msg.748dea9af233a95c]
 src = "Choose a folder on the drive, not the whole drive."
 tgt = "请选择驱动器上的文件夹，而不是整个驱动器。"
@@ -11793,6 +11976,11 @@ draft = "machine"
 [msg.76092a7b5f8ae83c]
 src = "The certificate is checked before the key is used."
 tgt = "使用密钥之前会先检查证书。"
+draft = "machine"
+
+[msg.7614a9563681dee6]
+src = "Pasting slowly: {line} of {lines} lines sent"
+tgt = "慢速粘贴：已发送 {line}/{lines} 行"
 draft = "machine"
 
 [msg.7617837b23f6ccb9]
@@ -12782,6 +12970,12 @@ src = "{name} got a second connection: its tab was still signing in with the oth
 tgt = "{name} 使用了第二个连接：它的标签页仍在与其他标签页一起登录。"
 draft = "machine"
 
+[msg.7f671a5e669b303c]
+ctx = "slow paste"
+src = "Nothing"
+tgt = "不等待"
+draft = "machine"
+
 [msg.7f84954c7b27640b]
 ctx = "theme"
 src = "System"
@@ -12835,6 +13029,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key, confirm"
 tgt = "主机密钥, 指纹, 已知主机, known_hosts, 密钥已更改, 替换密钥, 确认, host key, fingerprint"
+draft = "machine"
+
+[msg.80024a1f58d449eb]
+src = "Select text in the terminal first, then save it."
+tgt = "请先在终端中选择文本，然后再保存。"
 draft = "machine"
 
 [msg.800672b497013817]
@@ -13317,6 +13516,11 @@ src = "The key in the settings file can’t be read. Choose one."
 tgt = "无法读取设置文件中的按键。请选择一个。"
 draft = "machine"
 
+[msg.84f4b2588441a01f]
+src = "Lock tab title"
+tgt = "锁定标签页标题"
+draft = "machine"
+
 [msg.85181d2ef08c9e41]
 src = "ZMODEM: transfer failed"
 tgt = "ZMODEM：传输失败"
@@ -13662,6 +13866,11 @@ src = "Show this file in Finder?"
 tgt = "在 Finder 中显示此文件？"
 draft = "machine"
 
+[msg.88d93d7398d4ba36]
+src = "What happens when a program rings the bell, at most once a second."
+tgt = "程序响铃时的行为，每秒最多一次。"
+draft = "machine"
+
 [msg.88fbae0b597ce776]
 src = "MyXterm also speaks this language. The translation is a draft that no native speaker has reviewed yet."
 tgt = "MyXterm 也提供简体中文。该翻译是草稿，尚未经母语者审校。"
@@ -13691,6 +13900,12 @@ draft = "machine"
 [msg.8938ea0130d466ed]
 src = "writes guarded"
 tgt = "写入受保护"
+draft = "machine"
+
+[msg.89475ab6e115cc94]
+ctx = "setting search words"
+src = "tab, title, name, rename, OSC, window title, program, lock, host"
+tgt = "标签页, 标题, 名称, 重命名, OSC, 窗口标题, 程序, 锁定, 主机"
 draft = "machine"
 
 [msg.89725698a310fc39]
@@ -13947,6 +14162,12 @@ draft = "machine"
 ctx = "network tools"
 src = "Copied"
 tgt = "已复制"
+draft = "machine"
+
+[msg.8c873996119431ce]
+ctx = "slow paste"
+src = "Go on"
+tgt = "继续"
 draft = "machine"
 
 [msg.8c929023895974ae]
@@ -14454,6 +14675,17 @@ src = "Files for {label}  {keys}"
 tgt = "{label} 的文件  {keys}"
 draft = "machine"
 
+[msg.917e86434a64c4a9]
+ctx = "tab title setting"
+src = "Session name"
+tgt = "会话名称"
+draft = "machine"
+
+[msg.918776449cd24cc5]
+src = "Nothing was sent: this pane is watch only. To unlock,"
+tgt = "未发送任何内容：此窗格仅供查看。要解锁，"
+draft = "machine"
+
 [msg.918e50cd3bbf1cd1]
 src = "MyXterm asks once for this session on this computer. Use FTPS or SFTP where the server supports it."
 tgt = "在此计算机上，MyXterm 对此会话只询问一次。服务器支持时请改用 FTPS 或 SFTP。"
@@ -14699,6 +14931,11 @@ draft = "machine"
 src_one = "Disconnect “{name}” and {n} other host ({env})?"
 src_other = "Disconnect “{name}” and {n} other hosts ({env})?"
 tgt_other = "断开“{name}”及另外 {n} 台主机（{env}）？"
+draft = "machine"
+
+[msg.948b1f48869ac2bb]
+src = "Both folders have to be open to compare them."
+tgt = "要比较，两个文件夹都必须已打开。"
 draft = "machine"
 
 [msg.948e80b18cced55c]
@@ -14981,6 +15218,11 @@ draft = "machine"
 [msg.968a0d969e5888d0]
 src = "{name}  {keys}"
 tgt = "{name}  {keys}"
+draft = "machine"
+
+[msg.96ce56d9520e7903]
+src = "a port or a program, or empty for all"
+tgt = "端口或程序，留空表示全部"
 draft = "machine"
 
 [msg.96d3be5a4c2682b6]
@@ -15274,6 +15516,12 @@ draft = "machine"
 [msg.9a235e5df20e1978]
 src = "Text pointer over the terminal"
 tgt = "终端上显示文本指针"
+draft = "machine"
+
+[msg.9a32e93a0869854b]
+ctx = "slow paste"
+src = "The echo"
+tgt = "回显"
 draft = "machine"
 
 [msg.9a4a8a47a48b7382]
@@ -16841,6 +17089,11 @@ src = "Duplicate, new sign-in"
 tgt = "复制并重新登录"
 draft = "machine"
 
+[msg.a91729f99d210d54]
+src = "Paste waits: the device doesn't show what was sent ({line} of {lines} lines). Enter goes on."
+tgt = "粘贴在等待：设备没有显示已发送的内容（{line}/{lines} 行）。按 Enter 继续。"
+draft = "machine"
+
 [msg.a9201c388ff23e14]
 src = "Showing the first {key} of {cards} cards. Search to narrow them, or see every host in the list."
 tgt = "显示前 {key} 张卡片，共 {cards} 张。请搜索以缩小范围，或在列表中查看所有主机。"
@@ -17003,6 +17256,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Turkish"
 tgt = "土耳其文"
+draft = "machine"
+
+[msg.ab253f4d753e4961]
+src = "Pause after each line (ms)"
+tgt = "每行后暂停（毫秒）"
 draft = "machine"
 
 [msg.ab29a2577dc128b4]
@@ -17478,6 +17736,11 @@ draft = "machine"
 [msg.af1a594757ac3ffd]
 src = "The secret isn't sent, but files and names cross the network in clear text (http)."
 tgt = "秘密密钥不会被发送，但文件和名称会以明文在网络上传输（http）。"
+draft = "machine"
+
+[msg.af2c79060c880aba]
+src = "this computer only ({ip})"
+tgt = "仅本机（{ip}）"
 draft = "machine"
 
 [msg.af2f7fd3306521a9]
@@ -18047,6 +18310,12 @@ src = "Unpinned, it takes no space; ☰ in the tab bar shows it."
 tgt = "取消固定后不占用空间；标签栏中的 ☰ 可将其显示。"
 draft = "machine"
 
+[msg.b46573bf3b68ab72]
+ctx = "identity strip: second press that unlocks a watch-only pane"
+src = "Unlock {host} ({tag})? Press again"
+tgt = "解锁 {host}（{tag}）？再按一次"
+draft = "machine"
+
 [msg.b4700f5e652febd6]
 src = "“{name}” already exists on {host}"
 tgt = "“{name}”在 {host} 上已存在"
@@ -18328,6 +18597,11 @@ src = "Ctrl+C copies the selection"
 tgt = "Ctrl+C 复制所选内容"
 draft = "machine"
 
+[msg.b77a7ad65601976f]
+src = "Next line waits for"
+tgt = "下一行等待"
+draft = "machine"
+
 [msg.b780cc67ca0e82eb]
 ctx = "details toggle"
 src = "Details"
@@ -18371,6 +18645,11 @@ draft = "machine"
 ctx = "address then stage"
 src = "{address} {stage}"
 tgt = "{address} {stage}"
+draft = "machine"
+
+[msg.b7df4f5cfab3d6ae]
+src = "Paste waits for the prompt ({line} of {lines} lines sent). You can type an answer."
+tgt = "粘贴在等待提示符（已发送 {line}/{lines} 行）。您可以输入回答。"
 draft = "machine"
 
 [msg.b7e37a84e7456c1a]
@@ -18752,6 +19031,11 @@ src = "▸ Details"
 tgt = "▸ 详细信息"
 draft = "machine"
 
+[msg.bbb532ad8d927b9a]
+src = "Not everything in these folders is shown, so they can't be compared."
+tgt = "这些文件夹的内容没有全部显示，因此无法比较。"
+draft = "machine"
+
 [msg.bbc3afed5d915704]
 src = "Couldn't save the trusted certificate: {e}"
 tgt = "无法保存受信任的证书：{e}"
@@ -18914,6 +19198,12 @@ draft = "machine"
 [msg.bd225f7df7b9d8e4]
 src = "An installed MobaXterm keeps its saved passwords in the Windows registry. Run this command on that computer, then choose the file it writes. The file contains the passwords, encrypted with your master password."
 tgt = "已安装的 MobaXterm 将密码保存在 Windows 注册表中。请在那台电脑上运行此命令，然后选择它生成的文件。该文件包含用您的主密码加密的密码。"
+draft = "machine"
+
+[msg.bd2b451010f3a50b]
+ctx = "setting name"
+src = "Tab title"
+tgt = "标签页标题"
 draft = "machine"
 
 [msg.bd2d6290322cc546]
@@ -19097,6 +19387,12 @@ src_other = "Open {n} selected"
 tgt_other = "打开所选的 {n} 个"
 draft = "machine"
 
+[msg.bf2a0a7a2fc7943a]
+ctx = "tab title setting"
+src = "Program's title"
+tgt = "程序的标题"
+draft = "machine"
+
 [msg.bf5215ce871240ca]
 ctx = "settings section"
 src = "Backups"
@@ -19153,6 +19449,11 @@ draft = "machine"
 [msg.bfdb7dc20e8fbf44]
 src = "Trust and test"
 tgt = "信任并测试"
+draft = "machine"
+
+[msg.bfe9c7eeaac9fe37]
+src = "Characters at once"
+tgt = "每次字符数"
 draft = "machine"
 
 [msg.bfeb04afcd620bab]
@@ -19258,6 +19559,12 @@ draft = "machine"
 ctx = "password import"
 src = "Copy command"
 tgt = "复制命令"
+draft = "machine"
+
+[msg.c0adf3f1b05720bf]
+src_one = "{n} file differs in size only and is marked on both sides."
+src_other = "{n} files differ in size only and are marked on both sides."
+tgt_other = "{n} 个文件仅大小不同，两侧均已标记。"
 draft = "machine"
 
 [msg.c0b570f73c6948d9]
@@ -20779,6 +21086,12 @@ src = "Own command history per local tab"
 tgt = "每个本地标签页使用单独的命令历史"
 draft = "machine"
 
+[msg.cf89b789e2ae9057]
+ctx = "setting name"
+src = "Bell"
+tgt = "响铃"
+draft = "machine"
+
 [msg.cf8dc871c98b5a41]
 ctx = "updates page"
 src = "Signing keys"
@@ -21407,6 +21720,11 @@ src = "Read with the Bitwarden CLI (bw). Run `bw unlock` in a terminal and start
 tgt = "通过 Bitwarden CLI（bw）读取。请在终端中运行 `bw unlock`，并从该 Shell 启动 MyXterm；MyXterm 从不询问你的主密码。{state}"
 draft = "machine"
 
+[msg.d484e96e6295b397]
+src = "on {ip}"
+tgt = "在 {ip}"
+draft = "machine"
+
 [msg.d497861a91684e86]
 src = "Legacy algorithms (old network equipment)"
 tgt = "旧版算法（老旧网络设备）"
@@ -21440,6 +21758,12 @@ draft = "machine"
 [msg.d4c3ba91d389ec4b]
 src = "Filter open tabs"
 tgt = "筛选已打开的标签页"
+draft = "machine"
+
+[msg.d4ca4dcf9617b34f]
+ctx = "commander bar"
+src = "Compare"
+tgt = "比较"
 draft = "machine"
 
 [msg.d4d1e3c7d28bc2e9]
@@ -22236,6 +22560,11 @@ src = "It signs every request until you disconnect. The secret itself is never s
 tgt = "它会对每个请求签名，直到你断开连接。秘密密钥本身绝不会被发送。"
 draft = "machine"
 
+[msg.dcc2a5e0657f1949]
+src = """What a terminal tab is called: the session's name, the title that the program or the server sets, or both. A server can set any title, so the strip above the terminal and the tab's tooltip always say where you really are. One tab can keep its title: "Lock tab title" in the command box."""
+tgt = "终端标签页的名称：会话名称、程序或服务器设置的标题，或两者。服务器可以设置任意标题，因此终端上方的标识条和标签页的提示始终显示您实际所在的位置。单个标签页可以保留其标题：命令框中的“锁定标签页标题”。"
+draft = "machine"
+
 [msg.dcca24396e64ecf8]
 src = "{name} was missing; preferences were restored from {backup}. Check Settings, including session logging."
 tgt = "缺少 {name}；已从 {backup} 恢复首选项。请检查设置，包括会话日志。"
@@ -22281,6 +22610,11 @@ draft = "machine"
 ctx = "about row"
 src = "Contact"
 tgt = "联系方式"
+draft = "machine"
+
+[msg.dd42a50ed778039f]
+src = 'A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is "Tell me when it goes quiet" in the command box.'
+tgt = "后台标签页会在图标上显示：长时间运行的命令已完成或失败，或者有程序在等您（发来了消息）。打开该标签页后标记消失。要识别长命令，shell 需要标记其提示符：fish 会自动标记，bash 和 zsh 需要加入用户指南 Alerts 页面中的几行。其他情况可在命令框中使用“安静时提醒我”。"
 draft = "machine"
 
 [msg.dd5466910bdbdd09]
@@ -23738,6 +24072,11 @@ src = "Confirm these pins"
 tgt = "确认这些固定值"
 draft = "machine"
 
+[msg.ea4dc182fe4fd8be]
+src = "Programs of other users are missing or have no name here: only an administrator sees them."
+tgt = "其他用户的程序在此处缺失或没有名称：只有管理员才能看到。"
+draft = "machine"
+
 [msg.ea7693fb4f5af3a3]
 ctx = "colour scheme"
 src = "Automatic"
@@ -24586,6 +24925,11 @@ draft = "machine"
 [msg.f2d071d6ac8f202c]
 src = "Connect… (no saved session chosen, or it no longer exists)"
 tgt = "连接…（未选择已保存的会话，或该会话已不存在）"
+draft = "machine"
+
+[msg.f2d3155c1919cedb]
+src = "What a program's bell does: a mark on its tab while the tab is in the background; also the edge of the pane, lit for a second while you see it; or also your system's sound. At most once a second, however often it rings, and it never switches tabs or moves the keyboard. A session can have its own choice: Edit session > Terminal."
+tgt = "程序响铃的效果：标签页在后台时显示标记；或者另外在您看得到该窗格时让其边框亮起一秒；或者另外播放系统声音。无论响多少次，每秒最多一次，而且从不切换标签页或移动键盘焦点。每个会话可以单独选择：编辑会话 > 终端。"
 draft = "machine"
 
 [msg.f2e866caa87b54fe]
@@ -25894,6 +26238,11 @@ draft = "machine"
 [msg.fea89381c9b89648]
 src = "VNC viewer program"
 tgt = "VNC 查看器程序"
+draft = "machine"
+
+[msg.fea934f7ddad75fe]
+src = "Not everything typed in the other panes during the slow paste was sent here: it was too much to keep."
+tgt = "慢速粘贴期间在其他窗格中输入的内容没有全部发送到此处：内容过多，无法保留。"
 draft = "machine"
 
 [msg.feae0e3714b49641]

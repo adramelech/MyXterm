@@ -172,29 +172,40 @@ pub(crate) fn fit(i: &FitInput) -> Fit {
     };
     let width = |f: &Fit| -> f32 {
         let mut w = PAD * 2.0 + i.lead + i.trailing + MIN_DRAG;
+        // The gaps between the bar's items count too: drag space, search, gear, theme, pin, and what is before them.
+        let mut items = 6;
         w += match (i.menus, f.menus_folded) {
             (None, _) => 0.0,
-            (Some(_), true) => ICON_BTN,
-            (Some(m), false) => m,
+            (Some(_), true) => {
+                items += 1;
+                ICON_BTN + SEP - ROW_GAP
+            }
+            (Some(m), false) => {
+                items += crate::palette::MENUS.len();
+                m + SEP - ROW_GAP
+            }
         };
         for b in 0..f.visible {
             w += ICON_BTN;
+            items += 1;
             if f.labels[i.groups[b]] {
                 w += LABEL_GAP + i.label_w[b];
             }
             if b > 0 && i.groups[b] != i.groups[b - 1] {
-                w += SEP;
+                w += SEP - ROW_GAP; // it has a gap on each side, in place of one
             }
         }
         if f.visible < n {
             w += ICON_BTN; // »
+            items += 1;
         }
         w += if f.search_text {
             search_field_w(i.search_text_w)
         } else {
             ICON_BTN
         };
-        w
+        // One more item for drawn window controls; there are gaps only between the items.
+        w + items as f32 * ROW_GAP
     };
     if width(&f) <= i.avail {
         return f;
@@ -302,10 +313,12 @@ impl Workspace {
 
     fn metrics(&mut self, window: &Window) -> &Metrics {
         self.bar_metrics.get_or_insert_with(|| {
-            let measure = |t: &str| -> f32 {
+            let measure = |t: &str, weight: FontWeight| -> f32 {
+                let mut font = gpui::font(theme::UI_FONT);
+                font.weight = weight;
                 let run = gpui::TextRun {
                     len: t.len(),
-                    font: gpui::font(theme::UI_FONT),
+                    font,
                     color: c(color::TEXT),
                     background_color: None,
                     underline: None,
@@ -324,15 +337,18 @@ impl Workspace {
             Metrics {
                 labels: std::array::from_fn(|i| {
                     if BUTTONS[i].cmd == "a-multi" {
-                        measure(&multi_widest)
+                        measure(&multi_widest, FontWeight::SEMIBOLD)
                     } else {
-                        measure((BUTTONS[i].label)())
+                        measure((BUTTONS[i].label)(), FontWeight::MEDIUM)
                     }
                 }),
                 menus: std::array::from_fn(|i| {
-                    measure(crate::palette::menu_title(crate::palette::MENUS[i]))
+                    measure(
+                        crate::palette::menu_title(crate::palette::MENUS[i]),
+                        FontWeight::NORMAL,
+                    )
                 }),
-                search: measure(search_label()),
+                search: measure(search_label(), FontWeight::NORMAL),
             }
         })
     }
@@ -687,6 +703,7 @@ impl Workspace {
                 },
                 cx,
             )
+            .debug_selector(|| "cb-pin".into())
             .on_click(cx.listener(|_, _, window, cx| {
                 window.dispatch_action(Box::new(ToggleCommandBar), cx)
             })),

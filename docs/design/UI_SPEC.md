@@ -69,7 +69,7 @@ Always on for a PROD pane: `PROD` text tag in strip, tab, tree, status bar, Go-t
 (staging hatch, lab dotted: environments differ without colour). Defaults, each configurable and lockable:
 multi-line paste always confirmed · right-click paste off · excluded from broadcast unless ticked · no auto-reconnect · no auto-connect on restore ·
 close confirms with host name · save/delete/overwrite/chmod confirms host+path · snippets go through preview · monitoring/AI off unless opted in per folder ·
-host-key first use has no default button. Optional **input lock / observe mode** (`Cmd+Shift+R` / `Ctrl+Shift+R`). No pattern-matching "dangerous command"
+host-key first use has no default button. Optional **input lock / observe mode**, "Watch only" (`Cmd+Option+L` / `Ctrl+Shift+R`; amendment 2026-12-26: `Cmd+Shift+R` is Rename tab on macOS; unlocking PROD or ADMIN takes two presses). No pattern-matching "dangerous command"
 interceptor by default (false confidence).
 Host monitor (amendment 2026-12-25, MON-001; `apps/desktop/src/sidebar_monitor.rs`): consent is per host, not per folder. No host is sent anything
 before Start was pressed for it. For a saved session that isn't PROD that is remembered (session, host and port) until Stop. For PROD it is never

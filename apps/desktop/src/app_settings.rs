@@ -426,7 +426,10 @@ pub struct Settings {
     pub drop_terminal_width: u8,
     #[serde(default = "drop_height", skip_serializing_if = "is_drop_height")]
     pub drop_terminal_height: u8,
-    /// "Mark the tab when a long command ends" (TERM-145), also for a program's messages and the bell.
+    /// "Bell" (TERM-109). A session can have its own.
+    #[serde(default)]
+    pub bell: myxterm_sessions::terminal::BellMode,
+    /// "Mark the tab when a long command ends" (TERM-145), also for a program's messages.
     #[serde(default = "yes")]
     pub alert_mark: bool,
     /// "Long means", in seconds: one of `pane_alerts::LONG_CHOICES`.
@@ -516,6 +519,9 @@ pub struct Settings {
     /// "Tab width" (issue #358). Normal by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub tab_width: TabWidth,
+    /// "Tab title" (TERM-110). The session's name by default.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub tab_title: myxterm_sessions::terminal::TabTitle,
     /// The one-time note "MyXterm is running as administrator" was shown (issue #360 M6): once per install.
     #[serde(default, skip_serializing_if = "is_default")]
     pub elevated_note_shown: bool,
@@ -833,6 +839,7 @@ impl Default for Settings {
             drop_terminal_key: drop_key(),
             drop_terminal_width: drop_width(),
             drop_terminal_height: drop_height(),
+            bell: Default::default(),
             alert_mark: true,
             alert_after: alert_after(),
             alert_notify: false,
@@ -859,6 +866,7 @@ impl Default for Settings {
             plus_session: None,
             vnc_viewer: String::new(),
             tab_width: TabWidth::Normal,
+            tab_title: Default::default(),
             elevated_note_shown: false,
             agents_enabled: false,
             ui_scale: default_ui_scale(),

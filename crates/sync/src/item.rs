@@ -112,6 +112,11 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("s3.folder", Col::Route),
     ("favorite", Col::Free),
     ("log", Col::Local),
+    ("terminal.bell", Col::Free),
+    ("terminal.paste_line_ms", Col::Free),
+    ("terminal.paste_block", Col::Free),
+    ("terminal.paste_block_ms", Col::Free),
+    ("terminal.paste_wait", Col::Free),
     ("term", Col::Free),
     ("order", Col::Local),
     ("files_auto", Col::Free),
@@ -133,7 +138,7 @@ pub fn column(path: &str) -> Option<(&'static str, Col)> {
 fn holds_fields(path: &str) -> bool {
     matches!(
         path,
-        "ssh" | "ssh.proxy" | "ssh.legacy" | "desktop" | "web" | "ftp" | "s3" | "look"
+        "ssh" | "ssh.proxy" | "ssh.legacy" | "desktop" | "web" | "ftp" | "s3" | "look" | "terminal"
     )
 }
 
