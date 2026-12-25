@@ -450,8 +450,14 @@ impl CommanderView {
                 .track_focus(h)
         };
         let yes = |id: &'static str, label: &str, kind, cx: &mut Context<Self>| {
-            button(id, label, kind, &f.yes)
-                .on_click(cx.listener(|v, _, window, cx| v.ftp_yes(window, cx)))
+            button(id, label, kind, &f.yes).on_click(cx.listener(
+                |v, ev: &gpui::ClickEvent, window, cx| {
+                    // The second half of a double-click is not the second press.
+                    if ev.click_count() < 2 || !v.ftp.as_ref().is_some_and(|f| f.armed) {
+                        v.ftp_yes(window, cx)
+                    }
+                },
+            ))
         };
         let no = |id: &'static str, label: &str, cx: &mut Context<Self>| {
             button(id, label, ButtonKind::Secondary, &f.no)

@@ -3962,7 +3962,7 @@ impl Workspace {
                                 admin: false,
                             })
                         }
-                        Some(Tab::Commander(v)) if v.read(cx).work_lost_on_close(cx) > 0 => {
+                        Some(Tab::Commander(v)) if v.read(cx).asks_on_close(cx) => {
                             let r = v.read(cx);
                             Some(crate::close_sheet::LivePane {
                                 remote: Some(crate::close_sheet::Remote {
@@ -5123,8 +5123,8 @@ impl Workspace {
             // An FTP session's own connection: its transfers and file operations end with the tab.
             Some(Tab::Commander(v)) => {
                 let v = v.read(cx);
-                let work = usize::from(v.work_lost_on_close(cx) > 0);
-                (work, work > 0 && v.is_prod())
+                let ask = v.asks_on_close(cx);
+                (usize::from(ask), ask && v.is_prod())
             }
             // A run in progress asks once before closing; closing then behaves as Cancel (AUTO-002 B8).
             Some(Tab::RunOn(v)) => (usize::from(v.read(cx).is_running()), false),

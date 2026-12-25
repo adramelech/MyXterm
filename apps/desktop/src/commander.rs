@@ -657,6 +657,12 @@ impl CommanderView {
         c.transfers.active.len() + c.ops_in_flight()
     }
 
+    /// Closing this tab is asked about: it stops work, or it cuts a PROD connection (UI_SPEC §5).
+    pub(crate) fn asks_on_close(&self, cx: &App) -> bool {
+        self.work_lost_on_close(cx) > 0
+            || self.ftp.is_some() && self.conn == Conn::Ready && self.is_prod()
+    }
+
     /// The saved session was edited: its name and environment apply at once (a session that became PROD is PROD here
     /// before anything else happens); where it connects, from the next connection on.
     pub(crate) fn rebind_ftp(&mut self, e: &myxterm_sessions::Entry, cx: &mut Context<Self>) {

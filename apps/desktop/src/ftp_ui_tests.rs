@@ -299,8 +299,19 @@ fn plain_prod_child(cx: &mut TestAppContext) {
         assert!(ui.drawn("ftp-plain-yes"), "the first press only arms");
         ui.click("ftp-plain-yes");
         ui.wait(&v, "the password card", is_password);
+        // Not connected: closes at once. Connected: names its host first (UI_SPEC §5), idle or not.
+        let asks = |ui: &mut Ui| {
+            ui.ws.read_with(ui.cx, |ws, cx| {
+                let i = ws.ftp_tab_of(&e.id).unwrap();
+                (ws.close_asks(&[i], cx), ws.close_sheet_text(&[i], cx))
+            })
+        };
+        assert!(!asks(&mut ui).0);
         ui.type_password(PASS);
         ui.ready(&v);
+        let (ask, sheet) = asks(&mut ui);
+        assert!(ask && sheet.prod, "{sheet:?}");
+        assert!(sheet.hosts[0].address.contains("tester@127.0.0.1"));
         v.update(ui.cx, |v, cx| {
             v.connection().clone().update(cx, |c, cx| c.ftp_connect(cx))
         });
@@ -586,6 +597,7 @@ fn close_child(cx: &mut TestAppContext) {
         assert!(ws.pending_close.is_some() && ws.ftp_tab_of(&e.id).is_some());
         let s = ws.close_sheet_text(&[i], cx);
         assert!(s.tail.contains("stops part-way"), "{s:?}");
+        assert_eq!(s.tail.matches("transfer").count(), 1, "named once: {s:?}");
         assert!(s.hosts[0].address.contains("tester@127.0.0.1"), "{s:?}");
     });
 }

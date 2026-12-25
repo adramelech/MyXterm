@@ -44,7 +44,7 @@ presents another one, MyXterm stops and shows both; to accept the new one, remov
   counted below the list and in the result of a folder copy. If a listing isn't complete, MyXterm asks the server about
   the file itself before an upload, and stops if it can't tell whether the name is taken.
 - **On PROD** a folder is deleted alone, not together with other marked items.
-- Closing the tab ends its transfers, so it asks first when there are any.
+- Closing the tab ends its transfers, so it asks first when there are any, and always while a PROD host is connected.
 
 ## Not in this version
 
