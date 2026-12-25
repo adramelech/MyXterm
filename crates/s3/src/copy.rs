@@ -4,22 +4,11 @@
 use crate::client::{Call, Client, Repeat, Want, WriteOp};
 use crate::error::{Condition, Error, Guarantee};
 use crate::key::ETag;
-use crate::object::{Object, ObjectInfo};
+use crate::object::{ENCRYPTION, Object, ObjectInfo};
 use crate::upload::{Part, UploadRef, WriteError, not_an_object, or_cancel};
 use crate::{MAX_PART_SIZE, MAX_PARTS, encode};
 use hyper::Method;
-use hyper::header::HeaderName;
 use tokio_util::sync::CancellationToken;
-
-/// Attributes a multipart copy has to carry over itself (a single copy keeps them on the server).
-const CARRIED: [&str; 6] = [
-    "content-type",
-    "cache-control",
-    "content-disposition",
-    "content-encoding",
-    "content-language",
-    "expires",
-];
 
 /// Attributes neither kind of copy keeps.
 const NEVER_COPIED: [&str; 1] = ["x-amz-website-redirect-location"];
@@ -78,8 +67,9 @@ impl Client {
     /// Copies on the server, up to `copy_single_max` in one request, larger objects in parts. Then asks for the copy's
     /// size and version; anything unexpected is [`Error::NotConfirmed`].
     ///
-    /// A copy keeps the metadata and the storage class. Refused with [`Error::CopyWouldLose`] where something would
-    /// be lost without a word: tags in a copy by parts, a website redirect. Access lists (disabled on AWS by
+    /// A copy keeps the metadata, the storage class and the encryption settings. Refused with
+    /// [`Error::CopyWouldLose`] where something would be lost without a word: tags in a copy by parts, a website
+    /// redirect, encryption with a key only the client has. Access lists (disabled on AWS by
     /// default) and object locks are not part of an object's copy in S3.
     pub async fn copy(
         &self,
@@ -112,6 +102,9 @@ impl Client {
         if NEVER_COPIED.iter().any(|h| info.headers.contains_key(*h)) {
             return Err(Error::CopyWouldLose("website redirect").into());
         }
+        if info.has_customer_key() {
+            return Err(Error::CopyWouldLose("encryption settings").into());
+        }
         let single = info.size <= self.config().copy_single_max;
         let (etag, guarantee) = if single {
             self.copy_whole(from, to, (&info, &source), &opts.condition, cancel)
@@ -127,6 +120,9 @@ impl Client {
         }
         if now.size != info.size {
             return Err(Error::NotConfirmed("another size").into_written());
+        }
+        if !info.same_encryption(&now) {
+            return Err(Error::NotConfirmed("other encryption settings").into_written());
         }
         let copied = Copied {
             same_etag: etag == source,
@@ -160,28 +156,30 @@ impl Client {
             .condition(cond)
             .repeat(Repeat::Never)
             .answer_within(self.config().commit_timeout);
-        if let Some(c) = &info.storage_class {
-            call = call.header("x-amz-storage-class", c.as_str());
-        }
+        // The server keeps the metadata by itself. Without these two the copy gets the bucket's defaults.
+        let again = |n: &str| n == "x-amz-storage-class" || ENCRYPTION.contains(&n);
+        let mut own = info.settings();
+        own.retain(|(n, _)| again(n.as_str()));
+        call.headers.extend(own);
         match or_cancel(cancel, self.run(&call, Want::Xml("CopyObjectResult"))).await {
             Ok(a) => {
                 let etag = ETag::parse(a.xml.text_of("ETag")).ok_or_else(|| {
                     Error::NotConfirmed("no version in the answer").into_written()
                 })?;
-                Ok((etag, self.guarantee(WriteOp::Copy, cond)))
+                Ok((etag, self.written(WriteOp::Copy, cond, to)))
             }
             // The server may go on copying after we hung up.
             Err(Error::Cancelled) => Err(Error::Cancelled.into_written()),
             // Two conditions went out: ask which one failed.
             Err(Error::PreconditionFailed) => Err(match self.head(from).await {
                 Ok(i) if i.etag.as_ref() == Some(version) => {
-                    self.condition_error(Error::PreconditionFailed, cond, WriteOp::Copy)
+                    self.condition_error(Error::PreconditionFailed, WriteOp::Copy, cond, to)
                 }
                 _ => Error::ObjectChanged,
             }
             .into()),
             Err(Error::Unsupported(t)) => Err(self
-                .condition_error(Error::Unsupported(t), cond, WriteOp::Copy)
+                .condition_error(Error::Unsupported(t), WriteOp::Copy, cond, to)
                 .into()),
             Err(e) => Err(e.into()),
         }
@@ -195,14 +193,15 @@ impl Client {
         cond: &Condition,
         cancel: &CancellationToken,
     ) -> Result<(ETag, Guarantee), WriteError> {
-        let tags = info
-            .headers
-            .get("x-amz-tagging-count")
-            .is_some_and(|n| n.as_bytes() != b"0");
-        if tags {
-            return Err(
-                Error::CopyWouldLose("tags (it is too large for a copy in one request)").into(),
-            );
+        match info.not_in_settings()[..] {
+            [] => {}
+            ["tags", ..] => {
+                return Err(Error::CopyWouldLose(
+                    "tags (it is too large for a copy in one request)",
+                )
+                .into());
+            }
+            [what, ..] => return Err(Error::CopyWouldLose(what).into()),
         }
         let part = self
             .config()
@@ -212,19 +211,7 @@ impl Client {
             return Err(Error::TooLarge("10,000 parts of 5 GiB").into());
         }
         let mut create = to.call(Method::POST);
-        for (name, value) in &info.headers {
-            let n = name.as_str();
-            if CARRIED.contains(&n) || n.starts_with("x-amz-meta-") || n == "x-amz-storage-class" {
-                let v = value
-                    .to_str()
-                    .map_err(|_| Error::CopyWouldLose("metadata (it isn't plain text)"))?;
-                create.headers.push((HeaderName::from(name), v.to_string()));
-            }
-        }
-        // S3 leaves out metadata it can't put into a header, and says how many.
-        if info.headers.contains_key("x-amz-missing-meta") {
-            return Err(Error::CopyWouldLose("metadata").into());
-        }
+        create.headers.extend(info.settings());
         let start = async {
             self.check_condition(to, cond, WriteOp::Complete).await?;
             self.start_parts(create, to, false).await
@@ -257,17 +244,17 @@ impl Client {
                 });
                 at = end + 1;
             }
-            self.check_condition(to, cond, WriteOp::Complete).await?;
-            Ok(parts)
+            let before = self.check_condition(to, cond, WriteOp::Complete).await?;
+            Ok((parts, before))
         };
         match or_cancel(cancel, send).await {
-            Ok(parts) => {
+            Ok((parts, before)) => {
                 let s = self
-                    .commit_parts(&up, &parts, info.size, cond, cancel)
+                    .commit_parts(&up, &parts, info.size, (cond, &before), cancel)
                     .await?;
                 Ok((s.etag, s.guarantee))
             }
-            Err(error) => Err(self.give_up(&up, error, false).await),
+            Err(error) => Err(self.give_up(&up, error, None).await),
         }
     }
 

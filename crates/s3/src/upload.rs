@@ -13,7 +13,7 @@ use crate::encode::{base64, xml_escape};
 use crate::endpoint::BucketName;
 use crate::error::{Condition, Error, Guarantee};
 use crate::key::{ETag, Prefix};
-use crate::object::Object;
+use crate::object::{Object, ObjectInfo};
 use crate::{MAX_PARTS, time};
 use bytes::{BufMut, Bytes, BytesMut};
 use hyper::Method;
@@ -32,6 +32,7 @@ const ABORT_WITHIN: Duration = Duration::from_secs(20);
 #[derive(Clone, Debug, Default)]
 pub struct PutOptions {
     pub condition: Condition,
+    /// Of a new object. One that is replaced keeps its own, with its other settings and metadata.
     pub content_type: Option<String>,
 }
 
@@ -41,6 +42,9 @@ pub struct Stored {
     pub etag: ETag,
     pub size: u64,
     pub guarantee: Guarantee,
+    /// What the replaced version had and the new one hasn't, in words ("tags"). Not known for
+    /// [`Condition::Overwrite`], which doesn't look.
+    pub lost: Vec<&'static str>,
 }
 
 /// One multipart upload of ours: enough to look for it and abort it, also after a restart of the app. The ID isn't
@@ -190,10 +194,32 @@ impl<'a> Call<'a> {
         }
     }
 
-    fn content_type(self, t: Option<&String>) -> Call<'a> {
-        match t {
-            Some(t) => self.header("content-type", t.as_str()),
-            None => self.header("content-type", "application/octet-stream"),
+    /// The settings of the version that is replaced, and for a new object its type.
+    fn settings(mut self, before: &Look, opts: &PutOptions) -> Call<'a> {
+        if let Look::There(old) = before {
+            self.headers.extend(old.settings());
+        }
+        if self.headers.iter().any(|(n, _)| n == "content-type") {
+            return self;
+        }
+        let guess = opts.content_type.as_deref();
+        self.header("content-type", guess.unwrap_or("application/octet-stream"))
+    }
+}
+
+/// What was under the name right before a write.
+pub(crate) enum Look {
+    /// Nobody asked ([`Condition::Overwrite`]).
+    Skipped,
+    Free,
+    There(Box<ObjectInfo>),
+}
+
+impl Look {
+    fn lost(&self) -> Vec<&'static str> {
+        match self {
+            Look::There(old) => old.not_in_settings(),
+            _ => Vec::new(),
         }
     }
 }
@@ -219,49 +245,49 @@ impl Client {
         to: &Object,
         c: &Condition,
         op: WriteOp,
-    ) -> Result<(), Error> {
+    ) -> Result<Look, Error> {
+        if self.refuses_condition(op, c) {
+            return Err(Error::ConditionalWritesUnsupported);
+        }
         match c {
-            Condition::Overwrite => Ok(()),
-            Condition::MustNotExist if self.refuses_conditions(op) => {
-                Err(Error::ConditionalWritesUnsupported)
-            }
-            Condition::MustNotExist | Condition::CheckedBefore => match self.head(to).await {
-                Ok(_) => Err(Error::AlreadyExists),
-                Err(Error::NotFound) => Ok(()),
-                // Without the right to list, a free name is "access denied" too. Only a server that enforces the
-                // condition may decide then; "couldn't check" is never "free".
-                Err(Error::AccessDenied(_))
-                    if *c == Condition::MustNotExist && self.enforces(op) =>
-                {
-                    Ok(())
-                }
-                Err(e) => Err(e),
+            Condition::Overwrite => Ok(Look::Skipped),
+            Condition::MustNotExist | Condition::CheckedBefore => match self.is_free(to).await? {
+                true => Ok(Look::Free),
+                false => Err(Error::AlreadyExists),
             },
             Condition::Replace(want) | Condition::ReplaceChecked(want) => match self.head(to).await
             {
-                Ok(i) if i.etag.as_ref() == Some(want) => Ok(()),
+                Ok(i) if i.etag.as_ref() == Some(want) => Ok(Look::There(Box::new(i))),
                 Ok(_) | Err(Error::NotFound) => Err(Error::ObjectChanged),
                 Err(e) => Err(e),
             },
         }
     }
 
-    /// A refused conditional write in terms of the condition, remembering what it says about the server.
-    pub(crate) fn condition_error(&self, e: Error, c: &Condition, op: WriteOp) -> Error {
-        match (c, e) {
-            (Condition::MustNotExist, Error::PreconditionFailed) => {
-                self.note_condition(op, true);
-                Error::AlreadyExists
+    /// Without the right to list the whole bucket, a free name is "access denied" on AWS. The listing of the name
+    /// itself may still be allowed. If it isn't, nobody knows, and "couldn't check" is never "free", whatever the
+    /// server is said to enforce.
+    async fn is_free(&self, to: &Object) -> Result<bool, Error> {
+        match self.head(to).await {
+            Ok(_) => Ok(false),
+            Err(Error::NotFound) => Ok(true),
+            Err(e @ Error::AccessDenied(_)) => match self.is_listed(to).await {
+                Ok(listed) => Ok(!listed),
+                Err(_) => Err(e),
+            },
+            Err(e) => Err(e),
+        }
+    }
+
+    /// The name still has what the look before the write found.
+    async fn unchanged(&self, to: &Object, before: &Look) -> bool {
+        match before {
+            Look::Skipped => false,
+            Look::Free => matches!(self.is_free(to).await, Ok(true)),
+            Look::There(old) => {
+                let now = self.head(to).await;
+                now.is_ok_and(|now| now.etag.is_some() && now.etag == old.etag)
             }
-            (Condition::Replace(_), Error::PreconditionFailed | Error::NotFound) => {
-                Error::ObjectChanged
-            }
-            (Condition::MustNotExist, Error::Unsupported(_)) => {
-                self.note_condition(op, false);
-                Error::ConditionalWritesUnsupported
-            }
-            (Condition::Replace(_), Error::Unsupported(_)) => Error::ConditionalWritesUnsupported,
-            (_, e) => e,
         }
     }
 
@@ -276,6 +302,7 @@ impl Client {
         to: &Object,
         body: (Bytes, [u8; 32]),
         opts: &PutOptions,
+        before: &Look,
         sent: Arc<AtomicU64>,
     ) -> Result<Stored, Error> {
         let (body, sha256) = body;
@@ -283,7 +310,7 @@ impl Client {
         let sum = self.stored_checksum(&sha256);
         let mut call = to
             .call(Method::PUT)
-            .content_type(opts.content_type.as_ref())
+            .settings(before, opts)
             .condition(&opts.condition)
             .body(body, sha256)
             .repeat(Repeat::Never)
@@ -295,7 +322,7 @@ impl Client {
         let a = self
             .run(&call, Want::Head)
             .await
-            .map_err(|e| self.condition_error(e, &opts.condition, WriteOp::Put))?;
+            .map_err(|e| self.condition_error(e, WriteOp::Put, &opts.condition, to))?;
         if let (Some(theirs), Some(ours)) = (a.header("x-amz-checksum-sha256"), &sum)
             && theirs != ours
         {
@@ -308,7 +335,8 @@ impl Client {
         Ok(Stored {
             etag,
             size,
-            guarantee: self.guarantee(WriteOp::Put, &opts.condition),
+            guarantee: self.written(WriteOp::Put, &opts.condition, to),
+            lost: before.lost(),
         })
     }
 
@@ -318,10 +346,13 @@ impl Client {
         to: &Object,
         opts: &PutOptions,
     ) -> Result<Stored, WriteError> {
-        self.check_condition(to, &opts.condition, WriteOp::Put)
+        let before = self
+            .check_condition(to, &opts.condition, WriteOp::Put)
             .await?;
         let empty = (Bytes::new(), crate::sign::empty_hash());
-        Ok(self.put_whole(to, empty, opts, Arc::default()).await?)
+        Ok(self
+            .put_whole(to, empty, opts, &before, Arc::default())
+            .await?)
     }
 
     /// Uploads exactly `len` bytes from `src`. If the source ends early, or has more, nothing is written.
@@ -340,17 +371,18 @@ impl Client {
         if len > part {
             return self.upload_parts(to, src, (len, part), opts, cancel).await;
         }
-        let body = or_cancel(cancel, async {
+        let (body, before) = or_cancel(cancel, async {
             let body = read_part(src, len, 0, len).await?;
             expect_end(src, len).await?;
             // After reading, which can take long: right before it counts.
-            self.check_condition(to, &opts.condition, WriteOp::Put)
+            let before = self
+                .check_condition(to, &opts.condition, WriteOp::Put)
                 .await?;
-            Ok(body)
+            Ok((body, before))
         })
         .await?;
         let sent = Arc::new(AtomicU64::new(0));
-        let put = self.put_whole(to, body, opts, Arc::clone(&sent));
+        let put = self.put_whole(to, body, opts, &before, Arc::clone(&sent));
         or_cancel(cancel, put).await.map_err(|error| {
             // Cancelled after the last byte left: the server may have all of it.
             let late = matches!(error, Error::Cancelled) && sent.load(Ordering::Relaxed) >= len;
@@ -372,10 +404,8 @@ impl Client {
     ) -> Result<Stored, WriteError> {
         let op = WriteOp::Complete;
         let start = async {
-            self.check_condition(to, &opts.condition, op).await?;
-            let create = to
-                .call(Method::POST)
-                .content_type(opts.content_type.as_ref());
+            let before = self.check_condition(to, &opts.condition, op).await?;
+            let create = to.call(Method::POST).settings(&before, opts);
             self.start_parts(create, to, self.config().stored_checksums)
                 .await
         };
@@ -392,14 +422,14 @@ impl Client {
             }
             expect_end(src, len).await?;
             // The upload may have taken hours: look again right before it counts.
-            self.check_condition(to, &opts.condition, op).await?;
-            Ok(parts)
+            let before = self.check_condition(to, &opts.condition, op).await?;
+            Ok((parts, before))
         };
-        let parts = match or_cancel(cancel, send).await {
+        let (parts, before) = match or_cancel(cancel, send).await {
             Ok(p) => p,
-            Err(error) => return Err(self.give_up(&up, error, false).await),
+            Err(error) => return Err(self.give_up(&up, error, None).await),
         };
-        self.commit_parts(&up, &parts, len, &opts.condition, cancel)
+        self.commit_parts(&up, &parts, len, (&opts.condition, &before), cancel)
             .await
     }
 
@@ -458,10 +488,14 @@ impl Client {
         up: &UploadRef,
         parts: &[Part],
         size: u64,
-        cond: &Condition,
+        (cond, before): (&Condition, &Look),
         cancel: &CancellationToken,
     ) -> Result<Stored, WriteError> {
-        let complete = async { Ok(self.complete(up, parts, size, cond).await) };
+        let sent = Arc::new(AtomicU64::new(0));
+        let complete = async {
+            let sent = Arc::clone(&sent);
+            Ok(self.complete(up, parts, size, cond, sent).await)
+        };
         let etag = match or_cancel(cancel, complete).await {
             Ok(Ok(etag)) => etag,
             Ok(Err(i)) if i.answer_lost => {
@@ -472,8 +506,12 @@ impl Client {
                 });
             }
             Ok(Err(i)) => {
-                let unsure = i.error.outcome_unknown();
+                let unsure = i.error.outcome_unknown().then_some(before);
                 return Err(self.give_up(up, i.error, unsure).await);
+            }
+            // Nothing of the request had left: a cancel like any before.
+            Err(error) if sent.load(Ordering::Relaxed) == 0 => {
+                return Err(self.give_up(up, error, None).await);
             }
             // The request to complete was on its way.
             Err(error) => {
@@ -488,7 +526,8 @@ impl Client {
         let stored = Stored {
             etag,
             size,
-            guarantee: self.guarantee(WriteOp::Complete, cond),
+            guarantee: self.written(WriteOp::Complete, cond, &up.object),
+            lost: before.lost(),
         };
         match self.head(&up.object).await {
             // Another version already: someone wrote after us. Ours was complete.
@@ -505,6 +544,7 @@ impl Client {
         parts: &[Part],
         size: u64,
         cond: &Condition,
+        sent: Arc<AtomicU64>,
     ) -> Result<ETag, Incomplete> {
         let mut body = String::from(
             "<CompleteMultipartUpload xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">",
@@ -532,6 +572,7 @@ impl Client {
             .body(Bytes::from(body), hash)
             .repeat(Repeat::Never)
             .answer_within(self.config().commit_timeout);
+        call.sent = sent;
         if self.endpoint().is_aws() {
             call = call.header("x-amz-mp-object-size", size.to_string());
         }
@@ -552,23 +593,33 @@ impl Client {
                     _ => false,
                 };
                 Err(Incomplete {
-                    error: self.condition_error(e, cond, WriteOp::Complete),
+                    error: self.condition_error(e, WriteOp::Complete, cond, &up.object),
                     answer_lost,
                 })
             }
         }
     }
 
-    /// Aborts after an error. `unsure`: the server failed while completing; if the upload is gone afterwards, it may
-    /// have become the object.
-    pub(crate) async fn give_up(&self, up: &UploadRef, error: Error, unsure: bool) -> WriteError {
-        let r = tokio::time::timeout(ABORT_WITHIN, self.abort_upload(up)).await;
-        let (maybe_written, leftover) = match r {
-            Ok(Ok(AbortState::Aborted)) => (false, None),
-            Ok(Ok(AbortState::Gone)) => (unsure, None),
-            _ => (unsure, Some(Box::new(up.clone()))),
+    /// Aborts after an error. `unsure`: the server failed while completing, and this was under the name before. Then
+    /// "not written" takes both: the upload is gone and the name has what it had. A server that says "aborted" of an
+    /// upload it had completed must not make a replaced object look untouched.
+    pub(crate) async fn give_up(
+        &self,
+        up: &UploadRef,
+        error: Error,
+        unsure: Option<&Look>,
+    ) -> WriteError {
+        let tidy = async {
+            let gone = self.abort_upload(up).await.is_ok();
+            let maybe = match unsure {
+                Some(before) => !gone || !self.unchanged(&up.object, before).await,
+                None => false,
+            };
+            (gone, maybe)
         };
-        // An abort that worked settles it: the object was not written.
+        let r = tokio::time::timeout(ABORT_WITHIN, tidy).await;
+        let (gone, maybe_written) = r.unwrap_or((false, unsure.is_some()));
+        let leftover = (!gone).then(|| Box::new(up.clone()));
         let error = match error {
             Error::OutcomeUnknown(cause) if !maybe_written => *cause,
             e => e,
@@ -657,7 +708,8 @@ impl Client {
         let probe = Object::new(bucket.clone(), folder.file(&name)?);
         let put = || async {
             let empty = (Bytes::new(), crate::sign::empty_hash());
-            self.put_whole(&probe, empty, &PutOptions::default(), Arc::default())
+            let opts = PutOptions::default();
+            self.put_whole(&probe, empty, &opts, &Look::Free, Arc::default())
                 .await
         };
         match put().await {
@@ -670,9 +722,7 @@ impl Client {
         self.delete(&probe, None).await?;
         match second {
             Ok(_) => {
-                self.note_condition(WriteOp::Put, false);
-                self.note_condition(WriteOp::Complete, false);
-                self.note_condition(WriteOp::Copy, false);
+                self.ignores_conditions();
                 Ok(ConditionalWrites::Ignored)
             }
             Err(Error::AlreadyExists) => Ok(ConditionalWrites::Enforced),

@@ -4,6 +4,7 @@ use crate::client::{Call, Client, Want};
 use crate::endpoint::{BucketName, Region};
 use crate::error::Error;
 use crate::key::{ETag, Prefix, check_segment};
+use crate::object::Object;
 use crate::xml::Element;
 use crate::{encode, time};
 use hyper::Method;
@@ -236,6 +237,27 @@ impl Client {
         }
         out.truncated = true;
         Ok(out)
+    }
+
+    /// Whether the object is in its folder's listing, for access keys that aren't told "not found" by a look.
+    pub(crate) async fn is_listed(&self, object: &Object) -> Result<bool, Error> {
+        let key = object.key.as_str();
+        let call = Call::new(Method::GET, Some(&object.bucket), None)
+            .query("list-type", "2")
+            .query("delimiter", "/")
+            .query("encoding-type", "url")
+            .query("max-keys", "1000")
+            .query("prefix", key);
+        let doc = self.run(&call, Want::Xml("ListBucketResult")).await?.xml;
+        let encoded = doc.text_of("EncodingType") == "url";
+        let there = doc
+            .all("Contents")
+            .any(|e| raw_key(e.text_of("Key"), encoded).is_ok_and(|k| k == key));
+        // In S3's order the key itself would come first, but not every server sorts.
+        if !there && doc.text_of("IsTruncated") == "true" {
+            return Err(Error::Protocol("too many names to tell"));
+        }
+        Ok(there)
     }
 
     /// What is under `folder`, in one cheap request. Neither: S3 has no such folder.

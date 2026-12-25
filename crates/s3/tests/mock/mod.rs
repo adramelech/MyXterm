@@ -30,6 +30,8 @@ pub const TOKEN: &str = "test+session/token==";
 pub enum Conditions {
     Enforce,
     Ignore,
+    /// Knows `If-None-Match: *` and ignores `If-Match`.
+    IgnoreIfMatch,
     /// 501 NotImplemented.
     Refuse,
 }
@@ -46,6 +48,8 @@ pub struct Opts {
     pub page: usize,
     /// Apply `encoding-type=url`.
     pub encode_keys: bool,
+    /// Cancelled as soon as this connection (counted from 1) is accepted, before its TLS handshake.
+    pub cancel_at: Option<(usize, tokio_util::sync::CancellationToken)>,
 }
 
 impl Default for Opts {
@@ -58,6 +62,7 @@ impl Default for Opts {
             conditions: Conditions::Enforce,
             page: 1000,
             encode_keys: true,
+            cancel_at: None,
         }
     }
 }
@@ -95,6 +100,12 @@ pub struct Fault {
     /// How many times.
     times: usize,
     what: What,
+}
+
+impl Fault {
+    pub fn is_used(&self) -> bool {
+        self.times == 0
+    }
 }
 
 #[derive(Clone, Default, Debug, PartialEq)]
@@ -180,6 +191,9 @@ impl Mock {
                     s.open += 1;
                     s.conns
                 };
+                if let Some((_, token)) = o.cancel_at.as_ref().filter(|(n, _)| *n == conn) {
+                    token.cancel();
+                }
                 tokio::spawn(async move {
                     let io: Option<Box<dyn Io>> = match &o.tls {
                         None => Some(Box::new(sock)),
@@ -663,10 +677,14 @@ const KEPT: [&str; 7] = [
     "x-amz-storage-class",
 ];
 
+const SSE: &str = "x-amz-server-side-encryption";
+
 fn kept_headers(r: &Req) -> BTreeMap<String, String> {
     r.headers
         .iter()
-        .filter(|(k, _)| KEPT.contains(&k.as_str()) || k.starts_with("x-amz-meta-"))
+        .filter(|(k, _)| {
+            KEPT.contains(&k.as_str()) || k.starts_with("x-amz-meta-") || k.starts_with(SSE)
+        })
         .map(|(k, v)| (k.clone(), v.clone()))
         .collect()
 }
@@ -679,8 +697,9 @@ fn condition(r: &Req, o: &Opts, now: Option<&Obj>) -> Option<Resp> {
     }
     match o.conditions {
         Conditions::Ignore => None,
+        Conditions::IgnoreIfMatch if none.is_empty() => None,
         Conditions::Refuse => Some(err(501, "NotImplemented")),
-        Conditions::Enforce => match now {
+        Conditions::Enforce | Conditions::IgnoreIfMatch => match now {
             Some(_) if none == "*" => Some(err(412, "PreconditionFailed")),
             Some(x) if !only.is_empty() && only != format!("\"{}\"", x.etag) => {
                 Some(err(412, "PreconditionFailed"))
@@ -841,12 +860,11 @@ fn try_handle(r: &Req, o: &Opts, s: &mut State) -> Result<Resp, Resp> {
             if let Some(e) = condition(r, o, now.as_ref()) {
                 return Err(e);
             }
-            // S3 drops the storage class unless it is asked for, and the ETag of a multipart object changes.
-            x.headers.remove("x-amz-storage-class");
-            let class = r.h("x-amz-storage-class");
-            if !class.is_empty() {
-                x.headers.insert("x-amz-storage-class".into(), class.into());
-            }
+            // S3 drops storage class and encryption unless asked for, and the ETag of a multipart object changes.
+            let own = |k: &str| k == "x-amz-storage-class" || k.starts_with(SSE);
+            x.headers.retain(|k, _| !own(k));
+            let asked = r.headers.iter().filter(|(k, _)| own(k));
+            x.headers.extend(asked.map(|(k, v)| (k.clone(), v.clone())));
             x.etag = md5_hex(&x.data);
             let etag = quoted(&x.etag);
             s.buckets
