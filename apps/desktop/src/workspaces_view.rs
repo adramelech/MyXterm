@@ -170,6 +170,9 @@ pub(super) struct WsState {
     /// The workspace opened or saved last in this window: the default name for Save.
     current: Option<String>,
     pub queue: cold::ConnectQueue,
+    /// Tabs the queue connects again in place, with the panes it started: only those tell how the tab is doing (its
+    /// other panes may have ended long ago).
+    again: std::collections::HashMap<u64, Vec<gpui::EntityId>>,
     pub(super) queue_task: Option<gpui::Task<()>>,
     /// The restore bar is up (after a restore or a bulk open); dismissed by the user or when nothing is cold.
     pub(super) bar: bool,
@@ -198,6 +201,7 @@ impl WsState {
             load_error: None,
             current: None,
             queue: cold::ConnectQueue::default(),
+            again: Default::default(),
             queue_task: None,
             bar: false,
             sheet: None,
@@ -907,9 +911,11 @@ impl Workspace {
             if let Tab::Terminal(t) = tab {
                 // RC2 S12.07: a tab holds its slot until every pane is signed in (not just until its first card
                 // is answered), and a pane that fails or ends before signing in pauses the queue.
+                let mine = self.wsp.again.get(&t.uid);
                 let hold = cold::tab_hold(
                     t.panes
                         .iter()
+                        .filter(|p| mine.is_none_or(|m| m.contains(&p.view.entity_id())))
                         .map(|p| cold::pane_hold(&p.view.read(cx).queue_state(cx))),
                 );
                 holds.insert(t.uid, (hold, self.tab_label(tab, cx)));
@@ -921,11 +927,14 @@ impl Workspace {
     fn queue_step(&mut self, cx: &mut Context<Self>) -> Vec<u64> {
         let now = std::time::Instant::now();
         let holds = self.queue_holds(cx);
-        self.wsp.queue.step(
+        let start = self.wsp.queue.step(
             now,
             |k| holds.get(&k).map_or(Slot::Done, |h| h.0.0),
             |k| holds.get(&k).map(|h| h.1.clone()).unwrap_or_default(),
-        )
+        );
+        let queue = &self.wsp.queue;
+        self.wsp.again.retain(|k, _| queue.holds(*k));
+        start
     }
 
     /// When the queue next needs a look by itself, if ever (read after the step, with the tabs it just started).
@@ -943,6 +952,14 @@ impl Workspace {
                 Some(i) if matches!(self.tabs.get(i), Some(Tab::Cold(_))) => {
                     if !self.connect_cold(i, Why::Queue, window, cx) {
                         self.wsp.queue.release(k);
+                    }
+                }
+                Some(i) if matches!(self.tabs.get(i), Some(Tab::Terminal(_))) => {
+                    let panes = self.reconnect_queued(k, cx);
+                    if panes.is_empty() {
+                        self.wsp.queue.release(k);
+                    } else {
+                        self.wsp.again.insert(k, panes);
                     }
                 }
                 _ => self.wsp.queue.release(k),
@@ -2856,11 +2873,13 @@ impl Workspace {
             return None;
         }
         let s = self.cold_summary(cx);
-        if !cold::bar_shown(self.wsp.bar, self.wsp.queue.paused().is_some(), s.cold) {
+        let waiting = self.wsp.queue.waiting();
+        // Dropped tabs wait in the queue too ("Reconnect all dropped tabs"), with no cold tab at all.
+        let left = s.cold.max(waiting);
+        if !cold::bar_shown(self.wsp.bar, self.wsp.queue.paused().is_some(), left) {
             return None;
         }
         let paused = self.wsp.queue.paused().map(str::to_string);
-        let waiting = self.wsp.queue.waiting();
         let text = match &paused {
             Some(p) => p.clone(),
             None if waiting > 0 => tr!(
@@ -2901,6 +2920,7 @@ impl Workspace {
                         tr!(button, "Resume"),
                         ButtonKind::Secondary,
                     )
+                    .debug_selector(|| "cold-resume".into())
                     .h(px(22.0))
                     .on_click(cx.listener(|ws, _, window, cx| {
                         ws.wsp.queue.resume();

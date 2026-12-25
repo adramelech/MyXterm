@@ -7205,9 +7205,9 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &ReconnectDropped, window, cx| {
                 ws.reconnect_dropped(ws.strip_in(window), cx)
             }))
-            .on_action(
-                cx.listener(|ws, _: &ReconnectAllDropped, _, cx| ws.reconnect_all_dropped(cx)),
-            )
+            .on_action(cx.listener(|ws, _: &ReconnectAllDropped, window, cx| {
+                ws.reconnect_all_dropped(window, cx)
+            }))
             .on_action(
                 cx.listener(|ws, _: &OpenCredentials, window, cx| ws.open_credentials(window, cx)),
             )
@@ -12688,58 +12688,68 @@ impl Workspace {
         self.duplicate_tab(ti, window, cx);
     }
 
-    /// "Reconnect all dropped tabs", after a VPN or network change: every pane of every window whose connection dropped
-    /// or failed connects again in its place (usability review 2026-12-25, finding 8). Left as they are: PROD, sessions
-    /// with a startup command (it would run again on many hosts at once), local shells, and sessions the user or the
-    /// remote shell ended. At most [`cold::ASK_ABOVE`] at a time, the least tried first, so a command run again goes on
-    /// with the rest and one bastion doesn't get a hundred connections.
-    fn reconnect_all_dropped(&mut self, cx: &mut Context<Self>) {
+    /// The panes of `t` that "Reconnect all dropped tabs" may connect again: the connection dropped or failed. Left as
+    /// they are: PROD, sessions with a startup command (it would run again on many hosts at once), local shells, and
+    /// sessions the user or the remote shell ended.
+    fn dropped_panes(&self, t: &TermTab, cx: &App) -> Dropped {
         use myxterm_terminal::end::EndKind;
-        let mut done = cold::Retried::default();
-        let (mut startup, mut down) = (0, Vec::new());
-        for t in &self.tabs {
-            let Tab::Terminal(t) = t else { continue };
-            for p in &t.panes {
-                let v = p.view.read(cx);
-                let over = matches!(v.end_kind(), Some(EndKind::Exited | EndKind::ByUser));
-                if !v.link().is_down()
-                    || matches!(v.identity(), Identity::Local { .. })
-                    || (over && v.link().phase() == crate::reconnect::Phase::Dropped)
-                {
-                    continue;
-                }
-                let command = match v.identity() {
-                    Identity::Ssh(target) => target.options.remote_command.as_deref(),
-                    _ => None,
-                };
-                let saved = (p.session.as_deref())
-                    .and_then(|id| self.entry_by_id(id))
-                    .and_then(|e| e.ssh.remote_command.as_deref());
-                if self.pane_is_prod(p) || v.link().prod() {
-                    done.prod += 1;
-                } else if command.or(saved).is_some_and(|c| !c.trim().is_empty()) {
-                    startup += 1;
-                } else {
-                    down.push((v.link().attempts(), p.view.clone()));
-                }
+        let mut found = Dropped::default();
+        for p in &t.panes {
+            let v = p.view.read(cx);
+            let over = matches!(v.end_kind(), Some(EndKind::Exited | EndKind::ByUser));
+            if !v.link().is_down()
+                || matches!(v.identity(), Identity::Local { .. })
+                || (over && v.link().phase() == crate::reconnect::Phase::Dropped)
+            {
+                continue;
+            }
+            let command = match v.identity() {
+                Identity::Ssh(target) => target.options.remote_command.as_deref(),
+                _ => None,
+            };
+            let saved = (p.session.as_deref())
+                .and_then(|id| self.entry_by_id(id))
+                .and_then(|e| e.ssh.remote_command.as_deref());
+            if self.pane_is_prod(p) || v.link().prod() {
+                found.prod += 1;
+            } else if command.or(saved).is_some_and(|c| !c.trim().is_empty()) {
+                found.startup += 1;
+            } else {
+                found.views.push(p.view.clone());
             }
         }
-        down.sort_by_key(|(tried, _)| *tried);
-        let more = down.len().saturating_sub(cold::ASK_ABOVE);
-        for (_, view) in down.into_iter().take(cold::ASK_ABOVE) {
-            self.reconnect_one(&view, &mut done, cx);
+        found
+    }
+
+    /// "Reconnect all dropped tabs", after a VPN or network change: the dropped panes of every window connect again in
+    /// their place (usability review 2026-12-25, finding 8). Through the queue of Open all (Fable FEWER_STEPS_R1, B1):
+    /// at most [`cold::MAX_CONCURRENT`] tabs sign in at once, and one that ends while signing in holds back the rest, so
+    /// an expired password isn't tried on each. The least tried first.
+    fn reconnect_all_dropped(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let mut done = cold::Retried::default();
+        let (mut startup, mut tabs) = (0, Vec::new());
+        for t in &self.tabs {
+            let Tab::Terminal(t) = t else { continue };
+            let found = self.dropped_panes(t, cx);
+            done.prod += found.prod;
+            startup += found.startup;
+            done.started += found.views.len();
+            let tried = found.views.iter().map(|v| v.read(cx).link().attempts());
+            if let Some(tried) = tried.max() {
+                tabs.push((tried, t.uid));
+            }
+        }
+        tabs.sort_by_key(|(tried, _)| *tried);
+        if !tabs.is_empty() {
+            self.wsp.queue.resume();
+            self.wsp.queue.push(tabs.into_iter().map(|(_, uid)| uid));
+            self.queue_run(window, cx);
         }
         let mut notes = vec![cold::open_many_notes(0, done, 0)];
         if startup > 0 {
             notes.push(tr!(
                 "Not reconnected because of a startup command: {n}.",
                 n = startup
-            ));
-        }
-        if more > 0 {
-            notes.push(tr!(
-                "Still dropped: {n}. Run the command again for the next ones.",
-                n = more
             ));
         }
         notes.retain(|n| !n.is_empty());
@@ -12749,6 +12759,24 @@ impl Workspace {
             notes.join(" ")
         });
         cx.notify();
+    }
+
+    /// The queue's turn for the terminal tab `key`: its dropped panes connect again. Looked at now, not when queued: a
+    /// session that became PROD meanwhile stays down. Returns the panes that are connecting.
+    fn reconnect_queued(&mut self, key: u64, cx: &mut Context<Self>) -> Vec<gpui::EntityId> {
+        let Some(Tab::Terminal(t)) = self.tab_index(key).and_then(|i| self.tabs.get(i)) else {
+            return Vec::new();
+        };
+        let views = self.dropped_panes(t, cx).views;
+        let mut done = cold::Retried::default();
+        for view in &views {
+            self.reconnect_one(view, &mut done, cx);
+        }
+        views
+            .iter()
+            .filter(|v| !v.read(cx).link().is_down())
+            .map(|v| v.entity_id())
+            .collect()
     }
 
     /// "Reconnect this tab": every dropped pane of the active tab. PROD panes arm on the first run and
@@ -12787,6 +12815,14 @@ impl Workspace {
         }
         cx.notify();
     }
+}
+
+/// What [`Workspace::dropped_panes`] found in a tab.
+#[derive(Default)]
+struct Dropped {
+    views: Vec<Entity<TerminalView>>,
+    prod: usize,
+    startup: usize,
 }
 
 /// How an RDP session opens.
@@ -14743,8 +14779,8 @@ mod reopen_dropped_ui_tests {
             .collect();
         let run = |cx: &mut VisualTestContext| {
             // Read at once: the note moves to the window's note list afterwards.
-            let said = ws.update(cx, |ws, cx| {
-                ws.reconnect_all_dropped(cx);
+            let said = ws.update_in(cx, |ws, window, cx| {
+                ws.reconnect_all_dropped(window, cx);
                 ws.info.clone().unwrap_or_default()
             });
             cx.run_until_parked();
@@ -14757,26 +14793,43 @@ mod reopen_dropped_ui_tests {
         ended.update(cx, |v, cx| v.exit_for_test(cx));
         let front = pane(&ws, cx);
         let said = run(cx);
-        assert!(said.contains("10 ended tabs connect again"), "{said}");
+        assert!(said.contains("12 ended tabs connect again"), "{said}");
         assert!(
             said.contains("1 ended PROD tab was not reconnected"),
             "{said}"
         );
         assert!(said.contains("startup command: 1."), "{said}");
-        assert!(said.contains("Still dropped: 2."), "{said}");
-        let left = many.iter().filter(|v| down(v, cx).0).count();
-        assert_eq!(left, 2);
+        // Four at a time, like Open all (Fable FEWER_STEPS_R1, B1).
+        let left = |cx: &mut VisualTestContext| many.iter().filter(|v| down(v, cx).0).count();
+        assert_eq!(left(cx), 8);
+        assert_eq!(ws.read_with(cx, |ws, _| ws.wsp.queue.waiting()), 8);
         assert_eq!(down(&prod, cx), (true, 0));
         assert!(!prod.read_with(cx, |v, _| v.link().armed().is_some()));
         assert_eq!(down(&command, cx), (true, 0));
         assert_eq!(down(&ended, cx), (true, 0), "the user left that shell");
         assert_eq!(down(&live, cx), (false, 0));
         assert_eq!(pane(&ws, cx), front, "no tab comes to the front");
-        // Again: the two that waited, never the ten that are connecting.
+        // Again: nothing is started twice, and no place is free.
         run(cx);
-        for v in &many {
-            assert_eq!(down(v, cx), (false, 1));
-        }
+        assert_eq!(left(cx), 8);
+        // One ends while signing in: the rest wait, and the bar says so although no tab is cold.
+        let first = many.iter().find(|v| !down(v, cx).0).expect("one started");
+        first.update(cx, |v, cx| v.drop_for_test(cx));
+        ws.update_in(cx, |ws, window, cx| ws.queue_run(window, cx));
+        cx.run_until_parked();
+        assert_eq!(left(cx), 9);
+        ws.read_with(cx, |ws, _| {
+            assert!(ws.wsp.queue.paused().is_some());
+            assert_eq!(ws.wsp.queue.waiting(), 8);
+        });
+        assert!(cx.debug_bounds("cold-resume").is_some());
+        // Resume: the next one takes the free place. A tab that became PROD while it waited doesn't connect.
+        ws.update_in(cx, |ws, window, cx| {
+            ws.wsp.queue.resume();
+            ws.queue_run(window, cx);
+        });
+        cx.run_until_parked();
+        assert_eq!(left(cx), 8);
         assert_eq!(down(&prod, cx), (true, 0));
     }
 

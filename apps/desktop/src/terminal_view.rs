@@ -642,6 +642,8 @@ pub struct TerminalView {
     /// Enter acknowledges only after a second of quiet, so an Enter typed into the old shell doesn't).
     held_since: Option<std::time::Instant>,
     dropped_at: Option<std::time::Instant>,
+    /// Keeps typed text away from the reconnect bar.
+    bar_guard: crate::reconnect::KeyGuard,
     /// The transcript before the first automatic try of this run (Fable code review S13): every try starts from it,
     /// so tries that fail add no lines or markers. Dropped once the pane is acknowledged or restarted by the user.
     auto_base: Option<String>,
@@ -713,6 +715,13 @@ fn remote_command_type_ahead() -> &'static str {
 }
 
 /// The pane's note for type-ahead that was dropped.
+fn prod_reconnect_type_ahead() -> &'static str {
+    myxterm_l10n::tr!(
+        safety,
+        "Keys typed while a PROD session reconnects are not sent. Type them again once it is open."
+    )
+}
+
 fn type_ahead_note(n: usize) -> String {
     myxterm_l10n::trn!(
         n = n,
@@ -1298,6 +1307,7 @@ impl TerminalView {
             auto_aborted: false,
             held_since: None,
             dropped_at: None,
+            bar_guard: Default::default(),
             auto_base: None,
             #[cfg(test)]
             end_for_test: None,
@@ -1703,6 +1713,12 @@ impl TerminalView {
         self.auto_came_up(cx);
     }
 
+    /// Tests: the bar has been on screen, and the pane without a key, for more than a second.
+    #[cfg(test)]
+    pub(crate) fn age_bar_for_test(&mut self) {
+        self.bar_guard.age_for_test();
+    }
+
     /// Tests: the pane has been held for more than a second and no key was dropped in the last one.
     #[cfg(test)]
     pub(crate) fn age_hold_for_test(&mut self) {
@@ -1883,8 +1899,13 @@ impl TerminalView {
                 window.focus(&self.focus, cx);
             }
             "r" | "n" => {
-                let p = self.link.key_with(&k.key, k.modifiers.shift);
-                self.apply_press(p, cx);
+                self.bar_press_key(&k.key, k.modifiers.shift, ev.is_held, cx);
+                window.focus(&self.focus, cx);
+            }
+            // A typed line whose Tab came here: the keyboard goes back, so its Enter presses no button.
+            t if t.chars().count() == 1 => {
+                self.bar_guard.typed(std::time::Instant::now());
+                self.link.disarm();
                 window.focus(&self.focus, cx);
             }
             _ => return,
@@ -1897,8 +1918,39 @@ impl TerminalView {
     /// never does this for PROD (that needs the pane's own second press).
     pub fn begin_reconnect(&mut self, cx: &mut Context<Self>) -> Option<crate::reconnect::Request> {
         let req = self.link.begin();
+        self.bar_guard.gone();
         cx.notify();
         req
+    }
+
+    /// A key in the ended pane, by its name or as committed text. Only one that isn't part of typing reaches the bar
+    /// ([`crate::reconnect::KeyGuard`]); a held key does nothing.
+    fn bar_press_key(
+        &mut self,
+        key: &str,
+        shift: bool,
+        held: bool,
+        cx: &mut Context<Self>,
+    ) -> Press {
+        let now = std::time::Instant::now();
+        let bar_key = matches!(key, "r" | "n" | "enter");
+        let armed = self.link.armed().is_some();
+        let admitted = !held && bar_key && self.bar_guard.admits(now, armed);
+        self.bar_guard.typed(now);
+        if held {
+            return Press::Ignored;
+        }
+        if bar_key && !admitted {
+            self.link.disarm();
+            cx.notify();
+            return Press::Ignored;
+        }
+        if !bar_key {
+            self.link.disarm();
+        }
+        let p = self.link.key_with(key, shift);
+        self.apply_press(p, cx);
+        p
     }
 
     fn apply_press(&mut self, p: Press, cx: &mut Context<Self>) {
@@ -1910,6 +1962,7 @@ impl TerminalView {
         match p {
             Press::Run(Ask::Reconnect) => {
                 if let Some(req) = self.link.begin() {
+                    self.bar_guard.gone();
                     cx.emit(TerminalEvent::ReconnectRequested(req));
                 }
             }
@@ -2209,6 +2262,12 @@ impl TerminalView {
         }
         if self.exited || fate != Some(TypeAheadFate::Hold) {
             self.drop_type_ahead(cx);
+            return false;
+        }
+        // The rest of a line typed at the old shell never runs in a new PROD one (Fable FEWER_STEPS_R1, P3 M2).
+        if self.link.prod() && self.link.attempts() > 0 {
+            self.drop_type_ahead(cx);
+            self.add_note(NoteLevel::Info, prod_reconnect_type_ahead().into(), cx);
             return false;
         }
         self.type_ahead.hold(bytes);
@@ -2635,6 +2694,7 @@ impl TerminalView {
 
     /// Writes user input to this pane's PTY and, while it is a multi-input member, reports it for the other members.
     fn typed(&mut self, bytes: Vec<u8>, cx: &mut Context<Self>) {
+        self.bar_guard.typed(std::time::Instant::now());
         if self.auto.holds_input() || self.unattended {
             // Issue #327 (Fable M1): around an automatic reconnect keys are dropped, never kept for the new shell.
             // Enter acknowledges a pane that came back by itself, after a second of quiet (Fable code review S9);
@@ -3145,7 +3205,13 @@ impl TerminalView {
             // Shift+Tab reach the bar's buttons (RC1 S7.04).
             if k.key == "tab" && !k.modifiers.control && !k.modifiers.alt {
                 let handles = self.bar_handles();
-                if let Some(j) = crate::reconnect::bar_tab(None, k.modifiers.shift, handles.len()) {
+                let now = std::time::Instant::now();
+                let armed = self.link.armed().is_some();
+                // A completion's Tab isn't a step to the bar: the line's Enter would press its first button.
+                if self.bar_guard.admits(now, armed)
+                    && let Some(j) =
+                        crate::reconnect::bar_tab(None, k.modifiers.shift, handles.len())
+                {
                     window.focus(&handles[j], cx);
                 }
                 cx.stop_propagation();
@@ -3160,13 +3226,17 @@ impl TerminalView {
                 return;
             }
             if !k.modifiers.control && !k.modifiers.alt && !k.modifiers.function {
-                let p = self
-                    .link
-                    .key_with(&k.key.to_ascii_lowercase(), k.modifiers.shift);
+                let p = self.bar_press_key(
+                    &k.key.to_ascii_lowercase(),
+                    k.modifiers.shift,
+                    ev.is_held,
+                    cx,
+                );
                 // The same keystroke may also arrive as committed text (macOS text input): count it once, or a
                 // PROD pane would arm and confirm on a single press. Only a key the bar used counts.
-                self.bar_key_taken = !matches!(p, crate::reconnect::Press::Ignored);
-                self.apply_press(p, cx);
+                self.bar_key_taken = ev.is_held || !matches!(p, crate::reconnect::Press::Ignored);
+            } else {
+                self.bar_guard.typed(std::time::Instant::now());
             }
             cx.stop_propagation();
             return;
@@ -6162,6 +6232,11 @@ fn split_host(shown: &str) -> (String, String, String) {
 
 impl Render for TerminalView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if !self.link.is_down() {
+            self.bar_guard.gone();
+        } else if window.is_window_active() {
+            self.bar_guard.shown(std::time::Instant::now());
+        }
         // Follow the app theme and Settings → Terminal (cheap: compares two bytes and a counter; rebuilds the palette,
         // or takes the new font, only after a change).
         let look = crate::theme::terminal_look(cx);
@@ -6584,6 +6659,15 @@ impl TerminalView {
             Auto::Ineligible(why) if self.link.armed().is_none() => format!("{detail} {why}"),
             _ => detail,
         };
+        let paused = self.bar_guard.refused() && self.link.armed().is_none();
+        let (detail, detail_col) = if paused {
+            (
+                crate::reconnect::keys_paused_text().to_string(),
+                color::WARN,
+            )
+        } else {
+            (detail, detail_col)
+        };
         let waiting = matches!(self.auto, Auto::Waiting { .. });
         let attempts = link.attempts();
         let prod = link.prod();
@@ -6673,9 +6757,10 @@ impl TerminalView {
                     .id("reconnect-detail")
                     .debug_selector(|| "reconnect-detail".into())
                     // One polite announcement per automatic state change; the text never ticks (Fable M13).
-                    .when(waiting || matches!(self.auto, Auto::Stopped(_)), |d| {
-                        d.role(gpui::Role::Status)
-                    })
+                    .when(
+                        waiting || paused || matches!(self.auto, Auto::Stopped(_)),
+                        |d| d.role(gpui::Role::Status),
+                    )
                     // The reason keeps a readable width beside the state; narrower, the buttons wrap below it.
                     .min_w(px(RECONNECT_DETAIL_MIN))
                     .flex_1()
@@ -7517,8 +7602,7 @@ impl EntityInputHandler for TerminalView {
                 let t = text.trim();
                 if t.chars().count() == 1 {
                     let lower = t.to_ascii_lowercase();
-                    let p = self.link.key_with(&lower, lower != t);
-                    self.apply_press(p, cx);
+                    self.bar_press_key(&lower, lower != t, false, cx);
                 }
             }
             cx.notify();
@@ -9834,6 +9918,92 @@ mod type_ahead_tests {
             "later keys follow, nothing twice"
         );
         assert!(notes(&term, cx).is_empty());
+    }
+
+    /// BUG-226 (Fable FEWER_STEPS_R1, P3 M1): the link drops while `sudo systemctl restart app` is being typed. No
+    /// letter of it, and not its Enter or a Tab, may reach the reconnect bar, on PROD or not; after a second of quiet
+    /// R works, and on PROD the second R needs no pause.
+    #[gpui::test]
+    fn the_rest_of_a_typed_line_never_reconnects(cx: &mut TestAppContext) {
+        use crate::reconnect::Ask::Reconnect;
+        let (term, _wire, tx, cx) = pane(cx);
+        tx.try_send(connected()).expect("queue");
+        settle(cx);
+        let link = |cx: &mut VisualTestContext| {
+            term.read_with(cx, |t, _| (t.link.attempts(), t.link.armed()))
+        };
+        for prod in [false, true] {
+            term.update(cx, |t, _| t.link.bind(None, prod));
+            cx.simulate_keystrokes("s u d o space");
+            term.update(cx, |t, cx| t.drop_for_test(cx));
+            cx.run_until_parked();
+            cx.simulate_keystrokes("r e s t a r t tab space r r n enter");
+            assert_eq!(link(cx), (0, None), "prod {prod}");
+            assert!(term.read_with(cx, |t, _| t.bar_guard.refused()));
+            let on_bar = term.update_in(cx, |t, window, _| {
+                t.bar_handles().iter().any(|h| h.is_focused(window))
+            });
+            assert!(!on_bar, "the line's Tab isn't a step to the buttons");
+            // The bar hasn't been on screen for a second: even a single R is taken for typing.
+            term.update(cx, |t, cx| {
+                t.bar_guard = Default::default();
+                cx.notify();
+            });
+            cx.run_until_parked();
+            cx.simulate_keystrokes("r");
+            assert_eq!(link(cx), (0, None), "prod {prod}");
+        }
+        // PROD: R, another letter, R is a word; R twice is the answer.
+        term.update(cx, |t, _| t.age_bar_for_test());
+        cx.simulate_keystrokes("r");
+        assert_eq!(link(cx), (0, Some(Reconnect)));
+        cx.simulate_keystrokes("m r");
+        assert_eq!(link(cx), (0, None));
+        term.update(cx, |t, _| t.age_bar_for_test());
+        cx.simulate_keystrokes("r r");
+        assert_eq!(link(cx), (1, None));
+    }
+
+    /// A letter typed while a button of the bar has the keyboard takes it back to the terminal, so the Enter that ends
+    /// the line presses nothing.
+    #[gpui::test]
+    fn typing_leaves_the_bars_buttons(cx: &mut TestAppContext) {
+        let (term, _wire, tx, cx) = pane(cx);
+        tx.try_send(connected()).expect("queue");
+        settle(cx);
+        term.update(cx, |t, cx| t.drop_for_test(cx));
+        cx.run_until_parked();
+        term.update(cx, |t, _| t.age_bar_for_test());
+        cx.simulate_keystrokes("tab");
+        let on_bar = |cx: &mut VisualTestContext| {
+            term.update_in(cx, |t, window, _| {
+                t.bar_handles().iter().any(|h| h.is_focused(window))
+            })
+        };
+        assert!(on_bar(cx), "a Tab after a pause reaches the buttons");
+        cx.simulate_keystrokes("l s");
+        assert!(!on_bar(cx));
+        cx.simulate_keystrokes("enter");
+        assert_eq!(term.read_with(cx, |t, _| t.link.attempts()), 0);
+    }
+
+    /// P3 M2: what is typed while a PROD pane reconnects is dropped and said, never kept for the new shell.
+    #[gpui::test]
+    fn a_reconnecting_prod_pane_keeps_no_keys(cx: &mut TestAppContext) {
+        let (term, wire, tx, cx) = pane(cx);
+        term.update(cx, |t, cx| {
+            t.link.bind(None, true);
+            t.link.dropped(None);
+            t.link.begin();
+            t.link.started();
+            cx.notify();
+        });
+        type_line(&term, cx, "tart app", true);
+        assert!(term.read_with(cx, |t, _| t.type_ahead.is_empty()));
+        assert_eq!(notes(&term, cx), [prod_reconnect_type_ahead()]);
+        tx.try_send(connected()).expect("queue");
+        settle(cx);
+        assert_eq!(wire.text(), "");
     }
 
     /// The same through the pane's own typing path, with the whole line (QA's `echo qa157`).

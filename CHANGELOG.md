@@ -48,7 +48,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - Two tabs of the same session are told apart by a number: `sw-1`, `sw-1 (2)`. A renamed tab keeps its name.
 - Session editor: **Private key** is on the first page, under "Sign in with", instead of in Advanced SSH.
 - Settings: buttons at the top show one section at a time, and a long explanation shows its first sentence with **More** for the rest. Security and AI agents settings keep their full text.
-- **Reconnect all dropped tabs** in the command palette, for after a VPN or network change: ten at a time, never PROD, never a session with a startup command.
+- **Reconnect all dropped tabs** in the command palette, for after a VPN or network change: four sign in at a time, the rest wait if one fails, never PROD, never a session with a startup command.
 - The card of a connection that failed has **Edit session…** for a saved session.
 - Hosts page: when nothing matches what you typed and it is an address, the button connects to it.
 - **Easier to find things** (first part of a usability review): the search box also finds commands by other words people

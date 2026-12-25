@@ -5925,3 +5925,21 @@ status = "fixed"
 # Root cause: only the session editor and the sign-in card scrolled to the focused control, each with code of its own.
 # Fix: apps/desktop/src/reveal.rs, once per move of the focus by Tab, Shift+Tab or an arrow key.
 notes = "Tests: reveal::tests::* (what must and must not scroll), tab_never_leaves_the_focus_out_of_sight. Not looked at by hand yet."
+
+[[bug]]
+id = "BUG-226"
+title = "The rest of a line typed while the connection dropped could reconnect the pane and run in the new shell"
+source = "Fable, FEWER_STEPS_R1, P3 (2026-12-25), by reading"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: the reconnect bar took R, N and Enter as soon as the connection was gone. With `sudo systemctl restart app` being
+# typed, the r reconnected and the rest, with its Enter, was kept as type-ahead for the new shell. On PROD the second r of the
+# word was the confirming press.
+# Fix: reconnect::KeyGuard: a key acts on the bar only after 1 s without a key in the pane and 1 s of the bar on screen in the
+# focused window; any other key clears an armed press; a held key does nothing; Tab reaches the buttons only after the same
+# pause, and typing leaves them. A PROD pane that reconnects keeps no type-ahead.
+# Not covered: with the system's OpenSSH on Windows, keys typed while ssh connects go to ssh itself.
+notes = "Tests: terminal_view::type_ahead_tests::the_rest_of_a_typed_line_never_reconnects, typing_leaves_the_bars_buttons, a_reconnecting_prod_pane_keeps_no_keys. Not looked at by hand yet."

@@ -6548,6 +6548,11 @@ src = "host key replaced {time}"
 tgt = "主机密钥已替换 {time}"
 draft = "machine"
 
+[msg.5396c3694e06e9cf]
+src = "Keys are ignored while you type. Pause for a second, then press R."
+tgt = "正在输入时按键会被忽略。请停顿一秒，然后按 R。"
+draft = "machine"
+
 [msg.53bb2957c8b94073]
 src = "Other…"
 tgt = "其他…"
@@ -11535,11 +11540,6 @@ src = "Saving {pct} % · Cancel"
 tgt = "正在保存 {pct}% · 取消"
 draft = "machine"
 
-[msg.95d8c44198690ce4]
-src = "Still dropped: {n}. Run the command again for the next ones."
-tgt = "仍处于断开状态：{n}。请再次运行该命令以继续。"
-draft = "machine"
-
 [msg.95db74a15034e9a6]
 src = "Next prompt"
 tgt = "下一个提示符"
@@ -12266,6 +12266,11 @@ draft = "machine"
 [msg.9f51fcc496303bb3]
 src = "Apply"
 tgt = "应用"
+draft = "machine"
+
+[msg.9f520079f4b49d65]
+src = "Keys typed while a PROD session reconnects are not sent. Type them again once it is open."
+tgt = "PROD 会话重新连接期间输入的内容不会发送。请在会话打开后重新输入。"
 draft = "machine"
 
 [msg.9f55ffd3c20977c3]

@@ -6696,6 +6696,11 @@ src = "host key replaced {time}"
 tgt = "chave de host substituída {time}"
 draft = "machine"
 
+[msg.5396c3694e06e9cf]
+src = "Keys are ignored while you type. Pause for a second, then press R."
+tgt = "As teclas são ignoradas enquanto você digita. Espere um segundo e pressione R."
+draft = "machine"
+
 [msg.53bb2957c8b94073]
 src = "Other…"
 tgt = "Outro…"
@@ -11781,11 +11786,6 @@ src = "Saving {pct} % · Cancel"
 tgt = "Salvando {pct} % · Cancelar"
 draft = "machine"
 
-[msg.95d8c44198690ce4]
-src = "Still dropped: {n}. Run the command again for the next ones."
-tgt = "Ainda perdidas: {n}. Execute o comando de novo para as próximas."
-draft = "machine"
-
 [msg.95db74a15034e9a6]
 src = "Next prompt"
 tgt = "Próximo prompt"
@@ -12528,6 +12528,11 @@ draft = "machine"
 [msg.9f51fcc496303bb3]
 src = "Apply"
 tgt = "Aplicar"
+draft = "machine"
+
+[msg.9f520079f4b49d65]
+src = "Keys typed while a PROD session reconnects are not sent. Type them again once it is open."
+tgt = "O que é digitado enquanto uma sessão PROD se reconecta não é enviado. Digite de novo quando ela estiver aberta."
 draft = "machine"
 
 [msg.9f55ffd3c20977c3]

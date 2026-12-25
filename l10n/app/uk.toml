@@ -6696,6 +6696,11 @@ src = "host key replaced {time}"
 tgt = "ключ хоста замінено {time}"
 draft = "machine"
 
+[msg.5396c3694e06e9cf]
+src = "Keys are ignored while you type. Pause for a second, then press R."
+tgt = "Поки ви друкуєте, клавіші не діють. Зачекайте секунду й натисніть R."
+draft = "machine"
+
 [msg.53bb2957c8b94073]
 src = "Other…"
 tgt = "Інше…"
@@ -11781,11 +11786,6 @@ src = "Saving {pct} % · Cancel"
 tgt = "Збереження {pct} % · Скасувати"
 draft = "machine"
 
-[msg.95d8c44198690ce4]
-src = "Still dropped: {n}. Run the command again for the next ones."
-tgt = "Ще розірвано: {n}. Запустіть команду знову для наступних."
-draft = "machine"
-
 [msg.95db74a15034e9a6]
 src = "Next prompt"
 tgt = "Наступний запит"
@@ -12528,6 +12528,11 @@ draft = "machine"
 [msg.9f51fcc496303bb3]
 src = "Apply"
 tgt = "Застосувати"
+draft = "machine"
+
+[msg.9f520079f4b49d65]
+src = "Keys typed while a PROD session reconnects are not sent. Type them again once it is open."
+tgt = "Усе, що набрано під час перепідключення сеансу PROD, не надсилається. Наберіть це знову, коли він відкриється."
 draft = "machine"
 
 [msg.9f55ffd3c20977c3]

@@ -21,6 +21,7 @@ use crate::terminal_view::{Identity, Launch};
 use myxterm_l10n::tr;
 use myxterm_sessions::{Entry, Kind};
 use myxterm_terminal::Command;
+use std::time::{Duration, Instant};
 
 /// The reason a pane shows after the user's own Disconnect (not a lost connection).
 pub fn by_user() -> &'static str {
@@ -62,6 +63,64 @@ pub enum Press {
     /// PROD: armed; the same press again runs it.
     Armed(Ask),
     Ignored,
+}
+
+/// How long the pane must be quiet, and its bar on screen, before a key acts on the bar.
+pub const KEY_QUIET: Duration = Duration::from_secs(1);
+
+/// Keeps the rest of a typed line away from the reconnect bar (Fable FEWER_STEPS_R1, P3 M1). With the link gone in the
+/// middle of `sudo systemctl restart app`, the `r` used to reconnect and what followed went to the new shell; on PROD
+/// the second `r` of the word confirmed the first. A key acts on the bar only after [`KEY_QUIET`] without a key in the
+/// pane and as long with the bar on screen in the focused window. Any other key clears an armed press, so the second
+/// press of PROD needs no pause: nothing was typed since the first one.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct KeyGuard {
+    seen: Option<Instant>,
+    key: Option<Instant>,
+    refused: bool,
+}
+
+impl KeyGuard {
+    /// A key went to the pane, live or not.
+    pub fn typed(&mut self, now: Instant) {
+        self.key = Some(now);
+    }
+
+    /// The bar was drawn in the focused window.
+    pub fn shown(&mut self, now: Instant) {
+        self.seen.get_or_insert(now);
+    }
+
+    /// The bar is gone: the next one starts over.
+    pub fn gone(&mut self) {
+        self.seen = None;
+        self.refused = false;
+    }
+
+    /// Whether a bar key pressed now is meant for the bar. `armed`: the bar waits for the second press.
+    pub fn admits(&mut self, now: Instant, armed: bool) -> bool {
+        let quiet = |t: Instant| now.saturating_duration_since(t) >= KEY_QUIET;
+        let ok = armed || (self.seen.is_some_and(quiet) && self.key.is_none_or(quiet));
+        self.refused = !ok;
+        ok
+    }
+
+    /// The last bar key was taken for typing: the bar says so.
+    pub fn refused(&self) -> bool {
+        self.refused
+    }
+
+    #[cfg(test)]
+    pub fn age_for_test(&mut self) {
+        let back = Instant::now() - KEY_QUIET * 2;
+        self.seen = Some(back);
+        self.key = self.key.map(|_| back);
+    }
+}
+
+/// What the bar says after a key it took for typing.
+pub fn keys_paused_text() -> &'static str {
+    tr!("Keys are ignored while you type. Pause for a second, then press R.")
 }
 
 /// A reconnect for the workspace to open: always the session the pane was bound to.
@@ -141,6 +200,11 @@ impl Link {
 
     pub fn armed(&self) -> Option<Ask> {
         self.armed
+    }
+
+    /// Something else was typed: the next press is a first one again.
+    pub fn disarm(&mut self) {
+        self.armed = None;
     }
 
     /// Reconnects started in this pane.

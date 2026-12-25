@@ -6541,6 +6541,11 @@ ctx = "identity strip"
 src = "host key replaced {time}"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.5396c3694e06e9cf]
+kind = "plain"
+src = "Keys are ignored while you type. Pause for a second, then press R."
+files = ["apps/desktop/src/reconnect.rs"]
+
 [msg.53bb2957c8b94073]
 kind = "plain"
 src = "Other…"
@@ -11533,11 +11538,6 @@ kind = "plain"
 src = "Saving {pct} % · Cancel"
 files = ["apps/desktop/src/rdp_view.rs"]
 
-[msg.95d8c44198690ce4]
-kind = "plain"
-src = "Still dropped: {n}. Run the command again for the next ones."
-files = ["apps/desktop/src/workspace.rs"]
-
 [msg.95db74a15034e9a6]
 kind = "plain"
 src = "Next prompt"
@@ -12265,6 +12265,11 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "button"
 src = "Apply"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.9f520079f4b49d65]
+kind = "safety"
+src = "Keys typed while a PROD session reconnects are not sent. Type them again once it is open."
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.9f55ffd3c20977c3]
 kind = "plain"
