@@ -113,12 +113,16 @@ const MIN_DRAG: f32 = 48.0; // empty space always left for dragging the window
 const SEARCH_W: f32 = 220.0; // the search field's minimum width with its text (DES-007 R2 #11)
 const SEARCH_PAD: f32 = 7.0; // the field's horizontal padding
 const SEARCH_ICON: f32 = 14.0;
-/// The shortcut keycaps at the field's right end (16 px caps, 2 px apart): "⌘ K" or "Ctrl ⇧ K".
-const SEARCH_CAPS: f32 = if crate::platform::IS_MAC { 34.0 } else { 70.0 };
+/// Width of the shortcut keycaps at the field's right end (16 px caps, 2 px apart): "⌘ K" or "Ctrl ⇧ K".
+fn search_caps_w(caps: &[&str]) -> f32 {
+    let cap = |k: &&str| (8.0 + 6.5 * k.chars().count() as f32).max(16.0);
+    caps.iter().map(|k| cap(k) + 2.0).sum::<f32>() - 2.0
+}
 
 /// Width of the search field showing its text and shortcut, so neither is ever clipped.
 fn search_field_w(text_w: f32) -> f32 {
-    (2.0 * SEARCH_PAD + SEARCH_ICON + LABEL_GAP + text_w + LABEL_GAP + SEARCH_CAPS).max(SEARCH_W)
+    let caps = search_caps_w(crate::keybinds::short_caps("a-palette")).max(0.0);
+    (2.0 * SEARCH_PAD + SEARCH_ICON + LABEL_GAP + text_w + LABEL_GAP + caps).max(SEARCH_W)
 }
 
 /// Measured text widths (UI font, 12 px), computed once.
@@ -489,7 +493,7 @@ impl Workspace {
                 ),
                 ("a-connect", _) => tr!(
                     "Connect: user@host, an ssh command, or a saved name  {keys}",
-                    keys = crate::platform::key("⌘K", "Ctrl+Shift+K")
+                    keys = crate::keybinds::label("a-palette")
                 ),
                 ("a-split-r", _) => match &focused_label {
                     Some(l) if focused_prod => tr!(
@@ -517,8 +521,10 @@ impl Workspace {
                     "Multi-input: type in every pane of this tab (PROD panes left out)  {keys}",
                     keys = cmd.shortcut
                 ),
-                _ => tr!("{name}  {keys}", name = cmd.label, keys = cmd.shortcut),
+                _ => crate::keybinds::with_key(cmd.label, b.cmd),
             }
+            .trim_end() // no shortcut: no gap for one
+            .to_string()
             .into();
             let action = cmd.action;
             let show_label = f.labels[b.group];
@@ -623,15 +629,16 @@ impl Workspace {
                     tr!(
                         "Search tabs, hosts and commands, or type user@host to connect  {keys}",
                         keys = palette
-                    ),
+                    )
+                    .trim_end()
+                    .to_string(),
                     &[],
                 ))
                 .when(f.search_text, |d| d.w(px(search_field_w(search_w))))
                 .child(icon("search", 14.0, color::TEXT_TERTIARY))
                 .when(f.search_text, |d| {
                     let mut caps = div().ml_auto().flex().items_center().gap(px(2.0));
-                    // l10n: not-ui key names
-                    for k in crate::platform::keys(&["⌘", "K"], &["Ctrl", "⇧", "K"]) {
+                    for k in crate::keybinds::short_caps("a-palette") {
                         caps = caps.child(keycap(k));
                     }
                     d.child(SharedString::new_static(search_label()))
@@ -1117,8 +1124,10 @@ mod tests {
         assert_eq!(search_label(), "Search tabs, hosts or commands");
         assert_eq!(search_field_w(10.0), SEARCH_W);
         // A long label widens the field: padding, icon, text and keycaps all inside it.
+        let caps = search_caps_w(crate::platform::keys(&["⌘", "K"], &["Ctrl", "⇧", "K"]));
+        assert_eq!(caps, if crate::platform::IS_MAC { 34.0 } else { 70.0 });
         let w = search_field_w(200.0);
-        assert!(w >= 2.0 * SEARCH_PAD + SEARCH_ICON + 200.0 + SEARCH_CAPS + 2.0 * LABEL_GAP);
+        assert!(w >= 2.0 * SEARCH_PAD + SEARCH_ICON + 200.0 + caps + 2.0 * LABEL_GAP);
     }
 
     #[test]

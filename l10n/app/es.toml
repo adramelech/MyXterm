@@ -962,6 +962,12 @@ src = "This session no longer exists."
 tgt = "Esta sesión ya no existe."
 draft = "machine"
 
+[msg.0b7cde0c965d9a5e]
+ctx = "keyboard shortcuts"
+src = "Reset"
+tgt = "Restablecer"
+draft = "machine"
+
 [msg.0b8a912920425c41]
 src = 'Choose MobaXterm.ini. The portable edition keeps it next to MobaXterm.exe, an installed one in %APPDATA%\MobaXterm.'
 tgt = 'Elija MobaXterm.ini. La edición portátil lo guarda junto a MobaXterm.exe; la instalada, en %APPDATA%\MobaXterm.'
@@ -1283,11 +1289,6 @@ src = "Press Enter on the pane's multi-input control, then again after half a se
 tgt = "Pulse Intro en el control de entrada múltiple del panel y otra vez tras medio segundo para incluirlo."
 draft = "machine"
 
-[msg.102a5463a8373b24]
-src = "Connect to it with ⌘K"
-tgt = "Conectar con ⌘K"
-draft = "machine"
-
 [msg.102bebcb0f3d0c6d]
 ctx = "palette: the focused pane's identity"
 src = "Show who and where"
@@ -1378,6 +1379,11 @@ draft = "machine"
 ctx = "agents review"
 src = "legacy algorithms"
 tgt = "algoritmos heredados"
+draft = "machine"
+
+[msg.115691030a40a169]
+src = "{keys} stays with the command that has it now."
+tgt = "{keys} se queda con el comando que lo tiene ahora."
 draft = "machine"
 
 [msg.1190dc58080bf160]
@@ -1872,6 +1878,11 @@ src = "no such folder"
 tgt = "no existe la carpeta"
 draft = "machine"
 
+[msg.17ae156f0ad5f8f4]
+src = "On: Ctrl+PgUp and Ctrl+PgDn go to the previous and next tab. Off: in a terminal they go to the program (vim -p, tmux, mc), and tabs switch with the other shortcuts under Settings > Keyboard."
+tgt = "Activado: Ctrl+PgUp y Ctrl+PgDn van a la pestaña anterior y a la siguiente. Desactivado: en un terminal van al programa (vim -p, tmux, mc), y las pestañas cambian con los otros atajos de Configuración > Teclado."
+draft = "machine"
+
 [msg.17b4e7c9851b731b]
 src = "Delete {label}?"
 tgt = "¿Eliminar {label}?"
@@ -1982,6 +1993,12 @@ draft = "machine"
 [msg.18d3e64bea4ab139]
 src = "Choose the file…"
 tgt = "Elegir el archivo…"
+draft = "machine"
+
+[msg.18de690e7adc3591]
+ctx = "keyboard shortcuts"
+src = "None"
+tgt = "Ninguno"
 draft = "machine"
 
 [msg.19057a9c4db94e08]
@@ -2283,6 +2300,11 @@ src = "How wide a tab in the strip can be. Wide fits long session names; Compact
 tgt = "Qué ancho puede tener una pestaña de la barra. Ancha admite nombres de sesión largos; Compacta permite más pestañas y muestra la etiqueta PROD como un punto de color (el color PROD de la pestaña y la franja de identidad sobre el terminal no cambian). Pase el cursor sobre una pestaña para ver su nombre completo."
 draft = "machine"
 
+[msg.1c1a0f50ab32659c]
+src = "Without a shortcut now: {commands}."
+tgt = "Ahora sin atajo: {commands}."
+draft = "machine"
+
 [msg.1c233880ba45ba2c]
 src = "Drag to resize · double-click for equal sizes"
 tgt = "Arrastre para cambiar el tamaño · doble clic para tamaños iguales"
@@ -2314,6 +2336,11 @@ draft = "machine"
 [msg.1c531ec71223bb14]
 src = "That terminal has ended: nothing was inserted."
 tgt = "Ese terminal ha terminado: no se insertó nada."
+draft = "machine"
+
+[msg.1c6f7efecc68b2bb]
+src = "{keys} already does something in MyXterm's forms, file lists or remote desktops."
+tgt = "{keys} ya hace algo en los formularios, las listas de archivos o los escritorios remotos de MyXterm."
 draft = "machine"
 
 [msg.1c7945f11833974d]
@@ -2355,6 +2382,12 @@ draft = "machine"
 ctx = "agents page"
 src = "Save grant"
 tgt = "Guardar permiso"
+draft = "machine"
+
+[msg.1ce78f602f8793ec]
+ctx = "keyboard shortcuts"
+src = "Quit MyXterm"
+tgt = "Salir de MyXterm"
 draft = "machine"
 
 [msg.1cea1ea6f60e07a2]
@@ -2668,9 +2701,9 @@ src = "{address} signed in with Network Level Authentication (NLA) before, and n
 tgt = "{address} inició sesión antes con autenticación a nivel de red (NLA) y ahora pide iniciar sesión sin ella (eligió solo TLS). No se envió nada."
 draft = "machine"
 
-[msg.202f7b389b93f8d3]
-src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with "Allow right-click paste in PROD tabs" on; otherwise paste with ⌘V (Ctrl+Shift+V on Windows and Linux). Copying works there.'
-tgt = "Un clic derecho, un clic central o cualquiera de los dos pega el portapapeles en el terminal, como en PuTTY. «Derecho: copiar o pegar» funciona como en Windows Terminal: un clic derecho copia la selección y la borra, o pega cuando no hay nada seleccionado; seleccionar por sí solo no copia nada. Varias líneas o caracteres ocultos siguen esperando a Enter. En sesiones PROD solo pega el clic derecho, y solo con «Permitir pegar con clic derecho en pestañas PROD» activado; si no, pegue con ⌘V (Ctrl+Shift+V en Windows y Linux). Copiar sí funciona allí."
+[msg.208531fe8ae95439]
+src = "Used by {commands}."
+tgt = "Lo usa: {commands}."
 draft = "machine"
 
 [msg.208be4ed20f62da8]
@@ -3410,6 +3443,11 @@ src = "User name and password go to the server inside TLS. The server receives t
 tgt = "El nombre de usuario y la contraseña van al servidor dentro de TLS. El servidor recibe la contraseña misma."
 draft = "machine"
 
+[msg.28dfd3108e41d662]
+src = "“{command}” in the search box"
+tgt = "«{command}» en el cuadro de búsqueda"
+draft = "machine"
+
 [msg.28e783160da59cd3]
 src = "Connecting {max} at a time · {waiting} waiting"
 tgt = "Conectando {max} a la vez · {waiting} en espera"
@@ -3725,6 +3763,11 @@ src = "no expiry"
 tgt = "sin caducidad"
 draft = "machine"
 
+[msg.2d09d53d6a8be811]
+src = "On: Alt+1 to Alt+8 go to that tab, Alt+9 to the last one. Off: in a terminal they go to the program (nano, readline), and tabs switch with the other shortcuts under Settings > Keyboard. On Windows, Alt with the numeric keypad types a character by its code either way."
+tgt = "Activado: Alt+1 a Alt+8 van a esa pestaña y Alt+9 a la última. Desactivado: en un terminal van al programa (nano, readline), y las pestañas cambian con los otros atajos de Configuración > Teclado. En Windows, Alt con el teclado numérico escribe un carácter por su código en ambos casos."
+draft = "machine"
+
 [msg.2d09d6e2e9c7f4dd]
 src = "Anything still running there stops."
 tgt = "Todo lo que siga en ejecución allí se detiene."
@@ -3744,6 +3787,11 @@ draft = "machine"
 [msg.2d1f528e298e739c]
 src = "Trusted:   {fingerprint}"
 tgt = "De confianza:   {fingerprint}"
+draft = "machine"
+
+[msg.2d29b85377fab85c]
+src = "{keys} types a character. Add {modifier} to it."
+tgt = "{keys} escribe un carácter. Añádale {modifier}."
 draft = "machine"
 
 [msg.2d3d72a4d14f36bd]
@@ -4145,6 +4193,14 @@ draft = "machine"
 [msg.320b9242e16b13f7]
 src = "Couldn't save the output to {place}: {e}"
 tgt = "No se pudo guardar la salida en {place}: {e}"
+draft = "machine"
+
+[msg.320b992a11a41203]
+src_one = "{n} line of keys.toml can't be used; that command keeps its usual shortcut: {ids}"
+src_other = "{n} lines of keys.toml can't be used; those commands keep their usual shortcuts: {ids}"
+tgt_one = "{n} línea de keys.toml no se puede usar; ese comando conserva su atajo habitual: {ids}"
+tgt_many = "{n} líneas de keys.toml no se pueden usar; esos comandos conservan sus atajos habituales: {ids}"
+tgt_other = "{n} líneas de keys.toml no se pueden usar; esos comandos conservan sus atajos habituales: {ids}"
 draft = "machine"
 
 [msg.321e74cf349494e0]
@@ -4594,6 +4650,11 @@ src = "no user name: set Username in the session"
 tgt = "sin nombre de usuario: indique Usuario en la sesión"
 draft = "machine"
 
+[msg.3887dc661ca167e1]
+src = "Filter the sessions"
+tgt = "Filtrar las sesiones"
+draft = "machine"
+
 [msg.38b36bb4ce998733]
 ctx = "text encoding"
 src = "Arabic"
@@ -4614,6 +4675,12 @@ draft = "machine"
 ctx = "agents page"
 src = "Grants"
 tgt = "Permisos"
+draft = "machine"
+
+[msg.38e93b30ced7bddb]
+ctx = "where a shortcut works"
+src = "in a terminal"
+tgt = "en un terminal"
 draft = "machine"
 
 [msg.39025d700ca1e20e]
@@ -6050,11 +6117,6 @@ src = "Formatted"
 tgt = "Con formato"
 draft = "machine"
 
-[msg.496a5a404949b8e6]
-src = "On: Ctrl+PgUp and Ctrl+PgDn go to the previous and next tab. Off: in a terminal they go to the program (vim -p, tmux, mc), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab."
-tgt = "Activado: Ctrl+PgUp y Ctrl+PgDn van a la pestaña anterior y a la siguiente. Desactivado: en un terminal van al programa (vim -p, tmux, mc), y las pestañas cambian con Ctrl+Tab y Ctrl+Shift+Tab."
-draft = "machine"
-
 [msg.496cb69cf9260d6c]
 ctx = "tab menu"
 src = "Move or split tab ›"
@@ -6106,6 +6168,11 @@ draft = "machine"
 [msg.49e929bf4b68e941]
 src = "new password or passphrase"
 tgt = "contraseña o frase de contraseña nueva"
+draft = "machine"
+
+[msg.49f0f27a02bb5196]
+src = "Filter by command or keys"
+tgt = "Filtrar por comando o teclas"
 draft = "machine"
 
 [msg.4a02d00f0b00665e]
@@ -6405,6 +6472,12 @@ src = "give the full path, starting with /"
 tgt = "indique la ruta completa, empezando por /"
 draft = "machine"
 
+[msg.4dce173ea86d5b42]
+ctx = "keyboard shortcuts"
+src = "Paste"
+tgt = "Pegar"
+draft = "machine"
+
 [msg.4ddec3bf97aeff95]
 ctx = "field named in an error"
 src = "port"
@@ -6618,6 +6691,12 @@ src = "No home directory: snippets are unavailable."
 tgt = "No hay directorio de inicio: los snippets no están disponibles."
 draft = "machine"
 
+[msg.516349178c12bc78]
+ctx = "group of keyboard shortcuts"
+src = "Sessions sidebar"
+tgt = "Barra lateral de sesiones"
+draft = "machine"
+
 [msg.5191d8a0e9fcc8c5]
 src = "Ungroup"
 tgt = "Desagrupar"
@@ -6655,11 +6734,6 @@ draft = "machine"
 [msg.5220e860bc6af068]
 src = "on: a certificate is trusted for this host and port (Forget TLS record… to change that)"
 tgt = "activado: se confía en un certificado para este host y puerto (Olvidar registro TLS… para cambiarlo)"
-draft = "machine"
-
-[msg.526eb4b321b5b9b0]
-src = "With text selected, Ctrl+C copies it instead of interrupting the program, and the selection goes away, so pressing Ctrl+C again interrupts. Never in PROD sessions: there Ctrl+C always interrupts; copy with Ctrl+Shift+C."
-tgt = "Con texto seleccionado, Ctrl+C lo copia en lugar de interrumpir el programa, y la selección desaparece, de modo que al pulsar Ctrl+C de nuevo se interrumpe. Nunca en sesiones PROD: allí Ctrl+C siempre interrumpe; copie con Ctrl+Shift+C."
 draft = "machine"
 
 [msg.5275915c59260f68]
@@ -6959,6 +7033,12 @@ draft = "machine"
 [msg.5573f553f4d7aefe]
 src = "Open folders and selections without connecting"
 tgt = "Abrir carpetas y selecciones sin conectar"
+draft = "machine"
+
+[msg.558802f80d33b5ca]
+ctx = "keyboard shortcuts"
+src = "Add"
+tgt = "Añadir"
 draft = "machine"
 
 [msg.55b268aa709e4f46]
@@ -7431,11 +7511,6 @@ src = "Administrator shells need MyXterm installed with the MSI installer. This 
 tgt = "Los shells de administrador requieren instalar MyXterm con el instalador MSI. La carpeta de esta copia se puede modificar sin derechos de administrador, así que un archivo colocado allí podría ejecutarse como administrador."
 draft = "machine"
 
-[msg.5b183381c963b60b]
-src = "On: Alt+1 to Alt+8 go to that tab, Alt+9 to the last one. Off: in a terminal they go to the program (nano, readline), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab. On Windows, Alt with the numeric keypad types a character by its code either way."
-tgt = "Activado: Alt+1 a Alt+8 van a esa pestaña y Alt+9 a la última. Desactivado: en un terminal van al programa (nano, readline), y las pestañas cambian con Ctrl+Tab y Ctrl+Shift+Tab. En Windows, Alt con el teclado numérico escribe un carácter por su código en ambos casos."
-draft = "machine"
-
 [msg.5b21782bc4cc249a]
 src = "The session has already ended."
 tgt = "La sesión ya ha terminado."
@@ -7523,6 +7598,12 @@ draft = "machine"
 [msg.5c2c6e3a3cba8383]
 src = "Nothing to undo in the session tree."
 tgt = "No hay nada que deshacer en el árbol de sesiones."
+draft = "machine"
+
+[msg.5c2de789185b80ff]
+ctx = "keyboard shortcuts"
+src = "Minimize"
+tgt = "Minimizar"
 draft = "machine"
 
 [msg.5c4d4368c5a6bf46]
@@ -7782,6 +7863,11 @@ draft = "machine"
 ctx = "plate over a pane that does not get multi-input"
 src = "○ NOT RECEIVING · {tag}"
 tgt = "○ NO RECIBE · {tag}"
+draft = "machine"
+
+[msg.605f32548c0a76b9]
+src = "Undo the last move"
+tgt = "Deshacer el último movimiento"
 draft = "machine"
 
 [msg.606f0663d16b7ef3]
@@ -8467,6 +8553,12 @@ src = "MyXterm's VNC engine ({engine}) isn't installed next to the app."
 tgt = "El motor VNC de MyXterm ({engine}) no está instalado junto a la aplicación."
 draft = "machine"
 
+[msg.67f1d25b0140bc61]
+ctx = "setting"
+src = "Keyboard shortcuts"
+tgt = "Atajos de teclado"
+draft = "machine"
+
 [msg.67f2382f79255ecf]
 ctx = "edit state"
 src = "copying from the server…"
@@ -8524,6 +8616,11 @@ src = "High contrast never shows the background image."
 tgt = "El alto contraste nunca muestra la imagen de fondo."
 draft = "machine"
 
+[msg.687643a2b793de40]
+src = "Give every command its usual shortcuts again? Yours are lost."
+tgt = "¿Devolver a todos los comandos sus atajos habituales? Los suyos se pierden."
+draft = "machine"
+
 [msg.687f9ca9ffe8eb2b]
 ctx = "commander transfers"
 src = "skipped: {why}"
@@ -8540,6 +8637,12 @@ src = "excluded: {reason}"
 tgt = "excluido: {reason}"
 draft = "machine"
 
+[msg.68adfbdbbdba72f6]
+ctx = "where a shortcut works"
+src = "in the sessions list"
+tgt = "en la lista de sesiones"
+draft = "machine"
+
 [msg.68fd47a4185d062c]
 ctx = "background image"
 src = "Remove"
@@ -8552,6 +8655,12 @@ src_other = "Saved {n} lines from {label} to {place}."
 tgt_one = "Se guardó {n} línea de {label} en {place}."
 tgt_many = "Se guardaron {n} líneas de {label} en {place}."
 tgt_other = "Se guardaron {n} líneas de {label} en {place}."
+draft = "machine"
+
+[msg.6955d9c715ae9aa1]
+ctx = "keyboard shortcuts"
+src = "Reset all"
+tgt = "Restablecer todo"
 draft = "machine"
 
 [msg.6976a19fc23c7ce7]
@@ -9202,6 +9311,12 @@ draft = "machine"
 [msg.721b24679b2d66c7]
 src = "Command history opens on a terminal tab: switch to one first."
 tgt = "El historial de comandos se abre en una pestaña de terminal: cambie primero a una."
+draft = "machine"
+
+[msg.7227c796ac068529]
+ctx = "keyboard shortcuts"
+src = "Take it"
+tgt = "Tomarlo"
 draft = "machine"
 
 [msg.724d40527b1dcb44]
@@ -9939,6 +10054,11 @@ src = "connected to {ip} · host key {key}"
 tgt = "conectado a {ip} · clave de host {key}"
 draft = "machine"
 
+[msg.7a1ae393542f665d]
+src = "The first shortcut of a command is the one menus and tooltips show. Keys that a shell or an editor needs can't be used. Saved in keys.toml beside the other settings."
+tgt = "Los menús y las ayudas emergentes muestran el primer atajo de cada comando. No se pueden usar las teclas que necesita un shell o un editor. Se guarda en keys.toml, junto a los demás ajustes."
+draft = "machine"
+
 [msg.7a42f28aee580986]
 src = "Records were removed from the end: {reason}"
 tgt = "Se eliminaron registros del final: {reason}"
@@ -9992,6 +10112,12 @@ draft = "machine"
 ctx = "snippet sheet"
 src = "Really remove"
 tgt = "Quitar de verdad"
+draft = "machine"
+
+[msg.7b218f5b42931529]
+ctx = "keyboard shortcuts"
+src = "Cancel"
+tgt = "Cancelar"
 draft = "machine"
 
 [msg.7b2ab46c79fb8d4f]
@@ -10585,6 +10711,11 @@ src = "Add this to ~/.codex/config.toml (add to the existing file; do not replac
 tgt = "Añade esto a ~/.codex/config.toml (añádelo al archivo existente; no lo sustituyas):"
 draft = "machine"
 
+[msg.82afd62cdef1542a]
+src = "{keys} types a character on many keyboards (Ctrl+Alt is AltGr there)."
+tgt = "{keys} escribe un carácter en muchos teclados (allí Ctrl+Alt es AltGr)."
+draft = "machine"
+
 [msg.82b2f237a83b1f38]
 src_one = "{n} profile may send its saved password to a port other than 22."
 src_other = "{n} profiles may send their saved password to a port other than 22."
@@ -10619,6 +10750,11 @@ draft = "machine"
 ctx = "commander bar"
 src = "Mark"
 tgt = "Marcar"
+draft = "machine"
+
+[msg.830f84d0bcac74dd]
+src = "Web tab: between page and its bar"
+tgt = "Pestaña web: entre la página y su barra"
 draft = "machine"
 
 [msg.831682cf6fd4fd77]
@@ -10803,6 +10939,11 @@ draft = "machine"
 [msg.857a7c41465b2f94]
 src = "No home directory: workspaces are unavailable."
 tgt = "No hay carpeta personal: los espacios de trabajo no están disponibles."
+draft = "machine"
+
+[msg.85951ba58da12d7d]
+src = "Text you select with the mouse in a terminal goes to the clipboard as soon as you release the button, as in PuTTY. It replaces what the clipboard held. Off: copy with {key}."
+tgt = "El texto que selecciona con el ratón en un terminal va al portapapeles en cuanto suelta el botón, como en PuTTY. Reemplaza lo que contenía el portapapeles. Desactivado: copie con {key}."
 draft = "machine"
 
 [msg.85a9949ca8e9996b]
@@ -11208,6 +11349,11 @@ src = "Raw bytes (everything received)"
 tgt = "Bytes sin procesar (todo lo recibido)"
 draft = "machine"
 
+[msg.8b6357884511917a]
+src = "Which keys run which command. A change works at once in every window."
+tgt = "Qué teclas ejecutan cada comando. Un cambio funciona al instante en todas las ventanas."
+draft = "machine"
+
 [msg.8b7eafbf20cf258e]
 ctx = "session icon"
 src = "Load balancer"
@@ -11235,6 +11381,11 @@ src = "Issuer"
 tgt = "Emisor"
 draft = "machine"
 
+[msg.8c075363b1446d23]
+src = "No command matches “{query}”."
+tgt = "Ningún comando coincide con «{query}»."
+draft = "machine"
+
 [msg.8c250e2d9225c088]
 src = "No setting matches “{query}”."
 tgt = "Ningún ajuste coincide con «{query}»."
@@ -11243,6 +11394,11 @@ draft = "machine"
 [msg.8c5e292f949050b8]
 src = "Use {typed} directly"
 tgt = "Usar {typed} tal cual"
+draft = "machine"
+
+[msg.8c678055883432e0]
+src = "Remove {keys} from {command}"
+tgt = "Quitar {keys} de {command}"
 draft = "machine"
 
 [msg.8c6a10bd964e53ad]
@@ -12385,6 +12541,11 @@ src = "colour: six hex digits such as #3366FF"
 tgt = "color: seis dígitos hexadecimales, por ejemplo #3366FF"
 draft = "machine"
 
+[msg.9a969814609405ab]
+src = "Press the new shortcut. Esc cancels."
+tgt = "Pulse el nuevo atajo. Esc cancela."
+draft = "machine"
+
 [msg.9a9d0e9562e95d45]
 src = "None of the selected sessions exist any more."
 tgt = "Ninguna de las sesiones seleccionadas existe ya."
@@ -12444,6 +12605,11 @@ draft = "machine"
 [msg.9b4a02228dab283b]
 src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows usually refuses one over the network unless its policy “Limit local account use of blank passwords to console logon only” is off."
 tgt = "MyXterm envió una contraseña en blanco porque está marcado «Esta cuenta no tiene contraseña». Windows normalmente la rechaza por red, salvo que su directiva «Limit local account use of blank passwords to console logon only» esté desactivada."
+draft = "machine"
+
+[msg.9b8494c62f7d5673]
+src = "Go to tab {n}"
+tgt = "Ir a la pestaña {n}"
 draft = "machine"
 
 [msg.9b9d06bdd27af03d]
@@ -12576,6 +12742,11 @@ draft = "machine"
 [msg.9d1d10f1833b1002]
 src = "Background tint"
 tgt = "Tinte del fondo"
+draft = "machine"
+
+[msg.9d37cea1f001d558]
+src = "The shortcuts couldn't be saved: {e}"
+tgt = "No se pudieron guardar los atajos: {e}"
 draft = "machine"
 
 [msg.9d4ee6c21a24e768]
@@ -12845,6 +13016,11 @@ src = "Delete"
 tgt = "Eliminar"
 draft = "machine"
 
+[msg.a03961c0976dfec0]
+src = "Send the saved password"
+tgt = "Enviar la contraseña guardada"
+draft = "machine"
+
 [msg.a0519c30221d94d5]
 src = "Run as a command on these hosts instead…"
 tgt = "Ejecutar como comando en estos hosts en su lugar…"
@@ -13058,6 +13234,12 @@ draft = "machine"
 [msg.a286be9a1943e657]
 src = "Save to system store"
 tgt = "Guardar en el almacén del sistema"
+draft = "machine"
+
+[msg.a29014263607f0f6]
+ctx = "settings section"
+src = "Keyboard"
+tgt = "Teclado"
 draft = "machine"
 
 [msg.a2cebeff425e3f81]
@@ -13618,6 +13800,17 @@ src = "Removes the PROD mark: {changes}. Nothing is saved yet: press Confirm sav
 tgt = "Quita la marca PROD: {changes}. Todavía no se ha guardado nada: pulse Confirmar y guardar (o Confirmar y conectar) para aplicar."
 draft = "machine"
 
+[msg.a9543d7d0b6de19c]
+ctx = "where a shortcut works"
+src = "in a web tab"
+tgt = "en una pestaña web"
+draft = "machine"
+
+[msg.a9955d0158e84b78]
+src = "Reset the shortcuts of {command}"
+tgt = "Restablecer los atajos de {command}"
+draft = "machine"
+
 [msg.a9a6a44d519b3314]
 src = "Couldn't update the session: {err}"
 tgt = "No se pudo actualizar la sesión: {err}"
@@ -13723,6 +13916,11 @@ src = "Dec"
 tgt = "dic"
 draft = "machine"
 
+[msg.ab38d9a4d800f63a]
+src = "Change shortcuts…"
+tgt = "Cambiar atajos…"
+draft = "machine"
+
 [msg.ab3c7eeea5071462]
 src = "Another MyXterm window serves the AI agents; turn them off there to serve them from this window."
 tgt = "Otra ventana de MyXterm atiende a los agentes de IA; desactívalos allí para atenderlos desde esta ventana."
@@ -13783,6 +13981,11 @@ src = "the remote host can use your keys while connected"
 tgt = "el host remoto puede usar sus claves mientras esté conectado"
 draft = "machine"
 
+[msg.ac69b3972cefafb8]
+src = "{keys} is used by your system: it may never reach MyXterm."
+tgt = "{keys} lo usa su sistema: puede que nunca llegue a MyXterm."
+draft = "machine"
+
 [msg.ac6a793f31441bbc]
 src = "Left out, not in the format of MobaXterm 25 and later: {names}. Saving them again in a current MobaXterm may convert them."
 tgt = "Omitidas, no están en el formato de MobaXterm 25 y posteriores: {names}. Guardarlas de nuevo en un MobaXterm actual puede convertirlas."
@@ -13812,6 +14015,11 @@ draft = "machine"
 ctx = "credential form"
 src = "Secret"
 tgt = "Secreto"
+draft = "machine"
+
+[msg.acc3bc6a4af27dd4]
+src = "That key can't be a shortcut."
+tgt = "Esa tecla no puede ser un atajo."
 draft = "machine"
 
 [msg.accbcb9367bb7ba8]
@@ -13863,6 +14071,11 @@ draft = "machine"
 ctx = "open in split"
 src = "Move them here"
 tgt = "Moverlas aquí"
+draft = "machine"
+
+[msg.ad3b365cdc287f84]
+src = "No shortcut stops the AI agents. Give “{command}” one, or run it from the search box."
+tgt = "Ningún atajo detiene los agentes de IA. Asigne uno a «{command}» o ejecútelo desde el cuadro de búsqueda."
 draft = "machine"
 
 [msg.ad5ebd2d02a20d27]
@@ -14827,6 +15040,11 @@ src = "{full} holds more than {max} items; delete it from the terminal instead."
 tgt = "{full} contiene más de {max} elementos; elimínela desde el terminal."
 draft = "machine"
 
+[msg.b872e401c37f8594]
+src = "{keys} belongs to the program in the terminal: shells and editors need it."
+tgt = "{keys} es del programa del terminal: los shells y editores lo necesitan."
+draft = "machine"
+
 [msg.b89d8e193a413f10]
 src = "Not opened: {names} (the address isn't valid; edit the session)."
 tgt = "No se abrió: {names} (la dirección no es válida; edite la sesión)."
@@ -14944,6 +15162,11 @@ draft = "machine"
 ctx = "zmodem"
 src = "Receive"
 tgt = "Recibir"
+draft = "machine"
+
+[msg.ba3c3c87c986432e]
+src = "Used by {commands}. Take it?"
+tgt = "Lo usa: {commands}. ¿Tomarlo?"
 draft = "machine"
 
 [msg.ba418fa8d16b9033]
@@ -15097,6 +15320,12 @@ draft = "machine"
 [msg.bbe2e01e4a134177]
 src = "The remote asked for a file that wasn't offered; nothing was sent."
 tgt = "El equipo remoto pidió un archivo que no se había ofrecido; no se envió nada."
+draft = "machine"
+
+[msg.bc1397e596b1eff9]
+ctx = "keyboard shortcuts"
+src = "None changed"
+tgt = "Sin cambios"
 draft = "machine"
 
 [msg.bc2130693a0cf8a1]
@@ -15253,6 +15482,11 @@ draft = "machine"
 [msg.bdb58fb65b9b7346]
 src = "Copy public key"
 tgt = "Copiar clave pública"
+draft = "machine"
+
+[msg.bdd1d99e65555fc7]
+src = "Send BREAK (serial)"
+tgt = "Enviar BREAK (serie)"
 draft = "machine"
 
 [msg.bde3b10aac1daf07]
@@ -15611,6 +15845,11 @@ src = "No RDP app is installed on this computer, so the session opens in a MyXte
 tgt = "No hay ninguna aplicación RDP instalada en este equipo, por lo que la sesión se abre en una pestaña de MyXterm."
 draft = "machine"
 
+[msg.c1d9631009fdf045]
+src = "With text selected, Ctrl+C copies it instead of interrupting the program, and the selection goes away, so pressing Ctrl+C again interrupts. Never in PROD sessions: there Ctrl+C always interrupts; copy with {key}."
+tgt = "Con texto seleccionado, Ctrl+C lo copia en lugar de interrumpir el programa, y la selección desaparece, de modo que al pulsar Ctrl+C de nuevo se interrumpe. Nunca en sesiones PROD: allí Ctrl+C siempre interrumpe; copie con {key}."
+draft = "machine"
+
 [msg.c1daef4d737e229a]
 src = "Saved to {path}"
 tgt = "Guardado en {path}"
@@ -15846,6 +16085,14 @@ src = "The password could not be sent ({why})."
 tgt = "No se pudo enviar la contraseña ({why})."
 draft = "machine"
 
+[msg.c49d7192de2eaf82]
+src_one = "{n} command changed"
+src_other = "{n} commands changed"
+tgt_one = "{n} comando cambiado"
+tgt_many = "{n} comandos cambiados"
+tgt_other = "{n} comandos cambiados"
+draft = "machine"
+
 [msg.c4a4fcc56dd2641a]
 src = "no data folder"
 tgt = "sin carpeta de datos"
@@ -15948,6 +16195,12 @@ draft = "machine"
 [msg.c5a905cb77305760]
 src = "{keys}: between the page and this card · Esc: cancel"
 tgt = "{keys}: entre la página y esta tarjeta · Esc: cancelar"
+draft = "machine"
+
+[msg.c5cddea614eb7755]
+ctx = "keyboard shortcuts"
+src = "Change…"
+tgt = "Cambiar…"
 draft = "machine"
 
 [msg.c5f166ed3cdd1786]
@@ -16432,6 +16685,11 @@ draft = "machine"
 [msg.cb294280e3aeb408]
 src = "the credential “{label}” couldn't be read: {e}"
 tgt = "no se pudo leer la credencial «{label}»: {e}"
+draft = "machine"
+
+[msg.cb7d599e9db9f893]
+src = "Ctrl+V pastes the clipboard as {key} does; several lines or hidden characters still wait for Enter. Off by default: vim uses Ctrl+V for block selection and the shell for typing the next key as is. Never in PROD sessions: there Ctrl+V goes to the program; paste with {key}."
+tgt = "Ctrl+V pega el portapapeles igual que {key}; varias líneas o caracteres ocultos siguen esperando a Enter. Desactivado de forma predeterminada: vim usa Ctrl+V para la selección en bloque y el shell para escribir tal cual la tecla siguiente. Nunca en sesiones PROD: allí Ctrl+V va al programa; pegue con {key}."
 draft = "machine"
 
 [msg.cb876709a9c6535e]
@@ -17077,6 +17335,11 @@ src = "closed"
 tgt = "cerrado"
 draft = "machine"
 
+[msg.d355bc343bd1f243]
+src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with "Allow right-click paste in PROD tabs" on; otherwise paste with {key}. Copying works there.'
+tgt = "Un clic derecho, un clic central o cualquiera de los dos pega el portapapeles en el terminal, como en PuTTY. «Derecho: copiar o pegar» funciona como en Windows Terminal: un clic derecho copia la selección y la borra, o pega cuando no hay nada seleccionado; seleccionar por sí solo no copia nada. Varias líneas o caracteres ocultos siguen esperando a Enter. En sesiones PROD solo pega el clic derecho, y solo con «Permitir pegar con clic derecho en pestañas PROD» activado; si no, pegue con {key}. Copiar sí funciona allí."
+draft = "machine"
+
 [msg.d36890f9e5e5068f]
 src = "tab between the buttons, then ↩ · esc cancels"
 tgt = "tab entre los botones, luego ↩ · esc cancela"
@@ -17341,6 +17604,11 @@ src = "Oct"
 tgt = "oct"
 draft = "machine"
 
+[msg.d6a85fa1d476c320]
+src = "keys.toml was changed by another program and can't be read ({e}); it was left as it is"
+tgt = "Otro programa cambió keys.toml y no se puede leer ({e}); se dejó como está"
+draft = "machine"
+
 [msg.d6b487fca3310502]
 src = "Disconnect “{name}”?"
 tgt = "¿Desconectar «{name}»?"
@@ -17579,6 +17847,12 @@ src = "Not changed: {e}. The old password is still stored; nothing was saved any
 tgt = "Sin cambios: {e}. La contraseña anterior sigue almacenada; no se guardó nada en ningún otro lugar."
 draft = "machine"
 
+[msg.d9b531cb43f379bd]
+ctx = "setting search words"
+src = "keys, hotkey, key binding, keymap, keyboard, change shortcut, remap"
+tgt = "teclas, tecla rápida, asignación de teclas, teclado, cambiar atajo, reasignar"
+draft = "machine"
+
 [msg.d9ddad8e64b1129c]
 ctx = "conflict card"
 src = "On {host}"
@@ -17653,6 +17927,11 @@ draft = "machine"
 ctx = "update checks"
 src = "Turn off"
 tgt = "Desactivar"
+draft = "machine"
+
+[msg.da6935a5a1f9120e]
+src = "Esc: cancel"
+tgt = "Esc: cancelar"
 draft = "machine"
 
 [msg.da9b46ce2713ac07]
@@ -17858,11 +18137,6 @@ draft = "machine"
 [msg.dcef3ed1161bac7c]
 src = "MyXterm will trust the presented key for {address} from now on. Go on only if the host's owner confirmed the change and the presented fingerprint is theirs."
 tgt = "MyXterm confiará a partir de ahora en la clave presentada para {address}. Continúe solo si el propietario del host confirmó el cambio y la huella digital presentada es la suya."
-draft = "machine"
-
-[msg.dcf0016863c709ff]
-src = "Connect to it with Ctrl+Shift+K"
-tgt = "Conectar con Ctrl+Shift+K"
 draft = "machine"
 
 [msg.dcf63e20e68a00a1]
@@ -18179,11 +18453,6 @@ src = "Nothing to copy. {skipped}"
 tgt = "Nada que copiar. {skipped}"
 draft = "machine"
 
-[msg.e09c3bd910911fe3]
-src = "Ctrl+V pastes the clipboard as Ctrl+Shift+V does; several lines or hidden characters still wait for Enter. Off by default: vim uses Ctrl+V for block selection and the shell for typing the next key as is. Never in PROD sessions: there Ctrl+V goes to the program; paste with Ctrl+Shift+V."
-tgt = "Ctrl+V pega el portapapeles igual que Ctrl+Shift+V; varias líneas o caracteres ocultos siguen esperando a Enter. Desactivado de forma predeterminada: vim usa Ctrl+V para la selección en bloque y el shell para escribir tal cual la tecla siguiente. Nunca en sesiones PROD: allí Ctrl+V va al programa; pegue con Ctrl+Shift+V."
-draft = "machine"
-
 [msg.e0a826ae6c6b9533]
 src = "The terminal is not affected."
 tgt = "El terminal no se ve afectado."
@@ -18428,6 +18697,11 @@ src = "No other fixed-width fonts found on this computer. {font} is built in."
 tgt = "No se encontraron otras fuentes de ancho fijo en este equipo. {font} viene incluida."
 draft = "machine"
 
+[msg.e3767eca9f4ef5fe]
+src = "Go to the last tab"
+tgt = "Ir a la última pestaña"
+draft = "machine"
+
 [msg.e3813d69f8cf9795]
 src = "“Move them here” keeps their connections; one that can't move then gets a second connection, and you'll be told which."
 tgt = "«Moverlas aquí» conserva sus conexiones; la que entonces no se pueda mover obtiene una segunda conexión, y se le indicará cuál."
@@ -18530,6 +18804,11 @@ draft = "machine"
 [msg.e46a26cf1ed9bf7d]
 src = "The key can't be replaced here: {path} line {line} is a @cert-authority or @revoked line for this host."
 tgt = "La clave no se puede reemplazar aquí: la línea {line} de {path} es una línea @cert-authority o @revoked para este host."
+draft = "machine"
+
+[msg.e47c77ad1a5afee9]
+src = "Add a shortcut to {command}"
+tgt = "Añadir un atajo a {command}"
 draft = "machine"
 
 [msg.e4915a904c1bc39d]
@@ -18663,6 +18942,11 @@ draft = "machine"
 [msg.e5c5cf2b81cd4f9c]
 src = "always on for PROD on a direct connection"
 tgt = "siempre activado para PROD en una conexión directa"
+draft = "machine"
+
+[msg.e5cc5c2c701782bf]
+src = "keys.toml couldn't be read ({e}); it was left as it is, and the usual shortcuts apply. Correct or delete it to change shortcuts here."
+tgt = "No se pudo leer keys.toml ({e}); se dejó como está y se aplican los atajos habituales. Corríjalo o elimínelo para cambiar atajos aquí."
 draft = "machine"
 
 [msg.e5d7968e80553d3e]
@@ -19133,11 +19417,6 @@ src = """Proxy sign-in isn't encrypted: the credential must list the proxy host 
 tgt = "El inicio de sesión del proxy no está cifrado: la credencial debe enumerar exactamente el host del proxy y estar marcada como «Puede enviarse sin cifrar» en Credenciales. Nunca se usa en sesiones PROD."
 draft = "machine"
 
-[msg.eaccbcf7886ed39f]
-src = "Text you select with the mouse in a terminal goes to the clipboard as soon as you release the button, as in PuTTY. It replaces what the clipboard held. Off: copy with ⌘C (Ctrl+Shift+C on Windows and Linux)."
-tgt = "El texto que selecciona con el ratón en un terminal va al portapapeles en cuanto suelta el botón, como en PuTTY. Reemplaza lo que contenía el portapapeles. Desactivado: copie con ⌘C (Ctrl+Shift+C en Windows y Linux)."
-draft = "machine"
-
 [msg.ead658c5dcf0155d]
 src = "Change split layout"
 tgt = "Cambiar la disposición de la división"
@@ -19378,6 +19657,11 @@ draft = "machine"
 ctx = "palette search words"
 src = "preferences options font colour right-click"
 tgt = "preferencias opciones fuente color clic derecho"
+draft = "machine"
+
+[msg.ed2c41b7c3f36fd6]
+src = "Connect to it with {key}"
+tgt = "Conectar con {key}"
 draft = "machine"
 
 [msg.ed3cb8b3aa9cbd46]
@@ -20315,6 +20599,14 @@ src_other = "Restarting will close {n} sessions"
 tgt_one = "Reiniciar cerrará {n} sesión"
 tgt_many = "Reiniciar cerrará {n} sesiones"
 tgt_other = "Reiniciar cerrará {n} sesiones"
+draft = "machine"
+
+[msg.f8aac8a66e9e6fed]
+src_one = "A command can have {n} shortcut. Remove it first."
+src_other = "A command can have {n} shortcuts. Remove one first."
+tgt_one = "Un comando puede tener {n} atajo. Quítelo primero."
+tgt_many = "Un comando puede tener {n} atajos. Quite uno primero."
+tgt_other = "Un comando puede tener {n} atajos. Quite uno primero."
 draft = "machine"
 
 [msg.f8ade7ea13e1a4dd]

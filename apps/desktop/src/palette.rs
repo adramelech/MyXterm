@@ -2,7 +2,6 @@
 //! palette's fuzzy matcher. One list, so they can never disagree about what exists or which shortcut it has.
 
 use crate::host_index::HostHits;
-use crate::platform::key;
 use crate::*;
 use myxterm_l10n::tr;
 
@@ -11,7 +10,7 @@ pub struct Cmd {
     pub section: &'static str,
     pub icon: &'static str,
     pub label: &'static str,
-    /// Shortcut text for this platform ("" when none).
+    /// Its shortcut now, for this platform ("" when none).
     pub shortcut: &'static str,
     pub action: fn() -> Box<dyn gpui::Action>,
     /// Shown in its menu. `false`: palette only (a menu is at its 12-row cap).
@@ -145,13 +144,13 @@ fn english_search_words(id: &str) -> Option<&'static str> {
 /// menu bar and the palette are all built from this one list.
 pub fn commands() -> Vec<Cmd> {
     macro_rules! c {
-        ($id:literal, $sec:expr, $icon:literal, $label:expr, $short:expr, $action:expr) => {
+        ($id:literal, $sec:expr, $icon:literal, $label:expr, $action:expr) => {
             Cmd {
                 id: $id,
                 section: $sec,
                 icon: $icon,
                 label: $label,
-                shortcut: $short,
+                shortcut: crate::keybinds::label($id),
                 action: || Box::new($action),
                 menu: true,
             }
@@ -167,44 +166,21 @@ pub fn commands() -> Vec<Cmd> {
         };
     }
     let mut v = vec![
-        c!(
-            "a-new",
-            SESSION,
-            "plus",
-            tr!("New session…"),
-            key("⌘N", "Ctrl+Shift+N"),
-            NewSession
-        ),
-        c!(
-            "a-connect",
-            SESSION,
-            "bolt",
-            tr!("Connect…"),
-            "",
-            QuickConnect
-        ),
+        c!("a-new", SESSION, "plus", tr!("New session…"), NewSession),
+        c!("a-connect", SESSION, "bolt", tr!("Connect…"), QuickConnect),
         c!(
             "a-local",
             SESSION,
             "terminal",
             tr!("New local terminal"),
-            key("⌘T", "Ctrl+Shift+T"),
             NewTab
         ),
-        c!(
-            "a-hosts",
-            SESSION,
-            "home",
-            tr!("Go to Hosts"),
-            key("⌘⇧H", "Ctrl+Shift+H"),
-            ShowHosts
-        ),
+        c!("a-hosts", SESSION, "home", tr!("Go to Hosts"), ShowHosts),
         c!(
             "a-edit",
             SESSION,
             "gear",
             tr!("Edit selected session…"),
-            key("⌘E", "Ctrl+Shift+E"),
             EditSession
         ),
         // #342 item 3 (MULTI_HOST_SPLIT.md §3a): the tree's selection as one split tab.
@@ -213,7 +189,6 @@ pub fn commands() -> Vec<Cmd> {
             SESSION,
             "grid",
             tr!("Open selected in split"),
-            "",
             OpenSelectionSplit
         ),
         p!(
@@ -221,7 +196,6 @@ pub fn commands() -> Vec<Cmd> {
             SESSION,
             "multi-input",
             tr!("Open selected, shared input"),
-            "",
             OpenSelectionShared
         ),
         c!(
@@ -229,7 +203,6 @@ pub fn commands() -> Vec<Cmd> {
             SESSION,
             "copy",
             tr!("Duplicate selected session"),
-            "",
             DuplicateSession
         ),
         c!(
@@ -237,7 +210,6 @@ pub fn commands() -> Vec<Cmd> {
             SESSION,
             "list",
             tr!("Session actions…"),
-            "⇧F10",
             SessionActions
         ),
         c!(
@@ -245,7 +217,6 @@ pub fn commands() -> Vec<Cmd> {
             SESSION,
             "import",
             tr!("Import from MobaXterm…"),
-            "",
             ImportMobaXterm
         ),
         c!(
@@ -253,7 +224,6 @@ pub fn commands() -> Vec<Cmd> {
             SESSION,
             "import",
             tr!("Import from PuTTY…"),
-            "",
             ImportPutty
         ),
         c!(
@@ -261,7 +231,6 @@ pub fn commands() -> Vec<Cmd> {
             SESSION,
             "import",
             tr!("Import from SecureCRT…"),
-            "",
             ImportSecureCrt
         ),
         p!(
@@ -269,7 +238,6 @@ pub fn commands() -> Vec<Cmd> {
             SESSION,
             "import",
             tr!("Import from Xshell…"),
-            "",
             ImportXshell
         ),
         p!(
@@ -277,7 +245,6 @@ pub fn commands() -> Vec<Cmd> {
             SESSION,
             "import",
             tr!("Import from WindTerm…"),
-            "",
             ImportWindTerm
         ),
         c!(
@@ -285,7 +252,6 @@ pub fn commands() -> Vec<Cmd> {
             SESSION,
             "refresh",
             tr!("Reconnect this tab"),
-            "",
             ReconnectDropped
         ),
         p!(
@@ -293,7 +259,6 @@ pub fn commands() -> Vec<Cmd> {
             SESSION,
             "refresh",
             tr!("Reconnect all dropped tabs"),
-            "",
             ReconnectAllDropped
         ),
         c!(
@@ -301,40 +266,17 @@ pub fn commands() -> Vec<Cmd> {
             SESSION,
             "close",
             tr!("Close tab or pane"),
-            key("⌘W", "Ctrl+Shift+W"),
             CloseTab
         ),
-        c!(
-            "a-copy",
-            EDIT,
-            "copy",
-            tr!("Copy"),
-            key("⌘C", "Ctrl+Shift+C"),
-            Copy
-        ),
-        c!(
-            "a-paste",
-            EDIT,
-            "file",
-            tr!("Paste"),
-            key("⌘V", "Ctrl+Shift+V"),
-            Paste
-        ),
-        c!(
-            "a-find",
-            EDIT,
-            "search",
-            tr!("Find in scrollback"),
-            key("⌘F", "Ctrl+Shift+F"),
-            Find
-        ),
+        c!("a-copy", EDIT, "copy", tr!("Copy"), Copy),
+        c!("a-paste", EDIT, "file", tr!("Paste"), Paste),
+        c!("a-find", EDIT, "search", tr!("Find in scrollback"), Find),
         // TERM-014: save the output on demand, right above Clear scrollback (people save, then clear; R1 Q7).
         c!(
             "a-save-out",
             EDIT,
             "download",
             tr!("Save output to file…"),
-            "",
             SaveOutput
         ),
         c!(
@@ -342,7 +284,6 @@ pub fn commands() -> Vec<Cmd> {
             EDIT,
             "download",
             tr!("Save output as HTML…"),
-            "",
             SaveOutputHtml
         ),
         p!(
@@ -350,7 +291,6 @@ pub fn commands() -> Vec<Cmd> {
             EDIT,
             "download",
             tr!("Save visible screen to file…"),
-            "",
             SaveScreen
         ),
         c!(
@@ -358,7 +298,6 @@ pub fn commands() -> Vec<Cmd> {
             EDIT,
             "arrow-up",
             tr!("Previous prompt"),
-            key("⌘↑", "Ctrl+Shift+PgUp"),
             PrevPrompt
         ),
         c!(
@@ -366,7 +305,6 @@ pub fn commands() -> Vec<Cmd> {
             EDIT,
             "arrow-down",
             tr!("Next prompt"),
-            key("⌘↓", "Ctrl+Shift+PgDn"),
             NextPrompt
         ),
         c!(
@@ -374,7 +312,6 @@ pub fn commands() -> Vec<Cmd> {
             EDIT,
             "copy",
             tr!("Copy last command output"),
-            "",
             CopyLastOutput
         ),
         // TERM-123: palette only (the menus are at their 12-row cap).
@@ -383,7 +320,6 @@ pub fn commands() -> Vec<Cmd> {
             EDIT,
             "history",
             tr!("Line times in this pane"),
-            "",
             ToggleLineTimes
         ),
         p!(
@@ -391,23 +327,14 @@ pub fn commands() -> Vec<Cmd> {
             EDIT,
             "copy",
             tr!("Copy with line times"),
-            "",
             CopyWithTimes
         ),
-        c!(
-            "a-links",
-            EDIT,
-            "link",
-            tr!("Links on screen…"),
-            "",
-            FocusLinks
-        ),
+        c!("a-links", EDIT, "link", tr!("Links on screen…"), FocusLinks),
         c!(
             "a-clear",
             EDIT,
             "refresh",
             tr!("Clear scrollback"),
-            key("⌘⇧K", "Ctrl+Alt+K"),
             ClearScrollback
         ),
         c!(
@@ -415,7 +342,6 @@ pub fn commands() -> Vec<Cmd> {
             EDIT,
             "search",
             tr!("Search or connect…"),
-            key("⌘K", "Ctrl+Shift+K"),
             OpenPalette
         ),
         // Tab order (the Pane menu is full at 12 rows).
@@ -425,7 +351,6 @@ pub fn commands() -> Vec<Cmd> {
             EDIT,
             "chevron-left",
             tr!("Move tab left"),
-            crate::tab_menu::MOVE_LEFT_SHORTCUT,
             MoveTabLeft
         ),
         p!(
@@ -433,7 +358,6 @@ pub fn commands() -> Vec<Cmd> {
             EDIT,
             "chevron-right",
             tr!("Move tab right"),
-            crate::tab_menu::MOVE_RIGHT_SHORTCUT,
             MoveTabRight
         ),
         // SESS-106: Duplicate (tab menu, D) opens a new shell on a built-in SSH tab's connection; this one signs in
@@ -443,7 +367,6 @@ pub fn commands() -> Vec<Cmd> {
             EDIT,
             "copy",
             tr!("Duplicate tab"),
-            "",
             DuplicateTab
         ),
         p!(
@@ -451,7 +374,6 @@ pub fn commands() -> Vec<Cmd> {
             EDIT,
             "copy",
             tr!("Duplicate, new sign-in"),
-            "",
             DuplicateTabNewSignIn
         ),
         c!(
@@ -459,7 +381,6 @@ pub fn commands() -> Vec<Cmd> {
             VIEW,
             "maximize",
             tr!(ctx = "view menu", "Full screen"),
-            key("⌃⌘F", "F11"),
             ToggleFullScreen
         ),
         c!(
@@ -467,7 +388,6 @@ pub fn commands() -> Vec<Cmd> {
             VIEW,
             "sidebar",
             tr!("Sessions sidebar"),
-            key("⌘B", "Ctrl+Shift+B"),
             ToggleSidebar
         ),
         // Issue #448: the keyboard's way to what dragging the sidebar's edge does.
@@ -476,7 +396,6 @@ pub fn commands() -> Vec<Cmd> {
             VIEW,
             "sidebar",
             tr!("Widen the sidebar"),
-            key("", ""),
             WidenSidebar
         ),
         p!(
@@ -484,7 +403,6 @@ pub fn commands() -> Vec<Cmd> {
             VIEW,
             "sidebar",
             tr!("Narrow the sidebar"),
-            key("", ""),
             NarrowSidebar
         ),
         p!(
@@ -492,7 +410,6 @@ pub fn commands() -> Vec<Cmd> {
             VIEW,
             "arrow-down",
             tr!("Sort top level by name"),
-            key("", ""),
             SortTopLevel
         ),
         c!(
@@ -500,7 +417,6 @@ pub fn commands() -> Vec<Cmd> {
             VIEW,
             "panel-right",
             tr!("Files panel"),
-            key("⌘⇧L", "Ctrl+Shift+L"),
             ToggleFiles
         ),
         // Issue #202.
@@ -509,7 +425,6 @@ pub fn commands() -> Vec<Cmd> {
             VIEW,
             "list",
             tr!("Commands, monitor, snippets"),
-            "",
             ToggleHistoryPanel
         ),
         // Palette only since the Commands panel went in (View is at its 12-row cap): also in Settings.
@@ -518,7 +433,6 @@ pub fn commands() -> Vec<Cmd> {
             VIEW,
             "panel-right",
             tr!("Open Files automatically"),
-            "",
             ToggleFilesAuto
         ),
         // SFTP-006: palette only (F4 and the Edit button in the Files panel; the View menu has no room).
@@ -527,7 +441,6 @@ pub fn commands() -> Vec<Cmd> {
             VIEW,
             "file",
             tr!("Edit in local editor"),
-            "",
             EditInLocalEditor
         ),
         p!(
@@ -535,7 +448,6 @@ pub fn commands() -> Vec<Cmd> {
             VIEW,
             "eye",
             tr!("Preview the selected file"),
-            "",
             PreviewFile
         ),
         p!(
@@ -543,7 +455,6 @@ pub fn commands() -> Vec<Cmd> {
             VIEW,
             "panel-right",
             tr!("Pause or resume transfers"),
-            "",
             PauseTransfers
         ),
         c!(
@@ -551,7 +462,6 @@ pub fn commands() -> Vec<Cmd> {
             VIEW,
             "pin",
             tr!("Pin or unpin command bar"),
-            "",
             ToggleCommandBar
         ),
         // Palette only since issue #337 (View is at its 12-row cap and Full screen went in): also in Settings.
@@ -560,55 +470,24 @@ pub fn commands() -> Vec<Cmd> {
             VIEW,
             "list",
             tr!("Command bar labels"),
-            "",
             ToggleCommandBarLabels
         ),
-        c!(
-            "a-zoom-in",
-            VIEW,
-            "plus",
-            tr!("Zoom in"),
-            key("⌘=", "Ctrl+="),
-            ZoomIn
-        ),
-        c!(
-            "a-zoom-out",
-            VIEW,
-            "minus",
-            tr!("Zoom out"),
-            key("⌘-", "Ctrl+-"),
-            ZoomOut
-        ),
-        c!(
-            "a-zoom-0",
-            VIEW,
-            "refresh",
-            tr!("Actual size"),
-            key("⌘0", "Ctrl+0"),
-            ZoomReset
-        ),
+        c!("a-zoom-in", VIEW, "plus", tr!("Zoom in"), ZoomIn),
+        c!("a-zoom-out", VIEW, "minus", tr!("Zoom out"), ZoomOut),
+        c!("a-zoom-0", VIEW, "refresh", tr!("Actual size"), ZoomReset),
         c!(
             "a-theme-system",
             VIEW,
             "eye",
             tr!("Theme: follow system"),
-            "",
             ThemeSystem
         ),
-        c!(
-            "a-theme-dark",
-            VIEW,
-            "eye",
-            tr!("Theme: dark"),
-            "",
-            ThemeDark
-        ),
+        c!("a-theme-dark", VIEW, "eye", tr!("Theme: dark"), ThemeDark),
         c!(
             "a-theme-light",
             VIEW,
             "eye",
             tr!("Theme: light"),
-            "",
             ThemeLight
         ),
         c!(
@@ -616,7 +495,6 @@ pub fn commands() -> Vec<Cmd> {
             VIEW,
             "eye",
             tr!("Theme: high contrast"),
-            "",
             ThemeHighContrast
         ),
         c!(
@@ -624,7 +502,6 @@ pub fn commands() -> Vec<Cmd> {
             PANE,
             "split-right",
             tr!("Split right"),
-            crate::tab_menu::SPLIT_RIGHT_SHORTCUT,
             SplitRight
         ),
         c!(
@@ -632,7 +509,6 @@ pub fn commands() -> Vec<Cmd> {
             PANE,
             "split-down",
             tr!("Split down"),
-            crate::tab_menu::SPLIT_DOWN_SHORTCUT,
             SplitDown
         ),
         // Also in the pane's right-click menu, and under Move tab in the tab menu (the menu bar's Pane menu is full).
@@ -641,7 +517,6 @@ pub fn commands() -> Vec<Cmd> {
             PANE,
             "split-right",
             tr!("Move pane to new tab"),
-            "",
             MovePaneToTab
         ),
         // Issue #213: opens the tab menu's list of the tabs this one can join.
@@ -650,7 +525,6 @@ pub fn commands() -> Vec<Cmd> {
             PANE,
             "split-right",
             tr!("Split with an open tab\u{2026}"),
-            "",
             SplitWithTab
         ),
         // Issue #342: the tab menu has them too (Move or split tab ›).
@@ -659,7 +533,6 @@ pub fn commands() -> Vec<Cmd> {
             PANE,
             "desktop",
             tr!("Move tab to new window"),
-            crate::tab_menu::NEW_WINDOW_SHORTCUT,
             MoveTabToNewWindow
         ),
         p!(
@@ -667,7 +540,6 @@ pub fn commands() -> Vec<Cmd> {
             PANE,
             "desktop",
             tr!("Move tab to main window"),
-            "",
             MoveTabToMainWindow
         ),
         c!(
@@ -675,7 +547,6 @@ pub fn commands() -> Vec<Cmd> {
             PANE,
             "grid",
             tr!("Change split layout"),
-            "",
             CycleLayout
         ),
         // Palette only: the Pane menu is at its 12-row cap; double-click on a divider is the pointer route.
@@ -684,7 +555,6 @@ pub fn commands() -> Vec<Cmd> {
             PANE,
             "columns",
             tr!("Equal pane sizes"),
-            "",
             EqualPaneSizes
         ),
         // Keyboard resize of the focused pane's divider (5 % a step). ⌃⌘ arrows on macOS; Windows and Linux have no safe
@@ -694,7 +564,6 @@ pub fn commands() -> Vec<Cmd> {
             PANE,
             "chevron-left",
             tr!("Move divider left"),
-            key("⌃⌘←", ""),
             ResizePaneLeft
         ),
         p!(
@@ -702,7 +571,6 @@ pub fn commands() -> Vec<Cmd> {
             PANE,
             "chevron-right",
             tr!("Move divider right"),
-            key("⌃⌘→", ""),
             ResizePaneRight
         ),
         p!(
@@ -710,7 +578,6 @@ pub fn commands() -> Vec<Cmd> {
             PANE,
             "chevron-up",
             tr!("Move divider up"),
-            key("⌃⌘↑", ""),
             ResizePaneUp
         ),
         p!(
@@ -718,7 +585,6 @@ pub fn commands() -> Vec<Cmd> {
             PANE,
             "chevron-down",
             tr!("Move divider down"),
-            key("⌃⌘↓", ""),
             ResizePaneDown
         ),
         // B45 review S1: who and where of the focused pane, whole, when its identity strip cuts it.
@@ -730,23 +596,14 @@ pub fn commands() -> Vec<Cmd> {
                 ctx = "palette: the focused pane's identity",
                 "Show who and where"
             ),
-            "",
             ShowPaneIdentity
         ),
-        c!(
-            "a-next",
-            PANE,
-            "chevron-right",
-            tr!("Next pane"),
-            key("⌘]", "Alt+]"),
-            NextPane
-        ),
+        c!("a-next", PANE, "chevron-right", tr!("Next pane"), NextPane),
         c!(
             "a-prev",
             PANE,
             "chevron-left",
             tr!("Previous pane"),
-            key("⌘[", "Alt+["),
             PrevPane
         ),
         // TERM-014: per pane; the strip shows LOG while it runs.
@@ -755,7 +612,6 @@ pub fn commands() -> Vec<Cmd> {
             PANE,
             "file",
             tr!("Start or stop logging"),
-            "",
             ToggleLogging
         ),
         c!(
@@ -763,7 +619,6 @@ pub fn commands() -> Vec<Cmd> {
             PANE,
             "chevron-right",
             tr!("Next tab"),
-            key("⌘⇧]", "Ctrl+PgDn"),
             NextTab
         ),
         c!(
@@ -771,40 +626,23 @@ pub fn commands() -> Vec<Cmd> {
             PANE,
             "chevron-left",
             tr!("Previous tab"),
-            key("⌘⇧[", "Ctrl+PgUp"),
             PrevTab
         ),
-        c!(
-            "a-tabs",
-            PANE,
-            "list",
-            tr!("Go to open tab…"),
-            "",
-            ShowOpenTabs
-        ),
+        c!("a-tabs", PANE, "list", tr!("Go to open tab…"), ShowOpenTabs),
         c!(
             "a-notes",
             PANE,
             "close",
             tr!("Dismiss pane notes"),
-            "",
             DismissPaneNotes
         ),
-        c!(
-            "a-rename-tab",
-            PANE,
-            "file",
-            tr!("Rename tab…"),
-            crate::tab_menu::RENAME_SHORTCUT,
-            RenameTab
-        ),
+        c!("a-rename-tab", PANE, "file", tr!("Rename tab…"), RenameTab),
         // TAB_MENU_R1: the active tab's context menu from the keyboard (inside a terminal Shift+F10 is the shell's).
         c!(
             "a-tab-actions",
             PANE,
             "list",
             tr!("Tab actions…"),
-            "",
             TabActions
         ),
         // TERM-125 (issue #202): in Tools; no shortcut in v1 (review CMD_HISTORY_R1 M1: ⌘⇧H / Ctrl+Shift+H is Go to Hosts).
@@ -813,32 +651,22 @@ pub fn commands() -> Vec<Cmd> {
             TOOLS,
             "list",
             tr!("Command history…"),
-            "",
             CommandHistory
         ),
-        c!(
-            "a-creds",
-            TOOLS,
-            "key",
-            tr!("Credentials"),
-            "",
-            OpenCredentials
-        ),
+        c!("a-creds", TOOLS, "key", tr!("Credentials"), OpenCredentials),
         c!(
             "a-keys",
             TOOLS,
             "lock",
             tr!("SSH keys and known hosts"),
-            "",
             OpenSshKeys
         ),
-        c!("a-tunnels", TOOLS, "link", tr!("Tunnels"), "", OpenTunnels),
+        c!("a-tunnels", TOOLS, "link", tr!("Tunnels"), OpenTunnels),
         c!(
             "a-nettools",
             TOOLS,
             "globe",
             tr!("Network tools"),
-            "",
             OpenNetTools
         ),
         // MON-001: palette only (Tools is at its 12-row cap); View > Commands and host monitor shows the same panel.
@@ -847,7 +675,6 @@ pub fn commands() -> Vec<Cmd> {
             TOOLS,
             "list",
             tr!("Host monitor"),
-            "",
             ToggleMonitorPanel
         ),
         p!(
@@ -855,7 +682,6 @@ pub fn commands() -> Vec<Cmd> {
             TOOLS,
             "list",
             tr!("Snippets"),
-            "",
             ToggleSnippetsPanel
         ),
         // AUTO-002: opens the tab with the sidebar selection; nothing runs from here.
@@ -864,7 +690,6 @@ pub fn commands() -> Vec<Cmd> {
             TOOLS,
             "server",
             tr!("Run command on hosts…"),
-            "",
             RunOnHosts
         ),
         c!(
@@ -872,7 +697,6 @@ pub fn commands() -> Vec<Cmd> {
             TOOLS,
             "multi-input",
             tr!("Multi-input"),
-            key("⌘⌥I", "Ctrl+Shift+I"),
             ToggleMultiInput
         ),
         // MULTI_HOST_SPLIT.md §3b: the focused pane, from the keyboard. No shortcut: including a PROD host is
@@ -882,7 +706,6 @@ pub fn commands() -> Vec<Cmd> {
             TOOLS,
             "multi-input",
             tr!("Multi-input: include pane"),
-            "",
             MultiInputIncludePane
         ),
         p!(
@@ -890,7 +713,6 @@ pub fn commands() -> Vec<Cmd> {
             TOOLS,
             "multi-input",
             tr!("Multi-input: exclude pane"),
-            "",
             MultiInputExcludePane
         ),
         // The Ready strip's "Not now" from the keyboard (Fable MI-B S6): the strip's buttons are never in a
@@ -900,7 +722,6 @@ pub fn commands() -> Vec<Cmd> {
             TOOLS,
             "multi-input",
             tr!("Multi-input: not now"),
-            "",
             MultiInputNotNow
         ),
         c!(
@@ -908,24 +729,15 @@ pub fn commands() -> Vec<Cmd> {
             TOOLS,
             "monitor",
             tr!("Start XQuartz (X11)"),
-            "",
             StartXQuartz
         ),
-        c!(
-            "a-settings",
-            TOOLS,
-            "gear",
-            tr!("Settings…"),
-            key("⌘,", "Ctrl+Shift+,"),
-            OpenSettings
-        ),
+        c!("a-settings", TOOLS, "gear", tr!("Settings…"), OpenSettings),
         // WS-001 (WORKSPACES_R1 Q8): Tools has room; the rest is palette only.
         c!(
             "a-save-ws",
             TOOLS,
             "download",
             tr!("Save workspace…"),
-            "",
             SaveWorkspace
         ),
         c!(
@@ -933,7 +745,6 @@ pub fn commands() -> Vec<Cmd> {
             TOOLS,
             "grid",
             tr!("Workspaces…"),
-            "",
             OpenWorkspaces
         ),
         p!(
@@ -941,7 +752,6 @@ pub fn commands() -> Vec<Cmd> {
             TOOLS,
             "copy",
             tr!("Save tabs as template…"),
-            "",
             SaveTemplate
         ),
         p!(
@@ -949,7 +759,6 @@ pub fn commands() -> Vec<Cmd> {
             TOOLS,
             "plug",
             tr!("Connect all eligible tabs"),
-            "",
             ConnectColdTabs
         ),
         // SFTP-005: the Session menu is at its 12-row cap, so this lives in Tools (and the palette, the dock header).
@@ -958,7 +767,6 @@ pub fn commands() -> Vec<Cmd> {
             TOOLS,
             "columns",
             tr!("Open in Commander"),
-            key("⌘⇧M", "Ctrl+Shift+M"),
             OpenCommander
         ),
         c!(
@@ -966,7 +774,6 @@ pub fn commands() -> Vec<Cmd> {
             HELP,
             "arrow-down",
             tr!("Updates…"),
-            "",
             OpenUpdates
         ),
         c!(
@@ -974,7 +781,6 @@ pub fn commands() -> Vec<Cmd> {
             HELP,
             "refresh",
             tr!("Check for updates"),
-            "",
             CheckForUpdates
         ),
         c!(
@@ -982,10 +788,16 @@ pub fn commands() -> Vec<Cmd> {
             HELP,
             "keyboard",
             tr!("Keyboard shortcuts"),
-            "",
             ShowShortcuts
         ),
-        c!("a-about", HELP, "info", tr!("About MyXterm"), "", OpenAbout),
+        c!(
+            "a-change-keys",
+            HELP,
+            "keyboard",
+            tr!("Change shortcuts…"),
+            ChangeShortcuts
+        ),
+        c!("a-about", HELP, "info", tr!("About MyXterm"), OpenAbout),
     ];
     // MCP-001 design 7.8 / step-3 review M10: in the palette, whatever is on screen.
     #[cfg(feature = "agents")]
@@ -999,7 +811,6 @@ pub fn commands() -> Vec<Cmd> {
             TOOLS,
             "close",
             tr!(ctx = "palette command", "Stop all agents"),
-            "",
             StopAllAgents
         ),
     );
@@ -1013,7 +824,6 @@ pub fn commands() -> Vec<Cmd> {
             TOOLS,
             "server",
             tr!(ctx = "palette command", "AI agents"),
-            "",
             OpenAgentsPage
         ),
     );
@@ -1446,16 +1256,23 @@ pub fn tab_inventory(query: &str, tabs: &[TabRow]) -> (Vec<Item>, usize) {
 }
 
 /// Help > Keyboard shortcuts: every command that has keys, in menu order; typed words filter it by the command's name
-/// or its keys (`ctrl shift k`). Commands that can't act now are listed too: this is where people learn them.
+/// or its keys (`ctrl shift k`). Commands that can't act now are listed too: this is where people learn them. The way to
+/// change them comes first.
 pub fn shortcut_list(query: &str, cmds: &[Cmd]) -> (Vec<Item>, usize) {
     let query = query.to_lowercase();
-    let out: Vec<Item> = (cmds.iter().enumerate())
-        .filter(|(_, c)| {
-            let hay = format!("{} {} {}", c.label, english_label(c.id), c.shortcut).to_lowercase();
-            !c.shortcut.is_empty() && query.split_whitespace().all(|w| hay.contains(w))
-        })
-        .map(|(i, _)| Item::Command(i))
-        .collect();
+    let change = |c: &Cmd| c.id == "a-change-keys";
+    let hit = |c: &Cmd| {
+        let hay = format!("{} {} {}", c.label, english_label(c.id), c.shortcut).to_lowercase();
+        query.split_whitespace().all(|w| hay.contains(w))
+    };
+    let some = |keep: &dyn Fn(&Cmd) -> bool| -> Vec<Item> {
+        (cmds.iter().enumerate())
+            .filter(|(_, c)| keep(c) && hit(c))
+            .map(|(i, _)| Item::Command(i))
+            .collect()
+    };
+    let mut out = some(&change);
+    out.extend(some(&|c| !c.shortcut.is_empty() && !change(c)));
     let n = out.len();
     (out, n)
 }
@@ -1492,18 +1309,21 @@ pub fn preselect(
     }
 }
 
-/// A shortcut's keys, one keycap each: "⌘⇧P" → ⌘ ⇧ P, "⇧F10" → ⇧ F10, "Ctrl+Shift+N" → Ctrl Shift N.
+/// A shortcut's keys, one keycap each: "⌘⇧P" → ⌘ ⇧ P, "Ctrl+Shift+N" → Ctrl Shift N, "Ctrl++" → Ctrl +.
 pub fn shortcut_keys(s: &'static str) -> Vec<&'static str> {
-    if s.len() > 1 && s.contains('+') {
-        return s.split('+').filter(|k| !k.is_empty()).collect();
-    }
     let mut out = Vec::new();
     let mut rest = s;
     while let Some(ch) = rest.chars().next() {
-        if matches!(ch, '⌘' | '⇧' | '⌥' | '⌃') {
+        let mark = matches!(ch, '⌘' | '⇧' | '⌥' | '⌃');
+        // A "+" joins only when there is something on both sides of it: the last one of "Ctrl++" is the key.
+        let word = rest.find('+').filter(|i| *i > 0 && i + 1 < rest.len());
+        if mark && rest.len() > ch.len_utf8() {
             let (k, r) = rest.split_at(ch.len_utf8());
             out.push(k);
             rest = r;
+        } else if let Some(i) = word {
+            out.push(&rest[..i]);
+            rest = &rest[i + 1..];
         } else {
             out.push(rest);
             break;
@@ -1559,11 +1379,13 @@ mod tests {
         let cmds = commands();
         let with_keys = cmds.iter().filter(|c| !c.shortcut.is_empty()).count();
         let (all, n) = shortcut_list("", &cmds);
-        assert_eq!((all.len(), n), (with_keys, with_keys));
+        // And the way to change them, first.
+        assert_eq!((all.len(), n), (with_keys + 1, with_keys + 1));
+        assert_eq!(ids(&all, &cmds)[0], "a-change-keys");
         assert!(with_keys > 25, "{with_keys}");
         let found = |q: &str| ids(&shortcut_list(q, &cmds).0, &cmds);
         assert!(found("clear scroll").contains(&"a-clear".into()));
-        assert!(found(key("⌘e", "ctrl shift e")).contains(&"a-edit".into()));
+        assert!(found(crate::platform::key("⌘e", "ctrl shift e")).contains(&"a-edit".into()));
         assert!(found("no such command").is_empty());
     }
 
@@ -2106,6 +1928,8 @@ mod tests {
         assert_eq!(shortcut_keys("Ctrl+Shift+N"), ["Ctrl", "Shift", "N"]);
         assert_eq!(shortcut_keys("Alt+Shift+-"), ["Alt", "Shift", "-"]);
         assert_eq!(shortcut_keys("Ctrl+PgUp"), ["Ctrl", "PgUp"]);
+        assert_eq!(shortcut_keys("Ctrl++"), ["Ctrl", "+"]);
+        assert_eq!(shortcut_keys("⌘+"), ["⌘", "+"]);
         assert!(shortcut_keys("").is_empty());
         for c in commands() {
             assert!(

@@ -55,6 +55,8 @@ mod env_labels_page;
 mod hub_route;
 #[path = "import_view.rs"]
 mod import_view;
+#[path = "keys_page.rs"]
+mod keys_page;
 #[path = "pane_move.rs"]
 mod pane_move;
 #[path = "pane_split.rs"]
@@ -822,6 +824,8 @@ pub struct Workspace {
     settings_help: std::collections::HashSet<&'static str>,
     /// Settings > Hosts > Environment labels (discussion #86).
     envl: env_labels_page::EnvLabelsState,
+    /// Settings > Keyboard (APP-009).
+    keys_page: keys_page::KeysPage,
     close_focus: FocusHandle,
     /// Which close-dialog button the keyboard is on: false = Cancel (the default), true = Close.
     close_on_confirm: bool,
@@ -1336,6 +1340,7 @@ impl Workspace {
             settings_section: None,
             settings_help: std::collections::HashSet::new(),
             envl: Default::default(),
+            keys_page: Default::default(),
             close_focus: cx.focus_handle(),
             close_on_confirm: false,
             pending_pane: None,
@@ -1384,7 +1389,10 @@ impl Workspace {
             history_win: strips::WinId::MAIN,
             banner,
             viewer_banner: None,
-            data_notice: settings_notice,
+            data_notice: match (settings_notice, crate::keybinds::take_notice()) {
+                (Some(a), Some(b)) => Some(format!("{a} {b}")),
+                (a, b) => a.or(b),
+            },
             crash_notice: crate::CRASH_NOTICE.lock().ok().and_then(|mut n| n.take()),
             info: None,
             toasts: Vec::new(),
@@ -1539,6 +1547,7 @@ impl Workspace {
             // Leaving the window (or sleep) ends a two-step include: the second press must follow the first.
             if !active {
                 ws.disarm(cx);
+                ws.keys_stop(cx);
             }
             // SFTP-006: coming back from the editor is when a save is noticed (no polling, no file watcher).
             if active {
@@ -6144,11 +6153,7 @@ impl Workspace {
                                     .hover(|s| s.bg(c(color::HOVER)))
                                     .tooltip(crate::files_panel::tip(
                                         tr!("New folder"),
-                                        if crate::platform::IS_MAC {
-                                            &["⌘", "⇧", "N"]
-                                        } else {
-                                            &["Ctrl", "Shift", "N"] // l10n: not-ui key names
-                                        },
+                                        crate::keybinds::caps("tree-new-folder"),
                                     ))
                                     .on_click(cx.listener(|ws, _, window, cx| {
                                         ws.start_new_folder(None, window, cx)
@@ -7050,7 +7055,7 @@ impl Workspace {
                             })
                             .child(hint(&["⇧", "↩"], tr!(ctx = "status bar hint", "New tab")))
                             .child(hint(
-                                crate::platform::keys(&["⌘", "E"], &["Ctrl", "⇧", "E"]), // l10n: not-ui key names
+                                crate::keybinds::short_caps("a-edit"),
                                 tr!(ctx = "status bar hint", "Edit"),
                             )),
                     );
@@ -7062,11 +7067,11 @@ impl Workspace {
                         .items_center()
                         .gap_4()
                         .child(hint(
-                            crate::platform::keys(&["⌘", "B"], &["Ctrl", "⇧", "B"]), // l10n: not-ui key names
+                            crate::keybinds::short_caps("a-sidebar"),
                             tr!(ctx = "status bar hint", "Sessions"),
                         ))
                         .child(hint(
-                            crate::platform::keys(&["⌘", "⇧", "L"], &["Ctrl", "⇧", "L"]), // l10n: not-ui key names
+                            crate::keybinds::short_caps("a-files"),
                             // SFTP came up after this tab opened without the Files column: said here, in a row
                             // that never changes size; the dock itself waits for the user (BUG-075).
                             if self.files_ready(self.strip_in(window), cx) {
@@ -7428,6 +7433,9 @@ impl Workspace {
             }))
             .on_action(
                 cx.listener(|ws, _: &ShowShortcuts, window, cx| ws.open_shortcuts(window, cx)),
+            )
+            .on_action(
+                cx.listener(|ws, _: &ChangeShortcuts, window, cx| ws.open_keys_page(window, cx)),
             )
             .on_action(cx.listener(|ws, _: &OpenAbout, window, cx| ws.open_about(window, cx)))
             .on_action(
@@ -8701,13 +8709,7 @@ impl Workspace {
                             .text_color(c(color::TEXT_TERTIARY))
                             .child(connect_placeholder()),
                     )
-                    .child(
-                        hint(
-                            crate::platform::keys(&["⌘", "K"], &["Ctrl", "⇧", "K"]), // l10n: not-ui key names
-                            "",
-                        )
-                        .flex_none(),
-                    )
+                    .child(hint(crate::keybinds::short_caps("a-palette"), "").flex_none())
                     .on_click(cx.listener(|ws, _, window, cx| {
                         ws.open_palette_with(connect_placeholder(), "", window, cx)
                     })),
@@ -8937,15 +8939,14 @@ impl Workspace {
                             )
                         }))
                     } else {
-                        Self::button(
+                        Self::button_kind(
                             "nomatch-connect",
                             "bolt",
-                            if crate::platform::IS_MAC {
-                                tr!("Connect to it with ⌘K")
-                            } else {
-                                tr!("Connect to it with Ctrl+Shift+K")
-                            },
-                            false,
+                            tr!(
+                                "Connect to it with {key}",
+                                key = crate::keybinds::how("search-or-connect")
+                            ),
+                            ButtonKind::Secondary,
                         )
                         // The one box, starting from what was searched (it connects user@host).
                         .on_click(cx.listener(|ws, _, window, cx| {

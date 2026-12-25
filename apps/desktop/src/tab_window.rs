@@ -42,6 +42,7 @@ impl TabWindow {
                     ws.check_all_edits(cx);
                 } else {
                     ws.disarm(cx);
+                    ws.keys_stop(cx);
                 }
             });
         }));

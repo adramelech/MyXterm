@@ -4103,6 +4103,7 @@ dependencies = [
  "myxterm-files",
  "myxterm-highlight",
  "myxterm-kbd-probe",
+ "myxterm-keymap",
  "myxterm-l10n",
  "myxterm-local-endpoint",
  "myxterm-mcp",
