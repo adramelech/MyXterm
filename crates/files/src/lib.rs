@@ -40,7 +40,8 @@ use kept::{Part, Taken};
 pub use preview::{MAX_PREVIEW_BYTES, Preview, Want};
 pub use remote::{Caps, HashCap, NoclobberCommit, NotShown};
 use remote::{
-    ErrorKind, FsError, Meta, NoHash, Onto, RemoteFs, Seal, Seen, StageEnd, StageError, Staged,
+    ErrorKind, FsError, Meta, NoHash, Onto, RemoteFs, Seal, Seen, Since, StageEnd, StageError,
+    Staged,
 };
 use russh_sftp::client::SftpSession;
 pub use s3_signin::{S3Login, S3SignedIn, S3Stop};
@@ -203,6 +204,8 @@ pub enum Event {
         source: SourceAfter,
         /// A download that didn't simply run from start to end.
         continued: Option<Continued>,
+        /// The source grew while it was read: what arrived is its first part.
+        changed: bool,
     },
     /// Nothing moved for too long, or the server didn't answer: transfer `id` (a folder: one of its files) starts
     /// again from zero in `wait`, at most `of` times.
@@ -613,12 +616,30 @@ pub struct FolderSummary {
     pub stopped: Option<String>,
     /// The first failures, at most [`MAX_FOLDER_ERRORS`].
     pub errors: Vec<String>,
+    /// Files that arrived and whose source is another one by now: it grew while it was read (the copy has its first
+    /// part), or, for big ones, it changed after its own copy was done and before the folder was.
+    pub changed: u64,
+    /// The first of them, at most [`MAX_CHANGED_FILES`].
+    pub changed_files: Vec<ChangedFile>,
     /// A move: sources removed (files and folders) and items left in place.
     pub moved: Option<(u64, u64)>,
 }
 
+/// What to ask for to copy a file of [`FolderSummary::changed_files`] again.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChangedFile {
+    pub name: String,
+    /// The file (upload), or the folder it went into (download).
+    pub local: PathBuf,
+    /// The file (download), or the folder it went into (upload).
+    pub remote: String,
+    pub size: u64,
+}
+
 /// Failures listed in a [`FolderSummary`] (more are counted, not listed).
 pub const MAX_FOLDER_ERRORS: usize = 20;
+/// Files listed in [`FolderSummary::changed_files`] (more are counted, not listed).
+pub const MAX_CHANGED_FILES: usize = 200;
 /// Entries one folder transfer walks at most (files, folders, links); the walk stops there and says so.
 pub const MAX_FOLDER_ENTRIES: u64 = 100_000;
 /// Deepest folder level a folder transfer descends to.
@@ -1034,6 +1055,10 @@ struct Control {
     #[cfg(test)]
     #[allow(clippy::type_complexity)]
     before_mkdir: std::sync::OnceLock<Box<dyn Fn(&str) + Send + Sync>>,
+    /// Tests: runs after each piece of a file (its name, the bytes so far).
+    #[cfg(test)]
+    #[allow(clippy::type_complexity)]
+    after_piece: std::sync::OnceLock<Box<dyn Fn(&str, u64) + Send + Sync>>,
 }
 
 struct Turn<'a>(
@@ -1076,6 +1101,8 @@ impl Default for Control {
             placed: AtomicU64::new(0),
             #[cfg(test)]
             before_mkdir: std::sync::OnceLock::new(),
+            #[cfg(test)]
+            after_piece: std::sync::OnceLock::new(),
         }
     }
 }
@@ -1587,6 +1614,9 @@ enum Stop {
     Cut(String),
     /// A continued download can't be proven: it must run from zero.
     StartOver(String),
+    /// The source changed while it was read, so what arrived may be old and new content. Nothing was kept of it; it is
+    /// read once more.
+    Changed(String),
     /// Failed, and the temporary file must be kept (it may be the only copy of the data; the message says where).
     FailedKeep(String),
     /// The write was sent and its answer lost: done or not, nobody knows. Never tried again by itself.
@@ -3104,6 +3134,7 @@ async fn serve<F: RemoteFs>(
         options,
         notify,
         control,
+        again: false,
     };
     // Transfers (files and folder walks) run in their own FIFO loop on this task (tree.rs).
     let transfers = tree::run(&ctx, queue_rx, answer_rx, &ended);
@@ -3165,6 +3196,7 @@ async fn remote_hostname(transport: &Transport) -> Option<String> {
 enum Helper {
     Hostname,
     Hash,
+    HashFirst,
     TermFolder,
     TempFolder,
 }
@@ -3185,6 +3217,7 @@ async fn run_helper(
                 Helper::Hostname => c.arg("hostname"),
                 // The script has no quote, backslash or `!`: single quotes are literal in every login shell.
                 Helper::Hash => c.arg(format!("sh -c '{HASH_SCRIPT}'")),
+                Helper::HashFirst => c.arg(format!("sh -c '{HASH_FIRST_SCRIPT}'")),
                 Helper::TermFolder => c.arg(format!("sh -c '{TERM_FOLDER_SCRIPT}'")),
                 Helper::TempFolder => c.arg(format!("sh -c '{TEMP_FOLDER_SCRIPT}'")),
             };
@@ -3197,6 +3230,7 @@ async fn run_helper(
             let argv = match helper {
                 Helper::Hostname => vec!["hostname".to_string()],
                 Helper::Hash => vec!["sh".into(), "-c".into(), HASH_SCRIPT.into()],
+                Helper::HashFirst => vec!["sh".into(), "-c".into(), HASH_FIRST_SCRIPT.into()],
                 Helper::TermFolder => vec!["sh".into(), "-c".into(), TERM_FOLDER_SCRIPT.into()],
                 Helper::TempFolder => vec!["sh".into(), "-c".into(), TEMP_FOLDER_SCRIPT.into()],
             };
@@ -3209,6 +3243,7 @@ async fn run_helper(
                 .arg(match helper {
                     Helper::Hostname => "hostname",
                     Helper::Hash => HASH_SCRIPT,
+                    Helper::HashFirst => HASH_FIRST_SCRIPT,
                     Helper::TermFolder => TERM_FOLDER_SCRIPT,
                     Helper::TempFolder => TEMP_FOLDER_SCRIPT,
                 })
@@ -3794,6 +3829,8 @@ struct Ctx<'a, F> {
     options: Options,
     notify: &'a (dyn Fn(Event) + Send + Sync),
     control: &'a Control,
+    /// The source changed while it was read the first time, so it is read again now.
+    again: bool,
 }
 
 impl<F> Clone for Ctx<'_, F> {
@@ -3815,6 +3852,8 @@ struct Done {
     /// Edit transfers: the baseline to report (downloaded, or the new one after an edit upload).
     edit: Option<EditBaseline>,
     continued: Option<Continued>,
+    /// See [`Event::TransferDone`].
+    changed: bool,
 }
 
 /// Suffix of the temporary file a transfer writes before it is moved into place.
@@ -4006,6 +4045,10 @@ where
             h.update(&buf[..n]);
         }
         done += n as u64;
+        #[cfg(test)]
+        if let Some(f) = ctx.control.after_piece.get() {
+            f(name, done);
+        }
         if last.elapsed() > Duration::from_millis(200) {
             (ctx.notify)(Event::TransferProgress {
                 id,
@@ -4110,11 +4153,22 @@ async fn hash_handle<F>(
     f: &mut tokio::fs::File,
     id: u64,
 ) -> Result<String, Stop> {
+    hash_handle_to(ctx, f, u64::MAX, id).await
+}
+
+/// The same of at most its first `most` bytes.
+async fn hash_handle_to<F>(
+    ctx: &Ctx<'_, F>,
+    f: &mut tokio::fs::File,
+    most: u64,
+    id: u64,
+) -> Result<String, Stop> {
     use sha2::Digest;
     use tokio::io::AsyncSeekExt;
     f.seek(std::io::SeekFrom::Start(0))
         .await
         .map_err(|e| e.to_string())?;
+    let mut f = f.take(most);
     let mut h = sha2::Sha256::new();
     let mut buf = vec![0u8; CHUNK];
     loop {
@@ -4134,6 +4188,14 @@ async fn hash_handle<F>(
 /// (no `'`, `\`, `!` inside). Exit status 127 means neither tool exists.
 const HASH_SCRIPT: &str =
     r#"IFS= read -r p && { sha256sum -- "$p" 2>/dev/null || shasum -a 256 -- "$p"; }"#;
+
+/// The same for the first bytes of a file: their number, then the path.
+const HASH_FIRST_SCRIPT: &str = r#"IFS= read -r n && IFS= read -r p && head -c "$n" < "$p" | { sha256sum 2>/dev/null || shasum -a 256; }"#;
+
+fn sha256_of_nothing() -> String {
+    use sha2::Digest;
+    hex(&sha2::Sha256::digest([]))
+}
 
 /// SHA-256 of a remote file, computed on the server (SFTP: through the terminal's connection). `Err` means cancelled.
 async fn hash_remote<F: RemoteFs>(
@@ -4742,16 +4804,61 @@ async fn download<F: RemoteFs>(
     answer: Option<Given>,
     kind: DownloadKind,
 ) -> Result<Done, Stop> {
-    match fetch(ctx, remote, local_dir, id, name, answer, kind).await {
-        // The part is gone, so this one starts from zero.
-        Err(Stop::StartOver(_)) => {
-            let mut done = fetch(ctx, remote, local_dir, id, name, answer, kind).await?;
-            done.continued = Some(Continued::StartedOver);
-            Ok(done)
+    let mut ctx = *ctx;
+    let mut over = false;
+    loop {
+        let mut end = fetch(&ctx, remote, local_dir, id, name, answer, kind).await;
+        match &mut end {
+            // The part is gone, so this one starts from zero.
+            Err(Stop::StartOver(_)) if !over => over = true,
+            Err(Stop::Changed(_)) if !ctx.again => (ctx.again, over) = (true, true),
+            Ok(done) if over => {
+                done.continued = Some(Continued::StartedOver);
+                return end;
+            }
+            _ => return end,
         }
-        r => r,
     }
 }
+
+/// What the server's checksum said of what was just written here.
+enum Compared {
+    Same(String),
+    Differs { ours: String, theirs: String },
+    Not(String),
+}
+
+/// Compares the file that was just written with the one on the server, or with its `first` bytes.
+async fn compare<F: RemoteFs>(
+    ctx: &Ctx<'_, F>,
+    dst: &mut tokio::fs::File,
+    remote: &str,
+    first: Option<u64>,
+    total: u64,
+    id: u64,
+) -> Result<Compared, Stop> {
+    let limit = hash_limit(total);
+    // Known before anything runs (SFTP-only account): no point reading the local file again.
+    let not = |(NoHash::Unavailable(why) | NoHash::ThisFile(why))| Ok(Compared::Not(why));
+    let (ours, theirs) = match first {
+        Some(n) => match ctx.fs.hash_first(remote, n, limit) {
+            Err(no) => return not(no),
+            Ok(run) => tokio::try_join!(hash_handle(ctx, dst, id), wait_hash(ctx, run, id))?,
+        },
+        None => match ctx.fs.hash(remote, limit) {
+            Err(no) => return not(no),
+            Ok(run) => tokio::try_join!(hash_handle(ctx, dst, id), wait_hash(ctx, run, id))?,
+        },
+    };
+    match theirs {
+        Ok(theirs) if theirs == ours => Ok(Compared::Same(ours)),
+        Ok(theirs) => Ok(Compared::Differs { ours, theirs }),
+        Err(no) => not(no),
+    }
+}
+
+const CHANGED_THERE: &str = "the file kept changing on the server while it was copied; not saved";
+const CHANGED_HERE: &str = "the local file kept changing while it was copied; nothing was replaced";
 
 fn same_name(path: &Path) -> Stop {
     Stop::Failed(format!(
@@ -4874,7 +4981,7 @@ async fn fetch<F: RemoteFs>(
             (part, dst, ident.map_err(|e| e.to_string()), 0)
         }
     };
-    let result: Result<Verified, Stop> = async {
+    let result: Result<(Verified, bool), Stop> = async {
         let ident = ident.clone()?;
         // The server's checksum of the whole file, computed while the rest arrives (continued downloads only).
         let mut theirs = None;
@@ -4926,16 +5033,51 @@ async fn fetch<F: RemoteFs>(
                 from + rest
             }
         };
-        if done > total {
+        // Every byte that was asked for is here. The reader goes first where more was sent: FTP can't ask anything
+        // before that.
+        let ended = if done > total {
+            drop(src);
+            Ok(())
+        } else {
+            fs.finish_read(&mut src).await
+        };
+        dst.flush().await.map_err(|e| e.to_string())?;
+        // The file must not have changed on the server while it was read.
+        let after = match fs.stat(remote).await {
+            Ok(m) => m.seen(),
+            Err(_) if matches!(fs.exists(remote).await, Ok(false)) => {
+                return Err(
+                    "the file was deleted on the server while it was copied; not saved".into(),
+                );
+            }
+            Err(e) => return Err(Stop::Cut(ended.err().map_or(e.message, |e| e.to_string()))),
+        };
+        let changed = || {
+            if from > 0 {
+                Stop::StartOver("the file changed on the server".into())
+            } else {
+                Stop::Changed(CHANGED_THERE.into())
+            }
+        };
+        let mut grown = match meta.seen().since(after) {
+            Since::Same => false,
+            Since::Grown if done >= total && from == 0 => true,
+            _ => return Err(changed()),
+        };
+        if grown {
+            // What was there when the copy began.
+            dst.set_len(total).await.map_err(|e| e.to_string())?;
+        } else if done > total {
             return Err(if total == 0 {
                 "the server reported 0 bytes but sent data (a special file?); not saved".into()
             } else {
                 format!("the server sent more than the {total} bytes it reported; not saved").into()
             });
         }
-        fs.finish_read(&mut src).await.map_err(|e| e.to_string())?;
-        dst.flush().await.map_err(|e| e.to_string())?;
-        if done != total {
+        if !grown {
+            ended.map_err(|e| e.to_string())?;
+        }
+        if !grown && done != total {
             return Err(format!("size mismatch: got {done} bytes, server reports {total}").into());
         }
         // Keep the server's modification time (unless the user wants the download's), then make the data durable before it is moved into place.
@@ -4957,11 +5099,6 @@ async fn fetch<F: RemoteFs>(
         .await
         .map_err(|e| e.to_string())?
         .map_err(|e| e.to_string())?;
-        // The file must not have changed on the server while it was read.
-        let after = fs.stat(remote).await.map_err(|e| Stop::Cut(e.message))?;
-        if after.seen() != meta.seen() {
-            return Err("the file changed on the server during the download; try again".into());
-        }
         // B1: hash what this transfer wrote, through its own handle. The server hashes its copy at the same time
         // (its own channel or process): the two full reads overlap instead of adding up. The first failure or a
         // cancel stops both.
@@ -4981,17 +5118,33 @@ async fn fetch<F: RemoteFs>(
                 }
             }
         } else if ctx.control.checksum.load(Ordering::Relaxed) {
-            match fs.hash(remote, hash_limit(total)) {
-                // Known before anything runs (SFTP-only account): no point reading the local file again.
-                Err(NoHash::Unavailable(reason) | NoHash::ThisFile(reason)) => Verified::Size {
-                    checksum_unavailable: Some(reason),
-                },
-                Ok(run) => {
-                    let (local, theirs) =
-                        tokio::try_join!(hash_handle(ctx, &mut dst, id), wait_hash(ctx, run, id))?;
-                    judge(local, theirs)?
+            let first = grown.then_some(total);
+            let mut said = compare(ctx, &mut dst, remote, first, total, id).await?;
+            if let (false, Compared::Differs { .. }) = (grown, &said)
+                && let Ok(m) = fs.stat(remote).await
+            {
+                // It may have changed since it was read.
+                match meta.seen().since(m.seen()) {
+                    Since::Same => {}
+                    Since::Grown => {
+                        grown = true;
+                        said = compare(ctx, &mut dst, remote, Some(total), total, id).await?;
+                    }
+                    Since::Changed => return Err(changed()),
                 }
             }
+            match said {
+                Compared::Same(h) => Verified::Sha256(h),
+                Compared::Differs { .. } if grown => return Err(changed()),
+                Compared::Differs { ours, theirs } => judge(ours, Ok(theirs))?,
+                Compared::Not(_) if grown && !ctx.again => return Err(changed()),
+                Compared::Not(why) => Verified::Size {
+                    checksum_unavailable: Some(why),
+                },
+            }
+        } else if grown && !ctx.again {
+            // Nothing proves that it only got longer. Read again: if it grows once more, it is written to all the time.
+            return Err(changed());
         } else {
             Verified::Size {
                 checksum_unavailable: None,
@@ -5010,7 +5163,7 @@ async fn fetch<F: RemoteFs>(
                 .await
                 .map_err(|e| e.to_string())?;
         }
-        Ok(verified)
+        Ok((verified, grown))
     }
     .await;
     // The connection stopped it, not the user and not the file: what arrived may serve the next try.
@@ -5042,7 +5195,7 @@ async fn fetch<F: RemoteFs>(
             let _ = tokio::fs::remove_file(&part).await;
         }
     };
-    let verified = match result {
+    let (verified, changed) = match result {
         Ok(v) => v,
         Err(e) => {
             cleanup().await;
@@ -5119,6 +5272,7 @@ async fn fetch<F: RemoteFs>(
             0 => ctx.control.changed(id).then_some(Continued::Changed),
             _ => Some(Continued::From(from)),
         },
+        changed,
     })
 }
 
@@ -5136,6 +5290,27 @@ enum UploadKind {
 }
 
 async fn upload<F: RemoteFs>(
+    ctx: &Ctx<'_, F>,
+    local: &Path,
+    remote_dir: &str,
+    id: u64,
+    name: &str,
+    answer: Option<Given>,
+    kind: UploadKind,
+) -> Result<Done, Stop> {
+    match send(ctx, local, remote_dir, id, name, answer, kind).await {
+        Err(Stop::Changed(_)) => {
+            let ctx = Ctx {
+                again: true,
+                ..*ctx
+            };
+            send(&ctx, local, remote_dir, id, name, answer, kind).await
+        }
+        r => r,
+    }
+}
+
+async fn send<F: RemoteFs>(
     ctx: &Ctx<'_, F>,
     local: &Path,
     remote_dir: &str,
@@ -5317,7 +5492,7 @@ async fn upload<F: RemoteFs>(
         return upload_in_place(ctx, &mut src, source, target, approved, id, name).await;
     }
     let (part, mut dst) = create_remote_part(fs, &dir, &basename(&target)).await?;
-    let result: Result<(Verified, Commit), Stop> = async {
+    let result: Result<(Verified, Commit, bool), Stop> = async {
         let mut hasher = ctx
             .control
             .checksum
@@ -5325,7 +5500,8 @@ async fn upload<F: RemoteFs>(
             .then(sha2::Sha256::new);
         let done = pump(
             ctx,
-            &mut src,
+            // What was there when the copy began.
+            &mut (&mut src).take(total),
             &mut dst,
             id,
             name,
@@ -5335,7 +5511,7 @@ async fn upload<F: RemoteFs>(
         )
         .await?;
         drain(ctx, &mut dst, id).await?;
-        source
+        let changed = source
             .still_as_sent(ctx, &mut src, done, hasher.as_ref(), id)
             .await?;
         // B1: size by the open handle (where the back end has handles), not by a path someone else could swap.
@@ -5417,14 +5593,14 @@ async fn upload<F: RemoteFs>(
             match commit_remote(ctx, &part, &target, replace).await {
                 Err(e) if e.appeared && attempt < 3 => continue,
                 Err(e) => return Err(e.into()),
-                Ok(commit) => return Ok((verified, commit)),
+                Ok(commit) => return Ok((verified, commit, changed)),
             }
         }
         unreachable!("the loop returns")
     }
     .await;
     match result {
-        Ok((verified, commit)) => Ok(Done {
+        Ok((verified, commit, changed)) => Ok(Done {
             at: target,
             bytes: total,
             verified,
@@ -5432,6 +5608,7 @@ async fn upload<F: RemoteFs>(
             source: Seen::new(total, local_mtime),
             edit: None,
             continued: None,
+            changed,
         }),
         Err(e) => {
             fs.abort(&mut dst).await;
@@ -5443,7 +5620,10 @@ async fn upload<F: RemoteFs>(
                     Ok(Ok(()))
                 );
                 // Say so when it stays behind (a link that stopped can't remove it), so nobody wonders what it is.
-                if !removed && let Stop::Failed(message) | Stop::Stalled(message) = e {
+                if !removed
+                    && let Stop::Failed(message) | Stop::Stalled(message) | Stop::Changed(message) =
+                        e
+                {
                     return Err(Stop::Failed(format!(
                         "{message}; the temporary file {part} couldn't be removed"
                     )));
@@ -5463,7 +5643,8 @@ struct Source<'p> {
 }
 
 impl Source<'_> {
-    /// Before a commit: the local file is still the one that was read (`done` bytes, hashed on the way).
+    /// Before a commit: the local file is still the one that was read (`done` bytes, hashed on the way). `true`: it
+    /// grew, and what was read is its first part.
     async fn still_as_sent<F>(
         &self,
         ctx: &Ctx<'_, F>,
@@ -5471,14 +5652,36 @@ impl Source<'_> {
         done: u64,
         hasher: Option<&sha2::Sha256>,
         id: u64,
-    ) -> Result<(), Stop> {
+    ) -> Result<bool, Stop> {
         use sha2::Digest;
         // Minor 9: a local file changed in place while it was read is not "verified".
         let after = tokio::fs::metadata(self.local)
             .await
-            .map_err(|e| e.to_string())?;
-        if done != self.total || after.len() != self.total || mtime_secs(&after) != self.mtime {
-            return Err("the local file changed during the upload; nothing was replaced".into());
+            .map_err(|e| match e.kind() {
+                std::io::ErrorKind::NotFound => {
+                    "the local file was deleted while it was copied; nothing was replaced".into()
+                }
+                _ => e.to_string(),
+            })?;
+        let now = Seen::new(after.len(), mtime_secs(&after));
+        match Seen::new(self.total, self.mtime).since(now) {
+            Since::Same if done == self.total => {}
+            Since::Grown if done == self.total => {
+                let only_longer = match hasher {
+                    Some(h) => {
+                        let sent = hex(&h.clone().finalize());
+                        hash_handle_to(ctx, src, self.total, id).await? == sent
+                    }
+                    // Nothing proves it. If it grows once more, it is written to all the time.
+                    None => ctx.again,
+                };
+                return if only_longer {
+                    Ok(true)
+                } else {
+                    Err(Stop::Changed(CHANGED_HERE.into()))
+                };
+            }
+            _ => return Err(Stop::Changed(CHANGED_HERE.into())),
         }
         // The hash is of the bytes that were sent. After a pause in the middle the file may have been written anew
         // under the same size and time: then those bytes are two versions, and the hash proves nothing.
@@ -5490,7 +5693,7 @@ impl Source<'_> {
                 "the local file changed while the upload was paused; nothing was replaced".into(),
             );
         }
-        Ok(())
+        Ok(false)
     }
 }
 
@@ -5532,7 +5735,7 @@ async fn upload_staged<F: RemoteFs>(
             checked_only,
         };
         let e = match send_staged(ctx, src, &source, &to, onto, id).await? {
-            Ok((staged, hash)) => {
+            Ok((staged, hash, changed)) => {
                 if !staged.lost.is_empty() {
                     (ctx.notify)(Event::SettingsLost {
                         id: ctx.control.parent_of(id).unwrap_or(id),
@@ -5553,6 +5756,7 @@ async fn upload_staged<F: RemoteFs>(
                     source: Seen::new(source.total, source.mtime),
                     edit: None,
                     continued: None,
+                    changed,
                 });
             }
             Err(e) => e,
@@ -5635,7 +5839,7 @@ async fn send_staged<F: RemoteFs>(
     to: &StagedTarget<'_>,
     onto: Onto<'_>,
     id: u64,
-) -> Result<Result<(Staged, Option<String>), StageError>, Stop> {
+) -> Result<Result<(Staged, Option<String>, bool), StageError>, Stop> {
     use sha2::Digest;
     use tokio::io::AsyncSeekExt;
     let fs = ctx.fs;
@@ -5651,9 +5855,20 @@ async fn send_staged<F: RemoteFs>(
         .checksum
         .load(Ordering::Relaxed)
         .then(sha2::Sha256::new);
-    let sent: Result<(), Stop> = async {
+    let sent: Result<bool, Stop> = async {
         let hash = hasher.as_mut();
-        let done = pump(ctx, src, &mut dst, id, to.name, source.total, hash, true).await?;
+        let mut now = (&mut *src).take(source.total);
+        let done = pump(
+            ctx,
+            &mut now,
+            &mut dst,
+            id,
+            to.name,
+            source.total,
+            hash,
+            true,
+        )
+        .await?;
         dst.flush().await.map_err(|e| e.to_string())?;
         source
             .still_as_sent(ctx, src, done, hasher.as_ref(), id)
@@ -5661,7 +5876,7 @@ async fn send_staged<F: RemoteFs>(
     }
     .await;
     let ended = match &sent {
-        Ok(()) => tokio::select! {
+        Ok(_) => tokio::select! {
             r = fs.end_stage(&mut dst, true) => r,
             // Cancelled while the server is at it: what comes back says whether it was too late.
             () = until_stopped(ctx.control, id) => fs.end_stage(&mut dst, false).await,
@@ -5670,11 +5885,13 @@ async fn send_staged<F: RemoteFs>(
     };
     let hash = hasher.map(|h| hex(&h.finalize()));
     match (ended, sent) {
-        (Ok(staged), _) => Ok(Ok((staged, hash))),
+        (Ok(staged), sent) => Ok(Ok((staged, hash, sent.unwrap_or_default()))),
         // The upload was given up because of this side's error: that is the reason to tell.
         (Err(e), Err(stop)) if e.end == StageEnd::Cancelled || matches!(stop, Stop::Cancelled) => {
             Err(match (stop, e.leftover) {
-                (Stop::Failed(m) | Stop::Stalled(m), Some(l)) => Stop::Failed(format!("{m}; {l}")),
+                (Stop::Failed(m) | Stop::Stalled(m) | Stop::Changed(m), Some(l)) => {
+                    Stop::Failed(format!("{m}; {l}"))
+                }
                 (Stop::Cancelled, Some(l)) => Stop::Failed(format!("cancelled; {l}")),
                 (stop, _) => stop,
             })
@@ -5770,23 +5987,31 @@ async fn upload_in_place<F: RemoteFs>(
         .create_direct(&target, total, source.mode)
         .await
         .map_err(|e| format!("couldn't write {target}: {e}"))?;
-    let result: Result<Verified, Stop> = async {
+    let result: Result<(Verified, bool), Stop> = async {
+        // The old file is overwritten already: there is no second try.
+        let ctx = &Ctx {
+            again: true,
+            ..*ctx
+        };
         let mut hasher = ctx
             .control
             .checksum
             .load(Ordering::Relaxed)
             .then(sha2::Sha256::new);
-        let done = pump(ctx, src, &mut dst, id, name, total, hasher.as_mut(), true).await?;
+        let mut now = (&mut *src).take(total);
+        let hash = hasher.as_mut();
+        let done = pump(ctx, &mut now, &mut dst, id, name, total, hash, true).await?;
         tokio::time::timeout(Duration::from_secs(120), dst.flush())
             .await
             .map_err(|_| "the server didn't take the last bytes within 120 s".to_string())?
             .map_err(|e| e.to_string())?;
-        let after = tokio::fs::metadata(source.local)
+        let changed = match source
+            .still_as_sent(ctx, src, done, hasher.as_ref(), id)
             .await
-            .map_err(|e| e.to_string())?;
-        if done != total || after.len() != total || mtime_secs(&after) != source.mtime {
-            return Err("the local file changed during the upload".into());
-        }
+        {
+            Err(Stop::Cancelled) => return Err(Stop::Cancelled),
+            r => r.map_err(|_| "the local file changed during the upload".to_string())?,
+        };
         let written = fs.finish(&mut dst).await.map_err(|e| e.to_string())?;
         if written != total {
             return Err(format!("size mismatch on the server: {written} of {total} bytes").into());
@@ -5803,7 +6028,7 @@ async fn upload_in_place<F: RemoteFs>(
         let verified = verify_checksum(ctx, local_hash, &target, total, id).await?;
         // SCP: the only size we have is our own count and one ack byte, so without a read-back nothing was verified,
         // and saying "size verified" would be untrue (review R1 M2).
-        Ok(match verified {
+        let verified = match verified {
             Verified::Size {
                 checksum_unavailable,
             } if in_place_new => Verified::NotVerified {
@@ -5811,11 +6036,12 @@ async fn upload_in_place<F: RemoteFs>(
                     .unwrap_or_else(|| "checksums are off, and SCP reports no size".to_string()),
             },
             v => v.by_name(),
-        })
+        };
+        Ok((verified, changed))
     }
     .await;
     match result {
-        Ok(verified) => Ok(Done {
+        Ok((verified, changed)) => Ok(Done {
             at: target,
             bytes: total,
             verified,
@@ -5823,6 +6049,7 @@ async fn upload_in_place<F: RemoteFs>(
             source: Seen::new(total, source.mtime),
             edit: None,
             continued: None,
+            changed,
         }),
         Err(e) => {
             fs.abort(&mut dst).await;
@@ -7141,6 +7368,7 @@ mod tests {
         assert_eq!(parse_sha256(b""), None);
         for bad in ['\'', '\\', '!', '\n'] {
             assert!(!HASH_SCRIPT.contains(bad), "{bad:?} would need quoting");
+            assert!(!HASH_FIRST_SCRIPT.contains(bad), "{bad:?}");
         }
     }
 
@@ -10075,5 +10303,221 @@ mod tests {
             std::thread::sleep(Duration::from_millis(50));
         }
         panic!("{:?}", h.leftovers());
+    }
+
+    /// What somebody does to a file while it is copied.
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Does {
+        /// Adds to its end.
+        Grows,
+        /// Adds to its end and writes over its start.
+        GrowsAnew,
+        Shortens,
+        /// Same size, other bytes, another time.
+        Rewrites,
+        Deletes,
+    }
+
+    fn does(what: Does, path: &Path, nth: u64) {
+        use std::io::{Seek, Write};
+        if what == Does::Deletes {
+            return std::fs::remove_file(path).expect("remove");
+        }
+        let mut f = std::fs::OpenOptions::new()
+            .write(true)
+            .open(path)
+            .expect("open");
+        let size = f.metadata().expect("meta").len();
+        if matches!(what, Does::GrowsAnew | Does::Rewrites) {
+            f.write_all(&[7 + nth as u8; 4096]).expect("write");
+        }
+        if matches!(what, Does::Grows | Does::GrowsAnew) {
+            f.seek(std::io::SeekFrom::End(0)).expect("seek");
+            f.write_all(b"twenty-one bytes more").expect("write");
+        }
+        if what == Does::Shortens {
+            f.set_len(size - (1 << 20)).expect("cut");
+        }
+        let time = std::time::SystemTime::now() + Duration::from_secs(10 * (nth + 1));
+        f.set_modified(time).expect("time");
+    }
+
+    /// BUG-246: a source that changes while it is read. A copy that mixes old and new is never kept: read once more,
+    /// then failed. One that only grew is good up to where it ended when the copy began, and says so.
+    #[test]
+    fn a_source_that_changes_while_it_is_read_never_ends_as_a_mix() {
+        use Does::*;
+        const BIG: usize = 6 << 20;
+        // How often it changes; what is copied: `Ok(true)` its old content, marked as changed, `Ok(false)` what is there
+        // in the end.
+        type Case = (Does, u64, bool, Result<bool, &'static str>);
+        let cases: [Case; 12] = [
+            (Grows, 1, true, Ok(true)),
+            (Grows, 9, true, Ok(true)),
+            // Without checksums nothing proves that it only grew: once more.
+            (Grows, 1, false, Ok(false)),
+            (GrowsAnew, 1, true, Ok(false)),
+            (GrowsAnew, 9, true, Err("kept changing")),
+            (Shortens, 1, true, Ok(false)),
+            (Shortens, 1, false, Ok(false)),
+            (Shortens, 9, false, Err("kept changing")),
+            (Rewrites, 1, true, Ok(false)),
+            (Rewrites, 1, false, Ok(false)),
+            (Rewrites, 9, true, Err("kept changing")),
+            (Deletes, 1, true, Err("deleted")),
+        ];
+        for upload in [false, true] {
+            for (i, (what, times, checksums, want)) in cases.into_iter().enumerate() {
+                let Some(h) = Harness::start(&format!("changes-{upload}-{i}")) else {
+                    return;
+                };
+                let (from, to) = if upload {
+                    (h.local(), h.dir.join("remote"))
+                } else {
+                    (h.dir.join("remote"), h.local())
+                };
+                let (from, to) = (from.join("a.log"), to.join("a.log"));
+                let old: Vec<u8> = (0..BIG).map(|i| (i / 997) as u8).collect();
+                std::fs::write(&from, &old).expect("write");
+                h.files.set_checksum(checksums);
+                let (path, tries, last) = (from.clone(), AtomicU64::new(0), AtomicU64::new(0));
+                let hook = move |_: &str, at: u64| {
+                    // Once in each try, at its first piece.
+                    let before = last.swap(at, Ordering::Relaxed);
+                    if before == 0 || at < before {
+                        let n = tries.fetch_add(1, Ordering::Relaxed);
+                        if n < times {
+                            does(what, &path, n);
+                        }
+                    }
+                };
+                assert!(h.files.control.after_piece.set(Box::new(hook)).is_ok());
+                if upload {
+                    h.files.upload(from.clone(), h.remote());
+                } else {
+                    let remote = from.display().to_string();
+                    h.files.download(remote, h.local());
+                }
+                let case = format!("upload {upload}, {what:?} {times}x, checksums {checksums}");
+                match (h.next(), want) {
+                    (Event::TransferDone { changed, bytes, .. }, Ok(first)) => {
+                        assert_eq!(changed, first, "{case}");
+                        let copy = std::fs::read(&to).expect("copy");
+                        assert_eq!(copy.len() as u64, bytes, "{case}");
+                        let now = std::fs::read(&from).expect("source");
+                        assert!(copy == if first { &old } else { &now }[..], "{case}");
+                    }
+                    (Event::TransferFailed { message, .. }, Err(why)) => {
+                        assert!(message.contains(why), "{case}: {message}");
+                        assert!(!to.exists(), "{case}");
+                    }
+                    (e, _) => panic!("{case}: {e:?}"),
+                }
+                let there = to.parent().expect("folder");
+                assert_eq!(names(there).len(), usize::from(want.is_ok()), "{case}");
+            }
+        }
+    }
+
+    /// The same without a command for checksums (FTP, SFTP only): what grows all the time is copied and says so.
+    #[test]
+    fn a_log_that_never_stops_growing_is_copied_without_checksums_too() {
+        for upload in [false, true] {
+            let Some(h) = Harness::start(&format!("grows-{upload}")) else {
+                return;
+            };
+            let (from, to) = if upload {
+                (h.local(), h.dir.join("remote"))
+            } else {
+                (h.dir.join("remote"), h.local())
+            };
+            let path = from.join("a.log");
+            std::fs::write(&path, vec![1u8; 3 << 20]).expect("write");
+            h.files.set_checksum(false);
+            let p = path.clone();
+            let hook = move |_: &str, at: u64| does(Does::Grows, &p, at >> 18);
+            assert!(h.files.control.after_piece.set(Box::new(hook)).is_ok());
+            if upload {
+                h.files.upload(path.clone(), h.remote());
+            } else {
+                h.files.download(path.display().to_string(), h.local());
+            }
+            let Event::TransferDone { changed: true, .. } = h.next() else {
+                panic!("copied, and says so")
+            };
+            let (copy, now) = (std::fs::read(to.join("a.log")), std::fs::read(&path));
+            let (copy, now) = (copy.expect("copy"), now.expect("source"));
+            assert!(copy.len() < now.len() && now.starts_with(&copy));
+        }
+    }
+
+    /// BUG-246: a big file whose own copy was done before the rest of its folder, and that changed meanwhile. The copy is
+    /// good, but it isn't what is there now.
+    #[test]
+    fn a_folder_names_the_big_files_that_changed_after_their_copy() {
+        for (upload, what) in [
+            (false, Some(Does::Grows)),
+            (true, Some(Does::Grows)),
+            (false, Some(Does::Shortens)),
+            // Gone, or nothing happened: nothing to say of a complete copy.
+            (false, Some(Does::Deletes)),
+            (false, None),
+        ] {
+            let Some(h) = Harness::start(&format!("after-{upload}-{what:?}")) else {
+                return;
+            };
+            let (from, to) = if upload {
+                (h.local(), h.dir.join("remote"))
+            } else {
+                (h.dir.join("remote"), h.local())
+            };
+            let (from, to) = (from.join("d"), to.join("d"));
+            std::fs::create_dir(&from).expect("mkdir");
+            let old = vec![1u8; (1 << 20) + 5];
+            std::fs::write(from.join("a.bin"), &old).expect("write");
+            std::fs::write(from.join("small"), b"s").expect("write");
+            std::fs::write(from.join("z.bin"), vec![2u8; 16 << 20]).expect("write");
+            h.files.set_checksum(false);
+            let (src, copy) = (from.join("a.bin"), to.join("a.bin"));
+            let once = Arc::new(AtomicBool::new(false));
+            let did = once.clone();
+            let hook = move |name: &str, _| {
+                if name == "z.bin"
+                    && let Some(what) = what
+                    && copy.exists()
+                    && !did.swap(true, Ordering::Relaxed)
+                {
+                    does(what, &src, 0);
+                }
+            };
+            assert!(h.files.control.after_piece.set(Box::new(hook)).is_ok());
+            if upload {
+                h.files.upload(from.clone(), h.remote());
+            } else {
+                h.files.download(from.display().to_string(), h.local());
+            }
+            let Event::FolderDone { summary: s, .. } = h.next() else {
+                panic!("the folder")
+            };
+            assert_eq!(once.load(Ordering::Relaxed), what.is_some());
+            assert_eq!((s.files, s.failed), (3, 0), "{s:?}");
+            assert!(s.complete(), "every file arrived");
+            assert!(std::fs::read(to.join("a.bin")).expect("copy") == old);
+            let changed = matches!(what, Some(Does::Grows | Does::Shortens));
+            assert_eq!(s.changed, u64::from(changed), "{upload} {what:?}");
+            if changed {
+                let f = &s.changed_files[0];
+                assert_eq!(f.name, "a.bin");
+                let (local, remote) = if upload {
+                    (from.join("a.bin"), to.clone())
+                } else {
+                    (to.clone(), from.join("a.bin"))
+                };
+                assert_eq!(f.local, local);
+                assert_eq!(f.remote, remote.display().to_string());
+                let now = std::fs::metadata(from.join("a.bin")).expect("meta").len();
+                assert_eq!(f.size, now);
+            }
+        }
     }
 }

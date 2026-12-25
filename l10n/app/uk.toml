@@ -15773,6 +15773,11 @@ src = "The session changed since it was granted."
 tgt = "Сеанс змінився після надання дозволу."
 draft = "machine"
 
+[msg.a89001e2bb3839f8]
+src = "it grew while it was copied, the copy has its first part · {note}"
+tgt = "файл збільшився під час копіювання, у копії його перша частина · {note}"
+draft = "machine"
+
 [msg.a896ecefad28b4e3]
 ctx = "background image"
 src = "Strong"
@@ -23174,6 +23179,14 @@ draft = "machine"
 [msg.f4034f0526f7becd]
 src = "Screen Sharing wasn't found; it ships with macOS in /System/Applications/Utilities."
 tgt = "«Спільний доступ до екрана» (Screen Sharing) не знайдено; він постачається з macOS у /System/Applications/Utilities."
+draft = "machine"
+
+[msg.f40a3b948417f912]
+src_one = "{n} file changed while the folder was copied: {names}"
+src_other = "{n} files changed while the folder was copied: {names}"
+tgt_one = "{n} файл змінився під час копіювання папки: {names}"
+tgt_few = "{n} файли змінилися під час копіювання папки: {names}"
+tgt_many = "{n} файлів змінилися під час копіювання папки: {names}"
 draft = "machine"
 
 [msg.f411f3c9fe883922]

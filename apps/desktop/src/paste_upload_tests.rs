@@ -117,6 +117,7 @@ impl Open<'_> {
             commit: Commit::Link,
             source: SourceAfter::Kept,
             continued: None,
+            changed: false,
         });
     }
 

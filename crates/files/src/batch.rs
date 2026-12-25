@@ -47,7 +47,7 @@ const NOISE: u64 = 64 * 1024;
 /// So long it may take to say anything.
 const PROBE_LIMIT: Duration = Duration::from_secs(20);
 /// Requests at once. Those that make a file durable hold it open: servers allow at least some hundred.
-const WIDE: usize = 64;
+pub(super) const WIDE: usize = 64;
 /// So much goes to the disk in one go.
 const GROUP_BYTES: usize = 4 * 1024 * 1024;
 const GROUP_FILES: usize = 64;
@@ -278,7 +278,7 @@ async fn wait_for<R: tokio::io::AsyncRead + Unpin>(
 }
 
 /// Runs jobs with at most `wide` at once; the results are in the order of the jobs.
-async fn each<T, Fut: Future<Output = T>>(
+pub(super) async fn each<T, Fut: Future<Output = T>>(
     wide: usize,
     jobs: impl IntoIterator<Item = Fut>,
 ) -> Vec<T> {
@@ -734,6 +734,7 @@ impl<F: RemoteFs> Run<'_, F> {
             source: m.seen(),
             edit: None,
             continued: None,
+            changed: false,
         }
     }
 

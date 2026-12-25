@@ -332,6 +332,8 @@ struct Tree {
     /// Files handed out so far.
     seen: u64,
     summary: FolderSummary,
+    /// The big files copied so far and what they were: looked at once more when the folder is done.
+    big: Vec<(TransferRequest, Seen)>,
     /// Its remote folder, where small files may go in batches.
     root: Option<String>,
     gather: Gather,
@@ -343,6 +345,28 @@ impl Tree {
     fn error(&mut self, message: String) {
         self.summary.failed += 1;
         self.note(message);
+    }
+
+    /// `t` arrived, and its source is another file by now.
+    fn changed(&mut self, t: &TransferRequest, size: u64) {
+        let (local, remote) = match t {
+            TransferRequest::Download {
+                remote, local_dir, ..
+            } => (local_dir, remote),
+            TransferRequest::Upload {
+                local, remote_dir, ..
+            } => (local, remote_dir),
+            TransferRequest::EditDownload { .. } | TransferRequest::EditUpload { .. } => return,
+        };
+        self.summary.changed += 1;
+        if self.summary.changed_files.len() < MAX_CHANGED_FILES {
+            self.summary.changed_files.push(ChangedFile {
+                name: t.name(),
+                local: local.clone(),
+                remote: remote.clone(),
+                size,
+            });
+        }
     }
 
     fn note(&mut self, message: String) {
@@ -908,6 +932,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 folders: 1,
                 ..FolderSummary::default()
             },
+            big: Vec::new(),
         };
         self.trees.insert(id, tree);
         self.walking = Some(id);
@@ -1200,6 +1225,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                         commit: done.commit,
                         source,
                         continued: done.continued,
+                        changed: done.changed,
                     }
                 }
                 Err(Stop::Cancelled) => Event::TransferCancelled { id, name },
@@ -1209,6 +1235,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                     | Stop::Stalled(message)
                     | Stop::Cut(message)
                     | Stop::StartOver(message)
+                    | Stop::Changed(message)
                     | Stop::FailedKeep(message),
                 ) => Event::TransferFailed { id, name, message },
                 Err(Stop::Unknown { target, message }) => Event::TransferUnknown {
@@ -1249,6 +1276,11 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                     }
                     _ => {}
                 }
+                if done.changed {
+                    tree.changed(&t, done.bytes);
+                } else if done.bytes > batch::MAX_FILE && tree.mode == Mode::Copy {
+                    tree.big.push((t, done.source));
+                }
             }
             Err(stop) => {
                 // A move leaves the source of every file that didn't arrive where it is.
@@ -1262,6 +1294,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                     | Stop::Stalled(m)
                     | Stop::Cut(m)
                     | Stop::StartOver(m)
+                    | Stop::Changed(m)
                     | Stop::FailedKeep(m) => tree.error(format!("{name}: {m}")),
                     Stop::Unknown { message: m, .. } => {
                         tree.summary.unknown += 1;
@@ -1314,6 +1347,28 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                     remove_remote_dir(self.ctx.fs, &dir.remote).await
                 };
                 bump_moved(&mut tree.summary, removed);
+            }
+        }
+        // Not while anything else waits for an answer that won't come: the copies are complete either way.
+        if !tree.summary.cancelled && !self.ended.get() && !control.stopped(tid) {
+            let big = std::mem::take(&mut tree.big);
+            let looks = big
+                .iter()
+                .map(|(t, copied)| source_now(self.ctx.fs, t, *copied));
+            let wide = if self.ctx.fs.caps().concurrent_ops {
+                batch::WIDE
+            } else {
+                1
+            };
+            let now = tokio::select! {
+                now = batch::each(wide, looks) => now,
+                () = until_stopped(control, tid) => Vec::new(),
+                () = tokio::time::sleep(LAST_LOOK) => Vec::new(),
+            };
+            for ((t, _), size) in big.iter().zip(now) {
+                if let Some(size) = size {
+                    tree.changed(t, size);
+                }
             }
         }
         control.finish(tid);
@@ -1745,6 +1800,23 @@ async fn remove_source<F: RemoteFs>(fs: &F, t: &TransferRequest, copied: Seen) -
             SourceAfter::Kept
         }
     }
+}
+
+/// How long the last look at the big files of a folder may take. Other transfers wait for it.
+const LAST_LOOK: Duration = Duration::from_secs(10);
+
+/// The size of the source of `t` if it is another file than the one that was `copied`. One that is gone, or can't be
+/// looked at, says nothing about the copy.
+async fn source_now<F: RemoteFs>(fs: &F, t: &TransferRequest, copied: Seen) -> Option<u64> {
+    let now = match t {
+        TransferRequest::Download { remote, .. } => fs.lstat(remote).await.ok()?.seen(),
+        TransferRequest::Upload { local, .. } => {
+            let m = tokio::fs::symlink_metadata(local).await.ok()?;
+            Seen::new(m.len(), mtime_secs(&m))
+        }
+        TransferRequest::EditDownload { .. } | TransferRequest::EditUpload { .. } => return None,
+    };
+    (now != copied).then_some(now.size)
 }
 
 /// Removes a source folder of a move if it is empty (and still a real folder). `true` when removed.

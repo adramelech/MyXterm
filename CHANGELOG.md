@@ -99,6 +99,11 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.
 
 ### Fixed
+- **A copied folder says when a file changed meanwhile (BUG-246)**: a big file (over 1 MB) that was written to after its
+  own copy was done, while the rest of the folder was still copied, went unmentioned. The transfer's row now isn't green,
+  names those files, and **Retry** copies them again. A file that changes while it is being read is read once more, never
+  saved as a mix of old and new; one that only got longer, such as a log, is saved up to where it ended at the start, and
+  the row says so.
 - **The Commander and Files follow a new width at once (BUG-245)**: after a resize they could keep the old layout, with
   buttons outside the window, until the mouse moved.
 - **The search of keyboard shortcuts finds keys exactly**: "ctrl shift e" lists the command on Ctrl+Shift+E, not every

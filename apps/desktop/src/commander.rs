@@ -3578,16 +3578,14 @@ impl CommanderView {
         }
         for f in tm.history.iter().take(HISTORY_ROWS) {
             let (icon_name, col, detail) = match &f.outcome {
-                Outcome::Done(at, check) => ("status-ok", color::OK, format!("{check} · {at}")),
-                Outcome::Folder(at, line, complete) => (
-                    if *complete {
-                        "status-ok"
-                    } else {
-                        "status-error"
-                    },
-                    if *complete { color::OK } else { color::WARN },
-                    format!("{line} · {at}"),
-                ),
+                Outcome::Done(at, check) => {
+                    let (icon, col) = f.arrived_mark(true);
+                    (icon, col, format!("{check} · {at}"))
+                }
+                Outcome::Folder(at, line, complete) => {
+                    let (icon, col) = f.arrived_mark(*complete);
+                    (icon, col, format!("{line} · {at}"))
+                }
                 Outcome::Failed(m) => (
                     "status-error",
                     color::ERROR,

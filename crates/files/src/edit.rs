@@ -266,6 +266,7 @@ pub(crate) async fn download_edit<F: RemoteFs>(
     };
     Ok(Done {
         continued: None,
+        changed: false,
         at: local_file.display().to_string(),
         bytes: total,
         verified,
@@ -693,6 +694,7 @@ async fn upload_snapshot<F: RemoteFs>(
     match result {
         Ok((verified, commit, next)) => Ok(Done {
             continued: None,
+            changed: false,
             at: target.clone(),
             bytes: total,
             verified,

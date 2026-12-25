@@ -620,9 +620,10 @@ fn two_files_move_at_once() {
     assert_eq!(t.m.get("b").unwrap(), bytes(9 * PART + 1, 14));
 }
 
-/// A file that grows or shrinks while it is read is not uploaded as if nothing happened.
+/// A file that changes while it is read is read once more: what is committed is what is there now, never a mix
+/// (BUG-246).
 #[test]
-fn a_local_file_that_changes_is_not_committed() {
+fn a_local_file_that_changes_is_read_again() {
     let t = start_with(Opts::default(), |c| {
         c.answer_timeout = Duration::from_secs(1)
     });
@@ -642,9 +643,10 @@ fn a_local_file_that_changes_is_not_committed() {
         f.set_len(len as u64).unwrap();
         f.set_modified(std::time::SystemTime::now() - Duration::from_secs(60))
             .unwrap();
-        let m = t.failed();
-        assert!(m.contains("local file changed"), "{m}");
-        assert_eq!(t.m.get("f").unwrap(), b"old");
+        t.done();
+        let now = std::fs::read(t.dir.join("f")).unwrap();
+        assert_eq!(now.len(), len);
+        assert!(t.m.get("f").unwrap() == now, "{len}");
         assert!(t.m.st().uploads.is_empty());
     }
 }
