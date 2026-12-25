@@ -101,6 +101,9 @@ pub fn unix_session_dirs() -> Vec<PathBuf> {
     .collect()
 }
 
+/// [`Skipped::kind`] of a file or folder that couldn't be read; its reason is the system's own.
+pub const UNREADABLE: &str = "unreadable";
+
 /// Reads every session file in a PuTTY Unix sessions directory (not recursive; symlinks and non-files are skipped).
 /// Files are read in name order so results are deterministic.
 pub fn parse_unix_dir(dir: &Path) -> Result<Import, ImportError> {
@@ -127,8 +130,14 @@ pub fn parse_unix_dir(dir: &Path) -> Result<Import, ImportError> {
             }
             continue;
         };
-        let Ok(meta) = std::fs::symlink_metadata(&path) else {
-            continue;
+        let meta = match std::fs::symlink_metadata(&path) {
+            Ok(m) => m,
+            Err(e) => {
+                if b.admit() {
+                    b.unreadable(&[], &unescape_name(fname), &e);
+                }
+                continue;
+            }
         };
         if !meta.is_file() || fname.starts_with('.') {
             // Symlinks, directories, devices and hidden files are not sessions (PuTTY escapes a leading '.').
@@ -144,7 +153,7 @@ pub fn parse_unix_dir(dir: &Path) -> Result<Import, ImportError> {
                 "malformed",
                 "session file is larger than 1 MiB and was ignored".into(),
             ),
-            Err(e) => return Err(ImportError::Io(path, e)),
+            Err(e) => b.unreadable(&[], &unescape_name(fname), &e),
         }
     }
     Ok(b.finish())
@@ -761,6 +770,19 @@ impl Builder {
         });
     }
 
+    /// A file or folder below the chosen one can't be read: it is listed with the reason, and the import goes on.
+    /// Like [`Self::skip`], after [`Self::admit`].
+    pub(crate) fn unreadable(&mut self, folder: &[String], name: &str, e: &std::io::Error) {
+        if e.kind() == std::io::ErrorKind::NotFound {
+            return; // gone since the folder was listed
+        }
+        let mut path = folder.join("/");
+        if !path.is_empty() {
+            path.push('/');
+        }
+        self.skip(&format!("{path}{name}"), UNREADABLE, e.to_string());
+    }
+
     pub(crate) fn skipped_len(&self) -> usize {
         self.out.skipped.len()
     }
@@ -1303,6 +1325,24 @@ mod tests {
         let imp = parse_unix_dir(&d).expect("dir");
         assert!(imp.entries.is_empty());
         assert!(reason_for(&imp, "big").contains("1 MiB"));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// BUG-236.
+    #[cfg(unix)]
+    #[test]
+    fn an_unreadable_file_is_listed_and_the_rest_come_in() {
+        let d = tmpdir("locked");
+        for n in ["a", "my%20lock", "z"] {
+            std::fs::write(d.join(n), "HostName=192.0.2.1\n").expect("write");
+        }
+        if !crate::test_lock(&d.join("my%20lock")) {
+            return; // root reads everything
+        }
+        let imp = parse_unix_dir(&d).expect("the folder itself is readable");
+        assert_eq!(imp.entries.len(), 2);
+        assert_eq!(imp.skipped[0].kind, UNREADABLE);
+        assert!(reason_for(&imp, "my lock").contains("denied"));
         let _ = std::fs::remove_dir_all(&d);
     }
 

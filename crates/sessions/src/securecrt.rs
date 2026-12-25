@@ -358,7 +358,8 @@ pub(crate) struct Files {
     pub read: fn(&mut Builder, &[String], &str, &str),
 }
 
-/// Reads every session file below `dir`, one file per session, sorted by name. Links aren't followed.
+/// Reads every session file below `dir`, one file per session, sorted by name. Links aren't followed. A file or
+/// sub-folder that can't be read is skipped with the reason; only `dir` itself is an error.
 pub(crate) fn walk(
     b: &mut Builder,
     dir: &Path,
@@ -380,8 +381,14 @@ pub(crate) fn walk(
             return Ok(());
         }
         let path = dir.join(&os);
-        let Ok(meta) = std::fs::symlink_metadata(&path) else {
-            continue;
+        let meta = match std::fs::symlink_metadata(&path) {
+            Ok(m) => m,
+            Err(e) => {
+                if b.admit() {
+                    b.unreadable(folder, &os.to_string_lossy(), &e);
+                }
+                continue;
+            }
         };
         let Some(fname) = os.to_str() else {
             if b.admit() {
@@ -407,7 +414,12 @@ pub(crate) fn walk(
             folder.push(fname.to_string());
             let r = walk(b, &path, folder, files);
             folder.pop();
-            r?;
+            // `walk` gives the error of its own folder only: what is below it was handled there.
+            match r {
+                Err(ImportError::Io(_, e)) if b.admit() => b.unreadable(folder, fname, &e),
+                Err(ImportError::Io(..)) => {}
+                r => r?,
+            }
             continue;
         }
         if !meta.is_file() {
@@ -434,7 +446,7 @@ pub(crate) fn walk(
                 "malformed",
                 "session file is larger than 1 MiB and was ignored".into(),
             ),
-            Err(e) => return Err(ImportError::Io(path, e)),
+            Err(e) => b.unreadable(folder, fname, &e),
         }
     }
     Ok(())
@@ -870,6 +882,47 @@ mod tests {
         let imp = parse_ini_dir(&d).expect("dir");
         assert!(reason_for(&imp, "big").contains("1 MiB"));
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// BUG-236: one file and one folder nobody may read, in both formats that use [`walk`].
+    #[cfg(unix)]
+    #[test]
+    fn what_cannot_be_read_is_listed_and_the_rest_come_in() {
+        let ini = "S:\"Protocol Name\"=SSH2\nS:\"Hostname\"=192.0.2.1\n";
+        let xsh = "[CONNECTION]\nHost=192.0.2.1\nProtocol=SSH\n";
+        type Parse = fn(&Path) -> Result<Import, ImportError>;
+        for (ext, text, parse) in [
+            ("ini", ini, parse_ini_dir as Parse),
+            ("xsh", xsh, crate::xshell::parse_dir as Parse),
+        ] {
+            let d = tmpdir(&format!("locked-{ext}"));
+            std::fs::create_dir_all(d.join("DC/closed")).expect("mkdir");
+            for n in ["DC/a", "DC/b", "DC/closed/c", "z"] {
+                std::fs::write(d.join(format!("{n}.{ext}")), text).expect("write");
+            }
+            let file = d.join(format!("DC/a.{ext}"));
+            let closed = d.join("DC/closed");
+            if !crate::test_lock(&file) || !crate::test_lock(&closed) {
+                return; // root reads everything
+            }
+            let imp = parse(&d).expect("the folder itself is readable");
+            let names: Vec<&str> = imp.entries.iter().map(|e| e.name.as_str()).collect();
+            assert_eq!(names, ["b", "z"], "{ext}");
+            assert_eq!(imp.skipped.len(), 2, "{ext}: {:?}", imp.skipped);
+            assert!(
+                imp.skipped
+                    .iter()
+                    .all(|s| s.kind == crate::putty::UNREADABLE)
+            );
+            assert!(reason_for(&imp, &format!("DC/a.{ext}")).contains("denied"));
+            assert!(reason_for(&imp, "DC/closed").contains("denied"));
+            // The chosen folder itself: an error, as before.
+            assert!(crate::test_lock(&d));
+            assert!(matches!(parse(&d), Err(ImportError::Io(..))));
+            crate::test_unlock(&d);
+            crate::test_unlock(&closed);
+            let _ = std::fs::remove_dir_all(&d);
+        }
     }
 
     #[test]
