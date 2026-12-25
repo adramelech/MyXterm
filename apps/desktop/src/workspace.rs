@@ -6979,9 +6979,13 @@ impl Workspace {
         if self.agents_enabled {
             left = left.child(self.agents_plate(cx));
         }
+        let mut door = false;
         match self.tabs.get(self.active_in(window)) {
             Some(Tab::Terminal(t)) => {
                 let v = t.pane().view.read(cx);
+                // The monitor knows the main window's tabs only.
+                door =
+                    matches!(v.identity(), Identity::Ssh(_)) && self.strip_in(window) == MAIN_STRIP;
                 let (cols, rows) = v.grid_size();
                 let focused_env = self.session_env(t.pane().session.as_deref());
                 match v.identity() {
@@ -7092,6 +7096,9 @@ impl Workspace {
                 }
             }
             None => {}
+        }
+        if door {
+            left = left.child(self.monitor_door(cx));
         }
         div()
             .h(px(size::STATUS_BAR))

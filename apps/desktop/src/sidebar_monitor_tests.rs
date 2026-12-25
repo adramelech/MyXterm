@@ -360,3 +360,40 @@ fn cost_child(cx: &mut TestAppContext) {
     });
     println!("median, p95: panel off {off:?}, on {on:?}; sync_monitor {sync:?}");
 }
+
+#[test]
+fn the_status_bar_opens_the_monitor_and_asks_nothing() {
+    in_profile(&format!("{CHILD}door_child"));
+}
+
+/// TAB_LOOK_R1 S6: on SSH tabs only; it opens, never closes, and the keyboard stays in the terminal.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_status_bar_opens_the_monitor_and_asks_nothing"]
+fn door_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 2);
+    cx.simulate_resize(gpui::size(px(1024.0), px(900.0)));
+    cx.run_until_parked();
+    assert!(
+        cx.debug_bounds("status-monitor").is_none(),
+        "the Hosts page"
+    );
+    let hosts = [("one", None), ("db", Some("prod"))].map(|(name, env)| tab(&ws, name, env, cx));
+    for (key, host) in &hosts {
+        front(&ws, *key, cx);
+        ws.update(cx, |ws, cx| {
+            ws.sidebar_open = false;
+            cx.notify()
+        });
+        cx.run_until_parked();
+        for _ in 0..2 {
+            click("status-monitor", cx);
+            assert!(ws.read_with(cx, |ws, _| ws.side_shown(Side::Monitor)));
+            assert!(cx.debug_bounds("side-monitor-body").is_some());
+        }
+        pass(10, cx);
+        assert_eq!(host.asked(), "", "no question by the click");
+        let view = ws.read_with(cx, |ws, _| view_of(ws, *key));
+        cx.update(|w, cx| assert!(view.focus_handle(cx).is_focused(w)));
+    }
+    assert_eq!(shown(&ws, cx).0, "ops@db.example.test", "the host in front");
+}
