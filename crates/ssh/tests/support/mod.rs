@@ -792,7 +792,7 @@ async fn send_pattern(
 }
 
 /// `exec_shell`: runs the exec command with the local `/bin/sh -c`, client data → stdin (EOF closes it), stdout →
-/// channel data, then the exit status, EOF and close.
+/// channel data, stderr → extended data, then the exit status, EOF and close.
 async fn run_shell(
     mut ch: Channel<Msg>,
     handle: server::Handle,
@@ -810,7 +810,7 @@ async fn run_shell(
         .arg(&cmd)
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::null())
+        .stderr(std::process::Stdio::piped())
         .kill_on_drop(true)
         .spawn();
     let Ok(mut child) = child else {
@@ -820,6 +820,7 @@ async fn run_shell(
     };
     let mut stdin = child.stdin.take();
     let mut stdout = child.stdout.take().unwrap();
+    let mut stderr = child.stderr.take().unwrap();
     let feed = async {
         while let Some(msg) = ch.wait().await {
             match msg {
@@ -851,7 +852,16 @@ async fn run_shell(
             }
         }
     };
-    tokio::join!(feed, pump);
+    let errors = async {
+        let mut buf = vec![0u8; 4096];
+        while let Ok(n @ 1..) = stderr.read(&mut buf).await {
+            let said = Bytes::copy_from_slice(&buf[..n]);
+            if handle.extended_data(id, 1, said).await.is_err() {
+                break;
+            }
+        }
+    };
+    tokio::join!(feed, pump, errors);
     let code = child
         .wait()
         .await

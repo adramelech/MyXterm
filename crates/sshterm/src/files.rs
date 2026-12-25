@@ -11,7 +11,9 @@
 //! failing SFTP channel closes only itself: the shell channel and the transport keep running (the pump design of
 //! `myxterm_ssh::channel`).
 
+use crate::broker::UiBroker;
 use crate::replaced::Withheld;
+use myxterm_files::root::{AskSudo, Press, RootLogin, SudoQuestion};
 use myxterm_files::{BoxFuture, Channels, CommandOutput, OpenError, SftpIo};
 use myxterm_ssh::{ChannelEvent, Connection, Error};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -33,6 +35,8 @@ enum State {
         ///
         /// [`UiBroker::withholds_acts`]: crate::UiBroker
         withheld: Withheld,
+        /// Whom sudo's questions go to ([`EngineLink::root_login`]): this tab's pane, also when the connection is shared.
+        broker: Option<Arc<UiBroker>>,
     },
     /// Will never be up again (sign-in failed or cancelled, shell ended, tab closed).
     Ended(String),
@@ -88,7 +92,7 @@ impl EngineLink {
     }
 
     pub(crate) fn set_up(&self, conn: &Arc<Connection>, rt: Handle) {
-        self.set_up_counted(conn, rt, Arc::default(), Withheld::No);
+        self.set_up_counted(conn, rt, Arc::default(), Withheld::No, None);
     }
 
     /// [`EngineLink::set_up`] with the connection's shell count (shared by every tab on the connection) and whether the
@@ -99,13 +103,34 @@ impl EngineLink {
         rt: Handle,
         shells: Arc<AtomicUsize>,
         withheld: Withheld,
+        broker: Option<Arc<UiBroker>>,
     ) {
         self.state.send_replace(State::Up {
             conn: Arc::downgrade(conn),
             rt,
             shells,
             withheld,
+            broker,
         });
+    }
+
+    /// Files as root on this tab's connection (SFTP-101): sudo asks in this tab's pane. `press`: a person asked for it,
+    /// here and now. Refused right after a replaced host key, like everything else the server would get out of it.
+    pub fn root_login(&self, press: Press) -> Result<RootLogin, NoRoot> {
+        let (broker, withheld) = match &*self.state.borrow() {
+            State::Up {
+                broker, withheld, ..
+            } => (broker.clone(), *withheld),
+            _ => return Err(NoRoot::NotUp),
+        };
+        if withheld != Withheld::No {
+            return Err(NoRoot::KeyReplaced);
+        }
+        let broker = broker.ok_or(NoRoot::NotUp)?;
+        let (conn, _) = self.conn().map_err(|_| NoRoot::NotUp)?;
+        let hop = conn.hops().last().ok_or(NoRoot::NotUp)?.label.clone();
+        let ask = Arc::new(PaneAsk { broker, hop });
+        Ok(RootLogin::new(Arc::new(self.clone()), ask, press))
     }
 
     /// This tab's connection, for a new shell on it (SESS-106): only while the link is up and the transport alive.
@@ -118,6 +143,7 @@ impl EngineLink {
                 rt,
                 shells,
                 withheld,
+                ..
             } => {
                 let conn = conn.upgrade().filter(|c| !c.is_closed())?;
                 Some(SharedConnection {
@@ -247,6 +273,27 @@ impl EngineLink {
     }
 }
 
+/// Why Files as root can't start here.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NoRoot {
+    /// The terminal isn't signed in, or has ended.
+    NotUp,
+    /// The host's key was replaced just before this connection: not before the next one.
+    KeyReplaced,
+}
+
+/// The tab's pane, asked in sudo's name.
+struct PaneAsk {
+    broker: Arc<UiBroker>,
+    hop: myxterm_ssh::HopLabel,
+}
+
+impl AskSudo for PaneAsk {
+    fn ask(&self, q: SudoQuestion) -> BoxFuture<'_, Option<zeroize::Zeroizing<String>>> {
+        Box::pin(self.broker.ask_sudo(self.hop.clone(), q))
+    }
+}
+
 /// Aborts a task on the connection's runtime when the waiting future is dropped (a cancelled checksum closes its
 /// channel at once).
 struct AbortOnDrop<T>(tokio::task::JoinHandle<T>);
@@ -364,6 +411,25 @@ impl Channels for EngineLink {
             .map_err(|e| e.to_string())?;
             opened
                 .map(|s| Box::new(s) as Box<dyn SftpIo>)
+                .map_err(|e| e.to_string())
+        })
+    }
+
+    fn open_exec_with_errors(
+        &self,
+        command: String,
+    ) -> BoxFuture<'_, Result<(Box<dyn SftpIo>, myxterm_files::root::Errors), String>> {
+        Box::pin(async move {
+            let (conn, rt) = self.conn()?;
+            let opened = AbortOnDrop(rt.spawn(async move {
+                let r = conn.open_exec_stream_with_errors(&command).await;
+                drop(conn);
+                r
+            }))
+            .await
+            .map_err(|e| e.to_string())?;
+            opened
+                .map(|(s, errors)| (Box::new(s) as Box<dyn SftpIo>, errors))
                 .map_err(|e| e.to_string())
         })
     }

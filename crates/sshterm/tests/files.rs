@@ -424,3 +424,268 @@ fn without_sftp_files_fall_back_to_scp_and_the_shell_never_notices() {
     assert_eq!(server.count("auth:password:alice:ok"), 1);
     assert!(!Path::new("PWNED").exists() && !remote_dir.join("PWNED").exists());
 }
+
+// ---------- Files as root (SFTP-101) ----------
+
+#[cfg(unix)]
+mod as_root {
+    use super::*;
+    use myxterm_files::root::{Lost, Press, ROOT_IDLE, RootLogin, RootStop};
+    use myxterm_files::{EditAnswer, EditQuestionKind};
+    use myxterm_sshterm::NoRoot;
+    use std::os::unix::fs::{MetadataExt, PermissionsExt};
+    use std::sync::Mutex;
+
+    /// Plays sudo: takes `open sesame`, runs the program as the test's own user.
+    const SUDO: &str = r#"#!/bin/sh
+printf '%s' "$4" | sed 's/%p/alice/' >&2
+IFS= read -r pw || exit 1
+[ "$pw" = 'open sesame' ] || {
+  echo "Sorry, try again." >&2
+  printf '%s' "$4" | sed 's/%p/alice/' >&2
+  IFS= read -r pw || exit 1
+  [ "$pw" = 'open sesame' ] || exit 1
+}
+shift 5
+exec "$@"
+"#;
+
+    /// Folders under the build folder: `/tmp` is open to everybody, which is what is refused.
+    struct Place(PathBuf);
+
+    impl Place {
+        fn new(tag: &str) -> Place {
+            let exe = std::env::current_exe().unwrap();
+            let dir = exe
+                .parent()
+                .unwrap()
+                .join(format!("mx-sudo-{tag}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            for d in ["", "bin", "etc", "local"] {
+                std::fs::create_dir_all(dir.join(d)).unwrap();
+                std::fs::set_permissions(dir.join(d), std::fs::Permissions::from_mode(0o755))
+                    .unwrap();
+            }
+            let dir = dir.canonicalize().unwrap();
+            std::fs::write(dir.join("bin/sudo"), SUDO).unwrap();
+            std::fs::set_permissions(
+                dir.join("bin/sudo"),
+                std::fs::Permissions::from_mode(0o4755),
+            )
+            .unwrap();
+            Place(dir)
+        }
+
+        /// `login` with this place's programs, as the app would start it.
+        fn start(&self, login: RootLogin, server: &Path) -> (Files, Receiver<Event>) {
+            let bin = self.0.join("bin").display().to_string();
+            let uid = self.0.metadata().unwrap().uid();
+            let login = login.fake(
+                &format!("{bin}/sudo"),
+                &server.display().to_string(),
+                &bin,
+                uid,
+                ROOT_IDLE,
+            );
+            let (tx, rx) = std::sync::mpsc::channel();
+            let files = Files::start_as_root(login, "alice@127.0.0.1", move |e| {
+                let _ = tx.send(e);
+            });
+            (files, rx)
+        }
+    }
+
+    impl Drop for Place {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    /// A tab whose person signs in with [`PW`] and gives `says`, one after another, to sudo's questions. What sudo
+    /// asked, and how often a question ended.
+    #[allow(clippy::type_complexity)]
+    fn tab(
+        server: &TestServer,
+        says: Vec<Reply>,
+    ) -> (Tab, Arc<Mutex<Vec<(String, bool)>>>, Arc<Mutex<usize>>) {
+        tab_after(server, says, Vec::new())
+    }
+
+    /// The same, right after the keys of `replaced` were replaced.
+    #[allow(clippy::type_complexity)]
+    fn tab_after(
+        server: &TestServer,
+        says: Vec<Reply>,
+        replaced: Vec<myxterm_ssh::ReplacedHost>,
+    ) -> (Tab, Arc<Mutex<Vec<(String, bool)>>>, Arc<Mutex<usize>>) {
+        let dir = tempfile::tempdir().unwrap();
+        let mut t = Target::new(
+            Hop::new("127.0.0.1", server.port(), "alice"),
+            vec![known_hosts(dir.path(), server)],
+        );
+        t.replaced = replaced;
+        t.agent = AgentSource::Disabled;
+        t.timeout = Some(Duration::from_secs(10));
+        let (broker, mut rx) = UiBroker::new(&t, None, None);
+        let (asked, gone) = (Arc::new(Mutex::new(Vec::new())), Arc::new(Mutex::new(0)));
+        let (a, g) = (asked.clone(), gone.clone());
+        std::thread::spawn(move || {
+            let mut says = says.into_iter();
+            while let Some(r) = rx.blocking_recv() {
+                match r {
+                    Request::CardGone => *g.lock().unwrap() += 1,
+                    Request::Card(card) => {
+                        let reply = match &card.ask {
+                            Ask::Ssh(p) if p.kind == PromptKind::Password => {
+                                Reply::Answer(Answer::Secret(Secret::new(PW)))
+                            }
+                            Ask::Sudo { hop, question } => {
+                                assert_eq!(hop.user, "alice");
+                                assert!(!card.remember.has_checkbox() && card.code.is_none());
+                                let whose = question.whose.clone().unwrap_or_default();
+                                a.lock().unwrap().push((whose, question.wrong));
+                                says.next().expect("another answer")
+                            }
+                            _ => Reply::Answer(Answer::Cancel),
+                        };
+                        card.answer(reply);
+                    }
+                    _ => {}
+                }
+            }
+        });
+        let link = EngineLink::default();
+        let spec = myxterm_sshterm::stream_spec_linked(&t, broker, (100, 30), link.clone());
+        let session = Session::spawn_stream(spec, SIZE, |_| {}).unwrap();
+        wait_for("the link", || link.is_up());
+        let tab = Tab {
+            session,
+            link,
+            _dir: dir,
+        };
+        (tab, asked, gone)
+    }
+
+    fn typed(s: &str) -> Reply {
+        Reply::Answer(Answer::Secret(Secret::new(s)))
+    }
+
+    #[test]
+    fn a_file_is_opened_and_saved_as_root_on_the_tabs_connection() {
+        let Some(sftp) = sftp_server() else {
+            return;
+        };
+        let server = server(Some(sftp.clone()));
+        let (tab, asked, gone) = tab(&server, vec![typed("a typo"), typed("open sesame")]);
+        let place = Place::new("whole");
+        let conf = place.0.join("etc/it's $(id) \"x\".conf");
+        std::fs::write(&conf, "a=1\n").unwrap();
+        std::fs::set_permissions(&conf, std::fs::Permissions::from_mode(0o640)).unwrap();
+
+        let login = tab.link.root_login(Press::by_a_person()).expect("a login");
+        let (files, rx) = place.start(login, &sftp);
+        assert!(matches!(next(&rx), Event::RootReady { keeps: false }));
+        assert!(matches!(next(&rx), Event::Ready { .. }));
+        assert_eq!(
+            *asked.lock().unwrap(),
+            [("alice".to_string(), false), ("alice".to_string(), true)],
+            "in the tab's own pane; the second time it says that the first was wrong"
+        );
+        wait_for("both questions to end", || *gone.lock().unwrap() == 2);
+        assert_eq!(server.count("auth:password:alice:ok"), 1, "no new sign-in");
+
+        let local = place.0.join("local/x.conf");
+        files.download_edit(conf.display().to_string(), local.clone());
+        let baseline = match next(&rx) {
+            Event::EditDownloaded { baseline, .. } => baseline,
+            other => panic!("expected the copy, got {other:?}"),
+        };
+        std::fs::write(&local, "a=2\n").unwrap();
+        files.upload_edit(local, baseline);
+        match next(&rx) {
+            Event::EditQuestion {
+                id,
+                kind: EditQuestionKind::AttributesLost { lost },
+                ..
+            } => {
+                assert_eq!(lost, [Lost::Unknown], "no GNU cp here: said before writing");
+                assert_eq!(std::fs::read(&conf).unwrap(), b"a=1\n");
+                files.answer_edit(id, EditAnswer::Proceed);
+            }
+            other => panic!("expected the question, got {other:?}"),
+        }
+        assert!(matches!(next(&rx), Event::EditUploaded { .. }));
+        assert_eq!(std::fs::read(&conf).unwrap(), b"a=2\n");
+        assert_eq!(conf.metadata().unwrap().mode() & 0o7777, 0o640);
+
+        let seen = server.events().join("\n");
+        assert!(seen.contains("sudo"), "{seen}");
+        for secret in ["open sesame", "a typo", PW] {
+            assert!(!seen.contains(secret), "a password in a command");
+        }
+        shell_echoes(&tab, "shell-after-root");
+    }
+
+    #[test]
+    fn only_a_typed_answer_reaches_sudo() {
+        let Some(sftp) = sftp_server() else {
+            return;
+        };
+        let secret = || Answer::Secret(Secret::new("open sesame"));
+        let others = vec![
+            Reply::AnswerAndRemember(secret()),
+            Reply::Confirm(true),
+            Reply::SendSaved,
+            Reply::Answer(Answer::Responses(vec![Secret::new("open sesame")])),
+            Reply::Answer(Answer::Cancel),
+        ];
+        for (i, reply) in others.into_iter().enumerate() {
+            let server = server(Some(sftp.clone()));
+            let (tab, asked, _) = tab(&server, vec![reply]);
+            let place = Place::new(&format!("typed-{i}"));
+            let login = tab.link.root_login(Press::by_a_person()).expect("a login");
+            let (_files, rx) = place.start(login, &sftp);
+            match next(&rx) {
+                Event::RootStopped(RootStop::Cancelled) => {}
+                other => panic!("answer {i}: {other:?}"),
+            }
+            assert_eq!(asked.lock().unwrap().len(), 1);
+        }
+    }
+
+    #[test]
+    fn no_root_before_sign_in_after_the_end_or_right_after_a_replaced_key() {
+        assert_eq!(
+            EngineLink::default().root_login(Press::by_a_person()).err(),
+            Some(NoRoot::NotUp)
+        );
+        let server = server(None);
+        let (tab, _, _) = tab(&server, vec![]);
+        let link = tab.link.clone();
+        assert!(link.root_login(Press::by_a_person()).is_ok());
+        drop(tab);
+        wait_for("the end", || !link.is_up());
+        assert_eq!(
+            link.root_login(Press::by_a_person()).err(),
+            Some(NoRoot::NotUp)
+        );
+
+        // Let in without a card right after the key was replaced: nobody has looked at this host yet.
+        let open_door = TestServer::start(
+            3,
+            ServerOpts {
+                accept_none: true,
+                ..Default::default()
+            },
+        );
+        let replaced = vec![myxterm_ssh::ReplacedHost {
+            host: "127.0.0.1".into(),
+            port: open_door.port(),
+        }];
+        let (tab, _, _) = tab_after(&open_door, vec![], replaced);
+        assert_eq!(
+            tab.link.root_login(Press::by_a_person()).err(),
+            Some(NoRoot::KeyReplaced)
+        );
+    }
+}

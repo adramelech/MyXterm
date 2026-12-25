@@ -23,6 +23,11 @@ zeroize = "1.7"
 # Names a disk takes for one (macOS: also "é" as one or two characters).
 unicode-normalization = "0.1.25"
 
+[features]
+# Tests of other crates only (sshterm, desktop dev-dependencies): Files as root with a program that plays sudo. Never
+# enabled in the app: there is one set of places, and all of it belongs to root.
+fake-root = []
+
 [dev-dependencies]
 # The in-process mock FTP server of tests/ftp.rs (loopback only); paused time for the SCP timeout tests.
 tokio = { version = "1", features = ["rt", "net", "io-util", "time", "sync", "macros", "test-util"] }

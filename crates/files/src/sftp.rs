@@ -49,6 +49,7 @@ pub(crate) struct SftpFs<'a> {
     refusals: std::cell::Cell<u32>,
     /// Checksum commands running at once, each on a channel of its own (M5).
     helpers: tokio::sync::Semaphore,
+    root: Option<crate::root::AsRoot>,
 }
 
 /// Servers allow few channels per connection (`MaxSessions`), and terminals need them too.
@@ -64,7 +65,16 @@ impl<'a> SftpFs<'a> {
             heard,
             refusals: std::cell::Cell::new(0),
             helpers: tokio::sync::Semaphore::new(HELPERS as usize),
+            root: None,
         }
+    }
+
+    /// The session belongs to root. The checksum command would run as the account that signed in: files are read back
+    /// instead.
+    pub fn with_root(mut self, root: crate::root::AsRoot) -> SftpFs<'a> {
+        self.root = Some(root);
+        *self.exec_unavailable.borrow_mut() = Some("checksum commands don't run as root".into());
+        self
     }
 }
 
@@ -179,6 +189,10 @@ impl RemoteFs for SftpFs<'_> {
         }
     }
 
+    fn as_root(&self) -> Option<&crate::root::AsRoot> {
+        self.root.as_ref()
+    }
+
     async fn canonicalize(&self, path: &str) -> Result<String, FsError> {
         self.asked(self.sftp.canonicalize(path))
             .await
@@ -257,19 +271,21 @@ impl RemoteFs for SftpFs<'_> {
     }
 
     async fn seal(&self, handle: &mut File, _path: &str, seal: Seal) -> Result<bool, FsError> {
-        // Times, mode and (if allowed) owner on the handle (M3). Owner changes need privileges; that one may fail.
-        let mut attrs = Metadata::empty();
-        attrs.mtime = seal.mtime;
-        attrs.atime = seal.mtime;
-        attrs.permissions = seal.mode;
-        let times_set =
-            seal.mtime.is_some() && self.asked(handle.set_metadata(attrs)).await.is_ok();
+        // Owner (if allowed), then mode and times, on the handle (M3). Owner changes need privileges; that one may
+        // fail. The owner first: the server clears set-uid and set-gid bits when it changes (SUDO_FILES_R1 M1).
         if let Some((uid, gid)) = seal.owner {
             let mut o = Metadata::empty();
             o.uid = Some(uid);
             o.gid = Some(gid);
             let _ = self.asked(handle.set_metadata(o)).await;
         }
+        let mut attrs = Metadata::empty();
+        attrs.mtime = seal.mtime;
+        attrs.atime = seal.mtime;
+        attrs.permissions = seal.mode;
+        let set = (seal.mtime.is_some() || seal.mode.is_some())
+            && self.asked(handle.set_metadata(attrs)).await.is_ok();
+        let times_set = set && seal.mtime.is_some();
         // fsync@openssh.com where offered (russh-sftp skips it when not); a real fsync error fails the transfer.
         let synced = self.asked(handle.sync_all()).await;
         synced

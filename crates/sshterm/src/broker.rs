@@ -300,6 +300,12 @@ pub enum Ask {
     /// The password prompt of the system OpenSSH engine (askpass, [`crate::system`]): the target's `password`
     /// method. Answered with [`Answer::Secret`]; Cancel sends the question back to the terminal.
     SystemPassword { hop: HopLabel },
+    /// Files as root (SFTP-101): sudo's question on `hop`, the tab's target. Only ever a typed answer
+    /// ([`Answer::Secret`]): no stored password, no code, nothing remembered (SUDO_FILES_R1 M3).
+    Sudo {
+        hop: HopLabel,
+        question: myxterm_files::root::SudoQuestion,
+    },
     /// "Send the stored password of `credential` to the proxy?" (SSH-010; credentials that require presence). The
     /// proxy sign-in (SOCKS5 user/password, HTTP Basic) is not encrypted.
     ConfirmProxyRelease {
@@ -624,6 +630,9 @@ pub enum Request {
         text: Unverified,
     },
     Note(Note),
+    /// Nobody waits for the card with this broker's last sudo question any more ([`Ask::Sudo`]: sudo gave up, or Files
+    /// was closed): a card that isn't live leaves the pane.
+    CardGone,
     Connected(Connected),
     Failed(Failure),
     /// The tab's port forwards and their states (issue #335), whole list each time something changes.
@@ -1033,7 +1042,12 @@ impl UiBroker {
         remember: RememberOffer,
         code: Option<CodeOffer>,
     ) -> Reply {
-        let credential = !matches!(&ask, Ask::Ssh(p) if p.kind.tag() == PromptKindTag::HostKey);
+        // Sudo's question says nothing about the sign-in: that is over.
+        let credential = match &ask {
+            Ask::Ssh(p) => p.kind.tag() != PromptKindTag::HostKey,
+            Ask::Sudo { .. } => false,
+            _ => true,
+        };
         // The hop the answer goes to. A key file's passphrase stays on this machine: it says nothing about the host
         // (HOST_KEY_REPLACE_R3 N1).
         let hop = match &ask {
@@ -1970,6 +1984,34 @@ pub(crate) fn rejected_text(label: &str) -> String {
     format!(
         "Stored password for \"{label}\" was rejected; enter it manually or update it in Credentials."
     )
+}
+
+impl UiBroker {
+    /// Asks the pane's person sudo's question. An answer that wasn't typed for it is none.
+    pub(crate) async fn ask_sudo(
+        &self,
+        hop: HopLabel,
+        question: myxterm_files::root::SudoQuestion,
+    ) -> Option<zeroize::Zeroizing<String>> {
+        if self.nobody_at_pane {
+            return None;
+        }
+        /// The question ended, however it did.
+        struct Gone(mpsc::Sender<Request>);
+        impl Drop for Gone {
+            fn drop(&mut self) {
+                let _ = self.0.try_send(Request::CardGone);
+            }
+        }
+        let _gone = Gone(self.tx.clone());
+        let ask = Ask::Sudo { hop, question };
+        match self.ask(ask, None, RememberOffer::None).await {
+            Reply::Answer(Answer::Secret(s)) => {
+                Some(zeroize::Zeroizing::new(s.expose().to_string()))
+            }
+            _ => None,
+        }
+    }
 }
 
 impl Broker for UiBroker {

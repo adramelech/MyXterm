@@ -339,6 +339,14 @@ impl Connection {
         ))
     }
 
+    /// [`Connection::open_exec_stream`] with stderr beside it (bounded; pieces nobody takes in time are dropped).
+    pub async fn open_exec_stream_with_errors(
+        &self,
+        command: &str,
+    ) -> Result<(ChannelStream, tokio::sync::mpsc::Receiver<Vec<u8>>)> {
+        Ok(self.open_exec_stream(command).await?.with_errors())
+    }
+
     /// Runs `command` exactly as given (one SSH `exec` string, interpreted by the account's login shell), without a PTY,
     /// and closes stdin at once so a command that reads it gets EOF instead of waiting. For Run on N hosts (AUTO-002),
     /// where the user typed the command and saw its exact bytes before anything ran; everything else uses

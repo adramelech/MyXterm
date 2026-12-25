@@ -40,7 +40,7 @@ pub use broker::{
     Note, NoteAction, NoteLevel, ProxyCredential, Refusal, RememberOffer, RememberSlot, Reply,
     Request, SignIn, Step, UiBroker, Vault,
 };
-pub use files::{EngineLink, SharedConnection};
+pub use files::{EngineLink, NoRoot, SharedConnection};
 pub use forwards::{
     ForwardCommand, ForwardControl, ForwardProbe, ForwardRule, ForwardState, ForwardStatus,
     Forwards, Listening, RuleKind,

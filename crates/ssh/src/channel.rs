@@ -850,7 +850,7 @@ impl Exec {
 // Byte stream (SFTP, forwards, jump hops).
 
 /// A channel as `AsyncRead + AsyncWrite` over the same pump: a reader that stops reading pauses only this channel's
-/// sender. Stderr is ignored (and credited); EOF and close read as end of stream. Dropping it closes the channel.
+/// sender. Stderr is ignored (and credited) unless asked for; EOF and close read as end of stream. Dropping it closes the channel.
 pub struct ChannelStream {
     inbox: Inbox,
     current: Option<Bytes>,
@@ -858,7 +858,12 @@ pub struct ChannelStream {
     writer: Pin<Box<dyn AsyncWrite + Send + Sync>>,
     tx: Option<Arc<ChannelWriteHalf<Msg>>>,
     rt: Runtime,
+    /// Where stderr goes ([`ChannelStream::with_errors`]).
+    errors: Option<tokio::sync::mpsc::Sender<Vec<u8>>>,
 }
+
+/// Pieces of stderr kept for a reader that is behind; more are dropped.
+const ERRORS_KEPT: usize = 64;
 
 impl ChannelStream {
     pub(crate) fn new(ch: Channel<Msg>, limits: Limits, rt: &Runtime) -> ChannelStream {
@@ -899,7 +904,16 @@ impl ChannelStream {
             writer,
             tx: Some(tx),
             rt: rt.clone(),
+            errors: None,
         }
+    }
+
+    /// Hands stderr over instead of ignoring it, as the stream is read: what came before a byte (or the end) of the
+    /// stream is in the queue when that byte is.
+    pub(crate) fn with_errors(mut self) -> (ChannelStream, tokio::sync::mpsc::Receiver<Vec<u8>>) {
+        let (tx, rx) = tokio::sync::mpsc::channel(ERRORS_KEPT);
+        self.errors = Some(tx);
+        (self, rx)
     }
 
     /// Why the channel ended, once reads return end of stream.
@@ -938,6 +952,11 @@ impl AsyncRead for ChannelStream {
                 Poll::Ready(Some(ev)) => match ev {
                     ChannelEvent::Data(d) if !d.is_empty() => this.current = Some(d),
                     ChannelEvent::Eof => this.eof = true,
+                    ChannelEvent::Stderr(d) => {
+                        if let Some(tx) = &this.errors {
+                            let _ = tx.try_send(d.to_vec());
+                        }
+                    }
                     _ => {}
                 },
             }

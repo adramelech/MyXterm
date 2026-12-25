@@ -114,6 +114,7 @@ pub fn stream_spec_linked(
                 withheld,
                 runs_command,
                 banner,
+                broker,
             );
             guard.disarm();
             Ok(stream)
@@ -133,6 +134,7 @@ fn into_stream(
     withheld: Withheld,
     command: bool,
     banner: String,
+    broker: Arc<UiBroker>,
 ) -> Stream {
     let (reader, writer) = shell.split();
     let writer = Arc::new(writer);
@@ -145,7 +147,7 @@ fn into_stream(
         link.clone(),
         shells.clone(),
     ));
-    link.set_up_counted(&conn, rt.clone(), shells, withheld);
+    link.set_up_counted(&conn, rt.clone(), shells, withheld, Some(broker));
     drop(conn); // the control holds this tab's strong reference
     Stream {
         reader: Box::new(ShellRead {
@@ -323,6 +325,7 @@ pub fn stream_spec_shared(
                 withheld,
                 runs_command,
                 banner,
+                broker,
             ))
         }),
     }

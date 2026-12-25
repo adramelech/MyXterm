@@ -123,6 +123,7 @@ fn card_line(card: &Card) -> String {
         Ask::ConfirmRelease { hop, .. } => format!("confirm hop{}", hop.index),
         Ask::SystemPassword { hop } => format!("system-password {}@{}", hop.user, hop.host),
         Ask::ConfirmProxyRelease { proxy, user, .. } => format!("confirm-proxy {user}@{proxy}"),
+        Ask::Sudo { hop, .. } => format!("sudo {}@{}", hop.user, hop.host),
     };
     let remember = match &card.remember {
         RememberOffer::None => String::new(),

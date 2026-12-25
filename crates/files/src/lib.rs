@@ -25,6 +25,7 @@ mod kept;
 pub mod local;
 mod preview;
 mod remote;
+pub mod root;
 mod s3;
 pub mod s3_signin;
 mod scp;
@@ -114,6 +115,17 @@ pub trait Channels: Send + Sync + 'static {
             "this connection can't open command channels".to_string(),
         )))
     }
+    /// [`Channels::open_exec`] with what the command prints on stderr beside the stream (bounded, handed over as the
+    /// stream is read): Files as root reads sudo's questions there.
+    fn open_exec_with_errors(
+        &self,
+        command: String,
+    ) -> BoxFuture<'_, Result<(Box<dyn SftpIo>, root::Errors), String>> {
+        let _ = command;
+        Box::pin(std::future::ready(Err(
+            "this connection can't open command channels".to_string(),
+        )))
+    }
     /// The server's SSH identification (`SSH-2.0-OpenSSH_for_Windows_9.5`), when known. SCP mode sends only plain
     /// paths to Windows OpenSSH, whose command shell doesn't follow POSIX quoting.
     fn server_software(&self) -> Option<String> {
@@ -164,6 +176,11 @@ pub enum Event {
     /// SFTP can't be used on this connection (connection gone, not signed in, channel failed). The terminal is
     /// unaffected.
     Unavailable { reason: String },
+    /// Files as root runs ([`Files::start_as_root`]); sent just before [`Event::Ready`]. `keeps`: ACL, extended
+    /// attributes and SELinux labels are carried over by a save; else nobody can tell whether they are.
+    RootReady { keeps: bool },
+    /// Files as root didn't start, or ended by itself: nothing runs on this handle any more.
+    RootStopped(root::RootStop),
     /// An FTP/FTPS connection signed in; sent just before [`Event::Ready`].
     FtpSignedIn(Box<FtpSignedIn>),
     /// An FTP/FTPS sign-in failed, or (after [`Event::Unavailable`]) the connection broke for good: nothing runs on
@@ -1413,6 +1430,8 @@ enum Transport {
     Ftp(Box<FtpStart>),
     /// An S3 access key (no SSH, no helper commands).
     S3(Box<S3Login>),
+    /// `sftp-server` through `sudo` on the built-in engine's connection (no helper commands: they wouldn't be root's).
+    Root(Box<root::RootLogin>),
     /// A local `sftp-server` binary on stdio (unit tests only: no SSH, no network).
     #[cfg(test)]
     Local(PathBuf),
@@ -1632,6 +1651,26 @@ impl Files {
             Transport::Channels(channels),
             label.into(),
             Options::default(),
+            notify,
+        )
+    }
+
+    /// Files as root (SFTP-101): asks sudo through `login`, then lists folders and opens and saves single files as root
+    /// ([`Event::RootReady`], [`Event::Ready`]) until the handle is dropped, nothing was asked for [`root::ROOT_IDLE`]
+    /// or the connection ends ([`Event::RootStopped`], [`Event::Unavailable`]). Every other request is refused.
+    pub fn start_as_root(
+        login: root::RootLogin,
+        label: impl Into<String>,
+        notify: impl Fn(Event) + Send + Sync + 'static,
+    ) -> Files {
+        Files::spawn(
+            Transport::Root(Box::new(login)),
+            label.into(),
+            Options {
+                // A file that is gone is not made again as root.
+                hardlink: false,
+                ..Options::default()
+            },
             notify,
         )
     }
@@ -2378,7 +2417,9 @@ impl scp::Opener for Transport {
                     c.arg(command);
                     Ok(Box::new(ChildIo::spawn(c)?) as Box<dyn SftpIo>)
                 }
-                Transport::Ftp(_) | Transport::S3(_) => Err("this connection can't run SCP".into()),
+                Transport::Ftp(_) | Transport::S3(_) | Transport::Root(_) => {
+                    Err("this connection can't run SCP".into())
+                }
                 #[cfg(test)]
                 Transport::Local(_) => {
                     // Tests: the command goes through a real POSIX shell and the machine's own `scp`.
@@ -2470,7 +2511,7 @@ async fn open_transport(
                 }
             };
         }
-        Transport::Ftp(_) | Transport::S3(_) => {
+        Transport::Ftp(_) | Transport::S3(_) | Transport::Root(_) => {
             notify(Event::Unavailable {
                 reason: "this connection has no SFTP subsystem".into(),
             });
@@ -2519,6 +2560,7 @@ async fn worker(
     let transport = match transport {
         Transport::Ftp(source) => return ftp_worker(*source, options, rx, notify, control).await,
         Transport::S3(login) => return s3_worker(*login, options, rx, notify, control).await,
+        Transport::Root(login) => return root_worker(*login, options, rx, notify, control).await,
         t => t,
     };
     let (mut link, stream) = match open_transport(&transport, &rx, notify).await {
@@ -2579,6 +2621,98 @@ async fn worker(
     .await;
     fs.close().await;
     link.shutdown().await;
+}
+
+/// Files as root ([`Files::start_as_root`]): sudo's questions, then the usual request loop behind a gate that lets
+/// only listings and edits through and ends the mode when it isn't used (R1 M4).
+async fn root_worker(
+    login: root::RootLogin,
+    options: Options,
+    mut rx: mpsc::UnboundedReceiver<Request>,
+    notify: &(dyn Fn(Event) + Send + Sync),
+    control: &Control,
+) {
+    use root::RootStop;
+    let channels = login.channels.clone();
+    let starting = async {
+        channels.ready().await.map_err(RootStop::Failed)?;
+        let (stream, as_root) = root::start(&*channels, &*login.ask, &login.place).await?;
+        let (tx, eof) = tokio::sync::oneshot::channel();
+        let slot = Lent::new(Box::new(Watched {
+            inner: stream,
+            eof: Some(tx),
+        }));
+        let heard = slot.1.clone();
+        let client = SftpSession::new_with_config(slot, sftp_config());
+        let sftp = tokio::time::timeout(SFTP_INIT_TIMEOUT, client)
+            .await
+            .map_err(|_| RootStop::Failed("sftp-server didn't answer".into()))?
+            .map_err(|e| RootStop::Failed(e.to_string()))?;
+        Ok::<_, RootStop>((sftp, as_root, heard, eof))
+    };
+    let started = tokio::select! {
+        r = starting => r,
+        () = control.handle_dropped() => return,
+    };
+    let (sftp, as_root, heard, eof) = match started {
+        Ok(s) => s,
+        Err(stop) => {
+            notify(Event::RootStopped(stop));
+            return;
+        }
+    };
+    sftp.set_timeout(SFTP_REQUEST_TIMEOUT.as_secs());
+    let mut link = Link::Stream {
+        closed: channels.closed(),
+        eof,
+    };
+    let idle = login.idle;
+    let transport = Transport::Root(Box::new(login));
+    let keeps = as_root.keeps();
+    let fs = sftp::SftpFs::new(&sftp, &transport, heard).with_root(as_root);
+    let home = fs.canonicalize("/").await.unwrap_or_else(|_| "/".into());
+    notify(Event::RootReady { keeps });
+    notify(Event::Ready { home });
+    let (through, passed) = mpsc::unbounded_channel();
+    let gate = async move {
+        let mut used = root::Used::now(idle);
+        loop {
+            let request = tokio::select! {
+                r = rx.recv() => r?,
+                () = tokio::time::sleep_until(used.ends()) => return Some(RootStop::Idle),
+                () = through.closed() => return None,
+            };
+            if used.over(std::time::SystemTime::now()) {
+                root::end(request, control, notify);
+                return Some(RootStop::Idle);
+            }
+            used.again();
+            if let Some(request) = root::refuse(request, control, notify) {
+                let _ = through.send(request);
+            }
+        }
+    };
+    let serving = async {
+        // Dropped with the connection's end, which ends the gate.
+        let mut passed = passed;
+        let commands = Commands::None;
+        serve(
+            &fs,
+            options,
+            &mut passed,
+            notify,
+            control,
+            &mut link,
+            commands,
+        )
+        .await;
+    };
+    // The gate's end lets a save that is under way finish; nothing new gets in.
+    let (over, ()) = tokio::join!(gate, serving);
+    let _ = tokio::time::timeout(CLEANUP_WAIT, fs.close()).await;
+    if let Some(stop) = over {
+        notify(Event::RootStopped(stop));
+    }
 }
 
 /// SCP mode (SFTP-002): the server refused SFTP (not the sign-in: that never gets here). Says so ([`Event::NoSftp`],
@@ -3082,7 +3216,7 @@ async fn run_helper(
             };
             c
         }
-        Transport::Ftp(_) | Transport::S3(_) => {
+        Transport::Ftp(_) | Transport::S3(_) | Transport::Root(_) => {
             return Err("this connection can't run commands".into());
         }
         Transport::Channels(ch) => {
@@ -4517,6 +4651,13 @@ async fn commit_remote<F: RemoteFs>(
             Ok(false) => {}
             Err(e) => return Err(format!("couldn't replace {target}: {e}").into()),
         }
+    }
+    if fs.as_root().is_some() {
+        // Not in two steps: a connection lost between them leaves no `/etc/passwd`.
+        return Err(format!(
+            "this server can't replace {target} in one step; nothing was replaced"
+        )
+        .into());
     }
     // No posix-rename: move the old file aside under a unique name, rename the new one in, then delete the old one.
     let dir = parent_remote(target);

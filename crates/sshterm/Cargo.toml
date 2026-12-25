@@ -31,6 +31,8 @@ zeroize = "1.7"
 # The integration tests use the fault hooks (feature `test-hooks`).
 myxterm-sshterm = { path = ".", features = ["test-hooks"] }
 myxterm-alloc-count = { path = "../alloc-count" }
+# Files as root with a program that plays sudo.
+myxterm-files = { path = "../files", features = ["fake-root"] }
 # The in-process russh test server of crates/ssh (tests/support/mod.rs), included by path.
 russh = "0.65.4"
 tempfile = "3"

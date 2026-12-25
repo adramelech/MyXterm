@@ -299,6 +299,11 @@ pub(crate) trait RemoteFs {
 
     fn caps(&self) -> Caps;
 
+    /// Set when this back end acts as root ([`crate::Files::start_as_root`]): saves are stricter then.
+    fn as_root(&self) -> Option<&crate::root::AsRoot> {
+        None
+    }
+
     /// The server's canonical form of `path` (SFTP realpath).
     async fn canonicalize(&self, path: &str) -> Result<String, FsError>;
     /// The entries of a folder (bounded by the back end's listing cap), names as the server sent them.

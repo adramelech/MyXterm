@@ -344,6 +344,12 @@ impl Layout {
         self.edit.as_deref()
     }
 
+    /// Where copies of files opened as root are kept (SFTP-101), beside [`Self::edit_dir`]: nothing in it outlives the
+    /// mode, and whatever a crash left there is deleted at the next start.
+    pub fn admin_edit_dir(&self) -> Option<PathBuf> {
+        (self.edit.as_ref()).map(|e| e.with_file_name("edit-admin.noindex"))
+    }
+
     /// One line for About and the status bar: "Portable: <data dir>" or "Installed".
     pub fn summary(&self) -> String {
         match (&self.mode, &self.read_only) {
@@ -540,6 +546,11 @@ pub fn cache_dir() -> Option<PathBuf> {
 /// [`Layout::edit_dir`] of this process.
 pub fn edit_dir() -> Option<PathBuf> {
     layout().edit_dir().map(Path::to_path_buf)
+}
+
+/// [`Layout::admin_edit_dir`] of this process.
+pub fn admin_edit_dir() -> Option<PathBuf> {
+    layout().admin_edit_dir()
 }
 
 /// [`Layout::home_dir`] of this process.
@@ -746,6 +757,11 @@ mod tests {
             linux.edit_dir(),
             Some(Path::new("/home/u/.local/state/myxterm/edit.noindex")),
             "state, not config (synced) or cache (cleared)"
+        );
+        assert_eq!(
+            linux.admin_edit_dir().as_deref(),
+            Some(Path::new("/home/u/.local/state/myxterm/edit-admin.noindex")),
+            "never among the other copies, which wait for the next start"
         );
         // "Absolute" is judged by the host's path rules (a drive letter on Windows).
         let root = if cfg!(windows) { r"C:\" } else { "/" };
