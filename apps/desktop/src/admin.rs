@@ -46,6 +46,12 @@ pub fn elevated_note(app_elevated: bool, shown: bool) -> Option<&'static str> {
     (app_elevated && !shown).then_some(elevated_note_text())
 }
 
+/// Whether MyXterm runs elevated, for the note. Never in tests: the Windows runner is an administrator, and the note
+/// would take the place of the banner a test looks at.
+pub fn note_elevated() -> bool {
+    !cfg!(test) && myxterm_elevation::app_elevated()
+}
+
 /// Whether a pane is ADMIN: a local shell whose token was read elevated, or could not be read (fail-closed, M3).
 pub fn pane_admin(local: bool, token: Token) -> bool {
     local && token.is_admin()

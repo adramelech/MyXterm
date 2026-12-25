@@ -1806,7 +1806,7 @@ impl Workspace {
         // Issue #360 M6: MyXterm runs as administrator: say what that means, once per install. A banner: not modal,
         // it takes no focus, and it stays until dismissed.
         if let Some(note) =
-            crate::admin::elevated_note(myxterm_elevation::app_elevated(), ws.elevated_note_shown)
+            crate::admin::elevated_note(crate::admin::note_elevated(), ws.elevated_note_shown)
         {
             ws.banner = Some(note.to_string());
             ws.elevated_note_shown = true;
