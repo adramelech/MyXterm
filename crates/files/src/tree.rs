@@ -13,6 +13,9 @@
 //! folder that already exists is merged into (each file conflict is asked, "apply to all" covers the whole folder);
 //! a target that is a file or a link is refused for that folder.
 //!
+//! Many small files of a copy go together as one stream where the server can do that ([`batch`]); the walk, the
+//! questions and the results are the same.
+//!
 //! A move copies each file, verifies it, commits it and only then removes the source file, and only if it is still
 //! the file that was copied. Source folders are removed at the end, deepest first, and only when empty, so anything
 //! that failed, was skipped or appeared meanwhile keeps its folder ("moved 41 of 44, 3 left in place").
@@ -29,10 +32,16 @@ const PARALLEL_FILES: usize = 2;
 /// How often a file that stopped moving is started again.
 const RETRIES: u32 = 3;
 
-type Copying<'f> = Pin<Box<dyn Future<Output = (TransferRequest, Result<Done, Stop>)> + 'f>>;
+/// A copy, or a batch of them, that ended.
+enum Ended {
+    File(Box<(TransferRequest, Result<Done, Stop>)>),
+    Batch(batch::Ended),
+}
+
+type Copying<'f> = Pin<Box<dyn Future<Output = Ended> + 'f>>;
 
 /// The next copy that ends; waits forever when none runs.
-async fn next_ended(running: &mut Vec<Copying<'_>>) -> (TransferRequest, Result<Done, Stop>) {
+async fn next_ended(running: &mut Vec<Copying<'_>>) -> Ended {
     std::future::poll_fn(|cx| {
         for i in 0..running.len() {
             if let Poll::Ready(r) = running[i].as_mut().poll(cx) {
@@ -48,7 +57,7 @@ async fn next_ended(running: &mut Vec<Copying<'_>>) -> (TransferRequest, Result<
 /// Takes a step of the loop while the running copies go on moving; those that end meanwhile are put in `ended`.
 async fn beside<T>(
     running: &mut Vec<Copying<'_>>,
-    ended: &mut VecDeque<(TransferRequest, Result<Done, Stop>)>,
+    ended: &mut VecDeque<Ended>,
     step: impl Future<Output = T>,
 ) -> T {
     let mut step = std::pin::pin!(step);
@@ -80,18 +89,29 @@ pub(super) async fn run<F: RemoteFs>(
         early: HashMap::new(),
         trees: HashMap::new(),
         walking: None,
+        ready: VecDeque::new(),
+        batch: None,
+        tar: TarState::new(ctx),
     };
     let limit = if ctx.fs.caps().concurrent_ops {
         PARALLEL_FILES
     } else {
         1
     };
+    let copy_ctx = l.ctx;
     let mut running: Vec<Copying<'_>> = Vec::with_capacity(limit);
-    let mut done: VecDeque<(TransferRequest, Result<Done, Stop>)> = VecDeque::new();
+    let mut done: VecDeque<Ended> = VecDeque::new();
     let mut queue_open = true;
     let mut answers_open = true;
     loop {
-        while let Some((t, result)) = done.pop_front() {
+        while let Some(end) = done.pop_front() {
+            let (t, result) = match end {
+                Ended::File(end) => *end,
+                Ended::Batch(end) => {
+                    beside(&mut running, &mut done, l.batch_ended(end)).await;
+                    continue;
+                }
+            };
             let id = t.id();
             beside(&mut running, &mut done, l.copied(t, result)).await;
             if let Some(a) = l.early.remove(&id) {
@@ -132,11 +152,27 @@ pub(super) async fn run<F: RemoteFs>(
         l.take_due();
         let mut room = running.len() < limit;
         if room {
+            if let Some(b) = l.next_batch() {
+                let probed = l.tar.probed;
+                running.push(Box::pin(async move {
+                    Ended::Batch(batch::run(copy_ctx, b, probed).await)
+                }));
+                continue;
+            }
             let mut next = l.rerun.pop_front();
             if next.is_none() {
-                next = beside(&mut running, &mut done, l.walk_next()).await;
+                if l.ready.is_empty() {
+                    match beside(&mut running, &mut done, l.walk_next()).await {
+                        Walked::File(t) => next = Some(*t),
+                        Walked::Batch => continue,
+                        Walked::End => next = l.backlog.pop_front(),
+                    }
+                } else {
+                    // The next batch waits for the one that runs, and what was asked for later waits for both.
+                    room = false;
+                }
             }
-            if let Some(t) = next.or_else(|| l.backlog.pop_front()) {
+            if let Some(t) = next {
                 if l.must_wait(&t) {
                     l.rerun.push_front(t);
                     room = false;
@@ -144,7 +180,9 @@ pub(super) async fn run<F: RemoteFs>(
                     if let Some(t) = beside(&mut running, &mut done, l.prepare(t)).await {
                         ctx.control.set_asked(t.id(), false);
                         l.running.push(t.clone());
-                        running.push(Box::pin(copy(l.ctx, t)));
+                        running.push(Box::pin(async move {
+                            Ended::File(Box::new(copy(copy_ctx, t).await))
+                        }));
                     }
                     continue;
                 }
@@ -180,12 +218,99 @@ struct DirPair {
     remote: String,
     local: PathBuf,
     depth: usize,
+    /// It and every folder above it, up to the one that is copied, were made by this transfer.
+    fresh: bool,
 }
 
 #[derive(Debug)]
 enum Item {
-    File(String),
+    /// With what the server's list says about it (downloads).
+    File(String, Option<Listed>),
     Dir(String),
+}
+
+#[derive(Debug, Clone, Copy)]
+struct Listed {
+    size: u64,
+    mtime: Option<u32>,
+    mode: Option<u32>,
+}
+
+/// What a step of the walk brought.
+enum Walked {
+    File(Box<TransferRequest>),
+    /// A batch is ready, or transfers were paused: look again.
+    Batch,
+    /// No folder is walking, or the walk just ended.
+    End,
+}
+
+/// So long small files are gathered at most before those that are there go.
+const GATHER: Duration = Duration::from_secs(2);
+/// Fewer wait for more, however long it takes.
+const GATHER_MIN: usize = 64;
+/// Refused channels, or batches that brought nothing, in a row; then it is file by file for this connection.
+const TAR_TRIES: u32 = 3;
+
+/// Whether many small files go as one stream on this connection.
+struct TarState {
+    on: bool,
+    /// The server showed that it can.
+    probed: bool,
+    refused: u32,
+    failed: u32,
+}
+
+impl TarState {
+    fn new<F: RemoteFs>(ctx: &Ctx<'_, F>) -> TarState {
+        TarState {
+            on: ctx.options.tar && ctx.fs.commands().is_some(),
+            probed: false,
+            refused: 0,
+            failed: 0,
+        }
+    }
+
+    fn learn(&mut self, tar: batch::Tar) {
+        match tar {
+            batch::Tar::Works => (self.probed, self.refused, self.failed) = (true, 0, 0),
+            batch::Tar::Refused => self.refused += 1,
+            batch::Tar::Failed => self.failed += 1,
+            batch::Tar::Unusable => self.on = false,
+        }
+        self.on &= self.refused < TAR_TRIES && self.failed < TAR_TRIES;
+    }
+}
+
+/// Small files found by the walk that will go together. They are not transfers yet: a walk that is stopped forgets
+/// them like the names it hadn't come to.
+#[derive(Default)]
+struct Gather {
+    files: Vec<batch::Member>,
+    ends: batch::Ends,
+    bytes: u64,
+    since: Option<tokio::time::Instant>,
+}
+
+impl Gather {
+    fn push(&mut self, m: batch::Member) {
+        self.ends.add(m.t.ends());
+        self.bytes += m.size;
+        self.since.get_or_insert_with(tokio::time::Instant::now);
+        self.files.push(m);
+    }
+
+    fn full(&self) -> bool {
+        self.files.len() >= batch::MAX_FILES
+            || self.bytes + batch::MAX_FILE > batch::MAX_BYTES
+            || (self.files.len() >= GATHER_MIN && self.since.is_some_and(|s| s.elapsed() > GATHER))
+    }
+}
+
+/// The batch that runs.
+struct RunningBatch {
+    tree: u64,
+    ends: batch::Ends,
 }
 
 /// A folder transfer in progress.
@@ -206,6 +331,11 @@ struct Tree {
     /// Files handed out so far.
     seen: u64,
     summary: FolderSummary,
+    /// Its remote folder, where small files may go in batches.
+    root: Option<String>,
+    gather: Gather,
+    /// Gathered, but too few: handed out one by one.
+    singles: VecDeque<TransferRequest>,
 }
 
 impl Tree {
@@ -224,6 +354,8 @@ impl Tree {
     fn stop_walk(&mut self) {
         self.cursor = None;
         self.pending.clear();
+        self.gather = Gather::default();
+        self.singles.clear();
         self.walk_done = true;
     }
 }
@@ -257,6 +389,10 @@ struct Loop<'c, 'a, F> {
     trees: HashMap<u64, Tree>,
     /// The folder transfer being walked. While it walks, nothing new is taken from the queue (FIFO).
     walking: Option<u64>,
+    /// Batches of small files that wait for their turn; one runs at a time.
+    ready: VecDeque<batch::Batch>,
+    batch: Option<RunningBatch>,
+    tar: TarState,
 }
 
 impl<F: RemoteFs> Loop<'_, '_, F> {
@@ -309,6 +445,8 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                     for t in queued {
                         self.finished(t, Err(Stop::Cancelled)).await;
                     }
+                    self.drop_batches(|b| b.tree == id, || Stop::Cancelled)
+                        .await;
                     if let Some(tree) = self.trees.get_mut(&id) {
                         tree.summary.cancelled = true;
                         tree.stop_walk();
@@ -409,6 +547,81 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
         for t in stopped {
             self.finished(t, Err(Stop::Cancelled)).await;
         }
+        self.drop_batches(|b| control.stopped(b.tree), || Stop::Cancelled)
+            .await;
+    }
+
+    /// Ends the files of batches that haven't started.
+    async fn drop_batches(
+        &mut self,
+        which: impl Fn(&batch::Batch) -> bool,
+        why: impl Fn() -> Stop,
+    ) {
+        let (gone, stay) = std::mem::take(&mut self.ready).into_iter().partition(which);
+        self.ready = stay;
+        let gone: VecDeque<batch::Batch> = gone;
+        for b in gone {
+            let tree = b.tree;
+            for m in b.members {
+                self.count(m.t, Err(why())).await;
+            }
+            self.counted(tree).await;
+        }
+    }
+
+    /// The next batch, if none runs and nothing else touches its files. Otherwise they go file by file, which waits for
+    /// each of them.
+    fn next_batch(&mut self) -> Option<batch::Batch> {
+        if self.batch.is_some() {
+            return None;
+        }
+        let mut b = self.ready.pop_front()?;
+        let busy = (self.running.iter()).any(|r| r.alone() || b.ends.touch(&r.ends()))
+            || self.later.iter().any(|(_, r)| b.ends.touch(&r.ends()));
+        if busy || !self.tar.on || self.ended.get() {
+            self.rerun.extend(b.members.into_iter().map(|m| m.t));
+            return None;
+        }
+        self.batch = Some(RunningBatch {
+            tree: b.tree,
+            ends: std::mem::take(&mut b.ends),
+        });
+        Some(b)
+    }
+
+    /// A batch ended: its files are counted, or go file by file.
+    async fn batch_ended(&mut self, end: batch::Ended) {
+        self.tar.learn(end.tar);
+        let tid = end.tree;
+        if let (Some(note), Some(tree)) = (end.note, self.trees.get_mut(&tid)) {
+            tree.note(note);
+        }
+        let mut again = Vec::new();
+        let mut over = Vec::new();
+        for (m, outcome) in end.files {
+            match outcome {
+                batch::Outcome::Done(done) => over.push((m.t, Ok(done))),
+                batch::Outcome::Failed(stop) => over.push((m.t, Err(stop))),
+                batch::Outcome::Untouched => self.rerun.push_back(m.t),
+                batch::Outcome::Again => again.push(m),
+            }
+        }
+        if !again.is_empty() {
+            let mut ends = batch::Ends::default();
+            again.iter().for_each(|m| ends.add(m.t.ends()));
+            self.ready.push_front(batch::Batch {
+                tree: tid,
+                upload: end.upload,
+                root: end.root,
+                members: again,
+                ends,
+            });
+        }
+        for (t, result) in over {
+            self.count(t, result).await;
+        }
+        self.batch = None;
+        self.counted(tid).await;
     }
 
     /// Stalled transfers whose wait is over run before anything new.
@@ -433,6 +646,15 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
         let moving = |r: &TransferRequest| r.folder().is_some() && r.mode() == Mode::Move;
         // Something asked for after moving a folder finds the folder moved.
         let clash = |r: &TransferRequest| t.shares_file(r) || (t.folder().is_none() && moving(r));
+        let batches =
+            (self.batch.iter().map(|b| &b.ends)).chain(self.ready.iter().map(|b| &b.ends));
+        let mut batches = batches.peekable();
+        if batches.peek().is_some() {
+            let ends = t.ends();
+            if t.alone() || batches.any(|b| b.touch(&ends)) {
+                return true;
+            }
+        }
         (self.running.iter()).any(|r| t.alone() || r.alone() || clash(r))
             || self.later.iter().any(|(_, r)| clash(r))
     }
@@ -606,6 +828,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                             remote: canon,
                             local,
                             depth: 0,
+                            fresh: created,
                         },
                         created,
                     ))
@@ -632,6 +855,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                             remote,
                             local: local.clone(),
                             depth: 0,
+                            fresh: created,
                         },
                         created,
                     ))
@@ -654,7 +878,16 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
         } else {
             pair.local.display().to_string()
         };
+        // The script reads the folder as one line, and nothing else than an absolute path is one folder for SFTP and
+        // the shell.
+        let batches = self.tar.on
+            && t.mode() == Mode::Copy
+            && pair.remote.starts_with('/')
+            && !pair.remote.contains(char::is_control);
         let tree = Tree {
+            root: batches.then(|| pair.remote.clone()),
+            gather: Gather::default(),
+            singles: VecDeque::new(),
             name,
             upload,
             mode: t.mode(),
@@ -674,16 +907,17 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
         self.walking = Some(id);
     }
 
-    /// The walking folder's next file transfer, expanding folders as needed. `None` when no folder is walking (or the
-    /// walk just ended).
-    async fn walk_next(&mut self) -> Option<TransferRequest> {
+    /// The walking folder's next file transfer, expanding folders as needed. Small files are gathered on the way.
+    async fn walk_next(&mut self) -> Walked {
         let ctx = self.ctx;
-        let tid = self.walking?;
+        let Some(tid) = self.walking else {
+            return Walked::End;
+        };
         loop {
             let ended = self.ended.get();
             let Some(tree) = self.trees.get_mut(&tid) else {
                 self.walking = None;
-                return None;
+                return Walked::End;
             };
             if ended || ctx.control.stopped(tid) {
                 if ended {
@@ -694,7 +928,20 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 tree.stop_walk();
                 self.walking = None;
                 self.maybe_finish_tree(tid).await;
-                return None;
+                return Walked::End;
+            }
+            if let Some(mut t) = tree.singles.pop_front() {
+                t.set_id(ctx.control.register_child(tid));
+                tree.seen += 1;
+                return Walked::File(Box::new(t));
+            }
+            if ctx.control.paused() && tree.root.is_some() {
+                // Gathering takes many steps.
+                return Walked::Batch;
+            }
+            if tree.gather.full() {
+                self.ready.push_back(gathered(ctx.control, tid, tree));
+                return Walked::Batch;
             }
             if let Some((pair, items)) = tree.cursor.as_mut() {
                 let Some(item) = items.pop_front() else {
@@ -703,13 +950,12 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 };
                 let pair = pair.clone();
                 match item {
-                    Item::File(name) => {
-                        let child = ctx.control.register_child(tid);
-                        tree.seen += 1;
+                    Item::File(name, listed) => {
                         let (mode, upload) = (tree.mode, tree.upload);
-                        return Some(if upload {
+                        let mut t = if upload {
                             TransferRequest::Upload {
-                                id: child,
+                                // Set once it is handed out.
+                                id: 0,
                                 local: pair.local.join(&name),
                                 remote_dir: pair.remote,
                                 answer: None,
@@ -721,7 +967,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                         } else {
                             match join_remote(&pair.remote, &name) {
                                 Some(remote) => TransferRequest::Download {
-                                    id: child,
+                                    id: 0,
                                     remote,
                                     local_dir: pair.local,
                                     answer: None,
@@ -730,12 +976,32 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                                     existing: ExistingFolder::Merge,
                                 },
                                 None => {
-                                    ctx.control.finish(child);
                                     tree.summary.names_skipped += 1;
                                     continue;
                                 }
                             }
-                        });
+                        };
+                        if let Some(root) = tree.root.as_deref().filter(|_| self.tar.on)
+                            && let Some(m) = small(&t, root, listed, pair.fresh).await
+                        {
+                            if !tree.gather.ends.touch(&m.t.ends()) {
+                                tree.gather.push(m);
+                                continue;
+                            }
+                            // A disk may take the two names for one: the first goes first.
+                            if let Some((_, items)) = tree.cursor.as_mut() {
+                                items.push_front(Item::File(name, listed));
+                            }
+                            if tree.gather.files.len() < batch::MIN_FILES {
+                                tree.singles = alone(tree);
+                                continue;
+                            }
+                            self.ready.push_back(gathered(ctx.control, tid, tree));
+                            return Walked::Batch;
+                        }
+                        t.set_id(ctx.control.register_child(tid));
+                        tree.seen += 1;
+                        return Walked::File(Box::new(t));
                     }
                     Item::Dir(name) => {
                         if pair.depth + 1 > MAX_FOLDER_DEPTH {
@@ -747,11 +1013,14 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                         let made = if tree.upload {
                             match join_remote(&pair.remote, &name) {
                                 Some(remote) => {
-                                    ensure_remote_dir(ctx.fs, &remote).await.map(|_| DirPair {
-                                        remote,
-                                        local: pair.local.join(&name),
-                                        depth: pair.depth + 1,
-                                    })
+                                    ensure_remote_dir(ctx.fs, &remote)
+                                        .await
+                                        .map(|made| DirPair {
+                                            remote,
+                                            local: pair.local.join(&name),
+                                            depth: pair.depth + 1,
+                                            fresh: pair.fresh && made,
+                                        })
                                 }
                                 None => Err(format!("“{name}” isn't a valid name on the server")),
                             }
@@ -759,10 +1028,11 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                             match (join_remote(&pair.remote, &name), local_name(&name)) {
                                 (Some(remote), Some(local)) => {
                                     let local = pair.local.join(local);
-                                    ensure_local_dir(&local).await.map(|_| DirPair {
+                                    ensure_local_dir(&local).await.map(|made| DirPair {
                                         remote,
                                         local,
                                         depth: pair.depth + 1,
+                                        fresh: pair.fresh && made,
                                     })
                                 }
                                 _ => {
@@ -782,10 +1052,18 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 }
             }
             let Some(dir) = tree.pending.pop() else {
+                if tree.gather.files.len() >= batch::MIN_FILES {
+                    self.ready.push_back(gathered(ctx.control, tid, tree));
+                    return Walked::Batch;
+                }
+                tree.singles = alone(tree);
+                if !tree.singles.is_empty() {
+                    continue;
+                }
                 tree.walk_done = true;
                 self.walking = None;
                 self.maybe_finish_tree(tid).await;
-                return None;
+                return Walked::End;
             };
             let listed = if tree.upload {
                 list_local_dir(&dir.local).await
@@ -830,6 +1108,30 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
 
     /// A transfer ended: report it (top level) or count it into its folder.
     async fn finished(&mut self, t: TransferRequest, result: Result<Done, Stop>) {
+        let folder = t.folder();
+        self.count(t, result).await;
+        if let Some(parent) = folder {
+            self.counted(parent).await;
+        }
+    }
+
+    /// Files of folder transfer `parent` were counted: says how far it is, or that it is over.
+    async fn counted(&mut self, parent: u64) {
+        if let Some(tree) = self.trees.get(&parent) {
+            let s = &tree.summary;
+            (self.ctx.notify)(Event::FolderProgress {
+                id: parent,
+                name: tree.name.clone(),
+                files_done: s.files + s.skipped + s.failed + s.unknown,
+                files_seen: tree.seen,
+                bytes_done: s.bytes,
+            });
+        }
+        self.maybe_finish_tree(parent).await;
+    }
+
+    /// [`Loop::finished`] without telling how far its folder is.
+    async fn count(&mut self, t: TransferRequest, result: Result<Done, Stop>) {
         let ctx = self.ctx;
         let (id, name) = (t.id(), t.name());
         self.tries.remove(&id);
@@ -954,15 +1256,6 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 }
             }
         }
-        let s = &tree.summary;
-        notify(Event::FolderProgress {
-            id: parent,
-            name: tree.name.clone(),
-            files_done: s.files + s.skipped + s.failed + s.unknown,
-            files_seen: tree.seen,
-            bytes_done: s.bytes,
-        });
-        self.maybe_finish_tree(parent).await;
     }
 
     /// Reports a folder transfer once its walk is over and none of its files waits or runs.
@@ -981,7 +1274,9 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
             || (self.rerun.iter())
                 .chain(&self.running)
                 .chain(self.later.iter().map(|(_, t)| t))
-                .any(|t| t.folder() == Some(tid));
+                .any(|t| t.folder() == Some(tid))
+            || self.batch.as_ref().is_some_and(|b| b.tree == tid)
+            || self.ready.iter().any(|b| b.tree == tid);
         if busy {
             return;
         }
@@ -1031,6 +1326,8 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
             self.finished(t, Err(Stop::Failed("the connection ended".into())))
                 .await;
         }
+        self.drop_batches(|_| true, || Stop::Failed("the connection ended".into()))
+            .await;
         self.walking = None;
         let ids: Vec<u64> = self.trees.keys().copied().collect();
         for id in ids {
@@ -1043,6 +1340,81 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
             self.maybe_finish_tree(id).await;
         }
     }
+}
+
+/// What was gathered, as transfers of folder `tid` that go together.
+fn gathered(control: &Control, tid: u64, tree: &mut Tree) -> batch::Batch {
+    let mut gather = std::mem::take(&mut tree.gather);
+    for m in &mut gather.files {
+        m.t.set_id(control.register_child(tid));
+        tree.seen += 1;
+    }
+    batch::Batch {
+        tree: tid,
+        upload: tree.upload,
+        root: tree.root.clone().unwrap_or_default(),
+        members: gather.files,
+        ends: gather.ends,
+    }
+}
+
+/// Too few to go together.
+fn alone(tree: &mut Tree) -> VecDeque<TransferRequest> {
+    let files = std::mem::take(&mut tree.gather).files;
+    files.into_iter().map(|m| m.t).collect()
+}
+
+/// `t` as a file of a batch: small, with a time, a path that is safe as a line of a list, and a target that needs no
+/// question. `fresh`: its target folder was made by this transfer.
+async fn small(
+    t: &TransferRequest,
+    root: &str,
+    listed: Option<Listed>,
+    fresh: bool,
+) -> Option<batch::Member> {
+    let (rel, facts) = match t {
+        TransferRequest::Download {
+            remote, local_dir, ..
+        } => {
+            let facts = listed?;
+            let rel = remote.strip_prefix(root.trim_end_matches('/'))?;
+            let rel = rel.strip_prefix('/')?.to_owned();
+            if facts.size > batch::MAX_FILE || !batch::plain(&rel) {
+                return None;
+            }
+            // "Couldn't look" isn't "free".
+            let target = local_dir.join(local_name(&t.name())?);
+            let there = tokio::fs::symlink_metadata(target).await;
+            if !there.is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound) {
+                return None;
+            }
+            (rel, facts)
+        }
+        TransferRequest::Upload { local, .. } if fresh => {
+            let m = tokio::fs::symlink_metadata(local).await.ok()?;
+            if !m.file_type().is_file() {
+                return None;
+            }
+            #[cfg(unix)]
+            let mode = Some(std::os::unix::fs::PermissionsExt::mode(&m.permissions()) & 0o777);
+            #[cfg(not(unix))]
+            let mode = None;
+            let facts = Listed {
+                size: m.len(),
+                mtime: mtime_secs(&m),
+                mode,
+            };
+            (String::new(), facts)
+        }
+        _ => return None,
+    };
+    (facts.size <= batch::MAX_FILE).then_some(batch::Member {
+        t: t.clone(),
+        rel,
+        size: facts.size,
+        mtime: facts.mtime?,
+        mode: facts.mode,
+    })
 }
 
 fn bump_moved(s: &mut FolderSummary, removed: bool) {
@@ -1229,7 +1601,12 @@ async fn list_remote_dir<F: RemoteFs>(fs: &F, path: &str) -> Result<Listing, Str
         } else if m.is_dir() {
             out.items.push(Item::Dir(name));
         } else if m.is_regular() {
-            out.items.push(Item::File(name));
+            let listed = m.size.map(|size| Listed {
+                size,
+                mtime: m.mtime,
+                mode: m.permissions,
+            });
+            out.items.push(Item::File(name, listed));
         } else {
             out.special += 1;
         }
@@ -1278,7 +1655,7 @@ async fn list_local_dir(path: &Path) -> Result<Listing, String> {
         match e.file_type().await {
             Ok(ft) if ft.is_symlink() => out.links += 1,
             Ok(ft) if ft.is_dir() => out.items.push(Item::Dir(name)),
-            Ok(ft) if ft.is_file() => out.items.push(Item::File(name)),
+            Ok(ft) if ft.is_file() => out.items.push(Item::File(name, None)),
             Ok(_) => out.special += 1,
             Err(_) => out.bad_names += 1,
         }
@@ -1289,9 +1666,9 @@ async fn list_local_dir(path: &Path) -> Result<Listing, String> {
 
 fn sort_items(items: &mut [Item]) {
     items.sort_by(|a, b| match (a, b) {
-        (Item::File(x), Item::File(y)) | (Item::Dir(x), Item::Dir(y)) => x.cmp(y),
-        (Item::File(_), Item::Dir(_)) => std::cmp::Ordering::Less,
-        (Item::Dir(_), Item::File(_)) => std::cmp::Ordering::Greater,
+        (Item::File(x, _), Item::File(y, _)) | (Item::Dir(x), Item::Dir(y)) => x.cmp(y),
+        (Item::File(..), Item::Dir(_)) => std::cmp::Ordering::Less,
+        (Item::Dir(_), Item::File(..)) => std::cmp::Ordering::Greater,
     });
 }
 
