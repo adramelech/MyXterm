@@ -23,8 +23,9 @@
 //! in IronRDP's and sspi's own `String`s, which are freed afterwards but not zeroized.
 //!
 //! Nothing here logs: no tracing subscriber is installed, so IronRDP's, sspi's and ironrdp-egfx's logs (which could
-//! name users or carry server-chosen values) go nowhere. Keep it that way. No clipboard, drive, audio, printer or
-//! smart-card channel is registered.
+//! name users or carry server-chosen values) go nowhere. Keep it that way. The clipboard channel is registered unless
+//! the session's clipboard is Off, the sound channels only if the session asks for sound (playback only, see `sound`).
+//! No drive, microphone, printer or smart-card channel is.
 //!
 //! Memory: the whole process has a ceiling (`alloc_cap`), the only `unsafe` code in the helper.
 
@@ -37,6 +38,10 @@ mod gfx_tests;
 mod redirect;
 #[cfg(test)]
 mod redirect_tests;
+mod sound;
+mod sound_out;
+#[cfg(test)]
+mod sound_tests;
 
 /// The process's memory ceiling (RDP_TLS_GFX_R1 B-1): an allocation past it is refused and the helper aborts (core
 /// dumps are off: `myxterm_helper::harden`). Numbers: proposed, not measured against a 4K GNOME session (an honest 4K
@@ -71,7 +76,8 @@ use ironrdp_session::{ActiveStage, ActiveStageBuilder, ActiveStageOutput};
 use myxterm_rdp::framebuffer::check_size;
 use myxterm_rdp::negotiation::{self, NlaPolicy, Path, Refusal};
 use myxterm_rdp::proto::{
-    self, Command, ConnectRequest, Event, FailKind, FailPhase, PointerShape, Stage, VERSION,
+    self, Command, ConnectRequest, Event, FailKind, FailPhase, PointerShape, SoundMode, SoundState,
+    Stage, VERSION,
 };
 use myxterm_tlstrust::{CertFailure, CertPin, TlsTrust, Trust};
 use std::cell::Cell;
@@ -172,6 +178,7 @@ fn main() {
     myxterm_helper::start("myxterm-rdp-engine");
     let (tx, rx) = mpsc::channel::<Command>(COMMAND_QUEUE);
     let gone = std::sync::Arc::new(tokio::sync::Notify::new());
+    let switch = sound::Switch::default();
     // stdin: commands, by myxterm_helper's contract (unbuffered and zeroizing, never blocked on a full queue, the exit
     // sequence on EOF): the session ends at every stage when the app goes away, and a stuck runtime can't keep the
     // process alive.
@@ -181,7 +188,7 @@ fn main() {
             proto::MAX_MESSAGE,
             Command::decode,
             |c| matches!(c, Command::Disconnect),
-            offer_to(tx),
+            with_switch(switch.clone(), offer_to(tx)),
             move || gone.notify_one(),
         );
     }
@@ -197,7 +204,7 @@ fn main() {
     };
     rt.block_on(async {
         tokio::select! {
-            _ = run(rx, &mut out) => {}
+            _ = run(rx, &mut out, &switch) => {}
             _ = gone.notified() => {}
         }
     });
@@ -206,7 +213,7 @@ fn main() {
     std::process::exit(myxterm_helper::exit_code::OK);
 }
 
-async fn run(mut rx: mpsc::Receiver<Command>, out: &mut Out) {
+async fn run(mut rx: mpsc::Receiver<Command>, out: &mut Out, switch: &sound::Switch) {
     match rx.recv().await {
         Some(Command::Hello { version }) => {
             let _ = out.event(&Event::HelloAck { version: VERSION });
@@ -216,18 +223,28 @@ async fn run(mut rx: mpsc::Receiver<Command>, out: &mut Out) {
         }
         _ => return,
     }
-    let req = match rx.recv().await {
+    let mut req = match rx.recv().await {
         Some(Command::Connect(r)) => r,
         _ => return,
     };
     if let Err(e) = validate(&req) {
         return out.fail(engine_fail(e));
     }
+    // The player thread sleeps until there is something to play; the device isn't touched before.
+    let sound = if req.sound == SoundMode::Off {
+        None
+    } else {
+        switch.start(sound_out::System)
+    };
+    if sound.is_none() {
+        // Also when the system gave no thread: nothing about sound goes to the server then.
+        req.sound = SoundMode::Off;
+    }
     // Where the connection is, for a timeout's card.
     let phase = Cell::new(FailPhase::Connect);
     let result = tokio::time::timeout(
         HANDSHAKE_TIMEOUT + CONNECT_TIMEOUT + PASSWORD_TIMEOUT,
-        connect(&req, &mut rx, out, &phase),
+        connect(&req, &mut rx, out, &phase, sound),
     )
     .await;
     match result {
@@ -313,6 +330,16 @@ struct Leg {
     clipboard: myxterm_rdp::proto::ClipboardMode,
     /// The clipboard bridge's state for this connection (a handover gets a fresh one).
     clip: std::sync::Arc<std::sync::Mutex<clipboard::Shared>>,
+    /// The session's sound (None: no sound channel is registered). A handover keeps it, the mute state included.
+    sound: Option<sound::Sound>,
+}
+
+/// Registers the static sound channel in a session with sound (the dynamic one: [`dynamic_channels`]).
+fn with_sound(connector: ClientConnector, sound: Option<&sound::Sound>) -> ClientConnector {
+    match sound {
+        Some(s) => connector.with_static_channel(s.static_channel()),
+        None => connector,
+    }
 }
 
 /// Registers the clipboard channel unless the session's clipboard is Off (RDP_CLIPBOARD_R1 B7).
@@ -455,6 +482,7 @@ async fn connect(
     rx: &mut mpsc::Receiver<Command>,
     out: &mut Out,
     phase: &Cell<FailPhase>,
+    sound: Option<sound::Sound>,
 ) -> Result<Option<Session>, Fail> {
     let _ = out.event(&Event::Stage(Stage::Connecting));
     let _ = out.flush();
@@ -471,12 +499,15 @@ async fn connect(
     let peer = tcp.peer_addr().map_err(|e| net(e.to_string()))?;
 
     let config = connector_config(req)?;
-    let (drdynvc, gfx_diag) = dynamic_channels(req.legacy_graphics);
+    let (drdynvc, gfx_diag) = dynamic_channels(req.legacy_graphics, sound.as_ref());
     let clip = std::sync::Arc::new(std::sync::Mutex::new(clipboard::Shared::default()));
-    let mut connector = with_clipboard(
-        ClientConnector::new(config, client_addr).with_static_channel(drdynvc),
-        req.clipboard,
-        &clip,
+    let mut connector = with_sound(
+        with_clipboard(
+            ClientConnector::new(config, client_addr).with_static_channel(drdynvc),
+            req.clipboard,
+            &clip,
+        ),
+        sound.as_ref(),
     );
 
     phase.set(FailPhase::X224);
@@ -630,6 +661,7 @@ async fn connect(
         handovers: 0,
         clipboard: req.clipboard,
         clip,
+        sound,
     };
     let session = session_from(
         result,
@@ -648,12 +680,15 @@ async fn connect(
     Ok(Some(session))
 }
 
-/// Drdynvc with Display Control and, unless legacy graphics, the graphics pipeline.
+/// Drdynvc with Display Control, unless legacy graphics the graphics pipeline, and in a session with sound its channel.
 ///
-/// Both are registered so that the server may close and reopen them: xrdp does that with the graphics channel on
+/// All are registered so that the server may close and reopen them: xrdp does that with the graphics channel on
 /// every desktop resize, and a channel that can be opened only once answers the second open with "no listener",
 /// after which the server draws nothing and the desktop stays black (RC1 S11.04).
-fn dynamic_channels(legacy_graphics: bool) -> (ironrdp_dvc::DrdynvcClient, Option<gfx::Shared>) {
+fn dynamic_channels(
+    legacy_graphics: bool,
+    sound: Option<&sound::Sound>,
+) -> (ironrdp_dvc::DrdynvcClient, Option<gfx::Shared>) {
     let mut drdynvc = ironrdp_dvc::DrdynvcClient::new()
         .with_dynamic_channel_factory(ironrdp_displaycontrol::CHANNEL_NAME, || {
             DisplayControlClient::new(|_| Ok(Vec::new()))
@@ -668,6 +703,12 @@ fn dynamic_channels(legacy_graphics: bool) -> (ironrdp_dvc::DrdynvcClient, Optio
         });
         Some(diag)
     };
+    if let Some(sound) = sound.cloned() {
+        drdynvc = drdynvc
+            .with_dynamic_channel_factory(ironrdp_rdpsnd::client::DVC_CHANNEL_NAME, move || {
+                sound.dynamic_channel()
+            });
+    }
     (drdynvc, gfx_diag)
 }
 
@@ -873,12 +914,19 @@ async fn follow_handover(
     cfg.domain = None;
     cfg.autologon = false;
     let activation_config = password_free(&cfg);
-    let (drdynvc, gfx_diag) = dynamic_channels(leg.legacy_graphics);
+    let (drdynvc, gfx_diag) = dynamic_channels(leg.legacy_graphics, leg.sound.as_ref());
     let next_clip = std::sync::Arc::new(std::sync::Mutex::new(clipboard::Shared::default()));
-    let mut connector = with_clipboard(
-        ClientConnector::new(cfg, client_addr),
-        leg.clipboard,
-        &next_clip,
+    if let Some(sound) = &leg.sound {
+        // What the old connection still had to play belongs to the screen that is gone.
+        sound.player.clear();
+    }
+    let mut connector = with_sound(
+        with_clipboard(
+            ClientConnector::new(cfg, client_addr),
+            leg.clipboard,
+            &next_clip,
+        ),
+        leg.sound.as_ref(),
     )
     .with_static_channel(drdynvc)
     .with_cluster_data(ironrdp_pdu::gcc::ClientClusterData {
@@ -1212,6 +1260,20 @@ fn offer_to(tx: mpsc::Sender<Command>) -> impl FnMut(Command) -> myxterm_helper:
     }
 }
 
+/// Mute is applied here, on the stdin thread, and never queued (see [`sound::Switch`]).
+fn with_switch(
+    switch: sound::Switch,
+    mut offer: impl FnMut(Command) -> myxterm_helper::Offer<Command>,
+) -> impl FnMut(Command) -> myxterm_helper::Offer<Command> {
+    move |c| {
+        if switch.takes(&c) {
+            myxterm_helper::Offer::Sent
+        } else {
+            offer(c)
+        }
+    }
+}
+
 /// [`offer_to`] as the stdin thread uses it, with a chosen stall time: `false` when the session is gone or the queue
 /// stayed full.
 #[cfg(test)]
@@ -1320,7 +1382,7 @@ fn connector_config(req: &ConnectRequest) -> Result<ironrdp_connector::Config, F
         hardware_id: None,
         request_data: None,
         autologon: false,
-        enable_audio_playback: false,
+        enable_audio_playback: req.sound != SoundMode::Off,
         enable_audio_capture: false,
         performance_flags: ironrdp_pdu::rdp::client_info::PerformanceFlags::default(),
         license_cache: None,
@@ -1364,6 +1426,10 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
     let mut resize_reported = false;
     let connected_at = Instant::now();
     let mut closing: Option<Instant> = None;
+    // What the app knows about the sound, and when it may be told next (one deadline after a change, no timer).
+    let mut sound_told = SoundState::Off;
+    let mut sound_last: Option<Instant> = None;
+    let mut sound_due: Option<Instant> = None;
     loop {
         let deadline = closing.map(|t| t + Duration::from_secs(2));
         let clip_deadline = lock_clip(&s).deadline();
@@ -1402,6 +1468,9 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
                                 s = next;
                                 db = Database::new();
                                 stale = false;
+                                if s.leg.sound.is_some() {
+                                    sound_due = Some(Instant::now() + sound::HANDOVER_GRACE);
+                                }
                                 pending_resize = None;
                                 if !visible {
                                     // The new server doesn't know the tab is hidden.
@@ -1502,6 +1571,21 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
                 lock_clip(&s).expire(Instant::now());
                 if let Err(f) = clip_flush(&mut s, out).await {
                     return out.fail(f);
+                }
+            }
+            _ = sound::changed(s.leg.sound.as_ref()), if closing.is_none() && sound_due.is_none() => {
+                let now = Instant::now();
+                sound_due = Some(sound_last.map_or(now, |t| (t + sound::REPORT_EVERY).max(now)));
+            }
+            _ = sleep_until(sound_due), if closing.is_none() => {
+                sound_due = None;
+                if let Some(state) = s.leg.sound.as_ref().map(|x| x.state())
+                    && state != sound_told
+                {
+                    sound_told = state;
+                    sound_last = Some(Instant::now());
+                    let _ = out.event(&Event::Sound(state));
+                    let _ = out.flush();
                 }
             }
             _ = sleep_until(deadline) => {
@@ -2178,6 +2262,7 @@ mod tests {
             domain: String::new(),
             legacy_graphics: false,
             clipboard: myxterm_rdp::proto::ClipboardMode::Text,
+            sound: myxterm_rdp::proto::SoundMode::Off,
         }
     }
 

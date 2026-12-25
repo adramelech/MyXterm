@@ -10,6 +10,10 @@
 | Rust standard library (`std`, `core`, `alloc` and the crates they are built from) | MIT OR Apache-2.0 (used under Apache-2.0) | linked into `myxterm`, `myxterm-vnc-engine` and `myxterm-rdp-engine` | © The Rust Project contributors (rust-lang.org); the Apache-2.0 text is in the crates section below |
 | Microsoft Visual C++ runtime (static) | Microsoft Visual Studio licence terms (redistributable code) | linked into the Windows binaries only | so the program starts on a Windows without the Visual C++ redistributable |
 
+Not part of any package: on Linux, `myxterm-rdp-engine` plays sound (only in a session that asks for it) through the
+system's own ALSA library, `libasound.so.2` (LGPL-2.1-or-later). It is neither linked nor shipped: the installed copy is
+loaded when the first sound arrives, and without it there is no sound.
+
 The interface icons (`apps/desktop/assets/icons/`) and the Windows application icon are part of MyXterm itself
 (Apache-2.0, see `LICENSE`).
 

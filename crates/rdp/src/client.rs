@@ -66,6 +66,15 @@ impl Protocol for Rdp {
     fn sanitize(event: Event) -> Event {
         sanitize(event)
     }
+    /// Linux: PipeWire and PulseAudio are reached through sockets in the user's runtime directory. Named only to a
+    /// helper that plays sound (PROTO-107).
+    fn extra_env(request: &ConnectRequest) -> &'static [&'static str] {
+        if cfg!(target_os = "linux") && request.sound != proto::SoundMode::Off {
+            &["XDG_RUNTIME_DIR"]
+        } else {
+            &[]
+        }
+    }
     fn control(event: &Event) -> Control {
         match event {
             Event::HelloAck { version } => Control::HelloAck { version: *version },
@@ -80,6 +89,8 @@ impl Protocol for Rdp {
                 height: *height,
             },
             Event::FrameEnd => Control::FrameEnd,
+            // Only the newest state matters, however often a server closes and reopens its sound channel.
+            Event::Sound(_) => Control::Latest { slot: 0 },
             _ => Control::Other,
         }
     }
@@ -625,7 +636,7 @@ mod tests {
             ("TZ", "UTC"),
         ]
         .map(|(k, v)| (k.into(), v.into()));
-        let kept: Vec<String> = child_env(vars.clone().into_iter(), false)
+        let kept: Vec<String> = child_env(vars.clone().into_iter(), false, &[])
             .into_iter()
             .map(|(k, _)| k.to_string_lossy().into_owned())
             .collect();
@@ -636,7 +647,52 @@ mod tests {
             ("SSL_CERT_DIR", "/tmp/evil"),
         ]
         .map(|(k, v)| (k.into(), v.into()));
-        assert!(child_env(tls.into_iter(), false).is_empty());
+        assert!(child_env(tls.into_iter(), false, &[]).is_empty());
+    }
+
+    /// PROTO-107: the sound server's directory is named only to a Linux helper that plays sound; nothing else is added.
+    #[test]
+    fn only_a_session_with_sound_gets_the_runtime_directory() {
+        use proto::SoundMode;
+        let request = |sound| ConnectRequest {
+            address_host: "h".into(),
+            address_port: 1,
+            server_name: "h".into(),
+            width: 800,
+            height: 600,
+            scale: 100,
+            policy: crate::NlaPolicy::Require,
+            pin: None,
+            username: String::new(),
+            domain: String::new(),
+            legacy_graphics: false,
+            clipboard: proto::ClipboardMode::Off,
+            sound,
+        };
+        assert!(Rdp::extra_env(&request(SoundMode::Off)).is_empty());
+        for on in [SoundMode::On, SoundMode::Muted] {
+            let want: &[&str] = if cfg!(target_os = "linux") {
+                &["XDG_RUNTIME_DIR"]
+            } else {
+                &[]
+            };
+            assert_eq!(Rdp::extra_env(&request(on)), want);
+        }
+        let vars = [
+            ("XDG_RUNTIME_DIR", "/run/user/1000"),
+            ("LD_PRELOAD", "/tmp/x.so"),
+            ("ALSA_CONFIG_PATH", "/tmp/x"),
+            ("TZ", "UTC"),
+        ]
+        .map(|(k, v)| (k.into(), v.into()));
+        let names = |extra| -> Vec<String> {
+            child_env(vars.clone().into_iter(), false, extra)
+                .into_iter()
+                .map(|(k, _): (std::ffi::OsString, _)| k.to_string_lossy().into_owned())
+                .collect()
+        };
+        assert_eq!(names(&[]), ["TZ"]);
+        assert_eq!(names(&["XDG_RUNTIME_DIR"]), ["XDG_RUNTIME_DIR", "TZ"]);
     }
 
     #[test]
@@ -647,13 +703,13 @@ mod tests {
             ("Path", "x"),
         ]
         .map(|(k, v)| (k.into(), v.into()));
-        let kept: Vec<String> = child_env(vars.clone().into_iter(), true)
+        let kept: Vec<String> = child_env(vars.clone().into_iter(), true, &[])
             .into_iter()
             .map(|(k, _)| k.to_string_lossy().into_owned())
             .collect();
         assert_eq!(kept, vec!["windir", "SystemRoot"]);
         // Case-sensitive elsewhere.
-        assert!(child_env(vars.into_iter(), false).is_empty());
+        assert!(child_env(vars.into_iter(), false, &[]).is_empty());
     }
 
     #[test]

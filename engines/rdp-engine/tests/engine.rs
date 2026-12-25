@@ -38,6 +38,7 @@ fn request(port: u16, policy: NlaPolicy, pin: Option<[u8; 32]>) -> ConnectReques
         domain: String::new(),
         legacy_graphics: false,
         clipboard: myxterm_rdp::proto::ClipboardMode::Text,
+        sound: myxterm_rdp::proto::SoundMode::Off,
     }
 }
 

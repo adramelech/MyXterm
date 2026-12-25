@@ -71,6 +71,12 @@ deny = [
     # Codecs that would bring C code or patent questions into the helper are not in this slice (RDP_EMBED_R1 Q3.6).
     { crate = "openh264", reason = "H.264 is P2 and needs its own review (licensing, C code)" },
     { crate = "openh264-sys2", reason = "H.264 is P2 and needs its own review (licensing, C code)" },
+    # PROTO-107: the helper must start on a Linux computer without libasound; crates/alsa-out loads it at run time. cpal,
+    # whose Linux half links it, is a dependency on macOS and Windows only, but cargo-deny looks at all targets at once
+    # and still sees that half. That the Linux build has neither is checked by the `cargo tree` step in security.yml.
+    { crate = "alsa", wrappers = ["cpal"], reason = "links libasound; the helper must start without it (crates/alsa-out)" },
+    { crate = "jack", reason = "not used; cpal's optional features stay off" },
+    { crate = "asio-sys", reason = "not used; cpal's optional features stay off (C++ code, Steinberg licence)" },
 ]
 skip = []
 skip-tree = []

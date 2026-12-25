@@ -158,7 +158,7 @@ fn started() -> (GraphicsPipelineClient, gfx::Shared) {
 fn the_graphics_and_resize_channels_can_be_reopened() {
     use ironrdp_dvc::pdu::{ClosePdu, CreateRequestPdu, DrdynvcServerPdu};
     use ironrdp_svc::SvcProcessor as _;
-    let (mut drdynvc, diag) = super::dynamic_channels(false);
+    let (mut drdynvc, diag) = super::dynamic_channels(false, None);
     let diag = diag.expect("graphics pipeline on");
     let mut send = |pdu: DrdynvcServerPdu| {
         let bytes = ironrdp_core::encode_vec(&pdu).expect("encode");
@@ -198,7 +198,7 @@ fn the_graphics_and_resize_channels_can_be_reopened() {
 fn data_for_a_channel_that_isnt_open_is_dropped() {
     use ironrdp_dvc::pdu::{CreateRequestPdu, DataPdu, DrdynvcDataPdu, DrdynvcServerPdu};
     use ironrdp_svc::SvcProcessor as _;
-    let (mut drdynvc, _) = super::dynamic_channels(false);
+    let (mut drdynvc, _) = super::dynamic_channels(false, None);
     let mut send = |pdu: DrdynvcServerPdu| {
         let bytes = ironrdp_core::encode_vec(&pdu).expect("encode");
         drdynvc.process(&bytes).expect("the session goes on")

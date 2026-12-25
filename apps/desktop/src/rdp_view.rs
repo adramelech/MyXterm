@@ -2441,6 +2441,7 @@ impl RdpView {
             } else {
                 ClipboardMode::TextAndFiles
             },
+            sound: myxterm_rdp::proto::SoundMode::Off,
         };
         self.clip_files = request.clipboard == ClipboardMode::TextAndFiles;
         self.remote_files = None;
