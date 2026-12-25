@@ -13,12 +13,13 @@ use windows_sys::Wdk::Storage::FileSystem::{
     FILE_INFORMATION_CLASS, FILE_INTERNAL_INFORMATION, FILE_RENAME_INFORMATION,
     FILE_STANDARD_INFORMATION, FileAttributeTagInformation, FileBasicInformation,
     FileDispositionInformation, FileEndOfFileInformation, FileFsSizeInformation,
-    FileIdBothDirectoryInformation, FileInternalInformation, FileRenameInformation,
-    FileStandardInformation, NtCreateFile, NtQueryDirectoryFile, NtQueryInformationFile,
-    NtQueryVolumeInformationFile, NtSetInformationFile,
+    FileFsVolumeInformation, FileIdBothDirectoryInformation, FileInternalInformation,
+    FileRenameInformation, FileStandardInformation, NtCreateFile, NtQueryDirectoryFile,
+    NtQueryInformationFile, NtQueryVolumeInformationFile, NtSetInformationFile,
 };
 use windows_sys::Wdk::System::SystemServices::{
     FILE_ATTRIBUTE_TAG_INFORMATION, FILE_END_OF_FILE_INFORMATION, FILE_FS_SIZE_INFORMATION,
+    FILE_FS_VOLUME_INFORMATION,
 };
 use windows_sys::Win32::Foundation::{HANDLE, UNICODE_STRING};
 use windows_sys::Win32::Storage::FileSystem::GetFinalPathNameByHandleW;
@@ -316,6 +317,34 @@ pub fn final_path(f: &File) -> std::io::Result<String> {
     }
 }
 
+/// The name the open file really has, whatever name it was opened with (an 8.3 name, another case).
+pub fn own_name(f: &File) -> std::io::Result<String> {
+    let p = final_path(f)?;
+    Ok(p.rsplit('\\').next().unwrap_or_default().to_string())
+}
+
+/// The number of the volume the file is on: another one than the folder's above means a disk mounted there.
+pub fn serial(f: &File) -> Nt<u32> {
+    // The structure ends in the disk's label, at most 32 units.
+    let mut buf = [0u64; 16];
+    // SAFETY: an all-zero status block is valid.
+    let mut status: IO_STATUS_BLOCK = unsafe { std::mem::zeroed() };
+    // SAFETY: the buffer and its size match; the handle is borrowed.
+    check(unsafe {
+        NtQueryVolumeInformationFile(
+            handle(f),
+            &mut status,
+            buf.as_mut_ptr().cast(),
+            size_of_val(&buf) as u32,
+            FileFsVolumeInformation,
+        )
+    })?;
+    const _: () = assert!(size_of::<FILE_FS_VOLUME_INFORMATION>() <= 128);
+    // SAFETY: the buffer is larger than the structure, aligned for it and initialised; any bytes but the `bool`'s are
+    // valid, and only the serial number is read, through a raw pointer.
+    Ok(unsafe { (*buf.as_ptr().cast::<FILE_FS_VOLUME_INFORMATION>()).VolumeSerialNumber })
+}
+
 /// Reads a folder. One per handle: the position belongs to the handle.
 pub struct Listing {
     buf: Vec<u64>,
@@ -479,12 +508,105 @@ mod tests {
         assert!(open_in(&root, &["j", "new.txt"], Kind::File, Make::New, ALL).is_err());
         assert!(!outside.join("new.txt").exists());
 
+        assert_eq!(links(&root), 1);
+    }
+
+    fn links(dir: &File) -> usize {
         let mut l = Listing::default();
-        let mut links = 0;
-        while let Some(f) = l.next(&root).unwrap() {
-            links += usize::from(f.link);
+        let mut n = 0;
+        while let Some(f) = l.next(dir).unwrap() {
+            n += usize::from(f.link);
         }
-        assert_eq!(links, 1);
+        n
+    }
+
+    /// `inside\sub\<l>` leads to `outside` (review R2 M1): nothing gets through it as the middle of a path, as the last
+    /// name, or as the folder a rename goes to; without it the same calls work.
+    fn nothing_goes_through(l: &str, make: impl FnOnce(&Path, &Path) -> bool) {
+        let t = tempfile::tempdir().unwrap();
+        let (inside, outside) = (t.path().join("in"), t.path().join("out"));
+        std::fs::create_dir_all(inside.join("sub").join("real")).unwrap();
+        std::fs::create_dir_all(outside.join("deep")).unwrap();
+        std::fs::write(outside.join("secret.txt"), "x").unwrap();
+        std::fs::write(outside.join("deep").join("secret.txt"), "x").unwrap();
+        std::fs::write(inside.join("a.txt"), "abc").unwrap();
+        if !make(&inside.join("sub").join(l), &outside) {
+            return;
+        }
+        let root = open_root(&inside).unwrap();
+        let bad = [
+            &["sub", l][..],
+            &["sub", l, "secret.txt"],
+            &["sub", l, "deep"],
+            &["sub", l, "deep", "secret.txt"],
+        ];
+        for names in bad {
+            for kind in [Kind::Any, Kind::File, Kind::Folder] {
+                for rights in [READ, ALL] {
+                    let r = open_in(&root, names, kind, Make::Open, rights);
+                    assert!(r.is_err(), "{names:?} {kind:?}");
+                }
+            }
+        }
+        for kind in [Kind::File, Kind::Folder] {
+            for make in [Make::New, Make::OpenOrNew] {
+                let r = open_in(&root, &["sub", l, "new"], kind, make, ALL);
+                assert!(r.is_err(), "{kind:?} {make:?}");
+            }
+        }
+        // As a rename's target folder: it can't be opened, and that is the only way to name one.
+        assert!(open_in(&root, &["sub", l], Kind::Folder, Make::Open, READ).is_err());
+        let (f, _) = open_in(&root, &["a.txt"], Kind::File, Make::Open, ALL).unwrap();
+        let (sub, _) = open_in(&root, &["sub"], Kind::Folder, Make::Open, READ).unwrap();
+        for replace in [false, true] {
+            assert!(rename(&f, &sub, &format!("{l}\\x"), replace).is_err());
+            // On the link itself: refused, never moved into what it leads to.
+            assert!(rename(&f, &sub, l, replace).is_err(), "{replace}");
+        }
+        assert_eq!(links(&sub), 1);
+        let all = |p: &Path| std::fs::read_dir(p).unwrap().count();
+        assert_eq!((all(&outside), all(&outside.join("deep"))), (2, 1));
+        assert_eq!(std::fs::read(outside.join("secret.txt")).unwrap(), b"x");
+        // The same without a link.
+        let (real, _) = open_in(&root, &["sub", "real"], Kind::Folder, Make::Open, READ).unwrap();
+        rename(&f, &real, "x", false).unwrap();
+        assert!(inside.join("sub").join("real").join("x").exists());
+    }
+
+    #[test]
+    fn a_junction_in_the_middle_of_a_path_is_no_way_out() {
+        nothing_goes_through("j", |at, to| {
+            junction(at, to);
+            true
+        });
+    }
+
+    #[test]
+    fn a_symbolic_link_to_a_folder_is_no_way_out() {
+        nothing_goes_through("s", |at, to| {
+            match std::os::windows::fs::symlink_dir(to, at) {
+                Ok(()) => true,
+                // ERROR_PRIVILEGE_NOT_HELD: neither an administrator nor developer mode.
+                Err(e) if e.raw_os_error() == Some(1314) => {
+                    eprintln!("SKIPPED: this account may not make symbolic links ({e})");
+                    false
+                }
+                Err(e) => panic!("no symbolic link: {e}"),
+            }
+        });
+    }
+
+    /// Review R2 S2. Fails where the disk makes no short names: it would prove nothing.
+    #[test]
+    fn a_file_says_its_own_name_when_opened_by_the_short_one() {
+        let t = tempfile::tempdir().unwrap();
+        std::fs::write(t.path().join("desktop.ini"), "x").unwrap();
+        let root = open_root(t.path()).unwrap();
+        let (f, new) =
+            open_in(&root, &["DESKTO~1.INI"], Kind::File, Make::Open, READ).expect("8.3 names on");
+        assert!(!new);
+        assert_eq!(own_name(&f).unwrap().to_lowercase(), "desktop.ini");
+        assert_eq!(serial(&f).unwrap(), serial(&root).unwrap());
     }
 
     #[test]
