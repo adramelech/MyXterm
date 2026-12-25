@@ -912,7 +912,7 @@ pub(crate) const SETTINGS: [SettingDef; 63] = [
         section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("VNC viewer program").into()),
         help: Msg(|| {
-            tr!("The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on \u{201c}VNC viewers may control screen with password\u{201d} on the Mac, or use a viewer that supports Apple\u{2019}s sign-in.").into()
+            tr!("The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). For TurboVNC on Windows give its vncviewer.bat: MyXterm starts the Java viewer beside it, not the script. It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on \u{201c}VNC viewers may control screen with password\u{201d} on the Mac, or use a viewer that supports Apple\u{2019}s sign-in.").into()
         }),
         synonyms: Syns(|| {
             tr!(
@@ -1372,6 +1372,7 @@ impl Workspace {
             "vnc_client" => self.vnc_client = d.vnc_client,
             "vnc_viewer" => {
                 crate::remote_desktop::set_vnc_viewer(&d.vnc_viewer);
+                self.vnc_viewer_changed();
                 if let Some(i) = self.vnc_viewer_input.clone() {
                     i.update(cx, |i, cx| i.set_text(&d.vnc_viewer, cx));
                 }
@@ -2739,6 +2740,16 @@ impl Workspace {
 
     /// The VNC viewer program field (issue #362). Only a path that passes [`crate::remote_desktop::check_viewer`]
     /// (or empty) is used and saved; while the text doesn't, the last good one stays and the row says why.
+    /// The banner that no VNC viewer could be started is about the setting as it was: it goes (issue #422). Any other
+    /// banner stays.
+    pub(crate) fn vnc_viewer_changed(&mut self) {
+        if let Some(old) = self.viewer_banner.take()
+            && self.banner.as_ref() == Some(&old)
+        {
+            self.banner = None;
+        }
+    }
+
     fn ensure_vnc_viewer_input(&mut self, cx: &mut Context<Self>) {
         if self.vnc_viewer_input.is_some() {
             return;
@@ -2746,7 +2757,7 @@ impl Workspace {
         let placeholder = crate::platform::key(
             tr!("Empty: Screen Sharing"),
             if crate::platform::IS_WINDOWS {
-                tr!("Empty: TigerVNC, RealVNC, TightVNC or UltraVNC if installed")
+                tr!("Empty: TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed")
             } else {
                 tr!("Empty: vncviewer or Remmina from PATH")
             },
@@ -2768,6 +2779,9 @@ impl Workspace {
                 )
                 .is_ok()
                 {
+                    if crate::remote_desktop::vnc_viewer() != text.trim() {
+                        ws.vnc_viewer_changed();
+                    }
                     crate::remote_desktop::set_vnc_viewer(&text);
                     ws.save_settings();
                 }

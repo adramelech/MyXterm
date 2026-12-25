@@ -7,7 +7,7 @@
 //!   else FreeRDP (`sdl-freerdp3`, `sdl-freerdp`, `xfreerdp3`, `xfreerdp`: `/v:host:port /u:user`, `/cert:tofu` only
 //!   when the session ticks it).
 //! - **VNC** · macOS: `open vnc://host:port` (Screen Sharing, or the user's default VNC app). Windows: TigerVNC,
-//!   RealVNC, TightVNC or UltraVNC from Program Files or `PATH` (`host::port`). Linux: `vncviewer host::port`, else
+//!   RealVNC, TightVNC, UltraVNC or TurboVNC from Program Files or `PATH` (`host::port`). Linux: `vncviewer host::port`, else
 //!   Remmina.
 //!
 //! Security: every program gets a structured argument vector (never a shell). Host and port are validated as for SSH
@@ -256,8 +256,60 @@ pub(crate) fn is_regular_file(path: &Path) -> bool {
     std::fs::metadata(path).is_ok_and(|m| m.is_file())
 }
 
+/// TurboVNC for Windows (issue #422) has no viewer `.exe`: its `vncviewer.bat` starts the Java viewer with the Java
+/// that comes with it. MyXterm never runs the batch file (that needs `cmd.exe`): it starts that Java itself.
+struct TurboVnc {
+    /// `<folder>\\java\\jre\\bin\\javaw.exe`, which opens no console window.
+    java: String,
+    /// `<folder>\\java`.
+    lib: String,
+}
+
+impl TurboVnc {
+    fn in_folder(folder: &str) -> Self {
+        let lib = format!("{}\\java", folder.trim_end_matches(['\\', '/']));
+        TurboVnc {
+            java: format!("{lib}\\jre\\bin\\javaw.exe"),
+            lib,
+        }
+    }
+
+    /// The TurboVNC a path from Settings belongs to: its `vncviewer.bat`, or the `javaw.exe` in it. By name only.
+    fn of_path(text: &str) -> Option<Self> {
+        let path = text.replace('/', "\\");
+        let lower = path.to_ascii_lowercase();
+        ["\\vncviewer.bat", "\\java\\jre\\bin\\javaw.exe"]
+            .into_iter()
+            .find(|end| lower.ends_with(end))
+            .map(|end| Self::in_folder(&path[..path.len() - end.len()]))
+    }
+
+    fn jar(&self) -> String {
+        format!("{}\\VncViewer.jar", self.lib)
+    }
+
+    fn installed(&self, regular_file: &dyn Fn(&Path) -> bool) -> bool {
+        regular_file(Path::new(&self.java)) && regular_file(Path::new(&self.jar()))
+    }
+
+    /// What its `vncviewer.bat` passes, then the address. The batch file also puts `java\\jre\\bin` on `PATH` for
+    /// `jawt.dll`; Windows looks in the folder of the started program first, and that is the same one.
+    fn args(&self, address: String) -> Vec<String> {
+        vec![
+            "-Dsun.java2d.d3d=false".into(),
+            format!("-Djava.library.path={}", self.lib),
+            "-jar".into(),
+            self.jar(),
+            "-reqarch".into(),
+            "amd64".into(),
+            address,
+        ]
+    }
+}
+
 /// Checks a VNC viewer program path (Fable M10): absolute, an existing regular file, and on Windows a `.exe` (never a
-/// `.bat`, `.cmd`, `.ps1` or `.lnk`: those run through another program). No arguments: MyXterm gives the viewer only
+/// `.bat`, `.cmd`, `.ps1` or `.lnk`: those run through another program). TurboVNC's `vncviewer.bat` names its folder
+/// and is never run itself ([`TurboVnc`]). No arguments: MyXterm gives the viewer only
 /// the address. `Ok(None)`: empty, look for a viewer as before.
 pub(crate) fn check_viewer(
     text: &str,
@@ -289,7 +341,12 @@ pub(crate) fn check_viewer(
             _ => tr!("give the full path, starting with /").into(),
         });
     }
+    let turbo = (os == Os::Windows)
+        .then(|| TurboVnc::of_path(text))
+        .flatten()
+        .filter(|t| t.installed(regular_file));
     if os == Os::Windows
+        && turbo.is_none()
         && !Path::new(text)
             .extension()
             .and_then(|e| e.to_str())
@@ -332,13 +389,22 @@ fn custom_vnc_viewer(os: Os, t: &Target, text: &str, probe: &Probe) -> Result<La
             host = t.host
         )));
     }
+    let turbo = (os == Os::Windows)
+        .then(|| TurboVnc::of_path(&program.to_string_lossy()))
+        .flatten()
+        .filter(|t| t.installed(probe.regular_file));
+    let client = tr!(
+        "the VNC viewer from Settings ({path})",
+        path = program.display()
+    );
+    let (program, args) = match turbo {
+        Some(t) => (PathBuf::from(&t.java), t.args(address)),
+        None => (program, vec![address]),
+    };
     Ok(Launch {
-        client: tr!(
-            "the VNC viewer from Settings ({path})",
-            path = program.display()
-        ),
+        client,
         program,
-        args: vec![address],
+        args,
         rdp_file: None,
         hands_off: false,
     })
@@ -599,9 +665,27 @@ pub fn plan(os: Os, t: &Target, probe: &Probe, rdp_path: &Path) -> Result<Launch
                     .find(|p| (probe.exists)(p))
                     .map(|p| (name.to_string(), p))
             });
+            let address = t.vnc_address();
+            let turbo = || {
+                probe
+                    .program_files
+                    .iter()
+                    .map(|d| TurboVnc::in_folder(&format!("{}\\TurboVNC", d.display())))
+                    .find(|t| t.installed(probe.exists))
+            };
             let found = installed
                 .or_else(|| (probe.on_path)("vncviewer").map(|p| ("vncviewer".into(), p)))
                 .or_else(|| (probe.on_path)("tvnviewer").map(|p| ("TightVNC".into(), p)))
+                .map(|(name, p)| (name, p, vec![address.clone()]))
+                .or_else(|| {
+                    turbo().map(|t| {
+                        (
+                            "TurboVNC".to_string(),
+                            PathBuf::from(&t.java),
+                            t.args(address.clone()),
+                        )
+                    })
+                })
                 .ok_or(LaunchError::NoClient {
                     os,
                     protocol: t.protocol,
@@ -609,7 +693,7 @@ pub fn plan(os: Os, t: &Target, probe: &Probe, rdp_path: &Path) -> Result<Launch
             Ok(Launch {
                 client: found.0,
                 program: found.1,
-                args: vec![t.vnc_address()],
+                args: found.2,
                 rdp_file: None,
                 hands_off: false,
             })
@@ -825,6 +909,8 @@ use std::collections::HashMap;
 pub struct Notice {
     pub severity: crate::workspace::toasts::Severity,
     pub text: String,
+    /// No VNC viewer could be started: out of date as soon as the viewer in Settings changes (issue #422).
+    pub about_viewer: bool,
 }
 
 enum Msg {
@@ -904,6 +990,7 @@ impl Launcher {
         cx.emit(Notice {
             severity: Severity::Warning,
             text,
+            about_viewer: false,
         });
     }
 
@@ -912,6 +999,7 @@ impl Launcher {
         cx.emit(Notice {
             severity: Severity::Info,
             text,
+            about_viewer: false,
         });
     }
 
@@ -1191,7 +1279,11 @@ impl Launcher {
                         Some(session) if m.is_no_client(Os::current(), protocol) => {
                             cx.emit(NoSystemClient { session, message })
                         }
-                        _ => l.warn(message, cx),
+                        _ => cx.emit(Notice {
+                            severity: Severity::Warning,
+                            text: message,
+                            about_viewer: protocol == Protocol::Vnc,
+                        }),
                     }
                 }
             });
@@ -1552,6 +1644,68 @@ mod tests {
         p.vnc_viewer = "/opt/tigervnc/vncviewer".into();
         p.regular_file = &file_yes;
         assert!(plan(Os::Linux, &odd, &p, Path::new("x")).is_err());
+    }
+
+    /// Issue #422: TurboVNC's viewer is a Java program behind a batch file. Its own Java is started directly, with the
+    /// batch file's arguments; no `cmd.exe`, and any other batch file stays refused.
+    #[test]
+    fn turbovnc_is_started_without_its_batch_file() {
+        const DIR: &str = "C:\\Program Files\\TurboVNC";
+        let files = |p: &Path| {
+            let p = p.to_string_lossy();
+            [
+                format!("{DIR}\\vncviewer.bat"),
+                format!("{DIR}\\java\\jre\\bin\\javaw.exe"),
+                format!("{DIR}\\java\\VncViewer.jar"),
+            ]
+            .contains(&p.into_owned())
+        };
+        let mut t = rdp("vnc-lab.example", None);
+        t.protocol = Protocol::Vnc;
+        t.port = 5901;
+        let none = |_: &str| None;
+        let wanted = [
+            "-Dsun.java2d.d3d=false".to_string(),
+            format!("-Djava.library.path={DIR}\\java"),
+            "-jar".into(),
+            format!("{DIR}\\java\\VncViewer.jar"),
+            "-reqarch".into(),
+            "amd64".into(),
+            "vnc-lab.example::5901".into(),
+        ];
+        // Installed and nothing set: found by itself, after the viewers that are programs of their own.
+        let l = plan(Os::Windows, &t, &probe(&none, &files), Path::new("x")).expect("found");
+        assert_eq!(l.client, "TurboVNC");
+        assert_eq!(
+            l.program,
+            PathBuf::from(format!("{DIR}\\java\\jre\\bin\\javaw.exe"))
+        );
+        assert_eq!(l.args, wanted);
+        assert_clean(&l);
+        let tiger = |p: &Path| files(p) || p.ends_with("TigerVNC\\vncviewer.exe");
+        let l = plan(Os::Windows, &t, &probe(&none, &tiger), Path::new("x")).expect("found");
+        assert_eq!(l.client, "TigerVNC");
+        // Set in Settings: the batch file or the Java in it, both mean this viewer.
+        for path in [
+            "C:\\Program Files\\TurboVNC\\vncviewer.bat",
+            "C:\\Program Files\\TurboVNC\\java\\jre\\bin\\javaw.exe",
+        ] {
+            assert!(check_viewer(path, Os::Windows, &files).is_ok(), "{path}");
+            let mut p = probe(&none, &tiger);
+            p.vnc_viewer = path.into();
+            p.regular_file = &files;
+            let l = plan(Os::Windows, &t, &p, Path::new("x")).expect("from Settings");
+            assert_eq!(
+                l.program,
+                PathBuf::from(format!("{DIR}\\java\\jre\\bin\\javaw.exe"))
+            );
+            assert_eq!(l.args, wanted);
+            assert!(l.client.contains(path), "the note names it: {}", l.client);
+        }
+        // A batch file of that name without TurboVNC's Java beside it is a script like any other.
+        let only_bat = |p: &Path| p.to_string_lossy().ends_with("vncviewer.bat");
+        assert!(check_viewer("C:\\Tools\\vncviewer.bat", Os::Windows, &only_bat).is_err());
+        assert!(check_viewer("/opt/TurboVNC/vncviewer.bat", Os::Linux, &file_no).is_err());
     }
 
     const SECRET: &str = "hunter2-Secret!";

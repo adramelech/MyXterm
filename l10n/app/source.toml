@@ -1086,11 +1086,6 @@ kind = "button"
 src = "Allow unencrypted"
 files = ["apps/desktop/src/credentials_view.rs"]
 
-[msg.0f1b2b3c05fe648e]
-kind = "plain"
-src = "Opens in TigerVNC, RealVNC, TightVNC or UltraVNC if installed, unless “Open in” or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
-files = ["apps/desktop/src/session_editor.rs"]
-
 [msg.0f352c33250c3caa]
 kind = "plain"
 src = "Paste line {n}"
@@ -5607,6 +5602,11 @@ kind = "plain"
 src = "Broadcast"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.4c5c602064919e27]
+kind = "plain"
+src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed, which asks for the password itself."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.4c844342c6a7c4bb]
 kind = "plain"
 src = "Asks the server for SFTP again on the same connection"
@@ -5757,11 +5757,6 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "safety"
 src = "Nothing was replaced: what known_hosts records for this host is different now. Connect again to check it."
 files = ["apps/desktop/src/auth_card/replace.rs"]
-
-[msg.4ed319926903d925]
-kind = "plain"
-src = "Empty: TigerVNC, RealVNC, TightVNC or UltraVNC if installed"
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.4edaee55433f67af]
 kind = "plain"
@@ -8085,6 +8080,11 @@ kind = "safety"
 src = "Continue without NLA"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.6fe1bdefc6c00eaa]
+kind = "plain"
+src = "Empty: TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.6ffb556a22e92a4d]
 kind = "safety"
 src = "Changed since you checked it at {time}: it had {bytes} bytes then."
@@ -10065,11 +10065,6 @@ kind = "plain"
 src = "No setting matches “{query}”."
 files = ["apps/desktop/src/settings_page.rs"]
 
-[msg.8c4e9d27561d5702]
-kind = "plain"
-src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: TigerVNC, RealVNC, TightVNC or UltraVNC if installed, which asks for the password itself."
-files = ["apps/desktop/src/session_editor.rs"]
-
 [msg.8c5e292f949050b8]
 kind = "plain"
 src = "Use {typed} directly"
@@ -11078,6 +11073,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "No tunnels yet"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.99fddc54b305c9bf]
+kind = "plain"
+src = "Opens in TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed, unless “Open in” or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.9a033ac67e1ce16f]
 kind = "plain"
@@ -15536,11 +15536,6 @@ ctx = "short month"
 src = "Oct"
 files = ["apps/desktop/src/file_list.rs"]
 
-[msg.d69d5e1648e5ee18]
-kind = "plain"
-src = "The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on “VNC viewers may control screen with password” on the Mac, or use a viewer that supports Apple’s sign-in."
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.d6b487fca3310502]
 kind = "safety"
 src = "Disconnect “{name}”?"
@@ -17736,6 +17731,11 @@ kind = "plain"
 ctx = "placeholder, macOS path"
 src = "e.g. ~/Documents/Passwords.kdbx (absolute path or ~/)"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.f33a91969dd0f81b]
+kind = "plain"
+src = "The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). For TurboVNC on Windows give its vncviewer.bat: MyXterm starts the Java viewer beside it, not the script. It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on “VNC viewers may control screen with password” on the Mac, or use a viewer that supports Apple’s sign-in."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.f34741e21aada1e9]
 kind = "plain"

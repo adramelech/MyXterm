@@ -1135,11 +1135,6 @@ src = "Allow unencrypted"
 tgt = "Permitir sem criptografia"
 draft = "machine"
 
-[msg.0f1b2b3c05fe648e]
-src = "Opens in TigerVNC, RealVNC, TightVNC or UltraVNC if installed, unless “Open in” or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
-tgt = "Abre no TigerVNC, RealVNC, TightVNC ou UltraVNC, se instalado, a menos que “Abrir em” ou Configurações > Cliente VNC indique a aba do MyXterm. O visualizador pede a senha."
-draft = "machine"
-
 [msg.0f352c33250c3caa]
 src = "Paste line {n}"
 tgt = "Linha {n} da colagem"
@@ -5750,6 +5745,11 @@ src = "Broadcast"
 tgt = "Broadcast"
 draft = "machine"
 
+[msg.4c5c602064919e27]
+src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed, which asks for the password itself."
+tgt = "Abre em uma aba do MyXterm, a menos que “Abrir em” ou Configurações > Cliente VNC indique o aplicativo do sistema: TigerVNC, RealVNC, TightVNC, UltraVNC ou TurboVNC, se instalado, que pede a senha por conta própria."
+draft = "machine"
+
 [msg.4c844342c6a7c4bb]
 src = "Asks the server for SFTP again on the same connection"
 tgt = "Pede o SFTP ao servidor novamente na mesma conexão"
@@ -5899,11 +5899,6 @@ draft = "machine"
 [msg.4ec505209e066cca]
 src = "Nothing was replaced: what known_hosts records for this host is different now. Connect again to check it."
 tgt = "Nada foi substituído: o que o known_hosts registra para este host agora é diferente. Conecte-se novamente para verificar."
-draft = "machine"
-
-[msg.4ed319926903d925]
-src = "Empty: TigerVNC, RealVNC, TightVNC or UltraVNC if installed"
-tgt = "Vazio: TigerVNC, RealVNC, TightVNC ou UltraVNC, se instalado"
 draft = "machine"
 
 [msg.4edaee55433f67af]
@@ -8286,6 +8281,11 @@ src = "Continue without NLA"
 tgt = "Continuar sem NLA"
 draft = "machine"
 
+[msg.6fe1bdefc6c00eaa]
+src = "Empty: TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed"
+tgt = "Vazio: TigerVNC, RealVNC, TightVNC, UltraVNC ou TurboVNC, se instalado"
+draft = "machine"
+
 [msg.6ffb556a22e92a4d]
 src = "Changed since you checked it at {time}: it had {bytes} bytes then."
 tgt = "Mudou desde que você o verificou às {time}: tinha {bytes} bytes na época."
@@ -10299,11 +10299,6 @@ src = "No setting matches “{query}”."
 tgt = "Nenhuma configuração corresponde a “{query}”."
 draft = "machine"
 
-[msg.8c4e9d27561d5702]
-src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: TigerVNC, RealVNC, TightVNC or UltraVNC if installed, which asks for the password itself."
-tgt = "Abre em uma aba do MyXterm, a menos que “Abrir em” ou Configurações > Cliente VNC indique o aplicativo do sistema: TigerVNC, RealVNC, TightVNC ou UltraVNC, se instalado, que pede a senha por conta própria."
-draft = "machine"
-
 [msg.8c5e292f949050b8]
 src = "Use {typed} directly"
 tgt = "Usar {typed} diretamente"
@@ -11329,6 +11324,11 @@ draft = "machine"
 [msg.99f9e0169aa95ce7]
 src = "No tunnels yet"
 tgt = "Nenhum túnel ainda"
+draft = "machine"
+
+[msg.99fddc54b305c9bf]
+src = "Opens in TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed, unless “Open in” or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
+tgt = "Abre no TigerVNC, RealVNC, TightVNC, UltraVNC ou TurboVNC, se instalado, a menos que “Abrir em” ou Configurações > Cliente VNC indique a aba do MyXterm. O visualizador pede a senha."
 draft = "machine"
 
 [msg.9a033ac67e1ce16f]
@@ -15877,11 +15877,6 @@ src = "Oct"
 tgt = "out."
 draft = "machine"
 
-[msg.d69d5e1648e5ee18]
-src = "The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on “VNC viewers may control screen with password” on the Mac, or use a viewer that supports Apple’s sign-in."
-tgt = "O caminho completo do visualizador VNC que abre sessões VNC no aplicativo do sistema, por exemplo o TigerVNC extraído do seu .zip (no Windows, um .exe; scripts e atalhos são recusados). Ele vem antes dos visualizadores que o MyXterm procura, recebe apenas o endereço (sem outras opções, nunca uma senha) e é verificado novamente a cada inicialização; a nota de abertura o nomeia. Vazio: o MyXterm procura um. Para conectar ao Compartilhamento de Tela do macOS: ative “Os visualizadores VNC podem controlar a tela com senha” no Mac, ou use um visualizador compatível com o login da Apple."
-draft = "machine"
-
 [msg.d6b487fca3310502]
 src = "Disconnect “{name}”?"
 tgt = "Desconectar “{name}”?"
@@ -18125,6 +18120,11 @@ draft = "machine"
 ctx = "placeholder, macOS path"
 src = "e.g. ~/Documents/Passwords.kdbx (absolute path or ~/)"
 tgt = "p. ex. ~/Documents/Passwords.kdbx (caminho absoluto ou ~/)"
+draft = "machine"
+
+[msg.f33a91969dd0f81b]
+src = "The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). For TurboVNC on Windows give its vncviewer.bat: MyXterm starts the Java viewer beside it, not the script. It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on “VNC viewers may control screen with password” on the Mac, or use a viewer that supports Apple’s sign-in."
+tgt = "O caminho completo do visualizador VNC que abre sessões VNC no aplicativo do sistema, por exemplo o TigerVNC extraído do seu .zip (no Windows, um .exe; scripts e atalhos são recusados). Para o TurboVNC no Windows, informe o vncviewer.bat dele: o MyXterm inicia o visualizador Java ao lado, não o script. Ele vem antes dos visualizadores que o MyXterm procura, recebe apenas o endereço (sem outras opções, nunca uma senha) e é verificado novamente a cada inicialização; a nota de abertura o nomeia. Vazio: o MyXterm procura um. Para conectar ao Compartilhamento de Tela do macOS: ative “Os visualizadores VNC podem controlar a tela com senha” no Mac, ou use um visualizador compatível com o login da Apple."
 draft = "machine"
 
 [msg.f34741e21aada1e9]

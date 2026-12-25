@@ -5092,12 +5092,12 @@ impl SessionEditor {
             }
             (crate::remote_desktop::Os::Windows, false) if vnc_engine => {
                 tr!(
-                    "Opens in a MyXterm tab unless \u{201c}Open in\u{201d} or Settings > VNC client says the system app: TigerVNC, RealVNC, TightVNC or UltraVNC if installed, which asks for the password itself."
+                    "Opens in a MyXterm tab unless \u{201c}Open in\u{201d} or Settings > VNC client says the system app: TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed, which asks for the password itself."
                 )
             }
             (crate::remote_desktop::Os::Windows, false) => {
                 tr!(
-                    "Opens in TigerVNC, RealVNC, TightVNC or UltraVNC if installed, unless \u{201c}Open in\u{201d} or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
+                    "Opens in TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed, unless \u{201c}Open in\u{201d} or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
                 )
             }
             (crate::remote_desktop::Os::Linux, true) => {

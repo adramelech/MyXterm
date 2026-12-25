@@ -863,6 +863,9 @@ pub struct Workspace {
     strips: Vec<strips::Strip>,
     /// A warning or error (stays until dismissed). Confirmations go to `info` and become toasts.
     banner: Option<String>,
+    /// The banner about a VNC viewer that couldn't be started, while it may be shown: a new viewer in Settings takes
+    /// it away (issue #422).
+    viewer_banner: Option<String>,
     /// A problem with the app's own files found at start (damaged preferences, F-SEC-2): its own bar, which later
     /// banners never replace; it stays until dismissed.
     data_notice: Option<String>,
@@ -1315,6 +1318,7 @@ impl Workspace {
             main_sheet_open: false,
             history_win: strips::WinId::MAIN,
             banner,
+            viewer_banner: None,
             data_notice: settings_notice,
             crash_notice: crate::CRASH_NOTICE.lock().ok().and_then(|mut n| n.take()),
             info: None,
@@ -2722,6 +2726,9 @@ impl Workspace {
             None => {
                 let l = cx.new(crate::remote_desktop::Launcher::new);
                 let sub = cx.subscribe(&l, |ws, _, n: &crate::remote_desktop::Notice, cx| {
+                    if n.about_viewer {
+                        ws.viewer_banner = Some(n.text.clone());
+                    }
                     // The launcher raises each note with its severity (problems stay banners, "Opened …" is a toast).
                     crate::workspace::toasts::place(
                         n.severity,

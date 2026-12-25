@@ -1095,11 +1095,6 @@ src = "Allow unencrypted"
 tgt = "允许不加密"
 draft = "machine"
 
-[msg.0f1b2b3c05fe648e]
-src = "Opens in TigerVNC, RealVNC, TightVNC or UltraVNC if installed, unless “Open in” or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
-tgt = "若已安装，将在 TigerVNC、RealVNC、TightVNC 或 UltraVNC 中打开，除非在“打开方式”或“设置 > VNC 客户端”中指定为 MyXterm 标签页。查看器会询问密码。"
-draft = "machine"
-
 [msg.0f352c33250c3caa]
 src = "Paste line {n}"
 tgt = "粘贴第 {n} 行"
@@ -5614,6 +5609,11 @@ src = "Broadcast"
 tgt = "广播"
 draft = "machine"
 
+[msg.4c5c602064919e27]
+src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed, which asks for the password itself."
+tgt = "在 MyXterm 标签页中打开，除非“打开方式”或“设置 > VNC 客户端”指定为系统应用：已安装的 TigerVNC、RealVNC、TightVNC、UltraVNC 或 TurboVNC，由其自行询问密码。"
+draft = "machine"
+
 [msg.4c844342c6a7c4bb]
 src = "Asks the server for SFTP again on the same connection"
 tgt = "在同一连接上再次向服务器请求 SFTP"
@@ -5763,11 +5763,6 @@ draft = "machine"
 [msg.4ec505209e066cca]
 src = "Nothing was replaced: what known_hosts records for this host is different now. Connect again to check it."
 tgt = "未替换任何内容：known_hosts 中此主机的记录现已不同。请重新连接以进行检查。"
-draft = "machine"
-
-[msg.4ed319926903d925]
-src = "Empty: TigerVNC, RealVNC, TightVNC or UltraVNC if installed"
-tgt = "留空：使用已安装的 TigerVNC、RealVNC、TightVNC 或 UltraVNC"
 draft = "machine"
 
 [msg.4edaee55433f67af]
@@ -8090,6 +8085,11 @@ src = "Continue without NLA"
 tgt = "不使用 NLA 继续"
 draft = "machine"
 
+[msg.6fe1bdefc6c00eaa]
+src = "Empty: TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed"
+tgt = "留空：使用已安装的 TigerVNC、RealVNC、TightVNC、UltraVNC 或 TurboVNC"
+draft = "machine"
+
 [msg.6ffb556a22e92a4d]
 src = "Changed since you checked it at {time}: it had {bytes} bytes then."
 tgt = "自您在 {time} 检查后已更改：当时为 {bytes} 字节。"
@@ -10067,11 +10067,6 @@ src = "No setting matches “{query}”."
 tgt = "没有与“{query}”匹配的设置。"
 draft = "machine"
 
-[msg.8c4e9d27561d5702]
-src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: TigerVNC, RealVNC, TightVNC or UltraVNC if installed, which asks for the password itself."
-tgt = "在 MyXterm 标签页中打开，除非“打开方式”或“设置 > VNC 客户端”指定为系统应用：已安装的 TigerVNC、RealVNC、TightVNC 或 UltraVNC，由其自行询问密码。"
-draft = "machine"
-
 [msg.8c5e292f949050b8]
 src = "Use {typed} directly"
 tgt = "直接使用 {typed}"
@@ -11079,6 +11074,11 @@ draft = "machine"
 [msg.99f9e0169aa95ce7]
 src = "No tunnels yet"
 tgt = "还没有隧道"
+draft = "machine"
+
+[msg.99fddc54b305c9bf]
+src = "Opens in TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed, unless “Open in” or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
+tgt = "若已安装，将在 TigerVNC、RealVNC、TightVNC、UltraVNC 或 TurboVNC 中打开，除非在“打开方式”或“设置 > VNC 客户端”中指定为 MyXterm 标签页。查看器会询问密码。"
 draft = "machine"
 
 [msg.9a033ac67e1ce16f]
@@ -15537,11 +15537,6 @@ src = "Oct"
 tgt = "10月"
 draft = "machine"
 
-[msg.d69d5e1648e5ee18]
-src = "The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on “VNC viewers may control screen with password” on the Mac, or use a viewer that supports Apple’s sign-in."
-tgt = "在系统应用中打开 VNC 会话所用的 VNC 查看器的完整路径，例如从 .zip 解压的 TigerVNC（Windows 上为 .exe；脚本和快捷方式会被拒绝）。它优先于 MyXterm 自行查找的查看器，只接收地址（不带其他选项，绝不传递密码），每次启动时都会重新检查；启动说明中会注明它。留空：由 MyXterm 自行查找。连接 macOS 屏幕共享时：请在 Mac 上开启“VNC 查看器可使用密码控制屏幕”，或使用支持 Apple 登录的查看器。"
-draft = "machine"
-
 [msg.d6b487fca3310502]
 src = "Disconnect “{name}”?"
 tgt = "断开“{name}”？"
@@ -17735,6 +17730,11 @@ draft = "machine"
 ctx = "placeholder, macOS path"
 src = "e.g. ~/Documents/Passwords.kdbx (absolute path or ~/)"
 tgt = "例如 ~/Documents/Passwords.kdbx（绝对路径或 ~/）"
+draft = "machine"
+
+[msg.f33a91969dd0f81b]
+src = "The full path of the VNC viewer that opens VNC sessions in the system app, for example TigerVNC unpacked from its .zip (on Windows an .exe; scripts and shortcuts are refused). For TurboVNC on Windows give its vncviewer.bat: MyXterm starts the Java viewer beside it, not the script. It comes before the viewers MyXterm looks for, gets only the address (no other options, never a password), and is checked again at every launch; the launch note names it. Empty: MyXterm looks for one. Connecting to macOS Screen Sharing: turn on “VNC viewers may control screen with password” on the Mac, or use a viewer that supports Apple’s sign-in."
+tgt = "在系统应用中打开 VNC 会话所用的 VNC 查看器的完整路径，例如从 .zip 解压的 TigerVNC（Windows 上为 .exe；脚本和快捷方式会被拒绝）。Windows 上的 TurboVNC 请填写其 vncviewer.bat：MyXterm 启动的是旁边的 Java 查看器，而不是该脚本。它优先于 MyXterm 自行查找的查看器，只接收地址（不带其他选项，绝不传递密码），每次启动时都会重新检查；启动说明中会注明它。留空：由 MyXterm 自行查找。连接 macOS 屏幕共享时：请在 Mac 上开启“VNC 查看器可使用密码控制屏幕”，或使用支持 Apple 登录的查看器。"
 draft = "machine"
 
 [msg.f34741e21aada1e9]
