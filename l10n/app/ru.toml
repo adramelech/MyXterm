@@ -108,6 +108,11 @@ src = "FreeRDP: trust the certificate on first use"
 tgt = "FreeRDP: доверять сертификату при первом использовании"
 draft = "machine"
 
+[msg.014cf6118ab525b7]
+src = "Start folder in the bucket"
+tgt = "Начальная папка в бакете"
+draft = "machine"
+
 [msg.016c2b696a5cde78]
 src = "no cache folder"
 tgt = "нет папки кэша"
@@ -137,6 +142,11 @@ draft = "machine"
 [msg.01a4866e3d0edb2a]
 src = "The Monitor panel reads a host's load with a shell command of its own. On a PROD host it always waits for Start, in each tab and after each new connection. Off: never on PROD hosts."
 tgt = "Панель «Монитор» читает нагрузку хоста своей командой в shell. На PROD-хосте она всегда ждёт кнопки «Начать», в каждой вкладке и после каждого нового подключения. Выключено: никогда на PROD-хостах."
+draft = "machine"
+
+[msg.01a545a45736d91b]
+src = "A credential's password is the secret access key. It signs requests and is never sent. Without a credential the key is asked for when you connect, and MyXterm can remember it."
+tgt = "Пароль учётных данных — это секретный ключ доступа. Он подписывает запросы и никогда не отправляется. Без учётных данных ключ запрашивается при подключении, и MyXterm может его запомнить."
 draft = "machine"
 
 [msg.01aac06adfc0bb7c]
@@ -383,6 +393,12 @@ src = "This command seems to run a file on the host, and MyXterm can't tell whic
 tgt = "Похоже, эта команда запускает файл на хосте, но MyXterm не может определить какой. Проверить его нельзя, и повторять команду без карточки нельзя."
 draft = "machine"
 
+[msg.03ff36f336fc7443]
+ctx = "sign-in card"
+src = "Secret access key"
+tgt = "Секретный ключ доступа"
+draft = "machine"
+
 [msg.0402b230b56ca99b]
 src = "OK, a secret was received. {cli} {version} at {path} (owner {owner})."
 tgt = "Готово, секрет получен. {cli} {version}, {path} (владелец: {owner})."
@@ -620,6 +636,11 @@ tgt = "{key} копирует только когда сессия не PROD:"
 [msg.06f38015332e45a1]
 src = "log folder can't contain control characters"
 tgt = "имя папки журнала не может содержать управляющие символы"
+draft = "machine"
+
+[msg.06f3c05beae90860]
+src = "Type the access key ID first."
+tgt = "Сначала введите ID ключа доступа."
 draft = "machine"
 
 [msg.070c15783241a58a]
@@ -1678,6 +1699,11 @@ src = "Save output as HTML…"
 tgt = "Сохранить вывод как HTML…"
 draft = "machine"
 
+[msg.151d9ca57e2dddad]
+src = "the server's port is given twice"
+tgt = "порт сервера указан дважды"
+draft = "machine"
+
 [msg.151fd6e4df5a6b81]
 ctx = "reconnect bar"
 src = "Close"
@@ -1714,11 +1740,6 @@ draft = "machine"
 [msg.155bcda946baf2a1]
 src = "Not connected. ↩ connects."
 tgt = "Не подключено. ↩ — подключить."
-draft = "machine"
-
-[msg.156a58d51506e97d]
-src = "Not opened, the host isn't valid: {names}"
-tgt = "Не открыто, недопустимое имя хоста: {names}"
 draft = "machine"
 
 [msg.156bb8c1ff0300df]
@@ -2275,6 +2296,11 @@ src = "Connect all eligible tabs"
 tgt = "Подключить все подходящие вкладки"
 draft = "machine"
 
+[msg.1bdcb5c5be24b6c8]
+src = "the region isn't valid: AWS regions look like eu-central-1, other servers often use us-east-1"
+tgt = "недопустимый регион: регионы AWS выглядят как eu-central-1, другие серверы часто используют us-east-1"
+draft = "machine"
+
 [msg.1be10ed3b26bae02]
 src = "key file {path} not found"
 tgt = "файл ключа {path} не найден"
@@ -2360,6 +2386,11 @@ src = "No grant id could be made. Try again."
 tgt = "Не удалось создать id разрешения. Попробуйте ещё раз."
 draft = "machine"
 
+[msg.1cafd5583bcd5713]
+src = "certificate trusted by you"
+tgt = "сертификат подтверждён вами"
+draft = "machine"
+
 [msg.1cb0c1b2a6b39d6a]
 src_one = "{n} unreadable line skipped"
 src_other = "{n} unreadable lines skipped"
@@ -2430,6 +2461,11 @@ draft = "machine"
 [msg.1d2f01a8f62c45c0]
 src = "Click again to include {what} pane(s)"
 tgt = "Нажмите ещё раз, чтобы включить панель(и) ({what})"
+
+[msg.1d423a0406d7b4ea]
+src = "It is used in this tab. Add it to the session to keep it."
+tgt = "Он используется в этой вкладке. Чтобы сохранить его, добавьте его в сессию."
+draft = "machine"
 
 [msg.1d5f13bca80696e2]
 src = "Sends 3 magic packets to UDP port 9. Reaches the local network (or a directed broadcast such as 192.0.2.255 that your router forwards)."
@@ -2722,6 +2758,12 @@ draft = "machine"
 ctx = "web"
 src = "Reload"
 tgt = "Обновить"
+draft = "machine"
+
+[msg.209b9ecade7a13e1]
+ctx = "card title"
+src = "Which bucket?"
+tgt = "Какой бакет?"
 draft = "machine"
 
 [msg.20a9a7050cb41bc8]
@@ -3305,6 +3347,11 @@ src = "“{label}” is sent only over encrypted connections again."
 tgt = "«{label}» снова передаётся только по зашифрованным соединениям."
 draft = "machine"
 
+[msg.26e022e43e36c996]
+src = "Secret access key for {user}"
+tgt = "Секретный ключ доступа для {user}"
+draft = "machine"
+
 [msg.271aa08db3ccf7d8]
 ctx = "hosts page title"
 src = "Hosts"
@@ -3569,6 +3616,11 @@ draft = "machine"
 [msg.2a86dd552d993b9a]
 src = "As it is"
 tgt = "Как есть"
+draft = "machine"
+
+[msg.2a9a29bc9822dc27]
+src = "S3-compatible server"
+tgt = "S3-совместимый сервер"
 draft = "machine"
 
 [msg.2a9fc4fff1d30081]
@@ -3996,6 +4048,11 @@ src = "Delete"
 tgt = "Удалить"
 draft = "machine"
 
+[msg.2f4daa0ced79f099]
+src = "S3 renames by copying the file on the server and deleting the old one. Browsing waits until it is done; closing the tab stops it."
+tgt = "S3 переименовывает так: копирует файл на сервере и удаляет старый. Просмотр папок ждёт окончания; закрытие вкладки прерывает операцию."
+draft = "machine"
+
 [msg.2f98818591e7530f]
 src = "Previous tab"
 tgt = "Предыдущая вкладка"
@@ -4395,6 +4452,11 @@ src = "opens as PROD: its tunnel session is PROD"
 tgt = "открывается как PROD: сессия его туннеля — PROD"
 draft = "machine"
 
+[msg.34e3a10ca3a5917e]
+src = "it may or may not be there: look before you try again ({why})"
+tgt = "файл может быть там, а может и не быть: проверьте, прежде чем пробовать снова ({why})"
+draft = "machine"
+
 [msg.34f3bd9a0d57c92c]
 src = "Allow unencrypted?"
 tgt = "Разрешить без шифрования?"
@@ -4702,6 +4764,11 @@ src = "identity files: {files}"
 tgt = "файлы ключей: {files}"
 draft = "machine"
 
+[msg.391cf4ce0082384d]
+src = "the start folder needs a bucket and can't start with / or contain . or .. as a name"
+tgt = "начальной папке нужен бакет; она не может начинаться с / и содержать . или .. в качестве имени"
+draft = "machine"
+
 [msg.39341d02834e0e3a]
 src = "changed while being opened"
 tgt = "изменился во время открытия"
@@ -4735,6 +4802,11 @@ draft = "machine"
 [msg.39731759cab71650]
 src = "Multi-input sends it to the other panes too."
 tgt = "Мультиввод отправит это и в другие панели."
+draft = "machine"
+
+[msg.397bcafc4512b24f]
+src = "Session token (only for temporary keys)"
+tgt = "Токен сессии (только для временных ключей)"
 draft = "machine"
 
 [msg.39a8460eb6f2e76d]
@@ -5104,6 +5176,11 @@ src = "PROD: MyXterm cannot check or require encryption in the system VNC app."
 tgt = "PROD: MyXterm не может проверить или потребовать шифрование в системном приложении VNC."
 draft = "machine"
 
+[msg.3df69b412335aa9c]
+src = "Open its folder on the server"
+tgt = "Открыть его папку на сервере"
+draft = "machine"
+
 [msg.3df903186a254148]
 src_one = "{n} file done"
 src_other = "{n} files done"
@@ -5273,6 +5350,11 @@ src = "Colours errors, warnings and state changes (a link going down or up), and
 tgt = "Раскрашивает ошибки, предупреждения и изменения состояния (обрыв или восстановление соединения) и приглушает метки времени. Только текст, который сервер оставил неокрашенным; отключено в полноэкранных приложениях; скопированный текст и журналы не изменяются."
 draft = "machine"
 
+[msg.3fab5a7129d07b1d]
+src = "Access key ID"
+tgt = "ID ключа доступа"
+draft = "machine"
+
 [msg.3fadd5abb8758819]
 ctx = "details toggle"
 src = "Hide details"
@@ -5343,6 +5425,11 @@ draft = "machine"
 [msg.407ab81a8d98c53c]
 src = "MyXterm has no data folder."
 tgt = "У MyXterm нет папки данных."
+draft = "machine"
+
+[msg.407b7ae96e0bd6cd]
+src = "S3 over http · not encrypted"
+tgt = "S3 по http · без шифрования"
 draft = "machine"
 
 [msg.40817e12a084c0d6]
@@ -5543,6 +5630,12 @@ draft = "machine"
 [msg.42cf3fccb3e5f9b3]
 src = "Drag to resize · double-click for the default height"
 tgt = "Тяните, чтобы изменить высоту · двойной щелчок вернёт обычную"
+draft = "machine"
+
+[msg.42d66aa02e45b39a]
+ctx = "transfers"
+src = "Show"
+tgt = "Показать"
 draft = "machine"
 
 [msg.42e6f788847a7e48]
@@ -5847,6 +5940,11 @@ src = "unreadable key"
 tgt = "нечитаемый ключ"
 draft = "machine"
 
+[msg.46b38c8b3cc68d51]
+src = "Type the secret access key first."
+tgt = "Сначала введите секретный ключ доступа."
+draft = "machine"
+
 [msg.46d2d476dbea0309]
 src = "{font} (bundled)"
 tgt = "{font} (встроенный)"
@@ -5903,6 +6001,11 @@ draft = "machine"
 [msg.474eeb2aefad0e05]
 src = "This shell was started with administrator rights. Elevation later inside it (sudo, gsudo, runas) is not tracked."
 tgt = "Эта оболочка запущена с правами администратора. Последующее повышение прав внутри неё (sudo, gsudo, runas) не отслеживается."
+draft = "machine"
+
+[msg.474f6dd4350abab2]
+src = "Every file, its name, the access key ID and any session token cross the network to {address} in clear text. Anyone on the way can read them and change what you see. The secret key itself is never sent. Nothing was sent yet."
+tgt = "Каждый файл, его имя, ID ключа доступа и токен сессии, если он есть, идут по сети к {address} открытым текстом. Любой на этом пути может прочитать их и изменить то, что вы видите. Сам секретный ключ никогда не отправляется. Пока ничего не отправлено."
 draft = "machine"
 
 [msg.47557e4591ba7184]
@@ -7369,6 +7472,11 @@ src = "New subfolder"
 tgt = "Новая вложенная папка"
 draft = "machine"
 
+[msg.590dc1691074aa95]
+src = "Region"
+tgt = "Регион"
+draft = "machine"
+
 [msg.595b178fcf5e17d9]
 src = "Multi-input: exclude pane"
 tgt = "Групповой ввод: исключить панель"
@@ -7714,6 +7822,11 @@ tgt_few = "{n} элемента с именами, не являющимися �
 tgt_many = "{n} элементов с именами, не являющимися допустимым UTF-8, не показаны."
 draft = "machine"
 
+[msg.5da70ed3583bc8d9]
+src = "Not opened, their settings aren't valid: {names}"
+tgt = "Не открыто, недопустимые настройки: {names}"
+draft = "machine"
+
 [msg.5dabb715e1e06428]
 src = "Opens in another app, so it never opens by itself. ↩ opens it."
 tgt = "Открывается в другом приложении, поэтому сам не откроется. ↩ — открыть."
@@ -7756,14 +7869,6 @@ draft = "machine"
 ctx = "list"
 src = "{list} and {item}"
 tgt = "{list} и {item}"
-draft = "machine"
-
-[msg.5e5b09156046e9ca]
-src_one = "{n} FTP transfer or file operation in progress stops part-way; an incomplete file may stay on the server."
-src_other = "{n} FTP transfers or file operations in progress stop part-way; incomplete files may stay on the server."
-tgt_one = "{n} текущая FTP-передача или файловая операция прервётся на полпути; на сервере может остаться неполный файл."
-tgt_few = "{n} текущие FTP-передачи или файловые операции прервутся на полпути; на сервере могут остаться неполные файлы."
-tgt_many = "{n} текущих FTP-передач или файловых операций прервутся на полпути; на сервере могут остаться неполные файлы."
 draft = "machine"
 
 [msg.5e862a4463583bed]
@@ -7853,6 +7958,11 @@ draft = "machine"
 [msg.5fb7ccf53e4a11a3]
 src = "Can't move a folder into itself or one of its sub-folders."
 tgt = "Нельзя переместить папку в саму себя или в её подпапку."
+draft = "machine"
+
+[msg.5fd143202bdca721]
+src = "The server refused the key: {reason}"
+tgt = "Сервер отклонил ключ: {reason}"
 draft = "machine"
 
 [msg.5fd4298de5486074]
@@ -8596,11 +8706,6 @@ src = "Apply to the rest (A); on PROD each overwrite is still asked"
 tgt = "Применить к остальным (A); на PROD каждая перезапись всё равно запрашивается"
 draft = "machine"
 
-[msg.67dcd3b237d4a607]
-src = "An FTP session opens in its own Commander tab, never in a terminal pane: open it from the tree"
-tgt = "FTP-сессия открывается в собственной вкладке Commander, никогда не в панели терминала: откройте её из дерева"
-draft = "machine"
-
 [msg.67e7926075555bc6]
 src = "Couldn't remove the one-time code: {e}"
 tgt = "Не удалось удалить одноразовый код: {e}"
@@ -8696,6 +8801,12 @@ src_other = "Saved {n} lines from {label} to {place}."
 tgt_one = "Сохранена {n} строка из {label} в {place}."
 tgt_few = "Сохранено {n} строки из {label} в {place}."
 tgt_many = "Сохранено {n} строк из {label} в {place}."
+draft = "machine"
+
+[msg.695700f2d68c070b]
+ctx = "s3 card"
+src = "Use it"
+tgt = "Использовать"
 draft = "machine"
 
 [msg.6976a19fc23c7ce7]
@@ -9209,6 +9320,11 @@ src = "Cloud"
 tgt = "Облако"
 draft = "machine"
 
+[msg.70665814ad4f09a5]
+src = "Replacing makes a new object: the content type, the metadata and the tags of the old one are lost."
+tgt = "При замене создаётся новый объект: тип содержимого, метаданные и теги старого теряются."
+draft = "machine"
+
 [msg.70791e6b661d7c75]
 src = "The saved histories couldn’t all be deleted: {e}"
 tgt = "Не все сохранённые истории удалось удалить: {e}"
@@ -9283,6 +9399,12 @@ draft = "machine"
 [msg.714170a4d4a4afb1]
 src = "listens on 127.0.0.1 only"
 tgt = "слушает только 127.0.0.1"
+draft = "machine"
+
+[msg.714320378c9d8a68]
+ctx = "sign-in card"
+src = "Access key ID"
+tgt = "ID ключа доступа"
 draft = "machine"
 
 [msg.715b852f97684339]
@@ -9436,6 +9558,11 @@ src = "prod, production, paste, right click, mouse, clipboard, safety"
 tgt = "prod, продакшен, вставка, правая кнопка, мышь, буфер обмена, безопасность"
 draft = "machine"
 
+[msg.737efa8823911481]
+src = "The credential's password is sent after the server's certificate is verified; over plain FTP only when it is marked “May be sent unencrypted” in Credentials, and never on PROD. Without a credential the password is asked for when you connect."
+tgt = "Пароль учётных данных отправляется после проверки сертификата сервера; по обычному FTP — только если он отмечен как «Можно отправлять без шифрования» в разделе «Учётные данные», и никогда на PROD. Без учётных данных пароль запрашивается при подключении."
+draft = "machine"
+
 [msg.739897d5b219277e]
 src = "Jump {n} of {total}: {address}"
 tgt = "Промежуточный хост {n} из {total}: {address}"
@@ -9561,6 +9688,11 @@ draft = "machine"
 [msg.747eb48ea5b99e72]
 src = "MyXterm can't read its list of trusted certificates ({file}): {e}. Without it the certificate of {host}:{port} can't be checked, so nothing was sent. Repair the file, or remove it to start over (every server will ask to be trusted again), then press Connect."
 tgt = "MyXterm не может прочитать свой список доверенных сертификатов ({file}): {e}. Без него сертификат {host}:{port} проверить нельзя, поэтому ничего не отправлено. Исправьте файл или удалите его, чтобы начать заново (каждый сервер снова спросит о доверии), затем нажмите «Подключиться»."
+draft = "machine"
+
+[msg.74a978546b77fb5f]
+src = "Region *"
+tgt = "Регион *"
 draft = "machine"
 
 [msg.74b10c9ea5591ab0]
@@ -9713,6 +9845,11 @@ src = "local terminal"
 tgt = "локальный терминал"
 draft = "machine"
 
+[msg.76092a7b5f8ae83c]
+src = "The certificate is checked before the key is used."
+tgt = "Сертификат проверяется до использования ключа."
+draft = "machine"
+
 [msg.7617837b23f6ccb9]
 src = "from {origin}"
 tgt = "от {origin}"
@@ -9721,6 +9858,14 @@ draft = "machine"
 [msg.7617bb369d60272b]
 src = "It replaces the saved password only if the sign-in succeeds (with NLA), never in the sessions file."
 tgt = "Он заменяет сохранённый пароль, только если вход удался (с NLA), и никогда — в файле сессий."
+draft = "machine"
+
+[msg.7619dbd1c9854505]
+src_one = "{n} transfer or file operation in progress stops part-way; an incomplete file or upload may stay on the server."
+src_other = "{n} transfers or file operations in progress stop part-way; incomplete files or uploads may stay on the server."
+tgt_one = "{n} текущая передача или файловая операция прервётся на полпути; на сервере может остаться неполный файл или незавершённая загрузка."
+tgt_few = "{n} текущие передачи или файловые операции прервутся на полпути; на сервере могут остаться неполные файлы или незавершённые загрузки."
+tgt_many = "{n} текущих передач или файловых операций прервутся на полпути; на сервере могут остаться неполные файлы или незавершённые загрузки."
 draft = "machine"
 
 [msg.762ec04787021c7e]
@@ -9810,6 +9955,11 @@ draft = "machine"
 [msg.772b3872c113a6f1]
 src = 'Forwarded by the tab "{tab}"'
 tgt = "Перенаправление выполняет вкладка «{tab}»"
+draft = "machine"
+
+[msg.773721f4fd5d1b2d]
+src = "Each source file is deleted only after its copy is checked. Anything that fails, or that the server never confirmed, stays where it is."
+tgt = "Каждый исходный файл удаляется только после проверки его копии. Всё, что не удалось или что сервер не подтвердил, остаётся на месте."
 draft = "machine"
 
 [msg.773c09fb2f3a5193]
@@ -10178,6 +10328,11 @@ src = "Plain logs: a line with the session, host and start time, and one with th
 tgt = "Простые журналы: строка с данными сессии, хоста и времени начала и строка со временем окончания — в новых и дописываемых журналах. Включено по умолчанию; при дописывании всегда включено. Удалённый хост может напечатать похожие строки, поэтому журнал — это запись, а не доказательство."
 draft = "machine"
 
+[msg.7b7ef2dcdb2732ca]
+src = "S3 over http, unencrypted"
+tgt = "S3 по http, без шифрования"
+draft = "machine"
+
 [msg.7bb804bdad5e1b5a]
 src = "there's no private folder for the temporary .rdp file (the cache folder is unavailable)."
 tgt = "нет закрытой папки для временного файла .rdp (папка кэша недоступна)."
@@ -10224,6 +10379,14 @@ src = "Saved sessions and local shells only: no folders, no unsaved hosts. Tab n
 tgt = "Только сохранённые сессии и локальные оболочки: без папок и несохранённых хостов. Имена вкладок сохраняются."
 draft = "machine"
 
+[msg.7c36e2f8301e6cc5]
+src_one = "{n} is an FTP or S3 session: it gets a tab that waits for Connect."
+src_other = "{n} are FTP or S3 sessions: each gets a tab that waits for Connect."
+tgt_one = "{n} — это сессия FTP или S3: для неё открывается вкладка, которая ждёт «Подключиться»."
+tgt_few = "{n} — это сессии FTP или S3: для каждой открывается вкладка, которая ждёт «Подключиться»."
+tgt_many = "{n} — это сессии FTP или S3: для каждой открывается вкладка, которая ждёт «Подключиться»."
+draft = "machine"
+
 [msg.7c389de957b60221]
 src = "Connect"
 tgt = "Подключиться"
@@ -10232,6 +10395,11 @@ draft = "machine"
 [msg.7c39b6ce8cb4cfee]
 src = "You have not checked this file before since MyXterm started."
 tgt = "Вы ещё не проверяли этот файл с запуска MyXterm."
+draft = "machine"
+
+[msg.7c3b7e0747d74963]
+src = "MyXterm hasn't been tested against Amazon S3 yet, only against servers that speak its protocol. Try it on a bucket you can afford to lose first."
+tgt = "MyXterm ещё не проверялся с Amazon S3, только с серверами, которые поддерживают его протокол. Сначала попробуйте на бакете, который не жалко потерять."
 draft = "machine"
 
 [msg.7c50e72e11a0db6e]
@@ -10667,6 +10835,11 @@ src = "SecureCRT (XML or folder)…"
 tgt = "SecureCRT (XML или папка)…"
 draft = "machine"
 
+[msg.815612aa4665ad94]
+src = "Bucket in the path"
+tgt = "Бакет в пути"
+draft = "machine"
+
 [msg.815797d0ec8ea97c]
 src = "The saved credential can't be used here, and nothing was sent: {reason}"
 tgt = "Сохранённые учётные данные здесь использовать нельзя, и ничего не отправлено: {reason}"
@@ -10680,14 +10853,6 @@ draft = "machine"
 [msg.816966f58c4154ea]
 src = "This page is the result of a form. Reloading sends the form to {host} again."
 tgt = "Эта страница — результат формы. Обновление снова отправит форму на {host}."
-draft = "machine"
-
-[msg.81933e3dad34a89b]
-src_one = "{n} is an FTP session: it gets a tab that waits for Connect."
-src_other = "{n} are FTP sessions: each gets a tab that waits for Connect."
-tgt_one = "{n} — это FTP-сессия: для неё открывается вкладка, которая ждёт «Подключиться»."
-tgt_few = "{n} — это FTP-сессии: для каждой открывается вкладка, которая ждёт «Подключиться»."
-tgt_many = "{n} — это FTP-сессии: для каждой открывается вкладка, которая ждёт «Подключиться»."
 draft = "machine"
 
 [msg.81b440b66846512f]
@@ -10760,6 +10925,11 @@ draft = "machine"
 [msg.829600d2bff15890]
 src = "“{name}” didn't reach the remote: it was no longer on the remote clipboard when the remote asked for it. Copy it again."
 tgt = "«{name}» не дошёл до удалённого компьютера: его уже не было в буфере обмена удалённого компьютера, когда тот его запросил. Скопируйте его снова."
+draft = "machine"
+
+[msg.82a166279b0e7219]
+src = "Type the secret key"
+tgt = "Введите секретный ключ"
 draft = "machine"
 
 [msg.82a4be03d14c234b]
@@ -11208,6 +11378,16 @@ draft = "machine"
 src = "Stop sending multi-input to this pane"
 tgt = "Больше не отправлять групповой ввод в эту панель"
 
+[msg.8845923e463612e1]
+src = "It may be used without encryption with {host} (http)"
+tgt = "Его можно использовать без шифрования с {host} (http)"
+draft = "machine"
+
+[msg.8874592d9fb05d78]
+src = "the port isn't valid"
+tgt = "недопустимый порт"
+draft = "machine"
+
 [msg.887ee2013e428f5f]
 src = "Remove takes its grants with it; each grant needs a human connection again to be made again."
 tgt = "Удаление забирает и его разрешения; чтобы создать разрешение снова, снова нужно подключение человека."
@@ -11261,12 +11441,27 @@ src = "AI agents are on, but nothing runs until you review what they can reach a
 tgt = "ИИ-агенты включены, но ничего не выполняется, пока вы не проверите, к чему у них доступ, и не разрешите это на текущий запуск."
 draft = "machine"
 
+[msg.8938ea0130d466ed]
+src = "writes guarded"
+tgt = "запись защищена"
+draft = "machine"
+
+[msg.89725698a310fc39]
+src = "Files in S3 buckets, in the Commander. No terminal."
+tgt = "Файлы в бакетах S3, в Commander. Без терминала."
+draft = "machine"
+
 [msg.897fcc83af3287b0]
 src_one = "Ungrouped {name}: {n} session moved to {place}."
 src_other = "Ungrouped {name}: {n} sessions moved to {place}."
 tgt_one = "Папка «{name}» разгруппирована: {n} сессия перемещена в {place}."
 tgt_few = "Папка «{name}» разгруппирована: {n} сессии перемещено в {place}."
 tgt_many = "Папка «{name}» разгруппирована: {n} сессий перемещено в {place}."
+draft = "machine"
+
+[msg.898d0ad1524606f6]
+src = "To remember it for an http server, tick that it may be used unencrypted, or untick Remember."
+tgt = "Чтобы запомнить его для http-сервера, отметьте, что его можно использовать без шифрования, или снимите флажок «Запомнить»."
 draft = "machine"
 
 [msg.8991cab514ef1b71]
@@ -11356,6 +11551,11 @@ draft = "machine"
 ctx = "no remote command"
 src = "No"
 tgt = "Нет"
+draft = "machine"
+
+[msg.8b2ca207989fcaaf]
+src = "Bucket"
+tgt = "Бакет"
 draft = "machine"
 
 [msg.8b2f2b35f33a597b]
@@ -11500,6 +11700,11 @@ src = "{n}. {title} — {what}{env}"
 tgt = "{n}. {title} — {what}{env}"
 draft = "machine"
 
+[msg.8d1b5b4fe79c240f]
+src = "the address and the choice of HTTPS or http below don't agree"
+tgt = "адрес и выбор HTTPS или http ниже не согласуются"
+draft = "machine"
+
 [msg.8d2fc0d4ac54692a]
 src = "Command"
 tgt = "Команда"
@@ -11539,6 +11744,12 @@ draft = "machine"
 [msg.8d52744092d79839]
 src = "Duplicate tab"
 tgt = "Дублировать вкладку"
+draft = "machine"
+
+[msg.8d61a4c6123cfede]
+ctx = "card title"
+src = "http is not encrypted"
+tgt = "http не шифруется"
 draft = "machine"
 
 [msg.8d747fc9721fc7fb]
@@ -11859,6 +12070,11 @@ src = "OpenSSH picks the name for {place}: User in your ssh config, else your lo
 tgt = "Имя для {place} выберет OpenSSH: User из вашей конфигурации ssh, иначе ваше локальное имя."
 draft = "machine"
 
+[msg.91d9dfcc5cebe2fd]
+src = "The saved key is used over http: files and names can be read on the way."
+tgt = "Сохранённый ключ используется по http: файлы и имена можно прочитать по пути."
+draft = "machine"
+
 [msg.91da2b0c867e089b]
 ctx = "agent card"
 src = "Real path"
@@ -12026,6 +12242,11 @@ draft = "machine"
 [msg.942f2072e7329a1b]
 src = "e.g. Grafana via bastion"
 tgt = "например Grafana через бастион"
+draft = "machine"
+
+[msg.9432132b7306de8a]
+src = "a server given by its IP address can't have the bucket in its name"
+tgt = "у сервера, заданного IP-адресом, бакет не может быть в имени"
 draft = "machine"
 
 [msg.944f281fb8700e7d]
@@ -12474,6 +12695,11 @@ src = "Address"
 tgt = "Адрес"
 draft = "machine"
 
+[msg.999bd128f2fe632e]
+src = "This server refuses to write onto a file that appeared or changed after MyXterm looked at it."
+tgt = "Этот сервер отказывается записывать поверх файла, который появился или изменился после проверки MyXterm."
+draft = "machine"
+
 [msg.99aac9520818bab8]
 src = "comment, e.g. you@laptop (optional)"
 tgt = "комментарий, например you@laptop (необязательно)"
@@ -12619,6 +12845,11 @@ src = "Delete the .reg file: your passwords are in it."
 tgt = "Удалите файл .reg: в нём ваши пароли."
 draft = "machine"
 
+[msg.9ae45551f64921bc]
+src = "S3 can't rename a folder. Make a new one and move the files through this computer."
+tgt = "S3 не умеет переименовывать папки. Создайте новую и переместите файлы через этот компьютер."
+draft = "machine"
+
 [msg.9b00143cc8d2f392]
 src = "Trust once"
 tgt = "Доверять один раз"
@@ -12758,6 +12989,11 @@ draft = "machine"
 [msg.9cd70261e0fbda1d]
 src = "“Run command on hosts” takes one line; this snippet has more."
 tgt = "«Запуск команды на хостах» принимает одну строку, а в этом сниппете их больше."
+draft = "machine"
+
+[msg.9cda101ca399bea9]
+src = '"{credential}" is used only when you agree. Sign in to {address} with it?'
+tgt = "«{credential}» используется только с вашего согласия. Войти на {address} с этими данными?"
 draft = "machine"
 
 [msg.9cfef189aaeb4f8b]
@@ -12972,6 +13208,11 @@ src = "The name is longer than {n} characters."
 tgt = "Название длиннее {n} символов."
 draft = "machine"
 
+[msg.9f62acc941057ad5]
+src = "Amazon S3 (not verified)"
+tgt = "Amazon S3 (не проверено)"
+draft = "machine"
+
 [msg.9f64fb35441dcc5b]
 src = "the host took too long."
 tgt = "хост отвечал слишком долго."
@@ -13089,6 +13330,11 @@ draft = "machine"
 [msg.a0b2c188f988e170]
 src = "The tunnel signs in with SSH keys or the agent and needs that session's host key to be saved already (open it once)."
 tgt = "Туннель входит по ключам SSH или через агент и требует, чтобы ключ хоста этой сессии уже был сохранён (откройте её один раз)."
+draft = "machine"
+
+[msg.a0b3cec385779cf7]
+src = "http is unencrypted: every file, its name, the access key ID and a session token cross the network in clear text. The secret key itself is never sent."
+tgt = "http не шифруется: каждый файл, его имя, ID ключа доступа и токен сессии идут по сети открытым текстом. Сам секретный ключ никогда не отправляется."
 draft = "machine"
 
 [msg.a0baaffff5fb59e0]
@@ -13318,10 +13564,20 @@ tgt_few = "Открыть {n} сеанса с общим вводом?"
 tgt_many = "Открыть {n} сеансов с общим вводом?"
 draft = "machine"
 
+[msg.a3066cde7d5488bb]
+src = "the bucket name isn't valid: 3 to 63 lower-case letters, digits, dots and dashes"
+tgt = "недопустимое имя бакета: от 3 до 63 строчных букв, цифр, точек и дефисов"
+draft = "machine"
+
 [msg.a313df800701b79b]
 ctx = "failure card"
 src = "Edit session…"
 tgt = "Изменить сессию…"
+draft = "machine"
+
+[msg.a31cb2ca61543a11]
+src = "it isn't a files session"
+tgt = "это не файловая сессия"
 draft = "machine"
 
 [msg.a32d19f474527b4a]
@@ -13443,6 +13699,11 @@ draft = "machine"
 [msg.a4f95d4a204bd280]
 src = "No command matches."
 tgt = "Нет подходящих команд."
+draft = "machine"
+
+[msg.a50bc604a41cdf7c]
+src = "This can't be undone. Objects whose names don't fit a folder view are not deleted: they stay in the bucket."
+tgt = "Это нельзя отменить. Объекты, имена которых не подходят для просмотра папками, не удаляются: они остаются в бакете."
 draft = "machine"
 
 [msg.a523d2a2b01b8576]
@@ -13567,6 +13828,11 @@ draft = "machine"
 [msg.a60f6385fbae9de9]
 src = "PROD {host}: files will be written on this production host."
 tgt = "PROD {host}: файлы будут записаны на этот боевой хост."
+draft = "machine"
+
+[msg.a61869eb45393519]
+src = "Most servers take the bucket in the path. In the host name, the server needs a certificate this computer trusts already."
+tgt = "Большинство серверов принимают бакет в пути. Если он в имени хоста, серверу нужен сертификат, которому этот компьютер уже доверяет."
 draft = "machine"
 
 [msg.a61b321d02ee39bb]
@@ -14263,6 +14529,11 @@ src = "Done"
 tgt = "Готово"
 draft = "machine"
 
+[msg.aece2527878883c8]
+src = "What you type here is used once. The session's saved key is changed in Credentials."
+tgt = "Введённое здесь используется один раз. Сохранённый ключ сессии меняется в разделе «Учётные данные»."
+draft = "machine"
+
 [msg.aedd91dfcd237b25]
 ctx = "host key stop"
 src = "Reading known_hosts…"
@@ -14287,6 +14558,11 @@ src = "no text editor is registered for plain text on this computer: set {settin
 tgt = "на этом компьютере не зарегистрирован текстовый редактор для обычного текста: укажите {setting} (например, «gedit» или «kate»)"
 draft = "machine"
 
+[msg.af1a594757ac3ffd]
+src = "The secret isn't sent, but files and names cross the network in clear text (http)."
+tgt = "Секрет не отправляется, но файлы и имена идут по сети открытым текстом (http)."
+draft = "machine"
+
 [msg.af2f7fd3306521a9]
 src = "{version} is ready and installs when you quit."
 tgt = "{version} готова и будет установлена при выходе."
@@ -14303,6 +14579,11 @@ src_other = "Saved workspace “{name}” ({n} tabs)."
 tgt_one = "Рабочая область «{name}» сохранена ({n} вкладка)."
 tgt_few = "Рабочая область «{name}» сохранена ({n} вкладки)."
 tgt_many = "Рабочая область «{name}» сохранена ({n} вкладок)."
+draft = "machine"
+
+[msg.af3ad750d42780ef]
+src = "empty: the buckets the key may list"
+tgt = "пусто: бакеты, список которых доступен ключу"
 draft = "machine"
 
 [msg.af43d728e1a47a53]
@@ -14349,6 +14630,11 @@ draft = "machine"
 ctx = "agents review"
 src = "Allow for this run"
 tgt = "Разрешить в этом запуске"
+draft = "machine"
+
+[msg.aff90fa693d1da02]
+src = "Couldn't save the secret key: {reason}; you're connected anyway"
+tgt = "Не удалось сохранить секретный ключ: {reason}; вы всё равно подключены"
 draft = "machine"
 
 [msg.affee9310893f9f9]
@@ -14421,6 +14707,11 @@ draft = "machine"
 [msg.b0bea51b3e6e4064]
 src = "It is {n}: all of them sign in with the new password."
 tgt = "Это {n}: все они входят с новым паролем."
+draft = "machine"
+
+[msg.b0c70c23a7617387]
+src = """MyXterm can remember a certificate only for one server name. Here the bucket is part of the name: switch the session to "bucket in the path", or have this computer trust the server's certificate authority."""
+tgt = "MyXterm может запомнить сертификат только для одного имени сервера. Здесь бакет — часть имени: переключите сессию на «Бакет в пути» или сделайте так, чтобы этот компьютер доверял центру сертификации сервера."
 draft = "machine"
 
 [msg.b0dda1624d497c36]
@@ -14562,9 +14853,19 @@ src = "known_hosts line {line} pins this host but can't be read ({reason}), so t
 tgt = "Строка {line} в known_hosts закрепляет этот хост, но её нельзя прочитать ({reason}), поэтому предъявленный ключ не с чем сравнить. Уточните у владельца хоста."
 draft = "machine"
 
+[msg.b2864a047d3a0484]
+src = "Bucket in the host name"
+tgt = "Бакет в имени хоста"
+draft = "machine"
+
 [msg.b2870cd495e8d075]
 src = 'give the full path, starting with the drive (C:\…\vncviewer.exe)'
 tgt = 'укажите полный путь, начиная с диска (C:\…\vncviewer.exe)'
+draft = "machine"
+
+[msg.b29158619b24defd]
+src = "Every computer trusts the certificates of AWS, so something on the way may be answering in its place: a proxy that inspects https, or somebody else. Ask your network's administrator."
+tgt = "Сертификатам AWS доверяет любой компьютер, поэтому, возможно, вместо AWS отвечает что-то по пути: прокси, который проверяет https, или кто-то другой. Спросите администратора вашей сети."
 draft = "machine"
 
 [msg.b296188a9c1916be]
@@ -14580,6 +14881,12 @@ draft = "machine"
 [msg.b321f65cd1862625]
 src = "Remove line {line} of known_hosts"
 tgt = "Удалить строку {line} из known_hosts"
+draft = "machine"
+
+[msg.b32ece3828d9b1df]
+ctx = "s3 card"
+src = "Open"
+tgt = "Открыть"
 draft = "machine"
 
 [msg.b32f30a7053f97ce]
@@ -14889,10 +15196,20 @@ src = "Suggested on Windows"
 tgt = "Рекомендуется в Windows"
 draft = "machine"
 
+[msg.b5e84a296d5ec193]
+src = "writes checked before"
+tgt = "запись с проверкой перед ней"
+draft = "machine"
+
 [msg.b5ecb4ae6109cfb3]
 ctx = "agents page"
 src = "Copy"
 tgt = "Копировать"
+draft = "machine"
+
+[msg.b5f90ec74bde0409]
+src = "http (unencrypted)"
+tgt = "http (без шифрования)"
 draft = "machine"
 
 [msg.b5ff6bea9d38baaa]
@@ -14976,6 +15293,11 @@ draft = "machine"
 [msg.b708d933f9585f20]
 src = "Restart now…"
 tgt = "Перезапустить сейчас…"
+draft = "machine"
+
+[msg.b74d478d39225bed]
+src = "MyXterm asks once for this session on this computer. Use https where the server supports it."
+tgt = "MyXterm спрашивает один раз для этой сессии на этом компьютере. Используйте https там, где сервер это поддерживает."
 draft = "machine"
 
 [msg.b74dc67965b4ca2e]
@@ -15078,6 +15400,11 @@ draft = "machine"
 [msg.b89d8e193a413f10]
 src = "Not opened: {names} (the address isn't valid; edit the session)."
 tgt = "Не открыты: {names} (адрес недопустим; измените сессию)."
+draft = "machine"
+
+[msg.b8a8d7a0d70d84c9]
+src = "HTTPS (encrypted)"
+tgt = "HTTPS (с шифрованием)"
 draft = "machine"
 
 [msg.b8b0e8e70bcd2a73]
@@ -15310,6 +15637,11 @@ src = "It is sent only after the server's certificate is verified. It is not wri
 tgt = "Он отправляется только после проверки сертификата сервера. В файл сессий он не записывается."
 draft = "machine"
 
+[msg.bb8be22c2da9bfb0]
+src = "Open a bucket first: files can only be inside one."
+tgt = "Сначала откройте бакет: файлы могут быть только внутри него."
+draft = "machine"
+
 [msg.bb9efd7e9cf14346]
 src = "This suspension can't be confirmed, and the agents files could not be put back: {e}. Try again rewrites them."
 tgt = "Эту приостановку нельзя подтвердить, а файлы агентов не удалось вернуть: {e}. «Повторить» перезапишет их."
@@ -15341,6 +15673,11 @@ src = "Couldn't save the trusted certificate: {e}"
 tgt = "Не удалось сохранить доверенный сертификат: {e}"
 draft = "machine"
 
+[msg.bbc48c1e8a72d9fa]
+src = "Use the stored key?"
+tgt = "Использовать сохранённый ключ?"
+draft = "machine"
+
 [msg.bbd3d2e66e2440fb]
 ctx = "shared input ready strip"
 src = "Start"
@@ -15350,6 +15687,11 @@ draft = "machine"
 [msg.bbe2e01e4a134177]
 src = "The remote asked for a file that wasn't offered; nothing was sent."
 tgt = "Удалённый компьютер запросил файл, который не предлагался; ничего не отправлено."
+draft = "machine"
+
+[msg.bc0b928f2ac1a795]
+src = "the server name isn't valid"
+tgt = "недопустимое имя сервера"
 draft = "machine"
 
 [msg.bc2130693a0cf8a1]
@@ -15370,6 +15712,14 @@ draft = "machine"
 [msg.bc3aa7205017a07d]
 src = "nothing moved, trying again ({n} of {of})"
 tgt = "данные не идут, повтор ({n} из {of})"
+draft = "machine"
+
+[msg.bc72a3f986d34489]
+src_one = "{n} object is not shown: its name doesn't fit a folder view."
+src_other = "{n} objects are not shown: their names don't fit a folder view."
+tgt_one = "{n} объект не показан: его имя не подходит для просмотра папками."
+tgt_few = "{n} объекта не показаны: их имена не подходят для просмотра папками."
+tgt_many = "{n} объектов не показано: их имена не подходят для просмотра папками."
 draft = "machine"
 
 [msg.bc73c86ab046844c]
@@ -15909,6 +16259,11 @@ draft = "machine"
 [msg.c24715cdd3970e71]
 src = "“{name}”: {colour}, not production-like."
 tgt = "«{name}»: {colour}, не как PROD."
+draft = "machine"
+
+[msg.c249885b2f85f83e]
+src = "Bucket name"
+tgt = "Имя бакета"
 draft = "machine"
 
 [msg.c24b847e3ad7cc2b]
@@ -16576,6 +16931,11 @@ src = "the session is now {class}"
 tgt = "сессия теперь {class}"
 draft = "machine"
 
+[msg.c9c0db8a60c6ff3a]
+src = "Temporary keys aren't remembered: untick Remember, or clear the session token."
+tgt = "Временные ключи не запоминаются: снимите флажок «Запомнить» или очистите токен сессии."
+draft = "machine"
+
 [msg.c9d75e049d2b4e91]
 src = "Without a saved session a password can't be remembered: automatic starts and reconnects then wait for you to sign in."
 tgt = "Без сохранённого сеанса пароль нельзя запомнить: автозапуск и переподключения будут ждать вашего входа."
@@ -16903,6 +17263,11 @@ src = "MobaXterm on this computer keeps its sessions here:"
 tgt = "MobaXterm на этом компьютере хранит сессии здесь:"
 draft = "machine"
 
+[msg.cdeed2f8a30cea9c]
+src = "The server refused the saved key ({reason}). The key is marked and isn't used again until you update it in Credentials."
+tgt = "Сервер отклонил сохранённый ключ ({reason}). Ключ отмечен и не будет использоваться снова, пока вы не обновите его в разделе «Учётные данные»."
+draft = "machine"
+
 [msg.ce012be45c1ef2ba]
 src = "Connect without encryption"
 tgt = "Подключиться без шифрования"
@@ -17145,6 +17510,11 @@ src = "Not automatic: it signs in with a stored password."
 tgt = "Не автоматически: вход по сохранённому паролю."
 draft = "machine"
 
+[msg.d0e13949346e8540]
+src = "http: files, names and a session token are sent in clear text."
+tgt = "http: файлы, имена и токен сессии отправляются открытым текстом."
+draft = "machine"
+
 [msg.d0e4527c4d250b9d]
 ctx = "folder icon"
 src = "Location"
@@ -17271,6 +17641,11 @@ src = "PROD: the password is sent to the production host {address}."
 tgt = "PROD: пароль отправляется на боевой хост {address}."
 draft = "machine"
 
+[msg.d209ba4cd4a2954c]
+src = "Server *"
+tgt = "Сервер *"
+draft = "machine"
+
 [msg.d22255da0801223d]
 ctx = "number of recent hosts"
 src = "None"
@@ -17331,6 +17706,11 @@ draft = "machine"
 [msg.d2a1f56fdc98dada]
 src = "Signing in to {who}…"
 tgt = "Вход на {who}…"
+draft = "machine"
+
+[msg.d2a3d036a132bbec]
+src = "PROD over S3: delete one folder at a time, without other items marked."
+tgt = "PROD по S3: удаляйте по одной папке, не отмечая других элементов."
 draft = "machine"
 
 [msg.d2ce45842ee3d1eb]
@@ -17521,6 +17901,11 @@ draft = "machine"
 [msg.d508eac8234203e0]
 src = "{path}: owner {from} → {to} (the server didn't let MyXterm keep it); a service that reads it may stop working."
 tgt = "{path}: владелец {from} → {to} (сервер не позволил MyXterm сохранить прежнего); служба, которая его читает, может перестать работать."
+draft = "machine"
+
+[msg.d540937f5fe665eb]
+src = "FTP and S3 sessions open in a Commander tab of their own, never in a terminal pane: open it from the tree"
+tgt = "Сессии FTP и S3 открываются в собственной вкладке Commander, никогда не в панели терминала: откройте её из дерева"
 draft = "machine"
 
 [msg.d54fba12cc6afc3f]
@@ -18108,6 +18493,11 @@ src = "Notes for AI agents"
 tgt = "Заметки для ИИ-агентов"
 draft = "machine"
 
+[msg.dc72c5ee6c0210c5]
+src = "PROD: you sign in to the production server {address}."
+tgt = "PROD: вы входите на боевой сервер {address}."
+draft = "machine"
+
 [msg.dc7fb71c1646ea9a]
 src = "Saved “{label}”. The secret stays in {manager} and is fetched only when a session connects."
 tgt = "«{label}» сохранено. Секрет остаётся в {manager} и запрашивается только при подключении сессии."
@@ -18146,6 +18536,11 @@ draft = "machine"
 [msg.dcbd6989942acdf1]
 src = "Split down"
 tgt = "Разделить вниз"
+draft = "machine"
+
+[msg.dcc111011c0c119f]
+src = "It signs every request until you disconnect. The secret itself is never sent."
+tgt = "Он подписывает каждый запрос, пока вы не отключитесь. Сам секрет никогда не отправляется."
 draft = "machine"
 
 [msg.dcca24396e64ecf8]
@@ -18454,6 +18849,11 @@ draft = "machine"
 [msg.e01724d45c99fcd4]
 src = "Was PROD when saved: treated as PROD here."
 tgt = "При сохранении был PROD: здесь считается PROD."
+draft = "machine"
+
+[msg.e022ca829ecc8640]
+src = "The secret key and the token are not written to the sessions file. The secret key signs each request and is never sent."
+tgt = "Секретный ключ и токен не записываются в файл сессий. Секретный ключ подписывает каждый запрос и никогда не отправляется."
 draft = "machine"
 
 [msg.e02c4e15a73980fa]
@@ -18843,6 +19243,11 @@ draft = "machine"
 [msg.e4687924d665541f]
 src = "Counting what the folders hold…"
 tgt = "Подсчёт содержимого папок…"
+draft = "machine"
+
+[msg.e469353aea7981c3]
+src = "MyXterm looks at the name right before it writes. This server hasn't shown that it refuses a write onto a file that changed in that moment, so another program's change could be replaced."
+tgt = "MyXterm проверяет имя прямо перед записью. Этот сервер не показал, что отказывается записывать поверх файла, изменившегося в этот момент, поэтому изменение другой программы может быть заменено."
 draft = "machine"
 
 [msg.e46a26cf1ed9bf7d]
@@ -19404,6 +19809,11 @@ src = "Dragging files out of MyXterm isn't supported on Windows yet."
 tgt = "Перетаскивание файлов из MyXterm в Windows пока не поддерживается."
 draft = "machine"
 
+[msg.e98fbb96234585a7]
+src = "Remember this key in the {store} (after a successful sign-in)"
+tgt = "Запомнить этот ключ в хранилище «{store}» (после успешного входа)"
+draft = "machine"
+
 [msg.e9c5950b3d198e50]
 src_one = "{n} item"
 src_other = "{n} items"
@@ -19721,6 +20131,12 @@ src = "preferences options font colour right-click"
 tgt = "параметры опции шрифт цвет правая кнопка"
 draft = "machine"
 
+[msg.ed1cf82a2b122858]
+ctx = "s3 port field"
+src = "usual"
+tgt = "обычный"
+draft = "machine"
+
 [msg.ed3cb8b3aa9cbd46]
 src = "only the built-in SSH engine reconnects by itself"
 tgt = "сам переподключается только встроенный SSH-движок"
@@ -19991,6 +20407,11 @@ draft = "machine"
 [msg.f10a36a61744c048]
 src = 'Blocked a "{scheme}:" address as a page of its own. Web tabs open http and https only.'
 tgt = "Заблокирован адрес «{scheme}:» как отдельная страница. Веб-вкладки открывают только http и https."
+draft = "machine"
+
+[msg.f12923e3124d65b2]
+src = "The key works, but it may not list the buckets of {address}. Type the name of the bucket it is for. (Some servers answer the same to a wrong secret key.)"
+tgt = "Ключ работает, но не может получить список бакетов {address}. Введите имя бакета, для которого он предназначен. (Некоторые серверы отвечают так же на неверный секретный ключ.)"
 draft = "machine"
 
 [msg.f12ac9b2c27ff7a7]
@@ -20464,6 +20885,11 @@ tgt_few = "Закрыть «{name}» и ещё {n} хоста ({env})?"
 tgt_many = "Закрыть «{name}» и ещё {n} хостов ({env})?"
 draft = "machine"
 
+[msg.f66d82d217a001ad]
+src = "The certificate is checked before the key is used. One this computer doesn't know is shown to you first."
+tgt = "Сертификат проверяется до использования ключа. Неизвестный этому компьютеру сертификат сначала показывается вам."
+draft = "machine"
+
 [msg.f6747a5e7f64680d]
 src = "Couldn't forget: {e}"
 tgt = "Не удалось забыть: {e}"
@@ -20740,6 +21166,11 @@ draft = "machine"
 [msg.f931563be8ed0a82]
 src = "Protection"
 tgt = "Защита"
+draft = "machine"
+
+[msg.f94532f4cf6afe25]
+src = "Buckets are created, renamed and deleted in the storage service's own console."
+tgt = "Бакеты создаются, переименовываются и удаляются в консоли самой службы хранения."
 draft = "machine"
 
 [msg.f95163e8bbb4c5db]
@@ -21119,6 +21550,11 @@ src = "Password remembered as “{label}” in the {store}."
 tgt = "Пароль запомнен как «{label}» в {store}."
 draft = "machine"
 
+[msg.fd7fc0060294541c]
+src = "Each file appears in the bucket only when all of it has arrived; existing files are asked about."
+tgt = "Каждый файл появляется в бакете только после того, как передан целиком; о существующих файлах спрашивается."
+draft = "machine"
+
 [msg.fd82db73b0f259e5]
 src = "Downloads from this tab go to {dir}. Click to choose another folder (Shift+Enter: choose, then download the selection)"
 tgt = "Загрузки из этой вкладки идут в {dir}. Нажмите, чтобы выбрать другую папку (Shift+Enter: выбрать и скачать выделенное)"
@@ -21191,6 +21627,11 @@ draft = "machine"
 [msg.fe45b7baecf4b156]
 src = "The next connection uses legacy bitmap graphics (this time only)."
 tgt = "Следующее подключение использует устаревшую растровую графику (только в этот раз)."
+draft = "machine"
+
+[msg.fe4bb18c877f81ea]
+src = "backups/2026 (optional)"
+tgt = "backups/2026 (необязательно)"
 draft = "machine"
 
 [msg.fe7307237559f1d3]

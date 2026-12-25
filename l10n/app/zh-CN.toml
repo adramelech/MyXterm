@@ -103,6 +103,11 @@ src = "FreeRDP: trust the certificate on first use"
 tgt = "FreeRDP：首次使用时信任证书"
 draft = "machine"
 
+[msg.014cf6118ab525b7]
+src = "Start folder in the bucket"
+tgt = "存储桶中的起始文件夹"
+draft = "machine"
+
 [msg.016c2b696a5cde78]
 src = "no cache folder"
 tgt = "没有缓存文件夹"
@@ -132,6 +137,11 @@ draft = "machine"
 [msg.01a4866e3d0edb2a]
 src = "The Monitor panel reads a host's load with a shell command of its own. On a PROD host it always waits for Start, in each tab and after each new connection. Off: never on PROD hosts."
 tgt = "“监视器”面板用自己的 shell 命令读取主机负载。在 PROD 主机上，它始终等待您按“开始”，每个标签页和每次新连接后都是如此。关闭：从不在 PROD 主机上使用。"
+draft = "machine"
+
+[msg.01a545a45736d91b]
+src = "A credential's password is the secret access key. It signs requests and is never sent. Without a credential the key is asked for when you connect, and MyXterm can remember it."
+tgt = "凭据的密码就是秘密访问密钥。它用于对请求签名，绝不会被发送。没有凭据时，连接时会询问密钥，MyXterm 可以记住它。"
 draft = "machine"
 
 [msg.01aac06adfc0bb7c]
@@ -367,6 +377,12 @@ draft = "machine"
 [msg.03d2672ab8948530]
 src = "This command seems to run a file on the host, and MyXterm can't tell which one. It can't be checked, and the command can't be repeated without a card."
 tgt = "此命令似乎会运行主机上的某个文件，但 MyXterm 无法确定是哪一个。无法检查该文件，也不能在没有卡片的情况下重复此命令。"
+draft = "machine"
+
+[msg.03ff36f336fc7443]
+ctx = "sign-in card"
+src = "Secret access key"
+tgt = "秘密访问密钥"
 draft = "machine"
 
 [msg.0402b230b56ca99b]
@@ -606,6 +622,11 @@ draft = "machine"
 [msg.06f38015332e45a1]
 src = "log folder can't contain control characters"
 tgt = "日志文件夹不能包含控制字符"
+draft = "machine"
+
+[msg.06f3c05beae90860]
+src = "Type the access key ID first."
+tgt = "请先输入访问密钥 ID。"
 draft = "machine"
 
 [msg.070c15783241a58a]
@@ -1642,6 +1663,11 @@ src = "Save output as HTML…"
 tgt = "将输出保存为 HTML…"
 draft = "machine"
 
+[msg.151d9ca57e2dddad]
+src = "the server's port is given twice"
+tgt = "服务器端口指定了两次"
+draft = "machine"
+
 [msg.151fd6e4df5a6b81]
 ctx = "reconnect bar"
 src = "Close"
@@ -1678,11 +1704,6 @@ draft = "machine"
 [msg.155bcda946baf2a1]
 src = "Not connected. ↩ connects."
 tgt = "未连接。按 ↩ 连接。"
-draft = "machine"
-
-[msg.156a58d51506e97d]
-src = "Not opened, the host isn't valid: {names}"
-tgt = "未打开，主机无效：{names}"
 draft = "machine"
 
 [msg.156bb8c1ff0300df]
@@ -2231,6 +2252,11 @@ src = "Connect all eligible tabs"
 tgt = "连接所有可连接的标签页"
 draft = "machine"
 
+[msg.1bdcb5c5be24b6c8]
+src = "the region isn't valid: AWS regions look like eu-central-1, other servers often use us-east-1"
+tgt = "区域无效：AWS 区域形如 eu-central-1，其他服务器常用 us-east-1"
+draft = "machine"
+
 [msg.1be10ed3b26bae02]
 src = "key file {path} not found"
 tgt = "未找到密钥文件 {path}"
@@ -2317,6 +2343,11 @@ src = "No grant id could be made. Try again."
 tgt = "无法生成授权 ID。请重试。"
 draft = "machine"
 
+[msg.1cafd5583bcd5713]
+src = "certificate trusted by you"
+tgt = "证书由你信任"
+draft = "machine"
+
 [msg.1cb0c1b2a6b39d6a]
 src_one = "{n} unreadable line skipped"
 src_other = "{n} unreadable lines skipped"
@@ -2385,6 +2416,11 @@ draft = "machine"
 [msg.1d2f01a8f62c45c0]
 src = "Click again to include {what} pane(s)"
 tgt = "再点一次以包含 {what} 个窗格"
+draft = "machine"
+
+[msg.1d423a0406d7b4ea]
+src = "It is used in this tab. Add it to the session to keep it."
+tgt = "它仅用于此标签页。要保留它，请将其添加到会话中。"
 draft = "machine"
 
 [msg.1d5f13bca80696e2]
@@ -2677,6 +2713,12 @@ draft = "machine"
 ctx = "web"
 src = "Reload"
 tgt = "重新加载"
+draft = "machine"
+
+[msg.209b9ecade7a13e1]
+ctx = "card title"
+src = "Which bucket?"
+tgt = "哪个存储桶？"
 draft = "machine"
 
 [msg.20a9a7050cb41bc8]
@@ -3243,6 +3285,11 @@ src = "“{label}” is sent only over encrypted connections again."
 tgt = "“{label}”再次仅通过加密连接发送。"
 draft = "machine"
 
+[msg.26e022e43e36c996]
+src = "Secret access key for {user}"
+tgt = "{user} 的秘密访问密钥"
+draft = "machine"
+
 [msg.271aa08db3ccf7d8]
 ctx = "hosts page title"
 src = "Hosts"
@@ -3501,6 +3548,11 @@ draft = "machine"
 [msg.2a86dd552d993b9a]
 src = "As it is"
 tgt = "原样"
+draft = "machine"
+
+[msg.2a9a29bc9822dc27]
+src = "S3-compatible server"
+tgt = "兼容 S3 的服务器"
 draft = "machine"
 
 [msg.2a9fc4fff1d30081]
@@ -3916,6 +3968,11 @@ src = "Delete"
 tgt = "删除"
 draft = "machine"
 
+[msg.2f4daa0ced79f099]
+src = "S3 renames by copying the file on the server and deleting the old one. Browsing waits until it is done; closing the tab stops it."
+tgt = "S3 的重命名方式是在服务器上复制文件并删除旧文件。完成之前浏览会等待；关闭标签页会中止操作。"
+draft = "machine"
+
 [msg.2f98818591e7530f]
 src = "Previous tab"
 tgt = "上一个标签页"
@@ -4311,6 +4368,11 @@ src = "opens as PROD: its tunnel session is PROD"
 tgt = "将作为 PROD 打开：其隧道会话为 PROD"
 draft = "machine"
 
+[msg.34e3a10ca3a5917e]
+src = "it may or may not be there: look before you try again ({why})"
+tgt = "文件可能在那里，也可能不在：重试之前请先查看（{why}）"
+draft = "machine"
+
 [msg.34f3bd9a0d57c92c]
 src = "Allow unencrypted?"
 tgt = "允许不加密？"
@@ -4612,6 +4674,11 @@ src = "identity files: {files}"
 tgt = "身份文件：{files}"
 draft = "machine"
 
+[msg.391cf4ce0082384d]
+src = "the start folder needs a bucket and can't start with / or contain . or .. as a name"
+tgt = "起始文件夹需要存储桶，且不能以 / 开头，也不能包含名为 . 或 .. 的部分"
+draft = "machine"
+
 [msg.39341d02834e0e3a]
 src = "changed while being opened"
 tgt = "在打开期间发生了更改"
@@ -4645,6 +4712,11 @@ draft = "machine"
 [msg.39731759cab71650]
 src = "Multi-input sends it to the other panes too."
 tgt = "多路输入也会将其发送到其他窗格。"
+draft = "machine"
+
+[msg.397bcafc4512b24f]
+src = "Session token (only for temporary keys)"
+tgt = "会话令牌（仅用于临时密钥）"
 draft = "machine"
 
 [msg.39a8460eb6f2e76d]
@@ -5008,6 +5080,11 @@ src = "PROD: MyXterm cannot check or require encryption in the system VNC app."
 tgt = "PROD：MyXterm 无法检查或强制要求系统 VNC 应用使用加密。"
 draft = "machine"
 
+[msg.3df69b412335aa9c]
+src = "Open its folder on the server"
+tgt = "打开它在服务器上的文件夹"
+draft = "machine"
+
 [msg.3df903186a254148]
 src_one = "{n} file done"
 src_other = "{n} files done"
@@ -5167,6 +5244,11 @@ src = "Colours errors, warnings and state changes (a link going down or up), and
 tgt = "为错误、警告和状态变化（链路断开或恢复）着色，并弱化时间戳。仅作用于服务器未着色的文本；全屏应用中关闭；复制的文本和日志不受影响。"
 draft = "machine"
 
+[msg.3fab5a7129d07b1d]
+src = "Access key ID"
+tgt = "访问密钥 ID"
+draft = "machine"
+
 [msg.3fadd5abb8758819]
 ctx = "details toggle"
 src = "Hide details"
@@ -5235,6 +5317,11 @@ draft = "machine"
 [msg.407ab81a8d98c53c]
 src = "MyXterm has no data folder."
 tgt = "MyXterm 没有数据文件夹。"
+draft = "machine"
+
+[msg.407b7ae96e0bd6cd]
+src = "S3 over http · not encrypted"
+tgt = "S3 通过 http · 未加密"
 draft = "machine"
 
 [msg.40817e12a084c0d6]
@@ -5431,6 +5518,12 @@ draft = "machine"
 [msg.42cf3fccb3e5f9b3]
 src = "Drag to resize · double-click for the default height"
 tgt = "拖动可调整高度 · 双击恢复默认高度"
+draft = "machine"
+
+[msg.42d66aa02e45b39a]
+ctx = "transfers"
+src = "Show"
+tgt = "显示"
 draft = "machine"
 
 [msg.42e6f788847a7e48]
@@ -5731,6 +5824,11 @@ src = "unreadable key"
 tgt = "无法读取的密钥"
 draft = "machine"
 
+[msg.46b38c8b3cc68d51]
+src = "Type the secret access key first."
+tgt = "请先输入秘密访问密钥。"
+draft = "machine"
+
 [msg.46d2d476dbea0309]
 src = "{font} (bundled)"
 tgt = "{font}（内置）"
@@ -5787,6 +5885,11 @@ draft = "machine"
 [msg.474eeb2aefad0e05]
 src = "This shell was started with administrator rights. Elevation later inside it (sudo, gsudo, runas) is not tracked."
 tgt = "此 Shell 以管理员权限启动。之后在其中进行的提权（sudo、gsudo、runas）不会被跟踪。"
+draft = "machine"
+
+[msg.474f6dd4350abab2]
+src = "Every file, its name, the access key ID and any session token cross the network to {address} in clear text. Anyone on the way can read them and change what you see. The secret key itself is never sent. Nothing was sent yet."
+tgt = "每个文件、文件名、访问密钥 ID 以及会话令牌（如有）都会以明文经网络传输到 {address}。途中的任何人都可以读取它们，并更改你看到的内容。秘密密钥本身绝不会被发送。目前尚未发送任何内容。"
 draft = "machine"
 
 [msg.47557e4591ba7184]
@@ -7231,6 +7334,11 @@ src = "New subfolder"
 tgt = "新建子文件夹"
 draft = "machine"
 
+[msg.590dc1691074aa95]
+src = "Region"
+tgt = "区域"
+draft = "machine"
+
 [msg.595b178fcf5e17d9]
 src = "Multi-input: exclude pane"
 tgt = "同步输入：移出窗格"
@@ -7570,6 +7678,11 @@ src_other = "{n} items with names that aren't valid UTF-8 are not shown."
 tgt_other = "有 {n} 项的名称不是有效的 UTF-8，未显示。"
 draft = "machine"
 
+[msg.5da70ed3583bc8d9]
+src = "Not opened, their settings aren't valid: {names}"
+tgt = "未打开，设置无效：{names}"
+draft = "machine"
+
 [msg.5dabb715e1e06428]
 src = "Opens in another app, so it never opens by itself. ↩ opens it."
 tgt = "在另一个应用中打开，因此不会自动打开。按 ↩ 打开。"
@@ -7612,12 +7725,6 @@ draft = "machine"
 ctx = "list"
 src = "{list} and {item}"
 tgt = "{list}和{item}"
-draft = "machine"
-
-[msg.5e5b09156046e9ca]
-src_one = "{n} FTP transfer or file operation in progress stops part-way; an incomplete file may stay on the server."
-src_other = "{n} FTP transfers or file operations in progress stop part-way; incomplete files may stay on the server."
-tgt_other = "{n} 项正在进行的 FTP 传输或文件操作将中途停止；服务器上可能残留不完整的文件。"
 draft = "machine"
 
 [msg.5e862a4463583bed]
@@ -7705,6 +7812,11 @@ draft = "machine"
 [msg.5fb7ccf53e4a11a3]
 src = "Can't move a folder into itself or one of its sub-folders."
 tgt = "不能将文件夹移动到它自己或其子文件夹中。"
+draft = "machine"
+
+[msg.5fd143202bdca721]
+src = "The server refused the key: {reason}"
+tgt = "服务器拒绝了密钥：{reason}"
 draft = "machine"
 
 [msg.5fd4298de5486074]
@@ -8430,11 +8542,6 @@ src = "Apply to the rest (A); on PROD each overwrite is still asked"
 tgt = "应用于其余项（A）；在 PROD 上每次覆盖仍会询问"
 draft = "machine"
 
-[msg.67dcd3b237d4a607]
-src = "An FTP session opens in its own Commander tab, never in a terminal pane: open it from the tree"
-tgt = "FTP 会话在自己的 Commander 标签页中打开，从不在终端窗格中打开：请从树中打开"
-draft = "machine"
-
 [msg.67e7926075555bc6]
 src = "Couldn't remove the one-time code: {e}"
 tgt = "无法移除一次性验证码：{e}"
@@ -8528,6 +8635,12 @@ draft = "machine"
 src_one = "Saved {n} line from {label} to {place}."
 src_other = "Saved {n} lines from {label} to {place}."
 tgt_other = "已将来自 {label} 的 {n} 行保存到 {place}。"
+draft = "machine"
+
+[msg.695700f2d68c070b]
+ctx = "s3 card"
+src = "Use it"
+tgt = "使用"
 draft = "machine"
 
 [msg.6976a19fc23c7ce7]
@@ -9023,6 +9136,11 @@ src = "Cloud"
 tgt = "云"
 draft = "machine"
 
+[msg.70665814ad4f09a5]
+src = "Replacing makes a new object: the content type, the metadata and the tags of the old one are lost."
+tgt = "替换会创建一个新对象：旧对象的内容类型、元数据和标签都会丢失。"
+draft = "machine"
+
 [msg.70791e6b661d7c75]
 src = "The saved histories couldn’t all be deleted: {e}"
 tgt = "无法删除所有已保存的历史：{e}"
@@ -9097,6 +9215,12 @@ draft = "machine"
 [msg.714170a4d4a4afb1]
 src = "listens on 127.0.0.1 only"
 tgt = "仅监听 127.0.0.1"
+draft = "machine"
+
+[msg.714320378c9d8a68]
+ctx = "sign-in card"
+src = "Access key ID"
+tgt = "访问密钥 ID"
 draft = "machine"
 
 [msg.715b852f97684339]
@@ -9246,6 +9370,11 @@ src = "prod, production, paste, right click, mouse, clipboard, safety"
 tgt = "prod, 生产环境, 粘贴, 右键, 鼠标, 剪贴板, 安全"
 draft = "machine"
 
+[msg.737efa8823911481]
+src = "The credential's password is sent after the server's certificate is verified; over plain FTP only when it is marked “May be sent unencrypted” in Credentials, and never on PROD. Without a credential the password is asked for when you connect."
+tgt = "凭据的密码在验证服务器证书后才发送；通过普通 FTP 时，仅当它在“凭据”中标记为“可明文发送”时才发送，且绝不用于 PROD。没有凭据时，连接时会询问密码。"
+draft = "machine"
+
 [msg.739897d5b219277e]
 src = "Jump {n} of {total}: {address}"
 tgt = "跳板机 {n}/{total}：{address}"
@@ -9369,6 +9498,11 @@ draft = "machine"
 [msg.747eb48ea5b99e72]
 src = "MyXterm can't read its list of trusted certificates ({file}): {e}. Without it the certificate of {host}:{port} can't be checked, so nothing was sent. Repair the file, or remove it to start over (every server will ask to be trusted again), then press Connect."
 tgt = "MyXterm 无法读取其受信任证书列表（{file}）：{e}。没有它就无法检查 {host}:{port} 的证书，因此未发送任何内容。请修复该文件，或删除它以重新开始（每台服务器都会再次请求信任），然后点击“连接”。"
+draft = "machine"
+
+[msg.74a978546b77fb5f]
+src = "Region *"
+tgt = "区域 *"
 draft = "machine"
 
 [msg.74b10c9ea5591ab0]
@@ -9521,6 +9655,11 @@ src = "local terminal"
 tgt = "本地终端"
 draft = "machine"
 
+[msg.76092a7b5f8ae83c]
+src = "The certificate is checked before the key is used."
+tgt = "使用密钥之前会先检查证书。"
+draft = "machine"
+
 [msg.7617837b23f6ccb9]
 src = "from {origin}"
 tgt = "来自 {origin}"
@@ -9529,6 +9668,12 @@ draft = "machine"
 [msg.7617bb369d60272b]
 src = "It replaces the saved password only if the sign-in succeeds (with NLA), never in the sessions file."
 tgt = "仅当登录成功（使用 NLA）时才会替换已保存的密码，绝不会写入会话文件。"
+draft = "machine"
+
+[msg.7619dbd1c9854505]
+src_one = "{n} transfer or file operation in progress stops part-way; an incomplete file or upload may stay on the server."
+src_other = "{n} transfers or file operations in progress stop part-way; incomplete files or uploads may stay on the server."
+tgt_other = "{n} 项正在进行的传输或文件操作将中途停止；服务器上可能残留不完整的文件或上传。"
 draft = "machine"
 
 [msg.762ec04787021c7e]
@@ -9618,6 +9763,11 @@ draft = "machine"
 [msg.772b3872c113a6f1]
 src = 'Forwarded by the tab "{tab}"'
 tgt = "由标签页“{tab}”转发"
+draft = "machine"
+
+[msg.773721f4fd5d1b2d]
+src = "Each source file is deleted only after its copy is checked. Anything that fails, or that the server never confirmed, stays where it is."
+tgt = "每个源文件仅在其副本通过检查后才会删除。任何失败的，或服务器从未确认的，都保留在原处。"
 draft = "machine"
 
 [msg.773c09fb2f3a5193]
@@ -9978,6 +10128,11 @@ src = "Plain logs: a line with the session, host and start time, and one with th
 tgt = "纯文本日志：新建和追加的日志中，各有一行包含会话、主机和开始时间，一行包含结束时间。默认开启；追加时始终开启。远程主机可能打印出相似的行，因此日志只是记录，不能作为证据。"
 draft = "machine"
 
+[msg.7b7ef2dcdb2732ca]
+src = "S3 over http, unencrypted"
+tgt = "S3 通过 http，未加密"
+draft = "machine"
+
 [msg.7bb804bdad5e1b5a]
 src = "there's no private folder for the temporary .rdp file (the cache folder is unavailable)."
 tgt = "没有用于临时 .rdp 文件的私有文件夹（缓存文件夹不可用）。"
@@ -10024,6 +10179,12 @@ src = "Saved sessions and local shells only: no folders, no unsaved hosts. Tab n
 tgt = "仅限已保存的会话和本地 Shell：不含文件夹和未保存的主机。保留标签页名称。"
 draft = "machine"
 
+[msg.7c36e2f8301e6cc5]
+src_one = "{n} is an FTP or S3 session: it gets a tab that waits for Connect."
+src_other = "{n} are FTP or S3 sessions: each gets a tab that waits for Connect."
+tgt_other = "其中 {n} 个是 FTP 或 S3 会话：每个都会打开一个等待“连接”的标签页。"
+draft = "machine"
+
 [msg.7c389de957b60221]
 src = "Connect"
 tgt = "连接"
@@ -10032,6 +10193,11 @@ draft = "machine"
 [msg.7c39b6ce8cb4cfee]
 src = "You have not checked this file before since MyXterm started."
 tgt = "自 MyXterm 启动以来，您尚未检查过此文件。"
+draft = "machine"
+
+[msg.7c3b7e0747d74963]
+src = "MyXterm hasn't been tested against Amazon S3 yet, only against servers that speak its protocol. Try it on a bucket you can afford to lose first."
+tgt = "MyXterm 尚未针对 Amazon S3 进行测试，只测试过使用其协议的服务器。请先在一个丢失也无妨的存储桶上试用。"
 draft = "machine"
 
 [msg.7c50e72e11a0db6e]
@@ -10459,6 +10625,11 @@ src = "SecureCRT (XML or folder)…"
 tgt = "SecureCRT（XML 或文件夹）…"
 draft = "machine"
 
+[msg.815612aa4665ad94]
+src = "Bucket in the path"
+tgt = "存储桶在路径中"
+draft = "machine"
+
 [msg.815797d0ec8ea97c]
 src = "The saved credential can't be used here, and nothing was sent: {reason}"
 tgt = "此处无法使用已保存的凭据，且未发送任何内容：{reason}"
@@ -10472,12 +10643,6 @@ draft = "machine"
 [msg.816966f58c4154ea]
 src = "This page is the result of a form. Reloading sends the form to {host} again."
 tgt = "此页面是表单提交的结果。重新加载会再次向 {host} 提交表单。"
-draft = "machine"
-
-[msg.81933e3dad34a89b]
-src_one = "{n} is an FTP session: it gets a tab that waits for Connect."
-src_other = "{n} are FTP sessions: each gets a tab that waits for Connect."
-tgt_other = "其中 {n} 个是 FTP 会话：每个都会打开一个等待“连接”的标签页。"
 draft = "machine"
 
 [msg.81b440b66846512f]
@@ -10550,6 +10715,11 @@ draft = "machine"
 [msg.829600d2bff15890]
 src = "“{name}” didn't reach the remote: it was no longer on the remote clipboard when the remote asked for it. Copy it again."
 tgt = "“{name}”未到达远程：远程请求它时，它已不在远程剪贴板中。请重新复制。"
+draft = "machine"
+
+[msg.82a166279b0e7219]
+src = "Type the secret key"
+tgt = "请输入秘密密钥"
 draft = "machine"
 
 [msg.82a4be03d14c234b]
@@ -10988,6 +11158,16 @@ draft = "machine"
 src = "Stop sending multi-input to this pane"
 tgt = "停止向此窗格发送同步输入"
 
+[msg.8845923e463612e1]
+src = "It may be used without encryption with {host} (http)"
+tgt = "允许在不加密的情况下用于 {host}（http）"
+draft = "machine"
+
+[msg.8874592d9fb05d78]
+src = "the port isn't valid"
+tgt = "端口无效"
+draft = "machine"
+
 [msg.887ee2013e428f5f]
 src = "Remove takes its grants with it; each grant needs a human connection again to be made again."
 tgt = "移除会同时删除其授权；每个授权需要再次由人工连接后才能重新创建。"
@@ -11041,10 +11221,25 @@ src = "AI agents are on, but nothing runs until you review what they can reach a
 tgt = "AI 代理已开启，但在你检查它们能访问的内容并允许本次运行之前，什么都不会运行。"
 draft = "machine"
 
+[msg.8938ea0130d466ed]
+src = "writes guarded"
+tgt = "写入受保护"
+draft = "machine"
+
+[msg.89725698a310fc39]
+src = "Files in S3 buckets, in the Commander. No terminal."
+tgt = "在 Commander 中管理 S3 存储桶里的文件。没有终端。"
+draft = "machine"
+
 [msg.897fcc83af3287b0]
 src_one = "Ungrouped {name}: {n} session moved to {place}."
 src_other = "Ungrouped {name}: {n} sessions moved to {place}."
 tgt_other = "已取消 {name} 的分组：{n} 个会话已移动到 {place}。"
+draft = "machine"
+
+[msg.898d0ad1524606f6]
+src = "To remember it for an http server, tick that it may be used unencrypted, or untick Remember."
+tgt = "要为 http 服务器记住它，请勾选允许未加密使用，或取消勾选“记住”。"
 draft = "machine"
 
 [msg.8991cab514ef1b71]
@@ -11134,6 +11329,11 @@ draft = "machine"
 ctx = "no remote command"
 src = "No"
 tgt = "无"
+draft = "machine"
+
+[msg.8b2ca207989fcaaf]
+src = "Bucket"
+tgt = "存储桶"
 draft = "machine"
 
 [msg.8b2f2b35f33a597b]
@@ -11278,6 +11478,11 @@ src = "{n}. {title} — {what}{env}"
 tgt = "{n}. {title} — {what}{env}"
 draft = "machine"
 
+[msg.8d1b5b4fe79c240f]
+src = "the address and the choice of HTTPS or http below don't agree"
+tgt = "地址与下方所选的 HTTPS 或 http 不一致"
+draft = "machine"
+
 [msg.8d2fc0d4ac54692a]
 src = "Command"
 tgt = "命令"
@@ -11317,6 +11522,12 @@ draft = "machine"
 [msg.8d52744092d79839]
 src = "Duplicate tab"
 tgt = "复制标签页"
+draft = "machine"
+
+[msg.8d61a4c6123cfede]
+ctx = "card title"
+src = "http is not encrypted"
+tgt = "http 未加密"
 draft = "machine"
 
 [msg.8d747fc9721fc7fb]
@@ -11633,6 +11844,11 @@ src = "OpenSSH picks the name for {place}: User in your ssh config, else your lo
 tgt = "{place} 的用户名由 OpenSSH 决定：ssh 配置中的 User，否则为本地用户名。"
 draft = "machine"
 
+[msg.91d9dfcc5cebe2fd]
+src = "The saved key is used over http: files and names can be read on the way."
+tgt = "已保存的密钥通过 http 使用：文件和名称可能在途中被读取。"
+draft = "machine"
+
 [msg.91da2b0c867e089b]
 ctx = "agent card"
 src = "Real path"
@@ -11798,6 +12014,11 @@ draft = "machine"
 [msg.942f2072e7329a1b]
 src = "e.g. Grafana via bastion"
 tgt = "例如经堡垒机访问 Grafana"
+draft = "machine"
+
+[msg.9432132b7306de8a]
+src = "a server given by its IP address can't have the bucket in its name"
+tgt = "以 IP 地址指定的服务器无法将存储桶放在其名称中"
 draft = "machine"
 
 [msg.944f281fb8700e7d]
@@ -12236,6 +12457,11 @@ src = "Address"
 tgt = "地址"
 draft = "machine"
 
+[msg.999bd128f2fe632e]
+src = "This server refuses to write onto a file that appeared or changed after MyXterm looked at it."
+tgt = "如果某个文件在 MyXterm 查看之后才出现或发生更改，此服务器会拒绝写入该文件。"
+draft = "machine"
+
 [msg.99aac9520818bab8]
 src = "comment, e.g. you@laptop (optional)"
 tgt = "注释，例如 you@laptop（可选）"
@@ -12379,6 +12605,11 @@ src = "Delete the .reg file: your passwords are in it."
 tgt = "请删除该 .reg 文件：其中包含您的密码。"
 draft = "machine"
 
+[msg.9ae45551f64921bc]
+src = "S3 can't rename a folder. Make a new one and move the files through this computer."
+tgt = "S3 无法重命名文件夹。请新建一个文件夹，并通过这台计算机移动文件。"
+draft = "machine"
+
 [msg.9b00143cc8d2f392]
 src = "Trust once"
 tgt = "仅信任一次"
@@ -12516,6 +12747,11 @@ draft = "machine"
 [msg.9cd70261e0fbda1d]
 src = "“Run command on hosts” takes one line; this snippet has more."
 tgt = "“在主机上运行命令”只接受一行；此命令片段不止一行。"
+draft = "machine"
+
+[msg.9cda101ca399bea9]
+src = '"{credential}" is used only when you agree. Sign in to {address} with it?'
+tgt = "仅在你同意时才使用“{credential}”。要用它登录 {address} 吗？"
 draft = "machine"
 
 [msg.9cfef189aaeb4f8b]
@@ -12726,6 +12962,11 @@ src = "The name is longer than {n} characters."
 tgt = "名称超过 {n} 个字符。"
 draft = "machine"
 
+[msg.9f62acc941057ad5]
+src = "Amazon S3 (not verified)"
+tgt = "Amazon S3（未验证）"
+draft = "machine"
+
 [msg.9f64fb35441dcc5b]
 src = "the host took too long."
 tgt = "主机响应时间过长。"
@@ -12839,6 +13080,11 @@ draft = "machine"
 [msg.a0b2c188f988e170]
 src = "The tunnel signs in with SSH keys or the agent and needs that session's host key to be saved already (open it once)."
 tgt = "隧道使用 SSH 密钥或 SSH 代理登录，并且需要已保存该会话的主机密钥（请先打开一次）。"
+draft = "machine"
+
+[msg.a0b3cec385779cf7]
+src = "http is unencrypted: every file, its name, the access key ID and a session token cross the network in clear text. The secret key itself is never sent."
+tgt = "http 不加密：每个文件、文件名、访问密钥 ID 和会话令牌都以明文在网络上传输。秘密密钥本身绝不会被发送。"
 draft = "machine"
 
 [msg.a0baaffff5fb59e0]
@@ -13066,10 +13312,20 @@ src_other = "Open {n} sessions with shared input?"
 tgt_other = "以共享输入打开 {n} 个会话？"
 draft = "machine"
 
+[msg.a3066cde7d5488bb]
+src = "the bucket name isn't valid: 3 to 63 lower-case letters, digits, dots and dashes"
+tgt = "存储桶名称无效：3 到 63 个小写字母、数字、点和连字符"
+draft = "machine"
+
 [msg.a313df800701b79b]
 ctx = "failure card"
 src = "Edit session…"
 tgt = "编辑会话…"
+draft = "machine"
+
+[msg.a31cb2ca61543a11]
+src = "it isn't a files session"
+tgt = "它不是文件会话"
 draft = "machine"
 
 [msg.a32d19f474527b4a]
@@ -13191,6 +13447,11 @@ src = "No command matches."
 tgt = "没有匹配的命令。"
 draft = "machine"
 
+[msg.a50bc604a41cdf7c]
+src = "This can't be undone. Objects whose names don't fit a folder view are not deleted: they stay in the bucket."
+tgt = "此操作无法撤销。名称不适合文件夹视图的对象不会被删除：它们会留在存储桶中。"
+draft = "machine"
+
 [msg.a523d2a2b01b8576]
 src = "Disks aren't read on this connection any more: the host's df didn't come back."
 tgt = "此连接不再读取磁盘：主机的 df 没有返回。"
@@ -13305,6 +13566,11 @@ draft = "machine"
 [msg.a60f6385fbae9de9]
 src = "PROD {host}: files will be written on this production host."
 tgt = "PROD {host}：文件将写入这台生产主机。"
+draft = "machine"
+
+[msg.a61869eb45393519]
+src = "Most servers take the bucket in the path. In the host name, the server needs a certificate this computer trusts already."
+tgt = "大多数服务器从路径中获取存储桶。如果放在主机名中，服务器需要有这台计算机已信任的证书。"
 draft = "machine"
 
 [msg.a61b321d02ee39bb]
@@ -13983,6 +14249,11 @@ src = "Done"
 tgt = "完成"
 draft = "machine"
 
+[msg.aece2527878883c8]
+src = "What you type here is used once. The session's saved key is changed in Credentials."
+tgt = "在此输入的内容只使用一次。会话已保存的密钥请在“凭据”中更改。"
+draft = "machine"
+
 [msg.aedd91dfcd237b25]
 ctx = "host key stop"
 src = "Reading known_hosts…"
@@ -14005,6 +14276,11 @@ src = "no text editor is registered for plain text on this computer: set {settin
 tgt = "这台计算机上没有为纯文本注册文本编辑器：请设置 {setting}（例如“gedit”或“kate”）"
 draft = "machine"
 
+[msg.af1a594757ac3ffd]
+src = "The secret isn't sent, but files and names cross the network in clear text (http)."
+tgt = "秘密密钥不会被发送，但文件和名称会以明文在网络上传输（http）。"
+draft = "machine"
+
 [msg.af2f7fd3306521a9]
 src = "{version} is ready and installs when you quit."
 tgt = "{version} 已就绪，将在退出时安装。"
@@ -14019,6 +14295,11 @@ draft = "machine"
 src_one = "Saved workspace “{name}” ({n} tab)."
 src_other = "Saved workspace “{name}” ({n} tabs)."
 tgt_other = "已保存工作区“{name}”（{n} 个标签页）。"
+draft = "machine"
+
+[msg.af3ad750d42780ef]
+src = "empty: the buckets the key may list"
+tgt = "留空：该密钥可以列出的存储桶"
 draft = "machine"
 
 [msg.af43d728e1a47a53]
@@ -14063,6 +14344,11 @@ draft = "machine"
 ctx = "agents review"
 src = "Allow for this run"
 tgt = "本次运行允许"
+draft = "machine"
+
+[msg.aff90fa693d1da02]
+src = "Couldn't save the secret key: {reason}; you're connected anyway"
+tgt = "无法保存秘密密钥：{reason}；但你已连接"
 draft = "machine"
 
 [msg.affee9310893f9f9]
@@ -14135,6 +14421,11 @@ draft = "machine"
 [msg.b0bea51b3e6e4064]
 src = "It is {n}: all of them sign in with the new password."
 tgt = "它是 {n}：所有这些都将使用新密码登录。"
+draft = "machine"
+
+[msg.b0c70c23a7617387]
+src = """MyXterm can remember a certificate only for one server name. Here the bucket is part of the name: switch the session to "bucket in the path", or have this computer trust the server's certificate authority."""
+tgt = "MyXterm 只能为一个服务器名称记住证书。这里存储桶是名称的一部分：请将会话切换为“存储桶在路径中”，或让这台计算机信任该服务器的证书颁发机构。"
 draft = "machine"
 
 [msg.b0dda1624d497c36]
@@ -14274,9 +14565,19 @@ src = "known_hosts line {line} pins this host but can't be read ({reason}), so t
 tgt = "known_hosts 第 {line} 行固定了此主机，但无法读取（{reason}），因此无法将出示的密钥与之比对。请与主机所有者核实。"
 draft = "machine"
 
+[msg.b2864a047d3a0484]
+src = "Bucket in the host name"
+tgt = "存储桶在主机名中"
+draft = "machine"
+
 [msg.b2870cd495e8d075]
 src = 'give the full path, starting with the drive (C:\…\vncviewer.exe)'
 tgt = '请给出以盘符开头的完整路径（C:\…\vncviewer.exe）'
+draft = "machine"
+
+[msg.b29158619b24defd]
+src = "Every computer trusts the certificates of AWS, so something on the way may be answering in its place: a proxy that inspects https, or somebody else. Ask your network's administrator."
+tgt = "每台计算机都信任 AWS 的证书，因此途中可能有其他东西在代替它应答：检查 https 的代理，或其他人。请咨询你的网络管理员。"
 draft = "machine"
 
 [msg.b296188a9c1916be]
@@ -14292,6 +14593,12 @@ draft = "machine"
 [msg.b321f65cd1862625]
 src = "Remove line {line} of known_hosts"
 tgt = "移除 known_hosts 的第 {line} 行"
+draft = "machine"
+
+[msg.b32ece3828d9b1df]
+ctx = "s3 card"
+src = "Open"
+tgt = "打开"
 draft = "machine"
 
 [msg.b32f30a7053f97ce]
@@ -14597,10 +14904,20 @@ src = "Suggested on Windows"
 tgt = "Windows 上的建议字体"
 draft = "machine"
 
+[msg.b5e84a296d5ec193]
+src = "writes checked before"
+tgt = "写入前检查"
+draft = "machine"
+
 [msg.b5ecb4ae6109cfb3]
 ctx = "agents page"
 src = "Copy"
 tgt = "复制"
+draft = "machine"
+
+[msg.b5f90ec74bde0409]
+src = "http (unencrypted)"
+tgt = "http（未加密）"
 draft = "machine"
 
 [msg.b5ff6bea9d38baaa]
@@ -14680,6 +14997,11 @@ draft = "machine"
 [msg.b708d933f9585f20]
 src = "Restart now…"
 tgt = "立即重启…"
+draft = "machine"
+
+[msg.b74d478d39225bed]
+src = "MyXterm asks once for this session on this computer. Use https where the server supports it."
+tgt = "在此计算机上，MyXterm 对此会话只询问一次。服务器支持时请使用 https。"
 draft = "machine"
 
 [msg.b74dc67965b4ca2e]
@@ -14782,6 +15104,11 @@ draft = "machine"
 [msg.b89d8e193a413f10]
 src = "Not opened: {names} (the address isn't valid; edit the session)."
 tgt = "未打开：{names}（地址无效；请编辑会话）。"
+draft = "machine"
+
+[msg.b8a8d7a0d70d84c9]
+src = "HTTPS (encrypted)"
+tgt = "HTTPS（已加密）"
 draft = "machine"
 
 [msg.b8b0e8e70bcd2a73]
@@ -15012,6 +15339,11 @@ src = "It is sent only after the server's certificate is verified. It is not wri
 tgt = "仅在验证服务器证书后才会发送。不会写入会话文件。"
 draft = "machine"
 
+[msg.bb8be22c2da9bfb0]
+src = "Open a bucket first: files can only be inside one."
+tgt = "请先打开一个存储桶：文件只能位于存储桶中。"
+draft = "machine"
+
 [msg.bb9efd7e9cf14346]
 src = "This suspension can't be confirmed, and the agents files could not be put back: {e}. Try again rewrites them."
 tgt = "无法确认此暂停，且无法恢复代理文件：{e}。“重试”会重新写入它们。"
@@ -15043,6 +15375,11 @@ src = "Couldn't save the trusted certificate: {e}"
 tgt = "无法保存受信任的证书：{e}"
 draft = "machine"
 
+[msg.bbc48c1e8a72d9fa]
+src = "Use the stored key?"
+tgt = "使用已存储的密钥？"
+draft = "machine"
+
 [msg.bbd3d2e66e2440fb]
 ctx = "shared input ready strip"
 src = "Start"
@@ -15052,6 +15389,11 @@ draft = "machine"
 [msg.bbe2e01e4a134177]
 src = "The remote asked for a file that wasn't offered; nothing was sent."
 tgt = "远程请求了未提供的文件；未发送任何内容。"
+draft = "machine"
+
+[msg.bc0b928f2ac1a795]
+src = "the server name isn't valid"
+tgt = "服务器名称无效"
 draft = "machine"
 
 [msg.bc2130693a0cf8a1]
@@ -15072,6 +15414,12 @@ draft = "machine"
 [msg.bc3aa7205017a07d]
 src = "nothing moved, trying again ({n} of {of})"
 tgt = "无数据传输，正在重试（{n}/{of}）"
+draft = "machine"
+
+[msg.bc72a3f986d34489]
+src_one = "{n} object is not shown: its name doesn't fit a folder view."
+src_other = "{n} objects are not shown: their names don't fit a folder view."
+tgt_other = "有 {n} 个对象未显示：它们的名称不适合文件夹视图。"
 draft = "machine"
 
 [msg.bc73c86ab046844c]
@@ -15599,6 +15947,11 @@ draft = "machine"
 [msg.c24715cdd3970e71]
 src = "“{name}”: {colour}, not production-like."
 tgt = "“{name}”：{colour}，非类生产环境。"
+draft = "machine"
+
+[msg.c249885b2f85f83e]
+src = "Bucket name"
+tgt = "存储桶名称"
 draft = "machine"
 
 [msg.c24b847e3ad7cc2b]
@@ -16258,6 +16611,11 @@ src = "the session is now {class}"
 tgt = "会话现为 {class}"
 draft = "machine"
 
+[msg.c9c0db8a60c6ff3a]
+src = "Temporary keys aren't remembered: untick Remember, or clear the session token."
+tgt = "临时密钥不会被记住：请取消勾选“记住”，或清除会话令牌。"
+draft = "machine"
+
 [msg.c9d75e049d2b4e91]
 src = "Without a saved session a password can't be remembered: automatic starts and reconnects then wait for you to sign in."
 tgt = "没有已保存的会话就无法记住密码：自动启动和重新连接将等待您登录。"
@@ -16579,6 +16937,11 @@ src = "MobaXterm on this computer keeps its sessions here:"
 tgt = "此计算机上的 MobaXterm 将会话保存在此处："
 draft = "machine"
 
+[msg.cdeed2f8a30cea9c]
+src = "The server refused the saved key ({reason}). The key is marked and isn't used again until you update it in Credentials."
+tgt = "服务器拒绝了已保存的密钥（{reason}）。该密钥已被标记，在“凭据”中更新之前不会再次使用。"
+draft = "machine"
+
 [msg.ce012be45c1ef2ba]
 src = "Connect without encryption"
 tgt = "不加密连接"
@@ -16815,6 +17178,11 @@ src = "Not automatic: it signs in with a stored password."
 tgt = "不会自动重连：使用已保存的密码登录。"
 draft = "machine"
 
+[msg.d0e13949346e8540]
+src = "http: files, names and a session token are sent in clear text."
+tgt = "http：文件、名称和会话令牌以明文发送。"
+draft = "machine"
+
 [msg.d0e4527c4d250b9d]
 ctx = "folder icon"
 src = "Location"
@@ -16937,6 +17305,11 @@ src = "PROD: the password is sent to the production host {address}."
 tgt = "PROD：密码将发送到生产主机 {address}。"
 draft = "machine"
 
+[msg.d209ba4cd4a2954c]
+src = "Server *"
+tgt = "服务器 *"
+draft = "machine"
+
 [msg.d22255da0801223d]
 ctx = "number of recent hosts"
 src = "None"
@@ -16997,6 +17370,11 @@ draft = "machine"
 [msg.d2a1f56fdc98dada]
 src = "Signing in to {who}…"
 tgt = "正在登录 {who}…"
+draft = "machine"
+
+[msg.d2a3d036a132bbec]
+src = "PROD over S3: delete one folder at a time, without other items marked."
+tgt = "通过 S3 操作 PROD：一次删除一个文件夹，且不要同时标记其他项目。"
 draft = "machine"
 
 [msg.d2ce45842ee3d1eb]
@@ -17185,6 +17563,11 @@ draft = "machine"
 [msg.d508eac8234203e0]
 src = "{path}: owner {from} → {to} (the server didn't let MyXterm keep it); a service that reads it may stop working."
 tgt = "{path}：所有者 {from} → {to}（服务器不允许 MyXterm 保留原所有者）；读取它的服务可能无法正常工作。"
+draft = "machine"
+
+[msg.d540937f5fe665eb]
+src = "FTP and S3 sessions open in a Commander tab of their own, never in a terminal pane: open it from the tree"
+tgt = "FTP 和 S3 会话在自己的 Commander 标签页中打开，从不在终端窗格中打开：请从树中打开"
 draft = "machine"
 
 [msg.d54fba12cc6afc3f]
@@ -17760,6 +18143,11 @@ src = "Notes for AI agents"
 tgt = "给 AI 代理的备注"
 draft = "machine"
 
+[msg.dc72c5ee6c0210c5]
+src = "PROD: you sign in to the production server {address}."
+tgt = "PROD：你正在登录生产服务器 {address}。"
+draft = "machine"
+
 [msg.dc7fb71c1646ea9a]
 src = "Saved “{label}”. The secret stays in {manager} and is fetched only when a session connects."
 tgt = "已保存“{label}”。机密仍保留在 {manager} 中，仅在会话连接时获取。"
@@ -17798,6 +18186,11 @@ draft = "machine"
 [msg.dcbd6989942acdf1]
 src = "Split down"
 tgt = "向下拆分"
+draft = "machine"
+
+[msg.dcc111011c0c119f]
+src = "It signs every request until you disconnect. The secret itself is never sent."
+tgt = "它会对每个请求签名，直到你断开连接。秘密密钥本身绝不会被发送。"
 draft = "machine"
 
 [msg.dcca24396e64ecf8]
@@ -18098,6 +18491,11 @@ draft = "machine"
 [msg.e01724d45c99fcd4]
 src = "Was PROD when saved: treated as PROD here."
 tgt = "保存时为 PROD：此处按 PROD 处理。"
+draft = "machine"
+
+[msg.e022ca829ecc8640]
+src = "The secret key and the token are not written to the sessions file. The secret key signs each request and is never sent."
+tgt = "秘密密钥和令牌不会写入会话文件。秘密密钥用于对每个请求签名，绝不会被发送。"
 draft = "machine"
 
 [msg.e02c4e15a73980fa]
@@ -18477,6 +18875,11 @@ draft = "machine"
 [msg.e4687924d665541f]
 src = "Counting what the folders hold…"
 tgt = "正在统计文件夹中的内容…"
+draft = "machine"
+
+[msg.e469353aea7981c3]
+src = "MyXterm looks at the name right before it writes. This server hasn't shown that it refuses a write onto a file that changed in that moment, so another program's change could be replaced."
+tgt = "MyXterm 在写入前一刻会查看该名称。此服务器未表明它会拒绝写入在那一刻发生更改的文件，因此其他程序的更改可能会被替换。"
 draft = "machine"
 
 [msg.e46a26cf1ed9bf7d]
@@ -19026,6 +19429,11 @@ src = "Dragging files out of MyXterm isn't supported on Windows yet."
 tgt = "Windows 上暂不支持把文件从 MyXterm 拖出。"
 draft = "machine"
 
+[msg.e98fbb96234585a7]
+src = "Remember this key in the {store} (after a successful sign-in)"
+tgt = "在{store}中记住此密钥（成功登录后）"
+draft = "machine"
+
 [msg.e9c5950b3d198e50]
 src_one = "{n} item"
 src_other = "{n} items"
@@ -19337,6 +19745,12 @@ src = "preferences options font colour right-click"
 tgt = "首选项 选项 字体 颜色 右键"
 draft = "machine"
 
+[msg.ed1cf82a2b122858]
+ctx = "s3 port field"
+src = "usual"
+tgt = "常用"
+draft = "machine"
+
 [msg.ed3cb8b3aa9cbd46]
 src = "only the built-in SSH engine reconnects by itself"
 tgt = "只有内置 SSH 引擎会自行重连"
@@ -19605,6 +20019,11 @@ draft = "machine"
 [msg.f10a36a61744c048]
 src = 'Blocked a "{scheme}:" address as a page of its own. Web tabs open http and https only.'
 tgt = "已阻止将“{scheme}:”地址作为独立页面打开。网页标签页只打开 http 和 https。"
+draft = "machine"
+
+[msg.f12923e3124d65b2]
+src = "The key works, but it may not list the buckets of {address}. Type the name of the bucket it is for. (Some servers answer the same to a wrong secret key.)"
+tgt = "密钥有效，但无权列出 {address} 的存储桶。请输入该密钥对应的存储桶名称。（有些服务器对错误的秘密密钥也会给出同样的回应。）"
 draft = "machine"
 
 [msg.f12ac9b2c27ff7a7]
@@ -20066,6 +20485,11 @@ src_other = "Close “{name}” and {n} other hosts ({env})?"
 tgt_other = "关闭“{name}”及另外 {n} 台主机（{env}）？"
 draft = "machine"
 
+[msg.f66d82d217a001ad]
+src = "The certificate is checked before the key is used. One this computer doesn't know is shown to you first."
+tgt = "使用密钥之前会先检查证书。这台计算机不认识的证书会先显示给你。"
+draft = "machine"
+
 [msg.f6747a5e7f64680d]
 src = "Couldn't forget: {e}"
 tgt = "无法忘记：{e}"
@@ -20332,6 +20756,11 @@ draft = "machine"
 [msg.f931563be8ed0a82]
 src = "Protection"
 tgt = "保护"
+draft = "machine"
+
+[msg.f94532f4cf6afe25]
+src = "Buckets are created, renamed and deleted in the storage service's own console."
+tgt = "存储桶的创建、重命名和删除都在存储服务自己的控制台中进行。"
 draft = "machine"
 
 [msg.f95163e8bbb4c5db]
@@ -20707,6 +21136,11 @@ src = "Password remembered as “{label}” in the {store}."
 tgt = "密码已以“{label}”记住到 {store}。"
 draft = "machine"
 
+[msg.fd7fc0060294541c]
+src = "Each file appears in the bucket only when all of it has arrived; existing files are asked about."
+tgt = "每个文件只有在全部到达后才会出现在存储桶中；遇到已有文件会询问。"
+draft = "machine"
+
 [msg.fd82db73b0f259e5]
 src = "Downloads from this tab go to {dir}. Click to choose another folder (Shift+Enter: choose, then download the selection)"
 tgt = "此标签页的下载保存到 {dir}。点击可选择其他文件夹（Shift+Enter：选择后下载所选内容）"
@@ -20779,6 +21213,11 @@ draft = "machine"
 [msg.fe45b7baecf4b156]
 src = "The next connection uses legacy bitmap graphics (this time only)."
 tgt = "下次连接将使用旧版位图图形（仅此一次）。"
+draft = "machine"
+
+[msg.fe4bb18c877f81ea]
+src = "backups/2026 (optional)"
+tgt = "backups/2026（可选）"
 draft = "machine"
 
 [msg.fe7307237559f1d3]
