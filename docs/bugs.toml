@@ -5839,3 +5839,18 @@ status = "fixed"
 # typed into the command box was written without `-J` (and without `-i`), so its Connect went straight to the host.
 # Fix: a destination with a jump host or a key file isn't saved as a bare address (`saved_pane_of`, `saved_tab_of`).
 notes = "Confirmed by reading the code. Save the host as a session to keep its jump host in a workspace. Not tried by hand."
+
+[[bug]]
+id = "BUG-220"
+title = "Windows: a program that ended before its tab watched it left the tab running for good"
+source = "CI, windows-latest, PR 483 (2026-12-25): a_program_that_exits_at_once_keeps_its_last_lines, run 37 of 40, no exit notice in 20 s"
+report_date = "2026-12-25"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: alacritty_terminal's exit watcher posts the child's exit to the poller registered at that moment. A child
+# that ended before the terminal's loop registered was posted to nobody, and the loop asks for child events only when one
+# is posted.
+# Fix: SettlePty (crates/pty-tap) looks for an exit right after it registered.
+notes = "Test (Windows only): pty-tap windows::tests::an_exit_before_the_loop_starts_is_reported, which also shows the cause on the bare PTY."
