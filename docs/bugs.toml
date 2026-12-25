@@ -5279,6 +5279,9 @@ regression = "REG-201"
 # attribute, SetWindowPos with SWP_FRAMECHANGED (no move, size, Z order or activation) asks for the redraw now.
 # Automated test covers only that the call keeps the window where it is; the repaint itself is NOT verified by hand on
 # Windows 10.
+# 2026-12-20: the reporter still saw a white bar with 0.1.5 on Windows 10 (light mode, run as administrator). 2026-12-25:
+# the caption is also drawn as inactive and active anew (WM_NCACTIVATE to the default procedure), and attribute 19 is
+# tried where 20 is refused (1809 to 1909). Not verified by hand.
 
 [[regression]]
 id = "REG-201"
