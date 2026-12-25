@@ -172,7 +172,8 @@ pub fn target(e: &Entry) -> Result<Target, String> {
         | Kind::Telnet
         | Kind::Mosh
         | Kind::Web
-        | Kind::Ftp => {
+        | Kind::Ftp
+        | Kind::S3 => {
             return Err(tr!("not a remote desktop session").into());
         }
     };

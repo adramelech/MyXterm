@@ -381,6 +381,11 @@ impl TransferModel {
             Event::TransferFailed { id, message, .. } => {
                 self.end(*id, Outcome::Failed(message.clone()))
             }
+            // "Failed" is the nearest word the queue has; the message says that it is unknown. Never sent again by
+            // itself.
+            Event::TransferUnknown { id, message, .. } => {
+                self.end(*id, Outcome::Failed(message.clone()))
+            }
             Event::TransferCancelled { id, .. } => self.end(*id, Outcome::Cancelled),
             Event::TransferSkipped { id, reason, .. } => {
                 self.end(*id, Outcome::Skipped(reason.clone()))

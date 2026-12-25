@@ -79,7 +79,7 @@ fn has_terminal_page(k: Kind) -> bool {
     match k {
         Kind::Ssh | Kind::Mosh | Kind::Telnet => true,
         Kind::Local => !cfg!(windows),
-        Kind::Serial | Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp => false,
+        Kind::Serial | Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp | Kind::S3 => false,
     }
 }
 
@@ -446,7 +446,7 @@ fn signs_in(kind: Kind, anonymous: bool) -> bool {
     match kind {
         Kind::Ssh | Kind::Rdp | Kind::Telnet | Kind::Serial => true,
         Kind::Ftp => !anonymous,
-        Kind::Mosh | Kind::Vnc | Kind::Local | Kind::Web => false,
+        Kind::Mosh | Kind::Vnc | Kind::Local | Kind::Web | Kind::S3 => false,
     }
 }
 
@@ -509,6 +509,7 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                 F::FtpFolder.into(),
             ]);
         }
+        Kind::S3 => {}
         Kind::Serial => {
             o.extend([Stop::from(F::SerialPort), B::PortsRefresh.into()]);
             if s.ports_listed {
@@ -678,7 +679,7 @@ fn pages_for(kind: Kind) -> Vec<(Page, &'static str)> {
         ]),
         Kind::Mosh => v.push((Page::Advanced, tr!("SSH login"))),
         Kind::Serial => v.push((Page::Serial, tr!("Serial settings"))),
-        Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Local | Kind::Web | Kind::Ftp => {}
+        Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Local | Kind::Web | Kind::Ftp | Kind::S3 => {}
     }
     if has_terminal_page(kind) {
         v.push((Page::Terminal, tr!("Terminal")));
@@ -802,6 +803,7 @@ fn kind_blurb(k: Kind) -> &'static str {
             "A device's web page, opened in a MyXterm tab. MyXterm keeps the address and the login name, never a password."
         ),
         Kind::Ftp => tr!("Files on an FTP server, in the Commander. No terminal."),
+        Kind::S3 => crate::workspace::s3_not_yet(),
     }
 }
 
@@ -809,7 +811,7 @@ fn kind_name(k: Kind) -> &'static str {
     k.name()
 }
 
-/// The type tiles, in display order.
+/// The type tiles, in display order. S3 (PROTO-007) gets one together with its form.
 const KINDS: [Kind; 9] = [
     Kind::Ssh,
     Kind::Mosh,
@@ -1629,6 +1631,7 @@ impl SessionEditor {
             Kind::Local => &workdir,
             Kind::Serial => &serial_port,
             Kind::Web => &url,
+            Kind::S3 => &name,
             Kind::Ssh | Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Mosh | Kind::Ftp => &host,
         };
         window.focus(&first.focus_handle(cx), cx);
@@ -1646,9 +1649,13 @@ impl SessionEditor {
             page: match base.kind {
                 Kind::Ssh | Kind::Mosh => Page::Advanced,
                 Kind::Serial => Page::Serial,
-                Kind::Local | Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp => {
-                    Page::Bookmark
-                }
+                Kind::Local
+                | Kind::Telnet
+                | Kind::Rdp
+                | Kind::Vnc
+                | Kind::Web
+                | Kind::Ftp
+                | Kind::S3 => Page::Bookmark,
             },
             serial_port,
             baud,
@@ -1895,7 +1902,7 @@ impl SessionEditor {
             },
             Kind::Ssh | Kind::Mosh => crate::terminal_view::Identity::Ssh(connect::from_entry(&e)?),
             // No terminal, so no log (the Logging page isn't offered for these).
-            Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp => {
+            Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp | Kind::S3 => {
                 return Err(tr!("this session type has no terminal to log").into());
             }
         };
@@ -2149,6 +2156,8 @@ impl SessionEditor {
                     .unwrap_or_else(|| format!("{} {}", kind_name(self.kind), t.host));
             }
             Kind::Ftp => self.build_ftp(&mut e, cx)?,
+            // Not saved, so that nothing of the session is lost.
+            Kind::S3 => return Err(crate::workspace::s3_not_yet().into()),
             Kind::Web => {
                 let typed = self.text(&self.url, cx);
                 let u = myxterm_sessions::web::parse_url(&typed).map_err(|why| {
@@ -3142,6 +3151,7 @@ impl SessionEditor {
                 "in a tab", // l10n: not-ui unused
             ),
             Kind::Ftp => ("kind-ftp", "FTP", "files only"), // l10n: not-ui protocol name
+            Kind::S3 => ("kind-s3", "S3", "files only"),    // l10n: not-ui protocol name
         };
         let icon_name = crate::workspace::kind_icon(kind);
         let on = self.kind == kind;
@@ -3220,7 +3230,7 @@ impl SessionEditor {
                 }
                 self.scan_ports(cx);
             }
-            Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp => {
+            Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp | Kind::S3 => {
                 if !keep {
                     self.page = Page::Bookmark;
                 }
@@ -3252,6 +3262,7 @@ impl SessionEditor {
             Kind::Local => &self.workdir,
             Kind::Serial => &self.serial_port,
             Kind::Web => &self.url,
+            Kind::S3 => &self.name,
             Kind::Ssh | Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Mosh | Kind::Ftp => &self.host,
         };
         window.focus(&f.focus_handle(cx), cx);
@@ -3578,7 +3589,8 @@ impl SessionEditor {
                     | Kind::Rdp
                     | Kind::Vnc
                     | Kind::Web
-                    | Kind::Ftp => tr!(
+                    | Kind::Ftp
+                    | Kind::S3 => tr!(
                         "Sent to the server when the session opens. Choose vt100 for old network gear that prints stray characters. MyXterm still behaves as xterm. Applies the next time the session opens."
                     ),
                 };
@@ -5943,6 +5955,7 @@ impl Render for SessionEditor {
             Kind::Rdp | Kind::Vnc => self.desktop_basic(cx),
             Kind::Web => self.web_basic(cx),
             Kind::Ftp => self.ftp_basic(cx),
+            Kind::S3 => div(),
             Kind::Ssh | Kind::Mosh => div()
                 .flex()
                 .gap_3()
@@ -6642,9 +6655,13 @@ mod tests {
             page: match kind {
                 Kind::Ssh | Kind::Mosh => Page::Advanced,
                 Kind::Serial => Page::Serial,
-                Kind::Local | Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp => {
-                    Page::Bookmark
-                }
+                Kind::Local
+                | Kind::Telnet
+                | Kind::Rdp
+                | Kind::Vnc
+                | Kind::Web
+                | Kind::Ftp
+                | Kind::S3 => Page::Bookmark,
             },
             ports_listed: false,
             via_search: true,

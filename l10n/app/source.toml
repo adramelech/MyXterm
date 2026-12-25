@@ -19140,6 +19140,11 @@ ctx = "multi-input: why a pane does not receive (it came from another tab)"
 src = "joined"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.eb324a64400ff854]
+kind = "plain"
+src = "S3 sessions can't be opened in this version yet"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.eb38f9df0601518d]
 kind = "safety"
 src = "Typing was paused while this host key is unconfirmed: nothing typed was sent."

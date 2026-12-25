@@ -1098,6 +1098,11 @@ fn shell_name() -> String {
     crate::platform::local_shell().2
 }
 
+/// S3 sessions (PROTO-007) exist in the file engine and the session store; their tab comes in the next stage.
+pub(crate) fn s3_not_yet() -> &'static str {
+    tr!("S3 sessions can't be opened in this version yet")
+}
+
 /// Sidebar, list, card and palette glyph of a session type (SESSION_TREE_R1 §3). No wildcard arm: a new `Kind`
 /// does not compile until it has its own glyph (it must never fall back to a generic server).
 /// The glyph is never a security indicator: "not encrypted" is said in words (tooltip, editor, strip).
@@ -1112,6 +1117,7 @@ pub(crate) fn kind_icon(k: Kind) -> &'static str {
         Kind::Vnc => "kind-vnc",
         Kind::Web => "kind-web",
         Kind::Ftp => "kind-ftp",
+        Kind::S3 => "kind-s3",
     }
 }
 
@@ -1147,7 +1153,8 @@ pub(crate) fn kind_note(k: Kind) -> Option<&'static str> {
         | Kind::Rdp
         | Kind::Vnc
         | Kind::Web
-        | Kind::Ftp => None,
+        | Kind::Ftp
+        | Kind::S3 => None,
     }
 }
 
@@ -1791,6 +1798,15 @@ impl Workspace {
             self.open_ftp(entry, window, cx);
             return;
         }
+        if entry.kind == Kind::S3 {
+            self.banner = Some(tr!(
+                "Can't open \"{name}\": {why}",
+                name = entry.name,
+                why = s3_not_yet()
+            ));
+            cx.notify();
+            return;
+        }
         if !force_new && let Some((i, pi)) = self.open_pane_of(&entry.id, cx) {
             // An open session is focused, never duplicated (UI_SPEC §3); Shift+double-click opens another. A dropped
             // one is also reconnected in place (issue #327): opening it is asking for it, as the Reconnect bar does,
@@ -2118,6 +2134,8 @@ impl Workspace {
                 self.open_ftp(entry, window, cx);
                 return;
             }
+            // Told in `open_entry`.
+            Kind::S3 => return,
             // Issue #465: its tab asks who signs in before anything connects.
             Kind::Ssh if entry.ssh.ask_sign_in => {
                 self.open_asking_session(entry, window, cx);
@@ -13646,10 +13664,10 @@ mod tests {
         use gpui::AssetSource;
         use myxterm_sessions::Kind::*;
         // Listing every variant through a match keeps this test exhaustive when a kind is added.
-        let all = [Ssh, Local, Serial, Telnet, Rdp, Vnc, Mosh, Web, Ftp];
+        let all = [Ssh, Local, Serial, Telnet, Rdp, Vnc, Mosh, Web, Ftp, S3];
         for k in all {
             match k {
-                Ssh | Local | Serial | Telnet | Rdp | Vnc | Mosh | Web | Ftp => {}
+                Ssh | Local | Serial | Telnet | Rdp | Vnc | Mosh | Web | Ftp | S3 => {}
             }
         }
         let names: Vec<&str> = all.iter().map(|k| kind_icon(*k)).collect();

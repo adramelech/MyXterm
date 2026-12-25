@@ -1040,6 +1040,7 @@ impl Workspace {
                     // Review M9: a web session is never opened by restore, a preset or the queue.
                     Kind::Web => return Err(web_no_tab().to_owned()),
                     Kind::Ftp => return Err(ftp_no_pane().to_owned()),
+                    Kind::S3 => return Err(crate::workspace::s3_not_yet().to_owned()),
                     Kind::Serial | Kind::Local | Kind::Telnet | Kind::Rdp | Kind::Vnc => {}
                 }
                 Ok(Plan::Entry(Box::new(e)))
@@ -1110,6 +1111,7 @@ impl Workspace {
             // Review M9: never opened by restore, presets or a queue; it has no tab.
             Kind::Web => Err(web_no_tab().to_owned()),
             Kind::Ftp => Err(ftp_no_pane().to_owned()),
+            Kind::S3 => Err(crate::workspace::s3_not_yet().to_owned()),
         }
     }
 
@@ -1829,7 +1831,7 @@ impl Workspace {
                 // The login happens in the terminal: Telnet, serial, Mosh and system OpenSSH (Fable MI-B M1).
                 typed_login: match e.kind {
                     Kind::Ssh => e.ssh.engine == myxterm_sessions::Engine::System,
-                    Kind::Local | Kind::Rdp | Kind::Vnc | Kind::Ftp => false,
+                    Kind::Local | Kind::Rdp | Kind::Vnc | Kind::Ftp | Kind::S3 => false,
                     Kind::Serial | Kind::Telnet | Kind::Mosh | Kind::Web => true,
                 },
             })
