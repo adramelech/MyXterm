@@ -411,8 +411,10 @@ impl Workspace {
             self.agents_open_review(cx);
         } else if self.agents.host.is_some() && self.agents.not_serving.is_none() {
             self.open_agents_page(window, cx);
-        } else {
-            self.open_settings(window, cx);
+        } else if let Some(d) = (settings_page::SETTINGS.iter()).find(|d| d.id == "agents_enabled")
+        {
+            // Its row says why nothing is served.
+            self.open_settings_at(d, window, cx);
         }
     }
 

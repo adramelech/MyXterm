@@ -59,6 +59,8 @@ mod import_view;
 mod pane_move;
 #[path = "pane_split.rs"]
 mod pane_split;
+#[path = "settings_nav.rs"]
+mod settings_nav;
 #[path = "settings_page.rs"]
 pub(crate) mod settings_page;
 #[path = "settings_restart.rs"]
@@ -820,8 +822,8 @@ pub struct Workspace {
     tab_nav: bool,
     /// The Settings page's search field (created when the page first opens).
     settings_search: Option<Entity<TextInput>>,
-    /// Settings: the one section shown (an English key of `SECTIONS`), or all of them.
-    settings_section: Option<&'static str>,
+    /// Settings: the section shown and the row a link led to.
+    settings_nav: settings_nav::SettingsNav,
     /// Settings whose whole help is shown ("More").
     settings_help: std::collections::HashSet<&'static str>,
     /// Settings > Hosts > Environment labels (discussion #86).
@@ -1339,7 +1341,7 @@ impl Workspace {
             tab_mru: Vec::new(),
             tab_nav: false,
             settings_search: None,
-            settings_section: None,
+            settings_nav: settings_nav::SettingsNav::new(cx),
             settings_help: std::collections::HashSet::new(),
             envl: Default::default(),
             close_focus: cx.focus_handle(),
@@ -1712,14 +1714,10 @@ impl Workspace {
             // The About page (its app icon is checked in dark, light and high contrast).
             Ok("about") => ws.open_about(window, cx),
             // Settings (B45: its rows at every interface size, with MYXTERM_UI_SCALE and MYXTERM_WINDOW);
-            // `settings:<words>` also types them into its search, to bring a row lower down into view.
-            Ok(o) if o == "settings" || o.starts_with("settings:") => {
-                ws.open_settings(window, cx);
-                if let (Some(q), Some(s)) =
-                    (o.strip_prefix("settings:"), ws.settings_search.clone())
-                {
-                    s.update(cx, |s, cx| s.set_text(q, cx));
-                }
+            // `settings:<words>` goes to the row they name.
+            Ok("settings") => ws.open_settings(window, cx),
+            Ok(o) if o.starts_with("settings:") => {
+                ws.open_settings_words(&o["settings:".len()..], window, cx)
             }
             // The tool pages and the new-tunnel form (their text is checked in dark, light and high contrast, #219).
             Ok("tunnels") => ws.open_tunnels(window, cx),
@@ -7653,7 +7651,7 @@ impl Render for Workspace {
         let strip = self.strip_in(window);
         let content: Option<gpui::AnyElement> = match self.tabs.get(self.active_of(strip)) {
             Some(Tab::Home) => Some(self.home(window, cx).into_any_element()),
-            Some(Tab::Settings) => Some(self.settings_page(cx)),
+            Some(Tab::Settings) => Some(self.settings_page(window, cx)),
             Some(Tab::Updates) => Some(self.updates_page(cx)),
             Some(Tab::Terminal(t)) => Some(self.panes_view(t, cx)),
             Some(Tab::Cold(t)) => Some(self.cold_card(t, window, cx)),
@@ -16170,8 +16168,8 @@ mod settings_scroll_ui_tests {
         assert!(text(cx) > short, "More shows the rest");
         click(cx, "setting-more-ui_scale");
         assert_eq!(text(cx), short);
-        // One section (the second segment after "All"): only its rows.
-        click(cx, "segment-settings-section-2");
+        // One section: only its rows.
+        click(cx, "settings-section-Terminal");
         assert!(cx.debug_bounds("setting-row-theme").is_none());
         assert!(cx.debug_bounds("setting-row-terminal_font").is_some());
         // Help > Keyboard shortcuts: all commands with keys, moved by the wheel, filtered by keys.
@@ -16215,7 +16213,7 @@ mod settings_scroll_ui_tests {
         cx.run_until_parked();
         assert!(cx.debug_bounds("setting-row-tab_width").is_some());
         assert!(cx.debug_bounds("setting-row-theme").is_none());
-        // A search looks in every section and shows the help whole; opening Settings again shows everything.
+        // A search looks in every section and shows the help whole; choosing a section ends it.
         ws.update(cx, |ws, cx| {
             let search = ws.settings_search.clone().expect("the search field");
             search.update(cx, |i, cx| i.set_text("interface size", cx));
@@ -16224,14 +16222,11 @@ mod settings_scroll_ui_tests {
         cx.run_until_parked();
         assert!(cx.debug_bounds("setting-row-ui_scale").is_some());
         assert!(cx.debug_bounds("setting-more-ui_scale").is_none());
-        click(cx, "segment-settings-section-2");
+        click(cx, "settings-section-Terminal");
         assert!(
             cx.debug_bounds("setting-row-ui_scale").is_none(),
             "the search is cleared"
         );
-        ws.update_in(cx, |ws, window, cx| ws.open_settings(window, cx));
-        cx.run_until_parked();
-        assert!(cx.debug_bounds("setting-row-theme").is_some());
     }
 
     #[test]
@@ -16249,12 +16244,15 @@ mod settings_scroll_ui_tests {
         ws.update_in(cx, |ws, window, cx| ws.open_settings(window, cx));
         cx.run_until_parked();
         // Only this row, so it is on screen.
-        ws.update(cx, |ws, cx| {
-            let search = ws.settings_search.clone().expect("the search field");
-            search.update(cx, |i, cx| i.set_text("right-click paste in PROD", cx));
-            cx.notify();
-        });
-        cx.run_until_parked();
+        let find = |cx: &mut VisualTestContext| {
+            ws.update(cx, |ws, cx| {
+                let search = ws.settings_search.clone().expect("the search field");
+                search.update(cx, |i, cx| i.set_text("right-click paste in PROD", cx));
+                cx.notify();
+            });
+            cx.run_until_parked();
+        };
+        find(cx);
         // Where the switch is (and then Cancel), or on Allow.
         let click = |allow: bool, cx: &mut VisualTestContext| {
             let at = if allow {
@@ -16311,6 +16309,7 @@ mod settings_scroll_ui_tests {
         ws.update_in(cx, |ws, window, cx| ws.open_settings(window, cx));
         cx.run_until_parked();
         assert_eq!(state(cx), (false, false, false), "a new visit starts over");
+        find(cx);
         click(false, cx);
         wait(600, cx);
         click(true, cx);
@@ -16333,6 +16332,8 @@ mod settings_scroll_ui_tests {
         use myxterm_terminal::{CLASSIC_COLORS, ColorOverrides};
         let (ws, cx) = open(cx, 0);
         ws.update_in(cx, |ws, window, cx| ws.open_settings(window, cx));
+        cx.run_until_parked();
+        ws.update(cx, |ws, cx| ws.show_settings_section("Terminal", cx));
         cx.run_until_parked();
         let input = ws
             .read_with(cx, |ws, _| ws.term_ui.colors_input.clone())

@@ -1206,8 +1206,26 @@ const SECTIONS: [&str; 10] = [
     "AI agents",      // l10n: not-ui section key
 ];
 
+/// The key of the list's first entry while a policy is loaded: every setting it locks, whatever its section.
+pub(super) const POLICY: &str = "Policy"; // l10n: not-ui section key
+
+/// The rows of a section (of [`POLICY`]: those `policy` locks) on this computer, in order.
+pub(super) fn section_rows(section: &str, policy: &Policy) -> Vec<&'static SettingDef> {
+    SETTINGS
+        .iter()
+        .filter(|d| shown_here(d))
+        .filter(|d| {
+            if section == POLICY {
+                policy.lock_of(d.id).is_some()
+            } else {
+                d.section == section
+            }
+        })
+        .collect()
+}
+
 /// The sections with at least one row on this computer.
-fn sections_here() -> Vec<&'static str> {
+pub(super) fn sections_here() -> Vec<&'static str> {
     SECTIONS
         .into_iter()
         .filter(|s| SETTINGS.iter().any(|d| d.section == *s && shown_here(d)))
@@ -1227,6 +1245,7 @@ pub(super) fn section_title(section: &'static str) -> &'static str {
         "Security" => tr!(ctx = "settings section", "Security"),     // l10n: not-ui key
         "Updates" => tr!(ctx = "settings section", "Updates"),       // l10n: not-ui key
         "AI agents" => tr!(ctx = "settings section", "AI agents"),   // l10n: not-ui key
+        POLICY => tr!(ctx = "settings section", "Policy"),
         other => other,
     }
 }
@@ -1303,18 +1322,19 @@ impl Workspace {
     pub(super) fn open_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.menu = None;
         self.prod_right_paste_ask = None;
-        self.settings_section = None;
         self.env_labels_init(cx);
         self.term_settings_init(window, cx);
         if self.settings_search.is_none() {
             let input = cx.new(|cx| TextInput::new(tr!("Search settings"), "", cx).max_len(80));
             self._subs.push(
-                cx.subscribe(&input, |_, _, _: &crate::text_input::InputEvent, cx| {
-                    cx.notify()
+                cx.subscribe(&input, |ws, _, _: &crate::text_input::InputEvent, cx| {
+                    ws.settings_query_changed(cx)
                 }),
             );
             self.settings_search = Some(input);
         }
+        // The section that was shown last, whole.
+        self.show_settings_section(self.settings_nav.section, cx);
         self.ensure_edit_with_input(cx);
         self.ensure_download_folder_input(cx);
         self.ensure_vnc_viewer_input(cx);
@@ -1367,20 +1387,6 @@ impl Workspace {
         self.activate(i, window, cx);
         if let Some(s) = &self.settings_search {
             window.focus(&s.focus_handle(cx), cx);
-        }
-    }
-
-    /// Settings with only `def`'s row and those that match its name (the search box above can be cleared).
-    pub(super) fn open_settings_at(
-        &mut self,
-        def: &SettingDef,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        self.open_settings(window, cx);
-        if let Some(s) = &self.settings_search {
-            let name = def.label.t();
-            s.update(cx, |s, cx| s.set_text(&name, cx));
         }
     }
 
@@ -1611,15 +1617,19 @@ impl Workspace {
         cx.notify();
     }
 
-    pub(super) fn settings_page(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
-        let query = self
-            .settings_search
-            .as_ref()
-            .map(|s| s.read(cx).text())
-            .unwrap_or_default();
+    pub(super) fn settings_page(
+        &self,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> gpui::AnyElement {
+        use super::settings_nav::{LIST_GAP, LIST_W, list_fits, nav_sections};
+        let query = self.settings_query(cx);
         let policy = Policy::current();
+        let wide = list_fits(self.main_width(window, cx));
         let mut page = div()
-            .w(px(size::TOOL_PAGE))
+            .w(px(
+                size::TOOL_PAGE + if wide { LIST_W + LIST_GAP } else { 0.0 }
+            ))
             .max_w_full()
             .px_6()
             .pt_8()
@@ -1660,47 +1670,25 @@ impl Workspace {
                         "Saved on this computer in settings.toml. No account, nothing synced."
                     ))),
             )
-            .children(
-                self.settings_search
-                    .clone()
-                    .map(|s| div().max_w(px(420.0)).child(s)),
-            );
+            .children(self.settings_search.clone().map(|s| {
+                div()
+                    .max_w(px(420.0))
+                    .on_key_down(cx.listener(Self::settings_search_key))
+                    .child(s)
+            }));
         let searching = !query.trim().is_empty();
-        let sections = sections_here();
-        // A search looks in every section.
-        let only = self.settings_section.filter(|_| !searching);
-        let mut labels = vec![tr!(ctx = "settings section", "All")];
-        labels.extend(sections.iter().map(|s| section_title(s)));
-        let at = only
-            .and_then(|o| sections.iter().position(|s| *s == o))
-            .map_or(0, |i| i + 1);
-        page = page.child(div().flex().child(self.segments_live(
-            "settings-section",
-            &labels,
-            at,
-            true,
-            cx,
-            |ws, i, _, cx| {
-                ws.settings_section = i
-                    .checked_sub(1)
-                    .and_then(|i| sections_here().get(i).copied());
-                if let Some(s) = &ws.settings_search {
-                    s.update(cx, |s, cx| s.set_text("", cx));
-                }
-                ws.settings_scroll
-                    .handle
-                    .set_offset(gpui::point(px(0.0), px(0.0)));
-            },
-        )));
+        let sections = nav_sections(&policy);
+        // One section at a time; a search looks in all of them and names each, and none is selected meanwhile.
+        let at = (!searching).then(|| self.settings_section(&sections));
+        let shown = match at {
+            Some(i) => sections[i..=i].to_vec(),
+            None => sections_here(),
+        };
+        let mut body = div().flex().flex_col().gap_5();
         let mut any = false;
-        for section in SECTIONS {
-            if only.is_some_and(|o| o != section) {
-                continue;
-            }
-            let rows: Vec<&SettingDef> = SETTINGS
-                .iter()
-                .filter(|d| d.section == section && shown_here(d) && matches(d, &query))
-                .collect();
+        for section in shown {
+            let mut rows = section_rows(section, &policy);
+            rows.retain(|d| matches(d, &query));
             if rows.is_empty() {
                 continue;
             }
@@ -1714,17 +1702,19 @@ impl Workspace {
                 .shadow(theme::elevation(1))
                 .flex()
                 .flex_col();
-            let labels_row = rows.iter().any(|d| d.id == "environment_labels");
+            let labels_row = section != POLICY && rows.iter().any(|d| d.id == "environment_labels");
             for (i, def) in rows.into_iter().enumerate() {
-                card = card.child(self.setting_row(def, i + 1 == n, searching, &policy, cx));
+                let row = self.setting_row(def, i + 1 == n, searching, &policy, cx);
+                card = card.child(self.settings_row_place(def.id, row));
             }
-            page = page.child(
+            body = body.child(
                 div()
                     .flex()
                     .flex_col()
                     .gap_2()
                     .child(
                         div()
+                            .debug_selector(move || format!("settings-title-{section}"))
                             .text_size(px(size::UI_TEXT))
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(c(color::TEXT))
@@ -1745,7 +1735,7 @@ impl Workspace {
             );
         }
         if !any {
-            page = page.child(
+            body = body.child(
                 div()
                     .pt_8()
                     .flex()
@@ -1754,6 +1744,18 @@ impl Workspace {
                     .child(tr!("No setting matches “{query}”.", query = query.trim())),
             );
         }
+        page = if wide {
+            page.child(
+                div()
+                    .flex()
+                    .gap(px(LIST_GAP))
+                    .child(self.settings_list(&sections, at, cx))
+                    .child(body.flex_1().min_w_0()),
+            )
+        } else {
+            page.child(self.settings_chips(&sections, at, cx))
+                .child(body)
+        };
         // BUG-110: the scroll position lives in `settings_scroll`, which also draws the page's scrollbar.
         self.settings_scroll.wrap(
             div()
@@ -3193,6 +3195,18 @@ impl Workspace {
         self.segment_track(group, labels, selected, enabled, cx, Pick::Live(pick))
     }
 
+    /// [`Self::segments_live`] with labels made for this frame, always in use.
+    pub(super) fn segments_shown(
+        &self,
+        group: &'static str,
+        labels: Vec<gpui::SharedString>,
+        selected: usize,
+        cx: &mut Context<Self>,
+        pick: LivePick,
+    ) -> impl IntoElement + use<> {
+        self.segment_track(group, labels, selected, true, cx, Pick::Live(pick))
+    }
+
     fn segment_track(
         &self,
         group: &'static str,
@@ -3201,7 +3215,7 @@ impl Workspace {
         enabled: bool,
         cx: &mut Context<Self>,
         pick: Pick,
-    ) -> impl IntoElement {
+    ) -> impl IntoElement + use<> {
         // Wraps instead of running past its card in narrow windows (five update frequencies, owner report).
         let mut track = div()
             .flex()
