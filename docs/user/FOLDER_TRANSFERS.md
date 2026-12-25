@@ -40,6 +40,20 @@ faster.
 If the connection breaks at the wrong moment, MyXterm may not know whether a file got its name. It says so for that file
 and doesn't copy it again by itself.
 
+## When a file changes while it is copied
+
+This is the same for the stream and for file by file, and for single files too.
+
+- **It changes while MyXterm reads it**: it is read once more from the start. If it changes again, the transfer fails and
+  nothing is saved under its name. A mix of old and new content is never kept.
+- **It only got longer**, as a log does: the copy has the file as it was when the copy began, and the row says that it
+  grew. With checksums on, MyXterm compares that part with the server, where it can run commands there.
+- **It changes after its own copy was done, while the rest of a folder is still copied**: at the end MyXterm looks once
+  more at the size and time of every file over 1 MB, for at most 10 seconds. The row then says, for example, "1 file
+  changed while the folder was copied" with its name, and **Retry** copies those files again; you are asked before the
+  existing copy is replaced. Smaller files are not looked at again.
+- Times are compared in whole seconds. Without checksums, a change within the same second that keeps the size isn't seen.
+
 ## What you may notice on the server
 
 - During an upload there is a hidden folder `.tar.myxterm-….part` in the new folder. It is removed at the end. If the

@@ -6161,3 +6161,20 @@ status = "fixed"
 # marks the view as changed in that phase and starts no frame.
 # Fix: the request is deferred until the frame is done (commander.rs, files_panel.rs).
 notes = "Test: ftp_ui_tests an_untrusted_certificate_is_trusted_for_this_host_and_port_only changes the sidebar's width both ways. Files panel: the same line, without a test of its own."
+
+[[bug]]
+id = "BUG-246"
+title = "A copied folder ended green although a big file in it had changed on the other side meanwhile"
+source = "Hands-on test on Windows (build a7ff6b23, 2026-12-25): 21 bytes added to a 200 MiB file while its folder was downloaded"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: each file was compared with its source right after its own copy, and never again. The file changed after
+# that, while the rest of the folder was still copied. (A change while the file itself was read failed, never green.)
+# Fix: when a copied folder ends, each file above 1 MiB is looked at once more (size and time, one request a file, 10 s
+# at most); the row names those that changed, isn't green, and Retry copies them. A change while a file is read: read once
+# more, a second one fails; a file that only grew is saved up to its old end, says so, and with checksums on that part is
+# compared.
+notes = "Tests: myxterm-files a_folder_names_the_big_files_that_changed_after_their_copy, a_source_that_changes_while_it_is_read_never_ends_as_a_mix, a_log_that_never_stops_growing_is_copied_without_checksums_too, ftp a_file_that_changes_while_it_is_read_is_no_silent_success, s3 a_local_file_that_changes_is_read_again; desktop files_that_changed_are_named_and_copied_again. Not looked at again: files up to 1 MiB that change after their copy. Not verified by hand on Windows."

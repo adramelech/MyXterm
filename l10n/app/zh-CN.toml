@@ -15452,6 +15452,11 @@ src = "The session changed since it was granted."
 tgt = "自授权以来，该会话已更改。"
 draft = "machine"
 
+[msg.a89001e2bb3839f8]
+src = "it grew while it was copied, the copy has its first part · {note}"
+tgt = "复制期间文件变大，副本只包含开头部分 · {note}"
+draft = "machine"
+
 [msg.a896ecefad28b4e3]
 ctx = "background image"
 src = "Strong"
@@ -22704,6 +22709,12 @@ draft = "machine"
 [msg.f4034f0526f7becd]
 src = "Screen Sharing wasn't found; it ships with macOS in /System/Applications/Utilities."
 tgt = "未找到“屏幕共享”；它随 macOS 提供，位于 /System/Applications/Utilities。"
+draft = "machine"
+
+[msg.f40a3b948417f912]
+src_one = "{n} file changed while the folder was copied: {names}"
+src_other = "{n} files changed while the folder was copied: {names}"
+tgt_other = "复制文件夹期间有 {n} 个文件发生了更改：{names}"
 draft = "machine"
 
 [msg.f411f3c9fe883922]

@@ -15768,6 +15768,11 @@ src = "The session changed since it was granted."
 tgt = "A sessão mudou desde que a permissão foi concedida."
 draft = "machine"
 
+[msg.a89001e2bb3839f8]
+src = "it grew while it was copied, the copy has its first part · {note}"
+tgt = "cresceu durante a cópia, a cópia contém a primeira parte · {note}"
+draft = "machine"
+
 [msg.a896ecefad28b4e3]
 ctx = "background image"
 src = "Strong"
@@ -23164,6 +23169,14 @@ draft = "machine"
 [msg.f4034f0526f7becd]
 src = "Screen Sharing wasn't found; it ships with macOS in /System/Applications/Utilities."
 tgt = "O Compartilhamento de Tela não foi encontrado; ele vem com o macOS em /System/Applications/Utilities."
+draft = "machine"
+
+[msg.f40a3b948417f912]
+src_one = "{n} file changed while the folder was copied: {names}"
+src_other = "{n} files changed while the folder was copied: {names}"
+tgt_one = "{n} arquivo mudou durante a cópia da pasta: {names}"
+tgt_many = "{n} arquivos mudaram durante a cópia da pasta: {names}"
+tgt_other = "{n} arquivos mudaram durante a cópia da pasta: {names}"
 draft = "machine"
 
 [msg.f411f3c9fe883922]

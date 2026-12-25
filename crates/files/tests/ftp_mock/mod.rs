@@ -31,6 +31,8 @@ pub struct Opts {
     pub slow_stor: Option<std::time::Duration>,
     /// Send downloads slowly, the same way.
     pub slow_retr: Option<std::time::Duration>,
+    /// Done to a file each time it is asked for, right before it is sent.
+    pub at_retr: Option<fn(&mut Vec<u8>)>,
     /// Lines added to every listing as they are (a form nothing can read, a name that isn't UTF-8).
     pub extra_lines: Vec<&'static [u8]>,
     /// Listings leave this name out (its line is one of `extra_lines`).
@@ -67,6 +69,7 @@ impl Default for Opts {
             plant_on_temp_stor: None,
             slow_stor: None,
             slow_retr: None,
+            at_retr: None,
             extra_lines: Vec::new(),
             unlisted: None,
             hides_dots: false,
@@ -440,7 +443,13 @@ async fn handle(sock: TcpStream, opts: Opts, st: Arc<Mutex<State>>) {
                 }
             }
             "RETR" => {
-                let Some(data) = c.st.lock().unwrap().fs.files.get(&arg).cloned() else {
+                let data = c.st.lock().unwrap().fs.files.get_mut(&arg).map(|f| {
+                    if let Some(change) = c.opts.at_retr {
+                        change(f);
+                    }
+                    f.clone()
+                });
+                let Some(data) = data else {
                     send(&mut c.ctl, "550 Failed to open file").await;
                     continue;
                 };

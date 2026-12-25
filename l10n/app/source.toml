@@ -15452,6 +15452,11 @@ kind = "plain"
 src = "The session changed since it was granted."
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.a89001e2bb3839f8]
+kind = "plain"
+src = "it grew while it was copied, the copy has its first part · {note}"
+files = ["apps/desktop/src/file_conn.rs"]
+
 [msg.a896ecefad28b4e3]
 kind = "plain"
 ctx = "background image"
@@ -22707,6 +22712,12 @@ files = ["apps/desktop/src/sidebar_monitor.rs"]
 kind = "plain"
 src = "Screen Sharing wasn't found; it ships with macOS in /System/Applications/Utilities."
 files = ["apps/desktop/src/remote_desktop.rs"]
+
+[msg.f40a3b948417f912]
+kind = "plain"
+src_one = "{n} file changed while the folder was copied: {names}"
+src_other = "{n} files changed while the folder was copied: {names}"
+files = ["apps/desktop/src/file_conn.rs"]
 
 [msg.f411f3c9fe883922]
 kind = "plain"
