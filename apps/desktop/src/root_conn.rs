@@ -7,7 +7,7 @@
 //! terminal's reconnect doesn't bring it back.
 
 use super::*;
-use myxterm_files::root::{Press, RootStop};
+use myxterm_files::root::{Press, RootStop, SudoAsked};
 use myxterm_sshterm::{EngineLink, NoRoot};
 
 /// What only the connection of Files as root has.
@@ -17,6 +17,8 @@ pub(super) struct RootFiles {
     target: Option<String>,
     /// Said by the engine: the ACL and the SELinux label can be kept.
     pub(super) keeps: bool,
+    /// While it is on, the terminal pane takes no typing.
+    asked: SudoAsked,
     /// Another try to delete the copies that are in use.
     retry: Option<Task<()>>,
 }
@@ -62,9 +64,12 @@ impl FileConn {
         press: Press,
         cx: &mut Context<Self>,
     ) -> Result<(), String> {
-        let target = link.deploy_target().map_err(|_| not_signed_in())?;
-        let login = link.root_login(press).map_err(|e| match e {
+        let (login, target) = link.root_login(press).map_err(|e| match e {
             NoRoot::NotUp => not_signed_in(),
+            NoRoot::NobodyHere => tr!(
+                "This terminal reconnected by itself. Take it back first: press Enter in it."
+            )
+            .to_string(),
             NoRoot::KeyReplaced => tr!(
                 "This host's key was replaced just now. Files as root works from the next connection on: reconnect the terminal first."
             )
@@ -72,7 +77,9 @@ impl FileConn {
         })?;
         self.root_target(target)?;
         self.reset(tr!("Files as root was started again"));
-        self.root.get_or_insert_default().retry = None;
+        let root = self.root.get_or_insert_default();
+        root.retry = None;
+        root.asked = login.asked();
         let label = self.label.clone();
         self.run(|notify| Files::start_as_root(login, label, notify), cx);
         Ok(())
@@ -104,6 +111,19 @@ impl FileConn {
         self.retry_stuck(cx);
         cx.emit(ConnEvent::State);
         cx.notify();
+    }
+
+    /// Whether sudo is being asked for it.
+    pub(crate) fn sudo_asked(&self) -> SudoAsked {
+        (self.root.as_ref())
+            .map(|r| r.asked.clone())
+            .unwrap_or_default()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn set_sudo_asked(&mut self, asked: SudoAsked, cx: &mut Context<Self>) {
+        self.root.get_or_insert_default().asked = asked;
+        cx.emit(ConnEvent::State);
     }
 
     /// Files as root is on, or is being started.

@@ -3892,6 +3892,11 @@ src = "MAC address"
 tgt = "MAC-Adresse"
 draft = "machine"
 
+[msg.2a4e97f71a912d86]
+src = "sudo is being asked for Files as root. Until that is done, nothing you type in the terminal is sent."
+tgt = "sudo wird gerade für „Dateien als root“ gefragt. Bis das fertig ist, wird nichts gesendet, was Sie im Terminal tippen."
+draft = "machine"
+
 [msg.2a5359ee2e20ed74]
 src = "Looking for shells…"
 tgt = "Shells werden gesucht…"
@@ -5840,6 +5845,11 @@ src = "When the network drops a saved SSH session (built-in engine, key or agent
 tgt = "Wenn das Netzwerk eine gespeicherte SSH-Sitzung trennt (integrierte Engine, Anmeldung per Schlüssel oder Agent), verbindet sie sich selbst neu: zuerst nach 5 Sekunden, dann seltener, bis zu 10 Minuten lang. Ein getrenntes Netzwerk wird nach etwa 90 Sekunden erkannt (Keepalives). Nie bei PROD, Sitzungen mit Startbefehl, Proxy-Befehl oder älteren Algorithmen, Agenten, die jede Verwendung bestätigen lassen, oder Anmeldungen, die Sie brauchen. Ist sie zurück, werden Tasten verworfen, bis Sie im Bereich Enter drücken."
 draft = "machine"
 
+[msg.4044e23d6da00fd9]
+src = "Locking the screen doesn't end it."
+tgt = "Eine Bildschirmsperre beendet es nicht."
+draft = "machine"
+
 [msg.405452bc616b30e7]
 src = "notes withheld: they hold a secret or a private key"
 tgt = "Notizen zurückgehalten: Sie enthalten ein Geheimnis oder einen privaten Schlüssel"
@@ -6675,6 +6685,13 @@ src = "Can't undo: the saved sessions changed since (nothing was changed)."
 tgt = "Rückgängig nicht möglich: Die gespeicherten Sitzungen haben sich seitdem geändert (nichts wurde geändert)."
 draft = "machine"
 
+[msg.48bc4745752af35d]
+src_one = "{n} of them was opened as root and is deleted either way: copies of such files are never kept. To save it, press Cancel and upload it first."
+src_other = "{n} of them were opened as root and are deleted either way: copies of such files are never kept. To save them, press Cancel and upload them first."
+tgt_one = "{n} davon wurde als root geöffnet und wird auf jeden Fall gelöscht: Kopien solcher Dateien werden nie aufbewahrt. Um sie zu speichern, brechen Sie ab und laden Sie sie zuerst hoch."
+tgt_other = "{n} davon wurden als root geöffnet und werden auf jeden Fall gelöscht: Kopien solcher Dateien werden nie aufbewahrt. Um sie zu speichern, brechen Sie ab und laden Sie sie zuerst hoch."
+draft = "machine"
+
 [msg.48cec703a3a25ca5]
 src = "unclosed `[` in IPv6 address"
 tgt = "nicht geschlossene `[` in IPv6-Adresse"
@@ -7316,6 +7333,11 @@ draft = "machine"
 [msg.50119d67f9438be4]
 src = '"{name}" has no user name to copy. Edit the session to add one.'
 tgt = "„{name}“ hat keinen Benutzernamen zum Kopieren. Bearbeiten Sie die Sitzung, um einen hinzuzufügen."
+draft = "machine"
+
+[msg.503d4e950377f63d]
+src = "Copies of files opened as root couldn't be deleted from this computer, because another program has them open: {names}. MyXterm deletes them at its next start."
+tgt = "Kopien von als root geöffneten Dateien konnten auf diesem Computer nicht gelöscht werden, weil ein anderes Programm sie geöffnet hat: {names}. MyXterm löscht sie beim nächsten Start."
 draft = "machine"
 
 [msg.5044af9b5d2a2264]
@@ -10271,6 +10293,11 @@ draft = "machine"
 [msg.716adfb3045cf3e0]
 src = "Codes go only to {who}, only to a host with this key, and only when you press “Send code”:"
 tgt = "Codes gehen nur an {who}, nur an einen Host mit diesem Schlüssel und nur, wenn Sie „Code senden“ drücken:"
+draft = "machine"
+
+[msg.7171e68082296747]
+src = "This terminal reconnected by itself. Take it back first: press Enter in it."
+tgt = "Dieses Terminal hat sich selbst neu verbunden. Übernehmen Sie es zuerst wieder: Drücken Sie darin die Eingabetaste."
 draft = "machine"
 
 [msg.7184d1e63db9daf7]
@@ -14802,11 +14829,6 @@ draft = "machine"
 ctx = "setting search words"
 src = "arrangement, drag, drop, freeze, folders, read only"
 tgt = "Anordnung, ziehen, ablegen, einfrieren, Ordner, schreibgeschützt"
-draft = "machine"
-
-[msg.a3748e3b1f907778]
-src = "Files opened as root are among them, and copies of those are never kept. To save them, press Cancel and upload them first."
-tgt = "Darunter sind als root geöffnete Dateien; Kopien davon werden nie aufbewahrt. Um sie zu speichern, brechen Sie ab und laden Sie sie zuerst hoch."
 draft = "machine"
 
 [msg.a37c17a7bacb8c9f]

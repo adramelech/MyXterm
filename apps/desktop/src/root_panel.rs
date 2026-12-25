@@ -112,6 +112,11 @@ impl FilesPanel {
         Some(self.root.as_ref()?.panel.read(cx).fc.clone())
     }
 
+    /// Whether sudo is being asked for this panel's Files as root (the terminal pane then takes no typing).
+    pub(crate) fn sudo_asked(&self, cx: &App) -> myxterm_files::root::SudoAsked {
+        (self.root_conn(cx)).map_or_else(Default::default, |c| c.read(cx).sudo_asked())
+    }
+
     /// Files as root is on here, or being started: the tab says so.
     pub(crate) fn root_is_on(&self, cx: &App) -> bool {
         self.root_conn(cx).is_some_and(|c| c.read(cx).root_is_on())
@@ -319,6 +324,11 @@ impl FilesPanel {
                 one = "It ends after {n} minute without use, when the connection ends, when this computer sleeps, or with End.",
                 other = "It ends after {n} minutes without use, when the connection ends, when this computer sleeps, or with End."
             ),
+            tr!(
+                safety,
+                "Locking the screen doesn't end it."
+            )
+            .to_string(),
         ];
         let mut buttons = div().flex().flex_wrap().gap(px(6.0));
         for (i, &a) in card_actions(id).iter().enumerate() {
@@ -396,7 +406,12 @@ impl FilesPanel {
                             .flex_wrap()
                             .items_center()
                             .gap(px(8.0))
-                            .child(root_plate(mark_text()).debug_selector(|| "files-root-mark".into()))
+                            .child(
+                                root_plate(mark_text())
+                                    .debug_selector(|| "files-root-mark".into())
+                                    // Off, with copies that wait: the mark doesn't claim more.
+                                    .when(!on, |d| d.opacity(0.5)),
+                            )
                             .child(div().flex_1())
                             .when(on, |d| {
                                 d.child(

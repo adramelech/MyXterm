@@ -120,7 +120,7 @@ pub trait Channels: Send + Sync + 'static {
     fn open_exec_with_errors(
         &self,
         command: String,
-    ) -> BoxFuture<'_, Result<(Box<dyn SftpIo>, root::Errors), String>> {
+    ) -> BoxFuture<'_, Result<root::Command, String>> {
         let _ = command;
         Box::pin(std::future::ready(Err(
             "this connection can't open command channels".to_string(),
@@ -2626,7 +2626,7 @@ async fn worker(
 /// Files as root ([`Files::start_as_root`]): sudo's questions, then the usual request loop behind a gate that lets
 /// only listings and edits through and ends the mode when it isn't used (R1 M4).
 async fn root_worker(
-    login: root::RootLogin,
+    mut login: root::RootLogin,
     options: Options,
     mut rx: mpsc::UnboundedReceiver<Request>,
     notify: &(dyn Fn(Event) + Send + Sync),
@@ -2654,6 +2654,7 @@ async fn root_worker(
         r = starting => r,
         () = control.handle_dropped() => return,
     };
+    drop(login.asking.take());
     let (sftp, as_root, heard, eof) = match started {
         Ok(s) => s,
         Err(stop) => {
@@ -2686,8 +2687,9 @@ async fn root_worker(
                 root::end(request, control, notify);
                 return Some(RootStop::Idle);
             }
-            used.again();
             if let Some(request) = root::refuse(request, control, notify) {
+                // Only what the mode does counts as use (R2 S7).
+                used.again();
                 let _ = through.send(request);
             }
         }

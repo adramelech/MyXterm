@@ -3839,6 +3839,11 @@ kind = "plain"
 src = "MAC address"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.2a4e97f71a912d86]
+kind = "plain"
+src = "sudo is being asked for Files as root. Until that is done, nothing you type in the terminal is sent."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.2a5359ee2e20ed74]
 kind = "plain"
 src = "Looking for shells…"
@@ -5766,6 +5771,11 @@ kind = "plain"
 src = "When the network drops a saved SSH session (built-in engine, key or agent sign-in), it reconnects by itself: first after 5 seconds, then less often, for up to 10 minutes. A dropped network is noticed within about 90 seconds (keepalives). Never PROD, sessions with a startup command, a proxy command or older algorithms, agents that ask you to confirm each use, or sign-ins that need you. When it comes back, keys are dropped until you press Enter in the pane."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.4044e23d6da00fd9]
+kind = "safety"
+src = "Locking the screen doesn't end it."
+files = ["apps/desktop/src/root_panel.rs"]
+
 [msg.405452bc616b30e7]
 kind = "plain"
 src = "notes withheld: they hold a secret or a private key"
@@ -6595,6 +6605,12 @@ kind = "plain"
 src = "Can't undo: the saved sessions changed since (nothing was changed)."
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.48bc4745752af35d]
+kind = "safety"
+src_one = "{n} of them was opened as root and is deleted either way: copies of such files are never kept. To save it, press Cancel and upload it first."
+src_other = "{n} of them were opened as root and are deleted either way: copies of such files are never kept. To save them, press Cancel and upload them first."
+files = ["apps/desktop/src/edit_guard.rs"]
+
 [msg.48cec703a3a25ca5]
 kind = "plain"
 src = "unclosed `[` in IPv6 address"
@@ -7234,6 +7250,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = '"{name}" has no user name to copy. Edit the session to add one.'
 files = ["apps/desktop/src/web_session.rs"]
+
+[msg.503d4e950377f63d]
+kind = "safety"
+src = "Copies of files opened as root couldn't be deleted from this computer, because another program has them open: {names}. MyXterm deletes them at its next start."
+files = ["apps/desktop/src/edit_guard.rs"]
 
 [msg.5044af9b5d2a2264]
 kind = "button"
@@ -10158,6 +10179,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "safety"
 src = "Codes go only to {who}, only to a host with this key, and only when you press “Send code”:"
 files = ["apps/desktop/src/session_editor/code.rs"]
+
+[msg.7171e68082296747]
+kind = "plain"
+src = "This terminal reconnected by itself. Take it back first: press Enter in it."
+files = ["apps/desktop/src/root_conn.rs"]
 
 [msg.7184d1e63db9daf7]
 kind = "plain"
@@ -14656,11 +14682,6 @@ kind = "plain"
 ctx = "setting search words"
 src = "arrangement, drag, drop, freeze, folders, read only"
 files = ["apps/desktop/src/settings_page.rs"]
-
-[msg.a3748e3b1f907778]
-kind = "safety"
-src = "Files opened as root are among them, and copies of those are never kept. To save them, press Cancel and upload them first."
-files = ["apps/desktop/src/edit_guard.rs"]
 
 [msg.a37c17a7bacb8c9f]
 kind = "plain"

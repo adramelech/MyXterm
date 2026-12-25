@@ -1119,9 +1119,9 @@ impl EditTable {
     /// The connection goes (close or quit): clean copies are deleted, dirty ones kept for the next start (B3).
     pub(crate) fn close_all(&mut self) {
         if self.as_root {
-            // The card already asked about the changed ones.
-            for t in std::mem::take(&mut self.items) {
-                let _ = t.copy.remove();
+            // The card already asked about the changed ones. What can't be deleted stays in `stuck`, for its name.
+            for key in self.items.iter().map(|t| t.key).collect::<Vec<_>>() {
+                self.remove(key);
             }
             self.delete_stuck();
             return;

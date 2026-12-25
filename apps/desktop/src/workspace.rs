@@ -3078,7 +3078,12 @@ impl Workspace {
                         view.update(cx, |v, cx| v.upload_connection(fc, cx));
                     }
                 }
-                TerminalEvent::CloseRequested => ws.close_pane_of(view, window, cx),
+                // The bar of an ended session, or a sign-in card: changed copies are asked about here as well.
+                TerminalEvent::CloseRequested => {
+                    if !ws.edits_guard(edit_guard::GuardThen::Pane(view.clone()), window, cx) {
+                        ws.close_pane_of(view, window, cx)
+                    }
+                }
                 TerminalEvent::Input(bytes) => ws.mirror(view, cx, |v, cx| v.send_input(bytes, cx)),
                 TerminalEvent::Pasted { text, mouse } => {
                     ws.mirror(view, cx, |v, cx| v.send_paste(text, *mouse, cx))
@@ -3320,14 +3325,16 @@ impl Workspace {
         }
     }
 
-    /// Whether the Files dock is shown for the active tab (files_auto::dock_open).
-    fn dock_visible(&self, s: usize, _cx: &App) -> bool {
-        crate::files_auto::dock_open(
-            self.active_files_auto(s),
-            self.files_open,
-            self.files_hidden,
-            self.dock_tab(s),
-        )
+    /// Whether the Files dock is shown for the active tab (files_auto::dock_open). While Files as root is on in its
+    /// focused pane it always is: the mark and End are in it (SFTP-101, R2 N3).
+    fn dock_visible(&self, s: usize, cx: &App) -> bool {
+        self.root_in_front(s, cx)
+            || crate::files_auto::dock_open(
+                self.active_files_auto(s),
+                self.files_open,
+                self.files_hidden,
+                self.dock_tab(s),
+            )
     }
 
     /// Whether pane `p` is PROD: its saved session's environment as it is now.
@@ -4968,6 +4975,7 @@ impl Workspace {
                 }
             }));
         let source = view.downgrade();
+        let mut root_seen = None;
         let sub =
             self.hub_subscribe(
                 panel,
@@ -4994,7 +5002,7 @@ impl Workspace {
                         let shown = FilesPanel::shown(panel, cx);
                         ws.open_files_menu(&shown, *at, *keyboard, window, cx)
                     }
-                    FilesEvent::RootChanged => cx.notify(),
+                    FilesEvent::RootChanged => ws.root_changed(&source, panel, &mut root_seen, cx),
                     FilesEvent::RootOver => {}
                 },
             );

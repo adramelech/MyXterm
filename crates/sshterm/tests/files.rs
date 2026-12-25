@@ -508,24 +508,24 @@ exec "$@"
         server: &TestServer,
         says: Vec<Reply>,
     ) -> (Tab, Arc<Mutex<Vec<(String, bool)>>>, Arc<Mutex<usize>>) {
-        tab_after(server, says, Vec::new())
+        tab_with(server, says, |_| {})
     }
 
-    /// The same, right after the keys of `replaced` were replaced.
+    /// The same, with something else about the target.
     #[allow(clippy::type_complexity)]
-    fn tab_after(
+    fn tab_with(
         server: &TestServer,
         says: Vec<Reply>,
-        replaced: Vec<myxterm_ssh::ReplacedHost>,
+        change: impl FnOnce(&mut Target),
     ) -> (Tab, Arc<Mutex<Vec<(String, bool)>>>, Arc<Mutex<usize>>) {
         let dir = tempfile::tempdir().unwrap();
         let mut t = Target::new(
             Hop::new("127.0.0.1", server.port(), "alice"),
             vec![known_hosts(dir.path(), server)],
         );
-        t.replaced = replaced;
         t.agent = AgentSource::Disabled;
         t.timeout = Some(Duration::from_secs(10));
+        change(&mut t);
         let (broker, mut rx) = UiBroker::new(&t, None, None);
         let (asked, gone) = (Arc::new(Mutex::new(Vec::new())), Arc::new(Mutex::new(0)));
         let (a, g) = (asked.clone(), gone.clone());
@@ -582,9 +582,13 @@ exec "$@"
         std::fs::write(&conf, "a=1\n").unwrap();
         std::fs::set_permissions(&conf, std::fs::Permissions::from_mode(0o640)).unwrap();
 
-        let login = tab.link.root_login(Press::by_a_person()).expect("a login");
+        let (login, _) = tab.link.root_login(Press::by_a_person()).expect("a login");
+        // No typing in the tab from here until sudo has nothing more to ask, the wrong password in between included.
+        let typing_waits = login.asked();
+        assert!(typing_waits.is_on());
         let (files, rx) = place.start(login, &sftp);
         assert!(matches!(next(&rx), Event::RootReady { keeps: false }));
+        assert!(!typing_waits.is_on());
         assert!(matches!(next(&rx), Event::Ready { .. }));
         assert_eq!(
             *asked.lock().unwrap(),
@@ -643,12 +647,14 @@ exec "$@"
             let server = server(Some(sftp.clone()));
             let (tab, asked, _) = tab(&server, vec![reply]);
             let place = Place::new(&format!("typed-{i}"));
-            let login = tab.link.root_login(Press::by_a_person()).expect("a login");
+            let (login, _) = tab.link.root_login(Press::by_a_person()).expect("a login");
+            let typing_waits = login.asked();
             let (_files, rx) = place.start(login, &sftp);
             match next(&rx) {
                 Event::RootStopped(RootStop::Cancelled) => {}
                 other => panic!("answer {i}: {other:?}"),
             }
+            assert!(!typing_waits.is_on());
             assert_eq!(asked.lock().unwrap().len(), 1);
         }
     }
@@ -682,10 +688,16 @@ exec "$@"
             host: "127.0.0.1".into(),
             port: open_door.port(),
         }];
-        let (tab, _, _) = tab_after(&open_door, vec![], replaced);
+        let (tab, _, _) = tab_with(&open_door, vec![], |t| t.replaced = replaced);
         assert_eq!(
             tab.link.root_login(Press::by_a_person()).err(),
             Some(NoRoot::KeyReplaced)
+        );
+        // Reconnected by itself, with nobody at the tab (R2 S2).
+        let (tab, _, _) = tab_with(&open_door, vec![], |t| t.unattended = true);
+        assert_eq!(
+            tab.link.root_login(Press::by_a_person()).err(),
+            Some(NoRoot::NobodyHere)
         );
     }
 }

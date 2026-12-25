@@ -29,8 +29,9 @@ pub(super) struct EditsGuard {
     lines: Vec<String>,
     count: usize,
     prod: bool,
-    /// Some are copies of files opened as root (SFTP-101): none is kept, so there is no second button.
-    as_root: bool,
+    /// How many are copies of files opened as root (SFTP-101): none of those is kept. With nothing else there is no
+    /// second button.
+    as_root: usize,
     /// 0 Cancel, 1 keep, 2 discard.
     selected: usize,
     armed: bool,
@@ -40,9 +41,18 @@ pub(super) struct EditsGuard {
 }
 
 impl EditsGuard {
-    /// Cancel, keep and discard; without keep when a copy of a file opened as root is among them.
+    /// Cancel, keep and discard; without keep when all are copies of files opened as root.
     fn buttons(&self) -> &'static [usize] {
-        if self.as_root { &[0, 2] } else { &[0, 1, 2] }
+        if self.keeps() { &[0, 1, 2] } else { &[0, 2] }
+    }
+
+    fn keeps(&self) -> bool {
+        self.as_root < self.count
+    }
+
+    /// Whether button `i` deletes a changed copy: on PROD it then needs a second press.
+    fn deletes(&self, i: usize) -> bool {
+        i == 2 || i == 1 && self.as_root > 0
     }
 
     fn step(&mut self, by: usize) {
@@ -55,7 +65,7 @@ impl EditsGuard {
 
 #[cfg(test)]
 impl EditsGuard {
-    pub(super) fn at_for_test(&self) -> (usize, bool) {
+    pub(super) fn at_for_test(&self) -> (usize, usize) {
         (self.selected, self.as_root)
     }
 }
@@ -214,7 +224,7 @@ impl Workspace {
         };
         let mut lines = Vec::new();
         let mut count = 0;
-        let (mut prod, mut as_root) = (false, false);
+        let (mut prod, mut as_root) = (false, 0);
         for c in &conns {
             c.update(cx, |c, _| {
                 let n = c.edits.dirty_now();
@@ -223,7 +233,7 @@ impl Workspace {
                 }
                 count += n;
                 prod |= c.is_prod();
-                as_root |= c.is_root();
+                as_root += if c.is_root() { n } else { 0 };
                 for t in c.edits.items.iter().filter(|t| t.dirty()) {
                     let v = t.view();
                     lines.push(format!(
@@ -262,7 +272,7 @@ impl Workspace {
         let Some(g) = self.edits_guard.as_mut() else {
             return;
         };
-        if i == 1 && g.as_root {
+        if i == 1 && !g.keeps() {
             return;
         }
         if i == 0 {
@@ -271,22 +281,22 @@ impl Workspace {
             cx.notify();
             return;
         }
-        if i == 2 && g.prod && !g.armed {
+        if g.deletes(i) && g.prod && !(g.armed && g.selected == i) {
             g.armed = true;
-            g.selected = 2;
+            g.selected = i;
             cx.notify();
             return;
         }
         let Some(g) = self.edits_guard.take() else {
             return;
         };
-        if i == 2 {
-            for c in &g.conns {
-                c.update(cx, |c, cx| {
+        for c in &g.conns {
+            c.update(cx, |c, cx| {
+                if i == 2 || c.is_root() {
                     c.edits.discard_dirty();
                     cx.notify();
-                });
-            }
+                }
+            });
         }
         self.edits_guard_passed = true;
         match g.then {
@@ -329,6 +339,79 @@ impl Workspace {
         }
     }
 
+    /// Files as root is on in the focused pane of strip `s`'s tab.
+    pub(super) fn root_in_front(&self, s: usize, cx: &App) -> bool {
+        matches!(self.tabs.get(self.active_of(s)), Some(Tab::Terminal(t))
+            if t.pane().files.as_ref().is_some_and(|f| f.read(cx).root_is_on(cx)))
+    }
+
+    /// Something about Files as root changed in `panel`, of the pane showing `view`: the pane hears whether sudo is
+    /// being asked, and a copy that is still there when the connection goes is named, whatever closed it (R2 S4).
+    pub(super) fn root_changed(
+        &mut self,
+        view: &gpui::WeakEntity<TerminalView>,
+        panel: &Entity<FilesPanel>,
+        seen: &mut Option<gpui::EntityId>,
+        cx: &mut Context<Self>,
+    ) {
+        let (asked, conn) = {
+            let p = panel.read(cx);
+            (p.sudo_asked(cx), p.root_conn(cx))
+        };
+        let _ = view.update(cx, |v, cx| v.set_sudo_asked(asked, cx));
+        if let Some(conn) = conn.filter(|c| Some(c.entity_id()) != *seen) {
+            *seen = Some(conn.entity_id());
+            cx.observe_release(&conn, |ws, c: &mut FileConn, cx| {
+                c.edits.close_all();
+                let left = c.edits.stuck();
+                if !left.is_empty() {
+                    let names: Vec<String> = (left.iter())
+                        .map(|n| crate::file_list::display_name(n).into_owned())
+                        .collect();
+                    ws.banner = Some(tr!(
+                        safety,
+                        "Copies of files opened as root couldn't be deleted from this computer, because another program has them open: {names}. MyXterm deletes them at its next start.",
+                        names = names.join(", ")
+                    ));
+                    cx.notify();
+                }
+            })
+            .detach();
+        }
+        cx.notify();
+    }
+
+    /// The Files dock was hidden in strip `s`: Files as root ends in its pane and in every other pane that isn't on
+    /// screen in another window (R2 N3).
+    fn end_hidden_root(&mut self, s: usize, cx: &mut Context<Self>) {
+        let on_screen: Vec<gpui::EntityId> = (0..self.strips.len())
+            .filter(|o| *o != s)
+            .filter_map(|o| match self.tabs.get(self.active_of(o)) {
+                Some(Tab::Terminal(t)) => Some(t.pane().view.entity_id()),
+                _ => None,
+            })
+            .collect();
+        let hidden: Vec<Entity<FilesPanel>> = (self.tabs.iter())
+            .filter_map(|t| match t {
+                Tab::Terminal(t) => Some(&t.panes),
+                _ => None,
+            })
+            .flatten()
+            .filter(|p| !on_screen.contains(&p.view.entity_id()))
+            .filter_map(|p| p.files.clone())
+            .collect();
+        for files in hidden {
+            files.update(cx, |p, cx| {
+                if p.root_is_on(cx) {
+                    p.root_end(
+                        tr!("Files as root ended: the Files panel was hidden.").into(),
+                        cx,
+                    );
+                }
+            });
+        }
+    }
+
     /// Shows or hides the Files dock. Hidden, it can't show its mark, so Files as root ends with it (SFTP-101).
     pub(super) fn toggle_files(&mut self, s: usize, cx: &mut Context<Self>) {
         let open = !self.dock_visible(s, cx);
@@ -351,18 +434,8 @@ impl Workspace {
             self.ensure_files(s, cx);
         }
         cx.notify();
-        if !open
-            && let Some(Tab::Terminal(t)) = self.tabs.get(ti)
-            && let Some(files) = t.pane().files.clone()
-        {
-            files.update(cx, |p, cx| {
-                if p.root_is_on(cx) {
-                    p.root_end(
-                        tr!("Files as root ended: the Files panel was hidden.").into(),
-                        cx,
-                    );
-                }
-            });
+        if !open {
+            self.end_hidden_root(s, cx);
         }
     }
 
@@ -800,11 +873,14 @@ impl Workspace {
         );
         let m = myxterm_l10n::modal(|| {
             let (title, body, keep, discard) = guard_text(quit, g.count);
-            let discard = if g.armed {
-                tr!(safety, "Press again: {discard}", discard = discard)
-            } else {
-                discard
+            let again = |i: usize, label: String| {
+                if g.armed && g.selected == i {
+                    tr!(safety, "Press again: {discard}", discard = label)
+                } else {
+                    label
+                }
             };
+            let (keep, discard) = (again(1, keep), again(2, discard));
             (title, body, keep, discard)
         });
         let (title, body, keep, discard) = m.text;
@@ -903,15 +979,18 @@ impl Workspace {
                             div()
                                 .text_size(px(size::UI_SECONDARY))
                                 .text_color(c(color::TEXT_SECONDARY))
-                                .child(if g.as_root {
-                                    tr!(
+                                .when(g.as_root > 0, |d| {
+                                    d.child(div().child(trn!(
                                         safety,
-                                        "Files opened as root are among them, and copies of those are never kept. To save them, press Cancel and upload them first."
-                                    )
-                                } else {
-                                    tr!(
+                                        n = g.as_root,
+                                        one = "{n} of them was opened as root and is deleted either way: copies of such files are never kept. To save it, press Cancel and upload it first.",
+                                        other = "{n} of them were opened as root and are deleted either way: copies of such files are never kept. To save them, press Cancel and upload them first."
+                                    )))
+                                })
+                                .when(g.keeps(), |d| {
+                                    d.child(tr!(
                                         "Kept copies are listed in Files at the next start (Show in folder / Discard); they can't be uploaded from there."
-                                    )
+                                    ))
                                 }),
                         )
                         .when_some(original, |d, (otitle, obody, okeep, odiscard)| {
@@ -933,11 +1012,14 @@ impl Workspace {
                                             ws.edits_guard_press(0, window, cx)
                                         })),
                                 )
-                                .children((!g.as_root).then(|| {
+                                .children(g.keeps().then(|| {
                                     ring(
                                         Self::button_kind("edits-guard-keep", "file", keep, ButtonKind::Secondary),
                                         g.selected == 1,
                                     )
+                                    .when(g.armed && g.selected == 1, |d| {
+                                        d.bg(c(color::PROD)).text_color(c(color::ON_FILL))
+                                    })
                                     .on_click(cx.listener(|ws, _, window, cx| {
                                         ws.edits_guard_press(1, window, cx)
                                     }))
@@ -947,7 +1029,7 @@ impl Workspace {
                                         Self::button_kind("edits-guard-discard", "trash", discard, ButtonKind::Danger),
                                         g.selected == 2,
                                     )
-                                    .when(g.armed, |d| {
+                                    .when(g.armed && g.selected == 2, |d| {
                                         d.bg(c(color::PROD)).text_color(c(color::ON_FILL))
                                     })
                                     .on_click(cx.listener(|ws, _, window, cx| {
@@ -978,5 +1060,66 @@ mod tests {
         for t in [title, keep, discard] {
             assert!(!t.contains("Upload"), "{t}");
         }
+    }
+
+    /// SFTP-101 (R2 S4): the end of a pane deletes its copies of files opened as root, so every way to close one asks
+    /// first ([`super::Workspace::edits_guard`]). A new caller of these has to ask too, and is then added here.
+    #[test]
+    fn every_way_to_close_a_pane_asks_about_changed_copies() {
+        let code = |src: &str| -> String {
+            let src = src.split("#[cfg(test)]\nmod ").next().unwrap_or(src);
+            (src.lines().filter(|l| !l.trim_start().starts_with("//")))
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
+        let ws = code(include_str!("workspace.rs"));
+        let arm = ws
+            .split("TerminalEvent::CloseRequested => {")
+            .nth(1)
+            .and_then(|s| s.split("close_pane_of").next())
+            .expect("the ended session's Close");
+        assert!(arm.contains("edits_guard("), "{arm}");
+        let all = [
+            ("workspace.rs", ws),
+            ("tab_window.rs", code(include_str!("tab_window.rs"))),
+            ("tab_menu_view.rs", code(include_str!("tab_menu_view.rs"))),
+            ("pane_split.rs", code(include_str!("pane_split.rs"))),
+            ("pane_move.rs", code(include_str!("pane_move.rs"))),
+            (
+                "workspaces_view.rs",
+                code(include_str!("workspaces_view.rs")),
+            ),
+        ];
+        let calls = |what: &str| -> Vec<(&str, usize)> {
+            (all.iter())
+                .map(|(name, src)| (*name, src.matches(what).count()))
+                .filter(|(_, n)| *n > 0)
+                .collect()
+        };
+        // request_close and the close sheet after it; the sheet's pane; a tab that isn't connected has no copies.
+        assert_eq!(
+            calls("self.close_now("),
+            [
+                ("workspace.rs", 1),
+                ("tab_menu_view.rs", 1),
+                ("workspaces_view.rs", 1)
+            ]
+        );
+        // CloseRequested, close_now for the sheet's pane; request_close_pane.
+        assert_eq!(
+            calls(".close_pane_of("),
+            [("workspace.rs", 2), ("pane_split.rs", 1)]
+        );
+        assert_eq!(calls("self.close("), [("workspace.rs", 1)], "close_pane_of");
+        // The rest moves a pane or a tab: nothing ends.
+        assert_eq!(
+            calls("self.remove_tab("),
+            [
+                ("workspace.rs", 2),
+                ("tab_window.rs", 2),
+                ("pane_move.rs", 2),
+                ("workspaces_view.rs", 1)
+            ]
+        );
     }
 }

@@ -3920,6 +3920,11 @@ src = "MAC address"
 tgt = "MAC-адрес"
 draft = "machine"
 
+[msg.2a4e97f71a912d86]
+src = "sudo is being asked for Files as root. Until that is done, nothing you type in the terminal is sent."
+tgt = "Идёт запрос к sudo для «Файлов от root». Пока он не закончен, набранное в терминале не отправляется."
+draft = "machine"
+
 [msg.2a5359ee2e20ed74]
 src = "Looking for shells…"
 tgt = "Поиск оболочек…"
@@ -5890,6 +5895,11 @@ src = "When the network drops a saved SSH session (built-in engine, key or agent
 tgt = "Когда сеть обрывает сохранённую SSH-сессию (встроенный движок, вход по ключу или через агент), она переподключается сама: сначала через 5 секунд, затем всё реже, до 10 минут. Обрыв сети замечается примерно за 90 секунд (keepalive). Никогда для PROD, сессий с командой при запуске, командой прокси или старыми алгоритмами, агентов, которые просят подтверждать каждое использование, а также входов, требующих вашего участия. Когда сессия вернётся, клавиши отбрасываются, пока вы не нажмёте Enter в панели."
 draft = "machine"
 
+[msg.4044e23d6da00fd9]
+src = "Locking the screen doesn't end it."
+tgt = "Блокировка экрана его не завершает."
+draft = "machine"
+
 [msg.405452bc616b30e7]
 src = "notes withheld: they hold a secret or a private key"
 tgt = "заметки не отправлены: в них секрет или закрытый ключ"
@@ -6731,6 +6741,14 @@ src = "Can't undo: the saved sessions changed since (nothing was changed)."
 tgt = "Отменить нельзя: сохранённые сессии с тех пор изменились (ничего не менялось)."
 draft = "machine"
 
+[msg.48bc4745752af35d]
+src_one = "{n} of them was opened as root and is deleted either way: copies of such files are never kept. To save it, press Cancel and upload it first."
+src_other = "{n} of them were opened as root and are deleted either way: copies of such files are never kept. To save them, press Cancel and upload them first."
+tgt_one = "{n} из них открыт от root и удаляется в любом случае: копии таких файлов никогда не сохраняются. Чтобы сохранить его, нажмите «Отмена» и сначала отправьте его на сервер."
+tgt_few = "{n} из них открыты от root и удаляются в любом случае: копии таких файлов никогда не сохраняются. Чтобы сохранить их, нажмите «Отмена» и сначала отправьте их на сервер."
+tgt_many = "{n} из них открыты от root и удаляются в любом случае: копии таких файлов никогда не сохраняются. Чтобы сохранить их, нажмите «Отмена» и сначала отправьте их на сервер."
+draft = "machine"
+
 [msg.48cec703a3a25ca5]
 src = "unclosed `[` in IPv6 address"
 tgt = "незакрытая `[` в адресе IPv6"
@@ -7375,6 +7393,11 @@ draft = "machine"
 [msg.50119d67f9438be4]
 src = '"{name}" has no user name to copy. Edit the session to add one.'
 tgt = "У «{name}» нет имени пользователя для копирования. Измените сессию, чтобы добавить его."
+draft = "machine"
+
+[msg.503d4e950377f63d]
+src = "Copies of files opened as root couldn't be deleted from this computer, because another program has them open: {names}. MyXterm deletes them at its next start."
+tgt = "Не удалось удалить с этого компьютера копии файлов, открытых от root: их держит открытыми другая программа: {names}. MyXterm удалит их при следующем запуске."
 draft = "machine"
 
 [msg.5044af9b5d2a2264]
@@ -10363,6 +10386,11 @@ draft = "machine"
 [msg.716adfb3045cf3e0]
 src = "Codes go only to {who}, only to a host with this key, and only when you press “Send code”:"
 tgt = "Коды отправляются только на {who}, только хосту с этим ключом и только когда вы нажмёте «Отправить код»:"
+draft = "machine"
+
+[msg.7171e68082296747]
+src = "This terminal reconnected by itself. Take it back first: press Enter in it."
+tgt = "Этот терминал переподключился сам. Сначала верните его себе: нажмите в нём Enter."
 draft = "machine"
 
 [msg.7184d1e63db9daf7]
@@ -14931,11 +14959,6 @@ draft = "machine"
 ctx = "setting search words"
 src = "arrangement, drag, drop, freeze, folders, read only"
 tgt = "расположение, перетаскивание, заморозить, папки, только чтение"
-draft = "machine"
-
-[msg.a3748e3b1f907778]
-src = "Files opened as root are among them, and copies of those are never kept. To save them, press Cancel and upload them first."
-tgt = "Среди них есть файлы, открытые от root, а их копии никогда не сохраняются. Чтобы сохранить их, нажмите «Отмена» и сначала отправьте их на сервер."
 draft = "machine"
 
 [msg.a37c17a7bacb8c9f]

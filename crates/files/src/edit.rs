@@ -731,6 +731,12 @@ async fn upload_snapshot<F: RemoteFs>(
         let verified = check(ctx, &sha256, &part, total, id).await?;
         if let (Some(root), Some(old)) = (fs.as_root(), &landing) {
             m = as_the_old_one(ctx, root, old, target, &part, approvals, id, name).await?;
+            // The keeper's programs are the server's: one that empties or rewrites the file must not get into place
+            // (R2 N1).
+            if m.size != Some(total) {
+                return Err("the temporary file changed on the server; nothing was replaced".into());
+            }
+            check(ctx, &sha256, &part, total, id).await?;
         }
         // R1 M4: the new file is ours; if the old owner couldn't be kept, the user decides.
         let from = (baseline.uid, baseline.gid);

@@ -189,10 +189,7 @@ impl Channels for Played {
     fn closed(&self) -> BoxFuture<'static, String> {
         Box::pin(std::future::pending())
     }
-    fn open_exec_with_errors(
-        &self,
-        _: String,
-    ) -> BoxFuture<'_, Result<(Box<dyn SftpIo>, Errors), String>> {
+    fn open_exec_with_errors(&self, _: String) -> BoxFuture<'_, Result<Command, String>> {
         let (ours, theirs) = tokio::io::duplex(64 * 1024);
         let (tx, rx) = mpsc::channel(64);
         let _ = self.0.send((theirs, tx));
@@ -352,7 +349,10 @@ fn silence_too_much_text_another_user_and_a_line_break_end_the_start() {
             let _ = io.read_to_end(&mut got).await;
             assert_eq!(got, b"", "nothing may be sent");
         };
-        let (r, ()) = tokio::join!(start(&channels, &*person, &place), server);
+        // The clock is a played one: an hour of it passes at once when nothing else happens.
+        let hour = Duration::from_secs(3600);
+        let both = async { tokio::join!(start(&channels, &*person, &place), server) };
+        let (r, ()) = (tokio::time::timeout(hour, both).await).expect("it never ended");
         r.err().expect("must end")
     }
     paused(async {
@@ -414,10 +414,7 @@ impl Channels for Here {
     fn closed(&self) -> BoxFuture<'static, String> {
         Box::pin(std::future::pending())
     }
-    fn open_exec_with_errors(
-        &self,
-        command: String,
-    ) -> BoxFuture<'_, Result<(Box<dyn SftpIo>, Errors), String>> {
+    fn open_exec_with_errors(&self, command: String) -> BoxFuture<'_, Result<Command, String>> {
         self.commands.lock().expect("lock").push(command.clone());
         let mut child = tokio::process::Command::new(self.shell)
             .arg("-c")
@@ -484,6 +481,8 @@ exec "$@"
 d=${0%/*}
 [ "$1" = --help ] && { echo "  --attributes-only  don't copy the data"; exit 0; }
 echo "$1 $2 $3" >> "$d/cp-calls"
+[ -f "$d/cp-empties" ] && : > "$5"
+[ -f "$d/cp-rewrites" ] && printf 'x' | dd of="$5" conv=notrunc 2>/dev/null
 [ -f "$d/cp-fails" ] && { echo "cp: $4: secret words" >&2; exit 1; }
 exit 0
 "#;
@@ -883,6 +882,59 @@ cp "$d/label-$n" "$d/label-$m"
         let why = r.open(&format!("link/{name}"), "tmp").unwrap_err();
         let _ = std::fs::remove_file(Path::new("/tmp").join(&name));
         assert!(why.contains("accounts other than root"), "{why}");
+    }
+
+    /// R2 N1: a server's `cp` that touches the content is noticed after it ran, and the old file stays.
+    #[test]
+    fn a_cp_that_changes_the_content_replaces_nothing() {
+        for harm in ["cp-empties", "cp-rewrites"] {
+            let Some(r) = Rig::new(harm) else { return };
+            r.ready();
+            r.write("conf", "old", 0o644);
+            let b = r.open("conf", "conf").expect("opened");
+            std::fs::write(r.dir.join("bin").join(harm), "").expect("switch");
+            match r.save("conf", "new text", &b) {
+                Event::TransferFailed { .. } => {}
+                e => panic!("{harm}: {e:?}"),
+            }
+            assert_eq!(r.read("conf"), "old", "{harm}");
+            assert_eq!(r.names(), ["conf"], "{harm}: nothing is left over");
+            std::fs::remove_file(r.dir.join("bin").join(harm)).expect("switch");
+            assert!(matches!(
+                r.save("conf", "new text", &b),
+                Event::EditUploaded { .. }
+            ));
+        }
+    }
+
+    /// R2 S1: a program that is a link counts as the file it leads to, with all of that file's folders.
+    #[test]
+    fn a_link_into_a_folder_others_can_change_is_no_sudo() {
+        let Some(r) = Rig::new("linked") else { return };
+        let (bin, open) = (r.dir.join("bin"), r.dir.join("open"));
+        std::fs::create_dir_all(open.join("in")).expect("folders");
+        std::fs::rename(bin.join("sudo"), open.join("in/sudo")).expect("move");
+        std::os::unix::fs::symlink(open.join("in/sudo"), bin.join("sudo")).expect("link");
+        std::os::unix::fs::symlink(open.join("in/sudo"), bin.join("other")).expect("link");
+        let uid = r.dir.metadata().expect("meta").uid();
+        let check = format!("{}safe \"$1\" && echo \"$run\"", safe_functions(uid));
+        let run = |name: &str| {
+            let out = std::process::Command::new("/bin/sh")
+                .args(["-c", &check, "x"])
+                .arg(bin.join(name))
+                .output()
+                .expect("sh");
+            String::from_utf8_lossy(&out.stdout).trim().to_string()
+        };
+        for mode in [0o777, 0o775] {
+            std::fs::set_permissions(&open, std::fs::Permissions::from_mode(mode)).expect("chmod");
+            assert_eq!((run("sudo"), run("other")), (String::new(), String::new()));
+        }
+        std::fs::set_permissions(&open, std::fs::Permissions::from_mode(0o755)).expect("chmod");
+        let real = std::fs::canonicalize(open.join("in/sudo")).expect("path");
+        assert_eq!(run("sudo"), real.display().to_string());
+        // By another name it may be another program, so that name stays.
+        assert_eq!(run("other"), bin.join("other").display().to_string());
     }
 
     #[test]

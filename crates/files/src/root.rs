@@ -5,7 +5,9 @@
 //! - The command lines are constants. No path, name or answer is ever part of one: paths travel inside SFTP packets, and
 //!   to the *keeper* (below) as whole lines on its standard input.
 //! - Nothing is sent before sudo's own prompt with our mark was read (then one line, the password) or before the
-//!   program that runs as root said so (then SFTP). The mark says *when* somebody reads, not *who*: whoever controls the
+//!   program that runs as root said so (then SFTP). One exception: a question without our mark that has stood for two
+//!   seconds (PAM's own, or a sudo that doesn't know `-p`) is shown as the server's words, and what the person answers
+//!   to it is sent. The keeper answers no such question. The mark says *when* somebody reads, not *who*: whoever controls the
 //!   account's start-up files can fake both, as with `sudo` typed in the terminal.
 //! - The mode opens and saves single files and lists folders, nothing else: [`refuse`] stops every other request in the
 //!   engine, and `sftp-server -p` refuses them on the server.
@@ -142,15 +144,21 @@ pub enum Lost {
     Unknown,
 }
 
-/// `sh` functions of both programs: `safe PATH` is true when the file and every folder to it belong to root and only
-/// root can write to them. No quote `'`, backslash, `!` or line break in any of our programs, so every login shell (also
+/// `sh` functions of both programs: `safe PATH` is true when the file that PATH leads to and every folder to it belong
+/// to root and only root can write to them (R2 S1). `run` is then the name to run it by: that file itself, or, when it
+/// goes by another name (BusyBox and the like tell by the name what to be), PATH, checked the same way. No quote `'`, backslash, `!` or line break in any of our programs, so every login shell (also
 /// csh and fish) hands them on unchanged.
 fn safe_functions(uid: u32) -> String {
     format!(
         "set -f; LC_ALL=C; PATH=/usr/sbin:/usr/bin:/sbin:/bin; export LC_ALL PATH; \
          ours() {{ l=$(ls -ldnL -- \"$1\" 2>/dev/null </dev/null) || return 1; set -- $l; \
          case $1 in ?????w*|????????w*) return 1;; esac; case $3 in 0|{uid}) return 0;; esac; return 1; }}; \
-         safe() {{ p=$1; while :; do ours \"$p\" || return 1; [ \"$p\" = / ] && return 0; \
+         safe() {{ real=$(readlink -f \"$1\" 2>/dev/null </dev/null); if [ -z \"$real\" ]; then \
+         [ -L \"$1\" ] && return 1; real=$(cd -P \"${{1%/*}}/\" 2>/dev/null && pwd -P) || return 1; \
+         real=${{real%/}}/${{1##*/}}; fi; case $real in /*) ;; *) return 1;; esac; \
+         way \"$real\" || return 1; run=$real; [ \"${{real##*/}}\" = \"${{1##*/}}\" ] && return 0; \
+         run=$1; way \"$1\"; }}; \
+         way() {{ p=$1; while :; do ours \"$p\" || return 1; [ \"$p\" = / ] && return 0; \
          p=${{p%/*}}; [ -n \"$p\" ] || p=/; done; }}; "
     )
 }
@@ -163,7 +171,7 @@ const REQUESTS: &str = "open,close,read,write,lstat,fstat,fsetstat,opendir,readd
 fn server_program(place: &Place) -> String {
     format!(
         "{}umask 077; cd /; for f in {}; do if [ -f \"$f\" ] && [ -x \"$f\" ] && safe \"$f\"; then \
-         echo \"MYXSUDO1 in $(id -u)\"; exec \"$f\" -u 077 -p {REQUESTS}; fi; done; echo MYXSUDO1 nosftp",
+         echo \"MYXSUDO1 in $(id -u)\"; exec \"$run\" -u 077 -p {REQUESTS}; fi; done; echo MYXSUDO1 nosftp",
         safe_functions(place.uid),
         place.servers.join(" ")
     )
@@ -174,10 +182,10 @@ fn server_program(place: &Place) -> String {
 fn keeper_program(place: &Place) -> String {
     format!(
         "{}umask 077; cd /; echo \"MYXSUDO1 in $(id -u)\"; cp=; stat=; chcon=; acl=; for d in {}; do \
-         [ -z \"$cp\" ] && [ -x \"$d/cp\" ] && safe \"$d/cp\" && cp=$d/cp; \
-         [ -z \"$stat\" ] && [ -x \"$d/stat\" ] && safe \"$d/stat\" && stat=$d/stat; \
-         [ -z \"$chcon\" ] && [ -x \"$d/chcon\" ] && safe \"$d/chcon\" && chcon=$d/chcon; \
-         [ -z \"$acl\" ] && [ -x \"$d/getfacl\" ] && safe \"$d/getfacl\" && acl=$d/getfacl; done; \
+         [ -z \"$cp\" ] && [ -x \"$d/cp\" ] && safe \"$d/cp\" && cp=$run; \
+         [ -z \"$stat\" ] && [ -x \"$d/stat\" ] && safe \"$d/stat\" && stat=$run; \
+         [ -z \"$chcon\" ] && [ -x \"$d/chcon\" ] && safe \"$d/chcon\" && chcon=$run; \
+         [ -z \"$acl\" ] && [ -x \"$d/getfacl\" ] && safe \"$d/getfacl\" && acl=$run; done; \
          [ -n \"$cp\" ] && case $(\"$cp\" --help 2>/dev/null </dev/null) in *--attributes-only*) ;; *) cp=;; esac; \
          if [ -z \"$cp\" ] || [ -z \"$stat\" ]; then echo MYXKEEP1 none; exit 0; fi; echo MYXKEEP1 ready; \
          plain() {{ [ -L \"$1\" ] && return 1; case $1 in /*) [ -f \"$1\" ];; *) return 1;; esac; }}; \
@@ -204,7 +212,7 @@ fn keeper_program(place: &Place) -> String {
 fn line(place: &Place, program: &str) -> String {
     let find = format!(
         "{}for s in {}; do if [ -u \"$s\" ] && [ -x \"$s\" ] && safe \"$s\"; then \
-         exec \"$s\" -k -S -p \"MYXSUDO1 ask %p:\" -- /bin/sh -c \"$1\"; fi; done; echo MYXSUDO1 nosudo",
+         exec \"$run\" -k -S -p \"MYXSUDO1 ask %p:\" -- /bin/sh -c \"$1\"; fi; done; echo MYXSUDO1 nosudo",
         safe_functions(place.uid),
         place.sudo.join(" ")
     );
@@ -712,8 +720,36 @@ impl Press {
     }
 }
 
+/// sudo is being asked: from the press until Files as root runs or has stopped, with no gap between two questions. The
+/// terminal pane takes no typing while it is on, so that a password meant for sudo can't reach the shell (R2 N2).
+#[derive(Clone, Default)]
+pub struct SudoAsked(Arc<std::sync::atomic::AtomicBool>);
+
+impl SudoAsked {
+    pub fn is_on(&self) -> bool {
+        self.0.load(std::sync::atomic::Ordering::Acquire)
+    }
+
+    /// On until what this returns is dropped.
+    pub fn start(&self) -> Asking {
+        self.0.store(true, std::sync::atomic::Ordering::Release);
+        Asking(self.clone())
+    }
+}
+
+/// See [`SudoAsked::start`].
+pub struct Asking(SudoAsked);
+
+impl Drop for Asking {
+    fn drop(&mut self) {
+        (self.0.0).store(false, std::sync::atomic::Ordering::Release);
+    }
+}
+
 /// How to become root on the terminal's connection.
 pub struct RootLogin {
+    /// Dropped, however the start ends, before that is told.
+    pub(crate) asking: Option<Asking>,
     pub channels: Arc<dyn Channels>,
     pub ask: Arc<dyn AskSudo>,
     pub(crate) place: Place,
@@ -723,11 +759,17 @@ pub struct RootLogin {
 impl RootLogin {
     pub fn new(channels: Arc<dyn Channels>, ask: Arc<dyn AskSudo>, _: Press) -> RootLogin {
         RootLogin {
+            asking: Some(SudoAsked::default().start()),
             channels,
             ask,
             place: Place::real(),
             idle: ROOT_IDLE,
         }
+    }
+
+    /// Whether this start still asks.
+    pub fn asked(&self) -> SudoAsked {
+        (self.asking.as_ref()).map_or_else(SudoAsked::default, |a| a.0.clone())
     }
 
     /// Tests of this and other crates: a program that plays sudo, a real `sftp-server`, and tools, all of the test's own
@@ -742,6 +784,9 @@ impl RootLogin {
 
 /// Standard error of a command, as it comes.
 pub type Errors = mpsc::Receiver<Vec<u8>>;
+
+/// A command's input and output, and its standard error apart.
+pub type Command = (Box<dyn SftpIo>, Errors);
 
 #[cfg(test)]
 mod tests;

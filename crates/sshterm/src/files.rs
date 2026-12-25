@@ -115,22 +115,38 @@ impl EngineLink {
     }
 
     /// Files as root on this tab's connection (SFTP-101): sudo asks in this tab's pane. `press`: a person asked for it,
-    /// here and now. Refused right after a replaced host key, like everything else the server would get out of it.
-    pub fn root_login(&self, press: Press) -> Result<RootLogin, NoRoot> {
-        let (broker, withheld) = match &*self.state.borrow() {
-            State::Up {
-                broker, withheld, ..
-            } => (broker.clone(), *withheld),
-            _ => return Err(NoRoot::NotUp),
+    /// here and now. With it, whose files these are ([`EngineLink::deploy_target`]). Both are of the connection as it is
+    /// now, not of what a reconnect puts here later (R2 S2). Refused right after a replaced host key, like everything
+    /// else the server would get out of it, and in a tab that reconnected with nobody at it.
+    pub fn root_login(&self, press: Press) -> Result<(RootLogin, String), NoRoot> {
+        let now = self.state.borrow().clone();
+        let State::Up {
+            broker, withheld, ..
+        } = &now
+        else {
+            return Err(NoRoot::NotUp);
         };
-        if withheld != Withheld::No {
-            return Err(NoRoot::KeyReplaced);
+        match withheld {
+            Withheld::No => {}
+            Withheld::UntilReconnect => return Err(NoRoot::KeyReplaced),
+            Withheld::NobodyHere => return Err(NoRoot::NobodyHere),
         }
-        let broker = broker.ok_or(NoRoot::NotUp)?;
-        let (conn, _) = self.conn().map_err(|_| NoRoot::NotUp)?;
+        let broker = broker.clone().ok_or(NoRoot::NotUp)?;
+        if !broker.somebody_is_here() {
+            return Err(NoRoot::NobodyHere);
+        }
+        let pinned = EngineLink {
+            state: Arc::new(watch::channel(now).0),
+        };
+        let (conn, _) = pinned.conn().map_err(|_| NoRoot::NotUp)?;
         let hop = conn.hops().last().ok_or(NoRoot::NotUp)?.label.clone();
+        let target = Self::account(&conn).map_err(|_| NoRoot::NotUp)?;
         let ask = Arc::new(PaneAsk { broker, hop });
-        Ok(RootLogin::new(Arc::new(self.clone()), ask, press))
+        let channels = Arc::new(Pinned {
+            to: pinned,
+            tab: self.clone(),
+        });
+        Ok((RootLogin::new(channels, ask, press), target))
     }
 
     /// This tab's connection, for a new shell on it (SESS-106): only while the link is up and the transport alive.
@@ -280,6 +296,91 @@ pub enum NoRoot {
     NotUp,
     /// The host's key was replaced just before this connection: not before the next one.
     KeyReplaced,
+    /// The tab reconnected by itself and nobody has taken it back yet.
+    NobodyHere,
+}
+
+/// One connection of a tab and no later one: gone when the tab ends or stands on another.
+struct Pinned {
+    to: EngineLink,
+    tab: EngineLink,
+}
+
+impl Pinned {
+    fn stands(&self) -> Result<(), String> {
+        match (&*self.to.state.borrow(), &*self.tab.state.borrow()) {
+            (State::Up { conn: a, .. }, State::Up { conn: b, .. }) if a.ptr_eq(b) => Ok(()),
+            (_, State::Ended(why)) => Err(why.clone()),
+            _ => Err("the terminal's connection has ended".into()),
+        }
+    }
+}
+
+impl Channels for Pinned {
+    fn is_ready(&self) -> bool {
+        self.stands().is_ok() && self.to.is_ready()
+    }
+
+    fn ready(&self) -> BoxFuture<'_, Result<(), String>> {
+        Box::pin(async move { self.stands() })
+    }
+
+    fn open_sftp(&self) -> BoxFuture<'_, Result<Box<dyn SftpIo>, OpenError>> {
+        Box::pin(async move {
+            self.stands().map_err(OpenError::Failed)?;
+            self.to.open_sftp().await
+        })
+    }
+
+    fn exec(
+        &self,
+        argv: Vec<String>,
+        stdin: Vec<u8>,
+        max_stdout: usize,
+    ) -> BoxFuture<'_, Result<CommandOutput, String>> {
+        Box::pin(async move {
+            self.stands()?;
+            self.to.exec(argv, stdin, max_stdout).await
+        })
+    }
+
+    fn server_software(&self) -> Option<String> {
+        self.to.server_software()
+    }
+
+    fn open_exec_with_errors(
+        &self,
+        command: String,
+    ) -> BoxFuture<'_, Result<myxterm_files::root::Command, String>> {
+        Box::pin(async move {
+            self.stands()?;
+            self.to.open_exec_with_errors(command).await
+        })
+    }
+
+    fn closed(&self) -> BoxFuture<'static, String> {
+        let gone = self.to.closed();
+        let mut tab = self.tab.state.subscribe();
+        let mine = match &*self.to.state.borrow() {
+            State::Up { conn, .. } => conn.clone(),
+            _ => Weak::new(),
+        };
+        // `gone` alone would not see the tab end while other tabs keep the connection open.
+        Box::pin(async move {
+            let left = async move {
+                let other = |s: &State| !matches!(s, State::Up { conn, .. } if conn.ptr_eq(&mine));
+                match tab.wait_for(other).await.map(|s| s.clone()) {
+                    Ok(State::Ended(why)) => why,
+                    Ok(_) => "the terminal's connection has ended".to_string(),
+                    Err(_) => "the tab was closed".to_string(),
+                }
+            };
+            tokio::select! {
+                why = gone => why,
+                why = left => why,
+            }
+        })
+    }
 }
 
 /// The tab's pane, asked in sudo's name.
@@ -418,7 +519,7 @@ impl Channels for EngineLink {
     fn open_exec_with_errors(
         &self,
         command: String,
-    ) -> BoxFuture<'_, Result<(Box<dyn SftpIo>, myxterm_files::root::Errors), String>> {
+    ) -> BoxFuture<'_, Result<myxterm_files::root::Command, String>> {
         Box::pin(async move {
             let (conn, rt) = self.conn()?;
             let opened = AbortOnDrop(rt.spawn(async move {

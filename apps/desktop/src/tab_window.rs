@@ -1747,41 +1747,35 @@ mod ui_tests {
         assert!(ws.read_with(cx, |ws, _| ws.edits_guard.is_none()));
     }
 
-    #[test]
-    fn a_tab_with_files_as_root_says_so_and_never_keeps_a_copy() {
-        in_profile("workspace::tab_window::ui_tests::files_as_root_child");
-    }
-
-    /// SFTP-101: the tab carries the ROOT plate while Files as root is on; hiding the Files panel ends it. Closing the
-    /// tab with a changed copy of a file opened as root offers Cancel and Discard, and nothing that keeps the copy.
-    #[gpui::test]
-    #[ignore = "runs in a throw-away profile, started by a_tab_with_files_as_root_says_so_and_never_keeps_a_copy"]
-    fn files_as_root_child(cx: &mut TestAppContext) {
-        cx.executor().allow_parking();
-        let (ws, cx) = open(cx, 0);
-        let _keep = scripted_tab(&ws, cx);
-        let (ti, v) = quiet_tab(&ws, cx);
-        attach_dirty(&ws, &v, cx);
-        let plate: &'static str = Box::leak(format!("tab-root-{ti}").into_boxed_str());
-        let redraw = |cx: &mut VisualTestContext| {
-            cx.run_until_parked();
-            cx.update(|window, _| window.refresh());
-            cx.run_until_parked();
-        };
-        // The normal connection has a changed copy too; it goes first, so that only the one of Files as root is asked for.
-        let (panel, file) = in_main_window(&ws, cx, |ws, window, cx| {
-            let Some(Tab::Terminal(tt)) = ws.tabs.get_mut(ti) else {
-                panic!("the tab")
-            };
-            let p = tt.panes.iter_mut().find(|p| p.view == v).expect("pane");
+    /// Files as root, on, in the pane of `v`, with a changed copy; its normal connection has one too.
+    #[allow(clippy::type_complexity)]
+    fn root_in_tab(
+        ws: &Entity<Workspace>,
+        v: &Entity<TerminalView>,
+        cx: &mut VisualTestContext,
+    ) -> (
+        Entity<FilesPanel>,
+        Entity<crate::file_conn::FileConn>,
+        std::path::PathBuf,
+    ) {
+        attach_dirty(ws, v, cx);
+        in_main_window(ws, cx, |ws, window, cx| {
+            let p = (ws.tabs.iter_mut())
+                .filter_map(|t| match t {
+                    Tab::Terminal(t) => Some(&mut t.panes),
+                    _ => None,
+                })
+                .flatten()
+                .find(|p| p.view == *v)
+                .expect("pane");
             let normal = p.conn.clone().expect("connection");
-            normal.update(cx, |c, _| c.edits.discard_dirty());
             let target = SshTarget {
                 host: "files.example".into(),
                 ..Default::default()
             };
             let panel = cx.new(|cx| FilesPanel::new(normal.clone(), &target, cx));
             p.files = Some(panel.clone());
+            ws.wire_files(v, &panel, cx);
             let root = cx.new(|cx| {
                 let mut c = crate::file_conn::FileConn::as_root(&normal, cx);
                 c.conn = crate::file_conn::Conn::Ready;
@@ -1809,12 +1803,62 @@ mod ui_tests {
                 t.file().to_path_buf()
             });
             cx.notify();
-            (panel, file)
-        });
+            (panel, normal, file)
+        })
+    }
+
+    #[test]
+    fn a_tab_with_files_as_root_says_so_and_never_keeps_a_copy() {
+        in_profile("workspace::tab_window::ui_tests::files_as_root_child");
+    }
+
+    /// SFTP-101: the tab carries the ROOT plate while Files as root is on; hiding the Files panel ends it. Closing the
+    /// tab with a changed copy of a file opened as root offers Cancel and Discard, and nothing that keeps the copy.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_tab_with_files_as_root_says_so_and_never_keeps_a_copy"]
+    fn files_as_root_child(cx: &mut TestAppContext) {
+        cx.executor().allow_parking();
+        let (ws, cx) = open(cx, 0);
+        let _keep = scripted_tab(&ws, cx);
+        let (ti, v) = quiet_tab(&ws, cx);
+        let plate: &'static str = Box::leak(format!("tab-root-{ti}").into_boxed_str());
+        let redraw = |cx: &mut VisualTestContext| {
+            cx.run_until_parked();
+            cx.update(|window, _| window.refresh());
+            cx.run_until_parked();
+        };
+        let (panel, normal, file) = root_in_tab(&ws, &v, cx);
         redraw(cx);
         assert!(cx.debug_bounds(plate).is_some(), "the tab says so");
 
-        // Closing asks; the arrows and Tab reach Cancel and Discard only.
+        // While sudo is being asked, the pane takes no typing, from the change on.
+        let asked = myxterm_files::root::SudoAsked::default();
+        let asking = asked.start();
+        let root = panel.read_with(cx, |p, cx| p.root_conn(cx)).expect("shown");
+        root.update(cx, |c, cx| c.set_sudo_asked(asked, cx));
+        assert!(!v.read_with(cx, |v, cx| v.can_take_input(cx)));
+        drop(asking);
+        root.update(cx, |_, cx| cx.emit(crate::file_conn::ConnEvent::State));
+        assert!(v.read_with(cx, |v, cx| v.can_take_input(cx)));
+        drop(root);
+
+        // The bar of an ended session closes the pane as well: it asks, with "keep" for the ordinary copy.
+        let guard = |ws: &Entity<Workspace>, cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, _| ws.edits_guard.as_ref().map(|g| g.at_for_test()))
+        };
+        v.update(cx, |_, cx| cx.emit(TerminalEvent::CloseRequested));
+        redraw(cx);
+        assert_eq!(guard(&ws, cx), Some((0, 1)));
+        for at in [1, 2, 0] {
+            cx.simulate_keystrokes("right");
+            assert_eq!(guard(&ws, cx), Some((at, 1)));
+        }
+        cx.simulate_keystrokes("escape");
+        redraw(cx);
+        assert!(file.exists());
+        normal.update(cx, |c, _| c.edits.discard_dirty());
+
+        // With copies of files opened as root only, the arrows and Tab reach Cancel and Discard.
         in_main_window(&ws, cx, |ws, window, cx| {
             ws.request_close(vec![ti], window, cx)
         });
@@ -1828,8 +1872,7 @@ mod ui_tests {
             ("shift-tab", 2),
         ] {
             cx.simulate_keystrokes(key);
-            let now = ws.read_with(cx, |ws, _| ws.edits_guard.as_ref().map(|g| g.at_for_test()));
-            assert_eq!(now, Some((at, true)), "{key}");
+            assert_eq!(guard(&ws, cx), Some((at, 1)), "{key}");
         }
         cx.simulate_keystrokes("escape");
         redraw(cx);
@@ -1850,16 +1893,123 @@ mod ui_tests {
         assert!(cx.debug_bounds(plate).is_none());
         assert!(file.exists());
 
-        // Closed with Discard: nothing of the file is left.
+        // Closed with Discard: nothing of the file is left. The session has ended, so nothing else asks.
+        v.update(cx, |v, cx| v.exit_for_test(cx));
         in_main_window(&ws, cx, |ws, window, cx| {
             ws.request_close(vec![ti], window, cx)
         });
         redraw(cx);
         assert!(cx.debug_bounds("edits-guard").is_some(), "it still asks");
+        #[cfg(unix)]
+        let locked = {
+            use std::os::unix::fs::PermissionsExt;
+            // The copy can't be deleted: as on Windows, where the editor still has it open.
+            let dir = file.parent().expect("folder").to_path_buf();
+            std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o500)).expect("chmod");
+            dir
+        };
         cx.simulate_keystrokes("right enter");
         redraw(cx);
+        assert!(ws.read_with(cx, |ws, _| ws.edits_guard.is_none() && ws.tabs.len() == ti));
+        drop(panel);
+        redraw(cx);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let said = ws
+                .read_with(cx, |ws, _| ws.banner.clone())
+                .unwrap_or_default();
+            let left = file.exists();
+            std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o700))
+                .expect("chmod");
+            assert!(left && said.contains("shadow"), "{said:?}");
+        }
+        #[cfg(not(unix))]
         assert!(!file.exists());
-        assert!(ws.read_with(cx, |ws, _| ws.edits_guard.is_none()));
+    }
+
+    #[test]
+    fn files_as_root_is_never_on_out_of_sight() {
+        in_profile("workspace::tab_window::ui_tests::root_in_sight_child");
+    }
+
+    /// SFTP-101 (R2 N3, S5): while Files as root is on in the pane in front, its panel is drawn whatever the settings
+    /// say; hiding Files in another tab or in the other pane of the tab ends it. "Keep" keeps the ordinary copy only.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by files_as_root_is_never_on_out_of_sight"]
+    fn root_in_sight_child(cx: &mut TestAppContext) {
+        cx.executor().allow_parking();
+        let (ws, cx) = open(cx, 0);
+        let _keep = scripted_tab(&ws, cx);
+        let (other, _) = quiet_tab(&ws, cx);
+        let (ti, v) = quiet_tab(&ws, cx);
+        let (panel, normal, file) = root_in_tab(&ws, &v, cx);
+        let again = |cx: &mut VisualTestContext| {
+            let root = panel.read_with(cx, |p, cx| p.root_conn(cx)).expect("shown");
+            root.update(cx, |c, _| c.conn = crate::file_conn::Conn::Ready);
+            assert!(panel.read_with(cx, |p, cx| p.root_is_on(cx)));
+        };
+        for auto in [false, true] {
+            in_main_window(&ws, cx, |ws, window, cx| {
+                again_settings(ws, auto);
+                ws.activate(ti, window, cx);
+                assert!(ws.dock_visible(ws.strip_in(window), cx), "auto {auto}");
+            });
+            cx.run_until_parked();
+            assert!(cx.debug_bounds("files-root-mark").is_some(), "auto {auto}");
+            // Hidden in the other tab, where the panel was open.
+            in_main_window(&ws, cx, |ws, window, cx| {
+                ws.activate(other, window, cx);
+                let s = ws.strip_in(window);
+                if !ws.dock_visible(s, cx) {
+                    ws.toggle_files(s, cx);
+                }
+                assert!(panel.read(cx).root_is_on(cx), "opening ends nothing");
+                ws.toggle_files(s, cx);
+                assert!(!panel.read(cx).root_is_on(cx), "auto {auto}");
+            });
+            cx.run_until_parked();
+            again(cx);
+        }
+
+        // Two panes: the panel follows the pane in front.
+        in_main_window(&ws, cx, |ws, window, cx| {
+            let beside = local_pane(ws, false, window, cx);
+            let Some(Tab::Terminal(t)) = ws.tabs.get_mut(ti) else {
+                panic!("the tab")
+            };
+            t.panes.push(beside);
+            t.focused = 1;
+            again_settings(ws, false);
+            ws.files_open = true;
+            ws.activate(ti, window, cx);
+            let s = ws.strip_in(window);
+            assert!(ws.dock_visible(s, cx) && panel.read(cx).root_is_on(cx));
+            ws.toggle_files(s, cx);
+            assert!(!ws.dock_visible(s, cx) && !panel.read(cx).root_is_on(cx));
+            // Alone again.
+            drop(ws.remove_pane(ti, 1, cx));
+        });
+        cx.run_until_parked();
+
+        v.update(cx, |v, cx| v.exit_for_test(cx));
+        // "Close and keep the copies": that of the file opened as root goes all the same.
+        let kept = normal.read_with(cx, |c, _| c.edits.items[0].file().to_path_buf());
+        assert!(kept.exists() && file.exists());
+        in_main_window(&ws, cx, |ws, window, cx| {
+            ws.request_close(vec![ti], window, cx)
+        });
+        cx.run_until_parked();
+        cx.simulate_keystrokes("right enter");
+        cx.run_until_parked();
+        assert!(ws.read_with(cx, |ws, _| ws.edits_guard.is_none() && ws.tabs.len() == ti));
+        assert!(kept.exists() && !file.exists());
+    }
+
+    fn again_settings(ws: &mut Workspace, auto: bool) {
+        ws.files_auto = auto;
+        ws.files_open = false;
+        ws.files_hidden = true;
     }
 
     #[test]

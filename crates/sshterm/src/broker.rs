@@ -1987,13 +1987,18 @@ pub(crate) fn rejected_text(label: &str) -> String {
 }
 
 impl UiBroker {
+    /// A person is at the pane and may be asked.
+    pub(crate) fn somebody_is_here(&self) -> bool {
+        !self.unattended && !self.nobody_at_pane
+    }
+
     /// Asks the pane's person sudo's question. An answer that wasn't typed for it is none.
     pub(crate) async fn ask_sudo(
         &self,
         hop: HopLabel,
         question: myxterm_files::root::SudoQuestion,
     ) -> Option<zeroize::Zeroizing<String>> {
-        if self.nobody_at_pane {
+        if !self.somebody_is_here() {
             return None;
         }
         /// The question ended, however it did.

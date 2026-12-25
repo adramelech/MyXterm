@@ -3846,6 +3846,11 @@ src = "MAC address"
 tgt = "MAC 地址"
 draft = "machine"
 
+[msg.2a4e97f71a912d86]
+src = "sudo is being asked for Files as root. Until that is done, nothing you type in the terminal is sent."
+tgt = "正在为“以 root 打开文件”询问 sudo。在完成之前，您在终端中输入的内容不会发送。"
+draft = "machine"
+
 [msg.2a5359ee2e20ed74]
 src = "Looking for shells…"
 tgt = "正在查找 Shell…"
@@ -5772,6 +5777,11 @@ src = "When the network drops a saved SSH session (built-in engine, key or agent
 tgt = "当网络断开已保存的 SSH 会话（内置引擎，使用密钥或代理登录）时，它会自行重连：先在 5 秒后，然后间隔逐渐变长，最长 10 分钟。网络断开会在约 90 秒内被发现（keepalive）。PROD、带启动命令、代理命令或旧算法的会话、每次使用都要求确认的代理，以及需要您参与的登录，都不会自动重连。会话恢复后，在您于该窗格中按下 Enter 之前，按键都会被丢弃。"
 draft = "machine"
 
+[msg.4044e23d6da00fd9]
+src = "Locking the screen doesn't end it."
+tgt = "锁定屏幕不会结束它。"
+draft = "machine"
+
 [msg.405452bc616b30e7]
 src = "notes withheld: they hold a secret or a private key"
 tgt = "备注已扣留：其中含有机密或私钥"
@@ -6601,6 +6611,12 @@ src = "Can't undo: the saved sessions changed since (nothing was changed)."
 tgt = "无法撤销：已保存的会话在此之后有更改（未做任何更改）。"
 draft = "machine"
 
+[msg.48bc4745752af35d]
+src_one = "{n} of them was opened as root and is deleted either way: copies of such files are never kept. To save it, press Cancel and upload it first."
+src_other = "{n} of them were opened as root and are deleted either way: copies of such files are never kept. To save them, press Cancel and upload them first."
+tgt_other = "其中 {n} 个是以 root 打开的，无论如何都会被删除：此类文件的副本从不保留。要保存它们，请点击“取消”并先上传。"
+draft = "machine"
+
 [msg.48cec703a3a25ca5]
 src = "unclosed `[` in IPv6 address"
 tgt = "IPv6 地址中的 `[` 未闭合"
@@ -7239,6 +7255,11 @@ draft = "machine"
 [msg.50119d67f9438be4]
 src = '"{name}" has no user name to copy. Edit the session to add one.'
 tgt = "“{name}”没有可复制的用户名。编辑会话以添加一个。"
+draft = "machine"
+
+[msg.503d4e950377f63d]
+src = "Copies of files opened as root couldn't be deleted from this computer, because another program has them open: {names}. MyXterm deletes them at its next start."
+tgt = "无法从此电脑删除以 root 打开的文件的副本，因为另一个程序正打开着它们：{names}。MyXterm 会在下次启动时删除它们。"
 draft = "machine"
 
 [msg.5044af9b5d2a2264]
@@ -10161,6 +10182,11 @@ draft = "machine"
 [msg.716adfb3045cf3e0]
 src = "Codes go only to {who}, only to a host with this key, and only when you press “Send code”:"
 tgt = "验证码只会发送到 {who}、只发送给持有此密钥的主机，并且只在您按下“发送验证码”时发送："
+draft = "machine"
+
+[msg.7171e68082296747]
+src = "This terminal reconnected by itself. Take it back first: press Enter in it."
+tgt = "此终端是自动重新连接的。请先接管它：在其中按 Enter。"
 draft = "machine"
 
 [msg.7184d1e63db9daf7]
@@ -14655,11 +14681,6 @@ draft = "machine"
 ctx = "setting search words"
 src = "arrangement, drag, drop, freeze, folders, read only"
 tgt = "排列, 拖动, 放置, 冻结, 文件夹, 只读, arrangement, drag, drop, freeze, folders, read only"
-draft = "machine"
-
-[msg.a3748e3b1f907778]
-src = "Files opened as root are among them, and copies of those are never kept. To save them, press Cancel and upload them first."
-tgt = "其中包含以 root 打开的文件，这些文件的副本从不保留。要保存它们，请点击“取消”并先上传。"
 draft = "machine"
 
 [msg.a37c17a7bacb8c9f]

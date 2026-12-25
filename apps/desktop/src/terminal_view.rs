@@ -673,6 +673,9 @@ pub struct TerminalView {
     /// This session was started by an automatic try and nobody has acknowledged it yet (Fable code review 1): input
     /// is dropped whatever the scheduler did meanwhile (a sibling's stop relabels the pane before its shell opens).
     unattended: bool,
+    /// sudo is being asked for this pane's Files as root (SFTP-101): what is typed here meanwhile is dropped, between
+    /// two questions too, and the pane is out of multi-input. Whether that was said already.
+    sudo: (myxterm_files::root::SudoAsked, bool),
     /// The automatic try was stopped while it ran and its session was ended for it: its end is not a try's result.
     auto_aborted: bool,
     /// When the pane came back by itself, and when a key was last dropped while it was held (Fable code review S9:
@@ -1397,6 +1400,7 @@ impl TerminalView {
             was_up: false,
             auto_result: None,
             unattended: false,
+            sudo: Default::default(),
             auto_aborted: false,
             held_since: None,
             dropped_at: None,
@@ -2351,6 +2355,7 @@ impl TerminalView {
         // is out of multi-input then too.
         self.auto.holds_input()
             || self.unattended
+            || self.sudo.0.is_on()
             || self
                 .auth
                 .as_ref()
@@ -2427,9 +2432,30 @@ impl TerminalView {
     /// Typed input was just dropped by [`Self::input_blocked`]: if a sign-in card is up, that was type-ahead, and the
     /// card's guard counts it (no key decides the card while typing goes on) and says typing was paused (BUG-066).
     fn input_held_back(&mut self, cx: &mut Context<Self>) {
+        if self.sudo.0.is_on() && !std::mem::replace(&mut self.sudo.1, true) {
+            self.add_note(
+                NoteLevel::Info,
+                myxterm_l10n::tr!("sudo is being asked for Files as root. Until that is done, nothing you type in the terminal is sent.").into(),
+                cx,
+            );
+        }
         if let Some(a) = self.auth.clone() {
             a.update(cx, |a, cx| a.typing_held_back(cx));
         }
+    }
+
+    /// Files as root of this pane began or ended a start, or something else about it changed.
+    pub(crate) fn set_sudo_asked(
+        &mut self,
+        asked: myxterm_files::root::SudoAsked,
+        cx: &mut Context<Self>,
+    ) {
+        if !asked.is_on() {
+            self.sudo.1 = false;
+        }
+        self.sudo.0 = asked;
+        cx.emit(TerminalEvent::Attention);
+        cx.notify();
     }
 
     pub fn title(&self) -> &str {
@@ -10429,6 +10455,39 @@ mod type_ahead_tests {
             "later keys follow, nothing twice"
         );
         assert!(notes(&term, cx).is_empty());
+    }
+
+    /// SFTP-101 (R2 N2): from the press of "Open files as root" until it runs or has stopped, nothing typed or pasted
+    /// into the terminal reaches the shell, also while no card is up: before the first one, and while sudo waits after
+    /// a wrong password. The pane is out of multi-input for that time, and says why once.
+    #[gpui::test]
+    fn a_password_typed_between_sudos_questions_never_reaches_the_shell(cx: &mut TestAppContext) {
+        let (term, wire, tx, cx) = pane(cx);
+        tx.try_send(connected()).expect("queue");
+        settle(cx);
+        type_line(&term, cx, "a", false);
+        let asked = myxterm_files::root::SudoAsked::default();
+        let asking = asked.start();
+        term.update(cx, |t, cx| t.set_sudo_asked(asked.clone(), cx));
+        for _ in 0..2 {
+            type_line(&term, cx, "hunter2", true);
+            term.update(cx, |t, cx| t.pasted("hunter2", false, cx));
+            // Something else about it changed; it still asks.
+            term.update(cx, |t, cx| t.set_sudo_asked(asked.clone(), cx));
+        }
+        settle(cx);
+        assert_eq!(wire.text(), "a");
+        assert!(!term.read_with(cx, |t, cx| t.can_take_input(cx)));
+        let said = notes(&term, cx);
+        assert_eq!(said.len(), 1, "{said:?}");
+        assert!(said[0].contains("sudo"), "{said:?}");
+
+        drop(asking);
+        term.update(cx, |t, cx| t.set_sudo_asked(asked, cx));
+        assert!(term.read_with(cx, |t, cx| t.can_take_input(cx)));
+        type_line(&term, cx, "b", false);
+        settle(cx);
+        assert_eq!(wire.text(), "ab", "and nothing of it comes later");
     }
 
     /// BUG-226 (Fable FEWER_STEPS_R1, P3 M1): the link drops while `sudo systemctl restart app` is being typed. No

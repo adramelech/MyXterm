@@ -7,7 +7,8 @@ files with sudo's rights, over the connection your terminal already has.
 
 1. In an SSH tab, open the Files panel and press the lock button, or choose **Files as root (sudo)** in the command palette.
 2. A card says which host this is about. Press **Open files as root**. On a PROD host it takes two presses.
-3. If sudo asks for a password, a card in the terminal pane asks you for it. Type it there.
+3. If sudo asks for a password, a card in the terminal pane asks you for it. Type it there. From the button until Files as root is
+   on (or has given up), nothing you type goes to the terminal itself, so a password can't end up in the shell.
 4. The panel now shows the server's files as root sees them. Enter, a double click or F4 opens a file in your editor.
 5. Save in the editor. MyXterm shows what changed and asks before it uploads. On PROD, every save takes two presses.
 6. Press **End** when you are done.
@@ -21,7 +22,7 @@ It lists folders and opens and saves **single files that exist**. It doesn't cre
 anything, and it doesn't change permissions. Use `sudo` in the terminal for that.
 
 It ends by itself after 10 minutes without use, when the connection ends or reconnects, when your computer goes to sleep, and when
-you hide the Files panel. It never comes back by itself: not after a reconnect, not after a restart, not in a duplicate of the tab.
+you hide the Files panel, also when you hide it in another tab. It never comes back by itself: not after a reconnect, not after a restart, not in a duplicate of the tab.
 MyXterm does not notice when you lock your screen; the 10 minutes still count then. The server has no time limit of its own: if
 your computer loses the network, sudo there runs until the server notices that the connection is gone.
 
@@ -29,6 +30,8 @@ your computer loses the network, sudo there runs until the server notices that t
 
 - It goes to sudo on the server and nowhere else. It is not saved, not in a log, and not typed into the terminal.
 - MyXterm never fills in a saved password here, even if it is the same one: the question comes from the server.
+- Some servers ask in words of their own (a one-time code, or a sudo that words its question differently). MyXterm shows those words as the
+  server's, and your answer goes to whatever asked.
 - The card says whose password sudo wants, if sudo says so. Read it: some servers want the password of root or of another account.
 - **What the mark can't tell you.** Somebody who can change your account's start files on the server (`.bashrc`, `.zshenv`) can show a
   false question and read the password. That is also true for `sudo` typed in a terminal. An AI agent that has a shell as your
@@ -58,11 +61,11 @@ the new content; delete it in the terminal.
 
 Your editor works on a copy on this computer, in a folder only your account can read. An unchanged copy is deleted when Files as root
 ends. A changed one that isn't uploaded yet waits in the panel: **Files as root again…** lets you save it to the same account on the
-same server, **Stop tracking** deletes it. If you close the tab or quit, you can only cancel or discard: a copy of a file opened as root is
-never kept for later. After a crash the next start deletes what is left.
+same server, **Stop tracking** deletes it. If you close the tab or quit, MyXterm asks first: a copy of a file opened as root is never kept for
+later, only ordinary edited copies are. After a crash the next start deletes what is left.
 
 On Windows, a file that is open in an editor may not be deletable. MyXterm then names it, tries again, and asks you to close the
-editor. Your editor's own backup and swap files are not MyXterm's; look at its settings before you open something like
+editor; if the tab is closed meanwhile, a message names the file and the next start of MyXterm deletes it. Your editor's own backup and swap files are not MyXterm's; look at its settings before you open something like
 `/etc/shadow`.
 
 ## When it doesn't work

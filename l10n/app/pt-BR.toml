@@ -3938,6 +3938,11 @@ src = "MAC address"
 tgt = "Endereço MAC"
 draft = "machine"
 
+[msg.2a4e97f71a912d86]
+src = "sudo is being asked for Files as root. Until that is done, nothing you type in the terminal is sent."
+tgt = "O sudo está sendo consultado para “Arquivos como root”. Até terminar, nada do que você digitar no terminal é enviado."
+draft = "machine"
+
 [msg.2a5359ee2e20ed74]
 src = "Looking for shells…"
 tgt = "Procurando shells…"
@@ -5908,6 +5913,11 @@ src = "When the network drops a saved SSH session (built-in engine, key or agent
 tgt = "Quando a rede derruba uma sessão SSH salva (mecanismo integrado, login por chave ou agente), ela se reconecta sozinha: primeiro após 5 segundos, depois com menos frequência, por até 10 minutos. Uma queda de rede é percebida em cerca de 90 segundos (keepalives). Nunca para PROD, sessões com comando de inicialização, comando de proxy ou algoritmos antigos, agentes que pedem confirmação a cada uso, nem logins que precisam de você. Quando ela volta, as teclas são descartadas até você pressionar Enter no painel."
 draft = "machine"
 
+[msg.4044e23d6da00fd9]
+src = "Locking the screen doesn't end it."
+tgt = "Bloquear a tela não o encerra."
+draft = "machine"
+
 [msg.405452bc616b30e7]
 src = "notes withheld: they hold a secret or a private key"
 tgt = "notas retidas: contêm um segredo ou uma chave privada"
@@ -6749,6 +6759,14 @@ src = "Can't undo: the saved sessions changed since (nothing was changed)."
 tgt = "Não é possível desfazer: as sessões salvas mudaram desde então (nada foi alterado)."
 draft = "machine"
 
+[msg.48bc4745752af35d]
+src_one = "{n} of them was opened as root and is deleted either way: copies of such files are never kept. To save it, press Cancel and upload it first."
+src_other = "{n} of them were opened as root and are deleted either way: copies of such files are never kept. To save them, press Cancel and upload them first."
+tgt_one = "{n} deles foi aberto como root e é excluído de qualquer forma: cópias desses arquivos nunca são mantidas. Para salvá-lo, pressione Cancelar e envie-o primeiro."
+tgt_many = "{n} deles foram abertos como root e são excluídos de qualquer forma: cópias desses arquivos nunca são mantidas. Para salvá-los, pressione Cancelar e envie-os primeiro."
+tgt_other = "{n} deles foram abertos como root e são excluídos de qualquer forma: cópias desses arquivos nunca são mantidas. Para salvá-los, pressione Cancelar e envie-os primeiro."
+draft = "machine"
+
 [msg.48cec703a3a25ca5]
 src = "unclosed `[` in IPv6 address"
 tgt = "`[` não fechado no endereço IPv6"
@@ -7393,6 +7411,11 @@ draft = "machine"
 [msg.50119d67f9438be4]
 src = '"{name}" has no user name to copy. Edit the session to add one.'
 tgt = "“{name}” não tem nome de usuário para copiar. Edite a sessão para adicionar um."
+draft = "machine"
+
+[msg.503d4e950377f63d]
+src = "Copies of files opened as root couldn't be deleted from this computer, because another program has them open: {names}. MyXterm deletes them at its next start."
+tgt = "Não foi possível excluir deste computador cópias de arquivos abertos como root, porque outro programa está com elas abertas: {names}. O MyXterm as exclui na próxima vez que iniciar."
 draft = "machine"
 
 [msg.5044af9b5d2a2264]
@@ -10381,6 +10404,11 @@ draft = "machine"
 [msg.716adfb3045cf3e0]
 src = "Codes go only to {who}, only to a host with this key, and only when you press “Send code”:"
 tgt = "Os códigos vão somente para {who}, somente para um host com esta chave e somente quando você pressiona “Enviar código”:"
+draft = "machine"
+
+[msg.7171e68082296747]
+src = "This terminal reconnected by itself. Take it back first: press Enter in it."
+tgt = "Este terminal se reconectou sozinho. Retome-o primeiro: pressione Enter nele."
 draft = "machine"
 
 [msg.7184d1e63db9daf7]
@@ -14949,11 +14977,6 @@ draft = "machine"
 ctx = "setting search words"
 src = "arrangement, drag, drop, freeze, folders, read only"
 tgt = "organização, arrastar, soltar, congelar, pastas, somente leitura, arrangement, drag, drop, freeze, folders, read only"
-draft = "machine"
-
-[msg.a3748e3b1f907778]
-src = "Files opened as root are among them, and copies of those are never kept. To save them, press Cancel and upload them first."
-tgt = "Entre eles há arquivos abertos como root, e cópias desses nunca são mantidas. Para salvá-los, pressione Cancelar e envie-os primeiro."
 draft = "machine"
 
 [msg.a37c17a7bacb8c9f]
