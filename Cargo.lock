@@ -4326,6 +4326,7 @@ dependencies = [
 name = "myxterm-sessions"
 version = "0.1.0"
 dependencies = [
+ "encoding_rs",
  "idna",
  "myxterm-alloc-count",
  "myxterm-paths",

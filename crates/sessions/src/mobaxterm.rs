@@ -3,7 +3,8 @@
 //!
 //! Format (undocumented by the vendor; verified against MobaXterm's own `ServersListToMxtSessions.sh` and the
 //! community write-up at <https://gist.github.com/Ruzgfpegk/ab597838e4abbe8de30d7224afd062ea>):
-//! - INI text, Windows-1252 (newer builds may write UTF-8) with CRLF line endings; see [`decode_bytes`].
+//! - INI text in the computer's own Windows code page (newer builds may write UTF-8) with CRLF line endings; see
+//!   [`crate::code_page`].
 //! - Each `[Bookmarks]` / `[Bookmarks_N]` section is one folder: `SubRep=` holds the folder path with `\` between
 //!   levels (empty = top level), `ImgNum=` the folder icon. Every other key is a session:
 //!   `Name=<flags>#<icon>#<type>%<field1>%<field2>…#<terminal settings>#<start mode>#<comments>#<tab colour>`.
@@ -47,29 +48,9 @@ pub struct Skipped {
     pub reason: String,
 }
 
-/// Decodes a MobaXterm file: UTF-8 when the bytes are valid UTF-8 (a leading BOM is dropped), otherwise Windows-1252.
+/// Text of an imported file: UTF-8, or the likeliest Windows code page ([`crate::code_page::read`]).
 pub fn decode_bytes(bytes: &[u8]) -> String {
-    let bytes = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
-    if let Ok(s) = std::str::from_utf8(bytes) {
-        return s.to_string();
-    }
-    bytes.iter().map(|&b| cp1252(b)).collect()
-}
-
-/// One Windows-1252 byte → char. The five undefined bytes map to the matching C1 control (as WHATWG does),
-/// which host/user validation then rejects.
-fn cp1252(b: u8) -> char {
-    const HIGH: [char; 32] = [
-        '\u{20AC}', '\u{81}', '\u{201A}', '\u{192}', '\u{201E}', '\u{2026}', '\u{2020}',
-        '\u{2021}', '\u{2C6}', '\u{2030}', '\u{160}', '\u{2039}', '\u{152}', '\u{8D}', '\u{17D}',
-        '\u{8F}', '\u{90}', '\u{2018}', '\u{2019}', '\u{201C}', '\u{201D}', '\u{2022}', '\u{2013}',
-        '\u{2014}', '\u{2DC}', '\u{2122}', '\u{161}', '\u{203A}', '\u{153}', '\u{9D}', '\u{17E}',
-        '\u{178}',
-    ];
-    match b {
-        0x80..=0x9F => HIGH[usize::from(b - 0x80)],
-        _ => char::from(b),
-    }
+    crate::code_page::read(bytes, None, crate::code_page::system()).0
 }
 
 /// Reverses MobaXterm's field escapes in one left-to-right pass (decoded text is never re-scanned).

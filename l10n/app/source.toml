@@ -2809,6 +2809,11 @@ ctx = "setting search words"
 src = "auto connect, reconnect, cold tabs, startup"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.253ce6813f399c00]
+kind = "plain"
+src = "Remove this editor"
+files = ["apps/desktop/src/edit_guard.rs"]
+
 [msg.256e8dd827305f6c]
 kind = "plain"
 src = "Named logins shared by many sessions. Secrets are kept only in the {store} or in your password manager (1Password, Bitwarden, KeePassXC); MyXterm never shows them."
@@ -3075,11 +3080,23 @@ ctx = "theme menu"
 src = "Light"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.2a05e1e32688aeae]
+kind = "plain"
+ctx = "text encoding"
+src = "Simplified Chinese"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.2a14b88585b92504]
 kind = "plain"
 ctx = "host key card"
 src = "Presented"
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.2a22c285087d3ddb]
+kind = "plain"
+ctx = "text encoding"
+src = "Traditional Chinese"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.2a457f833daa4eb0]
 kind = "plain"
@@ -3341,6 +3358,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "Question from the server, not verified: {text}"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.2dc06822ba237d87]
+kind = "plain"
+ctx = "text encoding"
+src = "Korean"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.2dc7b7ea944bd1bc]
 kind = "plain"
@@ -4028,6 +4051,11 @@ kind = "plain"
 src = "SSH tunnel (connecting)"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.3867ccce5f6336c6]
+kind = "plain"
+src = "Keep the server's file date"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.386cb81886ccd520]
 kind = "plain"
 src_one = "Import {n} session from {source}?"
@@ -4050,6 +4078,12 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "no user name: set Username in the session"
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.38b36bb4ce998733]
+kind = "plain"
+ctx = "text encoding"
+src = "Arabic"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.38bd2e4d2abf7394]
 kind = "plain"
@@ -5486,12 +5520,6 @@ kind = "plain"
 src = "↩ inserts without running · ↑↓ select · delete removes (empty filter) · esc closes · kept in memory only, cleared at quit"
 files = ["apps/desktop/src/cmd_history.rs"]
 
-[msg.4af56fb28f32ceff]
-kind = "plain"
-ctx = "setting search words"
-src = "editor, text editor, vim, code, notepad, f4"
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.4b22ee48ac2f9651]
 kind = "plain"
 src = "Connect to {address}?"
@@ -6411,6 +6439,12 @@ kind = "plain"
 src = "No VNC viewer found. Install TigerVNC (https://tigervnc.org) or RealVNC Viewer."
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.589e23cb87bfa734]
+kind = "plain"
+ctx = "text encoding"
+src = "Western European"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.58a5fb6ba63a4f33]
 kind = "safety"
 src = "{p} PROD and {a} ADMIN"
@@ -6474,6 +6508,12 @@ files = ["apps/desktop/src/tab_menu.rs"]
 kind = "safety"
 src = "PROD: nothing is selected, so Enter does nothing. Tab to the button and press it twice. Esc cancels."
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.59a32f4b48fad990]
+kind = "plain"
+ctx = "text encoding"
+src = "Hebrew"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.59a47de7bd73b199]
 kind = "plain"
@@ -8814,6 +8854,12 @@ kind = "safety"
 src = "The file can still change before or while it runs. Files it uses are not checked."
 files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
+[msg.79a7879979a95829]
+kind = "plain"
+ctx = "text encoding"
+src = "Greek"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.79ae484b3ef0c076]
 kind = "plain"
 src = "Run this once in a terminal (it adds MyXterm for all your projects):"
@@ -10263,6 +10309,12 @@ ctx = "app menu"
 src = "Settings…"
 files = ["apps/desktop/src/main.rs"]
 
+[msg.8fcfbe872bab10ca]
+kind = "plain"
+ctx = "text encoding"
+src = "Cyrillic"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.8fea7183c42076e6]
 kind = "plain"
 ctx = "agents review"
@@ -10848,6 +10900,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "button"
 src = "Close and disconnect"
 files = ["apps/desktop/src/close_sheet.rs"]
+
+[msg.97d81688e8d429ce]
+kind = "plain"
+src = "Another editor for these file types:"
+files = ["apps/desktop/src/edit_guard.rs"]
 
 [msg.97daae4ab46bdef8]
 kind = "plain"
@@ -11984,6 +12041,11 @@ kind = "plain"
 src = "Count: enter a number from 1 to 100."
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.a717b99f758b7941]
+kind = "button"
+src = "Another encoding"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.a71fba803f3b2b46]
 kind = "plain"
 ctx = "strip button"
@@ -12208,6 +12270,12 @@ kind = "plain"
 src = "The Commander uses the same connection, so you won't be asked again."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.aade0ec1fd556509]
+kind = "plain"
+ctx = "text encoding"
+src = "Turkish"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.ab29a2577dc128b4]
 kind = "plain"
 src = "Results appear here. Nothing runs until you press Run."
@@ -12423,6 +12491,12 @@ files = ["apps/desktop/src/tab_menu.rs"]
 kind = "plain"
 src = "Update · {p}%"
 files = ["apps/desktop/src/updates.rs"]
+
+[msg.ae12b94d7fcefc3c]
+kind = "plain"
+ctx = "text encoding"
+src = "Japanese"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.ae181f75b6dd58c7]
 kind = "plain"
@@ -13993,6 +14067,11 @@ ctx = "network tools hint"
 src = "send"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.c2efb19a28d5527b]
+kind = "plain"
+src = "A downloaded file shows when it was last changed on the server. Off: it shows when you downloaded it."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.c2fd5a4f7cac7e08]
 kind = "plain"
 src = "You arranged the top level by hand. Click to sort it by name."
@@ -14337,6 +14416,12 @@ kind = "plain"
 ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on Linux yet."
 files = ["apps/desktop/src/drag_out.rs"]
+
+[msg.c79152844b067dbc]
+kind = "plain"
+ctx = "text encoding"
+src = "Vietnamese"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.c7c747fa3fe74921]
 kind = "plain"
@@ -14908,6 +14993,11 @@ ctx = "web"
 src = "Stay"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.cfd7caf199676a9e]
+kind = "button"
+src = "Editor for a file type"
+files = ["apps/desktop/src/edit_guard.rs"]
+
 [msg.cfeb2dfca6ba7d44]
 kind = "button"
 ctx = "cold tab"
@@ -14970,6 +15060,12 @@ files = ["apps/desktop/src/cold.rs"]
 kind = "plain"
 src = "Remote infrastructure workstation for macOS, Windows and Linux"
 files = ["apps/desktop/src/about.rs"]
+
+[msg.d0b36fce6eb37a55]
+kind = "plain"
+ctx = "text encoding"
+src = "Central European"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.d0d49a770a17858a]
 kind = "plain"
@@ -16168,6 +16264,11 @@ kind = "plain"
 src = "“{name}” no longer exists in your saved sessions"
 files = ["apps/desktop/src/cold.rs"]
 
+[msg.e0619f5909230a69]
+kind = "plain"
+src = "Editor command"
+files = ["apps/desktop/src/edit_guard.rs"]
+
 [msg.e06c8ccec555e6fe]
 kind = "plain"
 src = "wsl.exe wasn't found: WSL isn't installed on this PC"
@@ -16862,6 +16963,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "safety"
 src = "“{name}” on {host} is not the file you opened any more"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.e87f0a38d32b0837]
+kind = "plain"
+ctx = "setting search words"
+src = "download, date, time, modified, mtime, timestamp, server"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.e88fb46f66ccb824]
 kind = "plain"
@@ -17657,6 +17764,12 @@ kind = "plain"
 src = "macOS refused the clipboard update"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.f38a1ad126efea64]
+kind = "plain"
+ctx = "setting search words"
+src = "editor, text editor, vim, code, notepad, f4, file type, extension"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.f3922186380bebd0]
 kind = "plain"
 src = "The user name is too long."
@@ -17953,6 +18066,12 @@ src_one = "Only the first {n} of {total} open at once."
 src_other = "Only the first {n} of {total} open at once."
 files = ["apps/desktop/src/cold.rs"]
 
+[msg.f7614d1b6e185141]
+kind = "plain"
+ctx = "text encoding"
+src = "Thai"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.f7657787ac9e35db]
 kind = "plain"
 src = "Close"
@@ -18003,6 +18122,12 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "SHA-1 is broken for signatures; use only for equipment that offers nothing newer"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.f86428a0f4542932]
+kind = "plain"
+ctx = "text encoding"
+src = "Baltic"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.f8785b89acd49721]
 kind = "plain"
@@ -18424,6 +18549,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "{v} installs when you quit"
 files = ["apps/desktop/src/updates.rs"]
+
+[msg.fdbe5037821eec6c]
+kind = "plain"
+src = "Names are read as {encoding}: {names}. If they look wrong, try another encoding."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.fdd8ed90783fe79b]
 kind = "safety"

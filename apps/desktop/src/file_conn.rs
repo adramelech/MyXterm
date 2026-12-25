@@ -867,6 +867,7 @@ impl FileConn {
         #[cfg(test)]
         self.test_downloads.push((items.clone(), local_dir.clone()));
         let Some(f) = self.files() else { return };
+        f.set_keep_dates(crate::downloads::keep_dates());
         let remotes: Vec<String> = items.iter().map(|(r, _, _)| r.clone()).collect();
         let ids = f.download_batch_with(remotes, local_dir.clone(), mode, existing);
         let started = ids
@@ -886,7 +887,9 @@ impl FileConn {
         if self.client.is_none() && self.conn == Conn::Ready {
             return Some((0, self.transfers.new_batch()));
         }
-        let engine = self.files()?.begin_batch();
+        let f = self.files()?;
+        f.set_keep_dates(crate::downloads::keep_dates());
+        let engine = f.begin_batch();
         Some((engine, self.transfers.new_batch()))
     }
 
@@ -1083,7 +1086,8 @@ impl FileConn {
 
     /// Opens a tracked copy in the editor (off the UI thread); a failure becomes a notice in the views.
     fn launch_editor(&mut self, key: u64, file: PathBuf, cx: &mut Context<Self>) {
-        let setting = crate::edit_copy::edit_with();
+        let name = file.file_name().unwrap_or_default().to_string_lossy();
+        let setting = crate::edit_copy::editor_for(&name);
         let task = cx
             .background_executor()
             .spawn(async move { crate::platform::open_in_editor(&setting, &file) });

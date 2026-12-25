@@ -5,7 +5,9 @@
 
 use super::*;
 use myxterm_l10n::{tr, trn};
-use myxterm_sessions::mobaxterm::Skipped;
+use myxterm_sessions::code_page::{self, CodePage};
+use myxterm_sessions::mobaxterm::{self, Skipped};
+use std::sync::Arc;
 
 /// A parsed import waiting for Import / Cancel. Nothing of it is saved until then.
 #[derive(Clone)]
@@ -15,6 +17,78 @@ pub(super) struct PendingImport {
     pub skipped: Vec<Skipped>,
     pub unsupported: Vec<String>,
     pub passwords: usize,
+    /// The file wasn't Unicode (issue #431): it can be read again with another code page.
+    pub legacy: Option<Legacy>,
+}
+
+/// A MobaXterm file in a Windows code page, as read from disk, and the one its names are read with now.
+#[derive(Clone)]
+pub(super) struct Legacy {
+    bytes: Arc<[u8]>,
+    page: CodePage,
+}
+
+impl PendingImport {
+    /// The sessions of a MobaXterm file. `chosen`: the code page the user picked; otherwise the likeliest one.
+    fn mobaxterm(bytes: Arc<[u8]>, chosen: Option<CodePage>) -> PendingImport {
+        let (text, page) = code_page::read(&bytes, chosen, code_page::system());
+        let p = mobaxterm::parse(&text);
+        PendingImport {
+            source: ImportSource::MobaXterm,
+            entries: p.entries,
+            skipped: p.skipped,
+            unsupported: p.unsupported_fields,
+            passwords: 0,
+            legacy: page.map(|page| Legacy { bytes, page }),
+        }
+    }
+
+    /// The line that says how the names were read, with a few of them to judge by. Nothing when the file is Unicode or
+    /// every name is plain ASCII, which all code pages read alike.
+    fn encoding_line(&self) -> Option<String> {
+        let page = self.legacy.as_ref()?.page;
+        let mut names: Vec<&str> = Vec::new();
+        for n in self
+            .entries
+            .iter()
+            .flat_map(|e| std::iter::once(&e.name).chain(&e.folder))
+        {
+            if !n.is_ascii() && !names.contains(&n.as_str()) {
+                names.push(n);
+                if names.len() == 3 {
+                    break;
+                }
+            }
+        }
+        (!names.is_empty()).then(|| {
+            tr!(
+                "Names are read as {encoding}: {names}. If they look wrong, try another encoding.",
+                encoding = page_name(page),
+                names = names.join(", ")
+            )
+        })
+    }
+}
+
+/// A code page as people know it: the languages, then Windows' number.
+fn page_name(page: CodePage) -> String {
+    let what = match page.number() {
+        1250 => tr!(ctx = "text encoding", "Central European"),
+        1251 => tr!(ctx = "text encoding", "Cyrillic"),
+        1253 => tr!(ctx = "text encoding", "Greek"),
+        1254 => tr!(ctx = "text encoding", "Turkish"),
+        1255 => tr!(ctx = "text encoding", "Hebrew"),
+        1256 => tr!(ctx = "text encoding", "Arabic"),
+        1257 => tr!(ctx = "text encoding", "Baltic"),
+        1258 => tr!(ctx = "text encoding", "Vietnamese"),
+        874 => tr!(ctx = "text encoding", "Thai"),
+        932 => tr!(ctx = "text encoding", "Japanese"),
+        936 => tr!(ctx = "text encoding", "Simplified Chinese"),
+        949 => tr!(ctx = "text encoding", "Korean"),
+        950 => tr!(ctx = "text encoding", "Traditional Chinese"),
+        _ => tr!(ctx = "text encoding", "Western European"),
+    };
+    format!("{what} ({})", page.number())
 }
 
 /// The summary's lines, before anything is saved. `preview`: what the store would do with the entries.
@@ -56,6 +130,7 @@ pub(super) fn summary_lines(
         )
     };
     lines.push(first);
+    lines.extend(p.encoding_line());
     let dup = preview.counts.duplicates;
     if dup > 0 {
         lines.push(trn!(
@@ -125,6 +200,9 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         self.menu = None;
+        if let Some(page) = myxterm_package_identity::ansi_code_page().and_then(CodePage::new) {
+            code_page::set_system(page);
+        }
         let (files, directories, prompt) = match source {
             ImportSource::MobaXterm => (true, false, tr!("Import MobaXterm sessions")),
             ImportSource::Putty => (
@@ -152,20 +230,11 @@ impl Workspace {
             let Some(path) = paths.into_iter().next() else {
                 return;
             };
-            use myxterm_sessions::{mobaxterm, putty, securecrt};
+            use myxterm_sessions::{putty, securecrt};
             let parsed: Result<PendingImport, String> = match source {
                 ImportSource::MobaXterm => std::fs::read(&path)
                     .map_err(|e| tr!("Couldn't read {path}: {e}", path = path.display(), e = e))
-                    .map(|bytes| {
-                        let p = mobaxterm::parse(&mobaxterm::decode_bytes(&bytes));
-                        PendingImport {
-                            source,
-                            entries: p.entries,
-                            skipped: p.skipped,
-                            unsupported: p.unsupported_fields,
-                            passwords: 0,
-                        }
-                    }),
+                    .map(|bytes| PendingImport::mobaxterm(bytes.into(), None)),
                 ImportSource::Putty | ImportSource::SecureCrt => {
                     let result = if path.is_dir() {
                         match source {
@@ -198,6 +267,7 @@ impl Workspace {
                             skipped: p.skipped,
                             unsupported: p.unsupported_fields,
                             passwords: p.saved_passwords,
+                            legacy: None,
                         })
                         .map_err(|e| {
                             tr!("Couldn't import {path}: {e}", path = path.display(), e = e)
@@ -257,13 +327,41 @@ impl Workspace {
                 lines: summary_lines(&p, &preview),
                 prod: 0,
                 button: tr!(button, "Import {n}", n = n),
-                alt: None,
+                alt: p
+                    .encoding_line()
+                    .map(|_| tr!(button, "Another encoding").to_string()),
                 action: sidebar_tree::ConfirmAction::Import(Box::new(p)),
                 at: sidebar_tree::Stop::Cancel,
             },
             window,
             cx,
         );
+    }
+
+    /// "Another encoding": the same file read with the next code page, on the same card. The keyboard stays on the
+    /// button, so pressing it again goes on through the list and round. A code page that gives only sessions already
+    /// saved (an earlier import) is passed over: there would be nothing to ask.
+    pub(super) fn import_next_encoding(
+        &mut self,
+        p: PendingImport,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let (Some(Legacy { bytes, page }), Some(store)) = (p.legacy, self.store.as_ref()) else {
+            return;
+        };
+        let mut next = page;
+        let p = loop {
+            next = next.next();
+            let p = PendingImport::mobaxterm(bytes.clone(), Some(next));
+            if next == page || store.import_preview(&p.entries).counts.added > 0 {
+                break p;
+            }
+        };
+        self.ask_import(p, window, cx);
+        if let Some(c) = self.tree.confirm.as_mut().filter(|c| c.alt.is_some()) {
+            c.at = sidebar_tree::Stop::Alt;
+        }
     }
 
     /// Import pressed: one write, then the counts as a toast (or the error as a banner).
@@ -274,6 +372,7 @@ impl Workspace {
             skipped,
             unsupported,
             passwords,
+            legacy: _,
         } = p;
         let (skipped, unsupported) = (skipped.len(), unsupported.len());
         let (message, warning) = match self.store.as_mut().map(|s| s.import(entries)) {
@@ -356,6 +455,7 @@ mod tests {
                 "Font (5 sessions)".into(),
             ],
             passwords: 2,
+            legacy: None,
         };
         let preview = myxterm_sessions::ImportPreview {
             counts: myxterm_sessions::Imported {
@@ -401,6 +501,72 @@ mod tests {
                 "Passwords are never imported.",
             ]
         );
+    }
+
+    #[test]
+    fn the_import_card_reads_cyrillic_and_offers_other_encodings() {
+        super::hosts_ui_tests::in_profile("workspace::import_view::tests::encoding_child");
+    }
+
+    /// Issue #431: names from a Russian Windows are Cyrillic on the card and in the saved sessions; "Another encoding"
+    /// reads the same file again and comes round; a Unicode or plain ASCII file has neither the line nor the button.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_import_card_reads_cyrillic_and_offers_other_encodings"]
+    fn encoding_child(cx: &mut gpui::TestAppContext) {
+        let file = |folder: &[u8], name: &[u8]| -> Arc<[u8]> {
+            let mut b = b"[Bookmarks]\r\nSubRep=".to_vec();
+            b.extend_from_slice(folder);
+            b.extend_from_slice(b"\r\n");
+            b.extend_from_slice(name);
+            b.extend_from_slice(
+                b"= #109#0%192.0.2.1%22%admin%%-1%-1%%%22%%0%0%0%%%-1%0%0%0%%1080%%0%0%1#Font\r\n",
+            );
+            b.into()
+        };
+        // "Серверы" and "Шлюз" in Windows-1251.
+        let bytes = file(b"\xD1\xE5\xF0\xE2\xE5\xF0\xFB", b"\xD8\xEB\xFE\xE7");
+        let (ws, cx) = super::hosts_ui_tests::open(cx, 0);
+        ws.update_in(cx, |ws, window, cx| {
+            for ascii in [
+                file(b"Servers", b"gw"),
+                file("Серверы".as_bytes(), "Шлюз".as_bytes()),
+            ] {
+                ws.ask_import(PendingImport::mobaxterm(ascii, None), window, cx);
+                let c = ws.tree.confirm.take().expect("card");
+                assert_eq!(c.alt, None);
+                assert!(!c.lines.iter().any(|l| l.contains("Names are read as")));
+            }
+            ws.ask_import(PendingImport::mobaxterm(bytes, None), window, cx);
+            let line = |ws: &Workspace| {
+                let c = ws.tree.confirm.as_ref().expect("card");
+                assert_eq!(c.alt.as_deref(), Some("Another encoding"));
+                c.lines
+                    .iter()
+                    .find(|l| l.contains("Names are read as"))
+                    .cloned()
+                    .expect("line")
+            };
+            let first = line(ws);
+            assert!(first.contains("Cyrillic (1251): Шлюз, Серверы."), "{first}");
+            for i in 1..=code_page::ALL.len() {
+                ws.close_confirm(sidebar_tree::Stop::Alt, window, cx);
+                assert_eq!(line(ws) == first, i == code_page::ALL.len(), "{i}");
+                assert!(
+                    ws.tree
+                        .confirm
+                        .as_ref()
+                        .is_some_and(|c| c.at == sidebar_tree::Stop::Alt)
+                );
+            }
+            assert!(
+                ws.store.as_ref().expect("store").entries().is_empty(),
+                "nothing saved yet"
+            );
+            ws.close_confirm(sidebar_tree::Stop::Confirm, window, cx);
+            let store = ws.store.as_ref().expect("store");
+            assert_eq!(store.entries()[0].name, "Шлюз");
+            assert_eq!(store.entries()[0].folder, ["Серверы"]);
+        });
     }
 
     /// The file is only parsed when chosen; the write happens in `finish_import`, run only by the confirmation's

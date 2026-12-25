@@ -7,6 +7,7 @@
 #![forbid(unsafe_code)]
 
 pub mod agent_class;
+pub mod code_page;
 pub mod demo;
 pub mod env_labels;
 pub mod icon;

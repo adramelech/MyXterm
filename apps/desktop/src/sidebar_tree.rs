@@ -995,7 +995,7 @@ impl Workspace {
     }
 
     /// The sheet's answer: Cancel does nothing, the confirm button runs its action, the second choice runs the
-    /// action's other way (only "Open second connections" has one).
+    /// action's other way ("Open second connections", "Another encoding").
     pub(super) fn close_confirm(
         &mut self,
         answer: Stop,
@@ -1007,14 +1007,17 @@ impl Workspace {
         };
         window.focus(&self.tree.focus, cx);
         if answer == Stop::Alt {
-            if let ConfirmAction::OpenSplit {
-                terminals,
-                desktops,
-                shared,
-                ..
-            } = c.action
-            {
-                self.open_split_now(&terminals, &desktops, shared, false, window, cx);
+            match c.action {
+                ConfirmAction::OpenSplit {
+                    terminals,
+                    desktops,
+                    shared,
+                    ..
+                } => self.open_split_now(&terminals, &desktops, shared, false, window, cx),
+                ConfirmAction::Import(p) => self.import_next_encoding(*p, window, cx),
+                ConfirmAction::OpenAll(_)
+                | ConfirmAction::DeleteWorkspace(_)
+                | ConfirmAction::Delete { .. } => {}
             }
         } else if answer == Stop::Confirm {
             match c.action {

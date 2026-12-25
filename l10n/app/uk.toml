@@ -2893,6 +2893,11 @@ src = "auto connect, reconnect, cold tabs, startup"
 tgt = "автопідключення, перепідключення, непідключені вкладки, запуск, auto connect, cold tabs"
 draft = "machine"
 
+[msg.253ce6813f399c00]
+src = "Remove this editor"
+tgt = "Прибрати цей редактор"
+draft = "machine"
+
 [msg.256e8dd827305f6c]
 src = "Named logins shared by many sessions. Secrets are kept only in the {store} or in your password manager (1Password, Bitwarden, KeePassXC); MyXterm never shows them."
 tgt = "Іменовані облікові дані, спільні для багатьох сеансів. Секрети зберігаються лише в {store} або у вашому менеджері паролів (1Password, Bitwarden, KeePassXC); MyXterm ніколи їх не показує."
@@ -3167,10 +3172,22 @@ src = "Light"
 tgt = "Світла"
 draft = "machine"
 
+[msg.2a05e1e32688aeae]
+ctx = "text encoding"
+src = "Simplified Chinese"
+tgt = "Китайське спрощене"
+draft = "machine"
+
 [msg.2a14b88585b92504]
 ctx = "host key card"
 src = "Presented"
 tgt = "Пред’явлено"
+draft = "machine"
+
+[msg.2a22c285087d3ddb]
+ctx = "text encoding"
+src = "Traditional Chinese"
+tgt = "Китайське традиційне"
 draft = "machine"
 
 [msg.2a457f833daa4eb0]
@@ -3440,6 +3457,12 @@ draft = "machine"
 [msg.2d9feed65668a3ff]
 src = "Question from the server, not verified: {text}"
 tgt = "Запитання від сервера, не перевірене: {text}"
+draft = "machine"
+
+[msg.2dc06822ba237d87]
+ctx = "text encoding"
+src = "Korean"
+tgt = "Корейське"
 draft = "machine"
 
 [msg.2dc7b7ea944bd1bc]
@@ -4137,6 +4160,11 @@ src = "SSH tunnel (connecting)"
 tgt = "Тунель SSH (підключення)"
 draft = "machine"
 
+[msg.3867ccce5f6336c6]
+src = "Keep the server's file date"
+tgt = "Зберігати дату файлу із сервера"
+draft = "machine"
+
 [msg.386cb81886ccd520]
 src_one = "Import {n} session from {source}?"
 src_other = "Import {n} sessions from {source}?"
@@ -4160,6 +4188,12 @@ draft = "machine"
 [msg.387ff91e7c695f86]
 src = "no user name: set Username in the session"
 tgt = "немає імені користувача: вкажіть «Ім’я користувача» в сеансі"
+draft = "machine"
+
+[msg.38b36bb4ce998733]
+ctx = "text encoding"
+src = "Arabic"
+tgt = "Арабське"
 draft = "machine"
 
 [msg.38bd2e4d2abf7394]
@@ -5629,12 +5663,6 @@ src = "↩ inserts without running · ↑↓ select · delete removes (empty fil
 tgt = "↩ вставляє без виконання · ↑↓ вибір · delete видаляє (порожній фільтр) · esc закриває · зберігається лише в пам’яті, очищається під час виходу"
 draft = "machine"
 
-[msg.4af56fb28f32ceff]
-ctx = "setting search words"
-src = "editor, text editor, vim, code, notepad, f4"
-tgt = "редактор, текстовий редактор, vim, код, блокнот, f4"
-draft = "machine"
-
 [msg.4b22ee48ac2f9651]
 src = "Connect to {address}?"
 tgt = "Підключитися до {address}?"
@@ -6570,6 +6598,12 @@ src = "No VNC viewer found. Install TigerVNC (https://tigervnc.org) or RealVNC V
 tgt = "Засіб перегляду VNC не знайдено. Установіть TigerVNC (https://tigervnc.org) або RealVNC Viewer."
 draft = "machine"
 
+[msg.589e23cb87bfa734]
+ctx = "text encoding"
+src = "Western European"
+tgt = "Західноєвропейське"
+draft = "machine"
+
 [msg.58a5fb6ba63a4f33]
 src = "{p} PROD and {a} ADMIN"
 tgt = "{p} PROD і {a} ADMIN"
@@ -6634,6 +6668,12 @@ draft = "machine"
 [msg.59996a8d662a9362]
 src = "PROD: nothing is selected, so Enter does nothing. Tab to the button and press it twice. Esc cancels."
 tgt = "PROD: нічого не вибрано, тому Enter нічого не робить. Перейдіть до кнопки клавішею Tab і натисніть її двічі. Esc — скасувати."
+draft = "machine"
+
+[msg.59a32f4b48fad990]
+ctx = "text encoding"
+src = "Hebrew"
+tgt = "Єврейське (іврит)"
 draft = "machine"
 
 [msg.59a47de7bd73b199]
@@ -9030,6 +9070,12 @@ src = "The file can still change before or while it runs. Files it uses are not 
 tgt = "Файл ще може змінитися до запуску або під час нього. Файли, які він використовує, не перевіряються."
 draft = "machine"
 
+[msg.79a7879979a95829]
+ctx = "text encoding"
+src = "Greek"
+tgt = "Грецьке"
+draft = "machine"
+
 [msg.79ae484b3ef0c076]
 src = "Run this once in a terminal (it adds MyXterm for all your projects):"
 tgt = "Виконайте це один раз у терміналі (MyXterm буде додано для всіх ваших проєктів):"
@@ -10497,6 +10543,12 @@ src = "Settings…"
 tgt = "Налаштування…"
 draft = "machine"
 
+[msg.8fcfbe872bab10ca]
+ctx = "text encoding"
+src = "Cyrillic"
+tgt = "Кирилиця"
+draft = "machine"
+
 [msg.8fea7183c42076e6]
 ctx = "agents review"
 src = "addresses shown"
@@ -11095,6 +11147,11 @@ draft = "machine"
 [msg.97d1dc2a3d0d6060]
 src = "Close and disconnect"
 tgt = "Закрити й відключити"
+draft = "machine"
+
+[msg.97d81688e8d429ce]
+src = "Another editor for these file types:"
+tgt = "Інший редактор для цих типів файлів:"
 draft = "machine"
 
 [msg.97daae4ab46bdef8]
@@ -12258,6 +12315,11 @@ src = "Count: enter a number from 1 to 100."
 tgt = "Кількість: введіть число від 1 до 100."
 draft = "machine"
 
+[msg.a717b99f758b7941]
+src = "Another encoding"
+tgt = "Інше кодування"
+draft = "machine"
+
 [msg.a71fba803f3b2b46]
 ctx = "strip button"
 src = "Refresh"
@@ -12488,6 +12550,12 @@ src = "The Commander uses the same connection, so you won't be asked again."
 tgt = "Commander використовує те саме підключення, тож вас не запитуватимуть знову."
 draft = "machine"
 
+[msg.aade0ec1fd556509]
+ctx = "text encoding"
+src = "Turkish"
+tgt = "Турецьке"
+draft = "machine"
+
 [msg.ab29a2577dc128b4]
 src = "Results appear here. Nothing runs until you press Run."
 tgt = "Результати з’являться тут. Нічого не виконується, доки ви не натиснете «Запустити»."
@@ -12712,6 +12780,12 @@ draft = "machine"
 [msg.ae0146cf7765502c]
 src = "Update · {p}%"
 tgt = "Оновлення · {p}%"
+draft = "machine"
+
+[msg.ae12b94d7fcefc3c]
+ctx = "text encoding"
+src = "Japanese"
+tgt = "Японське"
 draft = "machine"
 
 [msg.ae181f75b6dd58c7]
@@ -14308,6 +14382,11 @@ src = "send"
 tgt = "надіслати"
 draft = "machine"
 
+[msg.c2efb19a28d5527b]
+src = "A downloaded file shows when it was last changed on the server. Off: it shows when you downloaded it."
+tgt = "Завантажений файл має дату останньої зміни на сервері. Якщо вимкнути, буде дата завантаження."
+draft = "machine"
+
 [msg.c2fd5a4f7cac7e08]
 src = "You arranged the top level by hand. Click to sort it by name."
 tgt = "Верхній рівень упорядковано вручну. Натисніть, щоб сортувати його за назвою."
@@ -14655,6 +14734,12 @@ draft = "machine"
 ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on Linux yet."
 tgt = "Перетягування файлів із MyXterm у Linux поки не підтримується."
+draft = "machine"
+
+[msg.c79152844b067dbc]
+ctx = "text encoding"
+src = "Vietnamese"
+tgt = "В’єтнамське"
 draft = "machine"
 
 [msg.c7c747fa3fe74921]
@@ -15241,6 +15326,11 @@ src = "Stay"
 tgt = "Залишитися"
 draft = "machine"
 
+[msg.cfd7caf199676a9e]
+src = "Editor for a file type"
+tgt = "Редактор для типу файлів"
+draft = "machine"
+
 [msg.cfeb2dfca6ba7d44]
 ctx = "cold tab"
 src = "Connect, shared input ready"
@@ -15304,6 +15394,12 @@ draft = "machine"
 [msg.d0ad0ff11a7cba93]
 src = "Remote infrastructure workstation for macOS, Windows and Linux"
 tgt = "Робоча станція віддаленої інфраструктури для macOS, Windows і Linux"
+draft = "machine"
+
+[msg.d0b36fce6eb37a55]
+ctx = "text encoding"
+src = "Central European"
+tgt = "Центральноєвропейське"
 draft = "machine"
 
 [msg.d0d49a770a17858a]
@@ -16527,6 +16623,11 @@ src = "“{name}” no longer exists in your saved sessions"
 tgt = "«{name}» більше немає серед ваших збережених сеансів"
 draft = "machine"
 
+[msg.e0619f5909230a69]
+src = "Editor command"
+tgt = "Команда редактора"
+draft = "machine"
+
 [msg.e06c8ccec555e6fe]
 src = "wsl.exe wasn't found: WSL isn't installed on this PC"
 tgt = "wsl.exe не знайдено: WSL не встановлено на цьому ПК"
@@ -17234,6 +17335,12 @@ draft = "machine"
 [msg.e87d5f8cdaa4df7b]
 src = "“{name}” on {host} is not the file you opened any more"
 tgt = "«{name}» на {host} більше не той файл, який ви відкрили"
+draft = "machine"
+
+[msg.e87f0a38d32b0837]
+ctx = "setting search words"
+src = "download, date, time, modified, mtime, timestamp, server"
+tgt = "завантажити, завантаження, дата, час, змінено, мітка часу, сервер, mtime"
 draft = "machine"
 
 [msg.e88fb46f66ccb824]
@@ -18047,6 +18154,12 @@ src = "macOS refused the clipboard update"
 tgt = "macOS відхилила оновлення буфера обміну"
 draft = "machine"
 
+[msg.f38a1ad126efea64]
+ctx = "setting search words"
+src = "editor, text editor, vim, code, notepad, f4, file type, extension"
+tgt = "редактор, текстовий редактор, vim, code, блокнот, notepad, f4, тип файлу, розширення"
+draft = "machine"
+
 [msg.f3922186380bebd0]
 src = "The user name is too long."
 tgt = "Ім’я користувача надто довге."
@@ -18355,6 +18468,12 @@ tgt_few = "Одночасно відкриються лише перші {n} і�
 tgt_many = "Одночасно відкриються лише перші {n} із {total}."
 draft = "machine"
 
+[msg.f7614d1b6e185141]
+ctx = "text encoding"
+src = "Thai"
+tgt = "Тайське"
+draft = "machine"
+
 [msg.f7657787ac9e35db]
 src = "Close"
 tgt = "Закрити"
@@ -18406,6 +18525,12 @@ draft = "machine"
 [msg.f84db318fcf639c3]
 src = "SHA-1 is broken for signatures; use only for equipment that offers nothing newer"
 tgt = "SHA-1 зламано для підписів; використовуйте лише для обладнання, що не пропонує нічого новішого"
+draft = "machine"
+
+[msg.f86428a0f4542932]
+ctx = "text encoding"
+src = "Baltic"
+tgt = "Балтійське"
 draft = "machine"
 
 [msg.f8785b89acd49721]
@@ -18831,6 +18956,11 @@ draft = "machine"
 [msg.fda97c5fa80712df]
 src = "{v} installs when you quit"
 tgt = "{v} буде встановлено під час виходу"
+draft = "machine"
+
+[msg.fdbe5037821eec6c]
+src = "Names are read as {encoding}: {names}. If they look wrong, try another encoding."
+tgt = "Кодування імен: {encoding}. Ось що вийшло: {names}. Якщо імена виглядають неправильно, спробуйте інше кодування."
 draft = "machine"
 
 [msg.fdd8ed90783fe79b]

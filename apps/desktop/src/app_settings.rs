@@ -395,6 +395,10 @@ pub struct Settings {
     /// Settings → Files → Edit with (SFTP-006): the text editor command for remote files; empty = the system's.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub files_edit_with: String,
+    /// Editors for some file types (issue #437), each as "yaml, yml = code". Only here, never in a session file or an
+    /// import.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub files_edit_rules: Vec<String>,
     /// Settings → Files → Download folder (issue #337): where Files downloads go when a tab has no folder of its own;
     /// empty = the system's Downloads. Only here, never in a session file or an import.
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -402,6 +406,9 @@ pub struct Settings {
     /// Settings → Files → Ask where to save each download (issue #337). Off by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub download_ask: bool,
+    /// Settings → Files → Keep the server's file date (issue #434). On by default.
+    #[serde(default = "yes")]
+    pub download_keep_dates: bool,
     /// Settings → Terminal → Custom colours (issue #238): `#RRGGBB` words over the scheme, 16 ANSI colours and
     /// optionally foreground, background and cursor (see `myxterm_terminal::ColorOverrides::parse`). Empty: the
     /// scheme's own colours.
@@ -706,8 +713,10 @@ impl Default for Settings {
             terminal_font_size: default_terminal_font_size(),
             terminal_scheme: TerminalScheme::Auto,
             files_edit_with: String::new(),
+            files_edit_rules: Vec::new(),
             download_folder: String::new(),
             download_ask: false,
+            download_keep_dates: true,
             terminal_colors: Vec::new(),
             terminal_env_tint: crate::env_tint::TintScope::Off,
             plus_opens: PlusOpens::Local,

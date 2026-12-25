@@ -154,7 +154,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 62] = [
+pub(crate) const SETTINGS: [SettingDef; 63] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -690,7 +690,7 @@ pub(crate) const SETTINGS: [SettingDef; 62] = [
         synonyms: Syns(|| {
             tr!(
                 ctx = "setting search words",
-                "editor, text editor, vim, code, notepad, f4"
+                "editor, text editor, vim, code, notepad, f4, file type, extension"
             )
         }),
         needs: Needs::Now,
@@ -722,6 +722,22 @@ pub(crate) const SETTINGS: [SettingDef; 62] = [
             tr!(
                 ctx = "setting search words",
                 "download, ask, folder, save as, picker, prompt, every time"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // Issue #434.
+    SettingDef {
+        id: "download_dates",
+        section: "Files", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Keep the server's file date").into()),
+        help: Msg(|| {
+            tr!("A downloaded file shows when it was last changed on the server. Off: it shows when you downloaded it.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "download, date, time, modified, mtime, timestamp, server"
             )
         }),
         needs: Needs::Now,
@@ -1279,9 +1295,13 @@ impl Workspace {
             "command_bar_pinned" => self.bar_pinned != d.command_bar_pinned,
             "command_bar_labels" => self.bar_labels != d.command_bar_labels,
             "files_auto_open" => self.files_auto != d.files_auto_open,
-            "files_edit_with" => crate::edit_copy::edit_with() != d.files_edit_with,
+            "files_edit_with" => {
+                crate::edit_copy::edit_with() != d.files_edit_with
+                    || crate::edit_copy::edit_rule_lines() != d.files_edit_rules
+            }
             "download_folder" => crate::downloads::folder() != d.download_folder,
             "download_ask" => crate::downloads::ask() != d.download_ask,
+            "download_dates" => crate::downloads::keep_dates() != d.download_keep_dates,
             "highlight_output" => self.highlight != d.highlight_output,
             "highlight_rich" => self.highlight_rich != d.highlight_rich,
             "copy_on_select" => self.copy_on_select != d.copy_on_select,
@@ -1347,6 +1367,7 @@ impl Workspace {
             "files_edit_with" => self.reset_edit_with(&d.files_edit_with, cx),
             "download_folder" => self.reset_download_folder(&d.download_folder, cx),
             "download_ask" => crate::downloads::set_ask(d.download_ask),
+            "download_dates" => crate::downloads::set_keep_dates(d.download_keep_dates),
             "rdp_client" => self.rdp_client = d.rdp_client,
             "vnc_client" => self.vnc_client = d.vnc_client,
             "vnc_viewer" => {
@@ -2284,8 +2305,21 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
-            "files_edit_with" => self.edit_with_control(),
+            "files_edit_with" => self.edit_with_control(cx),
             "download_folder" => self.download_folder_control(locked.is_none(), cx),
+            "download_dates" => self
+                .switch(
+                    "set-download-dates",
+                    crate::downloads::keep_dates(),
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        crate::downloads::set_keep_dates(!crate::downloads::keep_dates());
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
             "download_ask" => self
                 .switch(
                     "set-download-ask",
@@ -3056,7 +3090,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 62] = [
+const SETTING_RESET_IDS: [&str; 63] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3094,6 +3128,7 @@ const SETTING_RESET_IDS: [&str; 62] = [
     "reset-edit-with",
     "reset-download-folder",
     "reset-download-ask",
+    "reset-download-dates",
     "reset-env-labels",
     "reset-recent",
     "reset-home-recent",

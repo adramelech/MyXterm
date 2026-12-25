@@ -5869,3 +5869,32 @@ status = "fixed"
 # the redirection phase, where the server's own one-time credentials were refused.
 # Fix: a failure in FailPhase::Redirection doesn't mark the gate rejected.
 notes = "Test: rdp_view::card_ui_tests::a_refused_blank_password_is_explained. Confirmed from the code and by the test, not on a server farm."
+
+[[bug]]
+id = "BUG-222"
+title = "Import: MobaXterm and PuTTY session names in Cyrillic or another non-Latin script came out garbled"
+source = "User report on Pikabu, issue #431 (2026-12-20)"
+report_date = "2026-12-20"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: bytes that aren't UTF-8 were always read as Windows-1252, whatever the computer they came from.
+# Fix: they are read in the system's ANSI code page on Windows, else in the one the letters fit best; the import card
+# shows names and the encoding, and "Another encoding" goes through the rest.
+notes = "Tests: myxterm-sessions code_page and mobaxterm; workspace::import_view::tests::encoding_child. Not tried with the reporter's own file."
+
+[[bug]]
+id = "BUG-223"
+title = "VNC: a TurboVNC server without a certificate was reported as a protocol error"
+source = "Ganesh-TNL, issues #422 and #445 (2026-12-21)"
+report_date = "2026-12-21"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: a server that refuses the VeNCrypt subtype still sends a SecurityResult and its reason; MyXterm stopped at
+# the refusal and called it unreadable (error 4).
+# Fix: the reason is read and shown; the card says TLS couldn't start and offers "Connect without TLS" under the rules of
+# a server without a certificate (never by itself, never for PROD, Require TLS or a host that used TLS before).
+notes = "Tests: crates/rfb/tests/handshake.rs, crates/vnc policy a_server_that_cannot_start_tls_is_explained, engines/vnc-engine a_refused_subtype_brings_the_servers_reason. Read from TurboVNC's source; not tried against a real TurboVNC server yet."

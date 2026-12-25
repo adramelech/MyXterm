@@ -10,6 +10,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 static FOLDER: Mutex<String> = Mutex::new(String::new());
 /// Ask with the folder picker before every download.
 static ASK: AtomicBool = AtomicBool::new(false);
+/// Downloaded files keep the server's modification time (issue #434).
+static KEEP_DATES: AtomicBool = AtomicBool::new(true);
 
 /// Sets the folder from Settings; only text [`check_folder`] accepts (or empty).
 pub(crate) fn set_folder(text: &str) {
@@ -27,6 +29,14 @@ pub(crate) fn set_ask(on: bool) {
 
 pub(crate) fn ask() -> bool {
     ASK.load(Ordering::Relaxed)
+}
+
+pub(crate) fn set_keep_dates(on: bool) {
+    KEEP_DATES.store(on, Ordering::Relaxed);
+}
+
+pub(crate) fn keep_dates() -> bool {
+    KEEP_DATES.load(Ordering::Relaxed)
 }
 
 /// Whether `text` can be the download folder: empty (the system's Downloads), or the full path of a folder that

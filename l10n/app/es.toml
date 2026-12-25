@@ -2893,6 +2893,11 @@ src = "auto connect, reconnect, cold tabs, startup"
 tgt = "conexión automática, reconectar, pestañas inactivas, pestañas en frío, inicio"
 draft = "machine"
 
+[msg.253ce6813f399c00]
+src = "Remove this editor"
+tgt = "Quitar este editor"
+draft = "machine"
+
 [msg.256e8dd827305f6c]
 src = "Named logins shared by many sessions. Secrets are kept only in the {store} or in your password manager (1Password, Bitwarden, KeePassXC); MyXterm never shows them."
 tgt = "Inicios de sesión con nombre compartidos por muchas sesiones. Los secretos se guardan solo en {store} o en su administrador de contraseñas (1Password, Bitwarden, KeePassXC); MyXterm nunca los muestra."
@@ -3167,10 +3172,22 @@ src = "Light"
 tgt = "Claro"
 draft = "machine"
 
+[msg.2a05e1e32688aeae]
+ctx = "text encoding"
+src = "Simplified Chinese"
+tgt = "Chino simplificado"
+draft = "machine"
+
 [msg.2a14b88585b92504]
 ctx = "host key card"
 src = "Presented"
 tgt = "Presentada"
+draft = "machine"
+
+[msg.2a22c285087d3ddb]
+ctx = "text encoding"
+src = "Traditional Chinese"
+tgt = "Chino tradicional"
 draft = "machine"
 
 [msg.2a457f833daa4eb0]
@@ -3440,6 +3457,12 @@ draft = "machine"
 [msg.2d9feed65668a3ff]
 src = "Question from the server, not verified: {text}"
 tgt = "Pregunta del servidor, no verificada: {text}"
+draft = "machine"
+
+[msg.2dc06822ba237d87]
+ctx = "text encoding"
+src = "Korean"
+tgt = "Coreano"
 draft = "machine"
 
 [msg.2dc7b7ea944bd1bc]
@@ -4137,6 +4160,11 @@ src = "SSH tunnel (connecting)"
 tgt = "Túnel SSH (conectando)"
 draft = "machine"
 
+[msg.3867ccce5f6336c6]
+src = "Keep the server's file date"
+tgt = "Conservar la fecha del archivo del servidor"
+draft = "machine"
+
 [msg.386cb81886ccd520]
 src_one = "Import {n} session from {source}?"
 src_other = "Import {n} sessions from {source}?"
@@ -4160,6 +4188,12 @@ draft = "machine"
 [msg.387ff91e7c695f86]
 src = "no user name: set Username in the session"
 tgt = "sin nombre de usuario: indique Usuario en la sesión"
+draft = "machine"
+
+[msg.38b36bb4ce998733]
+ctx = "text encoding"
+src = "Arabic"
+tgt = "Árabe"
 draft = "machine"
 
 [msg.38bd2e4d2abf7394]
@@ -5629,12 +5663,6 @@ src = "↩ inserts without running · ↑↓ select · delete removes (empty fil
 tgt = "↩ inserta sin ejecutar · ↑↓ seleccionar · Delete elimina (filtro vacío) · Esc cierra · solo se guarda en memoria, se borra al salir"
 draft = "machine"
 
-[msg.4af56fb28f32ceff]
-ctx = "setting search words"
-src = "editor, text editor, vim, code, notepad, f4"
-tgt = "editor, editor de texto, vim, código, bloc de notas, f4"
-draft = "machine"
-
 [msg.4b22ee48ac2f9651]
 src = "Connect to {address}?"
 tgt = "¿Conectar con {address}?"
@@ -6570,6 +6598,12 @@ src = "No VNC viewer found. Install TigerVNC (https://tigervnc.org) or RealVNC V
 tgt = "No se encontró ningún visor VNC. Instale TigerVNC (https://tigervnc.org) o RealVNC Viewer."
 draft = "machine"
 
+[msg.589e23cb87bfa734]
+ctx = "text encoding"
+src = "Western European"
+tgt = "Europa occidental"
+draft = "machine"
+
 [msg.58a5fb6ba63a4f33]
 src = "{p} PROD and {a} ADMIN"
 tgt = "{p} PROD y {a} ADMIN"
@@ -6634,6 +6668,12 @@ draft = "machine"
 [msg.59996a8d662a9362]
 src = "PROD: nothing is selected, so Enter does nothing. Tab to the button and press it twice. Esc cancels."
 tgt = "PROD: no hay nada seleccionado, así que Enter no hace nada. Pulse Tab hasta el botón y púlselo dos veces. Esc cancela."
+draft = "machine"
+
+[msg.59a32f4b48fad990]
+ctx = "text encoding"
+src = "Hebrew"
+tgt = "Hebreo"
 draft = "machine"
 
 [msg.59a47de7bd73b199]
@@ -9030,6 +9070,12 @@ src = "The file can still change before or while it runs. Files it uses are not 
 tgt = "El archivo aún puede cambiar antes de ejecutarse o mientras se ejecuta. Los archivos que usa no se comprueban."
 draft = "machine"
 
+[msg.79a7879979a95829]
+ctx = "text encoding"
+src = "Greek"
+tgt = "Griego"
+draft = "machine"
+
 [msg.79ae484b3ef0c076]
 src = "Run this once in a terminal (it adds MyXterm for all your projects):"
 tgt = "Ejecuta esto una vez en una terminal (añade MyXterm para todos tus proyectos):"
@@ -10497,6 +10543,12 @@ src = "Settings…"
 tgt = "Configuración…"
 draft = "machine"
 
+[msg.8fcfbe872bab10ca]
+ctx = "text encoding"
+src = "Cyrillic"
+tgt = "Cirílico"
+draft = "machine"
+
 [msg.8fea7183c42076e6]
 ctx = "agents review"
 src = "addresses shown"
@@ -11095,6 +11147,11 @@ draft = "machine"
 [msg.97d1dc2a3d0d6060]
 src = "Close and disconnect"
 tgt = "Cerrar y desconectar"
+draft = "machine"
+
+[msg.97d81688e8d429ce]
+src = "Another editor for these file types:"
+tgt = "Otro editor para estos tipos de archivo:"
 draft = "machine"
 
 [msg.97daae4ab46bdef8]
@@ -12258,6 +12315,11 @@ src = "Count: enter a number from 1 to 100."
 tgt = "Cantidad: escriba un número del 1 al 100."
 draft = "machine"
 
+[msg.a717b99f758b7941]
+src = "Another encoding"
+tgt = "Otra codificación"
+draft = "machine"
+
 [msg.a71fba803f3b2b46]
 ctx = "strip button"
 src = "Refresh"
@@ -12488,6 +12550,12 @@ src = "The Commander uses the same connection, so you won't be asked again."
 tgt = "El Commander usa la misma conexión, por lo que no se le volverá a pedir."
 draft = "machine"
 
+[msg.aade0ec1fd556509]
+ctx = "text encoding"
+src = "Turkish"
+tgt = "Turco"
+draft = "machine"
+
 [msg.ab29a2577dc128b4]
 src = "Results appear here. Nothing runs until you press Run."
 tgt = "Los resultados aparecen aquí. No se ejecuta nada hasta que pulse Ejecutar."
@@ -12712,6 +12780,12 @@ draft = "machine"
 [msg.ae0146cf7765502c]
 src = "Update · {p}%"
 tgt = "Actualización · {p} %"
+draft = "machine"
+
+[msg.ae12b94d7fcefc3c]
+ctx = "text encoding"
+src = "Japanese"
+tgt = "Japonés"
 draft = "machine"
 
 [msg.ae181f75b6dd58c7]
@@ -14308,6 +14382,11 @@ src = "send"
 tgt = "enviar"
 draft = "machine"
 
+[msg.c2efb19a28d5527b]
+src = "A downloaded file shows when it was last changed on the server. Off: it shows when you downloaded it."
+tgt = "Un archivo descargado muestra cuándo se modificó por última vez en el servidor. Desactivado: muestra cuándo lo descargó."
+draft = "machine"
+
 [msg.c2fd5a4f7cac7e08]
 src = "You arranged the top level by hand. Click to sort it by name."
 tgt = "Ordenó el nivel superior a mano. Haga clic para ordenarlo por nombre."
@@ -14655,6 +14734,12 @@ draft = "machine"
 ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on Linux yet."
 tgt = "Arrastrar archivos fuera de MyXterm aún no es compatible con Linux."
+draft = "machine"
+
+[msg.c79152844b067dbc]
+ctx = "text encoding"
+src = "Vietnamese"
+tgt = "Vietnamita"
 draft = "machine"
 
 [msg.c7c747fa3fe74921]
@@ -15241,6 +15326,11 @@ src = "Stay"
 tgt = "Quedarse"
 draft = "machine"
 
+[msg.cfd7caf199676a9e]
+src = "Editor for a file type"
+tgt = "Editor para un tipo de archivo"
+draft = "machine"
+
 [msg.cfeb2dfca6ba7d44]
 ctx = "cold tab"
 src = "Connect, shared input ready"
@@ -15304,6 +15394,12 @@ draft = "machine"
 [msg.d0ad0ff11a7cba93]
 src = "Remote infrastructure workstation for macOS, Windows and Linux"
 tgt = "Estación de trabajo de infraestructura remota para macOS, Windows y Linux"
+draft = "machine"
+
+[msg.d0b36fce6eb37a55]
+ctx = "text encoding"
+src = "Central European"
+tgt = "Europa central"
 draft = "machine"
 
 [msg.d0d49a770a17858a]
@@ -16527,6 +16623,11 @@ src = "“{name}” no longer exists in your saved sessions"
 tgt = "«{name}» ya no existe entre sus sesiones guardadas"
 draft = "machine"
 
+[msg.e0619f5909230a69]
+src = "Editor command"
+tgt = "Comando del editor"
+draft = "machine"
+
 [msg.e06c8ccec555e6fe]
 src = "wsl.exe wasn't found: WSL isn't installed on this PC"
 tgt = "no se encontró wsl.exe: WSL no está instalado en este PC"
@@ -17234,6 +17335,12 @@ draft = "machine"
 [msg.e87d5f8cdaa4df7b]
 src = "“{name}” on {host} is not the file you opened any more"
 tgt = "«{name}» en {host} ya no es el archivo que abrió"
+draft = "machine"
+
+[msg.e87f0a38d32b0837]
+ctx = "setting search words"
+src = "download, date, time, modified, mtime, timestamp, server"
+tgt = "descarga, descargar, fecha, hora, modificado, marca de tiempo, servidor, mtime"
 draft = "machine"
 
 [msg.e88fb46f66ccb824]
@@ -18047,6 +18154,12 @@ src = "macOS refused the clipboard update"
 tgt = "macOS rechazó la actualización del portapapeles"
 draft = "machine"
 
+[msg.f38a1ad126efea64]
+ctx = "setting search words"
+src = "editor, text editor, vim, code, notepad, f4, file type, extension"
+tgt = "editor, editor de texto, vim, code, bloc de notas, notepad, f4, tipo de archivo, extensión"
+draft = "machine"
+
 [msg.f3922186380bebd0]
 src = "The user name is too long."
 tgt = "El nombre de usuario es demasiado largo."
@@ -18355,6 +18468,12 @@ tgt_many = "Solo se abren a la vez los primeros {n} de {total}."
 tgt_other = "Solo se abren a la vez los primeros {n} de {total}."
 draft = "machine"
 
+[msg.f7614d1b6e185141]
+ctx = "text encoding"
+src = "Thai"
+tgt = "Tailandés"
+draft = "machine"
+
 [msg.f7657787ac9e35db]
 src = "Close"
 tgt = "Cerrar"
@@ -18406,6 +18525,12 @@ draft = "machine"
 [msg.f84db318fcf639c3]
 src = "SHA-1 is broken for signatures; use only for equipment that offers nothing newer"
 tgt = "SHA-1 está roto para firmas; úselo solo con equipos que no ofrezcan nada más reciente"
+draft = "machine"
+
+[msg.f86428a0f4542932]
+ctx = "text encoding"
+src = "Baltic"
+tgt = "Báltico"
 draft = "machine"
 
 [msg.f8785b89acd49721]
@@ -18831,6 +18956,11 @@ draft = "machine"
 [msg.fda97c5fa80712df]
 src = "{v} installs when you quit"
 tgt = "{v} se instalará al salir"
+draft = "machine"
+
+[msg.fdbe5037821eec6c]
+src = "Names are read as {encoding}: {names}. If they look wrong, try another encoding."
+tgt = "Los nombres se leen como {encoding}: {names}. Si se ven mal, pruebe otra codificación."
 draft = "machine"
 
 [msg.fdd8ed90783fe79b]

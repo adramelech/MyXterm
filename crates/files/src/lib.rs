@@ -759,6 +759,8 @@ struct Control {
     /// Verify transfers with SHA-256 on both sides (off: size + mtime only). On by default; servers that can't run
     /// the checksum command fall back to "size verified" with the reason.
     checksum: AtomicBool,
+    /// Downloaded files keep the server's modification time (off: the time of the download). On by default.
+    keep_dates: AtomicBool,
     /// [`ConflictPolicy`] as `u8`.
     policy: std::sync::atomic::AtomicU8,
     /// Transfer and batch ids (the handle's and the files of folder transfers share one space).
@@ -774,6 +776,7 @@ impl Default for Control {
             batches: Mutex::default(),
             closed: AtomicBool::new(false),
             checksum: AtomicBool::new(true),
+            keep_dates: AtomicBool::new(true),
             policy: std::sync::atomic::AtomicU8::new(ConflictPolicy::Ask.to_u8()),
             next_id: AtomicU64::new(1),
             stall_ms: AtomicU64::new(STALL_TIMEOUT.as_millis() as u64),
@@ -1355,6 +1358,12 @@ impl Files {
     /// Applies to transfers that start after the call.
     pub fn set_checksum(&self, on: bool) {
         self.control.checksum.store(on, Ordering::Relaxed);
+    }
+
+    /// Whether downloaded files keep the server's modification time (the default) or get the time of the download
+    /// (issue #434). Applies to files that finish after the call.
+    pub fn set_keep_dates(&self, on: bool) {
+        self.control.keep_dates.store(on, Ordering::Relaxed);
     }
 
     #[cfg(test)]
@@ -3678,14 +3687,16 @@ async fn download<F: RemoteFs>(
         if done != total {
             return Err(format!("size mismatch: got {done} bytes, server reports {total}").into());
         }
-        // Keep the server's modification time, then make the data durable before it is moved into place.
+        // Keep the server's modification time (unless the user wants the download's), then make the data durable before it is moved into place.
         let file = dst
             .try_clone()
             .await
             .map_err(|e| e.to_string())?
             .into_std()
             .await;
-        let mtime = meta.mtime;
+        let mtime = meta
+            .mtime
+            .filter(|_| ctx.control.keep_dates.load(Ordering::Relaxed));
         tokio::task::spawn_blocking(move || {
             if let Some(m) = mtime {
                 let _ = file.set_modified(std::time::UNIX_EPOCH + Duration::from_secs(m.into()));
@@ -4617,6 +4628,23 @@ mod tests {
                 .expect("mtime"),
             old,
             "download keeps the server's mtime"
+        );
+
+        // Issue #434: the time of the download instead, when asked for.
+        std::fs::remove_file(&at).expect("remove");
+        h.files.set_keep_dates(false);
+        h.files
+            .download(format!("{}/data.bin", h.remote()), h.local());
+        let (at, ..) = h.done();
+        assert_eq!(std::fs::read(&at).expect("read"), data);
+        let age = std::fs::metadata(&at)
+            .and_then(|m| m.modified())
+            .expect("mtime")
+            .elapsed()
+            .unwrap_or_default();
+        assert!(
+            age < Duration::from_secs(600),
+            "stamped now, not {age:?} ago"
         );
         assert!(h.leftovers().is_empty(), "left behind: {:?}", h.leftovers());
     }

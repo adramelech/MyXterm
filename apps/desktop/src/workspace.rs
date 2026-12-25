@@ -791,6 +791,8 @@ pub struct Workspace {
     closing_window: bool,
     /// Settings › Files › Edit with (created when the page first opens).
     edit_with_input: Option<Entity<TextInput>>,
+    /// The rows of "another editor for some file types" (issue #437), as typed.
+    edit_rules: Vec<edit_guard::EditRuleRow>,
     /// Settings › Files › Download folder (issue #337).
     download_folder_input: Option<Entity<TextInput>>,
     /// A split divider being dragged (APP_REVIEW_R1 #4); its tab's terminals hold their size until it settles.
@@ -1150,9 +1152,11 @@ impl Workspace {
         });
         let (settings, settings_notice) = crate::app_settings::load();
         crate::edit_copy::set_edit_with(&settings.files_edit_with);
+        crate::edit_copy::set_edit_rules(&settings.files_edit_rules);
         // Issue #337: a folder that no longer passes the check is kept as typed; downloads then say it is missing.
         crate::downloads::set_folder(&settings.download_folder);
         crate::downloads::set_ask(settings.download_ask);
+        crate::downloads::set_keep_dates(settings.download_keep_dates);
         let (store, banner) = match myxterm_sessions::data_dir()
             .map(|d| Store::load(d.join("sessions.toml")))
         {
@@ -1273,6 +1277,7 @@ impl Workspace {
             edits_guard_passed: false,
             closing_window: false,
             edit_with_input: None,
+            edit_rules: Vec::new(),
             download_folder_input: None,
             split_drag: None,
             tab_drag: None,
@@ -9630,8 +9635,10 @@ impl Workspace {
             terminal_font_size: self.term_look.size,
             terminal_scheme: self.term_look.scheme,
             files_edit_with: crate::edit_copy::edit_with(),
+            files_edit_rules: crate::edit_copy::edit_rule_lines(),
             download_folder: crate::downloads::folder(),
             download_ask: crate::downloads::ask(),
+            download_keep_dates: crate::downloads::keep_dates(),
             terminal_colors: self
                 .term_look
                 .colors

@@ -358,8 +358,8 @@ fn unix_session(b: &mut Builder, file_name: &str, text: &str) {
     putty_session(b, file_name, &fields, false);
 }
 
-/// PuTTY's `unmungestr`: `%XX` → byte; the bytes are UTF-8 when valid, otherwise Windows-1252 (PuTTY on Windows
-/// writes the ANSI code page). Malformed escapes stay literal.
+/// PuTTY's `unmungestr`: `%XX` → byte; the bytes are UTF-8 when valid, otherwise read by [`crate::code_page`] (PuTTY on
+/// Windows writes the ANSI code page). Malformed escapes stay literal.
 pub fn unescape_name(s: &str) -> String {
     let bytes = s.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
@@ -582,7 +582,7 @@ fn looks_like_windows_path(p: &str) -> bool {
 // ---------------------------------------------------------------------------------------------------------------
 
 /// Decodes an import file: UTF-16LE/BE with BOM (regedit), UTF-16LE without BOM (detected by zero high bytes),
-/// UTF-8 (BOM dropped), otherwise Windows-1252. Invalid UTF-16 becomes U+FFFD, which host validation rejects.
+/// UTF-8 (BOM dropped), otherwise a Windows code page ([`crate::code_page`]). Invalid UTF-16 becomes U+FFFD, which host validation rejects.
 pub fn decode_text(bytes: &[u8]) -> String {
     let utf16 = |rest: &[u8], le: bool| -> String {
         let units = rest.as_chunks::<2>().0.iter().map(|&c| {
