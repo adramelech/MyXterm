@@ -240,6 +240,11 @@ fn key_bindings() -> Vec<KeyBinding> {
 /// The shortcuts of macOS (`mac`) or of Windows/Linux, so the tests check both on any host.
 /// Where Ctrl+PgUp / Ctrl+PgDn belong to the program (issue #201, see `terminal_view::CTRL_PAGE_TO_PROGRAM`).
 const CTRL_PAGE_PROGRAM: &str = "Terminal && ctrl_page_to_program"; // l10n: not-ui key context or log text
+/// The window's key-context flag while the tab it shows is split.
+pub(crate) const SPLIT_TAB: &str = "split_tab"; // l10n: not-ui key context or log text
+
+/// Where Alt+1…Alt+9 belong to the program (issue #463, see `terminal_view::ALT_DIGITS_TO_PROGRAM`).
+const ALT_DIGITS_PROGRAM: &str = "Terminal && alt_digits_to_program"; // l10n: not-ui key context or log text
 
 fn key_bindings_for(mac: bool) -> Vec<KeyBinding> {
     let k = |mac_keys: &'static str, other: &'static str| if mac { mac_keys } else { other };
@@ -276,8 +281,9 @@ fn key_bindings_for(mac: bool) -> Vec<KeyBinding> {
         // there, because Alt+Shift switches the keyboard layout (BUG-048, see `off_mac_no_alt_shift_chords`).
         KeyBinding::new(k("cmd-d", "ctrl-shift-d"), SplitRight, None),
         KeyBinding::new(k("cmd-shift-d", "ctrl-shift-s"), SplitDown, None),
-        KeyBinding::new(k("cmd-]", "alt-]"), NextPane, None),
-        KeyBinding::new(k("cmd-[", "alt-["), PrevPane, None),
+        // Alt+[ and Alt+] only while the tab is split: else they are the program's (nano's matching bracket, #463).
+        KeyBinding::new(k("cmd-]", "alt-]"), NextPane, (!mac).then_some(SPLIT_TAB)),
+        KeyBinding::new(k("cmd-[", "alt-["), PrevPane, (!mac).then_some(SPLIT_TAB)),
         KeyBinding::new(k("cmd-alt-i", "ctrl-shift-i"), ToggleMultiInput, None),
         // Not in a terminal: there Shift+F10 is the program's key (ESC [21;2~, S14.02); the tab's menu stays on the tab
         // itself, the tree and "Tab actions…" in the palette.
@@ -412,6 +418,19 @@ fn key_bindings_for(mac: bool) -> Vec<KeyBinding> {
         KeyBinding::new(k("cmd-8", "alt-8"), SelectTab8, None),
         KeyBinding::new(k("cmd-9", "alt-9"), SelectTab9, None),
     ]);
+    if !mac {
+        b.extend([
+            KeyBinding::new("alt-1", gpui::NoAction, Some(ALT_DIGITS_PROGRAM)),
+            KeyBinding::new("alt-2", gpui::NoAction, Some(ALT_DIGITS_PROGRAM)),
+            KeyBinding::new("alt-3", gpui::NoAction, Some(ALT_DIGITS_PROGRAM)),
+            KeyBinding::new("alt-4", gpui::NoAction, Some(ALT_DIGITS_PROGRAM)),
+            KeyBinding::new("alt-5", gpui::NoAction, Some(ALT_DIGITS_PROGRAM)),
+            KeyBinding::new("alt-6", gpui::NoAction, Some(ALT_DIGITS_PROGRAM)),
+            KeyBinding::new("alt-7", gpui::NoAction, Some(ALT_DIGITS_PROGRAM)),
+            KeyBinding::new("alt-8", gpui::NoAction, Some(ALT_DIGITS_PROGRAM)),
+            KeyBinding::new("alt-9", gpui::NoAction, Some(ALT_DIGITS_PROGRAM)),
+        ]);
+    }
     b
 }
 
@@ -1123,6 +1142,14 @@ mod tests {
     /// split, Move tab, BREAK, Send password or split resize need Alt+Shift.
     #[test]
     fn off_mac_no_alt_shift_chords() {
+        // Nor does a tooltip name one (they send ESC and the key to the program, issue #463 review).
+        for (file, src) in [
+            ("terminal_view.rs", include_str!("terminal_view.rs")),
+            ("pane_split.rs", include_str!("pane_split.rs")),
+            ("files_panel.rs", include_str!("files_panel.rs")),
+        ] {
+            assert!(!src.contains(concat!("&[\"Alt\", ", "\"Shift\"")), "{file}");
+        }
         let shifted: Vec<String> = "`1234567890-=[]\\;',./"
             .chars()
             .filter_map(super::platform::us_shifted)

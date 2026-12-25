@@ -71,8 +71,7 @@ use ironrdp_session::{ActiveStage, ActiveStageBuilder, ActiveStageOutput};
 use myxterm_rdp::framebuffer::check_size;
 use myxterm_rdp::negotiation::{self, NlaPolicy, Path, Refusal};
 use myxterm_rdp::proto::{
-    self, Command, ConnectRequest, Event, FailKind, FailPhase, MAX_HEIGHT, MAX_WIDTH, MIN_SIZE,
-    PointerShape, Stage, VERSION,
+    self, Command, ConnectRequest, Event, FailKind, FailPhase, PointerShape, Stage, VERSION,
 };
 use myxterm_tlstrust::{CertFailure, CertPin, TlsTrust, Trust};
 use std::cell::Cell;
@@ -261,14 +260,10 @@ fn validate(r: &ConnectRequest) -> Result<(), &'static str> {
     Ok(())
 }
 
-/// The requested desktop size, made valid (even width, 200..=limits).
+/// The requested desktop size, made valid ([`myxterm_rdp::proto::valid_size`]).
 fn desktop_size(w: u16, h: u16) -> DesktopSize {
-    let w = w.clamp(MIN_SIZE, MAX_WIDTH) & !1;
-    let h = h.clamp(MIN_SIZE, MAX_HEIGHT.min(4320));
-    DesktopSize {
-        width: w,
-        height: h,
-    }
+    let (width, height) = myxterm_rdp::proto::valid_size(w, h);
+    DesktopSize { width, height }
 }
 
 type Tls = tokio_rustls::client::TlsStream<tokio::net::TcpStream>;

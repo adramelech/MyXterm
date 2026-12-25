@@ -4940,7 +4940,6 @@ expected = "Pinned: the command bar's drag space is present and at least 48 px w
 status = "passing"
 test = "myxterm-desktop: workspace::window_drag_ui_tests::the_window_can_be_grabbed_with_the_command_bar_unpinned"
 
-
 [[bug]]
 id = "BUG-130"
 title = "Windows: the window could not be moved by MyXterm's own top row (command bar, tab bar end)"
@@ -5722,3 +5721,107 @@ status = "fixed"
 # routes. alacritty's event loop reads the PTY once more at the exit and stops, so later text was never read.
 # Fix: myxterm-pty-tap `SettlePty` holds the exit back until the output was quiet for 120 ms, at most 1 s.
 notes = "Before the fix 1 of 15 lines was shown in 40 of 40 runs on windows-latest; after it all 15, in every run. Tests: myxterm-terminal windows_tests::a_program_that_exits_at_once_keeps_its_last_lines (Windows CI) and myxterm-pty-tap settle::tests. Not checked by hand on a Windows PC."
+
+[[bug]]
+id = "BUG-212"
+title = "A row or checkbox reached with the keyboard was filled with the accent colour and its text could not be read"
+source = "Manual check of the replace-key card on Linux (2026-12-24): dark text on blue in the Light theme"
+report_date = "2026-12-24"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the focus ring is an outer shadow, which GPUI paints under the whole element; a control without a
+# background of its own showed it as a fill. Fix: `focusable_flat` draws the ring inside the edge for those controls.
+notes = "Rows, checkboxes, links, menu items, ghost and icon buttons. The same check found a second box around three input fields (known hosts filter, key form, typed confirmation) and the characters to type shown in a font where I and l look alike. Test: workspace::tests::the_focus_ring_never_fills_a_control_without_a_background."
+
+[[bug]]
+id = "BUG-213"
+title = "Local shell sessions: shells that are links to another listed shell were missing"
+source = "Issue #456 (RHEL 8.10: tcsh and rksh missing)"
+source_url = "https://github.com/adramelech/MyXterm/issues/456"
+report_date = "2026-12-21"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: `shells::detect` compared resolved paths only, so csh (a link to tcsh) hid tcsh and ksh hid rksh. Shells
+# act on the name they are started with, so another name is another shell.
+notes = "Fixed in shells::same_shell: one entry per name and program. Test: shells::tests::a_link_with_another_name_is_a_shell_of_its_own. Not checked by hand on RHEL 8."
+
+[[bug]]
+id = "BUG-214"
+title = "No visible way to close one pane in a split of five or more"
+source = "Issue #457 (reported on macOS with 0.1.5)"
+source_url = "https://github.com/adramelech/MyXterm/issues/457"
+report_date = "2026-12-21"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the identity strip dropped its split and close buttons together, first of all its parts.
+notes = "The close button now gives way after the split buttons, the plates and the note's text, and the pane's right-click menu has Move pane to new tab and Close at every width. Tests: strip_fit::tests::a_dense_split_keeps_its_close_buttons, workspace pane menu tests. Not looked at in the running app yet."
+
+[[bug]]
+id = "BUG-215"
+title = "Windows and Linux: Alt shortcuts of nano and shells typed the plain character"
+source = "Issue #463 (nano's Alt+Shift+3 over SSH from Windows)"
+source_url = "https://github.com/adramelech/MyXterm/issues/463"
+report_date = "2026-12-22"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: "Alt as Meta" was off by default on every OS (a macOS rule: Option types characters there), so Alt+key went
+# to the input system as text. Alt+1..9 are tab shortcuts and never reached a program.
+# Fix: on by default off macOS; Alt+Space is left to Windows; a keypad digit with Alt is Windows' own (gpui_windows patch,
+# item 5); a setting gives Alt+1..9 to the program.
+notes = "Tests: myxterm-terminal keys::tests::alt_keys_reach_the_program_as_escape_and_the_key, app_settings and terminal_view alt tests, gpui_windows myxterm_alt_code_tests (Windows CI). With the setting turned on by hand, nano's Alt shortcuts were seen working on Windows (2026-12-25); the new default and Alt codes were not checked by hand yet."
+
+[[bug]]
+id = "BUG-216"
+title = "RDP tab: a grid of lines and a blurred picture at 125 % display scaling"
+source = "Issue #354 (Windows 11, 125 %)"
+source_url = "https://github.com/adramelech/MyXterm/issues/354"
+report_date = "2026-12-16"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "open"
+# Root cause: the desktop was asked for in logical pixels at 100 % and stretched by the display scale, tile by tile. The
+# GPU blends a stretched tile's edge pixels with whatever lies beside it in the texture atlas, so every tile had a
+# visible rim although the tiles met exactly (the 0.1.5 fix).
+# Fix: the desktop has the pane's device pixels and the OS scale (DesktopScaleFactor), drawn 1:1; every tile's image
+# carries one pixel of its neighbours, so a picture that is still stretched has no rims either. At 200 % only with
+# "Always" (not measured yet, review RDP_SCALED_DPI_354_R1 F2).
+notes = "Reproduced on lab-win11 at 125 % with 0.1.5 (2026-12-21); implemented 2026-12-25, not looked at on a scaled Windows display yet, so not called fixed. Tests: remote_view::tiles::snap_tests, rdp_view::pane_size_tests."
+
+[[bug]]
+id = "BUG-217"
+title = "A jump host never signed in with the key of its own saved session"
+source = "Found while checking issue #460"
+report_date = "2026-12-25"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: `SshTarget::builtin` gave jump hosts OpenSSH's default identities only. A jump host's own saved session was
+# looked up for its password, never for its key file.
+# Fix: `ssh_tab::add_jump_keys` offers each jump host the key file of the one saved session that is exactly that host,
+# port and user; two such sessions are ambiguous and neither is used. Tabs and tunnels of the built-in engine.
+notes = "Confirmed on Windows and Linux with v0.1.5 (a chain of key-only servers whose keys were named only in their sessions). Not changed: the system OpenSSH engine and Run on several hosts, where a jump host uses the agent, the default keys and ~/.ssh/config. This isn't the cause of issue #460 itself (there the built-in engine works). Test: ssh_tab::tests::a_jump_host_uses_the_key_of_its_own_saved_session. Not checked by hand after the fix."
+
+[[bug]]
+id = "BUG-220"
+title = "Windows: a program that ended before its tab watched it left the tab running for good"
+source = "CI, windows-latest, PR 483 (2026-12-25): a_program_that_exits_at_once_keeps_its_last_lines, run 37 of 40, no exit notice in 20 s"
+report_date = "2026-12-25"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: alacritty_terminal's exit watcher posts the child's exit to the poller registered at that moment. A child
+# that ended before the terminal's loop registered was posted to nobody, and the loop asks for child events only when one
+# is posted.
+# Fix: SettlePty (crates/pty-tap) looks for an exit right after it registered.
+notes = "Test (Windows only): pty-tap windows::tests::an_exit_before_the_loop_starts_is_reported, which also shows the cause on the bare PTY."

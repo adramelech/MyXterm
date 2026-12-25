@@ -48,8 +48,8 @@ fn narrow_note() -> &'static str {
     tr!("A pane is now narrower than 80 columns: wide output (tables, show commands) may wrap.")
 }
 
-/// Keys for the keyboard resize, for tooltips.
-const RESIZE_CAPS: &[&str] = crate::platform::keys(&["⌃", "⌘", "←→↑↓"], &["Alt", "Shift", "←→↑↓"]); // l10n: not-ui key caps
+/// Keys for the keyboard resize, for tooltips. Off macOS there are none (BUG-048): "Move divider …" is in the palette.
+const RESIZE_CAPS: &[&str] = crate::platform::keys(&["⌃", "⌘", "←→↑↓"], &[]);
 
 /// The drag preview: nothing (the divider itself moves).
 struct NoPreview;

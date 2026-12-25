@@ -169,11 +169,6 @@ src = "Opening the SSH tunnel…"
 tgt = "Відкриття тунелю SSH…"
 draft = "machine"
 
-[msg.020b2472cefad037]
-src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. Never pastes in PROD sessions (copying works there): paste with ⌘V (Ctrl+Shift+V on Windows and Linux).'
-tgt = "Праве або середнє клацання вставляє вміст буфера обміну в термінал, як у PuTTY. «Права кнопка: копіювати або вставити» працює як у Windows Terminal: праве клацання копіює виділене й знімає виділення, а якщо нічого не виділено — вставляє; саме виділення нічого не копіює. Кілька рядків або приховані символи все одно чекають на Enter. У сеансах PROD вставлення ніколи не виконується (копіювання працює): вставляйте за допомогою ⌘V (Ctrl+Shift+V у Windows і Linux)."
-draft = "machine"
-
 [msg.0223e19b562daa2e]
 src_one = '{n} PROD pane not reconnected yet: run "Reconnect this tab" again, or press R in the pane.'
 src_other = '{n} PROD panes not reconnected yet: run "Reconnect this tab" again, or press R in the pane.'
@@ -387,6 +382,11 @@ draft = "machine"
 [msg.047dba13ecdd6363]
 src = "couldn't start “{program}” ({e}); set {setting}"
 tgt = "не вдалося запустити «{program}» ({e}); вкажіть {setting}"
+draft = "machine"
+
+[msg.04a0f1f063d75a51]
+src = "Right-click paste is allowed in PROD (Settings > Terminal)"
+tgt = "Вставлення правою кнопкою в PROD дозволено (Налаштування > Термінал)"
 draft = "machine"
 
 [msg.04c92ac7e5ba7d86]
@@ -1891,6 +1891,11 @@ src = "Credentials"
 tgt = "Облікові дані"
 draft = "machine"
 
+[msg.1abb657eb166b2f9]
+src = "Sharp RDP picture on scaled displays"
+tgt = "Чітке зображення RDP на екранах із масштабом"
+draft = "machine"
+
 [msg.1ac73c9209536239]
 src = "the host name can only contain letters a-z, digits, dots, hyphens and underscores"
 tgt = "ім’я хоста може містити лише літери a-z, цифри, крапки, дефіси та підкреслення"
@@ -2384,6 +2389,11 @@ draft = "machine"
 [msg.200e26112f5bc000]
 src = "{address} signed in with Network Level Authentication (NLA) before, and now asks for a sign-in without it (it selected TLS only). Nothing was sent."
 tgt = "{address} раніше входив з автентифікацією на рівні мережі (NLA), а тепер просить вхід без неї (вибрано лише TLS). Нічого не надіслано."
+draft = "machine"
+
+[msg.202f7b389b93f8d3]
+src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with "Allow right-click paste in PROD tabs" on; otherwise paste with ⌘V (Ctrl+Shift+V on Windows and Linux). Copying works there.'
+tgt = "Праве або середнє клацання вставляє вміст буфера обміну в термінал, як у PuTTY. «Права кнопка: копіювати або вставити» працює як у Windows Terminal: праве клацання копіює виділене й знімає виділення, а якщо нічого не виділено — вставляє; саме виділення нічого не копіює. Кілька рядків або приховані символи все одно чекають на Enter. У сесіях PROD вставляє лише права кнопка, і лише якщо ввімкнено «Дозволити вставлення правою кнопкою у вкладках PROD»; інакше вставляйте через ⌘V (Ctrl+Shift+V у Windows і Linux). Копіювання там працює."
 draft = "machine"
 
 [msg.208be4ed20f62da8]
@@ -3184,6 +3194,11 @@ src = "Command history"
 tgt = "Історія команд"
 draft = "machine"
 
+[msg.2c09cf62b19a0c72]
+src = "Middle-click paste is off in PROD sessions:"
+tgt = "Вставлення середньою кнопкою в сесіях PROD вимкнено:"
+draft = "machine"
+
 [msg.2c29c4b6a165779f]
 src = "Not changed: {e}."
 tgt = "Не змінено: {e}."
@@ -3345,6 +3360,11 @@ draft = "machine"
 [msg.2df72a550337db48]
 src = "Include preview builds"
 tgt = "Включати попередні збірки"
+draft = "machine"
+
+[msg.2e1bff5a01be0aa8]
+src = "Leaves the remote desktop and shows the sign-in card, where you can paste a password. Programs on the remote computer keep running."
+tgt = "Виходить із віддаленого робочого стола й показує картку входу, куди можна вставити пароль. Програми на віддаленому комп’ютері працюють далі."
 draft = "machine"
 
 [msg.2e21f99436622baa]
@@ -4105,6 +4125,11 @@ draft = "machine"
 [msg.396b56b648f38606]
 src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet."
 tgt = "Копіюйте й вставляйте текст між цим комп’ютером і віддаленим сеансом. Ваш текст надходить на віддалений бік лише тоді, коли той його запитує, поки ви працюєте в цій вкладці; текст, який копіює віддалений бік, потрапляє до вашого буфера обміну лише одразу після того, як ви скористалися вкладкою (інакше з’являється «Копіювати віддалений текст»). Хости PROD отримують ваш текст лише під час вставляння, а багаторядковий текст потребує другого натискання вставляння. У macOS ⌘C, ⌘X і ⌘V надсилаються як Ctrl. Файли (не для хостів PROD): файли, які копіює віддалений бік, з’являються як «Зберегти N віддалених файлів…» і завантажуються лише після вибору папки, ніколи не замінюючи файл; ваші файли передаються через «Надіслати файли…», перетягуванням на робочий стіл або вставленням файлів, скопійованих у Finder чи Провіднику, і прибираються з віддаленого буфера обміну, коли ви залишаєте вкладку. Папки: ще ні."
+draft = "machine"
+
+[msg.39731759cab71650]
+src = "Multi-input sends it to the other panes too."
+tgt = "Мультивведення надішле це і в інші панелі."
 draft = "machine"
 
 [msg.39a8460eb6f2e76d]
@@ -6283,6 +6308,11 @@ src = "New host key"
 tgt = "Новий ключ хоста"
 draft = "machine"
 
+[msg.57d62a9c5b063309]
+src = "ProxyJump: every host of the chain, nearest first, with commas between them"
+tgt = "ProxyJump: усі хости ланцюжка через кому, починаючи з найближчого"
+draft = "machine"
+
 [msg.57d7678b99b8678a]
 src = "unpacking failed ({s})"
 tgt = "не вдалося розпакувати ({s})"
@@ -6504,6 +6534,11 @@ src = "Administrator shells need MyXterm installed with the MSI installer. This 
 tgt = "Для оболонок адміністратора MyXterm потрібно встановити через інсталятор MSI. Папку цієї копії можна змінити без прав адміністратора, тож підкинутий туди файл міг би запуститися від імені адміністратора."
 draft = "machine"
 
+[msg.5b183381c963b60b]
+src = "On: Alt+1 to Alt+8 go to that tab, Alt+9 to the last one. Off: in a terminal they go to the program (nano, readline), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab. On Windows, Alt with the numeric keypad types a character by its code either way."
+tgt = "Увімкнено: Alt+1 … Alt+8 переходять до цієї вкладки, Alt+9 до останньої. Вимкнено: у терміналі вони передаються програмі (nano, readline), а вкладки перемикаються клавішами Ctrl+Tab і Ctrl+Shift+Tab. У Windows Alt із цифровим блоком у будь-якому разі вводить символ за кодом."
+draft = "machine"
+
 [msg.5b21782bc4cc249a]
 src = "The session has already ended."
 tgt = "Сеанс уже завершено."
@@ -6692,6 +6727,12 @@ src = "Pause"
 tgt = "Призупинити"
 draft = "machine"
 
+[msg.5e1025f418bb7f21]
+ctx = "settings"
+src = "Allow"
+tgt = "Дозволити"
+draft = "machine"
+
 [msg.5e142d0e40fb2aa1]
 src = "May be sent unencrypted (plain FTP, Telnet, serial consoles)"
 tgt = "Може надсилатися без шифрування (звичайний FTP, Telnet, послідовні консолі)"
@@ -6733,6 +6774,11 @@ draft = "machine"
 [msg.5ee344be194992ec]
 src = "Approve this command, and the same command again without a card for:"
 tgt = "Схвалити цю команду й ту саму команду повторно без картки протягом:"
+draft = "machine"
+
+[msg.5eed5aac239a84c5]
+src = 'Off: a right click never pastes in a PROD session. On: it does what "Paste with the mouse" says there too. The click that brings the terminal forward only selects it, and text with a line break or a hidden character is shown first: Enter pastes, Esc cancels. A middle click never pastes in PROD.'
+tgt = "Вимк.: клацання правою кнопкою ніколи не вставляє текст у сеансі PROD. Увімк.: і там воно робить те, що задано у «Вставляння мишею». Клацання, яке переводить на термінал, лише вибирає його, а текст із переведенням рядка або прихованим символом спершу показується: Enter вставляє, Esc скасовує. Клацання середньою кнопкою у PROD не вставляє ніколи."
 draft = "machine"
 
 [msg.5efe5942921c9f5e]
@@ -6894,6 +6940,12 @@ draft = "machine"
 ctx = "tab menu"
 src = "Open a SOCKS proxy on this computer"
 tgt = "Відкрити SOCKS-проксі на цьому комп’ютері"
+draft = "machine"
+
+[msg.61150fe146b24202]
+ctx = "settings"
+src = "Cancel"
+tgt = "Скасувати"
 draft = "machine"
 
 [msg.6141ec8e75904eb5]
@@ -7339,6 +7391,11 @@ src = "Not used: {why}. Downloads go to your Downloads folder."
 tgt = "Не використовується: {why}. Завантаження йдуть у вашу теку «Завантаження»."
 draft = "machine"
 
+[msg.66f33713b2c1eb97]
+src = "Alt+key sends ESC and the key (Alt+B: ESC b, word back in a shell), as nano, emacs and shells expect. AltGr still types the layout's characters. On by default."
+tgt = "Alt+клавіша надсилає ESC і клавішу (Alt+B: ESC b, слово назад в оболонці), як очікують nano, emacs та оболонки. AltGr і далі вводить символи розкладки. Типово увімкнено."
+draft = "machine"
+
 [msg.66fb3949c82427d5]
 ctx = "palette row: the host is already open"
 src = "open"
@@ -7635,6 +7692,12 @@ draft = "machine"
 ctx = "updates page"
 src = "Settings"
 tgt = "Налаштування"
+draft = "machine"
+
+[msg.6b3f9ac23f21aef5]
+ctx = "setting search words"
+src = "alt, number, digit, tabs, go to tab, nano, emacs, shortcut, keyboard"
+tgt = "alt, номер, цифра, вкладки, перейти до вкладки, nano, emacs, сполучення клавіш, клавіатура"
 draft = "machine"
 
 [msg.6b4341e28d9735b5]
@@ -8136,6 +8199,12 @@ src = "{address} presented a different certificate from the one you trusted. Som
 tgt = "{address} надав інший сертифікат, ніж той, якому ви довіряли. Можливо, хтось перехоплює підключення. Нічого не надіслано."
 draft = "machine"
 
+[msg.73721a7f468051dc]
+ctx = "setting search words"
+src = "prod, production, paste, right click, mouse, clipboard, safety"
+tgt = "prod, продакшен, вставлення, права кнопка, миша, буфер обміну, безпека"
+draft = "machine"
+
 [msg.739897d5b219277e]
 src = "Jump {n} of {total}: {address}"
 tgt = "Jump-хост {n} з {total}: {address}"
@@ -8535,6 +8604,11 @@ draft = "machine"
 [msg.785eae4dd8008158]
 src = "Quit and keep the copies"
 tgt = "Вийти й залишити копії"
+draft = "machine"
+
+[msg.786ba53541dc759a]
+src = "Allow right-click paste in PROD tabs"
+tgt = "Дозволити вставлення правою кнопкою у вкладках PROD"
 draft = "machine"
 
 [msg.7872a6ff93b93a15]
@@ -10487,6 +10561,11 @@ src = "incl. {tag}: {hosts}"
 tgt = "вкл. {tag}: {hosts}"
 draft = "machine"
 
+[msg.961864a299033a4a]
+src = "Alt+1 to Alt+9 switch tabs"
+tgt = "Alt+1 … Alt+9 перемикають вкладки"
+draft = "machine"
+
 [msg.961883df83bf785e]
 src = "is a link"
 tgt = "це посилання"
@@ -11386,6 +11465,11 @@ src = "{paste}: paste the text as shown   ·   {next}: next line   ·   {esc}: b
 tgt = "{paste}: вставити текст як показано   ·   {next}: наступний рядок   ·   {esc}: назад"
 draft = "machine"
 
+[msg.a2f003d68133dbd1]
+src = "Let a right click type into production?"
+tgt = "Дозволити правій кнопці вводити текст у продакшен?"
+draft = "machine"
+
 [msg.a2f97d18b02835ea]
 src = "If you trust it, MyXterm connects again and only accepts this certificate: once, or from now on for this host and port. Compare the fingerprint with the one its administrator sees."
 tgt = "Якщо ви йому довіряєте, MyXterm підключиться знову і прийматиме лише цей сертифікат: один раз або відтепер для цього хоста й порту. Порівняйте відбиток із тим, який бачить його адміністратор."
@@ -11674,11 +11758,6 @@ draft = "machine"
 [msg.a68e5834c3d4bf83]
 src = "Header and footer lines"
 tgt = "Рядки заголовка й підвалу"
-draft = "machine"
-
-[msg.a69283494dabd92e]
-src = "Alt+key sends ESC and the key (Alt+B: ESC b, word back in a shell) instead of the character the input system gives. Off by default."
-tgt = "Alt+клавіша надсилає ESC і клавішу (Alt+B: ESC b, слово назад в оболонці) замість символу, який дає система введення. Типово вимкнено."
 draft = "machine"
 
 [msg.a69836c4922d4f45]
@@ -12712,6 +12791,11 @@ draft = "machine"
 ctx = "network tools form"
 src = "Ports"
 tgt = "Порти"
+draft = "machine"
+
+[msg.b52c2c76de4a6e03]
+src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions it pastes only if you allow it below (copying works there): paste with ⌘V (Ctrl+Shift+V on Windows and Linux).'
+tgt = "Праве або середнє клацання вставляє вміст буфера обміну в термінал, як у PuTTY. «Права кнопка: копіювати або вставити» працює як у Windows Terminal: праве клацання копіює виділене й знімає виділення, а якщо нічого не виділено — вставляє; саме виділення нічого не копіює. Кілька рядків або приховані символи все одно чекають на Enter. У сеансах PROD вставляє, лише якщо ви дозволите це нижче (копіювання працює): вставляйте за допомогою ⌘V (Ctrl+Shift+V у Windows і Linux)."
 draft = "machine"
 
 [msg.b532b6b480a8fd6a]
@@ -14170,6 +14254,12 @@ src = "PROD: MyXterm connects only with TLS, and the desktop opens view-only."
 tgt = "PROD: MyXterm підключається лише з TLS, а робочий стіл відкривається лише для перегляду."
 draft = "machine"
 
+[msg.c94df73bb0c7365b]
+ctx = "setting search words"
+src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, resolution"
+tgt = "rdp, віддалений робочий стіл, dpi, масштаб, розмито, чітко, retina, hidpi, роздільність"
+draft = "machine"
+
 [msg.c95f161ed777ffed]
 src = "Clear all"
 tgt = "Очистити все"
@@ -14859,6 +14949,11 @@ draft = "machine"
 [msg.d2d25a1bcb6e1817]
 src = "Host key changed: not connecting"
 tgt = "Ключ хоста змінився: підключення не виконується"
+draft = "machine"
+
+[msg.d2ef081c1c8cd97d]
+src = "When your display is scaled, the remote desktop can get all of its pixels and the same scale, so text is as sharp as local text; otherwise a smaller desktop is stretched. Automatic does it at scales such as 125 % and 150 %, Always also at 200 % (Retina), which takes more memory and network. Choose Never if text on an old server is too small. After moving the window to a display with another scale, some remote programs stay blurred until you sign in again."
+tgt = "Якщо для вашого екрана задано масштаб, віддалений робочий стіл може отримати всі його пікселі й той самий масштаб, і текст буде таким само чітким, як локальний; інакше розтягується робочий стіл меншого розміру. «Автоматично» робить це за масштабу на кшталт 125 % і 150 %, «Завжди» — також за 200 % (Retina), що потребує більше пам’яті й трафіку. Виберіть «Ніколи», якщо текст на старому сервері надто дрібний. Після перенесення вікна на екран з іншим масштабом деякі віддалені програми залишаються розмитими, доки ви не ввійдете знову."
 draft = "machine"
 
 [msg.d2f7f4a507d2dbf4]
@@ -17210,6 +17305,11 @@ src = "Sends Ctrl+Alt+Del to the remote computer. Clicking also releases the key
 tgt = "Надсилає Ctrl+Alt+Del на віддалений комп’ютер. Клацання також звільняє клавіатуру: клацніть на робочому столі або натисніть Enter, щоб знову керувати ним."
 draft = "machine"
 
+[msg.f1bb155a744c0741]
+src = "Middle click off in PROD:"
+tgt = "Середня кнопка в PROD вимк.:"
+draft = "machine"
+
 [msg.f1c55e8c083b4e70]
 src = "It doesn't offer file transfer, as usual for switches, routers and firewalls."
 tgt = "Не пропонує передавання файлів, як зазвичай у комутаторів, маршрутизаторів і міжмережевих екранів."
@@ -17379,6 +17479,11 @@ draft = "machine"
 [msg.f4ab5a5e48734f47]
 src = "Open workspace: {name}"
 tgt = "Відкрити робочу область: {name}"
+draft = "machine"
+
+[msg.f4b0e3b104a1d705]
+src = 'Off: a right click never pastes in a PROD session. On: it does what "Paste with the mouse" says there too. The click that brings the terminal forward pastes nothing. Text with a line break or a hidden character is shown first, and so is every mouse paste while multi-input is on: Enter pastes, Esc cancels. A middle click never pastes in PROD.'
+tgt = "Вимк.: клацання правою кнопкою ніколи не вставляє текст у сесії PROD. Увімк.: і там воно робить те, що задано в «Вставляння мишею». Клацання, яке переводить на термінал, нічого не вставляє. Текст із розривом рядка або прихованим символом спершу показується, як і будь-яке вставлення мишею за увімкненого мультивведення: Enter вставляє, Esc скасовує. Клацання середньою кнопкою в PROD не вставляє ніколи."
 draft = "machine"
 
 [msg.f4b538359daf05ea]
@@ -17754,6 +17859,12 @@ src = "Open"
 tgt = "Відкрити"
 draft = "machine"
 
+[msg.f994303bf6dc6d3a]
+ctx = "sharp rdp picture"
+src = "Always"
+tgt = "Завжди"
+draft = "machine"
+
 [msg.f9ae87c52350a12e]
 src = "Connected, but MyXterm couldn't note that {address} uses TLS: {e}"
 tgt = "Підключено, але MyXterm не зміг записати, що {address} використовує TLS: {e}"
@@ -17773,6 +17884,12 @@ draft = "machine"
 [msg.f9d6ebc17bb18313]
 src = "Multi-input needs two or more panes: split the tab first."
 tgt = "Для групового введення потрібні дві панелі або більше: спершу розділіть вкладку."
+draft = "machine"
+
+[msg.f9e57b14cc761baf]
+ctx = "sharp rdp picture"
+src = "Never"
+tgt = "Ніколи"
 draft = "machine"
 
 [msg.f9e9c235944feab9]
@@ -17926,6 +18043,12 @@ draft = "machine"
 [msg.fbc04d4be6be7ab5]
 src = "written, not verified: {reason}"
 tgt = "записано, не перевірено: {reason}"
+draft = "machine"
+
+[msg.fc0828e3cc0ee9d6]
+ctx = "sharp rdp picture"
+src = "Automatic"
+tgt = "Автоматично"
 draft = "machine"
 
 [msg.fc2401c117bcd7fd]

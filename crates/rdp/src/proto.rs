@@ -31,6 +31,18 @@ pub const MAX_PASSWORD: usize = MAX_STRING;
 /// shown scaled).
 pub const MIN_SIZE: u16 = 200;
 
+/// The largest height asked for at connect ([`MAX_PIXELS`] at the largest width).
+const MAX_ASKED_HEIGHT: u16 = 4320;
+
+/// A desktop size as it may be asked for: even width (display control, MS-RDPEDISP 2.2.2.2.1), within the limits. The
+/// app asks for exactly this size, so what it gets back is what its pane was measured for (#354).
+pub fn valid_size(w: u16, h: u16) -> (u16, u16) {
+    (
+        w.clamp(MIN_SIZE, MAX_WIDTH) & !1,
+        h.clamp(MIN_SIZE, MAX_HEIGHT.min(MAX_ASKED_HEIGHT)),
+    )
+}
+
 pub use crate::negotiation::NlaPolicy;
 /// The remote pointer's shape, reduced by the helper to a cursor the app can show ([`Event::Pointer`]).
 pub use myxterm_remote_display::pointer::{PointerShape, classify as classify_pointer};

@@ -93,8 +93,8 @@ pub fn shell_args(path: &str, windows: bool) -> Vec<String> {
         "pwsh" | "powershell" => v(&["-NoLogo"]),
         "cmd" | "wsl" => Vec::new(),
         "bash" if windows => v(&["--login", "-i"]),
-        "bash" | "zsh" | "fish" | "nu" | "ksh" | "mksh" | "sh" | "dash" | "tcsh" | "csh"
-        | "elvish" | "xonsh" => {
+        "bash" | "rbash" | "zsh" | "fish" | "nu" | "ksh" | "ksh93" | "rksh" | "mksh" | "sh"
+        | "dash" | "tcsh" | "csh" | "elvish" | "xonsh" => {
             if windows {
                 Vec::new()
             } else {
@@ -244,12 +244,9 @@ pub fn detect() -> Vec<Profile> {
     let mut out: Vec<Profile> = Vec::new();
     let mut add = |path: PathBuf, name: Option<String>| {
         let s = path.to_string_lossy().into_owned();
-        // Same program twice (/bin/zsh listed and found on PATH) is shown once.
-        let canon = std::fs::canonicalize(&path).ok();
-        let dup = out.iter().any(|p| {
-            p.wsl_distro.is_none()
-                && (p.path == s || canon.is_some() && std::fs::canonicalize(&p.path).ok() == canon)
-        });
+        let dup = out
+            .iter()
+            .any(|p| p.wsl_distro.is_none() && same_shell(Path::new(&p.path), &path));
         if !dup && crate::platform::is_executable(&path) {
             out.push(Profile {
                 name: name.unwrap_or_else(|| display_name(&s)),
@@ -310,7 +307,31 @@ pub fn detect() -> Vec<Profile> {
             }
         }
     }
+    name_twins(&mut out);
     out
+}
+
+/// The same program under the same name (`/bin/zsh` and `/usr/bin/zsh` where `/bin` is a link) is one shell. Another
+/// name is another shell, even for the same program (issue #456): a shell looks at the name it is started with
+/// (`rksh` is the restricted ksh, `tcsh` started as `csh` reads other files).
+fn same_shell(a: &Path, b: &Path) -> bool {
+    if a == b {
+        return true;
+    }
+    a.file_name() == b.file_name()
+        && std::fs::canonicalize(a)
+            .ok()
+            .is_some_and(|c| std::fs::canonicalize(b).ok() == Some(c))
+}
+
+/// Two different programs with one name (the system's bash and Homebrew's) show their paths, to tell them apart.
+fn name_twins(found: &mut [Profile]) {
+    let names: Vec<String> = found.iter().map(|p| p.name.clone()).collect();
+    for p in found.iter_mut().filter(|p| p.wsl_distro.is_none()) {
+        if names.iter().filter(|n| **n == p.name).count() > 1 {
+            p.name = format!("{} · {}", p.name, p.path);
+        }
+    }
 }
 
 /// Runs `wsl.exe -l -q` (no window, bounded output) and parses its list.
@@ -460,6 +481,54 @@ mod tests {
         assert!(command_for(None, Some("Ubuntu"), false, Some(&wsl), &yes).is_err());
         assert!(command_for(None, Some("-e rm"), true, Some(&wsl), &yes).is_err());
         assert!(command_for(None, Some("Ubuntu"), true, Some(&wsl), &no).is_err());
+    }
+
+    /// Issue #456 (RHEL 8): `csh` is a link to `tcsh` and `rksh` to the ksh binary. Each is a shell of its own; only the
+    /// same name for the same program (`/bin` as a link to `/usr/bin`) is shown once.
+    #[cfg(unix)]
+    #[test]
+    fn a_link_with_another_name_is_a_shell_of_its_own() {
+        use std::os::unix::fs::symlink;
+        let dir = std::env::temp_dir().join(format!("myxterm-shells-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let usr = dir.join("usr-bin");
+        std::fs::create_dir_all(&usr).expect("usr");
+        for f in ["tcsh", "ksh93"] {
+            std::fs::write(usr.join(f), "").expect("program");
+        }
+        symlink(usr.join("tcsh"), usr.join("csh")).expect("csh");
+        symlink(usr.join("ksh93"), usr.join("ksh")).expect("ksh");
+        symlink(usr.join("ksh93"), usr.join("rksh")).expect("rksh");
+        let bin = dir.join("bin");
+        symlink(&usr, &bin).expect("bin");
+        assert!(!same_shell(&usr.join("tcsh"), &usr.join("csh")));
+        assert!(!same_shell(&usr.join("ksh"), &usr.join("rksh")));
+        assert!(same_shell(&usr.join("csh"), &bin.join("csh")));
+        assert!(!same_shell(&usr.join("gone"), &bin.join("gone")));
+        for f in ["rksh", "ksh93", "rbash"] {
+            assert_eq!(shell_args(&format!("/usr/bin/{f}"), false), ["-l"]);
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn two_programs_with_one_name_show_their_paths() {
+        let shell = |path: &str| Profile {
+            name: display_name(path),
+            path: path.into(),
+            wsl_distro: None,
+        };
+        let mut v = vec![
+            shell("/bin/bash"),
+            shell("/bin/zsh"),
+            shell("/opt/homebrew/bin/bash"),
+        ];
+        name_twins(&mut v);
+        let names: Vec<&str> = v.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(
+            names,
+            ["bash · /bin/bash", "zsh", "bash · /opt/homebrew/bin/bash"]
+        );
     }
 
     #[test]

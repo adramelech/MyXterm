@@ -1131,7 +1131,7 @@ pub fn builtin_unsupported(o: &SshOptions) -> Option<String> {
 }
 
 /// `~/` → the home directory, for key paths typed in the editor.
-fn expand_home(p: &str) -> std::path::PathBuf {
+pub(crate) fn expand_home(p: &str) -> std::path::PathBuf {
     match p.strip_prefix("~/").or_else(|| p.strip_prefix("~\\")) {
         Some(rest) => crate::platform::home_dir()
             .map(|h| h.join(rest))

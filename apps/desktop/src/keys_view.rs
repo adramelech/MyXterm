@@ -956,7 +956,7 @@ impl KeysView {
         for (i, t) in d.targets.iter().enumerate() {
             let on = d.chosen == Some(i);
             targets = targets.child(
-                crate::workspace::focusable(div().id(("deploy-target", i)))
+                crate::workspace::focusable_flat(div().id(("deploy-target", i)))
                     .min_h(px(28.0))
                     .px_2()
                     .flex()
@@ -1590,7 +1590,7 @@ impl KeysView {
             .collect()
     }
 
-    fn hosts_section(&self, window: &mut Window, cx: &mut Context<Self>) -> gpui::Div {
+    fn hosts_section(&self, cx: &mut Context<Self>) -> gpui::Div {
         let path = self
             .kh_path
             .as_ref()
@@ -1610,17 +1610,8 @@ impl KeysView {
                         .on_click(cx.listener(|this, _, _, cx| this.reload_hosts(cx))),
                 ),
         );
-        let focused = self.filter.focus_handle(cx).is_focused(window);
-        s = s.child(crate::text_input::field_box(
-            div()
-                .h(px(30.0))
-                .px_2()
-                .flex()
-                .items_center()
-                .child(self.filter.clone()),
-            focused,
-            true,
-        ));
+        // The input draws its own box: one more around it made a box in a box (BUG-212).
+        s = s.child(self.filter.clone());
         s = match &self.hosts {
             Load::Loading => s.child(Self::message(tr!("Reading known_hosts…"), color::TEXT_SECONDARY)),
             Load::Failed(e) => s.child(Self::message(tr!("Couldn't read {path}: {e}", path = path, e = e), color::WARN)),
@@ -1700,12 +1691,7 @@ impl KeysView {
         s
     }
 
-    fn form_view(
-        &self,
-        f: &GenForm,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> gpui::AnyElement {
+    fn form_view(&self, f: &GenForm, cx: &mut Context<Self>) -> gpui::AnyElement {
         let row = |label: &'static str, control: gpui::AnyElement| {
             div()
                 .flex()
@@ -1721,23 +1707,10 @@ impl KeysView {
                 )
                 .child(div().flex_1().min_w_0().child(control))
         };
-        let input = |e: &Entity<TextInput>, window: &mut Window, cx: &mut Context<Self>| {
-            let focused = e.focus_handle(cx).is_focused(window);
-            crate::text_input::field_box(
-                div()
-                    .h(px(30.0))
-                    .px_2()
-                    .flex()
-                    .items_center()
-                    .child(e.clone()),
-                focused,
-                true,
-            )
-            .into_any_element()
-        };
+        let input = |e: &Entity<TextInput>| e.clone().into_any_element();
         // Every chip and button has the form's own stop handle, so Tab follows `gen_tab_order` (BUG-077).
         let chip = |id: &'static str, text: &'static str, on: bool, stop: GenStop| {
-            crate::workspace::focusable(div().id(id))
+            crate::workspace::focusable_flat(div().id(id))
                 .track_focus(&f.stop_handle(stop, cx))
                 .h(px(26.0))
                 .px_2()
@@ -1826,14 +1799,8 @@ impl KeysView {
                     .child(tr!("Generate an SSH key")),
             )
             .child(row(tr!(ctx = "key form", "Type"), types.into_any_element()))
-            .child(row(
-                tr!(ctx = "key form", "File name"),
-                input(&f.name, window, cx),
-            ))
-            .child(row(
-                tr!(ctx = "key form", "Comment"),
-                input(&f.comment, window, cx),
-            ))
+            .child(row(tr!(ctx = "key form", "File name"), input(&f.name)))
+            .child(row(tr!(ctx = "key form", "Comment"), input(&f.comment)))
             .child(row(tr!("Protection"), pass_mode.into_any_element()));
         if !no_pass {
             d = d
@@ -1891,16 +1858,7 @@ impl KeysView {
         .into_any_element()
     }
 
-    fn card_view(
-        &self,
-        card: &RemoveCard,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> gpui::AnyElement {
-        let focused = card
-            .typed
-            .as_ref()
-            .is_some_and(|t| t.focus_handle(cx).is_focused(window));
+    fn card_view(&self, card: &RemoveCard, cx: &mut Context<Self>) -> gpui::AnyElement {
         let mut lines = div().flex().flex_col().gap_1();
         for l in &card.lines {
             let (alg, fp) = match &l.key {
@@ -1983,12 +1941,12 @@ impl KeysView {
             .child(div().text_color(c(color::TEXT)).child(body))
             .child(lines)
             .when_some(card.typed.clone(), |d, typed| {
-                d.child(div().text_color(c(color::TEXT_SECONDARY)).child(prompt))
-                    .child(crate::text_input::field_box(
-                        div().h(px(30.0)).px_2().flex().items_center().child(typed),
-                        focused,
-                        true,
-                    ))
+                d.child(
+                    div()
+                        .text_color(c(color::TEXT_SECONDARY))
+                        .child(crate::auth_card::mono_part(prompt, &card.expected)),
+                )
+                .child(typed)
             })
             .when(!error.is_empty(), |d| {
                 d.child(div().text_color(c(color::ERROR)).child(error.clone()))
@@ -2035,7 +1993,7 @@ impl KeysView {
 }
 
 impl Render for KeysView {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let header = div()
             .flex()
             .items_center()
@@ -2074,10 +2032,10 @@ impl Render for KeysView {
             ));
         }
         if let Some(f) = &self.form {
-            body = body.child(self.form_view(f, window, cx));
+            body = body.child(self.form_view(f, cx));
         }
         if let Some(card) = &self.card {
-            body = body.child(self.card_view(card, window, cx));
+            body = body.child(self.card_view(card, cx));
         }
         if let Some(d) = &self.deploy {
             body = body.child(self.deploy_view(d, cx));
@@ -2085,7 +2043,7 @@ impl Render for KeysView {
         body = body
             .child(self.keys_section(cx))
             .child(self.agent_section(cx))
-            .child(self.hosts_section(window, cx));
+            .child(self.hosts_section(cx));
 
         let page = div()
             .id("ssh-keys")

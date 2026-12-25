@@ -1178,7 +1178,7 @@ impl WebTab {
         label: impl Into<gpui::SharedString>,
         stop: StripStop,
     ) -> gpui::Stateful<gpui::Div> {
-        crate::workspace::focusable(strip_button(id, label))
+        crate::workspace::focusable_flat(strip_button(id, label))
             .debug_selector(move || id.to_string())
             .track_focus(&self.strip_handle(stop))
     }

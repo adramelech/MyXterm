@@ -71,6 +71,12 @@ multi-line paste always confirmed · right-click paste off · excluded from broa
 close confirms with host name · save/delete/overwrite/chmod confirms host+path · snippets go through preview · monitoring/AI off unless opted in per folder ·
 host-key first use has no default button. Optional **input lock / observe mode** (`Cmd+Shift+R` / `Ctrl+Shift+R`). No pattern-matching "dangerous command"
 interceptor by default (false confidence).
+Right-click paste (amendment 2026-12-25, issue #467): "Allow right-click paste in PROD tabs", off by default; turning it on is a second, separate
+press ("Allow", never where the switch was, not within 0.5 s, gone after 30 s). On, a right click in a PROD pane follows "Paste with the mouse"; the
+strict paste rule stays, the click that brings the pane or its window forward only focuses it, a double click pastes once, and a middle click never
+pastes (it is also the wheel, pressed by accident). With multi-input on, a mouse paste always waits on the paste card in every PROD and ADMIN pane,
+the one clicked and the ones it is sent to (also when the setting is off and the click was in a plain pane). A policy lock means off. The key never
+travels in a session file, an import or a settings sync.
 **Settings lock state ships in v1.0**: a top "Policy" scope exists and every setting row can render "locked by policy" (padlock, origin, reason).
 A loaded policy is always visible (path, hash, load time, locked list); a policy may tighten or disable, never silently enable. Policy *file* = P1.
 Until then, docs state that safety defaults are per-user.
@@ -93,10 +99,11 @@ so, and the next connection does them. The strip says "host key replaced HH:MM".
 Removing lines on "SSH keys and known hosts" follows the same rule: typed for a PROD host's line and for lines with a wildcard or a negation, otherwise the button
 after 5 s; Enter never confirms. A system-OpenSSH tab that ended with OpenSSH's changed-key warning gets one plain sentence naming that page, no button.
 **Identity strip in a narrow pane** (amendment 2026-12-17, APP-111 review M6; `apps/desktop/src/strip_fit.rs`): every width is the shaped width
-of the text shown, in every UI language. What gives way, first to last: the engine detail (ellipsis) · the pane buttons · the note's long form
+of the text shown, in every UI language. What gives way, first to last: the engine detail (ellipsis) · the pane's split buttons · the note's long form
 (its short form, then its key on the next line) · Send saved password and Send BREAK · LOG (and a failed log's buttons) · EXITED/DISCONNECTED ·
 the note's short form (its key alone stays; a note without a key, such as "Link address copied" or "BREAK failed", goes here) ·
-"via jump" · "user@" · the host, cut from its end with an ellipsis down to its floor: its first label (a shell's or a port's first word, an
+the close button (amendment 2026-12-25, issue #457: a dense split keeps it; while a note with a key shows it goes with the split buttons; the pane's right-click menu has Close, Split and Move pane to new
+tab at every width) · "via jump" · "user@" · the host, cut from its end with an ellipsis down to its floor: its first label (a shell's or a port's first word, an
 IPv4 address whole) or 12 characters, whichever is shorter, held as a real minimum width in the layout · LEGACY and LAN take their short forms
 (LEGACY, LAN; the whole label on hover) and the connection kind goes · the note's key · an ADMIN shell's account. Recovery of a cut part is
 hover only (the whole identity is the host's tooltip). **Never** dropped or cut: the environment plate and LOCAL/ADMIN/TELNET. A pane narrower

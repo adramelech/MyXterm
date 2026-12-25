@@ -73,6 +73,7 @@ pub fn to_bytes(
         }
         "escape" => vec![0x1b],
         "space" if m.ctrl => vec![0x00],
+        "space" if m.alt && option_as_meta => b"\x1b ".to_vec(),
         "up" => ss3_or_csi("A", m),
         "down" => ss3_or_csi("B", m),
         "right" => ss3_or_csi("C", m),
@@ -103,10 +104,11 @@ pub fn to_bytes(
             }
             if m.alt && option_as_meta && key.chars().count() == 1 {
                 let mut v = vec![0x1b];
+                // Windows names a key by its capital outside a-z ("Ж").
                 let c = if m.shift {
                     key.to_uppercase()
                 } else {
-                    key.to_string()
+                    key.to_lowercase()
                 };
                 v.extend_from_slice(c.as_bytes());
                 return Some(v);
@@ -144,6 +146,15 @@ pub fn route(
 ) -> Route {
     if is_altgr_text(key, key_char, m, ctrl_alt_is_altgr) || is_plain_text(key, m, option_as_meta) {
         return Route::Text;
+    }
+    // Windows: Alt+Space opens the window's own menu (Move, Size, Close); a terminal leaves it to the system.
+    if ctrl_alt_is_altgr && key == "space" && m.alt && !m.ctrl {
+        return Route::Nothing;
+    }
+    // Windows: AltGr with a key that has no such character (German AltGr+ö) types nothing, never ESC and the key.
+    if ctrl_alt_is_altgr && m.ctrl && m.alt && key.chars().count() == 1 && ctrl_byte(key).is_none()
+    {
+        return Route::Nothing;
     }
     match to_bytes(key, key_char, m, app_cursor, option_as_meta) {
         Some(b) => Route::Bytes(b),
@@ -325,6 +336,68 @@ mod tests {
                 }
             ),
             b"\x1b[1;2P"
+        );
+    }
+
+    /// Issue #463: nano's Alt shortcuts as Windows and Linux report the keys (a shifted digit is its character, without
+    /// Shift). Alt+Space is ESC and a space, but on Windows it stays the window menu's.
+    #[test]
+    fn alt_keys_reach_the_program_as_escape_and_the_key() {
+        let alt = Mods {
+            alt: true,
+            ..Mods::default()
+        };
+        let shifted = Mods { shift: true, ..alt };
+        for (key, ch, m, want) in [
+            ("#", "#", alt, "\x1b#"),
+            ("3", "3", alt, "\x1b3"),
+            ("u", "u", alt, "\x1bu"),
+            ("a", "A", shifted, "\x1bA"),
+            ("ä", "ä", alt, "\x1bä"),
+            // As Windows names it on a Russian layout.
+            ("Ж", "ж", alt, "\x1bж"),
+            ("Ж", "Ж", shifted, "\x1bЖ"),
+        ] {
+            for windows in [false, true] {
+                assert_eq!(
+                    route(key, Some(ch), m, false, true, windows),
+                    Route::Bytes(want.as_bytes().to_vec()),
+                    "{key}"
+                );
+            }
+        }
+        let space = |windows| route("space", Some(" "), alt, false, true, windows);
+        assert_eq!(space(false), Route::Bytes(b"\x1b ".to_vec()));
+        assert_eq!(space(true), Route::Nothing);
+    }
+
+    /// Issue #463 review: with Alt as Meta on (the default off macOS) a Windows AltGr character is still text, and
+    /// AltGr with a key that has none sends nothing.
+    #[test]
+    fn altgr_stays_text_while_alt_is_meta() {
+        let altgr = Mods {
+            ctrl: true,
+            alt: true,
+            ..Mods::default()
+        };
+        for (key, ch) in [("q", "@"), ("é", "~"), ("a", "ą"), ("e", "€")] {
+            assert_eq!(
+                route(key, Some(ch), altgr, false, true, true),
+                Route::Text,
+                "{key}"
+            );
+        }
+        for key in ["ö", "Ö", ",", ";"] {
+            assert_eq!(
+                route(key, None, altgr, false, true, true),
+                Route::Nothing,
+                "{key}"
+            );
+        }
+        // Ctrl+Alt with a letter that has a control byte stays a chord.
+        assert_eq!(
+            route("w", None, altgr, false, true, true),
+            Route::Bytes(b"\x1b\x17".to_vec())
         );
     }
 

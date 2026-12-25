@@ -244,6 +244,40 @@ pub fn focus_ring() -> Vec<gpui::BoxShadow> {
     }]
 }
 
+/// [`focus_ring`] drawn inside the element's edge: for controls with no background, where the outer one fills them.
+/// 3 px, because a border is painted over its outer pixel: 2 px stay visible, so a focused chip never looks like one
+/// that is only selected (accent border).
+pub fn focus_ring_inside() -> Vec<gpui::BoxShadow> {
+    focus_ring()
+        .into_iter()
+        .map(|s| gpui::BoxShadow {
+            inset: true,
+            spread_radius: gpui::px(3.0),
+            ..s
+        })
+        .collect()
+}
+
+/// The focus ring for a control whose background is already set (or left out): outside a filled one, inside one
+/// without a fill.
+pub fn focus_ring_for<E: gpui::Styled>(e: &mut E) -> Vec<gpui::BoxShadow> {
+    if e.style().background.is_some() {
+        focus_ring()
+    } else {
+        focus_ring_inside()
+    }
+}
+
+/// The inner focus ring as a frame painted last, for a focused row whose children have fills of their own: they are
+/// painted over [`focus_ring_inside`].
+pub fn focus_outline(bounds: gpui::Bounds<gpui::Pixels>) -> gpui::PaintQuad {
+    let color = focus_ring()[0].color;
+    let mut q = gpui::outline(bounds, color, gpui::BorderStyle::Solid);
+    q.border_widths = gpui::px(2.0).into();
+    q.corner_radii = gpui::px(size::R_SM).into();
+    q
+}
+
 /// Role → colour for a theme. Dark is the identity; unknown values pass through unchanged.
 pub fn resolve(t: Theme, role: u32) -> u32 {
     use color::*;

@@ -152,11 +152,6 @@ kind = "plain"
 src = "Opening the SSH tunnel…"
 files = ["apps/desktop/src/vnc_view.rs"]
 
-[msg.020b2472cefad037]
-kind = "plain"
-src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. Never pastes in PROD sessions (copying works there): paste with ⌘V (Ctrl+Shift+V on Windows and Linux).'
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.0223e19b562daa2e]
 kind = "safety"
 src_one = '{n} PROD pane not reconnected yet: run "Reconnect this tab" again, or press R in the pane.'
@@ -365,6 +360,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "couldn't start “{program}” ({e}); set {setting}"
 files = ["apps/desktop/src/platform.rs"]
+
+[msg.04a0f1f063d75a51]
+kind = "safety"
+src = "Right-click paste is allowed in PROD (Settings > Terminal)"
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.04c92ac7e5ba7d86]
 kind = "safety"
@@ -1833,6 +1833,11 @@ kind = "plain"
 src = "Credentials"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.1abb657eb166b2f9]
+kind = "plain"
+src = "Sharp RDP picture on scaled displays"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.1ac73c9209536239]
 kind = "plain"
 src = "the host name can only contain letters a-z, digits, dots, hyphens and underscores"
@@ -2323,6 +2328,11 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 kind = "safety"
 src = "{address} signed in with Network Level Authentication (NLA) before, and now asks for a sign-in without it (it selected TLS only). Nothing was sent."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.202f7b389b93f8d3]
+kind = "plain"
+src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with "Allow right-click paste in PROD tabs" on; otherwise paste with ⌘V (Ctrl+Shift+V on Windows and Linux). Copying works there.'
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.208be4ed20f62da8]
 kind = "plain"
@@ -3095,6 +3105,11 @@ ctx = "command history sheet"
 src = "Command history"
 files = ["apps/desktop/src/cmd_history.rs"]
 
+[msg.2c09cf62b19a0c72]
+kind = "safety"
+src = "Middle-click paste is off in PROD sessions:"
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.2c29c4b6a165779f]
 kind = "plain"
 src = "Not changed: {e}."
@@ -3253,6 +3268,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Include preview builds"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.2e1bff5a01be0aa8]
+kind = "plain"
+src = "Leaves the remote desktop and shows the sign-in card, where you can paste a password. Programs on the remote computer keep running."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.2e21f99436622baa]
 kind = "safety"
@@ -4004,6 +4024,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.39731759cab71650]
+kind = "safety"
+src = "Multi-input sends it to the other panes too."
+files = ["apps/desktop/src/admin.rs"]
 
 [msg.39a8460eb6f2e76d]
 kind = "plain"
@@ -6138,6 +6163,11 @@ kind = "safety"
 src = "New host key"
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.57d62a9c5b063309]
+kind = "plain"
+src = "ProxyJump: every host of the chain, nearest first, with commas between them"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.57d7678b99b8678a]
 kind = "plain"
 src = "unpacking failed ({s})"
@@ -6353,6 +6383,11 @@ kind = "safety"
 src = "Administrator shells need MyXterm installed with the MSI installer. This copy's folder can be changed without administrator rights, so a file planted there could run as administrator."
 files = ["apps/desktop/src/admin_launch.rs"]
 
+[msg.5b183381c963b60b]
+kind = "plain"
+src = "On: Alt+1 to Alt+8 go to that tab, Alt+9 to the last one. Off: in a terminal they go to the program (nano, readline), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab. On Windows, Alt with the numeric keypad types a character by its code either way."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.5b21782bc4cc249a]
 kind = "safety"
 src = "The session has already ended."
@@ -6538,6 +6573,12 @@ kind = "button"
 ctx = "agents page"
 src = "Pause"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.5e1025f418bb7f21]
+kind = "button"
+ctx = "settings"
+src = "Allow"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.5e142d0e40fb2aa1]
 kind = "plain"
@@ -6739,6 +6780,12 @@ kind = "plain"
 ctx = "tab menu"
 src = "Open a SOCKS proxy on this computer"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.61150fe146b24202]
+kind = "button"
+ctx = "settings"
+src = "Cancel"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.6141ec8e75904eb5]
 kind = "plain"
@@ -7171,6 +7218,11 @@ kind = "plain"
 src = "Not used: {why}. Downloads go to your Downloads folder."
 files = ["apps/desktop/src/edit_guard.rs"]
 
+[msg.66f33713b2c1eb97]
+kind = "plain"
+src = "Alt+key sends ESC and the key (Alt+B: ESC b, word back in a shell), as nano, emacs and shells expect. AltGr still types the layout's characters. On by default."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.66fb3949c82427d5]
 kind = "plain"
 ctx = "palette row: the host is already open"
@@ -7464,6 +7516,12 @@ kind = "plain"
 ctx = "updates page"
 src = "Settings"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.6b3f9ac23f21aef5]
+kind = "plain"
+ctx = "setting search words"
+src = "alt, number, digit, tabs, go to tab, nano, emacs, shortcut, keyboard"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.6b4341e28d9735b5]
 kind = "plain"
@@ -7945,6 +8003,12 @@ kind = "safety"
 src = "{address} presented a different certificate from the one you trusted. Someone may be intercepting the connection. Nothing was sent."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.73721a7f468051dc]
+kind = "plain"
+ctx = "setting search words"
+src = "prod, production, paste, right click, mouse, clipboard, safety"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.739897d5b219277e]
 kind = "safety"
 src = "Jump {n} of {total}: {address}"
@@ -8342,6 +8406,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "button"
 src = "Quit and keep the copies"
 files = ["apps/desktop/src/edit_guard.rs"]
+
+[msg.786ba53541dc759a]
+kind = "plain"
+src = "Allow right-click paste in PROD tabs"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.7872a6ff93b93a15]
 kind = "plain"
@@ -10265,6 +10334,11 @@ ctx = "multi-input strip: PROD hosts that receive typing"
 src = "incl. {tag}: {hosts}"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.961864a299033a4a]
+kind = "plain"
+src = "Alt+1 to Alt+9 switch tabs"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.961883df83bf785e]
 kind = "plain"
 src = "is a link"
@@ -11146,6 +11220,11 @@ kind = "safety"
 src = "{paste}: paste the text as shown   ·   {next}: next line   ·   {esc}: back"
 files = ["apps/desktop/src/admin.rs"]
 
+[msg.a2f003d68133dbd1]
+kind = "safety"
+src = "Let a right click type into production?"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.a2f97d18b02835ea]
 kind = "safety"
 src = "If you trust it, MyXterm connects again and only accepts this certificate: once, or from now on for this host and port. Compare the fingerprint with the one its administrator sees."
@@ -11420,11 +11499,6 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.a68e5834c3d4bf83]
 kind = "plain"
 src = "Header and footer lines"
-files = ["apps/desktop/src/settings_page.rs"]
-
-[msg.a69283494dabd92e]
-kind = "plain"
-src = "Alt+key sends ESC and the key (Alt+B: ESC b, word back in a shell) instead of the character the input system gives. Off by default."
 files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.a69836c4922d4f45]
@@ -13867,6 +13941,12 @@ kind = "safety"
 src = "PROD: MyXterm connects only with TLS, and the desktop opens view-only."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.c94df73bb0c7365b]
+kind = "plain"
+ctx = "setting search words"
+src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, resolution"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.c95f161ed777ffed]
 kind = "button"
 src = "Clear all"
@@ -14543,6 +14623,11 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "safety"
 src = "Host key changed: not connecting"
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.d2ef081c1c8cd97d]
+kind = "plain"
+src = "When your display is scaled, the remote desktop can get all of its pixels and the same scale, so text is as sharp as local text; otherwise a smaller desktop is stretched. Automatic does it at scales such as 125 % and 150 %, Always also at 200 % (Retina), which takes more memory and network. Choose Never if text on an old server is too small. After moving the window to a display with another scale, some remote programs stay blurred until you sign in again."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.d2f7f4a507d2dbf4]
 kind = "button"
@@ -16849,6 +16934,11 @@ kind = "plain"
 src = "Sends Ctrl+Alt+Del to the remote computer. Clicking also releases the keyboard: click the desktop or press Enter to control it again."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.f1bb155a744c0741]
+kind = "safety"
+src = "Middle click off in PROD:"
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.f1c55e8c083b4e70]
 kind = "plain"
 src = "It doesn't offer file transfer, as usual for switches, routers and firewalls."
@@ -17019,6 +17109,11 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 src = "Open workspace: {name}"
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.f4b0e3b104a1d705]
+kind = "safety"
+src = 'Off: a right click never pastes in a PROD session. On: it does what "Paste with the mouse" says there too. The click that brings the terminal forward pastes nothing. Text with a line break or a hidden character is shown first, and so is every mouse paste while multi-input is on: Enter pastes, Esc cancels. A middle click never pastes in PROD.'
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.f4b538359daf05ea]
 kind = "plain"
@@ -17377,6 +17472,12 @@ ctx = "palette hint"
 src = "Open"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.f994303bf6dc6d3a]
+kind = "plain"
+ctx = "sharp rdp picture"
+src = "Always"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.f9ae87c52350a12e]
 kind = "plain"
 src = "Connected, but MyXterm couldn't note that {address} uses TLS: {e}"
@@ -17397,6 +17498,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Multi-input needs two or more panes: split the tab first."
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.f9e57b14cc761baf]
+kind = "plain"
+ctx = "sharp rdp picture"
+src = "Never"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.f9e9c235944feab9]
 kind = "plain"
@@ -17548,6 +17655,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "written, not verified: {reason}"
 files = ["apps/desktop/src/file_conn.rs"]
+
+[msg.fc0828e3cc0ee9d6]
+kind = "plain"
+ctx = "sharp rdp picture"
+src = "Automatic"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.fc2401c117bcd7fd]
 kind = "plain"
@@ -17819,11 +17932,6 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "name can't be used on the remote"
 files = ["apps/desktop/src/rdp_files.rs"]
-
-[msg.ff83d18d815b44c0]
-kind = "plain"
-src = "ProxyJump, in order"
-files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.ff83e7dd13058057]
 kind = "plain"

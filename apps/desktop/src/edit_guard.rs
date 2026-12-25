@@ -467,7 +467,7 @@ impl Workspace {
                             .children(self.download_folder_input.clone()),
                     )
                     .child(
-                        crate::workspace::focusable(div().id("choose-download-folder"))
+                        crate::workspace::focusable_flat(div().id("choose-download-folder"))
                             .role(gpui::Role::Button)
                             .flex_none()
                             .px_2()
@@ -548,8 +548,9 @@ impl Workspace {
         let (title, body, keep, discard) = m.text;
         let original = m.original;
         let more = g.lines.len().saturating_sub(MAX_LINES);
-        let ring = |d: gpui::Stateful<gpui::Div>, on: bool| {
-            if on { d.shadow(theme::focus_ring()) } else { d }
+        let ring = |mut d: gpui::Stateful<gpui::Div>, on: bool| {
+            let ring = theme::focus_ring_for(&mut d);
+            if on { d.shadow(ring) } else { d }
         };
         Some(
             div()

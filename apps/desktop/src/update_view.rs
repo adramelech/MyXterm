@@ -438,7 +438,7 @@ impl Workspace {
             _ => "arrow-down",
         };
         Some(
-            focusable(div().id("upd-indicator"))
+            focusable_flat(div().id("upd-indicator"))
                 .h(px(20.0))
                 .px_2()
                 .flex()
@@ -901,7 +901,7 @@ impl Workspace {
                                 .child(v.clone()),
                         )
                         .child(
-                            focusable(div().id(("upd-unskip", i)))
+                            focusable_flat(div().id(("upd-unskip", i)))
                                 .px_2()
                                 .rounded(px(size::R_SM))
                                 .cursor_pointer()
@@ -1050,7 +1050,7 @@ impl Workspace {
                     notes
                         .when(toggle, |d| {
                             d.child(
-                                focusable(div().id("upd-notes-toggle"))
+                                focusable_flat(div().id("upd-notes-toggle"))
                                     .mt_1()
                                     .px_1()
                                     .rounded(px(size::R_SM))
@@ -1077,7 +1077,9 @@ impl Workspace {
                 OfferRow::NotesUrl => {
                     let url = r.notes_url.as_ref().map(|u| u.to_string()).unwrap_or_default();
                     let s = url.clone();
-                    focusable(div().id("upd-notes-url"))
+                    focusable_flat(div().id("upd-notes-url"))
+.px(px(4.0))
+.mx(px(-4.0))
                         .cursor_pointer()
                         .text_color(c(color::ACCENT))
                         .on_click(cx.listener(move |_, _, _, cx| cx.open_url(&s)))
