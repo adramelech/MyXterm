@@ -111,6 +111,10 @@ fn search_words(id: &str) -> Option<&'static str> {
         "a-split-d" => tr!(ctx = "palette search words", "horizontal rows"),
         "a-zoom-in" => tr!(ctx = "palette search words", "bigger font text size"),
         "a-find" => tr!(ctx = "palette search words", "search text"),
+        "a-quiet" | "a-quiet-stop" => tr!(
+            ctx = "palette search words",
+            "notify alert monitor silence idle done finished"
+        ),
         "a-palette" => tr!(ctx = "palette search words", "command palette find command"),
         _ => return None,
     })
@@ -409,6 +413,23 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Copy with line times"),
             "",
             CopyWithTimes
+        ),
+        // TERM-145: one switch, listed under the name of what it would do now (the pane menu is at its row cap).
+        p!(
+            "a-quiet",
+            EDIT,
+            "clock",
+            tr!("Tell me when it goes quiet"),
+            "",
+            ToggleQuietWatch
+        ),
+        p!(
+            "a-quiet-stop",
+            EDIT,
+            "clock",
+            tr!("Stop waiting for quiet"),
+            "",
+            ToggleQuietWatch
         ),
         c!(
             "a-links",

@@ -39,6 +39,7 @@ impl TabWindow {
             let active = window.is_window_active();
             this.hub.update(cx, |ws, cx| {
                 if active {
+                    ws.sync_alerts(true, cx);
                     ws.check_all_edits(cx);
                 } else {
                     ws.disarm(cx);

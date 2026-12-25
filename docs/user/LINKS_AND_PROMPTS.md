@@ -34,7 +34,8 @@ If your shell marks its prompts (OSC 133), MyXterm can:
 - jump to the previous / next prompt: **⌘↑ / ⌘↓** (macOS), **Ctrl+Shift+PgUp / PgDn** (Windows, Linux), also in the
   palette;
 - show a small red square in the left margin next to the prompt of a command that failed (exit code not 0);
-- copy the output of the last command: **Copy last command output** in the palette.
+- copy the output of the last command: **Copy last command output** in the palette;
+- tell you when a long command ended in a tab in the background: [Alerts](ALERTS.md).
 
 The terminal stays a normal terminal: there are no command blocks, and copying, searching and logging are the same
 with or without marks. Marks are hints from the shell: a program can print fake ones, so they only move the view and

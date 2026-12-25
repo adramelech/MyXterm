@@ -127,6 +127,11 @@ src = "Not verified with {client} on {os} yet."
 tgt = "Pas encore vérifié avec {client} sous {os}."
 draft = "machine"
 
+[msg.0196dfc6bfb55ef0]
+src = "Not in portable mode: Windows would need an entry in the registry, and a portable copy writes nothing there."
+tgt = "Pas en mode portable : Windows aurait besoin d’une entrée dans le registre, et une copie portable n’y écrit rien."
+draft = "machine"
+
 [msg.019c46532a8251c1]
 ctx = "keyboard hint after the keys"
 src = "next"
@@ -3693,6 +3698,11 @@ src = "The page wants to leave HTTPS"
 tgt = "La page veut quitter HTTPS"
 draft = "machine"
 
+[msg.2b7aa0e3dff044a1]
+src = "Command failed after {took} (exit code {code})"
+tgt = "Échec de la commande après {took} (code de sortie {code})"
+draft = "machine"
+
 [msg.2b7c737c0baee92f]
 ctx = "count of sessions"
 src_one = "{n} session"
@@ -3778,6 +3788,12 @@ tgt_many = "{n} demandes d’agents attendent votre approbation."
 tgt_other = "{n} demandes d’agents attendent votre approbation."
 draft = "machine"
 
+[msg.2c93a862db32f204]
+ctx = "setting search words"
+src = "desktop notification, toast, banner, notification center, alert, popup"
+tgt = "notification de bureau, bannière, centre de notifications, alerte, fenêtre surgissante"
+draft = "machine"
+
 [msg.2c95004665eeb973]
 src = "{label}  ·  double-click or Enter to connect, ⇧ for a new tab"
 tgt = "{label}  ·  double-clic ou Enter pour se connecter, ⇧ pour un nouvel onglet"
@@ -3828,6 +3844,11 @@ draft = "machine"
 [msg.2d0bed14168a3879]
 src = "Download the selection (folders with everything in them) to {dest}"
 tgt = "Télécharger la sélection (les dossiers avec tout leur contenu) dans {dest}"
+draft = "machine"
+
+[msg.2d19efdaf4c71e68]
+src = "Mark the tab when a long command ends"
+tgt = "Marquer l’onglet quand une longue commande se termine"
 draft = "machine"
 
 [msg.2d1b82bcf0484df8]
@@ -4619,6 +4640,11 @@ src = "Tab or arrows to choose, Enter or Space to press, Esc is the safe choice.
 tgt = "Tab ou les flèches pour choisir, Enter ou Espace pour appuyer, Esc est le choix sûr."
 draft = "machine"
 
+[msg.378e3e2e65b82be1]
+src = "Quiet: no output for {n} s"
+tgt = "Silence : aucune sortie depuis {n} s"
+draft = "machine"
+
 [msg.37914587d7a828f5]
 src = "If you trust it, your password will be sent to this computer. Compare the fingerprint with the one its administrator sees (Remote Desktop certificate)."
 tgt = "Si vous lui faites confiance, votre mot de passe sera envoyé à cet ordinateur. Comparez l’empreinte avec celle que voit son administrateur (certificat du bureau à distance)."
@@ -5031,6 +5057,12 @@ draft = "machine"
 [msg.3c76ec088bfc8737]
 src = "Download folder"
 tgt = "Dossier de téléchargement"
+draft = "machine"
+
+[msg.3c897961f26f161f]
+ctx = "setting search words"
+src = "seconds, minute, duration, threshold, long command, alert"
+tgt = "secondes, minute, durée, seuil, longue commande, alerte"
 draft = "machine"
 
 [msg.3c998448219cc4ae]
@@ -5597,6 +5629,11 @@ draft = "machine"
 [msg.422842ef27924bdb]
 src = "Duplicate selected session"
 tgt = "Dupliquer la session sélectionnée"
+draft = "machine"
+
+[msg.4239ddbc2a5c8065]
+src = "Stop waiting for quiet"
+tgt = "Ne plus attendre le calme"
 draft = "machine"
 
 [msg.423a84b9e97e9640]
@@ -6730,6 +6767,12 @@ draft = "machine"
 ctx = "agents page"
 src = "Cancel"
 tgt = "Annuler"
+draft = "machine"
+
+[msg.507ace94b0bf921f]
+ctx = "duration"
+src = "{s} s"
+tgt = "{s} s"
 draft = "machine"
 
 [msg.507df13f65837fbc]
@@ -8987,6 +9030,11 @@ tgt_many = "{n} paramètres de journal pointaient hors du dossier des journaux d
 tgt_other = "{n} paramètres de journal pointaient hors du dossier des journaux de l’app : réinitialisés sur celui-ci."
 draft = "machine"
 
+[msg.6c24723539014aa6]
+src = "The program rang the bell"
+tgt = "Le programme a fait sonner la cloche"
+draft = "machine"
+
 [msg.6c271e2ad0c4a1a6]
 src = "Moved {what} to {place}."
 tgt = "{what} déplacé vers {place}."
@@ -9179,6 +9227,12 @@ draft = "machine"
 [msg.6e5dc86d324b8287]
 src = "{name} got a second connection: it was closed meanwhile."
 tgt = "{name} a reçu une seconde connexion : il a été fermé entre-temps."
+draft = "machine"
+
+[msg.6e609fd9eb710740]
+ctx = "setting search words"
+src = "alert, done, finished, failed, bell, beep, badge, activity, waiting, notify"
+tgt = "alerte, avis, fini, terminé, échec, cloche, bip, activité, attente, prévenir"
 draft = "machine"
 
 [msg.6e66b35faa318da1]
@@ -11695,6 +11749,12 @@ tgt_many = "{n} lignes laissées de côté : {list}."
 tgt_other = "{n} lignes laissées de côté : {list}."
 draft = "machine"
 
+[msg.8de1b2c9aec4e155]
+ctx = "palette search words"
+src = "notify alert monitor silence idle done finished"
+tgt = "prévenir alerte surveiller silence inactif fini terminé"
+draft = "machine"
+
 [msg.8dec17764cb68fdc]
 src = "Demo mode: invented hosts on documentation networks. Your saved sessions are not loaded."
 tgt = "Mode démo : hôtes fictifs sur des réseaux de documentation. Vos sessions enregistrées ne sont pas chargées."
@@ -11860,6 +11920,11 @@ draft = "machine"
 [msg.9049eaa5e3ea618f]
 src = "Backup history"
 tgt = "Historique des sauvegardes"
+draft = "machine"
+
+[msg.906062cb64131b21]
+src = "Waiting for quiet: you are told once, when output came and then none for {n} s"
+tgt = "En attente du calme : vous êtes prévenu une fois, quand il y a eu une sortie puis plus rien pendant {n} s"
 draft = "machine"
 
 [msg.907a79486fa7a1ce]
@@ -12064,6 +12129,11 @@ src = "Can't create the download folder {dir}: {e}"
 tgt = "Impossible de créer le dossier de téléchargement {dir} : {e}"
 draft = "machine"
 
+[msg.92e562d2e3e75225]
+src = "Already on in this pane"
+tgt = "Déjà activé dans ce volet"
+draft = "machine"
+
 [msg.93041bf783b171b0]
 src = "Needs a terminal tab"
 tgt = "Nécessite un onglet de terminal"
@@ -12101,6 +12171,11 @@ draft = "machine"
 [msg.937d73ae79b6e4a4]
 src = "App setting (off)"
 tgt = "Paramètre de l’app (désactivé)"
+draft = "machine"
+
+[msg.938242b813844fe0]
+src = 'A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message or rang the bell. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is "Tell me when it goes quiet" in the command box.'
+tgt = "Un onglet en arrière-plan montre sur son icône qu’une longue commande est terminée ou a échoué, ou qu’un programme vous attend : il a envoyé un message ou fait sonner la cloche. La marque disparaît quand vous ouvrez l’onglet. Pour les longues commandes, le shell doit marquer ses invites : fish le fait tout seul, bash et zsh avec les lignes du guide de l’utilisateur, page Alerts. Pour tous les autres, il y a « Prévenir quand c’est calme » dans la zone de commande."
 draft = "machine"
 
 [msg.93c33ea1addf5656]
@@ -12223,6 +12298,11 @@ draft = "machine"
 [msg.94d41342c3b5667b]
 src = "Makes everything in the window larger: sidebar, tabs, menus, dialogs, settings and the terminal (its font size counts from here). Applies at once to every window. What the operating system draws keeps its size: the menu bar, file dialogs and the title bar. A window too small for the new size grows; how small you can make it by hand follows at the next start."
 tgt = "Agrandit tout dans la fenêtre : barre latérale, onglets, menus, boîtes de dialogue, paramètres et terminal (sa taille de police part de là). S’applique immédiatement à toutes les fenêtres. Ce que dessine le système d’exploitation conserve sa taille : barre des menus, boîtes de dialogue de fichiers et barre de titre. Une fenêtre trop petite pour la nouvelle taille s’agrandit ; la taille minimale réglable à la main suit au prochain démarrage."
+draft = "machine"
+
+[msg.94e600cad9df507f]
+src = "Only while no MyXterm window is in front. It names the session and says what happened; a program's message is quoted in it, so it can appear on a locked screen if your system shows notifications there. Switching this on shows one at once: if you see none, allow notifications for MyXterm in the system's settings."
+tgt = "Seulement quand aucune fenêtre de MyXterm n’est au premier plan. Elle nomme la session et dit ce qui s’est passé ; le message d’un programme y est cité et peut donc apparaître sur l’écran verrouillé si votre système y affiche les notifications. Une notification s’affiche dès l’activation : si vous n’en voyez pas, autorisez les notifications de MyXterm dans les réglages du système."
 draft = "machine"
 
 [msg.94e65efcacf20c54]
@@ -12733,6 +12813,11 @@ draft = "machine"
 [msg.9ab1c95b0fe1c2d7]
 src = "{label}: {size} · {when}"
 tgt = "{label} : {size} · {when}"
+draft = "machine"
+
+[msg.9aba559caebebb51]
+src = "Long means"
+tgt = "Longue signifie"
 draft = "machine"
 
 [msg.9ac62a5afd3470e1]
@@ -13389,6 +13474,11 @@ src = "Disconnected"
 tgt = "Déconnecté"
 draft = "machine"
 
+[msg.a26d6b891f183e14]
+src = "{m} min {s} s"
+tgt = "{m} min {s} s"
+draft = "machine"
+
 [msg.a27a8a30c576111e]
 ctx = "reconnect bar"
 src = "Reconnecting automatically at {at}. Esc or Stop cancels."
@@ -13588,6 +13678,11 @@ src_other = "{n} live sessions will be disconnected. Anything still running ther
 tgt_one = "{n} session active sera déconnectée. Tout ce qui s’y exécute encore s’arrête."
 tgt_many = "{n} sessions actives seront déconnectées. Tout ce qui s’y exécute encore s’arrête."
 tgt_other = "{n} sessions actives seront déconnectées. Tout ce qui s’y exécute encore s’arrête."
+draft = "machine"
+
+[msg.a533b9ff43fc27e5]
+src = "Tell me when it goes quiet"
+tgt = "Prévenir quand c’est calme"
 draft = "machine"
 
 [msg.a53cceb3850f09d0]
@@ -14301,6 +14396,11 @@ src_other = "{n} file operations in progress (stops part-way)"
 tgt_one = "{n} opération sur fichier en cours (s’arrête en cours de route)"
 tgt_many = "{n} opérations sur fichiers en cours (s’arrêtent en cours de route)"
 tgt_other = "{n} opérations sur fichiers en cours (s’arrêtent en cours de route)"
+draft = "machine"
+
+[msg.add90290c36d9c17]
+src = "No longer waiting for quiet"
+tgt = "Le calme n’est plus attendu"
 draft = "machine"
 
 [msg.addebd70a9d71eaa]
@@ -15481,6 +15581,11 @@ draft = "machine"
 [msg.bbe2e01e4a134177]
 src = "The remote asked for a file that wasn't offered; nothing was sent."
 tgt = "L’ordinateur distant a demandé un fichier qui n’avait pas été proposé ; rien n’a été envoyé."
+draft = "machine"
+
+[msg.bbf1287acd290473]
+src = "Command finished after {took}"
+tgt = "Commande terminée après {took}"
 draft = "machine"
 
 [msg.bc2130693a0cf8a1]
@@ -17399,6 +17504,11 @@ src = '"{name}" is PROD and uses HTTP: the login would travel unencrypted to {ho
 tgt = "« {name} » est PROD et utilise HTTP : la connexion transiterait sans chiffrement vers {host}. Ouvrez-la à nouveau pour charger la page."
 draft = "machine"
 
+[msg.d1c833f4ab8acc8b]
+src = "Also send a system notification"
+tgt = "Envoyer aussi une notification système"
+draft = "machine"
+
 [msg.d1e671aa8f63b6d7]
 src = "▾ What the CLI printed (untrusted text, not from MyXterm)"
 tgt = "▾ Ce que la CLI a affiché (texte non fiable, ne vient pas de MyXterm)"
@@ -17674,6 +17784,11 @@ draft = "machine"
 [msg.d4c3ba91d389ec4b]
 src = "Filter open tabs"
 tgt = "Filtrer les onglets ouverts"
+draft = "machine"
+
+[msg.d4d1e3c7d28bc2e9]
+src = "Message from the program: “{text}”"
+tgt = "Message du programme : « {text} »"
 draft = "machine"
 
 [msg.d4f38d44a7fe371e]
@@ -19425,6 +19540,11 @@ src = "Workspaces"
 tgt = "Espaces de travail"
 draft = "machine"
 
+[msg.e8a5d51fc4e52db0]
+src = "Not on in this pane"
+tgt = "Pas activé dans ce volet"
+draft = "machine"
+
 [msg.e8a96cede3a998d6]
 src = "Waiting for the SSH agent to sign with {fingerprint} (touch or confirm your key if it asks)…"
 tgt = "En attente de la signature de l’agent SSH avec {fingerprint} (touchez ou confirmez votre clé si elle le demande)…"
@@ -20452,6 +20572,11 @@ src = "Production-like"
 tgt = "Type production"
 draft = "machine"
 
+[msg.f450cc5297bf2859]
+src = "Commands that took less say nothing when they end."
+tgt = "Les commandes plus courtes ne signalent pas leur fin."
+draft = "machine"
+
 [msg.f452dc3d396c6866]
 src = "Administrator shells are not available in the Microsoft Store version yet."
 tgt = "Les shells administrateur ne sont pas encore disponibles dans la version Microsoft Store."
@@ -20791,6 +20916,11 @@ draft = "machine"
 [msg.f81ae22b8dab4580]
 src = "Go to terminal folder (this server doesn't say which folder the terminal is in)"
 tgt = "Aller au dossier du terminal (ce serveur n’indique pas dans quel dossier est le terminal)"
+draft = "machine"
+
+[msg.f8291bdc9fff415f]
+src = "Notifications are on: this is how you hear of a long command that ended."
+tgt = "Les notifications sont activées : c’est ainsi que vous saurez qu’une longue commande est terminée."
 draft = "machine"
 
 [msg.f840ad5fdce33023]

@@ -155,7 +155,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 68] = [
+pub(crate) const SETTINGS: [SettingDef; 71] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -677,6 +677,50 @@ pub(crate) const SETTINGS: [SettingDef; 68] = [
             tr!(
                 ctx = "setting search words",
                 "option, alt, meta, escape, esc, emacs, readline, word, modifier"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // TERM-145.
+    SettingDef {
+        id: "alert_mark",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Mark the tab when a long command ends").into()),
+        help: Msg(|| {
+            tr!("A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message or rang the bell. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is \"Tell me when it goes quiet\" in the command box.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "alert, done, finished, failed, bell, beep, badge, activity, waiting, notify"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
+        id: "alert_after",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Long means").into()),
+        help: Msg(|| tr!("Commands that took less say nothing when they end.").into()),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "seconds, minute, duration, threshold, long command, alert"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
+        id: "alert_notify",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Also send a system notification").into()),
+        help: Msg(|| {
+            tr!("Only while no MyXterm window is in front. It names the session and says what happened; a program's message is quoted in it, so it can appear on a locked screen if your system shows notifications there. Switching this on shows one at once: if you see none, allow notifications for MyXterm in the system's settings.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "desktop notification, toast, banner, notification center, alert, popup"
             )
         }),
         needs: Needs::Now,
@@ -1447,6 +1491,9 @@ impl Workspace {
             "option_as_meta" => self.option_as_meta != d.option_as_meta,
             "connect_restored" => self.connect_restored != d.connect_restored,
             tab_history::SETTING => self.tab_history != d.tab_history,
+            "alert_mark" => self.alert_mark != d.alert_mark,
+            "alert_after" => self.alert_after != d.alert_after,
+            "alert_notify" => self.alert_notify != d.alert_notify,
             "open_many_cold" => self.open_many_cold != d.open_many_cold,
             "ask_quick_user" => self.ask_quick_user != d.ask_quick_user,
             "auto_reconnect" => self.auto_reconnect != d.auto_reconnect,
@@ -1546,6 +1593,12 @@ impl Workspace {
                 self.tab_history = d.tab_history;
                 self.sync_tab_history(cx);
             }
+            "alert_mark" => {
+                self.alert_mark = d.alert_mark;
+                self.alert_mark_changed();
+            }
+            "alert_after" => self.alert_after = d.alert_after,
+            "alert_notify" => self.set_alert_notify(d.alert_notify, cx),
             "open_many_cold" => self.open_many_cold = d.open_many_cold,
             "ask_quick_user" => self.ask_quick_user = d.ask_quick_user,
             "auto_reconnect" => self.auto_reconnect = d.auto_reconnect,
@@ -2305,6 +2358,41 @@ impl Workspace {
                 )
                 .into_any_element(),
             tab_history::SETTING => self.tab_history_control(locked.is_none(), cx),
+            "alert_mark" => self
+                .switch(
+                    "set-alert-mark",
+                    self.alert_mark,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.alert_mark = !ws.alert_mark;
+                        ws.alert_mark_changed();
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
+            "alert_after" => {
+                use pane_alerts::LONG_CHOICES;
+                // Another number (a hand-edited file) works too; then no choice is marked.
+                let choice = LONG_CHOICES
+                    .iter()
+                    .position(|n| *n == self.alert_after)
+                    .unwrap_or(LONG_CHOICES.len());
+                let labels = (LONG_CHOICES.iter())
+                    .map(|s| tr!(ctx = "duration", "{s} s", s = s).into())
+                    .collect();
+                self.segments_of(
+                    "set-alert-after",
+                    labels,
+                    choice,
+                    locked.is_none() && self.alert_mark,
+                    cx,
+                    |ws, i| ws.alert_after = LONG_CHOICES.get(i).copied().unwrap_or(10),
+                )
+                .into_any_element()
+            }
+            "alert_notify" => self.alert_notify_control(locked.is_none(), cx),
             "ask_quick_user" => self
                 .switch(
                     "set-ask-quick-user",
@@ -3323,7 +3411,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 68] = [
+const SETTING_RESET_IDS: [&str; 71] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3358,6 +3446,9 @@ const SETTING_RESET_IDS: [&str; 68] = [
     "reset-ctrl-c-copies",
     "reset-ctrl-v-pastes",
     "reset-option-meta",
+    "reset-alert-mark",
+    "reset-alert-after",
+    "reset-alert-notify",
     "reset-files",
     "reset-edit-with",
     "reset-download-folder",

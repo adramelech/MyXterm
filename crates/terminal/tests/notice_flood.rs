@@ -5,6 +5,7 @@
 //! `measure` (ignored) prints the numbers quoted in the changelog:
 //! `cargo test --profile fast -p myxterm-terminal --test notice_flood -- --ignored --nocapture`.
 
+use myxterm_terminal::alerts::{Alert, Quiet};
 use myxterm_terminal::{
     MAX_TITLE_CHARS, NoControl, Notice, NoticeInbox, Palette, Session, Size, Stream, StreamSpec,
 };
@@ -97,7 +98,7 @@ impl Read for MemReader {
 
 /// Notices the session sent, per kind (in [`Notice::ALL`] order).
 #[derive(Default)]
-struct Counts([AtomicUsize; 6]);
+struct Counts([AtomicUsize; Notice::ALL.len()]);
 
 impl Counts {
     fn slot(&self, n: Notice) -> &AtomicUsize {
@@ -209,6 +210,7 @@ impl Mem {
         self.session.take_title();
         self.session.take_bell();
         self.session.take_clipboard_request();
+        self.session.alerts().take();
         self.counts.reset();
     }
 }
@@ -248,6 +250,7 @@ fn title_chunk(clipboard: bool) -> &'static [u8] {
     let mut v = Vec::new();
     for i in 0..100 {
         v.extend_from_slice(format!("\x1b]2;build {i:03} of 100 on host\x07\x07").as_bytes());
+        v.extend_from_slice(format!("\x1b]9;step {i:03}\x07").as_bytes());
         if clipboard {
             let clip = b64(format!("clip {i:03}").as_bytes());
             v.extend_from_slice(format!("\x1b]52;c;{clip}\x07").as_bytes());
@@ -373,6 +376,7 @@ fn title_bell_and_clipboard_floods_are_one_notice_each_and_no_memory() {
         Notice::Bell,
         Notice::Clipboard,
         Notice::Damage,
+        Notice::Alert,
     ] {
         assert!(got.contains(n), "{n:?} is pending");
     }
@@ -384,6 +388,14 @@ fn title_bell_and_clipboard_floods_are_one_notice_each_and_no_memory() {
     assert_eq!(m.session.take_title(), None, "latest only");
     assert!(m.session.take_bell());
     assert!(!m.session.take_bell());
+    let step = |i: &str| {
+        Some(Alert::Message {
+            title: String::new(),
+            body: format!("step {i}"),
+        })
+    };
+    assert_eq!(m.session.alerts().take(), [step("099"), None], "the latest");
+    assert_eq!(m.session.alerts().take(), [None, None]);
     let clip = m
         .session
         .take_clipboard_request()
@@ -415,6 +427,25 @@ fn a_clipboard_write_is_announced_on_its_own_with_its_time() {
     let req = m.session.take_clipboard_request().expect("request");
     assert_eq!(req.text, "hello");
     assert!(req.at >= before && req.at <= after);
+}
+
+/// TERM-145: "tell me when it goes quiet" is told of the first output after it was armed, and of no more; a shell's
+/// marks reach the session's alerts too (a short command makes none).
+#[test]
+fn quiet_is_told_of_the_first_output_only() {
+    let _alone = alone();
+    let mut m = Mem::open();
+    m.write(b"before\x1b]133;C\x07out\x1b]133;D;1\x07");
+    assert_eq!(m.counts.get(Notice::Alert), 0);
+    assert_eq!(m.session.alerts().quiet(), Quiet::Off);
+    m.session.alerts().watch_quiet(true);
+    assert_eq!(m.session.alerts().quiet(), Quiet::NoOutputYet);
+    for _ in 0..5 {
+        m.write(b"output");
+    }
+    assert_eq!(m.counts.get(Notice::Alert), 1);
+    assert!(matches!(m.session.alerts().quiet(), Quiet::In(d) if !d.is_zero()));
+    assert_eq!(m.session.alerts().take(), [None, None]);
 }
 
 /// Nothing was taken during a flood, then the stream ends: the exit still arrives, behind one wake.

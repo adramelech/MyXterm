@@ -9,6 +9,8 @@
 //!   handle; vte then sees `mxl:<handle>` instead of the URI, so a cell never pins more than a few bytes of link
 //!   (memory bound, M5). An invalid open becomes a close, so the previous link can't stay active over text meant
 //!   for another target;
+//! - **OSC 9** and **OSC 777** (messages for the user, TERM-145) are consumed and handed to the sink, cut at
+//!   [`MAX_MESSAGE`] bytes; the parser has no use for them;
 //! - **every other OSC** passes through, capped at [`MAX_OSC`] stored bytes ([`MAX_OSC52`] for clipboard writes);
 //!   beyond the cap the rest is swallowed (an over-long OSC 52 is made undecodable first), so vte's OSC buffer is
 //!   bounded (S6).
@@ -21,6 +23,8 @@
 //! checks `filter → vte` against `vte` under random chunking.
 //!
 //! No allocation: one fixed hold buffer per filter, `memchr` over plain text, one pass-through slice per run.
+
+use crate::alerts::{MAX_MESSAGE, Source};
 
 /// Longest OSC 8 URI kept, in bytes (the common browser limit).
 pub const MAX_URI: usize = 2083;
@@ -61,6 +65,9 @@ pub trait Sink {
     fn mark(&mut self, mark: Mark);
     /// A validated OSC 8 target (`id` is the `id=` parameter, if any). Returns its handle.
     fn link(&mut self, id: Option<&str>, uri: &str) -> u64;
+    /// What follows `9;` or `777;` in such an OSC, at most [`MAX_MESSAGE`] bytes. Not every one is a message
+    /// ([`crate::alerts::is_message`]).
+    fn message(&mut self, _source: Source, _payload: &[u8]) {}
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -75,6 +82,8 @@ enum St {
     Link,
     /// Holding an OSC 133 body.
     Mark,
+    /// Holding an OSC 9 or OSC 777 body.
+    Message(Source),
     /// Passing another OSC through.
     Other,
     /// Swallowing the rest of an over-long OSC until its terminator.
@@ -211,7 +220,7 @@ impl OscFilter {
                     pass = i;
                     self.prefix_byte(b, sink);
                 }
-                St::Link | St::Mark => {
+                St::Link | St::Mark | St::Message(_) => {
                     let b = input[i];
                     i += 1;
                     pass = i;
@@ -285,6 +294,10 @@ impl OscFilter {
                 self.begin_hold(St::Link);
             } else if num == b"133" {
                 self.begin_hold(St::Mark);
+            } else if num == b"9" {
+                self.begin_hold(St::Message(Source::Osc9));
+            } else if num == b"777" {
+                self.begin_hold(St::Message(Source::Osc777));
             } else {
                 self.begin_other(b, sink);
             }
@@ -323,10 +336,23 @@ impl OscFilter {
             return;
         }
         if is_terminator(b) {
-            if self.st == St::Link {
-                self.finish_link(b, sink);
-            } else {
-                self.finish_mark(b, sink);
+            match self.st {
+                St::Link => self.finish_link(b, sink),
+                St::Message(source) => {
+                    // CAN and SUB break a sequence off: half a message is none.
+                    if !matches!(b, 0x18 | 0x1A) {
+                        sink.message(source, &self.hold[..self.hold_len]);
+                    }
+                    self.drop_with(b, sink);
+                }
+                _ => self.finish_mark(b, sink),
+            }
+            return;
+        }
+        if let St::Message(_) = self.st {
+            if self.hold_len < MAX_MESSAGE {
+                self.hold[self.hold_len] = b;
+                self.hold_len += 1;
             }
             return;
         }
@@ -539,6 +565,7 @@ mod tests {
         out: Vec<u8>,
         marks: Vec<(usize, Mark)>,
         links: Vec<(Option<String>, String)>,
+        messages: Vec<(Source, Vec<u8>)>,
     }
 
     impl Sink for Rec {
@@ -551,6 +578,9 @@ mod tests {
         fn link(&mut self, id: Option<&str>, uri: &str) -> u64 {
             self.links.push((id.map(str::to_string), uri.to_string()));
             self.links.len() as u64
+        }
+        fn message(&mut self, source: Source, payload: &[u8]) {
+            self.messages.push((source, payload.to_vec()));
         }
     }
 
@@ -575,6 +605,7 @@ mod tests {
             assert_eq!(r.out, one.out, "split at {k}");
             assert_eq!(r.marks, one.marks, "split at {k}");
             assert_eq!(r.links, one.links, "split at {k}");
+            assert_eq!(r.messages, one.messages, "split at {k}");
         }
         let bytes: Vec<&[u8]> = input.chunks(1).collect();
         let r = run(&bytes);
@@ -744,6 +775,31 @@ mod tests {
             r.out.ends_with(b"!\x07"),
             "an over-long clipboard write is made undecodable"
         );
+    }
+
+    #[test]
+    fn messages_are_consumed_cut_and_never_reach_the_parser() {
+        let s = b"a\x1b]9;Build done\x07b\x1b]777;notify;Deploy;ok?\x1b\\c\x1b]99;x\x07";
+        let r = whole(s);
+        assert_eq!(r.out, b"a\x1b\\b\x1b\\\x1b\\c\x1b]99;x\x07");
+        assert_eq!(
+            r.messages,
+            [
+                (Source::Osc9, b"Build done".to_vec()),
+                (Source::Osc777, b"notify;Deploy;ok?".to_vec())
+            ]
+        );
+        same_any_split(s);
+        let mut long = b"\x1b]9;".to_vec();
+        long.extend(std::iter::repeat_n(b'x', MAX_MESSAGE * 20));
+        long.extend(b"\x07after");
+        let r = whole(&long);
+        assert_eq!(r.messages[0].1.len(), MAX_MESSAGE);
+        assert_eq!(r.out, b"\x1b\\after");
+        // Broken off: no message, and the parser still sees the byte that did it.
+        let r = whole(b"\x1b]9;half\x18x");
+        assert!(r.messages.is_empty());
+        assert_eq!(r.out, b"\x1b\\\x18x");
     }
 
     #[test]

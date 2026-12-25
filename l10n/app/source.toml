@@ -114,6 +114,11 @@ kind = "plain"
 src = "Not verified with {client} on {os} yet."
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.0196dfc6bfb55ef0]
+kind = "plain"
+src = "Not in portable mode: Windows would need an entry in the registry, and a portable copy writes nothing there."
+files = ["apps/desktop/src/pane_alerts.rs"]
+
 [msg.019c46532a8251c1]
 kind = "plain"
 ctx = "keyboard hint after the keys"
@@ -3591,6 +3596,11 @@ kind = "safety"
 src = "The page wants to leave HTTPS"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.2b7aa0e3dff044a1]
+kind = "plain"
+src = "Command failed after {took} (exit code {code})"
+files = ["apps/desktop/src/pane_alerts.rs"]
+
 [msg.2b7c737c0baee92f]
 kind = "plain"
 ctx = "count of sessions"
@@ -3672,6 +3682,12 @@ src_one = "{n} agent request is waiting for your approval."
 src_other = "{n} agent requests are waiting for your approval."
 files = ["apps/desktop/src/agents_ui.rs"]
 
+[msg.2c93a862db32f204]
+kind = "plain"
+ctx = "setting search words"
+src = "desktop notification, toast, banner, notification center, alert, popup"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.2c95004665eeb973]
 kind = "plain"
 src = "{label}  ·  double-click or Enter to connect, ⇧ for a new tab"
@@ -3723,6 +3739,11 @@ files = ["apps/desktop/src/close_sheet.rs"]
 kind = "plain"
 src = "Download the selection (folders with everything in them) to {dest}"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.2d19efdaf4c71e68]
+kind = "plain"
+src = "Mark the tab when a long command ends"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.2d1b82bcf0484df8]
 kind = "plain"
@@ -4500,6 +4521,11 @@ kind = "safety"
 src = "Tab or arrows to choose, Enter or Space to press, Esc is the safe choice."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.378e3e2e65b82be1]
+kind = "plain"
+src = "Quiet: no output for {n} s"
+files = ["apps/desktop/src/pane_alerts.rs"]
+
 [msg.37914587d7a828f5]
 kind = "safety"
 src = "If you trust it, your password will be sent to this computer. Compare the fingerprint with the one its administrator sees (Remote Desktop certificate)."
@@ -4906,6 +4932,12 @@ files = ["apps/desktop/src/vnc_view.rs"]
 [msg.3c76ec088bfc8737]
 kind = "plain"
 src = "Download folder"
+files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.3c897961f26f161f]
+kind = "plain"
+ctx = "setting search words"
+src = "seconds, minute, duration, threshold, long command, alert"
 files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.3c998448219cc4ae]
@@ -5452,6 +5484,11 @@ files = ["apps/desktop/src/tab_menu.rs"]
 [msg.422842ef27924bdb]
 kind = "plain"
 src = "Duplicate selected session"
+files = ["apps/desktop/src/palette.rs"]
+
+[msg.4239ddbc2a5c8065]
+kind = "plain"
+src = "Stop waiting for quiet"
 files = ["apps/desktop/src/palette.rs"]
 
 [msg.423a84b9e97e9640]
@@ -6574,6 +6611,12 @@ kind = "button"
 ctx = "agents page"
 src = "Cancel"
 files = ["apps/desktop/src/agents_grant.rs", "apps/desktop/src/agents_page.rs"]
+
+[msg.507ace94b0bf921f]
+kind = "plain"
+ctx = "duration"
+src = "{s} s"
+files = ["apps/desktop/src/pane_alerts.rs", "apps/desktop/src/settings_page.rs"]
 
 [msg.507df13f65837fbc]
 kind = "plain"
@@ -8781,6 +8824,11 @@ src_one = "{n} log setting pointed outside the app's log folder: reset to it."
 src_other = "{n} log settings pointed outside the app's log folder: reset to it."
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.6c24723539014aa6]
+kind = "plain"
+src = "The program rang the bell"
+files = ["apps/desktop/src/pane_alerts.rs"]
+
 [msg.6c271e2ad0c4a1a6]
 kind = "plain"
 src = "Moved {what} to {place}."
@@ -8965,6 +9013,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "{name} got a second connection: it was closed meanwhile."
 files = ["apps/desktop/src/pane_move.rs"]
+
+[msg.6e609fd9eb710740]
+kind = "plain"
+ctx = "setting search words"
+src = "alert, done, finished, failed, bell, beep, badge, activity, waiting, notify"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.6e66b35faa318da1]
 kind = "plain"
@@ -11439,6 +11493,12 @@ src_one = "{n} line left out: {list}."
 src_other = "{n} lines left out: {list}."
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.8de1b2c9aec4e155]
+kind = "plain"
+ctx = "palette search words"
+src = "notify alert monitor silence idle done finished"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.8dec17764cb68fdc]
 kind = "plain"
 src = "Demo mode: invented hosts on documentation networks. Your saved sessions are not loaded."
@@ -11605,6 +11665,11 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src = "Backup history"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.906062cb64131b21]
+kind = "plain"
+src = "Waiting for quiet: you are told once, when output came and then none for {n} s"
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.907a79486fa7a1ce]
 kind = "button"
@@ -11804,6 +11869,11 @@ kind = "plain"
 src = "Can't create the download folder {dir}: {e}"
 files = ["apps/desktop/src/platform.rs"]
 
+[msg.92e562d2e3e75225]
+kind = "plain"
+src = "Already on in this pane"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.93041bf783b171b0]
 kind = "plain"
 src = "Needs a terminal tab"
@@ -11840,6 +11910,11 @@ files = ["apps/desktop/src/backup_page.rs"]
 kind = "plain"
 src = "App setting (off)"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.938242b813844fe0]
+kind = "plain"
+src = 'A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message or rang the bell. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is "Tell me when it goes quiet" in the command box.'
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.93c33ea1addf5656]
 kind = "safety"
@@ -11957,6 +12032,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.94d41342c3b5667b]
 kind = "plain"
 src = "Makes everything in the window larger: sidebar, tabs, menus, dialogs, settings and the terminal (its font size counts from here). Applies at once to every window. What the operating system draws keeps its size: the menu bar, file dialogs and the title bar. A window too small for the new size grows; how small you can make it by hand follows at the next start."
+files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.94e600cad9df507f]
+kind = "plain"
+src = "Only while no MyXterm window is in front. It names the session and says what happened; a program's message is quoted in it, so it can appear on a locked screen if your system shows notifications there. Switching this on shows one at once: if you see none, allow notifications for MyXterm in the system's settings."
 files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.94e65efcacf20c54]
@@ -12458,6 +12538,11 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "plain"
 src = "{label}: {size} · {when}"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.9aba559caebebb51]
+kind = "plain"
+src = "Long means"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.9ac62a5afd3470e1]
 kind = "plain"
@@ -13103,6 +13188,11 @@ ctx = "card title"
 src = "Disconnected"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.a26d6b891f183e14]
+kind = "plain"
+src = "{m} min {s} s"
+files = ["apps/desktop/src/pane_alerts.rs"]
+
 [msg.a27a8a30c576111e]
 kind = "plain"
 ctx = "reconnect bar"
@@ -13297,6 +13387,11 @@ kind = "safety"
 src_one = "{n} live session will be disconnected. Anything still running there stops."
 src_other = "{n} live sessions will be disconnected. Anything still running there stops."
 files = ["apps/desktop/src/close_sheet.rs"]
+
+[msg.a533b9ff43fc27e5]
+kind = "plain"
+src = "Tell me when it goes quiet"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.a53cceb3850f09d0]
 kind = "plain"
@@ -13986,6 +14081,11 @@ kind = "safety"
 src_one = "{n} file operation in progress (stops part-way)"
 src_other = "{n} file operations in progress (stops part-way)"
 files = ["apps/desktop/src/close_sheet.rs"]
+
+[msg.add90290c36d9c17]
+kind = "plain"
+src = "No longer waiting for quiet"
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.addebd70a9d71eaa]
 kind = "plain"
@@ -15146,6 +15246,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "The remote asked for a file that wasn't offered; nothing was sent."
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.bbf1287acd290473]
+kind = "plain"
+src = "Command finished after {took}"
+files = ["apps/desktop/src/pane_alerts.rs"]
 
 [msg.bc2130693a0cf8a1]
 kind = "button"
@@ -17032,6 +17137,11 @@ kind = "safety"
 src = '"{name}" is PROD and uses HTTP: the login would travel unencrypted to {host}. Open it again to load the page.'
 files = ["apps/desktop/src/web_session.rs"]
 
+[msg.d1c833f4ab8acc8b]
+kind = "plain"
+src = "Also send a system notification"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.d1e671aa8f63b6d7]
 kind = "plain"
 src = "▾ What the CLI printed (untrusted text, not from MyXterm)"
@@ -17303,6 +17413,11 @@ kind = "plain"
 src = "Filter open tabs"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.d4d1e3c7d28bc2e9]
+kind = "plain"
+src = "Message from the program: “{text}”"
+files = ["apps/desktop/src/pane_alerts.rs"]
+
 [msg.d4f38d44a7fe371e]
 kind = "button"
 ctx = "unsaved edits"
@@ -17312,7 +17427,7 @@ files = ["apps/desktop/src/edit_guard.rs"]
 [msg.d4f660f304c1fbde]
 kind = "plain"
 src = "{h} h {m} min"
-files = ["apps/desktop/src/sidebar_monitor.rs"]
+files = ["apps/desktop/src/pane_alerts.rs", "apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.d508eac8234203e0]
 kind = "safety"
@@ -19018,6 +19133,11 @@ ctx = "tab title"
 src = "Workspaces"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.e8a5d51fc4e52db0]
+kind = "plain"
+src = "Not on in this pane"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.e8a96cede3a998d6]
 kind = "plain"
 src = "Waiting for the SSH agent to sign with {fingerprint} (touch or confirm your key if it asks)…"
@@ -20026,6 +20146,11 @@ ctx = "label form"
 src = "Production-like"
 files = ["apps/desktop/src/env_labels_page.rs"]
 
+[msg.f450cc5297bf2859]
+kind = "plain"
+src = "Commands that took less say nothing when they end."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.f452dc3d396c6866]
 kind = "plain"
 src = "Administrator shells are not available in the Microsoft Store version yet."
@@ -20352,6 +20477,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Go to terminal folder (this server doesn't say which folder the terminal is in)"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.f8291bdc9fff415f]
+kind = "plain"
+src = "Notifications are on: this is how you hear of a long command that ended."
+files = ["apps/desktop/src/pane_alerts.rs"]
 
 [msg.f840ad5fdce33023]
 kind = "button"

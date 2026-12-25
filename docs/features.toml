@@ -2177,7 +2177,7 @@ acceptance = '''
 Regression requirements: REG-038
 '''
 wave = 2
-notes = "MobaXterm BellSound/BellFlash INI keys (blog: configuration settings). UI_SPEC §8 lists bell 2.15 in P0 but features.toml had no row."
+notes = "MobaXterm BellSound/BellFlash INI keys (blog: configuration settings). UI_SPEC §8 lists bell 2.15 in P0 but features.toml had no row. 2026-12-25 (TERM-145): a bell in a background tab marks it (one event per wake-up, however many BELs) and can send a system notification; it never moves the focus. Still planned: a visual and an audible bell and the choice per session."
 
 [[feature]]
 id = "TERM-110"
@@ -3950,6 +3950,24 @@ acceptance = '''
 3. Two running shells never have the same file; copies and templates never carry the name. [mac, linux]
 4. Nothing is deleted except by the button, after a confirmation with the number of files. [mac, linux]
 5. MyXterm 0.1.5 opens a version 2 workspaces file read-only and does not call it damaged. [all]
+'''
+
+[[feature]]
+id = "TERM-145"
+name = "Tell when a long command ended or a program waits (tab mark, system notification)"
+area = "terminal"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "docs/research/COMPETITORS_FULL_2026-12-25.md, section 1, gap 2"
+notes = "2026-12-25: crates/terminal/src/alerts.rs (facts, limits, text cleaning; no UI types), apps/desktop/src/pane_alerts.rs (marks, tooltip, notification, click), Settings > Terminal, docs/user/ALERTS.md. A command counts from OSC 133 C to D; under 5 s it never leaves the reading thread. OSC 9 (not ConEmu's 9;number forms) and OSC 777;notify are consumed by the OSC filter, cut at 512 bytes. 'Tell me when it goes quiet' (command box only, the tab menu is at its 12 rows) works on every session type; its one timer runs only between the first output and the silence. Local shells on Windows: no marks and no messages (their output is parsed inside the engine), bell and quiet work. System notifications use GPUI's: off by default, not in portable mode on Windows (needs a registry entry). Not tried by hand on any system: the notifications, the click on one, the permission question of macOS, taskbar grouping on Windows once the app has an AppUserModelID."
+acceptance = '''
+1. A command longer than the setting that ends in a background tab marks it (done or failed, by shape and colour) and says the time in the tooltip; the tab in front is never marked; opening the tab clears it. [all]
+2. An alert never moves the keyboard focus, the active tab or a window; only a click on a notification does. [all]
+3. The title of a notification is MyXterm's own name of the session (with PROD); text from the program is quoted, one line, at most 120 characters, without control, format or bidi characters. [all]
+4. At most one notification per pane in 5 s and ten a minute in all. [all]
+5. No allocation on the output path and no timer unless "Tell me when it goes quiet" is on. [all]
 '''
 
 [[feature]]

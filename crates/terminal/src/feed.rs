@@ -4,6 +4,7 @@
 //!
 //! Hot path: no allocation per byte or per chunk; plain text costs one `memchr` in the filter on top of vte.
 
+use crate::alerts::{AlertSlot, Source, Watch};
 use crate::links::LinkTable;
 use crate::marks::Marks;
 use crate::osc_filter::{FilterStats, Mark, OscFilter, Sink};
@@ -23,6 +24,9 @@ pub struct Feeder {
     /// Line times (TERM-123); off unless the session turns them on.
     times: Arc<LineTimes>,
     carrier: Carrier,
+    /// Long commands and messages (TERM-145).
+    watch: Watch,
+    alerts: Arc<AlertSlot>,
 }
 
 struct FeedSink<'a, T: EventListener> {
@@ -30,6 +34,8 @@ struct FeedSink<'a, T: EventListener> {
     term: &'a mut Term<T>,
     marks: &'a mut Marks,
     links: &'a LinkTable,
+    watch: &'a mut Watch,
+    alerts: &'a AlertSlot,
 }
 
 impl<T: EventListener> Sink for FeedSink<'_, T> {
@@ -44,6 +50,11 @@ impl<T: EventListener> Sink for FeedSink<'_, T> {
             self.parser.stop_sync(self.term);
         }
         self.marks.on_mark(self.term, mark);
+        self.watch.mark(mark, self.alerts, Instant::now);
+    }
+
+    fn message(&mut self, source: Source, payload: &[u8]) {
+        self.alerts.put_message(source, payload);
     }
 
     fn link(&mut self, id: Option<&str>, uri: &str) -> u64 {
@@ -60,7 +71,15 @@ impl Feeder {
             links,
             times: Arc::default(),
             carrier: Carrier::default(),
+            watch: Watch::default(),
+            alerts: Arc::default(),
         }
+    }
+
+    /// Tells `alerts` about long commands that ended and messages for the user (TERM-145).
+    pub fn with_alerts(mut self, alerts: Arc<AlertSlot>) -> Feeder {
+        self.alerts = alerts;
+        self
     }
 
     /// Stamps lines while `times` is on (TERM-123).
@@ -90,6 +109,8 @@ impl Feeder {
             term,
             marks: &mut self.marks,
             links: &self.links,
+            watch: &mut self.watch,
+            alerts: &self.alerts,
         };
         self.filter.feed(bytes, &mut sink);
         if self.parser.sync_bytes_count() == 0 {

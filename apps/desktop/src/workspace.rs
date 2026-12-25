@@ -57,6 +57,8 @@ mod env_labels_page;
 mod hub_route;
 #[path = "import_view.rs"]
 mod import_view;
+#[path = "pane_alerts.rs"]
+pub(crate) mod pane_alerts;
 #[path = "pane_move.rs"]
 mod pane_move;
 #[path = "pane_split.rs"]
@@ -890,6 +892,12 @@ pub struct Workspace {
     tab_names: std::collections::HashMap<u64, String>,
     /// Background tabs with output since they were last shown (issue #322): their pill says so until shown.
     new_output: std::collections::HashSet<u64>,
+    /// Long commands that ended, programs that wait, panes that went quiet (TERM-145).
+    alerts: pane_alerts::PaneAlerts,
+    /// Settings > Terminal: mark the tab, from how many seconds on, and tell the system too.
+    alert_mark: bool,
+    alert_after: u16,
+    alert_notify: bool,
     /// The tab being renamed inline in its pill.
     renaming: Option<TabRename>,
     /// Workspaces, cold tabs and bulk connect (WS-001, SESS-102): workspaces_view.rs.
@@ -1372,6 +1380,10 @@ impl Workspace {
             tab_bounds: Default::default(),
             tab_names: std::collections::HashMap::new(),
             new_output: Default::default(),
+            alerts: pane_alerts::PaneAlerts::new(),
+            alert_mark: settings.alert_mark,
+            alert_after: settings.alert_after,
+            alert_notify: settings.alert_notify,
             renaming: None,
             wsp: workspaces_view::WsState::new(cx),
             restore_last: settings.restore_last_session,
@@ -1554,6 +1566,7 @@ impl Workspace {
             }
             // SFTP-006: coming back from the editor is when a save is noticed (no polling, no file watcher).
             if active {
+                ws.sync_alerts(true, cx);
                 ws.check_all_edits(cx);
                 // Issue #327 (Fable code review 3): a wake is noticed when the window comes back too.
                 ws.auto_observe_sleep(cx);
@@ -2977,6 +2990,7 @@ impl Workspace {
             |ws, view, ev: &TerminalEvent, window, cx| match ev {
                 TerminalEvent::TitleChanged => cx.notify(),
                 TerminalEvent::Output => ws.mark_output(view, cx),
+                TerminalEvent::Alert(alert) => ws.pane_alert(view, alert, cx),
                 // A sign-in card shown or answered, signed in, failed, ended: what the bulk-connect queue waits
                 // for. These events drive it; it keeps no timer of its own for them (BUG-076).
                 // Either can also mean the pane can't take input now: it leaves multi-input (never joins by it).
@@ -4500,6 +4514,7 @@ impl Workspace {
     /// close, a new tab, a drag): the shown tab's panes don't watch and its mark goes; every other terminal tab's panes
     /// watch. Writes only what changed, so a frame with nothing new costs a read per pane.
     fn sync_output_watch(&mut self, cx: &mut Context<Self>) {
+        self.sync_alerts(cx.active_window().is_some(), cx);
         for s in 0..self.strips.len() {
             if let Some(k) = self.tabs.get(self.active_of(s)).map(Tab::key) {
                 self.new_output.remove(&k);
@@ -6397,6 +6412,9 @@ impl Workspace {
             // Output since this background tab was last shown (issue #322): a brighter title in medium weight and an
             // accent dot on its icon; neither changes the pill's width, so no tab moves when output arrives.
             let fresh = !active && self.new_output.contains(&key);
+            // TERM-145: a long command that ended or a program that waits has a mark of its own, in the dot's place.
+            let alert = self.tab_alert(tab).filter(|_| !active);
+            let fresh = fresh || alert.is_some();
             let custom = self.tab_names.get(&key).cloned();
             let cold = matches!(tab, Tab::Cold(_));
             // MCP-001 design 1.6: the agent tab's WAITING plate with the count, instead of the sign-in key.
@@ -6428,7 +6446,9 @@ impl Workspace {
             });
             // The mark in words too, not only in colour (issue #322).
             let tooltip = tooltip.map(|t| {
-                if fresh {
+                if alert.is_some() {
+                    format!("{t}\n{}", self.tab_alert_lines(tab).join("\n"))
+                } else if fresh {
                     format!("{t}\n{}", new_output_label())
                 } else {
                     t
@@ -6643,7 +6663,8 @@ impl Workspace {
                                     color::TEXT_TERTIARY
                                 },
                             ))
-                            .when(fresh, |d| d.child(new_output_dot(i))),
+                            .children(alert.map(|a| pane_alerts::mark(i, a)))
+                            .when(fresh && alert.is_none(), |d| d.child(new_output_dot(i))),
                     )
                     .child(match renaming {
                         // Inline rename: the field fills the title's place; Enter commits, Esc cancels.
@@ -10009,6 +10030,9 @@ impl Workspace {
             option_as_meta: self.option_as_meta,
             connect_restored: self.connect_restored,
             tab_history: self.tab_history,
+            alert_mark: self.alert_mark,
+            alert_after: self.alert_after,
+            alert_notify: self.alert_notify,
             open_many_cold: self.open_many_cold,
             prod_socks_proxy: self.prod_socks_proxy,
             auto_reconnect: self.auto_reconnect,
@@ -10074,6 +10098,17 @@ impl Workspace {
             }
             "a-save-template" if self.snapshot(false, cx).tabs.is_empty() => {
                 Some(tr!("No session tabs to save"))
+            }
+            "a-quiet" | "a-quiet-stop" => {
+                let Some(v) = term.map(|t| t.pane().view.read(cx)) else {
+                    return Some(tr!("Needs a terminal tab"));
+                };
+                match (id == "a-quiet", v.quiet_watch()) {
+                    (true, true) => Some(tr!("Already on in this pane")),
+                    (false, false) => Some(tr!("Not on in this pane")),
+                    (true, false) if v.exited() => Some(tr!("This tab is not connected")),
+                    _ => None,
+                }
             }
             "a-xquartz" if !crate::platform::IS_MAC => Some(tr!("XQuartz is for macOS")),
             "a-xquartz" if term.is_none() => Some(tr!("Needs a terminal tab")),

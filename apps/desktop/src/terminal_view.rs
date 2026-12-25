@@ -8,7 +8,7 @@ use crate::theme::{self, c, color, lit, size};
 use crate::{
     ClearScrollback, Copy, CopyLastOutput, CopyWithTimes, DismissPaneNotes, Find, FocusLinks,
     NextPrompt, Paste, PrevPrompt, SendBreak, SendSavedPassword, ShowPaneIdentity, StartXQuartz,
-    ToggleLineTimes, ZoomIn, ZoomOut, ZoomReset,
+    ToggleLineTimes, ToggleQuietWatch, ZoomIn, ZoomOut, ZoomReset,
 };
 use find_bar::{FindBar, FindBarEvent};
 use futures::StreamExt;
@@ -20,6 +20,7 @@ use gpui::{
     UnderlineStyle, Window, canvas, div, fill, point, prelude::*, px, size as gsize,
 };
 use myxterm_sshterm::{Note, NoteAction, NoteLevel};
+use myxterm_terminal::alerts::{Alert, QUIET_AFTER, Quiet};
 use myxterm_terminal::mouse::{self, MouseMode};
 use myxterm_terminal::{
     CellSide, Command, LinkAction, LinkHit, Notice, NoticeInbox, NoticeSet, Palette, SelectKind,
@@ -392,6 +393,8 @@ pub enum TerminalEvent {
     /// Output arrived while the workspace watches this pane (its tab is in the background, issue #322). Sent once:
     /// the pane stops watching until the workspace arms it again ([`TerminalView::set_output_watch`]).
     Output,
+    /// A long command ended, a program sent a message or rang the bell, or the pane went quiet (TERM-145).
+    Alert(myxterm_terminal::alerts::Alert),
     /// Reconnect pressed on the reconnect bar (SSH-012): re-open the bound session into this pane, then call
     /// [`TerminalView::restart`] or [`TerminalView::reconnect_failed`].
     ReconnectRequested(Request),
@@ -494,6 +497,8 @@ pub struct TerminalView {
     history: Option<std::rc::Rc<str>>,
     /// Line times are shown in this pane (TERM-123); kept over a reconnect.
     line_times: bool,
+    /// "Tell me when it goes quiet": runs only from the first output after arming to the silence or the cancel.
+    quiet_timer: Option<Task<()>>,
     /// Whether output in this pane is announced to the workspace (issue #322: the tab's "new output" mark).
     output_watch: OutputWatch,
     /// Output was taken while arming the watch (it re-arms the notice) and not drawn yet: the next frame treats it
@@ -1245,6 +1250,7 @@ impl TerminalView {
             zoom: 0.0,
             history: None,
             line_times: false,
+            quiet_timer: None,
             font: theme::mono_font(),
             look_generation: None,
             output_watch: OutputWatch::Off,
@@ -2047,6 +2053,8 @@ impl TerminalView {
         self._io = Self::pump(inbox, cx);
         self.session = session;
         self.session.set_line_times(self.line_times);
+        // Armed for the session that ended; the new one starts without it.
+        self.quiet_timer = None;
         self.attach_zmodem(cx);
         self.type_ahead.discard();
         self.auth = None;
@@ -2824,8 +2832,16 @@ impl TerminalView {
     fn handle(&mut self, got: NoticeSet, cx: &mut Context<Self>) {
         let mut redraw = false;
         if got.contains(Notice::Bell) {
-            // Coalesced until taken; the bell itself isn't signalled yet.
-            self.session.take_bell();
+            // Coalesced until taken: a program that rings without end gives one event per wake-up.
+            if self.session.take_bell() {
+                cx.emit(TerminalEvent::Alert(Alert::Bell));
+            }
+        }
+        if got.contains(Notice::Alert) {
+            for alert in self.session.alerts().take().into_iter().flatten() {
+                cx.emit(TerminalEvent::Alert(alert));
+            }
+            self.arm_quiet_timer(cx);
         }
         // OSC 7 (TERM-011): kept for the Files panel, which checks the host before acting on it.
         // Coalesced on the PTY side: one notice per batch of reports; take the latest.
@@ -2858,6 +2874,7 @@ impl TerminalView {
         }
         if got.contains(Notice::Exited) {
             self.exited = true;
+            self.stop_quiet_watch();
             self.auto_session_ended(cx);
             // The connection ended before its shell opened: what was typed meanwhile is never sent (BUG-083).
             self.drop_type_ahead(cx);
@@ -4065,6 +4082,93 @@ impl TerminalView {
             );
             self.say(on, cx);
         }
+    }
+
+    /// Whether "Tell me when it goes quiet" is on here (TERM-145).
+    pub(crate) fn quiet_watch(&self) -> bool {
+        self.session.alerts().quiet() != Quiet::Off
+    }
+
+    fn stop_quiet_watch(&mut self) {
+        self.session.alerts().watch_quiet(false);
+        self.quiet_timer = None;
+    }
+
+    fn toggle_quiet_watch(
+        &mut self,
+        _: &ToggleQuietWatch,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.quiet_watch() {
+            self.stop_quiet_watch();
+            return self.say(myxterm_l10n::tr!("No longer waiting for quiet"), cx);
+        }
+        if self.exited {
+            return;
+        }
+        self.session.alerts().watch_quiet(true);
+        let on = myxterm_l10n::tr!(
+            "Waiting for quiet: you are told once, when output came and then none for {n} s",
+            n = QUIET_AFTER.as_secs()
+        );
+        self.say(&on, cx);
+    }
+
+    /// Output came while "Tell me when it goes quiet" is on: one timer until the silence would be long enough. More
+    /// output in between only makes it wait for the rest; no timer runs before the first output or after the end.
+    fn arm_quiet_timer(&mut self, cx: &mut Context<Self>) {
+        let Quiet::In(first) = self.session.alerts().quiet() else {
+            return;
+        };
+        if self.quiet_timer.is_some() {
+            return;
+        }
+        self.quiet_timer = Some(cx.spawn(async move |this, cx| {
+            let mut wait = first;
+            loop {
+                cx.background_executor()
+                    .timer(wait + std::time::Duration::from_millis(1))
+                    .await;
+                let next = this.update(cx, |v, cx| match v.session.alerts().quiet() {
+                    Quiet::In(d) if d.is_zero() => {
+                        v.stop_quiet_watch();
+                        v.say(&crate::workspace::pane_alerts::went_quiet(), cx);
+                        cx.emit(TerminalEvent::Alert(Alert::Quiet));
+                        None
+                    }
+                    Quiet::In(d) => Some(d),
+                    Quiet::Off | Quiet::NoOutputYet => None,
+                });
+                match next {
+                    Ok(Some(d)) => wait = d,
+                    _ => break,
+                }
+            }
+        }));
+    }
+
+    #[cfg(test)]
+    pub(crate) fn toggle_quiet_for_test(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.toggle_quiet_watch(&ToggleQuietWatch, window, cx);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn quiet_timer_for_test(&self) -> bool {
+        self.quiet_timer.is_some()
+    }
+
+    /// Tests: the session's alerts, and their notice as the session's thread sends it.
+    #[cfg(test)]
+    pub(crate) fn alerts_for_test(
+        &mut self,
+        put: impl FnOnce(&myxterm_terminal::alerts::AlertSlot),
+        cx: &mut Context<Self>,
+    ) {
+        put(self.session.alerts());
+        let inbox = NoticeInbox::default();
+        inbox.post(Notice::Alert);
+        self.handle(inbox.take(), cx);
     }
 
     fn copy_with_times(&mut self, _: &CopyWithTimes, _window: &mut Window, cx: &mut Context<Self>) {
@@ -6413,6 +6517,7 @@ impl Render for TerminalView {
                     .on_action(cx.listener(Self::copy_last_output))
                     .on_action(cx.listener(Self::toggle_line_times))
                     .on_action(cx.listener(Self::copy_with_times))
+                    .on_action(cx.listener(Self::toggle_quiet_watch))
                     .on_action(cx.listener(Self::focus_links))
                     .on_hover(cx.listener(|this, hovered: &bool, _, cx| {
                         if !*hovered {

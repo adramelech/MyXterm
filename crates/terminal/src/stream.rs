@@ -182,6 +182,7 @@ pub(crate) struct OutputSide {
     pub tee: crate::tee::TeeReader,
     pub links: Arc<LinkTable>,
     pub times: Arc<crate::times::LineTimes>,
+    pub alerts: Arc<crate::alerts::AlertSlot>,
 }
 
 pub(crate) fn start(
@@ -271,9 +272,10 @@ fn reader(
         mut tee,
         links,
         times,
+        alerts,
     } = out;
     // Filter + parser + OSC 133 marks (TERM-008, TERM-010).
-    let mut parser = Feeder::new(links).with_times(times);
+    let mut parser = Feeder::new(links).with_times(times).with_alerts(alerts);
     if let Some(msg) = &spec.connecting {
         local_line(&mut parser, &term, &listener, "\x1b[2m", msg);
     }

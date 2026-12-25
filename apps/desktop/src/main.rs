@@ -239,6 +239,7 @@ actions!(
         CopyLastOutput,
         ToggleLineTimes,
         CopyWithTimes,
+        ToggleQuietWatch,
         CommandHistory,
         FocusLinks,
         ShowPaneIdentity,
@@ -825,6 +826,9 @@ fn main() {
                 }
             })
             .detach();
+            if app_settings::saved_alert_notify() {
+                workspace::pane_alerts::name_the_app(cx);
+            }
             let (bounds, display_id) = initial_window(cx);
             let options = WindowOptions {
                 window_bounds: Some(bounds),

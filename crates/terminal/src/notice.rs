@@ -3,7 +3,7 @@
 //! The I/O thread never queues one notice per chunk of output. Every kind that a remote program can repeat is
 //! edge-triggered: once a [`Notice`] of that kind was sent, no other follows until the UI took it
 //! ([`crate::Session::take_damage`], [`crate::Session::take_title`], [`crate::Session::take_bell`],
-//! [`crate::Session::take_clipboard_request`], [`crate::Session::take_cwd`]). What they carry (title, clipboard text,
+//! [`crate::Session::take_clipboard_request`], [`crate::Session::take_cwd`], [`crate::alerts::AlertSlot::take`]). What they carry (title, clipboard text,
 //! working directory) lives in latest-only slots, not in a queue. So however fast a program floods output, titles or
 //! bells, at most one notice of each kind is in flight.
 //!
@@ -41,6 +41,9 @@ pub enum Notice {
     Cwd,
     /// BEL; coalesced until [`crate::Session::take_bell`].
     Bell,
+    /// A long command ended, a program sent a message for the user, or the first output came since "tell me when it goes
+    /// quiet" was armed (TERM-145); coalesced until [`crate::alerts::AlertSlot::take`].
+    Alert,
     /// The child exited (or the PTY closed); for a stream backend, the stream ended or failed to open
     /// ([`crate::Session::exit_reason`] says why). Never held back by another pending notice, never dropped.
     Exited,
@@ -48,12 +51,13 @@ pub enum Notice {
 
 impl Notice {
     /// Every kind.
-    pub const ALL: [Notice; 6] = [
+    pub const ALL: [Notice; 7] = [
         Notice::Damage,
         Notice::Title,
         Notice::Clipboard,
         Notice::Cwd,
         Notice::Bell,
+        Notice::Alert,
         Notice::Exited,
     ];
 
@@ -65,6 +69,7 @@ impl Notice {
             Notice::Cwd => 1 << 3,
             Notice::Bell => 1 << 4,
             Notice::Exited => 1 << 5,
+            Notice::Alert => 1 << 6,
         }
     }
 }

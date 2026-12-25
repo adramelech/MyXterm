@@ -9,6 +9,7 @@
 // The PTY tap's one unsafe forwarding lives in its own crate (`myxterm-pty-tap`), so this crate forbids unsafe.
 #![forbid(unsafe_code)]
 
+pub mod alerts;
 pub mod end;
 pub mod export;
 pub mod fd_limit;
@@ -153,6 +154,8 @@ struct Listener {
     input_lock: InputLock,
     /// While a protocol owns the wire (ZMODEM), the terminal's own replies are dropped too.
     gate: Arc<filter::WireGate>,
+    /// "Tell me when it goes quiet" hears of output here: every kind of session passes this point (TERM-145).
+    alerts: Arc<alerts::AlertSlot>,
 }
 
 /// "exit code N" or "killed by signal N" for a child's exit status.
@@ -185,6 +188,7 @@ impl EventListener for Listener {
         match event {
             Event::Wakeup => {
                 self.output.store(true, Ordering::Relaxed);
+                self.alerts.output();
                 // Edge-triggered: one notice until the UI takes the damage, however many chunks arrive.
                 if Pending::raise(&self.pending.damage) {
                     (self.notify)(Notice::Damage)
@@ -469,8 +473,15 @@ pub struct Session {
     links: Option<Arc<LinkTable>>,
     /// Line times (TERM-123); `None` where output isn't filtered (Windows local shells).
     times: Option<Arc<LineTimes>>,
+    /// Long commands, messages and "tell me when it goes quiet" (TERM-145).
+    alerts: Arc<alerts::AlertSlot>,
     /// The link under the pointer / keyboard focus, drawn underlined.
     hover: Mutex<Option<LinkKey>>,
+}
+
+fn alert_slot(notify: &Notify) -> Arc<alerts::AlertSlot> {
+    let notify = notify.clone();
+    Arc::new(alerts::AlertSlot::new(move || notify(Notice::Alert)))
 }
 
 /// Reads the elevation of the shell just started (`handle`: its own process handle) and logs a failed read, which
@@ -514,6 +525,7 @@ impl Session {
         let exit = Arc::new(Mutex::new(None));
         let input_lock = InputLock::default();
         let gate = Arc::new(filter::WireGate::default());
+        let alerts = alert_slot(&notify);
         let listener = Listener {
             notify,
             sender: sender_cell.clone(),
@@ -522,6 +534,7 @@ impl Session {
             exit: exit.clone(),
             input_lock: input_lock.clone(),
             gate: gate.clone(),
+            alerts: alerts.clone(),
         };
 
         let env = child_env(cmd);
@@ -569,7 +582,9 @@ impl Session {
         let (feeder, links, times) = if own_pty_parser() {
             let links = Arc::new(LinkTable::new());
             let times = Arc::new(LineTimes::default());
-            let feeder = Feeder::new(links.clone()).with_times(times.clone());
+            let feeder = Feeder::new(links.clone())
+                .with_times(times.clone())
+                .with_alerts(alerts.clone());
             (Some(Arc::new(Mutex::new(feeder))), Some(links), Some(times))
         } else {
             (None, None, None)
@@ -631,6 +646,7 @@ impl Session {
             feeder,
             links,
             times,
+            alerts,
             hover: Mutex::new(None),
         })
     }
@@ -660,6 +676,7 @@ impl Session {
         let exit = Arc::new(Mutex::new(None));
         let input_lock = InputLock::default();
         let gate = Arc::new(filter::WireGate::default());
+        let alerts = alert_slot(&notify);
         let listener = Listener {
             notify,
             sender: sender_cell.clone(),
@@ -668,6 +685,7 @@ impl Session {
             exit: exit.clone(),
             input_lock: input_lock.clone(),
             gate: gate.clone(),
+            alerts: alerts.clone(),
         };
         let config = Config {
             scrolling_history: SCROLLBACK_LINES,
@@ -696,6 +714,7 @@ impl Session {
                 tee: reader_tee,
                 links: links.clone(),
                 times: times.clone(),
+                alerts: alerts.clone(),
             },
         )?;
         Ok(Session {
@@ -717,6 +736,7 @@ impl Session {
             feeder: None,
             links: Some(links),
             times: Some(times),
+            alerts,
             hover: Mutex::new(None),
         })
     }
@@ -1090,6 +1110,12 @@ impl Session {
     /// characters; empty = back to the default. Re-arms the notice.
     pub fn take_title(&self) -> Option<String> {
         Pending::take(&self.pending.title_text, &self.pending.title)
+    }
+
+    /// What the session has to tell the user (after a [`Notice::Alert`]), and "tell me when it goes quiet". Local shells
+    /// on Windows have only the latter: their output can't be read there (see `myxterm-pty-tap`).
+    pub fn alerts(&self) -> &alerts::AlertSlot {
+        &self.alerts
     }
 
     /// Whether a BEL arrived since the last call (after a [`Notice::Bell`]). Re-arms the notice.
