@@ -2538,6 +2538,23 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "XFER-106"
+name = "Folders of many small files as one stream (tar over a command channel), file by file as the fallback"
+area = "files"
+tier = "P1"
+status = "partial"
+test_status = "partial"
+mobaxterm = "none"
+source = "docs/user/FOLDER_TRANSFERS.md"
+notes = "2026-12-25: crates/files/src/batch.rs (batches, checks, commits), tar.rs (the part of the format that is needed: no tar crate is in the lock file, and unpacking by path is exactly what must not happen). Built-in SSH engine only, copies only, files up to 1 MiB whose target needs no question; an upload only into folders this transfer made. Constant scripts, folder and names on stdin, nothing sent before the script answers. Archive names are only looked up among the requested files. Any doubt sends the file the usual way; an unanswered move is reported as unknown, never repeated. Measured with 1 KB files: 19 to 35 times faster to a Linux host, at 50 ms RTT 5 to 15 times on 100 files; against 32 files at once there 6 to 8 times with checksums, about 2 times without; an upload without checksums and without delay is not clearly faster (benchmarks/results/2026-12-25-small-files-tar). Checked on macOS bsdtar and by hand GNU tar 1.35; busybox without -T: uploads only. Not verified: MyXterm on Windows and Linux, other servers, the load many fsync calls put on a busy server."
+acceptance = '''
+1. A copied folder has the same files, bytes, times and permissions with and without the stream; a target that exists or appears is asked about as always. [all]
+2. Nothing in an archive from the server can make a file that wasn't asked for, a link, a device or anything outside the folder; bytes read are bounded by the listing. [all]
+3. Cancel, pause and a broken stream leave no temporary file under a final name, and the files on disk are the files counted. [all]
+4. Without tar, a shell, or a free channel the folder is copied file by file with the same result. [all]
+'''
+
+[[feature]]
 id = "XFER-102"
 name = "Transfer conflict policy: ask / overwrite / skip / rename / newer-only, apply-to-all, with preview of what will be replaced"
 area = "files"

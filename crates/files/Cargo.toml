@@ -23,6 +23,10 @@ zeroize = "1.7"
 # Names a disk takes for one (macOS: also "é" as one or two characters).
 unicode-normalization = "0.1.25"
 
+# A plain fsync per file and one flush of the disk's cache per batch (XFER-106); `sync_all` does both for every file.
+[target.'cfg(target_os = "macos")'.dependencies]
+rustix = { version = "1", default-features = false, features = ["fs", "std"] }
+
 [dev-dependencies]
 # The in-process mock FTP server of tests/ftp.rs (loopback only); paused time for the SCP timeout tests.
 tokio = { version = "1", features = ["rt", "net", "io-util", "time", "sync", "macros", "test-util"] }

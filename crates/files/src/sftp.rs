@@ -395,6 +395,18 @@ impl RemoteFs for SftpFs<'_> {
         );
     }
 
+    /// Only the built-in engine's channels: a stream beside the terminal without another `ssh`.
+    fn commands(&self) -> Option<&Transport> {
+        matches!(self.transport, Transport::Channels(_)).then_some(self.transport)
+    }
+
+    async fn sync(&self, path: &str) -> Result<(), FsError> {
+        let mut file = self.open_read(path).await?;
+        let synced = self.asked(file.sync_all()).await;
+        self.asked(file.shutdown()).await?;
+        synced
+    }
+
     async fn close(&self) {
         let _ = self.sftp.close().await;
     }

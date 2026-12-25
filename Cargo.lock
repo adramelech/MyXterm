@@ -4280,6 +4280,7 @@ dependencies = [
  "myxterm-vault",
  "rcgen",
  "russh-sftp",
+ "rustix",
  "rustls",
  "sha2 0.11.2",
  "tokio",

@@ -377,6 +377,8 @@ impl tokio::io::AsyncWrite for ChildStream {
 struct LocalSftp {
     /// The server command: `sftp-server`, or the delay relay in front of it.
     server: Vec<String>,
+    /// What goes before a command so that it runs on the same machine.
+    commands: Vec<String>,
     /// The running sftp-server (killed by the interruption test).
     pid: Mutex<Option<u32>>,
     /// Throttle for streams opened from now on (bytes/s each way, 0 = none).
@@ -422,6 +424,15 @@ impl Channels for LocalSftp {
     ) -> BoxFuture<'_, Result<CommandOutput, String>> {
         Box::pin(async move {
             use tokio::io::{AsyncReadExt, AsyncWriteExt};
+            let mut words = self.commands.clone();
+            if self.server[0] == "ssh" {
+                // As the built-in engine does: one string for the login shell.
+                let quoted = argv.iter().map(|a| format!("'{a}'"));
+                words.push(quoted.collect::<Vec<_>>().join(" "));
+            } else {
+                words.extend(argv);
+            }
+            let argv = words;
             let mut child = tokio::process::Command::new(&argv[0])
                 .args(&argv[1..])
                 .stdin(std::process::Stdio::piped())
@@ -446,6 +457,78 @@ impl Channels for LocalSftp {
     }
     fn closed(&self) -> BoxFuture<'static, String> {
         Box::pin(std::future::pending())
+    }
+    fn open_exec(&self, command: String) -> BoxFuture<'_, Result<Box<dyn SftpIo>, String>> {
+        Box::pin(async move {
+            if std::env::var_os("MYXTERM_SCALE_NO_TAR").is_some() {
+                return Err("no command channels (MYXTERM_SCALE_NO_TAR)".into());
+            }
+            let mut argv = self.commands.clone();
+            if self.server[0] == "ssh" {
+                argv.push(command);
+            } else {
+                argv.extend(["/bin/sh".into(), "-c".into(), command]);
+            }
+            let mut child = tokio::process::Command::new(&argv[0])
+                .args(&argv[1..])
+                .stdin(std::process::Stdio::piped())
+                .stdout(std::process::Stdio::piped())
+                .stderr(std::process::Stdio::null())
+                .kill_on_drop(true)
+                .spawn()
+                .map_err(|e| e.to_string())?;
+            let (Some(out), stdin) = (child.stdout.take(), child.stdin.take()) else {
+                return Err("no pipes".into());
+            };
+            Ok(Box::new(CommandStream {
+                _child: child,
+                out,
+                stdin,
+            }) as Box<dyn SftpIo>)
+        })
+    }
+}
+
+/// A command's stdio; shutting the write side down is the end of its input, as on an SSH channel.
+struct CommandStream {
+    _child: tokio::process::Child,
+    out: tokio::process::ChildStdout,
+    stdin: Option<tokio::process::ChildStdin>,
+}
+
+impl tokio::io::AsyncRead for CommandStream {
+    fn poll_read(
+        mut self: std::pin::Pin<&mut Self>,
+        cx: &mut std::task::Context<'_>,
+        buf: &mut tokio::io::ReadBuf<'_>,
+    ) -> std::task::Poll<std::io::Result<()>> {
+        std::pin::Pin::new(&mut self.out).poll_read(cx, buf)
+    }
+}
+
+impl tokio::io::AsyncWrite for CommandStream {
+    fn poll_write(
+        mut self: std::pin::Pin<&mut Self>,
+        cx: &mut std::task::Context<'_>,
+        buf: &[u8],
+    ) -> std::task::Poll<std::io::Result<usize>> {
+        match self.stdin.as_mut() {
+            Some(w) => std::pin::Pin::new(w).poll_write(cx, buf),
+            None => std::task::Poll::Ready(Err(std::io::ErrorKind::BrokenPipe.into())),
+        }
+    }
+    fn poll_flush(
+        self: std::pin::Pin<&mut Self>,
+        _: &mut std::task::Context<'_>,
+    ) -> std::task::Poll<std::io::Result<()>> {
+        std::task::Poll::Ready(Ok(()))
+    }
+    fn poll_shutdown(
+        mut self: std::pin::Pin<&mut Self>,
+        _: &mut std::task::Context<'_>,
+    ) -> std::task::Poll<std::io::Result<()>> {
+        self.stdin = None;
+        std::task::Poll::Ready(Ok(()))
     }
 }
 
@@ -684,12 +767,44 @@ impl Target {
             remote: local.join("remote").display().to_string(),
             local,
             kind: Kind::Local(Arc::new(LocalSftp {
+                commands: server[..server.len() - 1].to_vec(),
                 server,
                 pid: Mutex::new(None),
                 rate: AtomicU64::new(0),
                 frozen: Arc::new(AtomicBool::new(false)),
             })),
         })
+    }
+
+    /// This machine, or over a master connection of the system's `ssh` the host `MYXTERM_SCALE_DEST` names (key only):
+    /// its commands go there as strings, as the built-in engine sends them.
+    fn small_files() -> (Target, Arc<LocalSftp>) {
+        let Ok(dest) = std::env::var("MYXTERM_SCALE_DEST") else {
+            let t = Target::local().expect("an sftp-server");
+            let Kind::Local(server) = &t.kind else {
+                unreachable!()
+            };
+            let server = server.clone();
+            return (t, server);
+        };
+        let t = Target::ssh("linux", dest, Vec::new());
+        let Kind::Ssh(master) = &t.kind else {
+            unreachable!()
+        };
+        let mut commands = vec!["ssh".to_string()];
+        commands.extend(master.options.iter().cloned());
+        commands.extend(["-o", "BatchMode=yes", "-T"].map(String::from));
+        let mut server = commands.clone();
+        server.extend(["-s", &master.dest, "sftp"].map(String::from));
+        commands.push(master.dest.clone());
+        let server = Arc::new(LocalSftp {
+            server,
+            commands,
+            pid: Mutex::new(None),
+            rate: AtomicU64::new(0),
+            frozen: Arc::new(AtomicBool::new(false)),
+        });
+        (t, server)
     }
 
     fn ssh(name: &'static str, dest: String, extra: Vec<String>) -> Target {
@@ -1684,4 +1799,68 @@ fn cancel_while_an_upload_drains_on_a_dead_link_is_bounded() {
     assert!(took < Duration::from_secs(30), "cancel took {took:?}");
     assert_eq!(sha256_file(&old), old_hash, "old remote file intact");
     ch.frozen.store(false, Ordering::Relaxed);
+}
+
+/// Many files of 1 KB as one folder transfer, up and down (XFER-106). Opt-in: `MYXTERM_SCALE_TREES=3000x30,1000x200`
+/// (files x folders); `MYXTERM_SCALE_NO_TAR=1` refuses command channels, which is the file by file way. With
+/// `MYXTERM_SCALE_RTT_MS` commands go through the same relay as SFTP.
+#[test]
+fn folders_of_small_files() {
+    let Ok(trees) = std::env::var("MYXTERM_SCALE_TREES") else {
+        return;
+    };
+    let way = match std::env::var_os("MYXTERM_SCALE_NO_TAR") {
+        Some(_) => "file by file",
+        None => "as built",
+    };
+    for tree in trees.split(',') {
+        let (files, folders) = tree.split_once('x').expect("files x folders");
+        let s = Sizes {
+            big: 0,
+            small_files: files.parse().expect("files"),
+            small_size: 1024,
+            folders: folders.parse().expect("folders"),
+        };
+        let (t, server) = Target::small_files();
+        let src = t.local.join("tree");
+        let expected = generate_tree(&src, &s);
+        for checksum in [true, false] {
+            let (tx, rx) = mpsc::channel();
+            let engine = Files::start_on(server.clone(), "scale", move |e| {
+                let _ = tx.send(e);
+            });
+            assert!(matches!(next(&rx, 30), Event::Ready { .. }));
+            engine.set_checksum(checksum);
+            let check = if checksum { "SHA-256" } else { "size" };
+            let up = format!("{}/up-{checksum}", t.remote);
+            engine.mkdir(t.remote.clone(), format!("up-{checksum}"), 1);
+            assert!(matches!(next(&rx, 30), Event::Listing { .. }));
+            let start = Instant::now();
+            let id = engine.upload(src.clone(), up.clone());
+            let summary = folder_done(&rx, id, 3600);
+            let took = start.elapsed();
+            assert_eq!(summary.files, s.small_files as u64, "{summary:?}");
+            if Path::new(&up).exists() {
+                tree_matches(&Path::new(&up).join("tree"), &expected);
+            }
+            let line = |what: &str, took: Duration| {
+                eprintln!(
+                    "| {} | {way} | {what} {tree}, {check} | {:.2} s | {:.0} files/s |",
+                    t.name,
+                    took.as_secs_f64(),
+                    s.small_files as f64 / took.as_secs_f64()
+                );
+            };
+            line("upload", took);
+            let down = t.local.join(format!("down-{checksum}"));
+            std::fs::create_dir(&down).expect("mkdir");
+            let start = Instant::now();
+            let id = engine.download(format!("{up}/tree"), down.clone());
+            let summary = folder_done(&rx, id, 3600);
+            let took = start.elapsed();
+            assert_eq!(summary.files, s.small_files as u64, "{summary:?}");
+            tree_matches(&down.join("tree"), &expected);
+            line("download", took);
+        }
+    }
 }

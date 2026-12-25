@@ -56,28 +56,25 @@ def main():
     child = subprocess.Popen(sys.argv[3:], stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
     done = threading.Event()
 
-    def close(fd):
-        try:
-            os.close(fd)
-        except OSError:
-            pass
+    # The end of the input goes on to the command, whose output may still come (as on an SSH channel).
+    def close_input(_):
+        child.stdin.close()
+
+    def close_output(fd):
+        os.close(fd)
         done.set()
 
-    up = threading.Thread(target=relay, args=(0, child.stdin.fileno(), delay, rate, close), daemon=True)
-    down = threading.Thread(target=relay, args=(child.stdout.fileno(), 1, delay, rate, close), daemon=True)
+    up = threading.Thread(target=relay, args=(0, child.stdin.fileno(), delay, rate, close_input), daemon=True)
+    down = threading.Thread(target=relay, args=(child.stdout.fileno(), 1, delay, rate, close_output), daemon=True)
     up.start()
     down.start()
     done.wait()
-    # One side ended: stop the server and leave (the other relay dies with the process).
-    try:
-        child.stdin.close()
-    except OSError:
-        pass
+    # Its output ended: leave (the other relay dies with the process).
     try:
         child.wait(timeout=5)
     except subprocess.TimeoutExpired:
         child.kill()
-    os._exit(0)
+    os._exit(child.returncode if child.returncode and child.returncode > 0 else 0)
 
 
 if __name__ == "__main__":

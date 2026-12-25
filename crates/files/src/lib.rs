@@ -17,6 +17,7 @@
 
 #![forbid(unsafe_code)]
 
+mod batch;
 mod content_type;
 mod edit;
 mod ftp;
@@ -29,6 +30,7 @@ mod s3;
 pub mod s3_signin;
 mod scp;
 mod sftp;
+mod tar;
 mod tree;
 
 pub use edit::{EditAnswer, EditBaseline, EditQuestionKind, MAX_EDIT_BYTES};
@@ -859,6 +861,15 @@ impl TransferRequest {
         }
     }
 
+    fn set_id(&mut self, new: u64) {
+        match self {
+            TransferRequest::Download { id, .. }
+            | TransferRequest::Upload { id, .. }
+            | TransferRequest::EditDownload { id, .. }
+            | TransferRequest::EditUpload { id, .. } => *id = new,
+        }
+    }
+
     /// Sets the answer to a conflict question. Edit transfers take no conflict answers (R1 M1).
     fn set_answer(&mut self, choice: Option<Given>) {
         match self {
@@ -1011,6 +1022,12 @@ struct Control {
     stop_ops: Mutex<std::collections::HashSet<u64>>,
     /// Files of folder transfers being copied now, as (folder, file): the first of a folder reports the progress.
     copying: Mutex<std::collections::BTreeSet<(u64, u64)>>,
+    /// Tests: how a batch made its files durable.
+    #[cfg(test)]
+    flushes: batch::FlushLog,
+    /// Tests: moves of batches so far.
+    #[cfg(test)]
+    placed: AtomicU64,
 }
 
 struct Turn<'a>(
@@ -1046,6 +1063,10 @@ impl Default for Control {
             kept: Mutex::default(),
             stop_ops: Mutex::default(),
             copying: Mutex::default(),
+            #[cfg(test)]
+            flushes: batch::FlushLog::default(),
+            #[cfg(test)]
+            placed: AtomicU64::new(0),
         }
     }
 }
@@ -1445,6 +1466,8 @@ struct Options {
     posix_rename: bool,
     /// Use `hardlink@openssh.com` for no-clobber commits when the server offers it.
     hardlink: bool,
+    /// Many small files of a folder as one `tar` stream where the server can ([`batch`]).
+    tar: bool,
     #[cfg(test)]
     fail: Fail,
 }
@@ -1457,6 +1480,8 @@ struct Fail {
     second_rename: bool,
     /// Putting the old file back fails too.
     restore: bool,
+    /// The answer to this many-th move of a batch is lost (counted from 1; 0: none).
+    lost: u64,
 }
 
 impl Default for Options {
@@ -1464,6 +1489,7 @@ impl Default for Options {
         Options {
             posix_rename: true,
             hardlink: true,
+            tar: true,
             #[cfg(test)]
             fail: Fail::default(),
         }
@@ -4390,9 +4416,24 @@ fn same_state(now: Option<Seen>, approved: Approved) -> bool {
     now == approved
 }
 
+/// Moves `part` onto the free name `to`: a hard link, which fails rather than clobber a file that appeared meanwhile
+/// (with a checked rename for file systems without hard links). `AlreadyExists`: the name is taken.
+fn place_new(part: &Path, to: &Path) -> std::io::Result<()> {
+    match std::fs::hard_link(part, to) {
+        Ok(()) => {
+            let _ = std::fs::remove_file(part);
+            Ok(())
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Err(e),
+        Err(_) if std::fs::symlink_metadata(to).is_ok() => {
+            Err(std::io::ErrorKind::AlreadyExists.into())
+        }
+        Err(_) => std::fs::rename(part, to),
+    }
+}
+
 /// Moves a finished local temporary file into place. `replace` = the user chose to overwrite `final_path`: an atomic
-/// rename. Otherwise a hard link onto the free name, which fails rather than clobber a file that appeared meanwhile
-/// (with a checked rename for file systems without hard links). The folder entry is synced afterwards (Unix).
+/// rename. Otherwise [`place_new`]. The folder entry is synced afterwards (Unix).
 async fn commit_local(part: &Path, final_path: &Path, replace: bool) -> Result<(), CommitError> {
     let appeared = || {
         CommitError::appeared(format!(
@@ -4405,19 +4446,14 @@ async fn commit_local(part: &Path, final_path: &Path, replace: bool) -> Result<(
             .await
             .map_err(|e| format!("{}: {e}", final_path.display()))?;
     } else {
-        match tokio::fs::hard_link(part, final_path).await {
-            Ok(()) => {
-                let _ = tokio::fs::remove_file(part).await;
-            }
+        let (from, to) = (part.to_path_buf(), final_path.to_path_buf());
+        let placed = tokio::task::spawn_blocking(move || place_new(&from, &to))
+            .await
+            .map_err(|e| e.to_string())?;
+        match placed {
+            Ok(()) => {}
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => return Err(appeared()),
-            Err(_) => {
-                if tokio::fs::symlink_metadata(final_path).await.is_ok() {
-                    return Err(appeared());
-                }
-                tokio::fs::rename(part, final_path)
-                    .await
-                    .map_err(|e| format!("{}: {e}", final_path.display()))?;
-            }
+            Err(e) => return Err(format!("{}: {e}", final_path.display()).into()),
         }
     }
     #[cfg(unix)]
@@ -7820,6 +7856,7 @@ mod tests {
         let fail = Fail {
             second_rename: true,
             restore: false,
+            ..Fail::default()
         };
         let Some(h) = fallback("fallback-restore", fail) else {
             return;
@@ -7843,6 +7880,7 @@ mod tests {
         let fail = Fail {
             second_rename: true,
             restore: true,
+            ..Fail::default()
         };
         let Some(h) = fallback("fallback-lost", fail) else {
             return;
