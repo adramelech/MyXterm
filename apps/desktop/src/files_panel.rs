@@ -5005,6 +5005,7 @@ impl FilesPanel {
                 0.0
             };
             let bytes = match t.folder {
+                _ if t.retry.is_some() => t.waits().unwrap_or_default(),
                 Some((done, seen)) => tr!("{done} / {seen}+ files", done = done, seen = seen),
                 None if t.done == 0 && t.total == 0 => tr!("queued").to_string(),
                 None => format!("{} / {}", human_size(t.done), human_size(t.total)),

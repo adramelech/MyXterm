@@ -14799,6 +14799,11 @@ kind = "button"
 src = "Copy list"
 files = ["apps/desktop/src/zmodem_card.rs"]
 
+[msg.bc3aa7205017a07d]
+kind = "plain"
+src = "nothing moved, trying again ({n} of {of})"
+files = ["apps/desktop/src/file_conn.rs"]
+
 [msg.bc73c86ab046844c]
 kind = "plain"
 src = "“{name}” didn't reach the remote: files stay on the remote clipboard for {minutes} minutes. Copy it again."

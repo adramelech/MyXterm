@@ -13,7 +13,7 @@
 //! policy are the same code for both transports; only how bytes reach the server differs.
 //!
 //! Browsing and transfers are served concurrently on that thread: listings never wait behind a large download, and
-//! transfers run one at a time from a bounded FIFO queue. Every transfer is cancellable and never leaves a partial file.
+//! transfers start in order from a bounded FIFO queue, two at a time over SFTP. Every transfer is cancellable and never leaves a partial file.
 
 #![forbid(unsafe_code)]
 

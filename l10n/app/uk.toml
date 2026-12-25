@@ -15113,6 +15113,11 @@ src = "Copy list"
 tgt = "Копіювати список"
 draft = "machine"
 
+[msg.bc3aa7205017a07d]
+src = "nothing moved, trying again ({n} of {of})"
+tgt = "дані не йдуть, повтор ({n} з {of})"
+draft = "machine"
+
 [msg.bc73c86ab046844c]
 src = "“{name}” didn't reach the remote: files stay on the remote clipboard for {minutes} minutes. Copy it again."
 tgt = "«{name}» не дійшов до віддаленого комп’ютера: файли залишаються в буфері обміну віддаленого комп’ютера {minutes} хв. Скопіюйте його знову."
