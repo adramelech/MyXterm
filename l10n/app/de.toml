@@ -30,6 +30,12 @@ src = "Move MyXterm to the Applications folder first: this copy's path changes o
 tgt = "Verschieben Sie MyXterm zuerst in den Ordner „Programme“: Der Pfad dieser Kopie ändert sich bei jedem Start."
 draft = "machine"
 
+[msg.00573e64f232b106]
+ctx = "setting search words"
+src = "monitoring, performance, load, cpu, memory, ram, disk, network, bottom, server status"
+tgt = "überwachung, leistung, auslastung, last, cpu, prozessor, speicher, ram, festplatte, netzwerk, unten, serverstatus"
+draft = "machine"
+
 [msg.005a5465d9b05c04]
 src = "Open a shell"
 tgt = "Shell öffnen"
@@ -645,6 +651,12 @@ src = "No snippets yet. Save a command you use often; a double-click then puts i
 tgt = "Noch keine Snippets. Speichern Sie einen Befehl, den Sie oft brauchen; ein Doppelklick setzt ihn dann in das Terminal im Vordergrund, ohne ihn auszuführen."
 draft = "machine"
 
+[msg.06930810fcd73481]
+ctx = "status bar figure, very short"
+src = "MEM"
+tgt = "RAM"
+draft = "machine"
+
 [msg.0694f45664957424]
 ctx = "palette search words"
 src = "add host server ssh rdp vnc serial"
@@ -1222,6 +1234,17 @@ draft = "machine"
 ctx = "tab menu"
 src = "Unmute sound"
 tgt = "Ton einschalten"
+draft = "machine"
+
+[msg.0daae61100697a4b]
+ctx = "status bar figure, very short"
+src = "NET"
+tgt = "NETZ"
+draft = "machine"
+
+[msg.0dbc4999d820f3ed]
+src = "No figure from the host."
+tgt = "Kein Wert vom Host."
 draft = "machine"
 
 [msg.0dcbcc58d126acbc]
@@ -3715,6 +3738,11 @@ src = "Open selected in split"
 tgt = "Auswahl geteilt öffnen"
 draft = "machine"
 
+[msg.28671aefe997c31b]
+src = "Start runs one read-only shell command on this host and asks it for its load every two seconds while this tab is in front, also with this panel closed: the status bar shows it. Nothing is installed; the host may log the command."
+tgt = "Start führt auf diesem Host einen Shell-Befehl aus, der nur liest, und fragt ihn alle zwei Sekunden nach der Auslastung, solange dieser Tab vorne ist, auch bei geschlossenem Panel: Die Statusleiste zeigt sie an. Es wird nichts installiert; der Host protokolliert den Befehl möglicherweise."
+draft = "machine"
+
 [msg.287819046d67449b]
 src = "No password"
 tgt = "Kein Passwort"
@@ -3929,6 +3957,12 @@ draft = "machine"
 [msg.2b1dea5a01afb6ff]
 src = "missing session"
 tgt = "fehlende Sitzung"
+draft = "machine"
+
+[msg.2b30d8148b62d893]
+ctx = "host monitor"
+src = "Show in the status bar"
+tgt = "In der Statusleiste anzeigen"
 draft = "machine"
 
 [msg.2b36498da341a17a]
@@ -4536,6 +4570,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Connect"
 tgt = "Verbinden"
+draft = "machine"
+
+[msg.31d7dd732c5765fe]
+src = "Host load in the status bar"
+tgt = "Host-Auslastung in der Statusleiste"
 draft = "machine"
 
 [msg.31da520f6009ecf1]
@@ -6829,6 +6868,11 @@ src = "Filter by command or keys"
 tgt = "Nach Befehl oder Tasten filtern"
 draft = "machine"
 
+[msg.49f5711a1a2e9248]
+src = "Press Start in the panel to see this host's load here."
+tgt = "Drücken Sie im Panel „Starten“, um die Auslastung dieses Hosts hier zu sehen."
+draft = "machine"
+
 [msg.4a02d00f0b00665e]
 ctx = "palette search words"
 src = "broadcast type in all terminals multi-exec"
@@ -7907,6 +7951,11 @@ draft = "machine"
 [msg.5676a84961c6f9ff]
 src = "The server may have a new certificate, or somebody on the way answers in its place. Ask its administrator before you connect again."
 tgt = "Der Server hat vielleicht ein neues Zertifikat, oder jemand auf dem Weg antwortet an seiner Stelle. Fragen Sie seinen Administrator, bevor Sie sich erneut verbinden."
+draft = "machine"
+
+[msg.567d705c9ab1428d]
+src = "CPU: {cpu}"
+tgt = "CPU: {cpu}"
 draft = "machine"
 
 [msg.5692d4974a91f03f]
@@ -13660,6 +13709,11 @@ src = "Close"
 tgt = "Schließen"
 draft = "machine"
 
+[msg.966f1780799f8e0b]
+src = "CPU: {cpu}. Load over 1, 5 and 15 minutes: {load}"
+tgt = "CPU: {cpu}. Last über 1, 5 und 15 Minuten: {load}"
+draft = "machine"
+
 [msg.968a0d969e5888d0]
 src = "{name}  {keys}"
 tgt = "{name}  {keys}"
@@ -13894,6 +13948,11 @@ src = "New password saved for “{label}” in the {store}. Every session that u
 tgt = "Neues Passwort für „{label}“ in {store} gespeichert. Jede Sitzung, die es nutzt, sendet ab jetzt das neue."
 draft = "machine"
 
+[msg.99ddd6df9cd88533]
+src = "Fullest disk: {path}, {used} of {total} used"
+tgt = "Vollster Datenträger: {path}, {used} von {total} belegt"
+draft = "machine"
+
 [msg.99f17ab746a96a7f]
 src = "{frequency} (default)"
 tgt = "{frequency} (Standard)"
@@ -14065,6 +14124,11 @@ draft = "machine"
 [msg.9b9d06bdd27af03d]
 src = "Forget password"
 tgt = "Passwort vergessen"
+draft = "machine"
+
+[msg.9bbcfa0c1d885840]
+src = "Network, all interfaces: {down} received, {up} sent"
+tgt = "Netzwerk, alle Schnittstellen: {down} empfangen, {up} gesendet"
 draft = "machine"
 
 [msg.9bbea9298fd03c36]
@@ -15273,6 +15337,11 @@ src = "Full path of the log folder"
 tgt = "Vollständiger Pfad des Log-Ordners"
 draft = "machine"
 
+[msg.a7b414cb86b9fd94]
+src = "CPU, memory, fullest disk and network of the host whose SSH tab is in front. Only for hosts you pressed Start for in the Monitor panel, on PROD in each tab. They are then asked every two seconds while their tab is in front and the window can be seen, also with the panel closed."
+tgt = "CPU, Speicher, vollster Datenträger und Netzwerk des Hosts, dessen SSH-Tab vorne ist. Nur für Hosts, für die Sie im Monitor-Panel „Starten“ gedrückt haben, bei PROD in jedem Tab. Sie werden dann alle zwei Sekunden gefragt, solange ihr Tab vorne und das Fenster zu sehen ist, auch bei geschlossenem Panel."
+draft = "machine"
+
 [msg.a7c2979e416bf7ef]
 ctx = "edited file"
 src = "Stop tracking"
@@ -15991,6 +16060,12 @@ draft = "machine"
 [msg.afbee233a7286874]
 src = "Through SSH"
 tgt = "Über SSH"
+draft = "machine"
+
+[msg.afce6610cba6bd5a]
+ctx = "status bar figure, very short"
+src = "CPU"
+tgt = "CPU"
 draft = "machine"
 
 [msg.afde82ea5e187c4e]
@@ -19668,6 +19743,12 @@ src = "Settings  {keys}"
 tgt = "Einstellungen  {keys}"
 draft = "machine"
 
+[msg.d636f17b53a5ae53]
+ctx = "host monitor"
+src = "Hide from the status bar"
+tgt = "Aus der Statusleiste ausblenden"
+draft = "machine"
+
 [msg.d6375e26c4775cee]
 src = "{name} didn't answer in time."
 tgt = "{name} hat nicht rechtzeitig geantwortet."
@@ -20158,6 +20239,11 @@ src = "remote command is too long (max {max} characters)"
 tgt = "Der entfernte Befehl ist zu lang (max. {max} Zeichen)"
 draft = "machine"
 
+[msg.dbe163f6c424b9f3]
+src = "The figures are the host's, not the container's, so they are only in the panel."
+tgt = "Die Werte gehören zum Host, nicht zum Container; deshalb stehen sie nur im Panel."
+draft = "machine"
+
 [msg.dc09adf126c57493]
 src = "The page asks"
 tgt = "Die Seite fragt"
@@ -20560,6 +20646,11 @@ draft = "machine"
 [msg.dff40dd7c1273cbd]
 src = "It may be sent unencrypted to {host} (plain FTP)"
 tgt = "Es darf unverschlüsselt an {host} gesendet werden (einfaches FTP)"
+draft = "machine"
+
+[msg.e008d0399eeeea91]
+src = "Memory: {used} of {total} used"
+tgt = "Speicher: {used} von {total} belegt"
 draft = "machine"
 
 [msg.e00cf86e8652872a]
@@ -21087,6 +21178,11 @@ src_one = "{n} entry is not shown: MyXterm can't read its name or line."
 src_other = "{n} entries are not shown: MyXterm can't read their names or lines."
 tgt_one = "{n} Eintrag wird nicht angezeigt: MyXterm kann seinen Namen oder seine Zeile nicht lesen."
 tgt_other = "{n} Einträge werden nicht angezeigt: MyXterm kann ihre Namen oder Zeilen nicht lesen."
+draft = "machine"
+
+[msg.e54e3d4c3ba1e3fc]
+src = "CPU {cpu}, memory {memory}, fullest disk {disk}, network {network}"
+tgt = "CPU {cpu}, Speicher {memory}, vollster Datenträger {disk}, Netzwerk {network}"
 draft = "machine"
 
 [msg.e55723e5f8e8f072]
@@ -23248,6 +23344,12 @@ draft = "machine"
 [msg.fb2498a6d1efde36]
 src = '"{name}" is a PROD session. Open it again to launch the {protocol} client to {address}.'
 tgt = "„{name}“ ist eine PROD-Sitzung. Öffnen Sie sie erneut, um den {protocol}-Client für {address} zu starten."
+draft = "machine"
+
+[msg.fb25ee901a4408dd]
+ctx = "status bar figure, very short"
+src = "DISK"
+tgt = "DISK"
 draft = "machine"
 
 [msg.fb40117a2c73c818]

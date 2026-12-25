@@ -12,7 +12,7 @@ use std::time::Duration;
 const CHILD: &str = "workspace::sidebar_monitor::tests::";
 
 /// A tab of a new session named `name`, in front, on a made-up host.
-fn tab(
+pub(in crate::workspace) fn tab(
     ws: &Entity<Workspace>,
     name: &str,
     env: Option<&str>,
@@ -21,9 +21,7 @@ fn tab(
     let host = FakeHost::new(cx);
     let key = ws.update_in(cx, |ws, window, cx| {
         let key = live_tab(ws, name, env, cx);
-        ws.monitor
-            .fakes
-            .push((view_of(ws, key).entity_id(), host.clone()));
+        fake(ws, key, host.clone());
         ws.activate(ws.tab_index(key).expect("tab"), window, cx);
         key
     });
@@ -31,27 +29,33 @@ fn tab(
     (key, host)
 }
 
-fn view_of(ws: &Workspace, key: u64) -> Entity<TerminalView> {
+/// Tab `key` is on `host` from now on.
+pub(in crate::workspace) fn fake(ws: &mut Workspace, key: u64, host: Arc<FakeHost>) {
+    let id = view_of(ws, key).entity_id();
+    ws.monitor.fakes.push((id, host));
+}
+
+pub(in crate::workspace) fn view_of(ws: &Workspace, key: u64) -> Entity<TerminalView> {
     match &ws.tabs[ws.tab_index(key).expect("tab")] {
         Tab::Terminal(t) => t.panes[0].view.clone(),
         _ => panic!("terminal tab"),
     }
 }
 
-fn front(ws: &Entity<Workspace>, key: u64, cx: &mut VisualTestContext) {
+pub(in crate::workspace) fn front(ws: &Entity<Workspace>, key: u64, cx: &mut VisualTestContext) {
     ws.update_in(cx, |ws, window, cx| {
         ws.activate(ws.tab_index(key).expect("tab"), window, cx)
     });
     cx.run_until_parked();
 }
 
-fn click(what: &'static str, cx: &mut VisualTestContext) {
+pub(in crate::workspace) fn click(what: &'static str, cx: &mut VisualTestContext) {
     let at = cx.debug_bounds(what).expect(what).center();
     cx.simulate_click(at, Modifiers::none());
     cx.run_until_parked();
 }
 
-fn pass(secs: u64, cx: &mut VisualTestContext) {
+pub(in crate::workspace) fn pass(secs: u64, cx: &mut VisualTestContext) {
     for _ in 0..secs {
         cx.executor().advance_clock(Duration::from_secs(1));
         cx.run_until_parked();
@@ -351,10 +355,10 @@ fn cost_child(cx: &mut TestAppContext) {
     click("monitor-start", cx);
     pass(20, cx);
     let on = draws(cx);
-    let sync = ws.update(cx, |ws, cx| {
+    let sync = ws.update_in(cx, |ws, window, cx| {
         let from = std::time::Instant::now();
         for _ in 0..1000 {
-            ws.sync_monitor(cx);
+            ws.sync_monitor(window, cx);
         }
         from.elapsed() / 1000
     });

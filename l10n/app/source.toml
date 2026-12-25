@@ -21,6 +21,12 @@ kind = "plain"
 src = "Move MyXterm to the Applications folder first: this copy's path changes on every start."
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.00573e64f232b106]
+kind = "plain"
+ctx = "setting search words"
+src = "monitoring, performance, load, cpu, memory, ram, disk, network, bottom, server status"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.005a5465d9b05c04]
 kind = "plain"
 src = "Open a shell"
@@ -625,6 +631,12 @@ kind = "plain"
 src = "No snippets yet. Save a command you use often; a double-click then puts it into the terminal in front, without running it."
 files = ["apps/desktop/src/sidebar_snippets.rs"]
 
+[msg.06930810fcd73481]
+kind = "plain"
+ctx = "status bar figure, very short"
+src = "MEM"
+files = ["apps/desktop/src/status_monitor.rs"]
+
 [msg.0694f45664957424]
 kind = "plain"
 ctx = "palette search words"
@@ -1196,6 +1208,17 @@ kind = "plain"
 ctx = "tab menu"
 src = "Unmute sound"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.0daae61100697a4b]
+kind = "plain"
+ctx = "status bar figure, very short"
+src = "NET"
+files = ["apps/desktop/src/status_monitor.rs"]
+
+[msg.0dbc4999d820f3ed]
+kind = "plain"
+src = "No figure from the host."
+files = ["apps/desktop/src/status_monitor.rs"]
 
 [msg.0dcbcc58d126acbc]
 kind = "button"
@@ -2040,7 +2063,7 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 [msg.18144c08d657d9b3]
 kind = "plain"
 src = "Asking the host…"
-files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/sidebar_monitor.rs", "apps/desktop/src/tmux_view.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/sidebar_monitor.rs", "apps/desktop/src/status_monitor.rs", "apps/desktop/src/tmux_view.rs"]
 
 [msg.181fb8fe761f472a]
 kind = "plain"
@@ -3663,6 +3686,11 @@ kind = "plain"
 src = "Open selected in split"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.28671aefe997c31b]
+kind = "plain"
+src = "Start runs one read-only shell command on this host and asks it for its load every two seconds while this tab is in front, also with this panel closed: the status bar shows it. Nothing is installed; the host may log the command."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.287819046d67449b]
 kind = "plain"
 src = "No password"
@@ -3876,6 +3904,12 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "missing session"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.2b30d8148b62d893]
+kind = "button"
+ctx = "host monitor"
+src = "Show in the status bar"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.2b36498da341a17a]
 kind = "plain"
@@ -4476,6 +4510,11 @@ kind = "plain"
 ctx = "tab menu"
 src = "Connect"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.31d7dd732c5765fe]
+kind = "plain"
+src = "Host load in the status bar"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.31da520f6009ecf1]
 kind = "plain"
@@ -6311,7 +6350,7 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 ctx = "button that opens the host monitor"
 src = "Host monitor"
-files = ["apps/desktop/src/sidebar_monitor.rs"]
+files = ["apps/desktop/src/status_monitor.rs"]
 
 [msg.4675d346da64b631]
 kind = "plain"
@@ -6746,6 +6785,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Filter by command or keys"
 files = ["apps/desktop/src/keys_page.rs"]
+
+[msg.49f5711a1a2e9248]
+kind = "plain"
+src = "Press Start in the panel to see this host's load here."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.4a02d00f0b00665e]
 kind = "plain"
@@ -7816,6 +7860,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "safety"
 src = "The server may have a new certificate, or somebody on the way answers in its place. Ask its administrator before you connect again."
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.567d705c9ab1428d]
+kind = "plain"
+src = "CPU: {cpu}"
+files = ["apps/desktop/src/status_monitor.rs"]
 
 [msg.5692d4974a91f03f]
 kind = "plain"
@@ -13520,6 +13569,11 @@ ctx = "window control"
 src = "Close"
 files = ["apps/desktop/src/command_bar.rs"]
 
+[msg.966f1780799f8e0b]
+kind = "plain"
+src = "CPU: {cpu}. Load over 1, 5 and 15 minutes: {load}"
+files = ["apps/desktop/src/status_monitor.rs"]
+
 [msg.968a0d969e5888d0]
 kind = "plain"
 src = "{name}  {keys}"
@@ -13750,6 +13804,11 @@ kind = "plain"
 src = "New password saved for “{label}” in the {store}. Every session that uses it sends the new one from now on."
 files = ["apps/desktop/src/password_change.rs"]
 
+[msg.99ddd6df9cd88533]
+kind = "plain"
+src = "Fullest disk: {path}, {used} of {total} used"
+files = ["apps/desktop/src/status_monitor.rs"]
+
 [msg.99f17ab746a96a7f]
 kind = "plain"
 src = "{frequency} (default)"
@@ -13922,6 +13981,11 @@ files = ["apps/desktop/src/keybinds.rs"]
 kind = "plain"
 src = "Forget password"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.9bbcfa0c1d885840]
+kind = "plain"
+src = "Network, all interfaces: {down} received, {up} sent"
+files = ["apps/desktop/src/status_monitor.rs"]
 
 [msg.9bbea9298fd03c36]
 kind = "plain"
@@ -15117,6 +15181,11 @@ kind = "plain"
 src = "Full path of the log folder"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.a7b414cb86b9fd94]
+kind = "plain"
+src = "CPU, memory, fullest disk and network of the host whose SSH tab is in front. Only for hosts you pressed Start for in the Monitor panel, on PROD in each tab. They are then asked every two seconds while their tab is in front and the window can be seen, also with the panel closed."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.a7c2979e416bf7ef]
 kind = "button"
 ctx = "edited file"
@@ -15825,6 +15894,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Through SSH"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.afce6610cba6bd5a]
+kind = "plain"
+ctx = "status bar figure, very short"
+src = "CPU"
+files = ["apps/desktop/src/status_monitor.rs"]
 
 [msg.afde82ea5e187c4e]
 kind = "button"
@@ -19470,6 +19545,12 @@ kind = "plain"
 src = "Settings  {keys}"
 files = ["apps/desktop/src/command_bar.rs"]
 
+[msg.d636f17b53a5ae53]
+kind = "button"
+ctx = "host monitor"
+src = "Hide from the status bar"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.d6375e26c4775cee]
 kind = "plain"
 src = "{name} didn't answer in time."
@@ -19954,6 +20035,11 @@ kind = "plain"
 src = "remote command is too long (max {max} characters)"
 files = ["apps/desktop/src/connect.rs"]
 
+[msg.dbe163f6c424b9f3]
+kind = "plain"
+src = "The figures are the host's, not the container's, so they are only in the panel."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.dc09adf126c57493]
 kind = "plain"
 src = "The page asks"
@@ -20354,6 +20440,11 @@ files = ["apps/desktop/src/session_icons.rs"]
 kind = "safety"
 src = "It may be sent unencrypted to {host} (plain FTP)"
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.e008d0399eeeea91]
+kind = "plain"
+src = "Memory: {used} of {total} used"
+files = ["apps/desktop/src/status_monitor.rs"]
 
 [msg.e00cf86e8652872a]
 kind = "plain"
@@ -20872,6 +20963,11 @@ kind = "plain"
 src_one = "{n} entry is not shown: MyXterm can't read its name or line."
 src_other = "{n} entries are not shown: MyXterm can't read their names or lines."
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.e54e3d4c3ba1e3fc]
+kind = "plain"
+src = "CPU {cpu}, memory {memory}, fullest disk {disk}, network {network}"
+files = ["apps/desktop/src/status_monitor.rs"]
 
 [msg.e55723e5f8e8f072]
 kind = "plain"
@@ -23014,6 +23110,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "safety"
 src = '"{name}" is a PROD session. Open it again to launch the {protocol} client to {address}.'
 files = ["apps/desktop/src/remote_desktop.rs"]
+
+[msg.fb25ee901a4408dd]
+kind = "plain"
+ctx = "status bar figure, very short"
+src = "DISK"
+files = ["apps/desktop/src/status_monitor.rs"]
 
 [msg.fb40117a2c73c818]
 kind = "plain"

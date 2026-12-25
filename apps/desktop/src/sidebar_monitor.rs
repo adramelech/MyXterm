@@ -8,8 +8,9 @@
 //! waits for its own Start.
 
 use super::sidebar_history::Side;
+use super::status_monitor::{MonitorBar, Offer};
 use super::*;
-use crate::monitor::{Monitor, Phase, Shot, Stopped};
+use crate::monitor::{Look, Monitor, Phase, Shot, Stopped};
 use gpui::{ScrollHandle, canvas, fill, size as gpui_size};
 use myxterm_files::Channels;
 use myxterm_l10n::{tr, trn};
@@ -66,8 +67,10 @@ impl Seat {
 
 pub(super) struct MonitorPanel {
     watched: Vec<Watched>,
-    /// What the panel is about in the draw that is going on.
+    /// What the panel and the status bar are about in the draw that is going on.
     front: Option<Front>,
+    /// Its part of the status bar.
+    pub bar: Entity<MonitorBar>,
     /// Live connections, and whether a `df` hangs on their host: Stop and Start don't make it forgotten.
     df_hangs: Vec<(Seat, Arc<AtomicBool>)>,
     processes: bool,
@@ -82,14 +85,19 @@ struct Watched {
     /// The PROD tabs in which Start was pressed.
     agreed: Vec<Seat>,
     monitor: Entity<Monitor>,
+    look: Look,
+    /// Why it won't go on by itself.
+    stopped: Option<String>,
     /// It was started as a PROD host's.
     prod: bool,
     _sub: gpui::Subscription,
 }
 
 impl MonitorPanel {
-    pub fn new() -> MonitorPanel {
+    pub fn new(cx: &mut Context<Workspace>) -> MonitorPanel {
+        let hub = cx.weak_entity();
         MonitorPanel {
+            bar: cx.new(|_| MonitorBar::new(hub)),
             watched: Vec::new(),
             front: None,
             df_hangs: Vec::new(),
@@ -99,12 +107,25 @@ impl MonitorPanel {
             fakes: Vec::new(),
         }
     }
+
+    #[cfg(test)]
+    pub fn scroll_down(&self) {
+        self.scroll.scroll_to_bottom();
+    }
+
+    #[cfg(test)]
+    pub fn set_processes(&mut self, open: bool) {
+        self.processes = open;
+    }
 }
 
 /// The host in front.
 #[derive(Clone)]
 struct Host {
     link: Seat,
+    pane: gpui::EntityId,
+    /// The tab is in a container of it.
+    container: bool,
     label: String,
     prod: bool,
     /// What Start is remembered under: the saved session and the address it had. `None`: an unsaved connection.
@@ -123,56 +144,12 @@ pub(super) fn prod_allowed(setting: bool, locked: bool) -> bool {
 }
 
 impl Workspace {
-    /// The way to the monitor from the status bar of an SSH tab (TAB_LOOK_R1 S6): it opens the panel for the host in
-    /// front and sends nothing. Start, its PROD question and the reasons a host can't be watched stay in the panel.
-    pub(super) fn monitor_door(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let name = tr!(ctx = "button that opens the host monitor", "Host monitor");
-        let (why, ready) = match self.monitor_front(cx) {
-            Front::None(_, _, why) => (Some(why), false),
-            Front::Host(h) if h.prod && self.monitor_of(&h).is_none() => {
-                (Some(tr!("PROD: not watched in this tab")), true)
-            }
-            Front::Host(_) => (None, true),
-        };
-        let tip = why.map_or(name.to_string(), |why| format!("{name}. {why}"));
-        focusable_flat(div().id("status-monitor"))
-            .debug_selector(|| "status-monitor".into())
-            .role(gpui::Role::Button)
-            .aria_label(tip.clone())
-            .tooltip(crate::files_panel::tip(tip, &[]))
-            .flex_none()
-            .w(px(22.0))
-            .h(px(18.0))
-            .flex()
-            .items_center()
-            .justify_center()
-            .rounded(px(size::R_SM))
-            .cursor_pointer()
-            .hover(|s| s.bg(c(color::HOVER)))
-            .child(icon(
-                "pulse",
-                14.0,
-                if ready {
-                    color::TEXT_SECONDARY
-                } else {
-                    color::TEXT_TERTIARY
-                },
-            ))
-            .on_click(cx.listener(|ws, _, window, cx| {
-                ws.show_side_panel(super::sidebar_history::Side::Monitor, cx);
-                // The keyboard stays in the terminal.
-                ws.refocus_active(window, cx);
-            }))
-    }
-
     fn monitor_front(&self, cx: &App) -> Front {
         let nothing = |why| Front::None(String::new(), false, why);
         let Some(Tab::Terminal(t)) = self.tabs.get(self.active_of(0)) else {
             return nothing(tr!("Switch to an SSH tab to see how its host is doing."));
         };
-        let Some(pane) = t.panes.get(t.focused) else {
-            return nothing(tr!("Switch to an SSH tab to see how its host is doing."));
-        };
+        let pane = t.pane();
         let v = pane.view.read(cx);
         let session = pane.session.as_deref();
         let prod = v.link().prod() || self.session_is_prod(session);
@@ -215,6 +192,8 @@ impl Workspace {
             });
         Front::Host(Host {
             link,
+            pane: pane.view.entity_id(),
+            container: target.container.is_some(),
             label,
             prod,
             key,
@@ -249,20 +228,86 @@ impl Workspace {
     }
 
     /// Called by each draw of the main window: starts what the user said yes to before, ends what is no longer
-    /// allowed, and tells the figures on screen that somebody sees them.
-    pub(super) fn sync_monitor(&mut self, cx: &mut Context<Self>) {
+    /// allowed, tells the figures on screen that somebody sees them, and the status bar what it may show.
+    pub(super) fn sync_monitor(&mut self, window: &Window, cx: &mut Context<Self>) {
         let live = |s: &Seat| s.channels().is_ready();
         self.monitor.watched.retain(|w| live(&w.link));
         self.monitor.df_hangs.retain(|(s, _)| live(s));
-        self.monitor.front = self.monitor_shown().then(|| self.monitor_front(cx));
-        let host = match &self.monitor.front {
-            Some(Front::Host(h)) => Some(h.clone()),
-            _ => None,
+        let front = self.monitor_front(cx);
+        let host = match &front {
+            Front::Host(h) => Some(h.clone()),
+            Front::None(..) => None,
         };
+        self.monitor.front = Some(front);
+        // Minimized or covered, there is nobody to ask for.
+        let visible = window.is_visible();
+        let looks = |h: &Host| visible && (self.monitor_shown() || self.monitor_in_bar(h));
+        self.ask_monitor(host.filter(looks), cx);
+        let offer = self.monitor_offer(visible);
+        self.monitor.bar.update(cx, |b, _| b.offer(offer));
+    }
+
+    /// Whether the status bar shows the figures of `host`, once there are any. In a container's tab it doesn't: they
+    /// are the host's, and beside the container's name they would be read as its own.
+    fn monitor_in_bar(&self, host: &Host) -> bool {
+        self.monitor_bar && !host.container
+    }
+
+    /// What the status bar has for the host in front (TAB_LOOK_R1 W5).
+    fn monitor_offer(&self, visible: bool) -> Offer {
+        let quiet = |why: &str| Offer {
+            tip: Some(why.to_owned().into()),
+            ..Offer::default()
+        };
+        let host = match &self.monitor.front {
+            Some(Front::Host(h)) => h,
+            Some(Front::None(_, _, why)) => return quiet(why),
+            None => return Offer::default(),
+        };
+        let ready = |tip: Option<&'static str>| Offer {
+            tip: tip.map(Into::into),
+            ready: true,
+            ..Offer::default()
+        };
+        match self.monitor_of(host) {
+            None if host.prod && !self.monitor_prod_allowed() => quiet(tr!(
+                safety,
+                "Watching PROD hosts is turned off (Settings > Security)."
+            )),
+            None if host.prod => ready(Some(tr!("PROD: not watched in this tab"))),
+            None if self.monitor_in_bar(host) => ready(Some(tr!(
+                "Press Start in the panel to see this host's load here."
+            ))),
+            None => ready(None),
+            Some(Watched {
+                stopped: Some(why), ..
+            }) => quiet(why),
+            Some(w) if self.monitor_in_bar(host) => Offer {
+                figures: true,
+                at: visible.then(|| (host.pane, w.monitor.entity_id())),
+                ..ready(None)
+            },
+            Some(_) if self.monitor_bar => ready(Some(tr!(
+                "The figures are the host's, not the container's, so they are only in the panel."
+            ))),
+            Some(_) => ready(None),
+        }
+    }
+
+    /// The window was minimized or covered: no draw will say that nobody looks.
+    pub(super) fn hide_monitor(&mut self, cx: &mut Context<Self>) {
+        for w in &self.monitor.watched {
+            w.look.unseen();
+        }
+        self.monitor.bar.update(cx, |b, _| b.hide());
+    }
+
+    /// `host` is the one whose figures are on screen, if any.
+    fn ask_monitor(&mut self, host: Option<Host>, cx: &mut Context<Self>) {
         for w in &self.monitor.watched {
             let shown = |h: &Host| h.link.same_connection(&w.link);
             if !host.as_ref().is_some_and(shown) {
-                w.monitor.read(cx).unseen();
+                w.look.unseen();
             }
         }
         let Some(host) = host else {
@@ -279,14 +324,48 @@ impl Workspace {
             }
         }
         if let Some(w) = self.monitor_of(&host) {
-            let m = w.monitor.read(cx);
-            m.want_processes(self.monitor.processes);
-            m.seen();
+            w.look.want_processes(self.monitor_lists_processes());
+            w.look.seen();
             return;
         }
         let known = |k: &String| self.monitor_hosts.contains(k);
         if !host.prod && host.key.as_ref().is_some_and(known) {
             self.watch_host(host, cx);
+        }
+    }
+
+    /// Only the panel shows them.
+    fn monitor_lists_processes(&self) -> bool {
+        self.monitor.processes && self.monitor_shown()
+    }
+
+    /// `m` has an answer, or its state changed. Only the panel is drawn for each; the status bar draws itself.
+    fn monitor_news(&mut self, m: &Entity<Monitor>, key: Option<&str>, cx: &mut Context<Self>) {
+        let (stopped, answer) = {
+            let m = m.read(cx);
+            let stopped = match &m.phase {
+                Phase::Stopped(s) => Some((s.for_good(), why_stopped(s))),
+                _ => None,
+            };
+            (stopped, m.answer())
+        };
+        // What isn't a Linux host isn't asked again at each connect.
+        if let (Some((true, _)), Some(k)) = (&stopped, key) {
+            self.forget_monitored(k);
+        }
+        let shown = self.monitor_shown();
+        let Some(w) = self.monitor.watched.iter_mut().find(|w| w.monitor == *m) else {
+            return;
+        };
+        let stopped = stopped.map(|(_, why)| why);
+        if shown || w.stopped != stopped {
+            w.stopped = stopped;
+            cx.notify();
+        }
+        let look = w.look.clone();
+        let id = m.entity_id();
+        if (self.monitor.bar).update(cx, |b, cx| b.heard(id, answer, cx)) {
+            look.seen();
         }
     }
 
@@ -307,22 +386,17 @@ impl Workspace {
         let monitor = cx.new(|_| Monitor::new(host.link.channels(), df_hangs));
         let key = host.key.clone();
         let sub = cx.observe(&monitor, move |ws: &mut Workspace, m, cx| {
-            // What isn't a Linux host isn't asked again at each connect.
-            if matches!(&m.read(cx).phase, Phase::Stopped(s) if s.for_good())
-                && let Some(k) = &key
-            {
-                ws.forget_monitored(k);
-            }
-            cx.notify();
+            ws.monitor_news(&m, key.as_deref(), cx)
         });
-        monitor.update(cx, |m, cx| {
-            m.want_processes(self.monitor.processes);
-            m.start(cx);
-        });
+        let look = monitor.read(cx).look.clone();
+        look.want_processes(self.monitor_lists_processes());
+        monitor.update(cx, |m, cx| m.start(cx));
         self.monitor.watched.push(Watched {
             agreed: vec![host.link.clone()],
             link: host.link,
             monitor,
+            look,
+            stopped: None,
             prod: host.prod,
             _sub: sub,
         });
@@ -401,7 +475,27 @@ impl Workspace {
                 "Watching PROD hosts is turned off (Settings > Security)."
             ))),
             None => {
-                body.push(say(tr!("Start runs one read-only shell command on this host and asks it for its load every two seconds while this panel is shown. Nothing is installed; the host may log the command.")));
+                let (what, id) = if self.monitor_in_bar(&host) {
+                    (
+                        tr!(
+                            "Start runs one read-only shell command on this host and asks it for its load every two seconds while this tab is in front, also with this panel closed: the status bar shows it. Nothing is installed; the host may log the command."
+                        ),
+                        "monitor-asks-with-bar",
+                    )
+                } else {
+                    (
+                        tr!(
+                            "Start runs one read-only shell command on this host and asks it for its load every two seconds while this panel is shown. Nothing is installed; the host may log the command."
+                        ),
+                        "monitor-asks",
+                    )
+                };
+                body.push(
+                    div()
+                        .debug_selector(move || id.into())
+                        .child(say(what))
+                        .into_any_element(),
+                );
                 if host.prod {
                     body.push(say(tr!(
                         safety,
@@ -457,6 +551,8 @@ impl Workspace {
                 body.push(
                     div()
                         .flex()
+                        .flex_wrap()
+                        .gap_1()
                         .pt_1()
                         .child(
                             Self::button_kind(
@@ -469,6 +565,7 @@ impl Workspace {
                             .debug_selector(|| "monitor-stop".into())
                             .on_click(cx.listener(|ws, _, _, cx| ws.stop_monitor(cx))),
                         )
+                        .children(self.monitor_bar_button(cx))
                         .into_any_element(),
                 );
             }
@@ -535,30 +632,37 @@ impl Workspace {
             }
             Phase::Stopped(s) => s,
         };
+        body.push(announce(why_stopped(stopped)));
         match stopped {
-            Stopped::NotAShell(said) => {
-                body.push(announce(tr!(
-                    "This host doesn't answer like a Linux shell, so it isn't watched."
-                )));
-                if !said.is_empty() {
-                    body.push(announce(tr!("It said: {text}", text = said)));
-                }
+            Stopped::NotAShell(said) if !said.is_empty() => {
+                body.push(announce(tr!("It said: {text}", text = said)));
             }
-            Stopped::NotLinux(system) => body.push(announce(tr!(
-                "Only Linux hosts can be watched. This one says it runs {system}.",
-                system = system
-            ))),
-            Stopped::Refused(e) => body.push(announce(tr!(
-                "The server opened no channel for it: {reason}",
-                reason = e
-            ))),
-            Stopped::Silent => body.push(announce(tr!("The host stopped answering."))),
-            Stopped::Disconnected => {
-                body.push(announce(tr!("The connection has ended.")));
-                return false;
-            }
+            _ => {}
         }
-        true
+        !matches!(stopped, Stopped::Disconnected)
+    }
+
+    /// The setting, where somebody looks for it who wants the figures without the panel. Not when a policy holds it.
+    fn monitor_bar_button(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
+        let locked = settings_page::Policy::current().lock_of(super::status_monitor::SETTING);
+        let label = if self.monitor_bar {
+            tr!(button, ctx = "host monitor", "Hide from the status bar")
+        } else {
+            tr!(button, ctx = "host monitor", "Show in the status bar")
+        };
+        locked.is_none().then(|| {
+            Self::button_kind("monitor-in-bar", "", label, ButtonKind::Ghost)
+                .h(px(24.0))
+                .debug_selector(|| "monitor-in-bar".into())
+                .on_click(cx.listener(|ws, _, _, cx| ws.toggle_monitor_bar(cx)))
+                .into_any_element()
+        })
+    }
+
+    pub(super) fn toggle_monitor_bar(&mut self, cx: &mut Context<Self>) {
+        self.monitor_bar = !self.monitor_bar;
+        self.save_settings();
+        cx.notify();
     }
 
     fn processes_head(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
@@ -611,6 +715,21 @@ impl Workspace {
     }
 }
 
+fn why_stopped(s: &Stopped) -> String {
+    match s {
+        Stopped::NotAShell(_) => {
+            tr!("This host doesn't answer like a Linux shell, so it isn't watched.").to_owned()
+        }
+        Stopped::NotLinux(system) => tr!(
+            "Only Linux hosts can be watched. This one says it runs {system}.",
+            system = system
+        ),
+        Stopped::Refused(e) => tr!("The server opened no channel for it: {reason}", reason = e),
+        Stopped::Silent => tr!("The host stopped answering.").to_owned(),
+        Stopped::Disconnected => tr!("The connection has ended.").to_owned(),
+    }
+}
+
 fn say(text: impl Into<gpui::SharedString>) -> gpui::AnyElement {
     div()
         .text_color(c(color::TEXT_TERTIARY))
@@ -655,15 +774,15 @@ fn line(what: impl Into<gpui::SharedString>, value: String) -> gpui::Div {
         )
 }
 
-fn percent(share: f64) -> String {
+pub(super) fn percent(share: f64) -> String {
     format!("{:.0}%", (share * 100.0).clamp(0.0, 999.0)) // l10n: not-ui a number
 }
 
-fn bytes(n: u64) -> String {
+pub(super) fn bytes(n: u64) -> String {
     crate::file_list::human_size(n)
 }
 
-fn rate(n: f64) -> String {
+pub(super) fn rate(n: f64) -> String {
     tr!("{size}/s", size = bytes(n.max(0.0) as u64))
 }
 
@@ -926,4 +1045,4 @@ fn processes(s: &Shot) -> gpui::AnyElement {
 
 #[cfg(test)]
 #[path = "sidebar_monitor_tests.rs"]
-mod tests;
+pub(super) mod tests;

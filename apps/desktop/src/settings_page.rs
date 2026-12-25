@@ -155,7 +155,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 72] = [
+pub(crate) const SETTINGS: [SettingDef; 73] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -234,6 +234,22 @@ pub(crate) const SETTINGS: [SettingDef; 72] = [
         help: Msg(|| tr!("The system font of this computer.").into()),
         synonyms: Syns(|| tr!(ctx = "setting search words", "font, typeface, text")),
         needs: Needs::Restart,
+    },
+    // MON-001: off, so that a host is asked only while the Monitor panel is open, unless somebody wants more.
+    SettingDef {
+        id: status_monitor::SETTING,
+        section: "Appearance", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Host load in the status bar").into()),
+        help: Msg(|| {
+            tr!("CPU, memory, fullest disk and network of the host whose SSH tab is in front. Only for hosts you pressed Start for in the Monitor panel, on PROD in each tab. They are then asked every two seconds while their tab is in front and the window can be seen, also with the panel closed.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "monitoring, performance, load, cpu, memory, ram, disk, network, bottom, server status"
+            )
+        }),
+        needs: Needs::Now,
     },
     SettingDef {
         id: "terminal_font",
@@ -1550,6 +1566,7 @@ impl Workspace {
                 self.always_type_fingerprint != d.always_type_fingerprint
             }
             sidebar_monitor::SETTING => self.monitor_prod != d.monitor_prod,
+            status_monitor::SETTING => self.monitor_bar != d.monitor_bar,
             "terminal_font" => self.term_look.font != d.terminal_font,
             "terminal_font_size" => self.term_look.size != d.terminal_font_size,
             "terminal_scheme" => self.term_look.scheme != d.terminal_scheme,
@@ -1652,6 +1669,7 @@ impl Workspace {
             "ask_quick_user" => self.ask_quick_user = d.ask_quick_user,
             "auto_reconnect" => self.auto_reconnect = d.auto_reconnect,
             sidebar_monitor::SETTING => self.monitor_prod = d.monitor_prod,
+            status_monitor::SETTING => self.monitor_bar = d.monitor_bar,
             crate::host_key_rule::SETTING => {
                 self.always_type_fingerprint = d.always_type_fingerprint;
                 self.sync_host_key_rule(cx);
@@ -2499,6 +2517,15 @@ impl Workspace {
                         ws.save_settings();
                         cx.notify();
                     },
+                )
+                .into_any_element(),
+            status_monitor::SETTING => self
+                .switch(
+                    "set-monitor-bar",
+                    self.monitor_bar,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| ws.toggle_monitor_bar(cx),
                 )
                 .into_any_element(),
             sidebar_monitor::SETTING => self
@@ -3493,13 +3520,14 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 72] = [
+const SETTING_RESET_IDS: [&str; 73] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
     "reset-pin",
     "reset-labels",
     "reset-ui-font",
+    "reset-monitor-bar",
     "reset-term-font",
     "reset-term-size",
     "reset-term-scheme",

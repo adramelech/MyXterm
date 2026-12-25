@@ -2,7 +2,7 @@
 //!
 //! One command is started once ([`myxterm_monitor::COMMAND`]) and answers questions; nothing on the host runs on a
 //! clock, so without questions it does nothing, and it ends with its input. Questions are asked only while the figures
-//! are drawn: [`Monitor::seen`] is called by each draw, and an answer nobody drew is the last one until somebody looks
+//! are on screen: [`Look::seen`] says so for each answer, and an answer nobody drew is the last one until somebody looks
 //! again. The channel goes after a minute without that. Nothing here decides whether a host may be asked: that is
 //! `sidebar_monitor`, and [`Monitor::new`] sends nothing. Disks and processes that can't be read are left out; the rest
 //! goes on.
@@ -11,7 +11,9 @@ use futures::StreamExt;
 use gpui::{BackgroundExecutor, Context, Task};
 use myxterm_files::Channels;
 use myxterm_monitor::proc::{self, Mount};
-use myxterm_monitor::{Ask, COMMAND, Client, Figures, Limits, Model, Point, Processes, Stop};
+use myxterm_monitor::{
+    Ask, Brief, COMMAND, Client, Figures, Limits, Model, Point, Processes, Stop,
+};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -107,15 +109,40 @@ impl Shared {
     }
 }
 
+/// Says to a monitor whether its figures are on screen. Apart from [`Monitor`], because a draw that reads that entity
+/// is repeated at each of its answers, whether anything on screen changed or not.
+#[derive(Clone, Default)]
+pub(crate) struct Look(Arc<Shared>);
+
+impl Look {
+    /// Each draw of the figures calls this; it keeps the questions coming.
+    pub(crate) fn seen(&self) {
+        if !self.0.seen.swap(true, Ordering::AcqRel) {
+            self.0.wake.notify_one();
+        }
+    }
+
+    /// The figures aren't on screen any more: no further question.
+    pub(crate) fn unseen(&self) {
+        self.0.seen.store(false, Ordering::Release);
+    }
+
+    pub(crate) fn want_processes(&self, on: bool) {
+        self.0.processes.store(on, Ordering::Release);
+    }
+}
+
 /// The figures of one connection. Dropping it closes its channel.
 pub(crate) struct Monitor {
     link: Arc<dyn Channels>,
-    shared: Arc<Shared>,
+    pub(crate) look: Look,
     /// A `df` never came back. It may still be there on the host, so there is no second one on this connection,
     /// whichever monitor asks: the caller keeps this with the connection.
     df_hangs: Arc<AtomicBool>,
     pub(crate) phase: Phase,
     pub(crate) shot: Option<Arc<Shot>>,
+    /// `shot` came since the monitor last began to run.
+    fresh: bool,
     _tasks: Option<(Task<()>, Task<()>)>,
 }
 
@@ -124,9 +151,10 @@ impl Monitor {
         Monitor {
             link,
             df_hangs,
-            shared: Arc::default(),
+            look: Look::default(),
             phase: Phase::Off,
             shot: None,
+            fresh: false,
             _tasks: None,
         }
     }
@@ -136,12 +164,12 @@ impl Monitor {
         // At most a round's few updates are ever in it: without a draw there is no next round.
         let (tx, mut rx) = futures::channel::mpsc::unbounded();
         self.phase = Phase::Starting;
-        self.shot = None;
-        self.shared.seen.store(true, Ordering::Release);
+        (self.shot, self.fresh) = (None, false);
+        self.look.0.seen.store(true, Ordering::Release);
         let (exec, link, shared, df_hangs) = (
             cx.background_executor().clone(),
             self.link.clone(),
-            self.shared.clone(),
+            self.look.0.clone(),
             self.df_hangs.clone(),
         );
         let asking = cx.background_executor().spawn(async move {
@@ -155,8 +183,8 @@ impl Monitor {
             while let Some(u) = rx.next().await {
                 let gone = this.update(cx, |m, cx| {
                     match u {
-                        Update::Phase(p) => m.phase = p,
-                        Update::Shot(s) => m.shot = Some(s),
+                        Update::Phase(p) => (m.phase, m.fresh) = (p, false),
+                        Update::Shot(s) => (m.shot, m.fresh) = (Some(s), true),
                     }
                     cx.notify();
                 });
@@ -169,20 +197,11 @@ impl Monitor {
         cx.notify();
     }
 
-    /// Each draw of the figures calls this; it keeps the questions coming.
-    pub(crate) fn seen(&self) {
-        if !self.shared.seen.swap(true, Ordering::AcqRel) {
-            self.shared.wake.notify_one();
-        }
-    }
-
-    /// The figures aren't on screen any more: no further question.
-    pub(crate) fn unseen(&self) {
-        self.shared.seen.store(false, Ordering::Release);
-    }
-
-    pub(crate) fn want_processes(&self, on: bool) {
-        self.shared.processes.store(on, Ordering::Release);
+    /// The newest answer in one line; `None` when there is none since it last began to run.
+    pub(crate) fn answer(&self) -> Option<Brief> {
+        let s = self.shot.as_ref().filter(|_| self.fresh)?;
+        let disks = s.disks.as_ref().map(|d| d.list.as_slice());
+        Some(Brief::of(&s.figures, disks))
     }
 
     pub(crate) fn df_hangs(&self) -> bool {

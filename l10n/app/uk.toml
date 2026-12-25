@@ -30,6 +30,12 @@ src = "Move MyXterm to the Applications folder first: this copy's path changes o
 tgt = "Спершу перемістіть MyXterm у теку «Програми»: шлях цієї копії змінюється під час кожного запуску."
 draft = "machine"
 
+[msg.00573e64f232b106]
+ctx = "setting search words"
+src = "monitoring, performance, load, cpu, memory, ram, disk, network, bottom, server status"
+tgt = "моніторинг, продуктивність, навантаження, процесор, цп, cpu, пам'ять, озп, диск, мережа, внизу, стан сервера"
+draft = "machine"
+
 [msg.005a5465d9b05c04]
 src = "Open a shell"
 tgt = "Відкрити оболонку"
@@ -656,6 +662,12 @@ src = "No snippets yet. Save a command you use often; a double-click then puts i
 tgt = "Сніпетів поки немає. Збережіть команду, якою часто користуєтеся: подвійне клацання вставить її в термінал на передньому плані, не запускаючи."
 draft = "machine"
 
+[msg.06930810fcd73481]
+ctx = "status bar figure, very short"
+src = "MEM"
+tgt = "ОЗП"
+draft = "machine"
+
 [msg.0694f45664957424]
 ctx = "palette search words"
 src = "add host server ssh rdp vnc serial"
@@ -1240,6 +1252,17 @@ draft = "machine"
 ctx = "tab menu"
 src = "Unmute sound"
 tgt = "Увімкнути звук"
+draft = "machine"
+
+[msg.0daae61100697a4b]
+ctx = "status bar figure, very short"
+src = "NET"
+tgt = "МЕРЕЖА"
+draft = "machine"
+
+[msg.0dbc4999d820f3ed]
+src = "No figure from the host."
+tgt = "Хост не повідомив значення."
 draft = "machine"
 
 [msg.0dcbcc58d126acbc]
@@ -3760,6 +3783,11 @@ src = "Open selected in split"
 tgt = "Відкрити вибрані в розділі"
 draft = "machine"
 
+[msg.28671aefe997c31b]
+src = "Start runs one read-only shell command on this host and asks it for its load every two seconds while this tab is in front, also with this panel closed: the status bar shows it. Nothing is installed; the host may log the command."
+tgt = "«Почати» запускає на цьому хості одну команду shell, яка лише читає, і запитує в неї навантаження кожні дві секунди, поки ця вкладка попереду, навіть коли панель закрита: його показує рядок стану. Нічого не встановлюється; хост може записати команду в журнал."
+draft = "machine"
+
 [msg.287819046d67449b]
 src = "No password"
 tgt = "Без пароля"
@@ -3976,6 +4004,12 @@ draft = "machine"
 [msg.2b1dea5a01afb6ff]
 src = "missing session"
 tgt = "відсутній сеанс"
+draft = "machine"
+
+[msg.2b30d8148b62d893]
+ctx = "host monitor"
+src = "Show in the status bar"
+tgt = "Показувати в рядку стану"
 draft = "machine"
 
 [msg.2b36498da341a17a]
@@ -4590,6 +4624,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Connect"
 tgt = "Підключитися"
+draft = "machine"
+
+[msg.31d7dd732c5765fe]
+src = "Host load in the status bar"
+tgt = "Навантаження хоста в рядку стану"
 draft = "machine"
 
 [msg.31da520f6009ecf1]
@@ -6905,6 +6944,11 @@ src = "Filter by command or keys"
 tgt = "Фільтр за командою або клавішами"
 draft = "machine"
 
+[msg.49f5711a1a2e9248]
+src = "Press Start in the panel to see this host's load here."
+tgt = "Натисніть «Почати» на панелі, щоб бачити тут навантаження цього хоста."
+draft = "machine"
+
 [msg.4a02d00f0b00665e]
 ctx = "palette search words"
 src = "broadcast type in all terminals multi-exec"
@@ -7993,6 +8037,11 @@ draft = "machine"
 [msg.5676a84961c6f9ff]
 src = "The server may have a new certificate, or somebody on the way answers in its place. Ask its administrator before you connect again."
 tgt = "Можливо, сервер має новий сертифікат, або хтось на шляху відповідає замість нього. Запитайте адміністратора, перш ніж підключатися знову."
+draft = "machine"
+
+[msg.567d705c9ab1428d]
+src = "CPU: {cpu}"
+tgt = "Процесор: {cpu}"
 draft = "machine"
 
 [msg.5692d4974a91f03f]
@@ -13800,6 +13849,11 @@ src = "Close"
 tgt = "Закрити"
 draft = "machine"
 
+[msg.966f1780799f8e0b]
+src = "CPU: {cpu}. Load over 1, 5 and 15 minutes: {load}"
+tgt = "Процесор: {cpu}. Навантаження за 1, 5 і 15 хвилин: {load}"
+draft = "machine"
+
 [msg.968a0d969e5888d0]
 src = "{name}  {keys}"
 tgt = "{name}  {keys}"
@@ -14038,6 +14092,11 @@ src = "New password saved for “{label}” in the {store}. Every session that u
 tgt = "Новий пароль збережено для «{label}» у {store}. Відтепер кожен сеанс, що його використовує, надсилає новий."
 draft = "machine"
 
+[msg.99ddd6df9cd88533]
+src = "Fullest disk: {path}, {used} of {total} used"
+tgt = "Найзаповненіший диск: {path}, зайнято {used} з {total}"
+draft = "machine"
+
 [msg.99f17ab746a96a7f]
 src = "{frequency} (default)"
 tgt = "{frequency} (типово)"
@@ -14209,6 +14268,11 @@ draft = "machine"
 [msg.9b9d06bdd27af03d]
 src = "Forget password"
 tgt = "Забути пароль"
+draft = "machine"
+
+[msg.9bbcfa0c1d885840]
+src = "Network, all interfaces: {down} received, {up} sent"
+tgt = "Мережа, усі інтерфейси: приймання {down}, передавання {up}"
 draft = "machine"
 
 [msg.9bbea9298fd03c36]
@@ -15429,6 +15493,11 @@ src = "Full path of the log folder"
 tgt = "Повний шлях до папки журналів"
 draft = "machine"
 
+[msg.a7b414cb86b9fd94]
+src = "CPU, memory, fullest disk and network of the host whose SSH tab is in front. Only for hosts you pressed Start for in the Monitor panel, on PROD in each tab. They are then asked every two seconds while their tab is in front and the window can be seen, also with the panel closed."
+tgt = "Процесор, пам'ять, найзаповненіший диск і мережа хоста, чия вкладка SSH попереду. Лише для хостів, для яких ви натиснули «Почати» на панелі монітора, на PROD — у кожній вкладці. Тоді їх опитують кожні дві секунди, поки їхня вкладка попереду і вікно видно, зокрема коли панель закрита."
+draft = "machine"
+
 [msg.a7c2979e416bf7ef]
 ctx = "edited file"
 src = "Stop tracking"
@@ -16158,6 +16227,12 @@ draft = "machine"
 [msg.afbee233a7286874]
 src = "Through SSH"
 tgt = "Через SSH"
+draft = "machine"
+
+[msg.afce6610cba6bd5a]
+ctx = "status bar figure, very short"
+src = "CPU"
+tgt = "ЦП"
 draft = "machine"
 
 [msg.afde82ea5e187c4e]
@@ -19867,6 +19942,12 @@ src = "Settings  {keys}"
 tgt = "Налаштування  {keys}"
 draft = "machine"
 
+[msg.d636f17b53a5ae53]
+ctx = "host monitor"
+src = "Hide from the status bar"
+tgt = "Прибрати з рядка стану"
+draft = "machine"
+
 [msg.d6375e26c4775cee]
 src = "{name} didn't answer in time."
 tgt = "{name}: немає відповіді вчасно."
@@ -20363,6 +20444,11 @@ src = "remote command is too long (max {max} characters)"
 tgt = "віддалена команда надто довга (найбільше {max} символів)"
 draft = "machine"
 
+[msg.dbe163f6c424b9f3]
+src = "The figures are the host's, not the container's, so they are only in the panel."
+tgt = "Це показники хоста, а не контейнера, тому вони є лише на панелі."
+draft = "machine"
+
 [msg.dc09adf126c57493]
 src = "The page asks"
 tgt = "Сторінка запитує"
@@ -20768,6 +20854,11 @@ draft = "machine"
 [msg.dff40dd7c1273cbd]
 src = "It may be sent unencrypted to {host} (plain FTP)"
 tgt = "Його можна надсилати на {host} без шифрування (звичайний FTP)"
+draft = "machine"
+
+[msg.e008d0399eeeea91]
+src = "Memory: {used} of {total} used"
+tgt = "Пам'ять: зайнято {used} з {total}"
 draft = "machine"
 
 [msg.e00cf86e8652872a]
@@ -21304,6 +21395,11 @@ src_other = "{n} entries are not shown: MyXterm can't read their names or lines.
 tgt_one = "{n} елемент не показано: MyXterm не може прочитати його назву або рядок."
 tgt_few = "{n} елементи не показано: MyXterm не може прочитати їхні назви або рядки."
 tgt_many = "{n} елементів не показано: MyXterm не може прочитати їхні назви або рядки."
+draft = "machine"
+
+[msg.e54e3d4c3ba1e3fc]
+src = "CPU {cpu}, memory {memory}, fullest disk {disk}, network {network}"
+tgt = "Процесор {cpu}, пам'ять {memory}, найзаповненіший диск {disk}, мережа {network}"
 draft = "machine"
 
 [msg.e55723e5f8e8f072]
@@ -23485,6 +23581,12 @@ draft = "machine"
 [msg.fb2498a6d1efde36]
 src = '"{name}" is a PROD session. Open it again to launch the {protocol} client to {address}.'
 tgt = "«{name}» — сеанс PROD. Відкрийте його знову, щоб запустити клієнт {protocol} до {address}."
+draft = "machine"
+
+[msg.fb25ee901a4408dd]
+ctx = "status bar figure, very short"
+src = "DISK"
+tgt = "ДИСК"
 draft = "machine"
 
 [msg.fb40117a2c73c818]
