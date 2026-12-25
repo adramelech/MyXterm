@@ -385,6 +385,26 @@ pub(crate) fn sheet_with_runs(scope: &Scope, live: &[LivePane], runs: usize) -> 
     s
 }
 
+/// The sheet for closing FTP tabs with `work` transfers and file operations in progress: they end with the tab's own
+/// connection (one over an SSH tab goes on in that tab).
+pub(crate) fn with_ftp_work(mut s: Sheet, work: usize) -> Sheet {
+    if work == 0 {
+        return s;
+    }
+    let ends = trn!(
+        safety,
+        n = work,
+        one = "{n} FTP transfer or file operation in progress stops part-way; an incomplete file may stay on the server.",
+        other = "{n} FTP transfers or file operations in progress stop part-way; incomplete files may stay on the server."
+    );
+    s.tail = if s.tail.is_empty() {
+        ends
+    } else {
+        sentences(&s.tail, &ends)
+    };
+    s
+}
+
 /// `s`, and what else stops with it.
 pub(crate) fn also(mut s: Sheet, work: &Sharing) -> Sheet {
     let stops = work.phrase();

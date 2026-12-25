@@ -12,7 +12,9 @@ use crate::passive::{parse_epsv, parse_pasv, pasv_target};
 use crate::reply::{MAX_LINE, Reply};
 use crate::tls::TlsContext;
 use crate::{ANONYMOUS_PASSWORD, Config, Credentials, Security};
+use rustls::SupportedProtocolVersion;
 use rustls::pki_types::CertificateDer;
+use rustls::version::{TLS12, TLS13};
 use std::fmt;
 use std::net::{SocketAddr, SocketAddrV4};
 use std::time::Duration;
@@ -23,6 +25,8 @@ use tokio_rustls::client::TlsStream;
 
 /// Transfer buffer: one chunk in memory per transfer, never the whole file.
 const CHUNK: usize = 256 * 1024;
+/// How long a stopped download may take to get back in step with the server ([`Session::retr_until`]).
+const STOP_WAIT: Duration = Duration::from_secs(10);
 /// Resolved addresses tried per connect.
 const MAX_ADDRS: usize = 8;
 
@@ -279,6 +283,18 @@ impl Session {
     /// Connects, protects (FTPS) and logs in. On any refusal in TLS mode the connection fails; nothing is retried
     /// in clear text.
     pub async fn connect(config: &Config, creds: &Credentials) -> Result<Session, Error> {
+        match Session::connect_with(config, creds, &TLS12).await {
+            // Refused in the handshake, before any login: the server has only TLS 1.3 ([`crate::tls`]).
+            Err(Error::TlsVersion(_)) => Session::connect_with(config, creds, &TLS13).await,
+            r => r,
+        }
+    }
+
+    async fn connect_with(
+        config: &Config,
+        creds: &Credentials,
+        version: &'static SupportedProtocolVersion,
+    ) -> Result<Session, Error> {
         let tcp = connect_tcp(&config.host, config.port, config.connect_timeout).await?;
         configure_control_socket(&tcp, config.tcp_keepalive)?;
         let mut ctrl = Control::new(tcp, config.reply_timeout)?;
@@ -299,7 +315,8 @@ impl Session {
 
         let tls = match config.security {
             Security::ExplicitTls => {
-                let ctx = TlsContext::new(&config.host, &config.trust, config.pinned_cert)?;
+                let ctx =
+                    TlsContext::new(&config.host, &config.trust, config.pinned_cert, version)?;
                 let r = ctrl.command(Verb::Auth, Some(b"TLS".as_slice())).await?;
                 if r.code() != 234 {
                     return Err(Error::TlsRefused(r.text()));
@@ -722,27 +739,57 @@ impl Session {
         path: &[u8],
         out: &mut W,
     ) -> Result<Transfer, Error> {
+        self.retr_until(path, out, std::future::pending()).await
+    }
+
+    /// [`Session::retr`] that ends early when `stop` resolves or `out` can't be written any more (its reader went
+    /// away): the data connection is closed, the server's answer to that is read (at most [`STOP_WAIT`]), and
+    /// [`Error::Stopped`] is returned with the session still usable. A server that doesn't answer in step leaves it
+    /// unusable instead: a reply that belongs to the stopped transfer is never taken for the next command's.
+    pub async fn retr_until<W: AsyncWrite + Unpin + ?Sized>(
+        &mut self,
+        path: &[u8],
+        out: &mut W,
+        stop: impl Future<Output = ()>,
+    ) -> Result<Transfer, Error> {
         self.begin()?;
         let r = async {
+            let mut stop = std::pin::pin!(stop);
             let mut data = self
                 .start_transfer(Verb::Retr, Some(absolute(path)?))
                 .await?;
             let mut buf = vec![0u8; CHUNK];
             let mut total = 0u64;
             loop {
-                let n = data.read_some(&mut buf, self.data_timeout).await?;
+                let n = tokio::select! {
+                    n = data.read_some(&mut buf, self.data_timeout) => n?,
+                    () = &mut stop => {
+                        drop(data);
+                        return Err(self.stopped().await);
+                    }
+                };
                 if n == 0 {
                     break;
                 }
-                out.write_all(&buf[..n]).await?;
+                let written = tokio::select! {
+                    w = out.write_all(&buf[..n]) => w.is_ok(),
+                    () = &mut stop => false,
+                };
+                if !written {
+                    drop(data);
+                    return Err(self.stopped().await);
+                }
                 total += n as u64;
             }
-            out.flush().await?;
+            let flushed = out.flush().await.is_ok();
             let clean = data.clean_eof();
             drop(data);
             let r = self.ctrl.read_reply().await?;
             if !r.is_ok() {
                 return Err(rejected(Verb::Retr, &r));
+            }
+            if !flushed {
+                return Err(Error::Stopped);
             }
             Ok(Transfer {
                 bytes: total,
@@ -751,6 +798,20 @@ impl Session {
         }
         .await;
         self.end(r)
+    }
+
+    /// After a transfer's data connection was closed on purpose: takes the server's final reply (226, 426, 451 …,
+    /// all fine here), then checks with `PWD` that the next reply answers the next command. [`Error::Stopped`] when
+    /// it does, [`Error::Poisoned`] when the connection can't be trusted to be in step.
+    async fn stopped(&mut self) -> Error {
+        let in_step = async {
+            self.ctrl.read_reply().await?;
+            self.ctrl.command(Verb::Pwd, None).await
+        };
+        match timeout(STOP_WAIT, in_step).await {
+            Ok(Ok(r)) if r.code() == 257 => Error::Stopped,
+            _ => Error::Poisoned,
+        }
     }
 
     /// Uploads `input` to `path`, streamed. Writes straight to `path`: temp names and commit are the integrity

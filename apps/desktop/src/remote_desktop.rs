@@ -166,7 +166,13 @@ pub fn target(e: &Entry) -> Result<Target, String> {
     let protocol = match e.kind {
         Kind::Rdp => Protocol::Rdp,
         Kind::Vnc => Protocol::Vnc,
-        Kind::Ssh | Kind::Local | Kind::Serial | Kind::Telnet | Kind::Mosh | Kind::Web => {
+        Kind::Ssh
+        | Kind::Local
+        | Kind::Serial
+        | Kind::Telnet
+        | Kind::Mosh
+        | Kind::Web
+        | Kind::Ftp => {
             return Err(tr!("not a remote desktop session").into());
         }
     };

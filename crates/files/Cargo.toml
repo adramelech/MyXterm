@@ -21,3 +21,7 @@ myxterm-vault = { path = "../vault" }
 [dev-dependencies]
 # The in-process mock FTP server of tests/ftp.rs (loopback only); paused time for the SCP timeout tests.
 tokio = { version = "1", features = ["rt", "net", "io-util", "time", "sync", "macros", "test-util"] }
+# The TLS mock of crates/ftp (tests/ftp_session.rs): certificate cards end to end.
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }

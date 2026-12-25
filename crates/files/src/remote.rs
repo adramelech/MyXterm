@@ -107,6 +107,28 @@ pub(crate) struct DirEntry {
     pub meta: Meta,
 }
 
+/// What a folder listing had but can't show. Only FTP leaves anything out: lines in a form MyXterm can't read, names
+/// that aren't UTF-8 or hold a `/`, and what lies beyond its limit.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct NotShown {
+    pub entries: u64,
+    /// The folder has more entries than were read at all.
+    pub more: bool,
+}
+
+impl NotShown {
+    pub fn any(self) -> bool {
+        self.entries > 0 || self.more
+    }
+}
+
+/// A folder's entries.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct DirList {
+    pub entries: Vec<DirEntry>,
+    pub not_shown: NotShown,
+}
+
 /// Why a back-end operation failed. Displays as the server's message only, so the integrity layer's messages read
 /// exactly as they did before the boundary existed.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -192,7 +214,7 @@ pub(crate) trait RemoteFs {
     /// The server's canonical form of `path` (SFTP realpath).
     async fn canonicalize(&self, path: &str) -> Result<String, FsError>;
     /// The entries of a folder (bounded by the back end's listing cap), names as the server sent them.
-    async fn list(&self, path: &str) -> Result<Vec<DirEntry>, FsError>;
+    async fn list(&self, path: &str) -> Result<DirList, FsError>;
     /// Attributes, following links.
     async fn stat(&self, path: &str) -> Result<Meta, FsError>;
     /// Attributes of the path itself (a link is a link).

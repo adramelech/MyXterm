@@ -1109,7 +1109,7 @@ impl FilesPanel {
             Conn::Starting | Conn::Waiting => Sftp::Pending,
             // SCP mode is for when the user opens Files on a network device: the dock never opens by itself for it.
             Conn::NoSftp(_) | Conn::Scp(_) => Sftp::Missing,
-            Conn::Unavailable(_) | Conn::Unsupported(_) => Sftp::Failed,
+            Conn::Unavailable(_) | Conn::Unsupported(_) | Conn::Asking(_) => Sftp::Failed,
         }
     }
 
@@ -1144,6 +1144,7 @@ impl FilesPanel {
                 generation,
                 path,
                 entries,
+                not_shown: _,
             } if generation == self.generation => {
                 let changed_dir = path != self.list.path;
                 if changed_dir {
@@ -1198,7 +1199,11 @@ impl FilesPanel {
             } if generation == self.generation => self.notice = Some(message),
             // For the tab that asked (preview_view.rs).
             ConnEvent::Preview { .. } => {}
-            ConnEvent::EditNotice(message) => self.notice = Some(message),
+            ConnEvent::EditNotice(message) | ConnEvent::Notice(message) => {
+                self.notice = Some(message)
+            }
+            // An FTP session's own; this panel is beside an SSH tab.
+            ConnEvent::AssignCredential { .. } => {}
             // Stale responses after fast navigation, and answers to the other view, are ignored (REG-004).
             ConnEvent::Listing { .. }
             | ConnEvent::Error { .. }
@@ -4569,6 +4574,8 @@ impl FilesPanel {
                 vec![(reason.clone(), false)],
             )
             .into_any_element(),
+            // Only an FTP session's connection asks, and it has no Files panel.
+            Conn::Asking(_) => div().into_any_element(),
             Conn::Ready => {
                 if let Some((path, message)) = &self.error {
                     let denied = message.to_lowercase().contains("permission");
@@ -6900,6 +6907,7 @@ mod edit_ui_tests {
                     generation: g,
                     path: "/srv".into(),
                     entries: changed,
+                    not_shown: Default::default(),
                 },
                 cx,
             )

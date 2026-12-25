@@ -11,13 +11,16 @@ use crate::edit_copy::{EditAsk, EditState, EditTable, Origin};
 use futures::StreamExt;
 use gpui::{Context, EventEmitter, Task};
 use myxterm_files::{
-    Channels, ConflictChoice, EditAnswer, Event, ExistingFolder, FileEntry, Files, MAX_EDIT_BYTES,
-    MAX_QUEUED_TRANSFERS, Mode, Remote, SourceAfter, Verified,
+    Channels, Commit, ConflictChoice, EditAnswer, Event, ExistingFolder, FileEntry, Files,
+    MAX_EDIT_BYTES, MAX_QUEUED_TRANSFERS, Mode, Remote, SourceAfter, Verified,
 };
 use myxterm_l10n::tr;
 use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::rc::Rc;
+
+#[path = "ftp_conn.rs"]
+pub(crate) mod ftp;
 
 /// Finished/failed transfers kept for the strip (bounded: ENGINEERING_RULES §4).
 pub(crate) const HISTORY_CAP: usize = 1000;
@@ -85,15 +88,19 @@ pub(crate) enum Conn {
     Scp(String),
     /// Files can't run for this tab on this platform/setup at all (no reconnect offered).
     Unsupported(String),
+    /// FTP: the user is asked something first; nothing is connected ([`ftp`]).
+    Asking(Box<ftp::FtpAsk>),
 }
 
-/// How the connection reaches its bound host: always through the terminal's own connection.
+/// How the connection reaches its bound host: through the terminal's own connection, or (FTP) a login of its own.
 #[derive(Clone)]
 pub(crate) enum Source {
     /// The system ssh tab's control master.
     System(Remote),
     /// New channels on the built-in engine tab's connection (SSH-013).
     Engine(std::sync::Arc<dyn Channels>),
+    /// An FTP or FTPS session: [`FileConn::ftp`] says where and how.
+    Ftp,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -351,15 +358,20 @@ impl TransferModel {
                 id,
                 local_or_remote,
                 verified,
+                commit,
                 source,
                 ..
-            } => self.end(
-                *id,
-                Outcome::Done(
-                    local_or_remote.clone(),
-                    done_note(check_label(verified), source),
-                ),
-            ),
+            } => {
+                let mut check = check_label(verified);
+                if *commit == Commit::Direct {
+                    // R1 B6: never reported as an ordinary upload.
+                    check = tr!("{check} · written in place, not atomic", check = check);
+                }
+                self.end(
+                    *id,
+                    Outcome::Done(local_or_remote.clone(), done_note(check, source)),
+                )
+            }
             Event::FolderDone {
                 id, at, summary, ..
             } => self.end(
@@ -513,6 +525,8 @@ pub(crate) enum ConnEvent {
         generation: u64,
         path: String,
         entries: Vec<FileEntry>,
+        /// What the server's listing had but can't be shown (FTP).
+        not_shown: myxterm_files::NotShown,
     },
     Error {
         generation: u64,
@@ -543,6 +557,15 @@ pub(crate) enum ConnEvent {
     /// Something about a file being edited in a local editor that the views say in their notice line (the editor
     /// didn't start, the file is already open …).
     EditNotice(String),
+    /// Something else for the views' notice line.
+    Notice(String),
+    /// "Remember this password" after a successful FTP sign-in: the credential is stored; the workspace assigns it to
+    /// the saved session.
+    AssignCredential {
+        session: String,
+        credential: String,
+        label: String,
+    },
 }
 
 /// A download a UI test asked for: `(remote, name, size)` items and the local folder.
@@ -551,6 +574,8 @@ pub(crate) type TestDownload = (Vec<(String, String, u64)>, PathBuf);
 
 pub(crate) struct FileConn {
     source: Option<Source>,
+    /// The state of an FTP connection.
+    ftp: Option<ftp::FtpState>,
     /// `user@host:port` as the session names it.
     pub label: String,
     /// The bound session's environment (`prod`, `staging` …).
@@ -596,6 +621,9 @@ pub(crate) struct FileConn {
 
 impl EventEmitter<ConnEvent> for FileConn {}
 
+/// Where the engine's events go.
+type Notify = Box<dyn Fn(Event) + Send + Sync>;
+
 impl FileConn {
     /// The connection of `target`'s pane. Built-in-engine tabs pass their pane's `link` (SFTP opens on that
     /// connection); system ssh tabs pass `None` and share the control master.
@@ -610,9 +638,22 @@ impl FileConn {
         } else {
             target.files_remote().map(Source::System)
         };
-        let mut c = FileConn {
+        let mut c = FileConn::blank(source, target.label(), environment, cx);
+        c.connect(cx);
+        c
+    }
+
+    /// A connection with no engine yet.
+    fn blank(
+        source: Option<Source>,
+        label: String,
+        environment: Option<String>,
+        _: &mut Context<Self>,
+    ) -> FileConn {
+        FileConn {
             source,
-            label: target.label(),
+            ftp: None,
+            label,
             environment,
             client: None,
             conn: Conn::Starting,
@@ -635,9 +676,7 @@ impl FileConn {
             #[cfg(test)]
             test_previews: Default::default(),
             _task: Task::ready(()),
-        };
-        c.connect(cx);
-        c
+        }
     }
 
     /// A connection in state `conn` with no engine behind it, its copies under `root` (UI tests).
@@ -650,6 +689,7 @@ impl FileConn {
     ) -> FileConn {
         FileConn {
             source: None,
+            ftp: None,
             label: label.into(),
             environment,
             client: None,
@@ -722,6 +762,7 @@ impl FileConn {
     pub(crate) fn set_environment(&mut self, environment: Option<String>, cx: &mut Context<Self>) {
         if self.environment != environment {
             self.environment = environment;
+            self.ftp_environment_changed(cx);
             cx.emit(ConnEvent::State);
             cx.notify();
         }
@@ -754,12 +795,10 @@ impl FileConn {
     /// Starts (or restarts, after a disconnect) the engine for the bound host. The old engine, if any, is dropped,
     /// which stops its thread, transfers and `ssh` child.
     pub(crate) fn connect(&mut self, cx: &mut Context<Self>) {
-        self.epoch += 1;
-        self.user_disconnected = false;
-        self.transfers.connection_lost(tr!("the connection ended"));
-        self.edits_connection_lost(tr!("the connection ended"));
-        self.client = None;
-        self.ops.clear();
+        if self.ftp.is_some() {
+            return self.ftp_connect(cx);
+        }
+        self.reset(tr!("the connection ended"));
         let Some(source) = self.source.clone() else {
             // Windows OpenSSH has no ControlMaster, so a system ssh tab has no connection to share.
             self.conn = Conn::Unsupported(if cfg!(windows) {
@@ -771,18 +810,37 @@ impl FileConn {
             cx.emit(ConnEvent::State);
             return;
         };
-        let (tx, mut rx) = futures::channel::mpsc::unbounded::<Event>();
-        let notify = move |e| {
-            let _ = tx.unbounded_send(e);
-        };
-        let client = match source {
-            Source::System(remote) => Files::start(remote, notify),
-            Source::Engine(channels) => Files::start_on(channels, self.label.clone(), notify),
-        };
-        client.set_checksum(self.checksum);
-        self.client = Some(Rc::new(client));
+        let label = self.label.clone();
+        self.run(
+            |notify| match source {
+                Source::System(remote) => Files::start(remote, notify),
+                Source::Engine(channels) => Files::start_on(channels, label, notify),
+                Source::Ftp => unreachable!("an FTP connection has its own steps"),
+            },
+            cx,
+        );
+    }
+
+    /// The old engine, if any, is gone, and everything that ran on it failed with `why`.
+    fn reset(&mut self, why: &str) {
+        self.epoch += 1;
+        self.user_disconnected = false;
+        self.transfers.connection_lost(why);
+        self.edits_connection_lost(why);
+        self.client = None;
+        self.ops.clear();
         self.in_place.clear();
         self.upload_sources.clear();
+    }
+
+    /// Runs the engine `start` makes, and listens to it.
+    fn run(&mut self, start: impl FnOnce(Notify) -> Files, cx: &mut Context<Self>) {
+        let (tx, mut rx) = futures::channel::mpsc::unbounded::<Event>();
+        let client = start(Box::new(move |e| {
+            let _ = tx.unbounded_send(e);
+        }));
+        client.set_checksum(self.checksum);
+        self.client = Some(Rc::new(client));
         self.conn = Conn::Starting;
         cx.emit(ConnEvent::State);
         self._task = cx.spawn(async move |this, cx| {
@@ -819,8 +877,11 @@ impl FileConn {
                 self.upload_sources.clear();
                 self.conn = Conn::Unavailable(reason);
                 self.ops.clear();
+                self.ftp_attempt_over();
                 cx.emit(ConnEvent::State);
             }
+            Event::FtpSignedIn(s) => self.ftp_signed_in(*s, cx),
+            Event::FtpStopped(stop) => self.ftp_stopped(stop, cx),
             Event::NoSftp { reason } => {
                 self.conn = Conn::NoSftp(reason);
                 cx.emit(ConnEvent::State);
@@ -833,12 +894,14 @@ impl FileConn {
                 generation,
                 path,
                 entries,
+                not_shown,
             } => {
                 self.ops.retain(|g| *g != generation);
                 cx.emit(ConnEvent::Listing {
                     generation,
                     path,
                     entries,
+                    not_shown,
                 });
             }
             Event::Error {
@@ -897,6 +960,7 @@ impl FileConn {
                 } = &other
                     && let Some((local, remote_dir)) = self.upload_sources.remove(id)
                 {
+                    let why = tr!("nothing was written: {reason}", reason = reason);
                     self.in_place.push(InPlaceAsk {
                         id: *id,
                         name: name.clone(),
@@ -905,6 +969,12 @@ impl FileConn {
                         local,
                         remote_dir,
                     });
+                    // The shared text says that the file exists; on an FTP server without rename nothing may be there.
+                    if self.ftp.is_some()
+                        && let Some(ended) = self.transfers.finish(*id, Outcome::Skipped(why))
+                    {
+                        cx.emit(ConnEvent::TransferEnded(ended));
+                    }
                 }
                 if let Some(ended) = self.transfers.on_event(&other) {
                     self.upload_sources.remove(&ended.id);

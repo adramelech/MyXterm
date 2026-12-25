@@ -781,6 +781,12 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                     tree.summary.special_skipped += listing.special;
                     tree.summary.names_skipped += listing.bad_names;
                     tree.walked += listing.links + listing.special + listing.bad_names;
+                    if listing.cut {
+                        tree.summary.stopped = Some(format!(
+                            "{} has more entries than MyXterm reads; the rest was not copied",
+                            dir.remote
+                        ));
+                    }
                     let mut items = VecDeque::with_capacity(listing.items.len());
                     for item in listing.items {
                         tree.walked += 1;
@@ -1082,6 +1088,8 @@ struct Listing {
     links: u64,
     special: u64,
     bad_names: u64,
+    /// The folder has more entries than the listing read.
+    cut: bool,
 }
 
 /// One remote folder's entries, after checking it is still the real folder the walk built the path for (not a link
@@ -1102,8 +1110,12 @@ async fn list_remote_dir<F: RemoteFs>(fs: &F, path: &str) -> Result<Listing, Str
         links: 0,
         special: 0,
         bad_names: 0,
+        cut: false,
     };
-    for e in fs.list(path).await.map_err(|e| format!("{path}: {e}"))? {
+    let listed = fs.list(path).await.map_err(|e| format!("{path}: {e}"))?;
+    out.bad_names = listed.not_shown.entries;
+    out.cut = listed.not_shown.more;
+    for e in listed.entries {
         let name = e.name;
         if name == "." || name == ".." {
             continue;
@@ -1147,6 +1159,7 @@ async fn list_local_dir(path: &Path) -> Result<Listing, String> {
         links: 0,
         special: 0,
         bad_names: 0,
+        cut: false,
     };
     loop {
         let e = match rd.next_entry().await {

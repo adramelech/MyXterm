@@ -47,6 +47,9 @@ pub enum Error {
     ProtRefused(ReplyText),
     #[error("TLS: {0}")]
     Tls(String),
+    /// The server speaks none of the TLS versions offered.
+    #[error("TLS: {0}")]
+    TlsVersion(String),
     #[error("the server's certificate is not trusted: {}", .0.error)]
     UntrustedCertificate(Box<CertInfo>),
     #[error(
@@ -68,6 +71,8 @@ pub enum Error {
     },
     #[error("the server does not support {0}")]
     Unsupported(&'static str),
+    #[error("the transfer was stopped")]
+    Stopped,
     #[error("a previous operation on this connection was interrupted; reconnect")]
     Poisoned,
 }
@@ -82,6 +87,8 @@ impl Error {
                 | Error::RelativePath
                 | Error::Rejected { .. }
                 | Error::Unsupported(_)
+                // `retr_until` made sure the control connection answers in step before it says this.
+                | Error::Stopped
         )
     }
 }

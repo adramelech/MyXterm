@@ -5,6 +5,9 @@
 //! - The data connections use the **same** `ClientConfig` (so the same session store, for the TLS session reuse
 //!   vsftpd/ProFTPD/FileZilla Server require) and the same server name, and their certificate must equal the
 //!   control connection's.
+//! - TLS 1.2 is offered first, and 1.3 only to a server that has nothing older. A 1.2 session can be resumed any
+//!   number of times; a 1.3 ticket is used up by one connection, and ProFTPD sends no new one with an upload, so
+//!   after a few uploads there was none left and it refused every further transfer (seen with 1.3.8c).
 //! - The verifier's refusal becomes [`crate::Error::UntrustedCertificate`] / [`crate::Error::CertificateChanged`].
 
 use crate::error::Error;
@@ -12,6 +15,7 @@ use myxterm_tlstrust::{CertFailure, TlsTrust};
 pub use myxterm_tlstrust::{
     CertInfo, CertPin, Trust, describe, fingerprint_hex, sha256_fingerprint,
 };
+use rustls::SupportedProtocolVersion;
 use rustls::pki_types::ServerName;
 use std::sync::Arc;
 use tokio_rustls::TlsConnector;
@@ -28,8 +32,10 @@ impl TlsContext {
         host: &str,
         trust: &Trust,
         pin: Option<CertPin>,
+        version: &'static SupportedProtocolVersion,
     ) -> Result<TlsContext, Error> {
-        let t = TlsTrust::new(host, trust, pin).map_err(|e| Error::Tls(e.0))?;
+        let t =
+            TlsTrust::with_versions(host, trust, pin, &[version]).map_err(|e| Error::Tls(e.0))?;
         Ok(TlsContext {
             connector: TlsConnector::from(Arc::clone(&t.config)),
             name: t.name.clone(),
@@ -45,22 +51,24 @@ impl TlsContext {
                 pinned,
                 presented: Box::new(presented),
             },
+            None if is_version_refusal(&e) => Error::TlsVersion(describe_handshake_io_error(&e)),
             None => Error::Tls(describe_handshake_io_error(&e)),
         }
     }
 }
 
-pub(crate) use myxterm_tlstrust::describe_handshake_io_error;
+pub(crate) use myxterm_tlstrust::{describe_handshake_io_error, is_version_refusal};
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rustls::version::TLS12;
 
     #[test]
     fn contexts_build_for_names_and_ips() {
-        assert!(TlsContext::new("ftp.example.test", &Trust::Platform, None).is_ok());
-        assert!(TlsContext::new("192.0.2.10", &Trust::Platform, None).is_ok());
-        assert!(TlsContext::new("2001:db8::1", &Trust::Platform, None).is_ok());
-        assert!(TlsContext::new("bad name!", &Trust::Platform, None).is_err());
+        assert!(TlsContext::new("ftp.example.test", &Trust::Platform, None, &TLS12).is_ok());
+        assert!(TlsContext::new("192.0.2.10", &Trust::Platform, None, &TLS12).is_ok());
+        assert!(TlsContext::new("2001:db8::1", &Trust::Platform, None, &TLS12).is_ok());
+        assert!(TlsContext::new("bad name!", &Trust::Platform, None, &TLS12).is_err());
     }
 }

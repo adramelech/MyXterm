@@ -199,6 +199,12 @@ src = "Clear"
 tgt = "清除"
 draft = "machine"
 
+[msg.0267ce944dc03376]
+ctx = "card title"
+src = "FTP is not encrypted"
+tgt = "FTP 未加密"
+draft = "machine"
+
 [msg.028162f873276899]
 src = "Include this pane in multi-input: press, then press again after half a second"
 tgt = "将此窗格加入同步输入：按一次，半秒后再按一次"
@@ -232,6 +238,11 @@ draft = "machine"
 [msg.02c0c8961c00aa23]
 src = "Use key"
 tgt = "使用密钥"
+draft = "machine"
+
+[msg.02c7e213a13240b5]
+src = "It is sent in clear text. It is not written to the sessions file."
+tgt = "它以明文发送。不会写入会话文件。"
 draft = "machine"
 
 [msg.02e5433519f7a3b8]
@@ -566,6 +577,11 @@ src_other = "Couldn't start the session: the system's open-file limit was reache
 tgt_other = "无法启动会话：已有 {n} 个终端打开，达到系统打开文件数上限。请关闭一些标签页后重试。"
 draft = "machine"
 
+[msg.06667acaac915754]
+src = "PROD over FTP: delete one folder at a time, without other items marked."
+tgt = "通过 FTP 操作 PROD：一次删除一个文件夹，且不要同时标记其他项目。"
+draft = "machine"
+
 [msg.067cf560ace2f4f4]
 src = "SSH agent (off)"
 tgt = "SSH 代理（已关闭）"
@@ -701,6 +717,11 @@ draft = "machine"
 [msg.083afbb15ed02948]
 src = "Couldn't hand the password to the RDP engine."
 tgt = "无法将密码交给 RDP 引擎。"
+draft = "machine"
+
+[msg.085ba02f3957e389]
+src = "The session was changed. Connect uses the new settings."
+tgt = "会话已更改。“连接”将使用新设置。"
 draft = "machine"
 
 [msg.08686aa6f91a8f59]
@@ -1072,6 +1093,11 @@ src = "This attempt can't be retried with the certificate. Reconnect to see it a
 tgt = "无法用该证书重试此次尝试。请重新连接以再次查看它。"
 draft = "machine"
 
+[msg.0d24b30397017e63]
+src = "This server takes no temporary file. If the upload is interrupted, this file is left incomplete and what was there before is lost."
+tgt = "此服务器不接受临时文件。如果上传中断，该文件将不完整，原有内容将丢失。"
+draft = "machine"
+
 [msg.0d533b5c6686a0fe]
 src = 'The SSH tunnel for "{name}" is still connecting…'
 tgt = "“{name}”的 SSH 隧道仍在连接…"
@@ -1080,6 +1106,12 @@ draft = "machine"
 [msg.0d65444659c94dbc]
 src = "This connection is not encrypted"
 tgt = "此连接未加密"
+draft = "machine"
+
+[msg.0dcbcc58d126acbc]
+ctx = "ftp card"
+src = "Send it"
+tgt = "发送"
 draft = "machine"
 
 [msg.0dd7ca14eeb988fa]
@@ -1648,6 +1680,11 @@ src = "Not connected. ↩ connects."
 tgt = "未连接。按 ↩ 连接。"
 draft = "machine"
 
+[msg.156a58d51506e97d]
+src = "Not opened, the host isn't valid: {names}"
+tgt = "未打开，主机无效：{names}"
+draft = "machine"
+
 [msg.156bb8c1ff0300df]
 src = "The remote copied text; the VNC tab doesn't take the remote clipboard yet."
 tgt = "远程复制了文本；VNC 标签页暂不支持接收远程剪贴板。"
@@ -2184,6 +2221,11 @@ src = "{name} got a second connection: it was in the tab on screen."
 tgt = "{name} 使用了第二个连接：它在当前显示的标签页中。"
 draft = "machine"
 
+[msg.1bc547d51f6ef069]
+src = "FTP (unencrypted)"
+tgt = "FTP（未加密）"
+draft = "machine"
+
 [msg.1bcf179332ce72bd]
 src = "Connect all eligible tabs"
 tgt = "连接所有可连接的标签页"
@@ -2549,6 +2591,11 @@ src = "Remove and end them"
 tgt = "移除并结束"
 draft = "machine"
 
+[msg.1f86a451ac58abe9]
+src = "FTPS (encrypted)"
+tgt = "FTPS（已加密）"
+draft = "machine"
+
 [msg.1f8b575bcc72034d]
 src = "Recent hosts"
 tgt = "最近的主机"
@@ -2611,6 +2658,11 @@ src = 'A right click, a middle click or either pastes the clipboard into the ter
 tgt = "右键、中键或两者均可将剪贴板内容粘贴到终端，与 PuTTY 相同。“右键：复制或粘贴”的行为与 Windows Terminal 相同：右键会复制所选内容并取消选择，没有选择时则粘贴；仅选择不会复制。多行文本或隐藏字符仍需按 Enter 确认。在 PROD 会话中只有右键单击会粘贴，且仅当“允许在 PROD 标签页中右键粘贴”开启时；否则请用 ⌘V 粘贴（Windows 和 Linux 上为 Ctrl+Shift+V）。在那里复制可用。"
 draft = "machine"
 
+[msg.207f09a06fb2af88]
+src = "Files on an FTP server, in the Commander. No terminal."
+tgt = "在 Commander 中访问 FTP 服务器上的文件。没有终端。"
+draft = "machine"
+
 [msg.208be4ed20f62da8]
 src = "Change the secret of “{label}”"
 tgt = "更改“{label}”的机密"
@@ -2669,6 +2721,11 @@ draft = "machine"
 ctx = "background tint"
 src = "Own colour"
 tgt = "自定义颜色"
+draft = "machine"
+
+[msg.210cb25bcb7ec27f]
+src = "the host has letters outside a-z: type an international name in its xn-- form"
+tgt = "主机名含有 a-z 以外的字母：国际化名称请以 xn-- 形式输入"
 draft = "machine"
 
 [msg.214670426d49bd18]
@@ -3095,6 +3152,11 @@ draft = "machine"
 [msg.253ce6813f399c00]
 src = "Remove this editor"
 tgt = "移除此编辑器"
+draft = "machine"
+
+[msg.25679236452b4868]
+src = "Type the user name first."
+tgt = "请先输入用户名。"
 draft = "machine"
 
 [msg.256e8dd827305f6c]
@@ -3990,6 +4052,11 @@ src = "Files are shown for SSH sessions. This tab is a local shell: use {manager
 tgt = "文件仅对 SSH 会话显示。此标签页是本地 Shell：本地文件请使用 {manager}。"
 draft = "machine"
 
+[msg.31a7520dd6c91f2a]
+src = "This session is PROD now: nothing more was sent. Connect starts again."
+tgt = "此会话现在是 PROD：未再发送任何内容。“连接”将重新开始。"
+draft = "machine"
+
 [msg.31c2d81dfb5af88e]
 src = "Copy {what}"
 tgt = "复制 {what}"
@@ -4425,6 +4492,11 @@ src = "Forward a remote port to this computer (e.g. a database or a web console 
 tgt = "将远程端口转发到此计算机（例如堡垒机后面的数据库或 Web 控制台），或运行 SOCKS 代理。"
 draft = "machine"
 
+[msg.3806dfc6c4be9d43]
+src = "This can't be undone. This server may not tell links from folders: a link to a folder is emptied too."
+tgt = "此操作无法撤销。此服务器可能无法区分链接和文件夹：指向文件夹的链接也会被清空。"
+draft = "machine"
+
 [msg.3812ec60c29de51e]
 ctx = "remote desktop"
 src = "Disconnected."
@@ -4815,6 +4887,11 @@ draft = "machine"
 [msg.3ce30e2c32bcf749]
 src = "{expected}  (known_hosts line {line})"
 tgt = "{expected}（known_hosts 第 {line} 行）"
+draft = "machine"
+
+[msg.3d0670d9fba3778a]
+src = "Without encryption."
+tgt = "不加密。"
 draft = "machine"
 
 [msg.3d084420ed5691e9]
@@ -5361,6 +5438,12 @@ src = "Appended logs get a header line per connection and are never split by siz
 tgt = "追加的日志每次连接各有一行标题，且不会按大小拆分。只会追加到你自己的私有文件。"
 draft = "machine"
 
+[msg.42ff875c483229f9]
+ctx = "changed certificate card"
+src = "Back"
+tgt = "返回"
+draft = "machine"
+
 [msg.4319c13b7927ddb5]
 src = "The last sessions you opened, shown at the top of Hosts. Ids only, kept on this computer."
 tgt = "你最近打开的会话，显示在“主机”顶部。只保存 ID，且仅存于此计算机。"
@@ -5417,6 +5500,12 @@ draft = "machine"
 ctx = "credential form"
 src = "New credential"
 tgt = "新建凭据"
+draft = "machine"
+
+[msg.43bef8fa9d0cf863]
+ctx = "changed certificate card"
+src = "Trusted:   {fingerprint}"
+tgt = "受信任：  {fingerprint}"
 draft = "machine"
 
 [msg.43d22b983d220a19]
@@ -5720,6 +5809,11 @@ src = "Types the saved password of this credential once, in clear text. Never se
 tgt = "以明文形式输入一次此凭据已保存的密码。绝不会自动发送。"
 draft = "machine"
 
+[msg.477a40bc7e46ea59]
+src = "It is sent only after the server's certificate is verified."
+tgt = "仅在验证服务器证书后才会发送。"
+draft = "machine"
+
 [msg.478bcfd256d0f36d]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Microsoft's Windows App (or FreeRDP from Homebrew), which asks for the password itself. With no such app installed, the tab opens."
 tgt = "在 MyXterm 标签页中打开，除非“打开方式”或“设置 > RDP 客户端”指定为系统应用：Microsoft 的 Windows App（或通过 Homebrew 安装的 FreeRDP），由其自行询问密码。未安装此类应用时，在标签页中打开。"
@@ -5978,10 +6072,20 @@ src = "broadcast type in all terminals multi-exec"
 tgt = "广播 同时输入 所有终端"
 draft = "machine"
 
+[msg.4a0995cef77e6a09]
+src = "Each source file is deleted after a check of its copy: only the size, unless the server offers a checksum. Anything that fails stays where it is. This server may not tell links from folders: files behind a link to a folder are moved too."
+tgt = "每个源文件在其副本经过检查后删除：除非服务器提供校验和，否则只检查大小。任何失败的文件都会保留在原处。此服务器可能无法区分链接和文件夹：指向文件夹的链接背后的文件也会被移动。"
+draft = "machine"
+
 [msg.4a15925213f1b1ad]
 ctx = "tab title"
 src = "Tunnels"
 tgt = "隧道"
+draft = "machine"
+
+[msg.4a23068d5cff9466]
+src = "If you trust it, the login and your files will be sent to this server. Compare the SHA-256 with the one its administrator sees. It is remembered for exactly this host and port."
+tgt = "如果你信任它，登录信息和你的文件将发送到此服务器。请将 SHA-256 与其管理员看到的进行比较。它仅针对这一主机和端口记住。"
 draft = "machine"
 
 [msg.4a27c3db1afb23c4]
@@ -6061,6 +6165,11 @@ draft = "machine"
 ctx = "preview"
 src = "Copy"
 tgt = "复制"
+draft = "machine"
+
+[msg.4b43015e74fa4d2d]
+src = "Start folder"
+tgt = "起始文件夹"
 draft = "machine"
 
 [msg.4b74b11e8c7069b7]
@@ -6801,6 +6910,11 @@ src = "Connect to {target}"
 tgt = "连接到 {target}"
 draft = "machine"
 
+[msg.555c73087c868b06]
+src = "What you type here is used once. The session's saved password is changed in Credentials."
+tgt = "在此输入的内容只使用一次。会话已保存的密码请在“凭据”中更改。"
+draft = "machine"
+
 [msg.5566278041b002bb]
 src = "Waiting for your permission for this run."
 tgt = "正在等待你对本次运行的许可。"
@@ -7328,6 +7442,11 @@ src = "Custom…"
 tgt = "自定义…"
 draft = "machine"
 
+[msg.5bc1c734dc543709]
+src = "Type the password first."
+tgt = "请先输入密码。"
+draft = "machine"
+
 [msg.5bd8d58ea389ea92]
 ctx = "session tree menu"
 src = "Rename"
@@ -7446,6 +7565,11 @@ src = "Opens in another app, so it never opens by itself. ↩ opens it."
 tgt = "在另一个应用中打开，因此不会自动打开。按 ↩ 打开。"
 draft = "machine"
 
+[msg.5daeb68704d60e45]
+src = "start folder: a full path that starts with /"
+tgt = "起始文件夹：以 / 开头的完整路径"
+draft = "machine"
+
 [msg.5db0548cb2b8fc07]
 src = "Preferences were damaged ({why}) and couldn't be set aside ({e}). MyXterm started with defaults and won't save preferences in this run: session logging is off unless a session turns it on."
 tgt = "首选项已损坏（{why}），且无法另行保存（{e}）。MyXterm 已使用默认值启动，本次运行不会保存首选项：除非会话自行开启，否则会话日志处于关闭状态。"
@@ -7478,6 +7602,12 @@ draft = "machine"
 ctx = "list"
 src = "{list} and {item}"
 tgt = "{list}和{item}"
+draft = "machine"
+
+[msg.5e5b09156046e9ca]
+src_one = "{n} FTP transfer or file operation in progress stops part-way; an incomplete file may stay on the server."
+src_other = "{n} FTP transfers or file operations in progress stop part-way; incomplete files may stay on the server."
+tgt_other = "{n} 项正在进行的 FTP 传输或文件操作将中途停止；服务器上可能残留不完整的文件。"
 draft = "machine"
 
 [msg.5e862a4463583bed]
@@ -8044,6 +8174,11 @@ src = "Move {what} to…"
 tgt = "将 {what} 移动到…"
 draft = "machine"
 
+[msg.652fa72bbd1e3c02]
+src = "Don't upload"
+tgt = "不上传"
+draft = "machine"
+
 [msg.65499c2fb6e5d68f]
 src = "This is a PROD host: only for this tab, until it connects again."
 tgt = "这是 PROD 主机：仅对此标签页有效，直到它重新连接。"
@@ -8124,6 +8259,11 @@ src_other = "{n} items · {hidden} hidden"
 tgt_other = "{n} 项 · 隐藏 {hidden} 项"
 draft = "machine"
 
+[msg.665d64347aacacd3]
+src = "Browsing waits while a transfer runs"
+tgt = "传输进行期间，浏览需等待"
+draft = "machine"
+
 [msg.6667422397f636b0]
 ctx = "setting search words"
 src = "language, translation, locale, english, russian, german, spanish, french, portuguese, ukrainian, chinese"
@@ -8187,6 +8327,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Review new pins…"
 tgt = "查看新的固定值…"
+draft = "machine"
+
+[msg.6706aca4a3b8505b]
+src = "Explicit TLS on the usual FTP port. If the server doesn't offer it, MyXterm stops: it never goes on without encryption."
+tgt = "在常用 FTP 端口上使用显式 TLS。如果服务器不提供，MyXterm 会停止：绝不会在不加密的情况下继续。"
 draft = "machine"
 
 [msg.67176c17acebcca7]
@@ -8273,6 +8418,11 @@ draft = "machine"
 [msg.67c66af7a13c0b9e]
 src = "Apply to the rest (A); on PROD each overwrite is still asked"
 tgt = "应用于其余项（A）；在 PROD 上每次覆盖仍会询问"
+draft = "machine"
+
+[msg.67dcd3b237d4a607]
+src = "An FTP session opens in its own Commander tab, never in a terminal pane: open it from the tree"
+tgt = "FTP 会话在自己的 Commander 标签页中打开，从不在终端窗格中打开：请从树中打开"
 draft = "machine"
 
 [msg.67e7926075555bc6]
@@ -8706,6 +8856,11 @@ draft = "machine"
 [msg.6e417c166562dadd]
 src = "Multi-input: type in every pane of this tab (PROD panes left out)  {keys}"
 tgt = "同步输入：在此标签页的每个窗格中输入（不含 PROD 窗格）  {keys}"
+draft = "machine"
+
+[msg.6e54da2e0956729e]
+src = "user can't contain control characters"
+tgt = "用户名不能包含控制字符"
 draft = "machine"
 
 [msg.6e5b374eec9ef0a0]
@@ -9398,6 +9553,11 @@ src = "Show host addresses to the agent"
 tgt = "向代理显示主机地址"
 draft = "machine"
 
+[msg.76789aec7b1d3c0e]
+src = "Write “{name}” in place on {host}?"
+tgt = "在 {host} 上原地写入“{name}”？"
+draft = "machine"
+
 [msg.767c35fb129fbaca]
 src = "no System32"
 tgt = "没有 System32"
@@ -9518,6 +9678,11 @@ draft = "machine"
 src_one = "{n} of these is open in a tab that isn't connected: it gets a second connection here."
 src_other = "{n} of these are open in tabs that aren't connected: they get a second connection here."
 tgt_other = "其中 {n} 个在未连接的标签页中打开：将在此建立第二个连接。"
+draft = "machine"
+
+[msg.77dd24c8d80482e0]
+src = "It is sent in clear text (plain FTP)."
+tgt = "它以明文发送（普通 FTP）。"
 draft = "machine"
 
 [msg.77e6b9eb259fd5a3]
@@ -9706,6 +9871,11 @@ draft = "machine"
 [msg.79ae484b3ef0c076]
 src = "Run this once in a terminal (it adds MyXterm for all your projects):"
 tgt = "在终端中运行一次（为你的所有项目添加 MyXterm）："
+draft = "machine"
+
+[msg.79c4afab085fbd84]
+src = '"{credential}" is sent only when you agree. Send it to {address}?'
+tgt = "仅在你同意时才发送“{credential}”。要发送到 {address} 吗？"
 draft = "machine"
 
 [msg.79c9e142e9dbe0c8]
@@ -10086,6 +10256,11 @@ src = "You can restore them from the Trash."
 tgt = "你可以从回收站中恢复它们。"
 draft = "machine"
 
+[msg.7e547d0eea8b5d51]
+src = "Anonymous (no account)"
+tgt = "匿名（无账户）"
+draft = "machine"
+
 [msg.7e5a801b9dbea6c0]
 src = "Reading known_hosts…"
 tgt = "正在读取 known_hosts…"
@@ -10127,6 +10302,11 @@ draft = "machine"
 [msg.7eee86108cd40510]
 src = "Saved session"
 tgt = "已保存的会话"
+draft = "machine"
+
+[msg.7ef3e1eb82c8d9af]
+src = "This is a production host: MyXterm asks before every connection."
+tgt = "这是一台生产主机：MyXterm 在每次连接前都会询问。"
 draft = "machine"
 
 [msg.7f1c952164335bf5]
@@ -10269,6 +10449,11 @@ src = "SecureCRT (XML or folder)…"
 tgt = "SecureCRT（XML 或文件夹）…"
 draft = "machine"
 
+[msg.815797d0ec8ea97c]
+src = "The saved credential can't be used here, and nothing was sent: {reason}"
+tgt = "此处无法使用已保存的凭据，且未发送任何内容：{reason}"
+draft = "machine"
+
 [msg.815ca7978e106c19]
 src = "Repeating did not start. MyXterm could not read {path}: {why}"
 tgt = "重复未开始。MyXterm 无法读取 {path}：{why}"
@@ -10277,6 +10462,12 @@ draft = "machine"
 [msg.816966f58c4154ea]
 src = "This page is the result of a form. Reloading sends the form to {host} again."
 tgt = "此页面是表单提交的结果。重新加载会再次向 {host} 提交表单。"
+draft = "machine"
+
+[msg.81933e3dad34a89b]
+src_one = "{n} is an FTP session: it gets a tab that waits for Connect."
+src_other = "{n} are FTP sessions: each gets a tab that waits for Connect."
+tgt_other = "其中 {n} 个是 FTP 会话：每个都会打开一个等待“连接”的标签页。"
 draft = "machine"
 
 [msg.81b440b66846512f]
@@ -11416,6 +11607,11 @@ src = "Files for {label}  {keys}"
 tgt = "{label} 的文件  {keys}"
 draft = "machine"
 
+[msg.918e50cd3bbf1cd1]
+src = "MyXterm asks once for this session on this computer. Use FTPS or SFTP where the server supports it."
+tgt = "在此计算机上，MyXterm 对此会话只询问一次。服务器支持时请改用 FTPS 或 SFTP。"
+draft = "machine"
+
 [msg.919f68a5d749c9c1]
 ctx = "tab menu"
 src = "Start"
@@ -11537,6 +11733,12 @@ draft = "machine"
 [msg.93c387725a1a8d02]
 src = "Continue without NLA anyway"
 tgt = "仍不使用 NLA 继续"
+draft = "machine"
+
+[msg.93d8b6f034f92b0f]
+ctx = "card button"
+src = "Sign in"
+tgt = "登录"
 draft = "machine"
 
 [msg.93d9c2a7d696e98a]
@@ -11802,6 +12004,11 @@ draft = "machine"
 [msg.961883df83bf785e]
 src = "is a link"
 tgt = "是链接"
+draft = "machine"
+
+[msg.9621bff985685d14]
+src = "Transfers that were running failed; the queue below says what became of each. MyXterm doesn't connect again by itself."
+tgt = "正在进行的传输已失败；下方队列说明了每个传输的结果。MyXterm 不会自行重新连接。"
 draft = "machine"
 
 [msg.9628a4caf7459e96]
@@ -12603,6 +12810,11 @@ src = "Automatic reconnect stopped: it can't sign in by itself. Press R."
 tgt = "自动重连已停止：无法自行登录。按 R 键重连。"
 draft = "machine"
 
+[msg.a08f06de8c3f93ee]
+src = "FTP is unencrypted: the password and every file cross the network in clear text. Use FTPS or SFTP where the server supports it."
+tgt = "FTP 不加密：密码和每个文件都以明文在网络上传输。服务器支持时请改用 FTPS 或 SFTP。"
+draft = "machine"
+
 [msg.a0900c664199c5a2]
 src = "PROD: MyXterm signs in to the production host {address} with a blank password."
 tgt = "PROD：MyXterm 将使用空密码登录生产主机 {address}。"
@@ -12704,6 +12916,11 @@ draft = "machine"
 [msg.a1aa563588b27aac]
 src = "Edit in local editor"
 tgt = "用本地编辑器编辑"
+draft = "machine"
+
+[msg.a1aaee6ce4da55b7]
+src = "Each file is written to a temporary name, checked by name, then renamed; how safe the rename is depends on the server. Existing files are asked about."
+tgt = "每个文件先以临时名称写入，按名称检查后再重命名；重命名是否安全取决于服务器。对已存在的文件会询问你。"
 draft = "machine"
 
 [msg.a1c41b2a4b1eec3c]
@@ -13346,6 +13563,11 @@ src = "Also verify transfers with SHA-256 (needs a shell on the server)"
 tgt = "同时用 SHA-256 校验传输（需要服务器上有 Shell）"
 draft = "machine"
 
+[msg.a9b5a1f38bcd3c80]
+src = "If the server's certificate was replaced on purpose, remove the line “{line}” from {file} and connect again."
+tgt = "如果服务器证书是有意更换的，请从 {file} 中删除“{line}”这一行，然后重新连接。"
+draft = "machine"
+
 [msg.a9cb5b95e460cf31]
 src = "Bookmark"
 tgt = "书签"
@@ -13677,6 +13899,11 @@ src = "Ended without your decision"
 tgt = "未经你决定即已结束"
 draft = "machine"
 
+[msg.ae1beb747ea78a69]
+src = "The saved password was sent unencrypted (plain FTP)."
+tgt = "已保存的密码已未加密发送（普通 FTP）。"
+draft = "machine"
+
 [msg.ae2923d4c4697037]
 ctx = "session editor"
 src = "Choose…"
@@ -13750,6 +13977,11 @@ draft = "machine"
 ctx = "host key stop"
 src = "Reading known_hosts…"
 tgt = "正在读取 known_hosts…"
+draft = "machine"
+
+[msg.af0014d1b9e3e922]
+src = "Connecting to {address}…"
+tgt = "正在连接 {address}…"
 draft = "machine"
 
 [msg.af12c2dbc6b51102]
@@ -14280,6 +14512,16 @@ src = """Can't open "{name}": {why}. Edit the session."""
 tgt = "无法打开“{name}”：{why}。请编辑会话。"
 draft = "machine"
 
+[msg.b505930522058d81]
+src = "The server refused the saved password ({reason}). It isn't sent again until you update it in Credentials."
+tgt = "服务器拒绝了已保存的密码（{reason}）。在“凭据”中更新之前，不会再次发送。"
+draft = "machine"
+
+[msg.b514a2529c006988]
+src = "Password for {user}"
+tgt = "{user} 的密码"
+draft = "machine"
+
 [msg.b516193b123e95d3]
 ctx = "edited file"
 src = "Upload"
@@ -14387,6 +14629,16 @@ draft = "machine"
 [msg.b64bb13d02ee891f]
 src = "opens at start"
 tgt = "启动时打开"
+draft = "machine"
+
+[msg.b65270785f97ba2b]
+src = "not a folder"
+tgt = "不是文件夹"
+draft = "machine"
+
+[msg.b65347d555883571]
+src = "Not connected."
+tgt = "未连接。"
 draft = "machine"
 
 [msg.b65974df1b4b47aa]
@@ -14743,6 +14995,11 @@ draft = "machine"
 ctx = "password field"
 src = "type it again"
 tgt = "再次输入"
+draft = "machine"
+
+[msg.bb8608c08b82f3cf]
+src = "It is sent only after the server's certificate is verified. It is not written to the sessions file."
+tgt = "仅在验证服务器证书后才会发送。不会写入会话文件。"
 draft = "machine"
 
 [msg.bb9efd7e9cf14346]
@@ -15453,6 +15710,11 @@ src = "Minimize"
 tgt = "最小化"
 draft = "machine"
 
+[msg.c37ff12400004be3]
+src = "the folder the server opens"
+tgt = "服务器打开的文件夹"
+draft = "machine"
+
 [msg.c3880afcb7f48cab]
 ctx = "setting search words"
 src = "auto reconnect, reconnect, dropped, connection lost, network, retry"
@@ -15732,6 +15994,11 @@ src = "None (type it)"
 tgt = "无（手动输入）"
 draft = "machine"
 
+[msg.c748fe55659ad77c]
+src = "the host has characters no host name has"
+tgt = "主机名含有任何主机名都不会有的字符"
+draft = "machine"
+
 [msg.c74e174f8d6be5be]
 src = "mosh isn't installed. Install it with Homebrew (brew install mosh) or MacPorts (sudo port install mosh)."
 tgt = "mosh 未安装。请用 Homebrew（brew install mosh）或 MacPorts（sudo port install mosh）安装。"
@@ -15799,6 +16066,11 @@ draft = "machine"
 [msg.c825b2703c35be36]
 src = "Theme: high contrast"
 tgt = "主题：高对比度"
+draft = "machine"
+
+[msg.c831549d788ed3b3]
+src = "To remember it for plain FTP, tick that it may be sent unencrypted, or untick Remember."
+tgt = "要为普通 FTP 记住它，请勾选允许未加密发送，或取消勾选“记住”。"
 draft = "machine"
 
 [msg.c85074698bad9d68]
@@ -16276,6 +16548,11 @@ src = "Run on hosts…"
 tgt = "在主机上运行…"
 draft = "machine"
 
+[msg.cd96b97b615b7387]
+src = "the session has no host"
+tgt = "会话没有主机"
+draft = "machine"
+
 [msg.cdc2aa02a3a6df49]
 src_one = "Delete {n} selected item from {dir} on {host}? This can't be undone."
 src_other = "Delete these {n} selected items from {dir} on {host}? This can't be undone."
@@ -16290,6 +16567,11 @@ draft = "machine"
 [msg.cddabd89f524a7f3]
 src = "MobaXterm on this computer keeps its sessions here:"
 tgt = "此计算机上的 MobaXterm 将会话保存在此处："
+draft = "machine"
+
+[msg.ce012be45c1ef2ba]
+src = "Connect without encryption"
+tgt = "不加密连接"
 draft = "machine"
 
 [msg.ce0fdc3fc3519e5c]
@@ -16453,6 +16735,11 @@ draft = "machine"
 [msg.d0212083dd0d11b4]
 src = "MyXterm's program path isn't valid text; use the built-in SSH engine for proxies"
 tgt = "MyXterm 的程序路径不是有效文本；使用代理时请改用内置 SSH 引擎"
+draft = "machine"
+
+[msg.d028cdb7031d4898]
+src = "Each source file is deleted after a check of its copy: only the size, unless the server offers a checksum. Anything that fails stays where it is."
+tgt = "每个源文件在其副本经过检查后删除：除非服务器提供校验和，否则只检查大小。任何失败的文件都会保留在原处。"
 draft = "machine"
 
 [msg.d04a3451fa50a16e]
@@ -16975,6 +17262,11 @@ src = "the host asks something only you can answer."
 tgt = "主机提出了只有您才能回答的问题。"
 draft = "machine"
 
+[msg.d6528b7bafa84828]
+src = "FTP unencrypted"
+tgt = "FTP 未加密"
+draft = "machine"
+
 [msg.d6589155340f22ae]
 src = "Forget TLS record…"
 tgt = "忘记 TLS 记录…"
@@ -17053,6 +17345,11 @@ draft = "machine"
 [msg.d754a00e50662962]
 src = "Use the saved credential “{label}”"
 tgt = "使用已保存的凭据“{label}”"
+draft = "machine"
+
+[msg.d75b9dc5861eb373]
+src = "{check} · written in place, not atomic"
+tgt = "{check} · 原地写入，非原子操作"
 draft = "machine"
 
 [msg.d7628c050d8df476]
@@ -17321,6 +17618,11 @@ draft = "machine"
 [msg.dabf717958856816]
 src = "and {more} more"
 tgt = "以及另外 {more} 项"
+draft = "machine"
+
+[msg.daca97b5c2b71876]
+src = "nothing was written: {reason}"
+tgt = "未写入任何内容：{reason}"
 draft = "machine"
 
 [msg.dacd11d76cd199bd]
@@ -17648,6 +17950,11 @@ src = "Needs a POSIX sh on the host: network devices and Windows servers are not
 tgt = "需要主机上有 POSIX sh：不支持网络设备和 Windows 服务器。"
 draft = "machine"
 
+[msg.de8bd9b5360a5fd2]
+src = """This server's file times are not exact, so "Newer only" is off."""
+tgt = "此服务器的文件时间不精确，因此“仅较新的”已关闭。"
+draft = "machine"
+
 [msg.dea4b63cdc4165bc]
 src = """On Windows, Files share the connection of built-in-engine tabs: tick "Built-in SSH engine" in this session's Advanced SSH settings. The terminal works as usual."""
 tgt = "在 Windows 上，文件功能会共用使用内置引擎的标签页的连接：请在此会话的“高级 SSH”设置中勾选“内置 SSH 引擎”。终端照常工作。"
@@ -17679,6 +17986,11 @@ draft = "machine"
 ctx = "command bar button"
 src = "Find"
 tgt = "查找"
+draft = "machine"
+
+[msg.df157753f0231181]
+src = "FTP · not encrypted"
+tgt = "FTP · 未加密"
 draft = "machine"
 
 [msg.df311eb88f62ecad]
@@ -17760,6 +18072,11 @@ draft = "machine"
 ctx = "session icon"
 src = "Console server"
 tgt = "控制台服务器"
+draft = "machine"
+
+[msg.dff40dd7c1273cbd]
+src = "It may be sent unencrypted to {host} (plain FTP)"
+tgt = "允许未加密发送到 {host}（普通 FTP）"
 draft = "machine"
 
 [msg.e00cf86e8652872a]
@@ -18239,6 +18556,12 @@ src = "More than one saved session is called “{name}”: write its folder too,
 tgt = "有多个已保存的会话名为“{name}”：请同时写出文件夹，例如“{example}”。"
 draft = "machine"
 
+[msg.e54caec550d51773]
+src_one = "{n} entry is not shown: MyXterm can't read its name or line."
+src_other = "{n} entries are not shown: MyXterm can't read their names or lines."
+tgt_other = "有 {n} 个条目未显示：MyXterm 无法读取它们的名称或所在行。"
+draft = "machine"
+
 [msg.e563035806b4a5d6]
 ctx = "reconnect bar"
 src = "Not automatic: it connects through a proxy command."
@@ -18248,6 +18571,11 @@ draft = "machine"
 [msg.e56b46b6ad408a1e]
 src = "Upload {name} to {path} on {host}"
 tgt = "将 {name} 上传到 {host} 的 {path}"
+draft = "machine"
+
+[msg.e57ab7b4e844e989]
+src = "own connection"
+tgt = "独立连接"
 draft = "machine"
 
 [msg.e590c16ea2a17cba]
@@ -18530,6 +18858,11 @@ src = "{size} is too much for the clipboard: use “Save remote files…”."
 tgt = "{size} 对剪贴板来说太大：请使用“保存远程文件…”。"
 draft = "machine"
 
+[msg.e86474321e05a527]
+src = "The login name, the password and every file cross the network to {address} in clear text. Anyone on the way can read them and change them. Nothing was sent yet."
+tgt = "登录名、密码和每个文件都以明文经网络传输到 {address}。传输路径上的任何人都能读取和篡改它们。目前尚未发送任何内容。"
+draft = "machine"
+
 [msg.e86990405eb330e8]
 ctx = "background image"
 src = "Tile"
@@ -18749,6 +19082,11 @@ draft = "machine"
 [msg.eaccbcf7886ed39f]
 src = "Text you select with the mouse in a terminal goes to the clipboard as soon as you release the button, as in PuTTY. It replaces what the clipboard held. Off: copy with ⌘C (Ctrl+Shift+C on Windows and Linux)."
 tgt = "在终端中用鼠标选中的文本，松开按键后立即进入剪贴板，与 PuTTY 相同。它会替换剪贴板中原有的内容。关：用 ⌘C 复制（Windows 和 Linux 上为 Ctrl+Shift+C）。"
+draft = "machine"
+
+[msg.eacfecb3fff07a87]
+src = "The server refused the login: {reason}"
+tgt = "服务器拒绝了登录：{reason}"
 draft = "machine"
 
 [msg.ead658c5dcf0155d]
@@ -19185,6 +19523,11 @@ draft = "machine"
 [msg.f02974ae36e399fa]
 src = "Remove every entry for {name}"
 tgt = "移除 {name} 的所有条目"
+draft = "machine"
+
+[msg.f037ff4e7ad78308]
+src = "Write in place"
+tgt = "原地写入"
 draft = "machine"
 
 [msg.f08278ac7719b471]
@@ -19846,6 +20189,16 @@ draft = "machine"
 src_one = "{n} file on your clipboard: paste it in Finder ({keys}). {skipped}"
 src_other = "{n} files on your clipboard: paste them in Finder ({keys}). {skipped}"
 tgt_other = "剪贴板中有 {n} 个文件：请粘贴到 Finder 中（{keys}）。{skipped}"
+draft = "machine"
+
+[msg.f7e8a175d6a2f46a]
+src = "Couldn't open the start folder {folder}: {why}. This is the folder the server opened."
+tgt = "无法打开起始文件夹 {folder}：{why}。当前是服务器打开的文件夹。"
+draft = "machine"
+
+[msg.f8057c160c10dbc1]
+src = "The certificate is checked before the login name or a password is sent."
+tgt = "在发送登录名或密码之前会先检查证书。"
 draft = "machine"
 
 [msg.f80c37b1f3efda1b]

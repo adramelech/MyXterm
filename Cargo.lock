@@ -4140,6 +4140,7 @@ dependencies = [
  "myxterm-drag-out",
  "myxterm-elevation",
  "myxterm-files",
+ "myxterm-ftp",
  "myxterm-highlight",
  "myxterm-kbd-probe",
  "myxterm-l10n",
@@ -4175,6 +4176,8 @@ dependencies = [
  "myxterm-zmodem",
  "proptest",
  "raw-window-handle",
+ "rcgen",
+ "rustls",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -4182,6 +4185,7 @@ dependencies = [
  "sys-locale",
  "tempfile",
  "tokio",
+ "tokio-rustls",
  "toml 0.9.12+spec-1.1.0",
  "unicode-segmentation",
  "unicode-width",
@@ -4214,9 +4218,12 @@ dependencies = [
  "myxterm-ftp",
  "myxterm-paths",
  "myxterm-vault",
+ "rcgen",
  "russh-sftp",
+ "rustls",
  "sha2 0.10.9",
  "tokio",
+ "tokio-rustls",
 ]
 
 [[package]]

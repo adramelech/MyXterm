@@ -518,3 +518,144 @@ fn edit_transfers_are_refused_over_ftp() {
     assert_eq!(std::fs::read(&mine).expect("read"), b"mine");
     assert!(h.leftovers().is_empty());
 }
+
+/// Security review FTP_APP_R1 S1: a listing that left something out doesn't prove a name free. `SIZE` finds the file, or
+/// nothing is written: never a silent replacement.
+#[test]
+fn a_name_the_listing_left_out_is_never_taken_as_free() {
+    let gear = |feat, extra: Vec<&'static [u8]>| Opts {
+        feat,
+        unlisted: Some(b"router.cfg"),
+        extra_lines: extra,
+        ..Default::default()
+    };
+    let odd: &[u8] = b"?? 12 router.cfg";
+
+    let h = Harness::start("left-size", gear(vec!["SIZE"], vec![odd]));
+    h.mock.add_file(b"/router.cfg", b"theirs");
+    let src = h.local_file("router.cfg", b"mine");
+    let id = h.files.upload(src, "/");
+    match h.next() {
+        Event::Conflict { remote_size, .. } => assert_eq!(remote_size, 6),
+        other => panic!("expected a conflict, got {other:?}"),
+    }
+    h.files.resolve(id, ConflictChoice::Skip, false);
+    assert!(matches!(h.next(), Event::TransferSkipped { .. }));
+    // A name that really is free still works there.
+    let src = h.local_file("new.cfg", b"new");
+    h.files.upload(src, "/");
+    h.done();
+    assert_eq!(h.mock.file(b"/new.cfg").unwrap(), b"new");
+
+    let line: &[u8] = b"-rw-r--r--    1 u        g      1 Jan 31 23:59 x";
+    let cases = [
+        ("left-none", vec![odd], "couldn't tell"),
+        ("left-cut", vec![line; 100_001], "more entries"),
+    ];
+    for (tag, extra, says) in cases {
+        let opts = Opts {
+            no_size: true,
+            ..gear(vec![], extra)
+        };
+        let h = Harness::start(tag, opts);
+        h.mock.add_file(b"/router.cfg", b"theirs");
+        let src = h.local_file("router.cfg", b"mine");
+        h.files.upload(src, "/");
+        match h.next() {
+            Event::TransferFailed { message, .. } => assert!(message.contains(says), "{message}"),
+            other => panic!("{tag}: expected a failure, got {other:?}"),
+        }
+        assert!(h.sent("STOR").is_empty() && h.sent("RNTO").is_empty());
+        assert_eq!(h.mock.file(b"/router.cfg").unwrap(), b"theirs");
+    }
+}
+
+/// vsftpd has no `MLST` and lists no name that starts with a dot. Our temporary files start with one, so every upload
+/// failed; and an existing `.profile` looked free, to be replaced without a question.
+#[test]
+fn names_the_server_hides_are_found_all_the_same() {
+    let opts = |no_size| Opts {
+        feat: vec![
+            "EPSV",
+            "MDTM",
+            "PASV",
+            "REST STREAM",
+            "SIZE",
+            "TVFS",
+            "UTF8",
+        ],
+        hides_dots: true,
+        no_size,
+        ..Default::default()
+    };
+    let h = Harness::start("dots", opts(false));
+    h.mock.add_file(b"/.profile", b"theirs");
+    h.files.upload(h.local_file("notes.txt", b"mine"), "/");
+    h.done();
+    assert_eq!(h.mock.file(b"/notes.txt").unwrap(), b"mine");
+    let id = h.files.upload(h.local_file(".profile", b"mine"), "/");
+    match h.next() {
+        Event::Conflict { remote_size, .. } => assert_eq!(remote_size, 6),
+        other => panic!("expected a conflict, got {other:?}"),
+    }
+    assert_eq!(h.mock.file(b"/.profile").unwrap(), b"theirs");
+    h.files.resolve(id, ConflictChoice::Overwrite, false);
+    h.done();
+    assert_eq!(h.mock.file(b"/.profile").unwrap(), b"mine");
+    assert!(h.leftovers().is_empty());
+
+    // A hidden folder is found as well: a file is never put in its place.
+    h.mock.add_dir(b"/.config");
+    h.files.upload(h.local_file(".config", b"mine"), "/");
+    assert!(!matches!(h.next(), Event::TransferDone { .. }));
+    assert!(h.mock.file(b"/.config").is_none());
+
+    // Nothing can tell: nothing is written over.
+    let h = Harness::start("dots-blind", opts(true));
+    h.mock.add_file(b"/.profile", b"theirs");
+    h.files.upload(h.local_file(".profile", b"mine"), "/");
+    match h.next() {
+        Event::TransferFailed { message, .. } => {
+            assert!(message.contains("start with a dot"), "{message}")
+        }
+        other => panic!("expected a failure, got {other:?}"),
+    }
+    assert_eq!(h.mock.file(b"/.profile").unwrap(), b"theirs");
+    assert!(h.sent("RNTO").is_empty());
+}
+
+/// S2: what a listing can't show is counted, in the panel and in a folder's summary.
+#[test]
+fn entries_that_cant_be_shown_are_counted() {
+    let h = Harness::start(
+        "hidden",
+        Opts {
+            extra_lines: vec![
+                b"type=file;size=1;modify=20240101120000; caf\xe9.txt",
+                b"no facts at all",
+            ],
+            ..Default::default()
+        },
+    );
+    h.mock.add_dir(b"/old");
+    h.mock.add_file(b"/old/a.txt", b"a");
+    h.files.list("/old", 1);
+    match h.next() {
+        Event::Listing {
+            entries, not_shown, ..
+        } => {
+            assert_eq!(entries.len(), 1);
+            assert_eq!((not_shown.entries, not_shown.more), (2, false));
+        }
+        other => panic!("expected a listing, got {other:?}"),
+    }
+    h.files.download_batch(vec!["/old".into()], h.local());
+    match h.next() {
+        Event::FolderDone { summary, .. } => {
+            assert_eq!((summary.files, summary.names_skipped), (1, 2));
+            assert!(!summary.complete());
+            assert!(summary.describe().contains("2 names"), "{summary:?}");
+        }
+        other => panic!("expected FolderDone, got {other:?}"),
+    }
+}

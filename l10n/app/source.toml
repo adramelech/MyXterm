@@ -190,6 +190,12 @@ ctx = "transfers header"
 src = "Clear"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.0267ce944dc03376]
+kind = "safety"
+ctx = "card title"
+src = "FTP is not encrypted"
+files = ["apps/desktop/src/ftp_card.rs"]
+
 [msg.028162f873276899]
 kind = "safety"
 src = "Include this pane in multi-input: press, then press again after half a second"
@@ -224,6 +230,11 @@ files = ["apps/desktop/src/term_settings.rs"]
 kind = "plain"
 src = "Use key"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.02c7e213a13240b5]
+kind = "safety"
+src = "It is sent in clear text. It is not written to the sessions file."
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.02e5433519f7a3b8]
 kind = "plain"
@@ -557,6 +568,11 @@ src_one = "Couldn't start the session: the system's open-file limit was reached 
 src_other = "Couldn't start the session: the system's open-file limit was reached with {n} terminals open. Close some tabs and try again."
 files = ["apps/desktop/src/platform.rs"]
 
+[msg.06667acaac915754]
+kind = "safety"
+src = "PROD over FTP: delete one folder at a time, without other items marked."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.067cf560ace2f4f4]
 kind = "plain"
 src = "SSH agent (off)"
@@ -694,6 +710,11 @@ kind = "plain"
 src = "Couldn't hand the password to the RDP engine."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.085ba02f3957e389]
+kind = "plain"
+src = "The session was changed. Connect uses the new settings."
+files = ["apps/desktop/src/ftp_conn.rs"]
+
 [msg.08686aa6f91a8f59]
 kind = "safety"
 src = "Line {line} goes (hashed name): {key}"
@@ -816,7 +837,7 @@ files = ["apps/desktop/src/edit_copy.rs"]
 kind = "plain"
 ctx = "commander"
 src = "Disconnected"
-files = ["apps/desktop/src/commander.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/ftp_card.rs"]
 
 [msg.09e2fc4b2e87f526]
 kind = "safety"
@@ -1063,6 +1084,11 @@ kind = "plain"
 src = "This attempt can't be retried with the certificate. Reconnect to see it again."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.0d24b30397017e63]
+kind = "safety"
+src = "This server takes no temporary file. If the upload is interrupted, this file is left incomplete and what was there before is lost."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.0d533b5c6686a0fe]
 kind = "plain"
 src = 'The SSH tunnel for "{name}" is still connecting…'
@@ -1072,6 +1098,12 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "safety"
 src = "This connection is not encrypted"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.0dcbcc58d126acbc]
+kind = "button"
+ctx = "ftp card"
+src = "Send it"
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.0dd7ca14eeb988fa]
 kind = "plain"
@@ -1639,6 +1671,11 @@ kind = "plain"
 src = "Not connected. ↩ connects."
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.156a58d51506e97d]
+kind = "plain"
+src = "Not opened, the host isn't valid: {names}"
+files = ["apps/desktop/src/ftp_open.rs"]
+
 [msg.156bb8c1ff0300df]
 kind = "plain"
 src = "The remote copied text; the VNC tab doesn't take the remote clipboard yet."
@@ -1692,7 +1729,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 ctx = "sign-in card"
 src = "User name"
-files = ["apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.1601a58c2759479e]
 kind = "plain"
@@ -1954,7 +1991,7 @@ files = ["apps/desktop/src/web_tab.rs"]
 [msg.196b469ddd0f5560]
 kind = "safety"
 src = "Trust for this host and port"
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs"]
 
 [msg.196d89fe2af9bf7e]
 kind = "plain"
@@ -2175,6 +2212,11 @@ kind = "plain"
 src = "{name} got a second connection: it was in the tab on screen."
 files = ["apps/desktop/src/pane_move.rs"]
 
+[msg.1bc547d51f6ef069]
+kind = "safety"
+src = "FTP (unencrypted)"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.1bcf179332ce72bd]
 kind = "plain"
 src = "Connect all eligible tabs"
@@ -2275,7 +2317,7 @@ files = ["apps/desktop/src/keys_view.rs"]
 [msg.1cb7cbd23a49cb98]
 kind = "plain"
 src = "Couldn't save the password: {reason}; you're connected anyway"
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/ftp_conn.rs", "apps/desktop/src/rdp_view.rs"]
 
 [msg.1cc829c80e22c36f]
 kind = "plain"
@@ -2540,6 +2582,11 @@ ctx = "agents page"
 src = "Remove and end them"
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.1f86a451ac58abe9]
+kind = "plain"
+src = "FTPS (encrypted)"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.1f8b575bcc72034d]
 kind = "plain"
 src = "Recent hosts"
@@ -2602,6 +2649,11 @@ kind = "plain"
 src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with "Allow right-click paste in PROD tabs" on; otherwise paste with ⌘V (Ctrl+Shift+V on Windows and Linux). Copying works there.'
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.207f09a06fb2af88]
+kind = "plain"
+src = "Files on an FTP server, in the Commander. No terminal."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.208be4ed20f62da8]
 kind = "plain"
 src = "Change the secret of “{label}”"
@@ -2661,6 +2713,11 @@ kind = "plain"
 ctx = "background tint"
 src = "Own colour"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.210cb25bcb7ec27f]
+kind = "plain"
+src = "the host has letters outside a-z: type an international name in its xn-- form"
+files = ["apps/desktop/src/ftp_conn.rs"]
 
 [msg.214670426d49bd18]
 kind = "plain"
@@ -2960,7 +3017,7 @@ files = ["apps/desktop/src/cmd_history.rs"]
 kind = "safety"
 ctx = "card title"
 src = "Certificate changed"
-files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.2426981ee0068d04]
 kind = "plain"
@@ -3088,6 +3145,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Remove this editor"
 files = ["apps/desktop/src/edit_guard.rs"]
+
+[msg.25679236452b4868]
+kind = "plain"
+src = "Type the user name first."
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.256e8dd827305f6c]
 kind = "plain"
@@ -3768,7 +3830,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 ctx = "card title"
 src = "Untrusted certificate"
-files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.2eccfeaa0dbb5e47]
 kind = "plain"
@@ -3981,6 +4043,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Files are shown for SSH sessions. This tab is a local shell: use {manager} for local files."
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.31a7520dd6c91f2a]
+kind = "safety"
+src = "This session is PROD now: nothing more was sent. Connect starts again."
+files = ["apps/desktop/src/ftp_conn.rs"]
 
 [msg.31c2d81dfb5af88e]
 kind = "safety"
@@ -4418,6 +4485,11 @@ kind = "plain"
 src = "Forward a remote port to this computer (e.g. a database or a web console behind a bastion), or run a SOCKS proxy."
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.3806dfc6c4be9d43]
+kind = "safety"
+src = "This can't be undone. This server may not tell links from folders: a link to a folder is emptied too."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.3812ec60c29de51e]
 kind = "plain"
 ctx = "remote desktop"
@@ -4810,6 +4882,11 @@ kind = "safety"
 src = "{expected}  (known_hosts line {line})"
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.3d0670d9fba3778a]
+kind = "safety"
+src = "Without encryption."
+files = ["apps/desktop/src/ftp_card.rs"]
+
 [msg.3d084420ed5691e9]
 kind = "safety"
 src = "Updates install the next time MyXterm starts normally (not as administrator)."
@@ -4997,7 +5074,7 @@ files = ["apps/desktop/src/about.rs"]
 [msg.3ecffc792e5e2ab4]
 kind = "safety"
 src = "This computer doesn't trust the certificate {address} presented. Nothing was sent."
-files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.3ed76e7b38d8f3ed]
 kind = "safety"
@@ -5354,6 +5431,12 @@ kind = "plain"
 src = "Appended logs get a header line per connection and are never split by size. Only your own private files are appended to."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.42ff875c483229f9]
+kind = "button"
+ctx = "changed certificate card"
+src = "Back"
+files = ["apps/desktop/src/ftp_card.rs"]
+
 [msg.4319c13b7927ddb5]
 kind = "plain"
 src = "The last sessions you opened, shown at the top of Hosts. Ids only, kept on this computer."
@@ -5411,6 +5494,12 @@ kind = "plain"
 ctx = "credential form"
 src = "New credential"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.43bef8fa9d0cf863]
+kind = "plain"
+ctx = "changed certificate card"
+src = "Trusted:   {fingerprint}"
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.43d22b983d220a19]
 kind = "plain"
@@ -5713,6 +5802,11 @@ kind = "safety"
 src = "Types the saved password of this credential once, in clear text. Never sent by itself."
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.477a40bc7e46ea59]
+kind = "plain"
+src = "It is sent only after the server's certificate is verified."
+files = ["apps/desktop/src/ftp_card.rs"]
+
 [msg.478bcfd256d0f36d]
 kind = "plain"
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Microsoft's Windows App (or FreeRDP from Homebrew), which asks for the password itself. With no such app installed, the tab opens."
@@ -5971,11 +6065,21 @@ ctx = "palette search words"
 src = "broadcast type in all terminals multi-exec"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.4a0995cef77e6a09]
+kind = "safety"
+src = "Each source file is deleted after a check of its copy: only the size, unless the server offers a checksum. Anything that fails stays where it is. This server may not tell links from folders: files behind a link to a folder are moved too."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.4a15925213f1b1ad]
 kind = "plain"
 ctx = "tab title"
 src = "Tunnels"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.4a23068d5cff9466]
+kind = "safety"
+src = "If you trust it, the login and your files will be sent to this server. Compare the SHA-256 with the one its administrator sees. It is remembered for exactly this host and port."
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.4a27c3db1afb23c4]
 kind = "plain"
@@ -6055,6 +6159,11 @@ kind = "plain"
 ctx = "preview"
 src = "Copy"
 files = ["apps/desktop/src/preview_view.rs"]
+
+[msg.4b43015e74fa4d2d]
+kind = "plain"
+src = "Start folder"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.4b74b11e8c7069b7]
 kind = "plain"
@@ -6794,6 +6903,11 @@ kind = "plain"
 src = "Connect to {target}"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.555c73087c868b06]
+kind = "plain"
+src = "What you type here is used once. The session's saved password is changed in Credentials."
+files = ["apps/desktop/src/ftp_card.rs"]
+
 [msg.5566278041b002bb]
 kind = "plain"
 src = "Waiting for your permission for this run."
@@ -6937,7 +7051,7 @@ files = ["apps/desktop/src/open_split.rs"]
 kind = "button"
 ctx = "card button"
 src = "Connect"
-files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.57209b74d1f50b00]
 kind = "plain"
@@ -7321,6 +7435,11 @@ kind = "plain"
 src = "Custom…"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.5bc1c734dc543709]
+kind = "plain"
+src = "Type the password first."
+files = ["apps/desktop/src/ftp_card.rs"]
+
 [msg.5bd8d58ea389ea92]
 kind = "plain"
 ctx = "session tree menu"
@@ -7439,6 +7558,11 @@ kind = "plain"
 src = "Opens in another app, so it never opens by itself. ↩ opens it."
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.5daeb68704d60e45]
+kind = "plain"
+src = "start folder: a full path that starts with /"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.5db0548cb2b8fc07]
 kind = "plain"
 src = "Preferences were damaged ({why}) and couldn't be set aside ({e}). MyXterm started with defaults and won't save preferences in this run: session logging is off unless a session turns it on."
@@ -7473,6 +7597,12 @@ ctx = "list"
 note = "Joins the last item of a list."
 src = "{list} and {item}"
 files = ["apps/desktop/src/lang.rs"]
+
+[msg.5e5b09156046e9ca]
+kind = "safety"
+src_one = "{n} FTP transfer or file operation in progress stops part-way; an incomplete file may stay on the server."
+src_other = "{n} FTP transfers or file operations in progress stop part-way; incomplete files may stay on the server."
+files = ["apps/desktop/src/close_sheet.rs"]
 
 [msg.5e862a4463583bed]
 kind = "plain"
@@ -7938,7 +8068,7 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 ctx = "sign-in card"
 src = "Password"
-files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.63f4aedce3f98a52]
 kind = "plain"
@@ -8038,6 +8168,11 @@ kind = "plain"
 src = "Move {what} to…"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.652fa72bbd1e3c02]
+kind = "button"
+src = "Don't upload"
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.65499c2fb6e5d68f]
 kind = "safety"
 src = "This is a PROD host: only for this tab, until it connects again."
@@ -8118,6 +8253,11 @@ src_one = "{n} item · {hidden} hidden"
 src_other = "{n} items · {hidden} hidden"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.665d64347aacacd3]
+kind = "plain"
+src = "Browsing waits while a transfer runs"
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.6667422397f636b0]
 kind = "plain"
 ctx = "setting search words"
@@ -8183,6 +8323,11 @@ ctx = "agents page"
 src = "Review new pins…"
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.6706aca4a3b8505b]
+kind = "plain"
+src = "Explicit TLS on the usual FTP port. If the server doesn't offer it, MyXterm stops: it never goes on without encryption."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.67176c17acebcca7]
 kind = "safety"
 src = "Apply to the other {rest} in this batch ({key}); on PROD each overwrite is still asked"
@@ -8203,7 +8348,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "button"
 ctx = "commander"
 src = "Reconnect"
-files = ["apps/desktop/src/commander.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/ftp_card.rs"]
 
 [msg.674e73336184e28c]
 kind = "plain"
@@ -8268,6 +8413,11 @@ files = ["apps/desktop/src/tab_menu_view.rs"]
 kind = "safety"
 src = "Apply to the rest (A); on PROD each overwrite is still asked"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.67dcd3b237d4a607]
+kind = "plain"
+src = "An FTP session opens in its own Commander tab, never in a terminal pane: open it from the tree"
+files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.67e7926075555bc6]
 kind = "plain"
@@ -8702,6 +8852,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Multi-input: type in every pane of this tab (PROD panes left out)  {keys}"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.6e54da2e0956729e]
+kind = "plain"
+src = "user can't contain control characters"
+files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/session_editor.rs"]
 
 [msg.6e5b374eec9ef0a0]
 kind = "safety"
@@ -9393,6 +9548,11 @@ kind = "plain"
 src = "Show host addresses to the agent"
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.76789aec7b1d3c0e]
+kind = "safety"
+src = "Write “{name}” in place on {host}?"
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.767c35fb129fbaca]
 kind = "plain"
 src = "no System32"
@@ -9515,6 +9675,11 @@ kind = "plain"
 src_one = "{n} of these is open in a tab that isn't connected: it gets a second connection here."
 src_other = "{n} of these are open in tabs that aren't connected: they get a second connection here."
 files = ["apps/desktop/src/open_split.rs"]
+
+[msg.77dd24c8d80482e0]
+kind = "safety"
+src = "It is sent in clear text (plain FTP)."
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.77e6b9eb259fd5a3]
 kind = "plain"
@@ -9703,6 +9868,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "Run this once in a terminal (it adds MyXterm for all your projects):"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.79c4afab085fbd84]
+kind = "safety"
+src = '"{credential}" is sent only when you agree. Send it to {address}?'
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.79c9e142e9dbe0c8]
 kind = "plain"
@@ -10082,6 +10252,11 @@ kind = "safety"
 src = "You can restore them from the Trash."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.7e547d0eea8b5d51]
+kind = "plain"
+src = "Anonymous (no account)"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.7e5a801b9dbea6c0]
 kind = "plain"
 src = "Reading known_hosts…"
@@ -10124,6 +10299,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "Saved session"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.7ef3e1eb82c8d9af]
+kind = "safety"
+src = "This is a production host: MyXterm asks before every connection."
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.7f1c952164335bf5]
 kind = "plain"
@@ -10265,6 +10445,11 @@ kind = "plain"
 src = "SecureCRT (XML or folder)…"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.815797d0ec8ea97c]
+kind = "plain"
+src = "The saved credential can't be used here, and nothing was sent: {reason}"
+files = ["apps/desktop/src/ftp_conn.rs"]
+
 [msg.815ca7978e106c19]
 kind = "safety"
 src = "Repeating did not start. MyXterm could not read {path}: {why}"
@@ -10274,6 +10459,12 @@ files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 kind = "plain"
 src = "This page is the result of a form. Reloading sends the form to {host} again."
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.81933e3dad34a89b]
+kind = "plain"
+src_one = "{n} is an FTP session: it gets a tab that waits for Connect."
+src_other = "{n} are FTP sessions: each gets a tab that waits for Connect."
+files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.81b440b66846512f]
 kind = "plain"
@@ -11414,6 +11605,11 @@ kind = "plain"
 src = "Files for {label}  {keys}"
 files = ["apps/desktop/src/command_bar.rs"]
 
+[msg.918e50cd3bbf1cd1]
+kind = "plain"
+src = "MyXterm asks once for this session on this computer. Use FTPS or SFTP where the server supports it."
+files = ["apps/desktop/src/ftp_card.rs"]
+
 [msg.919f68a5d749c9c1]
 kind = "plain"
 ctx = "tab menu"
@@ -11536,6 +11732,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "safety"
 src = "Continue without NLA anyway"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.93d8b6f034f92b0f]
+kind = "button"
+ctx = "card button"
+src = "Sign in"
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.93d9c2a7d696e98a]
 kind = "plain"
@@ -11712,7 +11914,7 @@ files = ["apps/desktop/src/agents_page.rs"]
 [msg.9552d8578de97640]
 kind = "safety"
 src = "A certificate is already trusted for {address}. MyXterm doesn't replace it from here: connect again, and if the certificate changed, follow the changed-certificate card."
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/ftp_conn.rs", "apps/desktop/src/rdp_view.rs"]
 
 [msg.955563f137c2cc7e]
 kind = "plain"
@@ -11801,6 +12003,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "is a link"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.9621bff985685d14]
+kind = "plain"
+src = "Transfers that were running failed; the queue below says what became of each. MyXterm doesn't connect again by itself."
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.9628a4caf7459e96]
 kind = "safety"
@@ -12441,7 +12648,7 @@ files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 [msg.9ed91b2956c09b59]
 kind = "plain"
 src = "Remember this password in the {store} (after a successful sign-in)"
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs"]
 
 [msg.9ee756e8ce5cdfb8]
 kind = "plain"
@@ -12548,7 +12755,7 @@ files = ["apps/desktop/src/nettools_view.rs"]
 [msg.9fc7ce85836a19b5]
 kind = "plain"
 src = """Can't open "{name}": {why}"""
-files = ["apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/ftp_open.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.9fcdcbf92ae646dc]
 kind = "plain"
@@ -12600,6 +12807,11 @@ kind = "plain"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: it can't sign in by itself. Press R."
 files = ["apps/desktop/src/auto_reconnect.rs"]
+
+[msg.a08f06de8c3f93ee]
+kind = "safety"
+src = "FTP is unencrypted: the password and every file cross the network in clear text. Use FTPS or SFTP where the server supports it."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.a0900c664199c5a2]
 kind = "safety"
@@ -12703,6 +12915,11 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 kind = "plain"
 src = "Edit in local editor"
 files = ["apps/desktop/src/files_menu.rs", "apps/desktop/src/palette.rs"]
+
+[msg.a1aaee6ce4da55b7]
+kind = "safety"
+src = "Each file is written to a temporary name, checked by name, then renamed; how safe the rename is depends on the server. Existing files are asked about."
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.a1c41b2a4b1eec3c]
 kind = "plain"
@@ -13344,6 +13561,11 @@ kind = "plain"
 src = "Also verify transfers with SHA-256 (needs a shell on the server)"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.a9b5a1f38bcd3c80]
+kind = "safety"
+src = "If the server's certificate was replaced on purpose, remove the line “{line}” from {file} and connect again."
+files = ["apps/desktop/src/ftp_card.rs"]
+
 [msg.a9cb5b95e460cf31]
 kind = "plain"
 src = "Bookmark"
@@ -13675,6 +13897,11 @@ ctx = "agent log"
 src = "Ended without your decision"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.ae1beb747ea78a69]
+kind = "safety"
+src = "The saved password was sent unencrypted (plain FTP)."
+files = ["apps/desktop/src/ftp_conn.rs"]
+
 [msg.ae2923d4c4697037]
 kind = "plain"
 ctx = "session editor"
@@ -13749,6 +13976,11 @@ kind = "plain"
 ctx = "host key stop"
 src = "Reading known_hosts…"
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.af0014d1b9e3e922]
+kind = "plain"
+src = "Connecting to {address}…"
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.af12c2dbc6b51102]
 kind = "plain"
@@ -14107,7 +14339,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.b3af7982c3480098]
 kind = "safety"
 src = "Send stored password?"
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/ftp_card.rs"]
 
 [msg.b3b72f5967cd4a5f]
 kind = "plain"
@@ -14246,7 +14478,7 @@ files = ["apps/desktop/src/workspace.rs"]
 [msg.b4b8bf55c83a7674]
 kind = "button"
 src = "Press again: {label} on PROD"
-files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs", "apps/desktop/src/ftp_card.rs"]
 
 [msg.b4bda1603a3e26b4]
 kind = "plain"
@@ -14277,6 +14509,16 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = """Can't open "{name}": {why}. Edit the session."""
 files = ["apps/desktop/src/web_session.rs", "apps/desktop/src/workspace.rs"]
+
+[msg.b505930522058d81]
+kind = "plain"
+src = "The server refused the saved password ({reason}). It isn't sent again until you update it in Credentials."
+files = ["apps/desktop/src/ftp_conn.rs"]
+
+[msg.b514a2529c006988]
+kind = "plain"
+src = "Password for {user}"
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.b516193b123e95d3]
 kind = "button"
@@ -14386,6 +14628,16 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "opens at start"
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.b65270785f97ba2b]
+kind = "plain"
+src = "not a folder"
+files = ["apps/desktop/src/commander.rs"]
+
+[msg.b65347d555883571]
+kind = "plain"
+src = "Not connected."
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.b65974df1b4b47aa]
 kind = "plain"
@@ -14743,6 +14995,11 @@ ctx = "password field"
 src = "type it again"
 files = ["apps/desktop/src/credentials_view.rs", "apps/desktop/src/password_change.rs"]
 
+[msg.bb8608c08b82f3cf]
+kind = "plain"
+src = "It is sent only after the server's certificate is verified. It is not written to the sessions file."
+files = ["apps/desktop/src/ftp_card.rs"]
+
 [msg.bb9efd7e9cf14346]
 kind = "plain"
 src = "This suspension can't be confirmed, and the agents files could not be put back: {e}. Try again rewrites them."
@@ -14772,7 +15029,7 @@ files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 [msg.bbc3afed5d915704]
 kind = "safety"
 src = "Couldn't save the trusted certificate: {e}"
-files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/ftp_conn.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.bbd3d2e66e2440fb]
 kind = "button"
@@ -15452,6 +15709,11 @@ ctx = "window control"
 src = "Minimize"
 files = ["apps/desktop/src/command_bar.rs"]
 
+[msg.c37ff12400004be3]
+kind = "plain"
+src = "the folder the server opens"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.c3880afcb7f48cab]
 kind = "plain"
 ctx = "setting search words"
@@ -15510,7 +15772,7 @@ files = ["apps/desktop/src/connect.rs"]
 kind = "plain"
 src_one = "{n} more upload waits for an answer."
 src_other = "{n} more uploads wait for an answer."
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
 [msg.c43c590733f88e93]
 kind = "plain"
@@ -15581,7 +15843,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.c5168ad8dc2fdf00]
 kind = "plain"
 src = "the connection ended"
-files = ["apps/desktop/src/file_conn.rs"]
+files = ["apps/desktop/src/file_conn.rs", "apps/desktop/src/ftp_conn.rs"]
 
 [msg.c51bc8c6d9742e90]
 kind = "plain"
@@ -15731,6 +15993,11 @@ kind = "plain"
 src = "None (type it)"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.c748fe55659ad77c]
+kind = "plain"
+src = "the host has characters no host name has"
+files = ["apps/desktop/src/ftp_conn.rs"]
+
 [msg.c74e174f8d6be5be]
 kind = "plain"
 src = "mosh isn't installed. Install it with Homebrew (brew install mosh) or MacPorts (sudo port install mosh)."
@@ -15799,6 +16066,11 @@ files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 kind = "plain"
 src = "Theme: high contrast"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.c831549d788ed3b3]
+kind = "safety"
+src = "To remember it for plain FTP, tick that it may be sent unencrypted, or untick Remember."
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.c85074698bad9d68]
 kind = "plain"
@@ -16275,6 +16547,11 @@ ctx = "snippets"
 src = "Run on hosts…"
 files = ["apps/desktop/src/sidebar_snippets.rs"]
 
+[msg.cd96b97b615b7387]
+kind = "plain"
+src = "the session has no host"
+files = ["apps/desktop/src/ftp_conn.rs"]
+
 [msg.cdc2aa02a3a6df49]
 kind = "safety"
 src_one = "Delete {n} selected item from {dir} on {host}? This can't be undone."
@@ -16290,6 +16567,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "MobaXterm on this computer keeps its sessions here:"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.ce012be45c1ef2ba]
+kind = "safety"
+src = "Connect without encryption"
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.ce0fdc3fc3519e5c]
 kind = "plain"
@@ -16453,6 +16735,11 @@ files = ["apps/desktop/src/term_settings.rs"]
 kind = "plain"
 src = "MyXterm's program path isn't valid text; use the built-in SSH engine for proxies"
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.d028cdb7031d4898]
+kind = "safety"
+src = "Each source file is deleted after a check of its copy: only the size, unless the server offers a checksum. Anything that fails stays where it is."
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.d04a3451fa50a16e]
 kind = "plain"
@@ -16637,7 +16924,7 @@ files = ["apps/desktop/src/rdp_view.rs"]
 [msg.d1f99b6d0e0c7c7f]
 kind = "safety"
 src = "PROD: the password is sent to the production host {address}."
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs"]
 
 [msg.d22255da0801223d]
 kind = "plain"
@@ -16758,7 +17045,7 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 ctx = "data folder"
 src = "no data folder"
-files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs", "apps/desktop/src/web_tab.rs"]
+files = ["apps/desktop/src/ftp_conn.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs", "apps/desktop/src/web_tab.rs"]
 
 [msg.d3c2677296598103]
 kind = "safety"
@@ -16974,6 +17261,11 @@ kind = "plain"
 src = "the host asks something only you can answer."
 files = ["apps/desktop/src/agents_file.rs"]
 
+[msg.d6528b7bafa84828]
+kind = "safety"
+src = "FTP unencrypted"
+files = ["apps/desktop/src/ftp_card.rs"]
+
 [msg.d6589155340f22ae]
 kind = "plain"
 src = "Forget TLS record…"
@@ -17053,6 +17345,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "Use the saved credential “{label}”"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.d75b9dc5861eb373]
+kind = "plain"
+src = "{check} · written in place, not atomic"
+files = ["apps/desktop/src/file_conn.rs"]
 
 [msg.d7628c050d8df476]
 kind = "plain"
@@ -17321,6 +17618,11 @@ files = ["apps/desktop/src/file_conn.rs"]
 kind = "plain"
 src = "and {more} more"
 files = ["apps/desktop/src/edit_guard.rs", "apps/desktop/src/run_on_view.rs", "apps/desktop/src/zmodem_card.rs"]
+
+[msg.daca97b5c2b71876]
+kind = "plain"
+src = "nothing was written: {reason}"
+files = ["apps/desktop/src/file_conn.rs"]
 
 [msg.dacd11d76cd199bd]
 kind = "plain"
@@ -17647,6 +17949,11 @@ kind = "plain"
 src = "Needs a POSIX sh on the host: network devices and Windows servers are not supported."
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.de8bd9b5360a5fd2]
+kind = "plain"
+src = """This server's file times are not exact, so "Newer only" is off."""
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.dea4b63cdc4165bc]
 kind = "plain"
 src = """On Windows, Files share the connection of built-in-engine tabs: tick "Built-in SSH engine" in this session's Advanced SSH settings. The terminal works as usual."""
@@ -17679,6 +17986,11 @@ kind = "plain"
 ctx = "command bar button"
 src = "Find"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.df157753f0231181]
+kind = "plain"
+src = "FTP · not encrypted"
+files = ["apps/desktop/src/sidebar_tree.rs"]
 
 [msg.df311eb88f62ecad]
 kind = "plain"
@@ -17760,6 +18072,11 @@ kind = "plain"
 ctx = "session icon"
 src = "Console server"
 files = ["apps/desktop/src/session_icons.rs"]
+
+[msg.dff40dd7c1273cbd]
+kind = "safety"
+src = "It may be sent unencrypted to {host} (plain FTP)"
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.e00cf86e8652872a]
 kind = "plain"
@@ -18238,6 +18555,12 @@ kind = "plain"
 src = "More than one saved session is called “{name}”: write its folder too, for example “{example}”."
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.e54caec550d51773]
+kind = "plain"
+src_one = "{n} entry is not shown: MyXterm can't read its name or line."
+src_other = "{n} entries are not shown: MyXterm can't read their names or lines."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.e563035806b4a5d6]
 kind = "plain"
 ctx = "reconnect bar"
@@ -18248,6 +18571,11 @@ files = ["apps/desktop/src/auto_reconnect.rs"]
 kind = "plain"
 src = "Upload {name} to {path} on {host}"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.e57ab7b4e844e989]
+kind = "plain"
+src = "own connection"
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.e590c16ea2a17cba]
 kind = "plain"
@@ -18529,6 +18857,11 @@ kind = "plain"
 src = "{size} is too much for the clipboard: use “Save remote files…”."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.e86474321e05a527]
+kind = "safety"
+src = "The login name, the password and every file cross the network to {address} in clear text. Anyone on the way can read them and change them. Nothing was sent yet."
+files = ["apps/desktop/src/ftp_card.rs"]
+
 [msg.e86990405eb330e8]
 kind = "plain"
 ctx = "background image"
@@ -18750,6 +19083,11 @@ kind = "plain"
 src = "Text you select with the mouse in a terminal goes to the clipboard as soon as you release the button, as in PuTTY. It replaces what the clipboard held. Off: copy with ⌘C (Ctrl+Shift+C on Windows and Linux)."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.eacfecb3fff07a87]
+kind = "plain"
+src = "The server refused the login: {reason}"
+files = ["apps/desktop/src/ftp_conn.rs"]
+
 [msg.ead658c5dcf0155d]
 kind = "plain"
 src = "Change split layout"
@@ -18869,7 +19207,7 @@ files = ["apps/desktop/src/palette.rs"]
 [msg.ebf886310cf8cc2c]
 kind = "safety"
 src = "The certificate of {address} is not the one you trusted. MyXterm stopped before sending anything."
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs"]
 
 [msg.ebfa5fb55a148d02]
 kind = "plain"
@@ -19186,6 +19524,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "safety"
 src = "Remove every entry for {name}"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.f037ff4e7ad78308]
+kind = "button"
+src = "Write in place"
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.f08278ac7719b471]
 kind = "button"
@@ -19766,7 +20109,7 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "button"
 ctx = "card button"
 src = "Cancel"
-files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.f7365649ebaefe2f]
 kind = "plain"
@@ -19847,6 +20190,16 @@ kind = "plain"
 src_one = "{n} file on your clipboard: paste it in Finder ({keys}). {skipped}"
 src_other = "{n} files on your clipboard: paste them in Finder ({keys}). {skipped}"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.f7e8a175d6a2f46a]
+kind = "plain"
+src = "Couldn't open the start folder {folder}: {why}. This is the folder the server opened."
+files = ["apps/desktop/src/commander.rs"]
+
+[msg.f8057c160c10dbc1]
+kind = "plain"
+src = "The certificate is checked before the login name or a password is sent."
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.f80c37b1f3efda1b]
 kind = "plain"
