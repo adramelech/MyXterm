@@ -11,7 +11,7 @@ use crate::osc_filter::{FilterStats, Mark, OscFilter, Sink};
 use crate::times::{self, Carrier, LineTimes};
 use alacritty_terminal::event::EventListener;
 use alacritty_terminal::grid::Dimensions;
-use alacritty_terminal::term::{Term, TermMode};
+use alacritty_terminal::term::Term;
 use alacritty_terminal::vte::ansi::{Processor, StdSyncHandler};
 use std::sync::Arc;
 use std::time::Instant;
@@ -113,7 +113,6 @@ impl Feeder {
             alerts: &self.alerts,
         };
         self.filter.feed(bytes, &mut sink);
-        self.watch.chunk(term.mode().contains(TermMode::ALT_SCREEN));
         if self.parser.sync_bytes_count() == 0 {
             self.marks.end_chunk(term);
             if stamp {

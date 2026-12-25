@@ -36,8 +36,6 @@ pub enum Alert {
         took: Duration,
         /// `None`: the shell didn't say.
         exit: Option<i32>,
-        /// It used the alternate screen (vim, less, top): the user may have left it by hand.
-        full_screen: bool,
     },
     /// A program's own message, already [`clean`]; one of the two may be empty.
     Message {
@@ -180,7 +178,6 @@ pub fn one_line(title: &str, body: &str) -> String {
 #[derive(Debug, Default)]
 pub(crate) struct Watch {
     started: Option<Instant>,
-    full_screen: bool,
 }
 
 impl Watch {
@@ -193,7 +190,6 @@ impl Watch {
             Mark::OutputStart => {
                 if self.started.is_none() {
                     self.started = Some(now());
-                    self.full_screen = false;
                 }
             }
             Mark::CommandEnd(exit) => {
@@ -202,21 +198,10 @@ impl Watch {
                 };
                 let took = now().saturating_duration_since(started);
                 if took >= MIN_LONG {
-                    slot.put_command(Alert::CommandDone {
-                        took,
-                        exit,
-                        full_screen: self.full_screen,
-                    });
+                    slot.put_command(Alert::CommandDone { took, exit });
                 }
             }
         }
-    }
-
-    /// After each chunk: whether the alternate screen is on. A program that is there for [`MIN_LONG`] is seen at the end
-    /// of some chunk.
-    #[inline]
-    pub(crate) fn chunk(&mut self, alternate_screen: bool) {
-        self.full_screen |= alternate_screen;
     }
 }
 
@@ -375,12 +360,8 @@ impl AlertSlot {
 
     /// Tests: a command of this length ended, as if the marks had said so.
     #[doc(hidden)]
-    pub fn command_for_tests(&self, took: Duration, exit: Option<i32>, full_screen: bool) {
-        self.put_command(Alert::CommandDone {
-            took,
-            exit,
-            full_screen,
-        });
+    pub fn command_for_tests(&self, took: Duration, exit: Option<i32>) {
+        self.put_command(Alert::CommandDone { took, exit });
     }
 
     #[doc(hidden)]
@@ -452,7 +433,6 @@ mod tests {
         Alert::CommandDone {
             took: Duration::from_secs(s),
             exit,
-            full_screen: false,
         }
     }
 
@@ -497,29 +477,6 @@ mod tests {
             marks(&[(0, C), (8, C), (11, D(Some(0)))]).0,
             [done(11, Some(0))]
         );
-    }
-
-    #[test]
-    fn a_full_screen_program_is_said_to_be_one() {
-        let base = Instant::now();
-        let (mut w, slot) = (Watch::default(), AlertSlot::default());
-        let at = |s| move || base + Duration::from_secs(s);
-        w.chunk(true);
-        w.mark(C, &slot, at(0));
-        w.chunk(false);
-        w.mark(D(Some(0)), &slot, at(10));
-        assert_eq!(slot.take()[1], Some(done(10, Some(0))), "before C: not its");
-        w.mark(C, &slot, at(20));
-        w.chunk(true);
-        w.chunk(false);
-        w.mark(D(Some(0)), &slot, at(30));
-        assert!(matches!(
-            slot.take()[1],
-            Some(Alert::CommandDone {
-                full_screen: true,
-                ..
-            })
-        ));
     }
 
     #[test]

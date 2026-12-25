@@ -144,7 +144,7 @@ fn alerts_allocate_nothing_until_they_are_taken() {
     let long = [b'x'; 4096];
     let n = allocations(&mut s, || {
         for _ in 0..200 {
-            slot.command_for_tests(std::time::Duration::from_secs(60), Some(1), false);
+            slot.command_for_tests(std::time::Duration::from_secs(60), Some(1));
             slot.message_for_tests(Source::Osc9, &long);
             slot.output_for_tests(false);
         }
