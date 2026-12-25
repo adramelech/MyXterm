@@ -416,6 +416,13 @@ pub fn commands() -> Vec<Cmd> {
             tr!("tmux sessions of this host\u{2026}"),
             TmuxSessions
         ),
+        p!(
+            "a-containers",
+            EDIT,
+            "dev-container",
+            tr!("Containers of this host\u{2026}"),
+            HostContainers
+        ),
         c!(
             "a-fullscreen",
             VIEW,

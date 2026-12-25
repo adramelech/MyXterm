@@ -16,9 +16,55 @@ pub struct SshTarget {
     pub options: SshOptions,
     /// The terminal type of a saved session (TERM-126), already checked; `None` = xterm-256color. Terminal only.
     pub term: Option<String>,
+    /// The container of this host the tab is in, or whose log it shows (PROTO-104). Set only from the containers list,
+    /// never read back from a command or saved.
+    pub container: Option<Box<myxterm_containers::Place>>,
+}
+
+/// A container tab's end of the way: "nginx", "nginx · logs".
+pub(crate) fn container_words(p: &myxterm_containers::Place) -> String {
+    match p.what {
+        myxterm_containers::What::Shell => p.name.clone(),
+        myxterm_containers::What::Logs => {
+            tr!(
+                ctx = "a tab that shows a container's log",
+                "{name} \u{b7} logs",
+                name = p.name
+            )
+        }
+    }
 }
 
 impl SshTarget {
+    /// Where a pane is, for every place that names one: [`Self::label`], and the container it is in
+    /// ("ops@web-1 › nginx").
+    pub fn place(&self) -> String {
+        match &self.container {
+            Some(p) => format!("{} \u{203a} {}", self.label(), container_words(p)),
+            None => self.label(),
+        }
+    }
+
+    /// What runs instead of the login shell: the container's command, else the session's own remote command.
+    fn run(&self) -> Option<String> {
+        match &self.container {
+            Some(p) => Some(p.command()),
+            None => self.remote_command().map(str::to_string),
+        }
+    }
+
+    /// This target was made anew from its saved session: it stays in the container, or the tmux session, that
+    /// `current` is in.
+    pub(crate) fn stay_in(&mut self, current: &SshTarget) {
+        let command = current.options.remote_command.as_deref();
+        if current.container.is_some() {
+            self.container = current.container.clone();
+            self.options.remote_command = None;
+        } else if command.and_then(myxterm_tmux::target_of).is_some() {
+            self.options.remote_command = command.map(str::to_string);
+        }
+    }
+
     /// `user@host:port` for display (identity strip, tab title).
     pub fn label(&self) -> String {
         let mut s = String::new();
@@ -266,9 +312,13 @@ impl SshTarget {
         if let Some(s) = o.connect_timeout_secs {
             opt("ConnectTimeout", s.to_string());
         }
-        if let Some(cmd) = &o.remote_command {
+        let command = match &self.container {
+            Some(p) => Some(p.command()),
+            None => o.remote_command.clone(),
+        };
+        if let Some(cmd) = command {
             // One argv element; OpenSSH hands it to the remote login shell. Nothing is interpreted locally.
-            opt("RemoteCommand", cmd.clone());
+            opt("RemoteCommand", cmd);
             opt("RequestTTY", "yes".into());
         }
         // Issue #335: the session's forwards (only on the tab that owns them). A forward that can't start is ssh's
@@ -901,6 +951,7 @@ pub fn from_entry(e: &Entry) -> Result<SshTarget, String> {
         term: e
             .term_type()
             .map(|t| (t != myxterm_sessions::DEFAULT_TERM).then(|| t.to_string()))?,
+        container: None,
     };
     if !t.is_builtin() {
         if t.has_proxy() && t.jump.is_some() {
@@ -1255,7 +1306,7 @@ impl SshTarget {
         t.keepalive = secs(self.options.keepalive_secs);
         t.timeout = secs(self.options.connect_timeout_secs);
         // Issue #292: runs on the PTY instead of the login shell, as with `ssh -t` (already checked by `clean_text`).
-        t.command = self.remote_command().map(str::to_string);
+        t.command = self.run();
         // #346: the target hop only (`Target::connect_config`).
         t.legacy = self.legacy();
         // Issue #335: set by the workspace only on the tab that owns the session's forwards.

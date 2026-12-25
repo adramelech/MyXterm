@@ -47,6 +47,7 @@ myxterm-s3 = { path = "../../crates/s3" }
 # MON-001: what a Linux host says about itself (text in, figures out).
 myxterm-monitor = { path = "../../crates/monitor" }
 myxterm-tmux = { path = "../../crates/tmux" }
+myxterm-containers = { path = "../../crates/containers" }
 myxterm-snippets = { path = "../../crates/snippets" }
 myxterm-preview = { path = "../../crates/preview" }
 myxterm-vault = { path = "../../crates/vault" }

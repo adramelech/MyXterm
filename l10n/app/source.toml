@@ -21,6 +21,11 @@ kind = "plain"
 src = "Move MyXterm to the Applications folder first: this copy's path changes on every start."
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.005a5465d9b05c04]
+kind = "plain"
+src = "Open a shell"
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.005afb087c6cac1d]
 kind = "safety"
 src_one = "{n} AI agent command running (disconnected; it may keep running on the host)"
@@ -187,6 +192,12 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "Opening the SSH tunnel…"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.0215ad9b08cf2225]
+kind = "plain"
+ctx = "Files panel of a tab that is in a container, after the host's name"
+src = "the host, not the container"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.0223e19b562daa2e]
 kind = "safety"
@@ -1037,6 +1048,11 @@ ctx = "updates page"
 src = "Previous version"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.0c0142a81cf6be0c]
+kind = "plain"
+src = "This container is now called “{name}”. Look at the list again."
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.0c0da7dff8bb2fe3]
 kind = "plain"
 src = "Only the first {mib} MiB are shown. Download the file to see all of it."
@@ -1070,6 +1086,11 @@ kind = "plain"
 ctx = "hosts list column"
 src = "Name"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.0c88935ca6994447]
+kind = "plain"
+src = "Show logs"
+files = ["apps/desktop/src/containers_view.rs"]
 
 [msg.0c89e4bd7adf630f]
 kind = "plain"
@@ -1574,6 +1595,12 @@ kind = "plain"
 src = "Settings…"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.13ba767c871b7093]
+kind = "plain"
+ctx = "button: {name} is a container"
+src = "Start {name}"
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.13c31b9e4def37f8]
 kind = "plain"
 src = "Open an SSH session to browse its files."
@@ -1943,7 +1970,7 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 [msg.18144c08d657d9b3]
 kind = "plain"
 src = "Asking the host…"
-files = ["apps/desktop/src/sidebar_monitor.rs", "apps/desktop/src/tmux_view.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/sidebar_monitor.rs", "apps/desktop/src/tmux_view.rs"]
 
 [msg.181fb8fe761f472a]
 kind = "plain"
@@ -2535,6 +2562,12 @@ kind = "safety"
 src = "{key} copy off in PROD:"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.1de5f88e2347c05b]
+kind = "plain"
+src_one = "Not kept: {n} container tab. Open it again from the containers of its host."
+src_other = "Not kept: {n} container tabs. Open them again from the containers of their host."
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.1e0299c72268e390]
 kind = "plain"
 ctx = "tab menu"
@@ -2624,6 +2657,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "{shell} opened as administrator in its own window."
 files = ["apps/desktop/src/admin_launch.rs"]
+
+[msg.1edab6acbadbee6c]
+kind = "plain"
+src = "The terminal is in a container; these are the files of its host."
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.1ee04e5c27f77614]
 kind = "plain"
@@ -3311,6 +3349,11 @@ kind = "button"
 src = "Turn on"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.25f7eeaa9515e59c]
+kind = "plain"
+src = "Containers can be listed in an SSH tab."
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.25f89d6e69749cc2]
 kind = "safety"
 src = "environments.toml couldn't be read: every custom-labelled session is treated as PROD until it is fixed or replaced here."
@@ -3448,6 +3491,11 @@ ctx = "tab menu"
 src = "Open Files (SFTP)"
 files = ["apps/desktop/src/tab_menu.rs"]
 
+[msg.27fa2ea74ed16872]
+kind = "plain"
+src = "Programs that use it lose their connection."
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.2809fbe176249618]
 kind = "safety"
 src_one = "{n} transfer in progress (cancelled, partial files removed)"
@@ -3468,6 +3516,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "There is no home directory, so there is no known_hosts file."
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.2836cb4d49a79f1c]
+kind = "plain"
+ctx = "name of the list"
+src = "Containers"
+files = ["apps/desktop/src/containers_view.rs"]
 
 [msg.284317f4bea1829f]
 kind = "plain"
@@ -3689,6 +3743,12 @@ ctx = "host monitor"
 src = "CPU"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
+[msg.2aec866e18e482f9]
+kind = "plain"
+ctx = "button: start a container, asks first"
+src = "Start…"
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.2b18b0ee6f1958db]
 kind = "plain"
 src = "Moved to the new folder {place}."
@@ -3791,6 +3851,11 @@ ctx = "command history sheet"
 src = "Command history"
 files = ["apps/desktop/src/cmd_history.rs"]
 
+[msg.2c04b1379b21dae5]
+kind = "plain"
+src = "There are more containers than this list shows."
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.2c09cf62b19a0c72]
 kind = "safety"
 src = "Middle-click paste is off in PROD sessions:"
@@ -3805,6 +3870,11 @@ files = ["apps/desktop/src/backup_page.rs", "apps/desktop/src/env_labels_page.rs
 kind = "safety"
 src = "{path} was deleted or moved since you opened it."
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.2c3408da10842d07]
+kind = "plain"
+src = "This tab is inside the container “{name}” on {host}, not on the host itself. Commands run as the container's own user, often root."
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.2c47fe5fd17a18fa]
 kind = "plain"
@@ -4201,6 +4271,11 @@ kind = "plain"
 src = "Left out, sessions reach this address by different jump hosts or proxies: {names}"
 files = ["apps/desktop/src/moba_passwords.rs"]
 
+[msg.30a6cd7b2d483350]
+kind = "plain"
+src = "Restarting “{name}”…"
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.30b2c19c772c06f6]
 kind = "plain"
 ctx = "drag out"
@@ -4502,7 +4577,7 @@ files = ["apps/desktop/src/update_view.rs"]
 [msg.346cb459f35217fe]
 kind = "plain"
 src = "{target} via {jump}"
-files = ["apps/desktop/src/command_bar.rs"]
+files = ["apps/desktop/src/command_bar.rs", "apps/desktop/src/containers_view.rs"]
 
 [msg.34c19b4255b3a58b]
 kind = "safety"
@@ -5884,6 +5959,11 @@ kind = "plain"
 src = "That's a file, not a folder."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.44d56e4a2ca1823a]
+kind = "plain"
+src = "“{name}” on {host} was stopped."
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.44f1e6950d39538b]
 kind = "button"
 src = "Encrypted only"
@@ -6594,6 +6674,16 @@ kind = "safety"
 src = "Nothing changes now: it happens when MyXterm starts next. The state before it is kept as a backup first."
 files = ["apps/desktop/src/backup_page.rs"]
 
+[msg.4c00009cf3eb3215]
+kind = "plain"
+src = "{engine}: it failed without a message."
+files = ["apps/desktop/src/containers_view.rs"]
+
+[msg.4c08041f2f234a37]
+kind = "plain"
+src = "“{name}” on {host} was restarted."
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.4c1ba3adb65d6f47]
 kind = "plain"
 src = "Reads the file from the server again"
@@ -7274,6 +7364,11 @@ kind = "plain"
 src = "Opens in Screen Sharing unless “Open in” or Settings > VNC client says the MyXterm tab. Screen Sharing asks for the password; MyXterm never stores or passes one."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.5533edf2c869bfcd]
+kind = "plain"
+src = "Stopping “{name}” on {host} didn't work. {why}"
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.553aabeecd0617d1]
 kind = "plain"
 src = "Couldn't start the RDP engine: {e}"
@@ -7418,6 +7513,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "The user name has characters a shell would misread"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.569a9a9f1bd8bc01]
+kind = "safety"
+src = "This is a PROD host."
+files = ["apps/desktop/src/containers_view.rs"]
 
 [msg.56ab553e11481b7b]
 kind = "button"
@@ -7720,7 +7820,7 @@ files = ["apps/desktop/src/auth_card.rs"]
 [msg.59d8aaf1c6dc4b4c]
 kind = "plain"
 src = "The host didn't answer."
-files = ["apps/desktop/src/tmux_view.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/tmux_view.rs"]
 
 [msg.59dba72d14688637]
 kind = "plain"
@@ -7965,6 +8065,11 @@ ctx = "details toggle"
 src = "▾ Details"
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
+[msg.5ceb7a723547fa9c]
+kind = "plain"
+src = "{host}, not the container"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.5cf57cdcf7ea7c37]
 kind = "button"
 ctx = "zmodem"
@@ -8037,6 +8142,17 @@ ctx = "list"
 note = "Joins the last item of a list."
 src = "{list} and {item}"
 files = ["apps/desktop/src/lang.rs"]
+
+[msg.5e537e8961cb0652]
+kind = "plain"
+src = "{engine} is set to manage another machine ({host}). Those containers aren't on this host, so it wasn't asked."
+files = ["apps/desktop/src/containers_view.rs"]
+
+[msg.5e6b341ff42016a1]
+kind = "safety"
+ctx = "multi-input: why a pane does not receive (it is in a container of a host)"
+src = "container"
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.5e862a4463583bed]
 kind = "plain"
@@ -8386,6 +8502,11 @@ kind = "safety"
 src = "It may send the saved passwords named below, and approving sends them again."
 files = ["apps/desktop/src/agents_file.rs"]
 
+[msg.629fd97a15f5b1cb]
+kind = "safety"
+src = "Type the container's name to go on: {name}"
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.62aedddb66f79832]
 kind = "plain"
 src_one = "{n} byte"
@@ -8539,6 +8660,11 @@ kind = "safety"
 src = "This host's key changed. This can mean an attack. Verify with the host owner."
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.641fcc5ac95f5700]
+kind = "plain"
+src = "This container is gone. Look at the list again."
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.6443ed87d12b9376]
 kind = "plain"
 src = "Files panel"
@@ -8672,6 +8798,12 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "Sound from the remote computer is muted in this tab."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.65bff457480db497]
+kind = "plain"
+ctx = "button: restart a container, asks first"
+src = "Restart…"
+files = ["apps/desktop/src/containers_view.rs"]
 
 [msg.65c79b9c6636c9f1]
 kind = "plain"
@@ -9351,6 +9483,11 @@ src_one = "{n} signing in"
 src_other = "{n} signing in"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.6de0497db752f2f0]
+kind = "plain"
+src = "Nothing here matches the search."
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.6de05a19fee0259d]
 kind = "plain"
 src = "Commands are kept in the audit log as plain text for 90 days, and commands can carry secrets."
@@ -9751,7 +9888,7 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "button"
 ctx = "session tree"
 src = "Cancel"
-files = ["apps/desktop/src/sidebar_tree.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/sidebar_tree.rs"]
 
 [msg.730efeea3378e42f]
 kind = "plain"
@@ -10000,6 +10137,11 @@ ctx = "tunnel form"
 src = "Name"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.7574ceffc7d06c7e]
+kind = "plain"
+src = "This tab shows the log of the container “{name}” on {host} as it grows. Ctrl+C ends it."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.757581f221bc7374]
 kind = "plain"
 src = "The master password itself isn't stored."
@@ -10199,6 +10341,11 @@ kind = "plain"
 src = "Run from {place}. Nothing is sent until you press Run."
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.774b050910b5a11d]
+kind = "plain"
+src = "Starting “{name}”…"
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.775cb9c968666d3b]
 kind = "plain"
 src = "unknown error"
@@ -10310,6 +10457,11 @@ files = ["apps/desktop/src/edit_guard.rs"]
 kind = "button"
 src = "Quit and keep the copies"
 files = ["apps/desktop/src/edit_guard.rs"]
+
+[msg.786ab5ab2158a4ad]
+kind = "plain"
+src = "Starting “{name}” on {host} didn't work. {why}"
+files = ["apps/desktop/src/containers_view.rs"]
 
 [msg.786ba53541dc759a]
 kind = "plain"
@@ -11132,6 +11284,12 @@ kind = "plain"
 src = "{dir} isn't a folder here; nothing was downloaded"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.8251bda30b5c23ed]
+kind = "plain"
+ctx = "button: stop a container, asks first"
+src = "Stop…"
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.826c95394411eb85]
 kind = "plain"
 src = "empty = 3128"
@@ -11621,6 +11779,11 @@ files = ["apps/desktop/src/updates.rs"]
 kind = "plain"
 src = "The password is too long."
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.87d7c3e127911351]
+kind = "plain"
+src = "Restart “{name}”?"
+files = ["apps/desktop/src/containers_view.rs"]
 
 [msg.87d9bdea89c54b96]
 kind = "plain"
@@ -13591,6 +13754,12 @@ ctx = "network tools status"
 src = "Stopped"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.9fc45569900b7b9e]
+kind = "plain"
+ctx = "button: {name} is a container"
+src = "Restart {name}"
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.9fc7ce85836a19b5]
 kind = "plain"
 src = """Can't open "{name}": {why}"""
@@ -14313,6 +14482,12 @@ ctx = "setting search words"
 src = "ssh config, openssh, imported hosts, hide group, sidebar"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.a74a75dfe31d5d0c]
+kind = "plain"
+ctx = "containers of a host"
+src = "Refresh"
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.a74dba490568be63]
 kind = "plain"
 src = "Move divider down"
@@ -14666,6 +14841,11 @@ kind = "plain"
 src = "Left out, not in the format of MobaXterm 25 and later: {names}. Saving them again in a current MobaXterm may convert them."
 files = ["apps/desktop/src/moba_passwords.rs"]
 
+[msg.ac893e3d0f395470]
+kind = "plain"
+src = "Containers of {host}"
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.ac954eef1829d11f]
 kind = "plain"
 src = '"{name}" has no serial port. Edit the session and pick one.'
@@ -15003,6 +15183,11 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "plain"
 src = "Copied. Paste the lines at the end of ~/.zshrc, then open a new tab."
 files = ["apps/desktop/src/tab_history.rs"]
+
+[msg.af89971abcaa1289]
+kind = "plain"
+src = "Not running: ↩ again shows its logs."
+files = ["apps/desktop/src/containers_view.rs"]
 
 [msg.af8b0d83271005f4]
 kind = "plain"
@@ -15471,6 +15656,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "safety"
 src = "Line {line} of MyXterm's list of trusted certificates ({file}) can't be read, so MyXterm can't tell which certificate you trusted for {host}:{port}. Nothing was sent. Correct or remove that line, then press Connect."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.b47b8f33cb067164]
+kind = "plain"
+src = "Containers of this host…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.b484875e9da83e13]
 kind = "plain"
@@ -16108,6 +16298,11 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src = "Command finished after {took}"
 files = ["apps/desktop/src/pane_alerts.rs"]
+
+[msg.bc0814be5126c943]
+kind = "plain"
+src = "podman lists only the containers of the account that signed in."
+files = ["apps/desktop/src/containers_view.rs"]
 
 [msg.bc0b928f2ac1a795]
 kind = "plain"
@@ -17673,7 +17868,7 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 kind = "plain"
 ctx = "search field"
 src = "Search"
-files = ["apps/desktop/src/list_picker.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/list_picker.rs"]
 
 [msg.ccf259c50bd41c3e]
 kind = "plain"
@@ -18157,6 +18352,11 @@ kind = "plain"
 src = "Copying “{name}” to the remote: {done} of {total}…"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.d2288fd1d817f9fc]
+kind = "plain"
+src = "{engine} container {name} ({id}) on {host}"
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.d230568bb3776a0b]
 kind = "plain"
 src = "Edit session…"
@@ -18172,6 +18372,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "Letters, digits and . _ + - only, up to 64 characters, starting with a letter or digit."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.d23cbf033f6ef5fe]
+kind = "plain"
+src = "Start “{name}”?"
+files = ["apps/desktop/src/containers_view.rs"]
 
 [msg.d25362889386a913]
 kind = "plain"
@@ -18389,7 +18594,7 @@ files = ["apps/desktop/src/import_view.rs"]
 [msg.d4b66c1fb35eb85b]
 kind = "plain"
 src = "This host doesn't run commands beside the terminal."
-files = ["apps/desktop/src/tmux_view.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/tmux_view.rs"]
 
 [msg.d4bad45483d74253]
 kind = "plain"
@@ -18574,6 +18779,12 @@ kind = "safety"
 src_one = "{n} run on hosts in progress is cancelled."
 src_other = "{n} runs on hosts in progress are cancelled."
 files = ["apps/desktop/src/close_sheet.rs"]
+
+[msg.d715e78d24e5f3a9]
+kind = "plain"
+ctx = "a tab that shows a container's log"
+src = "{name} · logs"
+files = ["apps/desktop/src/connect.rs"]
 
 [msg.d7222389fd13ed52]
 kind = "safety"
@@ -19066,6 +19277,11 @@ kind = "plain"
 src = "What a click on “+” in the tab strip opens: a local terminal, New session…, Connect… (pick a host), one saved session, chosen below from the sessions you opened recently (an open one is shown, not opened twice), or a menu with all of these and your recent saved sessions. A right click on “+”, or the arrow next to it, always opens that menu."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.dca9882ff99f06dd]
+kind = "plain"
+src = "{engine}: this account may not use it (no permission for its socket). MyXterm doesn't use sudo."
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.dcbd26f115df9de4]
 kind = "plain"
 src = "Windows did not open the administrator shell (error {code})."
@@ -19381,6 +19597,12 @@ kind = "plain"
 src = "The secret key and the token are not written to the sessions file. The secret key signs each request and is never sent."
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.e029172699a85933]
+kind = "plain"
+ctx = "button: {name} is a container"
+src = "Stop {name}"
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.e02c4e15a73980fa]
 kind = "safety"
 src = '"{name}" is PROD: open it again, or press R in the pane, to reconnect.'
@@ -19436,6 +19658,11 @@ files = ["apps/desktop/src/run_on_view.rs"]
 kind = "plain"
 src = "Empty: vncviewer or Remmina from PATH"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.e0c5ca70198fc4d2]
+kind = "plain"
+src = "{engine}: its service isn't running."
+files = ["apps/desktop/src/containers_view.rs"]
 
 [msg.e0e69856a51580ad]
 kind = "plain"
@@ -19622,6 +19849,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "option `{w}` isn't supported in quick connect (use a saved session)"
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.e2f6729d7225decc]
+kind = "plain"
+src = "There are no containers."
+files = ["apps/desktop/src/containers_view.rs"]
 
 [msg.e309f5966a44c2da]
 kind = "plain"
@@ -19905,6 +20137,11 @@ kind = "plain"
 src = "No key? Leave this as it is: the password is asked for when you connect, and MyXterm can remember it. Named logins are in Tools > Credentials."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.e5a5a80e22663a88]
+kind = "plain"
+src = "Restarting “{name}” on {host} didn't work. {why}"
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.e5a6e7fa132eca48]
 kind = "button"
 src = "Save open tabs…"
@@ -20153,6 +20390,11 @@ kind = "plain"
 src = "SSH that survives roaming and sleep (needs mosh on both ends)."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.e80be28b99e15ec8]
+kind = "plain"
+src = "Stop “{name}”?"
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.e81fca515523b6ad]
 kind = "plain"
 ctx = "updates page"
@@ -20292,6 +20534,11 @@ kind = "plain"
 src = "Couldn't start the SSH engine: {e}"
 files = ["apps/desktop/src/keys_view.rs", "apps/desktop/src/run_on_view.rs"]
 
+[msg.e8f7bd7ae7b93830]
+kind = "plain"
+src = "This host has neither docker nor podman."
+files = ["apps/desktop/src/containers_view.rs"]
+
 [msg.e8f943fd8c44e05a]
 kind = "plain"
 src_one = "Stopped. Saved {n} file to {dir}."
@@ -20394,6 +20641,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "proxy host is required"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.eaa3b1541d010cfd]
+kind = "plain"
+src = "Stopping “{name}”…"
+files = ["apps/desktop/src/containers_view.rs"]
 
 [msg.eaafc4f94cde5382]
 kind = "plain"
@@ -20545,6 +20797,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "System ({language})"
 files = ["apps/desktop/src/lang.rs"]
+
+[msg.ebfe28fa8cdb3713]
+kind = "plain"
+src = "↑↓ containers · tab buttons · esc closes"
+files = ["apps/desktop/src/containers_view.rs"]
 
 [msg.ec099024227f3d55]
 kind = "plain"
@@ -21742,6 +21999,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Updates…"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.f95e0fa30b6148da]
+kind = "plain"
+src = "“{name}” on {host} was started."
+files = ["apps/desktop/src/containers_view.rs"]
 
 [msg.f975e263aee68671]
 kind = "safety"

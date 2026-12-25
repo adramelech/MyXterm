@@ -360,6 +360,10 @@ impl Workspace {
     /// `None`: not saveable (unsaved Telnet, serial or mosh; an SSH destination the file couldn't reproduce).
     fn saved_pane_of(&self, p: &Pane, transient: bool, cx: &App) -> Option<SavedPane> {
         let v = p.view.read(cx);
+        // PROTO-104: it would come back as a shell of the host, under the container's title.
+        if v.identity().container().is_some() {
+            return None;
+        }
         let history = v.history().map(str::to_owned);
         if let Some(id) = &p.session {
             let e = self.entry_by_id(id);
@@ -518,7 +522,7 @@ impl Workspace {
         let target = match tab {
             Tab::Terminal(t) => match t.panes.as_slice() {
                 [p] if p.session.is_none() => match p.view.read(cx).identity() {
-                    Identity::Ssh(t) => t.clone(),
+                    Identity::Ssh(t) if t.container.is_none() => t.clone(),
                     _ => return None,
                 },
                 _ => return None,
@@ -542,19 +546,33 @@ impl Workspace {
 
     /// How many unsaved connections a saved workspace leaves out because it couldn't keep their way (BUG-219).
     pub(super) fn left_out(&self, cx: &App) -> usize {
-        let of = |tab: &Tab| match tab {
+        let of = |tab: &Tab| {
+            match tab {
             Tab::Terminal(t) => t
                 .panes
                 .iter()
                 .filter(|p| {
                     p.session.is_none()
-                        && matches!(p.view.read(cx).identity(), Identity::Ssh(t) if loses_way(t))
+                        && matches!(p.view.read(cx).identity(), Identity::Ssh(t) if t.container.is_none() && loses_way(t))
                 })
                 .count(),
             Tab::Cold(t) => usize::from(t.ask.quick.as_ref().is_some_and(|q| loses_way(&q.target))),
             _ => 0,
+        }
         };
         self.tabs.iter().map(of).sum()
+    }
+
+    /// How many container tabs and panes a saved workspace leaves out (PROTO-104).
+    pub(super) fn containers_left_out(&self, cx: &App) -> usize {
+        (self.tabs.iter())
+            .filter_map(|t| match t {
+                Tab::Terminal(t) => Some(&t.panes),
+                _ => None,
+            })
+            .flatten()
+            .filter(|p| p.view.read(cx).identity().container().is_some())
+            .count()
     }
 
     /// How many closed tabs can come back.
@@ -2716,6 +2734,17 @@ impl Workspace {
                             other = "Saved workspace \u{201c}{name}\u{201d} ({n} tabs).",
                             name = name.trim()
                         );
+                        let saved = match self.containers_left_out(cx) {
+                            0 => saved,
+                            n => {
+                                let left = trn!(
+                                    n = n,
+                                    one = "Not kept: {n} container tab. Open it again from the containers of its host.",
+                                    other = "Not kept: {n} container tabs. Open them again from the containers of their host."
+                                );
+                                format!("{saved} {left}")
+                            }
+                        };
                         match self.left_out(cx) {
                             0 => saved,
                             n => {

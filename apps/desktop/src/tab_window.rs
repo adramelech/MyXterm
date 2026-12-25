@@ -182,6 +182,20 @@ impl Workspace {
         {
             return h;
         }
+        // A list that floats over a detached window gives the keyboard back, and opens its tab, there.
+        let floating = [
+            self.containers
+                .as_ref()
+                .map(|p| (p.win, p.panel.entity_id())),
+            self.tmux_pick
+                .as_ref()
+                .map(|p| (p.win, p.picker.entity_id())),
+        ];
+        if let Some((win, _)) = floating.into_iter().flatten().find(|(_, e)| *e == id)
+            && let Some(h) = self.strip_ix(win).and_then(|s| self.strips[s].handle)
+        {
+            return h;
+        }
         if (self.snip.sheet.as_ref()).is_some_and(|(h, _)| h.entity_id() == id)
             && let Some(h) = self
                 .strip_ix(self.snip.win)
@@ -660,6 +674,7 @@ impl Workspace {
                 d.children(self.palette_box(window, cx))
             })
             .children(self.tmux_picker_box(win, window))
+            .children(self.containers_box(win, window))
             .children(self.context_menu(s, cx))
             .children(self.arm_clear_layer(cx))
             .children(self.toast_stack(None, cx))

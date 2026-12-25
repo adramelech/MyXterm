@@ -165,7 +165,7 @@ pub fn names_for(identity: &Identity, entry: Option<&Entry>, title: &str) -> Nam
         Identity::Mosh { .. } => entry.and_then(|e| e.port).unwrap_or(22).to_string(),
         Identity::Local { .. } | Identity::Serial { .. } => String::new(),
     };
-    match entry {
+    let mut names = match entry {
         Some(e) => Names {
             folder: e.folder.join("/"),
             host: if e.host.trim().is_empty() {
@@ -189,7 +189,12 @@ pub fn names_for(identity: &Identity, entry: Option<&Entry>, title: &str) -> Nam
             session: title.to_string(),
             port,
         },
+    };
+    // A container's log is never mixed up with its host's (CONTAINERS_R1 M4).
+    if let Some(p) = identity.container() {
+        names.host = format!("{}+{}", names.host, p.name);
     }
+    names
 }
 
 /// The logging part of an administrator policy (UI_SPEC §8: "policy can force logging for PROD"). There is no
@@ -225,6 +230,7 @@ mod tests {
             identity_file: None,
             options: Default::default(),
             term: None,
+            container: None,
         })
     }
 

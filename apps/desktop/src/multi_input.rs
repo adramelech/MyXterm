@@ -51,6 +51,8 @@ pub(crate) enum Why {
     Joined,
     /// It was added to the tab (split, duplicate) while multi-input was on.
     New,
+    /// It is in a container of a host (PROTO-104), maybe one that is in the group too.
+    Container,
     /// A sign-in card waits in it.
     SigningIn,
     /// Its session ended or dropped.

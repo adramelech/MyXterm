@@ -4139,6 +4139,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-containers"
+version = "0.1.0"
+
+[[package]]
 name = "myxterm-desktop"
 version = "0.1.0"
 dependencies = [
@@ -4157,6 +4161,7 @@ dependencies = [
  "myxterm-alloc-count",
  "myxterm-auto-reconnect",
  "myxterm-backup",
+ "myxterm-containers",
  "myxterm-drag-out",
  "myxterm-elevation",
  "myxterm-file-login",
