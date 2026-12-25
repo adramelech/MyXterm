@@ -340,6 +340,15 @@ fn certificate_child(cx: &mut TestAppContext) {
     assert_eq!(mock.log(), ["AUTH TLS"], "no name, no password");
     ui.keys("enter");
     assert!(ui.drawn("ftp-cert-trust"), "no default button");
+    // In a small window both answers are still there to press.
+    ui.cx.simulate_resize(gpui::size(px(760.0), px(520.0)));
+    ui.cx.run_until_parked();
+    for id in ["ftp-cert-no", "ftp-cert-trust"] {
+        let b = ui.cx.debug_bounds(id).expect("drawn");
+        assert!(b.right() <= px(760.0), "{id}: {b:?}");
+    }
+    ui.cx.simulate_resize(gpui::size(px(1280.0), px(900.0)));
+    ui.cx.run_until_parked();
     ui.click("ftp-cert-trust");
     ui.ready(&v);
     ui.listed(&v, "a.txt");
@@ -394,7 +403,9 @@ fn changed_child(cx: &mut TestAppContext) {
     // Nothing accepts it: not Enter, not the engine call behind the other card's button.
     ui.keys("enter");
     v.update(ui.cx, |v, cx| {
-        v.connection().clone().update(cx, |c, cx| c.ftp_trust(cx))
+        v.connection()
+            .clone()
+            .update(cx, |c, cx| c.ftp_trust([7; 32], cx))
     });
     assert!(ui.drawn("ftp-changed-back"));
     let text = std::fs::read_to_string(&pins).unwrap();
@@ -799,4 +810,76 @@ fn inexact_child(cx: &mut TestAppContext) {
     ui.keys("enter");
     ui.wait(&v, "still asked", |c| !c.transfers.conflicts.is_empty());
     assert_eq!(mock.file(b"/a.txt").as_deref(), Some(&b"theirs"[..]));
+}
+
+#[test]
+fn a_lost_connection_waits_for_the_user_and_takes_no_focus() {
+    in_profile(&format!("{HERE}lost_child"));
+}
+
+/// A byte relay in front of the mock, so the test can cut the connection.
+fn relay(to: std::net::SocketAddr) -> (u16, Arc<Mutex<Vec<std::net::TcpStream>>>) {
+    use std::net::{Shutdown, TcpListener, TcpStream};
+    let l = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = l.local_addr().unwrap().port();
+    let open: Arc<Mutex<Vec<TcpStream>>> = Arc::default();
+    let kept = open.clone();
+    std::thread::spawn(move || {
+        for a in l.incoming().flatten() {
+            let b = TcpStream::connect(to).unwrap();
+            for (mut from, mut to) in [
+                (a.try_clone().unwrap(), b.try_clone().unwrap()),
+                (b.try_clone().unwrap(), a.try_clone().unwrap()),
+            ] {
+                std::thread::spawn(move || {
+                    let _ = std::io::copy(&mut from, &mut to);
+                    let _ = to.shutdown(Shutdown::Both);
+                });
+            }
+            kept.lock().unwrap().push(a);
+        }
+    });
+    (port, open)
+}
+
+/// PROD: a broken connection is noticed by the next operation, nothing signs in again by itself, the card offers
+/// Reconnect, and that starts at the first question. The local panel keeps the keyboard throughout.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_lost_connection_waits_for_the_user_and_takes_no_focus"]
+fn lost_child(cx: &mut TestAppContext) {
+    let mock = ftp_mock::Mock::spawn(ftp_mock::Opts::default());
+    mock.add_file(b"/a.txt", b"a");
+    let (port, open) = relay(mock.addr);
+    let mut ui = ui(cx);
+    let e = ui.add(session("live", port, FtpMode::Plain, Some("prod")));
+    let v = ui.open(&e);
+    ui.click("ftp-plain-yes");
+    ui.click("ftp-plain-yes");
+    ui.type_password(PASS);
+    ui.ready(&v);
+    ui.listed(&v, "a.txt");
+    let logins = |m: &ftp_mock::Mock| m.log().iter().filter(|l| l.starts_with("PASS")).count();
+    assert_eq!(logins(&mock), 1);
+    let local = v.read_with(ui.cx, |v, _| v.local_focus_for_test());
+    ui.cx.update(|window, cx| window.focus(&local, cx));
+    for s in open.lock().unwrap().drain(..) {
+        let _ = s.shutdown(std::net::Shutdown::Both);
+    }
+    v.update(ui.cx, |v, cx| {
+        v.connection().clone().update(cx, |c, _| {
+            // The first is told that the connection broke; the next one finds no way to a new one.
+            for _ in 0..2 {
+                let g = c.generation();
+                c.list("/".into(), g);
+            }
+        })
+    });
+    ui.wait(&v, "lost", |c| matches!(c.conn, Conn::Unavailable(_)));
+    std::thread::sleep(Duration::from_millis(200));
+    ui.cx.run_until_parked();
+    assert!(ui.drawn("cmd-reconnect"));
+    assert_eq!(logins(&mock), 1, "nothing signed in again");
+    assert!(ui.cx.update(|window, _| local.is_focused(window)));
+    ui.click("cmd-reconnect");
+    assert!(ui.drawn("ftp-plain-yes"), "from the first question");
 }

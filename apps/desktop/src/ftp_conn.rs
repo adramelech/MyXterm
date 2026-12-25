@@ -416,11 +416,12 @@ impl FileConn {
 
     /// "Trust for this host and port": pins the certificate on the card and goes on. An existing pin is never replaced
     /// from here.
-    pub(crate) fn ftp_trust(&mut self, cx: &mut Context<Self>) {
-        let Some(FtpAsk::Certificate(info)) = self.ftp_ask() else {
+    pub(crate) fn ftp_trust(&mut self, sha256: [u8; 32], cx: &mut Context<Self>) {
+        // Exactly the certificate the user read on the card.
+        if !matches!(self.ftp_ask(), Some(FtpAsk::Certificate(i)) if i.sha256 == sha256) {
             return;
-        };
-        let pin = myxterm_tlstrust::CertPin(info.sha256);
+        }
+        let pin = myxterm_tlstrust::CertPin(sha256);
         let Some(f) = &self.ftp else { return };
         let t = &f.target;
         let saved = crate::rdp_view::pins_path()

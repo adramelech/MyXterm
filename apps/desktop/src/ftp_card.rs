@@ -296,6 +296,15 @@ impl CommanderView {
         let Some(stage) = self.ftp_stage() else {
             return;
         };
+        // A press is an answer to the card that was drawn: one that replaced it since (another certificate) isn't
+        // answered by it, armed or not.
+        if self
+            .ftp
+            .as_ref()
+            .is_none_or(|f| f.stage.as_ref() != Some(&stage))
+        {
+            return cx.notify();
+        }
         let prod = self.is_prod();
         match stage {
             Stage::Connecting => {}
@@ -308,13 +317,9 @@ impl CommanderView {
                     if prod && !f.armed {
                         f.armed = true;
                     } else {
-                        let plain = *a == FtpAsk::Plain;
-                        self.fc.update(cx, |c, cx| {
-                            if plain {
-                                c.ftp_agree_plain(cx)
-                            } else {
-                                c.ftp_trust(cx)
-                            }
+                        self.fc.update(cx, |c, cx| match *a {
+                            FtpAsk::Certificate(info) => c.ftp_trust(info.sha256, cx),
+                            _ => c.ftp_agree_plain(cx),
                         });
                     }
                 }

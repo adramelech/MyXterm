@@ -1,0 +1,46 @@
+# FTP and FTPS
+
+MyXterm opens an FTP or FTPS server in a tab of its own: your computer on the left, the server on the right, the same
+two panels, keys and transfer list as the Commander has over SFTP. There is no terminal and no SSH in it. If the
+server offers SFTP, use an SSH session instead: it checks and replaces files more safely.
+
+## Create a session
+
+New session > **FTP**: host, user name, port (21 if left empty) and, if you like, the folder to start in.
+
+- **FTPS (encrypted)** is the default: explicit TLS on the usual FTP port. If the server doesn't offer it, MyXterm stops.
+  It never goes on without encryption by itself.
+- **FTP (unencrypted)** sends the login name, the password and every file in clear text. You have to choose it for the
+  session. MyXterm asks before the first connection of that session on this computer, and before every connection to a
+  PROD host. The header, the row in the session tree and every question name it as unencrypted.
+- **Anonymous** signs in without an account.
+
+## Signing in
+
+The tab asks for the password on the server's side. It is sent only after the certificate was checked. **Remember**
+puts it into your system's keychain after a successful sign-in; for plain FTP you also have to tick that it may be sent
+unencrypted. No password is ever written to the sessions file.
+
+**Untrusted certificate**: the card shows whose it is, how long it is valid and its SHA-256. Compare that with what the
+server's administrator sees before you trust it. It is remembered for exactly this host and port. If the server later
+presents another one, MyXterm stops and shows both; to accept the new one, remove the old line from `cert_pins.txt`
+(the card names the file and the line).
+
+## What is different from SFTP
+
+- **One connection.** While a transfer runs, opening a folder waits for it; the panel says so.
+- **Uploads** go to a temporary name first, are checked, and are then renamed. How safe that last step is depends on
+  the server. Most servers offer no checksum, so only the size is compared; the transfer list says what was checked.
+- **Servers without rename** (some network devices): MyXterm asks before it writes a file directly under its real name,
+  because an interrupted upload then leaves a damaged file. Such a transfer is marked "written in place, not atomic".
+- **Newer only** is off when the server gives no exact file times.
+- **A lost connection** fails the running transfers. MyXterm signs in once more by itself for your next action, but
+  never on a PROD host: there you press Reconnect.
+- **On PROD** a folder is deleted alone, not together with other marked items.
+- Closing the tab ends its transfers, so it asks first when there are any.
+
+## Not in this version
+
+Implicit FTPS (port 990), active mode, resuming a broken transfer, client certificates, `ftp://` addresses in the
+connection box, and FTP sites from other programs. MyXterm 0.1.5 and older can't read a sessions file with an FTP
+session in it: they show no saved sessions and leave the file unchanged.
