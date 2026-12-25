@@ -657,6 +657,8 @@ pub struct TerminalView {
     /// Tests: how the session "ended", without a real engine.
     #[cfg(test)]
     end_for_test: Option<myxterm_terminal::end::EndKind>,
+    #[cfg(test)]
+    trust_for_test: Option<crate::strip_trust::Trust>,
 }
 
 /// Keys typed into a built-in-engine SSH pane before its shell is open (BUG-083). A real terminal keeps type-ahead:
@@ -1328,6 +1330,8 @@ impl TerminalView {
             auto_base: None,
             #[cfg(test)]
             end_for_test: None,
+            #[cfg(test)]
+            trust_for_test: None,
         };
         view.attach_zmodem(cx);
         view
@@ -3942,14 +3946,72 @@ impl TerminalView {
         let words = myxterm_l10n::tr!(
             ctx = "toast: the identity is the pane's plates, user, host and connection kind",
             "This pane: {identity}",
-            identity = self.identity_words()
+            identity = self.identity_words(cx)
         );
         cx.emit(TerminalEvent::Log(crate::session_log::Tell::Info(words)));
     }
 
+    /// What this pane's connection may say about its host (`strip_trust`).
+    pub(crate) fn trust(&self, cx: &App) -> crate::strip_trust::Trust {
+        #[cfg(test)]
+        if let Some(t) = self.trust_for_test {
+            return t;
+        }
+        use crate::strip_trust::Link;
+        let link = match &self.identity {
+            Identity::Ssh(t) if t.is_builtin() => Link::BuiltIn {
+                known: self.auth.as_ref().and_then(|a| {
+                    a.read(cx)
+                        .connected()
+                        .and_then(|c| c.hops.last())
+                        .map(|h| h.known)
+                }),
+            },
+            Identity::Ssh(_) => Link::SystemSsh,
+            Identity::Mosh { .. } => Link::Mosh,
+            _ => Link::Other,
+        };
+        crate::strip_trust::Trust::of(link, self.exited)
+    }
+
+    /// The strip's tooltip on the host: who and where whole, then how sure that is.
+    pub(crate) fn who_and_how(&self, cx: &App) -> String {
+        let mut out = self.who();
+        if let Some(account) = self.session.shell_account().filter(|_| self.admin()) {
+            out.push_str(&admin_account(account));
+        }
+        let how = self.trust(cx).sentence();
+        if !how.is_empty() {
+            out.push_str("  ·  ");
+            out.push_str(&how);
+        }
+        out
+    }
+
+    /// User, host (or shell, port) and the jump host.
+    fn who(&self) -> String {
+        match &self.identity {
+            Identity::Local { shell } => format!("{shell} on {}", crate::platform::local_label()),
+            Identity::Ssh(t) => match &t.jump {
+                Some(j) => format!(
+                    "{}  ·  {}",
+                    t.label(),
+                    myxterm_l10n::tr!(ctx = "identity strip", "via {jump}", jump = j)
+                ),
+                None => t.label(),
+            },
+            Identity::Mosh { label, .. } => label.clone(),
+            Identity::Serial { port, settings, .. } => format!("{port}  {settings}"),
+            Identity::Telnet { host, port } if *port == myxterm_sessions::TELNET_PORT => {
+                host.clone()
+            }
+            Identity::Telnet { host, port } => format!("{host}:{port}"),
+        }
+    }
+
     /// Who and where, whole, as one line: the plates the strip leads with (environment, LOCAL, ADMIN, TELNET), user,
-    /// host (or shell, port), the jump host, the account of an ADMIN shell, and the connection kind.
-    pub(crate) fn identity_words(&self) -> String {
+    /// host (or shell, port), the jump host, the account of an ADMIN shell, the connection kind, and how sure the host is.
+    pub(crate) fn identity_words(&self, cx: &App) -> String {
         let spec = strip_spec(&self.identity, self.environment.as_deref());
         let mut out = String::new();
         let mut plate = |p: &str| {
@@ -3959,50 +4021,34 @@ impl TerminalView {
         if let Some(env) = spec.env.as_deref() {
             plate(&crate::workspace::env_label(env));
         }
-        let (who, kind) = match &self.identity {
-            Identity::Local { shell } => {
+        let kind = match &self.identity {
+            Identity::Local { .. } => {
                 plate("LOCAL"); // l10n: not-ui a plate: English in every language
-                (
-                    format!("{shell} on {}", crate::platform::local_label()),
-                    None,
-                )
+                None
             }
-            Identity::Ssh(t) => {
-                let via = t
-                    .jump
-                    .as_ref()
-                    .map(|j| {
-                        format!(
-                            "  ·  {}",
-                            myxterm_l10n::tr!(ctx = "identity strip", "via {jump}", jump = j)
-                        )
-                    })
-                    .unwrap_or_default();
-                (format!("{}{via}", t.label()), Some("SSH"))
-            }
-            Identity::Mosh { label, .. } => (label.clone(), Some("MOSH")),
-            Identity::Serial { port, settings, .. } => {
-                (format!("{port}  {settings}"), Some("SERIAL"))
-            }
-            Identity::Telnet { host, port } => {
+            Identity::Ssh(_) => Some("SSH"),
+            Identity::Mosh { .. } => Some("MOSH"),
+            Identity::Serial { .. } => Some("SERIAL"),
+            Identity::Telnet { .. } => {
                 plate("TELNET"); // l10n: not-ui a plate: English in every language
-                if *port == myxterm_sessions::TELNET_PORT {
-                    (host.clone(), None)
-                } else {
-                    (format!("{host}:{port}"), None)
-                }
+                None
             }
         };
         if self.admin() {
             plate(crate::admin::TAG);
         }
-        out.push_str(&who);
+        out.push_str(&self.who());
         if let Some(account) = self.session.shell_account().filter(|_| self.admin()) {
             out.push_str(&admin_account(account));
         }
         if let Some(kind) = kind {
             out.push_str("  ·  ");
             out.push_str(kind);
+        }
+        let how = self.trust(cx).sentence();
+        if !how.is_empty() {
+            out.push_str("  ·  ");
+            out.push_str(&how);
         }
         out
     }
@@ -5139,15 +5185,16 @@ impl TerminalView {
         let mut legacy: Option<(&'static str, String)> = None;
         // Issue #335 (M6.4): LAN while a forward of this tab accepts connections from the network; never hidden.
         let lan = self.lan_mark(cx);
-        // `text` (who and where) is never cut; `detail` (how: engine, confidence) gives way first when the pane is
-        // narrow, so a note at the strip's end stays inside the pane (BUG-081).
+        // `text` (who and where) is never cut; the explanation of the confidence word gives way first when the pane is
+        // narrow, so a note at the strip's end stays inside the pane (BUG-081). The word itself never goes: nothing
+        // there means "host key verified" (TAB_LOOK_R1 M1, `strip_trust`).
+        let trust = self.trust(cx);
         // B45 review M1: who and where in parts, so "via jump" and "user@" give way before the host is cut.
         let mut via_text = String::new();
-        let (kind, text, detail) = match &self.identity {
+        let (kind, text) = match &self.identity {
             Identity::Local { shell } => (
                 "LOCAL",
                 format!("{shell} on {}", crate::platform::local_label()),
-                String::new(),
             ),
             Identity::Ssh(t) => {
                 let via = t
@@ -5160,33 +5207,6 @@ impl TerminalView {
                         )
                     })
                     .unwrap_or_default();
-                let engine = if t.is_builtin() {
-                    match self.auth.as_ref().and_then(|a| {
-                        a.read(cx)
-                            .connected()
-                            .and_then(|c| c.hops.last())
-                            .map(|h| h.known)
-                    }) {
-                        Some(true) => myxterm_l10n::tr!(
-                            safety,
-                            ctx = "identity strip",
-                            "built-in SSH (verified)"
-                        ),
-                        Some(false) => myxterm_l10n::tr!(
-                            safety,
-                            ctx = "identity strip",
-                            "built-in SSH (verified · key trusted now)"
-                        ),
-                        None if self.exited => {
-                            myxterm_l10n::tr!(ctx = "identity strip", "built-in SSH")
-                        }
-                        None => {
-                            myxterm_l10n::tr!(ctx = "identity strip", "built-in SSH (connecting)")
-                        }
-                    }
-                } else {
-                    myxterm_l10n::tr!(ctx = "identity strip", "system OpenSSH (reported)")
-                };
                 let used = self.auth.as_ref().and_then(|a| {
                     a.read(cx)
                         .connected()
@@ -5195,19 +5215,11 @@ impl TerminalView {
                 });
                 legacy = legacy_mark(&t.options.legacy, used.as_deref(), t.is_builtin());
                 via_text = via;
-                ("SSH", t.label(), format!("  ·  {engine}"))
+                // No kind for SSH and mosh (TAB_LOOK_R1 C3): the usual case needs none, mosh says so after its word.
+                ("", t.label())
             }
-            Identity::Mosh { label, .. } => (
-                "MOSH",
-                label.clone(),
-                format!(
-                    "  ·  {}",
-                    myxterm_l10n::tr!(ctx = "identity strip", "mosh over SSH + UDP (reported)")
-                ),
-            ),
-            Identity::Serial { port, settings, .. } => {
-                ("SERIAL", format!("{port}  {settings}"), String::new())
-            }
+            Identity::Mosh { label, .. } => ("", label.clone()),
+            Identity::Serial { port, settings, .. } => ("SERIAL", format!("{port}  {settings}")),
             Identity::Telnet { host, port } => {
                 const { assert!(myxterm_telnet::CLEARTEXT) };
                 warn_text = Some(crate::strip_fit::words::unencrypted());
@@ -5218,11 +5230,16 @@ impl TerminalView {
                     } else {
                         format!("{host}:{port}")
                     },
-                    String::new(),
                 )
             }
         };
-        let (user_text, text) = match (&self.identity, text.split_once('@')) {
+        let said = |w: &str| match w {
+            "" => String::new(),
+            w => format!("  ·  {w}"),
+        };
+        let (trust_text, detail) = (said(trust.word()), said(trust.detail()));
+        // The last "@": a domain account ("user@domain") has one of its own.
+        let (user_text, text) = match (&self.identity, text.rsplit_once('@')) {
             (Identity::Ssh(_) | Identity::Mosh { .. }, Some((u, h))) => {
                 (format!("{u}@"), h.to_string())
             }
@@ -5294,7 +5311,8 @@ impl TerminalView {
                 user: Some(user_text.as_str()).filter(|u| !u.is_empty()),
                 via: Some(via_text.as_str()).filter(|v| !v.is_empty()),
                 account: account.as_deref(),
-                kind: (kind != "LOCAL" && kind != "TELNET").then_some(kind),
+                trust: Some(trust_text.as_str()).filter(|t| !t.is_empty()),
+                kind: (kind == "SERIAL").then_some(kind),
                 telnet: kind == "TELNET",
                 legacy: legacy.as_ref().map(|l| l.0),
                 lan: lan.as_ref().map(|l| l.0.as_str()),
@@ -5330,6 +5348,14 @@ impl TerminalView {
                 "{user_text}{text}{via_text}{}",
                 account.as_deref().unwrap_or_default()
             )
+        });
+        // An SSH pane's host says the whole of it on hover at every width: "verified" is only there.
+        let hover = (whole.is_some() || trust != crate::strip_trust::Trust::Unsaid).then(|| {
+            let this = cx.entity().downgrade();
+            move |_: &mut Window, cx: &mut App| {
+                let text = this.upgrade().map(|t| t.read(cx).who_and_how(cx));
+                crate::files_panel::tip(text.unwrap_or_default(), &[])
+            }
         });
         let cut = fit.text.cut();
         let (legacy, lan) = if fit.compact {
@@ -5431,8 +5457,8 @@ impl TerminalView {
                         strip_text("strip-text", text, cut.then_some(STRIP_HOST_SHRINK), focused)
                             .when(fit.text.user() && !user_text.is_empty(), |d| d.ml(px(-8.0)))
                             .when(cut, |d| d.min_w(px(widths.floor)))
-                            .when_some(whole.clone(), |d, whole| {
-                                d.tooltip(crate::files_panel::tip(whole, &[]))
+                            .when_some(hover, |d, hover| {
+                                d.tooltip(move |window, cx| hover(window, cx)(window, cx))
                             }),
                     )
                     .when(fit.text.via() && !via_text.is_empty(), |d| {
@@ -5452,10 +5478,29 @@ impl TerminalView {
                             }),
                         )
                     })
+                    // TAB_LOOK_R1 M1: the confidence word is a part of its own that never gives way.
+                    .when(!trust_text.is_empty() && fit.trust, |d| {
+                        d.child(strip_text("strip-trust", trust_text.clone(), None, focused).ml(px(-8.0)))
+                    })
+                    // No room for the word beside the host's floor: a mark, so the strip is never silent.
+                    .when(!trust_text.is_empty() && fit.trust_mark(), |d| {
+                        d.child(
+                            div()
+                                .id("strip-trust-mark")
+                                .debug_selector(|| "strip-trust-mark".into())
+                                .flex_none()
+                                .tooltip(crate::files_panel::tip(trust.sentence(), &[]))
+                                .child(crate::assets::icon(
+                                    "info",
+                                    crate::strip_fit::NOTE_MARK,
+                                    color::TEXT_SECONDARY,
+                                )),
+                        )
+                    })
                     // The first part of the strip to give way (cut with an ellipsis; the whole of it on hover),
                     // long before a note's text does. The strip's gap is between parts, so the detail starts right
                     // after the text.
-                    .when(!detail.is_empty(), |d| {
+                    .when(!detail.is_empty() && fit.trust, |d| {
                         d.child(
                             div()
                                 .id("strip-detail")
@@ -5480,7 +5525,7 @@ impl TerminalView {
                         )
                     })
                     // B45 review M2: the kind is the first word to go when the host would go below its floor.
-                    .when(kind != "LOCAL" && kind != "TELNET" && !fit.compact, |d| {
+                    .when(kind == "SERIAL" && !fit.compact, |d| {
                         d.child(
                             div()
                                 .debug_selector(|| "strip-kind".into())
@@ -5581,7 +5626,15 @@ impl TerminalView {
                                     .flex()
                                     .items_center()
                                     .justify_center()
-                                    .tooltip(crate::files_panel::tip(n.text.clone(), &[]))
+                                    // One mark for both when the confidence word has no room either.
+                                    .tooltip(crate::files_panel::tip(
+                                        if fit.trust {
+                                            n.text.clone()
+                                        } else {
+                                            format!("{} \u{b7} {}", n.text, trust.sentence())
+                                        },
+                                        &[],
+                                    ))
                                     .child(crate::assets::icon(
                                         if n.err { "warning" } else { "info" },
                                         crate::strip_fit::NOTE_MARK,
@@ -9194,7 +9247,7 @@ mod pane_tests {
     #[test]
     fn pane_buttons_collapse_before_the_identity_text() {
         use crate::strip_fit::{Parts, fit, measure, tests::Fixed};
-        // "admin@fw-edge-01 · built-in SSH (verified)", PROD.
+        // "admin@fw-edge-01", PROD.
         let prod_ssh = Parts {
             env: Some("PROD"),
             text: "admin@fw-edge-01",
@@ -9341,7 +9394,11 @@ mod strip_ui_tests {
         let target = crate::connect::parse(who).expect("target");
         let (host, cx) = cx.add_window_view(|_, cx| {
             let term = TerminalView::open_stream(spec, Identity::Ssh(target), cx).expect("view");
-            term.update(cx, |t, cx| t.rebind_safety(true, Some("PROD".into()), cx));
+            term.update(cx, |t, cx| {
+                t.rebind_safety(true, Some("PROD".into()), cx);
+                // Signed in, the host's key known: the usual strip.
+                t.trust_for_test = Some(crate::strip_trust::Trust::Verified);
+            });
             Host { term, left, right }
         });
         cx.simulate_resize(size(px(width), px(720.0)));
@@ -9584,6 +9641,36 @@ mod strip_ui_tests {
                 assert!(inside(key, strip), "{what}: key {key:?} strip {strip:?}");
                 assert!(key.left() >= host.right(), "{what}: the key after the host");
             }
+            assert!(cx.debug_bounds("strip-trust").is_none(), "{what}: verified");
+            // TAB_LOOK_R1 M1: system ssh, with and without the note: "reported" whole after the host, or a mark in the
+            // strip in its place; never nothing. (The splits' 160 px minimum clips the strip's right end.)
+            for note in [true, false] {
+                term.update(cx, |t, cx| {
+                    t.trust_for_test = Some(crate::strip_trust::Trust::SystemSsh);
+                    t.break_note = note.then(|| prod_paste_note(false));
+                    cx.notify();
+                });
+                cx.run_until_parked();
+                cx.simulate_mouse_move(point(px(left + 21.0), px(301.0)), None, Modifiers::none());
+                let host = cx.debug_bounds("strip-text").expect("the host");
+                let word = shaped(cx, "  \u{b7}  reported");
+                let mark = cx
+                    .debug_bounds("strip-trust-mark")
+                    .or(cx.debug_bounds("strip-note-mark"));
+                match cx.debug_bounds("strip-trust") {
+                    Some(t) => {
+                        assert!(t.size.width >= word.floor(), "{what}: the word whole");
+                        assert!(
+                            t.left() >= host.right() && inside(t, strip),
+                            "{what}: {t:?}"
+                        );
+                    }
+                    None => {
+                        let m = mark.expect("a mark");
+                        assert!(pane < 165.0 || inside(m, strip), "{what}: {m:?} {strip:?}");
+                    }
+                }
+            }
         }
     }
 
@@ -9612,8 +9699,9 @@ mod strip_ui_tests {
         // two lines of it fit, and macOS's key ("use ⌘V") is shorter than "use Ctrl+Shift+V".
         for (width, who, short) in [
             (1180.0, "ops@127.0.0.1", [false, false]),
-            (1180.0, "admin@fw-edge-01.dc2.example.net", [true, false]),
-            (1024.0, "ops@127.0.0.1", [true, true]),
+            // (The strip has no engine words and no "SSH" since TAB_LOOK_R1: the whole note fits here now.)
+            (1180.0, "admin@fw-edge-01.dc2.example.net", [false, false]),
+            (1024.0, "ops@127.0.0.1", [true, false]),
         ] {
             let (term, cx) = prod_ssh_pane(cx, who, width);
             let grid = term.read_with(cx, |t, _| t.grid_size());
@@ -9749,8 +9837,8 @@ mod strip_ui_tests {
         assert!(inside(mark, strip), "mark {mark:?} strip {strip:?}");
         let host = cx.debug_bounds("strip-text").expect("the host");
         assert!(mark.left() >= host.right(), "nothing overlaps");
-        let words = term.read_with(cx, |t, _| t.identity_words());
-        assert_eq!(words, format!("PROD  {who}  ·  SSH"));
+        let words = term.read_with(cx, |t, cx| t.identity_words(cx));
+        assert_eq!(words, format!("PROD  {who}  ·  SSH  ·  host key verified"));
     }
 
     /// BUG-087: the PROD note takes its short form only when two lines of what the strip leaves it are too few.
@@ -9944,6 +10032,64 @@ mod type_ahead_tests {
                 t.typed(b"\r".to_vec(), cx);
             }
         });
+    }
+
+    /// TAB_LOOK_R1 M1: "connecting", then nothing for a host whose key was known, "new host key" for one accepted at
+    /// this connect, and after the end the plate alone, without engine words. "verified" is said on hover and by "Show
+    /// who and where".
+    #[gpui::test]
+    fn silence_on_the_strip_means_a_known_host_key(cx: &mut TestAppContext) {
+        let hop = |known| {
+            let Ask::Ssh(p) = ask(PromptKind::Password) else {
+                panic!("ssh")
+            };
+            Request::Connected(Connected {
+                hops: vec![myxterm_sshterm::HopSummary {
+                    label: p.hop,
+                    algorithm: "ssh-ed25519".into(),
+                    fingerprint: "SHA256:x".into(),
+                    known,
+                    method: "publickey",
+                    legacy: Vec::new(),
+                }],
+            })
+        };
+        let drawn = |cx: &mut VisualTestContext| {
+            cx.simulate_mouse_move(
+                gpui::point(px(40.0), px(301.0)),
+                None,
+                gpui::Modifiers::none(),
+            );
+            ["strip-trust", "strip-detail"].map(|s| cx.debug_bounds(s).is_some())
+        };
+        use crate::strip_trust::Trust;
+        for (known, trust, parts) in [
+            (true, Trust::Verified, [false, false]),
+            (false, Trust::NewKey, [true, true]),
+        ] {
+            let (term, _wire, tx, cx) = pane(cx);
+            term.update(cx, |t, cx| {
+                let Identity::Ssh(target) = &mut t.identity else {
+                    panic!("ssh")
+                };
+                target.options.engine = myxterm_sessions::Engine::Builtin;
+                cx.notify();
+            });
+            assert_eq!(drawn(cx), [true, false], "connecting");
+            tx.try_send(hop(known)).expect("queue");
+            settle(cx);
+            assert_eq!(term.read_with(cx, |t, cx| t.trust(cx)), trust);
+            assert_eq!(drawn(cx), parts, "{trust:?}");
+            let (hover, words) =
+                term.read_with(cx, |t, cx| (t.who_and_how(cx), t.identity_words(cx)));
+            assert!(hover.starts_with("ops@127.0.0.1"), "{hover}");
+            for s in [&hover, &words] {
+                assert!(s.contains(&trust.sentence()), "{s}");
+                assert_eq!(s.contains("verified"), known, "{s}");
+            }
+            term.update(cx, |t, cx| t.exit_for_test(cx));
+            assert_eq!(drawn(cx), [false, false], "ended: only the plate");
+        }
     }
 
     /// REG-138 (BUG-083), B15: double-click a session that signs in with a key, type `echo qa157` Return at once.

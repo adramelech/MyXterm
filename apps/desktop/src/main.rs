@@ -101,6 +101,7 @@ mod snippet_sheet;
 mod splits;
 mod ssh_tab;
 mod strip_fit;
+mod strip_trust;
 mod tab_fit;
 mod tab_menu;
 mod tab_overflow;

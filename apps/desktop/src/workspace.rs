@@ -5914,6 +5914,79 @@ impl Workspace {
             .unwrap_or_else(|| v.identity().default_title())
     }
 
+    /// Who and where an SSH or mosh pane is; `None` for any other.
+    fn pane_place<'a>(p: &Pane, cx: &'a App) -> Option<tab_menu::Place<'a>> {
+        match p.view.read(cx).identity() {
+            Identity::Ssh(t) => Some(tab_menu::Place {
+                user: t.user.as_deref(),
+                host: &t.host,
+                port: t.port.unwrap_or(22),
+            }),
+            Identity::Mosh { label, .. } => Some(tab_menu::Place::of_label(label)),
+            _ => None,
+        }
+    }
+
+    /// Whether an open pane, in any tab, is on `me`'s host as another user (TAB_LOOK_R1 M3).
+    pub(crate) fn other_user_open(&self, me: &tab_menu::Place<'_>, cx: &App) -> bool {
+        use myxterm_sessions::workspaces::PaneKind;
+        self.tabs.iter().any(|t| match t {
+            Tab::Terminal(t) => (t.panes.iter())
+                .filter_map(|p| Self::pane_place(p, cx))
+                .any(|o| me.other_user_of(&o)),
+            Tab::Cold(t) => t.saved.panes.iter().any(|p| match p.kind {
+                PaneKind::Ssh => p
+                    .address
+                    .as_deref()
+                    .is_some_and(|a| me.other_user_of(&tab_menu::Place::of_label(a))),
+                PaneKind::Session => p
+                    .session
+                    .as_deref()
+                    .and_then(|id| self.entry_by_id(id))
+                    .filter(|e| matches!(e.kind, Kind::Ssh | Kind::Mosh))
+                    .is_some_and(|e| {
+                        me.other_user_of(&tab_menu::Place {
+                            user: e.user.as_deref(),
+                            host: &e.host,
+                            port: e.port.unwrap_or(22),
+                        })
+                    }),
+                PaneKind::Local => false,
+            }),
+            _ => false,
+        })
+    }
+
+    /// A pane's part of its tab's title: as [`Self::pane_title`], but an unsaved SSH session is its host alone (the
+    /// strip under the tab says who and where whole), unless the host is open as another user too.
+    fn short_title(&self, p: &Pane, cx: &App) -> String {
+        let unsaved = (p.session.as_deref())
+            .and_then(|id| self.entry_by_id(id))
+            .is_none();
+        match Self::pane_place(p, cx).filter(|_| unsaved) {
+            Some(me) => tab_menu::unsaved_title(
+                &p.view.read(cx).identity().default_title(),
+                self.other_user_open(&me, cx),
+            ),
+            None => self.pane_title(p, cx),
+        }
+    }
+
+    /// The tooltip of a tab with one pane: its title, and for SSH always the whole `user@host`.
+    fn one_pane_tooltip(&self, tab: &Tab, t: &TermTab, cx: &App) -> String {
+        let title = self.tab_title(tab, cx);
+        let p = &t.panes[0];
+        if Self::pane_place(p, cx).is_none() {
+            return title;
+        }
+        let whole = p.view.read(cx).identity().default_title();
+        if title.contains(&whole) {
+            title
+        } else {
+            format!("{title} \u{2014} {whole}") // l10n: not-ui two names
+        }
+    }
+
     /// Which of the open tabs on the same host this one is (1: the oldest, or the only one), so that two tabs of one
     /// session don't look the same (usability review 2026-12-25, finding 10). A renamed tab isn't counted: its name
     /// already tells it apart. A local shell that isn't a saved session has its folder as title and gets no number.
@@ -5963,10 +6036,10 @@ impl Workspace {
                     }
                 }
                 let title =
-                    crate::open_split::title(&self.pane_title(&t.panes[0], cx), places.len());
+                    crate::open_split::title(&self.short_title(&t.panes[0], cx), places.len());
                 twin_title(title, self.twin_number(t, cx))
             }
-            Tab::Cold(t) => self.cold_title(t),
+            Tab::Cold(t) => self.cold_title(t, cx),
             // Two RDP tabs on one host at different ports: each title names its port.
             Tab::Rdp(v) => {
                 let me = v.read(cx);
@@ -6413,6 +6486,8 @@ impl Workspace {
                 }
                 // A renamed tab's tooltip keeps the real name (TAB_MENU_R1 M7).
                 Tab::Terminal(t) if custom.is_some() => (1, Some(self.tab_tooltip(t, cx))),
+                // TAB_LOOK_R1 M3: the title may be the host alone; here is always who too.
+                Tab::Terminal(t) => (1, Some(self.one_pane_tooltip(tab, t, cx))),
                 // The full name of a tab too narrow for it (issue #358).
                 _ => (1, Some(self.tab_title(tab, cx))),
             };

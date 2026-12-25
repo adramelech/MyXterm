@@ -674,7 +674,7 @@ impl Workspace {
         }
     }
 
-    pub(super) fn cold_title(&self, t: &ColdTab) -> String {
+    pub(super) fn cold_title(&self, t: &ColdTab, cx: &App) -> String {
         match t.saved.panes.first() {
             Some(p) => {
                 // A split of several places: the first and how many others (MULTI_HOST_SPLIT.md §2.6).
@@ -688,9 +688,20 @@ impl Workspace {
                         places.push(place);
                     }
                 }
-                crate::open_split::title(&self.saved_pane_title(p), places.len())
+                crate::open_split::title(&self.short_saved_title(p, cx), places.len())
             }
             None => tr!("Empty tab").to_owned(),
+        }
+    }
+
+    /// As a live pane's: an unsaved host without its user, unless it is open as another user too.
+    fn short_saved_title(&self, p: &SavedPane, cx: &App) -> String {
+        match p.address.as_deref().filter(|_| p.kind == PaneKind::Ssh) {
+            Some(a) => {
+                let me = crate::tab_menu::Place::of_label(a);
+                crate::tab_menu::unsaved_title(a, self.other_user_open(&me, cx))
+            }
+            None => self.saved_pane_title(p),
         }
     }
 
@@ -3346,7 +3357,7 @@ impl Workspace {
                                         self.tab_names
                                             .get(&key)
                                             .cloned()
-                                            .unwrap_or_else(|| self.cold_title(t)),
+                                            .unwrap_or_else(|| self.cold_title(t, cx)),
                                     ),
                             )
                             .when(t.saved.panes.len() > 1, |d| {
