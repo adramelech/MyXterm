@@ -763,6 +763,7 @@ impl AuthPane {
                 got,
                 line,
                 presented: key,
+                certificate,
                 ..
             } => (
                 tr!(safety, "Host key changed: not connecting"),
@@ -777,7 +778,13 @@ impl AuthPane {
                         Some(k) => format!("{} {got}", k.algorithm()),
                         None => got.clone(),
                     }),
-                ],
+                ]
+                .into_iter()
+                .chain(certificate.as_ref().map(|p| {
+                    note_line(&super::authority::problem_text(p))
+                        .debug_selector(|| "stop-certificate".into())
+                }))
+                .collect(),
             ),
             HardStop::Revoked { fingerprint } => (
                 tr!(safety, "Host key revoked: not connecting"),
@@ -1162,6 +1169,7 @@ mod tests {
                 got: key(NEW).fingerprint(),
                 line: 1,
                 presented: presented.map(|k| Box::new(key(k))),
+                certificate: None,
                 files: vec![file.to_path_buf()],
             },
         }

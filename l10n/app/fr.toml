@@ -4319,6 +4319,11 @@ src = "This session runs its remote command instead of the login shell: {shown}"
 tgt = "Cette session exécute sa commande distante au lieu du shell de connexion : {shown}"
 draft = "machine"
 
+[msg.3298d06add655c61]
+src = "certificate file: the path can't be empty or contain a double quote or {variable}"
+tgt = "fichier de certificat : le chemin ne peut pas être vide ni contenir de guillemet double ou {variable}"
+draft = "machine"
+
 [msg.32a6d24aa6a9d369]
 src = "No Trash here ({why})."
 tgt = "Pas de corbeille ici ({why})."
@@ -14771,11 +14776,6 @@ draft = "machine"
 [msg.b0ea8f85813791e9]
 src = "Several items are selected: select just one file to preview"
 tgt = "Plusieurs éléments sont sélectionnés : n'en sélectionnez qu'un pour l'aperçu"
-draft = "machine"
-
-[msg.b109e5712f16aff5]
-src = "certificate file: the path can't contain a double quote"
-tgt = "fichier de certificat : le chemin ne peut pas contenir de guillemet double"
 draft = "machine"
 
 [msg.b116b0a2790b2833]

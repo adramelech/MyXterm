@@ -4206,6 +4206,11 @@ kind = "plain"
 src = "This session runs its remote command instead of the login shell: {shown}"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.3298d06add655c61]
+kind = "plain"
+src = "certificate file: the path can't be empty or contain a double quote or {variable}"
+files = ["apps/desktop/src/connect.rs"]
+
 [msg.32a6d24aa6a9d369]
 kind = "plain"
 src = "No Trash here ({why})."
@@ -14450,11 +14455,6 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "Several items are selected: select just one file to preview"
 files = ["apps/desktop/src/files_panel.rs"]
-
-[msg.b109e5712f16aff5]
-kind = "plain"
-src = "certificate file: the path can't contain a double quote"
-files = ["apps/desktop/src/connect.rs"]
 
 [msg.b116b0a2790b2833]
 kind = "plain"

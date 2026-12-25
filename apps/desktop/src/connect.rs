@@ -115,7 +115,7 @@ impl SshTarget {
         if let Some(i) = &self.identity_file {
             args.extend(["-i".to_string(), i.clone()]);
         }
-        // SSH-006. Checked by `from_entry`; one that can't be expressed isn't passed, and ssh then says why it failed.
+        // SSH-006. Checked by `from_entry`; the same call decides there, so nothing is left out here in silence.
         if let Some(c) = &self.options.certificate_file
             && let Ok(o) = myxterm_tunnels::certificate_option(c)
         {
@@ -890,8 +890,11 @@ pub fn from_entry(e: &Entry) -> Result<SshTarget, String> {
     }
     if let Some(c) = e.ssh.certificate_file.as_deref() {
         clean_text(TextField::CertificateFile, c, 1024)?;
-        if c.contains('"') {
-            return Err(tr!("certificate file: the path can't contain a double quote").into());
+        if myxterm_tunnels::certificate_option(c).is_err() {
+            return Err(tr!(
+                "certificate file: the path can't be empty or contain a double quote or {variable}",
+                variable = "${"
+            ));
         }
     }
     if let Some(cmd) = e.ssh.remote_command.as_deref() {

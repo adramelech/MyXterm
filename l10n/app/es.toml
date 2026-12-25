@@ -4319,6 +4319,11 @@ src = "This session runs its remote command instead of the login shell: {shown}"
 tgt = "Esta sesión ejecuta su comando remoto en lugar del shell de inicio de sesión: {shown}"
 draft = "machine"
 
+[msg.3298d06add655c61]
+src = "certificate file: the path can't be empty or contain a double quote or {variable}"
+tgt = "archivo de certificado: la ruta no puede estar vacía ni contener comillas dobles o {variable}"
+draft = "machine"
+
 [msg.32a6d24aa6a9d369]
 src = "No Trash here ({why})."
 tgt = "Aquí no hay Papelera ({why})."
@@ -14771,11 +14776,6 @@ draft = "machine"
 [msg.b0ea8f85813791e9]
 src = "Several items are selected: select just one file to preview"
 tgt = "Hay varios elementos seleccionados: seleccione un solo archivo para la vista previa"
-draft = "machine"
-
-[msg.b109e5712f16aff5]
-src = "certificate file: the path can't contain a double quote"
-tgt = "archivo de certificado: la ruta no puede contener comillas dobles"
 draft = "machine"
 
 [msg.b116b0a2790b2833]

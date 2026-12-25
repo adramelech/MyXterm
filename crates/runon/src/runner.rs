@@ -216,9 +216,9 @@ impl Broker for RunBroker {
                     );
                     return Answer::Cancel;
                 };
-                if p.host_key_status == Some(HostKeyStatus::CertifiedUnproven) {
+                if p.host_key_status.is_some_and(HostKeyStatus::held) {
                     self.note(
-                        "the saved password wasn't sent: known_hosts has another key for this host, or its certificate names it only through a pattern"
+                        "the saved password wasn't sent: known_hosts has another key for this host or a line that can't be read, or its certificate names it only through a pattern"
                             .into(),
                     );
                     return Answer::Cancel;

@@ -13,8 +13,9 @@ MyXterm finds the certificate in three places:
   one in your SSH agent. With a file chosen here, the files beside the keys are not looked for.
 - **In the SSH agent**, if it holds one.
 
-The certificate is offered first, then the plain key. A certificate found by itself that has expired or names other
-users is offered last, so that it doesn't use up the server's attempts.
+The certificate is offered first, then the plain key. A certificate found by itself waits behind all plain keys if it
+has expired, names other users, or comes from an authority whose certificate this server has just refused. So it
+doesn't use up the server's attempts.
 
 After the sign-in the tab names the certificate, the users it is for ("principals"), its end date and any limits in it,
 such as a fixed command or no terminal.
@@ -44,12 +45,17 @@ that key (not with SHA-1), a host certificate, valid now, no unknown conditions,
 **When the certificate is missing or not good**, the key itself decides, as in OpenSSH. If it is recorded for the host,
 the tab connects. If it isn't, a card says what is wrong and asks. Enter never answers it. If the bad certificate came
 from the authority named for this host, the key can be trusted once but not saved: the cure is a new certificate. A
-certificate with a wrong signature is refused without a question.
+certificate that names this authority but whose signature doesn't verify, or can't be checked by this version, is refused
+without a question.
+
+**If a key is already recorded for the host**, MyXterm asks only for a certificate of the same type of key (Ed25519,
+ECDSA, RSA). So the recorded key goes on working when the host gets a certificate for another type. To move such a host
+to its certificate, remove its recorded key.
 
 **Saved passwords and one-time codes** go to a host trusted through its certificate only if
 
 - the certificate names the host exactly, not through a pattern such as `*.example.com`, and
-- `known_hosts` doesn't record another key for the host.
+- `known_hosts` has no line for the host with another key, or with a key it can't read.
 
 Otherwise the tab connects, says why, and asks you to type the password.
 
@@ -59,5 +65,8 @@ Otherwise the tab connects, says why, and asks you to type the password.
   `@revoked` lines count.
 - A host's key that you save, or that an AI agent's grant pins, stays trusted after the certificate has expired. Remove
   it to go back to the certificate alone.
+- Certificates beside your keys and in the agent can't be switched off for one session.
 - There is no switch yet that refuses every host without a certificate.
 - Mosh sessions use the system's `ssh`, which finds the certificate beside the key; they have no "Certificate file".
+- "Run on hosts" uses the certificate chosen in the target's session, not the one of a jump host's session.
+- A path for the system OpenSSH can't contain a double quote or `${`.

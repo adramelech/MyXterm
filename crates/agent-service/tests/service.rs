@@ -154,10 +154,21 @@ fn rig_with(class: EnvClass, pinned_key: Option<String>, exact: bool) -> Rig {
 }
 
 fn rig_on(server: TestServer, class: EnvClass, pinned_key: Option<String>, exact: bool) -> Rig {
+    rig_pinned(server, class, pinned_key, exact, |_| {})
+}
+
+fn rig_pinned(
+    server: TestServer,
+    class: EnvClass,
+    pinned_key: Option<String>,
+    exact: bool,
+    change: impl FnOnce(&mut ProfilePin),
+) -> Rig {
     let dir = tempfile::tempdir().unwrap();
     let audit_dir = dir.path().join("agents");
     let key = pinned_key.unwrap_or_else(|| server.host_key.to_openssh());
-    let p = pin(&server, class, key);
+    let mut p = pin(&server, class, key);
+    change(&mut p);
     let mut live_pin = p.clone();
     live_pin.target.host_key.clear();
     let live = Arc::new(Live(
@@ -351,6 +362,53 @@ async fn nothing_is_sent_before_the_human_approves() {
         verify(&r.audit_dir).unwrap().verdict,
         Verdict::Consistent
     ));
+}
+
+/// SSH-006: the certificate file of the session signs the agent's command in, on the pinned host key.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_chosen_certificate_signs_an_agents_command_in() {
+    use russh::keys::ssh_key::certificate::{Builder, CertType};
+    let files = tempfile::tempdir().unwrap();
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    let user_key = ed25519(60);
+    let key = write_key(files.path(), "id_agent", &user_key);
+    let mut b = Builder::new(
+        vec![3; 16],
+        user_key.public_key().key_data().clone(),
+        now - 60,
+        now + 600,
+    )
+    .unwrap();
+    b.cert_type(CertType::User).unwrap();
+    b.key_id("agent cert").unwrap();
+    b.valid_principal(USER).unwrap();
+    let chosen = files.path().join("chosen.pub");
+    let cert = b.sign(&ed25519(70)).unwrap();
+    std::fs::write(&chosen, cert.to_openssh().unwrap()).unwrap();
+    let server = TestServer::start(
+        3,
+        ServerOpts {
+            methods: vec![MethodKind::PublicKey],
+            user_authority: Some(ed25519(70).public_key().clone()),
+            ..Default::default()
+        },
+    );
+    let r = rig_pinned(server, EnvClass::Lab, None, true, |p| {
+        p.target.identity_files = vec![key.display().to_string()];
+        p.target.certificate_files = vec![chosen.display().to_string()];
+        p.target.methods.password = false;
+        p.target.methods.key_files = true;
+        p.target.credential = None;
+    });
+    let first = call(&r, run("uptime", 0)).await;
+    let id = first.request_id.clone().unwrap();
+    approve(&r, &id).await;
+    let done = call(&r, status(&id, 10)).await;
+    assert_eq!(done.status, Status::Completed, "{done:?}");
+    assert_eq!(r.server.count("auth:certificate:agent cert:ok"), 1);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

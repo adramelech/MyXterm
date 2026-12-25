@@ -506,6 +506,8 @@ pub enum HardStop {
         /// The presented key itself, for [`myxterm_ssh::KnownHosts::replace`]. `None`: no way to replace it (pinned
         /// connections never carry it: the engine decides, not the UI).
         presented: Option<Box<HostKey>>,
+        /// The certificate the server presented for it, and why that doesn't count.
+        certificate: Option<Box<myxterm_ssh::CertProblem>>,
         /// The known_hosts files this connection consulted, the one MyXterm writes first.
         files: Vec<PathBuf>,
     },
@@ -556,6 +558,7 @@ impl Failure {
                 got,
                 line,
                 presented,
+                certificate,
             } => host_key(
                 hop,
                 HardStop::Changed {
@@ -564,6 +567,7 @@ impl Failure {
                     got: got.clone(),
                     line: *line,
                     presented: presented.clone(),
+                    certificate: certificate.clone(),
                     files: Vec::new(),
                 },
             ),
@@ -973,7 +977,7 @@ impl UiBroker {
     /// [`UiBroker::connected`], which ends the first use.
     pub(crate) fn withholds_acts(&self, conn: &Connection) -> Withheld {
         let held = conn.hops().last().is_some_and(|h| {
-            h.host_key_status == HostKeyStatus::JustReplaced
+            h.host_key_status.just_replaced()
                 && !self.state().answered.contains(&h.label.index)
                 && !crate::replaced::used(&h.label.host, h.label.port)
         });

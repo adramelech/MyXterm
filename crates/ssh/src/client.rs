@@ -273,6 +273,7 @@ impl ClientHandler {
                     line,
                     // Never the key: a pinned connection must have no way to a replace (HOST_KEY_REPLACE_R1 M2).
                     presented: None,
+                    certificate: None,
                 });
                 false
             }
@@ -302,15 +303,26 @@ impl ClientHandler {
         key: HostKey,
         line: crate::certs::HostsLine,
         exact_name: bool,
-    ) {
+    ) -> bool {
         let (certified, hold) = match self.known.check(&self.label.host, self.label.port, &key) {
             HostKeyCheck::Known => (HostKeyStatus::Known, None),
-            HostKeyCheck::Changed { line, .. } | HostKeyCheck::Unverifiable { line, .. } => (
+            HostKeyCheck::Changed { line, .. } => (
                 HostKeyStatus::CertifiedUnproven,
                 Some(CertifiedHold::KeyDiffers { line }),
             ),
-            // Revoked is ruled out by the certificate's own check.
-            HostKeyCheck::Unknown(_) | HostKeyCheck::NotCertified(_) | HostKeyCheck::Revoked(_) => {
+            HostKeyCheck::Unverifiable { line, .. } => (
+                HostKeyStatus::CertifiedUnproven,
+                Some(CertifiedHold::LineUnreadable { line }),
+            ),
+            // The certificate's own check rules this out; refused here too, should the two ever differ.
+            HostKeyCheck::Revoked(fingerprint) => {
+                self.refuse(Error::HostKeyRevoked {
+                    hop: self.label.clone().into(),
+                    fingerprint,
+                });
+                return false;
+            }
+            HostKeyCheck::Unknown(_) | HostKeyCheck::NotCertified(_) => {
                 if exact_name {
                     (HostKeyStatus::Certified, None)
                 } else {
@@ -338,6 +350,7 @@ impl ClientHandler {
                 hold,
             });
         }
+        true
     }
 }
 
@@ -590,8 +603,7 @@ impl client::Handler for ClientHandler {
                     .check_certificate(&hop.host, hop.port, cert, unix_now())
                 {
                     HostCertCheck::Trusted { line, exact_name } => {
-                        self.certified(cert, key, line, exact_name);
-                        return Ok(true);
+                        return Ok(self.certified(cert, key, line, exact_name));
                     }
                     HostCertCheck::Unusable(why) => why,
                     HostCertCheck::Revoked(fingerprint) => {
@@ -624,6 +636,8 @@ impl client::Handler for ClientHandler {
             self.broker
                 .notice_dyn(&self.label, Notice::HostCertificateNotUsed(problem.clone()));
         }
+        // Only a certificate that was presented is talked about: with keys recorded, not every one was asked for.
+        let presented_problem = cert.is_some().then(|| problem.clone());
         let gap = match (&check, authority) {
             (HostKeyCheck::NotCertified(_), Some((line, _))) => {
                 Some(Box::new(AuthorityGap { line, problem }))
@@ -691,6 +705,7 @@ impl client::Handler for ClientHandler {
                     got,
                     line,
                     presented: Some(Box::new(key)),
+                    certificate: presented_problem.map(Box::new),
                 });
                 Ok(false)
             }
@@ -703,7 +718,10 @@ impl client::Handler for ClientHandler {
                     hop,
                     got,
                     line,
-                    reason,
+                    reason: match presented_problem {
+                        Some(p) => format!("{reason}; the server's certificate doesn't count: {p}"),
+                        None => reason,
+                    },
                 });
                 Ok(false)
             }
@@ -740,12 +758,7 @@ pub(crate) fn host_key_preference(
     known: &[Algorithm],
     legacy: &LegacyAlgorithms,
 ) -> Vec<Algorithm> {
-    let is_known = |a: &Algorithm| {
-        known.iter().any(|k| match (k, a) {
-            (Algorithm::Rsa { .. }, Algorithm::Rsa { .. }) => true,
-            _ => k == a,
-        })
-    };
+    let is_known = |a: &Algorithm| is_recorded(known, a);
     let mut out: Vec<Algorithm> = HOST_KEY_ALGS
         .iter()
         .filter(|a| is_known(a))
@@ -905,6 +918,24 @@ fn asks_for_certificate(known: &KnownHosts, hop: &HopConfig, pin: Option<&HostKe
     pin.is_none() && matches!(known.authority_line(&hop.host, hop.port), Some((_, true)))
 }
 
+fn is_recorded(known: &[Algorithm], a: &Algorithm) -> bool {
+    known.iter().any(|k| match (k, a) {
+        (Algorithm::Rsa { .. }, Algorithm::Rsa { .. }) => true,
+        _ => k == a,
+    })
+}
+
+/// The host-certificate algorithms to ask for. With keys recorded for the host, only those of their types: russh names
+/// certificates before every plain key, so a certificate for another type of key would be presented instead of the
+/// recorded key, and look like a changed one (SSH_CERTIFICATES_CODE_R1 M1).
+fn certificate_algorithms(known: &[Algorithm]) -> Vec<Algorithm> {
+    HOST_KEY_ALGS
+        .iter()
+        .filter(|a| known.is_empty() || is_recorded(known, a))
+        .cloned()
+        .collect()
+}
+
 fn russh_config(
     cfg: &ConnectConfig,
     hop: &HopConfig,
@@ -916,15 +947,14 @@ fn russh_config(
         Some(p) => p.algorithms(hop.legacy.ssh_rsa_host_key),
         None => host_key_preference(&known.known_algorithms(&hop.host, hop.port), &hop.legacy),
     };
-    let certificates: &[Algorithm] = if asks_for_certificate(known, hop, pin) {
-        HOST_KEY_ALGS
-    } else {
-        &[]
+    let certificates = match asks_for_certificate(known, hop, pin) {
+        true => certificate_algorithms(&known.known_algorithms(&hop.host, hop.port)),
+        false => Vec::new(),
     };
     let preferred = Preferred {
         kex: Cow::Owned(kex_preference(&hop.legacy)),
         key: Cow::Owned(key),
-        host_key_certificates: Cow::Owned(certificates.to_vec()),
+        host_key_certificates: Cow::Owned(certificates),
         cipher: Cow::Owned(cipher_preference(&hop.legacy)),
         mac: Cow::Owned(mac_preference(&hop.legacy)),
         // No compression unless asked for (F22).
@@ -1170,7 +1200,7 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
                 timeout: cfg.timeout,
             });
         }
-        // Before any key check: what the server sent as its certificate didn't parse.
+        // Before any key check: what the server sent as its key or certificate didn't parse.
         Some(Err(source @ (russh::Error::SshKey(_) | russh::Error::SshEncoding(_))))
             if asked_for_certificate =>
         {
@@ -1358,6 +1388,8 @@ struct AuthState {
     /// Certificates that look unusable from here, offered after every plain key (R1 S8).
     doubtful: Vec<(CertSigner, Certificate, String)>,
     /// What the server refused, in words, for the error.
+    /// Fingerprints of the authorities whose certificates the server refused.
+    refused_authorities: Vec<String>,
     refused_certificates: String,
     /// The certificate that signed in.
     certificate: Option<UserCertificate>,
@@ -1400,6 +1432,13 @@ impl AuthState {
 
     fn take_key_offer(&mut self) {
         self.key_offers_left = self.key_offers_left.saturating_sub(1);
+    }
+
+    /// The server refused a certificate of this one's authority on this hop: it may well not know the authority, so the
+    /// others wait behind the plain keys (SSH_CERTIFICATES_CODE_R1 S1).
+    fn authority_refused(&self, cert: &Certificate) -> bool {
+        self.refused_authorities
+            .contains(&crate::certs::fingerprint(cert.signature_key()))
     }
 
     /// Records a failed attempt: the server's updated list of acceptable methods.
@@ -1481,6 +1520,7 @@ async fn authenticate(
             chosen: Vec::new(),
             doubtful: Vec::new(),
             refused_certificates: String::new(),
+            refused_authorities: Vec::new(),
             certificate: None,
         },
     };
@@ -1654,6 +1694,7 @@ fn certificate_not_used(asker: &Asker, st: &mut AuthState, name: String, problem
 
 /// The server refused a certificate: kept for the error, and told to the broker.
 fn certificate_refused(asker: &Asker, st: &mut AuthState, cert: UserCertificate) {
+    st.refused_authorities.push(cert.summary.authority.clone());
     st.refused_certificates.push_str(". ");
     st.refused_certificates
         .push_str(cert.refused_text().trim_end_matches('.'));
@@ -1700,7 +1741,13 @@ async fn offer_key_certificate(
 ) -> Result<Step> {
     let hash = match rsa_signature(handle, &key.algorithm(), hop).await {
         RsaSig::NotRsa => None,
-        RsaSig::Hash(h) => h,
+        RsaSig::Hash(h) => {
+            if h.is_none() {
+                st.legacy_used
+                    .push(format!("SHA-1 RSA signature (certificate {name})"));
+            }
+            h
+        }
         // The plain key says so right after.
         RsaSig::Sha1Refused => return Ok(Step::Continue),
     };
@@ -1721,14 +1768,19 @@ async fn offer_key_certificate(
         }) => {
             st.failed(remaining_methods);
             if partial_success {
+                // Accepted, and another factor follows: the connected line still names it.
+                st.certificate = Some(described);
                 asker.after_partial_success = true;
                 return Ok(Step::Partial);
             }
             certificate_refused(asker, st, described);
             Ok(Step::Continue)
         }
-        // This key can't sign here: nothing was sent.
-        Err(AgentAuthError::Key(_)) => Ok(Step::Continue),
+        // The server would take the certificate, but its key can't sign here.
+        Err(AgentAuthError::Key(_)) => {
+            certificate_not_used(asker, st, described.source, CertFileProblem::CannotSign);
+            Ok(Step::Continue)
+        }
         Err(AgentAuthError::Send(_)) => Err(Error::Protocol {
             hop: asker.label.clone().into(),
             message: "connection lost during public-key authentication".into(),
@@ -2039,6 +2091,14 @@ async fn auth_agent(
         if !st.can_offer_key() {
             break;
         }
+        if !chosen_only
+            && let Some((c, name)) = &cert
+            && st.authority_refused(c)
+        {
+            let signer = CertSigner::Agent(Box::new(id));
+            st.doubtful.push((signer, c.clone(), name.clone()));
+            continue;
+        }
         match offer_agent_key(handle, cfg, hop, asker, st, agent, id, cert).await? {
             Step::Continue => {}
             step => return Ok(step),
@@ -2129,6 +2189,7 @@ async fn offer_agent_key(
         }) => {
             st.failed(remaining_methods);
             if partial_success {
+                st.certificate = described;
                 asker.after_partial_success = true;
                 return Ok(Step::Partial);
             }
@@ -2392,7 +2453,7 @@ async fn auth_key_file(
             }
             Ok(cert) => {
                 let doubt = UserCertificate::of(&cert, name.clone(), &hop.user, unix_now()).doubt;
-                if doubt.is_some() {
+                if doubt.is_some() || st.authority_refused(&cert) {
                     st.doubtful.push((CertSigner::Key(key.clone()), cert, name));
                 } else {
                     certs.push((cert, name));
@@ -2636,6 +2697,7 @@ mod tests {
             chosen: Vec::new(),
             doubtful: Vec::new(),
             refused_certificates: String::new(),
+            refused_authorities: Vec::new(),
             certificate: None,
         };
         use MethodKind::{KeyboardInteractive as Kbd, Password};

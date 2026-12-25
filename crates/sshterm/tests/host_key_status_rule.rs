@@ -1,5 +1,5 @@
 //! SSH_CERTIFICATES_R1 M3: whether a host counts as known, may be pinned or how its trust is named is decided once, in
-//! `HostKeyStatus` (exhaustive matches there). A caller that compares with `Known` itself forgets the certified hosts.
+//! `HostKeyStatus` (exhaustive matches there). A caller that names a variant itself forgets the others.
 
 use std::path::Path;
 
@@ -33,13 +33,16 @@ fn nobody_decides_from_single_host_key_statuses() {
     for (path, text) in files {
         let code = text.split("#[cfg(test)]\nmod ").next().unwrap();
         for (i, line) in code.lines().enumerate() {
-            for word in ["HostKeyStatus::Known", "HostKeyStatus::AcceptedFirstUse"] {
-                assert!(
-                    !line.contains(word),
-                    "{path}:{}: use known_host(), verified_before(), may_be_pinned() or label()",
-                    i + 1
-                );
-            }
+            // A method path (`HostKeyStatus::known_host`) is fine, a variant (`HostKeyStatus::Known`) isn't.
+            let names_a_variant = line
+                .split("HostKeyStatus::")
+                .skip(1)
+                .any(|rest| rest.starts_with(|c: char| c.is_ascii_uppercase()));
+            assert!(
+                !names_a_variant,
+                "{path}:{}: ask HostKeyStatus (known_host(), verified_before(), held(), ...)",
+                i + 1
+            );
         }
     }
 }

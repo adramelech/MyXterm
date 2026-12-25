@@ -249,7 +249,7 @@ async fn a_revoked_authority_or_key_and_a_wrong_signature_are_refused_without_a_
     let e = covered(&forged, &authority()).await.unwrap_err();
     assert!(
         e.to_string()
-            .contains("the signature on its certificate is wrong"),
+            .contains("the signature on its certificate doesn't verify"),
         "{e}"
     );
 }
@@ -300,6 +300,99 @@ async fn a_changed_key_is_refused_though_an_authority_covers_the_host() {
     );
     let e = covered(&server, &text).await.unwrap_err();
     assert!(matches!(e, Error::HostKeyChanged { .. }), "{e}");
+    // SSH_CERTIFICATES_CODE_R1 M1: it also says what is wrong with the certificate the key came in.
+    assert!(
+        e.to_string().contains(
+            "presented a certificate for that key, which doesn't count: by this computer's clock it expired on 20"
+        ),
+        "{e}"
+    );
+}
+
+/// SSH_CERTIFICATES_CODE_R1 M1: the host's recorded key is an ECDSA one and its certificate is for its Ed25519 key. The
+/// recorded key is asked for and connects as before, whatever the certificate is worth.
+#[tokio::test]
+async fn a_recorded_key_of_another_type_is_not_a_changed_key() {
+    let ecdsa = PrivateKey::random(
+        &mut russh::keys::key::safe_rng(),
+        russh::keys::Algorithm::Ecdsa {
+            curve: russh::keys::EcdsaCurve::NistP256,
+        },
+    )
+    .unwrap();
+    let foreign = cert(&ed25519(HOST_SEED), 99, CertType::Host, &[HOST], VALID);
+    for c in [
+        host_cert(&[HOST], VALID),
+        host_cert(&[HOST], EXPIRED),
+        foreign,
+    ] {
+        let server = TestServer::start(
+            HOST_SEED,
+            ServerOpts {
+                methods: vec![MethodKind::Password],
+                password: Some("pw1".into()),
+                host_certificates: vec![c],
+                second_host_key: Some(ecdsa.clone()),
+                ..Default::default()
+            },
+        );
+        let recorded = host_key_of(&ecdsa);
+        let f = known(&format!(
+            "{}[{HOST}]:{} {}\n",
+            authority(),
+            server.port(),
+            recorded.to_openssh()
+        ));
+        let broker = ScriptBroker::new(vec![password("pw1")]);
+        let conn = connect(cfg(&server, &f), broker.clone()).await.unwrap();
+        assert_eq!(conn.hops()[0].host_key_status, HostKeyStatus::Known);
+        assert_eq!(conn.hops()[0].host_key, recorded);
+        assert_eq!(broker.kinds(), vec![(0, PromptKindTag::Password)]);
+        assert!(broker.seen()[0].may_release_stored_secret());
+        assert!(host_notices(&broker).is_empty());
+        assert_eq!(server.count("auth:password"), 1);
+    }
+}
+
+/// R1 M2: a key the person replaced a moment ago stays "just replaced", certificate or not.
+#[tokio::test]
+async fn a_just_replaced_key_gets_no_stored_password_though_it_is_certified() {
+    let server = server(vec![host_cert(&[HOST], VALID)]);
+    let f = known(&authority());
+    let mut c = cfg(&server, &f);
+    c.replaced_host_keys = vec![myxterm_ssh::ReplacedHost {
+        host: HOST.into(),
+        port: server.port(),
+    }];
+    let broker = ScriptBroker::new(vec![password("pw1")]);
+    connect(c, broker.clone()).await.unwrap();
+    let p = &broker.seen()[0];
+    assert_eq!(p.host_key_status, Some(HostKeyStatus::JustReplaced));
+    assert!(!p.may_release_stored_secret());
+}
+
+#[tokio::test]
+async fn an_unreadable_recorded_line_holds_a_certified_host_and_is_called_that() {
+    let server = server(vec![host_cert(&[HOST], VALID)]);
+    let f = known(&format!(
+        "{}[{HOST}]:{} ssh-ed25519 AAAA\n",
+        authority(),
+        server.port()
+    ));
+    let broker = ScriptBroker::new(vec![password("pw1")]);
+    let conn = connect(cfg(&server, &f), broker.clone()).await.unwrap();
+    assert!(!broker.seen()[0].may_release_stored_secret());
+    let hold = conn.hops()[0]
+        .host_certificate
+        .clone()
+        .unwrap()
+        .hold
+        .unwrap();
+    assert_eq!(hold, CertifiedHold::LineUnreadable { line: 2 });
+    assert!(
+        hold.to_string().ends_with("its key can't be read"),
+        "{hold}"
+    );
 }
 
 #[tokio::test]
@@ -530,6 +623,57 @@ async fn expired_certificates_beside_keys_never_use_up_the_offers_of_plain_keys(
         attempts(&server).last().unwrap(),
         "auth:publickey:tester:ok"
     );
+}
+
+/// SSH_CERTIFICATES_CODE_R1 S1: certificates that look good here, of an authority the server doesn't know, cost one
+/// offer: after the first refusal the others wait behind the plain keys.
+#[tokio::test]
+async fn one_refused_authority_does_not_use_up_the_offers_of_plain_keys() {
+    let server = cert_server(Some(&ed25519(62)));
+    let (f, _) = user_files(&server, None);
+    let mut c = cfg(&server, &f);
+    for seed in 60..63 {
+        let k = ed25519(seed);
+        let name = format!("id_{seed}");
+        c.target
+            .identity_files
+            .push(write_key(f.dir.path(), &name, &k));
+        write_cert(
+            f.dir.path(),
+            &format!("{name}-cert.pub"),
+            &cert(&k, 71, CertType::User, &[USER], VALID),
+        );
+    }
+    c.max_key_offers = 4;
+    connect(c, ScriptBroker::new(vec![])).await.unwrap();
+    let certificates = attempts(&server)
+        .iter()
+        .filter(|a| a.starts_with("auth:certificate"))
+        .count();
+    assert_eq!(certificates, 1, "{:?}", attempts(&server));
+}
+
+/// SSH_CERTIFICATES_CODE_R1 S8: a certificate that was only the first factor is still named.
+#[tokio::test]
+async fn a_certificate_before_a_second_factor_is_named() {
+    let server = TestServer::start(
+        HOST_SEED,
+        ServerOpts {
+            methods: vec![MethodKind::PublicKey],
+            password: Some("pw1".into()),
+            user_authority: Some(ed25519(USER_CA).public_key().clone()),
+            certificate_then_password: true,
+            ..Default::default()
+        },
+    );
+    let (f, key) = user_files(&server, Some(&user_cert(USER_CA, &[USER], VALID)));
+    let mut c = cfg(&server, &f);
+    c.target.identity_files = vec![key];
+    let conn = connect(c, ScriptBroker::new(vec![password("pw1")]))
+        .await
+        .unwrap();
+    let used = conn.hops()[0].user_certificate.clone().unwrap();
+    assert_eq!(used.source, "id_test-cert.pub");
 }
 
 #[tokio::test]

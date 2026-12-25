@@ -87,6 +87,10 @@ pub struct ServerOpts {
     /// Take only certificates of this authority, for a principal that is the user's name, inside their validity. Plain
     /// keys still go through `accepted_key`.
     pub user_authority: Option<PublicKey>,
+    /// A good certificate is only the first factor: `password` must follow.
+    pub certificate_then_password: bool,
+    /// A second host key beside the usual one.
+    pub second_host_key: Option<PrivateKey>,
 }
 
 /// Byte `i` of the `pattern` stream: varied enough that a lost, repeated or reordered chunk shows.
@@ -163,7 +167,7 @@ impl TestServer {
                     auth_rejection_time: Duration::from_millis(1),
                     auth_rejection_time_initial: Some(Duration::ZERO),
                     max_auth_attempts: 20,
-                    keys: vec![key],
+                    keys: std::iter::once(key).chain(opts.second_host_key.clone()).collect(),
                     certificates: opts.host_certificates.clone(),
                     ..Default::default()
                 };
@@ -371,6 +375,12 @@ impl server::Handler for Handler {
             certificate.key_id(),
             if ok { "ok" } else { "bad" }
         ));
+        if ok && self.opts.certificate_then_password {
+            return Ok(Auth::Reject {
+                proceed_with_methods: Some(MethodSet::from(&[MethodKind::Password][..])),
+                partial_success: true,
+            });
+        }
         Ok(if ok { Auth::Accept } else { self.reject() })
     }
 

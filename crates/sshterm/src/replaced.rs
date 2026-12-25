@@ -13,7 +13,7 @@
 //! Memory only: one entry per host.
 
 use crate::Target;
-use myxterm_ssh::{HopInfo, HostKeyStatus, ReplacedHost};
+use myxterm_ssh::{HopInfo, ReplacedHost};
 use std::collections::HashSet;
 use std::sync::{Mutex, MutexGuard};
 
@@ -82,8 +82,7 @@ pub fn holds_secrets(host: &str, port: u16) -> bool {
 pub(crate) fn connected(hops: &[HopInfo], answered: &HashSet<usize>) {
     pending().retain_mut(|e| {
         let carried = |h: &HopInfo| {
-            h.host_key_status == HostKeyStatus::JustReplaced
-                && e.host.is(&h.label.host, h.label.port)
+            h.host_key_status.just_replaced() && e.host.is(&h.label.host, h.label.port)
         };
         let used = hops.last().is_some_and(carried);
         let answered = hops
@@ -113,7 +112,7 @@ pub(crate) fn used(host: &str, port: u16) -> bool {
 mod tests {
     use super::*;
     use crate::Hop;
-    use myxterm_ssh::{HopLabel, HostKey};
+    use myxterm_ssh::{HopLabel, HostKey, HostKeyStatus};
 
     const KEY: &str =
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";

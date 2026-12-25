@@ -88,7 +88,9 @@ pub struct SshVia {
 }
 
 /// The `-o CertificateFile=` value: quoted (a path with spaces is one file) and with `%` doubled (ssh expands `%`
-/// tokens in it). A leading `~/` is ssh's to expand.
+/// tokens in it). Inside the quotes ssh reads `\\\\` and `\\'` as one character, so a backslash before one of them, or
+/// before the closing quote, is doubled (checked with `ssh -G`, OpenSSH 10.3); all others stay, for the older ssh of
+/// Windows 10, which knows no escapes. `${` would be an environment variable. A leading `~/` is ssh's to expand.
 pub fn certificate_option(path: &str) -> Result<String, ValidationError> {
     if path.trim().is_empty() {
         return Err(err(Field::Via, "certificate file path is empty"));
@@ -100,10 +102,22 @@ pub fn certificate_option(path: &str) -> Result<String, ValidationError> {
             "a certificate file path can't contain a double quote",
         ));
     }
-    Ok(format!(
-        "CertificateFile=\"{}\"",
-        path.trim().replace('%', "%%")
-    ))
+    if path.contains("${") {
+        return Err(err(
+            Field::Via,
+            "a certificate file path can't contain ${ (ssh would read a variable)",
+        ));
+    }
+    let path = path.trim();
+    let mut out = String::with_capacity(path.len() + 24);
+    let mut chars = path.chars().peekable();
+    while let Some(c) = chars.next() {
+        out.push(c);
+        if c == '%' || (c == '\\' && matches!(chars.peek(), None | Some('\\' | '\''))) {
+            out.push(c);
+        }
+    }
+    Ok(format!("CertificateFile=\"{out}\""))
 }
 
 impl SshVia {

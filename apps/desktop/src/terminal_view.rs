@@ -10216,6 +10216,7 @@ mod type_ahead_tests {
                 got: new.fingerprint(),
                 line: 1,
                 presented: Some(Box::new(new)),
+                certificate: None,
                 files: vec![file],
             },
         }))

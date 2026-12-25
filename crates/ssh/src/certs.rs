@@ -224,7 +224,7 @@ impl fmt::Display for BadCertificate {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             BadCertificate::WrongSignature => {
-                write!(f, "the signature on its certificate is wrong")
+                write!(f, "the signature on its certificate doesn't verify")
             }
             BadCertificate::CannotCheck(why) => {
                 write!(
@@ -301,7 +301,9 @@ fn check_signature(cert: &Certificate) -> Result<(), BadCertificate> {
         .map_err(|_| BadCertificate::WrongSignature)
 }
 
-/// The certificate's own checks, for one signed by an authority that may vouch for `host`. `Ok(exact)`: good; `exact` when
+/// The certificate's own checks, for one that names an authority that may vouch for `host`. The algorithm and an empty
+/// validity are judged before the signature, so such a certificate may not come from that authority at all; it opens
+/// nothing either way. `Ok(exact)`: good; `exact` when
 /// a principal is the literal name.
 pub(crate) fn check_host_certificate(
     cert: &Certificate,
@@ -373,6 +375,8 @@ pub(crate) fn check_host_certificate(
 pub enum CertifiedHold {
     /// known_hosts records another key for this host, on this line (R1 M2).
     KeyDiffers { line: usize },
+    /// This line may record a key for the host, but it can't be read.
+    LineUnreadable { line: usize },
     /// The certificate names the host only through a pattern: any host of that authority could hold one (R1 S2).
     PatternName,
 }
@@ -386,6 +390,10 @@ impl fmt::Display for CertifiedHold {
                     "known_hosts line {line} records another key for this host"
                 )
             }
+            CertifiedHold::LineUnreadable { line } => write!(
+                f,
+                "known_hosts line {line} names this host and its key can't be read"
+            ),
             CertifiedHold::PatternName => write!(
                 f,
                 "its certificate names this host only through a pattern, so other hosts could hold the same one"
@@ -447,6 +455,8 @@ pub enum CertFileProblem {
     OtherKey,
     /// Chosen for the session, but no key file or agent key belongs to it.
     NoKey,
+    /// The server would take it, but its private key gave no signature.
+    CannotSign,
 }
 
 impl CertFileProblem {
@@ -457,6 +467,7 @@ impl CertFileProblem {
             CertFileProblem::Unreadable => "it can't be read",
             CertFileProblem::HostCertificate => "it is a host certificate",
             CertFileProblem::OtherKey => "it is for another key",
+            CertFileProblem::CannotSign => "its private key couldn't sign",
             CertFileProblem::NoKey => "none of the keys this session uses belongs to it",
         }
     }
@@ -516,6 +527,9 @@ pub struct UserCertificate {
     pub limits: Vec<String>,
 }
 
+/// Critical options of a user certificate that are named one by one.
+const MAX_LIMITS: usize = 4;
+
 impl UserCertificate {
     pub(crate) fn of(cert: &Certificate, source: String, user: &str, now: u64) -> UserCertificate {
         let doubt = if now >= cert.valid_before() {
@@ -529,14 +543,28 @@ impl UserCertificate {
         } else {
             None
         };
+        // The two that matter most first, then a few of the rest: a certificate can carry thousands (CODE_R1 S4).
+        let options = cert.critical_options();
+        let told = |n: &str| matches!(n, "force-command" | "source-address");
         let mut limits = Vec::new();
-        for (name, value) in cert.critical_options().iter() {
+        for (name, value) in options
+            .iter()
+            .filter(|(n, _)| told(n))
+            .chain(options.iter().filter(|(n, _)| !told(n)))
+            .take(MAX_LIMITS)
+        {
             limits.push(match name.as_str() {
                 "force-command" => format!("it runs only the command {}", display_safe(value)),
                 "source-address" => format!("it works only from {}", display_safe(value)),
                 "verify-required" => "the security key asks for its PIN".into(),
                 _ => format!("it has the condition {}", display_safe(name)),
             });
+        }
+        if options.len() > MAX_LIMITS {
+            limits.push(format!(
+                "and {} more conditions",
+                options.len() - MAX_LIMITS
+            ));
         }
         for (ext, words) in [
             ("permit-pty", "it allows no terminal"),

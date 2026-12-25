@@ -20,7 +20,7 @@ pub(super) fn gap(ask: &Ask) -> Option<&AuthorityGap> {
 }
 
 /// What is wrong, as a whole sentence. The certificate's own words (names, algorithm) are already safe to show.
-fn problem_text(p: &CertProblem) -> String {
+pub(super) fn problem_text(p: &CertProblem) -> String {
     let when = |at: u64| myxterm_ssh::utc_minute(at).unwrap_or_else(|| "?".into());
     match p {
         CertProblem::NotPresented => tr!(safety, "The server didn't present a certificate.").into(),

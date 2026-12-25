@@ -258,7 +258,17 @@ mod tests {
         ));
         let a = crate::stdio::stdio_args(&v, "10.0.0.5", 80, None).unwrap();
         assert!(has_opt(&a, want));
-        for bad in ["", " ", "a\"b", "a\nb"] {
+        // Read back with `ssh -G` (OpenSSH 10.3): each is the path on the left again.
+        for (path, said) in [
+            (r"\\srv\share\c.pub", r"\\\srv\share\c.pub"),
+            (r"C:\Users\me\c.pub", r"C:\Users\me\c.pub"),
+            (r"/a\'b.pub", r"/a\\'b.pub"),
+            (r"C:\certs\", r"C:\certs\\"),
+        ] {
+            let o = crate::certificate_option(path).unwrap();
+            assert_eq!(o, format!("CertificateFile=\"{said}\""));
+        }
+        for bad in ["", " ", "a\"b", "a\nb", "${HOME}/c.pub"] {
             v.certificate_file = Some(bad.into());
             assert!(ssh_args(&local("a", 8080), &v, None).is_err(), "{bad:?}");
         }

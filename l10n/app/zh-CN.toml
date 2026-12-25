@@ -4213,6 +4213,11 @@ src = "This session runs its remote command instead of the login shell: {shown}"
 tgt = "此会话运行的是远程命令，而不是登录 Shell：{shown}"
 draft = "machine"
 
+[msg.3298d06add655c61]
+src = "certificate file: the path can't be empty or contain a double quote or {variable}"
+tgt = "证书文件：路径不能为空，也不能包含双引号或 {variable}"
+draft = "machine"
+
 [msg.32a6d24aa6a9d369]
 src = "No Trash here ({why})."
 tgt = "此处没有回收站（{why}）。"
@@ -14451,11 +14456,6 @@ draft = "machine"
 [msg.b0ea8f85813791e9]
 src = "Several items are selected: select just one file to preview"
 tgt = "已选择多个项目：请只选择一个文件进行预览"
-draft = "machine"
-
-[msg.b109e5712f16aff5]
-src = "certificate file: the path can't contain a double quote"
-tgt = "证书文件：路径不能包含双引号"
 draft = "machine"
 
 [msg.b116b0a2790b2833]

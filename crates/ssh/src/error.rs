@@ -31,7 +31,8 @@ pub enum Error {
 
     /// The host key differs from the recorded one. Always refused; nothing was sent.
     #[error(
-        "{hop}: HOST KEY CHANGED (expected {expected}, server presented {got}, known_hosts line {line}). Not connecting."
+        "{hop}: HOST KEY CHANGED (expected {expected}, server presented {got}, known_hosts line {line}). Not connecting.{}",
+        certificate_note(.certificate)
     )]
     HostKeyChanged {
         hop: Box<HopLabel>,
@@ -43,6 +44,8 @@ pub enum Error {
         /// The key the server presented: what [`crate::KnownHosts::replace`] may record after the user confirmed it.
         /// `None` in pinned mode (AI agents, run-on): there is no way from there to a replace (HOST_KEY_REPLACE_R1 M2).
         presented: Option<Box<HostKey>>,
+        /// The server presented a certificate for this key, and it doesn't count: why.
+        certificate: Option<Box<crate::CertProblem>>,
     },
 
     /// Pinned mode: the server presented a key other than the pinned one. Not connecting; nothing was sent.
@@ -70,10 +73,10 @@ pub enum Error {
         reason: String,
     },
 
-    /// Host certificates were asked for (an `@cert-authority` line covers the host) and what the server sent could not be
-    /// read as one: an encoding this build doesn't take. Never tried again without certificates by itself (R1 M5).
+    /// Host certificates were asked for (an `@cert-authority` line covers the host) and what the server sent as its host key
+    /// could not be read, as a certificate or a plain key: an encoding this build doesn't take. Never tried again without certificates by itself (R1 M5).
     #[error(
-        "{hop}: the server's host certificate can't be read by this version of MyXterm ({reason}). Not connecting."
+        "{hop}: what the server sent as its host key or certificate can't be read by this version of MyXterm ({reason}). Not connecting."
     )]
     HostCertificateUnreadable { hop: Box<HopLabel>, reason: String },
 
@@ -191,6 +194,16 @@ impl ErrorKind {
             ErrorKind::Protocol => "protocol",
             ErrorKind::Channel => "channel",
         }
+    }
+}
+
+/// The end of the "changed" text when the presented key came in a certificate that doesn't count.
+fn certificate_note(problem: &Option<Box<crate::CertProblem>>) -> String {
+    match problem {
+        Some(p) => {
+            format!(" The server presented a certificate for that key, which doesn't count: {p}.")
+        }
+        None => String::new(),
     }
 }
 

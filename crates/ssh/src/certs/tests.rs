@@ -518,3 +518,62 @@ fn times_are_written_as_dates_or_not_at_all() {
     assert_eq!(utc_minute(LAST_DATE + 1), None);
     assert_eq!(utc_minute(u64::MAX), None);
 }
+
+/// SSH_CERTIFICATES_CODE_R1 S4: a certificate can carry thousands of conditions; the two that matter come first.
+#[test]
+fn many_conditions_are_counted_not_listed() {
+    let c = cert_at(1, NOW - 100, NOW + 100, |b| {
+        b.cert_type(CertType::User).unwrap();
+        b.valid_principal("ops").unwrap();
+        for i in 0..500 {
+            b.critical_option(format!("a-{i:03}"), "x".repeat(300))
+                .unwrap();
+        }
+        b.critical_option("force-command", "x".repeat(5000))
+            .unwrap();
+        b.critical_option("source-address", "192.0.2.0/24").unwrap();
+    });
+    let u = UserCertificate::of(&c, "x".into(), "ops", NOW);
+    let text = u.used_text();
+    assert!(text.len() < 1500, "{}", text.len());
+    assert!(u.limits[0].contains("only the command"), "{text}");
+    assert!(u.limits[1].contains("192.0.2.0/24"), "{text}");
+    assert!(text.contains("and 498 more conditions"), "{text}");
+}
+
+/// The authority's key is one this build can't verify with (here a 512-bit RSA key): refused, and not called forged.
+#[test]
+fn an_authority_key_that_cannot_be_checked_is_its_own_refusal() {
+    let string = |b: &[u8]| [&(b.len() as u32).to_be_bytes()[..], b].concat();
+    let mut modulus = vec![0u8, 0xc1];
+    modulus.extend([0x55; 63]);
+    let ca = [string(b"ssh-rsa"), string(&[1, 0, 1]), string(&modulus)].concat();
+    let signature = [string(b"rsa-sha2-256"), string(&[9; 64])].concat();
+    let raw = good().to_bytes().unwrap();
+    // The certificate ends with the authority's key (51 bytes for Ed25519) and its signature (83), each with a length.
+    let body = &raw[..raw.len() - (4 + 51) - (4 + 83)];
+    let c = Certificate::from_bytes(&[body, &string(&ca), &string(&signature)].concat()).unwrap();
+    let known = format!(
+        "@cert-authority {HOST} ssh-rsa {}\n",
+        data_encoding::BASE64.encode(&ca)
+    );
+    match check(&known, &c) {
+        HostCertCheck::Bad(why @ BadCertificate::CannotCheck(_)) => {
+            assert!(
+                why.to_string().contains("can't check its certificate"),
+                "{why}"
+            );
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+/// `@revoked` counts for an authority that no `@cert-authority` line names, too.
+#[test]
+fn a_revoked_authority_nobody_named_is_refused() {
+    let c = cert_by(3, |b| {
+        b.valid_principal(HOST).unwrap();
+    });
+    let known = format!("{}@revoked * {}\n", authority(), line(key(3).public_key()));
+    assert!(matches!(check(&known, &c), HostCertCheck::Revoked(_)));
+}

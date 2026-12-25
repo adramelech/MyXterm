@@ -2807,6 +2807,41 @@ mod ui_tests {
         assert!(matches!(reply.try_recv(), Ok(Reply::TrustAndSave)));
     }
 
+    /// SSH_CERTIFICATES_CODE_R1 S9: a held Enter or Tab does nothing, on this card and on one that was queued behind
+    /// another; and the end of the fingerprint is asked for as soon as the rule says so, also while the card is open.
+    #[gpui::test]
+    fn held_keys_a_queue_and_a_new_rule_never_trust_a_covered_host(cx: &mut TestAppContext) {
+        let gap = || covered_key(myxterm_ssh::CertProblem::NotPresented);
+        let (pane, _first, cx) = open_covered(cx, myxterm_ssh::CertProblem::NotPresented, false);
+        let (card, mut reply) = Card::for_test(gap(), None, RememberOffer::None);
+        pane.update_in(cx, |p, window, cx| {
+            p.queue.push_back(card);
+            p.cancel(Some(window), cx);
+        });
+        cx.run_until_parked();
+        cx.update(|window, cx| {
+            let target = pane.read(cx).focus_target(cx).expect("the queued card");
+            window.focus(&target, cx);
+        });
+        wait(cx, 1_500);
+        enter(cx, true);
+        let tab = Keystroke::parse("tab").expect("key");
+        cx.simulate_event(KeyDownEvent {
+            keystroke: tab,
+            is_held: true,
+            prefer_character_input: false,
+        });
+        wait(cx, 1_500);
+        enter(cx, false);
+        unanswered(&pane, &mut reply, cx);
+        let typed = crate::host_key_rule::HostKeyRule::new(Some(&[]), true);
+        cx.update(|_, cx| cx.set_global(typed));
+        click(cx, "hk-once");
+        unanswered(&pane, &mut reply, cx);
+        assert!(cx.debug_bounds("hk-mistyped").is_some());
+        assert!(cx.debug_bounds("hk-end").is_some());
+    }
+
     /// M5: a question about a stored password never gets a default this way.
     #[gpui::test]
     fn a_password_card_is_no_trust_default(cx: &mut TestAppContext) {

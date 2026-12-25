@@ -113,6 +113,30 @@ impl HostKeyStatus {
         }
     }
 
+    /// The recorded key was replaced just before this connection.
+    pub fn just_replaced(self) -> bool {
+        match self {
+            HostKeyStatus::JustReplaced => true,
+            HostKeyStatus::Known
+            | HostKeyStatus::AcceptedFirstUse
+            | HostKeyStatus::Pinned
+            | HostKeyStatus::Certified
+            | HostKeyStatus::CertifiedUnproven => false,
+        }
+    }
+
+    /// Certified, but something holds stored secrets back ([`crate::CertifiedHold`]).
+    pub fn held(self) -> bool {
+        match self {
+            HostKeyStatus::CertifiedUnproven => true,
+            HostKeyStatus::Known
+            | HostKeyStatus::AcceptedFirstUse
+            | HostKeyStatus::JustReplaced
+            | HostKeyStatus::Pinned
+            | HostKeyStatus::Certified => false,
+        }
+    }
+
     /// How the key was trusted, for "Connected to … (…, known host)".
     pub fn label(self) -> &'static str {
         match self {
