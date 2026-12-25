@@ -16443,6 +16443,36 @@ mod settings_scroll_ui_tests {
     }
 
     #[test]
+    fn a_narrow_workspaces_page_keeps_names_readable() {
+        in_profile("workspace::settings_scroll_ui_tests::narrow_workspaces_child");
+    }
+
+    /// QA task 28 at 150 %: the row's buttons took the whole width and the text beside them went down one letter wide.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_narrow_workspaces_page_keeps_names_readable"]
+    fn narrow_workspaces_child(cx: &mut TestAppContext) {
+        use myxterm_sessions::workspaces::{SavedPane, SavedTab};
+        let (ws, cx) = open(cx, 1);
+        ws.update_in(cx, |ws, w, cx| ws.open_workspaces_page(w, cx));
+        ws.update(cx, |ws, cx| {
+            let tab = SavedTab {
+                panes: vec![SavedPane::local(None)],
+                ..Default::default()
+            };
+            let saved = ws.saved_workspaces().expect("workspaces");
+            saved.create("Night shift", vec![tab], 0).expect("create");
+            cx.notify();
+        });
+        for w in [1200.0, 760.0, 620.0, 480.0] {
+            cx.simulate_resize(gpui::size(px(w), px(500.0)));
+            cx.run_until_parked();
+            let text = cx.debug_bounds("wsp-row-text-0").expect("the row");
+            assert!(text.size.width >= px(120.0), "{w}: {text:?}");
+            assert!(text.size.height <= px(80.0), "{w}: {text:?}");
+        }
+    }
+
+    #[test]
     fn the_wheel_anywhere_over_a_tool_page_scrolls_it() {
         in_profile("workspace::settings_scroll_ui_tests::wheel_anywhere_child");
     }

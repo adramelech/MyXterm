@@ -3078,7 +3078,9 @@ impl FilesPanel {
             .flex_wrap()
             .items_center()
             .gap(px(2.0))
-            .overflow_hidden()
+            // Rows that don't fit such a dock are a turn of the wheel away.
+            .id("files-toolbar")
+            .overflow_y_scroll()
             .border_b_1()
             .border_color(c(color::SEPARATOR))
             .child(

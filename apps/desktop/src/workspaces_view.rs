@@ -3596,7 +3596,7 @@ impl Workspace {
             let (id1, id2, id3, id4, id5) =
                 (id.clone(), id.clone(), id.clone(), id.clone(), id.clone());
             let t = *template;
-            let mut actions = div().flex().items_center().gap_1().child(
+            let mut actions = div().flex().flex_wrap().items_center().gap_1().child(
                 Self::button_kind(
                     ("wsp-open", n),
                     "",
@@ -3716,6 +3716,8 @@ impl Workspace {
                     .px_3()
                     .py_2()
                     .flex()
+                    // Too narrow for both: the buttons go under the name, which keeps a readable width.
+                    .flex_wrap()
                     .items_center()
                     .gap_3()
                     .rounded(px(size::R_MD))
@@ -3735,8 +3737,9 @@ impl Workspace {
                     .child(icon("grid", 16.0, color::TEXT_SECONDARY))
                     .child(
                         div()
+                            .debug_selector(move || format!("wsp-row-text-{n}"))
                             .flex_1()
-                            .min_w_0()
+                            .min_w(px(180.0))
                             .flex()
                             .flex_col()
                             .child(
@@ -3746,6 +3749,7 @@ impl Workspace {
                                     .gap_2()
                                     .child(
                                         div()
+                                            .min_w_0()
                                             .font_weight(FontWeight::MEDIUM)
                                             .text_color(c(color::TEXT))
                                             .overflow_hidden()
