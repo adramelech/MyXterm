@@ -116,6 +116,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.
 
 ### Fixed
+- **Reconnect in a Remote Desktop tab now uses the edited session (BUG-249)**: after a change to address, user, sound, picture or shared folders, an open tab kept dialling with the old settings until it was closed. A running connection still keeps what it was made with.
 - **Command bar in long languages**: at some widths the last button was cut off at the window's edge. In Russian the session types in the session window were cut to one letter.
 - **Small windows**: the command box never reaches below the window's edge, and the selected row is always whole in view. The session editor shows a scrollbar when there is more below. The Workspaces page looks like the other pages.
 - **Longer tab titles**: a tab in the background uses the place of its close button for the title until the pointer is on the tab.

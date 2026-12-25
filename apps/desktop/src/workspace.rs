@@ -13354,7 +13354,7 @@ impl Workspace {
                         .get(&v.entity_id())
                         .and_then(|id| self.entry_by_id(id));
                     if let Some(e) = entry {
-                        desktops.push((v.clone(), e.environment.clone()));
+                        desktops.push((v.clone(), e.clone()));
                     }
                 }
                 Tab::Vnc(v) => {
@@ -13406,8 +13406,8 @@ impl Workspace {
                 self.start_pane_log(&view, Some(&id), true, cx);
             }
         }
-        for (view, env) in desktops {
-            view.update(cx, |v, cx| v.set_environment(env, cx));
+        for (view, entry) in desktops {
+            view.update(cx, |v, cx| v.set_entry(&entry, cx));
         }
         // #330, #442: each pane's own tint and cursor colour follow its saved session (repaints only a change), and so do
         // its other terminal options. The tint's colour follows the environment and the labels inside the pane itself.
@@ -13983,7 +13983,7 @@ mod tests {
             "f.set_environment(env, cx)",
             "Tab::Rdp(v)",
             "Tab::Vnc(v)",
-            "v.set_environment(env, cx)",
+            "v.set_entry(&entry, cx)",
         ] {
             assert!(rebind.contains(part), "{part}");
         }
