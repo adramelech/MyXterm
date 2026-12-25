@@ -403,24 +403,21 @@ impl Place {
             What::Shell => {
                 "e=$(\"$1\" exec \"$2\" sh -c : 2>&1); r=$?; if [ $r = 0 ]; then \
                  exec \"$1\" exec -it \"$2\" sh -c \"command -v bash >/dev/null 2>&1 && exec bash; exec sh\"; fi; \
-                 echo \"$e\"; case $r in 126|127) echo \"This container has no shell: neither bash nor sh.\";; esac; exit $r"
+                 gone; case $r in 126|127) echo \"This container has no shell: neither bash nor sh.\";; esac; exit $r"
             }
-            What::Logs => "exec \"$1\" logs --tail 500 -f \"$2\"",
+            What::Logs => {
+                "e=$(\"$1\" logs --tail 0 \"$2\" 2>&1); r=$?; if [ $r = 0 ]; then \
+                 exec \"$1\" logs --tail 500 -f \"$2\"; fi; gone; exit $r"
+            }
         };
         format!(
             "exec sh -c '{}if here \"$1\"; then :; else echo \"$1 on this host manages another machine: $h\"; exit 1; fi; \
+             gone() {{ echo \"$e\"; case \"$e\" in *\"o such container\"*) \
+             echo \"It was removed or replaced by a new one: look at the containers of this host again.\";; esac; }}; \
              {run}' {}",
             start!(),
             args(self.engine, &self.id)
         )
-    }
-
-    /// Its name for a title, with what the tab shows of it: "nginx", "nginx · logs".
-    pub fn title(&self) -> String {
-        match self.what {
-            What::Shell => self.name.clone(),
-            What::Logs => format!("{} \u{B7} logs", self.name),
-        }
     }
 }
 

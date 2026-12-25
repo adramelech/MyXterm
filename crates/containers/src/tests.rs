@@ -301,6 +301,7 @@ mod sh {
         format!(
             "case \"$1\" in --version) echo '{name} version 1';; context) [ -n \"$CTX\" ] && echo \"$CTX\" || exit 1;; \
              ps) echo '{id}|web|i|Up 1 hour|';; exec) [ \"$NOSH\" = 1 ] && {{ echo no sh >&2; exit 127; }}; echo \"$@\";; \
+             logs) [ \"$GONE\" = 1 ] && {{ echo \"Error: No such container: $4\" >&2; exit 1; }}; [ \"$3\" = 0 ] || echo \"$@\";; \
              *) echo \"$@\";; esac"
         )
     }
@@ -363,6 +364,13 @@ mod sh {
         }
         let logs = h.run(&place(What::Logs).command(), &[]);
         assert_eq!(logs, format!("logs --tail 500 -f {A}\n"));
+        let gone = h.run(&place(What::Logs).command(), &[("GONE", "1")]);
+        assert_eq!(
+            gone,
+            format!(
+                "Error: No such container: {A}\nIt was removed or replaced by a new one: look at the containers of this host again.\n"
+            )
+        );
         let shell = h.run(&place(What::Shell).command(), &[]);
         assert!(
             shell.starts_with(&format!("exec -it {A} sh -c ")),
