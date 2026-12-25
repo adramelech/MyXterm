@@ -191,7 +191,7 @@
 
       <Dialog Id="MyXtermDoneDlg" Width="370" Height="270" Title="MyXterm Setup">
         <Control Id="Finish" Type="PushButton" X="304" Y="243" Width="56" Height="17" Default="yes" Cancel="yes" Text="&amp;Finish">
-          <Publish Event="DoAction" Value="StartMyXterm" Order="1">STARTMYXTERM = "1" AND NOT Installed</Publish>
+          <Publish Event="DoAction" Value="StartMyXterm" Order="1">STARTMYXTERM = "1" AND NOT Installed AND ACTION &lt;&gt; "ADMIN"</Publish>
           <Publish Event="EndDialog" Value="Return" Order="2">1</Publish>
         </Control>
         <Control Id="Side" Type="Bitmap" X="0" Y="0" Width="123" Height="234" TabSkip="no" Text="MyXtermSide" />
@@ -203,10 +203,10 @@
           <Condition Action="show">REMOVE ~= "ALL"</Condition>
         </Control>
         <Control Id="Where" Type="Text" X="135" Y="70" Width="220" Height="50" Transparent="yes" NoPrefix="yes" Hidden="yes" Text="You find it in the Start menu.">
-          <Condition Action="show">NOT Installed</Condition>
+          <Condition Action="show">NOT Installed AND ACTION &lt;&gt; "ADMIN"</Condition>
         </Control>
         <Control Id="Start" Type="CheckBox" X="135" Y="130" Width="220" Height="17" Property="STARTMYXTERM" CheckBoxValue="1" Hidden="yes" Text="&amp;Start MyXterm now">
-          <Condition Action="show">NOT Installed</Condition>
+          <Condition Action="show">NOT Installed AND ACTION &lt;&gt; "ADMIN"</Condition>
         </Control>
       </Dialog>
 
@@ -214,6 +214,10 @@
         <Show Dialog="MyXtermInstallDlg" Before="ProgressDlg">NOT Installed AND NOT WIX_UPGRADE_DETECTED</Show>
         <Show Dialog="MyXtermDoneDlg" OnExit="success" />
       </InstallUISequence>
+      <!-- msiexec /a, which unpacks the files for a network share, needs a last page too (ICE20). It starts nothing. -->
+      <AdminUISequence>
+        <Show Dialog="MyXtermDoneDlg" OnExit="success" />
+      </AdminUISequence>
     </UI>
   </Product>
 </Wix>
