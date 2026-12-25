@@ -760,6 +760,11 @@ src = "Key type"
 tgt = "Tipo de clave"
 draft = "machine"
 
+[msg.077e19b940d52f7b]
+src = "Recently deleted sessions…"
+tgt = "Sesiones eliminadas recientemente…"
+draft = "machine"
+
 [msg.078860d32a677b4a]
 src = "Un-skip"
 tgt = "No omitir"
@@ -1426,6 +1431,11 @@ draft = "machine"
 [msg.0e9eec59323aef02]
 src = "Enter a passphrase, or choose “No passphrase”."
 tgt = "Escriba una frase de contraseña o elija «Sin frase de contraseña»."
+draft = "machine"
+
+[msg.0ea22f955a75a8d0]
+src = "Saved credentials and one-time codes in the keychain are not deleted. Undo brings everything back; after that, Settings › Backups does for 30 days."
+tgt = "Las credenciales y los códigos de un solo uso guardados en el llavero no se eliminan. Deshacer lo restaura todo; después, puede hacerlo durante 30 días en Configuración › Copias de seguridad."
 draft = "machine"
 
 [msg.0ed1baecab6b9952]
@@ -7094,6 +7104,11 @@ tgt_many = "{n} de ellos se abrieron como root y se eliminan en cualquier caso: 
 tgt_other = "{n} de ellos se abrieron como root y se eliminan en cualquier caso: las copias de esos archivos nunca se conservan. Para guardarlos, pulse Cancelar y súbalos primero."
 draft = "machine"
 
+[msg.48bcbb85905552bc]
+src = "Reading the list…"
+tgt = "Leyendo la lista…"
+draft = "machine"
+
 [msg.48cec703a3a25ca5]
 src = "unclosed `[` in IPv6 address"
 tgt = "`[` sin cerrar en la dirección IPv6"
@@ -11906,6 +11921,12 @@ src = "couldn't watch {client}: {e}"
 tgt = "no se pudo vigilar {client}: {e}"
 draft = "machine"
 
+[msg.7b546ab46957ec36]
+ctx = "setting search words"
+src = "backup, restore, history, export, undo, copy, save, recover, lost sessions, deleted, trash, undelete"
+tgt = "copia de seguridad, backup, restaurar, historial, exportar, deshacer, guardar, recuperar, sesiones perdidas, eliminadas, papelera"
+draft = "machine"
+
 [msg.7b5de8c313b0288e]
 src = "Save tabs as template…"
 tgt = "Guardar pestañas como plantilla…"
@@ -14599,6 +14620,12 @@ src = "Feb"
 tgt = "feb"
 draft = "machine"
 
+[msg.990e6eb3037ba371]
+ctx = "settings"
+src = "Recently deleted"
+tgt = "Eliminadas recientemente"
+draft = "machine"
+
 [msg.991937d094248f52]
 ctx = "setting search words"
 src = "colour, color, colors, palette, ansi, 16 colours, vga, classic, mc, midnight commander, contrast, custom"
@@ -15679,6 +15706,11 @@ src = "Save this Telnet session to duplicate it"
 tgt = "Guarde esta sesión Telnet para duplicarla"
 draft = "machine"
 
+[msg.a3a37176eac695a9]
+src = "Nothing deleted in the last 30 days."
+tgt = "No se ha eliminado nada en los últimos 30 días."
+draft = "machine"
+
 [msg.a3ca510028c96d85]
 src = "Copies the typed file into your Downloads folder"
 tgt = "Copia el archivo escrito en su carpeta Descargas"
@@ -15723,11 +15755,6 @@ draft = "machine"
 [msg.a469936bd35caf8b]
 src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password sent over RDP without NLA or over Telnet is never confirmed, even if it works."
 tgt = "Contraseñas que se eliminarán: {n}. Sesiones que las usan ahora: {used}. Una contraseña enviada por RDP sin NLA o por Telnet nunca se confirma, aunque funcione."
-draft = "machine"
-
-[msg.a477b3c740246ab2]
-src = "Saved credentials and one-time codes in the keychain are not deleted. Undo brings everything back."
-tgt = "Las credenciales y los códigos de un solo uso guardados en el llavero no se eliminan. Deshacer lo restaura todo."
 draft = "machine"
 
 [msg.a47f077a44b67138]
@@ -15805,6 +15832,11 @@ draft = "machine"
 [msg.a533b9ff43fc27e5]
 src = "Tell me when it goes quiet"
 tgt = "Avisar cuando haya silencio"
+draft = "machine"
+
+[msg.a5346beda6d6cfd6]
+src = "Forget them"
+tgt = "Olvidarlas"
 draft = "machine"
 
 [msg.a53cceb3850f09d0]
@@ -16388,6 +16420,11 @@ src = "The Commander uses the same connection, so you won't be asked again."
 tgt = "El Commander usa la misma conexión, por lo que no se le volverá a pedir."
 draft = "machine"
 
+[msg.aad9f15ceb8e6101]
+src = "Forget all…"
+tgt = "Olvidar todas…"
+draft = "machine"
+
 [msg.aade0ec1fd556509]
 ctx = "text encoding"
 src = "Turkish"
@@ -16459,6 +16496,14 @@ draft = "machine"
 ctx = "command and its list"
 src = "Connection details"
 tgt = "Detalles de la conexión"
+draft = "machine"
+
+[msg.ac0c0dac570aa225]
+src_one = "{names} and {n} more"
+src_other = "{names} and {n} more"
+tgt_one = "{names} y {n} más"
+tgt_many = "{names} y {n} más"
+tgt_other = "{names} y {n} más"
 draft = "machine"
 
 [msg.ac1625a563114f7c]
@@ -18153,6 +18198,14 @@ src = "nothing moved, trying again ({n} of {of})"
 tgt = "sin avance, se reintenta ({n} de {of})"
 draft = "machine"
 
+[msg.bc5efe42ef302173]
+src_one = "{n} deleted session can't be brought back from this list any more. Backups that have it stay."
+src_other = "{n} deleted sessions can't be brought back from this list any more. Backups that have them stay."
+tgt_one = "{n} sesión eliminada ya no se podrá recuperar desde esta lista. Las copias de seguridad que la contienen se conservan."
+tgt_many = "{n} sesiones eliminadas ya no se podrán recuperar desde esta lista. Las copias de seguridad que las contienen se conservan."
+tgt_other = "{n} sesiones eliminadas ya no se podrán recuperar desde esta lista. Las copias de seguridad que las contienen se conservan."
+draft = "machine"
+
 [msg.bc72a3f986d34489]
 src_one = "{n} object is not shown: its name doesn't fit a folder view."
 src_other = "{n} objects are not shown: their names don't fit a folder view."
@@ -18444,6 +18497,11 @@ draft = "machine"
 ctx = "two sentences"
 src = "{first} {second}"
 tgt = "{first} {second}"
+draft = "machine"
+
+[msg.bf8060f4ec831530]
+src = "The deleted sessions can't be listed: {e}."
+tgt = "No se pueden mostrar las sesiones eliminadas: {e}."
 draft = "machine"
 
 [msg.bf8b7e8baf23a831]
@@ -19313,6 +19371,12 @@ draft = "machine"
 ctx = "sidebar position"
 src = "Right"
 tgt = "Derecha"
+draft = "machine"
+
+[msg.c7dba131f6edf97b]
+ctx = "deleted sessions"
+src = "Restore"
+tgt = "Restaurar"
 draft = "machine"
 
 [msg.c7f275a430f2c612]
@@ -20213,12 +20277,6 @@ draft = "machine"
 [msg.d0f9fab3a8aba5ff]
 src = "Run this program for {manager}?"
 tgt = "¿Ejecutar este programa para {manager}?"
-draft = "machine"
-
-[msg.d1026f959bcbba0b]
-ctx = "setting search words"
-src = "backup, restore, history, export, undo, copy, save, recover, lost sessions"
-tgt = "copia de seguridad, backup, restaurar, historial, exportar, deshacer, guardar, recuperar, sesiones perdidas"
 draft = "machine"
 
 [msg.d11db99b3261a17b]
@@ -21975,6 +22033,11 @@ draft = "machine"
 [msg.e26d464645793a8d]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: Screen Sharing, which asks for the password itself."
 tgt = "Se abre en una pestaña de MyXterm, salvo que «Abrir en» o Configuración > Cliente VNC indique la aplicación del sistema: Compartir pantalla, que pide la contraseña por sí misma."
+draft = "machine"
+
+[msg.e26d69edfae2ee48]
+src = "Deleted, but not listed under “Recently deleted”: {e}. Undo still works."
+tgt = "Se eliminó, pero no aparece en «Eliminadas recientemente»: {e}. Deshacer sigue funcionando."
 draft = "machine"
 
 [msg.e27175cdd74fc14a]
@@ -23978,6 +24041,14 @@ src = "Link {n} of {total}   ·   Tab: next   ·   Enter: open   ·   C: copy   
 tgt = "Enlace {n} de {total}   ·   Tab: siguiente   ·   Enter: abrir   ·   C: copiar   ·   Esc: terminado"
 draft = "machine"
 
+[msg.f54d2e4b327c8d8c]
+src_one = "{n} session is back."
+src_other = "{n} sessions are back."
+tgt_one = "{n} sesión restaurada."
+tgt_many = "{n} sesiones restauradas."
+tgt_other = "{n} sesiones restauradas."
+draft = "machine"
+
 [msg.f55fe0e5e24ce7db]
 src = "The key was saved in Credentials as “{label}”, but not assigned: the session was changed or the connection given up."
 tgt = "La clave se guardó en Credenciales como «{label}», pero no se asignó: la sesión se modificó o se abandonó la conexión."
@@ -24211,6 +24282,11 @@ draft = "machine"
 [msg.f7657787ac9e35db]
 src = "Close"
 tgt = "Cerrar"
+draft = "machine"
+
+[msg.f7797227b96b2aac]
+src = "Forget the deleted sessions?"
+tgt = "¿Olvidar las sesiones eliminadas?"
 draft = "machine"
 
 [msg.f78ab73097a877c5]
@@ -25070,4 +25146,9 @@ draft = "machine"
 [msg.ffe98228b53d4315]
 src = "Proxy sign-in is not encrypted: anyone on the path to the proxy can read it."
 tgt = "El inicio de sesión del proxy no está cifrado: cualquiera en la ruta hasta el proxy puede leerlo."
+draft = "machine"
+
+[msg.fff38d8b8339bf1e]
+src = "Deleted sessions stay here for 30 days, with their folders. Passwords in the keychain are never touched."
+tgt = "Las sesiones eliminadas permanecen aquí 30 días, con sus carpetas. Las contraseñas del llavero nunca se tocan."
 draft = "machine"

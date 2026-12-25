@@ -760,6 +760,11 @@ src = "Key type"
 tgt = "Тип ключа"
 draft = "machine"
 
+[msg.077e19b940d52f7b]
+src = "Recently deleted sessions…"
+tgt = "Нещодавно видалені сеанси…"
+draft = "machine"
+
 [msg.078860d32a677b4a]
 src = "Un-skip"
 tgt = "Не пропускати"
@@ -1426,6 +1431,11 @@ draft = "machine"
 [msg.0e9eec59323aef02]
 src = "Enter a passphrase, or choose “No passphrase”."
 tgt = "Введіть парольну фразу або виберіть «Без парольної фрази»."
+draft = "machine"
+
+[msg.0ea22f955a75a8d0]
+src = "Saved credentials and one-time codes in the keychain are not deleted. Undo brings everything back; after that, Settings › Backups does for 30 days."
+tgt = "Збережені облікові дані й одноразові коди у в’язці ключів не видаляються. «Скасувати» повертає все; пізніше це можна зробити протягом 30 днів у «Налаштування › Резервні копії»."
 draft = "machine"
 
 [msg.0ed1baecab6b9952]
@@ -7094,6 +7104,11 @@ tgt_few = "{n} з них відкрито від root, і їх буде вида
 tgt_many = "{n} з них відкрито від root, і їх буде видалено в будь-якому разі: копії таких файлів ніколи не зберігаються. Щоб зберегти їх, натисніть «Скасувати» і спершу вивантажте їх на сервер."
 draft = "machine"
 
+[msg.48bcbb85905552bc]
+src = "Reading the list…"
+tgt = "Читаю список…"
+draft = "machine"
+
 [msg.48cec703a3a25ca5]
 src = "unclosed `[` in IPv6 address"
 tgt = "незакрита `[` в адресі IPv6"
@@ -11906,6 +11921,12 @@ src = "couldn't watch {client}: {e}"
 tgt = "не вдалося стежити за {client}: {e}"
 draft = "machine"
 
+[msg.7b546ab46957ec36]
+ctx = "setting search words"
+src = "backup, restore, history, export, undo, copy, save, recover, lost sessions, deleted, trash, undelete"
+tgt = "резервна копія, бекап, відновити, історія, експорт, скасувати, копія, зберегти, зникли сеанси, видалені, кошик"
+draft = "machine"
+
 [msg.7b5de8c313b0288e]
 src = "Save tabs as template…"
 tgt = "Зберегти вкладки як шаблон…"
@@ -14599,6 +14620,12 @@ src = "Feb"
 tgt = "лют."
 draft = "machine"
 
+[msg.990e6eb3037ba371]
+ctx = "settings"
+src = "Recently deleted"
+tgt = "Нещодавно видалені"
+draft = "machine"
+
 [msg.991937d094248f52]
 ctx = "setting search words"
 src = "colour, color, colors, palette, ansi, 16 colours, vga, classic, mc, midnight commander, contrast, custom"
@@ -15679,6 +15706,11 @@ src = "Save this Telnet session to duplicate it"
 tgt = "Збережіть цей сеанс Telnet, щоб дублювати його"
 draft = "machine"
 
+[msg.a3a37176eac695a9]
+src = "Nothing deleted in the last 30 days."
+tgt = "За останні 30 днів нічого не видалено."
+draft = "machine"
+
 [msg.a3ca510028c96d85]
 src = "Copies the typed file into your Downloads folder"
 tgt = "Копіює введений файл у вашу папку «Завантаження»"
@@ -15723,11 +15755,6 @@ draft = "machine"
 [msg.a469936bd35caf8b]
 src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password sent over RDP without NLA or over Telnet is never confirmed, even if it works."
 tgt = "Паролів до видалення: {n}. Сеансів, які їх зараз використовують: {used}. Пароль, надісланий через RDP без NLA або через Telnet, ніколи не підтверджується, навіть якщо він правильний."
-draft = "machine"
-
-[msg.a477b3c740246ab2]
-src = "Saved credentials and one-time codes in the keychain are not deleted. Undo brings everything back."
-tgt = "Збережені облікові дані й одноразові коди у в’язці ключів не видаляються. «Скасувати» повертає все."
 draft = "machine"
 
 [msg.a47f077a44b67138]
@@ -15805,6 +15832,11 @@ draft = "machine"
 [msg.a533b9ff43fc27e5]
 src = "Tell me when it goes quiet"
 tgt = "Повідомити, коли стихне"
+draft = "machine"
+
+[msg.a5346beda6d6cfd6]
+src = "Forget them"
+tgt = "Забути їх"
 draft = "machine"
 
 [msg.a53cceb3850f09d0]
@@ -16388,6 +16420,11 @@ src = "The Commander uses the same connection, so you won't be asked again."
 tgt = "Commander використовує те саме підключення, тож вас не запитуватимуть знову."
 draft = "machine"
 
+[msg.aad9f15ceb8e6101]
+src = "Forget all…"
+tgt = "Забути всі…"
+draft = "machine"
+
 [msg.aade0ec1fd556509]
 ctx = "text encoding"
 src = "Turkish"
@@ -16459,6 +16496,14 @@ draft = "machine"
 ctx = "command and its list"
 src = "Connection details"
 tgt = "Подробиці підключення"
+draft = "machine"
+
+[msg.ac0c0dac570aa225]
+src_one = "{names} and {n} more"
+src_other = "{names} and {n} more"
+tgt_one = "{names} і ще {n}"
+tgt_few = "{names} і ще {n}"
+tgt_many = "{names} і ще {n}"
 draft = "machine"
 
 [msg.ac1625a563114f7c]
@@ -18153,6 +18198,14 @@ src = "nothing moved, trying again ({n} of {of})"
 tgt = "дані не йдуть, повтор ({n} з {of})"
 draft = "machine"
 
+[msg.bc5efe42ef302173]
+src_one = "{n} deleted session can't be brought back from this list any more. Backups that have it stay."
+src_other = "{n} deleted sessions can't be brought back from this list any more. Backups that have them stay."
+tgt_one = "{n} видалений сеанс більше не можна буде повернути з цього списку. Резервні копії з ним залишаться."
+tgt_few = "{n} видалені сеанси більше не можна буде повернути з цього списку. Резервні копії з ними залишаться."
+tgt_many = "{n} видалених сеансів більше не можна буде повернути з цього списку. Резервні копії з ними залишаться."
+draft = "machine"
+
 [msg.bc72a3f986d34489]
 src_one = "{n} object is not shown: its name doesn't fit a folder view."
 src_other = "{n} objects are not shown: their names don't fit a folder view."
@@ -18444,6 +18497,11 @@ draft = "machine"
 ctx = "two sentences"
 src = "{first} {second}"
 tgt = "{first} {second}"
+draft = "machine"
+
+[msg.bf8060f4ec831530]
+src = "The deleted sessions can't be listed: {e}."
+tgt = "Не вдалося показати видалені сеанси: {e}."
 draft = "machine"
 
 [msg.bf8b7e8baf23a831]
@@ -19313,6 +19371,12 @@ draft = "machine"
 ctx = "sidebar position"
 src = "Right"
 tgt = "Праворуч"
+draft = "machine"
+
+[msg.c7dba131f6edf97b]
+ctx = "deleted sessions"
+src = "Restore"
+tgt = "Повернути"
 draft = "machine"
 
 [msg.c7f275a430f2c612]
@@ -20213,12 +20277,6 @@ draft = "machine"
 [msg.d0f9fab3a8aba5ff]
 src = "Run this program for {manager}?"
 tgt = "Запустити цю програму для {manager}?"
-draft = "machine"
-
-[msg.d1026f959bcbba0b]
-ctx = "setting search words"
-src = "backup, restore, history, export, undo, copy, save, recover, lost sessions"
-tgt = "резервна копія, бекап, відновити, історія, експорт, скасувати, копія, зберегти, зникли сеанси"
 draft = "machine"
 
 [msg.d11db99b3261a17b]
@@ -21975,6 +22033,11 @@ draft = "machine"
 [msg.e26d464645793a8d]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: Screen Sharing, which asks for the password itself."
 tgt = "Відкривається у вкладці MyXterm, якщо тільки «Відкрити в» або «Налаштування» > «Клієнт VNC» не вказують системний застосунок: «Спільний доступ до екрана»; він сам запитує пароль."
+draft = "machine"
+
+[msg.e26d69edfae2ee48]
+src = "Deleted, but not listed under “Recently deleted”: {e}. Undo still works."
+tgt = "Видалено, але не потрапило до «Нещодавно видалені»: {e}. «Скасувати» досі працює."
 draft = "machine"
 
 [msg.e27175cdd74fc14a]
@@ -23978,6 +24041,14 @@ src = "Link {n} of {total}   ·   Tab: next   ·   Enter: open   ·   C: copy   
 tgt = "Посилання {n} із {total}   ·   Tab: далі   ·   Enter: відкрити   ·   C: копіювати   ·   Esc: готово"
 draft = "machine"
 
+[msg.f54d2e4b327c8d8c]
+src_one = "{n} session is back."
+src_other = "{n} sessions are back."
+tgt_one = "{n} сеанс повернено."
+tgt_few = "{n} сеанси повернено."
+tgt_many = "{n} сеансів повернено."
+draft = "machine"
+
 [msg.f55fe0e5e24ce7db]
 src = "The key was saved in Credentials as “{label}”, but not assigned: the session was changed or the connection given up."
 tgt = "Ключ збережено в облікових даних як «{label}», але не призначено: сеанс змінили або підключення перервали."
@@ -24211,6 +24282,11 @@ draft = "machine"
 [msg.f7657787ac9e35db]
 src = "Close"
 tgt = "Закрити"
+draft = "machine"
+
+[msg.f7797227b96b2aac]
+src = "Forget the deleted sessions?"
+tgt = "Забути видалені сеанси?"
 draft = "machine"
 
 [msg.f78ab73097a877c5]
@@ -25070,4 +25146,9 @@ draft = "machine"
 [msg.ffe98228b53d4315]
 src = "Proxy sign-in is not encrypted: anyone on the path to the proxy can read it."
 tgt = "Вхід на проксі не шифрується: будь-хто на шляху до проксі може його прочитати."
+draft = "machine"
+
+[msg.fff38d8b8339bf1e]
+src = "Deleted sessions stay here for 30 days, with their folders. Passwords in the keychain are never touched."
+tgt = "Видалені сеанси зберігаються тут 30 днів разом із папками. Паролі у в’язці ключів не змінюються."
 draft = "machine"

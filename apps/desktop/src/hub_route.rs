@@ -91,6 +91,7 @@ impl Workspace {
         self.sync_windows(cx);
         self.raise_main_for_sheet(cx);
         self.backups_after_change(cx);
+        self.removed_after_change(cx);
     }
 }
 

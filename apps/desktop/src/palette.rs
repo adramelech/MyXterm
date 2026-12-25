@@ -360,6 +360,13 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Export sessions as CSV…"),
             ExportCsv
         ),
+        p!(
+            "a-deleted",
+            SESSION,
+            "trash",
+            tr!("Recently deleted sessions…"),
+            RecentlyDeleted
+        ),
         c!(
             "a-reconnect",
             SESSION,

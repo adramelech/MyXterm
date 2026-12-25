@@ -727,6 +727,11 @@ ctx = "host key card"
 src = "Key type"
 files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/auth_card/authority.rs"]
 
+[msg.077e19b940d52f7b]
+kind = "plain"
+src = "Recently deleted sessions…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.078860d32a677b4a]
 kind = "plain"
 src = "Un-skip"
@@ -1380,6 +1385,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Enter a passphrase, or choose “No passphrase”."
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.0ea22f955a75a8d0]
+kind = "safety"
+src = "Saved credentials and one-time codes in the keychain are not deleted. Undo brings everything back; after that, Settings › Backups does for 30 days."
+files = ["apps/desktop/src/sidebar_tree.rs"]
 
 [msg.0ed1baecab6b9952]
 kind = "plain"
@@ -4192,7 +4202,7 @@ files = ["apps/desktop/src/rdp_shares.rs"]
 [msg.2c29c4b6a165779f]
 kind = "plain"
 src = "Not changed: {e}."
-files = ["apps/desktop/src/backup_page.rs", "apps/desktop/src/env_labels_page.rs"]
+files = ["apps/desktop/src/backup_page.rs", "apps/desktop/src/env_labels_page.rs", "apps/desktop/src/removed_page.rs"]
 
 [msg.2c3056dd47256ad5]
 kind = "safety"
@@ -6935,6 +6945,11 @@ kind = "safety"
 src_one = "{n} of them was opened as root and is deleted either way: copies of such files are never kept. To save it, press Cancel and upload it first."
 src_other = "{n} of them were opened as root and are deleted either way: copies of such files are never kept. To save them, press Cancel and upload them first."
 files = ["apps/desktop/src/edit_guard.rs"]
+
+[msg.48bcbb85905552bc]
+kind = "plain"
+src = "Reading the list…"
+files = ["apps/desktop/src/removed_page.rs"]
 
 [msg.48cec703a3a25ca5]
 kind = "plain"
@@ -11663,6 +11678,12 @@ kind = "plain"
 src = "couldn't watch {client}: {e}"
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.7b546ab46957ec36]
+kind = "plain"
+ctx = "setting search words"
+src = "backup, restore, history, export, undo, copy, save, recover, lost sessions, deleted, trash, undelete"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.7b5de8c313b0288e]
 kind = "plain"
 src = "Save tabs as template…"
@@ -12726,7 +12747,7 @@ kind = "plain"
 ctx = "backup contents"
 src_one = "{n} session"
 src_other = "{n} sessions"
-files = ["apps/desktop/src/backup_page.rs"]
+files = ["apps/desktop/src/backup_page.rs", "apps/desktop/src/removed_page.rs"]
 
 [msg.86db96afcb4ff3c2]
 kind = "plain"
@@ -14311,6 +14332,12 @@ ctx = "short month"
 src = "Feb"
 files = ["apps/desktop/src/file_list.rs"]
 
+[msg.990e6eb3037ba371]
+kind = "plain"
+ctx = "settings"
+src = "Recently deleted"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.991937d094248f52]
 kind = "plain"
 ctx = "setting search words"
@@ -15377,6 +15404,11 @@ kind = "plain"
 src = "Save this Telnet session to duplicate it"
 files = ["apps/desktop/src/tab_menu_view.rs"]
 
+[msg.a3a37176eac695a9]
+kind = "plain"
+src = "Nothing deleted in the last 30 days."
+files = ["apps/desktop/src/removed_page.rs"]
+
 [msg.a3ca510028c96d85]
 kind = "plain"
 src = "Copies the typed file into your Downloads folder"
@@ -15422,11 +15454,6 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "plain"
 src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password sent over RDP without NLA or over Telnet is never confirmed, even if it works."
 files = ["apps/desktop/src/credentials_view.rs"]
-
-[msg.a477b3c740246ab2]
-kind = "safety"
-src = "Saved credentials and one-time codes in the keychain are not deleted. Undo brings everything back."
-files = ["apps/desktop/src/sidebar_tree.rs"]
 
 [msg.a47f077a44b67138]
 kind = "plain"
@@ -15500,6 +15527,11 @@ files = ["apps/desktop/src/close_sheet.rs"]
 kind = "plain"
 src = "Tell me when it goes quiet"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.a5346beda6d6cfd6]
+kind = "button"
+src = "Forget them"
+files = ["apps/desktop/src/removed_page.rs"]
 
 [msg.a53cceb3850f09d0]
 kind = "plain"
@@ -16068,6 +16100,11 @@ kind = "plain"
 src = "The Commander uses the same connection, so you won't be asked again."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.aad9f15ceb8e6101]
+kind = "button"
+src = "Forget all…"
+files = ["apps/desktop/src/removed_page.rs"]
+
 [msg.aade0ec1fd556509]
 kind = "plain"
 ctx = "text encoding"
@@ -16138,6 +16175,12 @@ kind = "plain"
 ctx = "command and its list"
 src = "Connection details"
 files = ["apps/desktop/src/conn_details_view.rs", "apps/desktop/src/palette.rs"]
+
+[msg.ac0c0dac570aa225]
+kind = "plain"
+src_one = "{names} and {n} more"
+src_other = "{names} and {n} more"
+files = ["apps/desktop/src/removed_page.rs"]
 
 [msg.ac1625a563114f7c]
 kind = "plain"
@@ -17797,6 +17840,12 @@ kind = "plain"
 src = "nothing moved, trying again ({n} of {of})"
 files = ["apps/desktop/src/file_conn.rs"]
 
+[msg.bc5efe42ef302173]
+kind = "safety"
+src_one = "{n} deleted session can't be brought back from this list any more. Backups that have it stay."
+src_other = "{n} deleted sessions can't be brought back from this list any more. Backups that have them stay."
+files = ["apps/desktop/src/removed_page.rs"]
+
 [msg.bc72a3f986d34489]
 kind = "plain"
 src_one = "{n} object is not shown: its name doesn't fit a folder view."
@@ -18082,6 +18131,11 @@ ctx = "two sentences"
 note = "Two whole sentences one after the other. English separates them with one space."
 src = "{first} {second}"
 files = ["apps/desktop/src/lang.rs"]
+
+[msg.bf8060f4ec831530]
+kind = "plain"
+src = "The deleted sessions can't be listed: {e}."
+files = ["apps/desktop/src/removed_page.rs"]
 
 [msg.bf8b7e8baf23a831]
 kind = "plain"
@@ -18937,6 +18991,12 @@ kind = "plain"
 ctx = "sidebar position"
 src = "Right"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.c7dba131f6edf97b]
+kind = "button"
+ctx = "deleted sessions"
+src = "Restore"
+files = ["apps/desktop/src/removed_page.rs"]
 
 [msg.c7f275a430f2c612]
 kind = "plain"
@@ -19819,12 +19879,6 @@ files = ["apps/desktop/src/updates.rs"]
 kind = "safety"
 src = "Run this program for {manager}?"
 files = ["apps/desktop/src/credentials_view.rs"]
-
-[msg.d1026f959bcbba0b]
-kind = "plain"
-ctx = "setting search words"
-src = "backup, restore, history, export, undo, copy, save, recover, lost sessions"
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.d11db99b3261a17b]
 kind = "plain"
@@ -21545,6 +21599,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: Screen Sharing, which asks for the password itself."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.e26d69edfae2ee48]
+kind = "plain"
+src = "Deleted, but not listed under “Recently deleted”: {e}. Undo still works."
+files = ["apps/desktop/src/sidebar_tree.rs"]
 
 [msg.e27175cdd74fc14a]
 kind = "plain"
@@ -23508,6 +23567,12 @@ kind = "plain"
 src = "Link {n} of {total}   ·   Tab: next   ·   Enter: open   ·   C: copy   ·   Esc: done"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.f54d2e4b327c8d8c]
+kind = "plain"
+src_one = "{n} session is back."
+src_other = "{n} sessions are back."
+files = ["apps/desktop/src/removed_page.rs"]
+
 [msg.f55fe0e5e24ce7db]
 kind = "plain"
 src = "The key was saved in Credentials as “{label}”, but not assigned: the session was changed or the connection given up."
@@ -23732,6 +23797,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "Close"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.f7797227b96b2aac]
+kind = "safety"
+src = "Forget the deleted sessions?"
+files = ["apps/desktop/src/removed_page.rs"]
 
 [msg.f78ab73097a877c5]
 kind = "plain"
@@ -24581,3 +24651,8 @@ files = ["apps/desktop/src/files_menu.rs"]
 kind = "safety"
 src = "Proxy sign-in is not encrypted: anyone on the path to the proxy can read it."
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.fff38d8b8339bf1e]
+kind = "plain"
+src = "Deleted sessions stay here for 30 days, with their folders. Passwords in the keychain are never touched."
+files = ["apps/desktop/src/removed_page.rs"]

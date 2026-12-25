@@ -22,6 +22,7 @@ encoding_rs = "0.8"
 serde_json = "1"
 
 [dev-dependencies]
+tempfile = "3"
 myxterm-alloc-count = { path = "../alloc-count" }
 # S3 sessions: what `s3::S3Options::check` accepts is what the protocol crate can connect to.
 myxterm-s3 = { path = "../s3" }

@@ -69,6 +69,8 @@ pub(crate) mod pane_alerts;
 mod pane_move;
 #[path = "pane_split.rs"]
 mod pane_split;
+#[path = "removed_page.rs"]
+mod removed_page;
 #[path = "settings_nav.rs"]
 mod settings_nav;
 #[path = "settings_page.rs"]
@@ -840,6 +842,7 @@ pub struct Workspace {
     pending_quit: bool,
     /// Settings > Backups, and the restore it prepares.
     pub(super) backups: backup_page::Backups,
+    pub(super) removed: removed_page::Removed,
     /// The close sheet went away by itself (every tab it was about closed): the next frame gives the keyboard back
     /// to the active tab if the sheet still had it.
     close_refocus: bool,
@@ -1391,6 +1394,7 @@ impl Workspace {
             close_on_move: false,
             pending_quit: false,
             backups: backup_page::Backups::default(),
+            removed: removed_page::Removed::default(),
             close_refocus: false,
             tunnels: None,
             desktops: None,
@@ -7826,6 +7830,10 @@ impl Workspace {
                 ws.import_sessions(ImportSource::Csv, window, cx)
             }))
             .on_action(cx.listener(|ws, _: &ExportCsv, _, cx| ws.export_csv(cx)))
+            .on_action(cx.listener(|ws, _: &RecentlyDeleted, window, cx| {
+                ws.open_settings(window, cx);
+                ws.show_settings_section("Backups", cx); // l10n: not-ui key
+            }))
             .on_action(cx.listener(|ws, _: &ShowHosts, window, cx| ws.activate(0, window, cx)))
             .on_action(
                 // R3 P4: one box. "Connect" opens it with a connect-first placeholder.

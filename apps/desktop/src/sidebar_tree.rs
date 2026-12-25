@@ -103,6 +103,8 @@ pub(super) enum ConfirmAction {
     PickImport(ImportSource, Option<std::path::PathBuf>),
     /// Prepare this backup to be restored at the next start (APP-104).
     Restore(Box<myxterm_backup::Snapshot>),
+    /// Empty the list of recently deleted sessions (SESS-119).
+    ForgetRemoved,
     /// After an import: copy by selecting, paste with a right click, as that program does.
     MouseHabits,
 }
@@ -1025,6 +1027,7 @@ impl Workspace {
                 ConfirmAction::PickImport(source, _) => self.pick_import(source, true, cx),
                 ConfirmAction::OpenAll(_)
                 | ConfirmAction::Restore(_)
+                | ConfirmAction::ForgetRemoved
                 | ConfirmAction::DeleteWorkspace(_)
                 | ConfirmAction::MouseHabits
                 | ConfirmAction::Delete { .. } => {}
@@ -1044,6 +1047,7 @@ impl Workspace {
                     self.backup_before_import(cx, move |ws, cx| ws.finish_import(*p, cx))
                 }
                 ConfirmAction::Restore(s) => self.stage_restore(*s, cx),
+                ConfirmAction::ForgetRemoved => self.forget_removed(cx),
                 ConfirmAction::PickImport(source, None) => self.pick_import(source, false, cx),
                 ConfirmAction::PickImport(source, Some(path)) => self.read_import(source, path, cx),
                 ConfirmAction::MouseHabits => self.use_mouse_habits(cx),
@@ -2670,7 +2674,7 @@ impl Workspace {
             lines.push(
                 tr!(
                     safety,
-                    "Saved credentials and one-time codes in the keychain are not deleted. Undo brings everything back."
+                    "Saved credentials and one-time codes in the keychain are not deleted. Undo brings everything back; after that, Settings \u{203a} Backups does for 30 days."
                 )
                 .to_owned(),
             );
@@ -2722,12 +2726,19 @@ impl Workspace {
                 .collect();
             self.detached.extend(gone);
         }
+        let kept = self.keep_removed(&sessions, &folders);
         let mut ops: Vec<Op> = folders.iter().cloned().map(Op::DeleteFolder).collect();
         if !sessions.is_empty() {
             ops.push(Op::DeleteSessions(sessions));
         }
         let done = format!("Deleted {label}.");
         if self.tree_apply_or_say(Op::Batch(ops), done, cx) {
+            if let Err(e) = kept {
+                self.banner = Some(tr!(
+                    "Deleted, but not listed under \u{201c}Recently deleted\u{201d}: {e}. Undo still works.",
+                    e = e
+                ));
+            }
             let gone = folders.clone();
             st::rekey(&mut self.tree.collapsed, |p| {
                 (!gone.iter().any(|g| p.starts_with(g))).then(|| p.to_vec())

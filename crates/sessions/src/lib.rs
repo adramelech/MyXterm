@@ -17,6 +17,7 @@ pub mod look;
 pub mod moba_saved;
 pub mod mobaxterm;
 pub mod putty;
+pub mod removed;
 pub mod s3;
 pub mod securecrt;
 pub mod ssh_config;
@@ -1566,6 +1567,8 @@ pub enum Op {
     DeleteFolder(Vec<String>),
     /// Delete sessions by id (the tree's Delete key; undoable like every operation here).
     DeleteSessions(Vec<String>),
+    /// Bring back what a deletion took ([`removed`]); sessions that are here stay as they are.
+    Restore(Box<removed::Removal>),
     /// Rename one session (the tree's F2), undoable like the rest (RC1 S12.02). The name is trimmed; empty is refused.
     RenameSession { id: String, name: String },
     /// Arrange a folder by hand (issue #228): `ids` is the folder's order as shown. Listed sessions that are
@@ -2314,6 +2317,7 @@ impl Store {
                 self.entries.retain(|e| !ids.contains(&e.id));
                 self.entries.len() != before
             }
+            Op::Restore(removal) => self.restore_in_memory(*removal),
             Op::RenameSession { id, name } => {
                 let name = name.trim();
                 if name.is_empty() {

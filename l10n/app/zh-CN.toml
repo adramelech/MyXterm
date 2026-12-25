@@ -736,6 +736,11 @@ src = "Key type"
 tgt = "密钥类型"
 draft = "machine"
 
+[msg.077e19b940d52f7b]
+src = "Recently deleted sessions…"
+tgt = "最近删除的会话…"
+draft = "machine"
+
 [msg.078860d32a677b4a]
 src = "Un-skip"
 tgt = "取消跳过"
@@ -1388,6 +1393,11 @@ draft = "machine"
 [msg.0e9eec59323aef02]
 src = "Enter a passphrase, or choose “No passphrase”."
 tgt = "请输入密码短语，或选择“无密码短语”。"
+draft = "machine"
+
+[msg.0ea22f955a75a8d0]
+src = "Saved credentials and one-time codes in the keychain are not deleted. Undo brings everything back; after that, Settings › Backups does for 30 days."
+tgt = "不会删除钥匙串中已保存的凭据和一次性验证码。撤销可恢复全部内容；之后 30 天内也可在“设置 › 备份”中恢复。"
 draft = "machine"
 
 [msg.0ed1baecab6b9952]
@@ -6942,6 +6952,11 @@ src_other = "{n} of them were opened as root and are deleted either way: copies 
 tgt_other = "其中 {n} 个是以 root 打开的，无论如何都会被删除：此类文件的副本从不保留。要保存它们，请点击“取消”并先上传。"
 draft = "machine"
 
+[msg.48bcbb85905552bc]
+src = "Reading the list…"
+tgt = "正在读取列表…"
+draft = "machine"
+
 [msg.48cec703a3a25ca5]
 src = "unclosed `[` in IPv6 address"
 tgt = "IPv6 地址中的 `[` 未闭合"
@@ -11666,6 +11681,12 @@ src = "couldn't watch {client}: {e}"
 tgt = "无法监视 {client}：{e}"
 draft = "machine"
 
+[msg.7b546ab46957ec36]
+ctx = "setting search words"
+src = "backup, restore, history, export, undo, copy, save, recover, lost sessions, deleted, trash, undelete"
+tgt = "备份, 还原, 恢复, 历史, 导出, 撤销, 副本, 保存, 会话丢失, 已删除, 回收站, backup"
+draft = "machine"
+
 [msg.7b5de8c313b0288e]
 src = "Save tabs as template…"
 tgt = "将标签页保存为模板…"
@@ -14311,6 +14332,12 @@ src = "Feb"
 tgt = "2月"
 draft = "machine"
 
+[msg.990e6eb3037ba371]
+ctx = "settings"
+src = "Recently deleted"
+tgt = "最近删除"
+draft = "machine"
+
 [msg.991937d094248f52]
 ctx = "setting search words"
 src = "colour, color, colors, palette, ansi, 16 colours, vga, classic, mc, midnight commander, contrast, custom"
@@ -15377,6 +15404,11 @@ src = "Save this Telnet session to duplicate it"
 tgt = "请先保存此 Telnet 会话，再复制它"
 draft = "machine"
 
+[msg.a3a37176eac695a9]
+src = "Nothing deleted in the last 30 days."
+tgt = "过去 30 天内没有删除任何内容。"
+draft = "machine"
+
 [msg.a3ca510028c96d85]
 src = "Copies the typed file into your Downloads folder"
 tgt = "将输入的文件复制到“下载”文件夹"
@@ -15421,11 +15453,6 @@ draft = "machine"
 [msg.a469936bd35caf8b]
 src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password sent over RDP without NLA or over Telnet is never confirmed, even if it works."
 tgt = "要移除的密码：{n}。当前使用它们的会话：{used}。通过不带 NLA 的 RDP 或通过 Telnet 发送的密码永远不会被确认，即使它有效。"
-draft = "machine"
-
-[msg.a477b3c740246ab2]
-src = "Saved credentials and one-time codes in the keychain are not deleted. Undo brings everything back."
-tgt = "不会删除钥匙串中已保存的凭据和一次性验证码。撤销可恢复全部内容。"
 draft = "machine"
 
 [msg.a47f077a44b67138]
@@ -15499,6 +15526,11 @@ draft = "machine"
 [msg.a533b9ff43fc27e5]
 src = "Tell me when it goes quiet"
 tgt = "安静时提醒我"
+draft = "machine"
+
+[msg.a5346beda6d6cfd6]
+src = "Forget them"
+tgt = "彻底清除"
 draft = "machine"
 
 [msg.a53cceb3850f09d0]
@@ -16068,6 +16100,11 @@ src = "The Commander uses the same connection, so you won't be asked again."
 tgt = "Commander 使用同一连接，因此不会再次询问。"
 draft = "machine"
 
+[msg.aad9f15ceb8e6101]
+src = "Forget all…"
+tgt = "全部清除…"
+draft = "machine"
+
 [msg.aade0ec1fd556509]
 ctx = "text encoding"
 src = "Turkish"
@@ -16137,6 +16174,12 @@ draft = "machine"
 ctx = "command and its list"
 src = "Connection details"
 tgt = "连接详情"
+draft = "machine"
+
+[msg.ac0c0dac570aa225]
+src_one = "{names} and {n} more"
+src_other = "{names} and {n} more"
+tgt_other = "{names} 以及另外 {n} 个"
 draft = "machine"
 
 [msg.ac1625a563114f7c]
@@ -17797,6 +17840,12 @@ src = "nothing moved, trying again ({n} of {of})"
 tgt = "无数据传输，正在重试（{n}/{of}）"
 draft = "machine"
 
+[msg.bc5efe42ef302173]
+src_one = "{n} deleted session can't be brought back from this list any more. Backups that have it stay."
+src_other = "{n} deleted sessions can't be brought back from this list any more. Backups that have them stay."
+tgt_other = "{n} 个已删除的会话将无法再从此列表恢复。包含它们的备份仍会保留。"
+draft = "machine"
+
 [msg.bc72a3f986d34489]
 src_one = "{n} object is not shown: its name doesn't fit a folder view."
 src_other = "{n} objects are not shown: their names don't fit a folder view."
@@ -18080,6 +18129,11 @@ draft = "machine"
 ctx = "two sentences"
 src = "{first} {second}"
 tgt = "{first}{second}"
+draft = "machine"
+
+[msg.bf8060f4ec831530]
+src = "The deleted sessions can't be listed: {e}."
+tgt = "无法列出已删除的会话：{e}。"
 draft = "machine"
 
 [msg.bf8b7e8baf23a831]
@@ -18935,6 +18989,12 @@ draft = "machine"
 ctx = "sidebar position"
 src = "Right"
 tgt = "右侧"
+draft = "machine"
+
+[msg.c7dba131f6edf97b]
+ctx = "deleted sessions"
+src = "Restore"
+tgt = "恢复"
 draft = "machine"
 
 [msg.c7f275a430f2c612]
@@ -19817,12 +19877,6 @@ draft = "machine"
 [msg.d0f9fab3a8aba5ff]
 src = "Run this program for {manager}?"
 tgt = "为 {manager} 运行此程序？"
-draft = "machine"
-
-[msg.d1026f959bcbba0b]
-ctx = "setting search words"
-src = "backup, restore, history, export, undo, copy, save, recover, lost sessions"
-tgt = "备份, 还原, 恢复, 历史, 导出, 撤销, 副本, 保存, 会话丢失, backup"
 draft = "machine"
 
 [msg.d11db99b3261a17b]
@@ -21543,6 +21597,11 @@ draft = "machine"
 [msg.e26d464645793a8d]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: Screen Sharing, which asks for the password itself."
 tgt = "在 MyXterm 标签页中打开，除非“打开方式”或“设置 > VNC 客户端”指定为系统应用：“屏幕共享”，由其自行询问密码。"
+draft = "machine"
+
+[msg.e26d69edfae2ee48]
+src = "Deleted, but not listed under “Recently deleted”: {e}. Undo still works."
+tgt = "已删除，但未列入“最近删除”：{e}。仍可撤销。"
 draft = "machine"
 
 [msg.e27175cdd74fc14a]
@@ -23506,6 +23565,12 @@ src = "Link {n} of {total}   ·   Tab: next   ·   Enter: open   ·   C: copy   
 tgt = "第 {n} / {total} 个链接   ·   Tab：下一个   ·   Enter：打开   ·   C：复制   ·   Esc：完成"
 draft = "machine"
 
+[msg.f54d2e4b327c8d8c]
+src_one = "{n} session is back."
+src_other = "{n} sessions are back."
+tgt_other = "已恢复 {n} 个会话。"
+draft = "machine"
+
 [msg.f55fe0e5e24ce7db]
 src = "The key was saved in Credentials as “{label}”, but not assigned: the session was changed or the connection given up."
 tgt = "密钥已在凭据中保存为“{label}”，但未分配：会话已更改或连接已放弃。"
@@ -23729,6 +23794,11 @@ draft = "machine"
 [msg.f7657787ac9e35db]
 src = "Close"
 tgt = "关闭"
+draft = "machine"
+
+[msg.f7797227b96b2aac]
+src = "Forget the deleted sessions?"
+tgt = "彻底清除已删除的会话？"
 draft = "machine"
 
 [msg.f78ab73097a877c5]
@@ -24578,4 +24648,9 @@ draft = "machine"
 [msg.ffe98228b53d4315]
 src = "Proxy sign-in is not encrypted: anyone on the path to the proxy can read it."
 tgt = "代理登录不加密：通往代理路径上的任何人都能读取。"
+draft = "machine"
+
+[msg.fff38d8b8339bf1e]
+src = "Deleted sessions stay here for 30 days, with their folders. Passwords in the keychain are never touched."
+tgt = "已删除的会话及其文件夹会在此保留 30 天。钥匙串中的密码不受影响。"
 draft = "machine"

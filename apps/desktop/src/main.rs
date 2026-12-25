@@ -170,6 +170,7 @@ actions!(
         ImportWindTerm,
         ImportCsv,
         ExportCsv,
+        RecentlyDeleted,
         ShowHosts,
         NewSession,
         EditSession,

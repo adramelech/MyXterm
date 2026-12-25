@@ -1054,7 +1054,7 @@ pub(crate) const SETTINGS: [SettingDef; 77] = [
         synonyms: Syns(|| {
             tr!(
                 ctx = "setting search words",
-                "backup, restore, history, export, undo, copy, save, recover, lost sessions"
+                "backup, restore, history, export, undo, copy, save, recover, lost sessions, deleted, trash, undelete"
             )
         }),
         needs: Needs::Now,
@@ -1511,6 +1511,7 @@ impl Workspace {
         self.prod_right_paste_ask = None;
         self.env_labels_init(cx);
         self.backups_refresh(cx);
+        self.removed_refresh(cx);
         self.keys_page_init(cx);
         self.term_settings_init(window, cx);
         if self.settings_search.is_none() {
@@ -1949,7 +1950,20 @@ impl Workspace {
                         )
                         .child(self.env_labels_card(cx))
                     })
-                    .when(backups_row, |d| d.child(self.backups_card(cx)))
+                    .when(backups_row, |d| {
+                        d.child(self.backups_card(cx))
+                            .when_some(self.removed_card(cx), |d, r| {
+                                d.child(
+                                    div()
+                                        .pt_2()
+                                        .text_size(px(size::UI_TEXT))
+                                        .font_weight(FontWeight::SEMIBOLD)
+                                        .text_color(c(color::TEXT))
+                                        .child(tr!(ctx = "settings", "Recently deleted")),
+                                )
+                                .child(r)
+                            })
+                    })
                     .when(section == keys_page::SECTION && self.keys_shown(cx), |d| {
                         d.child(self.keys_card(cx))
                     }),
