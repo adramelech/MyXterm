@@ -396,7 +396,7 @@ pub fn commands() -> Vec<Cmd> {
             "a-history-panel",
             VIEW,
             "list",
-            tr!("Commands and host monitor"),
+            tr!("Commands, monitor, snippets"),
             "",
             ToggleHistoryPanel
         ),
@@ -722,6 +722,14 @@ pub fn commands() -> Vec<Cmd> {
             "",
             ToggleMonitorPanel
         ),
+        p!(
+            "a-snippets-panel",
+            TOOLS,
+            "list",
+            tr!("Snippets"),
+            "",
+            ToggleSnippetsPanel
+        ),
         // AUTO-002: opens the tab with the sidebar selection; nothing runs from here.
         c!(
             "a-run-on",
@@ -903,6 +911,8 @@ pub enum Item {
     Workspace(String),
     /// A template, by id: a new set of cold tabs from it.
     Template(String),
+    /// A snippet, by id: its text goes into the terminal in front, without Enter (AUTO-001).
+    Snippet(String),
 }
 
 impl Item {
@@ -916,6 +926,7 @@ impl Item {
             Item::Workspace(_) | Item::Template(_) => {
                 Some(tr!(ctx = "palette group", "Workspaces"))
             }
+            Item::Snippet(_) => Some(tr!(ctx = "palette group", "Snippets")),
             Item::Connect(_) => None,
         }
     }
@@ -945,6 +956,8 @@ pub struct Sources<'a> {
     pub hidden: &'a dyn Fn(&str) -> bool,
     /// Saved workspaces and templates (typed queries only; ranked after everything else, WORKSPACES_R1 Q8).
     pub workspaces: &'a [WorkspaceRow],
+    /// Typed queries only, after the hosts and commands and before the workspaces; never preselected.
+    pub snippets: &'a [myxterm_snippets::Snippet],
 }
 
 /// A saved workspace or template as the palette sees it.
@@ -1151,6 +1164,20 @@ pub fn items_with(query: &str, src: &Sources, hosts: &HostHits) -> (Vec<Item>, u
     }
     // Stable: on equal scores tabs stay before commands, commands before hosts.
     scored.sort_by_key(|a| std::cmp::Reverse(a.0));
+    let mut snippets: Vec<(i32, Item)> = (src.snippets.iter())
+        .filter_map(|s| {
+            let text = s.text.lines().next().unwrap_or_default();
+            best([
+                fz(query, &s.name).map(|n| n + 2),
+                fz(query, text),
+                None,
+                None,
+            ])
+            .map(|sc| (sc, Item::Snippet(s.id.clone())))
+        })
+        .collect();
+    snippets.sort_by_key(|a| std::cmp::Reverse(a.0));
+    scored.extend(snippets);
     // Workspaces after every tab, command and host, so typing a host name never puts "open a workspace" first.
     let mut ws: Vec<(i32, Item)> = src
         .workspaces
@@ -1251,10 +1278,10 @@ pub fn preselect(items: &[Item], query: &str, prod: &dyn Fn(&str) -> bool) -> Op
             let only_host = items
                 .iter()
                 .skip(1)
-                .all(|i| matches!(i, Item::Command(_) | Item::Connect(_)));
+                .all(|i| matches!(i, Item::Command(_) | Item::Connect(_) | Item::Snippet(_)));
             (!query.trim().is_empty() && only_host && !prod(id)).then_some(0)
         }
-        Item::Workspace(_) | Item::Template(_) => None,
+        Item::Workspace(_) | Item::Template(_) | Item::Snippet(_) => None,
         Item::Tab(_) | Item::Command(_) | Item::Connect(_) => Some(0),
     }
 }
@@ -1312,6 +1339,7 @@ mod tests {
                 Item::Connect(t) => format!("connect:{t}"),
                 Item::Workspace(w) => format!("ws:{w}"),
                 Item::Template(w) => format!("tpl:{w}"),
+                Item::Snippet(s) => format!("snip:{s}"),
             })
             .collect()
     }
@@ -1330,6 +1358,7 @@ mod tests {
                 cmds: &cmds,
                 hidden: &none,
                 workspaces: &[],
+                snippets: &[],
             };
             ids(&items(q, &src).0, &cmds)
         };
@@ -1374,6 +1403,7 @@ mod tests {
             cmds: &[],
             hidden: &none,
             workspaces: &ws,
+            snippets: &[],
         };
         let (found, _) = items("core", &src);
         assert_eq!(ids(&found, &[]), ["host:h1", "ws:w1", "tpl:t1"]);
@@ -1494,6 +1524,7 @@ mod tests {
             cmds: &cmds,
             hidden: &none,
             workspaces: &[],
+            snippets: &[],
         };
         let (got, total) = items("", &src);
         assert_eq!(total, got.len());
@@ -1549,6 +1580,7 @@ mod tests {
             cmds: &cmds,
             hidden: &hidden,
             workspaces: &[],
+            snippets: &[],
         };
         let (got, _) = items("", &src);
         assert_eq!(
@@ -1575,6 +1607,7 @@ mod tests {
             cmds: &cmds,
             hidden: &none,
             workspaces: &[],
+            snippets: &[],
         };
         let (got, _) = items("web07", &src);
         assert_eq!(got.first(), Some(&Item::Tab(1)));
@@ -1600,6 +1633,7 @@ mod tests {
             cmds: &cmds,
             hidden: &none,
             workspaces: &[],
+            snippets: &[],
         };
         for q in [
             "admin@192.0.2.10",
@@ -1660,6 +1694,7 @@ mod tests {
             cmds: &cmds,
             hidden: &none,
             workspaces: &[],
+            snippets: &[],
         };
         let (got, _) = items("conn", &src);
         let got = ids(&got, &cmds);
@@ -1684,6 +1719,7 @@ mod tests {
             cmds: &cmds,
             hidden: &none,
             workspaces: &[],
+            snippets: &[],
         };
         let (got, _) = items("zzprod", &src);
         assert_eq!(got.first(), Some(&Item::Host("p".into())));
@@ -1714,6 +1750,7 @@ mod tests {
             cmds: &cmds,
             hidden: &none,
             workspaces: &[],
+            snippets: &[],
         };
         let prod = |id: &str| id == "p";
         let (got, _) = items("web07", &src);
@@ -1774,6 +1811,7 @@ mod tests {
             "a-tunnels",
             "a-nettools",
             "a-monitor-panel",
+            "a-snippets-panel",
             "a-commander",
             "a-new",
             "a-connect",

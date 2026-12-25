@@ -1505,10 +1505,17 @@ id = "AUTO-001"
 name = "Snippets and macros (variables, prompt detection, no credential recording)"
 area = "automation"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "M09 T9.2"
+acceptance = '''
+1. A snippet reaches a terminal only through the paste path, never with an Enter of its own, and into the terminal it was chosen for even when another tab comes to the front.
+2. Variables are asked for each time and the finished text is shown before it is used; values are not kept.
+3. Text that looks like a password is not saved without a warning.
+4. A snippets file that is damaged or from a newer version is never written over.
+'''
+notes = "2026-12-25: crates/snippets (snippets.toml, variables) and the Snippets side of the panel under the session tree, its two sheets and the rows in the command box (apps/desktop/src/sidebar_snippets.rs, snippet_sheet.rs). Not done: macros (recorded keys), prompt detection, folders, snippets per session, several lines for Run on hosts. Not tried by hand; Windows and Linux builds are not verified."
 
 [[feature]]
 id = "AUTO-002"

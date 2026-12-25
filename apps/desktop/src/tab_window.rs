@@ -180,6 +180,13 @@ impl Workspace {
         {
             return h;
         }
+        if (self.snip.sheet.as_ref()).is_some_and(|(h, _)| h.entity_id() == id)
+            && let Some(h) = self
+                .strip_ix(self.snip.win)
+                .and_then(|s| self.strips[s].handle)
+        {
+            return h;
+        }
         for s in 1..self.strips.len() {
             let Some(h) = self.strips[s].handle else {
                 continue;
@@ -644,6 +651,7 @@ impl Workspace {
             .child(self.status_bar(window, cx))
             .children(edges)
             .when_some(self.history_sheet_in(win), |d, h| d.child(h))
+            .when_some(self.snippet_sheet_in(win), |d, h| d.child(h))
             .when(self.sheet_win == win, |d| d.children(self.close_box(cx)))
             .children(self.edits_guard_box(win, cx))
             .when(self.palette.as_ref().is_some_and(|p| p.win == win), |d| {
@@ -738,6 +746,16 @@ impl Workspace {
             .map(|(h, _)| h.clone())
     }
 
+    /// The snippet sheet, when window `win` draws it.
+    pub(super) fn snippet_sheet_in(
+        &self,
+        win: WinId,
+    ) -> Option<Entity<crate::snippet_sheet::SnippetSheet>> {
+        (self.snip.sheet.as_ref())
+            .filter(|_| self.snip.win == win)
+            .map(|(h, _)| h.clone())
+    }
+
     /// Removes strip `s` (its window closed or is closing). What that window held goes with it (Fable M-4): its
     /// palette, tab menu, close sheet, Command history and open-edits guard, as if cancelled.
     fn remove_strip(&mut self, s: usize) -> Strip {
@@ -757,6 +775,10 @@ impl Workspace {
         if self.history_win == win {
             self.history_sheet = None;
             self.history_win = WinId::MAIN;
+        }
+        if self.snip.win == win {
+            self.snip.sheet = None;
+            self.snip.win = WinId::MAIN;
         }
         if self.edits_guard_in(win) {
             self.edits_guard = None;

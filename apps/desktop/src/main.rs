@@ -91,6 +91,7 @@ mod session_log;
 mod session_tree;
 mod shell_idle;
 mod shells;
+mod snippet_sheet;
 mod splits;
 mod ssh_tab;
 mod strip_fit;
@@ -144,6 +145,7 @@ actions!(
         ToggleFilesAuto,
         ToggleHistoryPanel,
         ToggleMonitorPanel,
+        ToggleSnippetsPanel,
         EditInLocalEditor,
         ImportMobaXterm,
         ImportPutty,

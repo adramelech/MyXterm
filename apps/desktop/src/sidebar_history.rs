@@ -23,12 +23,41 @@ const LIST_ROW: f32 = 24.0;
 pub(super) enum Side {
     Commands,
     Monitor,
+    Snippets,
+}
+
+impl Side {
+    /// How the settings file names it; anything else is Commands.
+    pub fn from_setting(s: &str) -> Side {
+        match s {
+            "monitor" => Side::Monitor,
+            "snippets" => Side::Snippets,
+            _ => Side::Commands,
+        }
+    }
+
+    /// Empty for the default, which isn't written.
+    pub fn setting(self) -> &'static str {
+        match self {
+            Side::Commands => "",
+            Side::Monitor => "monitor",
+            Side::Snippets => "snippets",
+        }
+    }
+
+    fn title(self) -> &'static str {
+        match self {
+            Side::Commands => tr!(ctx = "panel title", "Commands"),
+            Side::Monitor => tr!(ctx = "panel title", "Monitor"),
+            Side::Snippets => tr!(ctx = "panel title", "Snippets"),
+        }
+    }
 }
 
 /// The panel's height in a window `vh` px high for the height the user `set` (kept when the window is too low).
 fn height_in(vh: f32, set: Option<f32>, side: Side) -> f32 {
     let default = match side {
-        Side::Commands => DEFAULT_H,
+        Side::Commands | Side::Snippets => DEFAULT_H,
         Side::Monitor => MONITOR_H,
     };
     set.unwrap_or(default)
@@ -67,7 +96,7 @@ impl HistoryPanel {
     pub fn new(
         on: bool,
         height: Option<u16>,
-        monitor: bool,
+        side: Side,
         cx: &mut Context<Workspace>,
     ) -> HistoryPanel {
         let filter = cx.new(|cx| {
@@ -81,11 +110,7 @@ impl HistoryPanel {
         });
         HistoryPanel {
             on,
-            side: if monitor {
-                Side::Monitor
-            } else {
-                Side::Commands
-            },
+            side,
             height: height.map(f32::from),
             filter,
             selected: None,
@@ -144,6 +169,10 @@ impl Workspace {
         self.history.side = side;
         if self.history.on {
             self.sidebar_open = true;
+            if side == Side::Snippets {
+                // An error is shown by the panel.
+                let _ = self.snippets();
+            }
         }
         self.save_settings();
         cx.notify();
@@ -260,6 +289,7 @@ impl Workspace {
                 let (label, prod, body) = self.monitor_body(cx);
                 (label, prod, vec![body])
             }
+            Side::Snippets => self.snippets_body(cx),
         };
         let edge = div()
             .id("side-history-edge")
@@ -291,12 +321,12 @@ impl Workspace {
                 .id("side-history")
                 .debug_selector(|| "side-history".into())
                 .role(gpui::Role::Group)
-                .aria_label(match side {
-                    Side::Commands => tr!(ctx = "panel title", "Commands"),
-                    Side::Monitor => tr!(ctx = "panel title", "Monitor"),
-                })
+                .aria_label(side.title())
                 .when(side == Side::Commands, |d| {
                     d.capture_key_down(cx.listener(Self::history_key))
+                })
+                .when(side == Side::Snippets, |d| {
+                    d.capture_key_down(cx.listener(Self::snippets_key))
                 })
                 .relative()
                 .flex_none()
@@ -413,14 +443,37 @@ impl Workspace {
             });
         let mut body = vec![self.history.filter.clone().into_any_element(), list];
         body.extend(note);
+        if let Some(text) = self.history.selected.clone() {
+            body.push(
+                div()
+                    .flex_none()
+                    .flex()
+                    .child(
+                        Self::button_kind(
+                            "side-history-keep",
+                            "",
+                            tr!(button, "Save as snippet\u{2026}"),
+                            ButtonKind::Ghost,
+                        )
+                        .h(px(24.0))
+                        .px_1()
+                        .debug_selector(|| "side-history-keep".into())
+                        .on_click(cx.listener(move |ws, _, window, cx| {
+                            ws.edit_snippet(None, &text, window, cx)
+                        })),
+                    )
+                    .into_any_element(),
+            );
+        }
         let (label, prod) = front.map_or((String::new(), false), |f| (f.label.to_string(), f.prod));
         (label, prod, body)
     }
 
-    /// "Commands | Monitor": what the panel shows.
+    /// "Commands | Monitor | Snippets": what the panel shows.
     fn side_switch(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let item = |side: Side, id: &'static str, text: &'static str, cx: &mut Context<Self>| {
+        let item = |side: Side, id: &'static str, cx: &mut Context<Self>| {
             let on = self.history.side == side;
+            let text = side.title();
             focusable_flat(div().id(id))
                 .debug_selector(move || id.into())
                 .role(gpui::Role::Tab)
@@ -454,18 +507,9 @@ impl Workspace {
             .flex_none()
             .flex()
             .gap_1()
-            .child(item(
-                Side::Commands,
-                "side-commands",
-                tr!(ctx = "panel title", "Commands"),
-                cx,
-            ))
-            .child(item(
-                Side::Monitor,
-                "side-monitor",
-                tr!(ctx = "panel title", "Monitor"),
-                cx,
-            ))
+            .child(item(Side::Commands, "side-commands", cx))
+            .child(item(Side::Monitor, "side-monitor", cx))
+            .child(item(Side::Snippets, "side-snippets", cx))
     }
 
     fn history_list_rows(

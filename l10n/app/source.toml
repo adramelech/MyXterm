@@ -37,6 +37,11 @@ kind = "safety"
 src = "TLS · no NLA"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.00a7f0349f299cd3]
+kind = "plain"
+src = "Nothing runs yet: you press Enter in the terminal, or go through the preview of “Run command on hosts”."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.00c416469430187a]
 kind = "plain"
 src_one = "{n} grant"
@@ -147,6 +152,12 @@ src_one = "Delete, including {n} item"
 src_other = "Delete, including {n} items"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.01e913d3ac2e91a9]
+kind = "button"
+ctx = "snippets"
+src = "New…"
+files = ["apps/desktop/src/sidebar_snippets.rs"]
+
 [msg.01e97364ec0ee915]
 kind = "plain"
 src = "Not connected · Connect in the tab"
@@ -218,6 +229,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "BREAK length (ms)"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.0305ce776add6108]
+kind = "plain"
+src = "No snippet matches."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
 
 [msg.03079c9ca856bc3e]
 kind = "plain"
@@ -533,6 +549,11 @@ files = ["apps/desktop/src/platform.rs"]
 kind = "plain"
 src = "SSH agent (off)"
 files = ["apps/desktop/src/agents_grant.rs"]
+
+[msg.06877c35dcb23582]
+kind = "plain"
+src = "No snippets yet. Save a command you use often; a double-click then puts it into the terminal in front, without running it."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
 
 [msg.06a91ddeb9457ffa]
 kind = "safety"
@@ -1191,6 +1212,11 @@ ctx = "network tool"
 src = "Ping"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.110acbbb910175a3]
+kind = "plain"
+src = "“Run command on hosts” is busy: its command was left as it is."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
+
 [msg.112c352748387c53]
 kind = "safety"
 src_one = "{n} local shell also closes. Anything still running stops."
@@ -1559,6 +1585,12 @@ ctx = "command bar button"
 src = "Connect"
 files = ["apps/desktop/src/command_bar.rs"]
 
+[msg.15c748d9c5adf680]
+kind = "button"
+ctx = "snippet sheet"
+src = "Insert"
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.15c973b0f7bb96c3]
 kind = "plain"
 src = "This client has requests waiting or running. Remove it and end them?"
@@ -1658,6 +1690,12 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "can't be opened"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.16f8e27ee1b25635]
+kind = "plain"
+ctx = "panel title"
+src = "Snippets"
+files = ["apps/desktop/src/sidebar_history.rs"]
 
 [msg.1716bef6d6029eb9]
 kind = "plain"
@@ -2301,6 +2339,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Not accepted yet: another command of this agent is still running. The card stays."
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.1ea6a2f68ab1ca75]
+kind = "button"
+ctx = "snippet sheet"
+src = "Remove"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.1ebb2c2a43d3c341]
 kind = "plain"
@@ -3231,6 +3275,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "Give the credential a name."
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.2b4890cc652c15df]
+kind = "plain"
+src = "Filter snippets"
+files = ["apps/desktop/src/sidebar_snippets.rs"]
 
 [msg.2b49a2e1c53706c8]
 kind = "plain"
@@ -4320,6 +4369,11 @@ kind = "plain"
 src = "The remote copied {count} files, more than MyXterm takes at once (4000): nothing was transferred."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.3a45ca52c0a660d7]
+kind = "plain"
+src = "Esc again closes without saving."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.3a5fd3502273f9c9]
 kind = "plain"
 src = "Only the first {n} files of {dir} were looked at."
@@ -4873,6 +4927,11 @@ ctx = "setting search words"
 src = "vnc, viewer, tigervnc, path, program, exe, screen sharing, external"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.40e98dc72be194b0]
+kind = "plain"
+src = "Edit snippet"
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.40eec8c6efe1077c]
 kind = "plain"
 src = "the address is longer than {max} characters"
@@ -4882,6 +4941,16 @@ files = ["apps/desktop/src/web_session.rs"]
 kind = "plain"
 src = "this target's ssh options can't be shared with MyXterm's sign-in helper"
 files = ["apps/desktop/src/ssh_tab.rs"]
+
+[msg.410a58ab6e98a739]
+kind = "plain"
+src = "Commands, monitor, snippets"
+files = ["apps/desktop/src/palette.rs"]
+
+[msg.41106942e70b9e2c]
+kind = "plain"
+src = "A snippet has at most {n} lines."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.411956ba5b53d4b6]
 kind = "plain"
@@ -5715,6 +5784,11 @@ ctx = "this machine"
 src = "this PC"
 files = ["apps/desktop/src/platform.rs"]
 
+[msg.4beed4eaae1b2a5f]
+kind = "plain"
+src = "Snippets"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.4c26767f9cf553f8]
 kind = "plain"
 src = "On"
@@ -6030,6 +6104,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "The Commander opens from an SSH tab: it uses that tab's connection."
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.51567c6f30a498cc]
+kind = "plain"
+src = "No home directory: snippets are unavailable."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
 
 [msg.5191d8a0e9fcc8c5]
 kind = "plain"
@@ -6425,6 +6504,12 @@ kind = "plain"
 src = "That terminal can't take input right now: nothing was inserted."
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.5669d868aa5cc7f3]
+kind = "button"
+ctx = "snippet sheet"
+src = "Cancel"
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.56751bea94371b93]
 kind = "plain"
 src = "Updating “{label}” in the {store}…"
@@ -6455,6 +6540,11 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src = "This client was added without a program: no configuration to show."
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.56cda2cdf772ace0]
+kind = "plain"
+src = "New snippet"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.56cf1ebe23634a88]
 kind = "plain"
@@ -7707,7 +7797,7 @@ files = ["apps/desktop/src/commander.rs"]
 [msg.674e73336184e28c]
 kind = "plain"
 src = "Not saved: {e}."
-files = ["apps/desktop/src/credentials_view.rs"]
+files = ["apps/desktop/src/credentials_view.rs", "apps/desktop/src/sidebar_snippets.rs"]
 
 [msg.6756680e54832208]
 kind = "plain"
@@ -7731,6 +7821,11 @@ kind = "button"
 ctx = "tunnels"
 src = "Sign in"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.67863c350b736bc5]
+kind = "plain"
+src = "Name of the snippet"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.6788b22944e2393d]
 kind = "plain"
@@ -7814,6 +7909,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "log file name: {e}"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.6859e5c1fdc49d7a]
+kind = "plain"
+src = "Give the snippet a name."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.687108292221a102]
 kind = "plain"
@@ -8843,6 +8943,11 @@ kind = "plain"
 src = "MyXterm will forget that this host and port used TLS and its trusted certificate: a server that now offers no TLS is no longer stopped as a downgrade. Only do this if the server was really reconfigured."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.76dcc5b30875bcdd]
+kind = "plain"
+src = "The text has a control character in it: type it again."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.76dd6d18ea5e26d3]
 kind = "plain"
 ctx = "session editor"
@@ -9166,6 +9271,12 @@ kind = "plain"
 ctx = "session menu"
 src = "Rename"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.7b13108d133b4f26]
+kind = "button"
+ctx = "snippet sheet"
+src = "Really remove"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.7b2ab46c79fb8d4f]
 kind = "plain"
@@ -9838,6 +9949,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "The administrator shell program is missing from MyXterm's folder. Reinstall MyXterm to use it."
 files = ["apps/desktop/src/admin_launch.rs"]
+
+[msg.844c07760ef266fb]
+kind = "plain"
+src = "Line {n}"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.8451bbd6a3cfe392]
 kind = "plain"
@@ -11599,6 +11715,11 @@ kind = "plain"
 src = "The list changed while it was shown: review it again."
 files = ["apps/desktop/src/agents_ws.rs"]
 
+[msg.9cd70261e0fbda1d]
+kind = "plain"
+src = "“Run command on hosts” takes one line; this snippet has more."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
+
 [msg.9cfef189aaeb4f8b]
 kind = "plain"
 ctx = "edit state"
@@ -11787,6 +11908,11 @@ ctx = "toolbar"
 src = "Hide hidden files"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.9f61c1ab380cddbf]
+kind = "plain"
+src = "The name is longer than {n} characters."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.9f64fb35441dcc5b]
 kind = "plain"
 src = "the host took too long."
@@ -11907,11 +12033,6 @@ kind = "plain"
 src = "TLS if offered"
 files = ["apps/desktop/src/vnc_view.rs"]
 
-[msg.a0db7d198e9c72ee]
-kind = "plain"
-src = "Commands and host monitor"
-files = ["apps/desktop/src/palette.rs"]
-
 [msg.a0fcf44558042714]
 kind = "plain"
 src = "How many recent hosts the Hosts page lists. None takes the group away. With few saved hosts the page never shows it: they are all in view."
@@ -12019,6 +12140,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "size verified"
 files = ["apps/desktop/src/file_conn.rs"]
+
+[msg.a227d854d4bb9d97]
+kind = "plain"
+src = "Enter adds a line. {asked} is asked for each time, {filled} comes with a value filled in."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.a248ff113ba4ad5e]
 kind = "plain"
@@ -12337,7 +12463,7 @@ files = ["apps/desktop/src/auth_card.rs"]
 [msg.a64ad6ef15d02489]
 kind = "plain"
 src = "Remove line {n}"
-files = ["apps/desktop/src/terminal_view.rs"]
+files = ["apps/desktop/src/snippet_sheet.rs", "apps/desktop/src/terminal_view.rs"]
 
 [msg.a64c155b9d5edfe1]
 kind = "plain"
@@ -13079,6 +13205,11 @@ ctx = "identity strip"
 src = "as {user}"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.b0e41e03e9d3c972]
+kind = "plain"
+src = "Snippets can't be read ({e}); the file was left untouched."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
+
 [msg.b0e95058c37adb18]
 kind = "safety"
 src = "The certificate of {host}:{port} can't be checked"
@@ -13114,6 +13245,12 @@ files = ["apps/desktop/src/agents_file.rs"]
 kind = "button"
 src = "Ask again"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.b14ce752c550aa85]
+kind = "button"
+ctx = "snippet sheet"
+src = "Choose hosts…"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.b168f2b8fe62ef2f]
 kind = "button"
@@ -13777,6 +13914,12 @@ kind = "plain"
 src = "A faint wash of this colour. It isn't used where it would make text hard to read (most light schemes), where it would look like production, or in high contrast."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.ba78d7804e6bc1e9]
+kind = "plain"
+ctx = "palette group"
+src = "Snippets"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.ba7fafb9a2aaab03]
 kind = "plain"
 src = "Forgot “{label}”: it was removed from the {store}, for every session that used it. Save this session to keep it without a stored password."
@@ -13786,6 +13929,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Runs once per host as an SSH exec request in the account's login shell, without a terminal: no rc files, a minimal PATH, nothing can prompt, sudo with requiretty fails. The command text is written to the local audit record unless you tick the box below."
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.babbfd800e004e8a]
+kind = "plain"
+src = "The command: {text}"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.babc8db3ecce507a]
 kind = "plain"
@@ -14206,7 +14354,7 @@ files = ["apps/desktop/src/credentials_view.rs"]
 [msg.bfeb04afcd620bab]
 kind = "plain"
 src = "The terminal it was opened from is closed."
-files = ["apps/desktop/src/cmd_history.rs"]
+files = ["apps/desktop/src/cmd_history.rs", "apps/desktop/src/snippet_sheet.rs"]
 
 [msg.bff9d3ebcdc292bb]
 kind = "plain"
@@ -14575,6 +14723,11 @@ kind = "plain"
 src = "Couldn't read {path}: {e}"
 files = ["apps/desktop/src/import_view.rs", "apps/desktop/src/keys_view.rs", "apps/desktop/src/moba_passwords.rs"]
 
+[msg.c3b9bed46b98254b]
+kind = "button"
+src = "Save as snippet…"
+files = ["apps/desktop/src/sidebar_history.rs"]
+
 [msg.c3c73a22a4e617a6]
 kind = "plain"
 src = "Previous prompt"
@@ -14877,6 +15030,11 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 kind = "plain"
 src = "Follow the system, or always dark, light or high contrast."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.c85e8f69cd79881f]
+kind = "safety"
+src = "This looks like a password or a token. Snippets are kept in a plain text file: put a variable such as {example} there, or save again to keep it as it is."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.c86eeb7d9f3b48d3]
 kind = "plain"
@@ -15326,6 +15484,12 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 kind = "button"
 src = "Skip passwords"
 files = ["apps/desktop/src/moba_passwords.rs"]
+
+[msg.cd83a264361cb8ca]
+kind = "button"
+ctx = "snippets"
+src = "Run on hosts…"
+files = ["apps/desktop/src/sidebar_snippets.rs"]
 
 [msg.cd8d4d55774973a9]
 kind = "plain"
@@ -15954,6 +16118,12 @@ ctx = "tab menu"
 src = "Allow network listeners (this app run)"
 files = ["apps/desktop/src/tab_menu.rs"]
 
+[msg.d5ebf8cfec9cb520]
+kind = "button"
+ctx = "snippet sheet"
+src = "Save"
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.d5fa4311e2e1175f]
 kind = "plain"
 src = "the archive has no myxterm.exe"
@@ -16124,6 +16294,12 @@ kind = "plain"
 ctx = "drag out"
 src = "{dir} isn't a folder here; nothing was saved."
 files = ["apps/desktop/src/drag_out.rs"]
+
+[msg.d8351524d96d283d]
+kind = "button"
+ctx = "snippets"
+src = "Edit…"
+files = ["apps/desktop/src/sidebar_snippets.rs"]
 
 [msg.d84b00372d96959b]
 kind = "plain"
@@ -16444,6 +16620,16 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "size unknown"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.dc9c022e8a62a820]
+kind = "plain"
+src = "Insert, not run"
+files = ["apps/desktop/src/workspace.rs"]
+
+[msg.dca62a1454475932]
+kind = "plain"
+src = "Name, e.g. Disk use"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.dcbd26f115df9de4]
 kind = "plain"
@@ -17654,6 +17840,11 @@ kind = "plain"
 src = "proxy host is required"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.eaafc4f94cde5382]
+kind = "plain"
+src = "Switch to a terminal tab to use a snippet."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
+
 [msg.eac17aba0809c46c]
 kind = "plain"
 src = "Couldn't connect ({category})"
@@ -18211,6 +18402,11 @@ kind = "plain"
 src = "Sends the files you pick into the typed folder"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.f20d5e3fe5f71fc3]
+kind = "plain"
+src = "Type the command."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.f20de5b8d0ca3fa4]
 kind = "plain"
 src = "{name}, process {pid}"
@@ -18230,6 +18426,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "safety"
 src = "Your changes are only in the copy on this computer:"
 files = ["apps/desktop/src/edit_guard.rs"]
+
+[msg.f29fa9176e55c155]
+kind = "plain"
+src = "The text is longer than {kb} KB or {n} lines."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.f2c10916dd6a527c]
 kind = "plain"

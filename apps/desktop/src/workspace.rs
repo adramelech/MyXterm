@@ -67,6 +67,8 @@ mod sidebar_history;
 mod sidebar_monitor;
 #[path = "sidebar_size.rs"]
 mod sidebar_size;
+#[path = "sidebar_snippets.rs"]
+mod sidebar_snippets;
 #[path = "sidebar_tree.rs"]
 mod sidebar_tree;
 #[path = "strips.rs"]
@@ -912,6 +914,8 @@ pub struct Workspace {
     history: sidebar_history::HistoryPanel,
     /// Its other half: the load of the host in front (MON-001).
     monitor: sidebar_monitor::MonitorPanel,
+    /// And its third: saved commands (AUTO-001).
+    snip: sidebar_snippets::SnippetsPanel,
     monitor_hosts: Vec<String>,
     monitor_prod: bool,
     /// The sidebar's edge is being dragged: terminals keep their grid size until it ends.
@@ -1355,12 +1359,13 @@ impl Workspace {
             sidebar_width: settings.sidebar_width.map(f32::from),
             sidebar_right: settings.sidebar_right,
             monitor: sidebar_monitor::MonitorPanel::new(),
+            snip: sidebar_snippets::SnippetsPanel::new(cx),
             monitor_hosts: settings.monitor_hosts.clone(),
             monitor_prod: settings.monitor_prod,
             history: sidebar_history::HistoryPanel::new(
                 settings.history_panel,
                 settings.history_panel_height,
-                settings.side_monitor,
+                sidebar_history::Side::from_setting(&settings.side_panel),
                 cx,
             ),
             sidebar_drag: false,
@@ -7240,6 +7245,9 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &ToggleMonitorPanel, _, cx| {
                 ws.toggle_side_panel(sidebar_history::Side::Monitor, cx)
             }))
+            .on_action(cx.listener(|ws, _: &ToggleSnippetsPanel, _, cx| {
+                ws.toggle_side_panel(sidebar_history::Side::Snippets, cx)
+            }))
             .on_action(cx.listener(|ws, _: &ToggleFilesAuto, window, cx| {
                 ws.files_auto = !ws.files_auto;
                 if ws.files_auto {
@@ -7409,6 +7417,10 @@ impl Render for Workspace {
         );
         overlays.extend(
             self.history_sheet_in(main)
+                .map(IntoElement::into_any_element),
+        );
+        overlays.extend(
+            self.snippet_sheet_in(main)
                 .map(IntoElement::into_any_element),
         );
         if self.sheet_win == main {
@@ -9678,7 +9690,7 @@ impl Workspace {
             start_workspace: self.wsp.start.clone(),
             history_panel: self.history.on,
             history_panel_height: self.history.height.map(|h| h.round() as u16),
-            side_monitor: self.history.side == sidebar_history::Side::Monitor,
+            side_panel: self.history.side.setting().to_owned(),
             monitor_hosts: self.monitor_hosts.clone(),
             monitor_prod: self.monitor_prod,
             home_list: self.home_list,
@@ -9820,6 +9832,7 @@ impl Workspace {
             "a-files-auto" => self.files_auto,
             "a-history-panel" => self.history.on && self.sidebar_open,
             "a-monitor-panel" => self.side_shown(sidebar_history::Side::Monitor),
+            "a-snippets-panel" => self.side_shown(sidebar_history::Side::Snippets),
             "a-bar-pin" => self.bar_pinned,
             "a-bar-labels" => self.bar_labels,
             "a-multi" => {
@@ -11386,6 +11399,8 @@ impl Workspace {
         // Saved workspaces are listed when typed (WS-001); a small file, read once, never while typing. An error
         // shows on the Workspaces page, not here.
         let _ = self.saved_workspaces();
+        // The same for snippets: their panel shows an error.
+        let _ = self.snippets();
         let input = cx.new(|cx| {
             TextInput::new(placeholder, text, cx)
                 .bare()
@@ -11479,6 +11494,7 @@ impl Workspace {
                 cmds: &cmds,
                 hidden: &hidden,
                 workspaces: &workspaces,
+                snippets: self.palette_snippets(),
             },
             &hits,
         )
@@ -11538,6 +11554,7 @@ impl Workspace {
             }
             PaletteItem::Workspace(id) => self.open_saved_workspace(&id, window, cx),
             PaletteItem::Template(id) => self.open_template(&id, window, cx),
+            PaletteItem::Snippet(id) => self.use_snippet(&id, window, cx),
             PaletteItem::Tab(_) => {}
         }
         cx.notify();
@@ -11691,6 +11708,15 @@ impl Workspace {
                         String::new(),
                         None,
                     ),
+                    PaletteItem::Snippet(id) => {
+                        match self.palette_snippets().iter().find(|s| s.id == *id) {
+                            Some(s) => {
+                                let first = s.text.lines().next().unwrap_or_default();
+                                ("terminal", s.name.clone(), first.to_owned(), None)
+                            }
+                            None => continue,
+                        }
+                    }
                     // R1 Q8: the row says what Enter does and how much.
                     PaletteItem::Workspace(id) | PaletteItem::Template(id) => {
                         match self
@@ -11834,6 +11860,7 @@ impl Workspace {
                     PaletteItem::Workspace(_) | PaletteItem::Template(_) => {
                         hints.child(hint(&["↩"], tr!("Add its tabs, not connected")))
                     }
+                    PaletteItem::Snippet(_) => hints.child(hint(&["↩"], tr!("Insert, not run"))),
                 };
                 hints = match it {
                     PaletteItem::Host(_) => {

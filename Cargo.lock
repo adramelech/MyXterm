@@ -4118,6 +4118,7 @@ dependencies = [
  "myxterm-serial",
  "myxterm-sessionlog",
  "myxterm-sessions",
+ "myxterm-snippets",
  "myxterm-ssh",
  "myxterm-sshterm",
  "myxterm-telnet",
@@ -4390,6 +4391,17 @@ dependencies = [
  "serde_json",
  "toml 0.9.12+spec-1.1.0",
  "url",
+]
+
+[[package]]
+name = "myxterm-snippets"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "myxterm-paths",
+ "serde",
+ "tempfile",
+ "toml 0.9.12+spec-1.1.0",
 ]
 
 [[package]]

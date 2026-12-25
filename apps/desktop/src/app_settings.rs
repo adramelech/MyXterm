@@ -272,9 +272,9 @@ pub struct Settings {
     pub history_panel: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub history_panel_height: Option<u16>,
-    /// The panel shows the host monitor instead of the commands (MON-001).
-    #[serde(default, skip_serializing_if = "is_default")]
-    pub side_monitor: bool,
+    /// What the panel shows: "monitor" (MON-001), "snippets" (AUTO-001), anything else the commands.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub side_panel: String,
     /// Saved sessions whose host may be monitored without asking: "session-id host:port". Never a PROD one.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub monitor_hosts: Vec<String>,
@@ -687,7 +687,7 @@ impl Default for Settings {
             start_workspace: None,
             history_panel: false,
             history_panel_height: None,
-            side_monitor: false,
+            side_panel: String::new(),
             monitor_hosts: Vec::new(),
             monitor_prod: true,
             sidebar_right: false,

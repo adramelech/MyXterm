@@ -47,6 +47,11 @@ src = "TLS · no NLA"
 tgt = "TLS · ohne NLA"
 draft = "machine"
 
+[msg.00a7f0349f299cd3]
+src = "Nothing runs yet: you press Enter in the terminal, or go through the preview of “Run command on hosts”."
+tgt = "Noch wird nichts ausgeführt: Sie drücken Enter im Terminal oder gehen durch die Vorschau von „Befehl auf Hosts ausführen“."
+draft = "machine"
+
 [msg.00c416469430187a]
 src_one = "{n} grant"
 src_other = "{n} grants"
@@ -160,6 +165,12 @@ tgt_one = "Löschen, einschließlich {n} Element"
 tgt_other = "Löschen, einschließlich {n} Elemente"
 draft = "machine"
 
+[msg.01e913d3ac2e91a9]
+ctx = "snippets"
+src = "New…"
+tgt = "Neu…"
+draft = "machine"
+
 [msg.01e97364ec0ee915]
 src = "Not connected · Connect in the tab"
 tgt = "Nicht verbunden · Im Tab verbinden"
@@ -231,6 +242,11 @@ draft = "machine"
 [msg.02ec79a31f304e23]
 src = "BREAK length (ms)"
 tgt = "BREAK-Dauer (ms)"
+draft = "machine"
+
+[msg.0305ce776add6108]
+src = "No snippet matches."
+tgt = "Kein Snippet passt."
 draft = "machine"
 
 [msg.03079c9ca856bc3e]
@@ -552,6 +568,11 @@ draft = "machine"
 [msg.067cf560ace2f4f4]
 src = "SSH agent (off)"
 tgt = "SSH-Agent (aus)"
+draft = "machine"
+
+[msg.06877c35dcb23582]
+src = "No snippets yet. Save a command you use often; a double-click then puts it into the terminal in front, without running it."
+tgt = "Noch keine Snippets. Speichern Sie einen Befehl, den Sie oft brauchen; ein Doppelklick setzt ihn dann in das Terminal im Vordergrund, ohne ihn auszuführen."
 draft = "machine"
 
 [msg.06a91ddeb9457ffa]
@@ -1220,6 +1241,11 @@ src = "Ping"
 tgt = "Ping"
 draft = "machine"
 
+[msg.110acbbb910175a3]
+src = "“Run command on hosts” is busy: its command was left as it is."
+tgt = "„Befehl auf Hosts ausführen“ ist beschäftigt: Der Befehl dort wurde nicht geändert."
+draft = "machine"
+
 [msg.112c352748387c53]
 src_one = "{n} local shell also closes. Anything still running stops."
 src_other = "{n} local shells also close. Anything still running stops."
@@ -1594,6 +1620,12 @@ src = "Connect"
 tgt = "Verbinden"
 draft = "machine"
 
+[msg.15c748d9c5adf680]
+ctx = "snippet sheet"
+src = "Insert"
+tgt = "Einfügen"
+draft = "machine"
+
 [msg.15c973b0f7bb96c3]
 src = "This client has requests waiting or running. Remove it and end them?"
 tgt = "Dieser Client hat wartende oder laufende Anfragen. Entfernen und beenden?"
@@ -1693,6 +1725,12 @@ draft = "machine"
 [msg.16c9f32b55e696b0]
 src = "can't be opened"
 tgt = "kann nicht geöffnet werden"
+draft = "machine"
+
+[msg.16f8e27ee1b25635]
+ctx = "panel title"
+src = "Snippets"
+tgt = "Snippets"
 draft = "machine"
 
 [msg.1716bef6d6029eb9]
@@ -2339,6 +2377,12 @@ draft = "machine"
 [msg.1e9f4bb7c52fffa5]
 src = "Not accepted yet: another command of this agent is still running. The card stays."
 tgt = "Noch nicht angenommen: Ein anderer Befehl dieses Agenten läuft noch. Die Karte bleibt."
+draft = "machine"
+
+[msg.1ea6a2f68ab1ca75]
+ctx = "snippet sheet"
+src = "Remove"
+tgt = "Entfernen"
 draft = "machine"
 
 [msg.1ebb2c2a43d3c341]
@@ -3282,6 +3326,11 @@ draft = "machine"
 [msg.2b448835c3fd1624]
 src = "Give the credential a name."
 tgt = "Geben Sie den Zugangsdaten einen Namen."
+draft = "machine"
+
+[msg.2b4890cc652c15df]
+src = "Filter snippets"
+tgt = "Snippets filtern"
 draft = "machine"
 
 [msg.2b49a2e1c53706c8]
@@ -4380,6 +4429,11 @@ src = "The remote copied {count} files, more than MyXterm takes at once (4000): 
 tgt = "Der Remotecomputer hat {count} Dateien kopiert, mehr als MyXterm auf einmal annimmt (4000): Es wurde nichts übertragen."
 draft = "machine"
 
+[msg.3a45ca52c0a660d7]
+src = "Esc again closes without saving."
+tgt = "Noch einmal Esc schließt ohne Speichern."
+draft = "machine"
+
 [msg.3a5fd3502273f9c9]
 src = "Only the first {n} files of {dir} were looked at."
 tgt = "Nur die ersten {n} Dateien von {dir} wurden betrachtet."
@@ -4943,6 +4997,11 @@ src = "vnc, viewer, tigervnc, path, program, exe, screen sharing, external"
 tgt = "vnc, Viewer, tigervnc, Pfad, Programm, exe, Bildschirmfreigabe, extern"
 draft = "machine"
 
+[msg.40e98dc72be194b0]
+src = "Edit snippet"
+tgt = "Snippet bearbeiten"
+draft = "machine"
+
 [msg.40eec8c6efe1077c]
 src = "the address is longer than {max} characters"
 tgt = "die Adresse ist länger als {max} Zeichen"
@@ -4951,6 +5010,16 @@ draft = "machine"
 [msg.40f6ed3cf95e52a0]
 src = "this target's ssh options can't be shared with MyXterm's sign-in helper"
 tgt = "die ssh-Optionen dieses Ziels können nicht mit dem Anmelde-Helfer von MyXterm geteilt werden"
+draft = "machine"
+
+[msg.410a58ab6e98a739]
+src = "Commands, monitor, snippets"
+tgt = "Befehle, Monitor, Snippets"
+draft = "machine"
+
+[msg.41106942e70b9e2c]
+src = "A snippet has at most {n} lines."
+tgt = "Ein Snippet hat höchstens {n} Zeilen."
 draft = "machine"
 
 [msg.411956ba5b53d4b6]
@@ -5791,6 +5860,11 @@ src = "this PC"
 tgt = "dieser PC"
 draft = "machine"
 
+[msg.4beed4eaae1b2a5f]
+src = "Snippets"
+tgt = "Snippets"
+draft = "machine"
+
 [msg.4c26767f9cf553f8]
 src = "On"
 tgt = "An"
@@ -6106,6 +6180,11 @@ draft = "machine"
 [msg.513fd6eea0591e24]
 src = "The Commander opens from an SSH tab: it uses that tab's connection."
 tgt = "Der Commander öffnet sich aus einem SSH-Tab: Er nutzt die Verbindung dieses Tabs."
+draft = "machine"
+
+[msg.51567c6f30a498cc]
+src = "No home directory: snippets are unavailable."
+tgt = "Kein Home-Verzeichnis: Snippets sind nicht verfügbar."
 draft = "machine"
 
 [msg.5191d8a0e9fcc8c5]
@@ -6508,6 +6587,12 @@ src = "That terminal can't take input right now: nothing was inserted."
 tgt = "Dieses Terminal kann gerade keine Eingabe annehmen: Es wurde nichts eingefügt."
 draft = "machine"
 
+[msg.5669d868aa5cc7f3]
+ctx = "snippet sheet"
+src = "Cancel"
+tgt = "Abbrechen"
+draft = "machine"
+
 [msg.56751bea94371b93]
 src = "Updating “{label}” in the {store}…"
 tgt = "„{label}“ in {store} wird aktualisiert…"
@@ -6537,6 +6622,11 @@ draft = "machine"
 [msg.56bda47bd0687521]
 src = "This client was added without a program: no configuration to show."
 tgt = "Dieser Client wurde ohne Programm hinzugefügt: Es gibt keine Konfiguration."
+draft = "machine"
+
+[msg.56cda2cdf772ace0]
+src = "New snippet"
+tgt = "Neues Snippet"
 draft = "machine"
 
 [msg.56cf1ebe23634a88]
@@ -7829,6 +7919,11 @@ src = "Sign in"
 tgt = "Anmelden"
 draft = "machine"
 
+[msg.67863c350b736bc5]
+src = "Name of the snippet"
+tgt = "Name des Snippets"
+draft = "machine"
+
 [msg.6788b22944e2393d]
 src = "Type the new password."
 tgt = "Geben Sie das neue Passwort ein."
@@ -7910,6 +8005,11 @@ draft = "machine"
 [msg.68573f700fec7851]
 src = "log file name: {e}"
 tgt = "Log-Dateiname: {e}"
+draft = "machine"
+
+[msg.6859e5c1fdc49d7a]
+src = "Give the snippet a name."
+tgt = "Geben Sie dem Snippet einen Namen."
 draft = "machine"
 
 [msg.687108292221a102]
@@ -8951,6 +9051,11 @@ src = "MyXterm will forget that this host and port used TLS and its trusted cert
 tgt = "MyXterm vergisst, dass dieser Host und Port TLS verwendet haben, sowie sein vertrautes Zertifikat: Ein Server, der jetzt kein TLS anbietet, wird nicht mehr als Downgrade gestoppt. Tun Sie das nur, wenn der Server wirklich umkonfiguriert wurde."
 draft = "machine"
 
+[msg.76dcc5b30875bcdd]
+src = "The text has a control character in it: type it again."
+tgt = "Der Text enthält ein Steuerzeichen: Geben Sie ihn neu ein."
+draft = "machine"
+
 [msg.76dd6d18ea5e26d3]
 ctx = "session editor"
 src = "Port"
@@ -9276,6 +9381,12 @@ draft = "machine"
 ctx = "session menu"
 src = "Rename"
 tgt = "Umbenennen"
+draft = "machine"
+
+[msg.7b13108d133b4f26]
+ctx = "snippet sheet"
+src = "Really remove"
+tgt = "Wirklich entfernen"
 draft = "machine"
 
 [msg.7b2ab46c79fb8d4f]
@@ -9953,6 +10064,11 @@ draft = "machine"
 [msg.843fafa35cf07c8a]
 src = "The administrator shell program is missing from MyXterm's folder. Reinstall MyXterm to use it."
 tgt = "Das Programm für die Administrator-Shell fehlt im MyXterm-Ordner. Installieren Sie MyXterm neu, um es zu verwenden."
+draft = "machine"
+
+[msg.844c07760ef266fb]
+src = "Line {n}"
+tgt = "Zeile {n}"
 draft = "machine"
 
 [msg.8451bbd6a3cfe392]
@@ -11728,6 +11844,11 @@ src = "The list changed while it was shown: review it again."
 tgt = "Die Liste hat sich während der Anzeige geändert: Prüfen Sie sie erneut."
 draft = "machine"
 
+[msg.9cd70261e0fbda1d]
+src = "“Run command on hosts” takes one line; this snippet has more."
+tgt = "„Befehl auf Hosts ausführen“ nimmt eine Zeile; dieses Snippet hat mehr."
+draft = "machine"
+
 [msg.9cfef189aaeb4f8b]
 ctx = "edit state"
 src = "changed, not uploaded"
@@ -11918,6 +12039,11 @@ src = "Hide hidden files"
 tgt = "Versteckte Dateien ausblenden"
 draft = "machine"
 
+[msg.9f61c1ab380cddbf]
+src = "The name is longer than {n} characters."
+tgt = "Der Name ist länger als {n} Zeichen."
+draft = "machine"
+
 [msg.9f64fb35441dcc5b]
 src = "the host took too long."
 tgt = "der Host hat zu lange gebraucht."
@@ -12039,11 +12165,6 @@ src = "TLS if offered"
 tgt = "TLS, wenn angeboten"
 draft = "machine"
 
-[msg.a0db7d198e9c72ee]
-src = "Commands and host monitor"
-tgt = "Befehle und Host-Monitor"
-draft = "machine"
-
 [msg.a0fcf44558042714]
 src = "How many recent hosts the Hosts page lists. None takes the group away. With few saved hosts the page never shows it: they are all in view."
 tgt = "Wie viele zuletzt verwendete Hosts die Seite „Hosts“ auflistet. Bei „Keine“ entfällt die Gruppe. Bei wenigen gespeicherten Hosts zeigt die Seite sie nie an, weil ohnehin alle sichtbar sind."
@@ -12150,6 +12271,11 @@ draft = "machine"
 [msg.a217a75e8f8e0848]
 src = "size verified"
 tgt = "Größe geprüft"
+draft = "machine"
+
+[msg.a227d854d4bb9d97]
+src = "Enter adds a line. {asked} is asked for each time, {filled} comes with a value filled in."
+tgt = "Enter fügt eine Zeile hinzu. Nach {asked} wird jedes Mal gefragt, {filled} kommt mit einem ausgefüllten Wert."
 draft = "machine"
 
 [msg.a248ff113ba4ad5e]
@@ -13229,6 +13355,11 @@ src = "as {user}"
 tgt = "als {user}"
 draft = "machine"
 
+[msg.b0e41e03e9d3c972]
+src = "Snippets can't be read ({e}); the file was left untouched."
+tgt = "Snippets können nicht gelesen werden ({e}); die Datei wurde nicht verändert."
+draft = "machine"
+
 [msg.b0e95058c37adb18]
 src = "The certificate of {host}:{port} can't be checked"
 tgt = "Das Zertifikat von {host}:{port} kann nicht geprüft werden"
@@ -13263,6 +13394,12 @@ draft = "machine"
 [msg.b145c946f7ce59d6]
 src = "Ask again"
 tgt = "Erneut fragen"
+draft = "machine"
+
+[msg.b14ce752c550aa85]
+ctx = "snippet sheet"
+src = "Choose hosts…"
+tgt = "Hosts wählen…"
 draft = "machine"
 
 [msg.b168f2b8fe62ef2f]
@@ -13932,6 +14069,12 @@ src = "A faint wash of this colour. It isn't used where it would make text hard 
 tgt = "Ein schwacher Hauch dieser Farbe. Sie wird nicht verwendet, wo Text schwer lesbar würde (bei den meisten hellen Schemata), wo sie wie Produktion aussähe oder bei hohem Kontrast."
 draft = "machine"
 
+[msg.ba78d7804e6bc1e9]
+ctx = "palette group"
+src = "Snippets"
+tgt = "Snippets"
+draft = "machine"
+
 [msg.ba7fafb9a2aaab03]
 src = "Forgot “{label}”: it was removed from the {store}, for every session that used it. Save this session to keep it without a stored password."
 tgt = "„{label}“ vergessen: Es wurde aus {store} entfernt, für jede Sitzung, die es nutzte. Speichern Sie diese Sitzung, um sie ohne gespeichertes Passwort zu behalten."
@@ -13940,6 +14083,11 @@ draft = "machine"
 [msg.ba8b58c02d08cde8]
 src = "Runs once per host as an SSH exec request in the account's login shell, without a terminal: no rc files, a minimal PATH, nothing can prompt, sudo with requiretty fails. The command text is written to the local audit record unless you tick the box below."
 tgt = "Läuft einmal pro Host als SSH-Exec-Anfrage in der Login-Shell des Kontos, ohne Terminal: keine rc-Dateien, ein minimaler PATH, nichts kann nachfragen, sudo mit requiretty schlägt fehl. Der Befehlstext wird in den lokalen Audit-Eintrag geschrieben, sofern Sie unten nicht das Kästchen ankreuzen."
+draft = "machine"
+
+[msg.babbfd800e004e8a]
+src = "The command: {text}"
+tgt = "Der Befehl: {text}"
 draft = "machine"
 
 [msg.babc8db3ecce507a]
@@ -14736,6 +14884,11 @@ src = "Couldn't read {path}: {e}"
 tgt = "{path} konnte nicht gelesen werden: {e}"
 draft = "machine"
 
+[msg.c3b9bed46b98254b]
+src = "Save as snippet…"
+tgt = "Als Snippet speichern…"
+draft = "machine"
+
 [msg.c3c73a22a4e617a6]
 src = "Previous prompt"
 tgt = "Vorheriger Prompt"
@@ -15038,6 +15191,11 @@ draft = "machine"
 [msg.c85a0cc9353cd679]
 src = "Follow the system, or always dark, light or high contrast."
 tgt = "Dem System folgen oder immer dunkel, hell oder mit hohem Kontrast."
+draft = "machine"
+
+[msg.c85e8f69cd79881f]
+src = "This looks like a password or a token. Snippets are kept in a plain text file: put a variable such as {example} there, or save again to keep it as it is."
+tgt = "Das sieht nach einem Passwort oder einem Token aus. Snippets stehen in einer Klartextdatei: Setzen Sie dort eine Variable wie {example} ein, oder speichern Sie noch einmal, um es so zu lassen."
 draft = "machine"
 
 [msg.c86eeb7d9f3b48d3]
@@ -15491,6 +15649,12 @@ draft = "machine"
 [msg.cd52bf5cb84c3d10]
 src = "Skip passwords"
 tgt = "Überspringen"
+draft = "machine"
+
+[msg.cd83a264361cb8ca]
+ctx = "snippets"
+src = "Run on hosts…"
+tgt = "Auf Hosts ausführen…"
 draft = "machine"
 
 [msg.cd8d4d55774973a9]
@@ -16127,6 +16291,12 @@ src = "Allow network listeners (this app run)"
 tgt = "Netzwerk-Listener erlauben (dieser App-Lauf)"
 draft = "machine"
 
+[msg.d5ebf8cfec9cb520]
+ctx = "snippet sheet"
+src = "Save"
+tgt = "Speichern"
+draft = "machine"
+
 [msg.d5fa4311e2e1175f]
 src = "the archive has no myxterm.exe"
 tgt = "das Archiv enthält keine myxterm.exe"
@@ -16298,6 +16468,12 @@ draft = "machine"
 ctx = "drag out"
 src = "{dir} isn't a folder here; nothing was saved."
 tgt = "{dir} ist hier kein Ordner; nichts wurde gespeichert."
+draft = "machine"
+
+[msg.d8351524d96d283d]
+ctx = "snippets"
+src = "Edit…"
+tgt = "Bearbeiten…"
 draft = "machine"
 
 [msg.d84b00372d96959b]
@@ -16621,6 +16797,16 @@ draft = "machine"
 [msg.dc9661b302c857ae]
 src = "size unknown"
 tgt = "Größe unbekannt"
+draft = "machine"
+
+[msg.dc9c022e8a62a820]
+src = "Insert, not run"
+tgt = "Einfügen, nicht ausführen"
+draft = "machine"
+
+[msg.dca62a1454475932]
+src = "Name, e.g. Disk use"
+tgt = "Name, z. B. Speicherplatz"
 draft = "machine"
 
 [msg.dcbd26f115df9de4]
@@ -17847,6 +18033,11 @@ src = "proxy host is required"
 tgt = "Proxy-Host ist erforderlich"
 draft = "machine"
 
+[msg.eaafc4f94cde5382]
+src = "Switch to a terminal tab to use a snippet."
+tgt = "Wechseln Sie zu einem Terminal-Tab, um ein Snippet zu verwenden."
+draft = "machine"
+
 [msg.eac17aba0809c46c]
 src = "Couldn't connect ({category})"
 tgt = "Verbindung nicht möglich ({category})"
@@ -18408,6 +18599,11 @@ src = "Sends the files you pick into the typed folder"
 tgt = "Sendet die gewählten Dateien in den eingegebenen Ordner"
 draft = "machine"
 
+[msg.f20d5e3fe5f71fc3]
+src = "Type the command."
+tgt = "Geben Sie den Befehl ein."
+draft = "machine"
+
 [msg.f20de5b8d0ca3fa4]
 src = "{name}, process {pid}"
 tgt = "{name}, Prozess {pid}"
@@ -18426,6 +18622,11 @@ draft = "machine"
 [msg.f28a0ddfe004a5ce]
 src = "Your changes are only in the copy on this computer:"
 tgt = "Ihre Änderungen existieren nur in der Kopie auf diesem Computer:"
+draft = "machine"
+
+[msg.f29fa9176e55c155]
+src = "The text is longer than {kb} KB or {n} lines."
+tgt = "Der Text ist länger als {kb} KB oder {n} Zeilen."
 draft = "machine"
 
 [msg.f2c10916dd6a527c]

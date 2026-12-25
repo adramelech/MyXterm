@@ -46,6 +46,11 @@ src = "TLS · no NLA"
 tgt = "TLS · 无 NLA"
 draft = "machine"
 
+[msg.00a7f0349f299cd3]
+src = "Nothing runs yet: you press Enter in the terminal, or go through the preview of “Run command on hosts”."
+tgt = "尚未运行任何内容：由您在终端中按 Enter，或先经过“在主机上运行命令”的预览。"
+draft = "machine"
+
 [msg.00c416469430187a]
 src_one = "{n} grant"
 src_other = "{n} grants"
@@ -156,6 +161,12 @@ src_other = "Delete, including {n} items"
 tgt_other = "删除，包括 {n} 项"
 draft = "machine"
 
+[msg.01e913d3ac2e91a9]
+ctx = "snippets"
+src = "New…"
+tgt = "新建…"
+draft = "machine"
+
 [msg.01e97364ec0ee915]
 src = "Not connected · Connect in the tab"
 tgt = "未连接 · 在标签页中连接"
@@ -226,6 +237,11 @@ draft = "machine"
 [msg.02ec79a31f304e23]
 src = "BREAK length (ms)"
 tgt = "BREAK 时长（毫秒）"
+draft = "machine"
+
+[msg.0305ce776add6108]
+src = "No snippet matches."
+tgt = "没有匹配的命令片段。"
 draft = "machine"
 
 [msg.03079c9ca856bc3e]
@@ -541,6 +557,11 @@ draft = "machine"
 [msg.067cf560ace2f4f4]
 src = "SSH agent (off)"
 tgt = "SSH 代理（已关闭）"
+draft = "machine"
+
+[msg.06877c35dcb23582]
+src = "No snippets yet. Save a command you use often; a double-click then puts it into the terminal in front, without running it."
+tgt = "还没有命令片段。保存一条常用命令；之后双击即可将其放入前台终端，但不会运行。"
 draft = "machine"
 
 [msg.06a91ddeb9457ffa]
@@ -1200,6 +1221,11 @@ src = "Ping"
 tgt = "Ping"
 draft = "machine"
 
+[msg.110acbbb910175a3]
+src = "“Run command on hosts” is busy: its command was left as it is."
+tgt = "“在主机上运行命令”正忙：其中的命令保持不变。"
+draft = "machine"
+
 [msg.112c352748387c53]
 src_one = "{n} local shell also closes. Anything still running stops."
 src_other = "{n} local shells also close. Anything still running stops."
@@ -1568,6 +1594,12 @@ src = "Connect"
 tgt = "连接"
 draft = "machine"
 
+[msg.15c748d9c5adf680]
+ctx = "snippet sheet"
+src = "Insert"
+tgt = "插入"
+draft = "machine"
+
 [msg.15c973b0f7bb96c3]
 src = "This client has requests waiting or running. Remove it and end them?"
 tgt = "此客户端有等待中或正在运行的请求。要移除它并结束这些请求吗？"
@@ -1666,6 +1698,12 @@ draft = "machine"
 [msg.16c9f32b55e696b0]
 src = "can't be opened"
 tgt = "无法打开"
+draft = "machine"
+
+[msg.16f8e27ee1b25635]
+ctx = "panel title"
+src = "Snippets"
+tgt = "命令片段"
 draft = "machine"
 
 [msg.1716bef6d6029eb9]
@@ -2309,6 +2347,12 @@ draft = "machine"
 [msg.1e9f4bb7c52fffa5]
 src = "Not accepted yet: another command of this agent is still running. The card stays."
 tgt = "暂未接受：此代理的另一条命令仍在运行。卡片保留。"
+draft = "machine"
+
+[msg.1ea6a2f68ab1ca75]
+ctx = "snippet sheet"
+src = "Remove"
+tgt = "移除"
 draft = "machine"
 
 [msg.1ebb2c2a43d3c341]
@@ -3238,6 +3282,11 @@ draft = "machine"
 [msg.2b448835c3fd1624]
 src = "Give the credential a name."
 tgt = "请为凭据命名。"
+draft = "machine"
+
+[msg.2b4890cc652c15df]
+src = "Filter snippets"
+tgt = "筛选命令片段"
 draft = "machine"
 
 [msg.2b49a2e1c53706c8]
@@ -4327,6 +4376,11 @@ src = "The remote copied {count} files, more than MyXterm takes at once (4000): 
 tgt = "远程复制了 {count} 个文件，超过 MyXterm 一次可接受的数量（4000）：未传输任何内容。"
 draft = "machine"
 
+[msg.3a45ca52c0a660d7]
+src = "Esc again closes without saving."
+tgt = "再按一次 Esc 将关闭而不保存。"
+draft = "machine"
+
 [msg.3a5fd3502273f9c9]
 src = "Only the first {n} files of {dir} were looked at."
 tgt = "仅检查了 {dir} 中的前 {n} 个文件。"
@@ -4880,6 +4934,11 @@ src = "vnc, viewer, tigervnc, path, program, exe, screen sharing, external"
 tgt = "vnc, 查看器, tigervnc, 路径, 程序, exe, 屏幕共享, 外部, viewer, path, program, screen sharing, external"
 draft = "machine"
 
+[msg.40e98dc72be194b0]
+src = "Edit snippet"
+tgt = "编辑命令片段"
+draft = "machine"
+
 [msg.40eec8c6efe1077c]
 src = "the address is longer than {max} characters"
 tgt = "地址超过 {max} 个字符"
@@ -4888,6 +4947,16 @@ draft = "machine"
 [msg.40f6ed3cf95e52a0]
 src = "this target's ssh options can't be shared with MyXterm's sign-in helper"
 tgt = "此目标的 ssh 选项无法与 MyXterm 的登录助手共享"
+draft = "machine"
+
+[msg.410a58ab6e98a739]
+src = "Commands, monitor, snippets"
+tgt = "命令、监视器、命令片段"
+draft = "machine"
+
+[msg.41106942e70b9e2c]
+src = "A snippet has at most {n} lines."
+tgt = "一个命令片段最多 {n} 行。"
 draft = "machine"
 
 [msg.411956ba5b53d4b6]
@@ -5722,6 +5791,11 @@ src = "this PC"
 tgt = "这台电脑"
 draft = "machine"
 
+[msg.4beed4eaae1b2a5f]
+src = "Snippets"
+tgt = "命令片段"
+draft = "machine"
+
 [msg.4c26767f9cf553f8]
 src = "On"
 tgt = "开"
@@ -6036,6 +6110,11 @@ draft = "machine"
 [msg.513fd6eea0591e24]
 src = "The Commander opens from an SSH tab: it uses that tab's connection."
 tgt = "Commander 从 SSH 标签页打开：它使用该标签页的连接。"
+draft = "machine"
+
+[msg.51567c6f30a498cc]
+src = "No home directory: snippets are unavailable."
+tgt = "没有主目录：命令片段不可用。"
 draft = "machine"
 
 [msg.5191d8a0e9fcc8c5]
@@ -6432,6 +6511,12 @@ src = "That terminal can't take input right now: nothing was inserted."
 tgt = "该终端目前无法接收输入：未插入任何内容。"
 draft = "machine"
 
+[msg.5669d868aa5cc7f3]
+ctx = "snippet sheet"
+src = "Cancel"
+tgt = "取消"
+draft = "machine"
+
 [msg.56751bea94371b93]
 src = "Updating “{label}” in the {store}…"
 tgt = "正在更新 {store} 中的“{label}”…"
@@ -6461,6 +6546,11 @@ draft = "machine"
 [msg.56bda47bd0687521]
 src = "This client was added without a program: no configuration to show."
 tgt = "此客户端添加时未选择程序：没有可显示的配置。"
+draft = "machine"
+
+[msg.56cda2cdf772ace0]
+src = "New snippet"
+tgt = "新建命令片段"
 draft = "machine"
 
 [msg.56cf1ebe23634a88]
@@ -7738,6 +7828,11 @@ src = "Sign in"
 tgt = "登录"
 draft = "machine"
 
+[msg.67863c350b736bc5]
+src = "Name of the snippet"
+tgt = "命令片段的名称"
+draft = "machine"
+
 [msg.6788b22944e2393d]
 src = "Type the new password."
 tgt = "请输入新密码。"
@@ -7819,6 +7914,11 @@ draft = "machine"
 [msg.68573f700fec7851]
 src = "log file name: {e}"
 tgt = "日志文件名：{e}"
+draft = "machine"
+
+[msg.6859e5c1fdc49d7a]
+src = "Give the snippet a name."
+tgt = "请为命令片段命名。"
 draft = "machine"
 
 [msg.687108292221a102]
@@ -8848,6 +8948,11 @@ src = "MyXterm will forget that this host and port used TLS and its trusted cert
 tgt = "MyXterm 将忘记此主机和端口曾使用 TLS 及其受信任证书：此后若服务器不再提供 TLS，将不会再被当作降级攻击而拦截。仅在服务器确实重新配置过时才这样做。"
 draft = "machine"
 
+[msg.76dcc5b30875bcdd]
+src = "The text has a control character in it: type it again."
+tgt = "文本中含有控制字符：请重新输入。"
+draft = "machine"
+
 [msg.76dd6d18ea5e26d3]
 ctx = "session editor"
 src = "Port"
@@ -9169,6 +9274,12 @@ draft = "machine"
 ctx = "session menu"
 src = "Rename"
 tgt = "重命名"
+draft = "machine"
+
+[msg.7b13108d133b4f26]
+ctx = "snippet sheet"
+src = "Really remove"
+tgt = "确定移除"
 draft = "machine"
 
 [msg.7b2ab46c79fb8d4f]
@@ -9840,6 +9951,11 @@ draft = "machine"
 [msg.843fafa35cf07c8a]
 src = "The administrator shell program is missing from MyXterm's folder. Reinstall MyXterm to use it."
 tgt = "MyXterm 文件夹中缺少管理员 Shell 程序。请重新安装 MyXterm 以使用它。"
+draft = "machine"
+
+[msg.844c07760ef266fb]
+src = "Line {n}"
+tgt = "第 {n} 行"
 draft = "machine"
 
 [msg.8451bbd6a3cfe392]
@@ -11601,6 +11717,11 @@ src = "The list changed while it was shown: review it again."
 tgt = "列表在显示期间发生了变化：请重新检查。"
 draft = "machine"
 
+[msg.9cd70261e0fbda1d]
+src = "“Run command on hosts” takes one line; this snippet has more."
+tgt = "“在主机上运行命令”只接受一行；此命令片段不止一行。"
+draft = "machine"
+
 [msg.9cfef189aaeb4f8b]
 ctx = "edit state"
 src = "changed, not uploaded"
@@ -11789,6 +11910,11 @@ src = "Hide hidden files"
 tgt = "不显示隐藏文件"
 draft = "machine"
 
+[msg.9f61c1ab380cddbf]
+src = "The name is longer than {n} characters."
+tgt = "名称超过 {n} 个字符。"
+draft = "machine"
+
 [msg.9f64fb35441dcc5b]
 src = "the host took too long."
 tgt = "主机响应时间过长。"
@@ -11909,11 +12035,6 @@ src = "TLS if offered"
 tgt = "如提供则用 TLS"
 draft = "machine"
 
-[msg.a0db7d198e9c72ee]
-src = "Commands and host monitor"
-tgt = "命令和主机监视器"
-draft = "machine"
-
 [msg.a0fcf44558042714]
 src = "How many recent hosts the Hosts page lists. None takes the group away. With few saved hosts the page never shows it: they are all in view."
 tgt = "“主机”页面列出多少个最近使用的主机。选择“无”则不显示该分组。已保存的主机较少时不会显示该分组，因为它们都已在页面上。"
@@ -12020,6 +12141,11 @@ draft = "machine"
 [msg.a217a75e8f8e0848]
 src = "size verified"
 tgt = "已校验大小"
+draft = "machine"
+
+[msg.a227d854d4bb9d97]
+src = "Enter adds a line. {asked} is asked for each time, {filled} comes with a value filled in."
+tgt = "按 Enter 添加一行。{asked} 每次都会询问，{filled} 则已填好一个值。"
 draft = "machine"
 
 [msg.a248ff113ba4ad5e]
@@ -13081,6 +13207,11 @@ src = "as {user}"
 tgt = "以 {user} 身份"
 draft = "machine"
 
+[msg.b0e41e03e9d3c972]
+src = "Snippets can't be read ({e}); the file was left untouched."
+tgt = "无法读取命令片段（{e}）；文件未被改动。"
+draft = "machine"
+
 [msg.b0e95058c37adb18]
 src = "The certificate of {host}:{port} can't be checked"
 tgt = "无法验证 {host}:{port} 的证书"
@@ -13115,6 +13246,12 @@ draft = "machine"
 [msg.b145c946f7ce59d6]
 src = "Ask again"
 tgt = "再次询问"
+draft = "machine"
+
+[msg.b14ce752c550aa85]
+ctx = "snippet sheet"
+src = "Choose hosts…"
+tgt = "选择主机…"
 draft = "machine"
 
 [msg.b168f2b8fe62ef2f]
@@ -13779,6 +13916,12 @@ src = "A faint wash of this colour. It isn't used where it would make text hard 
 tgt = "以此颜色淡淡着色。如果会使文字难以阅读（多数浅色方案）、看起来像生产环境，或处于高对比度模式，则不使用。"
 draft = "machine"
 
+[msg.ba78d7804e6bc1e9]
+ctx = "palette group"
+src = "Snippets"
+tgt = "命令片段"
+draft = "machine"
+
 [msg.ba7fafb9a2aaab03]
 src = "Forgot “{label}”: it was removed from the {store}, for every session that used it. Save this session to keep it without a stored password."
 tgt = "已忘记“{label}”：已从 {store} 中移除，所有使用它的会话均受影响。保存此会话可在不存储密码的情况下保留它。"
@@ -13787,6 +13930,11 @@ draft = "machine"
 [msg.ba8b58c02d08cde8]
 src = "Runs once per host as an SSH exec request in the account's login shell, without a terminal: no rc files, a minimal PATH, nothing can prompt, sudo with requiretty fails. The command text is written to the local audit record unless you tick the box below."
 tgt = "每台主机上作为 SSH exec 请求在账户的登录 Shell 中运行一次，不带终端：不加载 rc 文件，PATH 极简，无法交互提示，使用 requiretty 的 sudo 会失败。除非勾选下方的复选框，否则命令文本会写入本地审计记录。"
+draft = "machine"
+
+[msg.babbfd800e004e8a]
+src = "The command: {text}"
+tgt = "命令：{text}"
 draft = "machine"
 
 [msg.babc8db3ecce507a]
@@ -14576,6 +14724,11 @@ src = "Couldn't read {path}: {e}"
 tgt = "无法读取 {path}：{e}"
 draft = "machine"
 
+[msg.c3b9bed46b98254b]
+src = "Save as snippet…"
+tgt = "保存为命令片段…"
+draft = "machine"
+
 [msg.c3c73a22a4e617a6]
 src = "Previous prompt"
 tgt = "上一个提示符"
@@ -14877,6 +15030,11 @@ draft = "machine"
 [msg.c85a0cc9353cd679]
 src = "Follow the system, or always dark, light or high contrast."
 tgt = "跟随系统，或始终使用深色、浅色或高对比度。"
+draft = "machine"
+
+[msg.c85e8f69cd79881f]
+src = "This looks like a password or a token. Snippets are kept in a plain text file: put a variable such as {example} there, or save again to keep it as it is."
+tgt = "这看起来像密码或令牌。命令片段保存在未加密的纯文本文件中：请在该处使用 {example} 之类的变量，或再次保存以保持原样。"
 draft = "machine"
 
 [msg.c86eeb7d9f3b48d3]
@@ -15326,6 +15484,12 @@ draft = "machine"
 [msg.cd52bf5cb84c3d10]
 src = "Skip passwords"
 tgt = "跳过密码"
+draft = "machine"
+
+[msg.cd83a264361cb8ca]
+ctx = "snippets"
+src = "Run on hosts…"
+tgt = "在主机上运行…"
 draft = "machine"
 
 [msg.cd8d4d55774973a9]
@@ -15955,6 +16119,12 @@ src = "Allow network listeners (this app run)"
 tgt = "允许网络监听（本次运行）"
 draft = "machine"
 
+[msg.d5ebf8cfec9cb520]
+ctx = "snippet sheet"
+src = "Save"
+tgt = "保存"
+draft = "machine"
+
 [msg.d5fa4311e2e1175f]
 src = "the archive has no myxterm.exe"
 tgt = "压缩包中没有 myxterm.exe"
@@ -16124,6 +16294,12 @@ draft = "machine"
 ctx = "drag out"
 src = "{dir} isn't a folder here; nothing was saved."
 tgt = "{dir} 在这里不是文件夹，未保存任何内容。"
+draft = "machine"
+
+[msg.d8351524d96d283d]
+ctx = "snippets"
+src = "Edit…"
+tgt = "编辑…"
 draft = "machine"
 
 [msg.d84b00372d96959b]
@@ -16444,6 +16620,16 @@ draft = "machine"
 [msg.dc9661b302c857ae]
 src = "size unknown"
 tgt = "大小未知"
+draft = "machine"
+
+[msg.dc9c022e8a62a820]
+src = "Insert, not run"
+tgt = "插入，不运行"
+draft = "machine"
+
+[msg.dca62a1454475932]
+src = "Name, e.g. Disk use"
+tgt = "名称，例如：磁盘使用情况"
 draft = "machine"
 
 [msg.dcbd26f115df9de4]
@@ -17655,6 +17841,11 @@ src = "proxy host is required"
 tgt = "必须填写代理主机"
 draft = "machine"
 
+[msg.eaafc4f94cde5382]
+src = "Switch to a terminal tab to use a snippet."
+tgt = "请切换到终端标签页以使用命令片段。"
+draft = "machine"
+
 [msg.eac17aba0809c46c]
 src = "Couldn't connect ({category})"
 tgt = "无法连接（{category}）"
@@ -18211,6 +18402,11 @@ src = "Sends the files you pick into the typed folder"
 tgt = "将你选择的文件发送到输入的文件夹"
 draft = "machine"
 
+[msg.f20d5e3fe5f71fc3]
+src = "Type the command."
+tgt = "请输入命令。"
+draft = "machine"
+
 [msg.f20de5b8d0ca3fa4]
 src = "{name}, process {pid}"
 tgt = "{name}，进程 {pid}"
@@ -18229,6 +18425,11 @@ draft = "machine"
 [msg.f28a0ddfe004a5ce]
 src = "Your changes are only in the copy on this computer:"
 tgt = "你的更改仅存在于此计算机上的副本中："
+draft = "machine"
+
+[msg.f29fa9176e55c155]
+src = "The text is longer than {kb} KB or {n} lines."
+tgt = "文本超过 {kb} KB 或 {n} 行。"
 draft = "machine"
 
 [msg.f2c10916dd6a527c]
