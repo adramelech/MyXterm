@@ -293,6 +293,8 @@ impl NettoolsView {
                     st.push(Row::Port { port, state: None });
                 }
             }
+            // Another tool's (`reach_view`).
+            Event::Host { .. } => {}
             Event::Port(r) => {
                 if let Some(Row::Port { state, .. }) = st
                     .rows

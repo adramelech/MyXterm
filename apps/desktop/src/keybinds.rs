@@ -109,6 +109,7 @@ fn table(mac: bool) -> Vec<Def> {
         def!("import-csv", "a-imp-csv", [], [], ImportCsv),
         def!("export-csv", "a-exp-csv", [], [], ExportCsv),
         def!("recently-deleted", "a-deleted", [], [], RecentlyDeleted),
+        def!("check-hosts", "a-reach", [], [], CheckHosts),
         def!("reconnect", "a-reconnect", [], [], ReconnectDropped),
         def!("reconnect-all", "a-reconnect-all", [], [], ReconnectAllDropped),
         def!("close-tab", "a-close", ["cmd-w"], ["ctrl-shift-w"], CloseTab),

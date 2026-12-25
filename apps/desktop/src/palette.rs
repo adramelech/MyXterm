@@ -367,6 +367,13 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Recently deleted sessions…"),
             RecentlyDeleted
         ),
+        p!(
+            "a-reach",
+            SESSION,
+            "pulse",
+            tr!(ctx = "session menu", "Check selected hosts"),
+            CheckHosts
+        ),
         c!(
             "a-reconnect",
             SESSION,

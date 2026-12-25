@@ -3010,11 +3010,18 @@ id = "SESS-112"
 name = "Connection health in the session tree: last connected, last result (ok / auth failed / host-key stop / unreachable), on-demand reachability check"
 area = "sessions"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "MobaXterm ping from session menu (changelog 10.0, 24.1); owner request 'cool ssh/connections manager'"
-notes = "No background polling (ENGINEERING_RULES §4 idle 0 %); check only on user action or on connect; metadata is local, never in shared/linked files."
+acceptance = '''
+1. "Check which hosts answer" on a folder, a selection or one session opens one TCP connection per host and port, at most 16 at a time and 1,000 hosts, sends nothing and closes it. [all]
+2. Each checked session shows a sign (not colour alone) and, in its tooltip, what was found and when; the sign goes after 10 minutes or when the session's address changes. [all]
+3. A session that a jump host, a tunnel or a proxy connects for is counted as not checked, never shown as down. [all]
+4. Nothing is checked without the user's action: no timer, no background polling. [all]
+5. The last connection and its result per session are kept on this computer only, never in the session file. [all]
+'''
+notes = "2026-12-25: 1 to 4 built (crates/nettools hosts_check, reach_view.rs), unit and window tests against loopback on macOS, not tried by hand; 5 not started. No background polling (ENGINEERING_RULES §4 idle 0 %); check only on user action or on connect; metadata is local, never in shared/linked files."
 
 [[feature]]
 id = "SESS-113"
@@ -3207,6 +3214,12 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "none"
 source = "Royal TSX restore deleted objects with retention (royalapps.com/ts/mac/features-all)"
+acceptance = '''
+1. A deletion of sessions or folders is written to the list before the sessions go; if that fails the user is told before anything is lost. [all]
+2. Restore brings the sessions back with the same ids, folder, order, icon and favourite; a session that exists now is never replaced, and the restore can be undone. [all]
+3. The list is bounded (30 days, 100 deletions, 2,000 sessions; the newest deletion always stays), holds no password or key, and can be emptied. [all]
+4. Tunnels, templates and empty folders come back too. [all; not built]
+'''
 notes = "2026-12-25: sessions and folders. crates/sessions/src/removed.rs keeps each deletion in removed-sessions.toml (30 days, 100 deletions, 2,000 sessions, the newest always), written before the deletion; Settings > Backups > Recently deleted (removed_page.rs) and a palette command bring it back with the same ids, undoable; what is here is never replaced; Forget all empties the file. Not kept: tunnels, templates, snippets, empty folders. Unit and window tests on macOS; not tried by hand. | Complements APP-104 whole-store snapshots; keeps the UUID so favorites/workspace links come back; restores credential references only (keychain secrets are not retained); linked-folder deletions are left to the files/git."
 
 [[feature]]

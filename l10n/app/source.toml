@@ -1359,6 +1359,11 @@ kind = "plain"
 src = "A remote desktop can't share a tab"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.0e5ac2165fb35050]
+kind = "plain"
+src = "Select a session or a folder in the tree first."
+files = ["apps/desktop/src/reach_view.rs"]
+
 [msg.0e5d9798e3150525]
 kind = "plain"
 src = "The page couldn't load"
@@ -2756,6 +2761,11 @@ kind = "plain"
 ctx = "command bar button"
 src = "Network"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.1d7bb89fa0f55581]
+kind = "plain"
+src = "the host name wasn't found"
+files = ["apps/desktop/src/reach_view.rs"]
 
 [msg.1d7c95a5068d2072]
 kind = "plain"
@@ -5290,6 +5300,11 @@ kind = "plain"
 src = "no user name: set Username in the session"
 files = ["apps/desktop/src/connect.rs"]
 
+[msg.3886ad14008c730e]
+kind = "plain"
+src = "No answer: {names}."
+files = ["apps/desktop/src/reach_view.rs"]
+
 [msg.3887dc661ca167e1]
 kind = "plain"
 src = "Filter the sessions"
@@ -6451,6 +6466,11 @@ ctx = "session icon"
 src = "Switch"
 files = ["apps/desktop/src/session_icons.rs"]
 
+[msg.448ffed2765e079a]
+kind = "plain"
+src = "Not checked: {e}."
+files = ["apps/desktop/src/reach_view.rs"]
+
 [msg.44b2146864052c7c]
 kind = "plain"
 src = "Restored and opened-in-bulk tabs connect by themselves, four at a time. Never PROD, sessions with a startup command or unsaved hosts: those wait for Connect."
@@ -7347,6 +7367,11 @@ kind = "plain"
 src = "Save workspace"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.4c938bc42fa2b90e]
+kind = "plain"
+src = "Nothing to check from here: something else connects for these sessions (a jump host, a tunnel, a proxy), or they have no host."
+files = ["apps/desktop/src/reach_view.rs"]
+
 [msg.4c9be79150806518]
 kind = "plain"
 src = "required"
@@ -7525,6 +7550,11 @@ files = ["apps/desktop/src/root_panel.rs"]
 kind = "plain"
 src = "The server offered: {names}"
 files = ["apps/desktop/src/conn_details.rs"]
+
+[msg.4e47d6536a836b6a]
+kind = "plain"
+src = "Not checked, because something else connects for them (a jump host, a tunnel, a proxy) or they have no host: {n}."
+files = ["apps/desktop/src/reach_view.rs"]
 
 [msg.4e5488477bc10b6f]
 kind = "plain"
@@ -7713,6 +7743,11 @@ files = ["apps/desktop/src/agents_ui.rs"]
 kind = "button"
 src = "Adding…"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.50e676c6386839ea]
+kind = "plain"
+src = "{name}: {what}."
+files = ["apps/desktop/src/reach_view.rs"]
 
 [msg.5105329881c74f14]
 kind = "button"
@@ -8350,6 +8385,11 @@ kind = "safety"
 src = "Connect to PROD {address}?"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.576504abf747af0b]
+kind = "plain"
+src = "That is {n} hosts; at most {max} are checked at once. Choose a smaller folder."
+files = ["apps/desktop/src/reach_view.rs"]
+
 [msg.576f1446c9e72d55]
 kind = "button"
 src = "Replace…"
@@ -8757,6 +8797,11 @@ kind = "plain"
 src = "Type the password first."
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.5bc97dc53a4578cf]
+kind = "plain"
+src = "being checked…"
+files = ["apps/desktop/src/reach_view.rs"]
+
 [msg.5bd8d58ea389ea92]
 kind = "plain"
 ctx = "session tree menu"
@@ -8820,6 +8865,11 @@ files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/shells.rs"]
 kind = "plain"
 src = "▸ What the CLI printed"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.5c6ab4160880ffd7]
+kind = "plain"
+src = "nothing listens on port {port}"
+files = ["apps/desktop/src/reach_view.rs"]
 
 [msg.5c9d8931df5e3270]
 kind = "plain"
@@ -9283,6 +9333,11 @@ files = ["apps/desktop/src/session_icons.rs"]
 kind = "plain"
 src = "Links on screen…"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.6204360657d2ce1b]
+kind = "plain"
+src = "{what}, checked {time}"
+files = ["apps/desktop/src/reach_view.rs"]
 
 [msg.62242d0b70b64adb]
 kind = "button"
@@ -10154,6 +10209,12 @@ files = ["apps/desktop/src/long_lines.rs"]
 kind = "safety"
 src = "Close MyXterm ({env})?"
 files = ["apps/desktop/src/close_sheet.rs"]
+
+[msg.6b10da0cb9e15f63]
+kind = "plain"
+ctx = "session menu"
+src = "Check whether it answers"
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.6b259c1b4ea379c9]
 kind = "plain"
@@ -11285,6 +11346,12 @@ kind = "safety"
 src = "Each file is written to a temporary name, verified, then moved into place; existing files are asked about."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.778793842d3a32b4]
+kind = "plain"
+ctx = "session menu"
+src = "Check selected hosts"
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/workspace.rs"]
+
 [msg.778f32d5369ce64b]
 kind = "button"
 ctx = "zmodem download"
@@ -12304,6 +12371,11 @@ kind = "plain"
 src = "{dir} isn't a folder here; nothing was downloaded"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.8244e43e505716b5]
+kind = "plain"
+src = "Check which hosts answer"
+files = ["apps/desktop/src/sidebar_tree.rs"]
+
 [msg.8251bda30b5c23ed]
 kind = "plain"
 ctx = "button: stop a container, asks first"
@@ -12496,6 +12568,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "button"
 src = "Continue although the canary failed"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.83f41e5cd7223022]
+kind = "plain"
+src = "answers on port {port} ({ms} ms)"
+files = ["apps/desktop/src/reach_view.rs"]
 
 [msg.83f53f30d98772e2]
 kind = "plain"
@@ -16180,7 +16257,7 @@ files = ["apps/desktop/src/conn_details_view.rs", "apps/desktop/src/palette.rs"]
 kind = "plain"
 src_one = "{names} and {n} more"
 src_other = "{names} and {n} more"
-files = ["apps/desktop/src/removed_page.rs"]
+files = ["apps/desktop/src/reach_view.rs", "apps/desktop/src/removed_page.rs"]
 
 [msg.ac1625a563114f7c]
 kind = "plain"
@@ -16196,6 +16273,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "the remote host can use your keys while connected"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.ac2dd410db5ad4c5]
+kind = "plain"
+src_one = "{yes} of {n} host answers."
+src_other = "{yes} of {n} hosts answer."
+files = ["apps/desktop/src/reach_view.rs"]
 
 [msg.ac63dbf66d38255f]
 kind = "safety"
@@ -21118,6 +21201,11 @@ kind = "plain"
 src_one = "{n} waiting"
 src_other = "{n} waiting"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.dd7da77b0babe3e1]
+kind = "plain"
+src = "no answer on port {port}"
+files = ["apps/desktop/src/reach_view.rs"]
 
 [msg.dd7e60ce586cfad8]
 kind = "plain"

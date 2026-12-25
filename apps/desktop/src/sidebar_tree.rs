@@ -784,6 +784,13 @@ impl Workspace {
                 self.menu = None;
                 self.open_editor(None, path.to_vec(), window, cx);
             }
+            "k" => {
+                self.menu = None;
+                let ids = (self.store.as_ref())
+                    .map(|s| s.in_folder(path))
+                    .unwrap_or_default();
+                self.check_hosts(&ids, cx);
+            }
             "x" => {
                 self.menu = None;
                 // S4: the menu acts on this folder, never on an invisible earlier selection.
@@ -873,6 +880,10 @@ impl Workspace {
             "e" => {
                 self.menu = None;
                 self.open_editor(Some(id.to_string()), Vec::new(), window, cx);
+            }
+            "k" if !matches!(e.kind, Kind::Local | Kind::Serial) => {
+                self.menu = None;
+                self.check_hosts_with(id, cx);
             }
             // "Change saved password…": offered only when the menu found a stored login password.
             "p" if self.menu_password.as_deref() == Some(id) => {
@@ -1752,6 +1763,11 @@ impl Workspace {
             (None, Some(mark)) => format!("{name}  {detail}  ·  {mark}"),
             (None, None) => format!("{name}  {detail}"),
         };
+        let reach = self.reach.row(&id).filter(|_| !renaming);
+        let tip = match &reach {
+            Some((_, _, what)) => format!("{tip}  ·  {what}"),
+            None => tip,
+        };
         let selected = selected || self.row_in_selection(i);
         let cut = self.row_cut(i);
         let draggable = draggable && !renaming && self.arrangement_locked().is_none();
@@ -1890,6 +1906,10 @@ impl Workspace {
                     )
                 })
             }))
+            // SESS-112: the last check of this session's host, beside the marks.
+            .when_some(reach, |d, (glyph, colour, _)| {
+                d.child(icon(glyph, 14.0, colour))
+            })
             // B-M1: the protocol of a session whose own icon replaced its type's glyph, before the marker column.
             .when_some(mark.filter(|_| !renaming), |d, mark| {
                 d.child(crate::session_icons::protocol_tag(mark))
@@ -2871,6 +2891,16 @@ impl Workspace {
                     other = "Run command on {n} hosts\u{2026}"
                 ),
                 "x",
+                false,
+                false,
+                cx,
+            ))
+            // SESS-112: one TCP connection to each, nothing sent.
+            .child(entry(
+                "f-reach",
+                "pulse",
+                tr!("Check which hosts answer").into(),
+                "k",
                 false,
                 false,
                 cx,

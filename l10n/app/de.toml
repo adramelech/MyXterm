@@ -1387,6 +1387,11 @@ src = "A remote desktop can't share a tab"
 tgt = "Ein Remotedesktop kann sich keinen Tab teilen"
 draft = "machine"
 
+[msg.0e5ac2165fb35050]
+src = "Select a session or a folder in the tree first."
+tgt = "Wählen Sie zuerst eine Sitzung oder einen Ordner im Baum aus."
+draft = "machine"
+
 [msg.0e5d9798e3150525]
 src = "The page couldn't load"
 tgt = "Die Seite konnte nicht geladen werden"
@@ -2794,6 +2799,11 @@ draft = "machine"
 ctx = "command bar button"
 src = "Network"
 tgt = "Netzwerk"
+draft = "machine"
+
+[msg.1d7bb89fa0f55581]
+src = "the host name wasn't found"
+tgt = "der Hostname wurde nicht gefunden"
 draft = "machine"
 
 [msg.1d7c95a5068d2072]
@@ -5355,6 +5365,11 @@ src = "no user name: set Username in the session"
 tgt = "kein Benutzername: Legen Sie in der Sitzung einen Benutzernamen fest"
 draft = "machine"
 
+[msg.3886ad14008c730e]
+src = "No answer: {names}."
+tgt = "Keine Antwort: {names}."
+draft = "machine"
+
 [msg.3887dc661ca167e1]
 src = "Filter the sessions"
 tgt = "Sitzungen filtern"
@@ -6528,6 +6543,11 @@ src = "Switch"
 tgt = "Switch"
 draft = "machine"
 
+[msg.448ffed2765e079a]
+src = "Not checked: {e}."
+tgt = "Nicht geprüft: {e}."
+draft = "machine"
+
 [msg.44b2146864052c7c]
 src = "Restored and opened-in-bulk tabs connect by themselves, four at a time. Never PROD, sessions with a startup command or unsaved hosts: those wait for Connect."
 tgt = "Wiederhergestellte und gesammelt geöffnete Tabs verbinden sich selbst, vier gleichzeitig. Nie PROD, Sitzungen mit Startbefehl oder nicht gespeicherte Hosts: Diese warten auf „Verbinden“."
@@ -7431,6 +7451,11 @@ src = "Save workspace"
 tgt = "Workspace speichern"
 draft = "machine"
 
+[msg.4c938bc42fa2b90e]
+src = "Nothing to check from here: something else connects for these sessions (a jump host, a tunnel, a proxy), or they have no host."
+tgt = "Von hier aus gibt es nichts zu prüfen: Etwas anderes verbindet für diese Sitzungen (ein Jump-Host, ein Tunnel, ein Proxy), oder sie haben keinen Host."
+draft = "machine"
+
 [msg.4c9be79150806518]
 src = "required"
 tgt = "erforderlich"
@@ -7608,6 +7633,11 @@ draft = "machine"
 [msg.4e4227368489ec48]
 src = "The server offered: {names}"
 tgt = "Der Server bot an: {names}"
+draft = "machine"
+
+[msg.4e47d6536a836b6a]
+src = "Not checked, because something else connects for them (a jump host, a tunnel, a proxy) or they have no host: {n}."
+tgt = "Nicht geprüft, weil etwas anderes für sie verbindet (ein Jump-Host, ein Tunnel, ein Proxy) oder sie keinen Host haben: {n}."
 draft = "machine"
 
 [msg.4e5488477bc10b6f]
@@ -7797,6 +7827,11 @@ draft = "machine"
 [msg.50e002ba3e1f8e08]
 src = "Adding…"
 tgt = "Wird hinzugefügt…"
+draft = "machine"
+
+[msg.50e676c6386839ea]
+src = "{name}: {what}."
+tgt = "{name}: {what}."
 draft = "machine"
 
 [msg.5105329881c74f14]
@@ -8444,6 +8479,11 @@ src = "Connect to PROD {address}?"
 tgt = "Mit PROD {address} verbinden?"
 draft = "machine"
 
+[msg.576504abf747af0b]
+src = "That is {n} hosts; at most {max} are checked at once. Choose a smaller folder."
+tgt = "Das sind {n} Hosts; höchstens {max} werden auf einmal geprüft. Wählen Sie einen kleineren Ordner."
+draft = "machine"
+
 [msg.576f1446c9e72d55]
 src = "Replace…"
 tgt = "Ersetzen…"
@@ -8854,6 +8894,11 @@ src = "Type the password first."
 tgt = "Geben Sie zuerst das Passwort ein."
 draft = "machine"
 
+[msg.5bc97dc53a4578cf]
+src = "being checked…"
+tgt = "wird geprüft…"
+draft = "machine"
+
 [msg.5bd8d58ea389ea92]
 ctx = "session tree menu"
 src = "Rename"
@@ -8916,6 +8961,11 @@ draft = "machine"
 [msg.5c63a1dcf47edb58]
 src = "▸ What the CLI printed"
 tgt = "▸ Was die CLI ausgegeben hat"
+draft = "machine"
+
+[msg.5c6ab4160880ffd7]
+src = "nothing listens on port {port}"
+tgt = "auf Port {port} lauscht nichts"
 draft = "machine"
 
 [msg.5c9d8931df5e3270]
@@ -9383,6 +9433,11 @@ draft = "machine"
 [msg.6201f594b0dcd93b]
 src = "Links on screen…"
 tgt = "Links auf dem Bildschirm…"
+draft = "machine"
+
+[msg.6204360657d2ce1b]
+src = "{what}, checked {time}"
+tgt = "{what}, geprüft um {time}"
 draft = "machine"
 
 [msg.62242d0b70b64adb]
@@ -10261,6 +10316,12 @@ draft = "machine"
 [msg.6adfd322e14d4a9a]
 src = "Close MyXterm ({env})?"
 tgt = "MyXterm schließen ({env})?"
+draft = "machine"
+
+[msg.6b10da0cb9e15f63]
+ctx = "session menu"
+src = "Check whether it answers"
+tgt = "Prüfen, ob er antwortet"
 draft = "machine"
 
 [msg.6b259c1b4ea379c9]
@@ -11405,6 +11466,12 @@ src = "Each file is written to a temporary name, verified, then moved into place
 tgt = "Jede Datei wird unter einem temporären Namen geschrieben, geprüft und dann an ihren Platz verschoben; bei vorhandenen Dateien wird nachgefragt."
 draft = "machine"
 
+[msg.778793842d3a32b4]
+ctx = "session menu"
+src = "Check selected hosts"
+tgt = "Ausgewählte Hosts prüfen"
+draft = "machine"
+
 [msg.778f32d5369ce64b]
 ctx = "zmodem download"
 src = "Decline (Esc)"
@@ -12432,6 +12499,11 @@ src = "{dir} isn't a folder here; nothing was downloaded"
 tgt = "{dir} ist hier kein Ordner; es wurde nichts heruntergeladen"
 draft = "machine"
 
+[msg.8244e43e505716b5]
+src = "Check which hosts answer"
+tgt = "Prüfen, welche Hosts antworten"
+draft = "machine"
+
 [msg.8251bda30b5c23ed]
 ctx = "button: stop a container, asks first"
 src = "Stop…"
@@ -12624,6 +12696,11 @@ draft = "machine"
 [msg.83e857f0b4611990]
 src = "Continue although the canary failed"
 tgt = "Fortfahren, obwohl der Canary fehlgeschlagen ist"
+draft = "machine"
+
+[msg.83f41e5cd7223022]
+src = "answers on port {port} ({ms} ms)"
+tgt = "antwortet auf Port {port} ({ms} ms)"
 draft = "machine"
 
 [msg.83f53f30d98772e2]
@@ -16357,6 +16434,13 @@ draft = "machine"
 [msg.ac21f14cca7d05ce]
 src = "the remote host can use your keys while connected"
 tgt = "der Remote-Host kann Ihre Schlüssel nutzen, solange Sie verbunden sind"
+draft = "machine"
+
+[msg.ac2dd410db5ad4c5]
+src_one = "{yes} of {n} host answers."
+src_other = "{yes} of {n} hosts answer."
+tgt_one = "{yes} von {n} Host antwortet."
+tgt_other = "{yes} von {n} Hosts antworten."
 draft = "machine"
 
 [msg.ac63dbf66d38255f]
@@ -21329,6 +21413,11 @@ src_one = "{n} waiting"
 src_other = "{n} waiting"
 tgt_one = "{n} wartet"
 tgt_other = "{n} warten"
+draft = "machine"
+
+[msg.dd7da77b0babe3e1]
+src = "no answer on port {port}"
+tgt = "keine Antwort auf Port {port}"
 draft = "machine"
 
 [msg.dd7e60ce586cfad8]

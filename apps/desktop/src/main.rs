@@ -171,6 +171,7 @@ actions!(
         ImportCsv,
         ExportCsv,
         RecentlyDeleted,
+        CheckHosts,
         ShowHosts,
         NewSession,
         EditSession,

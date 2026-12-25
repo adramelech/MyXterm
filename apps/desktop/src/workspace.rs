@@ -69,6 +69,8 @@ pub(crate) mod pane_alerts;
 mod pane_move;
 #[path = "pane_split.rs"]
 mod pane_split;
+#[path = "reach_view.rs"]
+mod reach_view;
 #[path = "removed_page.rs"]
 mod removed_page;
 #[path = "settings_nav.rs"]
@@ -842,6 +844,7 @@ pub struct Workspace {
     pending_quit: bool,
     /// Settings > Backups, and the restore it prepares.
     pub(super) backups: backup_page::Backups,
+    pub(super) reach: reach_view::Reach,
     pub(super) removed: removed_page::Removed,
     /// The close sheet went away by itself (every tab it was about closed): the next frame gives the keyboard back
     /// to the active tab if the sheet still had it.
@@ -1394,6 +1397,7 @@ impl Workspace {
             close_on_move: false,
             pending_quit: false,
             backups: backup_page::Backups::default(),
+            reach: reach_view::Reach::default(),
             removed: removed_page::Removed::default(),
             close_refocus: false,
             tunnels: None,
@@ -7830,6 +7834,7 @@ impl Workspace {
                 ws.import_sessions(ImportSource::Csv, window, cx)
             }))
             .on_action(cx.listener(|ws, _: &ExportCsv, _, cx| ws.export_csv(cx)))
+            .on_action(cx.listener(|ws, _: &CheckHosts, _, cx| ws.check_selected_hosts(cx)))
             .on_action(cx.listener(|ws, _: &RecentlyDeleted, window, cx| {
                 ws.open_settings(window, cx);
                 ws.show_settings_section("Backups", cx); // l10n: not-ui key
@@ -11317,6 +11322,23 @@ impl Workspace {
                             })
                         }),
                     );
+                if !matches!(e.kind, Kind::Local | Kind::Serial) {
+                    let (id, n) = (id.clone(), self.selection_size_with(id));
+                    let label = match n {
+                        Some(_) => tr!(ctx = "session menu", "Check selected hosts"),
+                        None => tr!(ctx = "session menu", "Check whether it answers"),
+                    };
+                    items = items.child(
+                        sidebar_tree::with_access_key(
+                            Self::menu_item("m-reach", "", label.into(), false),
+                            "k",
+                        )
+                        .on_click(cx.listener(move |ws, _, _, cx| {
+                            ws.menu = None;
+                            ws.check_hosts_with(&id, cx);
+                        })),
+                    );
+                }
                 // Only for a saved session with a stored login password (read when the menu opened).
                 if !read_only && self.menu_password.as_deref() == Some(id.as_str()) {
                     items = items.child(
