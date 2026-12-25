@@ -796,7 +796,9 @@ enum TransferRequest {
 /// Equal for names that any usual disk could take for one.
 fn folded(name: &str) -> String {
     use unicode_normalization::UnicodeNormalization;
-    name.nfd().collect::<String>().to_uppercase().to_lowercase()
+    // Lower case first: "ẞ" is an upper case of its own, "ß" becomes "SS".
+    let name: String = name.nfd().collect();
+    name.to_lowercase().to_uppercase().to_lowercase()
 }
 
 impl TransferRequest {
@@ -5597,6 +5599,18 @@ mod tests {
         fn drop(&mut self) {
             self.0.now.fetch_sub(1, Ordering::Relaxed);
         }
+    }
+
+    #[test]
+    fn names_a_disk_may_take_for_one_are_equal() {
+        for (a, b) in [
+            ("Report", "report"),
+            ("caf\u{e9}", "CAFE\u{301}"),
+            ("ß", "ẞ"),
+        ] {
+            assert_eq!(folded(a), folded(b), "{a} {b}");
+        }
+        assert_ne!(folded("e"), folded("\u{e9}"));
     }
 
     #[test]

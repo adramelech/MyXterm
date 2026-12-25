@@ -1,6 +1,7 @@
 # ADR-0017: S3 is our own small client on hyper 1 and `myxterm-tlstrust`, not the AWS SDK
 
-Status: accepted for the protocol crate (2026-12-25); the independent review is still to be done. Feature: PROTO-007.
+Status: accepted for the protocol crate (2026-12-25); stage 2a had an independent
+review, and the changes after it are at the end. Feature: PROTO-007.
 Stage 1 is `crates/s3`, stage 2a (below) the file engine's back end, the sign-in and the session record. The app can't
 open an S3 session yet. The protocol crate and the engine ran against four servers in the lab (docs/testing/S3_LAB_2026-12-25.md).
 
@@ -126,6 +127,59 @@ that lost its server name is invalid, not a session for AWS. The file becomes ve
 
 **Not in stage 2a**: the app's UI; content types (the server's default applies); keeping the local date (S3 has only its own);
 metadata of a replaced object (it is a new object); storing session tokens.
+
+## After the review of stage 2a (2026-12-25)
+Where this differs from the text above, this counts.
+
+**Encryption settings.** A copy sends the source's `x-amz-server-side-encryption`, KMS key ID and bucket-key flag, and the HEAD
+that confirms the copy must show them again; otherwise a rename keeps the source. Encryption with a key only the client has is
+refused (`CopyWouldLose`).
+
+**A replaced object keeps its settings**: content type, cache control and the other standard headers, own metadata, storage class,
+encryption. `Content-Encoding` too: for a file that was downloaded and put back that is right; for somebody who replaces a
+gzipped object with a plain file it isn't, but dropping it breaks the first case without a word. Tags can't be sent along
+without a further permission: the upload goes on, and `Event::SettingsLost` names them. New objects get a content type from a small
+table of extensions, and no character set, because the name doesn't tell it.
+
+**"Enforced" needs a proof of its own** for each request (PUT, Complete, Copy) and each condition ("must not exist", "still this
+version"): a 412 seen on this connection, or AWS's documentation. Six states instead of three. A 501 to a conditional write
+is a suspicion only; conditions are written off when the same write then works without one. Before, a 501 about a storage class
+turned them off for good.
+
+**A look that is denied is never a free name.** The server's enforcement was the reason to accept it, but on AWS that is known
+from documentation only, and for a rename the next step deletes the source. Now a listing of exactly that name decides (a key
+may be allowed to list and not to read); if that is denied too, the write is refused with the server's words. Price: a write-only
+key ("drop box") without the right to list can't upload.
+
+**Conditional DELETE** goes to every server. If it answers 501 or 400, the version is looked up once more and the plain DELETE
+follows; the connection remembers that. A server that ignores the header leaves the short window described above.
+
+**Not written** is said after a failed commit only if the upload is gone *and* the name still shows what it showed before. A
+cancel before the first byte of the commit left is an ordinary cancel.
+
+**Leftovers.** An upload with an unknown end, or one that couldn't be aborted, is told as `Event::UnfinishedUpload` with its ID
+instead of an ID in a sentence. After the commit timeout, or when the connection closes, the server is asked (ListParts) whether it
+still has the upload; if so it is aborted, and the result is told. An abort then can only stop our own new object from
+appearing, and the user was told "unknown"; parts nobody knows of would be paid for every month. `Files::remove_unfinished` does
+it at once. Remembering them across restarts is still to be done.
+
+**A rename has its own stop** (`Files::cancel_operation`). Making it an item of the queue is still to be done.
+
+**Names a disk takes for one** (macOS and Windows: `Report.txt` and `report.txt`; macOS also `é` in its two forms). This is in the
+common code, so for SFTP, FTP and SCP too. A batch remembers which local files it saved and from where, by the file's identity on
+the disk and not by comparing names, because only the disk knows its rules. A second remote file that would replace one of them
+fails, whatever was answered about existing files, and a move keeps it on the server. Refusing was chosen over saving it as
+"name (1)": in a folder that is copied for its structure a silently changed name is found late, a listed failure at once. The
+standing answer "keep both" still gives both. Two folders with such names are merged, with the same rule for their files. The
+mirror case, an upload to a server that folds names, isn't covered.
+
+**Plain http** needs `S3Login::plain_http_confirmed`; without it the sign-in ends before the vault is opened or anything is sent.
+
+**The region in use** is in `S3SignedIn::region`, and `Event::S3Region` tells it for a bucket in another one.
+
+**AWS is not verified.** There is no account to test with. What is true for AWS only from its documentation: enforcement is assumed
+from the start, checksums are stored and checked, `x-amz-mp-object-size`. None of the paths that delete or replace depend on it
+alone: each has its own look before. "Amazon S3" as a choice in the app should say so until a run against a real bucket.
 
 ## Consequences
 - We own the protocol's edge cases, and new AWS features come only when we write them.
