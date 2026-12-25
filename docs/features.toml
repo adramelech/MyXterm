@@ -1789,10 +1789,19 @@ id = "PROTO-007"
 name = "S3 / S3-compatible storage as a Files back end"
 area = "protocols"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "M10 T10.4"
+notes = "2026-12-25 (stage 1, ADR-0017): crates/s3 protocol core only. Not reachable in the app: no session kind, no RemoteFs, no UI. Never run on a real server (tests/live.rs is ready, ignored). Own SigV4 client on hyper 1 + tlstrust: AWS and compatible endpoints (path or virtual-host style, http:// only as an explicit type), session token, list buckets and folders with skipped and truncated counts, HEAD, streamed GET with range and If-Match, PUT with a signed SHA-256 and If-None-Match, multipart with one part in memory and abort, copy (whole or in parts), delete and batch delete per key, new folder, rename as copy, verify, delete. Tests: the four AWS SigV4 examples, property tests, and an in-process server that checks every signature and misbehaves (cut and stalled bodies, errors inside 200, redirects, hostile XML, races). Not done: acc 5-6, parallel parts, proxy, profiles/SSO, real servers, Windows/Linux (not verified), binary-size delta, independent review."
+acceptance = '''
+1. The signature matches AWS's published examples; it goes only to the endpoint's host: no redirect is followed, a region hint is checked and used once; secrets are in no log, error or Debug output. [all]
+2. An existing object is never replaced unasked; the result says whether the server enforces that or it was only checked before; a write with a lost answer is reported as unknown, never as failed. [all]
+3. A cut, cancelled or refused upload leaves the old object as it was; parts of our own upload are aborted or reported, uploads of others are never touched. [all]
+4. Rename deletes the source only after the copy was confirmed and the source is unchanged. [all]
+5. Files and Commander: S3 as a remote side with bucket and folder views, skipped and truncated counts shown, consent for http://, certificate card, PROD confirmation. [all]
+6. Verified on AWS and at least MinIO and one more compatible server, on macOS, Windows and Linux. [all]
+'''
 
 [[feature]]
 id = "PROTO-008"
