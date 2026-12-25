@@ -342,10 +342,10 @@ fn second_child(cx: &mut TestAppContext) {
 }
 
 /// Connected to "Laptop", which has these sessions.
-fn joined<'a>(
+fn joined(
     sessions: Vec<Entry>,
-    cx: &'a mut TestAppContext,
-) -> (Laptop, Entity<Workspace>, &'a mut VisualTestContext) {
+    cx: &mut TestAppContext,
+) -> (Laptop, Entity<Workspace>, &mut VisualTestContext) {
     let pc = Laptop::first(sessions);
     let (ws, cx) = open(cx, 0);
     page(&ws, cx);
