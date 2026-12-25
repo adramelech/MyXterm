@@ -239,7 +239,8 @@ impl Workspace {
     }
 
     /// File > Import: MobaXterm (.mxtsessions / MobaXterm.ini), PuTTY (registry export .reg, or the ~/.putty
-    /// sessions folder), SecureCRT (XML export, or its Config folder). Parsed off the UI thread, then summarised.
+    /// sessions folder), SecureCRT (XML export, or its Config folder), Xshell (.xsh or its Sessions folder), WindTerm
+    /// (user.sessions). Parsed off the UI thread, then summarised.
     pub(super) fn import_sessions(
         &mut self,
         source: ImportSource,
@@ -262,6 +263,14 @@ impl Workspace {
                 true,
                 tr!("Import SecureCRT sessions (XML or Config folder)"),
             ),
+            ImportSource::Xshell => (
+                true,
+                true,
+                tr!("Import Xshell sessions (.xsh or Sessions folder)"),
+            ),
+            ImportSource::WindTerm => {
+                (true, false, tr!("Import WindTerm sessions (user.sessions)"))
+            }
         };
         let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
             files,
@@ -277,17 +286,18 @@ impl Workspace {
             let Some(path) = paths.into_iter().next() else {
                 return;
             };
-            use myxterm_sessions::{putty, securecrt};
+            use myxterm_sessions::{putty, securecrt, windterm, xshell};
             let parsed: Result<PendingImport, String> = match source {
                 ImportSource::MobaXterm => std::fs::read(&path)
                     .map_err(|e| tr!("Couldn't read {path}: {e}", path = path.display(), e = e))
                     .map(|bytes| {
                         PendingImport::mobaxterm(bytes.into(), None, path.as_path().into())
                     }),
-                ImportSource::Putty | ImportSource::SecureCrt => {
+                _ => {
                     let result = if path.is_dir() {
                         match source {
                             ImportSource::Putty => putty::parse_unix_dir(&path),
+                            ImportSource::Xshell => xshell::parse_dir(&path),
                             _ => securecrt::parse_ini_dir(&path),
                         }
                     } else {
@@ -305,6 +315,11 @@ impl Workspace {
                             }
                             Ok(bytes) => match source {
                                 ImportSource::Putty => putty::parse_reg(&bytes),
+                                ImportSource::Xshell => {
+                                    let name = path.file_stem().unwrap_or_default();
+                                    xshell::parse_session(&name.to_string_lossy(), &bytes)
+                                }
+                                ImportSource::WindTerm => windterm::parse(&bytes),
                                 _ => securecrt::parse_xml(&bytes),
                             },
                         }

@@ -642,6 +642,8 @@ pub(crate) enum ImportSource {
     MobaXterm,
     Putty,
     SecureCrt,
+    Xshell,
+    WindTerm,
 }
 
 impl ImportSource {
@@ -650,6 +652,8 @@ impl ImportSource {
             ImportSource::MobaXterm => "MobaXterm",
             ImportSource::Putty => "PuTTY",
             ImportSource::SecureCrt => "SecureCRT",
+            ImportSource::Xshell => "Xshell", // l10n: not-ui product name
+            ImportSource::WindTerm => "WindTerm",
         }
     }
 }
@@ -7232,6 +7236,12 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &ImportSecureCrt, window, cx| {
                 ws.import_sessions(ImportSource::SecureCrt, window, cx)
             }))
+            .on_action(cx.listener(|ws, _: &ImportXshell, window, cx| {
+                ws.import_sessions(ImportSource::Xshell, window, cx)
+            }))
+            .on_action(cx.listener(|ws, _: &ImportWindTerm, window, cx| {
+                ws.import_sessions(ImportSource::WindTerm, window, cx)
+            }))
             .on_action(cx.listener(|ws, _: &ShowHosts, window, cx| ws.activate(0, window, cx)))
             .on_action(
                 // R3 P4: one box. "Connect" opens it with a connect-first placeholder.
@@ -10809,6 +10819,23 @@ impl Workspace {
                         )
                         .on_click(cx.listener(|ws, _, window, cx| {
                             ws.import_sessions(ImportSource::SecureCrt, window, cx)
+                        })),
+                    )
+                    .child(
+                        Self::menu_item("i-xsh", "", tr!("Xshell (.xsh or folder)…").into(), false)
+                            .on_click(cx.listener(|ws, _, window, cx| {
+                                ws.import_sessions(ImportSource::Xshell, window, cx)
+                            })),
+                    )
+                    .child(
+                        Self::menu_item(
+                            "i-windterm",
+                            "",
+                            "WindTerm (user.sessions)…".into(), // l10n: not-ui product and file name
+                            false,
+                        )
+                        .on_click(cx.listener(|ws, _, window, cx| {
+                            ws.import_sessions(ImportSource::WindTerm, window, cx)
                         })),
                     )
                     .child(

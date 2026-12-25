@@ -178,6 +178,22 @@ pub fn commands() -> Vec<Cmd> {
             ImportSecureCrt
         ),
         c!(
+            "a-imp-xsh",
+            SESSION,
+            "import",
+            tr!("Import from Xshell…"),
+            "",
+            ImportXshell
+        ),
+        c!(
+            "a-imp-windterm",
+            SESSION,
+            "import",
+            tr!("Import from WindTerm…"),
+            "",
+            ImportWindTerm
+        ),
+        c!(
             "a-reconnect",
             SESSION,
             "refresh",

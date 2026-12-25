@@ -630,7 +630,7 @@ fn putty_session(b: &mut Builder, escaped_name: &str, f: &Fields, from_registry:
     });
 }
 
-fn looks_like_windows_path(p: &str) -> bool {
+pub(crate) fn looks_like_windows_path(p: &str) -> bool {
     let b = p.as_bytes();
     p.starts_with("\\\\")
         || (b.len() >= 3
@@ -640,7 +640,7 @@ fn looks_like_windows_path(p: &str) -> bool {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Shared with securecrt.rs
+// Shared with securecrt.rs, xshell.rs and windterm.rs
 // ---------------------------------------------------------------------------------------------------------------
 
 /// Decodes an import file: UTF-16LE/BE with BOM (regedit), UTF-16LE without BOM (detected by zero high bytes),
@@ -797,6 +797,89 @@ impl Builder {
         self.out.unsupported_fields = list;
         self.out
     }
+}
+
+/// One session as another program names it, before any check.
+pub(crate) struct Found<'a> {
+    pub id: String,
+    pub folder: &'a [String],
+    pub name: &'a str,
+    pub kind: Kind,
+    /// May be `user@host`.
+    pub host: &'a str,
+    pub user: &'a str,
+    pub port: &'a str,
+}
+
+/// The session as an [`Entry`], or `None` after its reason went to the skip list. A Telnet user name is reported:
+/// MyXterm's Telnet has none of its own.
+pub(crate) fn checked(b: &mut Builder, s: Found) -> Option<Entry> {
+    let shown = shown_name(s.folder, s.name);
+    if let Err(why) = check_name(s.name) {
+        b.skip(&shown, "malformed", format!("session name {why}"));
+        return None;
+    }
+    if s.folder.len() > MAX_FOLDER_DEPTH || s.folder.iter().any(|p| check_name(p).is_err()) {
+        let why = "folder path is too deep, too long, or contains control characters";
+        b.skip(&shown, "malformed", why.into());
+        return None;
+    }
+    let (in_host, host) = match s.host.trim().rsplit_once('@') {
+        Some((u, h)) => (u, h),
+        None => ("", s.host.trim()),
+    };
+    let user = s.user.trim();
+    let bad = if !in_host.is_empty() && !user.is_empty() && in_host != user {
+        Some("host name contains a user that differs from the user name".to_string())
+    } else if let Err(why) = check_host(host) {
+        Some(format!("host {why}"))
+    } else {
+        let user = if user.is_empty() { in_host } else { user };
+        (check_user(user).err()).map(|why| format!("user name {why}"))
+    };
+    if let Some(why) = bad {
+        b.skip(&shown, s.kind.name(), why);
+        return None;
+    }
+    let port = match parse_port(s.port.trim()) {
+        Ok(p) => p,
+        Err(why) => {
+            b.skip(&shown, s.kind.name(), why);
+            return None;
+        }
+    };
+    if !b.claim(&s.id) {
+        let why =
+            "another session with this name is in the same folder (the first one was imported)";
+        b.skip(&shown, s.kind.name(), why.into());
+        return None;
+    }
+    let user = if user.is_empty() { in_host } else { user };
+    let telnet = s.kind == Kind::Telnet;
+    if telnet && !user.is_empty() {
+        b.unsupported("Telnet user name was not imported (type it at the device's prompt)");
+    }
+    Some(Entry {
+        id: s.id,
+        name: s.name.to_string(),
+        folder: s.folder.to_vec(),
+        host: host.to_string(),
+        user: (!telnet && !user.is_empty()).then(|| user.to_string()),
+        port,
+        kind: s.kind,
+        origin: Origin::Saved,
+        ..Entry::default()
+    })
+}
+
+/// `folder/sub/name`, for the skip list and for ids.
+pub(crate) fn shown_name(folder: &[String], name: &str) -> String {
+    let mut s = String::new();
+    for part in folder {
+        s.push_str(part);
+        s.push('/');
+    }
+    s + name
 }
 
 pub(crate) fn check_name(name: &str) -> Result<(), &'static str> {

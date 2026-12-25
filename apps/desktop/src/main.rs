@@ -145,6 +145,8 @@ actions!(
         ImportMobaXterm,
         ImportPutty,
         ImportSecureCrt,
+        ImportXshell,
+        ImportWindTerm,
         ShowHosts,
         NewSession,
         EditSession,

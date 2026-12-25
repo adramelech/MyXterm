@@ -1458,6 +1458,11 @@ kind = "button"
 src = "Add key to PROD"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.14f57ed69ddb5e2f]
+kind = "plain"
+src = "Import Xshell sessions (.xsh or Sessions folder)"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.15120b8e1ac02678]
 kind = "plain"
 src = "Save output as HTML…"
@@ -12444,6 +12449,11 @@ ctx = "tab menu"
 src = "Duplicate tab"
 files = ["apps/desktop/src/tab_menu.rs"]
 
+[msg.ad848d36ee31e4bc]
+kind = "plain"
+src = "Import from WindTerm…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.ad90cdefa7a73231]
 kind = "plain"
 src = "“{name}” ({size})"
@@ -13874,6 +13884,11 @@ kind = "safety"
 src = "Typing was paused while this question is open: nothing typed was sent."
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.c077f5f3d309f588]
+kind = "plain"
+src = "Import WindTerm sessions (user.sessions)"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.c0821044dcaff391]
 kind = "plain"
 ctx = "install kind"
@@ -14525,6 +14540,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "not a remote desktop session"
 files = ["apps/desktop/src/remote_desktop.rs"]
+
+[msg.c8b243b14787b120]
+kind = "plain"
+src = "Xshell (.xsh or folder)…"
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.c8b27ecfe7f6f817]
 kind = "plain"
@@ -16320,6 +16340,11 @@ files = ["apps/desktop/src/run_on_view.rs"]
 kind = "plain"
 src = "Empty: vncviewer or Remmina from PATH"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.e0f08cabc82d50e6]
+kind = "plain"
+src = "Import from Xshell…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.e0fb748e91ec1daa]
 kind = "plain"

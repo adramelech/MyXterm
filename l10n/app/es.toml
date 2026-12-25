@@ -1517,6 +1517,11 @@ src = "Add key to PROD"
 tgt = "Agregar clave a PROD"
 draft = "machine"
 
+[msg.14f57ed69ddb5e2f]
+src = "Import Xshell sessions (.xsh or Sessions folder)"
+tgt = "Importar sesiones de Xshell (.xsh o carpeta Sessions)"
+draft = "machine"
+
 [msg.15120b8e1ac02678]
 src = "Save output as HTML…"
 tgt = "Guardar salida como HTML…"
@@ -12734,6 +12739,11 @@ src = "Duplicate tab"
 tgt = "Duplicar pestaña"
 draft = "machine"
 
+[msg.ad848d36ee31e4bc]
+src = "Import from WindTerm…"
+tgt = "Importar desde WindTerm…"
+draft = "machine"
+
 [msg.ad90cdefa7a73231]
 src = "“{name}” ({size})"
 tgt = "«{name}» ({size})"
@@ -14187,6 +14197,11 @@ src = "Typing was paused while this question is open: nothing typed was sent."
 tgt = "La escritura se pausó mientras esta pregunta está abierta: no se envió nada de lo escrito."
 draft = "machine"
 
+[msg.c077f5f3d309f588]
+src = "Import WindTerm sessions (user.sessions)"
+tgt = "Importar sesiones de WindTerm (user.sessions)"
+draft = "machine"
+
 [msg.c0821044dcaff391]
 ctx = "install kind"
 src = "Portable (read-only)"
@@ -14849,6 +14864,11 @@ draft = "machine"
 [msg.c8a3fe4acc96ed51]
 src = "not a remote desktop session"
 tgt = "no es una sesión de escritorio remoto"
+draft = "machine"
+
+[msg.c8b243b14787b120]
+src = "Xshell (.xsh or folder)…"
+tgt = "Xshell (.xsh o carpeta)…"
 draft = "machine"
 
 [msg.c8b27ecfe7f6f817]
@@ -16680,6 +16700,11 @@ draft = "machine"
 [msg.e0c51096f8c545c4]
 src = "Empty: vncviewer or Remmina from PATH"
 tgt = "Vacío: vncviewer o Remmina desde PATH"
+draft = "machine"
+
+[msg.e0f08cabc82d50e6]
+src = "Import from Xshell…"
+tgt = "Importar desde Xshell…"
 draft = "machine"
 
 [msg.e0fb748e91ec1daa]

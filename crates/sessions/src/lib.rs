@@ -17,7 +17,9 @@ pub mod putty;
 pub mod securecrt;
 pub mod ssh_config;
 pub mod web;
+pub mod windterm;
 pub mod workspaces;
+pub mod xshell;
 
 pub use agent_class::{EnvClass, LabelState, agent_class};
 

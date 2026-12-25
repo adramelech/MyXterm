@@ -146,7 +146,15 @@ pub fn parse_ini_dir(dir: &Path) -> Result<Import, ImportError> {
         dir.to_path_buf()
     };
     let mut b = Builder::default();
-    walk(&mut b, &root, &mut Vec::new())?;
+    let files = Files {
+        ext: ".ini",
+        ignore: is_metadata,
+        read: |b, folder, stem, text| {
+            let (fields, password) = ini_fields(text);
+            session(b, folder, stem, &fields, password);
+        },
+    };
+    walk(&mut b, &root, &mut Vec::new(), &files)?;
     Ok(b.finish())
 }
 
@@ -340,7 +348,23 @@ fn ini_line(raw: &str) -> Option<(char, &str, &str)> {
     Some((kind.to_ascii_uppercase(), key, value))
 }
 
-fn walk(b: &mut Builder, dir: &Path, folder: &mut Vec<String>) -> Result<(), ImportError> {
+/// What [`walk`] looks for below a folder.
+pub(crate) struct Files {
+    /// With the dot, ASCII; compared case-insensitively.
+    pub ext: &'static str,
+    /// Files that aren't sessions, by folder and name without the extension.
+    pub ignore: fn(&[String], &str) -> bool,
+    /// Reads one file's text: folder, name without the extension, text.
+    pub read: fn(&mut Builder, &[String], &str, &str),
+}
+
+/// Reads every session file below `dir`, one file per session, sorted by name. Links aren't followed.
+pub(crate) fn walk(
+    b: &mut Builder,
+    dir: &Path,
+    folder: &mut Vec<String>,
+    files: &Files,
+) -> Result<(), ImportError> {
     let rd = std::fs::read_dir(dir).map_err(|e| ImportError::Io(dir.to_path_buf(), e))?;
     let mut names = Vec::new();
     for ent in rd {
@@ -381,7 +405,7 @@ fn walk(b: &mut Builder, dir: &Path, folder: &mut Vec<String>) -> Result<(), Imp
                 continue;
             }
             folder.push(fname.to_string());
-            let r = walk(b, &path, folder);
+            let r = walk(b, &path, folder, files);
             folder.pop();
             r?;
             continue;
@@ -391,23 +415,20 @@ fn walk(b: &mut Builder, dir: &Path, folder: &mut Vec<String>) -> Result<(), Imp
         }
         let Some(stem) = fname
             .len()
-            .checked_sub(4)
-            .filter(|&i| fname.is_char_boundary(i) && fname[i..].eq_ignore_ascii_case(".ini"))
+            .checked_sub(files.ext.len())
+            .filter(|&i| fname.is_char_boundary(i) && fname[i..].eq_ignore_ascii_case(files.ext))
             .map(|i| &fname[..i])
         else {
             continue;
         };
-        if is_metadata(folder, stem) {
+        if (files.ignore)(folder, stem) {
             continue;
         }
         if !b.admit() {
             return Ok(());
         }
         match read_bounded(&path, MAX_SESSION_FILE_BYTES) {
-            Ok(Some(bytes)) => {
-                let (fields, password) = ini_fields(&decode_text(&bytes));
-                session(b, folder, stem, &fields, password);
-            }
+            Ok(Some(bytes)) => (files.read)(b, folder, stem, &decode_text(&bytes)),
             Ok(None) => b.skip(
                 stem,
                 "malformed",

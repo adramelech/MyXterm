@@ -1467,6 +1467,11 @@ src = "Add key to PROD"
 tgt = "添加密钥到 PROD"
 draft = "machine"
 
+[msg.14f57ed69ddb5e2f]
+src = "Import Xshell sessions (.xsh or Sessions folder)"
+tgt = "导入 Xshell 会话（.xsh 或 Sessions 文件夹）"
+draft = "machine"
+
 [msg.15120b8e1ac02678]
 src = "Save output as HTML…"
 tgt = "将输出保存为 HTML…"
@@ -12446,6 +12451,11 @@ src = "Duplicate tab"
 tgt = "复制标签页"
 draft = "machine"
 
+[msg.ad848d36ee31e4bc]
+src = "Import from WindTerm…"
+tgt = "从 WindTerm 导入…"
+draft = "machine"
+
 [msg.ad90cdefa7a73231]
 src = "“{name}” ({size})"
 tgt = "“{name}”（{size}）"
@@ -13875,6 +13885,11 @@ src = "Typing was paused while this question is open: nothing typed was sent."
 tgt = "此问题打开期间输入已暂停：已输入的内容均未发送。"
 draft = "machine"
 
+[msg.c077f5f3d309f588]
+src = "Import WindTerm sessions (user.sessions)"
+tgt = "导入 WindTerm 会话（user.sessions）"
+draft = "machine"
+
 [msg.c0821044dcaff391]
 ctx = "install kind"
 src = "Portable (read-only)"
@@ -14525,6 +14540,11 @@ draft = "machine"
 [msg.c8a3fe4acc96ed51]
 src = "not a remote desktop session"
 tgt = "不是远程桌面会话"
+draft = "machine"
+
+[msg.c8b243b14787b120]
+src = "Xshell (.xsh or folder)…"
+tgt = "Xshell（.xsh 或文件夹）…"
 draft = "machine"
 
 [msg.c8b27ecfe7f6f817]
@@ -16320,6 +16340,11 @@ draft = "machine"
 [msg.e0c51096f8c545c4]
 src = "Empty: vncviewer or Remmina from PATH"
 tgt = "留空：使用 PATH 中的 vncviewer 或 Remmina"
+draft = "machine"
+
+[msg.e0f08cabc82d50e6]
+src = "Import from Xshell…"
+tgt = "从 Xshell 导入…"
 draft = "machine"
 
 [msg.e0fb748e91ec1daa]

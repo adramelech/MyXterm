@@ -7,6 +7,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 ## [Unreleased]
 
 ### Added
+- **Import from Xshell and WindTerm**: SSH and Telnet sessions with their folders, from an Xshell session file (`.xsh`) or its `Sessions` folder, and from WindTerm's `user.sessions`. The card lists what does not come over: saved passwords, keys, proxies, port forwardings.
 - **Import: more session types**: Telnet sessions come over from PuTTY, SecureCRT and MobaXterm, and serial sessions from PuTTY with their line settings (until now they were skipped as "not in this build", although MyXterm has had both for a while). On Windows, sessions from MobaXterm keep their private key when the file is on this computer. PuTTY sessions with a `.ppk` key no longer ask you to convert it: MyXterm reads the format.
 - **TurboVNC Viewer on Windows as the VNC app (issue #422)**: MyXterm finds an installed TurboVNC by itself, and Settings > Remote desktop > VNC viewer program takes its `vncviewer.bat`. The script itself is never run: MyXterm starts the Java viewer beside it with the same options.
 - **The Windows installer (.msi) has two pages (issue #433)**: Install, with "Put a shortcut on the desktop" (off unless you tick it; `DESKTOPSHORTCUT=1` for silent installs), and at the end "Start MyXterm now". Updates show only the last page and keep the shortcut as it was.

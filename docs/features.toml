@@ -3797,6 +3797,39 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "SESS-133"
+name = "Import Xshell sessions (.xsh files and the Sessions folder)"
+area = "sessions"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "Owner 2026-12-21 (NyaTerm parity N7)"
+notes = "2026-12-25: crates/sessions/src/xshell.rs. Key names measured in a file written by Xshell 5.2; versions 6 and later (UTF-16) only by the vendor's description. An .xts export has to be unpacked first. Serial sessions are skipped: Xshell stores list positions that were not measured. Not tried with a real Xshell 7 or 8 folder."
+acceptance = '''
+1. One .xsh file, or the Sessions folder with its sub-folders, imports SSH and Telnet sessions: folder, name, host, port, user, compression, X11. [all]
+2. Saved passwords are counted, never read; keys of Xshell's key store, proxies or jump hosts and port forwardings are in the report. [all]
+3. An .xts file is refused with the way out (unpack it and choose the folder). [all]
+4. Hostile or damaged files never crash the import (REG-025); importing again adds nothing twice. [all]
+'''
+
+[[feature]]
+id = "SESS-134"
+name = "Import WindTerm sessions (user.sessions)"
+area = "sessions"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "Owner 2026-12-21 (NyaTerm parity N7)"
+notes = "2026-12-25: crates/sessions/src/windterm.rs. Key names measured in four files written by WindTerm; the separator of nested groups (>) and the Telnet protocol name come from other importers. Not tried by hand in the app."
+acceptance = '''
+1. user.sessions imports SSH and Telnet sessions: groups as folders, label, host, port, user from user@host. [all]
+2. The encrypted sign-in is counted, never read; keys, proxies and tunnels are in the report; local shells are listed as skipped. [all]
+3. Hostile or damaged files never crash the import (REG-025); importing again adds nothing twice. [all]
+'''
+
+[[feature]]
 id = "APP-120"
 name = "Full-screen window and a Commander shortcut"
 area = "app"
