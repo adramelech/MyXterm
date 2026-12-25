@@ -92,6 +92,7 @@ mod session_forwards;
 mod session_icons;
 mod session_log;
 mod session_tree;
+mod setting_help;
 mod shell_idle;
 mod shells;
 mod snippet_sheet;
@@ -211,6 +212,7 @@ actions!(
         ToggleCommandBarLabels,
         ShowCommandBar,
         ReconnectDropped,
+        ReconnectAllDropped,
         ToggleLogging,
         SaveOutput,
         SaveOutputHtml,

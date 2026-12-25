@@ -2660,6 +2660,12 @@ ctx = "import result"
 src = "{counts} {tail}"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.21b66fa8142f8062]
+kind = "plain"
+ctx = "settings section"
+src = "All"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.21bdd9936fcbb461]
 kind = "safety"
 src = "Legacy algorithms on: {what}"
@@ -3323,6 +3329,11 @@ kind = "plain"
 ctx = "text encoding"
 src = "Simplified Chinese"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.2a0900d1c0ae1520]
+kind = "plain"
+src = "Not reconnected because of a startup command: {n}."
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.2a14b88585b92504]
 kind = "plain"
@@ -6154,6 +6165,12 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "plain"
 src = "Not added: {e}."
 files = ["apps/desktop/src/env_labels_page.rs"]
+
+[msg.4e24e4bc2e661847]
+kind = "button"
+ctx = "setting help"
+src = "More"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.4e26a735c5ea5f5e]
 kind = "plain"
@@ -9510,6 +9527,12 @@ kind = "plain"
 src = "Services"
 files = ["apps/desktop/src/main.rs"]
 
+[msg.7a7a64b5ff871dbf]
+kind = "button"
+ctx = "setting help"
+src = "Less"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.7aa16176a274a61a]
 kind = "plain"
 src = "Needs a split terminal tab (two panes or more)"
@@ -11494,6 +11517,11 @@ files = ["apps/desktop/src/updates.rs"]
 kind = "plain"
 src = "Saving {pct} % · Cancel"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.95d8c44198690ce4]
+kind = "plain"
+src = "Still dropped: {n}. Run the command again for the next ones."
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.95db74a15034e9a6]
 kind = "plain"
@@ -15330,6 +15358,11 @@ ctx = "hosts page group"
 src = "Other hosts"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.c67ad1578dbd9a35]
+kind = "plain"
+src = "No dropped connections."
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.c6812e7926e3b52c]
 kind = "plain"
 ctx = "reconnect bar"
@@ -19131,6 +19164,11 @@ files = ["apps/desktop/src/agents_file.rs"]
 kind = "plain"
 src = "The page asked for the microphone: denied."
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.f4ee31ae93bdb995]
+kind = "plain"
+src = "Reconnect all dropped tabs"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.f4f921a9eed844e1]
 kind = "plain"

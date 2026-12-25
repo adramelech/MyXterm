@@ -2716,6 +2716,12 @@ src = "{counts} {tail}"
 tgt = "{counts} {tail}"
 draft = "machine"
 
+[msg.21b66fa8142f8062]
+ctx = "settings section"
+src = "All"
+tgt = "Все"
+draft = "machine"
+
 [msg.21bdd9936fcbb461]
 src = "Legacy algorithms on: {what}"
 tgt = "Устаревшие алгоритмы включены: {what}"
@@ -3398,6 +3404,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Simplified Chinese"
 tgt = "Китайская упрощённая"
+draft = "machine"
+
+[msg.2a0900d1c0ae1520]
+src = "Not reconnected because of a startup command: {n}."
+tgt = "Не переподключены из-за команды при запуске: {n}."
 draft = "machine"
 
 [msg.2a14b88585b92504]
@@ -6282,6 +6293,12 @@ draft = "machine"
 [msg.4df071145b72d1ad]
 src = "Not added: {e}."
 tgt = "Не добавлено: {e}."
+draft = "machine"
+
+[msg.4e24e4bc2e661847]
+ctx = "setting help"
+src = "More"
+tgt = "Ещё"
 draft = "machine"
 
 [msg.4e26a735c5ea5f5e]
@@ -9712,6 +9729,12 @@ src = "Services"
 tgt = "Службы"
 draft = "machine"
 
+[msg.7a7a64b5ff871dbf]
+ctx = "setting help"
+src = "Less"
+tgt = "Свернуть"
+draft = "machine"
+
 [msg.7aa16176a274a61a]
 src = "Needs a split terminal tab (two panes or more)"
 tgt = "Нужна вкладка с разделённым терминалом (две панели или больше)"
@@ -11723,6 +11746,11 @@ draft = "machine"
 [msg.95d640a3bdf7f278]
 src = "Saving {pct} % · Cancel"
 tgt = "Сохранение {pct} % · Отмена"
+draft = "machine"
+
+[msg.95d8c44198690ce4]
+src = "Still dropped: {n}. Run the command again for the next ones."
+tgt = "Ещё оборваны: {n}. Запустите команду снова для следующих."
 draft = "machine"
 
 [msg.95db74a15034e9a6]
@@ -15639,6 +15667,11 @@ src = "Other hosts"
 tgt = "Остальные хосты"
 draft = "machine"
 
+[msg.c67ad1578dbd9a35]
+src = "No dropped connections."
+tgt = "Оборванных подключений нет."
+draft = "machine"
+
 [msg.c6812e7926e3b52c]
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the try took too long. Press R."
@@ -19512,6 +19545,11 @@ draft = "machine"
 [msg.f4ce3fa4af719302]
 src = "The page asked for the microphone: denied."
 tgt = "Страница запросила микрофон: отказано."
+draft = "machine"
+
+[msg.f4ee31ae93bdb995]
+src = "Reconnect all dropped tabs"
+tgt = "Переподключить все оборванные вкладки"
 draft = "machine"
 
 [msg.f4f921a9eed844e1]

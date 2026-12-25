@@ -803,6 +803,10 @@ pub struct Workspace {
     tab_nav: bool,
     /// The Settings page's search field (created when the page first opens).
     settings_search: Option<Entity<TextInput>>,
+    /// Settings: the one section shown (an English key of `SECTIONS`), or all of them.
+    settings_section: Option<&'static str>,
+    /// Settings whose whole help is shown ("More").
+    settings_help: std::collections::HashSet<&'static str>,
     /// Settings > Hosts > Environment labels (discussion #86).
     envl: env_labels_page::EnvLabelsState,
     close_focus: FocusHandle,
@@ -1311,6 +1315,8 @@ impl Workspace {
             tab_mru: Vec::new(),
             tab_nav: false,
             settings_search: None,
+            settings_section: None,
+            settings_help: std::collections::HashSet::new(),
             envl: Default::default(),
             close_focus: cx.focus_handle(),
             close_on_confirm: false,
@@ -5687,25 +5693,35 @@ impl Workspace {
                 done.prod += 1;
                 continue;
             }
-            // The user opened it: automatic mode ends for the pane first (Fable code review S19), so a timer of its
-            // never fires into the session they just started.
-            if view.read(cx).auto().token().is_some() {
-                self.auto.scheduler.stop(view.entity_id().as_u64());
-                view.update(cx, |v, cx| v.set_auto(crate::auto_reconnect::Auto::Off, cx));
-            }
-            let req = view.update(cx, |v, cx| v.begin_reconnect(cx));
-            if let Some(req) = req {
-                self.reconnect_pane(&view, &req, cx);
-                // A reconnect that couldn't start (the saved session is gone or points elsewhere) says why on the
-                // pane's bar, as after its own Reconnect.
-                if view.read(cx).link().is_down() {
-                    done.failed += 1;
-                } else {
-                    done.started += 1;
-                }
-            }
+            self.reconnect_one(&view, &mut done, cx);
         }
         done
+    }
+
+    /// Connects one ended pane again, as its bar's Reconnect would. The caller leaves PROD out.
+    fn reconnect_one(
+        &mut self,
+        view: &Entity<TerminalView>,
+        done: &mut crate::cold::Retried,
+        cx: &mut Context<Self>,
+    ) {
+        // The user opened it: automatic mode ends for the pane first (Fable code review S19), so a timer of its
+        // never fires into the session they just started.
+        if view.read(cx).auto().token().is_some() {
+            self.auto.scheduler.stop(view.entity_id().as_u64());
+            view.update(cx, |v, cx| v.set_auto(crate::auto_reconnect::Auto::Off, cx));
+        }
+        let req = view.update(cx, |v, cx| v.begin_reconnect(cx));
+        if let Some(req) = req {
+            self.reconnect_pane(view, &req, cx);
+            // A reconnect that couldn't start (the saved session is gone or points elsewhere) says why on the
+            // pane's bar, as after its own Reconnect.
+            if view.read(cx).link().is_down() {
+                done.failed += 1;
+            } else {
+                done.started += 1;
+            }
+        }
     }
 
     /// "Remember this password" saved `credential` (already in the OS store): the saved session `session` now signs
@@ -7183,6 +7199,9 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &ReconnectDropped, window, cx| {
                 ws.reconnect_dropped(ws.strip_in(window), cx)
             }))
+            .on_action(
+                cx.listener(|ws, _: &ReconnectAllDropped, _, cx| ws.reconnect_all_dropped(cx)),
+            )
             .on_action(
                 cx.listener(|ws, _: &OpenCredentials, window, cx| ws.open_credentials(window, cx)),
             )
@@ -12662,6 +12681,69 @@ impl Workspace {
         self.duplicate_tab(ti, window, cx);
     }
 
+    /// "Reconnect all dropped tabs", after a VPN or network change: every pane of every window whose connection dropped
+    /// or failed connects again in its place (usability review 2026-12-25, finding 8). Left as they are: PROD, sessions
+    /// with a startup command (it would run again on many hosts at once), local shells, and sessions the user or the
+    /// remote shell ended. At most [`cold::ASK_ABOVE`] at a time, the least tried first, so a command run again goes on
+    /// with the rest and one bastion doesn't get a hundred connections.
+    fn reconnect_all_dropped(&mut self, cx: &mut Context<Self>) {
+        use myxterm_terminal::end::EndKind;
+        let mut done = cold::Retried::default();
+        let (mut startup, mut down) = (0, Vec::new());
+        for t in &self.tabs {
+            let Tab::Terminal(t) = t else { continue };
+            for p in &t.panes {
+                let v = p.view.read(cx);
+                let over = matches!(v.end_kind(), Some(EndKind::Exited | EndKind::ByUser));
+                if !v.link().is_down()
+                    || matches!(v.identity(), Identity::Local { .. })
+                    || (over && v.link().phase() == crate::reconnect::Phase::Dropped)
+                {
+                    continue;
+                }
+                let command = match v.identity() {
+                    Identity::Ssh(target) => target.options.remote_command.as_deref(),
+                    _ => None,
+                };
+                let saved = (p.session.as_deref())
+                    .and_then(|id| self.entry_by_id(id))
+                    .and_then(|e| e.ssh.remote_command.as_deref());
+                if self.pane_is_prod(p) || v.link().prod() {
+                    done.prod += 1;
+                } else if command.or(saved).is_some_and(|c| !c.trim().is_empty()) {
+                    startup += 1;
+                } else {
+                    down.push((v.link().attempts(), p.view.clone()));
+                }
+            }
+        }
+        down.sort_by_key(|(tried, _)| *tried);
+        let more = down.len().saturating_sub(cold::ASK_ABOVE);
+        for (_, view) in down.into_iter().take(cold::ASK_ABOVE) {
+            self.reconnect_one(&view, &mut done, cx);
+        }
+        let mut notes = vec![cold::open_many_notes(0, done, 0)];
+        if startup > 0 {
+            notes.push(tr!(
+                "Not reconnected because of a startup command: {n}.",
+                n = startup
+            ));
+        }
+        if more > 0 {
+            notes.push(tr!(
+                "Still dropped: {n}. Run the command again for the next ones.",
+                n = more
+            ));
+        }
+        notes.retain(|n| !n.is_empty());
+        self.info = Some(if notes.is_empty() {
+            tr!("No dropped connections.").to_owned()
+        } else {
+            notes.join(" ")
+        });
+        cx.notify();
+    }
+
     /// "Reconnect this tab": every dropped pane of the active tab. PROD panes arm on the first run and
     /// reconnect on the second (or on R in the pane), like PROD multi-input.
     fn reconnect_dropped(&mut self, s: usize, cx: &mut Context<Self>) {
@@ -14619,6 +14701,78 @@ mod reopen_dropped_ui_tests {
         v.read_with(cx, |v, _| (v.link().is_down(), v.link().attempts()))
     }
 
+    #[test]
+    fn all_dropped_tabs_reconnect_but_prod_and_ended_ones() {
+        in_profile("workspace::reopen_dropped_ui_tests::reconnect_all_child");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by all_dropped_tabs_reconnect_but_prod_and_ended_ones"]
+    fn reconnect_all_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let mut open_one = |name: String, env: Option<&str>, command: bool| {
+            let mut e = Entry {
+                name,
+                host: "192.0.2.7".into(),
+                kind: Kind::Telnet,
+                environment: env.map(Into::into),
+                ..Entry::default()
+            };
+            if command {
+                e.ssh.remote_command = Some("reboot".into());
+            }
+            let id = ws.update(cx, |ws, _| {
+                ws.store.as_mut().expect("store").add(e).expect("add")
+            });
+            reopen(&ws, &id, cx);
+            pane(&ws, cx)
+        };
+        let prod = open_one("core1".into(), Some("PROD"), false);
+        let command = open_one("cmd".into(), None, true);
+        let live = open_one("live".into(), None, false);
+        let ended = open_one("ended".into(), None, false);
+        let many: Vec<_> = (0..12)
+            .map(|i| open_one(format!("sw{i}"), None, false))
+            .collect();
+        let run = |cx: &mut VisualTestContext| {
+            // Read at once: the note moves to the window's note list afterwards.
+            let said = ws.update(cx, |ws, cx| {
+                ws.reconnect_all_dropped(cx);
+                ws.info.clone().unwrap_or_default()
+            });
+            cx.run_until_parked();
+            said
+        };
+        assert_eq!(run(cx), "No dropped connections.");
+        for v in many.iter().chain([&prod, &command]) {
+            v.update(cx, |v, cx| v.drop_for_test(cx));
+        }
+        ended.update(cx, |v, cx| v.exit_for_test(cx));
+        let front = pane(&ws, cx);
+        let said = run(cx);
+        assert!(said.contains("10 ended tabs connect again"), "{said}");
+        assert!(
+            said.contains("1 ended PROD tab was not reconnected"),
+            "{said}"
+        );
+        assert!(said.contains("startup command: 1."), "{said}");
+        assert!(said.contains("Still dropped: 2."), "{said}");
+        let left = many.iter().filter(|v| down(v, cx).0).count();
+        assert_eq!(left, 2);
+        assert_eq!(down(&prod, cx), (true, 0));
+        assert!(!prod.read_with(cx, |v, _| v.link().armed().is_some()));
+        assert_eq!(down(&command, cx), (true, 0));
+        assert_eq!(down(&ended, cx), (true, 0), "the user left that shell");
+        assert_eq!(down(&live, cx), (false, 0));
+        assert_eq!(pane(&ws, cx), front, "no tab comes to the front");
+        // Again: the two that waited, never the ten that are connecting.
+        run(cx);
+        for v in &many {
+            assert_eq!(down(v, cx), (false, 1));
+        }
+        assert_eq!(down(&prod, cx), (true, 0));
+    }
+
     #[gpui::test]
     #[ignore = "runs in a throw-away profile, started by opening_a_dropped_session_again_reconnects_it"]
     fn reopen_reconnects(cx: &mut TestAppContext) {
@@ -15583,6 +15737,59 @@ mod settings_scroll_ui_tests {
             s.handle.offset().y < px(0.0),
             "the wheel moves the settings page"
         );
+    }
+
+    #[test]
+    fn settings_show_one_section_and_fold_long_help() {
+        in_profile("workspace::settings_scroll_ui_tests::settings_sections_child");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by settings_show_one_section_and_fold_long_help"]
+    fn settings_sections_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        cx.simulate_resize(gpui::size(px(1280.0), px(1000.0)));
+        ws.update_in(cx, |ws, window, cx| ws.open_settings(window, cx));
+        cx.run_until_parked();
+        let click = |cx: &mut VisualTestContext, what: &'static str| {
+            let b = cx.debug_bounds(what).unwrap_or_else(|| panic!("{what}"));
+            cx.simulate_click(b.center(), Modifiers::none());
+            cx.run_until_parked();
+        };
+        assert!(cx.debug_bounds("setting-row-theme").is_some());
+        // The long help of Interface size: one sentence, all of it, one sentence again.
+        let text = |cx: &mut VisualTestContext| {
+            cx.debug_bounds("setting-text-ui_scale")
+                .expect("row")
+                .size
+                .height
+        };
+        let short = text(cx);
+        click(cx, "setting-more-ui_scale");
+        assert!(text(cx) > short, "More shows the rest");
+        click(cx, "setting-more-ui_scale");
+        assert_eq!(text(cx), short);
+        // One section (the second segment after "All"): only its rows.
+        click(cx, "segment-settings-section-2");
+        assert!(cx.debug_bounds("setting-row-theme").is_none());
+        assert!(cx.debug_bounds("setting-row-terminal_font").is_some());
+        // A search looks in every section and shows the help whole; opening Settings again shows everything.
+        ws.update(cx, |ws, cx| {
+            let search = ws.settings_search.clone().expect("the search field");
+            search.update(cx, |i, cx| i.set_text("interface size", cx));
+            cx.notify();
+        });
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("setting-row-ui_scale").is_some());
+        assert!(cx.debug_bounds("setting-more-ui_scale").is_none());
+        click(cx, "segment-settings-section-2");
+        assert!(
+            cx.debug_bounds("setting-row-ui_scale").is_none(),
+            "the search is cleared"
+        );
+        ws.update_in(cx, |ws, window, cx| ws.open_settings(window, cx));
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("setting-row-theme").is_some());
     }
 
     #[test]

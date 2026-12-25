@@ -2316,6 +2316,13 @@ impl TerminalView {
         self.selecting
     }
 
+    /// Tests: the remote shell ended (`exit`).
+    #[cfg(test)]
+    pub(crate) fn exit_for_test(&mut self, cx: &mut Context<Self>) {
+        self.end_for_test = Some(myxterm_terminal::end::EndKind::Exited);
+        self.drop_for_test(cx);
+    }
+
     /// Tests: the connection drops as it does when the transport fails ("Connection lost"), without a real one.
     #[cfg(test)]
     pub(crate) fn drop_for_test(&mut self, cx: &mut Context<Self>) {

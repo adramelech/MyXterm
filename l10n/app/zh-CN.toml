@@ -2669,6 +2669,12 @@ src = "{counts} {tail}"
 tgt = "{counts}{tail}"
 draft = "machine"
 
+[msg.21b66fa8142f8062]
+ctx = "settings section"
+src = "All"
+tgt = "全部"
+draft = "machine"
+
 [msg.21bdd9936fcbb461]
 src = "Legacy algorithms on: {what}"
 tgt = "已启用旧算法：{what}"
@@ -3330,6 +3336,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Simplified Chinese"
 tgt = "简体中文"
+draft = "machine"
+
+[msg.2a0900d1c0ae1520]
+src = "Not reconnected because of a startup command: {n}."
+tgt = "因设有启动命令而未重新连接：{n}。"
 draft = "machine"
 
 [msg.2a14b88585b92504]
@@ -6160,6 +6171,12 @@ draft = "machine"
 [msg.4df071145b72d1ad]
 src = "Not added: {e}."
 tgt = "未添加：{e}。"
+draft = "machine"
+
+[msg.4e24e4bc2e661847]
+ctx = "setting help"
+src = "More"
+tgt = "更多"
 draft = "machine"
 
 [msg.4e26a735c5ea5f5e]
@@ -9514,6 +9531,12 @@ src = "Services"
 tgt = "服务"
 draft = "machine"
 
+[msg.7a7a64b5ff871dbf]
+ctx = "setting help"
+src = "Less"
+tgt = "收起"
+draft = "machine"
+
 [msg.7aa16176a274a61a]
 src = "Needs a split terminal tab (two panes or more)"
 tgt = "需要已拆分的终端标签页（两个或更多窗格）"
@@ -11495,6 +11518,11 @@ draft = "machine"
 [msg.95d640a3bdf7f278]
 src = "Saving {pct} % · Cancel"
 tgt = "正在保存 {pct}% · 取消"
+draft = "machine"
+
+[msg.95d8c44198690ce4]
+src = "Still dropped: {n}. Run the command again for the next ones."
+tgt = "仍处于断开状态：{n}。请再次运行该命令以继续。"
 draft = "machine"
 
 [msg.95db74a15034e9a6]
@@ -15331,6 +15359,11 @@ src = "Other hosts"
 tgt = "其他主机"
 draft = "machine"
 
+[msg.c67ad1578dbd9a35]
+src = "No dropped connections."
+tgt = "没有已断开的连接。"
+draft = "machine"
+
 [msg.c6812e7926e3b52c]
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the try took too long. Press R."
@@ -19130,6 +19163,11 @@ draft = "machine"
 [msg.f4ce3fa4af719302]
 src = "The page asked for the microphone: denied."
 tgt = "页面请求使用麦克风：已拒绝。"
+draft = "machine"
+
+[msg.f4ee31ae93bdb995]
+src = "Reconnect all dropped tabs"
+tgt = "重新连接所有已断开的标签页"
 draft = "machine"
 
 [msg.f4f921a9eed844e1]

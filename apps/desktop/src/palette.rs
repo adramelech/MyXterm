@@ -92,7 +92,9 @@ fn search_words(id: &str) -> Option<&'static str> {
             ctx = "palette search words",
             "add host server ssh rdp vnc serial"
         ),
-        "a-reconnect" => tr!(ctx = "palette search words", "restart connection lost"),
+        "a-reconnect" | "a-reconnect-all" => {
+            tr!(ctx = "palette search words", "restart connection lost")
+        }
         "a-log" => tr!(
             ctx = "palette search words",
             "record session output to a file"
@@ -285,6 +287,14 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Reconnect this tab"),
             "",
             ReconnectDropped
+        ),
+        p!(
+            "a-reconnect-all",
+            SESSION,
+            "refresh",
+            tr!("Reconnect all dropped tabs"),
+            "",
+            ReconnectAllDropped
         ),
         c!(
             "a-close",

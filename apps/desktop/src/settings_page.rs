@@ -1158,6 +1158,14 @@ const SECTIONS: [&str; 10] = [
     "AI agents",      // l10n: not-ui section key
 ];
 
+/// The sections with at least one row on this computer.
+fn sections_here() -> Vec<&'static str> {
+    SECTIONS
+        .into_iter()
+        .filter(|s| SETTINGS.iter().any(|d| d.section == *s && shown_here(d)))
+        .collect()
+}
+
 /// The title of a section in the language shown. `section` is one of [`SECTIONS`] (anything else shows as it is).
 fn section_title(section: &'static str) -> &'static str {
     match section {
@@ -1235,6 +1243,7 @@ impl Workspace {
     pub(super) fn open_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.menu = None;
         self.prod_right_paste_ask = None;
+        self.settings_section = None;
         self.env_labels_init(cx);
         self.term_settings_init(window, cx);
         if self.settings_search.is_none() {
@@ -1553,8 +1562,38 @@ impl Workspace {
                     .clone()
                     .map(|s| div().max_w(px(420.0)).child(s)),
             );
+        let searching = !query.trim().is_empty();
+        let sections = sections_here();
+        // A search looks in every section.
+        let only = self.settings_section.filter(|_| !searching);
+        let mut labels = vec![tr!(ctx = "settings section", "All")];
+        labels.extend(sections.iter().map(|s| section_title(s)));
+        let at = only
+            .and_then(|o| sections.iter().position(|s| *s == o))
+            .map_or(0, |i| i + 1);
+        page = page.child(div().flex().child(self.segments_live(
+            "settings-section",
+            &labels,
+            at,
+            true,
+            cx,
+            |ws, i, _, cx| {
+                ws.settings_section = i
+                    .checked_sub(1)
+                    .and_then(|i| sections_here().get(i).copied());
+                if let Some(s) = &ws.settings_search {
+                    s.update(cx, |s, cx| s.set_text("", cx));
+                }
+                ws.settings_scroll
+                    .handle
+                    .set_offset(gpui::point(px(0.0), px(0.0)));
+            },
+        )));
         let mut any = false;
         for section in SECTIONS {
+            if only.is_some_and(|o| o != section) {
+                continue;
+            }
             let rows: Vec<&SettingDef> = SETTINGS
                 .iter()
                 .filter(|d| d.section == section && shown_here(d) && matches(d, &query))
@@ -1574,7 +1613,7 @@ impl Workspace {
                 .flex_col();
             let labels_row = rows.iter().any(|d| d.id == "environment_labels");
             for (i, def) in rows.into_iter().enumerate() {
-                card = card.child(self.setting_row(def, i + 1 == n, &policy, cx));
+                card = card.child(self.setting_row(def, i + 1 == n, searching, &policy, cx));
             }
             page = page.child(
                 div()
@@ -1658,6 +1697,7 @@ impl Workspace {
         &self,
         def: &SettingDef,
         last: bool,
+        searching: bool,
         policy: &Policy,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
@@ -2603,6 +2643,19 @@ impl Workspace {
             Needs::Reconnect => Some(tr!("applies to new sessions")),
             Needs::Restart => Some(tr!("needs a restart")),
         };
+        let help = match id {
+            "terminal_font_size" => gpui::SharedString::from(super::term_settings::size_help()),
+            _ => gpui::SharedString::from(def.help.t()),
+        };
+        // A search may have found a word in the part that is folded away.
+        let cut = crate::setting_help::first_sentence(&help)
+            .filter(|_| !searching && crate::setting_help::may_fold(def.section));
+        let whole = self.settings_help.contains(id);
+        let more = SETTINGS.iter().position(|s| s.id == id).unwrap_or(0);
+        let help = match cut {
+            Some(end) if !whole => gpui::SharedString::from(help[..end].to_string()),
+            _ => help,
+        };
         // B45: the text and the control share a line while the text keeps [`SETTING_TEXT_MIN`]; narrower (a long
         // control such as Interface size or Language, at 125 % and up, or a small window) the control goes under the
         // text instead of squeezing it to one character a line, and its segments wrap within the row.
@@ -2647,13 +2700,31 @@ impl Workspace {
                     )
                     .child(
                         div()
+                            .flex()
+                            .flex_wrap()
+                            .gap_x_2()
                             .text_size(px(size::UI_SECONDARY))
                             .text_color(c(color::TEXT_SECONDARY))
-                            .child(match id {
-                                "terminal_font_size" => {
-                                    gpui::SharedString::from(super::term_settings::size_help())
-                                }
-                                _ => gpui::SharedString::from(def.help.t()),
+                            .child(div().min_w_0().child(help))
+                            .when(cut.is_some(), |d| {
+                                d.child(
+                                    focusable_flat(div().id(("setting-more", more)))
+                                        .debug_selector(move || format!("setting-more-{id}"))
+                                        .rounded(px(size::R_SM))
+                                        .cursor_pointer()
+                                        .text_color(c(color::ACCENT))
+                                        .on_click(cx.listener(move |ws, _, _, cx| {
+                                            if !ws.settings_help.remove(id) {
+                                                ws.settings_help.insert(id);
+                                            }
+                                            cx.notify();
+                                        }))
+                                        .child(if whole {
+                                            tr!(button, ctx = "setting help", "Less")
+                                        } else {
+                                            tr!(button, ctx = "setting help", "More")
+                                        }),
+                                )
                             }),
                     )
                     .when_some(locked, |d, why| {

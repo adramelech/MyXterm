@@ -2733,6 +2733,12 @@ src = "{counts} {tail}"
 tgt = "{counts} {tail}"
 draft = "machine"
 
+[msg.21b66fa8142f8062]
+ctx = "settings section"
+src = "All"
+tgt = "Усі"
+draft = "machine"
+
 [msg.21bdd9936fcbb461]
 src = "Legacy algorithms on: {what}"
 tgt = "Застарілі алгоритми ввімкнено: {what}"
@@ -3416,6 +3422,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Simplified Chinese"
 tgt = "Китайське спрощене"
+draft = "machine"
+
+[msg.2a0900d1c0ae1520]
+src = "Not reconnected because of a startup command: {n}."
+tgt = "Не перепідключено через команду запуску: {n}."
 draft = "machine"
 
 [msg.2a14b88585b92504]
@@ -6300,6 +6311,12 @@ draft = "machine"
 [msg.4df071145b72d1ad]
 src = "Not added: {e}."
 tgt = "Не додано: {e}."
+draft = "machine"
+
+[msg.4e24e4bc2e661847]
+ctx = "setting help"
+src = "More"
+tgt = "Більше"
 draft = "machine"
 
 [msg.4e26a735c5ea5f5e]
@@ -9730,6 +9747,12 @@ src = "Services"
 tgt = "Служби"
 draft = "machine"
 
+[msg.7a7a64b5ff871dbf]
+ctx = "setting help"
+src = "Less"
+tgt = "Згорнути"
+draft = "machine"
+
 [msg.7aa16176a274a61a]
 src = "Needs a split terminal tab (two panes or more)"
 tgt = "Потрібна вкладка розділеного терміналу (дві панелі або більше)"
@@ -11741,6 +11764,11 @@ draft = "machine"
 [msg.95d640a3bdf7f278]
 src = "Saving {pct} % · Cancel"
 tgt = "Збереження {pct} % · Скасувати"
+draft = "machine"
+
+[msg.95d8c44198690ce4]
+src = "Still dropped: {n}. Run the command again for the next ones."
+tgt = "Ще розірвано: {n}. Запустіть команду знову для наступних."
 draft = "machine"
 
 [msg.95db74a15034e9a6]
@@ -15657,6 +15685,11 @@ src = "Other hosts"
 tgt = "Інші хости"
 draft = "machine"
 
+[msg.c67ad1578dbd9a35]
+src = "No dropped connections."
+tgt = "Розірваних підключень немає."
+draft = "machine"
+
 [msg.c6812e7926e3b52c]
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the try took too long. Press R."
@@ -19530,6 +19563,11 @@ draft = "machine"
 [msg.f4ce3fa4af719302]
 src = "The page asked for the microphone: denied."
 tgt = "Сторінка запросила мікрофон: відмовлено."
+draft = "machine"
+
+[msg.f4ee31ae93bdb995]
+src = "Reconnect all dropped tabs"
+tgt = "Перепідключити всі розірвані вкладки"
 draft = "machine"
 
 [msg.f4f921a9eed844e1]
