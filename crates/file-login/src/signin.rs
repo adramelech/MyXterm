@@ -3,7 +3,7 @@
 use crate::consent::Consent;
 use crate::leftovers::Leftovers;
 use crate::target::{Place, Target};
-use myxterm_files::ftp_signin::{FtpPassword, FtpVault, Remember};
+use myxterm_files::ftp_signin::{FtpPassword, FtpVault, LoginName, Remember};
 use myxterm_files::{Caps, Event, Files, FtpLogin, FtpSignedIn, FtpStop, FtpWho};
 use myxterm_files::{S3Login, S3SignedIn, S3Stop};
 use myxterm_s3::BucketName;
@@ -26,13 +26,19 @@ pub enum Ask {
     Secret { why: Option<Why> },
     /// The saved credential asks before each use. `imported`: no server has accepted it yet.
     Confirm { label: String, imported: bool },
-    /// The certificate of `host` isn't trusted. The login wasn't used.
-    Certificate { host: String, info: Box<CertInfo> },
-    /// It isn't the one that was trusted. The login wasn't used.
+    /// The certificate of `host` isn't trusted. The login wasn't used. `before`: the connection worked until now, with a
+    /// certificate that was; this one can't be trusted from here, only at a connection the user starts.
+    Certificate {
+        host: String,
+        info: Box<CertInfo>,
+        before: bool,
+    },
+    /// It isn't the one that was trusted. The login wasn't used, or (`before`) not any more.
     Changed {
         host: String,
         pinned: [u8; 32],
         presented: Box<CertInfo>,
+        before: bool,
     },
     /// S3: the key works but may not list the buckets. `why`: what was wrong with the last name.
     Bucket { why: Option<String> },
@@ -53,6 +59,8 @@ pub enum Note {
     AlreadyPinned,
     /// `None`: there is no data folder.
     PinNotSaved { error: Option<String> },
+    /// Nobody answered for a long time, so what was typed was wiped.
+    Expired,
 }
 
 /// Why a secret is asked for again.
@@ -80,6 +88,18 @@ pub enum Login {
 }
 
 impl Login {
+    /// Whether it signs in with a saved credential.
+    fn saved(&self) -> bool {
+        let p = match self {
+            Login::Ftp(l) => match &l.who {
+                FtpWho::Password(p) => p,
+                FtpWho::Anonymous => return false,
+            },
+            Login::S3(l) => &l.password,
+        };
+        matches!(p, FtpPassword::Stored { .. })
+    }
+
     pub fn start(
         self,
         label: impl Into<String>,
@@ -161,6 +181,19 @@ pub struct Typed {
     pub allow_unencrypted: bool,
 }
 
+/// "Remember" stored a new credential.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Kept {
+    /// The saved session signs in with it from now on.
+    Assign {
+        session: String,
+        credential: String,
+        label: String,
+    },
+    /// The session names another place, login or credential by now: it stays in the store, for no session.
+    Unassigned { label: String },
+}
+
 /// Where the answers that outlive a connection are kept. `None`: nowhere, so they are asked for again.
 #[derive(Debug, Clone, Default)]
 pub struct Records {
@@ -186,6 +219,10 @@ pub struct SignIn {
     /// The session was edited meanwhile: used from the next connection on.
     next: Option<Target>,
     signed: Option<SignedIn>,
+    /// The connection worked, and nobody has asked for anything since: what ends it now comes by itself.
+    worked: bool,
+    /// The attempt uses what was typed, not the saved credential.
+    by_typed: bool,
     /// The connection was started with a certificate the user trusted.
     pinned: bool,
     /// The question that is open.
@@ -217,6 +254,8 @@ impl SignIn {
             target,
             next: None,
             signed: None,
+            worked: false,
+            by_typed: false,
             pinned: false,
             asked: Some(Ask::Connect { note: None }),
             plain_ok: None,
@@ -282,9 +321,47 @@ impl SignIn {
         &mut self.leftovers
     }
 
+    /// The connection worked until something ended it that nobody asked for.
+    pub fn ended_by_itself(&self) -> bool {
+        self.worked && self.signed.is_none()
+    }
+
     /// Whether it is known who signs in, so that only the secret has to be typed.
     pub fn knows_user(&self) -> bool {
-        self.target.user.is_some() || self.typed.is_some()
+        self.user().is_some()
+    }
+
+    /// The saved credential the next step uses, unless something is typed.
+    fn credential(&self) -> Option<&str> {
+        (self.target.credential.as_deref()).filter(|_| self.credential_off.is_none())
+    }
+
+    /// Who signs in, or did: the name every question and the strip show. A saved credential's own name wins over the
+    /// session's, as it does in the engine; while it isn't known, nobody is named rather than somebody else.
+    fn user(&self) -> Option<String> {
+        if let Some(s) = &self.signed {
+            return Some(s.user.clone());
+        }
+        if let Some(t) = &self.typed {
+            return Some(t.user.clone());
+        }
+        match self.credential().map(|id| self.vault.login_name(id)) {
+            Some(LoginName::Own(name)) => Some(name),
+            Some(LoginName::Unread) => None,
+            Some(LoginName::Sessions) | None => self.target.user.clone(),
+        }
+    }
+
+    /// The saved credential that `step` asks about or signs in with, if its name has to be read before it can be shown
+    /// ([`LoginName::Unread`]). Not earlier: without encryption nothing is opened before the user agreed to that.
+    pub fn unread_for(&self, step: &Step) -> Option<&str> {
+        let saved = match step {
+            Step::Ask(Ask::Confirm { .. }) => true,
+            Step::Start(l) => l.saved(),
+            Step::Ask(_) | Step::Failed(_) => false,
+        };
+        (self.credential().filter(|_| saved))
+            .filter(|id| self.vault.login_name(id) == LoginName::Unread)
     }
 
     pub fn asked(&self) -> Option<&Ask> {
@@ -293,15 +370,13 @@ impl SignIn {
 
     /// The identity strip's text ([`Target::label`]), with the name typed on the card and the bucket typed there.
     pub fn label(&self) -> String {
-        let user = (self.signed.as_ref().map(|s| s.user.as_str()))
-            .or(self.typed.as_ref().map(|t| t.user.as_str()));
         let mut t = self.target.clone();
         if let (Place::S3 { bucket, .. }, Some((b, _))) = (&mut t.place, &self.bucket)
             && bucket.is_none()
         {
             *bucket = Some(b.clone());
         }
-        t.label(user)
+        t.label_of(self.user().as_deref())
     }
 
     pub fn set_vault(&mut self, vault: Arc<dyn FtpVault>) {
@@ -334,6 +409,7 @@ impl SignIn {
     /// credential.
     pub fn begin(&mut self, prod: bool) -> Step {
         self.attempt_over();
+        self.worked = false;
         if let Some(next) = self.next.take() {
             self.take_target(next);
         }
@@ -346,9 +422,6 @@ impl SignIn {
         }
         if t.place != self.target.place {
             self.bucket = None;
-        }
-        if t.host_port() != self.target.host_port() || t.is_s3() != self.target.is_s3() {
-            self.leftovers.clear();
         }
         self.target = t;
     }
@@ -395,6 +468,7 @@ impl SignIn {
                     imported: !ask.every_time,
                 });
             }
+            // Only where the credential has no name of its own.
             let user = self.target.user.clone().unwrap_or_default();
             let stored = FtpPassword::Stored {
                 credential,
@@ -410,6 +484,7 @@ impl SignIn {
             Err(note) => return self.cancel(Some(note)),
         };
         self.pinned = pin.is_some();
+        self.by_typed = matches!(password, Some(FtpPassword::Typed { .. }));
         let vault = self.vault.clone();
         Step::Start(match &self.target.place {
             Place::Ftp {
@@ -491,6 +566,7 @@ impl SignIn {
         if self.asked != Some(Ask::Plain) {
             return None;
         }
+        self.worked = false;
         self.plain_ok = Some(prod);
         if !prod && let (Some(k), Some(p)) = (self.target.plain_key(), &self.records.consent) {
             Consent::agree(p, k);
@@ -503,6 +579,7 @@ impl SignIn {
         if !matches!(self.asked, Some(Ask::Confirm { .. })) {
             return None;
         }
+        self.worked = false;
         self.confirmed = self.target.credential.clone();
         Some(self.step(prod))
     }
@@ -512,6 +589,7 @@ impl SignIn {
         if !matches!(self.asked, Some(Ask::Secret { .. })) {
             return None;
         }
+        self.worked = false;
         self.typed = Some(typed);
         Some(self.step(prod))
     }
@@ -523,9 +601,7 @@ impl SignIn {
             return None;
         }
         if let Some(Retyped { user, secret }) = key {
-            let user = (self.typed.as_ref().map(|t| t.user.clone()))
-                .or_else(|| self.target.user.clone())
-                .or(user)?;
+            let user = self.user().or(user)?;
             let before = self.typed.take();
             self.confirmed = None;
             self.typed = Some(match before {
@@ -539,18 +615,27 @@ impl SignIn {
                 },
             });
         }
+        self.worked = false;
         self.bucket = Some((name, false));
         Some(self.step(prod))
     }
 
-    /// "Trust": pins the certificate the user read, and goes on. An existing pin is never replaced from here.
+    /// "Trust": pins the certificate the user read, and goes on. An existing pin is never replaced from here, nor is a
+    /// certificate trusted that took another's place in the middle of a connection, or one of another host than the
+    /// session's.
     pub fn trust(&mut self, sha256: [u8; 32], prod: bool) -> Option<Step> {
-        if !matches!(&self.asked, Some(Ask::Certificate { info, .. }) if info.sha256 == sha256)
-            || !self.target.can_pin()
-        {
+        let (host, port) = self.target.host_port();
+        let open = match &self.asked {
+            Some(Ask::Certificate {
+                host: of,
+                info,
+                before: false,
+            }) => info.sha256 == sha256 && of.eq_ignore_ascii_case(&host),
+            _ => false,
+        };
+        if !open || !self.target.can_pin() {
             return None;
         }
-        let (host, port) = self.target.host_port();
         let saved = match &self.records.pins {
             Some(p) => PinStore::open(p)
                 .and_then(|mut s| {
@@ -584,8 +669,8 @@ impl SignIn {
         Some(self.cancel(Some(Note::SessionChanged)))
     }
 
-    /// The server took the login. Returns the saved session and its new credential (id, label), when one was stored.
-    pub fn signed_in(&mut self, s: SignedIn) -> Option<(String, String, String)> {
+    /// The server took the login. Returns the new credential, when one was stored, and what it is for.
+    pub fn signed_in(&mut self, s: SignedIn) -> Option<Kept> {
         self.asked = None;
         self.typed = None; // wiped: the engine keeps what it needs
         self.confirmed = None;
@@ -593,20 +678,44 @@ impl SignIn {
             *taken = true;
         }
         let new = match (&s.remembered, &self.target.session) {
-            (Some(Ok((id, label))), Some(session)) => {
+            (Some(Ok((id, label))), Some(session)) => Some(if self.still_for(&s.user) {
                 self.target.credential = Some(id.clone());
+                if let Some(next) = &mut self.next {
+                    next.credential = Some(id.clone());
+                }
                 self.credential_off = None;
-                Some((session.clone(), id.clone(), label.clone()))
-            }
+                // It is the saved one from now on, also when the server refuses it later.
+                self.by_typed = false;
+                Kept::Assign {
+                    session: session.clone(),
+                    credential: id.clone(),
+                    label: label.clone(),
+                }
+            } else {
+                Kept::Unassigned {
+                    label: label.clone(),
+                }
+            }),
             _ => None,
         };
+        self.worked = true;
         self.signed = Some(s);
         new
+    }
+
+    /// Whether the session, edited while the sign-in ran, still means the login `user` that just worked.
+    fn still_for(&self, user: &str) -> bool {
+        let Some(next) = &self.next else { return true };
+        next.is_s3() == self.target.is_s3()
+            && next.host_port() == self.target.host_port()
+            && next.user.as_deref().is_none_or(|u| u == user)
+            && next.credential == self.target.credential
     }
 
     /// The sign-in failed, or the connection is over for good.
     pub fn stopped(&mut self, stop: Stop) -> Step {
         self.signed = None;
+        let before = self.worked;
         let ftp_host = self.target.host_port().0;
         // The certificate and the bucket question are the two stops that the typed secret (or the yes to the saved one)
         // waits for.
@@ -614,8 +723,11 @@ impl SignIn {
             Stop::Ftp(FtpStop::Untrusted(info)) => self.ask(Ask::Certificate {
                 host: ftp_host,
                 info,
+                before,
             }),
-            Stop::S3(S3Stop::Untrusted { host, info }) => self.ask(Ask::Certificate { host, info }),
+            Stop::S3(S3Stop::Untrusted { host, info }) => {
+                self.ask(Ask::Certificate { host, info, before })
+            }
             // The engine asks for what `plain_agreed` should have settled: the card again, with what was typed.
             Stop::S3(S3Stop::PlainHttp) => self.ask(Ask::Plain),
             Stop::S3(S3Stop::BucketNeeded { .. }) => self.ask(Ask::Bucket { why: None }),
@@ -636,8 +748,7 @@ impl SignIn {
             Stop::Ftp(FtpStop::Refused { reason, stored })
             | Stop::S3(S3Stop::Refused { reason, stored }) => {
                 self.forget_login();
-                let saved = stored.is_some()
-                    || self.target.credential.is_some() && self.credential_off.is_none();
+                let saved = stored.is_some() || !self.by_typed && self.credential().is_some();
                 let why = Why::Refused { reason, saved };
                 if saved {
                     self.credential_off = Some(why.clone());
@@ -663,6 +774,7 @@ impl SignIn {
             host,
             pinned,
             presented,
+            before: self.worked,
         })
     }
 
@@ -692,6 +804,13 @@ mod tests {
                 label: "Careful".into(),
                 every_time: true,
             }))
+        }
+        fn login_name(&self, id: &str) -> LoginName {
+            match id {
+                "admin" => LoginName::Own("the-admin".into()),
+                "unread" => LoginName::Unread,
+                _ => LoginName::Sessions,
+            }
         }
         fn release_to(&self, id: &str, _: &Destination<'_>) -> Result<Release, Error> {
             Err(Error::NotFound(id.into()))
@@ -1185,9 +1304,9 @@ mod tests {
         assert_eq!(s.region("/far"), Some("us-east-1"), "asked anew");
     }
 
-    /// They are on one server: another connection to it can still remove them, one to another server can't.
+    /// They stay when the session goes elsewhere: they are still on their server, and nothing else knows of them.
     #[test]
-    fn leftovers_belong_to_their_server() {
+    fn leftovers_outlive_the_target() {
         use myxterm_files::{UnfinishedUpload, UploadState};
         let [_, mut e] = entries();
         let dir = tempfile::tempdir().unwrap();
@@ -1196,13 +1315,161 @@ mod tests {
             path: "/bucket/a".into(),
             upload_id: "1".into(),
         };
-        s.leftovers_mut().told(upload, UploadState::Kept);
+        let server = s.target().address();
+        (s.leftovers_mut()).told(upload, UploadState::Kept, &server, true);
         s.begin(false);
-        e.user = Some("another".into());
-        s.retarget(Target::of(&e).unwrap());
-        assert_eq!(s.leftovers().all().len(), 1);
         e.host = "elsewhere.example".into();
         s.retarget(Target::of(&e).unwrap());
-        assert!(s.leftovers().all().is_empty());
+        assert_ne!(s.target().address(), server);
+        assert_eq!(s.leftovers().all().len(), 1);
+        assert!(!s.leftovers().all()[0].by_itself);
+    }
+
+    fn worked(
+        s: &mut SignIn,
+        remembered: Option<Result<(String, String), String>>,
+    ) -> Option<Kept> {
+        s.signed_in(SignedIn {
+            caps: caps(),
+            user: "AKIAIOSFODNN7EXAMPLE".into(),
+            unencrypted_credential: false,
+            remembered,
+            region: None,
+        })
+    }
+
+    fn refused(e: &Entry, stored: Option<&str>) -> Stop {
+        let (reason, stored) = ("no".to_string(), stored.map(str::to_string));
+        match e.kind {
+            Kind::S3 => Stop::S3(S3Stop::Refused { reason, stored }),
+            _ => Stop::Ftp(FtpStop::Refused { reason, stored }),
+        }
+    }
+
+    /// The question before the sign-in and the strip name the account that will be used: the saved credential's.
+    #[test]
+    fn the_credentials_own_name_is_the_one_shown() {
+        for mut e in entries() {
+            let dir = tempfile::tempdir().unwrap();
+            e.credential = Some("admin".into());
+            let mut s = signin(&e, dir.path());
+            assert!(s.label().starts_with("the-admin@"), "{}", s.label());
+            assert!(starts(&s.begin(false)));
+            assert!(s.label().starts_with("the-admin@"), "{}", s.label());
+            // Refused: from now on it is the session's name that a secret is typed for.
+            s.stopped(refused(&e, Some("admin")));
+            assert!(s.label().starts_with("AKIA"), "{}", s.label());
+
+            e.credential = Some("unread".into());
+            let mut s = signin(&e, dir.path());
+            let step = s.begin(false);
+            assert_eq!(s.unread_for(&step), Some("unread"));
+            assert!(s.label().starts_with("files.example"), "{}", s.label());
+        }
+    }
+
+    /// A certificate that takes another's place in the middle of a connection isn't trusted from its card.
+    #[test]
+    fn a_swapped_certificate_is_no_first_contact() {
+        for e in entries() {
+            let dir = tempfile::tempdir().unwrap();
+            let mut s = signin(&e, dir.path());
+            s.begin(false);
+            s.typed(typed(), false);
+            worked(&mut s, None);
+            s.attempt_over(); // the engine says first that the connection is gone
+            assert!(s.ended_by_itself());
+            assert!(matches!(
+                s.stopped(untrusted(&e)),
+                Step::Ask(Ask::Certificate { before: true, .. })
+            ));
+            assert!(s.trust(PIN, false).is_none());
+            // The user connects anew: the ordinary question.
+            s.begin(false);
+            s.typed(typed(), false);
+            s.stopped(untrusted(&e));
+            assert!(s.trust(PIN, false).is_some());
+            worked(&mut s, None);
+            assert!(matches!(
+                s.stopped(changed(&e)),
+                Step::Ask(Ask::Changed { before: true, .. })
+            ));
+        }
+    }
+
+    /// A pin is for the session's host, whatever host the engine met.
+    #[test]
+    fn another_hosts_certificate_is_not_pinned() {
+        let [_, e] = entries();
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = signin(&e, dir.path());
+        s.begin(false);
+        s.typed(typed(), false);
+        s.stopped(Stop::S3(S3Stop::Untrusted {
+            host: "other.example".into(),
+            info: info(),
+        }));
+        assert!(s.trust(PIN, false).is_none());
+        assert!(!dir.path().join("pins.txt").exists());
+    }
+
+    /// The saved key is good; the one typed over it on the bucket card wasn't.
+    #[test]
+    fn a_refused_retyped_key_says_nothing_of_the_saved_one() {
+        let [_, mut e] = entries();
+        e.credential = Some("other".into());
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = signin(&e, dir.path());
+        s.begin(false);
+        s.stopped(Stop::S3(S3Stop::BucketNeeded {
+            reason: String::new(),
+        }));
+        let key = Retyped {
+            user: None,
+            secret: Secret::from_slice(b"wrong"),
+        };
+        s.bucket(BucketName::new("right").unwrap(), Some(key), false);
+        assert!(matches!(
+            s.stopped(refused(&e, None)),
+            Step::Ask(Ask::Secret {
+                why: Some(Why::Refused { saved: false, .. })
+            })
+        ));
+        let l = started(s.begin(false));
+        assert!(matches!(l.password, FtpPassword::Stored { .. }));
+    }
+
+    /// "Remember" belongs to the session as it was when the button was pressed.
+    #[test]
+    fn a_remembered_secret_is_not_given_to_an_edited_session() {
+        let ok = || Some(Ok(("new".to_string(), "label".to_string())));
+        for e in entries() {
+            for (edit, assigned) in [
+                ("name", true),
+                ("host", false),
+                ("user", false),
+                ("credential", false),
+            ] {
+                let dir = tempfile::tempdir().unwrap();
+                let mut s = signin(&e, dir.path());
+                s.begin(false);
+                s.typed(typed(), false);
+                let mut other = e.clone();
+                match edit {
+                    "host" => other.host = "other.example".into(),
+                    "user" => other.user = Some("another".into()),
+                    "credential" => other.credential = Some("admin".into()),
+                    _ => other.ftp.folder = Some("/x".into()),
+                }
+                if edit != "name" || e.kind == Kind::Ftp {
+                    assert!(s.retarget(Target::of(&other).unwrap()).is_none());
+                }
+                let kept = worked(&mut s, ok()).unwrap();
+                assert_eq!(matches!(kept, Kept::Assign { .. }), assigned, "{edit}");
+                s.begin(false);
+                let now = s.target().credential.as_deref();
+                assert_eq!(now == Some("new"), assigned, "{edit}");
+            }
+        }
     }
 }

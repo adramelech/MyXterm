@@ -109,6 +109,8 @@ pub(super) struct LoginCards {
     unencrypted: bool,
     /// The connection the two ticks were given for ([`CommanderView::sync_login`]).
     ticked_for: Option<Target>,
+    /// The target the bucket and the user name were typed for.
+    typed_for: Option<Target>,
     /// The card's dangerous button was pressed once (PROD).
     armed: bool,
     /// Why the card didn't go on (nothing typed, …).
@@ -133,6 +135,7 @@ impl LoginCards {
             remember: false,
             unencrypted: false,
             ticked_for: None,
+            typed_for: None,
             armed: false,
             problem: None,
             stage: None,
@@ -159,14 +162,14 @@ pub(super) fn guard_text(guarded: bool) -> (&'static str, &'static str) {
         (
             tr!("writes guarded"),
             tr!(
-                "This server refuses to write onto a file that appeared or changed after MyXterm looked at it."
+                "For the uploads so far, this server refuses to write onto a file that appeared or changed after MyXterm looked at it."
             ),
         )
     } else {
         (
             tr!("writes checked before"),
             tr!(
-                "MyXterm looks at the name right before it writes. This server hasn't shown that it refuses a write onto a file that changed in that moment, so another program's change could be replaced."
+                "For at least one upload, MyXterm could only look at the name right before it wrote. This server hasn't shown that it refuses a write onto a file that changed in that moment, so another program's change could be replaced."
             ),
         )
     }
@@ -203,6 +206,10 @@ fn note_text(n: &Note, t: &Target) -> String {
             "A certificate is already trusted for {address}. MyXterm doesn't replace it from here: connect again, and if the certificate changed, follow the changed-certificate card.",
             address = t.address()
         ),
+        Note::Expired => tr!(
+            "Nobody answered for a while, so what was typed was forgotten. Connect starts again."
+        )
+        .into(),
         Note::PinNotSaved { error } => {
             let none = || tr!(ctx = "data folder", "no data folder").to_string();
             let e = error.clone().unwrap_or_else(none);
@@ -246,10 +253,12 @@ fn why_text(w: &Why, s3: bool) -> String {
     }
 }
 
-/// Both wipe on drop; the vault's own type is what the engine and the store take.
-fn take_secret(field: &Entity<SecureInput>, cx: &mut App) -> myxterm_vault::Secret {
+/// Both wipe on drop; the vault's own type is what the engine and the store take. `s3`: keys and tokens have no space
+/// in them, so one at the end came with the paste.
+fn take_secret(field: &Entity<SecureInput>, s3: bool, cx: &mut App) -> myxterm_vault::Secret {
     let typed = field.update(cx, |p, cx| p.take_secret(cx));
-    myxterm_vault::Secret::from_slice(typed.expose().as_bytes())
+    let bytes = typed.expose().as_bytes();
+    myxterm_vault::Secret::from_slice(if s3 { bytes.trim_ascii() } else { bytes })
 }
 
 /// `FTPS · host:21`, `S3 · host:9000`.
@@ -273,18 +282,38 @@ impl CommanderView {
         Some(self.login_target(cx)?.transport())
     }
 
-    /// The end of the identity strip: whose connection it is, and what is known about it.
-    pub(super) fn own_connection_line(&self, cx: &App) -> String {
-        let mut line = vec![tr!("own connection")];
+    /// The second line of the identity strip: what belongs to the identity (the region requests are signed for, a
+    /// certificate the user trusted), and what is good to know.
+    pub(super) fn own_connection_line(&self, cx: &App) -> (String, String) {
         let fc = self.fc.read(cx);
+        let mut facts = Vec::new();
         if let Some(l) = fc.login() {
-            line.extend((l.region(&self.remote.list.path)).filter(|_| fc.conn == Conn::Ready));
+            if let Some(region) =
+                (l.region(&self.remote.list.path)).filter(|_| fc.conn == Conn::Ready)
+            {
+                facts.push(tr!("region {region}", region = region));
+            }
             if l.pinned() {
-                line.push(tr!("certificate trusted by you"));
+                facts.push(tr!("certificate trusted by you").to_string());
             }
         }
-        line.extend(fc.write_guard().map(|g| guard_text(g).0));
-        line.join(" \u{b7} ")
+        let mut rest = vec![tr!("own connection")];
+        rest.extend(fc.write_guard().map(|g| guard_text(g).0));
+        (facts.join(" \u{b7} "), rest.join(" \u{b7} "))
+    }
+
+    /// The identity strip in full, with nothing shortened: for hovering and for screen readers.
+    pub(super) fn own_connection_whole(&self, cx: &App) -> String {
+        let (facts, rest) = self.own_connection_line(cx);
+        let mut all = vec![self.label.clone()];
+        all.extend((self.transport(cx)).map(|t| transport_plate(t).0.to_string()));
+        all.extend((self.environment.as_deref()).map(crate::workspace::env_label));
+        all.extend([facts, rest].into_iter().filter(|s| !s.is_empty()));
+        let line = all.join(" \u{b7} ");
+        match self.fc.read(cx).write_guard() {
+            Some(g) => format!("{line}. {}", guard_text(g).1),
+            None => line,
+        }
     }
 
     fn login_stage(&self) -> Option<Stage> {
@@ -327,7 +356,7 @@ impl CommanderView {
                 }
     }
 
-    fn is_s3(&self, cx: &App) -> bool {
+    pub(super) fn is_s3(&self, cx: &App) -> bool {
         self.login_target(cx).is_some_and(Target::is_s3)
     }
 
@@ -344,6 +373,7 @@ impl CommanderView {
             Some(Stage::Ask(a)) => match *a {
                 Ask::Connect { .. } => vec![Stop::Yes],
                 Ask::Changed { .. } => vec![Stop::No],
+                Ask::Certificate { before: true, .. } => vec![Stop::No],
                 // The safe choice first.
                 Ask::Certificate { .. } if !self.can_pin(cx) => vec![Stop::No],
                 Ask::Plain | Ask::Confirm { .. } | Ask::Certificate { .. } => {
@@ -449,10 +479,12 @@ impl CommanderView {
             || self.card.is_none() && self.card_focus.is_focused(window);
         let target = self.login_target(cx).cloned();
         let s3 = self.is_s3(cx);
-        // Nobody pressed for these two: the card has the keyboard, its button only after a Tab.
+        // Nobody pressed for these: the card has the keyboard, its fields and buttons only after a Tab, so that letters
+        // meant for the list don't go into a hidden field.
+        let ended = (self.fc.read(cx).login()).is_some_and(|l| l.ended_by_itself());
         let by_itself = match &stage {
             Some(Stage::Lost(_)) => true,
-            Some(Stage::Ask(a)) => matches!(**a, Ask::Connect { note: Some(_) }),
+            Some(Stage::Ask(a)) => ended || matches!(**a, Ask::Connect { note: Some(_) }),
             Some(Stage::Connecting) | None => false,
         };
         if let Some(f) = self.login.as_mut() {
@@ -463,6 +495,18 @@ impl CommanderView {
                 f.remember = false;
                 f.unencrypted = false;
             }
+            // A name typed for another server, or another session, isn't offered here.
+            let same = |t: &Target| {
+                target
+                    .as_ref()
+                    .is_some_and(|n| n.place == t.place && n.user == t.user)
+            };
+            if !f.typed_for.as_ref().is_some_and(same) {
+                for text in [&f.fields.bucket, &f.fields.user] {
+                    text.update(cx, |b, cx| b.set_text("", cx));
+                }
+            }
+            f.typed_for = target.clone();
             f.ticked_for = target.filter(|_| keep || password(&stage));
             f.stage = stage;
             f.armed = false;
@@ -643,8 +687,14 @@ impl CommanderView {
         if f.problem.is_some() {
             return;
         }
-        let secret = take_secret(&f.fields.password, cx);
-        let token = Some(take_secret(&f.fields.token, cx)).filter(|t| s3 && !t.expose().is_empty());
+        let secret = take_secret(&f.fields.password, s3, cx);
+        if secret.expose().is_empty() {
+            // Only spaces.
+            f.problem = Some(tr!("Type the secret access key first.").into());
+            return;
+        }
+        let token =
+            Some(take_secret(&f.fields.token, s3, cx)).filter(|t| s3 && !t.expose().is_empty());
         let typed = Typed {
             user,
             secret,
@@ -678,8 +728,12 @@ impl CommanderView {
         };
         let key = retyped.then(|| Retyped {
             user: asks_user.then_some(user),
-            secret: take_secret(&f.fields.password, cx),
+            secret: take_secret(&f.fields.password, true, cx),
         });
+        if key.as_ref().is_some_and(|k| k.secret.expose().is_empty()) {
+            f.problem = Some(tr!("Type the secret access key first.").into());
+            return;
+        }
         self.fc.update(cx, |c, cx| c.login_bucket(name, key, cx));
     }
 
@@ -926,7 +980,11 @@ impl CommanderView {
                         ),
                 ),
                 // Trusting it isn't possible: the bucket is part of the host name (or it is AWS itself).
-                Ask::Certificate { host, info } if !t.can_pin() => card_frame(
+                Ask::Certificate {
+                    host,
+                    info,
+                    before: false,
+                } if !t.can_pin() => card_frame(
                     prod,
                     tr!(safety, ctx = "card title", "Untrusted certificate").into(),
                     col()
@@ -951,6 +1009,35 @@ impl CommanderView {
                                     "Every computer trusts the certificates of AWS, so something on the way may be answering in its place: a proxy that inspects https, or somebody else. Ask your network's administrator."
                                 )
                             },
+                            color::WARN,
+                        ))
+                        .child(row().child(no(
+                            "login-cert-no",
+                            tr!(button, ctx = "card button", "Cancel"),
+                            cx,
+                        ))),
+                ),
+                // It worked with another certificate until now: that isn't how one is met for the first time.
+                Ask::Certificate {
+                    info, before: true, ..
+                } => card_frame(
+                    prod,
+                    tr!(safety, ctx = "card title", "Untrusted certificate").into(),
+                    col()
+                        .child(note(
+                            tr!(
+                                safety,
+                                "This server's certificate was trusted until now. {address} now presents one that this computer doesn't trust, so MyXterm stopped the connection and sent nothing more.",
+                                address = t.address()
+                            ),
+                            color::ERROR,
+                        ))
+                        .child(RdpView::cert_lines(&info))
+                        .child(note(
+                            tr!(
+                                safety,
+                                "The server may have a new certificate, or somebody on the way answers in its place. Ask its administrator before you connect again."
+                            ),
                             color::WARN,
                         ))
                         .child(row().child(no(
@@ -995,7 +1082,10 @@ impl CommanderView {
                         ),
                 ),
                 Ask::Changed {
-                    pinned, presented, ..
+                    pinned,
+                    presented,
+                    before,
+                    ..
                 } => {
                     let file = pins_path()
                         .map(|p| p.display().to_string())
@@ -1005,11 +1095,19 @@ impl CommanderView {
                         tr!(safety, ctx = "card title", "Certificate changed").into(),
                         col()
                             .child(note(
-                                tr!(
-                                    safety,
-                                    "The certificate of {address} is not the one you trusted. MyXterm stopped before sending anything.",
-                                    address = t.address()
-                                ),
+                                if before {
+                                    tr!(
+                                        safety,
+                                        "The certificate of {address} is not the one you trusted. MyXterm stopped before sending anything more.",
+                                        address = t.address()
+                                    )
+                                } else {
+                                    tr!(
+                                        safety,
+                                        "The certificate of {address} is not the one you trusted. MyXterm stopped before sending anything.",
+                                        address = t.address()
+                                    )
+                                },
                                 color::ERROR,
                             ))
                             .child(

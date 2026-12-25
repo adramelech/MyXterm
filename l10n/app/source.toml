@@ -501,6 +501,11 @@ ctx = "folder icon"
 src = "Site or building"
 files = ["apps/desktop/src/session_icons.rs"]
 
+[msg.05489ddb0f006069]
+kind = "plain"
+src = "parts of an unfinished upload take paid space on the server; MyXterm removes them in a while if this tab stays connected"
+files = ["apps/desktop/src/commander_queue.rs"]
+
 [msg.0553c4120d18f634]
 kind = "plain"
 src = "CPUs: {n}"
@@ -2556,6 +2561,11 @@ kind = "plain"
 src = "Local tabs keep the shared command history: the folder for their own can’t be used ({e})."
 files = ["apps/desktop/src/tab_history.rs"]
 
+[msg.1e40949bcbc09fa0]
+kind = "plain"
+src = "Key remembered as “{label}” in the {store}."
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.1e43d9349a52cdf9]
 kind = "plain"
 src = "Files for {label} (PROD)  {keys}"
@@ -4342,6 +4352,11 @@ kind = "safety"
 src = "Skip the canary (only when every host is tagged non-PROD)"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.326df1df8c738436]
+kind = "plain"
+src = "For at least one upload, MyXterm could only look at the name right before it wrote. This server hasn't shown that it refuses a write onto a file that changed in that moment, so another program's change could be replaced."
+files = ["apps/desktop/src/ftp_card.rs"]
+
 [msg.32741335b9b70d57]
 kind = "plain"
 src = "invalid user name `{u}`"
@@ -4478,6 +4493,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Reached by name from the SSH server."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.33d473b01d6f54b6]
+kind = "plain"
+src = "parts of an unfinished upload may still take paid space on {server}: connect to it to remove them"
+files = ["apps/desktop/src/commander_queue.rs"]
 
 [msg.33dfd51d6e6faad2]
 kind = "plain"
@@ -4730,6 +4750,12 @@ kind = "plain"
 src = "Forward a remote port to this computer (e.g. a database or a web console behind a bastion), or run a SOCKS proxy."
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.380227938ce94b92]
+kind = "safety"
+src_one = "Parts of {n} unfinished upload stay on the server and take paid space there, unless a last try while closing removes them: {names}."
+src_other = "Parts of {n} unfinished uploads stay on the server and take paid space there, unless a last try while closing removes them: {names}."
+files = ["apps/desktop/src/close_sheet.rs"]
+
 [msg.3806dfc6c4be9d43]
 kind = "safety"
 src = "This can't be undone. This server may not tell links from folders: a link to a folder is emptied too."
@@ -4784,6 +4810,11 @@ kind = "button"
 ctx = "agents page"
 src = "Add grant…"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.3877ebcfbfe42519]
+kind = "plain"
+src = "S3 can't rename: the file ({size}) is copied on the server, then the old name is deleted."
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.387a8a2979c4d47b]
 kind = "plain"
@@ -4899,7 +4930,7 @@ files = ["apps/desktop/src/workspace.rs"]
 [msg.395e1591c4101e6c]
 kind = "plain"
 src = "parts of an unfinished upload may still use space on the server; they couldn't be removed: {why}"
-files = ["apps/desktop/src/commander.rs"]
+files = ["apps/desktop/src/commander_queue.rs"]
 
 [msg.396b56b648f38606]
 kind = "plain"
@@ -6169,11 +6200,6 @@ ctx = "banner"
 src = "Dismiss"
 files = ["apps/desktop/src/backup_page.rs", "apps/desktop/src/workspace.rs"]
 
-[msg.47bdc0a270ba2a83]
-kind = "plain"
-src = "parts of an unfinished upload use space on the server; MyXterm removes them by itself later"
-files = ["apps/desktop/src/commander.rs"]
-
 [msg.47c25dd7543bbe33]
 kind = "button"
 src = "Read this file"
@@ -7409,6 +7435,11 @@ kind = "plain"
 src = "Updating “{label}” in the {store}…"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.5676a84961c6f9ff]
+kind = "safety"
+src = "The server may have a new certificate, or somebody on the way answers in its place. Ask its administrator before you connect again."
+files = ["apps/desktop/src/ftp_card.rs"]
+
 [msg.5692d4974a91f03f]
 kind = "plain"
 src = "This device has no SFTP, so its folders can't be listed. Files are copied one at a time over SCP."
@@ -8353,6 +8384,11 @@ ctx = "palette search words"
 src = "macro snippets history cpu memory"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.6243477f4310b705]
+kind = "plain"
+src = "parts of an unfinished upload take paid space on the server until they are removed"
+files = ["apps/desktop/src/commander_queue.rs"]
+
 [msg.624551fc2d98c158]
 kind = "plain"
 src = "login name (optional)"
@@ -8941,6 +8977,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "{what}: `{s}` is not a number"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.68536c05a393a5c3]
+kind = "safety"
+src = "The certificate of {address} is not the one you trusted. MyXterm stopped before sending anything more."
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.68573f700fec7851]
 kind = "plain"
@@ -10243,6 +10284,12 @@ ctx = "tab menu"
 src = "{label} · stopped here (the server didn't confirm)"
 files = ["apps/desktop/src/session_forwards.rs"]
 
+[msg.77a2b60858d2998f]
+kind = "plain"
+ctx = "commander bar"
+src = "Queue"
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.77b7f79ce126457c]
 kind = "plain"
 src = "↩ installs when you quit · tab, then space to restart · esc cancels"
@@ -11270,7 +11317,7 @@ files = ["apps/desktop/src/keybinds.rs", "apps/desktop/src/text_input.rs"]
 [msg.835a2fb9e039f75b]
 kind = "plain"
 src = "removing the parts of an unfinished upload…"
-files = ["apps/desktop/src/commander.rs"]
+files = ["apps/desktop/src/commander_queue.rs"]
 
 [msg.835dcfa781ca1ec5]
 kind = "plain"
@@ -11401,6 +11448,11 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src = "ssh-rsa host keys (SHA-1)"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.8541e3d7dbd750d7]
+kind = "plain"
+src = "not renamed to “{to}”, or not completely: {why}"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.856da1227b69feef]
 kind = "plain"
@@ -12037,6 +12089,11 @@ kind = "plain"
 src = "Duplicate tab"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.8d60337d595fa44e]
+kind = "plain"
+src = "The saved credential below signs in as {name}, and that is the key used."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.8d61a4c6123cfede]
 kind = "safety"
 ctx = "card title"
@@ -12550,11 +12607,6 @@ ctx = "setting search words"
 src = "log, lock, audit, compliance, failure, block"
 files = ["apps/desktop/src/settings_page.rs"]
 
-[msg.94277cb2efe489cd]
-kind = "plain"
-src = "Remove them now. If the server is still finishing this upload, the file won't appear."
-files = ["apps/desktop/src/commander.rs"]
-
 [msg.94293a20e528b1bc]
 kind = "plain"
 ctx = "restore bar"
@@ -12645,6 +12697,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "memory: {n}"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
+
+[msg.94f3a0812c6528d8]
+kind = "plain"
+src = "{why}; it was not started"
+files = ["apps/desktop/src/file_conn.rs"]
 
 [msg.94f72326a8ae1c7e]
 kind = "plain"
@@ -12860,6 +12917,12 @@ kind = "plain"
 src = "Reading key files…"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.97a81f1b4c7b0bf8]
+kind = "plain"
+src_one = "{n} more file left parts on the server and isn't listed here"
+src_other = "{n} more files left parts on the server and aren't listed here"
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.97b941b908de0e40]
 kind = "safety"
 src_one = "The folders and everything in them go too: {n} more item inside them."
@@ -13017,11 +13080,6 @@ kind = "plain"
 ctx = "hosts list column"
 src = "Address"
 files = ["apps/desktop/src/workspace.rs"]
-
-[msg.999bd128f2fe632e]
-kind = "plain"
-src = "This server refuses to write onto a file that appeared or changed after MyXterm looked at it."
-files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.99aac9520818bab8]
 kind = "plain"
@@ -13288,6 +13346,11 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "plain"
 src = "{shown}; and {more} more"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.9c6daa88a3bfbfe0]
+kind = "safety"
+src = "{why}; the old name, the new one or both may be there: look before you try again"
+files = ["apps/desktop/src/file_conn.rs"]
 
 [msg.9c811527c71d8d85]
 kind = "plain"
@@ -14505,6 +14568,11 @@ kind = "plain"
 src = "Bookmark"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.a9f0ee7318b4f0c1]
+kind = "plain"
+src = "For the uploads so far, this server refuses to write onto a file that appeared or changed after MyXterm looked at it."
+files = ["apps/desktop/src/ftp_card.rs"]
+
 [msg.aa15e6bea7e5ac71]
 kind = "plain"
 ctx = "settings section"
@@ -15601,6 +15669,11 @@ files = ["apps/desktop/src/close_sheet.rs"]
 kind = "plain"
 src = "Suggested on Windows"
 files = ["apps/desktop/src/term_fonts.rs"]
+
+[msg.b5d6b5a2fc5827cc]
+kind = "safety"
+src = "This server's certificate was trusted until now. {address} now presents one that this computer doesn't trust, so MyXterm stopped the connection and sent nothing more."
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.b5e84a296d5ec193]
 kind = "plain"
@@ -16781,6 +16854,11 @@ ctx = "drag chip"
 src = "{folders}, {sessions}"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.c306b0d0a6afda37]
+kind = "plain"
+src = "region {region}"
+files = ["apps/desktop/src/ftp_card.rs"]
+
 [msg.c306c160d7fa3e5a]
 kind = "plain"
 src = "This colour scheme leaves no room for a tint: the text would lose contrast. Nothing is tinted."
@@ -17424,6 +17502,11 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "plain"
 src = "Temporary keys aren't remembered: untick Remember, or clear the session token."
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.c9c9b1f6d80dd9fb]
+kind = "plain"
+src = "The key was saved as “{label}”, but the session couldn't be updated: {e}. Pick the credential in the session editor."
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.c9d75e049d2b4e91]
 kind = "plain"
@@ -19765,11 +19848,6 @@ kind = "plain"
 src = "Counting what the folders hold…"
 files = ["apps/desktop/src/files_panel.rs"]
 
-[msg.e469353aea7981c3]
-kind = "plain"
-src = "MyXterm looks at the name right before it writes. This server hasn't shown that it refuses a write onto a file that changed in that moment, so another program's change could be replaced."
-files = ["apps/desktop/src/ftp_card.rs"]
-
 [msg.e46a26cf1ed9bf7d]
 kind = "safety"
 src = "The key can't be replaced here: {path} line {line} is a @cert-authority or @revoked line for this host."
@@ -20277,6 +20355,11 @@ kind = "plain"
 src = "Write what every new terminal pane receives to a file. Pane → Start or stop logging works any time."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.e8ea4c87a622069d]
+kind = "safety"
+src = "PROD {address}: press Enter again. In {folder}, “{from}” is copied to “{to}”, then “{from}” is deleted."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.e8ec9026dd0ffaf9]
 kind = "plain"
 src = "{why}. This session uses a proxy, so it isn't opened without it: edit the session."
@@ -20342,6 +20425,11 @@ kind = "plain"
 src = "Remember this key in the {store} (after a successful sign-in)"
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.e9a7b1d959ed464d]
+kind = "plain"
+src = "The password was saved in Credentials as “{label}”, but not assigned: the session was changed or the connection given up."
+files = ["apps/desktop/src/ftp_conn.rs"]
+
 [msg.e9c5950b3d198e50]
 kind = "plain"
 src_one = "{n} item"
@@ -20357,6 +20445,13 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "New label, e.g. QA or Acme DR"
 files = ["apps/desktop/src/env_labels_page.rs"]
+
+[msg.ea04dd97db0e7a49]
+kind = "plain"
+ctx = "file names"
+src_one = "{n} more"
+src_other = "{n} more"
+files = ["apps/desktop/src/close_sheet.rs"]
 
 [msg.ea10748b904d7c05]
 kind = "button"
@@ -20710,6 +20805,11 @@ kind = "plain"
 src_one = "Saved {n} line from {label} to {place} (a full-screen program was showing: only its screen was saved)."
 src_other = "Saved {n} lines from {label} to {place} (a full-screen program was showing: only its screen was saved)."
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.ee35e5556cd93acc]
+kind = "safety"
+src = "if the server is still finishing this upload, the file won't appear: press Remove again"
+files = ["apps/desktop/src/commander_queue.rs"]
 
 [msg.ee3b934b9111b50b]
 kind = "safety"
@@ -21347,6 +21447,11 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 src = "Link {n} of {total}   ·   Tab: next   ·   Enter: open   ·   C: copy   ·   Esc: done"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.f55fe0e5e24ce7db]
+kind = "plain"
+src = "The key was saved in Credentials as “{label}”, but not assigned: the session was changed or the connection given up."
+files = ["apps/desktop/src/ftp_conn.rs"]
 
 [msg.f565d5572a4ca673]
 kind = "plain"
@@ -22081,6 +22186,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Use at least {n} characters."
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.fcfa7d71d198de6f]
+kind = "plain"
+src = "Nobody answered for a while, so what was typed was forgotten. Connect starts again."
+files = ["apps/desktop/src/ftp_card.rs"]
 
 [msg.fd0fe05a03ec56c4]
 kind = "plain"

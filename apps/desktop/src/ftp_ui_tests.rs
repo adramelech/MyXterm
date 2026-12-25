@@ -12,7 +12,7 @@ use super::*;
 use crate::file_conn::Conn;
 use crate::file_conn::own::Ask;
 use gpui::{Focusable, Modifiers, TestAppContext, VisualTestContext};
-use myxterm_file_login::{SignIn, Why, short_key_id};
+use myxterm_file_login::{SignIn, Why};
 use myxterm_s3_mock as s3_mock;
 use myxterm_sessions::ftp::{FtpMode, FtpOptions};
 use myxterm_sessions::s3::{S3Options, S3Security, S3Service};
@@ -232,11 +232,7 @@ impl Server {
     fn label(&self) -> String {
         match self.proto() {
             Ftp => format!("tester@127.0.0.1:{}", self.port()),
-            S3 => format!(
-                "{}@127.0.0.1:{}/bucket",
-                short_key_id(s3_mock::ID),
-                self.port()
-            ),
+            S3 => format!("{}@127.0.0.1:{}/bucket", s3_mock::ID, self.port()),
         }
     }
 }
@@ -395,6 +391,47 @@ impl Ui<'_> {
                 .clone()
                 .update(cx, |c, _| c.set_login_vault(vault))
         });
+    }
+
+    /// The keyboard is on the server's list.
+    fn on_list(&mut self, v: &Entity<CommanderView>) {
+        let first = |v: &CommanderView| v.remote_names().first().cloned();
+        let name = v.read_with(self.cx, |v, _| first(v)).expect("a list");
+        v.update(self.cx, |v, _| v.cursor_for_test(&name));
+        let list = v.read_with(self.cx, |v, cx| v.focus_handle(cx));
+        self.cx.update(|window, cx| window.focus(&list, cx));
+        self.cx.run_until_parked();
+    }
+
+    /// What the engine would tell.
+    fn told(&mut self, v: &Entity<CommanderView>, e: myxterm_files::Event) {
+        v.update(self.cx, |v, cx| {
+            v.connection()
+                .clone()
+                .update(cx, |c, cx| c.told_for_test(e, cx))
+        });
+        self.cx.run_until_parked();
+    }
+
+    /// `file`, `len` bytes long, on its way to the bucket.
+    fn upload(&mut self, v: &Entity<CommanderView>, file: &str, len: usize) {
+        let path = std::path::PathBuf::from(std::env::var_os("HOME").unwrap()).join(file);
+        std::fs::write(&path, vec![7; len]).unwrap();
+        v.update(self.cx, |v, cx| {
+            v.connection().clone().update(cx, |c, cx| {
+                let to = "/bucket".into();
+                c.upload(vec![path], to, myxterm_files::Mode::Copy, cx)
+            })
+        });
+    }
+
+    fn until(&mut self, what: &str, done: impl Fn() -> bool) {
+        let start = Instant::now();
+        while !done() {
+            assert!(start.elapsed() < Duration::from_secs(20), "{what}");
+            self.cx.run_until_parked();
+            std::thread::sleep(Duration::from_millis(10));
+        }
     }
 
     fn sessions_file(&self) -> String {
@@ -1184,10 +1221,14 @@ fn confirm(cx: &mut TestAppContext, p: Proto) {
     let mut e = mock.session("files", None);
     e.port = Some(port);
     e.credential = Some(id);
+    // The credential signs in with its own name: that is who the question and the strip name.
+    e.user = Some("the-sessions-user".into());
     let e = ui.add(e);
     let v = ui.open(&e);
     ui.with_vault(&v, &vault);
     ui.click("login-plain-yes");
+    let label = |ui: &mut Ui| v.read_with(ui.cx, |v, _| v.label().to_string());
+    assert!(label(&mut ui).starts_with(&format!("{}@", p.user())));
     let asks = |c: &FileConn| matches!(c.login_ask(), Some(Ask::Confirm { label, .. }) if label == "guarded");
     ui.wait(&v, "the saved password is asked about", asks);
     std::thread::sleep(Duration::from_millis(200));
@@ -1503,6 +1544,17 @@ fn editor(cx: &mut TestAppContext, p: Proto) {
         ws.open_editor(Some(e.id.clone()), vec![], window, cx)
     });
     let ed = editor(&mut ui);
+    if p == S3 {
+        // A saved credential signs in with its own key ID, whatever the field says.
+        ui.cx.run_until_parked();
+        assert!(!ui.drawn("s3-other-key"));
+        let mut c = myxterm_vault::Credential::new("saved", myxterm_vault::Kind::Password);
+        c.username = Some("the-credentials-key".into());
+        crate::vault_io::remember_details(&c);
+        ed.update(ui.cx, |ed, cx| ed.credential_for_test(c.id.clone(), cx));
+        ui.cx.run_until_parked();
+        assert!(ui.drawn("s3-other-key"));
+    }
     ed.update(ui.cx, |ed, cx| match p {
         Ftp => ed.save_ftp_for_test("localhost", "1", true, cx),
         S3 => ed.save_s3_for_test("localhost:1", "bucket", true, cx),
@@ -1559,7 +1611,7 @@ fn s3_files_child(cx: &mut TestAppContext) {
     let e = mock.session("files", None);
     let (_, v) = s3_open(&mut ui, &mock, e, "a.txt");
     let line = |ui: &mut Ui| v.read_with(ui.cx, |v, cx| v.own_line_for_test(cx));
-    assert_eq!(line(&mut ui), "own connection \u{b7} us-east-1");
+    assert!(line(&mut ui).ends_with("region us-east-1 \u{b7} own connection"));
     work(&mut ui, &v, &here, &mock);
     // Known since the first upload, and said once, of the connection.
     assert!(line(&mut ui).contains("writes checked before"));
@@ -1742,6 +1794,14 @@ fn s3_unknown_child(cx: &mut TestAppContext) {
     ui.no_toasts();
     ui.click(look);
     ui.listed(&v, "up.txt");
+    // The same without a mouse.
+    v.update(ui.cx, |v, cx| v.go_remote_for_test("/", cx));
+    ui.listed(&v, "bucket");
+    ui.on_list(&v);
+    ui.keys("shift-tab enter");
+    ui.listed(&v, "up.txt");
+    let list = v.read_with(ui.cx, |v, cx| v.focus_handle(cx));
+    assert!(ui.cx.update(|window, _| list.is_focused(window)));
 }
 
 #[test]
@@ -1787,15 +1847,36 @@ fn s3_leftover_child(cx: &mut TestAppContext) {
     });
     ui.no_toasts(); // one may lie over the row
     ui.click("cmd-leftover-remove-0");
+    ui.cx.run_until_parked();
+    assert_eq!(mock.s3().count("AbortMultipartUpload"), 0, "it only warns");
+    ui.click("cmd-leftover-remove-0");
     ui.wait(&v, "why it didn't work", |c| {
         left(c).first().is_some_and(|l| {
             !l.removing && l.failed.as_ref().is_some_and(|w| w.contains("not you"))
         })
     });
     said.extend(ui.login(&v, |l| l.leftovers().all()[0].failed.clone()));
-    ui.click("cmd-leftover-remove-0");
-    ui.wait(&v, "removed", |c| left(c).is_empty());
+    // Without a mouse. A letter doesn't get to the list, and Escape takes the first press back.
+    ui.on_list(&v);
+    ui.keys("shift-tab enter escape a enter");
+    std::thread::sleep(Duration::from_millis(100));
     ui.cx.run_until_parked();
+    assert_eq!(mock.s3().count("AbortMultipartUpload"), 1);
+    ui.keys("enter");
+    ui.wait(&v, "removed", |c| left(c).is_empty());
+    // The outcome's "Show" is another row: Enter doesn't press it. Without any row the keyboard is on the list again.
+    let list = v.read_with(ui.cx, |v, cx| v.focus_handle(cx));
+    let on_list = |ui: &mut Ui| ui.cx.update(|window, _| list.is_focused(window));
+    ui.keys("enter");
+    assert!(!on_list(&mut ui));
+    v.update(ui.cx, |v, cx| {
+        v.connection()
+            .clone()
+            .update(cx, |c, _| c.transfers.history.clear());
+        cx.notify();
+    });
+    ui.cx.run_until_parked();
+    assert!(on_list(&mut ui), "nothing is left to do there");
     assert!(!ui.drawn("cmd-leftover-remove-0") && mock.s3().st().uploads.is_empty());
     said.extend(v.read_with(ui.cx, |v, _| v.notice_text()));
     assert!(said.last().unwrap().contains("big.bin"), "{said:?}");
@@ -1835,9 +1916,281 @@ fn s3_rename_child(cx: &mut TestAppContext) {
     ui.wait(&v, "stopped", |c| c.renames().is_empty());
     ui.listed(&v, "a.txt");
     assert!(!ui.drawn("cmd-rename-stop"));
-    let said = v.read_with(ui.cx, |v, _| v.notice_text().unwrap_or_default());
-    assert!(said.contains("the old name is untouched"), "{said}");
+    assert!(came_of(&mut ui, &v).contains("the old name is untouched"));
     assert!(mock.get("a.txt").is_some() && mock.get("a-2.txt").is_none());
+
+    // Without a mouse: Escape on its row.
+    mock.s3().fail("CopyObject", s3_mock::What::Silence);
+    ui.on_list(&v);
+    v.update(ui.cx, |v, _| v.cursor_for_test("a.txt"));
+    ui.keys("f2");
+    ui.cx.simulate_input("-3");
+    ui.keys("enter");
+    ui.until("the second copy", || mock.s3().count("CopyObject") == 2);
+    ui.keys("shift-tab escape");
+    ui.wait(&v, "stopped by key", |c| c.renames().is_empty());
+    ui.listed(&v, "a.txt");
+    assert!(mock.get("a.txt").is_some() && mock.get("a-3.txt").is_none());
+}
+
+/// The newest row of the queue, which is a rename.
+fn came_of(ui: &mut Ui, v: &Entity<CommanderView>) -> String {
+    v.read_with(ui.cx, |v, cx| {
+        let c = v.connection().read(cx);
+        match &c.transfers.history[0].outcome {
+            crate::file_conn::Outcome::Rename(_, why) => why.clone(),
+            o => panic!("{o:?}"),
+        }
+    })
+}
+
+#[test]
+fn what_came_of_a_rename_stays_on_screen() {
+    in_profile(&format!("{HERE}s3_rename_end_child"));
+}
+
+/// The old name's DELETE gets no answer: nobody knows whether it is there. That outlives other notices and folders.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by what_came_of_a_rename_stays_on_screen"]
+fn s3_rename_end_child(cx: &mut TestAppContext) {
+    let mock = Server::plain(S3);
+    mock.put("a.txt", b"a");
+    mock.put("b.txt", b"b");
+    mock.put("dir/x", b"x");
+    let mut ui = ui(cx);
+    let e = mock.session("files", None);
+    let (_, v) = s3_open(&mut ui, &mock, e, "a.txt");
+    mock.s3()
+        .fail_n("DeleteObject", 0, 100, s3_mock::What::Close);
+    ui.on_list(&v);
+    v.update(ui.cx, |v, _| v.cursor_for_test("b.txt"));
+    ui.keys("f2");
+    ui.cx.simulate_input("-2");
+    ui.keys("enter");
+    ui.wait(&v, "a row", |c| {
+        c.renames().is_empty() && !c.transfers.history.is_empty()
+    });
+    assert!(came_of(&mut ui, &v).contains("unknown"));
+    ui.listed(&v, "b.txt");
+    v.update(ui.cx, |v, _| v.cursor_for_test("dir"));
+    ui.keys("f2");
+    assert!(v.read_with(ui.cx, |v, _| v.notice_text().is_some()));
+    v.update(ui.cx, |v, cx| v.go_remote_for_test("/", cx));
+    ui.listed(&v, "bucket");
+    let id = v.read_with(ui.cx, |v, cx| {
+        v.connection().read(cx).transfers.history[0].id
+    });
+    let look: &'static str = Box::leak(format!("cmd-look-{id}").into_boxed_str());
+    ui.no_toasts();
+    ui.click(look);
+    ui.listed(&v, "b.txt");
+    let on = v.read_with(ui.cx, |v, _| v.selected_for_test());
+    assert_eq!(on.as_deref(), Some("b.txt"));
+}
+
+#[test]
+fn a_rename_on_prod_needs_the_second_press() {
+    in_profile(&format!("{HERE}s3_prod_rename_child"));
+}
+
+/// It copies and deletes: said before it, and on PROD Enter only names what would happen. Another name is another
+/// question.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_rename_on_prod_needs_the_second_press"]
+fn s3_prod_rename_child(cx: &mut TestAppContext) {
+    let mock = Server::plain(S3);
+    mock.put("a.txt", b"a");
+    let mut ui = ui(cx);
+    let e = mock.session("live", Some("prod"));
+    let (_, v) = s3_open(&mut ui, &mock, e, "a.txt");
+    ui.on_list(&v);
+    let sent = mock.sent().len();
+    ui.keys("f2");
+    assert!(ui.drawn("cmd-rename-about"));
+    ui.cx.simulate_input("-2");
+    ui.keys("enter");
+    ui.cx.simulate_input("3");
+    ui.keys("enter");
+    std::thread::sleep(Duration::from_millis(100));
+    ui.cx.run_until_parked();
+    assert_eq!(mock.sent().len(), sent, "nothing was sent for one press");
+    ui.keys("enter");
+    ui.until("renamed", || mock.get("a-23.txt").is_some());
+    ui.listed(&v, "a-23.txt");
+    assert_eq!(mock.s3().count("CopyObject"), 1);
+}
+
+#[test]
+fn parts_of_unfinished_uploads_are_not_forgotten() {
+    in_profile(&format!("{HERE}s3_left_child"));
+}
+
+/// Closing the tab names them. A new connection takes them away without a click, or says that it can't; and what the
+/// old one says while it closes is still heard.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by parts_of_unfinished_uploads_are_not_forgotten"]
+fn s3_left_child(cx: &mut TestAppContext) {
+    use s3_mock::What::{Close, Reply, Silence};
+    const ABORT: &str = "AbortMultipartUpload";
+    let mock = Server::plain(S3);
+    mock.put("a.txt", b"a");
+    let mut ui = ui(cx);
+    let e = mock.session("files", None);
+    let (e, v) = s3_open(&mut ui, &mock, e, "a.txt");
+    let left = |c: &FileConn| c.login().unwrap().leftovers().all().to_vec();
+    let again = |ui: &mut Ui| {
+        ui.connect(&v);
+        ui.wait(&v, "the sign-in card", is_password);
+        ui.cx.simulate_input(S3.secret());
+        ui.keys("enter");
+        ui.ready(&v);
+        ui.listed(&v, "a.txt");
+    };
+
+    mock.s3().fail("CompleteMultipartUpload", Close);
+    ui.upload(&v, "big.bin", 9 << 20);
+    ui.wait(&v, "a row", |c| {
+        left(c).len() == 1 && c.transfers.active.is_empty()
+    });
+    assert!(ui.login(&v, |l| l.leftovers().all()[0].by_itself));
+    ui.ws.update(ui.cx, |ws, cx| {
+        let i = ws.files_tab_of(&e.id).unwrap();
+        assert!(ws.close_asks(&[i], cx));
+        for quit in [false, true] {
+            ws.pending_quit = quit;
+            let tail = ws.close_sheet_text(&[i], cx).tail;
+            assert!(
+                tail.contains("big.bin") && tail.contains("stay on the server"),
+                "{tail}"
+            );
+        }
+        ws.pending_quit = false;
+    });
+
+    // Neither the closing connection nor the new one may remove them: the row stays, and says so.
+    let no = || Reply(403, vec![], s3_mock::error_xml("AccessDenied", "not you"));
+    mock.s3().fail_n(ABORT, 0, 1000, no());
+    ui.connect(&v);
+    assert!(!ui.login(&v, |l| l.leftovers().all()[0].by_itself));
+    again(&mut ui);
+    ui.wait(&v, "both said no", |c| {
+        mock.s3().count(ABORT) >= 2 && left(c)[0].failed.is_some() && !left(c)[0].removing
+    });
+
+    // Parts on their way and a last step without an answer when the user reconnects: the old connection tells.
+    mock.s3().fail("PutObject", Silence);
+    ui.upload(&v, "small.txt", 0);
+    ui.until("the last step", || mock.s3().count("PutObject") == 1);
+    mock.s3().fail_n("UploadPart", 0, 1000, Silence);
+    ui.upload(&v, "second.bin", 20 << 20);
+    ui.until("parts", || mock.s3().count("CreateMultipartUpload") == 2);
+    again(&mut ui);
+    ui.wait(&v, "a row for the second", |c| {
+        (left(c).iter()).any(|l| l.upload.path == "/bucket/second.bin" && l.failed.is_some())
+    });
+    let small = |c: &FileConn| {
+        let f = c.transfers.history.iter().find(|f| f.name == "small.txt");
+        f.cloned().expect("on the list")
+    };
+    ui.wait(&v, "the last word on the first", |c| {
+        small(c).open.is_none()
+    });
+    v.read_with(ui.cx, |v, cx| {
+        let f = small(v.connection().read(cx));
+        assert!(
+            matches!(f.outcome, crate::file_conn::Outcome::Unknown { .. }) && !f.can_retry(),
+            "{f:?}"
+        );
+    });
+
+    mock.s3().st().faults.clear();
+    again(&mut ui);
+    ui.wait(&v, "taken away without a click", |c| left(c).is_empty());
+    assert!(mock.s3().st().uploads.is_empty());
+}
+
+#[test]
+fn a_connection_that_ends_by_itself_leaves_nothing_to_press() {
+    in_profile(&format!("{HERE}s3_ended_child"));
+}
+
+/// The keyboard is on the list when the server refuses the key, or shows another certificate: letters and Enter do
+/// nothing, and the certificate can't be trusted from there.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_connection_that_ends_by_itself_leaves_nothing_to_press"]
+fn s3_ended_child(cx: &mut TestAppContext) {
+    use myxterm_files::{Event, S3Stop};
+    let mock = Server::tls(S3);
+    mock.put("a.txt", b"a");
+    let mut ui = ui(cx);
+    let e = ui.add(mock.session("files", None));
+    let v = ui.open(&e);
+    ui.type_password(S3.secret());
+    let certificate = |c: &FileConn| matches!(c.login_ask(), Some(Ask::Certificate { .. }));
+    ui.wait(&v, "the certificate", certificate);
+    let (host, info) = match ui.conn(&v) {
+        Conn::Asking(a) => match *a {
+            Ask::Certificate { host, info, .. } => (host, info),
+            a => panic!("{a:?}"),
+        },
+        c => panic!("{c:?}"),
+    };
+    ui.click("login-cert-trust");
+    ui.ready(&v);
+    ui.listed(&v, "a.txt");
+
+    ui.on_list(&v);
+    let refused = S3Stop::Refused {
+        reason: "expired".into(),
+        stored: None,
+    };
+    ui.told(&v, Event::S3Stopped(refused));
+    let sent = mock.sent().len();
+    ui.wait(&v, "asked for the key again", is_password);
+    ui.cx.simulate_input("abc");
+    ui.keys("enter");
+    ui.wait(&v, "still asked", is_password);
+    assert_eq!(mock.sent().len(), sent);
+    // Tab goes to the field. A line's end or a space that came with a paste is not part of a key.
+    ui.keys("tab");
+    ui.type_password(&format!("{} ", S3.secret()));
+    ui.ready(&v);
+    ui.listed(&v, "a.txt");
+
+    let mut other = info.clone();
+    other.sha256 = [9; 32];
+    let presented = S3Stop::Untrusted { host, info: other };
+    ui.told(&v, Event::S3Stopped(presented));
+    assert!(ui.drawn("login-cert-no") && !ui.drawn("login-cert-trust"));
+    v.update(ui.cx, |v, cx| {
+        v.connection()
+            .clone()
+            .update(cx, |c, cx| c.login_trust([9; 32], cx))
+    });
+    ui.wait(&v, "not trusted", certificate);
+
+    // Region and pin are read in every language in half of a 900 px window, beside a long key ID.
+    ui.click("login-cert-no");
+    ui.connect(&v);
+    ui.wait(&v, "the sign-in card", is_password);
+    ui.type_password(S3.secret());
+    ui.ready(&v);
+    ui.cx
+        .simulate_resize(gpui::size(gpui::px(900.0), gpui::px(700.0)));
+    for lang in myxterm_l10n::Lang::SHIPPED {
+        myxterm_l10n::install(lang);
+        ui.cx.update(|window, _| window.refresh());
+        ui.cx.run_until_parked();
+        let all = ui.cx.debug_bounds("cmd-identity").expect("the strip");
+        let facts = ui
+            .cx
+            .debug_bounds("cmd-identity-facts")
+            .expect("region and pin");
+        assert!(
+            facts.right() <= all.right(),
+            "{lang:?}: {facts:?} in {all:?}"
+        );
+    }
 }
 
 #[test]
@@ -1864,7 +2217,7 @@ fn s3_region_child(cx: &mut TestAppContext) {
     assert_eq!(e.s3.region, "us-east-1");
     let (_, v) = s3_open(&mut ui, &mock, e, "a.txt");
     let line = |ui: &mut Ui| v.read_with(ui.cx, |v, cx| v.own_line_for_test(cx));
-    assert_eq!(line(&mut ui), "own connection \u{b7} eu-west-3");
+    assert!(line(&mut ui).ends_with("region eu-west-3 \u{b7} own connection"));
     v.update(ui.cx, |v, cx| v.go_remote_for_test("/other", cx));
     ui.wait(&v, "the other bucket's", |c| {
         c.login().unwrap().region("/other") == Some("eu-west-3")

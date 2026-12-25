@@ -523,6 +523,11 @@ src = "Site or building"
 tgt = "Площадка или здание"
 draft = "machine"
 
+[msg.05489ddb0f006069]
+src = "parts of an unfinished upload take paid space on the server; MyXterm removes them in a while if this tab stays connected"
+tgt = "части незавершённой загрузки занимают платное место на сервере; MyXterm удалит их через некоторое время, если вкладка останется подключённой"
+draft = "machine"
+
 [msg.0553c4120d18f634]
 src = "CPUs: {n}"
 tgt = "процессоров: {n}"
@@ -2608,6 +2613,11 @@ src = "Local tabs keep the shared command history: the folder for their own can�
 tgt = "У локальных вкладок остаётся общая история команд: папку для отдельных историй использовать нельзя ({e})."
 draft = "machine"
 
+[msg.1e40949bcbc09fa0]
+src = "Key remembered as “{label}” in the {store}."
+tgt = "Ключ запомнен как «{label}» в {store}."
+draft = "machine"
+
 [msg.1e43d9349a52cdf9]
 src = "Files for {label} (PROD)  {keys}"
 tgt = "Файлы для {label} (PROD)  {keys}"
@@ -4437,6 +4447,11 @@ src = "Skip the canary (only when every host is tagged non-PROD)"
 tgt = "Пропустить канарейку (только если все хосты помечены как не PROD)"
 draft = "machine"
 
+[msg.326df1df8c738436]
+src = "For at least one upload, MyXterm could only look at the name right before it wrote. This server hasn't shown that it refuses a write onto a file that changed in that moment, so another program's change could be replaced."
+tgt = "Как минимум при одной загрузке MyXterm мог лишь проверить имя прямо перед записью. Этот сервер не показал, что отклоняет запись поверх файла, изменившегося в этот момент, поэтому изменение другой программы могло быть заменено."
+draft = "machine"
+
 [msg.32741335b9b70d57]
 src = "invalid user name `{u}`"
 tgt = "недопустимое имя пользователя `{u}`"
@@ -4574,6 +4589,11 @@ draft = "machine"
 [msg.33d22c4245062fc1]
 src = "Reached by name from the SSH server."
 tgt = "Доступен по имени с SSH-сервера."
+draft = "machine"
+
+[msg.33d473b01d6f54b6]
+src = "parts of an unfinished upload may still take paid space on {server}: connect to it to remove them"
+tgt = "части незавершённой загрузки, возможно, ещё занимают платное место на {server}: подключитесь к нему, чтобы удалить их"
 draft = "machine"
 
 [msg.33dfd51d6e6faad2]
@@ -4831,6 +4851,14 @@ src = "Forward a remote port to this computer (e.g. a database or a web console 
 tgt = "Перенаправить удалённый порт на этот компьютер (например, базу данных или веб-консоль за бастионом) или запустить прокси SOCKS."
 draft = "machine"
 
+[msg.380227938ce94b92]
+src_one = "Parts of {n} unfinished upload stay on the server and take paid space there, unless a last try while closing removes them: {names}."
+src_other = "Parts of {n} unfinished uploads stay on the server and take paid space there, unless a last try while closing removes them: {names}."
+tgt_one = "Части {n} незавершённой загрузки останутся на сервере и будут занимать платное место, если их не удалит последняя попытка при закрытии: {names}."
+tgt_few = "Части {n} незавершённых загрузок останутся на сервере и будут занимать платное место, если их не удалит последняя попытка при закрытии: {names}."
+tgt_many = "Части {n} незавершённых загрузок останутся на сервере и будут занимать платное место, если их не удалит последняя попытка при закрытии: {names}."
+draft = "machine"
+
 [msg.3806dfc6c4be9d43]
 src = "This can't be undone. This server may not tell links from folders: a link to a folder is emptied too."
 tgt = "Это нельзя отменить. Этот сервер может не отличать ссылки от папок: ссылка на папку тоже будет очищена."
@@ -4886,6 +4914,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Add grant…"
 tgt = "Добавить разрешение…"
+draft = "machine"
+
+[msg.3877ebcfbfe42519]
+src = "S3 can't rename: the file ({size}) is copied on the server, then the old name is deleted."
+tgt = "S3 не умеет переименовывать: файл ({size}) копируется на сервере, затем старое имя удаляется."
 draft = "machine"
 
 [msg.387a8a2979c4d47b]
@@ -6302,11 +6335,6 @@ src = "Dismiss"
 tgt = "Закрыть"
 draft = "machine"
 
-[msg.47bdc0a270ba2a83]
-src = "parts of an unfinished upload use space on the server; MyXterm removes them by itself later"
-tgt = "части незавершённой загрузки занимают место на сервере; MyXterm удалит их позже сам"
-draft = "machine"
-
 [msg.47c25dd7543bbe33]
 src = "Read this file"
 tgt = "Прочитать этот файл"
@@ -7564,6 +7592,11 @@ src = "Updating “{label}” in the {store}…"
 tgt = "Обновление «{label}» в {store}…"
 draft = "machine"
 
+[msg.5676a84961c6f9ff]
+src = "The server may have a new certificate, or somebody on the way answers in its place. Ask its administrator before you connect again."
+tgt = "Возможно, у сервера новый сертификат, или кто-то по пути отвечает вместо него. Спросите администратора, прежде чем подключаться снова."
+draft = "machine"
+
 [msg.5692d4974a91f03f]
 src = "This device has no SFTP, so its folders can't be listed. Files are copied one at a time over SCP."
 tgt = "На этом устройстве нет SFTP, поэтому список его папок получить нельзя. Файлы копируются по одному через SCP."
@@ -8525,6 +8558,11 @@ src = "macro snippets history cpu memory"
 tgt = "макрос сниппеты история процессор память"
 draft = "machine"
 
+[msg.6243477f4310b705]
+src = "parts of an unfinished upload take paid space on the server until they are removed"
+tgt = "части незавершённой загрузки занимают платное место на сервере, пока их не удалят"
+draft = "machine"
+
 [msg.624551fc2d98c158]
 src = "login name (optional)"
 tgt = "имя для входа (необязательно)"
@@ -9124,6 +9162,11 @@ draft = "machine"
 [msg.68470a8ea58a559f]
 src = "{what}: `{s}` is not a number"
 tgt = "{what}: `{s}` — не число"
+draft = "machine"
+
+[msg.68536c05a393a5c3]
+src = "The certificate of {address} is not the one you trusted. MyXterm stopped before sending anything more."
+tgt = "Сертификат {address} не тот, которому вы доверились. MyXterm остановился, не отправив больше ничего."
 draft = "machine"
 
 [msg.68573f700fec7851]
@@ -10453,6 +10496,12 @@ src = "{label} · stopped here (the server didn't confirm)"
 tgt = "{label} · остановлен здесь (сервер не подтвердил)"
 draft = "machine"
 
+[msg.77a2b60858d2998f]
+ctx = "commander bar"
+src = "Queue"
+tgt = "Очередь"
+draft = "machine"
+
 [msg.77b7f79ce126457c]
 src = "↩ installs when you quit · tab, then space to restart · esc cancels"
 tgt = "↩ установить при выходе · Tab, затем Space — перезапустить · Esc — отмена"
@@ -11637,6 +11686,11 @@ src = "ssh-rsa host keys (SHA-1)"
 tgt = "Ключи хоста ssh-rsa (SHA-1)"
 draft = "machine"
 
+[msg.8541e3d7dbd750d7]
+src = "not renamed to “{to}”, or not completely: {why}"
+tgt = "не переименован в «{to}» или не полностью: {why}"
+draft = "machine"
+
 [msg.856da1227b69feef]
 src = "→ can't log: {e}"
 tgt = "→ журнал не ведётся: {e}"
@@ -12277,6 +12331,11 @@ src = "Duplicate tab"
 tgt = "Дублировать вкладку"
 draft = "machine"
 
+[msg.8d60337d595fa44e]
+src = "The saved credential below signs in as {name}, and that is the key used."
+tgt = "Сохранённые учётные данные ниже входят как {name}; используется именно этот ключ."
+draft = "machine"
+
 [msg.8d61a4c6123cfede]
 ctx = "card title"
 src = "http is not encrypted"
@@ -12798,11 +12857,6 @@ src = "log, lock, audit, compliance, failure, block"
 tgt = "журнал, блокировка, аудит, соответствие требованиям, сбой, блокировать"
 draft = "machine"
 
-[msg.94277cb2efe489cd]
-src = "Remove them now. If the server is still finishing this upload, the file won't appear."
-tgt = "Удалить их сейчас. Если сервер ещё завершает эту загрузку, файл не появится."
-draft = "machine"
-
 [msg.94293a20e528b1bc]
 ctx = "restore bar"
 src_one = "{n} missing a session"
@@ -12896,6 +12950,11 @@ draft = "machine"
 [msg.94e65efcacf20c54]
 src = "memory: {n}"
 tgt = "память: {n}"
+draft = "machine"
+
+[msg.94f3a0812c6528d8]
+src = "{why}; it was not started"
+tgt = "{why}; оно не было начато"
 draft = "machine"
 
 [msg.94f72326a8ae1c7e]
@@ -13116,6 +13175,14 @@ src = "Reading key files…"
 tgt = "Чтение файлов ключей…"
 draft = "machine"
 
+[msg.97a81f1b4c7b0bf8]
+src_one = "{n} more file left parts on the server and isn't listed here"
+src_other = "{n} more files left parts on the server and aren't listed here"
+tgt_one = "ещё {n} файл оставил части на сервере и здесь не показан"
+tgt_few = "ещё {n} файла оставили части на сервере и здесь не показаны"
+tgt_many = "ещё {n} файлов оставили части на сервере и здесь не показаны"
+draft = "machine"
+
 [msg.97b941b908de0e40]
 src_one = "The folders and everything in them go too: {n} more item inside them."
 src_other = "The folders and everything in them go too: {n} more items inside them."
@@ -13276,11 +13343,6 @@ draft = "machine"
 ctx = "hosts list column"
 src = "Address"
 tgt = "Адрес"
-draft = "machine"
-
-[msg.999bd128f2fe632e]
-src = "This server refuses to write onto a file that appeared or changed after MyXterm looked at it."
-tgt = "Этот сервер отказывается записывать поверх файла, который появился или изменился после проверки MyXterm."
 draft = "machine"
 
 [msg.99aac9520818bab8]
@@ -13551,6 +13613,11 @@ draft = "machine"
 [msg.9c662f2e60b1d3aa]
 src = "{shown}; and {more} more"
 tgt = "{shown}; и ещё {more}"
+draft = "machine"
+
+[msg.9c6daa88a3bfbfe0]
+src = "{why}; the old name, the new one or both may be there: look before you try again"
+tgt = "{why}; там может быть старое имя, новое или оба: посмотрите, прежде чем пробовать снова"
 draft = "machine"
 
 [msg.9c811527c71d8d85]
@@ -14795,6 +14862,11 @@ src = "Bookmark"
 tgt = "Закладка"
 draft = "machine"
 
+[msg.a9f0ee7318b4f0c1]
+src = "For the uploads so far, this server refuses to write onto a file that appeared or changed after MyXterm looked at it."
+tgt = "Для загрузок, сделанных до сих пор, этот сервер отклоняет запись поверх файла, который появился или изменился после проверки MyXterm."
+draft = "machine"
+
 [msg.aa15e6bea7e5ac71]
 ctx = "settings section"
 src = "Security"
@@ -15916,6 +15988,11 @@ draft = "machine"
 [msg.b5ccadaf13de36b4]
 src = "Suggested on Windows"
 tgt = "Рекомендуется в Windows"
+draft = "machine"
+
+[msg.b5d6b5a2fc5827cc]
+src = "This server's certificate was trusted until now. {address} now presents one that this computer doesn't trust, so MyXterm stopped the connection and sent nothing more."
+tgt = "До сих пор сертификат этого сервера был доверенным. Теперь {address} предъявляет сертификат, которому этот компьютер не доверяет; MyXterm остановил подключение и больше ничего не отправил."
 draft = "machine"
 
 [msg.b5e84a296d5ec193]
@@ -17116,6 +17193,11 @@ src = "{folders}, {sessions}"
 tgt = "{folders}, {sessions}"
 draft = "machine"
 
+[msg.c306b0d0a6afda37]
+src = "region {region}"
+tgt = "регион {region}"
+draft = "machine"
+
 [msg.c306c160d7fa3e5a]
 src = "This colour scheme leaves no room for a tint: the text would lose contrast. Nothing is tinted."
 tgt = "Эта цветовая схема не оставляет места для оттенка: текст потерял бы контраст. Ничего не окрашивается."
@@ -17768,6 +17850,11 @@ draft = "machine"
 [msg.c9c0db8a60c6ff3a]
 src = "Temporary keys aren't remembered: untick Remember, or clear the session token."
 tgt = "Временные ключи не запоминаются: снимите флажок «Запомнить» или очистите токен сессии."
+draft = "machine"
+
+[msg.c9c9b1f6d80dd9fb]
+src = "The key was saved as “{label}”, but the session couldn't be updated: {e}. Pick the credential in the session editor."
+tgt = "Ключ сохранён как «{label}», но сессию обновить не удалось: {e}. Выберите учётные данные в редакторе сессии."
 draft = "machine"
 
 [msg.c9d75e049d2b4e91]
@@ -20162,11 +20249,6 @@ src = "Counting what the folders hold…"
 tgt = "Подсчёт содержимого папок…"
 draft = "machine"
 
-[msg.e469353aea7981c3]
-src = "MyXterm looks at the name right before it writes. This server hasn't shown that it refuses a write onto a file that changed in that moment, so another program's change could be replaced."
-tgt = "MyXterm проверяет имя прямо перед записью. Этот сервер не показал, что отказывается записывать поверх файла, изменившегося в этот момент, поэтому изменение другой программы может быть заменено."
-draft = "machine"
-
 [msg.e46a26cf1ed9bf7d]
 src = "The key can't be replaced here: {path} line {line} is a @cert-authority or @revoked line for this host."
 tgt = "Здесь ключ заменить нельзя: строка {line} файла {path} — это строка @cert-authority или @revoked для этого хоста."
@@ -20682,6 +20764,11 @@ src = "Write what every new terminal pane receives to a file. Pane → Start or 
 tgt = "Записывать в файл всё, что получает каждая новая панель терминала. «Панель» → «Начать или остановить журналирование» работает в любой момент."
 draft = "machine"
 
+[msg.e8ea4c87a622069d]
+src = "PROD {address}: press Enter again. In {folder}, “{from}” is copied to “{to}”, then “{from}” is deleted."
+tgt = "PROD {address}: нажмите Enter ещё раз. В {folder} «{from}» копируется в «{to}», затем «{from}» удаляется."
+draft = "machine"
+
 [msg.e8ec9026dd0ffaf9]
 src = "{why}. This session uses a proxy, so it isn't opened without it: edit the session."
 tgt = "{why}. Эта сессия использует прокси, поэтому без неё она не открывается: измените сессию."
@@ -20751,6 +20838,11 @@ src = "Remember this key in the {store} (after a successful sign-in)"
 tgt = "Запомнить этот ключ в хранилище «{store}» (после успешного входа)"
 draft = "machine"
 
+[msg.e9a7b1d959ed464d]
+src = "The password was saved in Credentials as “{label}”, but not assigned: the session was changed or the connection given up."
+tgt = "Пароль сохранён в учётных данных как «{label}», но не назначен: сессию изменили или подключение прервали."
+draft = "machine"
+
 [msg.e9c5950b3d198e50]
 src_one = "{n} item"
 src_other = "{n} items"
@@ -20767,6 +20859,15 @@ draft = "machine"
 [msg.e9d6d14cf5c47ce6]
 src = "New label, e.g. QA or Acme DR"
 tgt = "Новая метка, например QA или Acme DR"
+draft = "machine"
+
+[msg.ea04dd97db0e7a49]
+ctx = "file names"
+src_one = "{n} more"
+src_other = "{n} more"
+tgt_one = "ещё {n}"
+tgt_few = "ещё {n}"
+tgt_many = "ещё {n}"
 draft = "machine"
 
 [msg.ea10748b904d7c05]
@@ -21125,6 +21226,11 @@ src_other = "Saved {n} lines from {label} to {place} (a full-screen program was 
 tgt_one = "Сохранена {n} строка из {label} в {place} (показывалась полноэкранная программа: сохранён только её экран)."
 tgt_few = "Сохранено {n} строки из {label} в {place} (показывалась полноэкранная программа: сохранён только её экран)."
 tgt_many = "Сохранено {n} строк из {label} в {place} (показывалась полноэкранная программа: сохранён только её экран)."
+draft = "machine"
+
+[msg.ee35e5556cd93acc]
+src = "if the server is still finishing this upload, the file won't appear: press Remove again"
+tgt = "если сервер ещё завершает эту загрузку, файл не появится: нажмите «Удалить» ещё раз"
 draft = "machine"
 
 [msg.ee3b934b9111b50b]
@@ -21770,6 +21876,11 @@ draft = "machine"
 [msg.f53a2d68dbd9f423]
 src = "Link {n} of {total}   ·   Tab: next   ·   Enter: open   ·   C: copy   ·   Esc: done"
 tgt = "Ссылка {n} из {total}   ·   Tab: далее   ·   Enter: открыть   ·   C: копировать   ·   Esc: готово"
+draft = "machine"
+
+[msg.f55fe0e5e24ce7db]
+src = "The key was saved in Credentials as “{label}”, but not assigned: the session was changed or the connection given up."
+tgt = "Ключ сохранён в учётных данных как «{label}», но не назначен: сессию изменили или подключение прервали."
 draft = "machine"
 
 [msg.f565d5572a4ca673]
@@ -22524,6 +22635,11 @@ draft = "machine"
 [msg.fcf9839f4517506a]
 src = "Use at least {n} characters."
 tgt = "Используйте не менее {n} символов."
+draft = "machine"
+
+[msg.fcfa7d71d198de6f]
+src = "Nobody answered for a while, so what was typed was forgotten. Connect starts again."
+tgt = "Долго не было ответа, поэтому введённое забыто. «Подключить» начнёт заново."
 draft = "machine"
 
 [msg.fd0fe05a03ec56c4]

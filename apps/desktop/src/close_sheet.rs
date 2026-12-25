@@ -405,6 +405,36 @@ pub(crate) fn with_files_work(mut s: Sheet, work: usize) -> Sheet {
     s
 }
 
+/// The sheet for closing tabs that are the only ones to know of parts of unfinished uploads: `names` of the files, of
+/// `all` there are.
+pub(crate) fn with_leftovers(mut s: Sheet, mut names: Vec<String>, all: usize) -> Sheet {
+    if all == 0 {
+        return s;
+    }
+    if all > names.len() {
+        let n = all - names.len();
+        names.push(trn!(
+            ctx = "file names",
+            n = n,
+            one = "{n} more",
+            other = "{n} more"
+        ));
+    }
+    let stays = trn!(
+        safety,
+        n = all,
+        one = "Parts of {n} unfinished upload stay on the server and take paid space there, unless a last try while closing removes them: {names}.",
+        other = "Parts of {n} unfinished uploads stay on the server and take paid space there, unless a last try while closing removes them: {names}.",
+        names = and_list(names)
+    );
+    s.tail = if s.tail.is_empty() {
+        stays
+    } else {
+        sentences(&s.tail, &stays)
+    };
+    s
+}
+
 /// `s`, and what else stops with it.
 pub(crate) fn also(mut s: Sheet, work: &Sharing) -> Sheet {
     let stops = work.phrase();
@@ -642,6 +672,28 @@ mod tests {
             env: None,
             admin: false,
         }
+    }
+
+    /// Nobody else names the parts an upload left on a server: the question before the tab goes does, and how many more.
+    #[test]
+    fn files_with_parts_on_a_server_are_named_before_the_tab_closes() {
+        let base = || {
+            sheet(
+                &Scope::Tab("nas".into()),
+                &[ssh("nas", "key@nas:9000", None, None)],
+            )
+        };
+        assert_eq!(with_leftovers(base(), Vec::new(), 0).tail, base().tail);
+        let one = with_leftovers(base(), vec!["a.iso".into()], 1).tail;
+        assert!(
+            one.contains("unfinished upload stay on the server"),
+            "{one}"
+        );
+        let many = with_leftovers(base(), vec!["a.iso".into(), "b.iso".into()], 7).tail;
+        assert!(
+            many.contains("a.iso, b.iso") && many.contains("5 more"),
+            "{many}"
+        );
     }
 
     /// Issue #360 T8/T10: a closing ADMIN shell is named on the sheet (tag and words); it never makes the sheet a
