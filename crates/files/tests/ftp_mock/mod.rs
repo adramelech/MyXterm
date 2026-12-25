@@ -29,6 +29,22 @@ pub struct Opts {
     pub plant_on_temp_stor: Option<(Vec<u8>, Vec<u8>)>,
     /// Read uploads slowly (a pause after every 64 KiB), so a test can act mid-transfer however fast the machine.
     pub slow_stor: Option<std::time::Duration>,
+    /// Send downloads slowly, the same way.
+    pub slow_retr: Option<std::time::Duration>,
+    /// Lines added to every listing as they are (a form nothing can read, a name that isn't UTF-8).
+    pub extra_lines: Vec<&'static [u8]>,
+    /// Listings leave this name out (its line is one of `extra_lines`).
+    pub unlisted: Option<&'static [u8]>,
+    /// `LIST` leaves out names that start with a dot (vsftpd).
+    pub hides_dots: bool,
+    /// `SIZE` is not implemented (502).
+    pub no_size: bool,
+    /// `SIZE` answers 550 to everything (a server that means "not supported").
+    pub size_550: bool,
+    /// `CWD` into a folder whose name starts with a dot gets this reply.
+    pub dot_cwd: Option<&'static str>,
+    /// The connection is closed when this command arrives.
+    pub hang_up_at: Option<&'static str>,
 }
 
 /// FEAT of a typical modern server.
@@ -50,6 +66,14 @@ impl Default for Opts {
             rnto_overwrites: true,
             plant_on_temp_stor: None,
             slow_stor: None,
+            slow_retr: None,
+            extra_lines: Vec::new(),
+            unlisted: None,
+            hides_dots: false,
+            no_size: false,
+            size_550: false,
+            dot_cwd: None,
+            hang_up_at: None,
         }
     }
 }
@@ -76,6 +100,8 @@ pub struct Fs {
 pub struct State {
     pub log: Vec<Vec<u8>>,
     pub fs: Fs,
+    /// No login is accepted from now on.
+    pub locked: bool,
 }
 
 pub struct Mock {
@@ -299,6 +325,9 @@ async fn handle(sock: TcpStream, opts: Opts, st: Arc<Mutex<State>>) {
             ),
         };
         let arg_s = String::from_utf8_lossy(&arg).into_owned();
+        if c.opts.hang_up_at == Some(verb.as_str()) {
+            return;
+        }
         match verb.as_str() {
             "AUTH" => {
                 send(&mut c.ctl, "500 AUTH not understood").await;
@@ -310,7 +339,8 @@ async fn handle(sock: TcpStream, opts: Opts, st: Arc<Mutex<State>>) {
                 continue;
             }
             "PASS" => {
-                if user_ok && arg_s == c.opts.pass {
+                let locked = c.st.lock().unwrap().locked;
+                if user_ok && arg_s == c.opts.pass && !locked {
                     logged_in = true;
                     send(&mut c.ctl, "230 Login successful").await;
                 } else {
@@ -357,7 +387,13 @@ async fn handle(sock: TcpStream, opts: Opts, st: Arc<Mutex<State>>) {
                 .await
             }
             "CWD" => {
-                if c.st.lock().unwrap().fs.dirs.contains(&arg) {
+                let dotted = arg
+                    .rsplit(|b| *b == b'/')
+                    .next()
+                    .is_some_and(|n| n.starts_with(b"."));
+                if let Some(reply) = c.opts.dot_cwd.filter(|_| dotted) {
+                    send(&mut c.ctl, reply).await;
+                } else if c.st.lock().unwrap().fs.dirs.contains(&arg) {
                     cwd = arg;
                     send(&mut c.ctl, "250 Directory successfully changed").await;
                 } else {
@@ -382,7 +418,15 @@ async fn handle(sock: TcpStream, opts: Opts, st: Arc<Mutex<State>>) {
                     send(&mut c.ctl, "550 No such directory").await;
                     continue;
                 }
-                let lines = listing(&c.st.lock().unwrap(), &dir, verb == "MLSD");
+                let mut lines = listing(&c.st.lock().unwrap(), &dir, verb == "MLSD");
+                if c.opts.hides_dots && verb == "LIST" {
+                    // "23:59 .name"
+                    lines.retain(|l| !l.windows(7).any(|w| w[2] == b':' && &w[5..] == b" ."));
+                }
+                if let Some(name) = c.opts.unlisted {
+                    lines.retain(|l| !l.ends_with(name));
+                }
+                lines.extend(c.opts.extra_lines.iter().map(|l| l.to_vec()));
                 match c.data().await {
                     Some(mut d) => {
                         for l in lines {
@@ -402,9 +446,29 @@ async fn handle(sock: TcpStream, opts: Opts, st: Arc<Mutex<State>>) {
                 };
                 match c.data().await {
                     Some(mut d) => {
-                        let _ = d.write_all(&data).await;
+                        let mut ok = true;
+                        match c.opts.slow_retr {
+                            None => ok = d.write_all(&data).await.is_ok(),
+                            Some(pause) => {
+                                for chunk in data.chunks(64 << 10) {
+                                    ok = d.write_all(chunk).await.is_ok();
+                                    if !ok {
+                                        break;
+                                    }
+                                    tokio::time::sleep(pause).await;
+                                }
+                            }
+                        }
                         let _ = d.shutdown().await;
-                        send(&mut c.ctl, "226 Transfer complete").await;
+                        send(
+                            &mut c.ctl,
+                            if ok {
+                                "226 Transfer complete"
+                            } else {
+                                "426 Failure writing network stream"
+                            },
+                        )
+                        .await;
                     }
                     None => send(&mut c.ctl, "425 No data connection").await,
                 }
@@ -462,6 +526,8 @@ async fn handle(sock: TcpStream, opts: Opts, st: Arc<Mutex<State>>) {
                     None => send(&mut c.ctl, "425 No data connection").await,
                 }
             }
+            "SIZE" if c.opts.no_size => send(&mut c.ctl, "502 Not implemented").await,
+            "SIZE" if c.opts.size_550 => send(&mut c.ctl, "550 SIZE not allowed").await,
             "SIZE" => {
                 let size = c.st.lock().unwrap().fs.files.get(&arg).map(Vec::len);
                 match size {

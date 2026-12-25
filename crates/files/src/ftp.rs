@@ -12,25 +12,30 @@
 //!   which is never automatic (R1 B6): uploads stop with [`crate::Event::NeedsDirectWrite`] and nothing is written.
 //! - SHA-256 only through `HASH` (SHA-256) or `XSHA256` from FEAT, never MD5/CRC; otherwise "size verified".
 //! - Times only with `MFMT`; permissions are not set (no `SITE CHMOD` in the client yet). No resume in v1.
-//! - Names are bytes on the wire; a name that isn't valid UTF-8 is left out of listings (M6: it can't be shown or
-//!   addressed losslessly yet). CR, LF and NUL in any path are refused by the client before anything is sent (B1).
+//! - Names are bytes on the wire; a name that isn't valid UTF-8 is left out of listings and counted
+//!   ([`NotShown`]; M6: it can't be shown or addressed losslessly yet). A name is "not there" only when a listing that
+//!   left nothing out lacks it, or the server's `SIZE` says so. CR, LF and NUL in any path are refused by the client before anything is sent (B1).
 //!
 //! One login, one command at a time (`concurrent_ops: false`): browsing waits while a transfer holds the connection.
 //! A connection left in an unknown state (an interrupted transfer, a dropped socket) is replaced by a fresh login on
-//! the next operation; nothing is retried on the broken one.
+//! the next operation; nothing is retried on the broken one. That happens only with [`Relogin::allowed`] (never on
+//! PROD), and one login that fails, for whatever reason, ends the connection: a refused password is never sent twice.
 
-use crate::FtpSource;
+use crate::FtpStop;
+use crate::ftp_signin::{self, FtpVault};
 use crate::remote::{
-    Caps, DirEntry, ErrorKind, FsError, HashCap, Kind, Meta, NoHash, NoclobberCommit, RemoteFs,
-    Seal,
+    Caps, DirEntry, DirList, ErrorKind, FsError, HashCap, Kind, Meta, NoHash, NoclobberCommit,
+    NotShown, RemoteFs, Seal,
 };
 use myxterm_ftp::{Config, Credentials, EntryKind, Error, Modified, Session};
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::task::{Context, Poll};
+use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt, DuplexStream, ReadBuf};
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, oneshot};
 use tokio::task::JoinHandle;
 
 /// In-memory pipe between the integrity layer and the transfer task: one chunk, never the whole file.
@@ -39,19 +44,66 @@ const PIPE: usize = 256 * 1024;
 struct Conn {
     session: Option<Session>,
     config: Config,
-    credentials: Credentials,
+    relogin: Relogin,
+}
+
+/// What may happen when the connection broke.
+pub(crate) struct Relogin {
+    /// What to sign in with again; `None`: never by itself.
+    pub credentials: Option<Credentials>,
+    /// The stored credential they came from: marked rejected if the server refuses it now, so that no other
+    /// connection sends it once more.
+    pub stored: Option<(String, Arc<dyn FtpVault>)>,
+    /// The connection is a PROD one (it may become one while it is open): never sign in again by itself.
+    pub prod: Arc<AtomicBool>,
+    /// Told once, when the connection is over for good.
+    pub lost: Option<oneshot::Sender<FtpStop>>,
+}
+
+impl Relogin {
+    fn allowed(&self) -> Option<&Credentials> {
+        self.credentials
+            .as_ref()
+            .filter(|_| !self.prod.load(Ordering::Relaxed))
+    }
+
+    /// The connection is over: whoever watches it is told, and nothing signs in any more.
+    fn end(&mut self, stop: FtpStop) {
+        self.credentials = None;
+        if let Some(tx) = self.lost.take() {
+            let _ = tx.send(stop);
+        }
+    }
 }
 
 impl Conn {
-    /// The logged-in session, logging in again if the last one broke.
+    /// The logged-in session, logging in again if the last one broke and that is allowed ([`Relogin`]).
     async fn get(&mut self) -> Result<&mut Session, FsError> {
         if !self.session.as_ref().is_some_and(Session::is_usable) {
             // A broken session gets no QUIT: its state is unknown.
             self.session = None;
-            let s = Session::connect(&self.config, &self.credentials)
-                .await
-                .map_err(fs_err)?;
-            self.session = Some(s);
+            let Some(credentials) = self.relogin.allowed() else {
+                let reason = "the FTP connection was lost";
+                self.relogin.end(FtpStop::Failed {
+                    reason: reason.into(),
+                });
+                return Err(FsError::other(reason));
+            };
+            match Session::connect(&self.config, credentials).await {
+                Ok(s) => self.session = Some(s),
+                Err(e) => {
+                    let message = e.to_string();
+                    let mut stop = FtpStop::from_error(e);
+                    if let FtpStop::Refused { stored, .. } = &mut stop
+                        && let Some((id, vault)) = self.relogin.stored.take()
+                    {
+                        *stored = Some(id.clone());
+                        ftp_signin::blocking(move || vault.mark_rejected(&id)).await;
+                    }
+                    self.relogin.end(stop);
+                    return Err(FsError::other(message));
+                }
+            }
         }
         self.session
             .as_mut()
@@ -102,6 +154,7 @@ fn meta_of(e: &myxterm_ftp::Entry) -> Meta {
         permissions: e.unix_mode,
         uid: None,
         gid: None,
+        version: None,
     }
 }
 
@@ -113,6 +166,7 @@ fn dir_meta() -> Meta {
         permissions: None,
         uid: None,
         gid: None,
+        version: None,
     }
 }
 
@@ -125,15 +179,8 @@ fn split(path: &str) -> Option<(&str, &str)> {
 }
 
 impl FtpFs {
-    /// Logs in, learns the home folder and whether the server can rename at all.
-    pub async fn connect(source: FtpSource) -> Result<FtpFs, String> {
-        let FtpSource {
-            config,
-            credentials,
-        } = source;
-        let mut s = Session::connect(&config, &credentials)
-            .await
-            .map_err(|e| e.to_string())?;
+    /// Over a session that just signed in: learns the home folder and whether the server can rename at all.
+    pub async fn over(mut s: Session, config: Config, relogin: Relogin) -> Result<FtpFs, String> {
         let rename = s.probe_rename().await.map_err(|e| e.to_string())?;
         let home = s
             .pwd()
@@ -165,12 +212,15 @@ impl FtpFs {
             concurrent_ops: false,
             utf8_names: f.utf8_names,
             in_place_new: false,
+            staged_upload: false,
+            implicit_folders: false,
+            read_from: false,
         };
         Ok(FtpFs {
             conn: Arc::new(Mutex::new(Conn {
                 session: Some(s),
                 config,
-                credentials,
+                relogin,
             })),
             caps,
             home,
@@ -204,7 +254,7 @@ impl FtpFs {
     }
 
     /// The entry `path` names, from `MLST` or, without it (or when `MLST` says 550, which can also mean "no
-    /// permission"), from its parent's listing. [`ErrorKind::NotFound`] only when the parent's listing lacks it.
+    /// permission"), from its parent's listing. [`ErrorKind::NotFound`] only when the parent's whole listing lacks it.
     async fn entry(&self, path: &str) -> Result<Meta, FsError> {
         let Some((parent, name)) = split(path) else {
             return Ok(dir_meta());
@@ -233,6 +283,77 @@ impl FtpFs {
             .iter()
             .find(|e| e.name.raw() == name.as_bytes())
         else {
+            let unread = listing.unrecognised + listing.rejected_names;
+            // LIST leaves names out: vsftpd those that start with a dot (our temporary files among them).
+            let hides = !self.mlst;
+            let dotted = hides && name.starts_with('.');
+            // Our own temporary names are random: one that isn't listed is free, whatever the server hides.
+            let ours = crate::is_temp_name(name) && unread == 0 && !listing.truncated;
+            let sized = if (unread > 0 || hides) && !listing.truncated {
+                match s.size(path.as_bytes()).await {
+                    Ok(size) => Some(size),
+                    Err(e) if maybe_missing(&e) => {
+                        // `SIZE` refuses folders as well.
+                        if dotted && !ours {
+                            match s.cwd(path.as_bytes()).await {
+                                Ok(()) => return Ok(dir_meta()),
+                                Err(e) if maybe_missing(&e) => {}
+                                // Anything else says nothing about the name.
+                                Err(e) => return Err(fs_err(e)),
+                            }
+                        }
+                        // A server that doesn't offer `SIZE` may answer 550 to say so: that isn't "no such file".
+                        if s.features().size {
+                            return Err(FsError::new(
+                                ErrorKind::NotFound,
+                                format!("{path}: no such file or folder"),
+                            ));
+                        }
+                        None
+                    }
+                    Err(e) => match fs_err(e) {
+                        e if e.kind == ErrorKind::Unsupported => None,
+                        e => return Err(e),
+                    },
+                }
+            } else {
+                None
+            };
+            // The name may be on a line that couldn't be read, or beyond the limit: SIZE decides, or nothing does.
+            // Never "free": an upload would replace the file without a question.
+            if let Some(size) = sized {
+                let mtime = if s.features().mdtm {
+                    (s.mdtm(path.as_bytes()).await.ok())
+                        .and_then(|t| u32::try_from(t.unix_secs).ok())
+                } else {
+                    None
+                };
+                return Ok(Meta {
+                    kind: Kind::File,
+                    size: Some(size),
+                    mtime,
+                    ..dir_meta()
+                });
+            } else if listing.truncated {
+                return Err(FsError::other(format!(
+                    "{path}: couldn't tell whether it exists: {parent} has more entries than MyXterm reads"
+                )));
+            } else if unread > 0 {
+                return Err(FsError::other(format!(
+                    "{path}: couldn't tell whether it exists: {unread} lines of the server's listing of {parent} can't be read"
+                )));
+            } else if dotted && ours {
+                return Err(FsError::new(
+                    ErrorKind::NotFound,
+                    format!(
+                        "{path}: the server doesn't list it (some leave out names that start with a dot)"
+                    ),
+                ));
+            } else if dotted {
+                return Err(FsError::other(format!(
+                    "{path}: couldn't tell whether it exists: the server may leave names that start with a dot out of its listings"
+                )));
+            }
             return Err(FsError::new(
                 ErrorKind::NotFound,
                 format!("{path}: no such file or folder"),
@@ -274,10 +395,14 @@ impl FtpFs {
     }
 }
 
-/// A download in progress: the bytes come through a pipe from the `RETR` task, which holds the connection.
+/// A download in progress: the bytes come through a pipe from the `RETR` task, which holds the connection. Dropped
+/// half-way (cancelled, or the local side failed), the task closes the data connection, gets back in step with the
+/// server and gives the login back; it isn't replaced by a new one (on PROD it couldn't be).
 pub(crate) struct FtpReader {
     rx: DuplexStream,
     task: Option<JoinHandle<Result<(), String>>>,
+    /// Dropped with the reader: tells the transfer task to stop.
+    _stop: oneshot::Sender<()>,
 }
 
 impl AsyncRead for FtpReader {
@@ -287,15 +412,6 @@ impl AsyncRead for FtpReader {
         buf: &mut ReadBuf<'_>,
     ) -> Poll<std::io::Result<()>> {
         Pin::new(&mut self.rx).poll_read(cx, buf)
-    }
-}
-
-impl Drop for FtpReader {
-    fn drop(&mut self) {
-        // Cancelled or failed half-way: stop the transfer now (the connection is replaced on the next operation).
-        if let Some(t) = self.task.take() {
-            t.abort();
-        }
     }
 }
 
@@ -387,10 +503,10 @@ impl RemoteFs for FtpFs {
         Ok(self.normalize(path))
     }
 
-    async fn list(&self, path: &str) -> Result<Vec<DirEntry>, FsError> {
+    async fn list(&self, path: &str) -> Result<DirList, FsError> {
         let mut c = self.conn.lock().await;
         let listing = c.get().await?.list(path.as_bytes()).await.map_err(fs_err)?;
-        Ok(listing
+        let entries: Vec<DirEntry> = listing
             .entries
             .iter()
             .filter_map(|e| {
@@ -401,7 +517,21 @@ impl RemoteFs for FtpFs {
                     meta: meta_of(e),
                 })
             })
-            .collect())
+            .collect();
+        let dropped = listing.entries.len() - entries.len();
+        Ok(DirList {
+            not_shown: NotShown {
+                entries: (dropped + listing.unrecognised + listing.rejected_names) as u64,
+                more: listing.truncated,
+                // `LIST` (vsftpd's, for one) leaves them out without a word; one shown means this server doesn't.
+                dots: !self.mlst
+                    && !listing
+                        .entries
+                        .iter()
+                        .any(|e| e.name.raw().starts_with(b".")),
+            },
+            entries,
+        })
     }
 
     async fn stat(&self, path: &str) -> Result<Meta, FsError> {
@@ -426,16 +556,20 @@ impl RemoteFs for FtpFs {
         conn.get().await?;
         let (rx, mut tx) = tokio::io::duplex(PIPE);
         let p = path.as_bytes().to_vec();
+        let (stop, stopped) = oneshot::channel::<()>();
         let task = tokio::spawn(async move {
             let s = conn.get().await.map_err(|e| e.message)?;
-            s.retr(&p, &mut tx)
-                .await
-                .map(drop)
-                .map_err(|e| e.to_string())
+            s.retr_until(&p, &mut tx, async {
+                let _ = stopped.await;
+            })
+            .await
+            .map(drop)
+            .map_err(|e| e.to_string())
         });
         Ok(FtpReader {
             rx,
             task: Some(task),
+            _stop: stop,
         })
     }
 
@@ -524,7 +658,13 @@ impl RemoteFs for FtpFs {
 
     async fn rmdir(&self, path: &str) -> Result<(), FsError> {
         let mut c = self.conn.lock().await;
-        c.get().await?.rmd(path.as_bytes()).await.map_err(fs_err)
+        let r = c.get().await?.rmd(path.as_bytes()).await;
+        r.map_err(|e| match maybe_missing(&e) && !self.mlst {
+            true => FsError::other(format!(
+                "{e}; it may hold files whose names start with a dot, which this server doesn't list"
+            )),
+            false => fs_err(e),
+        })
     }
 
     async fn mkdir(&self, path: &str) -> Result<(), FsError> {
@@ -542,6 +682,7 @@ impl RemoteFs for FtpFs {
     fn hash<'s>(
         &'s self,
         path: &'s str,
+        limit: Duration,
     ) -> Result<impl Future<Output = Result<String, NoHash>> + 's, NoHash> {
         if self.caps.hash == HashCap::None {
             return Err(NoHash::Unavailable(
@@ -551,7 +692,7 @@ impl RemoteFs for FtpFs {
         if let Some(reason) = self.hash_unavailable.borrow().clone() {
             return Err(NoHash::Unavailable(reason));
         }
-        Ok(async move {
+        Ok(crate::remote::within(limit, async move {
             let mut c = self.conn.lock().await;
             let s = c.get().await.map_err(|e| NoHash::ThisFile(e.message))?;
             match s.sha256(path.as_bytes()).await {
@@ -567,7 +708,7 @@ impl RemoteFs for FtpFs {
                     }
                 }
             }
-        })
+        }))
     }
 
     async fn close(&self) {

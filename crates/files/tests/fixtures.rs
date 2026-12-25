@@ -119,6 +119,7 @@ fn browse_download_upload_through_the_master_connection() {
         generation,
         path,
         entries,
+        ..
     } = next(&rx, 15)
     else {
         panic!("expected Listing")

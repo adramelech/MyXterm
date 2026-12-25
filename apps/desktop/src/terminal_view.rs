@@ -359,7 +359,9 @@ pub fn saved_password_host(e: &myxterm_sessions::Entry) -> Option<String> {
         | myxterm_sessions::Kind::Rdp
         | myxterm_sessions::Kind::Vnc
         | myxterm_sessions::Kind::Mosh
-        | myxterm_sessions::Kind::Web => return None,
+        | myxterm_sessions::Kind::Web
+        | myxterm_sessions::Kind::Ftp
+        | myxterm_sessions::Kind::S3 => return None,
     };
     (!h.is_empty()).then_some(h)
 }

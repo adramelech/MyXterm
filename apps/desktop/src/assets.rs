@@ -144,6 +144,7 @@ icons!(
     "warning",
     // Connection-type glyphs: their own family, 16 × 16 grid, stroke 1.5 (SESSION_TREE_R1 §3).
     "kind-ftp",
+    "kind-s3",
     "kind-local",
     "kind-mosh",
     "kind-other",

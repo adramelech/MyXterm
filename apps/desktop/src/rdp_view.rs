@@ -491,29 +491,47 @@ pub(crate) fn pin_in_scope(
     port: u16,
 ) -> Result<Option<[u8; 32]>, String> {
     use myxterm_tlstrust::pins::{Lookup, PinStore};
-    let file = path.display();
-    let store = PinStore::open(path).map_err(|e| {
-        tr!(
-            safety,
-            "MyXterm can't read its list of trusted certificates ({file}): {e}. Without it the certificate of {host}:{port} can't be checked, so nothing was sent. Repair the file, or remove it to start over (every server will ask to be trusted again), then press Connect.",
-            file = file,
-            e = e,
-            host = host,
-            port = port
-        )
-    })?;
+    let store =
+        PinStore::open(path).map_err(|e| pins_unreadable_text(path, &e.to_string(), host, port))?;
     match store.lookup(scope, host, port) {
         Lookup::Pinned(p) => Ok(Some(p.0)),
         Lookup::Unpinned => Ok(None),
-        Lookup::Damaged { line } => Err(tr!(
-            safety,
-            "Line {line} of MyXterm's list of trusted certificates ({file}) can't be read, so MyXterm can't tell which certificate you trusted for {host}:{port}. Nothing was sent. Correct or remove that line, then press Connect.",
-            line = line,
-            file = file,
-            host = host,
-            port = port
-        )),
+        Lookup::Damaged { line } => Err(pin_damaged_text(path, line, host, port)),
     }
+}
+
+/// The whole pin file can't be read.
+pub(crate) fn pins_unreadable_text(
+    file: &std::path::Path,
+    e: &str,
+    host: &str,
+    port: u16,
+) -> String {
+    tr!(
+        safety,
+        "MyXterm can't read its list of trusted certificates ({file}): {e}. Without it the certificate of {host}:{port} can't be checked, so nothing was sent. Repair the file, or remove it to start over (every server will ask to be trusted again), then press Connect.",
+        file = file.display(),
+        e = e,
+        host = host,
+        port = port
+    )
+}
+
+/// A line of the pin file that may have been this server's can't be read.
+pub(crate) fn pin_damaged_text(
+    file: &std::path::Path,
+    line: usize,
+    host: &str,
+    port: u16,
+) -> String {
+    tr!(
+        safety,
+        "Line {line} of MyXterm's list of trusted certificates ({file}) can't be read, so MyXterm can't tell which certificate you trusted for {host}:{port}. Nothing was sent. Correct or remove that line, then press Connect.",
+        line = line,
+        file = file.display(),
+        host = host,
+        port = port
+    )
 }
 
 /// See [`pin_in`]. Demo mode and a machine without a data folder have no pin file: the system's trust only.

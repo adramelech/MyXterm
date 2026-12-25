@@ -2,7 +2,7 @@
 
 mod mock;
 
-use mock::{Mock, Opts, ca_with_leaves, self_signed, server_config};
+use mock::{Mock, Opts, ca_with_leaves, self_signed, server_config, server_config_with};
 use myxterm_ftp::{
     CertPin, Config, Credentials, EntryKind, Error, ListSource, Modified, Password, Security,
     Session, Trust, sha256_fingerprint,
@@ -446,6 +446,32 @@ async fn interrupted_operation_poisons_the_session() {
     assert!(matches!(s.list(b"/").await, Err(Error::Poisoned)));
 }
 
+/// A download stopped on purpose (cancel, or its reader went away) leaves the login usable: the server's answer to
+/// the closed data connection is read, never taken for the next command's.
+#[tokio::test]
+async fn a_stopped_download_keeps_the_session_in_step() {
+    let mock = Mock::start(Opts::default()).await;
+    mock.add_file(b"/big", &bytes(16 << 20, 3));
+    let mut s = Session::connect(&config(&mock, Security::Unencrypted), &user("pw-for-tests"))
+        .await
+        .unwrap();
+    // Told to stop while nobody reads the pipe.
+    let (_rx, mut tx) = tokio::io::duplex(1024);
+    let r = s.retr_until(b"/big", &mut tx, async {}).await;
+    assert!(matches!(r, Err(Error::Stopped)), "{r:?}");
+    assert!(s.is_usable());
+    assert_eq!(s.pwd().await.unwrap(), b"/");
+    // The reader went away.
+    let (rx, mut tx) = tokio::io::duplex(1024);
+    drop(rx);
+    let r = s.retr(b"/big", &mut tx).await;
+    assert!(matches!(r, Err(Error::Stopped)), "{r:?}");
+    assert_eq!(s.list(b"/").await.unwrap().entries.len(), 1);
+    round_trip(&mut s, &mock, b"/after", b"in step").await;
+    let logins = mock.log().iter().filter(|l| l.starts_with("USER")).count();
+    assert_eq!(logins, 1);
+}
+
 // ---------------------------------------------------------------- FTPS ------------------------------------------
 
 /// B4a: AUTH TLS refused → the connection fails; no USER/PASS is sent; no plain fallback.
@@ -502,6 +528,80 @@ async fn untrusted_certificate_is_described() {
         ["AUTH TLS"],
         "no password after a failed handshake"
     );
+}
+
+/// A TLS 1.3 ticket is good for one connection, and ProFTPD sends none with an upload: after a few uploads it refused
+/// every transfer. With 1.2 any number resumes. A server that has only 1.3 still works, and is logged in to once.
+#[tokio::test]
+async fn many_uploads_in_a_row_all_resume_and_a_server_with_only_tls_1_3_works() {
+    let only_13 = [&rustls::version::TLS13];
+    for (versions, name) in [(None, "TLSv1_2"), (Some(&only_13), "TLSv1_3")] {
+        let (cert, key) = self_signed(&["localhost"]);
+        let pin = CertPin(sha256_fingerprint(&cert));
+        let mock = Mock::start(Opts {
+            tls: Some(match versions {
+                None => server_config(cert, key),
+                Some(v) => server_config_with(cert, key, v),
+            }),
+            require_reuse: true,
+            ..Opts::default()
+        })
+        .await;
+        let mut s = Session::connect(
+            &tls_config(&mock, Trust::Platform, Some(pin)),
+            &user("pw-for-tests"),
+        )
+        .await
+        .unwrap();
+        assert!(s.tls_version().unwrap().contains(name));
+        for i in 0..20 {
+            let path = format!("/f{i}");
+            let data = bytes(1000, i);
+            s.stor(path.as_bytes(), &mut &data[..]).await.unwrap();
+        }
+        s.quit().await;
+        assert_eq!(mock.data_resumed(), [true; 20]);
+        let logins = (mock.log().iter())
+            .filter(|l| l.starts_with("USER"))
+            .count();
+        assert_eq!(logins, 1);
+    }
+}
+
+/// QUEUE2_FTPLAB_R1 A5: servers say "not with TLS 1.2" in different ways, some by hanging up. Tried once more with
+/// 1.3; a refused certificate is never tried again.
+#[tokio::test]
+async fn a_handshake_that_just_ends_is_tried_with_tls_1_3() {
+    let (cert, key) = self_signed(&["localhost"]);
+    let pin = CertPin(sha256_fingerprint(&cert));
+    let mock = Mock::start(Opts {
+        tls: Some(server_config(cert, key)),
+        drop_first_handshake: true,
+        ..Opts::default()
+    })
+    .await;
+    let s = Session::connect(
+        &tls_config(&mock, Trust::Platform, Some(pin)),
+        &user("pw-for-tests"),
+    )
+    .await
+    .unwrap();
+    assert!(s.tls_version().unwrap().contains("TLSv1_3"));
+
+    let (cert, key) = self_signed(&["localhost"]);
+    let mock = Mock::start(Opts {
+        tls: Some(server_config(cert, key)),
+        ..Opts::default()
+    })
+    .await;
+    let r = Session::connect(
+        &tls_config(&mock, Trust::Platform, Some(pin)),
+        &user("pw-for-tests"),
+    )
+    .await;
+    assert!(matches!(r, Err(Error::CertificateChanged { .. })), "{r:?}");
+    let tries = mock.log().iter().filter(|l| l.starts_with("AUTH")).count();
+    assert_eq!(tries, 1);
 }
 
 /// Pinned self-signed certificate: full session over TLS, data connections resume the control session

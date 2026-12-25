@@ -24,8 +24,7 @@
 
 use crate::SftpIo;
 use crate::remote::{
-    Caps, DirEntry, ErrorKind, FsError, HashCap, Kind, Meta, NoHash, NoclobberCommit, RemoteFs,
-    Seal,
+    Caps, DirList, ErrorKind, FsError, HashCap, Kind, Meta, NoHash, NoclobberCommit, RemoteFs, Seal,
 };
 use std::future::Future;
 use std::pin::Pin;
@@ -619,6 +618,7 @@ impl<'a> ScpFs<'a> {
             permissions: Some(o.mode),
             uid: None,
             gid: None,
+            version: None,
         })
     }
 
@@ -688,6 +688,9 @@ impl RemoteFs for ScpFs<'_> {
             concurrent_ops: true,
             utf8_names: true,
             in_place_new: true,
+            staged_upload: false,
+            implicit_folders: false,
+            read_from: false,
         }
     }
 
@@ -695,7 +698,7 @@ impl RemoteFs for ScpFs<'_> {
         Ok(path.to_string())
     }
 
-    async fn list(&self, _path: &str) -> Result<Vec<DirEntry>, FsError> {
+    async fn list(&self, _path: &str) -> Result<DirList, FsError> {
         Err(unsupported("list folders"))
     }
 
@@ -823,8 +826,9 @@ impl RemoteFs for ScpFs<'_> {
     fn hash<'s>(
         &'s self,
         path: &'s str,
+        limit: Duration,
     ) -> Result<impl Future<Output = Result<String, NoHash>> + 's, NoHash> {
-        Ok(self.read_back(path))
+        Ok(crate::remote::within(limit, self.read_back(path)))
     }
 
     async fn close(&self) {}

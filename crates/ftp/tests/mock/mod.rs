@@ -32,6 +32,8 @@ pub struct Opts {
     pub pbsz_needs_login: bool,
     /// Like vsftpd `require_ssl_reuse=YES`: refuse a data connection whose TLS session is not resumed.
     pub require_reuse: bool,
+    /// The connection is closed at the first TLS handshake, without an alert.
+    pub drop_first_handshake: bool,
     pub user: &'static str,
     pub pass: &'static str,
     /// Put the attempted password into the 530 reply (a badly written server).
@@ -59,6 +61,7 @@ impl Default for Opts {
             refuse_prot: false,
             pbsz_needs_login: false,
             require_reuse: false,
+            drop_first_handshake: false,
             user: "tester",
             pass: "pw-for-tests",
             echo_password: false,
@@ -192,10 +195,22 @@ pub fn server_config(
     cert: CertificateDer<'static>,
     key: PrivateKeyDer<'static>,
 ) -> Arc<ServerConfig> {
+    server_config_with(
+        cert,
+        key,
+        &[&rustls::version::TLS13, &rustls::version::TLS12],
+    )
+}
+
+pub fn server_config_with(
+    cert: CertificateDer<'static>,
+    key: PrivateKeyDer<'static>,
+    versions: &[&'static rustls::SupportedProtocolVersion],
+) -> Arc<ServerConfig> {
     let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     Arc::new(
         ServerConfig::builder_with_provider(provider)
-            .with_protocol_versions(&[&rustls::version::TLS13, &rustls::version::TLS12])
+            .with_protocol_versions(versions)
             .unwrap()
             .with_no_client_auth()
             .with_single_cert(vec![cert], key)
@@ -370,6 +385,16 @@ async fn handle(sock: TcpStream, opts: Opts, st: Arc<Mutex<State>>) {
                     continue;
                 }
                 send(&mut c.ctl, "234 AUTH TLS OK").await;
+                let earlier =
+                    c.st.lock()
+                        .unwrap()
+                        .log
+                        .iter()
+                        .filter(|l| l.starts_with(b"AUTH"))
+                        .count();
+                if c.opts.drop_first_handshake && earlier == 1 {
+                    return;
+                }
                 let cfg = c.opts.tls.clone().unwrap();
                 let plain = std::mem::replace(&mut c.ctl, Box::new(empty::EmptyRw));
                 match TlsAcceptor::from(cfg).accept(plain).await {

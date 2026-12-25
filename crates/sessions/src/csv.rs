@@ -379,7 +379,8 @@ pub fn template() -> String {
 }
 
 /// The sessions as CSV (UTF-8 with a byte-order mark, which Excel needs for anything but English), and how many were
-/// left out because a table can't hold them (local shells, serial ports, web pages).
+/// left out because a table can't hold them: local shells, serial ports, web pages, and FTP and S3, whose protection
+/// would be lost.
 pub fn export<'a>(entries: impl IntoIterator<Item = &'a Entry>) -> (String, usize) {
     let mut out = String::from("\u{FEFF}");
     out.push_str(&COLUMNS.join(","));
@@ -392,7 +393,7 @@ pub fn export<'a>(entries: impl IntoIterator<Item = &'a Entry>) -> (String, usiz
             Kind::Telnet => "telnet",
             Kind::Rdp => "rdp",
             Kind::Vnc => "vnc",
-            Kind::Local | Kind::Serial | Kind::Web => {
+            Kind::Local | Kind::Serial | Kind::Web | Kind::Ftp | Kind::S3 => {
                 left_out += 1;
                 continue;
             }
@@ -544,13 +545,16 @@ mod tests {
         .entries;
         a[1].name = "=cmd|'/c calc'!A1".into();
         a[1].notes = Some("-1+1".into());
-        a.push(Entry {
-            kind: Kind::Local,
-            name: "sh".into(),
-            ..Default::default()
-        });
+        // The table has no column for a protection mode: FTPS must not come back as plain FTP.
+        for kind in [Kind::Local, Kind::Ftp, Kind::S3] {
+            a.push(Entry {
+                kind,
+                name: "sh".into(),
+                ..Default::default()
+            });
+        }
         let (text, left_out) = export(&a);
-        assert_eq!(left_out, 1);
+        assert_eq!(left_out, 3);
         assert!(text.contains("'=cmd") && text.contains("'-1+1") && !text.contains("\n="));
         let mut back = ok(&text);
         assert_eq!(back.entries.len(), 2, "{:?}", back.skipped);

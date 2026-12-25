@@ -380,6 +380,17 @@ pub struct TlsTrust {
 impl TlsTrust {
     /// `host` is the name the certificate is checked against: the session's host, never a tunnel's loopback end.
     pub fn new(host: &str, trust: &Trust, pin: Option<CertPin>) -> Result<TlsTrust, BuildError> {
+        let both = [&rustls::version::TLS13, &rustls::version::TLS12];
+        TlsTrust::with_versions(host, trust, pin, &both)
+    }
+
+    /// [`TlsTrust::new`] with only these protocol versions.
+    pub fn with_versions(
+        host: &str,
+        trust: &Trust,
+        pin: Option<CertPin>,
+        versions: &[&'static rustls::SupportedProtocolVersion],
+    ) -> Result<TlsTrust, BuildError> {
         let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let inner: Arc<dyn ServerCertVerifier> = match trust {
             Trust::Platform => Arc::new(
@@ -406,7 +417,7 @@ impl TlsTrust {
             accepted: Mutex::new(None),
         });
         let config = ClientConfig::builder_with_provider(provider)
-            .with_protocol_versions(&[&rustls::version::TLS13, &rustls::version::TLS12])
+            .with_protocol_versions(versions)
             .map_err(|e| BuildError(e.to_string()))?
             .dangerous()
             .with_custom_certificate_verifier(verifier.clone())

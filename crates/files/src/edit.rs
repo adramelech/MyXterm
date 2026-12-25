@@ -131,7 +131,7 @@ pub(crate) fn edit_capable(caps: Caps) -> Result<(), Stop> {
         Ok(())
     } else {
         Err(Stop::Failed(
-            "editing a remote file needs SFTP: this connection (FTP or SCP) can't replace a file with a checked \
+            "editing a remote file needs SFTP: this connection (FTP, SCP or S3) can't replace a file with a checked \
              rename, so a save could lose someone else's change; download the file instead"
                 .into(),
         ))
@@ -265,11 +265,12 @@ pub(crate) async fn download_edit<F: RemoteFs>(
         }
     };
     Ok(Done {
+        continued: None,
         at: local_file.display().to_string(),
         bytes: total,
         verified,
         commit: Commit::Local,
-        source: (total, meta.mtime),
+        source: Seen::new(total, meta.mtime),
         edit: Some(EditBaseline {
             path: canon,
             size: total,
@@ -468,6 +469,7 @@ fn ask<F>(
     shown: EditShown,
     detail: String,
 ) -> Stop {
+    ctx.control.set_asked(id, true);
     (ctx.notify)(Event::EditQuestion {
         id,
         name: name.to_string(),
@@ -690,11 +692,12 @@ async fn upload_snapshot<F: RemoteFs>(
     .await;
     match result {
         Ok((verified, commit, next)) => Ok(Done {
+            continued: None,
             at: target.clone(),
             bytes: total,
             verified,
             commit,
-            source: (total, snapshot.mtime),
+            source: Seen::new(total, snapshot.mtime),
             edit: Some(next),
         }),
         Err(e) => {
@@ -705,7 +708,7 @@ async fn upload_snapshot<F: RemoteFs>(
                     tokio::time::timeout(CLEANUP_WAIT, fs.remove(&part)).await,
                     Ok(Ok(()))
                 );
-                if !removed && let Stop::Failed(message) = e {
+                if !removed && let Stop::Failed(message) | Stop::Stalled(message) = e {
                     return Err(Stop::Failed(format!(
                         "{message}; the temporary file {part} couldn't be removed"
                     )));
@@ -734,6 +737,9 @@ mod tests {
             concurrent_ops: true,
             utf8_names: true,
             in_place_new: false,
+            staged_upload: false,
+            implicit_folders: false,
+            read_from: false,
         }
     }
 
@@ -753,6 +759,7 @@ mod tests {
         let scp = Caps {
             noclobber_commit: NoclobberCommit::None,
             in_place_new: true,
+            read_from: false,
             ..ftp
         };
         for caps in [ftp, scp] {

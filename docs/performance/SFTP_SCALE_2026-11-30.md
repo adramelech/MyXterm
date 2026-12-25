@@ -159,3 +159,19 @@ At 0 RTT on Linux the engine is CPU-bound below OpenSSH (about 0.55–0.6× over
   transport and the local seam only); the owner's lab host (not run); real WAN links (only relay and netem).
 - 4 GiB+1 and 10 GB files (XFER-001 acc 3, XFER-002 acc 1); resume (the engine has no offset resume: an interrupted
   transfer restarts from zero); kill of the app itself mid-transfer.
+
+## 2026-12-25: files at once (TRANSFER_QUEUE_R1 S9)
+
+`cargo nextest run -p myxterm-files --test scale -E 'test(transfers_at_scale)'`, MacBook Pro M1 Pro, macOS, debug
+build, `sftp-server` on the same machine over a pipe (no network, no latency), 200 files of 4 KiB, one run each while
+other builds ran: read the ratios, not the numbers.
+
+| | 1 file | 2 files | 4 files |
+|---|---|---|---|
+| upload tree, SHA-256 | 135 files/s | 235 | 272 |
+| download tree, SHA-256 | 59 files/s | 103 | 140 |
+| upload tree, size only | 859 files/s | 1126 | 1265 |
+| download tree, size only | 70 files/s | 119 | 120 |
+
+Two is the limit: four adds little, and every checksum needs a channel of its own on the server (`MaxSessions`). Not
+measured: a real network and big files side by side (they share one window, so no gain is expected).

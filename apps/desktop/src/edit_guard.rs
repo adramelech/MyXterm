@@ -285,10 +285,13 @@ impl Workspace {
         }
     }
 
-    /// The end of the run: clean copies go, changed ones stay for the next start (the card already asked).
+    /// The end of the run: parts of interrupted downloads and clean copies go, changed ones stay for the next start (the card already asked).
     pub(super) fn close_all_edits(&mut self, cx: &mut Context<Self>) {
         for c in self.all_file_conns(cx) {
-            c.update(cx, |c, _| c.edits.close_all());
+            c.update(cx, |c, _| {
+                c.edits.close_all();
+                c.drop_kept();
+            });
         }
     }
 

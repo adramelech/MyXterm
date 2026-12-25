@@ -78,5 +78,6 @@ The first line names the columns, in any order. Only `host` is needed.
 - A password column is not read. Add passwords as credentials.
 
 **Export sessions as CSV…** (same menu, and the command box) writes your sessions with these columns. There are no
-passwords in it. Local shells, serial ports and web pages don't fit in a table and are left out; the message says how many.
+passwords in it. Local shells, serial ports, web pages, FTP and S3 don't fit in a
+table and are left out; the message says how many.
 A table holds less than MyXterm does (no colours, logs or tunnels): to keep everything, use a backup.

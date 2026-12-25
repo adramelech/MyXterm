@@ -51,7 +51,7 @@ use zeroize::{Zeroize, Zeroizing};
 /// The secret bytes of a field. Plain data, so its wiping is unit-tested without a window.
 pub struct SecretBuf {
     /// Wiped on every removal, on clear, take and drop (see `Drop`).
-    bytes: Box<[u8; SecretBuf::CAPACITY]>,
+    bytes: Box<[u8]>,
     len: usize,
     #[cfg(test)]
     on_drop: Option<std::sync::Arc<std::sync::Mutex<Option<bool>>>>,
@@ -61,9 +61,17 @@ impl SecretBuf {
     /// Largest secret a field holds (the vault's `MAX_SECRET`). Typing beyond it is ignored.
     pub const CAPACITY: usize = 1024;
 
+    /// The same for a session token of temporary cloud keys, which has no set length (AWS: "typically less than 4096
+    /// bytes"). It is never stored.
+    pub const LONG_CAPACITY: usize = 8192;
+
     pub fn new() -> SecretBuf {
+        SecretBuf::with_capacity(SecretBuf::CAPACITY)
+    }
+
+    fn with_capacity(bytes: usize) -> SecretBuf {
         SecretBuf {
-            bytes: Box::new([0u8; SecretBuf::CAPACITY]),
+            bytes: vec![0u8; bytes].into_boxed_slice(),
             len: 0,
             #[cfg(test)]
             on_drop: None,
@@ -76,7 +84,7 @@ impl SecretBuf {
             return false;
         }
         let n = ch.len_utf8();
-        if self.len + n > Self::CAPACITY {
+        if self.len + n > self.bytes.len() {
             return false;
         }
         ch.encode_utf8(&mut self.bytes[self.len..self.len + n]);
@@ -375,6 +383,12 @@ impl SecureInput {
         }
     }
 
+    /// A field for a session token ([`SecretBuf::LONG_CAPACITY`]).
+    pub fn long(mut self) -> Self {
+        self.buf = SecretBuf::with_capacity(SecretBuf::LONG_CAPACITY);
+        self
+    }
+
     /// The name a screen reader says for this field, and a description it reads after it. The value is never exposed.
     pub fn accessible(
         mut self,
@@ -503,6 +517,8 @@ impl SecureInput {
         };
         for ch in text.lines().next().unwrap_or("").chars() {
             if !self.buf.push(ch) {
+                // Half a secret would only be refused by the server: the form says it instead.
+                self.dropped = true;
                 break;
             }
         }
@@ -1218,5 +1234,8 @@ mod tests {
         assert_eq!(b.chars(), SecretBuf::CAPACITY);
         b.clear();
         assert!(b.raw().iter().all(|x| *x == 0));
+        let mut long = SecretBuf::with_capacity(SecretBuf::LONG_CAPACITY);
+        assert!(long.insert(&"x".repeat(SecretBuf::LONG_CAPACITY)));
+        assert!(!long.push('x'));
     }
 }

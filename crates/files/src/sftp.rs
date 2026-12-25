@@ -7,20 +7,35 @@
 //! same connection as a constant helper command with the path on stdin (ADR-0006).
 
 use crate::remote::{
-    Caps, DirEntry, ErrorKind, FsError, HashCap, Kind, Meta, NoHash, NoclobberCommit, RemoteFs,
-    Seal,
+    Caps, DirEntry, DirList, ErrorKind, FsError, HashCap, Kind, Meta, NoHash, NoclobberCommit,
+    NotShown, RemoteFs, Seal,
 };
 use crate::{
-    CommandOutput, Helper, SFTP_REQUEST_TIMEOUT, SFTP_TRANSFER_REQUEST_TIMEOUT, Transport,
-    parse_sha256, run_helper,
+    CommandOutput, Helper, SFTP_REQUEST_TIMEOUT, SFTP_TRANSFER_REQUEST_TIMEOUT, STALL_TIMEOUT,
+    Transport, parse_sha256, run_helper,
 };
 use russh_sftp::client::SftpSession;
 use russh_sftp::client::fs::{File, Metadata};
 use std::future::Future;
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 use tokio::io::AsyncWriteExt;
 
 /// How long an aborted upload waits for its writes in flight before the handle is dropped (closed without waiting).
 const ABORT_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// Copies moving data now: the long request timeout stays until the last one is done (TRANSFER_QUEUE_R1 M4).
+#[derive(Default)]
+struct Moving(std::cell::Cell<usize>);
+
+impl Moving {
+    /// One more, or one less. Whether any is left.
+    fn step(&self, on: bool) -> bool {
+        let n = self.0.get();
+        self.0.set(if on { n + 1 } else { n.saturating_sub(1) });
+        self.0.get() > 0
+    }
+}
 
 pub(crate) struct SftpFs<'a> {
     pub sftp: &'a SftpSession,
@@ -28,20 +43,92 @@ pub(crate) struct SftpFs<'a> {
     /// Set once the server showed it can't run the checksum command (pure SFTP, restricted shell …), so later
     /// transfers don't try again; the reason is shown with "size verified".
     pub exec_unavailable: std::cell::RefCell<Option<String>>,
+    moving: Moving,
+    heard: Arc<Heard>,
+    /// Checksum commands in a row that got no channel, not even alone.
+    refusals: std::cell::Cell<u32>,
+    /// Checksum commands running at once, each on a channel of its own (M5).
+    helpers: tokio::sync::Semaphore,
 }
 
+/// Servers allow few channels per connection (`MaxSessions`), and terminals need them too.
+const HELPERS: u32 = 2;
+
 impl<'a> SftpFs<'a> {
-    pub fn new(sftp: &'a SftpSession, transport: &'a Transport) -> SftpFs<'a> {
+    pub fn new(sftp: &'a SftpSession, transport: &'a Transport, heard: Arc<Heard>) -> SftpFs<'a> {
         SftpFs {
             sftp,
             transport,
             exec_unavailable: std::cell::RefCell::new(None),
+            moving: Moving::default(),
+            heard,
+            refusals: std::cell::Cell::new(0),
+            helpers: tokio::sync::Semaphore::new(HELPERS as usize),
         }
     }
 }
 
+impl SftpFs<'_> {
+    /// One request that moves no file data. Behind another copy's data it may wait long, so the client's own limit is
+    /// long then ([`SFTP_TRANSFER_REQUEST_TIMEOUT`]); a server that has said nothing at all for a while is given up
+    /// sooner (QUEUE2_FTPLAB_R1 B2).
+    async fn asked<T, E: std::fmt::Display>(
+        &self,
+        request: impl Future<Output = Result<T, E>>,
+    ) -> Result<T, FsError> {
+        tokio::select! {
+            r = request => r.map_err(err),
+            () = self.heard.silent_for(STALL_TIMEOUT) => Err(err(crate::TIMED_OUT)),
+        }
+    }
+}
+
+/// When the server last said anything on the SFTP channel.
+pub(crate) struct Heard(Mutex<tokio::time::Instant>);
+
+impl Default for Heard {
+    fn default() -> Heard {
+        Heard(Mutex::new(tokio::time::Instant::now()))
+    }
+}
+
+impl Heard {
+    pub fn now(&self) {
+        if let Ok(mut at) = self.0.lock() {
+            *at = tokio::time::Instant::now();
+        }
+    }
+
+    /// Ends once nothing was heard for `limit`, counted from now.
+    async fn silent_for(&self, limit: Duration) {
+        let start = tokio::time::Instant::now();
+        loop {
+            let last = self.0.lock().map_or(start, |at| *at).max(start);
+            if last.elapsed() >= limit {
+                return;
+            }
+            tokio::time::sleep_until(last + limit).await;
+        }
+    }
+}
+
+/// So many refused checksum commands in a row, and the server is taken not to allow any (B3).
+const REFUSALS: u32 = 3;
+
+/// The command got no channel: an error, or OpenSSH's own exit code with nothing said.
+fn refused(ran: &Result<CommandOutput, String>) -> bool {
+    ran.as_ref()
+        .map_or(true, |o| o.exit_status == Some(255) && o.stdout.is_empty())
+}
+
 fn err(e: impl std::fmt::Display) -> FsError {
-    FsError::other(crate::io_message(&e.to_string()))
+    let e = e.to_string();
+    let kind = if e == crate::TIMED_OUT {
+        ErrorKind::TimedOut
+    } else {
+        ErrorKind::Other
+    };
+    FsError::new(kind, crate::io_message(&e))
 }
 
 fn meta(m: &Metadata) -> Meta {
@@ -61,6 +148,7 @@ fn meta(m: &Metadata) -> Meta {
         permissions: m.permissions,
         uid: m.uid,
         gid: m.gid,
+        version: None,
     }
 }
 
@@ -85,52 +173,58 @@ impl RemoteFs for SftpFs<'_> {
             concurrent_ops: true,
             utf8_names: true,
             in_place_new: false,
+            staged_upload: false,
+            implicit_folders: false,
+            read_from: true,
         }
     }
 
     async fn canonicalize(&self, path: &str) -> Result<String, FsError> {
-        self.sftp
-            .canonicalize(path)
+        self.asked(self.sftp.canonicalize(path))
             .await
             .map(|s| s.to_string())
-            .map_err(err)
     }
 
-    async fn list(&self, path: &str) -> Result<Vec<DirEntry>, FsError> {
-        Ok(self
-            .sftp
-            .read_dir(path)
-            .await
-            .map_err(err)?
+    async fn list(&self, path: &str) -> Result<DirList, FsError> {
+        let entries = self
+            .asked(self.sftp.read_dir(path))
+            .await?
             .map(|e| DirEntry {
                 name: e.file_name().to_string(),
                 meta: meta(&e.metadata()),
             })
-            .collect())
+            .collect();
+        Ok(DirList {
+            entries,
+            not_shown: NotShown::default(),
+        })
     }
 
     async fn stat(&self, path: &str) -> Result<Meta, FsError> {
-        self.sftp
-            .metadata(path)
-            .await
-            .map(|m| meta(&m))
-            .map_err(err)
+        self.asked(self.sftp.metadata(path)).await.map(|m| meta(&m))
     }
 
     async fn lstat(&self, path: &str) -> Result<Meta, FsError> {
-        self.sftp
-            .symlink_metadata(path)
+        self.asked(self.sftp.symlink_metadata(path))
             .await
             .map(|m| meta(&m))
-            .map_err(err)
     }
 
     async fn exists(&self, path: &str) -> Result<bool, FsError> {
-        self.sftp.try_exists(path).await.map_err(err)
+        self.asked(self.sftp.try_exists(path)).await
     }
 
     async fn open_read(&self, path: &str) -> Result<File, FsError> {
-        self.sftp.open(path).await.map_err(err)
+        self.asked(self.sftp.open(path)).await
+    }
+
+    async fn open_read_from(&self, path: &str, offset: u64) -> Result<File, FsError> {
+        use tokio::io::AsyncSeekExt;
+        let mut file = self.open_read(path).await?;
+        // Only sets where the next read starts; nothing is asked of the server.
+        let at = file.seek(std::io::SeekFrom::Start(offset)).await;
+        at.map_err(|e| FsError::other(e.to_string()))?;
+        Ok(file)
     }
 
     async fn finish_read(&self, _reader: &mut File) -> Result<(), FsError> {
@@ -142,7 +236,7 @@ impl RemoteFs for SftpFs<'_> {
         use russh_sftp::protocol::OpenFlags;
         // No TRUNCATE: on a server that ignored EXCLUDE a planted file must not be emptied.
         let flags = OpenFlags::WRITE | OpenFlags::CREATE | OpenFlags::EXCLUDE;
-        self.sftp.open_with_flags(path, flags).await.map_err(err)
+        self.asked(self.sftp.open_with_flags(path, flags)).await
     }
 
     async fn create_direct(
@@ -159,7 +253,7 @@ impl RemoteFs for SftpFs<'_> {
 
     async fn finish(&self, handle: &mut File) -> Result<u64, FsError> {
         // B1: size by the open handle, not by a path someone else could swap.
-        Ok(handle.metadata().await.map_err(err)?.size.unwrap_or(0))
+        Ok(self.asked(handle.metadata()).await?.size.unwrap_or(0))
     }
 
     async fn seal(&self, handle: &mut File, _path: &str, seal: Seal) -> Result<bool, FsError> {
@@ -168,19 +262,19 @@ impl RemoteFs for SftpFs<'_> {
         attrs.mtime = seal.mtime;
         attrs.atime = seal.mtime;
         attrs.permissions = seal.mode;
-        let times_set = seal.mtime.is_some() && handle.set_metadata(attrs).await.is_ok();
+        let times_set =
+            seal.mtime.is_some() && self.asked(handle.set_metadata(attrs)).await.is_ok();
         if let Some((uid, gid)) = seal.owner {
             let mut o = Metadata::empty();
             o.uid = Some(uid);
             o.gid = Some(gid);
-            let _ = handle.set_metadata(o).await;
+            let _ = self.asked(handle.set_metadata(o)).await;
         }
         // fsync@openssh.com where offered (russh-sftp skips it when not); a real fsync error fails the transfer.
-        handle
-            .sync_all()
-            .await
-            .map_err(|e| FsError::other(format!("the server couldn't sync the file: {e}")))?;
-        handle.shutdown().await.map_err(err)?;
+        let synced = self.asked(handle.sync_all()).await;
+        synced
+            .map_err(|e| FsError::new(e.kind, format!("the server couldn't sync the file: {e}")))?;
+        self.asked(handle.shutdown()).await?;
         Ok(times_set)
     }
 
@@ -191,38 +285,39 @@ impl RemoteFs for SftpFs<'_> {
     }
 
     async fn commit_free(&self, from: &str, to: &str) -> Result<bool, FsError> {
-        self.sftp.hardlink(from, to).await.map_err(err)
+        self.asked(self.sftp.hardlink(from, to)).await
     }
 
     async fn commit_replace(&self, from: &str, to: &str) -> Result<bool, FsError> {
-        self.sftp.posix_rename(from, to).await.map_err(err)
+        self.asked(self.sftp.posix_rename(from, to)).await
     }
 
     async fn rename(&self, from: &str, to: &str) -> Result<(), FsError> {
-        self.sftp.rename(from, to).await.map_err(err)
+        self.asked(self.sftp.rename(from, to)).await
     }
 
     async fn remove(&self, path: &str) -> Result<(), FsError> {
-        self.sftp.remove_file(path).await.map_err(err)
+        self.asked(self.sftp.remove_file(path)).await
     }
 
     async fn rmdir(&self, path: &str) -> Result<(), FsError> {
-        self.sftp.remove_dir(path).await.map_err(err)
+        self.asked(self.sftp.remove_dir(path)).await
     }
 
     async fn mkdir(&self, path: &str) -> Result<(), FsError> {
-        self.sftp.create_dir(path).await.map_err(err)
+        self.asked(self.sftp.create_dir(path)).await
     }
 
     async fn set_mode(&self, path: &str, mode: u32) -> Result<(), FsError> {
         let mut attrs = Metadata::empty();
         attrs.permissions = Some(mode);
-        self.sftp.set_metadata(path, attrs).await.map_err(err)
+        self.asked(self.sftp.set_metadata(path, attrs)).await
     }
 
     fn hash<'s>(
         &'s self,
         path: &'s str,
+        limit: Duration,
     ) -> Result<impl Future<Output = Result<String, NoHash>> + 's, NoHash> {
         if let Some(reason) = self.exec_unavailable.borrow().clone() {
             return Err(NoHash::Unavailable(reason));
@@ -232,16 +327,43 @@ impl RemoteFs for SftpFs<'_> {
         }
         Ok(async move {
             let stdin = format!("{path}\n");
-            let ran = run_helper(self.transport, Helper::Hash, stdin.as_bytes(), 16 * 1024).await;
+            let run = async |turns| {
+                // Never closed.
+                let _turn = self.helpers.acquire_many(turns).await;
+                let helper = run_helper(self.transport, Helper::Hash, stdin.as_bytes(), 16 * 1024);
+                (tokio::time::timeout(limit, helper).await)
+                    .map_err(|_| NoHash::ThisFile("the checksum command timed out".into()))
+            };
+            let mut ran = run(1).await?;
+            // The server may allow only one more channel, which the other file's checksum has: once more, alone (M5).
+            if refused(&ran) {
+                // The server may still be putting away the last one.
+                tokio::time::sleep(Duration::from_millis(300)).await;
+                ran = run(HELPERS).await?;
+                let n = if refused(&ran) {
+                    self.refusals.get() + 1
+                } else {
+                    0
+                };
+                self.refusals.set(n);
+                if n >= REFUSALS {
+                    let reason = "the server refuses the checksum command".to_string();
+                    *self.exec_unavailable.borrow_mut() = Some(reason.clone());
+                    return Err(NoHash::Unavailable(reason));
+                }
+            } else {
+                self.refusals.set(0);
+            }
             let CommandOutput {
                 stdout: out,
                 exit_status,
             } = match ran {
                 Ok(o) => o,
+                // For this file only: there may be room for the next one.
                 Err(e) => {
-                    let reason = format!("couldn't run the checksum command: {e}");
-                    *self.exec_unavailable.borrow_mut() = Some(reason.clone());
-                    return Err(NoHash::Unavailable(reason));
+                    return Err(NoHash::ThisFile(format!(
+                        "couldn't run the checksum command: {e}"
+                    )));
                 }
             };
             if let Some(h) = parse_sha256(&out) {
@@ -264,7 +386,7 @@ impl RemoteFs for SftpFs<'_> {
 
     fn transferring(&self, on: bool) {
         self.sftp.set_timeout(
-            if on {
+            if self.moving.step(on) {
                 SFTP_TRANSFER_REQUEST_TIMEOUT
             } else {
                 SFTP_REQUEST_TIMEOUT
@@ -275,5 +397,47 @@ impl RemoteFs for SftpFs<'_> {
 
     async fn close(&self) {
         let _ = self.sftp.close().await;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_request_is_given_up_only_when_the_server_says_nothing() {
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .expect("runtime");
+        rt.block_on(async {
+            let heard = Heard::default();
+            let limit = Duration::from_millis(400);
+            let start = tokio::time::Instant::now();
+            let talking = async {
+                for _ in 0..6 {
+                    tokio::time::sleep(Duration::from_millis(100)).await;
+                    heard.now();
+                }
+            };
+            tokio::join!(heard.silent_for(limit), talking);
+            assert!(start.elapsed() >= Duration::from_millis(1000));
+            // An idle connection is no silence: counted from the request.
+            tokio::time::sleep(limit).await;
+            let start = tokio::time::Instant::now();
+            heard.silent_for(limit).await;
+            assert!(start.elapsed() >= limit);
+        });
+    }
+
+    #[test]
+    fn the_long_timeout_stays_until_the_last_copy_ends() {
+        let m = Moving::default();
+        assert!(m.step(true));
+        assert!(m.step(true));
+        assert!(m.step(false), "one still fills the link");
+        assert!(!m.step(false));
+        assert!(!m.step(false));
+        assert!(m.step(true));
     }
 }

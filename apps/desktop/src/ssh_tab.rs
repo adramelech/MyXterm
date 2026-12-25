@@ -25,7 +25,7 @@ fn rejected() -> &'static Mutex<HashSet<String>> {
 /// A server refused the secret of `id`: it is not released again in this app run until it is rotated (no
 /// automatic retry with a rejected secret).
 pub fn mark_rejected(id: &str) {
-    AppVault.mark_rejected(id);
+    Vault::mark_rejected(&AppVault, id);
 }
 
 /// Whether a server rejected the secret of `id` in this app run (shown on the Credentials page).
@@ -161,6 +161,47 @@ impl Vault for AppVault {
     fn store_name(&self) -> String {
         crate::credentials_view::store_name().to_string()
     }
+}
+
+/// The app's vault for FTP sign-in: the same store and the same process-wide rejected marks.
+impl myxterm_files::ftp_signin::FtpVault for AppVault {
+    fn asks_first(
+        &self,
+        id: &str,
+    ) -> Result<Option<myxterm_files::ftp_signin::AskFirst>, myxterm_vault::Error> {
+        let store =
+            crate::credentials_view::open_store().map_err(myxterm_vault::Error::Unavailable)?;
+        Ok(store
+            .get(id)
+            .and_then(myxterm_files::ftp_signin::AskFirst::of))
+    }
+
+    fn accepted(&self, id: &str) {
+        credential_accepted(id);
+    }
+
+    fn release_to(
+        &self,
+        id: &str,
+        to: &myxterm_vault::Destination<'_>,
+    ) -> Result<myxterm_vault::Release, myxterm_vault::Error> {
+        release_to(id, to)
+    }
+
+    fn mark_rejected(&self, id: &str) {
+        mark_rejected(id);
+    }
+
+    fn remember(
+        &self,
+        held: myxterm_vault::remember::Held,
+    ) -> Result<(String, String), myxterm_vault::Error> {
+        Vault::remember(self, held)
+    }
+}
+
+pub(crate) fn login_vault() -> Arc<dyn myxterm_files::ftp_signin::FtpVault> {
+    Arc::new(AppVault)
 }
 
 /// The saved session's credential for an RDP tab: (id, label, its user name). No secret is read here. Credentials

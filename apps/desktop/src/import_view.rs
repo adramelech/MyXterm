@@ -312,8 +312,9 @@ fn exported_text(n: usize, left_out: usize, path: &std::path::Path) -> String {
     }
     let left = trn!(
         n = left_out,
-        one = "{n} left out: a table can't hold local shells, serial ports or web pages.",
-        other = "{n} left out: a table can't hold local shells, serial ports or web pages."
+        one = "{n} left out: a table can't hold local shells, serial ports, web pages, FTP or S3.",
+        other =
+            "{n} left out: a table can't hold local shells, serial ports, web pages, FTP or S3."
     );
     format!("{done} {left}")
 }

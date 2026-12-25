@@ -294,6 +294,13 @@ fn web_no_tab() -> &'static str {
     tr!("A web session opens in its own web tab, never in a terminal pane: open it from the tree")
 }
 
+/// Why an FTP or S3 session has no terminal pane (PROTO-006, PROTO-007).
+fn files_no_pane() -> &'static str {
+    tr!(
+        "FTP and S3 sessions open in a Commander tab of their own, never in a terminal pane: open it from the tree"
+    )
+}
+
 impl Workspace {
     // ---------------------------------------------------------------- files
 
@@ -435,6 +442,20 @@ impl Workspace {
             }
             Tab::Rdp(v) => {
                 let id = self.rdp_ids.get(&v.entity_id())?;
+                let e = self.entry_by_id(id);
+                SavedTab {
+                    title,
+                    panes: vec![SavedPane::session(
+                        id,
+                        e.map_or("", |e| e.name.as_str()),
+                        e.and_then(|e| e.environment.as_deref()),
+                    )],
+                    ..SavedTab::default()
+                }
+            }
+            // A files-only session's own tab (a Commander over an SSH tab isn't in `files_ids`).
+            Tab::Commander(v) => {
+                let id = self.files_ids.get(&v.entity_id())?;
                 let e = self.entry_by_id(id);
                 SavedTab {
                     title,
@@ -787,6 +808,22 @@ impl Workspace {
                 }
                 continue;
             }
+            // So does an FTP or S3 session: it connects only on its own Connect.
+            if let [p] = t.panes.as_slice()
+                && p.kind == PaneKind::Session
+                && let Some(e) = p
+                    .session
+                    .as_deref()
+                    .and_then(|id| self.saved_entry(id))
+                    .filter(|e| e.kind.files_only())
+                    .cloned()
+                && let Ok(v) = self.files_tab_at_end(&e, cx)
+            {
+                if let Some(title) = &t.title {
+                    self.tab_names.insert(v.entity_id().as_u64(), title.clone());
+                }
+                continue;
+            }
             let cold = self.new_cold(t.clone(), cx);
             if let Some(title) = &t.title {
                 self.tab_names.insert(cold.uid, title.clone());
@@ -1002,6 +1039,7 @@ impl Workspace {
                     }
                     // Review M9: a web session is never opened by restore, a preset or the queue.
                     Kind::Web => return Err(web_no_tab().to_owned()),
+                    Kind::Ftp | Kind::S3 => return Err(files_no_pane().to_owned()),
                     Kind::Serial | Kind::Local | Kind::Telnet | Kind::Rdp | Kind::Vnc => {}
                 }
                 Ok(Plan::Entry(Box::new(e)))
@@ -1071,6 +1109,7 @@ impl Workspace {
             Kind::Rdp | Kind::Vnc => Err(tr!("A remote desktop can't share a tab").to_owned()),
             // Review M9: never opened by restore, presets or a queue; it has no tab.
             Kind::Web => Err(web_no_tab().to_owned()),
+            Kind::Ftp | Kind::S3 => Err(files_no_pane().to_owned()),
         }
     }
 
@@ -1561,6 +1600,10 @@ impl Workspace {
             .iter()
             .filter(|id| self.entry_by_id(id).is_some_and(|e| e.kind == Kind::Web))
             .count();
+        let files = ids
+            .iter()
+            .filter(|id| self.entry_by_id(id).is_some_and(|e| e.kind.files_only()))
+            .count();
         // Built inside the sheet's closure: the PROD line is safety text (a draft shows with its original).
         let cold_mode = self.open_many_cold;
         let lines = || {
@@ -1578,6 +1621,13 @@ impl Workspace {
                     one = "{n} is a web session: it gets a tab that waits for Load page (a PROD one is skipped).",
                     other =
                         "{n} are web sessions: each gets a tab that waits for Load page (PROD ones are skipped)."
+                ));
+            }
+            if files > 0 {
+                lines.push(trn!(
+                    n = files,
+                    one = "{n} is an FTP or S3 session: it gets a tab that waits for Connect.",
+                    other = "{n} are FTP or S3 sessions: each gets a tab that waits for Connect."
                 ));
             }
             lines.push(from.clone());
@@ -1629,6 +1679,25 @@ impl Workspace {
             }
             self.save_settings();
             self.open_web_many(&entries, window, cx);
+            if rest.is_empty() {
+                cx.notify();
+                return;
+            }
+        }
+        // Files-only sessions get Commander tabs that wait for their own Connect (PROTO-006).
+        let (files, rest): (Vec<String>, Vec<String>) = rest
+            .into_iter()
+            .partition(|id| self.entry_by_id(id).is_some_and(|e| e.kind.files_only()));
+        if !files.is_empty() {
+            let entries: Vec<Entry> = files
+                .iter()
+                .filter_map(|id| self.entry_by_id(id).cloned())
+                .collect();
+            for e in &entries {
+                crate::app_settings::push_recent(&mut self.recent, &e.id);
+            }
+            self.save_settings();
+            self.open_files_sessions(&entries, window, cx);
             if rest.is_empty() {
                 cx.notify();
                 return;
@@ -1760,7 +1829,7 @@ impl Workspace {
                 // The login happens in the terminal: Telnet, serial, Mosh and system OpenSSH (Fable MI-B M1).
                 typed_login: match e.kind {
                     Kind::Ssh => e.ssh.engine == myxterm_sessions::Engine::System,
-                    Kind::Local | Kind::Rdp | Kind::Vnc => false,
+                    Kind::Local | Kind::Rdp | Kind::Vnc | Kind::Ftp | Kind::S3 => false,
                     Kind::Serial | Kind::Telnet | Kind::Mosh | Kind::Web => true,
                 },
             })

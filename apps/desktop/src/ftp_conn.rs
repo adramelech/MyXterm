@@ -1,0 +1,289 @@
+//! The connection of a files-only session (FTP and FTPS: PROTO-006, issue #474; S3: PROTO-007): the wiring between a
+//! [`FileConn`] and [`myxterm_file_login`], which has the order of the questions, the pins, the consent and what is
+//! held between them. A child of `file_conn.rs`, so everything above it (queue, history, questions, views) is the one
+//! model every file connection has. Each question is a card in the remote panel (`ftp_card.rs`), never a dialog.
+//!
+//! Off PROD the FTP engine may sign in once more by itself after the connection broke; on PROD only the user does
+//! ([`myxterm_files::Files::set_ftp_prod`]). S3 never does.
+
+use super::{Conn, ConnEvent, FileConn, Source};
+use gpui::Context;
+use myxterm_file_login::{
+    Note, Problem, Records, Retyped, SignIn, SignedIn, Step, Stop, Target, Typed,
+};
+use myxterm_files::{Caps, UnfinishedUpload, UploadState};
+
+use myxterm_l10n::tr;
+use myxterm_s3::BucketName;
+use myxterm_sessions::s3::S3Problem;
+
+pub(crate) use myxterm_file_login::Ask;
+
+/// Why a saved session can't be opened, for "Can't open …: {why}".
+pub(crate) fn problem_text(p: Problem) -> &'static str {
+    match p {
+        Problem::Kind => tr!("it isn't a files session"),
+        Problem::NoHost => tr!("the session has no host"),
+        Problem::HostNotAscii => {
+            tr!("the host has letters outside a-z: type an international name in its xn-- form")
+        }
+        Problem::HostCharacters => tr!("the host has characters no host name has"),
+        Problem::S3(p) => s3_problem_text(p),
+    }
+}
+
+/// What is wrong with an S3 session; the editor says it next to the field.
+pub(crate) fn s3_problem_text(p: S3Problem) -> &'static str {
+    match p {
+        S3Problem::Region => {
+            tr!(
+                "the region isn't valid: AWS regions look like eu-central-1, other servers often use us-east-1"
+            )
+        }
+        S3Problem::Host => tr!("the server name isn't valid"),
+        S3Problem::Port => tr!("the port isn't valid"),
+        S3Problem::Addressing => {
+            tr!("a server given by its IP address can't have the bucket in its name")
+        }
+        S3Problem::Bucket => {
+            tr!("the bucket name isn't valid: 3 to 63 lower-case letters, digits, dots and dashes")
+        }
+        S3Problem::Folder => {
+            tr!(
+                "the start folder needs a bucket and can't start with / or contain . or .. as a name"
+            )
+        }
+    }
+}
+
+fn records() -> Records {
+    Records {
+        pins: crate::rdp_view::pins_path(),
+        // The file's name is older than S3.
+        consent: myxterm_paths::config_dir().map(|d| d.join("ftp-plain-consent.toml")),
+    }
+}
+
+impl FileConn {
+    /// A connection of its own (no terminal). Nothing connects yet: [`FileConn::login_connect`] does.
+    pub(crate) fn new_own(
+        target: Target,
+        environment: Option<String>,
+        cx: &mut Context<Self>,
+    ) -> FileConn {
+        let label = target.label(None);
+        let mut c = FileConn::blank(Some(Source::Own), label, environment, cx);
+        c.conn = Conn::Asking(Box::new(Ask::Connect { note: None }));
+        c.login = Some(SignIn::new(
+            target,
+            crate::ssh_tab::login_vault(),
+            records(),
+        ));
+        c
+    }
+
+    /// The sign-in state; `None` for a connection over SSH.
+    pub(crate) fn login(&self) -> Option<&SignIn> {
+        self.login.as_ref()
+    }
+
+    /// What the back end can guarantee, where it says so (not over SSH).
+    pub(crate) fn login_caps(&self) -> Option<Caps> {
+        Some(self.login.as_ref()?.signed()?.caps)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn set_login_vault(
+        &mut self,
+        vault: std::sync::Arc<dyn myxterm_files::ftp_signin::FtpVault>,
+    ) {
+        if let Some(l) = self.login.as_mut() {
+            l.set_vault(vault);
+        }
+    }
+
+    /// The question on screen, if there is one.
+    pub(crate) fn login_ask(&self) -> Option<&Ask> {
+        match &self.conn {
+            Conn::Asking(a) => Some(a.as_ref()),
+            _ => None,
+        }
+    }
+
+    /// Runs `f` on the sign-in state, and what it says to do next.
+    fn login_do(
+        &mut self,
+        f: impl FnOnce(&mut SignIn, bool) -> Option<Step>,
+        cx: &mut Context<Self>,
+    ) {
+        let prod = self.is_prod();
+        let Some(l) = self.login.as_mut() else { return };
+        let Some(step) = f(l, prod) else { return };
+        self.label = l.label();
+        match step {
+            Step::Ask(a) => self.conn = Conn::Asking(Box::new(a)),
+            Step::Failed(reason) => self.conn = Conn::Unavailable(reason),
+            Step::Start(login) => {
+                let label = self.label.clone();
+                return self.run(|notify| login.start(label, notify), cx);
+            }
+        }
+        cx.emit(ConnEvent::State);
+        cx.notify();
+    }
+
+    /// The user asked to connect (opened the session, pressed Connect or Reconnect).
+    pub(crate) fn login_connect(&mut self, cx: &mut Context<Self>) {
+        self.reset(tr!("the connection ended"));
+        self.login_do(|l, prod| Some(l.begin(prod)), cx);
+    }
+
+    /// Stops an attempt, or puts a question away: nothing runs and nothing typed is kept.
+    pub(crate) fn login_cancel(&mut self, note: Option<Note>, cx: &mut Context<Self>) {
+        self.reset(tr!("the connection ended"));
+        // Nor is anything heard any more that the engine said before it went.
+        self._task = gpui::Task::ready(());
+        self.login_do(|l, _| Some(l.cancel(note)), cx);
+    }
+
+    /// The attempt ended without an answer to a question (the connection was lost, maybe right after the sign-in).
+    pub(super) fn login_over(&mut self) {
+        if let Some(l) = self.login.as_mut() {
+            l.attempt_over();
+        }
+    }
+
+    /// "Connect without encryption" (on PROD the card asked for the second press).
+    pub(crate) fn login_agree_plain(&mut self, cx: &mut Context<Self>) {
+        self.login_do(SignIn::agree_plain, cx);
+    }
+
+    /// "Use it" on the confirm card (on PROD the card asked for the second press).
+    pub(crate) fn login_confirm(&mut self, cx: &mut Context<Self>) {
+        self.login_do(SignIn::confirm, cx);
+    }
+
+    /// The sign-in card's button.
+    pub(crate) fn login_typed(&mut self, typed: Typed, cx: &mut Context<Self>) {
+        self.login_do(|l, prod| l.typed(typed, prod), cx);
+    }
+
+    /// The bucket card's button.
+    pub(crate) fn login_bucket(
+        &mut self,
+        bucket: BucketName,
+        key: Option<Retyped>,
+        cx: &mut Context<Self>,
+    ) {
+        self.login_do(|l, prod| l.bucket(bucket, key, prod), cx);
+    }
+
+    /// The engine found a bucket in another region than the one in use so far.
+    pub(super) fn region_told(&mut self, bucket: String, region: String) {
+        if let Some(l) = self.login.as_mut() {
+            l.region_told(bucket, region);
+        }
+    }
+
+    /// What became of an upload that never got to be a file.
+    pub(super) fn unfinished_told(
+        &mut self,
+        upload: UnfinishedUpload,
+        state: UploadState,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(l) = self.login.as_mut() else { return };
+        let path = upload.path.clone();
+        if l.leftovers_mut().told(upload, state) {
+            cx.emit(ConnEvent::Notice(tr!(
+                "The parts of the unfinished upload of {name} were removed from the server.",
+                name = crate::file_list::display_name(&path)
+            )));
+        }
+    }
+
+    /// "Remove" on the row of an unfinished upload. Answered by [`FileConn::unfinished_told`].
+    pub(crate) fn remove_unfinished(&mut self, upload_id: &str, cx: &mut Context<Self>) {
+        if self.files().is_none() {
+            return;
+        }
+        let up = (self.login.as_mut()).and_then(|l| l.leftovers_mut().remove(upload_id));
+        if let (Some(files), Some(up)) = (self.files(), up) {
+            files.remove_unfinished(up);
+            cx.notify();
+        }
+    }
+
+    /// "Trust for this host and port": the certificate the user read on the card.
+    pub(crate) fn login_trust(&mut self, sha256: [u8; 32], cx: &mut Context<Self>) {
+        self.login_do(|l, prod| l.trust(sha256, prod), cx);
+    }
+
+    /// The saved session was edited. The environment is applied at once elsewhere ([`FileConn::set_environment`]).
+    pub(crate) fn set_login_target(&mut self, target: Target, cx: &mut Context<Self>) {
+        self.login_do(|l, _| l.retarget(target), cx);
+    }
+
+    /// The environment changed while the connection is open (see [`FileConn::set_environment`]).
+    pub(super) fn login_environment_changed(&mut self, cx: &mut Context<Self>) {
+        let Some(l) = &self.login else { return };
+        let prod = self.is_prod();
+        if let Some(c) = &self.client
+            && !l.target().is_s3()
+        {
+            c.set_ftp_prod(prod);
+        }
+        // A sign-in under way was started by the rules of the old environment.
+        if prod && matches!(self.conn, Conn::Starting) {
+            self.login_cancel(Some(Note::NowProd), cx);
+        }
+    }
+
+    pub(super) fn login_signed_in(&mut self, s: SignedIn, cx: &mut Context<Self>) {
+        let Some(l) = self.login.as_mut() else { return };
+        let s3 = l.target().is_s3();
+        if let Some(Err(why)) = &s.remembered {
+            let why = why.trim_end_matches('.');
+            cx.emit(ConnEvent::Notice(if s3 {
+                tr!(
+                    "Couldn't save the secret key: {reason}; you're connected anyway",
+                    reason = why
+                )
+            } else {
+                tr!(
+                    "Couldn't save the password: {reason}; you're connected anyway",
+                    reason = why
+                )
+            }));
+        }
+        if s.unencrypted_credential {
+            // The credential allows it ("may be sent unencrypted"); it is said each time all the same.
+            let text = if s3 {
+                tr!(
+                    safety,
+                    "The saved key is used over http: files and names can be read on the way."
+                )
+            } else {
+                tr!(
+                    safety,
+                    "The saved password was sent unencrypted (plain FTP)."
+                )
+            };
+            cx.emit(ConnEvent::Notice(text.into()));
+        }
+        if let Some((session, credential, label)) = l.signed_in(s) {
+            cx.emit(ConnEvent::AssignCredential {
+                session,
+                credential,
+                label,
+            });
+        }
+        self.label = l.label();
+    }
+
+    /// The sign-in failed, or the connection is over for good.
+    pub(super) fn login_stopped(&mut self, stop: Stop, cx: &mut Context<Self>) {
+        self.reset(&stop.reason());
+        self.login_do(|l, _| Some(l.stopped(stop)), cx);
+    }
+}
