@@ -929,6 +929,11 @@ enum SoundMark {
     None(&'static str),
 }
 
+fn update_default(prod: bool, sessions: usize) -> bool {
+    use myxterm_vault::remember::{update_ticked, update_ticked_for};
+    update_ticked_for(update_ticked(prod), sessions)
+}
+
 pub struct RdpView {
     entry: Entry,
     /// The endpoint this tab was opened for (the session as it was then).
@@ -1269,7 +1274,7 @@ impl RdpView {
             blank: saved && entry.has_no_password(),
             saved,
             remember: false,
-            update_saved: refused && myxterm_vault::remember::update_ticked(prod),
+            update_saved: refused && update_default(prod, credential_users),
             credential_users,
             pending_remember: None,
             gate: PasswordGate::new(Source::Typed),
@@ -1673,6 +1678,13 @@ impl RdpView {
         }
         self.clip_offered = Some(h);
         self.send(&[Command::ClipboardAvailable]);
+    }
+
+    /// The saved password was refused: how its "Update" box starts, with the sessions that use it counted now.
+    fn offer_update(&mut self) {
+        self.credential_users =
+            (self.credential.as_ref()).map_or(0, |c| crate::vault_io::sessions_using(&c.0));
+        self.update_saved = update_default(self.prod, self.credential_users);
     }
 
     /// Runs before a paste chord goes to the remote. False: hold it back (PROD multi-line paste, first press).
@@ -2468,7 +2480,7 @@ impl RdpView {
         // A credential refused by a server in this run (maybe in another tab) is never released: type the new one.
         if self.use_credential && self.refused_credential().is_some() {
             self.use_credential = false;
-            self.update_saved = myxterm_vault::remember::update_ticked(self.prod);
+            self.offer_update();
             // The card now says it was refused and shows the password field.
             self.focus_field = true;
             cx.notify();
@@ -2951,11 +2963,11 @@ impl RdpView {
         {
             crate::ssh_tab::mark_rejected(id);
             self.use_credential = false;
-            self.update_saved = myxterm_vault::remember::update_ticked(self.prod);
             let note = tr!(
                 "The server rejected the saved credential “{label}”: it won't be used again until it is updated. Reconnect and type the new password: the card offers to update the saved one.",
                 label = label
             );
+            self.offer_update();
             // Guidance stays visible: with the plain line, outside the collapsed details.
             match &mut summary {
                 Some(s) => {
