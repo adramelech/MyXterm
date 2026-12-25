@@ -421,6 +421,7 @@ mod tests {
             encrypted: false,
             prod,
             exact_scope: false,
+            confirmed: false,
         };
         assert_eq!(
             s.release_to(&ftp, &plain(false))
@@ -445,6 +446,7 @@ mod tests {
                     encrypted: false,
                     prod: false,
                     exact_scope: false,
+                    confirmed: false,
                 }
             ),
             Err(Error::HostNotAllowed { .. })
@@ -471,6 +473,7 @@ mod tests {
                     encrypted: true,
                     prod: true,
                     exact_scope: false,
+                    confirmed: false,
                 }
             ),
             Err(Error::AnyHostToProd(_))
@@ -484,6 +487,7 @@ mod tests {
                     encrypted: true,
                     prod: true,
                     exact_scope: false,
+                    confirmed: false,
                 }
             )
             .is_ok()
@@ -522,6 +526,7 @@ mod tests {
                     encrypted: false,
                     prod: false,
                     exact_scope: false,
+                    confirmed: false,
                 }
             ),
             Err(Error::Inconsistent(_))
@@ -544,6 +549,7 @@ mod tests {
             encrypted: false,
             prod: false,
             exact_scope: false,
+            confirmed: false,
         };
         assert!(s.release_to(&id, &plain).is_ok());
         // The flags byte sits right before the 4-byte secret length and the 2-byte secret.
@@ -571,6 +577,7 @@ mod tests {
                     encrypted: true,
                     prod: false,
                     exact_scope: false,
+                    confirmed: false,
                 }
             ),
             Err(Error::Inconsistent(_))
@@ -594,6 +601,7 @@ mod tests {
             encrypted: true,
             prod,
             exact_scope,
+            confirmed: false,
         };
         // `*` is any host: never to PROD.
         assert!(matches!(
@@ -640,6 +648,7 @@ mod tests {
             encrypted: true,
             prod: false,
             exact_scope: false,
+            confirmed: false,
         };
         assert!(matches!(s.release_to(&id, &to), Err(Error::Rejected(_))));
         let held = HeldUpdate::new(&id, "ops@db1", Secret::from_slice(b"new-pw-7"));

@@ -1357,7 +1357,7 @@ area = "sessions"
 tier = "P0"
 status = "partial"
 test_status = "partial"
-notes = "v0.3: .mxtsessions/.ini parser (SSH sessions, folders, no passwords ever read), idempotent Store::import, summary banner; other session types skipped and counted"
+notes = "v0.3: .mxtsessions/.ini parser (SSH sessions, folders, no passwords ever read), idempotent Store::import, summary banner; other session types skipped and counted. 2026-12-25: Telnet and serial too, measured with files of 26.7"
 mobaxterm = "both"
 source = "M07 T7.2; DES-001 R2 §2i"
 acceptance = '''
@@ -1505,10 +1505,17 @@ id = "AUTO-001"
 name = "Snippets and macros (variables, prompt detection, no credential recording)"
 area = "automation"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "M09 T9.2"
+acceptance = '''
+1. A snippet reaches a terminal only through the paste path, never with an Enter of its own, and into the terminal it was chosen for even when another tab comes to the front.
+2. Variables are asked for each time and the finished text is shown before it is used; values are not kept.
+3. Text that looks like a password is not saved without a warning.
+4. A snippets file that is damaged or from a newer version is never written over.
+'''
+notes = "2026-12-25: crates/snippets (snippets.toml, variables) and the Snippets side of the panel under the session tree, its two sheets and the rows in the command box (apps/desktop/src/sidebar_snippets.rs, snippet_sheet.rs). Not done: macros (recorded keys), prompt detection, folders, snippets per session, several lines for Run on hosts. Not tried by hand; Windows and Linux builds are not verified."
 
 [[feature]]
 id = "AUTO-002"
@@ -1827,10 +1834,17 @@ id = "MON-001"
 name = "Remote monitoring (separate channel, capability discovery)"
 area = "monitoring"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "M11 T11.2"
+acceptance = '''
+1. Nothing is sent to a host before Start was pressed for it; a PROD host waits for Start in each tab and after each new connection.
+2. A hidden panel, another tab in front or a closed window asks the host nothing.
+3. Figures are never drawn for another host than the one named in the panel's head.
+4. A device that isn't a Linux host is told apart and not asked again by itself.
+'''
+notes = "2026-12-25: crates/monitor (one long-lived read-only shell command that answers questions, parsers for /proc and df) and the Monitor side of the panel under the session tree (apps/desktop/src/monitor.rs, sidebar_monitor.rs): CPU, load, memory, swap, network, uptime, disks, busiest processes of the front SSH tab's Linux host. Built-in engine only; asks only while shown; consent per saved session, per connection for PROD. The command ran against Rocky Linux and Alpine, Debian, fish and tcsh containers; the panel has not been tried by hand on a real host, and Windows and Linux builds are not verified. Disks or processes that can't be read are left out and the rest goes on; tabs on one connection share one monitor. Not done: closing the monitor's channel when the server refuses another one, tests against the SSH test server, a fuzz target."
 
 [[feature]]
 id = "INC-001"
@@ -2121,8 +2135,8 @@ id = "TERM-107"
 name = "Auto-detect URLs, file paths and IPs in plain output; Ctrl/Cmd+click opens with scheme confirmation"
 area = "terminal"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#2_2"
 acceptance = '''
@@ -2133,7 +2147,7 @@ acceptance = '''
 Regression requirements: REG-014, REG-033
 '''
 wave = 3
-notes = "MobaXterm Ctrl+click opens files/dirs/URLs (docs §2.2), URLs underlined (11.0), URL detection in auth prompts (26.6). Complements TERM-008 (OSC 8)."
+notes = "MobaXterm Ctrl+click opens files/dirs/URLs (docs §2.2), URLs underlined (11.0), URL detection in auth prompts (26.6). Complements TERM-008 (OSC 8). 2026-12-25: http(s) addresses and host addresses (IPv4, IPv6, name:port) are found on Cmd/Ctrl-click only (never per frame); a host address only fills in the connection box. Open: file paths, the fixture corpus, underline on hover, addresses broken over two lines."
 
 [[feature]]
 id = "TERM-108"
@@ -3035,11 +3049,18 @@ id = "VAULT-103"
 name = "Opt-in import of MobaXterm saved passwords with the user's master password, straight into the OS keychain"
 area = "vault"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "USER_PAIN_POINTS top request #3 (migration); MobaXterm master-password store (docs §3.1); CVE-2025-0714 (zero-IV store)"
-notes = "Needs the vault review gate; MobaXterm store format not verified; nothing decrypted is ever written to disk or logs."
+notes = "2026-12-25: crates/moba-secrets (format of MobaXterm 25+: SHA-512 of the master password, first 32 bytes, AES-256 in CFB-8, known answers from MobaXterm 26.7), crates/sessions/src/moba_saved.rs (.ini and exported .reg), apps/desktop/src/moba_passwords.rs (the sheet). Only [Credentials] named by a session of the same file, bound to the hosts of those sessions. Checked against real portable and installed files of 26.7. Not done: passwords saved for one session ([Passwords], names not known), files without a master password, the pre-25 format. Not tried by hand in the app."
+acceptance = '''
+1. After the sessions are saved, a sheet asks for the master password; skipping it imports nothing. A wrong password, or a file it can't be checked with, imports nothing. [all]
+2. Each password goes only to the sessions that name it and only for their hosts; a session changed meanwhile, or with a credential of its own, is left alone; PROD sessions only after a tick. [all]
+3. An imported password is sent only after the user agrees, until a server accepted it once; AI agents and Run on hosts can't use it before. The vault itself refuses. [all]
+4. Neither the master password nor a decrypted password is written to a file or a log. [all]
+5. An import that breaks off leaves nothing hidden: the next one cleans up, and Credentials can remove the unused ones. [all]
+'''
 
 # Added 2026-11-28 from docs/research/ROYAL_TSX_GAP_2026-11-28.md (SESS-115 and AUTO-107 were proposed in GAP_ANALYSIS_2026-11-28.md §5).
 [[feature]]
@@ -3794,6 +3815,39 @@ acceptance = '''
 5. The Hosts page lists saved workspaces; Recent hosts shown = None removes the Recent group. [all]
 6. With a MyXterm running, --session and --workspace add tabs there that wait for Connect, behind the tab in front; no focus moves and no second window opens. --new opens a separate MyXterm. [all]
 7. Exit codes 0, 2, 3 and 4 as --help lists them; on Windows also from start /wait. [all]
+'''
+
+[[feature]]
+id = "SESS-133"
+name = "Import Xshell sessions (.xsh files and the Sessions folder)"
+area = "sessions"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "Owner 2026-12-21 (NyaTerm parity N7)"
+notes = "2026-12-25: crates/sessions/src/xshell.rs. Key names measured in a file written by Xshell 5.2; versions 6 and later (UTF-16) only by the vendor's description. An .xts export has to be unpacked first. Serial sessions are skipped: Xshell stores list positions that were not measured. Not tried with a real Xshell 7 or 8 folder."
+acceptance = '''
+1. One .xsh file, or the Sessions folder with its sub-folders, imports SSH and Telnet sessions: folder, name, host, port, user, compression, X11. [all]
+2. Saved passwords are counted, never read; keys of Xshell's key store, proxies or jump hosts and port forwardings are in the report. [all]
+3. An .xts file is refused with the way out (unpack it and choose the folder). [all]
+4. Hostile or damaged files never crash the import (REG-025); importing again adds nothing twice. [all]
+'''
+
+[[feature]]
+id = "SESS-134"
+name = "Import WindTerm sessions (user.sessions)"
+area = "sessions"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "Owner 2026-12-21 (NyaTerm parity N7)"
+notes = "2026-12-25: crates/sessions/src/windterm.rs. Key names measured in four files written by WindTerm; the separator of nested groups (>) and the Telnet protocol name come from other importers. Not tried by hand in the app."
+acceptance = '''
+1. user.sessions imports SSH and Telnet sessions: groups as folders, label, host, port, user from user@host. [all]
+2. The encrypted sign-in is counted, never read; keys, proxies and tunnels are in the report; local shells are listed as skipped. [all]
+3. Hostile or damaged files never crash the import (REG-025); importing again adds nothing twice. [all]
 '''
 
 [[feature]]

@@ -16,14 +16,14 @@
 //! Hosts and users are validated like the MobaXterm importer (no control characters, no leading `-`). A session
 //! whose host, port, user or protocol appears twice with different values is skipped rather than guessed.
 //! PuTTY stores no passwords; nothing here decrypts anything (ENGINEERING_RULES §5). Proxy settings are reported, not
-//! applied. `.ppk` key paths are kept and flagged for conversion; Windows key paths seen on another OS are flagged
+//! applied. Key paths are kept (`.ppk` works as it is); Windows key paths seen on another OS are flagged
 //! for re-linking (REG-023).
 //!
 //! This module also holds the result type and helpers shared with [`crate::securecrt`].
 
 pub use crate::mobaxterm::Skipped;
 use crate::mobaxterm::decode_bytes;
-use crate::{Entry, Kind, Origin, SshOptions};
+use crate::{Entry, Flow, Kind, Origin, Parity, SerialOptions, SshOptions};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -251,7 +251,7 @@ pub fn parse_reg(bytes: &[u8]) -> Result<Import, ImportError> {
 // PuTTY internals
 // ---------------------------------------------------------------------------------------------------------------
 
-fn skip_continuations<'a, I: Iterator<Item = &'a str>>(
+pub(crate) fn skip_continuations<'a, I: Iterator<Item = &'a str>>(
     lines: &mut std::iter::Peekable<I>,
     mut continued: bool,
 ) {
@@ -284,14 +284,14 @@ fn reg_session_key(line: &str) -> Option<&str> {
     (!name.is_empty() && !name.contains('\\')).then_some(name)
 }
 
-enum RegValue {
+pub(crate) enum RegValue {
     Str(String),
     Dword(u32),
     Other,
 }
 
 /// `"Name"="value"` / `"Name"=dword:0000001f` / `"Name"=hex…`. The default value (`@=`) and deletions are ignored.
-fn reg_value(line: &str) -> Option<(String, RegValue)> {
+pub(crate) fn reg_value(line: &str) -> Option<(String, RegValue)> {
     let rest = line.strip_prefix('"')?;
     let (name, rest) = reg_quoted(rest)?;
     let value = rest.trim_start().strip_prefix('=')?.trim_start();
@@ -394,16 +394,11 @@ fn split_folder(full: &str) -> (Vec<String>, String) {
     }
 }
 
-fn putty_protocol(p: &str) -> Result<(), (String, String)> {
+fn putty_protocol(p: &str) -> Result<Kind, (String, String)> {
     let label = match p.to_ascii_lowercase().as_str() {
-        "" | "ssh" => return Ok(()),
-        "telnet" => {
-            return Err((
-                "Telnet".into(),
-                "telnet sessions arrive with telnet support (P0, not yet in this build)".into(),
-            ));
-        }
-        "serial" => "Serial",
+        "" | "ssh" => return Ok(Kind::Ssh),
+        "telnet" => return Ok(Kind::Telnet),
+        "serial" => return Ok(Kind::Serial),
         "raw" => "Raw",
         "rlogin" => "Rlogin",
         "supdup" => "SUPDUP",
@@ -417,8 +412,52 @@ fn putty_protocol(p: &str) -> Result<(), (String, String)> {
     };
     Err((
         label.into(),
-        format!("{label} sessions are not imported by this build; only SSH sessions are"),
+        format!(
+            "{label} sessions are not imported by this build; only SSH, Telnet and serial sessions are"
+        ),
     ))
+}
+
+/// A serial session. The numbers are PuTTY's own (`putty.h`, `settings.c`), and so are the defaults of missing values.
+fn serial_options(f: &Fields) -> Result<SerialOptions, String> {
+    let num = |k: &str, default: u32| match f.get(k).map(str::trim) {
+        None | Some("") => Ok(default),
+        Some(v) => (v.parse::<u32>()).map_err(|_| format!("{k} is not a number")),
+    };
+    let port = f.get("serialline").unwrap_or("").trim().to_string();
+    if port.starts_with('-') || port.chars().any(|c| c.is_control() || c == '\u{FFFD}') {
+        return Err("the serial port's name has control characters or starts with '-'".into());
+    }
+    let baud = num("serialspeed", 9600)?;
+    if baud == 0 {
+        return Err("the serial speed is 0".into());
+    }
+    Ok(SerialOptions {
+        port,
+        baud,
+        data_bits: match num("serialdatabits", 8)? {
+            n @ 5..=8 => n as u8,
+            n => return Err(format!("{n} data bits can't be set in MyXterm")),
+        },
+        stop_bits: match num("serialstophalfbits", 2)? {
+            2 => 1,
+            4 => 2,
+            _ => return Err("1.5 stop bits can't be set in MyXterm".into()),
+        },
+        parity: match num("serialparity", 0)? {
+            0 => Parity::None,
+            1 => Parity::Odd,
+            2 => Parity::Even,
+            _ => return Err("mark and space parity can't be set in MyXterm".into()),
+        },
+        flow: match num("serialflowcontrol", 1)? {
+            0 => Flow::None,
+            1 => Flow::XonXoff,
+            2 => Flow::RtsCts,
+            _ => return Err("DSR/DTR flow control can't be set in MyXterm".into()),
+        },
+        break_ms: None,
+    })
 }
 
 fn putty_session(b: &mut Builder, escaped_name: &str, f: &Fields, from_registry: bool) {
@@ -433,8 +472,29 @@ fn putty_session(b: &mut Builder, escaped_name: &str, f: &Fields, from_registry:
     if let Some(bad) = f.unusable(&["hostname", "portnumber", "username", "protocol"]) {
         return b.skip(&full, "SSH", bad);
     }
-    if let Err((label, reason)) = putty_protocol(f.get("protocol").unwrap_or("").trim()) {
-        return b.skip(&full, &label, reason);
+    let kind = match putty_protocol(f.get("protocol").unwrap_or("").trim()) {
+        Ok(k) => k,
+        Err((label, reason)) => return b.skip(&full, &label, reason),
+    };
+    const TWICE: &str = "another session has the same name (the first one was imported)";
+    let id = format!("putty:{full}");
+    if kind == Kind::Serial {
+        let serial = match serial_options(f) {
+            Ok(s) => s,
+            Err(why) => return b.skip(&full, kind.name(), why),
+        };
+        if !b.claim(&id) {
+            return b.skip(&full, kind.name(), TWICE.into());
+        }
+        return b.push(Entry {
+            id,
+            name,
+            folder,
+            kind,
+            serial,
+            origin: Origin::Saved,
+            ..Entry::default()
+        });
     }
 
     let mut host = f.get("hostname").unwrap_or("").trim().to_string();
@@ -450,7 +510,7 @@ fn putty_session(b: &mut Builder, escaped_name: &str, f: &Fields, from_registry:
             Some(existing) if *existing != u => {
                 return b.skip(
                     &full,
-                    "SSH",
+                    kind.name(),
                     "host name contains a user that differs from the user name".into(),
                 );
             }
@@ -462,25 +522,41 @@ fn putty_session(b: &mut Builder, escaped_name: &str, f: &Fields, from_registry:
         host = h;
     }
     if let Err(why) = check_host(&host) {
-        return b.skip(&full, "SSH", format!("host {why}"));
+        return b.skip(&full, kind.name(), format!("host {why}"));
     }
     if let Some(u) = &user
         && let Err(why) = check_user(u)
     {
-        return b.skip(&full, "SSH", format!("user name {why}"));
+        return b.skip(&full, kind.name(), format!("user name {why}"));
     }
     let port = match parse_port(f.get("portnumber").unwrap_or("").trim()) {
         Ok(p) => p,
-        Err(why) => return b.skip(&full, "SSH", why),
+        Err(why) => return b.skip(&full, kind.name(), why),
     };
 
-    let id = format!("putty:{full}");
     if !b.claim(&id) {
-        return b.skip(
-            &full,
-            "SSH",
-            "another session has the same name (the first one was imported)".into(),
-        );
+        return b.skip(&full, kind.name(), TWICE.into());
+    }
+    let proxy = ["proxymethod", "proxytype"]
+        .iter()
+        .any(|k| (f.get(k).and_then(|m| m.trim().parse::<u32>().ok())).unwrap_or(0) != 0);
+    if proxy {
+        b.unsupported("proxy settings were not imported (add a proxy to the session in MyXterm)");
+    }
+    if kind == Kind::Telnet {
+        if user.is_some() {
+            b.unsupported("Telnet user name was not imported (type it at the device's prompt)");
+        }
+        return b.push(Entry {
+            id,
+            name,
+            folder,
+            host,
+            port,
+            kind,
+            origin: Origin::Saved,
+            ..Entry::default()
+        });
     }
 
     let flag = |k: &str| {
@@ -527,25 +603,11 @@ fn putty_session(b: &mut Builder, escaped_name: &str, f: &Fields, from_registry:
                 "private key path with control characters or a leading '-' (not imported)",
             );
         } else {
-            if key.to_ascii_lowercase().ends_with(".ppk") {
-                b.unsupported("PuTTY key format: convert with puttygen");
-            }
             if from_registry && !cfg!(windows) && looks_like_windows_path(key) {
                 b.unsupported("Windows key path: re-link the key on this computer");
             }
             identity_file = Some(key.to_string());
         }
-    }
-    if f.get("proxymethod")
-        .and_then(|m| m.trim().parse::<u32>().ok())
-        .unwrap_or(0)
-        != 0
-        || f.get("proxytype")
-            .and_then(|m| m.trim().parse::<u32>().ok())
-            .unwrap_or(0)
-            != 0
-    {
-        b.unsupported("proxy settings were not imported (MyXterm proxies come later)");
     }
     if f.get("portforwardings")
         .is_some_and(|p| !p.trim().is_empty())
@@ -561,14 +623,14 @@ fn putty_session(b: &mut Builder, escaped_name: &str, f: &Fields, from_registry:
         user,
         port,
         identity_file,
-        kind: Kind::Ssh,
+        kind,
         ssh,
         origin: Origin::Saved,
         ..Entry::default()
     });
 }
 
-fn looks_like_windows_path(p: &str) -> bool {
+pub(crate) fn looks_like_windows_path(p: &str) -> bool {
     let b = p.as_bytes();
     p.starts_with("\\\\")
         || (b.len() >= 3
@@ -578,7 +640,7 @@ fn looks_like_windows_path(p: &str) -> bool {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Shared with securecrt.rs
+// Shared with securecrt.rs, xshell.rs and windterm.rs
 // ---------------------------------------------------------------------------------------------------------------
 
 /// Decodes an import file: UTF-16LE/BE with BOM (regedit), UTF-16LE without BOM (detected by zero high bytes),
@@ -737,6 +799,89 @@ impl Builder {
     }
 }
 
+/// One session as another program names it, before any check.
+pub(crate) struct Found<'a> {
+    pub id: String,
+    pub folder: &'a [String],
+    pub name: &'a str,
+    pub kind: Kind,
+    /// May be `user@host`.
+    pub host: &'a str,
+    pub user: &'a str,
+    pub port: &'a str,
+}
+
+/// The session as an [`Entry`], or `None` after its reason went to the skip list. A Telnet user name is reported:
+/// MyXterm's Telnet has none of its own.
+pub(crate) fn checked(b: &mut Builder, s: Found) -> Option<Entry> {
+    let shown = shown_name(s.folder, s.name);
+    if let Err(why) = check_name(s.name) {
+        b.skip(&shown, "malformed", format!("session name {why}"));
+        return None;
+    }
+    if s.folder.len() > MAX_FOLDER_DEPTH || s.folder.iter().any(|p| check_name(p).is_err()) {
+        let why = "folder path is too deep, too long, or contains control characters";
+        b.skip(&shown, "malformed", why.into());
+        return None;
+    }
+    let (in_host, host) = match s.host.trim().rsplit_once('@') {
+        Some((u, h)) => (u, h),
+        None => ("", s.host.trim()),
+    };
+    let user = s.user.trim();
+    let bad = if !in_host.is_empty() && !user.is_empty() && in_host != user {
+        Some("host name contains a user that differs from the user name".to_string())
+    } else if let Err(why) = check_host(host) {
+        Some(format!("host {why}"))
+    } else {
+        let user = if user.is_empty() { in_host } else { user };
+        (check_user(user).err()).map(|why| format!("user name {why}"))
+    };
+    if let Some(why) = bad {
+        b.skip(&shown, s.kind.name(), why);
+        return None;
+    }
+    let port = match parse_port(s.port.trim()) {
+        Ok(p) => p,
+        Err(why) => {
+            b.skip(&shown, s.kind.name(), why);
+            return None;
+        }
+    };
+    if !b.claim(&s.id) {
+        let why =
+            "another session with this name is in the same folder (the first one was imported)";
+        b.skip(&shown, s.kind.name(), why.into());
+        return None;
+    }
+    let user = if user.is_empty() { in_host } else { user };
+    let telnet = s.kind == Kind::Telnet;
+    if telnet && !user.is_empty() {
+        b.unsupported("Telnet user name was not imported (type it at the device's prompt)");
+    }
+    Some(Entry {
+        id: s.id,
+        name: s.name.to_string(),
+        folder: s.folder.to_vec(),
+        host: host.to_string(),
+        user: (!telnet && !user.is_empty()).then(|| user.to_string()),
+        port,
+        kind: s.kind,
+        origin: Origin::Saved,
+        ..Entry::default()
+    })
+}
+
+/// `folder/sub/name`, for the skip list and for ids.
+pub(crate) fn shown_name(folder: &[String], name: &str) -> String {
+    let mut s = String::new();
+    for part in folder {
+        s.push_str(part);
+        s.push('/');
+    }
+    s + name
+}
+
 pub(crate) fn check_name(name: &str) -> Result<(), &'static str> {
     if name.trim().is_empty() {
         Err("is empty")
@@ -873,7 +1018,7 @@ mod tests {
     #[test]
     fn reg_export_utf16le_maps_fields() {
         let imp = parse_reg(&utf16le_with_bom(REG)).expect("parse");
-        assert_eq!(imp.entries.len(), 2, "{:#?}", imp.skipped);
+        assert_eq!(imp.entries.len(), 4, "{:#?}", imp.skipped);
         let sw = &imp.entries[0];
         assert_eq!(sw.id, "putty:DC-East\\core sw 1");
         assert_eq!(sw.name, "core sw 1");
@@ -902,16 +1047,21 @@ mod tests {
         );
         assert!(bastion.ssh.is_default());
 
-        let kinds: Vec<&str> = imp.skipped.iter().map(|s| s.kind.as_str()).collect();
-        assert_eq!(kinds, vec!["Telnet", "Serial"]);
-        assert!(reason_for(&imp, "old switch").contains("telnet"));
+        assert!(imp.skipped.is_empty(), "{:?}", imp.skipped);
+        let telnet = &imp.entries[2];
+        assert_eq!(
+            (telnet.kind, telnet.host.as_str(), telnet.port),
+            (Kind::Telnet, "198.51.100.7", None)
+        );
+        assert_eq!(imp.entries[3].kind, Kind::Serial);
         assert!(
-            imp.unsupported_fields
-                .contains(&"PuTTY key format: convert with puttygen (1 session)".to_string())
+            !imp.unsupported_fields
+                .iter()
+                .any(|u| u.contains("puttygen"))
         );
         assert!(
             imp.unsupported_fields.contains(
-                &"proxy settings were not imported (MyXterm proxies come later) (1 session)"
+                &"proxy settings were not imported (add a proxy to the session in MyXterm) (1 session)"
                     .to_string()
             )
         );
@@ -934,7 +1084,15 @@ mod tests {
         assert_eq!(parse_reg(r4.as_bytes()).expect("r4").entries, a.entries);
         let again = parse_reg(REG.as_bytes()).expect("again");
         let ids: Vec<&str> = again.entries.iter().map(|e| e.id.as_str()).collect();
-        assert_eq!(ids, vec!["putty:DC-East\\core sw 1", "putty:Lab/bastion"]);
+        assert_eq!(
+            ids,
+            [
+                "putty:DC-East\\core sw 1",
+                "putty:Lab/bastion",
+                "putty:old switch",
+                "putty:console"
+            ]
+        );
     }
 
     #[test]
@@ -1010,10 +1168,62 @@ mod tests {
     }
 
     #[test]
+    fn telnet_and_serial_sessions_come_over() {
+        let imp = parse_unix_session(
+            "sw",
+            "HostName=ops@192.0.2.1\nPortNumber=2323\nProtocol=telnet\nProxyMethod=2\n",
+        );
+        let e = &imp.entries[0];
+        assert_eq!(
+            (e.kind, e.host.as_str(), e.port, e.user.as_deref()),
+            (Kind::Telnet, "192.0.2.1", Some(2323), None),
+            "MyXterm's Telnet has no user name of its own"
+        );
+        assert_eq!(imp.unsupported_fields.len(), 2, "{imp:?}");
+        let bad = parse_unix_session("sw", "HostName=-x\nProtocol=telnet\n");
+        assert_eq!(bad.skipped[0].kind, "Telnet");
+
+        let serial = |text: &str| parse_unix_session("con", &format!("Protocol=serial\n{text}"));
+        let imp = serial(
+            "SerialLine=COM3\nSerialSpeed=115200\nSerialDataBits=7\nSerialStopHalfbits=4\n\
+             SerialParity=2\nSerialFlowControl=2\nHostName=ignored\n",
+        );
+        let e = &imp.entries[0];
+        assert_eq!((e.kind, e.host.as_str()), (Kind::Serial, ""));
+        assert_eq!(
+            e.serial,
+            SerialOptions {
+                port: "COM3".into(),
+                baud: 115_200,
+                data_bits: 7,
+                stop_bits: 2,
+                parity: Parity::Even,
+                flow: Flow::RtsCts,
+                break_ms: None,
+            }
+        );
+        // PuTTY's own defaults when a value is missing.
+        let e = &serial("").entries[0];
+        assert_eq!((e.serial.baud, e.serial.flow), (9600, Flow::XonXoff));
+        // A line that would differ from what the session says is not guessed.
+        for bad in [
+            "SerialParity=3\n",
+            "SerialStopHalfbits=3\n",
+            "SerialFlowControl=3\n",
+            "SerialDataBits=9\n",
+            "SerialSpeed=0\n",
+            "SerialSpeed=fast\n",
+            "SerialLine=-x\n",
+        ] {
+            let imp = serial(bad);
+            assert!(imp.entries.is_empty(), "{bad}");
+            assert_eq!(imp.skipped[0].kind, "Serial");
+        }
+    }
+
+    #[test]
     fn non_ssh_protocols_are_skipped_with_labels() {
         for (proto, label) in [
-            ("telnet", "Telnet"),
-            ("serial", "Serial"),
             ("raw", "Raw"),
             ("rlogin", "Rlogin"),
             ("supdup", "SUPDUP"),

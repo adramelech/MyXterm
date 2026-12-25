@@ -12,12 +12,15 @@ pub mod demo;
 pub mod env_labels;
 pub mod icon;
 pub mod look;
+pub mod moba_saved;
 pub mod mobaxterm;
 pub mod putty;
 pub mod securecrt;
 pub mod ssh_config;
 pub mod web;
+pub mod windterm;
 pub mod workspaces;
+pub mod xshell;
 
 pub use agent_class::{EnvClass, LabelState, agent_class};
 
@@ -1774,6 +1777,33 @@ impl Store {
             return Err(e);
         }
         Ok(true)
+    }
+
+    /// [`Self::update`] for several sessions with one write; ids that are gone are left out. How many changed.
+    pub fn update_many(&mut self, entries: Vec<Entry>) -> Result<usize, Error> {
+        self.writable()?;
+        let before = self.entries.clone();
+        let mut n = 0;
+        let mut new: std::collections::HashMap<String, Entry> =
+            entries.into_iter().map(|e| (e.id.clone(), e)).collect();
+        for slot in &mut self.entries {
+            if let Some(mut e) = new.remove(&slot.id) {
+                web_host_from_url(&mut e);
+                e.origin = Origin::Saved;
+                *slot = e;
+                n += 1;
+            }
+        }
+        if n == 0 {
+            return Ok(0);
+        }
+        self.revision = next_revision();
+        if let Err(e) = self.save() {
+            self.entries = before;
+            self.adopt_disk();
+            return Err(e);
+        }
+        Ok(n)
     }
 
     /// Copies a session as "<name> (copy)" next to the original. Returns the new id.

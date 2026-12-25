@@ -272,6 +272,15 @@ pub struct Settings {
     pub history_panel: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub history_panel_height: Option<u16>,
+    /// What the panel shows: "monitor" (MON-001), "snippets" (AUTO-001), anything else the commands.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub side_panel: String,
+    /// Saved sessions whose host may be monitored without asking: "session-id host:port". Never a PROD one.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub monitor_hosts: Vec<String>,
+    /// Hosts of PROD sessions may be monitored, asked for in each tab (UI_SPEC §5); off = not at all.
+    #[serde(default = "yes")]
+    pub monitor_prod: bool,
     /// The Sessions sidebar is on the right of the window (issue #448).
     #[serde(default)]
     pub sidebar_right: bool,
@@ -678,6 +687,9 @@ impl Default for Settings {
             start_workspace: None,
             history_panel: false,
             history_panel_height: None,
+            side_panel: String::new(),
+            monitor_hosts: Vec::new(),
+            monitor_prod: true,
             sidebar_right: false,
             highlight_output: true,
             highlight_rich: false,

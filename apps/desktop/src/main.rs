@@ -60,6 +60,8 @@ mod keys;
 mod keys_view;
 mod lang;
 mod list_picker;
+mod moba_passwords;
+mod monitor;
 mod multi_input;
 #[cfg(test)]
 mod multi_input_tests;
@@ -89,6 +91,7 @@ mod session_log;
 mod session_tree;
 mod shell_idle;
 mod shells;
+mod snippet_sheet;
 mod splits;
 mod ssh_tab;
 mod strip_fit;
@@ -141,10 +144,14 @@ actions!(
         ToggleFiles,
         ToggleFilesAuto,
         ToggleHistoryPanel,
+        ToggleMonitorPanel,
+        ToggleSnippetsPanel,
         EditInLocalEditor,
         ImportMobaXterm,
         ImportPutty,
         ImportSecureCrt,
+        ImportXshell,
+        ImportWindTerm,
         ShowHosts,
         NewSession,
         EditSession,

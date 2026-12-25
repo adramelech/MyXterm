@@ -154,7 +154,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 63] = [
+pub(crate) const SETTINGS: [SettingDef; 64] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -1062,6 +1062,22 @@ pub(crate) const SETTINGS: [SettingDef; 63] = [
         }),
         needs: Needs::Now,
     },
+    // MON-001: each PROD tab asks; off = never. A policy lock means off.
+    SettingDef {
+        id: sidebar_monitor::SETTING,
+        section: "Security", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Offer the host monitor on PROD hosts").into()),
+        help: Msg(|| {
+            tr!("The Monitor panel reads a host's load with a shell command of its own. On a PROD host it always waits for Start, in each tab and after each new connection. Off: never on PROD hosts.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "monitoring, load, cpu, memory, disk, production, watch host"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // APP-101: where everything is kept, and what portable mode means for passwords. Information rows, no control.
     SettingDef {
         id: "data_location",
@@ -1346,6 +1362,7 @@ impl Workspace {
             crate::host_key_rule::SETTING => {
                 self.always_type_fingerprint != d.always_type_fingerprint
             }
+            sidebar_monitor::SETTING => self.monitor_prod != d.monitor_prod,
             "terminal_font" => self.term_look.font != d.terminal_font,
             "terminal_font_size" => self.term_look.size != d.terminal_font_size,
             "terminal_scheme" => self.term_look.scheme != d.terminal_scheme,
@@ -1432,6 +1449,7 @@ impl Workspace {
             "open_many_cold" => self.open_many_cold = d.open_many_cold,
             "ask_quick_user" => self.ask_quick_user = d.ask_quick_user,
             "auto_reconnect" => self.auto_reconnect = d.auto_reconnect,
+            sidebar_monitor::SETTING => self.monitor_prod = d.monitor_prod,
             crate::host_key_rule::SETTING => {
                 self.always_type_fingerprint = d.always_type_fingerprint;
                 self.sync_host_key_rule(cx);
@@ -2176,6 +2194,19 @@ impl Workspace {
                     |ws, _, cx| {
                         ws.always_type_fingerprint = !ws.always_type_fingerprint;
                         ws.sync_host_key_rule(cx);
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
+            sidebar_monitor::SETTING => self
+                .switch(
+                    "set-monitor-prod",
+                    sidebar_monitor::prod_allowed(self.monitor_prod, locked.is_some()),
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.monitor_prod = !ws.monitor_prod;
                         ws.save_settings();
                         cx.notify();
                     },
@@ -3104,7 +3135,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 63] = [
+const SETTING_RESET_IDS: [&str; 64] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3164,6 +3195,7 @@ const SETTING_RESET_IDS: [&str; 63] = [
     "reset-auto-reconnect",
     "reset-open-cold",
     "reset-always-type-fingerprint",
+    "reset-monitor-prod",
     "reset-data-location",
     "reset-saved-passwords",
     "reset-updates",

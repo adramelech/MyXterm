@@ -1,13 +1,17 @@
 //! Session > Import from MobaXterm / PuTTY / SecureCRT (REG-025, MOBA-129): read and parse the chosen file or folder,
 //! show what would be saved (counts, folders, what is skipped and why), and write only after Import (RC1 S12.01: the
 //! import used to be saved as soon as the file was chosen, with the counts only in a toast afterwards). Passwords are
-//! never read from the import file; imported log settings can't point outside the app's log folder.
+//! never taken here; those of a MobaXterm file are offered in a step of their own ([`crate::moba_passwords`]).
+//! Imported log settings can't point outside the app's log folder.
 
 use super::*;
 use myxterm_l10n::{tr, trn};
 use myxterm_sessions::code_page::{self, CodePage};
 use myxterm_sessions::mobaxterm::{self, Skipped};
 use std::sync::Arc;
+
+use crate::moba_passwords::Offer;
+use myxterm_sessions::moba_saved;
 
 /// A parsed import waiting for Import / Cancel. Nothing of it is saved until then.
 #[derive(Clone)]
@@ -17,6 +21,8 @@ pub(super) struct PendingImport {
     pub skipped: Vec<Skipped>,
     pub unsupported: Vec<String>,
     pub passwords: usize,
+    /// Passwords that "Passwords from MobaXterm" can offer after the sessions are saved (VAULT-103).
+    pub offer: Option<Arc<Offer>>,
     /// The file wasn't Unicode (issue #431): it can be read again with another code page.
     pub legacy: Option<Legacy>,
 }
@@ -26,20 +32,71 @@ pub(super) struct PendingImport {
 pub(super) struct Legacy {
     bytes: Arc<[u8]>,
     page: CodePage,
+    /// Where the file is: MobaXterm's key paths can be relative to its drive.
+    from: Arc<std::path::Path>,
+}
+
+/// The key file behind a path as MobaXterm writes it, if this computer has it. Only on Windows, where such a path means
+/// something, and only on a drive letter: asking for a file on `\\server\share` would sign in to a server that the
+/// imported file names. The key itself isn't read.
+fn moba_key(
+    raw: &str,
+    windows: bool,
+    file: &std::path::Path,
+    home: Option<&std::path::Path>,
+    exists: &dyn Fn(&str) -> bool,
+) -> Option<String> {
+    if !windows {
+        return None;
+    }
+    let home = || home.and_then(|h| h.to_str());
+    let path = if let Some(rest) = raw.strip_prefix("_CurrentDrive_") {
+        let drive = file.to_str()?.get(..1)?;
+        format!("{drive}{rest}")
+    } else if let Some(rest) = raw.strip_prefix("_ProfileDir_") {
+        format!("{}{rest}", home()?)
+    } else if let Some(rest) = raw.strip_prefix("_MyDocuments_") {
+        format!("{}\\Documents{rest}", home()?)
+    } else {
+        raw.to_string()
+    };
+    let b = path.as_bytes();
+    let on_a_drive = b.len() > 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && b[2] == b'\\';
+    (on_a_drive && exists(&path)).then_some(path)
 }
 
 impl PendingImport {
     /// The sessions of a MobaXterm file. `chosen`: the code page the user picked; otherwise the likeliest one.
-    fn mobaxterm(bytes: Arc<[u8]>, chosen: Option<CodePage>) -> PendingImport {
+    fn mobaxterm(
+        bytes: Arc<[u8]>,
+        chosen: Option<CodePage>,
+        from: Arc<std::path::Path>,
+    ) -> PendingImport {
         let (text, page) = code_page::read(&bytes, chosen, code_page::system());
-        let p = mobaxterm::parse(&text);
+        // Many sessions share one key: each path is looked up once.
+        let seen = std::cell::RefCell::new(std::collections::HashMap::new());
+        let home = crate::platform::home_dir();
+        let p = mobaxterm::parse_with_keys(&text, &|raw| {
+            seen.borrow_mut()
+                .entry(raw.to_string())
+                .or_insert_with(|| {
+                    moba_key(raw, cfg!(windows), &from, home.as_deref(), &|p| {
+                        std::fs::metadata(p).is_ok_and(|m| m.is_file())
+                    })
+                })
+                .clone()
+        });
+        let saved = moba_saved::from_ini(&text);
+        let count = saved.credentials.len() + saved.passwords;
+        let offer = Offer::new(saved, p.refs, &p.entries).map(Arc::new);
         PendingImport {
             source: ImportSource::MobaXterm,
             entries: p.entries,
             skipped: p.skipped,
             unsupported: p.unsupported_fields,
-            passwords: 0,
-            legacy: page.map(|page| Legacy { bytes, page }),
+            passwords: count,
+            offer,
+            legacy: page.map(|page| Legacy { bytes, page, from }),
         }
     }
 
@@ -174,7 +231,9 @@ pub(super) fn summary_lines(
             other = "{n} log settings pointed outside the app's log folder: reset to it."
         ));
     }
-    lines.push(if p.passwords > 0 {
+    lines.push(if p.offer.is_some() {
+        tr!("Saved passwords: MyXterm asks about them in the next step.").to_string()
+    } else if p.passwords > 0 {
         trn!(
             n = p.passwords,
             one = "{n} saved password in the file was not read: add them as credentials.",
@@ -192,7 +251,8 @@ impl Workspace {
     }
 
     /// File > Import: MobaXterm (.mxtsessions / MobaXterm.ini), PuTTY (registry export .reg, or the ~/.putty
-    /// sessions folder), SecureCRT (XML export, or its Config folder). Parsed off the UI thread, then summarised.
+    /// sessions folder), SecureCRT (XML export, or its Config folder), Xshell (.xsh or its Sessions folder), WindTerm
+    /// (user.sessions). Parsed off the UI thread, then summarised.
     pub(super) fn import_sessions(
         &mut self,
         source: ImportSource,
@@ -215,6 +275,14 @@ impl Workspace {
                 true,
                 tr!("Import SecureCRT sessions (XML or Config folder)"),
             ),
+            ImportSource::Xshell => (
+                true,
+                true,
+                tr!("Import Xshell sessions (.xsh or Sessions folder)"),
+            ),
+            ImportSource::WindTerm => {
+                (true, false, tr!("Import WindTerm sessions (user.sessions)"))
+            }
         };
         let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
             files,
@@ -230,15 +298,18 @@ impl Workspace {
             let Some(path) = paths.into_iter().next() else {
                 return;
             };
-            use myxterm_sessions::{putty, securecrt};
+            use myxterm_sessions::{putty, securecrt, windterm, xshell};
             let parsed: Result<PendingImport, String> = match source {
                 ImportSource::MobaXterm => std::fs::read(&path)
                     .map_err(|e| tr!("Couldn't read {path}: {e}", path = path.display(), e = e))
-                    .map(|bytes| PendingImport::mobaxterm(bytes.into(), None)),
-                ImportSource::Putty | ImportSource::SecureCrt => {
+                    .map(|bytes| {
+                        PendingImport::mobaxterm(bytes.into(), None, path.as_path().into())
+                    }),
+                _ => {
                     let result = if path.is_dir() {
                         match source {
                             ImportSource::Putty => putty::parse_unix_dir(&path),
+                            ImportSource::Xshell => xshell::parse_dir(&path),
                             _ => securecrt::parse_ini_dir(&path),
                         }
                     } else {
@@ -256,6 +327,11 @@ impl Workspace {
                             }
                             Ok(bytes) => match source {
                                 ImportSource::Putty => putty::parse_reg(&bytes),
+                                ImportSource::Xshell => {
+                                    let name = path.file_stem().unwrap_or_default();
+                                    xshell::parse_session(&name.to_string_lossy(), &bytes)
+                                }
+                                ImportSource::WindTerm => windterm::parse(&bytes),
                                 _ => securecrt::parse_xml(&bytes),
                             },
                         }
@@ -267,6 +343,7 @@ impl Workspace {
                             skipped: p.skipped,
                             unsupported: p.unsupported_fields,
                             passwords: p.saved_passwords,
+                            offer: None,
                             legacy: None,
                         })
                         .map_err(|e| {
@@ -304,7 +381,10 @@ impl Workspace {
                 dup = preview.counts.duplicates,
                 skipped = p.skipped.len()
             );
-            self.info = Some(if p.passwords > 0 {
+            let offered = self.offer_moba_passwords(p.offer.as_ref(), cx);
+            self.info = Some(if offered {
+                m
+            } else if p.passwords > 0 {
                 tr!(
                     ctx = "import summary",
                     "{summary} Passwords are never imported.",
@@ -347,13 +427,14 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let (Some(Legacy { bytes, page }), Some(store)) = (p.legacy, self.store.as_ref()) else {
+        let (Some(Legacy { bytes, page, from }), Some(store)) = (p.legacy, self.store.as_ref())
+        else {
             return;
         };
         let mut next = page;
         let p = loop {
             next = next.next();
-            let p = PendingImport::mobaxterm(bytes.clone(), Some(next));
+            let p = PendingImport::mobaxterm(bytes.clone(), Some(next), from.clone());
             if next == page || store.import_preview(&p.entries).counts.added > 0 {
                 break p;
             }
@@ -372,11 +453,13 @@ impl Workspace {
             skipped,
             unsupported,
             passwords,
+            offer,
             legacy: _,
         } = p;
         let (skipped, unsupported) = (skipped.len(), unsupported.len());
         let (message, warning) = match self.store.as_mut().map(|s| s.import(entries)) {
             Some(Ok((added, dup))) => {
+                let offered = self.offer_moba_passwords(offer.as_ref(), cx);
                 let added_text = trn!(
                     ctx = "import result",
                     n = added,
@@ -397,7 +480,9 @@ impl Workspace {
                     skipped = skipped,
                     unsupported = unsupported_text
                 );
-                let tail = if passwords > 0 {
+                let tail = if offered {
+                    String::new()
+                } else if passwords > 0 {
                     trn!(
                         n = passwords,
                         one = "{n} saved password(s) were not imported: add them as credentials.",
@@ -407,12 +492,16 @@ impl Workspace {
                     tr!("Passwords are never imported.").to_string()
                 };
                 (
-                    tr!(
-                        ctx = "import result",
-                        "{counts} {tail}",
-                        counts = counts,
-                        tail = tail
-                    ),
+                    if tail.is_empty() {
+                        counts
+                    } else {
+                        tr!(
+                            ctx = "import result",
+                            "{counts} {tail}",
+                            counts = counts,
+                            tail = tail
+                        )
+                    },
                     false,
                 )
             }
@@ -425,6 +514,99 @@ impl Workspace {
             self.info = Some(message);
         }
         cx.notify();
+    }
+
+    /// Opens "Passwords from MobaXterm" when a saved session can take one of the file's passwords. Whether it does.
+    fn offer_moba_passwords(&mut self, offer: Option<&Arc<Offer>>, cx: &mut Context<Self>) -> bool {
+        let (Some(offer), Some(store)) = (offer.cloned(), self.store.as_ref()) else {
+            return false;
+        };
+        let targets = offer.targets(store);
+        // One at a time: a second sheet would end with the first one's answer.
+        if targets.is_empty() || self.moba_sheet.is_some() {
+            return false;
+        }
+        self.in_main(cx, move |ws, window, cx| {
+            let ret = window.focused(cx).filter(|h| *h != ws.menu_focus);
+            let sheet =
+                cx.new(|cx| crate::moba_passwords::MobaSheet::new(&offer, targets, window, cx));
+            let sub = ws.hub_subscribe(&sheet, cx, |ws, sheet, ev, window, cx| {
+                if let crate::moba_passwords::SheetEvent::Stored(s) = ev {
+                    let from_reg = sheet.read(cx).used_reg_file();
+                    ws.moba_stored(s, from_reg, cx);
+                }
+                if let Some((_, ret)) = ws.moba_sheet.take() {
+                    match ret {
+                        Some(f) => window.focus(&f, cx),
+                        None => ws.refocus_active(window, cx),
+                    }
+                }
+                cx.notify();
+            });
+            ws._subs.push(sub);
+            ws.moba_sheet = Some((sheet, ret));
+            cx.notify();
+        });
+        true
+    }
+
+    /// The passwords are in the keychain: the sessions get them, with one write.
+    fn moba_stored(
+        &mut self,
+        s: &crate::moba_passwords::Stored,
+        from_reg: bool,
+        cx: &mut Context<Self>,
+    ) {
+        let (linked, unused) = match self.store.as_mut() {
+            Some(store) => crate::moba_passwords::link(store, &s.links),
+            None => (
+                Err(tr!("saved sessions are unavailable").to_owned()),
+                s.credentials(),
+            ),
+        };
+        if !unused.is_empty() {
+            // Without a session they would only lie in the keychain.
+            drop(crate::vault_io::spawn(move || {
+                let _one_at_a_time = crate::vault_io::write_lock();
+                let mut store = crate::credentials_view::open_store()?;
+                for id in &unused {
+                    let _ = store.delete(id);
+                    crate::vault_io::forget_details(id);
+                }
+                Ok::<_, String>(())
+            }));
+        }
+        match linked {
+            Ok(n) => {
+                let mut text = tr!(
+                    "Sessions that have a password from MobaXterm now: {n}.",
+                    n = n
+                );
+                if from_reg {
+                    text.push(' ');
+                    text.push_str(tr!("Delete the .reg file: your passwords are in it."));
+                }
+                self.info = Some(text);
+            }
+            Err(e) => {
+                self.banner = Some(tr!(
+                    "The passwords weren't imported, because the sessions couldn't be saved: {e}",
+                    e = e
+                ));
+                self.credentials_changed(cx);
+                return;
+            }
+        }
+        if let Some((stored, of, e)) = &s.failed {
+            self.banner = Some(tr!(
+                "The {store} took {stored} of {of} passwords: {e}. Import the file again for the rest.",
+                store = crate::credentials_view::store_name(),
+                stored = stored,
+                of = of,
+                e = e
+            ));
+        }
+        self.credentials_changed(cx);
     }
 }
 
@@ -455,6 +637,7 @@ mod tests {
                 "Font (5 sessions)".into(),
             ],
             passwords: 2,
+            offer: None,
             legacy: None,
         };
         let preview = myxterm_sessions::ImportPreview {
@@ -504,6 +687,48 @@ mod tests {
     }
 
     #[test]
+    fn a_mobaxterm_key_path_is_found_only_where_it_means_something() {
+        use std::path::Path;
+        let asked = std::cell::RefCell::new(Vec::new());
+        let key = |raw: &str, windows: bool| {
+            moba_key(
+                raw,
+                windows,
+                Path::new("D:\\Tools\\MobaXterm.ini"),
+                Some(Path::new("C:\\Users\\u")),
+                &|p| {
+                    asked.borrow_mut().push(p.to_string());
+                    !p.contains("missing")
+                },
+            )
+        };
+        for (raw, file) in [
+            ("_CurrentDrive_:\\keys\\id", "D:\\keys\\id"),
+            ("_ProfileDir_\\.ssh\\id", "C:\\Users\\u\\.ssh\\id"),
+            ("_MyDocuments_\\k.ppk", "C:\\Users\\u\\Documents\\k.ppk"),
+            ("E:\\k.ppk", "E:\\k.ppk"),
+        ] {
+            assert_eq!(key(raw, true).as_deref(), Some(file), "{raw}");
+            assert_eq!(key(raw, false), None, "{raw} on macOS and Linux");
+        }
+        assert_eq!(key("C:\\missing", true), None);
+        // Never a question to another computer, or to a folder nobody meant.
+        asked.borrow_mut().clear();
+        for raw in [
+            "\\\\evil.example\\share\\id",
+            "//evil.example/share/id",
+            "\\\\?\\UNC\\evil.example\\s\\id",
+            "_CurrentDrive_\\\\evil.example\\id",
+            "id_rsa",
+            "C:id",
+            "",
+        ] {
+            assert_eq!(key(raw, true), None, "{raw}");
+        }
+        assert!(asked.borrow().is_empty(), "{asked:?}");
+    }
+
+    #[test]
     fn the_import_card_reads_cyrillic_and_offers_other_encodings() {
         super::hosts_ui_tests::in_profile("workspace::import_view::tests::encoding_child");
     }
@@ -525,18 +750,27 @@ mod tests {
         };
         // "Серверы" and "Шлюз" in Windows-1251.
         let bytes = file(b"\xD1\xE5\xF0\xE2\xE5\xF0\xFB", b"\xD8\xEB\xFE\xE7");
+        let from: Arc<std::path::Path> = std::path::Path::new("MobaXterm.ini").into();
         let (ws, cx) = super::hosts_ui_tests::open(cx, 0);
         ws.update_in(cx, |ws, window, cx| {
             for ascii in [
                 file(b"Servers", b"gw"),
                 file("Серверы".as_bytes(), "Шлюз".as_bytes()),
             ] {
-                ws.ask_import(PendingImport::mobaxterm(ascii, None), window, cx);
+                ws.ask_import(
+                    PendingImport::mobaxterm(ascii, None, from.clone()),
+                    window,
+                    cx,
+                );
                 let c = ws.tree.confirm.take().expect("card");
                 assert_eq!(c.alt, None);
                 assert!(!c.lines.iter().any(|l| l.contains("Names are read as")));
             }
-            ws.ask_import(PendingImport::mobaxterm(bytes, None), window, cx);
+            ws.ask_import(
+                PendingImport::mobaxterm(bytes, None, from.clone()),
+                window,
+                cx,
+            );
             let line = |ws: &Workspace| {
                 let c = ws.tree.confirm.as_ref().expect("card");
                 assert_eq!(c.alt.as_deref(), Some("Another encoding"));
@@ -589,5 +823,159 @@ mod tests {
         assert!(body("finish_import").contains("s.import(entries)"));
         let tree = include_str!("sidebar_tree.rs");
         assert!(tree.contains("ConfirmAction::Import(p) => self.finish_import(*p, cx),"));
+    }
+}
+
+#[cfg(test)]
+mod password_ui_tests {
+    use super::*;
+    use gpui::{TestAppContext, VisualTestContext};
+    use std::time::Duration;
+
+    // Made up, written by MobaXterm Home 26.7 (see crates/moba-secrets/tests).
+    const MASTER: &str = "QA317f75939e97d94fd9ad06ac";
+    const PLAIN: &str = "QA21262b9ee4a029de";
+    const FILE: &str = "[Bookmarks]\r\nSubRep=\r\nImgNum=42\r\n\
+        sw1= #109#0%192.0.2.1%22%[switches]%%-1%-1%%%22%%0%0%0%%%-1%0%0%0%%1080%%0%0%1#F\r\n\
+        sw2= #109#0%192.0.2.2%22%[switches]%%-1%-1%%%22%%0%0%0%%%-1%0%0%0%%1080%%0%0%1#F\r\n\
+        own= #109#0%192.0.2.3%22%root%%-1%-1%%%22%%0%0%0%%%-1%0%0%0%%1080%%0%0%1#F\r\n\
+        [Passwords]\r\nmobauser@mobaserver=_@wcU0YKY+IiMtxEFWBMSQOCgU5eNlnZRzud3ERl4Q2q/XaGZcXdu6M=\r\n\
+        [Credentials]\r\nswitches=admin:_@J2wN0TuZSV+zcGVRxY4M99ineXDc4tr4dtR5GsFPsS\r\n";
+
+    #[test]
+    fn mobaxterm_passwords_follow_their_sessions() {
+        super::hosts_ui_tests::in_profile_with(
+            "workspace::import_view::password_ui_tests::passwords_child",
+            &[("MYXTERM_DEMO", "1")],
+        );
+    }
+
+    fn until(
+        cx: &mut VisualTestContext,
+        what: &str,
+        mut ok: impl FnMut(&mut VisualTestContext) -> bool,
+    ) {
+        let start = std::time::Instant::now();
+        loop {
+            cx.run_until_parked();
+            if ok(cx) {
+                return;
+            }
+            assert!(start.elapsed() < Duration::from_secs(20), "{what}");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+
+    /// VAULT-103: the sheet opens after the sessions are saved, a wrong master password changes nothing, a right one
+    /// gives each session its own credential, marked as imported. Doing it all again offers nothing.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by mobaxterm_passwords_follow_their_sessions"]
+    fn passwords_child(cx: &mut TestAppContext) {
+        let (ws, cx) = super::hosts_ui_tests::open(cx, 0);
+        cx.executor().allow_parking();
+        cx.update(|window, cx| {
+            crate::bindings(cx);
+            window.activate_window();
+        });
+        let import = |cx: &mut VisualTestContext| {
+            let p = PendingImport::mobaxterm(
+                FILE.as_bytes().to_vec().into(),
+                None,
+                std::path::Path::new("MobaXterm.ini").into(),
+            );
+            ws.update(cx, |ws, cx| ws.finish_import(p, cx));
+            cx.run_until_parked();
+        };
+        let named = |ws: &Workspace, name: &str| {
+            let s = ws.store.as_ref().expect("store");
+            let mut all = s
+                .entries()
+                .iter()
+                .filter(|e| e.host.starts_with("192.0.2."));
+            all.find(|e| e.name == name).expect("session").clone()
+        };
+        let creds = || crate::credentials_view::open_store().expect("store");
+
+        // Esc: the sessions stay, nothing else happened.
+        import(cx);
+        assert!(cx.debug_bounds("moba-main").is_some(), "the sheet is drawn");
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, _| {
+            assert!(ws.moba_sheet.is_none());
+            assert!(named(ws, "sw1").credential.is_none());
+        });
+
+        // Again: the same sessions are there already, and still without a password.
+        import(cx);
+        assert!(ws.read_with(cx, |ws, _| ws.moba_sheet.is_some()));
+        cx.simulate_input("wrong");
+        cx.simulate_keystrokes("enter");
+        let sheet = ws.read_with(cx, |ws, _| ws.moba_sheet.as_ref().expect("sheet").0.clone());
+        until(cx, "refused", |cx| {
+            sheet.read_with(cx, |s, _| s.problem().is_some())
+        });
+        assert!(creds().list().is_empty());
+
+        cx.simulate_input(MASTER);
+        cx.simulate_keystrokes("enter");
+        until(cx, "the report", |cx| {
+            sheet.read_with(cx, |s, _| s.at_report())
+        });
+        assert!(creds().list().is_empty(), "not before Import");
+        // A second Enter meant for the step before: the report stays.
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert!(sheet.read_with(cx, |s, _| s.at_report() && !s.is_busy()));
+        cx.executor()
+            .advance_clock(crate::auth_card::TYPE_AHEAD_GRACE * 2);
+        cx.simulate_keystrokes("enter");
+        until(cx, "imported", |cx| {
+            ws.read_with(cx, |ws, _| ws.moba_sheet.is_none())
+        });
+
+        let s = creds();
+        let [row] = s.list() else {
+            panic!("{:?}", s.list())
+        };
+        assert!(row.asks_first(), "{row:?}");
+        let c = s.details(&row.id).expect("read");
+        assert_eq!(c.hosts, ["192.0.2.1", "192.0.2.2"]);
+        assert_eq!(c.username.as_deref(), Some("admin"));
+        ws.read_with(cx, |ws, _| {
+            for name in ["sw1", "sw2"] {
+                let e = named(ws, name);
+                assert_eq!(e.credential.as_ref(), Some(&row.id), "{name}");
+                assert_eq!(e.user.as_deref(), Some("admin"));
+            }
+            assert!(named(ws, "own").credential.is_none());
+        });
+        import(cx);
+        assert!(
+            ws.read_with(cx, |ws, _| ws.moba_sheet.is_none()),
+            "nothing left to offer"
+        );
+
+        // Neither secret in any file of the profile.
+        let mut dirs =
+            vec![std::env::temp_dir().join(format!("myxterm-demo-{}", std::process::id()))];
+        dirs.extend(myxterm_sessions::data_dir());
+        let mut files = 0;
+        while let Some(d) = dirs.pop() {
+            for f in std::fs::read_dir(d).into_iter().flatten().flatten() {
+                if f.path().is_dir() {
+                    dirs.push(f.path());
+                } else if let Ok(b) = std::fs::read(f.path()) {
+                    files += 1;
+                    let text = String::from_utf8_lossy(&b);
+                    assert!(
+                        !text.contains(PLAIN) && !text.contains(MASTER),
+                        "{:?}",
+                        f.path()
+                    );
+                }
+            }
+        }
+        assert!(files > 0);
     }
 }

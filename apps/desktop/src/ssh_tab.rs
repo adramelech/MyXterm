@@ -57,6 +57,21 @@ pub fn release_to(
     store.release_to(id, to)
 }
 
+/// A server accepted the credential's secret: an imported one is like any other from now on (VAULT-103). Blocks on two
+/// files; call it off the UI thread and off the runtime's workers. A lost write only means one more question.
+pub(crate) fn credential_accepted(id: &str) {
+    // Without the lock first: nearly always there is nothing to write.
+    let waits =
+        |s: &crate::credentials_view::Store| s.get(id).is_some_and(|c| c.imported.is_some());
+    if !crate::credentials_view::open_store().is_ok_and(|s| waits(&s)) {
+        return;
+    }
+    let _one_at_a_time = crate::vault_io::write_lock();
+    if let Ok(mut store) = crate::credentials_view::open_store() {
+        let _ = store.accepted(id);
+    }
+}
+
 fn opened_store() -> Result<crate::credentials_view::Store, myxterm_vault::Error> {
     let mut store =
         crate::credentials_view::open_store().map_err(myxterm_vault::Error::Unavailable)?;
@@ -90,6 +105,10 @@ impl Vault for AppVault {
             .lock()
             .unwrap_or_else(|p| p.into_inner())
             .insert(id.to_string());
+    }
+
+    fn accepted(&self, id: &str) {
+        credential_accepted(id);
     }
 
     fn remember(
@@ -156,10 +175,11 @@ fn proxy_credential(id: &str) -> Option<myxterm_sshterm::ProxyCredential> {
         scoped: restricts_hosts(&details.hosts),
         password: row.kind == myxterm_vault::Kind::Password,
         plan: CredentialPlan {
+            require_presence: row.asks_first(),
+            unproven: row.imported.is_some(),
             id: row.id,
             label: row.label,
             username: details.username.clone(),
-            require_presence: row.require_presence,
             external: row.provider.or_else(|| details.source.map(|s| s.kind())),
         },
     })
@@ -178,10 +198,11 @@ fn plan_for(entry: &Entry) -> Option<CredentialPlan> {
     let row = store.get(id)?.clone();
     let details = crate::vault_io::cached(id);
     Some(CredentialPlan {
+        require_presence: row.asks_first(),
+        unproven: row.imported.is_some(),
         id: row.id,
         label: row.label,
         username: details.as_ref().and_then(|d| d.username.clone()),
-        require_presence: row.require_presence,
         external: row
             .provider
             .or_else(|| details.and_then(|d| d.source).map(|s| s.kind())),

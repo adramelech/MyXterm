@@ -1,0 +1,18 @@
+[package]
+name = "myxterm-snippets"
+version = "0.1.0"
+publish = false
+description = "MyXterm snippets (AUTO-001): saved commands with variables, and the file they are kept in"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-paths = { path = "../paths" }
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"
+# Ids.
+getrandom = "0.3"
+
+[dev-dependencies]
+tempfile = "3"

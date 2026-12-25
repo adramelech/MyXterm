@@ -179,6 +179,15 @@ impl RunOnView {
         cx.notify();
     }
 
+    /// Fills in the command (a snippet's). Only while composing; runs nothing. `false`: not now.
+    pub fn set_command(&mut self, text: &str, cx: &mut Context<Self>) -> bool {
+        let ok = matches!(self.flow.step(), Step::Compose | Step::Done(_));
+        if ok {
+            self.command.update(cx, |f, cx| f.set_text(text, cx));
+        }
+        ok
+    }
+
     pub fn is_running(&self) -> bool {
         self.flow.is_running()
     }
@@ -1704,6 +1713,13 @@ impl Drop for RunOnView {
             };
             let _ = w.end(&reason, &results::summary(p, self.flow.results()));
         }
+    }
+}
+
+#[cfg(test)]
+impl RunOnView {
+    pub fn command_for_test(&self, cx: &App) -> String {
+        self.command.read(cx).text()
     }
 }
 

@@ -18,6 +18,8 @@ url = "2.5"
 idna = "1.1"
 # Imported files in a Windows code page (issue #431). Already in the graph through GPUI on Linux.
 encoding_rs = "0.8"
+# WindTerm's session file (SESS-134). Already in the graph.
+serde_json = "1"
 
 [dev-dependencies]
 myxterm-alloc-count = { path = "../alloc-count" }

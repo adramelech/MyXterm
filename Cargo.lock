@@ -1018,6 +1018,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cfb8"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7f2b823af3723db9d6326eed3102949445a3323378bab7d6ecb9107ff3cb9a08"
+dependencies = [
+ "cipher 0.5.2",
+]
+
+[[package]]
 name = "cfg-if"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4097,6 +4106,8 @@ dependencies = [
  "myxterm-l10n",
  "myxterm-local-endpoint",
  "myxterm-mcp",
+ "myxterm-moba-secrets",
+ "myxterm-monitor",
  "myxterm-nettools",
  "myxterm-open-running",
  "myxterm-package-identity",
@@ -4107,6 +4118,7 @@ dependencies = [
  "myxterm-serial",
  "myxterm-sessionlog",
  "myxterm-sessions",
+ "myxterm-snippets",
  "myxterm-ssh",
  "myxterm-sshterm",
  "myxterm-telnet",
@@ -4244,6 +4256,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-moba-secrets"
+version = "0.1.0"
+dependencies = [
+ "aes 0.9.4",
+ "cfb8",
+ "sha2 0.11.2",
+ "zeroize",
+]
+
+[[package]]
+name = "myxterm-monitor"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "tokio",
+]
+
+[[package]]
 name = "myxterm-nettools"
 version = "0.1.0"
 dependencies = [
@@ -4358,8 +4388,20 @@ dependencies = [
  "myxterm-paths",
  "quick-xml",
  "serde",
+ "serde_json",
  "toml 0.9.12+spec-1.1.0",
  "url",
+]
+
+[[package]]
+name = "myxterm-snippets"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "myxterm-paths",
+ "serde",
+ "tempfile",
+ "toml 0.9.12+spec-1.1.0",
 ]
 
 [[package]]
@@ -7458,7 +7500,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",

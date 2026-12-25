@@ -622,13 +622,13 @@ pub(crate) fn saved_password_hint() -> &'static str {
     tr!("Saved credential in use — click to type a password instead")
 }
 
-fn checkbox(
+pub(crate) fn checkbox<V: 'static>(
     id: &'static str,
     focus: &FocusHandle,
     on: bool,
     text: String,
-    toggle: impl Fn(&mut RdpView, &mut Context<RdpView>) + 'static,
-    cx: &mut Context<RdpView>,
+    toggle: impl Fn(&mut V, &mut Context<V>) + 'static,
+    cx: &mut Context<V>,
 ) -> gpui::AnyElement {
     crate::workspace::focusable_flat(div().id(id))
         .track_focus(focus)
@@ -885,6 +885,8 @@ pub struct RdpView {
     password: gpui::Entity<SecureInput>,
     /// The session's saved credential (label, its user name), used instead of the typed password when ticked.
     credential: Option<(String, String, Option<String>)>,
+    /// It was imported, and no server has accepted it yet (read when the tab opens).
+    credential_unproven: bool,
     use_credential: bool,
     /// "This account has no password" is ticked (see [`Self::signs_in_blank`]).
     blank: bool,
@@ -1095,6 +1097,8 @@ impl RdpView {
         let refused = credential
             .as_ref()
             .is_some_and(|c| crate::ssh_tab::is_rejected(&c.0));
+        let credential_unproven =
+            (credential.as_ref()).is_some_and(|c| crate::credentials_view::is_unproven(&c.0));
         let credential_users = credential
             .as_ref()
             .map_or(0, |c| crate::vault_io::sessions_using(&c.0));
@@ -1168,6 +1172,7 @@ impl RdpView {
             user,
             password,
             use_credential: credential.is_some() && !refused,
+            credential_unproven,
             // Only for a session of this user's own list: in someone else's file nobody here said it.
             blank: saved && entry.has_no_password(),
             saved,
@@ -2658,6 +2663,8 @@ impl RdpView {
                             encrypted: true,
                             prod,
                             exact_scope: false,
+                            // Connect on the card that names the credential, each time (never by itself).
+                            confirmed: true,
                         },
                     )
                     .map_err(|e| e.to_string())
@@ -2857,6 +2864,7 @@ impl RdpView {
                 // Never retried by itself: a failure is shown and the password is already wiped.
                 if let Ok((id, label)) = saved {
                     v.credential = Some((id.clone(), label.clone(), Some(username)));
+                    v.credential_unproven = false;
                     v.use_credential = true;
                     v.remember = false;
                     cx.emit(RdpEvent::AssignCredential {
@@ -3009,6 +3017,16 @@ impl RdpView {
                 self.password_requested(source, nonce, nla, cx);
             }
             self.settle_remember(&u, cx);
+            if matches!(u, Update::Event(Event::Connected { nla: true, .. }))
+                && self.gate.source() == Source::Credential
+                && let Some((id, _, _)) = self.credential.clone()
+            {
+                // Only NLA says that the password was right.
+                self.credential_unproven = false;
+                cx.background_executor()
+                    .spawn(async move { crate::ssh_tab::credential_accepted(&id) })
+                    .detach();
+            }
             match u {
                 Update::Event(Event::Stage(Stage::Redirecting)) => {
                     // The server hands the session over: nothing typed for the old desktop goes anywhere, the picture
@@ -3329,6 +3347,8 @@ impl RdpView {
             }
             // Enter connects from the fields and checkboxes; a focused button presses itself on Enter (one press:
             // on a PROD host Connect needs two, never one Enter seen twice).
+            // An Enter still held from opening the session is no answer to the card.
+            Phase::Card if key == "enter" && ev.is_held => cx.stop_propagation(),
             Phase::Card
                 if key == "enter"
                     && !matches!(
@@ -3698,6 +3718,10 @@ impl RdpView {
                         },
                         cx,
                     ));
+                    if on && self.credential_unproven {
+                        let text = crate::credentials_view::unproven_text();
+                        body = body.child(Self::note(text, color::WARN));
+                    }
                     if on {
                         // Owner review 2026-11-30: a greyed field with no hint read as broken. Say how to type a
                         // password instead, and make the field itself the way there: a click unticks and focuses it.

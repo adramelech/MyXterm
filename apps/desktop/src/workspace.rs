@@ -63,8 +63,12 @@ mod pane_split;
 mod settings_page;
 #[path = "sidebar_history.rs"]
 mod sidebar_history;
+#[path = "sidebar_monitor.rs"]
+mod sidebar_monitor;
 #[path = "sidebar_size.rs"]
 mod sidebar_size;
+#[path = "sidebar_snippets.rs"]
+mod sidebar_snippets;
 #[path = "sidebar_tree.rs"]
 mod sidebar_tree;
 #[path = "strips.rs"]
@@ -642,6 +646,8 @@ pub(crate) enum ImportSource {
     MobaXterm,
     Putty,
     SecureCrt,
+    Xshell,
+    WindTerm,
 }
 
 impl ImportSource {
@@ -650,6 +656,8 @@ impl ImportSource {
             ImportSource::MobaXterm => "MobaXterm",
             ImportSource::Putty => "PuTTY",
             ImportSource::SecureCrt => "SecureCRT",
+            ImportSource::Xshell => "Xshell", // l10n: not-ui product name
+            ImportSource::WindTerm => "WindTerm",
         }
     }
 }
@@ -816,6 +824,11 @@ pub struct Workspace {
     /// is offered. Read from the credential index once when the menu opens, never per frame.
     menu_password: Option<String>,
     /// "Change saved password…" without the editor (tab menu, session tree), and what had focus before it.
+    /// "Passwords from MobaXterm" after an import (VAULT-103), and what had the keyboard before it.
+    moba_sheet: Option<(
+        Entity<crate::moba_passwords::MobaSheet>,
+        Option<FocusHandle>,
+    )>,
     pw_sheet: Option<(
         Entity<crate::password_change::PasswordSheet>,
         Option<FocusHandle>,
@@ -899,6 +912,12 @@ pub struct Workspace {
     sidebar_right: bool,
     /// The Commands panel under the session tree (issue #202).
     history: sidebar_history::HistoryPanel,
+    /// Its other half: the load of the host in front (MON-001).
+    monitor: sidebar_monitor::MonitorPanel,
+    /// And its third: saved commands (AUTO-001).
+    snip: sidebar_snippets::SnippetsPanel,
+    monitor_hosts: Vec<String>,
+    monitor_prod: bool,
     /// The sidebar's edge is being dragged: terminals keep their grid size until it ends.
     sidebar_drag: bool,
     files_open: bool,
@@ -1295,6 +1314,7 @@ impl Workspace {
             menu_section: crate::tab_menu::Section::Main,
             menu_password: None,
             pw_sheet: None,
+            moba_sheet: None,
             history_sheet: None,
             pending_disconnect: false,
             tab_bounds: Default::default(),
@@ -1338,9 +1358,14 @@ impl Workspace {
             sidebar_open: !settings.sidebar_hidden,
             sidebar_width: settings.sidebar_width.map(f32::from),
             sidebar_right: settings.sidebar_right,
+            monitor: sidebar_monitor::MonitorPanel::new(),
+            snip: sidebar_snippets::SnippetsPanel::new(cx),
+            monitor_hosts: settings.monitor_hosts.clone(),
+            monitor_prod: settings.monitor_prod,
             history: sidebar_history::HistoryPanel::new(
                 settings.history_panel,
                 settings.history_panel_height,
+                sidebar_history::Side::from_setting(&settings.side_panel),
                 cx,
             ),
             sidebar_drag: false,
@@ -2940,6 +2965,11 @@ impl Workspace {
                 TerminalEvent::Pane(a) => ws.pane_action(view, *a, window, cx),
                 TerminalEvent::MultiInputPress(press) => {
                     ws.pane_multi_input_press(view, *press, cx)
+                }
+                // TERM-107: only filled in; the user reads it and presses Enter.
+                TerminalEvent::ConnectTo(host) => {
+                    ws.follow_pane_focus(view, window, cx);
+                    ws.open_palette_with(palette_placeholder(), host, window, cx);
                 }
                 TerminalEvent::Command(cmd) => {
                     let (source, label, prod) = ws.history_source(view, cx);
@@ -7212,6 +7242,12 @@ impl Workspace {
                 cx.notify();
             }))
             .on_action(cx.listener(|ws, _: &ToggleHistoryPanel, _, cx| ws.toggle_history_panel(cx)))
+            .on_action(cx.listener(|ws, _: &ToggleMonitorPanel, _, cx| {
+                ws.toggle_side_panel(sidebar_history::Side::Monitor, cx)
+            }))
+            .on_action(cx.listener(|ws, _: &ToggleSnippetsPanel, _, cx| {
+                ws.toggle_side_panel(sidebar_history::Side::Snippets, cx)
+            }))
             .on_action(cx.listener(|ws, _: &ToggleFilesAuto, window, cx| {
                 ws.files_auto = !ws.files_auto;
                 if ws.files_auto {
@@ -7231,6 +7267,12 @@ impl Workspace {
             }))
             .on_action(cx.listener(|ws, _: &ImportSecureCrt, window, cx| {
                 ws.import_sessions(ImportSource::SecureCrt, window, cx)
+            }))
+            .on_action(cx.listener(|ws, _: &ImportXshell, window, cx| {
+                ws.import_sessions(ImportSource::Xshell, window, cx)
+            }))
+            .on_action(cx.listener(|ws, _: &ImportWindTerm, window, cx| {
+                ws.import_sessions(ImportSource::WindTerm, window, cx)
             }))
             .on_action(cx.listener(|ws, _: &ShowHosts, window, cx| ws.activate(0, window, cx)))
             .on_action(
@@ -7336,6 +7378,7 @@ impl Render for Workspace {
         if self.tree.drag.is_some() && !cx.has_active_drag() {
             self.tree.drag = None; // dropped outside the tree
         }
+        self.sync_monitor(cx);
         let strip = self.strip_in(window);
         let content: Option<gpui::AnyElement> = match self.tabs.get(self.active_of(strip)) {
             Some(Tab::Home) => Some(self.home(window, cx).into_any_element()),
@@ -7368,7 +7411,16 @@ impl Render for Workspace {
                 .map(|s| s.0.clone().into_any_element()),
         );
         overlays.extend(
+            self.moba_sheet
+                .as_ref()
+                .map(|s| s.0.clone().into_any_element()),
+        );
+        overlays.extend(
             self.history_sheet_in(main)
+                .map(IntoElement::into_any_element),
+        );
+        overlays.extend(
+            self.snippet_sheet_in(main)
                 .map(IntoElement::into_any_element),
         );
         if self.sheet_win == main {
@@ -9638,6 +9690,9 @@ impl Workspace {
             start_workspace: self.wsp.start.clone(),
             history_panel: self.history.on,
             history_panel_height: self.history.height.map(|h| h.round() as u16),
+            side_panel: self.history.side.setting().to_owned(),
+            monitor_hosts: self.monitor_hosts.clone(),
+            monitor_prod: self.monitor_prod,
             home_list: self.home_list,
             highlight_output: self.highlight,
             highlight_rich: self.highlight_rich,
@@ -9776,6 +9831,8 @@ impl Workspace {
             "a-files" => self.dock_visible(s, cx),
             "a-files-auto" => self.files_auto,
             "a-history-panel" => self.history.on && self.sidebar_open,
+            "a-monitor-panel" => self.side_shown(sidebar_history::Side::Monitor),
+            "a-snippets-panel" => self.side_shown(sidebar_history::Side::Snippets),
             "a-bar-pin" => self.bar_pinned,
             "a-bar-labels" => self.bar_labels,
             "a-multi" => {
@@ -10812,6 +10869,23 @@ impl Workspace {
                         })),
                     )
                     .child(
+                        Self::menu_item("i-xsh", "", tr!("Xshell (.xsh or folder)…").into(), false)
+                            .on_click(cx.listener(|ws, _, window, cx| {
+                                ws.import_sessions(ImportSource::Xshell, window, cx)
+                            })),
+                    )
+                    .child(
+                        Self::menu_item(
+                            "i-windterm",
+                            "",
+                            "WindTerm (user.sessions)…".into(), // l10n: not-ui product and file name
+                            false,
+                        )
+                        .on_click(cx.listener(|ws, _, window, cx| {
+                            ws.import_sessions(ImportSource::WindTerm, window, cx)
+                        })),
+                    )
+                    .child(
                         div()
                             .px_3()
                             .py_1()
@@ -11325,6 +11399,8 @@ impl Workspace {
         // Saved workspaces are listed when typed (WS-001); a small file, read once, never while typing. An error
         // shows on the Workspaces page, not here.
         let _ = self.saved_workspaces();
+        // The same for snippets: their panel shows an error.
+        let _ = self.snippets();
         let input = cx.new(|cx| {
             TextInput::new(placeholder, text, cx)
                 .bare()
@@ -11418,6 +11494,7 @@ impl Workspace {
                 cmds: &cmds,
                 hidden: &hidden,
                 workspaces: &workspaces,
+                snippets: self.palette_snippets(),
             },
             &hits,
         )
@@ -11477,6 +11554,7 @@ impl Workspace {
             }
             PaletteItem::Workspace(id) => self.open_saved_workspace(&id, window, cx),
             PaletteItem::Template(id) => self.open_template(&id, window, cx),
+            PaletteItem::Snippet(id) => self.use_snippet(&id, window, cx),
             PaletteItem::Tab(_) => {}
         }
         cx.notify();
@@ -11630,6 +11708,15 @@ impl Workspace {
                         String::new(),
                         None,
                     ),
+                    PaletteItem::Snippet(id) => {
+                        match self.palette_snippets().iter().find(|s| s.id == *id) {
+                            Some(s) => {
+                                let first = s.text.lines().next().unwrap_or_default();
+                                ("terminal", s.name.clone(), first.to_owned(), None)
+                            }
+                            None => continue,
+                        }
+                    }
                     // R1 Q8: the row says what Enter does and how much.
                     PaletteItem::Workspace(id) | PaletteItem::Template(id) => {
                         match self
@@ -11773,6 +11860,7 @@ impl Workspace {
                     PaletteItem::Workspace(_) | PaletteItem::Template(_) => {
                         hints.child(hint(&["↩"], tr!("Add its tabs, not connected")))
                     }
+                    PaletteItem::Snippet(_) => hints.child(hint(&["↩"], tr!("Insert, not run"))),
                 };
                 hints = match it {
                     PaletteItem::Host(_) => {
@@ -13321,6 +13409,11 @@ mod hosts_ui_tests {
     /// Runs test `name` of this binary in a child process whose home and config folders are a fresh temporary
     /// directory, so the workspace reads nothing of the user's own profile and writes nothing into it.
     pub(super) fn in_profile(name: &str) {
+        in_profile_with(name, &[]);
+    }
+
+    /// [`in_profile`], with more variables for the child.
+    pub(super) fn in_profile_with(name: &str, vars: &[(&str, &str)]) {
         let leaf = name.rsplit("::").next().unwrap_or(name);
         let dir =
             std::env::temp_dir().join(format!("myxterm-hosts-ui-{}-{leaf}", std::process::id()));
@@ -13341,6 +13434,7 @@ mod hosts_ui_tests {
             .env("XDG_CACHE_HOME", dir.join("cache"))
             .env("APPDATA", dir.join("appdata"))
             .env("LOCALAPPDATA", dir.join("localappdata"))
+            .envs(vars.iter().copied())
             .output()
             .expect("run the test in a child process");
         let _ = std::fs::remove_dir_all(&dir);
@@ -14857,7 +14951,7 @@ mod open_session_click_ui_tests {
 }
 
 #[cfg(test)]
-mod close_guard_ui_tests {
+pub(crate) mod close_guard_ui_tests {
     use super::hosts_ui_tests::{in_profile, open};
     use super::*;
     use gpui::{TestAppContext, VisualTestContext};
@@ -16504,6 +16598,42 @@ mod multi_input_ui_tests {
     ) {
         ws.update(cx, |ws, cx| ws.include_press(MAIN_STRIP, target, p, at, cx));
         cx.run_until_parked();
+    }
+
+    #[test]
+    fn a_clicked_host_address_only_fills_in_the_connection_box() {
+        in_profile("workspace::multi_input_ui_tests::clicked_host_child");
+    }
+
+    /// TERM-107: Cmd/Ctrl-click on an address opens the box with it; nothing connects, Escape goes back.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_clicked_host_address_only_fills_in_the_connection_box"]
+    fn clicked_host_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        cx.update(|_, cx| cx.bind_keys(crate::text_input::key_bindings()));
+        let (_, a) = tab(&ws, &[false], cx);
+        let tabs = ws.read_with(cx, |ws, _| ws.tabs.len());
+        a[0].update(cx, |_, cx| {
+            cx.emit(TerminalEvent::ConnectTo("192.0.2.7:2222".into()))
+        });
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, cx| {
+            let p = ws.palette.as_ref().expect("the box is open");
+            assert_eq!(p.input.read(cx).text(), "192.0.2.7:2222");
+            let first = ws.palette_items("192.0.2.7:2222", cx).0;
+            assert_eq!(
+                first.first(),
+                Some(&PaletteItem::Connect("192.0.2.7:2222".into()))
+            );
+            assert_eq!(ws.tabs.len(), tabs, "nothing connects by itself");
+        });
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, _| {
+            assert!(ws.palette.is_none());
+            assert_eq!(ws.tabs.len(), tabs);
+        });
+        assert!(cx.update(|window, cx| a[0].focus_handle(cx).is_focused(window)));
     }
 
     #[test]

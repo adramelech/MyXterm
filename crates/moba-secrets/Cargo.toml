@@ -1,0 +1,15 @@
+[package]
+name = "myxterm-moba-secrets"
+version = "0.1.0"
+publish = false
+description = "Opens the saved passwords of a MobaXterm 25+ file with the user's own master password (pure: no IO, decrypt only)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+# RustCrypto, MIT OR Apache-2.0. aes, cipher and sha2 were in the graph before; cfb8 is new here (same authors, the mode only).
+aes = { version = "0.9", features = ["zeroize"] }
+cfb8 = { version = "0.9", features = ["zeroize"] }
+sha2 = { version = "0.11", features = ["zeroize"] }
+zeroize = { version = "1.9", features = ["alloc"] }

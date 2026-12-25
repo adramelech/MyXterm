@@ -31,12 +31,16 @@ myxterm-elevation = { path = "../../crates/elevation" }
 myxterm-zmodem = { path = "../../crates/zmodem" }
 myxterm-sessions = { path = "../../crates/sessions" }
 myxterm-paths = { path = "../../crates/paths" }
+myxterm-moba-secrets = { path = "../../crates/moba-secrets" }
 # Names from the command line for the MyXterm that is running (discussion #464).
 myxterm-local-endpoint = { path = "../../crates/local-endpoint" }
 myxterm-open-running = { path = "../../crates/open-running" }
 # Microsoft Store package identity (ADR-0012): the self-check's package folder. The OS calls live in that crate.
 myxterm-package-identity = { path = "../../crates/package-identity" }
 myxterm-files = { path = "../../crates/files" }
+# MON-001: what a Linux host says about itself (text in, figures out).
+myxterm-monitor = { path = "../../crates/monitor" }
+myxterm-snippets = { path = "../../crates/snippets" }
 myxterm-vault = { path = "../../crates/vault" }
 myxterm-tunnels = { path = "../../crates/tunnels" }
 myxterm-serial = { path = "../../crates/serial" }
@@ -119,6 +123,8 @@ myxterm-drag-out = { path = "../../crates/drag-out" }
 
 # Linux needs a display backend: without these GPUI's Linux platform is headless-only (Zed itself enables both).
 [dev-dependencies]
+# The made-up host of the monitor's tests: an in-memory byte stream.
+tokio = { version = "1.47", features = ["io-util"] }
 tempfile = "3"
 proptest = { version = "1", default-features = false, features = ["std"] }
 # Behavioural UI tests (BUG-066): GPUI's test platform (fake clock, simulated keys and clicks), and cards built by the

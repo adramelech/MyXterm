@@ -33,8 +33,8 @@ mod secret_service;
 mod wincred;
 
 pub use credentials::{
-    AgentRefusal, AgentUse, Credential, CredentialStore, Destination, IndexEntry, Kind,
-    PendingRelease, Release, Remember, default_label, host_matches,
+    AgentRefusal, AgentUse, Credential, CredentialStore, Destination, ImportItem, IndexEntry, Kind,
+    PendingRelease, Release, Remember, default_label, host_matches, store_import,
 };
 pub use external::{
     BitwardenField, Cancel, CliProvider, CliText, ExecIdentity, ExternalRef, FetchContext,
@@ -149,6 +149,9 @@ pub enum Error {
     /// The stored secret was rejected by a server (askpass saw a second prompt); it is not sent automatically again
     /// until it is rotated or the user confirms it ([`CredentialStore::confirm`]).
     Rejected(String),
+    /// Imported from another program and no server has accepted it yet: it is sent only when a person agrees to it
+    /// ([`Destination::confirmed`]).
+    NotAccepted(String),
     /// The destination channel is unencrypted (plain FTP, Telnet, serial) and the credential doesn't carry "may be
     /// sent unencrypted" with an explicit host, or the session is PROD (no unencrypted protocols there).
     Unencrypted {
@@ -219,6 +222,10 @@ impl std::fmt::Display for Error {
             Error::Rejected(id) => write!(
                 f,
                 "the stored secret of credential `{id}` was rejected; confirm or rotate it before it is sent again"
+            ),
+            Error::NotAccepted(id) => write!(
+                f,
+                "credential `{id}` was imported and no server has accepted it yet; sign in with it once in a tab"
             ),
             Error::Unencrypted { id, prod: true } => write!(
                 f,
@@ -610,6 +617,7 @@ mod tests {
             encrypted: false,
             prod: false,
             exact_scope: false,
+            confirmed: false,
         };
         let reloaded =
             CredentialStore::load(dir.join("credentials.toml"), platform_store()).expect("reload");

@@ -249,6 +249,7 @@ fn plan(id: &str, username: Option<&str>) -> CredentialPlan {
         label: "lab-root".into(),
         username: username.map(String::from),
         require_presence: false,
+        unproven: false,
         external: None,
     }
 }
@@ -1950,6 +1951,57 @@ fn presence_confirmation_gates_the_release() {
         assert!(cards[0].starts_with("confirm hop0"));
     }
     assert_eq!(server.count("auth:password:alice:ok"), 2);
+}
+
+/// VAULT-103: an imported password is sent only after a Yes, until a server accepted it; a refused one stays that way.
+#[test]
+fn an_imported_password_asks_until_a_server_accepted_it() {
+    let server = password_server(RIGHT);
+    let dir = tempfile::tempdir().unwrap();
+    let t = target(&server, "alice", known_hosts(dir.path(), &server));
+    let (store, _) = vault(dir.path(), &["elsewhere.lab"], CANARY, None);
+    let import = |secret: &str| {
+        let mut c = myxterm_vault::Credential::new("from MobaXterm", myxterm_vault::Kind::Password);
+        c.hosts = vec!["127.0.0.1".into()];
+        let list = [(c, myxterm_vault::Secret::from_slice(secret.as_bytes()))];
+        let (ids, failed) = store.lock().unwrap().add_import("i-1", &list).unwrap();
+        assert!(failed.is_none());
+        ids[0].clone()
+    };
+    let waits = |id: &str| store.lock().unwrap().get(id).unwrap().imported.is_some();
+    // Signs in with `id`; `asks`: the plan says that the card has to come.
+    let sign_in = |id: &str, asks: bool| {
+        let mut p = plan(id, None);
+        p.require_presence = asks;
+        let (broker, rx) = UiBroker::new(&t, Some(p), Some(store.clone()));
+        let log = pane(rx, |card| match &card.ask {
+            Ask::ConfirmRelease { .. } => Reply::Confirm(true),
+            Ask::Ssh(p) if p.kind == PromptKind::Password => {
+                Reply::Answer(Answer::Secret(Secret::new(RIGHT)))
+            }
+            _ => Reply::Answer(Answer::Cancel),
+        });
+        connect(&t, broker).expect("connect");
+        log.cards()
+    };
+
+    let wrong = import("not-this-one");
+    // A plan that forgot to ask gets nothing out of the vault: the user types.
+    let cards = sign_in(&wrong, false);
+    assert!(
+        cards.len() == 1 && cards[0].contains("imported"),
+        "{cards:?}"
+    );
+    assert_eq!(server.count("auth:password:alice:bad"), 0);
+    // Asked, sent, refused: it still isn't one that a server accepted.
+    assert_eq!(sign_in(&wrong, true).len(), 2);
+    assert_eq!(server.count("auth:password:alice:bad"), 1);
+    assert!(waits(&wrong) && store.lock().unwrap().is_rejected(&wrong));
+
+    let right = import(RIGHT);
+    assert_eq!(sign_in(&right, true).len(), 1);
+    wait_for("the vault to know", || !waits(&right));
+    assert!(sign_in(&right, false).is_empty(), "like any other now");
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

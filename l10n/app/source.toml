@@ -37,6 +37,16 @@ kind = "safety"
 src = "TLS · no NLA"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.00a7f0349f299cd3]
+kind = "plain"
+src = "Nothing runs yet: you press Enter in the terminal, or go through the preview of “Run command on hosts”."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
+[msg.00ad990b81a76272]
+kind = "plain"
+src = "100% = one CPU"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.00c416469430187a]
 kind = "plain"
 src_one = "{n} grant"
@@ -115,6 +125,11 @@ ctx = "keyboard hint after the keys"
 src = "next"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.01a4866e3d0edb2a]
+kind = "plain"
+src = "The Monitor panel reads a host's load with a shell command of its own. On a PROD host it always waits for Start, in each tab and after each new connection. Off: never on PROD hosts."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.01b5d26724256b4e]
 kind = "plain"
 src_one = "Delete {n} item"
@@ -141,6 +156,12 @@ kind = "plain"
 src_one = "Delete, including {n} item"
 src_other = "Delete, including {n} items"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.01e913d3ac2e91a9]
+kind = "button"
+ctx = "snippets"
+src = "New…"
+files = ["apps/desktop/src/sidebar_snippets.rs"]
 
 [msg.01e97364ec0ee915]
 kind = "plain"
@@ -189,6 +210,11 @@ kind = "plain"
 src = "the archive has no MyXterm.app"
 files = ["apps/desktop/src/updates.rs"]
 
+[msg.02a9fc29fae627d7]
+kind = "button"
+src = "Read passwords"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.02babfa2881ee1dd]
 kind = "plain"
 src = "#000000 #BB0000 #00BB00 … (16 colours, then foreground, background, cursor)"
@@ -208,6 +234,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "BREAK length (ms)"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.0305ce776add6108]
+kind = "plain"
+src = "No snippet matches."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
 
 [msg.03079c9ca856bc3e]
 kind = "plain"
@@ -431,6 +462,11 @@ ctx = "folder icon"
 src = "Site or building"
 files = ["apps/desktop/src/session_icons.rs"]
 
+[msg.0553c4120d18f634]
+kind = "plain"
+src = "CPUs: {n}"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.05544923695ce099]
 kind = "plain"
 src = "On: closing a tab or split pane with a connected session or a running program asks first. Off: it closes at once. PROD sessions, a running Run on hosts and quitting MyXterm always ask."
@@ -518,6 +554,11 @@ files = ["apps/desktop/src/platform.rs"]
 kind = "plain"
 src = "SSH agent (off)"
 files = ["apps/desktop/src/agents_grant.rs"]
+
+[msg.06877c35dcb23582]
+kind = "plain"
+src = "No snippets yet. Save a command you use often; a double-click then puts it into the terminal in front, without running it."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
 
 [msg.06a91ddeb9457ffa]
 kind = "safety"
@@ -653,6 +694,11 @@ files = ["apps/desktop/src/tab_menu_view.rs"]
 kind = "plain"
 src = "Edit session · {name}"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.088052afe42294a9]
+kind = "plain"
+src = "Host monitor"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.0886c59b5ed10aad]
 kind = "plain"
@@ -1171,6 +1217,11 @@ ctx = "network tool"
 src = "Ping"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.110acbbb910175a3]
+kind = "plain"
+src = "“Run command on hosts” is busy: its command was left as it is."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
+
 [msg.112c352748387c53]
 kind = "safety"
 src_one = "{n} local shell also closes. Anything still running stops."
@@ -1303,6 +1354,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "A tab holds at most {max} panes; {k} are selected. Select {max} or fewer, or use Open selected."
 files = ["apps/desktop/src/open_split.rs"]
+
+[msg.12be72e942261ec2]
+kind = "button"
+src = "Import passwords"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.12c742dad1acd9da]
 kind = "plain"
@@ -1458,6 +1514,11 @@ kind = "button"
 src = "Add key to PROD"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.14f57ed69ddb5e2f]
+kind = "plain"
+src = "Import Xshell sessions (.xsh or Sessions folder)"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.15120b8e1ac02678]
 kind = "plain"
 src = "Save output as HTML…"
@@ -1528,6 +1589,12 @@ kind = "plain"
 ctx = "command bar button"
 src = "Connect"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.15c748d9c5adf680]
+kind = "button"
+ctx = "snippet sheet"
+src = "Insert"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.15c973b0f7bb96c3]
 kind = "plain"
@@ -1629,6 +1696,12 @@ kind = "plain"
 src = "can't be opened"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.16f8e27ee1b25635]
+kind = "plain"
+ctx = "panel title"
+src = "Snippets"
+files = ["apps/desktop/src/sidebar_history.rs"]
+
 [msg.1716bef6d6029eb9]
 kind = "plain"
 src = "On Windows, stored passwords need the built-in SSH engine: turn it on in Advanced SSH."
@@ -1674,6 +1747,11 @@ kind = "plain"
 src_one = "and {n} more line"
 src_other = "and {n} more lines"
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.18144c08d657d9b3]
+kind = "plain"
+src = "Asking the host…"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.1823ed92470f5902]
 kind = "safety"
@@ -1738,6 +1816,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "button"
 src = "Upload files…"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.18d3e64bea4ab139]
+kind = "button"
+src = "Choose the file…"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.19057a9c4db94e08]
 kind = "plain"
@@ -1828,6 +1911,11 @@ files = ["apps/desktop/src/drag_out.rs"]
 kind = "plain"
 src = "the saved session for this tunnel no longer exists"
 files = ["apps/desktop/src/ssh_tab.rs"]
+
+[msg.19e91ba50dbce150]
+kind = "plain"
+src = "Choose MobaXterm's exported .reg file"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.19fa8477e1192b06]
 kind = "button"
@@ -2257,6 +2345,12 @@ kind = "plain"
 src = "Not accepted yet: another command of this agent is still running. The card stays."
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.1ea6a2f68ab1ca75]
+kind = "button"
+ctx = "snippet sheet"
+src = "Remove"
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.1ebb2c2a43d3c341]
 kind = "plain"
 src = "Click an open session to go to its tab"
@@ -2370,6 +2464,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "ZMODEM: stopping…"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.200c97029822ac3f]
+kind = "plain"
+src = "Disks aren't read on this connection: no answer from the host, or its list of mounts is too long."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.200e26112f5bc000]
 kind = "safety"
@@ -2608,6 +2707,16 @@ ctx = "port state"
 src = "filtered"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.233661ff6af8d84b]
+kind = "plain"
+src = "Offer the host monitor on PROD hosts"
+files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.2339686673a5da8e]
+kind = "plain"
+src = "The {store} took {stored} of {of} passwords: {e}. Import the file again for the rest."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.233d5d3b2da815ff]
 kind = "plain"
 src = "New folder"
@@ -2681,6 +2790,11 @@ files = ["apps/desktop/src/reconnect.rs"]
 kind = "plain"
 src = "Change saved password…"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.2407dc254d98079b]
+kind = "plain"
+src = "Memory (estimate)"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.240e5e4baf1b5154]
 kind = "safety"
@@ -2804,6 +2918,11 @@ ctx = "web"
 src = "Retry"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.25284f75f03f5ac0]
+kind = "plain"
+src = "Network shares are left out."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.253c1b26f23088bd]
 kind = "plain"
 ctx = "setting search words"
@@ -2826,6 +2945,11 @@ ctx = "web"
 src = "Dismiss"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.25e9ad80989cc57c]
+kind = "plain"
+src = "No answer from the host. Asking once more…"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.25f89d6e69749cc2]
 kind = "safety"
 src = "environments.toml couldn't be read: every custom-labelled session is treated as PROD until it is fixed or replaced here."
@@ -2835,6 +2959,11 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 kind = "plain"
 src = "BREAK length"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.26566de96d628f7e]
+kind = "button"
+src = "Remove them?"
+files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.2668bdb915a2ac35]
 kind = "plain"
@@ -2969,6 +3098,11 @@ ctx = "status bar hint"
 src = "New tab"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.286011ce274e172d]
+kind = "plain"
+src = "Hide this panel"
+files = ["apps/desktop/src/sidebar_history.rs"]
+
 [msg.28618345f0943121]
 kind = "plain"
 src = "Open selected in split"
@@ -3064,6 +3198,11 @@ ctx = "setting search words"
 src = "syntax, keywords, colour, color, errors, warnings, highlighting"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.29cda253f040567b]
+kind = "plain"
+src = "Network over the last minutes: at most {rate}"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.29d470dc3fc2d126]
 kind = "safety"
 src_one = "Disconnect “{name}” and {n} other host?"
@@ -3119,6 +3258,12 @@ kind = "plain"
 src = "is a hidden file"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.2ae535c54080a81d]
+kind = "plain"
+ctx = "host monitor"
+src = "CPU"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.2b18b0ee6f1958db]
 kind = "plain"
 src = "Moved to the new folder {place}."
@@ -3141,6 +3286,11 @@ kind = "plain"
 src = "Give the credential a name."
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.2b4890cc652c15df]
+kind = "plain"
+src = "Filter snippets"
+files = ["apps/desktop/src/sidebar_snippets.rs"]
+
 [msg.2b49a2e1c53706c8]
 kind = "plain"
 ctx = "colour scheme kind"
@@ -3156,6 +3306,11 @@ files = ["apps/desktop/src/agents_ws.rs"]
 kind = "plain"
 src = "target port: `{s}` is not a port number"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.2b6992995eeec00d]
+kind = "plain"
+src = "The master password is right, but most of the saved passwords can't be read. Nothing is imported."
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.2b70c396b8458caf]
 kind = "safety"
@@ -3574,6 +3729,11 @@ src_one = "Copying {n} file to the remote: {done} of {total}…"
 src_other = "Copying {n} files to the remote: {done} of {total}…"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.308efcfdfe7c0fb1]
+kind = "plain"
+src = "Left out, MyXterm can't use the user name or the address: {names}"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.30b2c19c772c06f6]
 kind = "plain"
 ctx = "drag out"
@@ -3845,6 +4005,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "{target} via {jump}"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.34c19b4255b3a58b]
+kind = "safety"
+src = "Also for PROD sessions: {n}"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.34c287c6889ca826]
 kind = "safety"
@@ -4214,6 +4379,11 @@ kind = "plain"
 src = "The remote copied {count} files, more than MyXterm takes at once (4000): nothing was transferred."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.3a45ca52c0a660d7]
+kind = "plain"
+src = "Esc again closes without saving."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.3a5fd3502273f9c9]
 kind = "plain"
 src = "Only the first {n} files of {dir} were looked at."
@@ -4422,6 +4592,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "Nothing to save. {skipped}"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.3d531b631ecab5bb]
+kind = "plain"
+src = "Passwords to import: {n}"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.3d5e972e5ce2c762]
 kind = "plain"
@@ -4655,6 +4830,11 @@ ctx = "details toggle"
 src = "Hide details"
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
+[msg.3fb7e40f729b6048]
+kind = "plain"
+src = "Some of these sessions use passwords that MobaXterm saved. Type the MobaXterm master password to copy them to the {store}, or skip this."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.3fcc6473c4603c7d]
 kind = "plain"
 ctx = "agents review"
@@ -4757,6 +4937,11 @@ ctx = "setting search words"
 src = "vnc, viewer, tigervnc, path, program, exe, screen sharing, external"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.40e98dc72be194b0]
+kind = "plain"
+src = "Edit snippet"
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.40eec8c6efe1077c]
 kind = "plain"
 src = "the address is longer than {max} characters"
@@ -4766,6 +4951,16 @@ files = ["apps/desktop/src/web_session.rs"]
 kind = "plain"
 src = "this target's ssh options can't be shared with MyXterm's sign-in helper"
 files = ["apps/desktop/src/ssh_tab.rs"]
+
+[msg.410a58ab6e98a739]
+kind = "plain"
+src = "Commands, monitor, snippets"
+files = ["apps/desktop/src/palette.rs"]
+
+[msg.41106942e70b9e2c]
+kind = "plain"
+src = "A snippet has at most {n} lines."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.411956ba5b53d4b6]
 kind = "plain"
@@ -5165,6 +5360,11 @@ kind = "plain"
 src = "{font} (bundled)"
 files = ["apps/desktop/src/term_settings.rs"]
 
+[msg.4701f1b94c6a7df0]
+kind = "plain"
+src = "Lines that couldn't be read: {n}"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.4709e9c596960950]
 kind = "plain"
 src = 'the command ends with a lone \'
@@ -5436,6 +5636,12 @@ kind = "plain"
 src = "Saved passwords stay on this computer: they are kept in its system keychain, never in the portable folder. The encrypted vault file (coming) will make them portable."
 files = ["apps/desktop/src/about.rs"]
 
+[msg.49afcd94d9e353fe]
+kind = "plain"
+ctx = "host monitor"
+src = "Processes"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.49d4231c3f5b8b0e]
 kind = "plain"
 src = "IPv6 addresses with a zone (%) aren't supported"
@@ -5588,6 +5794,11 @@ ctx = "this machine"
 src = "this PC"
 files = ["apps/desktop/src/platform.rs"]
 
+[msg.4beed4eaae1b2a5f]
+kind = "plain"
+src = "Snippets"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.4c26767f9cf553f8]
 kind = "plain"
 src = "On"
@@ -5637,6 +5848,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "No earlier prompt (needs shell integration, OSC 133)"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.4cca47de1e1b496c]
+kind = "plain"
+src = "{size}/s"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.4ccc8d943d33630e]
 kind = "plain"
@@ -5704,6 +5920,11 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 kind = "plain"
 src = "Your Downloads folder"
 files = ["apps/desktop/src/edit_guard.rs"]
+
+[msg.4dc25114bd760032]
+kind = "plain"
+src = "No password was stored: {e}"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.4dcd2a4fd90c9760]
 kind = "plain"
@@ -5774,6 +5995,11 @@ kind = "safety"
 ctx = "plate over a pane that gets multi-input"
 src = "● MULTI-INPUT"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.4eea2d34906e0800]
+kind = "plain"
+src = "Not supported: only Linux hosts with OpenSSH or Dropbear can be watched. Nothing was sent."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.4eeec13d8bb4ce6a]
 kind = "plain"
@@ -5846,6 +6072,11 @@ ctx = "permissions"
 src = "Others"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.50d904a76ff4db87]
+kind = "plain"
+src = "Up for"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.50dad7d0dabc95dd]
 kind = "button"
 ctx = "host key stop"
@@ -5883,6 +6114,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "The Commander opens from an SSH tab: it uses that tab's connection."
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.51567c6f30a498cc]
+kind = "plain"
+src = "No home directory: snippets are unavailable."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
 
 [msg.5191d8a0e9fcc8c5]
 kind = "plain"
@@ -6033,6 +6269,11 @@ kind = "button"
 src = "Forget, used by sessions?"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.5383d40788d84ee0]
+kind = "plain"
+src = "Imported passwords that no server has accepted yet: {n}. MyXterm asks before it sends one."
+files = ["apps/desktop/src/credentials_view.rs"]
+
 [msg.538ca99c3a63b912]
 kind = "plain"
 src = "Demo store unavailable: {e}"
@@ -6065,6 +6306,11 @@ kind = "plain"
 ctx = "drag chip"
 src = "Nothing to save"
 files = ["apps/desktop/src/drag_out.rs"]
+
+[msg.53d21f9f322be764]
+kind = "plain"
+src = """"{label}" was imported and hasn't been used yet: sign in with it once in a tab"""
+files = ["apps/desktop/src/run_on.rs"]
 
 [msg.53d8e469aca7f841]
 kind = "plain"
@@ -6268,6 +6514,12 @@ kind = "plain"
 src = "That terminal can't take input right now: nothing was inserted."
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.5669d868aa5cc7f3]
+kind = "button"
+ctx = "snippet sheet"
+src = "Cancel"
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.56751bea94371b93]
 kind = "plain"
 src = "Updating “{label}” in the {store}…"
@@ -6298,6 +6550,11 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src = "This client was added without a program: no configuration to show."
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.56cda2cdf772ace0]
+kind = "plain"
+src = "New snippet"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.56cf1ebe23634a88]
 kind = "plain"
@@ -6488,6 +6745,11 @@ ctx = "edit state"
 src = "uploading…"
 files = ["apps/desktop/src/edit_copy.rs"]
 
+[msg.5978505b955e9bc9]
+kind = "plain"
+src = "Type the master password."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.5978540c6c7c8c3f]
 kind = "plain"
 src = "Signed in to {who}."
@@ -6520,6 +6782,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "Off: sent only over SSH, FTPS with a verified certificate or RDP with NLA."
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.59af1b6f0b9b047a]
+kind = "plain"
+src = "Only the {n} fullest are shown."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.59d47c3a6ef3bca6]
 kind = "safety"
@@ -6842,6 +7109,11 @@ kind = "plain"
 src = "Always"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.5e9f04b7f09ef90a]
+kind = "plain"
+src = "The server opened no channel for it: {reason}"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.5eb3e885c49261df]
 kind = "plain"
 src = "Import from MobaXterm…"
@@ -6862,11 +7134,6 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "plain"
 src = "Save tabs as template"
 files = ["apps/desktop/src/workspaces_view.rs"]
-
-[msg.5f3810f6ca04d426]
-kind = "safety"
-src = '"{credential}" asks for confirmation before each use. Send it to {user}@{host}:{port}?'
-files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.5f405cda9002b204]
 kind = "safety"
@@ -7128,6 +7395,11 @@ src_one = "{n} PROD not included"
 src_other = "{n} PROD not included"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.628bc8cb4fcdc85e]
+kind = "plain"
+src = "User names that change in saved sessions: {list}"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.628deaadb43720be]
 kind = "safety"
 ctx = "identity strip, after LOG FAILED"
@@ -7202,6 +7474,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "is inside a folder"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.6377fc0241ebf898]
+kind = "plain"
+src = "CPU over the last minutes: {low} to {high}"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.63789f38d2188b78]
 kind = "plain"
@@ -7365,6 +7642,11 @@ kind = "plain"
 src = "Move {what} to…"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.65499c2fb6e5d68f]
+kind = "safety"
+src = "This is a PROD host: only for this tab, until it connects again."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.6564fd6b6d1bd626]
 kind = "plain"
 src = "-J needs a jump host"
@@ -7375,6 +7657,11 @@ kind = "plain"
 ctx = "network tool"
 src = "Port check"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.658c37ae9c4dd1d1]
+kind = "plain"
+src = "It is remembered for this session until you press Stop."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.659bf5f010b415c1]
 kind = "plain"
@@ -7525,7 +7812,7 @@ files = ["apps/desktop/src/commander.rs"]
 [msg.674e73336184e28c]
 kind = "plain"
 src = "Not saved: {e}."
-files = ["apps/desktop/src/credentials_view.rs"]
+files = ["apps/desktop/src/credentials_view.rs", "apps/desktop/src/sidebar_snippets.rs"]
 
 [msg.6756680e54832208]
 kind = "plain"
@@ -7549,6 +7836,11 @@ kind = "button"
 ctx = "tunnels"
 src = "Sign in"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.67863c350b736bc5]
+kind = "plain"
+src = "Name of the snippet"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.6788b22944e2393d]
 kind = "plain"
@@ -7632,6 +7924,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "log file name: {e}"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.6859e5c1fdc49d7a]
+kind = "plain"
+src = "Give the snippet a name."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.687108292221a102]
 kind = "plain"
@@ -7899,6 +8196,11 @@ src_one = "{n} item ({size})"
 src_other = "{n} items ({size})"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.6ceae2dd6f441bde]
+kind = "plain"
+src = "Left out, saved for one session and not under a name: {n}"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.6cec22e4184a7754]
 kind = "plain"
 src = "No results"
@@ -8058,6 +8360,11 @@ kind = "button"
 src = "Start XQuartz"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.6f3380b36b9a4b98]
+kind = "safety"
+src = '"{credential}" is sent only when you agree. Send it to {user}@{host}:{port}?'
+files = ["apps/desktop/src/auth_card.rs"]
+
 [msg.6f4771d1defde3fa]
 kind = "plain"
 ctx = "setting search words"
@@ -8069,6 +8376,11 @@ kind = "plain"
 ctx = "view menu"
 src = "Full screen"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.6f8bab9a4a67a383]
+kind = "plain"
+src = "Storing the passwords in the {store}…"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.6f91c2853c636d2b]
 kind = "plain"
@@ -8146,10 +8458,21 @@ kind = "plain"
 src = "remote command can't contain control characters"
 files = ["apps/desktop/src/connect.rs"]
 
+[msg.70c076ccce8541aa]
+kind = "plain"
+ctx = "setting search words"
+src = "monitoring, load, cpu, memory, disk, production, watch host"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.70c39ddff96fb444]
 kind = "plain"
 src = "the SSH tunnel's host can't be part of a record"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.70d648e2aa4fe177]
+kind = "plain"
+src = "Contains a question mark, so MobaXterm may have lost a letter: {names}"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.70e96b9041b8d74a]
 kind = "safety"
@@ -8272,6 +8595,11 @@ kind = "plain"
 src = "Placeholders: {tokens}. PuTTY: {putty}. Names always end in .log or .txt."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.72cd7bbaad395ec2]
+kind = "plain"
+src = "Saved passwords: MyXterm asks about them in the next step."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.72e8425ded181783]
 kind = "button"
 ctx = "session tree"
@@ -8338,7 +8666,7 @@ files = ["apps/desktop/src/palette.rs"]
 [msg.73aeaec24b584428]
 kind = "plain"
 src = "{names} and {more} more"
-files = ["apps/desktop/src/import_view.rs"]
+files = ["apps/desktop/src/import_view.rs", "apps/desktop/src/moba_passwords.rs"]
 
 [msg.73b40e2e372e43cc]
 kind = "plain"
@@ -8489,6 +8817,11 @@ ctx = "tunnel form"
 src = "Name"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.757581f221bc7374]
+kind = "plain"
+src = "The master password itself isn't stored."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.75a4bf350c575a29]
 kind = "plain"
 src = "Local shells can't be logged on Windows yet: their output isn't tapped."
@@ -8498,6 +8831,16 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "A part of this page from {host} was blocked: its certificate isn't trusted."
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.75b065d6257555d0]
+kind = "plain"
+src = "No disks to show."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
+[msg.75b0e7e00dfdf863]
+kind = "plain"
+src = "MyXterm asks before it sends one of these passwords for the first time. Once a server has accepted it, it is used without asking."
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.75b21593e56203b7]
 kind = "plain"
@@ -8609,6 +8952,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "MyXterm will forget that this host and port used TLS and its trusted certificate: a server that now offers no TLS is no longer stopped as a downgrade. Only do this if the server was really reconfigured."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.76dcc5b30875bcdd]
+kind = "plain"
+src = "The text has a control character in it: type it again."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.76dd6d18ea5e26d3]
 kind = "plain"
@@ -8808,6 +9156,11 @@ src_one = "{n} of these is already open in another tab."
 src_other = "{n} of these are already open in other tabs."
 files = ["apps/desktop/src/open_split.rs"]
 
+[msg.79162c2a885d1568]
+kind = "plain"
+src = "Sessions that will use them: {n}"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.79395790698e1627]
 kind = "safety"
 src = "Line {line} stays as it is, its key can't be read: {why}"
@@ -8929,6 +9282,12 @@ ctx = "session menu"
 src = "Rename"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.7b13108d133b4f26]
+kind = "button"
+ctx = "snippet sheet"
+src = "Really remove"
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.7b2ab46c79fb8d4f]
 kind = "plain"
 src = "MyXterm's program path has characters that can't be quoted safely; use the built-in SSH engine for proxies"
@@ -8964,6 +9323,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Type the full path of the shell, or choose one from the list."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.7bf346f60a7c6fb9]
+kind = "plain"
+src = "This password was imported, and no server has accepted it yet. If it is wrong, it counts as a failed sign-in."
+files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.7bf639a0de96d3ab]
 kind = "safety"
@@ -9166,6 +9530,11 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "button"
 src = "Save & connect"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.7dc41642d9f2e966]
+kind = "plain"
+src = "Reading the passwords…"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.7dc8ef53666f5dd4]
 kind = "plain"
@@ -9591,6 +9960,11 @@ kind = "plain"
 src = "The administrator shell program is missing from MyXterm's folder. Reinstall MyXterm to use it."
 files = ["apps/desktop/src/admin_launch.rs"]
 
+[msg.844c07760ef266fb]
+kind = "plain"
+src = "Line {n}"
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.8451bbd6a3cfe392]
 kind = "plain"
 src = "Import PuTTY sessions (.reg or sessions folder)"
@@ -9657,6 +10031,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "→ can't log: {e}"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.8570de856e05e3d8]
+kind = "plain"
+src = "{path}: {used} of {total} used ({device})"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.8576062819f79d0a]
 kind = "plain"
@@ -9904,6 +10283,11 @@ ctx = "version info"
 src = "Copied"
 files = ["apps/desktop/src/about.rs"]
 
+[msg.8912dc15c45e21c9]
+kind = "plain"
+src = "This file is too large to be MobaXterm's registry key."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.8916a9a8a0e46cd0]
 kind = "plain"
 src = "The connection isn't ready."
@@ -9913,11 +10297,6 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "AI agents are on, but nothing runs until you review what they can reach and allow it for this run."
 files = ["apps/desktop/src/agents_ui.rs"]
-
-[msg.8926bc5f4a892831]
-kind = "plain"
-src = "Commands panel"
-files = ["apps/desktop/src/palette.rs"]
 
 [msg.897fcc83af3287b0]
 kind = "plain"
@@ -9995,6 +10374,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Disconnected: reconnect the terminal to use Files again."
 files = ["apps/desktop/src/file_conn.rs"]
+
+[msg.8af15fa67f8c78e7]
+kind = "plain"
+ctx = "host monitor"
+src = "Paused"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.8b13abe1fef4851a]
 kind = "plain"
@@ -10108,6 +10493,12 @@ kind = "plain"
 src = "Send it over the connection of:"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.8cbcea434d5a7cb2]
+kind = "plain"
+ctx = "host monitor"
+src = "Memory"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.8cbf798a0705126a]
 kind = "plain"
 src = "No saved session is called “{name}”."
@@ -10127,6 +10518,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "button"
 src = "Generate key"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.8cef362c7ed772ee]
+kind = "plain"
+src = "This isn't a file that the Windows registry was exported to."
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.8d0de7e3a009e5d4]
 kind = "plain"
@@ -10157,6 +10553,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Blocked a link to a file on this computer (file:). Web tabs open http and https only."
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.8d48d002aee8ae4b]
+kind = "button"
+ctx = "password import"
+src = "Close"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.8d4babd424fbc43f]
 kind = "plain"
@@ -10283,11 +10685,6 @@ ctx = "session tree group"
 src = "Favorites"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
-[msg.8f42948da34093fa]
-kind = "plain"
-src = "Hide the Commands panel"
-files = ["apps/desktop/src/sidebar_history.rs"]
-
 [msg.8f7bc094cdb790c5]
 kind = "plain"
 ctx = "update frequency"
@@ -10309,6 +10706,12 @@ kind = "plain"
 ctx = "app menu"
 src = "Settings…"
 files = ["apps/desktop/src/main.rs"]
+
+[msg.8fbc5057fd18cd5a]
+kind = "plain"
+ctx = "password field"
+src = "MobaXterm master password"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.8fcfbe872bab10ca]
 kind = "plain"
@@ -10342,6 +10745,12 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "plain"
 src = "name isn't valid text"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.907a79486fa7a1ce]
+kind = "button"
+ctx = "host monitor"
+src = "Try again"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.909281be9a32716a]
 kind = "plain"
@@ -10646,6 +11055,11 @@ kind = "plain"
 src = "Open the fonts folder"
 files = ["apps/desktop/src/term_settings.rs"]
 
+[msg.94b97b7118a3b9f9]
+kind = "plain"
+src = "The passwords weren't imported, because the sessions couldn't be saved: {e}"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.94bafb3b7363cca4]
 kind = "plain"
 src = "no user name for %r: set Username in the session"
@@ -10666,6 +11080,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Makes everything in the window larger: sidebar, tabs, menus, dialogs, settings and the terminal (its font size counts from here). Applies at once to every window. What the operating system draws keeps its size: the menu bar, file dialogs and the title bar. A window too small for the new size grows; how small you can make it by hand follows at the next start."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.94e65efcacf20c54]
+kind = "plain"
+src = "memory: {n}"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.94f72326a8ae1c7e]
 kind = "plain"
@@ -11167,6 +11586,11 @@ kind = "plain"
 src = "Not connected. ↩ connects without shared input; Tab, then ↩, connects with shared input ready."
 files = ["apps/desktop/src/cold.rs"]
 
+[msg.9ade18ec070a4024]
+kind = "plain"
+src = "Delete the .reg file: your passwords are in it."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.9b00143cc8d2f392]
 kind = "button"
 src = "Trust once"
@@ -11281,6 +11705,11 @@ ctx = "run plate"
 src = "canary"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.9cb2556474362d04]
+kind = "plain"
+src = "Unconfirmed imported passwords removed: {n}. Sessions that used them ask for the password again."
+files = ["apps/desktop/src/credentials_view.rs"]
+
 [msg.9cb53f65d1a341c5]
 kind = "plain"
 src = "the host could not be reached."
@@ -11295,6 +11724,11 @@ files = ["apps/desktop/src/agents_page.rs", "apps/desktop/src/agents_ws.rs"]
 kind = "plain"
 src = "The list changed while it was shown: review it again."
 files = ["apps/desktop/src/agents_ws.rs"]
+
+[msg.9cd70261e0fbda1d]
+kind = "plain"
+src = "“Run command on hosts” takes one line; this snippet has more."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
 
 [msg.9cfef189aaeb4f8b]
 kind = "plain"
@@ -11316,6 +11750,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Background tint"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.9d4ee6c21a24e768]
+kind = "plain"
+src = "Too many processes to say which are the busiest."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.9d5e2cee0b8704fe]
 kind = "plain"
@@ -11479,6 +11918,11 @@ ctx = "toolbar"
 src = "Hide hidden files"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.9f61c1ab380cddbf]
+kind = "plain"
+src = "The name is longer than {n} characters."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.9f64fb35441dcc5b]
 kind = "plain"
 src = "the host took too long."
@@ -11532,6 +11976,12 @@ files = ["apps/desktop/src/cold.rs"]
 kind = "plain"
 src = "the folder for edited copies is a file; remove it and try again"
 files = ["apps/desktop/src/edit_copy.rs"]
+
+[msg.a000831163c1e31f]
+kind = "plain"
+ctx = "panel title"
+src = "Monitor"
+files = ["apps/desktop/src/sidebar_history.rs"]
 
 [msg.a003df5e461587e6]
 kind = "button"
@@ -11597,6 +12047,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "How many recent hosts the Hosts page lists. None takes the group away. With few saved hosts the page never shows it: they are all in view."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.a0feb4cb76382e60]
+kind = "plain"
+src = "One of the passwords couldn't be read again; nothing was stored."
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.a1083c77fb8691ea]
 kind = "plain"
@@ -11674,6 +12129,11 @@ kind = "safety"
 src = "Close MyXterm?"
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.a1fabce028eb73a0]
+kind = "plain"
+src = "The busiest processes this account can see"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.a1fafcda25678c42]
 kind = "plain"
 ctx = "placeholder"
@@ -11695,6 +12155,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "size verified"
 files = ["apps/desktop/src/file_conn.rs"]
+
+[msg.a227d854d4bb9d97]
+kind = "plain"
+src = "Enter adds a line. {asked} is asked for each time, {filled} comes with a value filled in."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.a248ff113ba4ad5e]
 kind = "plain"
@@ -11833,6 +12298,11 @@ kind = "plain"
 src = "signs in with: {how}"
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.a469936bd35caf8b]
+kind = "plain"
+src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password sent over RDP without NLA or over Telnet is never confirmed, even if it works."
+files = ["apps/desktop/src/credentials_view.rs"]
+
 [msg.a47f077a44b67138]
 kind = "plain"
 src = "↩ reverts when you quit · tab, then space to revert now · esc cancels"
@@ -11874,6 +12344,11 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "plain"
 src = "No command matches."
 files = ["apps/desktop/src/cmd_history.rs", "apps/desktop/src/sidebar_history.rs"]
+
+[msg.a523d2a2b01b8576]
+kind = "plain"
+src = "Disks aren't read on this connection any more: the host's df didn't come back."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.a5281fb908e704ee]
 kind = "safety"
@@ -11964,6 +12439,12 @@ kind = "plain"
 src = "Tab actions…"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.a5f8a8d4d66438db]
+kind = "button"
+ctx = "host monitor"
+src = "Start"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.a60a082c3977d8b8]
 kind = "plain"
 src = "Not all tabs from the command line were added: no more than {n} wait at once. Connect or close some of them first."
@@ -11997,7 +12478,7 @@ files = ["apps/desktop/src/auth_card.rs"]
 [msg.a64ad6ef15d02489]
 kind = "plain"
 src = "Remove line {n}"
-files = ["apps/desktop/src/terminal_view.rs"]
+files = ["apps/desktop/src/snippet_sheet.rs", "apps/desktop/src/terminal_view.rs"]
 
 [msg.a64c155b9d5edfe1]
 kind = "plain"
@@ -12351,6 +12832,11 @@ kind = "plain"
 src = "the remote host can use your keys while connected"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.ac6a793f31441bbc]
+kind = "plain"
+src = "Left out, not in the format of MobaXterm 25 and later: {names}. Saving them again in a current MobaXterm may convert them."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.ac954eef1829d11f]
 kind = "plain"
 src = '"{name}" has no serial port. Edit the session and pick one.'
@@ -12443,6 +12929,11 @@ kind = "plain"
 ctx = "tab menu"
 src = "Duplicate tab"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.ad848d36ee31e4bc]
+kind = "plain"
+src = "Import from WindTerm…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.ad90cdefa7a73231]
 kind = "plain"
@@ -12552,6 +13043,11 @@ kind = "plain"
 ctx = "web"
 src = "OK"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.ae96fdb4c60cfb55]
+kind = "plain"
+src = "This is a container with its own limits ({limits}). The figures are the whole machine's."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.aea559ff11a904dc]
 kind = "plain"
@@ -12697,6 +13193,11 @@ ctx = "sign-in card"
 src = "Cancel"
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.b0a78f4ea5859da5]
+kind = "plain"
+src = " · imported, not confirmed by a server"
+files = ["apps/desktop/src/credentials_view.rs"]
+
 [msg.b0bd9011b8c22314]
 kind = "plain"
 src = "Password managers are not available on Windows yet."
@@ -12718,6 +13219,11 @@ kind = "plain"
 ctx = "identity strip"
 src = "as {user}"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.b0e41e03e9d3c972]
+kind = "plain"
+src = "Snippets can't be read ({e}); the file was left untouched."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
 
 [msg.b0e95058c37adb18]
 kind = "safety"
@@ -12754,6 +13260,12 @@ files = ["apps/desktop/src/agents_file.rs"]
 kind = "button"
 src = "Ask again"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.b14ce752c550aa85]
+kind = "button"
+ctx = "snippet sheet"
+src = "Choose hosts…"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.b168f2b8fe62ef2f]
 kind = "button"
@@ -13281,6 +13793,11 @@ ctx = "agents review"
 src = "Notes for agents:"
 files = ["apps/desktop/src/agents_page.rs", "apps/desktop/src/agents_ws.rs"]
 
+[msg.b8600471b1611f2d]
+kind = "plain"
+src = "Needs MyXterm's own SSH engine; this tab uses the system's ssh (Edit session > Advanced SSH)."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.b86be2e70d84eda8]
 kind = "safety"
 src = "{full} holds more than {max} items; delete it from the terminal instead."
@@ -13375,6 +13892,11 @@ src_one = "{n} typed character was not sent: more was typed while connecting tha
 src_other = "{n} typed characters were not sent: more was typed while connecting than is kept."
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.ba2463142d92fa05]
+kind = "plain"
+src = "The host stopped answering."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.ba31405f6e17c181]
 kind = "plain"
 src = "HTTPS · the certificate you trusted"
@@ -13407,6 +13929,12 @@ kind = "plain"
 src = "A faint wash of this colour. It isn't used where it would make text hard to read (most light schemes), where it would look like production, or in high contrast."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.ba78d7804e6bc1e9]
+kind = "plain"
+ctx = "palette group"
+src = "Snippets"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.ba7fafb9a2aaab03]
 kind = "plain"
 src = "Forgot “{label}”: it was removed from the {store}, for every session that used it. Save this session to keep it without a stored password."
@@ -13416,6 +13944,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Runs once per host as an SSH exec request in the account's login shell, without a terminal: no rc files, a minimal PATH, nothing can prompt, sudo with requiretty fails. The command text is written to the local audit record unless you tick the box below."
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.babbfd800e004e8a]
+kind = "plain"
+src = "The command: {text}"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.babc8db3ecce507a]
 kind = "plain"
@@ -13619,6 +14152,11 @@ ctx = "commander transfers"
 src = "Cancel transfer"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.bd225f7df7b9d8e4]
+kind = "plain"
+src = "An installed MobaXterm keeps its saved passwords in the Windows registry. Run this command on that computer, then choose the file it writes. The file contains the passwords, encrypted with your master password."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.bd264aa98ee4dbbb]
 kind = "plain"
 ctx = "text before the keys of the box shortcut"
@@ -13780,6 +14318,12 @@ src_one = "Open {n} selected"
 src_other = "Open {n} selected"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.bf55c86d3a26cad2]
+kind = "plain"
+src_one = "CPU ({n} core)"
+src_other = "CPU ({n} cores)"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.bf7521ba2620e453]
 kind = "plain"
 ctx = "two sentences"
@@ -13825,7 +14369,7 @@ files = ["apps/desktop/src/credentials_view.rs"]
 [msg.bfeb04afcd620bab]
 kind = "plain"
 src = "The terminal it was opened from is closed."
-files = ["apps/desktop/src/cmd_history.rs"]
+files = ["apps/desktop/src/cmd_history.rs", "apps/desktop/src/snippet_sheet.rs"]
 
 [msg.bff9d3ebcdc292bb]
 kind = "plain"
@@ -13852,6 +14396,11 @@ kind = "safety"
 src = "Always trust for this host and port"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.c02e6910b10e1dd9]
+kind = "plain"
+src = "Start runs one read-only shell command on this host and asks it for its load every two seconds while this panel is shown. Nothing is installed; the host may log the command."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.c031dea809035b3e]
 kind = "plain"
 src = "The audit end record couldn't be written: {e}."
@@ -13874,6 +14423,11 @@ kind = "safety"
 src = "Typing was paused while this question is open: nothing typed was sent."
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.c077f5f3d309f588]
+kind = "plain"
+src = "Import WindTerm sessions (user.sessions)"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.c0821044dcaff391]
 kind = "plain"
 ctx = "install kind"
@@ -13890,6 +14444,12 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "safety"
 src = "{short} included ({n}) · exclude"
 files = ["apps/desktop/src/admin.rs"]
+
+[msg.c0a9a12dda8e231d]
+kind = "button"
+ctx = "password import"
+src = "Copy command"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.c0b570f73c6948d9]
 kind = "plain"
@@ -14176,7 +14736,12 @@ files = ["apps/desktop/src/terminal_view.rs"]
 [msg.c3b894d3754a74e7]
 kind = "plain"
 src = "Couldn't read {path}: {e}"
-files = ["apps/desktop/src/import_view.rs", "apps/desktop/src/keys_view.rs"]
+files = ["apps/desktop/src/import_view.rs", "apps/desktop/src/keys_view.rs", "apps/desktop/src/moba_passwords.rs"]
+
+[msg.c3b9bed46b98254b]
+kind = "button"
+src = "Save as snippet…"
+files = ["apps/desktop/src/sidebar_history.rs"]
 
 [msg.c3c73a22a4e617a6]
 kind = "plain"
@@ -14481,6 +15046,11 @@ kind = "plain"
 src = "Follow the system, or always dark, light or high contrast."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.c85e8f69cd79881f]
+kind = "safety"
+src = "This looks like a password or a token. Snippets are kept in a plain text file: put a variable such as {example} there, or save again to keep it as it is."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
 [msg.c86eeb7d9f3b48d3]
 kind = "plain"
 ctx = "tab menu"
@@ -14509,6 +15079,11 @@ kind = "button"
 src = "New run"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.c88c1d50a0ec92c2]
+kind = "plain"
+src = "There are no saved passwords in this file."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.c89755cef3e66700]
 kind = "plain"
 src_one = "{n} tab, with splits and tab names. Sessions are saved by reference; no passwords or terminal output."
@@ -14525,6 +15100,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "not a remote desktop session"
 files = ["apps/desktop/src/remote_desktop.rs"]
+
+[msg.c8b243b14787b120]
+kind = "plain"
+src = "Xshell (.xsh or folder)…"
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.c8b27ecfe7f6f817]
 kind = "plain"
@@ -14545,6 +15125,11 @@ files = ["apps/desktop/src/main.rs"]
 kind = "plain"
 ctx = "KeePassXC"
 src = "Entry"
+files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.c9066027aed7b3a7]
+kind = "plain"
+src = "Removing the unconfirmed imported passwords from the {store}…"
 files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.c912a61b62eceb1c]
@@ -14641,6 +15226,11 @@ kind = "plain"
 ctx = "pane"
 src = "Split right"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.c9f4d158c80c9e01]
+kind = "button"
+src = "Remove unconfirmed"
+files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.ca05ba663830f35b]
 kind = "plain"
@@ -14810,6 +15400,11 @@ kind = "plain"
 src = "No links on screen"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.cc388ddf01133688]
+kind = "plain"
+src = "Sessions that have a password from MobaXterm now: {n}."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.cc58faf21c842322]
 kind = "plain"
 src = "System OpenSSH: the credential's login name is used when Username is empty. With OpenSSH 8.4 or newer its password is sent for you once, at ssh's own password prompt for this host, when the host key was already in known_hosts, and that prompt's card offers “Remember this password”. Jump hosts and keyboard-interactive questions are asked in the terminal, never stored."
@@ -14900,6 +15495,17 @@ ctx = "host key stop"
 src = "Replace key and connect"
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.cd52bf5cb84c3d10]
+kind = "button"
+src = "Skip passwords"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
+[msg.cd83a264361cb8ca]
+kind = "button"
+ctx = "snippets"
+src = "Run on hosts…"
+files = ["apps/desktop/src/sidebar_snippets.rs"]
+
 [msg.cd8d4d55774973a9]
 kind = "plain"
 src = "Import from MobaXterm"
@@ -14932,6 +15538,12 @@ src_one = "Close with {n} edited file not uploaded?"
 src_other = "Close with {n} edited files not uploaded?"
 files = ["apps/desktop/src/edit_guard.rs"]
 
+[msg.ce6986162f553721]
+kind = "plain"
+ctx = "no swap space"
+src = "none"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.ce74083a7231d2fa]
 kind = "plain"
 src_one = "[{n} character not shown]"
@@ -14950,6 +15562,11 @@ ctx = "setting search words"
 src = "ctrl+v, paste, clipboard, windows terminal, shortcut, keyboard"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.ceef1ab9e9d24849]
+kind = "plain"
+src = "Older entries in the .ini file, ignored: {n}"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.cf0078be751d499a]
 kind = "plain"
 src = "e.g. 00:11:22:33:44:55 or 0011.2233.4455"
@@ -14964,6 +15581,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "empty = 1080"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.cf0db1bc9d31734e]
+kind = "plain"
+src = "Processes that run or wait, on average over 1, 5 and 15 minutes"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.cf0fb7465b599c1b]
 kind = "plain"
@@ -14992,6 +15614,11 @@ kind = "plain"
 ctx = "web"
 src = "Stop"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.cfa97e772107ad72]
+kind = "plain"
+src = "The connection has ended."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.cfa9e8f91fda9cf7]
 kind = "plain"
@@ -15453,6 +16080,11 @@ ctx = "unsaved edits"
 src = "Cancel"
 files = ["apps/desktop/src/edit_guard.rs"]
 
+[msg.d4f660f304c1fbde]
+kind = "plain"
+src = "{h} h {m} min"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.d508eac8234203e0]
 kind = "safety"
 src = "{path}: owner {from} → {to} (the server didn't let MyXterm keep it); a service that reads it may stop working."
@@ -15500,6 +16132,12 @@ kind = "plain"
 ctx = "tab menu"
 src = "Allow network listeners (this app run)"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.d5ebf8cfec9cb520]
+kind = "button"
+ctx = "snippet sheet"
+src = "Save"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.d5fa4311e2e1175f]
 kind = "plain"
@@ -15671,6 +16309,12 @@ kind = "plain"
 ctx = "drag out"
 src = "{dir} isn't a folder here; nothing was saved."
 files = ["apps/desktop/src/drag_out.rs"]
+
+[msg.d8351524d96d283d]
+kind = "button"
+ctx = "snippets"
+src = "Edit…"
+files = ["apps/desktop/src/sidebar_snippets.rs"]
 
 [msg.d84b00372d96959b]
 kind = "plain"
@@ -15883,6 +16527,11 @@ kind = "plain"
 src = "Time limit per host: 1 to 3600 seconds."
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.db589eb8397c45a0]
+kind = "plain"
+src = "This file holds keys of other programs too. Export only the MobaXterm key."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.db5c2ffe87932b05]
 kind = "plain"
 ctx = "tab width"
@@ -15893,6 +16542,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "This version has a known security issue"
 files = ["apps/desktop/src/updates.rs"]
+
+[msg.db5ffbc6fd265966]
+kind = "plain"
+src = "That isn't the master password of this file."
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.db6e46c92ca7a16c]
 kind = "plain"
@@ -15981,6 +16635,16 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "size unknown"
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.dc9c022e8a62a820]
+kind = "plain"
+src = "Insert, not run"
+files = ["apps/desktop/src/workspace.rs"]
+
+[msg.dca62a1454475932]
+kind = "plain"
+src = "Name, e.g. Disk use"
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.dcbd26f115df9de4]
 kind = "plain"
@@ -16200,6 +16864,11 @@ kind = "plain"
 src = "Hosts at a time"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.df567bdba968c7ee]
+kind = "plain"
+src = "Left out, no password is saved for them: {names}"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.df65cd4be2f64a13]
 kind = "plain"
 src = "date unknown"
@@ -16320,6 +16989,11 @@ files = ["apps/desktop/src/run_on_view.rs"]
 kind = "plain"
 src = "Empty: vncviewer or Remmina from PATH"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.e0f08cabc82d50e6]
+kind = "plain"
+src = "Import from Xshell…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.e0fb748e91ec1daa]
 kind = "plain"
@@ -16771,6 +17445,11 @@ kind = "safety"
 src = "Delete {what}"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.e6096f48a3e8d89e]
+kind = "plain"
+src = "MyXterm can't check the master password with this file, so it imports no passwords. Files of MobaXterm 25 and later with a master password work."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.e60cc208e4112b3f]
 kind = "plain"
 src = "Copy to clipboard"
@@ -16792,6 +17471,11 @@ files = ["apps/desktop/src/session_icons.rs"]
 kind = "plain"
 src = "Waiting to ask for sign-in: another tunnel is asking first."
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.e6226adb5b0cddcb]
+kind = "plain"
+src = "Couldn't remove all of the imported passwords: {e}"
+files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.e628f52aaf4e301a]
 kind = "plain"
@@ -16875,6 +17559,11 @@ kind = "plain"
 src = "No hosts found. They appear here automatically."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.e76d1f82952f88b1]
+kind = "plain"
+src = "Load"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.e78905f5bbcc5fb6]
 kind = "plain"
 src = "SSH keys and known hosts"
@@ -16906,6 +17595,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "Multi-input ready"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.e7d40e096fe23a0b]
+kind = "plain"
+src = "This host doesn't answer like a Linux shell, so it isn't watched."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.e7e3a1b9c22ecbc5]
 kind = "plain"
@@ -17008,6 +17702,11 @@ kind = "plain"
 ctx = "settings section"
 src = "Updates"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.e8baf943430e5426]
+kind = "plain"
+src = "Passwords from MobaXterm"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.e8c283b2fc2491da]
 kind = "plain"
@@ -17156,6 +17855,11 @@ kind = "plain"
 src = "proxy host is required"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.eaafc4f94cde5382]
+kind = "plain"
+src = "Switch to a terminal tab to use a snippet."
+files = ["apps/desktop/src/sidebar_snippets.rs"]
+
 [msg.eac17aba0809c46c]
 kind = "plain"
 src = "Couldn't connect ({category})"
@@ -17265,6 +17969,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Right click"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.ebc732a4ae877f29]
+kind = "button"
+ctx = "host monitor"
+src = "Stop"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.ebccda8fdd6c115b]
 kind = "plain"
@@ -17476,6 +18186,11 @@ kind = "safety"
 src = "Weaker, legacy algorithms are in use on this connection: {names}. Allowed for this session in Edit session > Advanced SSH."
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.eee5b9ba4d433cff]
+kind = "plain"
+src = "{d} d {h} h"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.eef070005ef090b3]
 kind = "plain"
 src = "Proxy host"
@@ -17566,10 +18281,20 @@ ctx = "agent card"
 src = "{minutes} min"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.f08c18d36a6b3597]
+kind = "safety"
+src = "Watching PROD hosts is turned off (Settings > Security)."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.f098d82c7ddd68b5]
 kind = "plain"
 src = "Don't record the command text in the audit record (this run)"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.f09bb513f1b1e2f5]
+kind = "plain"
+src = "Only Linux hosts can be watched. This one says it runs {system}."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.f0ac801c5f5ab177]
 kind = "plain"
@@ -17676,6 +18401,11 @@ kind = "plain"
 src = "It doesn't offer file transfer, as usual for switches, routers and firewalls."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.f1cad27177df7416]
+kind = "plain"
+src = "Swap"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.f1d1002b307a3943]
 kind = "plain"
 ctx = "tab width"
@@ -17686,6 +18416,16 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Sends the files you pick into the typed folder"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.f20d5e3fe5f71fc3]
+kind = "plain"
+src = "Type the command."
+files = ["apps/desktop/src/snippet_sheet.rs"]
+
+[msg.f20de5b8d0ca3fa4]
+kind = "plain"
+src = "{name}, process {pid}"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.f250ff78e079d489]
 kind = "plain"
@@ -17701,6 +18441,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "safety"
 src = "Your changes are only in the copy on this computer:"
 files = ["apps/desktop/src/edit_guard.rs"]
+
+[msg.f29fa9176e55c155]
+kind = "plain"
+src = "The text is longer than {kb} KB or {n} lines."
+files = ["apps/desktop/src/snippet_sheet.rs"]
 
 [msg.f2c10916dd6a527c]
 kind = "plain"
@@ -17732,6 +18477,11 @@ files = ["apps/desktop/src/file_conn.rs"]
 kind = "plain"
 src = "Timestamp each line"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.f30153828aeb9a7b]
+kind = "plain"
+src = "Switch to an SSH tab to see how its host is doing."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.f30ef2e1a56f715b]
 kind = "plain"
@@ -17807,10 +18557,20 @@ kind = "plain"
 src = "Previous pane"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.f3d63b204ad8aa8b]
+kind = "plain"
+src = "Only hosts that a tab reaches over SSH can be watched."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.f3e6d225426554ed]
 kind = "plain"
 src = "Network"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.f3ed8331e6dd990d]
+kind = "plain"
+src = "Processes aren't read: no answer from the host. Close and open the list to ask again."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.f4034f0526f7becd]
 kind = "plain"
@@ -17826,6 +18586,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Can't log this pane: output of local shells can't be logged on this platform yet."
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.f42ee7e76fe6d402]
+kind = "plain"
+src = "Disks aren't read on this host: it has network shares or file systems that a program serves, and its df can't leave them out."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.f44a4bb359cab956]
 kind = "plain"
@@ -18184,6 +18949,11 @@ ctx = "tab menu"
 src = "{label} · failed: {e}"
 files = ["apps/desktop/src/session_forwards.rs"]
 
+[msg.f8e24fc872c4d898]
+kind = "plain"
+src = "Left out, can't be read (a letter outside English, or another master password): {names}"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.f8fabe8d00825ba6]
 kind = "plain"
 src = "Connect in a new tab"
@@ -18291,6 +19061,11 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 kind = "plain"
 src = "Rotation never splits a line: a file ends at the first line end after the size."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.fa14bc8174b01b12]
+kind = "plain"
+src = "It said: {text}"
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.fa1ad2f4a5a61e9a]
 kind = "button"
@@ -18401,6 +19176,11 @@ kind = "plain"
 ctx = "field named in an error"
 src = "keepalive"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.fb81b5aef243e243]
+kind = "plain"
+src = "Waiting for the sign-in."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.fb8278f8243573df]
 kind = "plain"
@@ -18691,7 +19471,7 @@ files = ["apps/desktop/src/web_tab.rs"]
 [msg.ff231a11208eddb5]
 kind = "plain"
 src = "saved sessions are unavailable"
-files = ["apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/import_view.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.ff4185a67045a2d3]
 kind = "button"
