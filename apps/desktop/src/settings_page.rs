@@ -154,7 +154,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 59] = [
+pub(crate) const SETTINGS: [SettingDef; 60] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -798,6 +798,22 @@ pub(crate) const SETTINGS: [SettingDef; 59] = [
         needs: Needs::Now,
     },
     // Issue #335 (Fable M9, MUST 5): the PROD two-step can be turned off; an administrator can lock it.
+    // Issue #448.
+    SettingDef {
+        id: "sidebar_right",
+        section: "Hosts", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Sidebar position").into()),
+        help: Msg(|| {
+            tr!("Which side of the window the Sessions sidebar is on. Drag its edge to change its width; double-click the edge for the default width.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "sidebar, side, left, right, sessions, panel, width"
+            )
+        }),
+        needs: Needs::Now,
+    },
     SettingDef {
         id: "prod_socks_proxy",
         section: "Hosts", // l10n: not-ui section key; shown through section_title()
@@ -1260,6 +1276,7 @@ impl Workspace {
             "log_lock_input" => self.log_settings.lock_input != d.logging.lock_input,
             "lock_arrangement" => self.tree.locked != d.lock_arrangement,
             "show_ssh_config" => self.tree.show_ssh_config != d.show_ssh_config,
+            "sidebar_right" => self.sidebar_right != d.sidebar_right,
             "prod_socks_proxy" => self.prod_socks_proxy != d.prod_socks_proxy,
             "rdp_client" => self.rdp_client != d.rdp_client,
             "vnc_client" => self.vnc_client != d.vnc_client,
@@ -1410,6 +1427,7 @@ impl Workspace {
             "log_header" => self.log_settings.header = d.logging.header,
             "log_lock_input" => self.log_settings.lock_input = d.logging.lock_input,
             "show_ssh_config" => self.tree.show_ssh_config = d.show_ssh_config,
+            "sidebar_right" => self.sidebar_right = d.sidebar_right,
             "prod_socks_proxy" => self.prod_socks_proxy = d.prod_socks_proxy,
             "lock_arrangement" => {
                 if self.tree.locked != d.lock_arrangement {
@@ -2117,6 +2135,19 @@ impl Workspace {
                         ws.save_settings();
                         cx.notify();
                     },
+                )
+                .into_any_element(),
+            "sidebar_right" => self
+                .segments(
+                    "set-sidebar-side",
+                    &[
+                        tr!(ctx = "sidebar position", "Left"),
+                        tr!(ctx = "sidebar position", "Right"),
+                    ],
+                    usize::from(self.sidebar_right),
+                    locked.is_none(),
+                    cx,
+                    |ws, i| ws.sidebar_right = i == 1,
                 )
                 .into_any_element(),
             "prod_socks_proxy" => self
@@ -2960,7 +2991,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 59] = [
+const SETTING_RESET_IDS: [&str; 60] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3003,6 +3034,7 @@ const SETTING_RESET_IDS: [&str; 59] = [
     "reset-click-goes-to-tab",
     "reset-tree-lock",
     "reset-ssh-config",
+    "reset-sidebar-side",
     "reset-prod-socks",
     "reset-rdp-tab",
     "reset-vnc-client",

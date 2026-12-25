@@ -29,12 +29,6 @@ use smallvec::SmallVec;
 
 /// How long quitting waits for session logs to reach the disk (F-SEC-3).
 const LOG_FLUSH_AT_QUIT: std::time::Duration = std::time::Duration::from_secs(2);
-const SIDEBAR_W: f32 = 260.0;
-
-/// Sidebar width: 260 px, narrower in small windows (never below 200) so the content keeps room.
-fn sidebar_w(window: &Window) -> f32 {
-    (f32::from(window.viewport_size().width) * 0.3).clamp(200.0, SIDEBAR_W)
-}
 const ROW_H: f32 = 28.0;
 /// APP_REVIEW_R1 #9: room under the Hosts page's last card row or list row, so the fixed 24 px status bar never
 /// cuts it (16-24 px asked; one spacer element, so it counts in the scroll extent whatever the padding rules).
@@ -67,6 +61,8 @@ mod pane_move;
 mod pane_split;
 #[path = "settings_page.rs"]
 mod settings_page;
+#[path = "sidebar_size.rs"]
+mod sidebar_size;
 #[path = "sidebar_tree.rs"]
 mod sidebar_tree;
 #[path = "strips.rs"]
@@ -79,6 +75,8 @@ pub(crate) mod tab_window;
 mod term_settings;
 #[path = "toasts.rs"]
 pub(crate) mod toasts;
+#[path = "tree_shift.rs"]
+mod tree_shift;
 #[path = "update_view.rs"]
 mod update_view;
 #[path = "web_open.rs"]
@@ -873,6 +871,12 @@ pub struct Workspace {
     demo: bool,
     focus: FocusHandle,
     sidebar_open: bool,
+    /// The sidebar's width the user dragged (issue #448); `None` = the default, which follows the window.
+    sidebar_width: Option<f32>,
+    /// The sidebar is on the window's right (issue #448).
+    sidebar_right: bool,
+    /// The sidebar's edge is being dragged: terminals keep their grid size until it ends.
+    sidebar_drag: bool,
     files_open: bool,
     /// "Open Files automatically" (files_auto).
     files_auto: bool,
@@ -1312,6 +1316,9 @@ impl Workspace {
             demo,
             focus: cx.focus_handle(),
             sidebar_open: !settings.sidebar_hidden,
+            sidebar_width: settings.sidebar_width.map(f32::from),
+            sidebar_right: settings.sidebar_right,
+            sidebar_drag: false,
             files_open: false,
             files_auto: settings.files_auto_open,
             forward_owner: Default::default(),
@@ -5799,13 +5806,19 @@ impl Workspace {
         let list = self.tree_list(cx);
         let has_filter = !self.filter.is_empty();
         div()
-            .w(px(sidebar_w(window)))
+            .w(px(self.sidebar_w(window)))
             .h_full()
             .flex_none()
             .flex()
             .flex_col()
             .bg(c(color::SURFACE))
-            .border_r_1()
+            .map(|d| {
+                if self.sidebar_right {
+                    d.border_l_1()
+                } else {
+                    d.border_r_1()
+                }
+            })
             .border_color(c(color::SEPARATOR))
             .text_size(px(size::UI_TEXT))
             .child(
@@ -5813,7 +5826,11 @@ impl Workspace {
                 div()
                     .h(px(size::TAB_BAR))
                     .flex_none()
-                    .pl(px(self.top_inset().max(14.0)))
+                    .pl(px(if self.sidebar_right {
+                        14.0
+                    } else {
+                        self.top_inset().max(14.0)
+                    }))
                     .pr_2()
                     .flex()
                     .items_center()
@@ -5961,6 +5978,7 @@ impl Workspace {
                 ),
             )
             .child(list)
+            .children(self.tree_shift_bar(window, cx))
     }
 
     fn tab_bar(&self, s: usize, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -5989,7 +6007,7 @@ impl Workspace {
             .bg(c(color::APP))
             .border_b_1()
             .border_color(c(color::SEPARATOR))
-            .when(!self.sidebar_open, |d| d.pl(px(self.top_inset().max(4.0))));
+            .pl(px(self.tab_bar_lead()));
         // APP_REVIEW_R1 #6: when the tabs don't fit at their minimum width, draw the ones that do (always the active
         // tab and Hosts) and a trailing "N open" button that lists them all.
         let size = crate::tab_overflow::tab_size(self.tab_width);
@@ -6055,16 +6073,12 @@ impl Workspace {
         let order: Vec<usize> = {
             use crate::tab_overflow as ov;
             let side = if self.sidebar_open {
-                sidebar_w(window)
+                self.sidebar_w(window)
             } else {
                 0.0
             };
             let avail = f32::from(window.viewport_size().width) - side;
-            let lead = if self.sidebar_open {
-                4.0
-            } else {
-                self.top_inset().max(4.0)
-            };
+            let lead = self.tab_bar_lead();
             let home = self.tabs[range.clone()]
                 .iter()
                 .position(|t| matches!(t, Tab::Home));
@@ -6810,7 +6824,7 @@ impl Workspace {
     fn main_width(&self, window: &Window, cx: &App) -> f32 {
         let vw = f32::from(window.viewport_size().width);
         let side = if self.sidebar_open {
-            sidebar_w(window)
+            self.sidebar_w(window)
         } else {
             0.0
         };
@@ -7066,6 +7080,12 @@ impl Workspace {
                 ws.save_settings();
                 cx.notify();
             }))
+            .on_action(cx.listener(|ws, _: &WidenSidebar, window, cx| {
+                ws.step_sidebar(sidebar_size::STEP, window, cx)
+            }))
+            .on_action(cx.listener(|ws, _: &NarrowSidebar, window, cx| {
+                ws.step_sidebar(-sidebar_size::STEP, window, cx)
+            }))
             .on_action(cx.listener(|ws, _: &ToggleFiles, window, cx| {
                 let s = ws.strip_in(window);
                 let open = !ws.dock_visible(s, cx);
@@ -7140,7 +7160,10 @@ impl Workspace {
                 }
                 // Keyboard / menu-bar route to the same menu a right-click opens (shown beside the sidebar).
                 if let Some(id) = ws.selected.clone().filter(|id| id != "local") {
-                    let at = gpui::point(px(sidebar_w(window) - 24.0), px(ws.bar_height() + 120.0));
+                    let at = gpui::point(
+                        ws.sidebar_x(window) + px(ws.sidebar_w(window) - 24.0),
+                        px(ws.bar_height() + 120.0),
+                    );
                     ws.open_menu(MenuTarget::Session(id), at, cx)
                 }
             }))
@@ -7189,6 +7212,9 @@ impl Render for Workspace {
         if self.split_drag.is_some() && !cx.has_active_drag() {
             self.settle_split_drag(cx);
         }
+        if self.sidebar_drag && !cx.has_active_drag() {
+            self.settle_sidebar_drag(cx);
+        }
         self.updates_after_first_frame(cx);
         // Checks decided elsewhere (Settings, the Updates page): the "checks are on" toast has nothing left to say.
         if !self.upd.strip {
@@ -7205,6 +7231,7 @@ impl Render for Workspace {
             self.refocus_active(window, cx);
         }
         self.refresh_tree();
+        self.measure_tree(window);
         if self.tree.drag.is_some() && !cx.has_active_drag() {
             self.tree.drag = None; // dropped outside the tree
         }
@@ -7291,9 +7318,13 @@ impl Render for Workspace {
             .children(bar)
             .child(
                 div()
+                    .id("main-row")
+                    .relative()
                     .flex_1()
                     .min_h_0()
                     .flex()
+                    .when(self.sidebar_right, |d| d.flex_row_reverse())
+                    .map(|d| self.sidebar_drag_area(d, cx))
                     .when(self.sidebar_open, |d| d.child(self.sidebar(window, cx)))
                     .child(
                         div()
@@ -7331,7 +7362,11 @@ impl Render for Workspace {
                                     }),
                             )
                             .child(self.status_bar(window, cx)),
-                    ),
+                    )
+                    // Last, so its zone is above the tree and the terminal.
+                    .when(self.sidebar_open, |d| {
+                        d.child(self.sidebar_edge(window, cx))
+                    }),
             )
             .children(peek)
             .children(edges)
@@ -9489,6 +9524,8 @@ impl Workspace {
             files_seen: self.files_seen.clone(),
             files_dock_hidden: self.files_hidden,
             sidebar_hidden: !self.sidebar_open,
+            sidebar_width: self.sidebar_width.map(|w| w.round() as u16),
+            sidebar_right: self.sidebar_right,
             home_list: self.home_list,
             highlight_output: self.highlight,
             highlight_rich: self.highlight_rich,
@@ -13267,6 +13304,131 @@ mod hosts_ui_tests {
             Some(false),
             "saved"
         );
+    }
+
+    #[test]
+    fn the_sidebar_is_resized_moved_and_scrolled() {
+        in_profile("workspace::hosts_ui_tests::sidebar_size_side_and_bars");
+    }
+
+    /// Issue #448: the sidebar's edge is dragged, the width and the side are kept, and the tree has both scrollbars
+    /// when it doesn't fit.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_sidebar_is_resized_moved_and_scrolled"]
+    fn sidebar_size_side_and_bars(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 60);
+        cx.simulate_resize(gpui::size(px(1400.0), px(600.0)));
+        cx.run_until_parked();
+        let width =
+            |cx: &mut VisualTestContext| ws.update_in(cx, |ws, window, _| ws.sidebar_w(window));
+        let drag = |cx: &mut VisualTestContext, by: f32| {
+            let from = cx.debug_bounds("sidebar-edge").expect("edge").center();
+            let to = from + gpui::point(px(by), px(0.0));
+            cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::none());
+            for f in [0.2, 0.6, 1.0] {
+                let at = from + gpui::point(px(by * f), px(0.0));
+                cx.simulate_mouse_move(at, MouseButton::Left, Modifiers::none());
+                cx.run_until_parked();
+            }
+            assert!(ws.read_with(cx, |ws, _| ws.sidebar_drag));
+            cx.simulate_mouse_up(to, MouseButton::Left, Modifiers::none());
+            cx.run_until_parked();
+            assert!(!ws.read_with(cx, |ws, _| ws.sidebar_drag), "settled");
+        };
+        assert_eq!(width(cx), 260.0);
+        drag(cx, 140.0);
+        let wide = width(cx);
+        assert!((398.0..=404.0).contains(&wide), "{wide}");
+        assert_eq!(
+            crate::app_settings::load().0.sidebar_width,
+            Some(wide as u16),
+            "kept"
+        );
+        // The other side: dragging toward the middle widens it there too.
+        ws.update(cx, |ws, cx| {
+            ws.sidebar_right = true;
+            ws.save_settings();
+            cx.notify();
+        });
+        cx.run_until_parked();
+        assert!(crate::app_settings::load().0.sidebar_right);
+        let edge = cx.debug_bounds("sidebar-edge").expect("edge").center();
+        assert!(edge.x > px(900.0), "{edge:?}");
+        drag(cx, -60.0);
+        assert!((wide + 56.0..=wide + 66.0).contains(&width(cx)));
+        // A double-click: the default again.
+        let edge = cx.debug_bounds("sidebar-edge").expect("edge").center();
+        cx.simulate_event(MouseDownEvent {
+            position: edge,
+            button: MouseButton::Left,
+            click_count: 2,
+            ..Default::default()
+        });
+        cx.simulate_mouse_up(edge, MouseButton::Left, Modifiers::none());
+        cx.run_until_parked();
+        assert_eq!(width(cx), 260.0);
+        assert_eq!(crate::app_settings::load().0.sidebar_width, None);
+
+        // 60 rows: the list has its bar. Every name fits: no bar under it.
+        assert!(ws.read_with(cx, |ws, _| ws.tree.bar.thumb_centre().is_some()));
+        assert!(cx.debug_bounds("tree-shift").is_none());
+        ws.update(cx, |ws, cx| {
+            ws.store
+                .as_mut()
+                .expect("store")
+                .add(Entry {
+                    name: "a-very-long-session-name-that-can-not-fit-in-the-sidebar-01".into(),
+                    host: "192.0.2.7".into(),
+                    environment: Some("prod".into()),
+                    ..Entry::default()
+                })
+                .expect("add");
+            cx.notify();
+        });
+        cx.run_until_parked();
+        cx.run_until_parked();
+        let bar = cx.debug_bounds("tree-shift").expect("a bar under the list");
+        let top = ws.read_with(cx, |ws, _| ws.tree.bar.handle.offset().y);
+        // Near the top of the list: toasts are over its lower part on this side.
+        let over_list = gpui::point(bar.center().x, px(200.0));
+        cx.simulate_mouse_move(over_list, None, Modifiers::none());
+        cx.simulate_event(ScrollEvent {
+            position: over_list,
+            delta: ScrollDelta::Pixels(gpui::point(px(-30.0), px(0.0))),
+            modifiers: Modifiers::none(),
+            touch_phase: TouchPhase::Moved,
+            ..Default::default()
+        });
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, _| {
+            assert_eq!(ws.tree_shift(), 30.0);
+            assert_eq!(ws.tree.bar.handle.offset().y, top, "not up or down");
+        });
+        // Its thumb, dragged to the end.
+        let from = gpui::point(bar.left() + px(40.0), bar.center().y);
+        cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::none());
+        for x in [60.0, 600.0] {
+            let at = gpui::point(from.x + px(x), from.y);
+            cx.simulate_mouse_move(at, MouseButton::Left, Modifiers::none());
+            cx.run_until_parked();
+        }
+        cx.simulate_mouse_up(from, MouseButton::Left, Modifiers::none());
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, _| {
+            assert_eq!(ws.tree_shift(), ws.tree.shift.max);
+            assert!(ws.tree.shift.max > 30.0);
+        });
+        // Wide enough: nothing to scroll sideways, and the names are back at their place.
+        ws.update(cx, |ws, cx| ws.set_sidebar_width(Some(720.0), cx));
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("tree-shift").is_none());
+        ws.read_with(cx, |ws, _| {
+            assert_eq!(ws.tree_shift(), 0.0);
+            assert!(
+                !ws.tree.shift.addresses,
+                "an address would cut the long name"
+            );
+        });
     }
 
     #[test]

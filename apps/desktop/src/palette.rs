@@ -342,6 +342,23 @@ pub fn commands() -> Vec<Cmd> {
             key("⌘B", "Ctrl+Shift+B"),
             ToggleSidebar
         ),
+        // Issue #448: the keyboard's way to what dragging the sidebar's edge does.
+        p!(
+            "a-sidebar-wider",
+            VIEW,
+            "sidebar",
+            tr!("Widen the sidebar"),
+            key("", ""),
+            WidenSidebar
+        ),
+        p!(
+            "a-sidebar-narrower",
+            VIEW,
+            "sidebar",
+            tr!("Narrow the sidebar"),
+            key("", ""),
+            NarrowSidebar
+        ),
         c!(
             "a-files",
             VIEW,

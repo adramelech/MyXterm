@@ -17,13 +17,13 @@ const COLLAPSE_DEFAULT_ABOVE: usize = 200;
 /// Indentation stops growing after this level; the tooltip carries the full path (R1 §1.2).
 const MAX_INDENT_LEVEL: u16 = 6;
 /// The address column shows only in a sidebar at least this wide; never per row (ENV_COLOUR_R1 §2.7).
-const ADDRESS_MIN_SIDEBAR: f32 = 320.0;
+pub(super) const ADDRESS_MIN_SIDEBAR: f32 = 320.0;
 /// The chevron slot before every row's glyph (ENV_COLOUR_R1 §7.2): a chevron for folders, empty for sessions.
 const CHEVRON_SLOT: f32 = 14.0;
 
 /// The left edge of a row's chevron slot at `depth` (ENV_COLOUR_R1 §7.2: `x0(d) = 8 + 14·d`). Folders and sessions
 /// at one depth share the glyph column at `x0 + 14`; a child's glyph is exactly 14 px right of its parent's.
-fn row_x0(depth: u16) -> f32 {
+pub(super) fn row_x0(depth: u16) -> f32 {
     8.0 + 14.0 * depth.min(MAX_INDENT_LEVEL) as f32
 }
 
@@ -147,6 +147,11 @@ pub(super) struct TreeState {
     pending_collapse: Option<Key>,
     /// Rows cut with Cmd/Ctrl+X, waiting for a paste (drawn at 50 %).
     pub cut: Vec<Key>,
+    /// The list's scrollbar (issue #448), and how far its names are moved sideways.
+    pub bar: crate::page_scroll::PageScroll,
+    pub shift: tree_shift::Shift,
+    /// Counts the rebuilds of `rows`.
+    pub rows_gen: u64,
     /// Where the current drag would drop (from the last drag move).
     pub drag: Option<DropTarget>,
     /// What the current drag moves, resolved once per drag (not per pointer move).
@@ -170,7 +175,11 @@ impl TreeState {
             Some(list) => (list.iter().cloned().collect(), true),
             None => (HashSet::new(), false),
         };
+        let scroll = UniformListScrollHandle::new();
         TreeState {
+            bar: crate::page_scroll::PageScroll::of_list(&scroll),
+            shift: tree_shift::Shift::default(),
+            rows_gen: 0,
             index: Index::default(),
             rows: Vec::new(),
             index_of: None,
@@ -179,7 +188,7 @@ impl TreeState {
             collapsed_gen: 0,
             collapsed_saved: saved,
             focus: cx.focus_handle(),
-            scroll: UniformListScrollHandle::new(),
+            scroll,
             cursor: None,
             imported_gen: 0,
             confirm: None,
@@ -284,6 +293,7 @@ impl Workspace {
                 },
             );
             self.tree.rows_of = Some(rows_key);
+            self.tree.rows_gen += 1;
         }
         self.sync_cursor();
     }
@@ -462,7 +472,10 @@ impl Workspace {
         let off = state.base_handle.offset().y;
         let y = b.origin.y + off + px(ROW_H * (i as f32 + 1.0));
         let y = y.clamp(b.origin.y, b.origin.y + b.size.height);
-        gpui::point(px(sidebar_w(window) - 40.0), y)
+        gpui::point(
+            self.sidebar_x(window) + px(self.sidebar_w(window) - 40.0),
+            y,
+        )
     }
 
     /// Opens the cursor row's context menu (Shift+F10, the Menu key, R1 §1.8).
@@ -1163,22 +1176,27 @@ impl Workspace {
             .on_drag_move(cx.listener(Self::tree_drag_move))
             .can_drop(move |_, _, _| can_drop)
             .on_drop(cx.listener(|ws, d: &DraggedNodes, _, cx| ws.tree_drop(d, cx)))
+            .relative()
+            .child(self.tree_side_wheel(cx))
             .child(
-                gpui::uniform_list(
-                    "session-tree-rows",
-                    n,
-                    cx.processor(|ws, range: std::ops::Range<usize>, window, cx| {
-                        range
-                            .map(|i| ws.tree_row(i, window, cx))
-                            .collect::<Vec<_>>()
-                    }),
-                )
-                .track_scroll(&self.tree.scroll)
-                // Rows are laid out as roots at the list's width and take `w_full` inside this 6 px inset. A row
-                // without a width shrinks to its content: that made the Local row a pill and put every marker
-                // right after the name (ENV_COLOUR_R1 §5.1, §2.2).
-                .px(px(6.0))
-                .size_full(),
+                self.tree.bar.over(
+                    div().size_full(),
+                    gpui::uniform_list(
+                        "session-tree-rows",
+                        n,
+                        cx.processor(|ws, range: std::ops::Range<usize>, window, cx| {
+                            range
+                                .map(|i| ws.tree_row(i, window, cx))
+                                .collect::<Vec<_>>()
+                        }),
+                    )
+                    .track_scroll(&self.tree.scroll)
+                    // Rows are laid out as roots at the list's width and take `w_full` inside this 6 px inset. A row
+                    // without a width shrinks to its content: that made the Local row a pill and put every marker
+                    // right after the name (ENV_COLOUR_R1 §5.1, §2.2).
+                    .px(px(6.0))
+                    .size_full(),
+                ),
             )
     }
 
@@ -1192,7 +1210,7 @@ impl Workspace {
             return div().h(px(ROW_H)).into_any_element();
         };
         let tree_focused = self.tree.focus.is_focused(window);
-        let wide = sidebar_w(window) >= ADDRESS_MIN_SIDEBAR;
+        let wide = self.tree.shift.addresses;
         match row {
             Row::Group(g, count) => self.group_row(i, g, count, cx),
             Row::Folder {
@@ -1338,6 +1356,7 @@ impl Workspace {
             Some(EditTarget::RenameFolder(p)) if *p == node.path
         );
         let indent = row_x0(depth);
+        let shift = if renaming { 0.0 } else { self.tree_shift() };
         // "N prod" on a collapsed folder that holds PROD sessions, from the index (ENV_COLOUR_R1 §2.5).
         let prod = st::collapsed_prod(node, expanded);
         let empty = node.total == 0;
@@ -1445,59 +1464,60 @@ impl Workspace {
                 ws.click_release(&k_release);
                 cx.notify();
             }))
-            .pl(px(indent))
             .flex()
             .items_center()
             .gap(px(8.0))
             .font_weight(FontWeight::MEDIUM)
             .text_color(c(color::TEXT_SECONDARY))
-            .child(row_prefix(
-                Some(
-                    div()
-                        .id(("folder-chevron", i))
-                        .w(px(CHEVRON_SLOT))
-                        .h(px(16.0))
-                        .flex()
-                        .flex_none()
-                        .items_center()
-                        .justify_center()
-                        .rounded(px(size::R_SM))
-                        .cursor_pointer()
-                        .hover(|s| s.bg(c(color::HOVER)))
-                        .on_mouse_down(
-                            MouseButton::Left,
-                            cx.listener(move |ws, ev: &MouseDownEvent, window, cx| {
-                                ws.set_cursor(Some(Key::Folder(p_chev.clone())));
-                                window.focus(&ws.tree.focus, cx);
-                                ws.toggle_folder(&p_chev, ev.modifiers.alt, cx);
-                                cx.stop_propagation();
-                            }),
-                        )
-                        .child(icon(
-                            if expanded {
-                                "chevron-down"
-                            } else {
-                                "chevron-right"
-                            },
-                            12.0,
-                            color::TEXT_TERTIARY,
-                        ))
-                        .into_any_element(),
-                ),
-                glyph,
-            ))
-            .when(renaming, |d| d.children(self.edit_field()))
-            .when(!renaming, |d| {
-                d.child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .overflow_hidden()
-                        .whitespace_nowrap()
-                        .text_ellipsis()
-                        .child(node.name().to_string()),
-                )
-            })
+            .child(tree_shift::body(shift, indent, |d| {
+                d.child(row_prefix(
+                    Some(
+                        div()
+                            .id(("folder-chevron", i))
+                            .w(px(CHEVRON_SLOT))
+                            .h(px(16.0))
+                            .flex()
+                            .flex_none()
+                            .items_center()
+                            .justify_center()
+                            .rounded(px(size::R_SM))
+                            .cursor_pointer()
+                            .hover(|s| s.bg(c(color::HOVER)))
+                            .on_mouse_down(
+                                MouseButton::Left,
+                                cx.listener(move |ws, ev: &MouseDownEvent, window, cx| {
+                                    ws.set_cursor(Some(Key::Folder(p_chev.clone())));
+                                    window.focus(&ws.tree.focus, cx);
+                                    ws.toggle_folder(&p_chev, ev.modifiers.alt, cx);
+                                    cx.stop_propagation();
+                                }),
+                            )
+                            .child(icon(
+                                if expanded {
+                                    "chevron-down"
+                                } else {
+                                    "chevron-right"
+                                },
+                                12.0,
+                                color::TEXT_TERTIARY,
+                            ))
+                            .into_any_element(),
+                    ),
+                    glyph,
+                ))
+                .when(renaming, |d| d.children(self.edit_field()))
+                .when(!renaming, |d| {
+                    d.child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .overflow_hidden()
+                            .whitespace_nowrap()
+                            .text_ellipsis()
+                            .child(node.name().to_string()),
+                    )
+                })
+            }))
             .when_some(prod, |d, n| {
                 d.child(
                     div()
@@ -1598,6 +1618,7 @@ impl Workspace {
         let open = id != "local" && self.is_open(&id);
         let key = self.key_at(i);
         let indent = row_x0(depth);
+        let shift = if renaming { 0.0 } else { self.tree_shift() };
         // ENV_COLOUR_R1 §2.7: the address is a column decided per sidebar, not per row (a per-row fit made it
         // appear on 3 of 19 rows). Below the width it is in the tooltip, on the card and in the editor.
         let show_detail = wide;
@@ -1652,7 +1673,6 @@ impl Workspace {
             .w_full()
             .h(px(ROW_H))
             .flex_none()
-            .pl(px(indent))
             .pr_2()
             .flex()
             .items_center()
@@ -1727,37 +1747,39 @@ impl Workspace {
                 }
                 cx.notify();
             }))
-            .child(row_prefix(
-                None,
-                icon(glyph, 16.0, color::TEXT_TERTIARY).into_any_element(),
-            ))
-            .when(renaming, |d| d.children(self.edit_field()))
-            .when(!renaming, |d| {
-                d.child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .overflow_hidden()
-                        .whitespace_nowrap()
-                        .text_ellipsis()
-                        .text_color(c(color::TEXT))
-                        .when(selected, |d| d.font_weight(FontWeight::MEDIUM))
-                        .child(name),
-                )
-            })
-            .when(show_detail && !renaming, |d| {
-                d.child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .overflow_hidden()
-                        .whitespace_nowrap()
-                        .font_family(theme::MONO_FONT)
-                        .text_size(px(size::CAPTION))
-                        .text_color(c(color::TEXT_TERTIARY))
-                        .child(detail),
-                )
-            })
+            .child(tree_shift::body(shift, indent, |d| {
+                d.child(row_prefix(
+                    None,
+                    icon(glyph, 16.0, color::TEXT_TERTIARY).into_any_element(),
+                ))
+                .when(renaming, |d| d.children(self.edit_field()))
+                .when(!renaming, |d| {
+                    d.child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .overflow_hidden()
+                            .whitespace_nowrap()
+                            .text_ellipsis()
+                            .text_color(c(color::TEXT))
+                            .when(selected, |d| d.font_weight(FontWeight::MEDIUM))
+                            .child(name),
+                    )
+                })
+                .when(show_detail && !renaming, |d| {
+                    d.child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .overflow_hidden()
+                            .whitespace_nowrap()
+                            .font_family(theme::MONO_FONT)
+                            .text_size(px(size::CAPTION))
+                            .text_color(c(color::TEXT_TERTIARY))
+                            .child(detail),
+                    )
+                })
+            }))
             // B-M1: the protocol of a session whose own icon replaced its type's glyph, before the marker column.
             .when_some(mark.filter(|_| !renaming), |d, mark| {
                 d.child(crate::session_icons::protocol_tag(mark))
@@ -3574,7 +3596,12 @@ impl Workspace {
         let at = self
             .cursor_row()
             .map(|i| self.row_anchor(i, window))
-            .unwrap_or_else(|| gpui::point(px(sidebar_w(window) - 40.0), px(120.0)));
+            .unwrap_or_else(|| {
+                gpui::point(
+                    self.sidebar_x(window) + px(self.sidebar_w(window) - 40.0),
+                    px(120.0),
+                )
+            });
         let input = cx.new(|cx| {
             TextInput::new(tr!("Folder (type a new path to create it)"), "", cx)
                 .bare()
@@ -3742,7 +3769,12 @@ impl Workspace {
         let at = self
             .cursor_row()
             .map(|i| self.row_anchor(i, window))
-            .unwrap_or_else(|| gpui::point(px(sidebar_w(window) - 40.0), px(120.0)));
+            .unwrap_or_else(|| {
+                gpui::point(
+                    self.sidebar_x(window) + px(self.sidebar_w(window) - 40.0),
+                    px(120.0),
+                )
+            });
         let picker = cx.new(|cx| {
             crate::list_picker::ListPicker::new(
                 tr!(ctx = "list name", "Icon"),

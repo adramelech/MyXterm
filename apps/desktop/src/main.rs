@@ -129,6 +129,8 @@ actions!(
         Minimize,
         ToggleFullScreen,
         ToggleSidebar,
+        WidenSidebar,
+        NarrowSidebar,
         ToggleFiles,
         ToggleFilesAuto,
         EditInLocalEditor,

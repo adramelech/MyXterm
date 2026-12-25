@@ -257,6 +257,13 @@ pub struct Settings {
     /// with it hidden. Showing it again clears this.
     #[serde(default)]
     pub sidebar_hidden: bool,
+    /// The Sessions sidebar's width in px, dragged by the user (issue #448). Not set: the default, which follows the
+    /// window.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sidebar_width: Option<u16>,
+    /// The Sessions sidebar is on the right of the window (issue #448).
+    #[serde(default)]
+    pub sidebar_right: bool,
     /// Keyword highlighting of terminal output (TERM-015): errors, warnings, state changes, quiet timestamps.
     #[serde(default = "yes")]
     pub highlight_output: bool,
@@ -635,6 +642,8 @@ impl Default for Settings {
             files_dock_hidden: false,
             home_list: None,
             sidebar_hidden: false,
+            sidebar_width: None,
+            sidebar_right: false,
             highlight_output: true,
             highlight_rich: false,
             recent: Vec::new(),
