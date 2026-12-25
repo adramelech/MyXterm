@@ -937,6 +937,7 @@ impl Element for TextElement {
         cx: &mut App,
     ) -> Self::PrepaintState {
         let input = self.input.read(cx);
+        crate::reveal::field(&input.focus_handle, bounds, window);
         let content = input.content.clone();
         let selected_range = input.selected_range.start..input.selected_range.end;
         let cursor = input.cursor_offset();
@@ -1097,7 +1098,8 @@ impl TextInput {
         let content: SharedString = value.to_string().into();
         let end = content.len();
         TextInput {
-            focus_handle: cx.focus_handle(),
+            // Tab reaches it, in the order the page is drawn (pages with an order of their own don't ask).
+            focus_handle: cx.focus_handle().tab_stop(true),
             content,
             placeholder: placeholder.to_string().into(),
             selected_range: end..end,

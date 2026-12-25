@@ -5898,3 +5898,30 @@ status = "fixed"
 # Fix: the reason is read and shown; the card says the server refused to start TLS and offers "Connect without TLS" under the rules of
 # a server without a certificate (never by itself, never for PROD, Require TLS or a host that used TLS before).
 notes = "Tests: crates/rfb/tests/handshake.rs, crates/vnc policy a_server_that_cannot_start_tls_is_explained, engines/vnc-engine a_refused_subtype_brings_the_servers_reason. Read from TurboVNC's source; not tried against a real TurboVNC server yet."
+
+[[bug]]
+id = "BUG-224"
+title = "Tab stopped in text fields of Settings and of filters, and skipped the fields of Tunnels and Network tools"
+source = "own test while working on BUG-225 (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the app's Tab binding leaves text fields to their page, and Settings, the sidebar's filter and the filter of SSH
+# keys had no handler; the fields themselves were no Tab stops, so window-wide Tab went past them.
+# Fix: fields are Tab stops; a Tab that no form took moves on from the window's root (Workspace::bind_actions).
+notes = "Test: workspace::settings_scroll_ui_tests::tab_never_leaves_the_focus_out_of_sight (Hosts and nine tool pages)."
+
+[[bug]]
+id = "BUG-225"
+title = "Tab moved the keyboard to controls that were scrolled out of sight"
+source = "Fable, OPEN_IN_RUNNING_464_R1 question 2 (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: only the session editor and the sign-in card scrolled to the focused control, each with code of its own.
+# Fix: apps/desktop/src/reveal.rs, once per move of the focus by Tab, Shift+Tab or an arrow key.
+notes = "Tests: reveal::tests::* (what must and must not scroll), tab_never_leaves_the_focus_out_of_sight. Not looked at by hand yet."

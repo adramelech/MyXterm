@@ -34,6 +34,8 @@ pub struct PageScroll {
     hover: Rc<Cell<bool>>,
     /// Dragging the thumb: where on it (px from its top) it was grabbed.
     drag: Rc<Cell<Option<f32>>>,
+    /// Tab to a control out of sight scrolls to it.
+    watch: crate::reveal::Watch,
 }
 
 /// The thumb in a track `track` px tall, for a page area `view` px tall whose content scrolls `max` px, at `offset`
@@ -101,7 +103,7 @@ impl PageScroll {
     /// The bar over `page`, which already tracks [`PageScroll::handle`].
     pub fn over(&self, outer: Div, page: impl IntoElement) -> gpui::AnyElement {
         let bar = self.clone();
-        outer
+        crate::reveal::region(outer, &self.handle)
             .relative()
             .child(page)
             .child(
@@ -109,7 +111,10 @@ impl PageScroll {
                 canvas(
                     {
                         let bar = bar.clone();
-                        move |_, window, _| bar.prepaint(window)
+                        move |_, window, cx| {
+                            bar.watch.look(window, cx);
+                            bar.prepaint(window)
+                        }
                     },
                     move |_, frame, window, cx| {
                         if let Some(frame) = frame {

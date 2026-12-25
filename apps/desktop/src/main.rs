@@ -76,6 +76,7 @@ mod rdp_view;
 mod reconnect;
 mod remote_desktop;
 mod remote_view;
+mod reveal;
 mod run_on;
 mod run_on_view;
 mod secret_hint;
@@ -756,6 +757,7 @@ fn main() {
             }
             bindings(cx);
             text_input::bind_keys(cx);
+            reveal::watch_keys(cx);
             menus(cx);
             // Quit that no workspace element handled (its window's focus isn't drawn) still asks first (#342 M-2).
             cx.on_action(|_: &Quit, cx| workspace::quit_guarded(cx));

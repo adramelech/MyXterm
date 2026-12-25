@@ -3623,8 +3623,7 @@ impl Workspace {
                     );
             }
             list = list.child(
-                div()
-                    .id(("wsp-row", n))
+                crate::reveal::row(div().id(("wsp-row", n)))
                     .px_3()
                     .py_2()
                     .flex()

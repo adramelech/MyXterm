@@ -750,6 +750,8 @@ pub struct Workspace {
     home_order: std::cell::RefCell<crate::host_index::HomeOrder>,
     /// Where the Hosts page's card column and list are scrolled: PageUp / PageDown in the search box move them (BUG-080).
     home_scroll: gpui::ScrollHandle,
+    /// Tab to a host out of sight scrolls to it.
+    home_watch: crate::reveal::Watch,
     /// The Settings, Updates and Workspaces pages' scroll positions and scrollbars (BUG-098, BUG-110).
     pub(super) settings_scroll: crate::page_scroll::PageScroll,
     pub(super) updates_scroll: crate::page_scroll::PageScroll,
@@ -1256,6 +1258,7 @@ impl Workspace {
             home_list: settings.home_list,
             home_order: Default::default(),
             home_scroll: gpui::ScrollHandle::new(),
+            home_watch: Default::default(),
             settings_scroll: crate::page_scroll::PageScroll::new(),
             updates_scroll: crate::page_scroll::PageScroll::new(),
             workspaces_scroll: crate::page_scroll::PageScroll::new(),
@@ -6915,6 +6918,26 @@ impl Workspace {
                     cx.stop_propagation();
                 }
             }))
+            // Tab in a text field whose page has no order of its own (Settings, a filter): the app's Tab binding leaves
+            // text fields to their page, and Tab stopped there (BUG-224).
+            .on_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
+                let m = ev.keystroke.modifiers;
+                let field = window.focused(cx).is_some_and(|h| h.tab_stop)
+                    && window
+                        .context_stack()
+                        .last()
+                        .is_some_and(|k| k.contains("TextInput") || k.contains("SecureInput"));
+                if ev.keystroke.key != "tab" || m.control || m.alt || m.platform || !field {
+                    return;
+                }
+                ws.tab_nav = true;
+                if m.shift {
+                    window.focus_prev(cx)
+                } else {
+                    window.focus_next(cx)
+                }
+                cx.stop_propagation();
+            }))
             .on_action(cx.listener(|ws, _: &NewTab, window, cx| ws.open_local(window, cx)))
             .on_action(cx.listener(|ws, _: &CloseTab, window, cx| {
                 // Split tab: close the focused pane; otherwise the tab.
@@ -7764,7 +7787,8 @@ pub(crate) fn admin_plate() -> gpui::Div {
 pub(crate) fn focusable<E: InteractiveElement + StatefulInteractiveElement + Styled>(e: E) -> E {
     // DES-007 §5: a 2 px accent ring drawn as a shadow, so focusing never changes the control's size or reads as
     // "selected" (the old ring was a 2 px border).
-    e.tab_index(0)
+    crate::reveal::mark(e)
+        .tab_index(0)
         .focus_visible(|s| s.shadow(theme::focus_ring()))
 }
 
@@ -7774,7 +7798,8 @@ pub(crate) fn focusable<E: InteractiveElement + StatefulInteractiveElement + Sty
 pub(crate) fn focusable_flat<E: InteractiveElement + StatefulInteractiveElement + Styled>(
     e: E,
 ) -> E {
-    e.tab_index(0)
+    crate::reveal::mark(e)
+        .tab_index(0)
         .focus_visible(|s| s.shadow(theme::focus_ring_inside()))
 }
 
@@ -8624,8 +8649,7 @@ impl Workspace {
         }
         drop(order);
 
-        let mut body = div()
-            .id("home-scroll")
+        let mut body = crate::reveal::region(div().id("home-scroll"), &self.home_scroll)
             .track_scroll(&self.home_scroll)
             .flex_1()
             .min_h_0()
@@ -8992,6 +9016,7 @@ impl Workspace {
             )
             .children((!searching).then(|| self.home_workspaces(cx)).flatten())
             .child(body)
+            .child(crate::reveal::look(&self.home_watch))
     }
 
     /// Hosts in list order: saved sessions by folder then name, then ~/.ssh/config, filtered by the search.
@@ -15265,6 +15290,91 @@ mod settings_scroll_ui_tests {
     #[test]
     fn every_tool_page_scrolls_to_its_end_with_the_wheel_and_the_scrollbar() {
         in_profile("workspace::settings_scroll_ui_tests::every_page_child");
+    }
+
+    #[test]
+    fn tab_never_leaves_the_focus_out_of_sight() {
+        in_profile("workspace::settings_scroll_ui_tests::tab_child");
+    }
+
+    /// WCAG 2.2 "focus not obscured": Tab through every tool page in a small window; each control it stops at says
+    /// where it is ([`crate::reveal::mark`]), and that is inside the window and, for one of the page's, in its view.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by tab_never_leaves_the_focus_out_of_sight"]
+    fn tab_child(cx: &mut TestAppContext) {
+        use crate::reveal::tests::SHOWN;
+        type Open = fn(&mut Workspace, &mut Window, &mut Context<Workspace>);
+        let pages: [Open; 10] = [
+            |_, _, _| {}, // the Hosts page, open already
+            |ws, w, cx| ws.open_settings(w, cx),
+            |ws, w, cx| ws.open_updates(w, cx),
+            |ws, w, cx| ws.open_about(w, cx),
+            |ws, w, cx| ws.open_workspaces_page(w, cx),
+            |ws, w, cx| ws.open_credentials(w, cx),
+            |ws, w, cx| ws.open_tunnels(w, cx),
+            |ws, w, cx| ws.open_nettools(w, cx),
+            |ws, w, cx| ws.open_keys(w, cx),
+            |ws, w, cx| ws.open_run_on(w, cx),
+        ];
+        let (ws, cx) = open(cx, 40);
+        cx.update(|_, cx| {
+            crate::bindings(cx);
+            crate::text_input::bind_keys(cx);
+            crate::reveal::watch_keys(cx);
+        });
+        cx.simulate_resize(gpui::size(px(800.0), px(500.0)));
+        let mut wrong = Vec::new();
+        let mut seen = Vec::new();
+        for open_page in pages {
+            ws.update_in(cx, open_page);
+            cx.run_until_parked();
+            let (name, s) = ws.read_with(cx, |ws, cx| match ws.tabs[ws.active_of(MAIN_STRIP)] {
+                Tab::Home => ("Hosts", ws.home_scroll.clone()),
+                _ => {
+                    let (name, s) = active_page(ws, cx);
+                    (name, s.handle)
+                }
+            });
+            let mut scrolled = false;
+            let mut stops = 0;
+            for n in 0..180 {
+                let before = cx.update(|window, cx| window.focused(cx));
+                SHOWN.set(None);
+                cx.simulate_keystrokes("tab");
+                cx.run_until_parked();
+                let now = cx.update(|window, cx| window.focused(cx));
+                if now == before {
+                    continue;
+                }
+                stops += 1;
+                scrolled |= s.offset().y < px(0.0);
+                let view = s.bounds();
+                match SHOWN.get() {
+                    None => wrong.push(format!("{name}, Tab {n}: doesn't say where it is")),
+                    Some(b) if b.top() < px(0.0) || b.bottom() > px(500.0) => {
+                        wrong.push(format!("{name}, Tab {n}: {b:?} is outside the window"))
+                    }
+                    Some(b)
+                        if b.left() >= view.left()
+                            && b.right() <= view.right()
+                            && b.bottom() > view.top()
+                            && b.top() < view.bottom()
+                            && (b.top() < view.top() || b.bottom() > view.bottom()) =>
+                    {
+                        wrong.push(format!("{name}, Tab {n}: {b:?} is cut off by {view:?}"))
+                    }
+                    Some(_) => {}
+                }
+            }
+            if stops < 5 || (s.max_offset().y > px(40.0) && !scrolled) {
+                wrong.push(format!(
+                    "{name}: {stops} stops, scrolled: {scrolled}, of {:?}",
+                    s.max_offset().y
+                ));
+            }
+            seen.push(format!("{name} {stops} {scrolled} {:?}", s.max_offset().y));
+        }
+        assert!(wrong.is_empty(), "{seen:#?}\n{}", wrong.join("\n"));
     }
 
     /// The page shown in the active tab, and its scroll position.

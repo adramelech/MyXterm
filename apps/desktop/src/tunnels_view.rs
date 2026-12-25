@@ -1263,8 +1263,7 @@ impl Render for TunnelsView {
                             (p, shown)
                         });
                     list = list.child(
-                        div()
-                            .id(("tun", i))
+                        crate::reveal::row(div().id(("tun", i)))
                             .px_3()
                             .py_2()
                             .flex()

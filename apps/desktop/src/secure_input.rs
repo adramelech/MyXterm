@@ -361,7 +361,7 @@ impl SecureInput {
     pub fn new(placeholder: &'static str, cx: &mut Context<Self>) -> SecureInput {
         SecureInput {
             buf: SecretBuf::new(),
-            focus: cx.focus_handle(),
+            focus: cx.focus_handle().tab_stop(true),
             placeholder,
             probe: Rc::new(SystemKeyboard),
             source: None,
@@ -598,7 +598,13 @@ impl Render for SecureInput {
                 let bounds = self.bounds.clone();
                 let (focus, input) = (self.focus.clone(), cx.entity());
                 gpui::canvas(
-                    move |b, _, _| bounds.set(Some(b)),
+                    {
+                        let focus = focus.clone();
+                        move |b, window, _| {
+                            bounds.set(Some(b));
+                            crate::reveal::field(&focus, b, window);
+                        }
+                    },
                     // Typed characters arrive here as the OS commits them (BUG-088); only while focused.
                     move |b, _, window, cx| {
                         myxterm_ui_scale::handle_input(

@@ -2691,7 +2691,7 @@ impl SessionEditor {
         let view = self.body_scroll.bounds();
         let offset = self.body_scroll.offset();
         let max = self.body_scroll.max_offset().y;
-        let y = reveal_offset(
+        let y = crate::reveal::offset_for(
             f32::from(offset.y),
             f32::from(max),
             (f32::from(view.top()), f32::from(view.bottom())),
@@ -5647,20 +5647,6 @@ impl SessionEditor {
     }
 }
 
-/// The body's new scroll offset (≤ 0, at least `-max`) that shows the field `(top, bottom)` inside the viewport
-/// `(top, bottom)` with an 12 px margin, moving as little as possible. All in window coordinates of the last frame.
-fn reveal_offset(offset: f32, max: f32, view: (f32, f32), field: (f32, f32)) -> f32 {
-    const MARGIN: f32 = 12.0;
-    let y = if field.1 + MARGIN > view.1 {
-        offset - (field.1 + MARGIN - view.1)
-    } else if field.0 - MARGIN < view.0 {
-        offset + (view.0 - (field.0 - MARGIN))
-    } else {
-        offset
-    };
-    y.clamp(-max.max(0.0), 0.0)
-}
-
 impl Render for SessionEditor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.rendered.get_mut().clear();
@@ -7072,22 +7058,6 @@ mod tests {
         let env = &code[code.find("fn env_chips(").unwrap()..];
         let env = &env[..env.find("\n    }\n").unwrap()];
         assert!(env.contains("self.choices(Group::Env, envs, items, cx)"));
-    }
-
-    #[test]
-    fn tab_into_a_field_below_or_above_the_body_scrolls_just_enough() {
-        // Viewport 100..500, content can scroll 300 px.
-        let view = (100.0, 500.0);
-        // Visible field: no change.
-        assert_eq!(reveal_offset(0.0, 300.0, view, (200.0, 230.0)), 0.0);
-        // Field under the footer (480..510): up by 22 (to 12 px above the bottom).
-        assert_eq!(reveal_offset(0.0, 300.0, view, (480.0, 510.0)), -22.0);
-        // Field above the top after scrolling down: back down.
-        assert_eq!(reveal_offset(-200.0, 300.0, view, (60.0, 90.0)), -148.0);
-        // Never past either end.
-        assert_eq!(reveal_offset(0.0, 300.0, view, (1000.0, 1030.0)), -300.0);
-        assert_eq!(reveal_offset(-10.0, 300.0, view, (0.0, 30.0)), 0.0);
-        assert_eq!(reveal_offset(0.0, 0.0, view, (480.0, 510.0)), 0.0);
     }
 
     /// Owner review 2026-11-30: every block of the scrolling body keeps its content height, else the column
