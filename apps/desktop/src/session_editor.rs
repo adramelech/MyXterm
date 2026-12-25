@@ -88,6 +88,24 @@ enum TermPick {
     Other,
 }
 
+/// "Background tint" on the Terminal page (issues #330, #442).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum TintPick {
+    Environment,
+    Plain,
+    Own,
+}
+
+/// A typed `#RRGGBB`; empty: none.
+fn typed_colour(text: &str) -> Result<Option<u32>, String> {
+    if text.trim().is_empty() {
+        return Ok(None);
+    }
+    myxterm_sessions::look::parse_colour(text)
+        .map(Some)
+        .ok_or_else(|| tr!("colour: six hex digits such as #3366FF").to_owned())
+}
+
 /// The choice for a stored terminal type, and the typed name when it is none of the listed ones.
 fn term_pick_of(term: Option<&str>) -> (TermPick, String) {
     match term {
@@ -170,6 +188,8 @@ enum Field {
     ProxyUser,
     BreakMs,
     TermOther,
+    TintColour,
+    CursorColour,
     LogFolder,
     LogTemplate,
     Folder,
@@ -380,6 +400,8 @@ struct Shape {
     tls_forget: bool,
     /// Terminal page: "Other…" is the terminal type, so its name field shows.
     term_other: bool,
+    /// Terminal page: the tint is the session's own colour, so its field shows.
+    tint_own: bool,
     /// SSH, with AI agents on: "Notes for AI agents" shows (MCP-001).
     agent_notes: bool,
 }
@@ -547,6 +569,10 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                 o.push(F::TermOther.into());
             }
             o.push(G::Tint.into());
+            if s.tint_own {
+                o.push(F::TintColour.into());
+            }
+            o.push(F::CursorColour.into());
         }
         Page::Logging => {
             o.extend([
@@ -829,7 +855,9 @@ pub struct SessionEditor {
     term_pick: TermPick,
     term_text: Entity<TextInput>,
     /// Terminal page (issue #330): "Background tint: None".
-    tint_off: bool,
+    tint: TintPick,
+    tint_text: Entity<TextInput>,
+    cursor_text: Entity<TextInput>,
     /// Bookmark page (issue #343): the icon id as stored (one this build doesn't draw is kept as it is).
     icon: Option<String>,
     /// The icon picker, while open.
@@ -1468,7 +1496,16 @@ impl SessionEditor {
         );
         let break_ms = field("250", &num(e.serial.break_ms), true, 4, cx);
         let (term_pick, typed_term) = term_pick_of(e.term.as_deref());
-        let tint_off = e.look.tint_off();
+        let tint = if e.look.tint_off() {
+            TintPick::Plain
+        } else if e.look.background().is_some() {
+            TintPick::Own
+        } else {
+            TintPick::Environment
+        };
+        let hex = |v: Option<u32>| v.map(|v| format!("#{v:06X}")).unwrap_or_default();
+        let tint_text = field("#3366FF", &hex(e.look.background()), true, 9, cx);
+        let cursor_text = field("#FFB000", &hex(e.look.cursor()), true, 9, cx);
         let icon_id = e.look.icon.clone();
         let term_text = field(myxterm_sessions::DEFAULT_TERM, &typed_term, true, 64, cx);
         let telnet_port = field(
@@ -1528,7 +1565,9 @@ impl SessionEditor {
             break_ms,
             term_pick,
             term_text,
-            tint_off,
+            tint,
+            tint_text,
+            cursor_text,
             icon: icon_id,
             icon_picker: None,
             telnet_port,
@@ -1883,7 +1922,15 @@ impl SessionEditor {
         };
         // Issue #330: only where the Terminal page shows the choice; elsewhere what is stored stays.
         if has_terminal_page(self.kind) {
-            e.look.set_tint_off(self.tint_off);
+            e.look.set_tint_off(self.tint == TintPick::Plain);
+            let own = if self.tint == TintPick::Own {
+                typed_colour(&self.text(&self.tint_text, cx))?
+            } else {
+                None
+            };
+            e.look.set_background(own);
+            e.look
+                .set_cursor(typed_colour(&self.text(&self.cursor_text, cx))?);
         }
         e.look.set_icon(self.icon.as_deref());
         e.notes = none_if_empty(self.text(&self.notes, cx));
@@ -2264,6 +2311,7 @@ impl SessionEditor {
             vnc_tls: self.vnc_security_shown(),
             tls_forget: self.tls_forget_shown(cx),
             term_other: self.term_pick == TermPick::Other,
+            tint_own: self.tint == TintPick::Own,
             agent_notes: self.agent_notes_shown(),
         }
     }
@@ -2505,6 +2553,8 @@ impl SessionEditor {
             Field::ProxyUser => &self.proxy_user,
             Field::BreakMs => &self.break_ms,
             Field::TermOther => &self.term_text,
+            Field::TintColour => &self.tint_text,
+            Field::CursorColour => &self.cursor_text,
             Field::LogFolder => &self.log_folder,
             Field::LogTemplate => &self.log_template,
             Field::Folder => &self.folder,
@@ -3366,17 +3416,28 @@ impl SessionEditor {
                         self.chip_row(
                             Group::Tint,
                             &[
-                                (false, tr!("Follow environment")),
-                                (true, tr!(ctx = "background tint", "None")),
+                                (TintPick::Environment, tr!("Follow environment")),
+                                (TintPick::Plain, tr!(ctx = "background tint", "None")),
+                                (TintPick::Own, tr!(ctx = "background tint", "Own colour")),
                             ],
-                            self.tint_off,
-                            |this, v| this.tint_off = v,
+                            self.tint,
+                            |this, v| this.tint = v,
                             cx,
                         ),
                         None,
                     ))
                     .child(Self::hint_line(tr!(
                         "When Settings \u{2192} Terminal tints backgrounds by environment, this session's follows its environment's colour. None keeps it plain. The environment plate and band stay either way."
+                    )))
+                    .when(self.tint == TintPick::Own, |d| {
+                        d.child(self.colour_row(tr!("Tint colour"), Field::TintColour, cx))
+                            .child(Self::hint_line(tr!(
+                                "A faint wash of this colour. It isn't used where it would make text hard to read (most light schemes), where it would look like production, or in high contrast."
+                            )))
+                    })
+                    .child(self.colour_row(tr!("Cursor colour"), Field::CursorColour, cx))
+                    .child(Self::hint_line(tr!(
+                        "Empty: the colour scheme's. Made lighter or darker where it couldn't be seen; not used in high contrast."
                     )))
                     .into_any_element()
             }
@@ -4424,6 +4485,25 @@ impl SessionEditor {
             .text_size(px(size::UI_SECONDARY))
             .text_color(c(color::TEXT_TERTIARY))
             .child(text.into())
+    }
+
+    /// A `#RRGGBB` field with a sample of the typed colour, and what is wrong with it.
+    fn colour_row(&self, label: &'static str, f: Field, cx: &Context<Self>) -> gpui::Div {
+        let typed = typed_colour(&self.entity(f).map(|i| self.text(i, cx)).unwrap_or_default());
+        let bad = typed.as_ref().err().cloned();
+        let sample = typed.ok().flatten();
+        div()
+            .child(Self::row(
+                label,
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .child(div().w(px(120.0)).child(self.input(f)))
+                    .children(sample.map(crate::workspace::colour_sample)),
+                None,
+            ))
+            .children(bad.map(|b| Self::hint_line(b).text_color(c(color::ERROR))))
     }
 
     /// The Logging page (TERM-014): PuTTY's Session › Logging and SecureCRT's Log File page, per session. Every
@@ -6309,6 +6389,7 @@ mod tests {
             vnc_tls: kind == Kind::Vnc,
             tls_forget: false,
             term_other: false,
+            tint_own: false,
             agent_notes: false,
         }
     }
@@ -6552,6 +6633,9 @@ mod tests {
         let o = tab_order(&s);
         assert_eq!(o[at + 2], Stop::Field(Field::TermOther));
         assert_eq!(o[at + 3], Stop::Group(Group::Tint));
+        assert_eq!(o[at + 4], Stop::Field(Field::CursorColour));
+        s.tint_own = true;
+        assert_eq!(tab_order(&s)[at + 4], Stop::Field(Field::TintColour));
     }
 
     /// The pages and the optional controls slot in where they are drawn.
@@ -6703,6 +6787,7 @@ mod tests {
                             tls_forget: bit(2),
                             // Only the Terminal page reads it (RDP/VNC, which use bit 1, have no such page).
                             term_other: bit(1),
+                            tint_own: bit(0),
                             // Only the Bookmark page of SSH reads it; pw_fields is not on that page.
                             agent_notes: bit(3),
                         };
@@ -6759,6 +6844,8 @@ mod tests {
             F::ProxyUser,
             F::BreakMs,
             F::TermOther,
+            F::TintColour,
+            F::CursorColour,
             F::LogFolder,
             F::LogTemplate,
             F::Folder,
@@ -7535,6 +7622,29 @@ mod env_custom_ui_tests {
         assert!(saved(&ed, cx).tint_off());
         cx.simulate_keystrokes("left");
         assert!(saved(&ed, cx).is_empty());
+        // Issue #442: the session's own colours.
+        focus(&ed, Stop::Group(Group::Tint), cx);
+        cx.simulate_keystrokes("end");
+        let set = |f: Field, text: &str, cx: &mut VisualTestContext| {
+            let input = ed.read_with(cx, |e, _| e.entity(f).expect("field").clone());
+            input.update(cx, |i, cx| i.set_text(text, cx));
+        };
+        set(Field::TintColour, "3366ff", cx);
+        set(Field::CursorColour, " #00FF00 ", cx);
+        let look = saved(&ed, cx);
+        assert_eq!(
+            (look.tint_off(), look.background(), look.cursor()),
+            (false, Some(0x3366FF), Some(0x00FF00))
+        );
+        set(Field::CursorColour, "green", cx);
+        assert!(
+            cx.update(|_, cx| ed.read(cx).build(cx)).is_err(),
+            "said, not dropped"
+        );
+        set(Field::CursorColour, "", cx);
+        focus(&ed, Stop::Group(Group::Tint), cx);
+        cx.simulate_keystrokes("home");
+        assert!(saved(&ed, cx).is_empty(), "all cleared");
     }
 
     /// Issue #343: Edit session > Bookmark > Icon opens a searchable list from the keyboard; the pick is saved in the

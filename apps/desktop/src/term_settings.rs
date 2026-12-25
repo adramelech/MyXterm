@@ -123,6 +123,17 @@ pub(crate) fn scheme_label(choice: TerminalScheme, t: theme::Theme) -> String {
     }
 }
 
+/// A small square of a colour the user chose (never a theme role).
+pub(crate) fn colour_sample(rgb: u32) -> gpui::Div {
+    div()
+        .flex_none()
+        .size(px(16.0))
+        .rounded(px(3.0))
+        .border_1()
+        .border_color(c(color::BORDER))
+        .bg(gpui::rgb(rgb))
+}
+
 /// A scheme's sample for the picker and the row.
 pub(crate) fn swatch(s: Scheme) -> Swatch {
     let p = s.palette();
@@ -869,19 +880,12 @@ impl Workspace {
         let swatches = in_use.map(|o| {
             let mut row = div().flex().flex_wrap().gap(px(2.0));
             for (i, col) in o.ansi.iter().enumerate() {
-                row = row.child(
-                    div()
-                        .id(("term-color-swatch", i))
-                        .size(px(16.0))
-                        .rounded(px(3.0))
-                        .border_1()
-                        .border_color(c(color::BORDER))
-                        .bg(gpui::rgb(*col))
-                        .tooltip(crate::files_panel::tip(
-                            tr!("ANSI {i}: #{hex}", i = i, hex = format!("{col:06X}")),
-                            &[],
-                        )),
-                );
+                row = row.child(colour_sample(*col).id(("term-color-swatch", i)).tooltip(
+                    crate::files_panel::tip(
+                        tr!("ANSI {i}: #{hex}", i = i, hex = format!("{col:06X}")),
+                        &[],
+                    ),
+                ));
             }
             row
         });

@@ -77,6 +77,7 @@ mod tab_split_drag;
 pub(crate) mod tab_window;
 #[path = "term_settings.rs"]
 mod term_settings;
+pub(crate) use term_settings::colour_sample;
 #[path = "toasts.rs"]
 pub(crate) mod toasts;
 #[path = "tree_shift.rs"]
@@ -2942,10 +2943,10 @@ impl Workspace {
         // is not fixed here: `sync_safety` re-derives it whenever saved sessions or labels change (BUG-072).
         let prod = self.session_is_prod(session.as_deref());
         let env = self.session_env(session.as_deref());
-        let tint_off = self.session_tint_off(session.as_deref());
+        let colours = self.session_colours(session.as_deref());
         view.update(cx, |v, cx| {
             v.bind_session(session.clone(), prod, env);
-            v.set_tint_off(tint_off, cx);
+            v.set_colours(colours, cx);
         });
         // Telnet / serial: "Send saved password" for a credential the user marked "may be sent unencrypted" (index
         // hint; the vault re-checks the keychain record, the host and PROD at every press). Never on PROD.
@@ -5668,14 +5669,15 @@ impl Workspace {
             .or_else(|| self.detached.iter().find(|e| e.id == id))
     }
 
-    /// The environment of a saved session id (none for local panes and unsaved tabs).
-    /// Issue #330: the saved session's "Background tint: None" (unsaved panes have no environment to tint with).
-    fn session_tint_off(&self, session: Option<&str>) -> bool {
+    /// Issues #330, #442: the saved session's own terminal colours (none for unsaved panes).
+    fn session_colours(&self, session: Option<&str>) -> crate::env_tint::SessionColours {
         session
             .and_then(|id| self.entry_by_id(id))
-            .is_some_and(|e| e.look.tint_off())
+            .map(|e| crate::env_tint::SessionColours::of(&e.look))
+            .unwrap_or_default()
     }
 
+    /// The environment of a saved session id (none for local panes and unsaved tabs).
     fn session_env(&self, session: Option<&str>) -> Option<String> {
         session
             .and_then(|id| self.entry_by_id(id))
@@ -12032,18 +12034,18 @@ impl Workspace {
         for (view, env) in desktops {
             view.update(cx, |v, cx| v.set_environment(env, cx));
         }
-        // #330: each pane's "Background tint: None" follows its saved session (repaints only a change). The tint's
+        // #330, #442: each pane's own tint and cursor colour follow its saved session (repaints only a change). The tint's
         // colour follows the environment and the labels inside the pane itself.
         let mut tints = Vec::new();
         for tab in &self.tabs {
             if let Tab::Terminal(t) = tab {
                 for p in &t.panes {
-                    tints.push((p.view.clone(), self.session_tint_off(p.session.as_deref())));
+                    tints.push((p.view.clone(), self.session_colours(p.session.as_deref())));
                 }
             }
         }
-        for (view, off) in tints {
-            view.update(cx, |v, cx| v.set_tint_off(off, cx));
+        for (view, colours) in tints {
+            view.update(cx, |v, cx| v.set_colours(colours, cx));
         }
         // The whole edited session: Reconnect in an open VNC tab dials the new host, port and Require TLS.
         for (view, entry, via) in vnc_desktops {

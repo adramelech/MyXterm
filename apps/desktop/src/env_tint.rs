@@ -56,6 +56,61 @@ const MARK_MIN: f64 = 3.0;
 /// How far a surface (selection, search match, composition) may be moved away from the new background, in percent.
 const SURFACE_PUSH_MAX: u32 = 40;
 
+/// What a saved session says about its own terminal colours (issues #330, #442).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct SessionColours {
+    /// "Background tint: None".
+    pub tint_off: bool,
+    /// "Background tint: Own colour".
+    pub background: Option<u32>,
+    pub cursor: Option<u32>,
+}
+
+impl SessionColours {
+    pub fn of(look: &myxterm_sessions::look::Look) -> SessionColours {
+        SessionColours {
+            tint_off: look.tint_off(),
+            background: look.background(),
+            cursor: look.cursor(),
+        }
+    }
+}
+
+/// `palette` washed for a pane: the PROD wash where Settings asks for one, else the session's own colour, else its
+/// environment's (`role`, from [`pane_role`]). A session's own colour is held to every rule of an environment's, so it
+/// can neither make text hard to read nor pass for production.
+pub(crate) fn apply_for(palette: &mut Palette, role: Option<u32>, own: Option<u32>) -> u32 {
+    match (role, own) {
+        (Some(r), _) if r == color::PROD => apply(palette, r),
+        (_, Some(rgb)) => apply_rgb(palette, rgb, false),
+        (Some(r), None) => apply(palette, r),
+        (None, None) => 0,
+    }
+}
+
+/// The session's own cursor colour, moved towards white or black by the least that keeps it 3:1 against the background
+/// and the composition surface. Unchanged when no step does.
+pub(crate) fn apply_cursor(palette: &mut Palette, rgb: u32) {
+    let ok = |c: u32| {
+        contrast_ratio(c, palette.background) >= MARK_MIN
+            && contrast_ratio(c, palette.preedit_bg) >= MARK_MIN
+    };
+    let to = if is_dark(palette.background) {
+        0xFFFFFF
+    } else {
+        0x000000
+    };
+    let Some(cursor) = (0..=100).map(|p| mix(rgb, to, p)).find(|&c| ok(c)) else {
+        return;
+    };
+    palette.cursor = cursor;
+    palette.cursor_text = if contrast_ratio(cursor, 0x000000) >= contrast_ratio(cursor, 0xFFFFFF) {
+        0x000000
+    } else {
+        0xFFFFFF
+    };
+}
+
 /// The theme role a pane's background is tinted with under `scope`, or `None`. `local`: a local shell (never
 /// classified, never tinted); `env`: the bound session's environment, as the strip shows it; `session_off`: the
 /// session's own "Background tint: None". Allocates (the classifier lowercases): call on a change, not per frame.
@@ -104,13 +159,22 @@ fn is_dark(bg: u32) -> bool {
 /// faint to see ([`MIN_VISIBLE`]) or, for a non-PROD role, too close to the PROD wash ([`MIN_SEPARATION`]) is not
 /// applied.
 pub(crate) fn apply(palette: &mut Palette, role: u32) -> u32 {
-    let Some((tinted, pct)) = wash(palette, role_rgb(role, palette.background)) else {
+    apply_rgb(
+        palette,
+        role_rgb(role, palette.background),
+        role == color::PROD,
+    )
+}
+
+/// [`apply`] for a colour that is already an RGB value; `prod`: it is the PROD colour itself.
+fn apply_rgb(palette: &mut Palette, rgb: u32, prod: bool) -> u32 {
+    let Some((tinted, pct)) = wash(palette, rgb) else {
         return 0;
     };
     if delta_e2000(tinted.background, palette.background) < MIN_VISIBLE {
         return 0;
     }
-    if role != color::PROD
+    if !prod
         && let Some((prod, _)) = wash(palette, role_rgb(color::PROD, palette.background))
         && delta_e2000(tinted.background, prod.background) < MIN_SEPARATION
     {
@@ -322,6 +386,48 @@ mod tests {
         let mut p = s.palette();
         let pct = apply(&mut p, role);
         (p, pct)
+    }
+
+    /// Issue #442: a session's own colour tints like an environment's, never like production; PROD's own wash wins.
+    #[test]
+    fn a_sessions_own_colour_keeps_the_rules() {
+        let night = Scheme::Night.palette();
+        let washed = |role, own| {
+            let mut p = night.clone();
+            let pct = apply_for(&mut p, role, own);
+            (pct, p.background)
+        };
+        assert_eq!(washed(None, None), (0, night.background));
+        let (pct, blue) = washed(None, Some(0x3366FF));
+        assert!(pct > 0 && blue != night.background);
+        assert_eq!(washed(Some(color::LAB), Some(0x3366FF)), (pct, blue));
+        let red = role_rgb(color::PROD, night.background);
+        assert_eq!(washed(None, Some(red)).0, 0, "looks like production");
+        assert_eq!(
+            washed(Some(color::PROD), Some(0x3366FF)),
+            washed(Some(color::PROD), None)
+        );
+        assert_eq!(washed(None, Some(night.background)).0, 0, "can't be seen");
+    }
+
+    /// Issue #442: whatever cursor colour is asked for, the cursor and the letter on it can be seen in every scheme.
+    #[test]
+    fn a_sessions_own_cursor_can_always_be_seen() {
+        for s in Scheme::ALL {
+            for rgb in [0x000000, 0xFFFFFF, 0x808080, 0xFF00FF, 0x00FF00, 0x101010] {
+                let mut p = s.palette();
+                let plain = p.clone();
+                apply_cursor(&mut p, rgb);
+                assert!(
+                    p == plain || contrast_ratio(p.cursor, p.background) >= MARK_MIN,
+                    "{s:?} {rgb:06X}"
+                );
+                assert!(contrast_ratio(p.cursor_text, p.cursor) >= TEXT_MIN);
+            }
+        }
+        let mut p = Scheme::Night.palette();
+        apply_cursor(&mut p, 0x00FF00);
+        assert_eq!(p.cursor, 0x00FF00, "a readable one is taken as it is");
     }
 
     #[test]

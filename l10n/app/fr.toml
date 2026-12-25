@@ -1252,6 +1252,11 @@ src = "legacy algorithms"
 tgt = "algorithmes anciens"
 draft = "machine"
 
+[msg.119157c864be6230]
+src = "Tint colour"
+tgt = "Couleur de la teinte"
+draft = "machine"
+
 [msg.11b36698a4223bc0]
 src = "Password for {user}@{host} (system OpenSSH asks for it)."
 tgt = "Mot de passe de {user}@{host} (demandé par OpenSSH du système)."
@@ -2473,6 +2478,12 @@ draft = "machine"
 ctx = "import summary"
 src = "{sessions} {place}"
 tgt = "{sessions} {place}"
+draft = "machine"
+
+[msg.210987af12f572ea]
+ctx = "background tint"
+src = "Own colour"
+tgt = "Couleur propre"
 draft = "machine"
 
 [msg.214670426d49bd18]
@@ -9757,6 +9768,11 @@ src = "{m}. Edit the session."
 tgt = "{m}. Modifiez la session."
 draft = "machine"
 
+[msg.867e8f2512d22c88]
+src = "Empty: the colour scheme's. Made lighter or darker where it couldn't be seen; not used in high contrast."
+tgt = "Vide : celle de la palette de couleurs. Éclaircie ou assombrie là où elle ne se verrait pas ; pas utilisée en contraste élevé."
+draft = "machine"
+
 [msg.869a0cbbf64b639c]
 ctx = "setting search words"
 src = "font, size, zoom, bigger, smaller, text size, points"
@@ -11139,6 +11155,11 @@ draft = "machine"
 [msg.9a90fb0b89ece94d]
 src = "Ctrl+PgUp / Ctrl+PgDn switch tabs"
 tgt = "Ctrl+PgUp / Ctrl+PgDn changent d’onglet"
+draft = "machine"
+
+[msg.9a93690d142c39bc]
+src = "colour: six hex digits such as #3366FF"
+tgt = "couleur : six chiffres hexadécimaux, par exemple #3366FF"
 draft = "machine"
 
 [msg.9a9d0e9562e95d45]
@@ -13406,6 +13427,11 @@ draft = "machine"
 [msg.ba51e0e203749e40]
 src = "the session no longer exists"
 tgt = "la session n’existe plus"
+draft = "machine"
+
+[msg.ba6600587e5a223b]
+src = "A faint wash of this colour. It isn't used where it would make text hard to read (most light schemes), where it would look like production, or in high contrast."
+tgt = "Un léger voile de cette couleur. Elle n’est pas utilisée si le texte devenait difficile à lire (la plupart des palettes claires), si elle ressemblait à la production, ni en contraste élevé."
 draft = "machine"
 
 [msg.ba7fafb9a2aaab03]
@@ -17324,6 +17350,11 @@ draft = "machine"
 ctx = "leftover copies"
 src = "Discard"
 tgt = "Abandonner"
+draft = "machine"
+
+[msg.ec1c574e98958efd]
+src = "Cursor colour"
+tgt = "Couleur du curseur"
 draft = "machine"
 
 [msg.ec2d858bcb4bf09b]

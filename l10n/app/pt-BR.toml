@@ -1252,6 +1252,11 @@ src = "legacy algorithms"
 tgt = "algoritmos legados"
 draft = "machine"
 
+[msg.119157c864be6230]
+src = "Tint colour"
+tgt = "Cor da tonalidade"
+draft = "machine"
+
 [msg.11b36698a4223bc0]
 src = "Password for {user}@{host} (system OpenSSH asks for it)."
 tgt = "Senha de {user}@{host} (o OpenSSH do sistema a solicita)."
@@ -2473,6 +2478,12 @@ draft = "machine"
 ctx = "import summary"
 src = "{sessions} {place}"
 tgt = "{sessions} {place}"
+draft = "machine"
+
+[msg.210987af12f572ea]
+ctx = "background tint"
+src = "Own colour"
+tgt = "Cor própria"
 draft = "machine"
 
 [msg.214670426d49bd18]
@@ -9757,6 +9768,11 @@ src = "{m}. Edit the session."
 tgt = "{m}. Edite a sessão."
 draft = "machine"
 
+[msg.867e8f2512d22c88]
+src = "Empty: the colour scheme's. Made lighter or darker where it couldn't be seen; not used in high contrast."
+tgt = "Vazio: a do esquema de cores. Fica mais clara ou mais escura onde não seria vista; não é usada em alto contraste."
+draft = "machine"
+
 [msg.869a0cbbf64b639c]
 ctx = "setting search words"
 src = "font, size, zoom, bigger, smaller, text size, points"
@@ -11139,6 +11155,11 @@ draft = "machine"
 [msg.9a90fb0b89ece94d]
 src = "Ctrl+PgUp / Ctrl+PgDn switch tabs"
 tgt = "Ctrl+PgUp / Ctrl+PgDn trocam de aba"
+draft = "machine"
+
+[msg.9a93690d142c39bc]
+src = "colour: six hex digits such as #3366FF"
+tgt = "cor: seis dígitos hexadecimais, por exemplo #3366FF"
 draft = "machine"
 
 [msg.9a9d0e9562e95d45]
@@ -13406,6 +13427,11 @@ draft = "machine"
 [msg.ba51e0e203749e40]
 src = "the session no longer exists"
 tgt = "a sessão não existe mais"
+draft = "machine"
+
+[msg.ba6600587e5a223b]
+src = "A faint wash of this colour. It isn't used where it would make text hard to read (most light schemes), where it would look like production, or in high contrast."
+tgt = "Um leve véu desta cor. Não é usada onde o texto ficaria difícil de ler (a maioria dos esquemas claros), onde pareceria produção nem em alto contraste."
 draft = "machine"
 
 [msg.ba7fafb9a2aaab03]
@@ -17324,6 +17350,11 @@ draft = "machine"
 ctx = "leftover copies"
 src = "Discard"
 tgt = "Descartar"
+draft = "machine"
+
+[msg.ec1c574e98958efd]
+src = "Cursor colour"
+tgt = "Cor do cursor"
 draft = "machine"
 
 [msg.ec2d858bcb4bf09b]

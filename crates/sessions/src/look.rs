@@ -49,6 +49,19 @@ const HEADING: &str = "heading";
 /// Longest folder heading, in characters (so always within [`MAX_VALUE`]).
 pub const MAX_HEADING: usize = 64;
 
+/// Keys of a session's look since 0.1.6 (issue #442), held in [`Look::other`] for the same reason: `"#RRGGBB"`.
+const BACKGROUND: &str = "background";
+const CURSOR: &str = "cursor";
+
+/// A colour as this table and the session editor write it: `#RRGGBB`, the `#` optional.
+pub fn parse_colour(text: &str) -> Option<u32> {
+    let t = text.trim();
+    let t = t.strip_prefix('#').unwrap_or(t);
+    (t.len() == 6 && t.bytes().all(|b| b.is_ascii_hexdigit()))
+        .then(|| u32::from_str_radix(t, 16).ok())
+        .flatten()
+}
+
 /// The word [`Look::tint`] holds for "None".
 pub const TINT_NONE: &str = "none";
 
@@ -69,6 +82,38 @@ impl Look {
             self.tint = Some(TINT_NONE.into());
         } else if self.tint_off() {
             self.tint = None;
+        }
+    }
+
+    /// The session's own colour for the background tint (issue #442). A value that isn't a colour reads as absent.
+    pub fn background(&self) -> Option<u32> {
+        self.rgb(BACKGROUND)
+    }
+
+    pub fn set_background(&mut self, rgb: Option<u32>) {
+        self.set_rgb(BACKGROUND, rgb);
+    }
+
+    /// The session's own cursor colour (issue #442).
+    pub fn cursor(&self) -> Option<u32> {
+        self.rgb(CURSOR)
+    }
+
+    pub fn set_cursor(&mut self, rgb: Option<u32>) {
+        self.set_rgb(CURSOR, rgb);
+    }
+
+    fn rgb(&self, key: &str) -> Option<u32> {
+        match self.other.get(key) {
+            Some(Kept::Text(t)) => parse_colour(t),
+            _ => None,
+        }
+    }
+
+    /// Writes only a change of meaning: a value this build can't read stays until a colour replaces it.
+    fn set_rgb(&mut self, key: &str, rgb: Option<u32>) {
+        if self.rgb(key) != rgb {
+            self.set(key, rgb.map(|v| Kept::Text(format!("#{v:06X}"))));
         }
     }
 

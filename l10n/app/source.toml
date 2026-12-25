@@ -1199,6 +1199,11 @@ ctx = "agents review"
 src = "legacy algorithms"
 files = ["apps/desktop/src/agents_grant.rs", "apps/desktop/src/agents_ws.rs"]
 
+[msg.119157c864be6230]
+kind = "plain"
+src = "Tint colour"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.11b36698a4223bc0]
 kind = "plain"
 src = "Password for {user}@{host} (system OpenSSH asks for it)."
@@ -2403,6 +2408,12 @@ kind = "plain"
 ctx = "import summary"
 src = "{sessions} {place}"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.210987af12f572ea]
+kind = "plain"
+ctx = "background tint"
+src = "Own colour"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.214670426d49bd18]
 kind = "plain"
@@ -9532,6 +9543,11 @@ kind = "plain"
 src = "{m}. Edit the session."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.867e8f2512d22c88]
+kind = "plain"
+src = "Empty: the colour scheme's. Made lighter or darker where it couldn't be seen; not used in high contrast."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.869a0cbbf64b639c]
 kind = "plain"
 ctx = "setting search words"
@@ -10894,6 +10910,11 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "plain"
 src = "Ctrl+PgUp / Ctrl+PgDn switch tabs"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.9a93690d142c39bc]
+kind = "plain"
+src = "colour: six hex digits such as #3366FF"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.9a9d0e9562e95d45]
 kind = "plain"
@@ -13107,6 +13128,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "the session no longer exists"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.ba6600587e5a223b]
+kind = "plain"
+src = "A faint wash of this colour. It isn't used where it would make text hard to read (most light schemes), where it would look like production, or in high contrast."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.ba7fafb9a2aaab03]
 kind = "plain"
@@ -16951,6 +16977,11 @@ kind = "button"
 ctx = "leftover copies"
 src = "Discard"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.ec1c574e98958efd]
+kind = "plain"
+src = "Cursor colour"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.ec2d858bcb4bf09b]
 kind = "plain"
