@@ -559,6 +559,12 @@ src = "parts of an unfinished upload take paid space on the server; MyXterm remo
 tgt = "未完成上传的分段占用服务器上的付费空间；如果此标签页保持连接，MyXterm 稍后会将其删除"
 draft = "machine"
 
+[msg.0553bdbd2b0d096a]
+src_one = "{n} name is a file on one side and a folder on the other."
+src_other = "{n} names are a file on one side and a folder on the other."
+tgt_other = "{n} 个名称在一侧是文件，在另一侧是文件夹。"
+draft = "machine"
+
 [msg.0553c4120d18f634]
 src = "CPUs: {n}"
 tgt = "CPU：{n}"
@@ -1707,6 +1713,12 @@ draft = "machine"
 [msg.12639886a132da86]
 src = "{short} console"
 tgt = "{short} 控制台"
+draft = "machine"
+
+[msg.1263a674da496241]
+src_one = "{n} folder or link on both sides wasn't looked into."
+src_other = "{n} folders or links on both sides weren't looked into."
+tgt_other = "两侧都有的 {n} 个文件夹或链接未比较其内容。"
 draft = "machine"
 
 [msg.126dcde0c7960963]
@@ -5054,6 +5066,11 @@ src = "Allow unencrypted?"
 tgt = "允许不加密？"
 draft = "machine"
 
+[msg.350a748c1be74c40]
+src = "Marked what is missing or older on the other side: {here} here, {there} on the server."
+tgt = "已标记另一侧缺少或较旧的项目：此处 {here} 个，服务器上 {there} 个。"
+draft = "machine"
+
 [msg.35295c76f6656cb1]
 src = "The address hides its real host (user info or escaped characters). It goes to:"
 tgt = "该地址隐藏了真实主机（用户信息或转义字符）。实际将前往："
@@ -7494,6 +7511,11 @@ src = "MyXterm doesn't save this password."
 tgt = "MyXterm 不会保存此密码。"
 draft = "machine"
 
+[msg.4d4d8c4143a4ef1f]
+src = "No differences in the items shown."
+tgt = "显示的项目没有差异。"
+draft = "machine"
+
 [msg.4d635c70bdc085d9]
 src = "From “{via}” to this host the connection is not encrypted unless the server offers TLS."
 tgt = "从“{via}”到此主机的连接不加密，除非服务器提供 TLS。"
@@ -9861,6 +9883,11 @@ draft = "machine"
 [msg.66904848dc2919a4]
 src = "exit {code}"
 tgt = "退出代码 {code}"
+draft = "machine"
+
+[msg.66a2bc419bd4a616]
+src = "Marked what is missing or has another size on the other side: {here} here, {there} on the server."
+tgt = "已标记另一侧缺少或大小不同的项目：此处 {here} 个，服务器上 {there} 个。"
 draft = "machine"
 
 [msg.66adf62a7f00903c]
@@ -14091,6 +14118,11 @@ src_other = "Disconnect “{name}” and {n} other hosts ({env})?"
 tgt_other = "断开“{name}”及另外 {n} 台主机（{env}）？"
 draft = "machine"
 
+[msg.948b1f48869ac2bb]
+src = "Both folders have to be open to compare them."
+tgt = "要比较，两个文件夹都必须已打开。"
+draft = "machine"
+
 [msg.948e80b18cced55c]
 src = "Copied the ssh command for {host}"
 tgt = "已复制 {host} 的 ssh 命令"
@@ -17982,6 +18014,11 @@ src = "▸ Details"
 tgt = "▸ 详细信息"
 draft = "machine"
 
+[msg.bbb532ad8d927b9a]
+src = "Not everything in these folders is shown, so they can't be compared."
+tgt = "这些文件夹的内容没有全部显示，因此无法比较。"
+draft = "machine"
+
 [msg.bbc3afed5d915704]
 src = "Couldn't save the trusted certificate: {e}"
 tgt = "无法保存受信任的证书：{e}"
@@ -18483,6 +18520,12 @@ draft = "machine"
 ctx = "password import"
 src = "Copy command"
 tgt = "复制命令"
+draft = "machine"
+
+[msg.c0adf3f1b05720bf]
+src_one = "{n} file differs in size only and is marked on both sides."
+src_other = "{n} files differ in size only and are marked on both sides."
+tgt_other = "{n} 个文件仅大小不同，两侧均已标记。"
 draft = "machine"
 
 [msg.c0b570f73c6948d9]
@@ -20531,6 +20574,12 @@ draft = "machine"
 [msg.d4c3ba91d389ec4b]
 src = "Filter open tabs"
 tgt = "筛选已打开的标签页"
+draft = "machine"
+
+[msg.d4ca4dcf9617b34f]
+ctx = "commander bar"
+src = "Compare"
+tgt = "比较"
 draft = "machine"
 
 [msg.d4d1e3c7d28bc2e9]

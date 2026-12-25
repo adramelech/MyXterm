@@ -575,6 +575,14 @@ src = "parts of an unfinished upload take paid space on the server; MyXterm remo
 tgt = "as partes de um envio incompleto ocupam espaço pago no servidor; o MyXterm as remove daqui a pouco se esta aba continuar conectada"
 draft = "machine"
 
+[msg.0553bdbd2b0d096a]
+src_one = "{n} name is a file on one side and a folder on the other."
+src_other = "{n} names are a file on one side and a folder on the other."
+tgt_one = "{n} nome é um arquivo de um lado e uma pasta do outro."
+tgt_many = "{n} de nomes são um arquivo de um lado e uma pasta do outro."
+tgt_other = "{n} nomes são um arquivo de um lado e uma pasta do outro."
+draft = "machine"
+
 [msg.0553c4120d18f634]
 src = "CPUs: {n}"
 tgt = "CPUs: {n}"
@@ -1753,6 +1761,14 @@ draft = "machine"
 [msg.12639886a132da86]
 src = "{short} console"
 tgt = "console {short}"
+draft = "machine"
+
+[msg.1263a674da496241]
+src_one = "{n} folder or link on both sides wasn't looked into."
+src_other = "{n} folders or links on both sides weren't looked into."
+tgt_one = "{n} pasta ou link presente nos dois lados não foi examinado."
+tgt_many = "{n} de pastas ou links presentes nos dois lados não foram examinados."
+tgt_other = "{n} pastas ou links presentes nos dois lados não foram examinados."
 draft = "machine"
 
 [msg.126dcde0c7960963]
@@ -5164,6 +5180,11 @@ src = "Allow unencrypted?"
 tgt = "Permitir sem criptografia?"
 draft = "machine"
 
+[msg.350a748c1be74c40]
+src = "Marked what is missing or older on the other side: {here} here, {there} on the server."
+tgt = "Marcado o que falta ou é mais antigo no outro lado: {here} aqui, {there} no servidor."
+draft = "machine"
+
 [msg.35295c76f6656cb1]
 src = "The address hides its real host (user info or escaped characters). It goes to:"
 tgt = "O endereço oculta o host real (informações de usuário ou caracteres com escape). Ele vai para:"
@@ -7650,6 +7671,11 @@ src = "MyXterm doesn't save this password."
 tgt = "O MyXterm não salva esta senha."
 draft = "machine"
 
+[msg.4d4d8c4143a4ef1f]
+src = "No differences in the items shown."
+tgt = "Nenhuma diferença nos itens mostrados."
+draft = "machine"
+
 [msg.4d635c70bdc085d9]
 src = "From “{via}” to this host the connection is not encrypted unless the server offers TLS."
 tgt = "De “{via}” até este host a conexão não é criptografada, a menos que o servidor ofereça TLS."
@@ -10063,6 +10089,11 @@ draft = "machine"
 [msg.66904848dc2919a4]
 src = "exit {code}"
 tgt = "saída {code}"
+draft = "machine"
+
+[msg.66a2bc419bd4a616]
+src = "Marked what is missing or has another size on the other side: {here} here, {there} on the server."
+tgt = "Marcado o que falta ou tem outro tamanho no outro lado: {here} aqui, {there} no servidor."
 draft = "machine"
 
 [msg.66adf62a7f00903c]
@@ -14369,6 +14400,11 @@ tgt_many = "Desconectar “{name}” e mais {n} hosts ({env})?"
 tgt_other = "Desconectar “{name}” e mais {n} hosts ({env})?"
 draft = "machine"
 
+[msg.948b1f48869ac2bb]
+src = "Both folders have to be open to compare them."
+tgt = "Para comparar, as duas pastas precisam estar abertas."
+draft = "machine"
+
 [msg.948e80b18cced55c]
 src = "Copied the ssh command for {host}"
 tgt = "Comando ssh de {host} copiado"
@@ -18342,6 +18378,11 @@ src = "▸ Details"
 tgt = "▸ Detalhes"
 draft = "machine"
 
+[msg.bbb532ad8d927b9a]
+src = "Not everything in these folders is shown, so they can't be compared."
+tgt = "Nem tudo nestas pastas é mostrado, por isso não é possível compará-las."
+draft = "machine"
+
 [msg.bbc3afed5d915704]
 src = "Couldn't save the trusted certificate: {e}"
 tgt = "Não foi possível salvar o certificado confiável: {e}"
@@ -18857,6 +18898,14 @@ draft = "machine"
 ctx = "password import"
 src = "Copy command"
 tgt = "Copiar comando"
+draft = "machine"
+
+[msg.c0adf3f1b05720bf]
+src_one = "{n} file differs in size only and is marked on both sides."
+src_other = "{n} files differ in size only and are marked on both sides."
+tgt_one = "{n} arquivo difere só no tamanho e está marcado nos dois lados."
+tgt_many = "{n} de arquivos diferem só no tamanho e estão marcados nos dois lados."
+tgt_other = "{n} arquivos diferem só no tamanho e estão marcados nos dois lados."
 draft = "machine"
 
 [msg.c0b570f73c6948d9]
@@ -20943,6 +20992,12 @@ draft = "machine"
 [msg.d4c3ba91d389ec4b]
 src = "Filter open tabs"
 tgt = "Filtrar abas abertas"
+draft = "machine"
+
+[msg.d4ca4dcf9617b34f]
+ctx = "commander bar"
+src = "Compare"
+tgt = "Comparar"
 draft = "machine"
 
 [msg.d4d1e3c7d28bc2e9]

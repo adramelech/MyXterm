@@ -567,6 +567,13 @@ src = "parts of an unfinished upload take paid space on the server; MyXterm remo
 tgt = "Teile eines unvollständigen Uploads belegen bezahlten Platz auf dem Server; MyXterm entfernt sie nach einer Weile, wenn dieser Tab verbunden bleibt"
 draft = "machine"
 
+[msg.0553bdbd2b0d096a]
+src_one = "{n} name is a file on one side and a folder on the other."
+src_other = "{n} names are a file on one side and a folder on the other."
+tgt_one = "{n} Name ist auf einer Seite eine Datei und auf der anderen ein Ordner."
+tgt_other = "{n} Namen sind auf einer Seite eine Datei und auf der anderen ein Ordner."
+draft = "machine"
+
 [msg.0553c4120d18f634]
 src = "CPUs: {n}"
 tgt = "CPUs: {n}"
@@ -1730,6 +1737,13 @@ draft = "machine"
 [msg.12639886a132da86]
 src = "{short} console"
 tgt = "{short}-Konsole"
+draft = "machine"
+
+[msg.1263a674da496241]
+src_one = "{n} folder or link on both sides wasn't looked into."
+src_other = "{n} folders or links on both sides weren't looked into."
+tgt_one = "{n} Ordner oder Link auf beiden Seiten wurde nicht untersucht."
+tgt_other = "{n} Ordner oder Links auf beiden Seiten wurden nicht untersucht."
 draft = "machine"
 
 [msg.126dcde0c7960963]
@@ -5109,6 +5123,11 @@ src = "Allow unencrypted?"
 tgt = "Unverschlüsselt erlauben?"
 draft = "machine"
 
+[msg.350a748c1be74c40]
+src = "Marked what is missing or older on the other side: {here} here, {there} on the server."
+tgt = "Markiert ist, was auf der anderen Seite fehlt oder älter ist: {here} hier, {there} auf dem Server."
+draft = "machine"
+
 [msg.35295c76f6656cb1]
 src = "The address hides its real host (user info or escaped characters). It goes to:"
 tgt = "Die Adresse verbirgt ihren eigentlichen Host (Benutzerinfo oder maskierte Zeichen). Sie führt zu:"
@@ -7572,6 +7591,11 @@ src = "MyXterm doesn't save this password."
 tgt = "MyXterm speichert dieses Passwort nicht."
 draft = "machine"
 
+[msg.4d4d8c4143a4ef1f]
+src = "No differences in the items shown."
+tgt = "Keine Unterschiede bei den angezeigten Elementen."
+draft = "machine"
+
 [msg.4d635c70bdc085d9]
 src = "From “{via}” to this host the connection is not encrypted unless the server offers TLS."
 tgt = "Von „{via}“ zu diesem Host ist die Verbindung nicht verschlüsselt, sofern der Server kein TLS anbietet."
@@ -9962,6 +9986,11 @@ draft = "machine"
 [msg.66904848dc2919a4]
 src = "exit {code}"
 tgt = "Exit {code}"
+draft = "machine"
+
+[msg.66a2bc419bd4a616]
+src = "Marked what is missing or has another size on the other side: {here} here, {there} on the server."
+tgt = "Markiert ist, was auf der anderen Seite fehlt oder eine andere Größe hat: {here} hier, {there} auf dem Server."
 draft = "machine"
 
 [msg.66adf62a7f00903c]
@@ -14230,6 +14259,11 @@ tgt_one = "„{name}“ und {n} weiteren Host trennen ({env})?"
 tgt_other = "„{name}“ und {n} weitere Hosts trennen ({env})?"
 draft = "machine"
 
+[msg.948b1f48869ac2bb]
+src = "Both folders have to be open to compare them."
+tgt = "Zum Vergleichen müssen beide Ordner geöffnet sein."
+draft = "machine"
+
 [msg.948e80b18cced55c]
 src = "Copied the ssh command for {host}"
 tgt = "ssh-Befehl für {host} kopiert"
@@ -18162,6 +18196,11 @@ src = "▸ Details"
 tgt = "▸ Details"
 draft = "machine"
 
+[msg.bbb532ad8d927b9a]
+src = "Not everything in these folders is shown, so they can't be compared."
+tgt = "In diesen Ordnern wird nicht alles angezeigt, deshalb lassen sie sich nicht vergleichen."
+draft = "machine"
+
 [msg.bbc3afed5d915704]
 src = "Couldn't save the trusted certificate: {e}"
 tgt = "Das vertraute Zertifikat konnte nicht gespeichert werden: {e}"
@@ -18670,6 +18709,13 @@ draft = "machine"
 ctx = "password import"
 src = "Copy command"
 tgt = "Befehl kopieren"
+draft = "machine"
+
+[msg.c0adf3f1b05720bf]
+src_one = "{n} file differs in size only and is marked on both sides."
+src_other = "{n} files differ in size only and are marked on both sides."
+tgt_one = "{n} Datei unterscheidet sich nur in der Größe und ist auf beiden Seiten markiert."
+tgt_other = "{n} Dateien unterscheiden sich nur in der Größe und sind auf beiden Seiten markiert."
 draft = "machine"
 
 [msg.c0b570f73c6948d9]
@@ -20737,6 +20783,12 @@ draft = "machine"
 [msg.d4c3ba91d389ec4b]
 src = "Filter open tabs"
 tgt = "Offene Tabs filtern"
+draft = "machine"
+
+[msg.d4ca4dcf9617b34f]
+ctx = "commander bar"
+src = "Compare"
+tgt = "Vergleichen"
 draft = "machine"
 
 [msg.d4d1e3c7d28bc2e9]

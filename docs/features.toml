@@ -2834,9 +2834,14 @@ id = "SFTP-103"
 name = "Directory compare and synchronize with dry-run preview (one/two-way, deletes opt-in, PROD confirms host+path)"
 area = "files"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
+acceptance = '''
+Built 2026-12-26: Compare (Shift+F2) in the Commander marks what is missing or older on the other side, for the two open
+folders (crates/files/src/compare.rs); unit and window tests on macOS. Copying is F5 with its usual questions.
+Open: sub-folders, a preview of a whole synchronization, deleting what is gone, not tried by hand.
+'''
 
 [[feature]]
 id = "SFTP-104"

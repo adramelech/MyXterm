@@ -575,6 +575,14 @@ src = "parts of an unfinished upload take paid space on the server; MyXterm remo
 tgt = "частини незавершеного завантаження займають платне місце на сервері; MyXterm видалить їх через деякий час, якщо вкладка залишиться підключеною"
 draft = "machine"
 
+[msg.0553bdbd2b0d096a]
+src_one = "{n} name is a file on one side and a folder on the other."
+src_other = "{n} names are a file on one side and a folder on the other."
+tgt_one = "{n} назва з одного боку файл, а з іншого тека."
+tgt_few = "{n} назви з одного боку файли, а з іншого теки."
+tgt_many = "{n} назв з одного боку файли, а з іншого теки."
+draft = "machine"
+
 [msg.0553c4120d18f634]
 src = "CPUs: {n}"
 tgt = "процесорів: {n}"
@@ -1753,6 +1761,14 @@ draft = "machine"
 [msg.12639886a132da86]
 src = "{short} console"
 tgt = "консоль {short}"
+draft = "machine"
+
+[msg.1263a674da496241]
+src_one = "{n} folder or link on both sides wasn't looked into."
+src_other = "{n} folders or links on both sides weren't looked into."
+tgt_one = "{n} тека або посилання є з обох боків, вміст не порівнювався."
+tgt_few = "{n} теки або посилання є з обох боків, їхній вміст не порівнювався."
+tgt_many = "{n} тек або посилань є з обох боків, їхній вміст не порівнювався."
 draft = "machine"
 
 [msg.126dcde0c7960963]
@@ -5164,6 +5180,11 @@ src = "Allow unencrypted?"
 tgt = "Дозволити без шифрування?"
 draft = "machine"
 
+[msg.350a748c1be74c40]
+src = "Marked what is missing or older on the other side: {here} here, {there} on the server."
+tgt = "Позначено те, чого немає на іншому боці або що там старіше: тут {here}, на сервері {there}."
+draft = "machine"
+
 [msg.35295c76f6656cb1]
 src = "The address hides its real host (user info or escaped characters). It goes to:"
 tgt = "Адреса приховує справжній хост (відомості про користувача або екрановані символи). Вона веде на:"
@@ -7650,6 +7671,11 @@ src = "MyXterm doesn't save this password."
 tgt = "MyXterm не зберігає цей пароль."
 draft = "machine"
 
+[msg.4d4d8c4143a4ef1f]
+src = "No differences in the items shown."
+tgt = "Серед показаних елементів відмінностей немає."
+draft = "machine"
+
 [msg.4d635c70bdc085d9]
 src = "From “{via}” to this host the connection is not encrypted unless the server offers TLS."
 tgt = "Від «{via}» до цього хоста підключення не зашифроване, якщо сервер не пропонує TLS."
@@ -10063,6 +10089,11 @@ draft = "machine"
 [msg.66904848dc2919a4]
 src = "exit {code}"
 tgt = "вихід {code}"
+draft = "machine"
+
+[msg.66a2bc419bd4a616]
+src = "Marked what is missing or has another size on the other side: {here} here, {there} on the server."
+tgt = "Позначено те, чого немає на іншому боці або що там іншого розміру: тут {here}, на сервері {there}."
 draft = "machine"
 
 [msg.66adf62a7f00903c]
@@ -14369,6 +14400,11 @@ tgt_few = "Відключити «{name}» і ще {n} хости ({env})?"
 tgt_many = "Відключити «{name}» і ще {n} хостів ({env})?"
 draft = "machine"
 
+[msg.948b1f48869ac2bb]
+src = "Both folders have to be open to compare them."
+tgt = "Щоб порівняти теки, потрібно відкрити обидві."
+draft = "machine"
+
 [msg.948e80b18cced55c]
 src = "Copied the ssh command for {host}"
 tgt = "Команду ssh для {host} скопійовано"
@@ -18342,6 +18378,11 @@ src = "▸ Details"
 tgt = "▸ Подробиці"
 draft = "machine"
 
+[msg.bbb532ad8d927b9a]
+src = "Not everything in these folders is shown, so they can't be compared."
+tgt = "У цих теках показано не все, тому порівняти їх не можна."
+draft = "machine"
+
 [msg.bbc3afed5d915704]
 src = "Couldn't save the trusted certificate: {e}"
 tgt = "Не вдалося зберегти довірений сертифікат: {e}"
@@ -18857,6 +18898,14 @@ draft = "machine"
 ctx = "password import"
 src = "Copy command"
 tgt = "Копіювати команду"
+draft = "machine"
+
+[msg.c0adf3f1b05720bf]
+src_one = "{n} file differs in size only and is marked on both sides."
+src_other = "{n} files differ in size only and are marked on both sides."
+tgt_one = "{n} файл відрізняється лише розміром і позначений з обох боків."
+tgt_few = "{n} файли відрізняються лише розміром і позначені з обох боків."
+tgt_many = "{n} файлів відрізняються лише розміром і позначені з обох боків."
 draft = "machine"
 
 [msg.c0b570f73c6948d9]
@@ -20943,6 +20992,12 @@ draft = "machine"
 [msg.d4c3ba91d389ec4b]
 src = "Filter open tabs"
 tgt = "Фільтрувати відкриті вкладки"
+draft = "machine"
+
+[msg.d4ca4dcf9617b34f]
+ctx = "commander bar"
+src = "Compare"
+tgt = "Порівняти"
 draft = "machine"
 
 [msg.d4d1e3c7d28bc2e9]

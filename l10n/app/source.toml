@@ -550,6 +550,12 @@ kind = "plain"
 src = "parts of an unfinished upload take paid space on the server; MyXterm removes them in a while if this tab stays connected"
 files = ["apps/desktop/src/commander_queue.rs"]
 
+[msg.0553bdbd2b0d096a]
+kind = "plain"
+src_one = "{n} name is a file on one side and a folder on the other."
+src_other = "{n} names are a file on one side and a folder on the other."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.0553c4120d18f634]
 kind = "plain"
 src = "CPUs: {n}"
@@ -1699,6 +1705,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "{short} console"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.1263a674da496241]
+kind = "plain"
+src_one = "{n} folder or link on both sides wasn't looked into."
+src_other = "{n} folders or links on both sides weren't looked into."
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.126dcde0c7960963]
 kind = "plain"
@@ -5048,6 +5060,11 @@ kind = "button"
 src = "Allow unencrypted?"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.350a748c1be74c40]
+kind = "plain"
+src = "Marked what is missing or older on the other side: {here} here, {there} on the server."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.35295c76f6656cb1]
 kind = "safety"
 src = "The address hides its real host (user info or escaped characters). It goes to:"
@@ -7488,6 +7505,11 @@ kind = "plain"
 src = "MyXterm doesn't save this password."
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.4d4d8c4143a4ef1f]
+kind = "plain"
+src = "No differences in the items shown."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.4d635c70bdc085d9]
 kind = "plain"
 src = "From “{via}” to this host the connection is not encrypted unless the server offers TLS."
@@ -9857,6 +9879,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "exit {code}"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.66a2bc419bd4a616]
+kind = "plain"
+src = "Marked what is missing or has another size on the other side: {here} here, {there} on the server."
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.66adf62a7f00903c]
 kind = "plain"
@@ -14091,6 +14118,11 @@ src_one = "Disconnect “{name}” and {n} other host ({env})?"
 src_other = "Disconnect “{name}” and {n} other hosts ({env})?"
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.948b1f48869ac2bb]
+kind = "plain"
+src = "Both folders have to be open to compare them."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.948e80b18cced55c]
 kind = "plain"
 src = "Copied the ssh command for {host}"
@@ -17982,6 +18014,11 @@ ctx = "details toggle"
 src = "▸ Details"
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
+[msg.bbb532ad8d927b9a]
+kind = "plain"
+src = "Not everything in these folders is shown, so they can't be compared."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.bbc3afed5d915704]
 kind = "safety"
 src = "Couldn't save the trusted certificate: {e}"
@@ -18485,6 +18522,12 @@ kind = "button"
 ctx = "password import"
 src = "Copy command"
 files = ["apps/desktop/src/moba_passwords.rs"]
+
+[msg.c0adf3f1b05720bf]
+kind = "plain"
+src_one = "{n} file differs in size only and is marked on both sides."
+src_other = "{n} files differ in size only and are marked on both sides."
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.c0b570f73c6948d9]
 kind = "plain"
@@ -20533,6 +20576,12 @@ files = ["apps/desktop/src/platform.rs"]
 kind = "plain"
 src = "Filter open tabs"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.d4ca4dcf9617b34f]
+kind = "plain"
+ctx = "commander bar"
+src = "Compare"
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.d4d1e3c7d28bc2e9]
 kind = "plain"
