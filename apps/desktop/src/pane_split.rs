@@ -49,7 +49,22 @@ fn narrow_note() -> &'static str {
 }
 
 /// Keys for the keyboard resize, for tooltips. Off macOS there are none (BUG-048): "Move divider …" is in the palette.
-const RESIZE_CAPS: &[&str] = crate::platform::keys(&["⌃", "⌘", "←→↑↓"], &[]);
+/// Changed ones have no short form: the palette and the menus show those.
+fn resize_caps() -> &'static [&'static str] {
+    let map = crate::keybinds::current();
+    let changed = [
+        "divider-left",
+        "divider-right",
+        "divider-up",
+        "divider-down",
+    ]
+    .iter()
+    .any(|id| map.changed(id));
+    if changed {
+        return &[];
+    }
+    crate::platform::keys(&["⌃", "⌘", "←→↑↓"], &[])
+}
 
 /// The drag preview: nothing (the divider itself moves).
 struct NoPreview;
@@ -93,7 +108,7 @@ fn grab<V: SplitHost>(
         .on_drag(h, |_, _, _, cx| cx.new(|_| NoPreview))
         .tooltip(crate::files_panel::tip(
             tr!("Drag to resize · double-click for equal sizes"),
-            RESIZE_CAPS,
+            resize_caps(),
         ))
 }
 

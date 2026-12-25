@@ -96,16 +96,10 @@ impl TermUi {
     }
 }
 
-/// The Font size row's help, with the zoom chords taken from the command table the menus and the palette use
+/// The Font size row's help, with the zoom chords taken from the table the bindings are made from
 /// (review M6), so the text can't drift from the bindings again.
 pub(crate) fn size_help() -> String {
-    let cmds = crate::palette::commands();
-    let key = |id: &str| {
-        cmds.iter()
-            .find(|c| c.id == id)
-            .map(|c| c.shortcut)
-            .unwrap_or("")
-    };
+    let key = crate::keybinds::how;
     tr!(
         "Where every terminal pane starts, 8–32. {zoom_in} and {zoom_out} zoom only the pane you are in, and so does {wheel} + mouse wheel over a pane; {reset} brings it back to this size.",
         zoom_in = key("a-zoom-in"),

@@ -43,32 +43,7 @@ pub const fn key(mac: &'static str, other: &'static str) -> &'static str {
 /// (RC4 S14.01). macOS reports the unshifted key with Shift, so its bindings keep the `shift-` form. The keymap test
 /// uses this table to require the reported form next to every off-mac Shift+punctuation binding.
 #[cfg(test)]
-pub const fn us_shifted(c: char) -> Option<char> {
-    Some(match c {
-        '`' => '~',
-        '1' => '!',
-        '2' => '@',
-        '3' => '#',
-        '4' => '$',
-        '5' => '%',
-        '6' => '^',
-        '7' => '&',
-        '8' => '*',
-        '9' => '(',
-        '0' => ')',
-        '-' => '_',
-        '=' => '+',
-        '[' => '{',
-        ']' => '}',
-        '\\' => '|',
-        ';' => ':',
-        '\'' => '"',
-        ',' => '<',
-        '.' => '>',
-        '/' => '?',
-        _ => return None,
-    })
-}
+pub use myxterm_keymap::us_shifted;
 
 /// Keycap labels for a shortcut hint: `mac` on macOS, `other` on Windows/Linux.
 pub const fn keys(

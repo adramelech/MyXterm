@@ -960,6 +960,12 @@ src = "This session no longer exists."
 tgt = "此会话已不存在。"
 draft = "machine"
 
+[msg.0b7cde0c965d9a5e]
+ctx = "keyboard shortcuts"
+src = "Reset"
+tgt = "重置"
+draft = "machine"
+
 [msg.0b8a912920425c41]
 src = 'Choose MobaXterm.ini. The portable edition keeps it next to MobaXterm.exe, an installed one in %APPDATA%\MobaXterm.'
 tgt = '请选择 MobaXterm.ini。便携版将其放在 MobaXterm.exe 旁边，安装版放在 %APPDATA%\MobaXterm 中。'
@@ -1275,11 +1281,6 @@ src = "Press Enter on the pane's multi-input control, then again after half a se
 tgt = "在该窗格的同步输入控件上按 Enter，半秒后再按一次，即可将其加入。"
 draft = "machine"
 
-[msg.102a5463a8373b24]
-src = "Connect to it with ⌘K"
-tgt = "按 ⌘K 连接"
-draft = "machine"
-
 [msg.102bebcb0f3d0c6d]
 ctx = "palette: the focused pane's identity"
 src = "Show who and where"
@@ -1371,6 +1372,11 @@ draft = "machine"
 ctx = "agents review"
 src = "legacy algorithms"
 tgt = "旧版算法"
+draft = "machine"
+
+[msg.115691030a40a169]
+src = "{keys} stays with the command that has it now."
+tgt = "{keys} 仍归当前使用它的命令。"
 draft = "machine"
 
 [msg.11748411a83a0e34]
@@ -1860,6 +1866,11 @@ src = "no such folder"
 tgt = "文件夹不存在"
 draft = "machine"
 
+[msg.17ae156f0ad5f8f4]
+src = "On: Ctrl+PgUp and Ctrl+PgDn go to the previous and next tab. Off: in a terminal they go to the program (vim -p, tmux, mc), and tabs switch with the other shortcuts under Settings > Keyboard."
+tgt = "开：Ctrl+PgUp 和 Ctrl+PgDn 切换到上一个和下一个标签页。关：在终端中它们会传给程序（vim -p、tmux、mc），标签页用“设置 > 键盘”中的其他快捷键切换。"
+draft = "machine"
+
 [msg.17b4e7c9851b731b]
 src = "Delete {label}?"
 tgt = "删除 {label}？"
@@ -1968,6 +1979,12 @@ draft = "machine"
 [msg.18d3e64bea4ab139]
 src = "Choose the file…"
 tgt = "选择文件…"
+draft = "machine"
+
+[msg.18de690e7adc3591]
+ctx = "keyboard shortcuts"
+src = "None"
+tgt = "无"
 draft = "machine"
 
 [msg.19057a9c4db94e08]
@@ -2272,6 +2289,11 @@ src = "How wide a tab in the strip can be. Wide fits long session names; Compact
 tgt = "标签栏中标签页的宽度。“宽”适合较长的会话名；“紧凑”可容纳更多标签页，并将 PROD 标签显示为彩色圆点（标签页的 PROD 颜色和终端上方的身份栏保持不变）。将鼠标悬停在标签页上可查看完整名称。"
 draft = "machine"
 
+[msg.1c1a0f50ab32659c]
+src = "Without a shortcut now: {commands}."
+tgt = "现在没有快捷键：{commands}。"
+draft = "machine"
+
 [msg.1c233880ba45ba2c]
 src = "Drag to resize · double-click for equal sizes"
 tgt = "拖动以调整大小 · 双击恢复等分"
@@ -2303,6 +2325,11 @@ draft = "machine"
 [msg.1c531ec71223bb14]
 src = "That terminal has ended: nothing was inserted."
 tgt = "该终端已结束：未插入任何内容。"
+draft = "machine"
+
+[msg.1c6f7efecc68b2bb]
+src = "{keys} already does something in MyXterm's forms, file lists or remote desktops."
+tgt = "{keys} 在 MyXterm 的表单、文件列表或远程桌面中已有用途。"
 draft = "machine"
 
 [msg.1c7945f11833974d]
@@ -2342,6 +2369,12 @@ draft = "machine"
 ctx = "agents page"
 src = "Save grant"
 tgt = "保存授权"
+draft = "machine"
+
+[msg.1ce78f602f8793ec]
+ctx = "keyboard shortcuts"
+src = "Quit MyXterm"
+tgt = "退出 MyXterm"
 draft = "machine"
 
 [msg.1cea1ea6f60e07a2]
@@ -2658,9 +2691,9 @@ src = "{address} signed in with Network Level Authentication (NLA) before, and n
 tgt = "{address} 之前使用网络级别身份验证（NLA）登录，现在却要求不使用它登录（仅选择了 TLS）。未发送任何内容。"
 draft = "machine"
 
-[msg.202f7b389b93f8d3]
-src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with "Allow right-click paste in PROD tabs" on; otherwise paste with ⌘V (Ctrl+Shift+V on Windows and Linux). Copying works there.'
-tgt = "右键、中键或两者均可将剪贴板内容粘贴到终端，与 PuTTY 相同。“右键：复制或粘贴”的行为与 Windows Terminal 相同：右键会复制所选内容并取消选择，没有选择时则粘贴；仅选择不会复制。多行文本或隐藏字符仍需按 Enter 确认。在 PROD 会话中只有右键单击会粘贴，且仅当“允许在 PROD 标签页中右键粘贴”开启时；否则请用 ⌘V 粘贴（Windows 和 Linux 上为 Ctrl+Shift+V）。在那里复制可用。"
+[msg.208531fe8ae95439]
+src = "Used by {commands}."
+tgt = "已用于：{commands}。"
 draft = "machine"
 
 [msg.208be4ed20f62da8]
@@ -3411,6 +3444,11 @@ src = "User name and password go to the server inside TLS. The server receives t
 tgt = "用户名和密码在 TLS 内发送给服务器。服务器会收到密码本身。"
 draft = "machine"
 
+[msg.28dfd3108e41d662]
+src = "“{command}” in the search box"
+tgt = "搜索框中的“{command}”"
+draft = "machine"
+
 [msg.28e783160da59cd3]
 src = "Connecting {max} at a time · {waiting} waiting"
 tgt = "每次同时连接 {max} 个 · {waiting} 个等待中"
@@ -3738,6 +3776,11 @@ src = "no expiry"
 tgt = "永不过期"
 draft = "machine"
 
+[msg.2d09d53d6a8be811]
+src = "On: Alt+1 to Alt+8 go to that tab, Alt+9 to the last one. Off: in a terminal they go to the program (nano, readline), and tabs switch with the other shortcuts under Settings > Keyboard. On Windows, Alt with the numeric keypad types a character by its code either way."
+tgt = "开：Alt+1 至 Alt+8 转到对应的标签页，Alt+9 转到最后一个。关：在终端中它们会传给程序（nano、readline），标签页用“设置 > 键盘”中的其他快捷键切换。在 Windows 上，Alt 加数字小键盘始终按代码输入字符。"
+draft = "machine"
+
 [msg.2d09d6e2e9c7f4dd]
 src = "Anything still running there stops."
 tgt = "其中仍在运行的内容将停止。"
@@ -3762,6 +3805,11 @@ draft = "machine"
 [msg.2d1f528e298e739c]
 src = "Trusted:   {fingerprint}"
 tgt = "受信任：  {fingerprint}"
+draft = "machine"
+
+[msg.2d29b85377fab85c]
+src = "{keys} types a character. Add {modifier} to it."
+tgt = "{keys} 会输入字符。请加上 {modifier}。"
 draft = "machine"
 
 [msg.2d3d72a4d14f36bd]
@@ -4160,6 +4208,12 @@ draft = "machine"
 [msg.320b9242e16b13f7]
 src = "Couldn't save the output to {place}: {e}"
 tgt = "无法将输出保存到 {place}：{e}"
+draft = "machine"
+
+[msg.320b992a11a41203]
+src_one = "{n} line of keys.toml can't be used; that command keeps its usual shortcut: {ids}"
+src_other = "{n} lines of keys.toml can't be used; those commands keep their usual shortcuts: {ids}"
+tgt_other = "keys.toml 中有 {n} 行无法使用；这些命令保留默认快捷键：{ids}"
 draft = "machine"
 
 [msg.321e74cf349494e0]
@@ -4626,6 +4680,11 @@ src = "no user name: set Username in the session"
 tgt = "没有用户名：请在会话中设置“用户名”"
 draft = "machine"
 
+[msg.3887dc661ca167e1]
+src = "Filter the sessions"
+tgt = "筛选会话"
+draft = "machine"
+
 [msg.38b36bb4ce998733]
 ctx = "text encoding"
 src = "Arabic"
@@ -4646,6 +4705,12 @@ draft = "machine"
 ctx = "agents page"
 src = "Grants"
 tgt = "授权"
+draft = "machine"
+
+[msg.38e93b30ced7bddb]
+ctx = "where a shortcut works"
+src = "in a terminal"
+tgt = "在终端中"
 draft = "machine"
 
 [msg.39025d700ca1e20e]
@@ -6099,11 +6164,6 @@ src = "Formatted"
 tgt = "格式化"
 draft = "machine"
 
-[msg.496a5a404949b8e6]
-src = "On: Ctrl+PgUp and Ctrl+PgDn go to the previous and next tab. Off: in a terminal they go to the program (vim -p, tmux, mc), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab."
-tgt = "开：Ctrl+PgUp 和 Ctrl+PgDn 切换到上一个和下一个标签页。关：在终端中它们会传给程序（vim -p、tmux、mc），标签页用 Ctrl+Tab 和 Ctrl+Shift+Tab 切换。"
-draft = "machine"
-
 [msg.496cb69cf9260d6c]
 ctx = "tab menu"
 src = "Move or split tab ›"
@@ -6155,6 +6215,11 @@ draft = "machine"
 [msg.49e929bf4b68e941]
 src = "new password or passphrase"
 tgt = "新密码或密码短语"
+draft = "machine"
+
+[msg.49f0f27a02bb5196]
+src = "Filter by command or keys"
+tgt = "按命令或按键筛选"
 draft = "machine"
 
 [msg.4a02d00f0b00665e]
@@ -6462,6 +6527,12 @@ src = "give the full path, starting with /"
 tgt = "请给出以 / 开头的完整路径"
 draft = "machine"
 
+[msg.4dce173ea86d5b42]
+ctx = "keyboard shortcuts"
+src = "Paste"
+tgt = "粘贴"
+draft = "machine"
+
 [msg.4ddec3bf97aeff95]
 ctx = "field named in an error"
 src = "port"
@@ -6679,6 +6750,12 @@ src = "No home directory: snippets are unavailable."
 tgt = "没有主目录：命令片段不可用。"
 draft = "machine"
 
+[msg.516349178c12bc78]
+ctx = "group of keyboard shortcuts"
+src = "Sessions sidebar"
+tgt = "会话侧边栏"
+draft = "machine"
+
 [msg.5191d8a0e9fcc8c5]
 src = "Ungroup"
 tgt = "取消分组"
@@ -6714,11 +6791,6 @@ draft = "machine"
 [msg.5220e860bc6af068]
 src = "on: a certificate is trusted for this host and port (Forget TLS record… to change that)"
 tgt = "开：已信任此主机和端口的证书（使用“忘记 TLS 记录…”可更改）"
-draft = "machine"
-
-[msg.526eb4b321b5b9b0]
-src = "With text selected, Ctrl+C copies it instead of interrupting the program, and the selection goes away, so pressing Ctrl+C again interrupts. Never in PROD sessions: there Ctrl+C always interrupts; copy with Ctrl+Shift+C."
-tgt = "选中文本时，Ctrl+C 会复制文本而不是中断程序，并取消选择，因此再按一次 Ctrl+C 才会中断。PROD 会话中从不如此：Ctrl+C 始终是中断；请用 Ctrl+Shift+C 复制。"
 draft = "machine"
 
 [msg.5275915c59260f68]
@@ -7022,6 +7094,12 @@ draft = "machine"
 [msg.5573f553f4d7aefe]
 src = "Open folders and selections without connecting"
 tgt = "打开文件夹和所选项目，但不连接"
+draft = "machine"
+
+[msg.558802f80d33b5ca]
+ctx = "keyboard shortcuts"
+src = "Add"
+tgt = "添加"
 draft = "machine"
 
 [msg.55b268aa709e4f46]
@@ -7505,11 +7583,6 @@ src = "Administrator shells need MyXterm installed with the MSI installer. This 
 tgt = "管理员 Shell 需要使用 MSI 安装程序安装 MyXterm。此副本所在的文件夹无需管理员权限即可修改，放入其中的文件可能会以管理员身份运行。"
 draft = "machine"
 
-[msg.5b183381c963b60b]
-src = "On: Alt+1 to Alt+8 go to that tab, Alt+9 to the last one. Off: in a terminal they go to the program (nano, readline), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab. On Windows, Alt with the numeric keypad types a character by its code either way."
-tgt = "开：Alt+1 至 Alt+8 转到对应的标签页，Alt+9 转到最后一个。关：在终端中它们会传给程序（nano、readline），标签页用 Ctrl+Tab 和 Ctrl+Shift+Tab 切换。在 Windows 上，Alt 加数字小键盘始终按代码输入字符。"
-draft = "machine"
-
 [msg.5b21782bc4cc249a]
 src = "The session has already ended."
 tgt = "会话已经结束。"
@@ -7602,6 +7675,12 @@ draft = "machine"
 [msg.5c2c6e3a3cba8383]
 src = "Nothing to undo in the session tree."
 tgt = "会话树中没有可撤销的操作。"
+draft = "machine"
+
+[msg.5c2de789185b80ff]
+ctx = "keyboard shortcuts"
+src = "Minimize"
+tgt = "最小化"
 draft = "machine"
 
 [msg.5c4d4368c5a6bf46]
@@ -7862,6 +7941,11 @@ draft = "machine"
 ctx = "plate over a pane that does not get multi-input"
 src = "○ NOT RECEIVING · {tag}"
 tgt = "○ 未接收 · {tag}"
+draft = "machine"
+
+[msg.605f32548c0a76b9]
+src = "Undo the last move"
+tgt = "撤销上次移动"
 draft = "machine"
 
 [msg.606f0663d16b7ef3]
@@ -8555,6 +8639,12 @@ src = "MyXterm's VNC engine ({engine}) isn't installed next to the app."
 tgt = "MyXterm 的 VNC 引擎（{engine}）未安装在应用旁边。"
 draft = "machine"
 
+[msg.67f1d25b0140bc61]
+ctx = "setting"
+src = "Keyboard shortcuts"
+tgt = "键盘快捷键"
+draft = "machine"
+
 [msg.67f2382f79255ecf]
 ctx = "edit state"
 src = "copying from the server…"
@@ -8612,6 +8702,11 @@ src = "High contrast never shows the background image."
 tgt = "高对比度模式下从不显示背景图像。"
 draft = "machine"
 
+[msg.687643a2b793de40]
+src = "Give every command its usual shortcuts again? Yours are lost."
+tgt = "将所有命令恢复为默认快捷键？您的设置将丢失。"
+draft = "machine"
+
 [msg.687f9ca9ffe8eb2b]
 ctx = "commander transfers"
 src = "skipped: {why}"
@@ -8626,6 +8721,12 @@ draft = "machine"
 [msg.6891d824eb7b4251]
 src = "excluded: {reason}"
 tgt = "已排除：{reason}"
+draft = "machine"
+
+[msg.68adfbdbbdba72f6]
+ctx = "where a shortcut works"
+src = "in the sessions list"
+tgt = "在会话列表中"
 draft = "machine"
 
 [msg.68cd1e9a9feaf4d6]
@@ -8648,6 +8749,12 @@ draft = "machine"
 src_one = "Saved {n} line from {label} to {place}."
 src_other = "Saved {n} lines from {label} to {place}."
 tgt_other = "已将来自 {label} 的 {n} 行保存到 {place}。"
+draft = "machine"
+
+[msg.6955d9c715ae9aa1]
+ctx = "keyboard shortcuts"
+src = "Reset all"
+tgt = "全部重置"
 draft = "machine"
 
 [msg.6976a19fc23c7ce7]
@@ -9312,6 +9419,12 @@ draft = "machine"
 [msg.721b24679b2d66c7]
 src = "Command history opens on a terminal tab: switch to one first."
 tgt = "命令历史记录需要在终端标签页中打开：请先切换到一个终端标签页。"
+draft = "machine"
+
+[msg.7227c796ac068529]
+ctx = "keyboard shortcuts"
+src = "Take it"
+tgt = "改用"
 draft = "machine"
 
 [msg.724d40527b1dcb44]
@@ -10040,6 +10153,11 @@ src = "connected to {ip} · host key {key}"
 tgt = "已连接到 {ip} · 主机密钥 {key}"
 draft = "machine"
 
+[msg.7a1ae393542f665d]
+src = "The first shortcut of a command is the one menus and tooltips show. Keys that a shell or an editor needs can't be used. Saved in keys.toml beside the other settings."
+tgt = "菜单和工具提示显示命令的第一个快捷键。Shell 或编辑器需要的按键不能使用。保存在其他设置旁边的 keys.toml 中。"
+draft = "machine"
+
 [msg.7a42f28aee580986]
 src = "Records were removed from the end: {reason}"
 tgt = "末尾的记录已被删除：{reason}"
@@ -10093,6 +10211,12 @@ draft = "machine"
 ctx = "snippet sheet"
 src = "Really remove"
 tgt = "确定移除"
+draft = "machine"
+
+[msg.7b218f5b42931529]
+ctx = "keyboard shortcuts"
+src = "Cancel"
+tgt = "取消"
 draft = "machine"
 
 [msg.7b2ab46c79fb8d4f]
@@ -10688,6 +10812,11 @@ src = "Add this to ~/.codex/config.toml (add to the existing file; do not replac
 tgt = "将以下内容添加到 ~/.codex/config.toml（追加到现有文件，不要替换）："
 draft = "machine"
 
+[msg.82afd62cdef1542a]
+src = "{keys} types a character on many keyboards (Ctrl+Alt is AltGr there)."
+tgt = "{keys} 在许多键盘上会输入字符（在那里 Ctrl+Alt 即 AltGr）。"
+draft = "machine"
+
 [msg.82b2f237a83b1f38]
 src_one = "{n} profile may send its saved password to a port other than 22."
 src_other = "{n} profiles may send their saved password to a port other than 22."
@@ -10720,6 +10849,11 @@ draft = "machine"
 ctx = "commander bar"
 src = "Mark"
 tgt = "标记"
+draft = "machine"
+
+[msg.830f84d0bcac74dd]
+src = "Web tab: between page and its bar"
+tgt = "网页标签页：在页面与工具栏间切换"
 draft = "machine"
 
 [msg.831682cf6fd4fd77]
@@ -10909,6 +11043,11 @@ draft = "machine"
 [msg.857a7c41465b2f94]
 src = "No home directory: workspaces are unavailable."
 tgt = "没有主目录：无法使用工作区。"
+draft = "machine"
+
+[msg.85951ba58da12d7d]
+src = "Text you select with the mouse in a terminal goes to the clipboard as soon as you release the button, as in PuTTY. It replaces what the clipboard held. Off: copy with {key}."
+tgt = "在终端中用鼠标选中的文本，松开按键后立即进入剪贴板，与 PuTTY 相同。它会替换剪贴板中原有的内容。关：用 {key} 复制。"
 draft = "machine"
 
 [msg.85a9949ca8e9996b]
@@ -11323,6 +11462,11 @@ src = "Raw bytes (everything received)"
 tgt = "原始字节（收到的全部内容）"
 draft = "machine"
 
+[msg.8b6357884511917a]
+src = "Which keys run which command. A change works at once in every window."
+tgt = "哪些按键执行哪个命令。更改会立即在所有窗口生效。"
+draft = "machine"
+
 [msg.8b7eafbf20cf258e]
 ctx = "session icon"
 src = "Load balancer"
@@ -11350,6 +11494,11 @@ src = "Issuer"
 tgt = "颁发者"
 draft = "machine"
 
+[msg.8c075363b1446d23]
+src = "No command matches “{query}”."
+tgt = "没有与“{query}”匹配的命令。"
+draft = "machine"
+
 [msg.8c250e2d9225c088]
 src = "No setting matches “{query}”."
 tgt = "没有与“{query}”匹配的设置。"
@@ -11358,6 +11507,11 @@ draft = "machine"
 [msg.8c5e292f949050b8]
 src = "Use {typed} directly"
 tgt = "直接使用 {typed}"
+draft = "machine"
+
+[msg.8c678055883432e0]
+src = "Remove {keys} from {command}"
+tgt = "从“{command}”移除 {keys}"
 draft = "machine"
 
 [msg.8c6a10bd964e53ad]
@@ -12525,6 +12679,11 @@ src = "colour: six hex digits such as #3366FF"
 tgt = "颜色：六位十六进制数字，例如 #3366FF"
 draft = "machine"
 
+[msg.9a969814609405ab]
+src = "Press the new shortcut. Esc cancels."
+tgt = "请按新的快捷键。Esc 取消。"
+draft = "machine"
+
 [msg.9a9d0e9562e95d45]
 src = "None of the selected sessions exist any more."
 tgt = "所选会话均已不存在。"
@@ -12589,6 +12748,11 @@ draft = "machine"
 [msg.9b4a02228dab283b]
 src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows usually refuses one over the network unless its policy “Limit local account use of blank passwords to console logon only” is off."
 tgt = "MyXterm 发送了空密码，因为已勾选“此账户没有密码”。除非关闭策略“Limit local account use of blank passwords to console logon only”，否则 Windows 通常会拒绝通过网络使用空密码。"
+draft = "machine"
+
+[msg.9b8494c62f7d5673]
+src = "Go to tab {n}"
+tgt = "转到标签页 {n}"
 draft = "machine"
 
 [msg.9b9d06bdd27af03d]
@@ -12724,6 +12888,11 @@ draft = "machine"
 [msg.9d1d10f1833b1002]
 src = "Background tint"
 tgt = "背景色调"
+draft = "machine"
+
+[msg.9d37cea1f001d558]
+src = "The shortcuts couldn't be saved: {e}"
+tgt = "无法保存快捷键：{e}"
 draft = "machine"
 
 [msg.9d4ee6c21a24e768]
@@ -12985,6 +13154,11 @@ src = "Delete"
 tgt = "删除"
 draft = "machine"
 
+[msg.a03961c0976dfec0]
+src = "Send the saved password"
+tgt = "发送已保存的密码"
+draft = "machine"
+
 [msg.a0519c30221d94d5]
 src = "Run as a command on these hosts instead…"
 tgt = "改为在这些主机上作为命令运行…"
@@ -13209,6 +13383,12 @@ draft = "machine"
 [msg.a286be9a1943e657]
 src = "Save to system store"
 tgt = "保存到系统存储"
+draft = "machine"
+
+[msg.a29014263607f0f6]
+ctx = "settings section"
+src = "Keyboard"
+tgt = "键盘"
 draft = "machine"
 
 [msg.a2cebeff425e3f81]
@@ -13766,9 +13946,20 @@ src = "Removes the PROD mark: {changes}. Nothing is saved yet: press Confirm sav
 tgt = "将移除 PROD 标记：{changes}。尚未保存任何内容：点击“确认保存”（或“确认并连接”）才会生效。"
 draft = "machine"
 
+[msg.a9543d7d0b6de19c]
+ctx = "where a shortcut works"
+src = "in a web tab"
+tgt = "在网页标签页中"
+draft = "machine"
+
 [msg.a977818aaf00dfb1]
 src = "Sound on · Mute"
 tgt = "声音已开启 · 静音"
+draft = "machine"
+
+[msg.a9955d0158e84b78]
+src = "Reset the shortcuts of {command}"
+tgt = "重置“{command}”的快捷键"
 draft = "machine"
 
 [msg.a9a6a44d519b3314]
@@ -13874,6 +14065,11 @@ src = "Dec"
 tgt = "12月"
 draft = "machine"
 
+[msg.ab38d9a4d800f63a]
+src = "Change shortcuts…"
+tgt = "更改快捷键…"
+draft = "machine"
+
 [msg.ab3c7eeea5071462]
 src = "Another MyXterm window serves the AI agents; turn them off there to serve them from this window."
 tgt = "另一个 MyXterm 窗口正在为 AI 代理提供服务；在那里关闭后才能由此窗口提供服务。"
@@ -13932,6 +14128,11 @@ src = "the remote host can use your keys while connected"
 tgt = "连接期间，远程主机可以使用你的密钥"
 draft = "machine"
 
+[msg.ac69b3972cefafb8]
+src = "{keys} is used by your system: it may never reach MyXterm."
+tgt = "{keys} 由您的系统使用：它可能无法传到 MyXterm。"
+draft = "machine"
+
 [msg.ac6a793f31441bbc]
 src = "Left out, not in the format of MobaXterm 25 and later: {names}. Saving them again in a current MobaXterm may convert them."
 tgt = "已略过，不是 MobaXterm 25 及更高版本的格式：{names}。在新版 MobaXterm 中重新保存可能会转换它们。"
@@ -13966,6 +14167,11 @@ draft = "machine"
 ctx = "credential form"
 src = "Secret"
 tgt = "机密"
+draft = "machine"
+
+[msg.acc3bc6a4af27dd4]
+src = "That key can't be a shortcut."
+tgt = "该按键不能用作快捷键。"
 draft = "machine"
 
 [msg.accbcb9367bb7ba8]
@@ -14011,6 +14217,11 @@ draft = "machine"
 ctx = "open in split"
 src = "Move them here"
 tgt = "移到此处"
+draft = "machine"
+
+[msg.ad3b365cdc287f84]
+src = "No shortcut stops the AI agents. Give “{command}” one, or run it from the search box."
+tgt = "没有可停止 AI 代理的快捷键。请为“{command}”设置一个，或从搜索框运行它。"
 draft = "machine"
 
 [msg.ad5ebd2d02a20d27]
@@ -14974,6 +15185,11 @@ src = "{full} holds more than {max} items; delete it from the terminal instead."
 tgt = "{full} 包含的项目超过 {max} 个；请改在终端中删除。"
 draft = "machine"
 
+[msg.b872e401c37f8594]
+src = "{keys} belongs to the program in the terminal: shells and editors need it."
+tgt = "{keys} 属于终端中的程序：Shell 和编辑器需要它。"
+draft = "machine"
+
 [msg.b89d8e193a413f10]
 src = "Not opened: {names} (the address isn't valid; edit the session)."
 tgt = "未打开：{names}（地址无效；请编辑会话）。"
@@ -15089,6 +15305,11 @@ draft = "machine"
 ctx = "zmodem"
 src = "Receive"
 tgt = "接收"
+draft = "machine"
+
+[msg.ba3c3c87c986432e]
+src = "Used by {commands}. Take it?"
+tgt = "已用于：{commands}。要改用于此命令吗？"
 draft = "machine"
 
 [msg.ba418fa8d16b9033]
@@ -15254,6 +15475,12 @@ src = "Command finished after {took}"
 tgt = "命令已完成，用时 {took}"
 draft = "machine"
 
+[msg.bc1397e596b1eff9]
+ctx = "keyboard shortcuts"
+src = "None changed"
+tgt = "未更改"
+draft = "machine"
+
 [msg.bc2130693a0cf8a1]
 src = "Retry"
 tgt = "重试"
@@ -15406,6 +15633,11 @@ draft = "machine"
 [msg.bdb58fb65b9b7346]
 src = "Copy public key"
 tgt = "复制公钥"
+draft = "machine"
+
+[msg.bdd1d99e65555fc7]
+src = "Send BREAK (serial)"
+tgt = "发送 BREAK（串口）"
 draft = "machine"
 
 [msg.bde3b10aac1daf07]
@@ -15771,6 +16003,11 @@ src = "No RDP app is installed on this computer, so the session opens in a MyXte
 tgt = "此计算机上没有安装 RDP 应用，因此会话将在 MyXterm 标签页中打开。"
 draft = "machine"
 
+[msg.c1d9631009fdf045]
+src = "With text selected, Ctrl+C copies it instead of interrupting the program, and the selection goes away, so pressing Ctrl+C again interrupts. Never in PROD sessions: there Ctrl+C always interrupts; copy with {key}."
+tgt = "选中文本时，Ctrl+C 会复制文本而不是中断程序，并取消选择，因此再按一次 Ctrl+C 才会中断。PROD 会话中从不如此：Ctrl+C 始终是中断；请用 {key} 复制。"
+draft = "machine"
+
 [msg.c1daef4d737e229a]
 src = "Saved to {path}"
 tgt = "已保存到 {path}"
@@ -16012,6 +16249,12 @@ src = "The password could not be sent ({why})."
 tgt = "无法发送密码（{why}）。"
 draft = "machine"
 
+[msg.c49d7192de2eaf82]
+src_one = "{n} command changed"
+src_other = "{n} commands changed"
+tgt_other = "已更改 {n} 个命令"
+draft = "machine"
+
 [msg.c4a4fcc56dd2641a]
 src = "no data folder"
 tgt = "没有数据文件夹"
@@ -16129,6 +16372,12 @@ draft = "machine"
 [msg.c5a905cb77305760]
 src = "{keys}: between the page and this card · Esc: cancel"
 tgt = "{keys}：在页面与此卡片之间切换 · Esc：取消"
+draft = "machine"
+
+[msg.c5cddea614eb7755]
+ctx = "keyboard shortcuts"
+src = "Change…"
+tgt = "更改…"
 draft = "machine"
 
 [msg.c5f166ed3cdd1786]
@@ -16624,6 +16873,11 @@ draft = "machine"
 [msg.cb294280e3aeb408]
 src = "the credential “{label}” couldn't be read: {e}"
 tgt = "无法读取凭据“{label}”：{e}"
+draft = "machine"
+
+[msg.cb7d599e9db9f893]
+src = "Ctrl+V pastes the clipboard as {key} does; several lines or hidden characters still wait for Enter. Off by default: vim uses Ctrl+V for block selection and the shell for typing the next key as is. Never in PROD sessions: there Ctrl+V goes to the program; paste with {key}."
+tgt = "Ctrl+V 与 {key} 一样粘贴剪贴板内容；多行文本或隐藏字符仍需按 Enter 确认。默认关闭：vim 用 Ctrl+V 进行块选择，Shell 用它原样输入下一个按键。PROD 会话中从不如此：Ctrl+V 会传给程序；请用 {key} 粘贴。"
 draft = "machine"
 
 [msg.cb876709a9c6535e]
@@ -17269,6 +17523,11 @@ src = "closed"
 tgt = "关闭"
 draft = "machine"
 
+[msg.d355bc343bd1f243]
+src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with "Allow right-click paste in PROD tabs" on; otherwise paste with {key}. Copying works there.'
+tgt = "右键、中键或两者均可将剪贴板内容粘贴到终端，与 PuTTY 相同。“右键：复制或粘贴”的行为与 Windows Terminal 相同：右键会复制所选内容并取消选择，没有选择时则粘贴；仅选择不会复制。多行文本或隐藏字符仍需按 Enter 确认。在 PROD 会话中只有右键单击会粘贴，且仅当“允许在 PROD 标签页中右键粘贴”开启时；否则请用 {key} 粘贴。在那里复制可用。"
+draft = "machine"
+
 [msg.d36890f9e5e5068f]
 src = "tab between the buttons, then ↩ · esc cancels"
 tgt = "按 Tab 在按钮之间切换，再按 ↩ · Esc 取消"
@@ -17546,6 +17805,11 @@ src = "Oct"
 tgt = "10月"
 draft = "machine"
 
+[msg.d6a85fa1d476c320]
+src = "keys.toml was changed by another program and can't be read ({e}); it was left as it is"
+tgt = "keys.toml 被其他程序更改且无法读取（{e}）；文件保持原样"
+draft = "machine"
+
 [msg.d6b487fca3310502]
 src = "Disconnect “{name}”?"
 tgt = "断开“{name}”？"
@@ -17783,6 +18047,12 @@ src = "Not changed: {e}. The old password is still stored; nothing was saved any
 tgt = "未更改：{e}。旧密码仍在存储中；其他任何位置都没有保存。"
 draft = "machine"
 
+[msg.d9b531cb43f379bd]
+ctx = "setting search words"
+src = "keys, hotkey, key binding, keymap, keyboard, change shortcut, remap"
+tgt = "按键, 热键, 键位绑定, 键盘, 更改快捷键, 重新映射"
+draft = "machine"
+
 [msg.d9ddad8e64b1129c]
 ctx = "conflict card"
 src = "On {host}"
@@ -17855,6 +18125,11 @@ draft = "machine"
 ctx = "update checks"
 src = "Turn off"
 tgt = "关闭"
+draft = "machine"
+
+[msg.da6935a5a1f9120e]
+src = "Esc: cancel"
+tgt = "Esc：取消"
 draft = "machine"
 
 [msg.da9b46ce2713ac07]
@@ -18056,11 +18331,6 @@ draft = "machine"
 [msg.dcef3ed1161bac7c]
 src = "MyXterm will trust the presented key for {address} from now on. Go on only if the host's owner confirmed the change and the presented fingerprint is theirs."
 tgt = "从现在起，MyXterm 将信任 {address} 出示的密钥。仅当主机所有者已确认此更改且所出示的指纹确属该主机时，才继续操作。"
-draft = "machine"
-
-[msg.dcf0016863c709ff]
-src = "Connect to it with Ctrl+Shift+K"
-tgt = "按 Ctrl+Shift+K 连接"
 draft = "machine"
 
 [msg.dcf63e20e68a00a1]
@@ -18369,11 +18639,6 @@ src = "Nothing to copy. {skipped}"
 tgt = "没有可复制的内容。{skipped}"
 draft = "machine"
 
-[msg.e09c3bd910911fe3]
-src = "Ctrl+V pastes the clipboard as Ctrl+Shift+V does; several lines or hidden characters still wait for Enter. Off by default: vim uses Ctrl+V for block selection and the shell for typing the next key as is. Never in PROD sessions: there Ctrl+V goes to the program; paste with Ctrl+Shift+V."
-tgt = "Ctrl+V 与 Ctrl+Shift+V 一样粘贴剪贴板内容；多行文本或隐藏字符仍需按 Enter 确认。默认关闭：vim 用 Ctrl+V 进行块选择，Shell 用它原样输入下一个按键。PROD 会话中从不如此：Ctrl+V 会传给程序；请用 Ctrl+Shift+V 粘贴。"
-draft = "machine"
-
 [msg.e0a826ae6c6b9533]
 src = "The terminal is not affected."
 tgt = "终端不受影响。"
@@ -18617,6 +18882,11 @@ src = "No other fixed-width fonts found on this computer. {font} is built in."
 tgt = "这台计算机上没有找到其他等宽字体。{font} 为内置字体。"
 draft = "machine"
 
+[msg.e3767eca9f4ef5fe]
+src = "Go to the last tab"
+tgt = "转到最后一个标签页"
+draft = "machine"
+
 [msg.e3813d69f8cf9795]
 src = "“Move them here” keeps their connections; one that can't move then gets a second connection, and you'll be told which."
 tgt = "“移到此处”会保留它们的连接；届时无法移动的会话将建立第二个连接，并会告诉你是哪一个。"
@@ -18715,6 +18985,11 @@ draft = "machine"
 [msg.e46a26cf1ed9bf7d]
 src = "The key can't be replaced here: {path} line {line} is a @cert-authority or @revoked line for this host."
 tgt = "无法在此替换密钥：{path} 第 {line} 行是此主机的 @cert-authority 或 @revoked 行。"
+draft = "machine"
+
+[msg.e47c77ad1a5afee9]
+src = "Add a shortcut to {command}"
+tgt = "为“{command}”添加快捷键"
 draft = "machine"
 
 [msg.e4915a904c1bc39d]
@@ -18844,6 +19119,11 @@ draft = "machine"
 [msg.e5c5cf2b81cd4f9c]
 src = "always on for PROD on a direct connection"
 tgt = "直连时 PROD 始终开启"
+draft = "machine"
+
+[msg.e5cc5c2c701782bf]
+src = "keys.toml couldn't be read ({e}); it was left as it is, and the usual shortcuts apply. Correct or delete it to change shortcuts here."
+tgt = "无法读取 keys.toml（{e}）；文件保持原样，并使用默认快捷键。请更正或删除它，才能在此更改快捷键。"
 draft = "machine"
 
 [msg.e5d7968e80553d3e]
@@ -19321,11 +19601,6 @@ src = """Proxy sign-in isn't encrypted: the credential must list the proxy host 
 tgt = "代理登录不加密：凭据必须准确列出代理主机，并在“凭据”中标记为“可明文发送”。绝不用于 PROD 会话。"
 draft = "machine"
 
-[msg.eaccbcf7886ed39f]
-src = "Text you select with the mouse in a terminal goes to the clipboard as soon as you release the button, as in PuTTY. It replaces what the clipboard held. Off: copy with ⌘C (Ctrl+Shift+C on Windows and Linux)."
-tgt = "在终端中用鼠标选中的文本，松开按键后立即进入剪贴板，与 PuTTY 相同。它会替换剪贴板中原有的内容。关：用 ⌘C 复制（Windows 和 Linux 上为 Ctrl+Shift+C）。"
-draft = "machine"
-
 [msg.ead658c5dcf0155d]
 src = "Change split layout"
 tgt = "更改拆分布局"
@@ -19567,6 +19842,11 @@ draft = "machine"
 ctx = "palette search words"
 src = "preferences options font colour right-click"
 tgt = "首选项 选项 字体 颜色 右键"
+draft = "machine"
+
+[msg.ed2c41b7c3f36fd6]
+src = "Connect to it with {key}"
+tgt = "使用 {key} 连接"
 draft = "machine"
 
 [msg.ed3cb8b3aa9cbd46]
@@ -20525,6 +20805,12 @@ draft = "machine"
 src_one = "Restarting will close {n} session"
 src_other = "Restarting will close {n} sessions"
 tgt_other = "重启将关闭 {n} 个会话"
+draft = "machine"
+
+[msg.f8aac8a66e9e6fed]
+src_one = "A command can have {n} shortcut. Remove it first."
+src_other = "A command can have {n} shortcuts. Remove one first."
+tgt_other = "一个命令最多可有 {n} 个快捷键。请先移除一个。"
 draft = "machine"
 
 [msg.f8ade7ea13e1a4dd]

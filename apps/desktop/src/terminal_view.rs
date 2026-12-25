@@ -899,7 +899,7 @@ pub(crate) fn prod_paste_note(mac: bool) -> StripNote {
     // Safety text on a space-limited surface (review M7): a reviewed translation or English. The key is a value,
     // never a word of the translation (M8); the reason and the key are two messages, so the key stays the end that
     // is never cut in every language.
-    let tail = use_key(if mac { "⌘V" } else { "Ctrl+Shift+V" });
+    let tail = use_key(crate::keybinds::label_on("paste", mac), "paste");
     let reason = myxterm_l10n::tr!(safety, "Mouse paste is off in PROD sessions:");
     StripNote {
         text: format!("{reason} {tail}"),
@@ -911,7 +911,7 @@ pub(crate) fn prod_paste_note(mac: bool) -> StripNote {
 
 /// [`prod_paste_note`] for a middle click while right clicks may paste there (issue #467).
 pub(crate) fn prod_middle_note(mac: bool) -> StripNote {
-    let tail = use_key(if mac { "⌘V" } else { "Ctrl+Shift+V" });
+    let tail = use_key(crate::keybinds::label_on("paste", mac), "paste");
     let reason = myxterm_l10n::tr!(safety, "Middle-click paste is off in PROD sessions:");
     StripNote {
         text: format!("{reason} {tail}"),
@@ -921,13 +921,13 @@ pub(crate) fn prod_middle_note(mac: bool) -> StripNote {
     }
 }
 
-/// The end of a PROD note that is never cut: "use ⌘V".
-fn use_key(key: &str) -> String {
+/// The end of a PROD note that is never cut: "use ⌘V", or where the command is when the user left it no shortcut.
+fn use_key(key: &str, command: &str) -> String {
     myxterm_l10n::tr!(
         safety,
         note = "The end of a note on the identity strip: the key to press instead.",
         "use {key}",
-        key = key
+        key = crate::keybinds::how_with(key, command)
     )
 }
 
@@ -942,7 +942,7 @@ pub(crate) fn prod_ctrl_note(paste: bool) -> StripNote {
                 "{key} pastes only outside PROD sessions:",
                 key = "Ctrl+V"
             ),
-            use_key("Ctrl+Shift+V"),
+            use_key(crate::keybinds::label_on("paste", false), "paste"),
             myxterm_l10n::tr!(safety, "{key} paste off in PROD:", key = "Ctrl+V"),
         )
     } else {
@@ -952,7 +952,7 @@ pub(crate) fn prod_ctrl_note(paste: bool) -> StripNote {
                 "{key} copies only outside PROD sessions:",
                 key = "Ctrl+C"
             ),
-            use_key("Ctrl+Shift+C"),
+            use_key(crate::keybinds::label_on("copy", false), "copy"),
             myxterm_l10n::tr!(safety, "{key} copy off in PROD:", key = "Ctrl+C"),
         )
     };
@@ -5375,8 +5375,8 @@ impl TerminalView {
         // What gives way, in the order of `strip_fit` (APP_REVIEW_R1 #5, BUG-087, APP-111 review M6), from the widths
         // of the strings shown, shaped: the plates, who and where and the note are never cut.
         let note_display = note.as_ref().map(StripNote::display);
-        let serial_key = crate::platform::key("⌘⌥B", "Ctrl+Shift+F9");
-        let saved_key = crate::platform::key("⌘⌥P", "Ctrl+Shift+F8");
+        let serial_key = crate::keybinds::label("send-break");
+        let saved_key = crate::keybinds::label("send-saved-password");
         let saved_label = self
             .saved_password
             .as_ref()
@@ -5832,10 +5832,7 @@ impl TerminalView {
                                         Self::pane_button("pane-split-r", "split-right", focused)
                                             .tooltip(crate::files_panel::tip(
                                                 myxterm_l10n::tr!(ctx = "pane", "Split right"),
-                                                crate::platform::keys(
-                                                    &["⌘", "D"],
-                                                    &["Ctrl", "Shift", "D"], // l10n: not-ui key names
-                                                ),
+                                                crate::keybinds::caps("split-right"),
                                             ))
                                             .on_click(cx.listener(|_, _, _, cx| {
                                                 cx.emit(TerminalEvent::Pane(PaneAction::SplitRight))
@@ -5845,10 +5842,7 @@ impl TerminalView {
                                         Self::pane_button("pane-split-d", "split-down", focused)
                                             .tooltip(crate::files_panel::tip(
                                                 myxterm_l10n::tr!(ctx = "pane", "Split down"),
-                                                crate::platform::keys(
-                                                    &["⇧", "⌘", "D"],
-                                                    &["Ctrl", "Shift", "S"], // l10n: not-ui key names
-                                                ),
+                                                crate::keybinds::caps("split-down"),
                                             ))
                                             .on_click(cx.listener(|_, _, _, cx| {
                                                 cx.emit(TerminalEvent::Pane(PaneAction::SplitDown))
@@ -5859,10 +5853,7 @@ impl TerminalView {
                                     Self::pane_button("pane-close", "close", focused)
                                         .tooltip(crate::files_panel::tip(
                                             myxterm_l10n::tr!("Close pane"),
-                                            crate::platform::keys(
-                                                &["⌘", "W"],
-                                                &["Ctrl", "Shift", "W"], // l10n: not-ui key names
-                                            ),
+                                            crate::keybinds::caps("close-tab"),
                                         ))
                                         .on_click(cx.listener(|_, _, _, cx| {
                                             cx.emit(TerminalEvent::Pane(PaneAction::Close))
@@ -6986,7 +6977,7 @@ impl TerminalView {
             .child(button(
                 "rc-close",
                 myxterm_l10n::tr!(button, ctx = "reconnect bar", "Close"),
-                crate::platform::key("⌘W", "Ctrl+Shift+W"),
+                crate::keybinds::label("close-tab"),
                 Ask::Close,
                 &self.bar_focus[2],
                 cx,

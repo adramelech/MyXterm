@@ -323,15 +323,6 @@ pub(crate) fn fit_identity(label: &str, max: usize) -> String {
     format!("…{tail}")
 }
 
-/// The chords that move between the page and the tab's controls, as the cards name them.
-fn controls_keys() -> &'static str {
-    if cfg!(target_os = "macos") {
-        "F6 / ⌘L"
-    } else {
-        "F6 / Ctrl+L"
-    }
-}
-
 impl WebTab {
     /// A cold tab of `e` (nothing loads; W13). `supported`: whether this build has an engine.
     pub(crate) fn new(e: &Entry, supported: bool, cx: &mut Context<Self>) -> WebTab {
@@ -1438,11 +1429,16 @@ impl WebTab {
         let row = || div().flex().flex_wrap().gap_2().justify_end();
         let text = |t: String| div().text_color(c(color::TEXT_SECONDARY)).child(t);
         // How the keyboard gets here from the page (M6); a card never takes it by itself (W3).
+        let keys = crate::keybinds::labels("web-tab-controls");
         let keys = chrome::note(
-            tr!(
-                "{keys}: between the page and this card · Esc: cancel",
-                keys = controls_keys()
-            ),
+            if keys.is_empty() {
+                tr!("Esc: cancel").to_string()
+            } else {
+                tr!(
+                    "{keys}: between the page and this card · Esc: cancel",
+                    keys = keys
+                )
+            },
             color::TEXT_TERTIARY,
         );
         let frame =

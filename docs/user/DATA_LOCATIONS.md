@@ -8,7 +8,7 @@ MyXterm never writes a password to a file. Everything else lives in one folder p
 
 | What | macOS | Windows | Linux |
 |---|---|---|---|
-| Settings, saved sessions, tunnels, credential list, workspaces, window size and position (`settings.toml`, `sessions.toml`, `tunnels.toml`, `credentials.toml`, `workspaces.toml`, `window.toml`, and `last-session.toml` only while "Restore last session on start" is on) | `~/Library/Application Support/MyXterm` | `%APPDATA%\MyXterm` | `$XDG_CONFIG_HOME/myxterm` (`~/.config/myxterm`) |
+| Settings, changed keyboard shortcuts, saved sessions, tunnels, credential list, workspaces, window size and position (`settings.toml`, `keys.toml`, `sessions.toml`, `tunnels.toml`, `credentials.toml`, `workspaces.toml`, `window.toml`, and `last-session.toml` only while "Restore last session on start" is on) | `~/Library/Application Support/MyXterm` | `%APPDATA%\MyXterm` | `$XDG_CONFIG_HOME/myxterm` (`~/.config/myxterm`) |
 | [Backups](BACKUP.md) of the settings files (never passwords) | `history` in the folder above | `history` in the folder above | `history` in the folder above |
 | Session logs (default folder) | `…/MyXterm/logs` | `%APPDATA%\MyXterm\logs` | `~/.config/myxterm/logs` |
 | Temporary files (RDP launch files; files copied in an RDP tab, in `rdp-clipboard`) | `~/Library/Caches/MyXterm` | `%LOCALAPPDATA%\MyXterm` | `$XDG_CACHE_HOME/myxterm` (`~/.cache/myxterm`) |

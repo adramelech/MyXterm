@@ -258,11 +258,11 @@ impl Workspace {
         match self.plus_opens {
             PlusOpens::Local => (
                 tr!(ctx = "plus button tooltip", "New local terminal").into(),
-                crate::platform::keys(&["⌘", "T"], &["Ctrl", "Shift", "T"]), // l10n: not-ui key name
+                crate::keybinds::caps("a-local"),
             ),
             PlusOpens::NewSession => (
                 tr!(ctx = "plus button tooltip", "New session…").into(),
-                crate::platform::keys(&["⌘", "N"], &["Ctrl", "Shift", "N"]), // l10n: not-ui key name
+                crate::keybinds::caps("a-new"),
             ),
             PlusOpens::Connect => (tr!("Connect… (pick a host)").into(), &[]),
             PlusOpens::Menu => (

@@ -26,6 +26,8 @@ agents = ["dep:myxterm-mcp", "dep:myxterm-agent-policy", "dep:myxterm-agent-serv
 [dependencies]
 myxterm-terminal = { path = "../../crates/terminal" }
 myxterm-auto-reconnect = { path = "../../crates/auto-reconnect" }
+# Changed keyboard shortcuts (APP-009): which chords an app may take, conflicts, keys.toml.
+myxterm-keymap = { path = "../../crates/keymap" }
 # Issue #360: whether MyXterm itself runs elevated ("Administrator:" in the title); the token read is that crate's only unsafe.
 myxterm-elevation = { path = "../../crates/elevation" }
 myxterm-zmodem = { path = "../../crates/zmodem" }

@@ -58,6 +58,7 @@ mod host_index;
 mod host_index_reference;
 mod host_key_rule;
 mod interface_size;
+mod keybinds;
 mod keys;
 mod keys_view;
 mod lang;
@@ -120,8 +121,8 @@ mod window_geometry;
 mod workspace;
 
 use gpui::{
-    App, Bounds, KeyBinding, Menu, MenuItem, SystemMenuType, TitlebarOptions, WindowBounds,
-    WindowOptions, actions, point, prelude::*, px, size,
+    App, Bounds, Menu, MenuItem, SystemMenuType, TitlebarOptions, WindowBounds, WindowOptions,
+    actions, point, prelude::*, px, size,
 };
 use myxterm_l10n::tr;
 use workspace::Workspace;
@@ -136,6 +137,7 @@ actions!(
         PrevTab,
         OpenAbout,
         ShowShortcuts,
+        ChangeShortcuts,
         QuickConnect,
         Copy,
         Paste,
@@ -263,219 +265,28 @@ actions!(
     ]
 );
 
+/// Every app shortcut, with the user's changes. The table and what is fixed: `keybinds`.
 fn bindings(cx: &mut App) {
-    cx.bind_keys(key_bindings());
+    cx.bind_keys(keybinds::bindings_of(
+        &keybinds::current(),
+        platform::IS_MAC,
+    ));
 }
 
-/// Every app shortcut for this platform (separate from `bindings` so a test can parse them all).
-fn key_bindings() -> Vec<KeyBinding> {
+/// The shortcuts of this platform as they are without changes.
+#[cfg(test)]
+fn key_bindings() -> Vec<gpui::KeyBinding> {
     key_bindings_for(platform::IS_MAC)
 }
 
-/// The shortcuts of macOS (`mac`) or of Windows/Linux, so the tests check both on any host.
-/// Where Ctrl+PgUp / Ctrl+PgDn belong to the program (issue #201, see `terminal_view::CTRL_PAGE_TO_PROGRAM`).
-const CTRL_PAGE_PROGRAM: &str = "Terminal && ctrl_page_to_program"; // l10n: not-ui key context or log text
+/// The same for macOS (`mac`) or for Windows/Linux, so the tests check both on any host.
+#[cfg(test)]
+fn key_bindings_for(mac: bool) -> Vec<gpui::KeyBinding> {
+    keybinds::bindings_of(&Default::default(), mac)
+}
+
 /// The window's key-context flag while the tab it shows is split.
 pub(crate) const SPLIT_TAB: &str = "split_tab"; // l10n: not-ui key context or log text
-
-/// Where Alt+1…Alt+9 belong to the program (issue #463, see `terminal_view::ALT_DIGITS_TO_PROGRAM`).
-const ALT_DIGITS_PROGRAM: &str = "Terminal && alt_digits_to_program"; // l10n: not-ui key context or log text
-
-fn key_bindings_for(mac: bool) -> Vec<KeyBinding> {
-    let k = |mac_keys: &'static str, other: &'static str| if mac { mac_keys } else { other };
-    // macOS: ⌘ shortcuts. Windows/Linux: Ctrl+Shift (plain Ctrl+letter belongs to the shell), like Windows Terminal.
-    let mut b = vec![
-        KeyBinding::new(k("cmd-q", "ctrl-shift-q"), Quit, None),
-        KeyBinding::new(k("cmd-t", "ctrl-shift-t"), NewTab, None),
-        KeyBinding::new(k("cmd-w", "ctrl-shift-w"), CloseTab, None),
-        KeyBinding::new(k("cmd-shift-]", "ctrl-pagedown"), NextTab, None),
-        KeyBinding::new(k("cmd-shift-[", "ctrl-pageup"), PrevTab, None),
-        KeyBinding::new("ctrl-tab", NextTab, None),
-        KeyBinding::new("ctrl-shift-tab", PrevTab, None),
-        // UI_SPEC §6: the box is ⌘K / Ctrl+Shift+K; ⌘O and ⌘⇧P stay as aliases (design review R3 P4: one box).
-        KeyBinding::new(k("cmd-k", "ctrl-shift-k"), OpenPalette, None),
-        KeyBinding::new(k("cmd-o", "ctrl-shift-o"), OpenPalette, None),
-        KeyBinding::new(k("cmd-c", "ctrl-shift-c"), Copy, None),
-        KeyBinding::new(k("cmd-v", "ctrl-shift-v"), Paste, None),
-        KeyBinding::new(k("cmd-shift-k", "ctrl-alt-k"), ClearScrollback, None),
-        KeyBinding::new(k("cmd-=", "ctrl-="), ZoomIn, None),
-        KeyBinding::new(k("cmd-+", "ctrl-+"), ZoomIn, None),
-        KeyBinding::new(k("cmd--", "ctrl--"), ZoomOut, None),
-        KeyBinding::new(k("cmd-0", "ctrl-0"), ZoomReset, None),
-        KeyBinding::new(k("cmd-b", "ctrl-shift-b"), ToggleSidebar, None),
-        // Issue #337: the platforms' own full-screen keys. F11 is the one F-key an app takes off macOS (Windows
-        // Terminal, GNOME Terminal, MobaXterm, browsers): full-screen programs in a terminal don't use it.
-        KeyBinding::new(k("ctrl-cmd-f", "f11"), ToggleFullScreen, None),
-        // Issue #337: Commander for the current SSH tab ("M" as in Midnight Commander; free on both platforms).
-        KeyBinding::new(k("cmd-shift-m", "ctrl-shift-m"), OpenCommander, None),
-        KeyBinding::new(k("cmd-shift-l", "ctrl-shift-l"), ToggleFiles, None),
-        KeyBinding::new(k("cmd-shift-h", "ctrl-shift-h"), ShowHosts, None),
-        KeyBinding::new(k("cmd-n", "ctrl-shift-n"), NewSession, None),
-        KeyBinding::new(k("cmd-e", "ctrl-shift-e"), EditSession, None),
-        // ⌘D / ⌘⇧D split like iTerm2. Off macOS Ctrl+Shift+D / Ctrl+Shift+S, a pair side by side: no Alt+Shift chord
-        // there, because Alt+Shift switches the keyboard layout (BUG-048, see `off_mac_no_alt_shift_chords`).
-        KeyBinding::new(k("cmd-d", "ctrl-shift-d"), SplitRight, None),
-        KeyBinding::new(k("cmd-shift-d", "ctrl-shift-s"), SplitDown, None),
-        // Alt+[ and Alt+] only while the tab is split: else they are the program's (nano's matching bracket, #463).
-        KeyBinding::new(k("cmd-]", "alt-]"), NextPane, (!mac).then_some(SPLIT_TAB)),
-        KeyBinding::new(k("cmd-[", "alt-["), PrevPane, (!mac).then_some(SPLIT_TAB)),
-        KeyBinding::new(k("cmd-alt-i", "ctrl-shift-i"), ToggleMultiInput, None),
-        // Not in a terminal: there Shift+F10 is the program's key (ESC [21;2~, S14.02); the tab's menu stays on the tab
-        // itself, the tree and "Tab actions…" in the palette.
-        // Not in a text field: there Shift+F10 is the field's own menu (issue #332).
-        KeyBinding::new("shift-f10", SessionActions, Some("!Terminal && !TextInput")), // l10n: not-ui key context
-        // Rename the active tab from anywhere (owner test 2026-12-01: F2 is brightness on a Mac keyboard and belongs to
-        // the remote program inside a terminal). Shift-qualified, so a terminal never loses a chord (UI_SPEC §6).
-        KeyBinding::new(k("cmd-shift-r", "ctrl-shift-f2"), RenameTab, None),
-        // Move the active tab (UI_SPEC §18: the keyboard route of dragging a tab). Not in text fields, where ⌘⇧←/→
-        // select to the line's ends, nor in secret fields (no tab moves while a password is typed). Off macOS
-        // Ctrl+Alt+PgUp/PgDn: Ctrl+Shift+PgUp/PgDn are the terminal's prompt jumps (TERM-010), Ctrl+Shift+←/→ select
-        // words in shells (PSReadLine) and editors, and Alt+Shift switches the layout (BUG-048). PgUp/PgDn type no
-        // character, so the chord is no AltGr key either.
-        KeyBinding::new(
-            k("cmd-shift-left", "ctrl-alt-pageup"),
-            MoveTabLeft,
-            Some("Workspace && !TextInput && !SecureInput"), // l10n: not-ui key context or log text
-        ),
-        KeyBinding::new(
-            k("cmd-shift-right", "ctrl-alt-pagedown"),
-            MoveTabRight,
-            Some("Workspace && !TextInput && !SecureInput"), // l10n: not-ui key context or log text
-        ),
-        KeyBinding::new(k("cmd-f", "ctrl-shift-f"), Find, None),
-        // The Sessions tree (SESSION_TREE_R1 §1.8): its own keys while it has focus, never in a terminal.
-        KeyBinding::new(
-            k("cmd-f", "ctrl-shift-f"),
-            FocusSessionFilter,
-            Some("SessionTree"),
-        ),
-        KeyBinding::new(
-            k("cmd-shift-n", "ctrl-shift-n"),
-            NewFolder,
-            Some("SessionTree"),
-        ),
-        KeyBinding::new(k("cmd-z", "ctrl-z"), TreeUndo, Some("SessionTree")),
-        KeyBinding::new(k("cmd-a", "ctrl-a"), TreeSelectAll, Some("SessionTree")),
-        KeyBinding::new(k("cmd-x", "ctrl-x"), TreeCut, Some("SessionTree")),
-        KeyBinding::new(k("cmd-v", "ctrl-v"), TreePaste, Some("SessionTree")),
-        KeyBinding::new(k("cmd-shift-p", "ctrl-shift-p"), OpenPalette, None),
-        KeyBinding::new(k("cmd-,", "ctrl-shift-,"), OpenSettings, None),
-        // A web tab (PROTO-008 review M6): from the page to its card or strip and back. F6 is the platforms' "next
-        // region" key; ⌘L / Ctrl+L is the browsers' "to the address bar". Both are reserved before the page.
-        KeyBinding::new("f6", FocusWebControls, Some("WebTab")),
-        KeyBinding::new(k("cmd-l", "ctrl-l"), FocusWebControls, Some("WebTab")),
-        // Tab moves between controls everywhere except where Tab is input (terminal, text fields, file list). Secret
-        // fields count as text fields: Tab there goes to the form around them, as from the field above (BUG-074).
-        KeyBinding::new(
-            "tab",
-            FocusNextControl,
-            Some(
-                "Workspace && !Terminal && !TextInput && !SecureInput && !FilesList && !FindBar && !UpdateSheet", // l10n: not-ui key context or log text
-            ),
-        ),
-        KeyBinding::new(
-            "shift-tab",
-            FocusPrevControl,
-            Some(
-                "Workspace && !Terminal && !TextInput && !SecureInput && !FilesList && !FindBar && !UpdateSheet", // l10n: not-ui key context or log text
-            ),
-        ),
-        // Shell-integration prompts (TERM-010): ⌘↑/⌘↓ like Terminal.app and iTerm2; Ctrl+Shift+PgUp/PgDn elsewhere
-        // (Ghostty's choice: Ctrl+Shift+↑/↓ scroll by line in Windows Terminal and GNOME Terminal; Ctrl+PgUp/PgDn
-        // switch tabs here).
-        KeyBinding::new(
-            k("cmd-up", "ctrl-shift-pageup"),
-            PrevPrompt,
-            Some("Terminal"), // l10n: not-ui key context or log text
-        ),
-        KeyBinding::new(
-            k("cmd-down", "ctrl-shift-pagedown"),
-            NextPrompt,
-            Some("Terminal"), // l10n: not-ui key context or log text
-        ),
-        // Serial BREAK (SER-001). Off macOS a Ctrl+Shift function key: never a shell chord, AltGr text or a key pressed
-        // by accident, and no Alt+Shift (BUG-048).
-        KeyBinding::new(k("cmd-alt-b", "ctrl-shift-f9"), SendBreak, Some("Terminal")), // l10n: not-ui key context or log text
-        // Telnet / serial "Send saved password" (VAULT_R1 §5): one press, one send; never automatic.
-        KeyBinding::new(
-            k("cmd-alt-p", "ctrl-shift-f8"),
-            SendSavedPassword,
-            Some("Terminal"), // l10n: not-ui key context or log text
-        ),
-    ];
-    if !mac {
-        // Issue #201: with "Ctrl+PgUp / Ctrl+PgDn switch tabs" off, a terminal's context carries the flag and these
-        // hide the tab keys there, so the program gets them (vim -p). Ctrl+Tab / Ctrl+Shift+Tab still switch tabs.
-        b.push(KeyBinding::new(
-            "ctrl-pagedown",
-            gpui::NoAction,
-            Some(CTRL_PAGE_PROGRAM),
-        ));
-        b.push(KeyBinding::new(
-            "ctrl-pageup",
-            gpui::NoAction,
-            Some(CTRL_PAGE_PROGRAM),
-        ));
-    }
-    if mac {
-        b.push(KeyBinding::new("cmd-m", Minimize, None));
-        // Issue #342: the active tab into a new window (design §8.6). Windows and Linux: the tab menu and the palette
-        // (no free Ctrl+Shift letter there).
-        b.push(KeyBinding::new("cmd-alt-n", MoveTabToNewWindow, None));
-        // Keyboard resize of splits (APP_REVIEW_R1 #4): ⌃⌘ arrows move the focused pane's divider 5 %. Windows and Linux
-        // have no chord for it (UI_SPEC §6 amendment, BUG-048): Alt+Shift+arrows switch the layout, Ctrl+Shift+arrows
-        // select words in shells and editors, Ctrl+Alt+arrows switch workspaces on GNOME and Xfce, Alt+arrows move by
-        // word in shells, Super+arrows snap windows. There the divider is dragged, or "Move divider …" in the palette.
-        b.extend([
-            KeyBinding::new("cmd-ctrl-left", ResizePaneLeft, Some("Terminal")), // l10n: not-ui key context or log text
-            KeyBinding::new("cmd-ctrl-right", ResizePaneRight, Some("Terminal")), // l10n: not-ui key context or log text
-            KeyBinding::new("cmd-ctrl-up", ResizePaneUp, Some("Terminal")), // l10n: not-ui key context or log text
-            KeyBinding::new("cmd-ctrl-down", ResizePaneDown, Some("Terminal")), // l10n: not-ui key context or log text
-        ]);
-    } else {
-        // Linux/Windows terminal conventions for the clipboard.
-        b.push(KeyBinding::new("shift-insert", Paste, None));
-        b.push(KeyBinding::new("ctrl-insert", Copy, None));
-        // The Files panel's list, off macOS (BUG-230): its menu names Ctrl+C, and its Ctrl+Shift+N is the app's New
-        // session everywhere else.
-        b.push(KeyBinding::new("ctrl-c", Copy, Some("FilesPanel"))); // l10n: not-ui key context
-        b.push(KeyBinding::new(
-            "ctrl-shift-n",
-            NewFolder,
-            Some("FilesPanel"),
-        ));
-        // Shift+punctuation as Windows and Linux report it: the shifted character without Shift (Ctrl+Shift+,
-        // arrives as `ctrl-<`, see `platform::us_shifted`). Without these the chords above never match there and the
-        // key reaches the shell as text (RC4 S14.01). US-layout characters; the test requires one per chord.
-        b.push(KeyBinding::new("ctrl-<", OpenSettings, None));
-    }
-    // ⌘1…⌘9 on macOS; Alt+1…Alt+9 on Windows/Linux (GNOME Terminal, Konsole).
-    b.extend([
-        KeyBinding::new(k("cmd-1", "alt-1"), SelectTab1, None),
-        KeyBinding::new(k("cmd-2", "alt-2"), SelectTab2, None),
-        KeyBinding::new(k("cmd-3", "alt-3"), SelectTab3, None),
-        KeyBinding::new(k("cmd-4", "alt-4"), SelectTab4, None),
-        KeyBinding::new(k("cmd-5", "alt-5"), SelectTab5, None),
-        KeyBinding::new(k("cmd-6", "alt-6"), SelectTab6, None),
-        KeyBinding::new(k("cmd-7", "alt-7"), SelectTab7, None),
-        KeyBinding::new(k("cmd-8", "alt-8"), SelectTab8, None),
-        KeyBinding::new(k("cmd-9", "alt-9"), SelectTab9, None),
-    ]);
-    if !mac {
-        b.extend([
-            KeyBinding::new("alt-1", gpui::NoAction, Some(ALT_DIGITS_PROGRAM)),
-            KeyBinding::new("alt-2", gpui::NoAction, Some(ALT_DIGITS_PROGRAM)),
-            KeyBinding::new("alt-3", gpui::NoAction, Some(ALT_DIGITS_PROGRAM)),
-            KeyBinding::new("alt-4", gpui::NoAction, Some(ALT_DIGITS_PROGRAM)),
-            KeyBinding::new("alt-5", gpui::NoAction, Some(ALT_DIGITS_PROGRAM)),
-            KeyBinding::new("alt-6", gpui::NoAction, Some(ALT_DIGITS_PROGRAM)),
-            KeyBinding::new("alt-7", gpui::NoAction, Some(ALT_DIGITS_PROGRAM)),
-            KeyBinding::new("alt-8", gpui::NoAction, Some(ALT_DIGITS_PROGRAM)),
-            KeyBinding::new("alt-9", gpui::NoAction, Some(ALT_DIGITS_PROGRAM)),
-        ]);
-    }
-    b
-}
 
 fn menus(cx: &mut App) {
     // The macOS menu bar is generated from the same command table as the command bar, the in-window menus and the
@@ -813,8 +624,9 @@ fn main() {
                 }
                 assets::USER_FONTS_LOADED.store(loaded, std::sync::atomic::Ordering::Relaxed);
             }
-            bindings(cx);
-            text_input::bind_keys(cx);
+            // Said by the first window: a file that can't be used isn't quietly ignored.
+            keybinds::set_notice(keybinds::load());
+            keybinds::bind(cx);
             reveal::watch_keys(cx);
             menus(cx);
             // Quit that no workspace element handled (its window's focus isn't drawn) still asks first (#342 M-2).
@@ -1297,94 +1109,6 @@ mod tests {
                     .iter()
                     .any(|kb| kb.action().name().ends_with(action)),
                 "{action} lost its macOS chord"
-            );
-        }
-    }
-
-    /// The shortcut text the menus, the palette and the tab menu show is a chord this platform binds to the same
-    /// action, so a label can't keep naming a chord that was moved (BUG-048: "Alt+Shift+=" after the split moved).
-    #[test]
-    fn menu_and_palette_shortcuts_are_bound() {
-        fn chord(label: &str) -> String {
-            let key = |k: &str| match k {
-                "↑" => "up".to_string(),
-                "↓" => "down".to_string(),
-                "←" => "left".to_string(),
-                "→" => "right".to_string(),
-                "PgUp" => "pageup".to_string(),
-                "PgDn" | "PageDown" => "pagedown".to_string(),
-                k => k.to_lowercase(),
-            };
-            // macOS glyphs (⌘⇧D, also ⇧F10 on every platform), then Windows/Linux words (Ctrl+Shift+D).
-            let mut out = String::new();
-            let mut rest = label;
-            while let Some(c) = rest.chars().next() {
-                let m = match c {
-                    '⌘' => "cmd-",
-                    '⇧' => "shift-",
-                    '⌥' => "alt-",
-                    '⌃' => "ctrl-",
-                    _ => break,
-                };
-                out.push_str(m);
-                rest = &rest[c.len_utf8()..];
-            }
-            let mut parts: Vec<&str> = rest.split('+').collect();
-            let last = parts.pop().unwrap_or_default();
-            for m in parts {
-                out.push_str(match m {
-                    "Ctrl" => "ctrl-",
-                    "Shift" => "shift-",
-                    "Alt" => "alt-",
-                    other => panic!("modifier {other} in {label}"),
-                });
-            }
-            out + &key(last)
-        }
-        let b = super::key_bindings();
-        let mut shown: Vec<(String, &str, String)> = super::palette::commands()
-            .iter()
-            .filter(|c| !c.shortcut.is_empty())
-            .map(|c| {
-                (
-                    c.id.to_string(),
-                    c.shortcut,
-                    (c.action)().name().to_string(),
-                )
-            })
-            .collect();
-        for (id, label, action) in [
-            (
-                "tab-move-left",
-                super::tab_menu::MOVE_LEFT_SHORTCUT,
-                "MoveTabLeft",
-            ),
-            (
-                "tab-move-right",
-                super::tab_menu::MOVE_RIGHT_SHORTCUT,
-                "MoveTabRight",
-            ),
-            (
-                "tab-split-right",
-                super::tab_menu::SPLIT_RIGHT_SHORTCUT,
-                "SplitRight",
-            ),
-            (
-                "tab-split-down",
-                super::tab_menu::SPLIT_DOWN_SHORTCUT,
-                "SplitDown",
-            ),
-            ("tab-rename", super::tab_menu::RENAME_SHORTCUT, "RenameTab"),
-        ] {
-            shown.push((id.into(), label, format!("myxterm::{action}")));
-        }
-        for (id, label, action) in shown {
-            let typed: &'static str = chord(label).leak();
-            let ks = gpui::Keystroke::parse(typed).unwrap();
-            assert!(
-                b.iter().any(|kb| kb.action().name() == action
-                    && kb.match_keystrokes(std::slice::from_ref(&ks)) == Some(false)),
-                "{id}: \"{label}\" ({typed}) is not bound to {action}"
             );
         }
     }

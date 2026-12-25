@@ -7,7 +7,7 @@ can be undone. Nothing is sent anywhere. The list is in **Settings › Backups**
 
 | In it | Never in it |
 |---|---|
-| Saved sessions and folders, tunnels, snippets, workspaces and templates, environment labels, settings | Passwords, passphrases, private keys, one-time code keys (they are in your system's keychain) |
+| Saved sessions and folders, tunnels, snippets, workspaces and templates, environment labels, changed shortcuts, settings | Passwords, passphrases, private keys, one-time code keys (they are in your system's keychain) |
 | | The list of saved credentials, known host keys, certificate pins, and what AI agents may do |
 
 Known host keys and agent permissions are left out on purpose: an old copy could undo a decision about security. For the

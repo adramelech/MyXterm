@@ -7,7 +7,6 @@
 //! 12 rows: a tab whose rows would pass that folds its two Copy rows into a "Copy ›" section. Shortcuts show only on
 //! the active tab's menu (on a background tab they would act on another tab).
 
-use crate::platform::key;
 use myxterm_l10n::tr;
 
 /// What kind of tab the menu is for.
@@ -251,24 +250,10 @@ fn row(action: Action, label: impl Into<String>, k: &'static str, group: u8) -> 
     }
 }
 
-/// "Rename tab…" from anywhere: ⌘⇧R on macOS (F2 is a media key there), Ctrl+Shift+F2 on Windows and Linux (plain F2
-/// also works on a focused tab, never inside a terminal).
-pub(crate) const RENAME_SHORTCUT: &str = key("⌘⇧R", "Ctrl+Shift+F2");
-
-/// Move the active tab one place (owner request 2026-12-01; UI_SPEC §18: every drag has a keyboard route).
-/// macOS ⌘⇧← / ⌘⇧→ (not in text fields, where they select to the line's ends). Windows/Linux Ctrl+Alt+PgUp / PgDn:
-/// Ctrl+Shift+PgUp/PgDn are the terminal's prompt jumps (TERM-010), Ctrl+PgUp/PgDn switch tabs, and Alt+Shift switches
-/// the keyboard layout (BUG-048).
-pub(crate) const MOVE_LEFT_SHORTCUT: &str = key("⌘⇧←", "Ctrl+Alt+PgUp");
-pub(crate) const MOVE_RIGHT_SHORTCUT: &str = key("⌘⇧→", "Ctrl+Alt+PgDn");
-
-/// Split the pane (`main.rs` bindings). Windows/Linux Ctrl+Shift+D / Ctrl+Shift+S: no Alt+Shift (BUG-048).
-pub(crate) const SPLIT_RIGHT_SHORTCUT: &str = key("⌘D", "Ctrl+Shift+D");
-pub(crate) const SPLIT_DOWN_SHORTCUT: &str = key("⌘⇧D", "Ctrl+Shift+S");
-
-/// "Move tab to new window" (issue #342, design §8.6): ⌘⌥N on macOS. Windows and Linux have no free chord for it; the
-/// tab menu and the palette are the routes there.
-pub(crate) const NEW_WINDOW_SHORTCUT: &str = key("⌘⌥N", "");
+/// The shortcut of a command for a menu row, if it has one.
+fn key_of(id: &str) -> Option<&'static str> {
+    Some(crate::keybinds::label(id)).filter(|k| !k.is_empty())
+}
 
 /// Where the tab at `from` goes when moved one place (`left`: towards the start): `None` at an end, for Hosts, and
 /// never past Hosts (it stays where it is pinned).
@@ -341,7 +326,7 @@ pub(crate) fn remember_closed<T>(stack: &mut Vec<T>, closed: T) {
 /// The rows of a tab's menu, in order (R1 final list).
 pub(crate) fn rows(f: &Facts) -> Vec<Row> {
     let terminal = matches!(f.kind, TabKind::Local | TabKind::Remote);
-    let shortcut = |s: &'static str| f.active.then_some(s);
+    let shortcut = |id: &str| key_of(id).filter(|_| f.active);
     let mut out = Vec::new();
     // 1. Reconnect: a remote tab always lists it, greyed with the reason while nothing is dropped (RC1 S5.04: a hidden
     // row looks like a missing feature). A local shell offers it only once it has ended. PROD panes arm first.
@@ -408,7 +393,7 @@ pub(crate) fn rows(f: &Facts) -> Vec<Row> {
         TabKind::Local | TabKind::Remote | TabKind::Rdp | TabKind::Cold
     ) {
         out.push(Row {
-            shortcut: shortcut(RENAME_SHORTCUT),
+            shortcut: shortcut("a-rename-tab"),
             ..row(Action::Rename, tr!(ctx = "tab menu", "Rename tab…"), "n", 2)
         });
     }
@@ -446,7 +431,7 @@ pub(crate) fn rows(f: &Facts) -> Vec<Row> {
     {
         out.push(Row {
             enabled: files,
-            shortcut: shortcut(key("⌘⇧L", "Ctrl+Shift+L")),
+            shortcut: shortcut("a-files"),
             ..row(
                 Action::OpenFiles,
                 tr!(ctx = "tab menu", "Open Files (SFTP)"),
@@ -465,7 +450,7 @@ pub(crate) fn rows(f: &Facts) -> Vec<Row> {
     }
     if terminal {
         out.push(Row {
-            shortcut: shortcut(SPLIT_RIGHT_SHORTCUT),
+            shortcut: shortcut("a-split-r"),
             ..row(
                 Action::SplitRight,
                 tr!(ctx = "tab menu", "Split right"),
@@ -517,7 +502,7 @@ pub(crate) fn rows(f: &Facts) -> Vec<Row> {
         ));
     }
     out.push(Row {
-        shortcut: shortcut(key("⌘W", "Ctrl+Shift+W")),
+        shortcut: shortcut("a-close"),
         ..row(Action::Close, tr!(ctx = "tab menu", "Close tab"), "c", 5)
     });
     if f.others > 0 {
@@ -784,7 +769,7 @@ pub(crate) fn section_rows(f: &Facts, s: Section) -> Vec<Row> {
 
 /// The "Move tab" section: one place left / right (hidden at an end), Back. Shortcuts as everywhere (active tab).
 pub(crate) fn move_rows(f: &Facts) -> Vec<Row> {
-    let shortcut = |s: &'static str| f.active.then_some(s);
+    let shortcut = |id: &str| key_of(id).filter(|_| f.active);
     let mut out = vec![row(
         Action::Back,
         tr!(ctx = "tab menu", "\u{2039} Back"),
@@ -793,7 +778,7 @@ pub(crate) fn move_rows(f: &Facts) -> Vec<Row> {
     )];
     if f.can_left {
         out.push(Row {
-            shortcut: shortcut(MOVE_LEFT_SHORTCUT),
+            shortcut: shortcut("a-tab-left"),
             ..row(
                 Action::MoveLeft,
                 tr!(ctx = "tab menu", "Move tab left"),
@@ -804,7 +789,7 @@ pub(crate) fn move_rows(f: &Facts) -> Vec<Row> {
     }
     if f.can_right {
         out.push(Row {
-            shortcut: shortcut(MOVE_RIGHT_SHORTCUT),
+            shortcut: shortcut("a-tab-right"),
             ..row(
                 Action::MoveRight,
                 tr!(ctx = "tab menu", "Move tab right"),
@@ -815,7 +800,7 @@ pub(crate) fn move_rows(f: &Facts) -> Vec<Row> {
     }
     // Issue #342 step 2b: the tab into a window of its own, and back. The same session moves; nothing reconnects.
     out.push(Row {
-        shortcut: shortcut(NEW_WINDOW_SHORTCUT).filter(|s| !s.is_empty()),
+        shortcut: shortcut("a-tab-new-window"),
         enabled: f.new_window,
         ..row(
             Action::ToNewWindow,
@@ -931,7 +916,7 @@ pub(crate) fn close_rows(f: &Facts) -> Vec<Row> {
 /// `admin` (issue #360): "New terminal as administrator", `None` hidden (not Windows), `Err` greyed with the reason.
 pub(crate) fn strip_rows(closed: usize, admin: Option<Result<(), &'static str>>) -> Vec<Row> {
     let mut out = vec![Row {
-        shortcut: Some(key("⌘T", "Ctrl+Shift+T")),
+        shortcut: key_of("a-local"),
         ..row(
             Action::NewLocal,
             tr!(ctx = "tab menu", "New local terminal"),
@@ -952,7 +937,7 @@ pub(crate) fn strip_rows(closed: usize, admin: Option<Result<(), &'static str>>)
     }
     out.extend([
         Row {
-            shortcut: Some(key("⌘N", "Ctrl+Shift+N")),
+            shortcut: key_of("a-new"),
             ..row(
                 Action::NewSession,
                 tr!(ctx = "tab menu", "New session…"),
@@ -1636,7 +1621,7 @@ mod tests {
         assert!(r.iter().any(|r| r.label == "Files and forwards \u{203a}"));
         let s = forward_rows(&full, 0);
         assert_eq!(s[1].action, OpenFiles);
-        assert_eq!(s[1].shortcut, Some(key("⌘⇧L", "Ctrl+Shift+L")));
+        assert_eq!(s[1].shortcut, key_of("a-files"));
         // Keys stay unique in every section.
         for sec in [Section::Main, Section::Forwards(0)] {
             let rows = section_rows(&full, sec);
@@ -1985,11 +1970,8 @@ mod tests {
             r.iter().map(|r| r.action).collect::<Vec<_>>(),
             [Back, MoveLeft, MoveRight, ToNewWindow]
         );
-        assert_eq!(r[1].shortcut, Some(MOVE_LEFT_SHORTCUT));
-        assert_eq!(
-            r[3].shortcut,
-            (!NEW_WINDOW_SHORTCUT.is_empty()).then_some(NEW_WINDOW_SHORTCUT)
-        );
+        assert_eq!(r[1].shortcut, key_of("a-tab-left"));
+        assert_eq!(r[3].shortcut, key_of("a-tab-new-window"));
         f.active = false;
         assert!(move_rows(&f).iter().all(|r| r.shortcut.is_none()));
         f.can_right = false;
@@ -2007,10 +1989,11 @@ mod tests {
             assert_eq!(r.enabled, Err("why"), "{a:?}");
         }
         if crate::platform::IS_MAC {
-            assert_eq!(NEW_WINDOW_SHORTCUT, "⌘⌥N");
+            assert_eq!(crate::keybinds::label("a-tab-new-window"), "⌘⌥N");
         } else {
             assert_eq!(
-                NEW_WINDOW_SHORTCUT, "",
+                crate::keybinds::label("a-tab-new-window"),
+                "",
                 "Windows and Linux: no chord, the palette and the tab menu"
             );
         }
@@ -2023,21 +2006,31 @@ mod tests {
         full.join_targets = (0..JOIN_ROWS).map(|i| (format!("t{i}"), Ok(()))).collect();
         assert!(move_rows(&full).len() <= MAX_ROWS);
         if crate::platform::IS_MAC {
-            assert_eq!((MOVE_LEFT_SHORTCUT, MOVE_RIGHT_SHORTCUT), ("⌘⇧←", "⌘⇧→"));
+            assert_eq!(
+                (
+                    crate::keybinds::label("a-tab-left"),
+                    crate::keybinds::label("a-tab-right")
+                ),
+                ("⌘⇧←", "⌘⇧→")
+            );
         } else {
             assert_eq!(
-                (MOVE_LEFT_SHORTCUT, MOVE_RIGHT_SHORTCUT),
+                (
+                    crate::keybinds::label("a-tab-left"),
+                    crate::keybinds::label("a-tab-right")
+                ),
                 ("Ctrl+Alt+PgUp", "Ctrl+Alt+PgDn")
             );
         }
         let cmds = crate::palette::commands();
         assert!(
             cmds.iter()
-                .any(|c| c.id == "a-tab-left" && c.shortcut == MOVE_LEFT_SHORTCUT)
+                .any(|c| c.id == "a-tab-left" && c.shortcut == crate::keybinds::label("a-tab-left"))
         );
         assert!(
             cmds.iter()
-                .any(|c| c.id == "a-tab-right" && c.shortcut == MOVE_RIGHT_SHORTCUT)
+                .any(|c| c.id == "a-tab-right"
+                    && c.shortcut == crate::keybinds::label("a-tab-right"))
         );
         // Every row still fits: worst case with the Move row.
         let mut worst = facts(TabKind::Remote);
@@ -2051,17 +2044,16 @@ mod tests {
         let f = facts(TabKind::Remote);
         let r = rows(&f);
         let rename = r.iter().find(|r| r.action == Rename).unwrap();
-        assert_eq!(rename.shortcut, Some(RENAME_SHORTCUT));
+        assert_eq!(rename.shortcut, key_of("a-rename-tab"));
         if crate::platform::IS_MAC {
-            assert_eq!(RENAME_SHORTCUT, "⌘⇧R");
+            assert_eq!(crate::keybinds::label("a-rename-tab"), "⌘⇧R");
         } else {
-            assert_eq!(RENAME_SHORTCUT, "Ctrl+Shift+F2");
+            assert_eq!(crate::keybinds::label("a-rename-tab"), "Ctrl+Shift+F2");
         }
         let cmds = crate::palette::commands();
-        assert!(
-            cmds.iter()
-                .any(|c| c.id == "a-rename-tab" && c.shortcut == RENAME_SHORTCUT)
-        );
+        assert!(cmds.iter().any(
+            |c| c.id == "a-rename-tab" && c.shortcut == crate::keybinds::label("a-rename-tab")
+        ));
     }
 
     #[test]

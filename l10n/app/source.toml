@@ -902,7 +902,7 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 kind = "plain"
 ctx = "files toolbar"
 src = "New folder"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/files_panel.rs", "apps/desktop/src/keybinds.rs"]
 
 [msg.0aacd934e687534b]
 kind = "plain"
@@ -950,6 +950,12 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "This session no longer exists."
 files = ["apps/desktop/src/agents_grant.rs"]
+
+[msg.0b7cde0c965d9a5e]
+kind = "button"
+ctx = "keyboard shortcuts"
+src = "Reset"
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.0b8a912920425c41]
 kind = "plain"
@@ -1266,11 +1272,6 @@ kind = "safety"
 src = "Press Enter on the pane's multi-input control, then again after half a second, to include it."
 files = ["apps/desktop/src/workspace.rs"]
 
-[msg.102a5463a8373b24]
-kind = "plain"
-src = "Connect to it with ⌘K"
-files = ["apps/desktop/src/workspace.rs"]
-
 [msg.102bebcb0f3d0c6d]
 kind = "plain"
 ctx = "palette: the focused pane's identity"
@@ -1297,7 +1298,7 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 ctx = "text field menu"
 src = "Select all"
-files = ["apps/desktop/src/text_input.rs"]
+files = ["apps/desktop/src/keybinds.rs", "apps/desktop/src/text_input.rs"]
 
 [msg.10b212f6dee6223e]
 kind = "plain"
@@ -1363,6 +1364,11 @@ kind = "plain"
 ctx = "agents review"
 src = "legacy algorithms"
 files = ["apps/desktop/src/agents_grant.rs", "apps/desktop/src/agents_ws.rs"]
+
+[msg.115691030a40a169]
+kind = "plain"
+src = "{keys} stays with the command that has it now."
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.11748411a83a0e34]
 kind = "plain"
@@ -1851,6 +1857,11 @@ kind = "plain"
 src = "no such folder"
 files = ["apps/desktop/src/downloads.rs"]
 
+[msg.17ae156f0ad5f8f4]
+kind = "plain"
+src = "On: Ctrl+PgUp and Ctrl+PgDn go to the previous and next tab. Off: in a terminal they go to the program (vim -p, tmux, mc), and tabs switch with the other shortcuts under Settings > Keyboard."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.17b4e7c9851b731b]
 kind = "safety"
 src = "Delete {label}?"
@@ -1960,6 +1971,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "button"
 src = "Choose the file…"
 files = ["apps/desktop/src/moba_passwords.rs"]
+
+[msg.18de690e7adc3591]
+kind = "plain"
+ctx = "keyboard shortcuts"
+src = "None"
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.19057a9c4db94e08]
 kind = "plain"
@@ -2263,6 +2280,11 @@ kind = "plain"
 src = "How wide a tab in the strip can be. Wide fits long session names; Compact fits more tabs and shows the PROD label as a coloured dot (the tab’s PROD colour and the identity strip above the terminal stay as they are). Hover a tab for its full name."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.1c1a0f50ab32659c]
+kind = "plain"
+src = "Without a shortcut now: {commands}."
+files = ["apps/desktop/src/keys_page.rs"]
+
 [msg.1c233880ba45ba2c]
 kind = "plain"
 src = "Drag to resize · double-click for equal sizes"
@@ -2295,6 +2317,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "That terminal has ended: nothing was inserted."
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.1c6f7efecc68b2bb]
+kind = "plain"
+src = "{keys} already does something in MyXterm's forms, file lists or remote desktops."
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.1c7945f11833974d]
 kind = "plain"
@@ -2334,6 +2361,12 @@ kind = "button"
 ctx = "agents page"
 src = "Save grant"
 files = ["apps/desktop/src/agents_grant.rs"]
+
+[msg.1ce78f602f8793ec]
+kind = "plain"
+ctx = "keyboard shortcuts"
+src = "Quit MyXterm"
+files = ["apps/desktop/src/keybinds.rs"]
 
 [msg.1cea1ea6f60e07a2]
 kind = "plain"
@@ -2649,10 +2682,10 @@ kind = "safety"
 src = "{address} signed in with Network Level Authentication (NLA) before, and now asks for a sign-in without it (it selected TLS only). Nothing was sent."
 files = ["apps/desktop/src/rdp_view.rs"]
 
-[msg.202f7b389b93f8d3]
+[msg.208531fe8ae95439]
 kind = "plain"
-src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with "Allow right-click paste in PROD tabs" on; otherwise paste with ⌘V (Ctrl+Shift+V on Windows and Linux). Copying works there.'
-files = ["apps/desktop/src/settings_page.rs"]
+src = "Used by {commands}."
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.208be4ed20f62da8]
 kind = "plain"
@@ -3403,6 +3436,11 @@ kind = "plain"
 src = "User name and password go to the server inside TLS. The server receives the password itself."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.28dfd3108e41d662]
+kind = "plain"
+src = "“{command}” in the search box"
+files = ["apps/desktop/src/keybinds.rs"]
+
 [msg.28e783160da59cd3]
 kind = "plain"
 src = "Connecting {max} at a time · {waiting} waiting"
@@ -3730,6 +3768,11 @@ kind = "plain"
 src = "no expiry"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.2d09d53d6a8be811]
+kind = "plain"
+src = "On: Alt+1 to Alt+8 go to that tab, Alt+9 to the last one. Off: in a terminal they go to the program (nano, readline), and tabs switch with the other shortcuts under Settings > Keyboard. On Windows, Alt with the numeric keypad types a character by its code either way."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.2d09d6e2e9c7f4dd]
 kind = "safety"
 src = "Anything still running there stops."
@@ -3755,6 +3798,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Trusted:   {fingerprint}"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.2d29b85377fab85c]
+kind = "plain"
+src = "{keys} types a character. Add {modifier} to it."
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.2d3d72a4d14f36bd]
 kind = "plain"
@@ -4154,6 +4202,12 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "Couldn't save the output to {place}: {e}"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.320b992a11a41203]
+kind = "plain"
+src_one = "{n} line of keys.toml can't be used; that command keeps its usual shortcut: {ids}"
+src_other = "{n} lines of keys.toml can't be used; those commands keep their usual shortcuts: {ids}"
+files = ["apps/desktop/src/keybinds.rs"]
 
 [msg.321e74cf349494e0]
 kind = "plain"
@@ -4619,6 +4673,11 @@ kind = "plain"
 src = "no user name: set Username in the session"
 files = ["apps/desktop/src/connect.rs"]
 
+[msg.3887dc661ca167e1]
+kind = "plain"
+src = "Filter the sessions"
+files = ["apps/desktop/src/keybinds.rs"]
+
 [msg.38b36bb4ce998733]
 kind = "plain"
 ctx = "text encoding"
@@ -4640,6 +4699,12 @@ kind = "plain"
 ctx = "agents page"
 src = "Grants"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.38e93b30ced7bddb]
+kind = "plain"
+ctx = "where a shortcut works"
+src = "in a terminal"
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.39025d700ca1e20e]
 kind = "plain"
@@ -6092,11 +6157,6 @@ kind = "plain"
 src = "Formatted"
 files = ["apps/desktop/src/preview_view.rs"]
 
-[msg.496a5a404949b8e6]
-kind = "plain"
-src = "On: Ctrl+PgUp and Ctrl+PgDn go to the previous and next tab. Off: in a terminal they go to the program (vim -p, tmux, mc), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab."
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.496cb69cf9260d6c]
 kind = "plain"
 ctx = "tab menu"
@@ -6149,6 +6209,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "new password or passphrase"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.49f0f27a02bb5196]
+kind = "plain"
+src = "Filter by command or keys"
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.4a02d00f0b00665e]
 kind = "plain"
@@ -6455,6 +6520,12 @@ kind = "plain"
 src = "give the full path, starting with /"
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.4dce173ea86d5b42]
+kind = "plain"
+ctx = "keyboard shortcuts"
+src = "Paste"
+files = ["apps/desktop/src/keybinds.rs"]
+
 [msg.4ddec3bf97aeff95]
 kind = "plain"
 ctx = "field named in an error"
@@ -6672,6 +6743,12 @@ kind = "plain"
 src = "No home directory: snippets are unavailable."
 files = ["apps/desktop/src/sidebar_snippets.rs"]
 
+[msg.516349178c12bc78]
+kind = "plain"
+ctx = "group of keyboard shortcuts"
+src = "Sessions sidebar"
+files = ["apps/desktop/src/keys_page.rs"]
+
 [msg.5191d8a0e9fcc8c5]
 kind = "plain"
 src = "Ungroup"
@@ -6708,11 +6785,6 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "on: a certificate is trusted for this host and port (Forget TLS record… to change that)"
 files = ["apps/desktop/src/session_editor.rs"]
-
-[msg.526eb4b321b5b9b0]
-kind = "plain"
-src = "With text selected, Ctrl+C copies it instead of interrupting the program, and the selection goes away, so pressing Ctrl+C again interrupts. Never in PROD sessions: there Ctrl+C always interrupts; copy with Ctrl+Shift+C."
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.5275915c59260f68]
 kind = "safety"
@@ -7016,6 +7088,12 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "plain"
 src = "Open folders and selections without connecting"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.558802f80d33b5ca]
+kind = "button"
+ctx = "keyboard shortcuts"
+src = "Add"
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.55b268aa709e4f46]
 kind = "plain"
@@ -7498,11 +7576,6 @@ kind = "safety"
 src = "Administrator shells need MyXterm installed with the MSI installer. This copy's folder can be changed without administrator rights, so a file planted there could run as administrator."
 files = ["apps/desktop/src/admin_launch.rs"]
 
-[msg.5b183381c963b60b]
-kind = "plain"
-src = "On: Alt+1 to Alt+8 go to that tab, Alt+9 to the last one. Off: in a terminal they go to the program (nano, readline), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab. On Windows, Alt with the numeric keypad types a character by its code either way."
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.5b21782bc4cc249a]
 kind = "safety"
 src = "The session has already ended."
@@ -7596,6 +7669,12 @@ files = ["apps/desktop/src/file_list.rs", "apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Nothing to undo in the session tree."
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.5c2de789185b80ff]
+kind = "plain"
+ctx = "keyboard shortcuts"
+src = "Minimize"
+files = ["apps/desktop/src/keybinds.rs"]
 
 [msg.5c4d4368c5a6bf46]
 kind = "button"
@@ -7857,6 +7936,11 @@ kind = "safety"
 ctx = "plate over a pane that does not get multi-input"
 src = "○ NOT RECEIVING · {tag}"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.605f32548c0a76b9]
+kind = "plain"
+src = "Undo the last move"
+files = ["apps/desktop/src/keybinds.rs"]
 
 [msg.606f0663d16b7ef3]
 kind = "plain"
@@ -8549,6 +8633,12 @@ kind = "plain"
 src = "MyXterm's VNC engine ({engine}) isn't installed next to the app."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.67f1d25b0140bc61]
+kind = "plain"
+ctx = "setting"
+src = "Keyboard shortcuts"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.67f2382f79255ecf]
 kind = "plain"
 ctx = "edit state"
@@ -8606,6 +8696,11 @@ kind = "plain"
 src = "High contrast never shows the background image."
 files = ["apps/desktop/src/term_settings.rs"]
 
+[msg.687643a2b793de40]
+kind = "plain"
+src = "Give every command its usual shortcuts again? Yours are lost."
+files = ["apps/desktop/src/keys_page.rs"]
+
 [msg.687f9ca9ffe8eb2b]
 kind = "plain"
 ctx = "commander transfers"
@@ -8621,6 +8716,12 @@ files = ["apps/desktop/src/app_settings.rs"]
 kind = "plain"
 src = "excluded: {reason}"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.68adfbdbbdba72f6]
+kind = "plain"
+ctx = "where a shortcut works"
+src = "in the sessions list"
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.68cd1e9a9feaf4d6]
 kind = "plain"
@@ -8643,6 +8744,12 @@ kind = "plain"
 src_one = "Saved {n} line from {label} to {place}."
 src_other = "Saved {n} lines from {label} to {place}."
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.6955d9c715ae9aa1]
+kind = "button"
+ctx = "keyboard shortcuts"
+src = "Reset all"
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.6976a19fc23c7ce7]
 kind = "button"
@@ -9308,6 +9415,12 @@ files = ["apps/desktop/src/password_change.rs"]
 kind = "plain"
 src = "Command history opens on a terminal tab: switch to one first."
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.7227c796ac068529]
+kind = "button"
+ctx = "keyboard shortcuts"
+src = "Take it"
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.724d40527b1dcb44]
 kind = "plain"
@@ -10036,6 +10149,11 @@ kind = "plain"
 src = "connected to {ip} · host key {key}"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.7a1ae393542f665d]
+kind = "plain"
+src = "The first shortcut of a command is the one menus and tooltips show. Keys that a shell or an editor needs can't be used. Saved in keys.toml beside the other settings."
+files = ["apps/desktop/src/keys_page.rs"]
+
 [msg.7a42f28aee580986]
 kind = "plain"
 src = "Records were removed from the end: {reason}"
@@ -10090,6 +10208,12 @@ kind = "button"
 ctx = "snippet sheet"
 src = "Really remove"
 files = ["apps/desktop/src/snippet_sheet.rs"]
+
+[msg.7b218f5b42931529]
+kind = "button"
+ctx = "keyboard shortcuts"
+src = "Cancel"
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.7b2ab46c79fb8d4f]
 kind = "plain"
@@ -10684,6 +10808,11 @@ kind = "plain"
 src = "Add this to ~/.codex/config.toml (add to the existing file; do not replace it):"
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.82afd62cdef1542a]
+kind = "plain"
+src = "{keys} types a character on many keyboards (Ctrl+Alt is AltGr there)."
+files = ["apps/desktop/src/keys_page.rs"]
+
 [msg.82b2f237a83b1f38]
 kind = "plain"
 src_one = "{n} profile may send its saved password to a port other than 22."
@@ -10717,6 +10846,11 @@ kind = "plain"
 ctx = "commander bar"
 src = "Mark"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.830f84d0bcac74dd]
+kind = "plain"
+src = "Web tab: between page and its bar"
+files = ["apps/desktop/src/keybinds.rs"]
 
 [msg.831682cf6fd4fd77]
 kind = "plain"
@@ -10761,7 +10895,7 @@ files = ["apps/desktop/src/backup_page.rs"]
 kind = "plain"
 ctx = "text field menu"
 src = "Cut"
-files = ["apps/desktop/src/text_input.rs"]
+files = ["apps/desktop/src/keybinds.rs", "apps/desktop/src/text_input.rs"]
 
 [msg.835dcfa781ca1ec5]
 kind = "plain"
@@ -10907,6 +11041,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "No home directory: workspaces are unavailable."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.85951ba58da12d7d]
+kind = "plain"
+src = "Text you select with the mouse in a terminal goes to the clipboard as soon as you release the button, as in PuTTY. It replaces what the clipboard held. Off: copy with {key}."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.85a9949ca8e9996b]
 kind = "plain"
@@ -11321,6 +11460,11 @@ kind = "plain"
 src = "Raw bytes (everything received)"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.8b6357884511917a]
+kind = "plain"
+src = "Which keys run which command. A change works at once in every window."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.8b7eafbf20cf258e]
 kind = "plain"
 ctx = "session icon"
@@ -11348,6 +11492,11 @@ ctx = "certificate"
 src = "Issuer"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.8c075363b1446d23]
+kind = "plain"
+src = "No command matches “{query}”."
+files = ["apps/desktop/src/keys_page.rs"]
+
 [msg.8c250e2d9225c088]
 kind = "plain"
 src = "No setting matches “{query}”."
@@ -11357,6 +11506,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Use {typed} directly"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.8c678055883432e0]
+kind = "plain"
+src = "Remove {keys} from {command}"
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.8c6a10bd964e53ad]
 kind = "plain"
@@ -12231,7 +12385,7 @@ files = ["apps/desktop/src/command_bar.rs"]
 [msg.968a0d969e5888d0]
 kind = "plain"
 src = "{name}  {keys}"
-files = ["apps/desktop/src/command_bar.rs"]
+files = ["apps/desktop/src/keybinds.rs"]
 
 [msg.96d3be5a4c2682b6]
 kind = "plain"
@@ -12523,6 +12677,11 @@ kind = "plain"
 src = "colour: six hex digits such as #3366FF"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.9a969814609405ab]
+kind = "plain"
+src = "Press the new shortcut. Esc cancels."
+files = ["apps/desktop/src/keys_page.rs"]
+
 [msg.9a9d0e9562e95d45]
 kind = "plain"
 src = "None of the selected sessions exist any more."
@@ -12588,6 +12747,11 @@ files = ["apps/desktop/src/cmd_history.rs", "apps/desktop/src/sidebar_history.rs
 kind = "plain"
 src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows usually refuses one over the network unless its policy “Limit local account use of blank passwords to console logon only” is off."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.9b8494c62f7d5673]
+kind = "plain"
+src = "Go to tab {n}"
+files = ["apps/desktop/src/keybinds.rs"]
 
 [msg.9b9d06bdd27af03d]
 kind = "plain"
@@ -12723,6 +12887,11 @@ files = ["apps/desktop/src/backup_page.rs"]
 kind = "plain"
 src = "Background tint"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.9d37cea1f001d558]
+kind = "plain"
+src = "The shortcuts couldn't be saved: {e}"
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.9d4ee6c21a24e768]
 kind = "plain"
@@ -12983,6 +13152,11 @@ ctx = "delete sheet"
 src = "Delete"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.a03961c0976dfec0]
+kind = "plain"
+src = "Send the saved password"
+files = ["apps/desktop/src/keybinds.rs"]
+
 [msg.a0519c30221d94d5]
 kind = "safety"
 src = "Run as a command on these hosts instead…"
@@ -13208,6 +13382,12 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "button"
 src = "Save to system store"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.a29014263607f0f6]
+kind = "plain"
+ctx = "settings section"
+src = "Keyboard"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.a2cebeff425e3f81]
 kind = "plain"
@@ -13764,10 +13944,21 @@ kind = "safety"
 src = "Removes the PROD mark: {changes}. Nothing is saved yet: press Confirm save (or Confirm & connect) to apply."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.a9543d7d0b6de19c]
+kind = "plain"
+ctx = "where a shortcut works"
+src = "in a web tab"
+files = ["apps/desktop/src/keys_page.rs"]
+
 [msg.a977818aaf00dfb1]
 kind = "plain"
 src = "Sound on · Mute"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.a9955d0158e84b78]
+kind = "plain"
+src = "Reset the shortcuts of {command}"
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.a9a6a44d519b3314]
 kind = "plain"
@@ -13872,6 +14063,11 @@ ctx = "short month"
 src = "Dec"
 files = ["apps/desktop/src/file_list.rs"]
 
+[msg.ab38d9a4d800f63a]
+kind = "plain"
+src = "Change shortcuts…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.ab3c7eeea5071462]
 kind = "plain"
 src = "Another MyXterm window serves the AI agents; turn them off there to serve them from this window."
@@ -13930,6 +14126,11 @@ kind = "plain"
 src = "the remote host can use your keys while connected"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.ac69b3972cefafb8]
+kind = "plain"
+src = "{keys} is used by your system: it may never reach MyXterm."
+files = ["apps/desktop/src/keys_page.rs"]
+
 [msg.ac6a793f31441bbc]
 kind = "plain"
 src = "Left out, not in the format of MobaXterm 25 and later: {names}. Saving them again in a current MobaXterm may convert them."
@@ -13965,6 +14166,11 @@ kind = "plain"
 ctx = "credential form"
 src = "Secret"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.acc3bc6a4af27dd4]
+kind = "plain"
+src = "That key can't be a shortcut."
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.accbcb9367bb7ba8]
 kind = "plain"
@@ -14010,6 +14216,11 @@ kind = "button"
 ctx = "open in split"
 src = "Move them here"
 files = ["apps/desktop/src/open_split.rs"]
+
+[msg.ad3b365cdc287f84]
+kind = "safety"
+src = "No shortcut stops the AI agents. Give “{command}” one, or run it from the search box."
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.ad5ebd2d02a20d27]
 kind = "plain"
@@ -14972,6 +15183,11 @@ kind = "safety"
 src = "{full} holds more than {max} items; delete it from the terminal instead."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.b872e401c37f8594]
+kind = "plain"
+src = "{keys} belongs to the program in the terminal: shells and editors need it."
+files = ["apps/desktop/src/keys_page.rs"]
+
 [msg.b89d8e193a413f10]
 kind = "plain"
 src = "Not opened: {names} (the address isn't valid; edit the session)."
@@ -15088,6 +15304,11 @@ kind = "button"
 ctx = "zmodem"
 src = "Receive"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.ba3c3c87c986432e]
+kind = "plain"
+src = "Used by {commands}. Take it?"
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.ba418fa8d16b9033]
 kind = "plain"
@@ -15252,6 +15473,12 @@ kind = "plain"
 src = "Command finished after {took}"
 files = ["apps/desktop/src/pane_alerts.rs"]
 
+[msg.bc1397e596b1eff9]
+kind = "plain"
+ctx = "keyboard shortcuts"
+src = "None changed"
+files = ["apps/desktop/src/keys_page.rs"]
+
 [msg.bc2130693a0cf8a1]
 kind = "button"
 src = "Retry"
@@ -15405,6 +15632,11 @@ files = ["apps/desktop/src/connect.rs"]
 kind = "button"
 src = "Copy public key"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.bdd1d99e65555fc7]
+kind = "plain"
+src = "Send BREAK (serial)"
+files = ["apps/desktop/src/keybinds.rs"]
 
 [msg.bde3b10aac1daf07]
 kind = "plain"
@@ -15770,6 +16002,11 @@ kind = "plain"
 src = "No RDP app is installed on this computer, so the session opens in a MyXterm tab."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.c1d9631009fdf045]
+kind = "plain"
+src = "With text selected, Ctrl+C copies it instead of interrupting the program, and the selection goes away, so pressing Ctrl+C again interrupts. Never in PROD sessions: there Ctrl+C always interrupts; copy with {key}."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.c1daef4d737e229a]
 kind = "plain"
 src = "Saved to {path}"
@@ -16011,6 +16248,12 @@ kind = "plain"
 src = "The password could not be sent ({why})."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.c49d7192de2eaf82]
+kind = "plain"
+src_one = "{n} command changed"
+src_other = "{n} commands changed"
+files = ["apps/desktop/src/keys_page.rs"]
+
 [msg.c4a4fcc56dd2641a]
 kind = "plain"
 src = "no data folder"
@@ -16129,6 +16372,12 @@ files = ["apps/desktop/src/toasts.rs"]
 kind = "plain"
 src = "{keys}: between the page and this card · Esc: cancel"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.c5cddea614eb7755]
+kind = "button"
+ctx = "keyboard shortcuts"
+src = "Change…"
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.c5f166ed3cdd1786]
 kind = "button"
@@ -16624,6 +16873,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "the credential “{label}” couldn't be read: {e}"
 files = ["apps/desktop/src/vault_io.rs"]
+
+[msg.cb7d599e9db9f893]
+kind = "plain"
+src = "Ctrl+V pastes the clipboard as {key} does; several lines or hidden characters still wait for Enter. Off by default: vim uses Ctrl+V for block selection and the shell for typing the next key as is. Never in PROD sessions: there Ctrl+V goes to the program; paste with {key}."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.cb876709a9c6535e]
 kind = "plain"
@@ -17268,6 +17522,11 @@ ctx = "port state"
 src = "closed"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.d355bc343bd1f243]
+kind = "plain"
+src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with "Allow right-click paste in PROD tabs" on; otherwise paste with {key}. Copying works there.'
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.d36890f9e5e5068f]
 kind = "plain"
 src = "tab between the buttons, then ↩ · esc cancels"
@@ -17545,6 +17804,11 @@ ctx = "short month"
 src = "Oct"
 files = ["apps/desktop/src/file_list.rs"]
 
+[msg.d6a85fa1d476c320]
+kind = "plain"
+src = "keys.toml was changed by another program and can't be read ({e}); it was left as it is"
+files = ["apps/desktop/src/keybinds.rs"]
+
 [msg.d6b487fca3310502]
 kind = "safety"
 src = "Disconnect “{name}”?"
@@ -17782,6 +18046,12 @@ kind = "plain"
 src = "Not changed: {e}. The old password is still stored; nothing was saved anywhere else."
 files = ["apps/desktop/src/password_change.rs"]
 
+[msg.d9b531cb43f379bd]
+kind = "plain"
+ctx = "setting search words"
+src = "keys, hotkey, key binding, keymap, keyboard, change shortcut, remap"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.d9ddad8e64b1129c]
 kind = "plain"
 ctx = "conflict card"
@@ -17855,6 +18125,11 @@ kind = "plain"
 ctx = "update checks"
 src = "Turn off"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.da6935a5a1f9120e]
+kind = "plain"
+src = "Esc: cancel"
+files = ["apps/desktop/src/web_tab.rs"]
 
 [msg.da9b46ce2713ac07]
 kind = "plain"
@@ -18056,11 +18331,6 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "safety"
 src = "MyXterm will trust the presented key for {address} from now on. Go on only if the host's owner confirmed the change and the presented fingerprint is theirs."
 files = ["apps/desktop/src/auth_card/replace.rs"]
-
-[msg.dcf0016863c709ff]
-kind = "plain"
-src = "Connect to it with Ctrl+Shift+K"
-files = ["apps/desktop/src/workspace.rs"]
 
 [msg.dcf63e20e68a00a1]
 kind = "button"
@@ -18368,11 +18638,6 @@ kind = "plain"
 src = "Nothing to copy. {skipped}"
 files = ["apps/desktop/src/rdp_view.rs"]
 
-[msg.e09c3bd910911fe3]
-kind = "plain"
-src = "Ctrl+V pastes the clipboard as Ctrl+Shift+V does; several lines or hidden characters still wait for Enter. Off by default: vim uses Ctrl+V for block selection and the shell for typing the next key as is. Never in PROD sessions: there Ctrl+V goes to the program; paste with Ctrl+Shift+V."
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.e0a826ae6c6b9533]
 kind = "plain"
 src = "The terminal is not affected."
@@ -18616,6 +18881,11 @@ kind = "plain"
 src = "No other fixed-width fonts found on this computer. {font} is built in."
 files = ["apps/desktop/src/term_settings.rs"]
 
+[msg.e3767eca9f4ef5fe]
+kind = "plain"
+src = "Go to the last tab"
+files = ["apps/desktop/src/keybinds.rs"]
+
 [msg.e3813d69f8cf9795]
 kind = "plain"
 src = "“Move them here” keeps their connections; one that can't move then gets a second connection, and you'll be told which."
@@ -18715,6 +18985,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "safety"
 src = "The key can't be replaced here: {path} line {line} is a @cert-authority or @revoked line for this host."
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.e47c77ad1a5afee9]
+kind = "plain"
+src = "Add a shortcut to {command}"
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.e4915a904c1bc39d]
 kind = "plain"
@@ -18844,6 +19119,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "safety"
 src = "always on for PROD on a direct connection"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.e5cc5c2c701782bf]
+kind = "plain"
+src = "keys.toml couldn't be read ({e}); it was left as it is, and the usual shortcuts apply. Correct or delete it to change shortcuts here."
+files = ["apps/desktop/src/keybinds.rs"]
 
 [msg.e5d7968e80553d3e]
 kind = "plain"
@@ -19320,11 +19600,6 @@ kind = "plain"
 src = """Proxy sign-in isn't encrypted: the credential must list the proxy host exactly and be marked "May be sent unencrypted" in Credentials. Never used for PROD sessions."""
 files = ["apps/desktop/src/session_editor.rs"]
 
-[msg.eaccbcf7886ed39f]
-kind = "plain"
-src = "Text you select with the mouse in a terminal goes to the clipboard as soon as you release the button, as in PuTTY. It replaces what the clipboard held. Off: copy with ⌘C (Ctrl+Shift+C on Windows and Linux)."
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.ead658c5dcf0155d]
 kind = "plain"
 src = "Change split layout"
@@ -19568,6 +19843,11 @@ kind = "plain"
 ctx = "palette search words"
 src = "preferences options font colour right-click"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.ed2c41b7c3f36fd6]
+kind = "plain"
+src = "Connect to it with {key}"
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.ed3cb8b3aa9cbd46]
 kind = "plain"
@@ -20526,6 +20806,12 @@ kind = "safety"
 src_one = "Restarting will close {n} session"
 src_other = "Restarting will close {n} sessions"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.f8aac8a66e9e6fed]
+kind = "plain"
+src_one = "A command can have {n} shortcut. Remove it first."
+src_other = "A command can have {n} shortcuts. Remove one first."
+files = ["apps/desktop/src/keys_page.rs"]
 
 [msg.f8ade7ea13e1a4dd]
 kind = "plain"

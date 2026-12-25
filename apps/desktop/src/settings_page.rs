@@ -155,7 +155,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 71] = [
+pub(crate) const SETTINGS: [SettingDef; 72] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -519,7 +519,10 @@ pub(crate) const SETTINGS: [SettingDef; 71] = [
         section: "Terminal", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Copy on select").into()),
         help: Msg(|| {
-            tr!("Text you select with the mouse in a terminal goes to the clipboard as soon as you release the button, as in PuTTY. It replaces what the clipboard held. Off: copy with ⌘C (Ctrl+Shift+C on Windows and Linux).").into()
+            tr!(
+                "Text you select with the mouse in a terminal goes to the clipboard as soon as you release the button, as in PuTTY. It replaces what the clipboard held. Off: copy with {key}.",
+                key = crate::keybinds::how("copy"),
+            ).into()
         }),
         synonyms: Syns(|| {
             tr!(
@@ -550,7 +553,10 @@ pub(crate) const SETTINGS: [SettingDef; 71] = [
         section: "Terminal", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Paste with the mouse").into()),
         help: Msg(|| {
-            tr!("A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. \"Right: copy or paste\" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with \"Allow right-click paste in PROD tabs\" on; otherwise paste with ⌘V (Ctrl+Shift+V on Windows and Linux). Copying works there.").into()
+            tr!(
+                "A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. \"Right: copy or paste\" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with \"Allow right-click paste in PROD tabs\" on; otherwise paste with {key}. Copying works there.",
+                key = crate::keybinds::how("paste"),
+            ).into()
         }),
         synonyms: Syns(|| {
             tr!(
@@ -582,7 +588,7 @@ pub(crate) const SETTINGS: [SettingDef; 71] = [
         section: "Terminal", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Ctrl+PgUp / Ctrl+PgDn switch tabs").into()),
         help: Msg(|| {
-            tr!("On: Ctrl+PgUp and Ctrl+PgDn go to the previous and next tab. Off: in a terminal they go to the program (vim -p, tmux, mc), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab.").into()
+            tr!("On: Ctrl+PgUp and Ctrl+PgDn go to the previous and next tab. Off: in a terminal they go to the program (vim -p, tmux, mc), and tabs switch with the other shortcuts under Settings > Keyboard.").into()
         }),
         synonyms: Syns(|| {
             tr!(
@@ -598,7 +604,7 @@ pub(crate) const SETTINGS: [SettingDef; 71] = [
         section: "Terminal", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Alt+1 to Alt+9 switch tabs").into()),
         help: Msg(|| {
-            tr!("On: Alt+1 to Alt+8 go to that tab, Alt+9 to the last one. Off: in a terminal they go to the program (nano, readline), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab. On Windows, Alt with the numeric keypad types a character by its code either way.").into()
+            tr!("On: Alt+1 to Alt+8 go to that tab, Alt+9 to the last one. Off: in a terminal they go to the program (nano, readline), and tabs switch with the other shortcuts under Settings > Keyboard. On Windows, Alt with the numeric keypad types a character by its code either way.").into()
         }),
         synonyms: Syns(|| {
             tr!(
@@ -631,7 +637,10 @@ pub(crate) const SETTINGS: [SettingDef; 71] = [
         section: "Terminal", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Ctrl+C copies the selection").into()),
         help: Msg(|| {
-            tr!("With text selected, Ctrl+C copies it instead of interrupting the program, and the selection goes away, so pressing Ctrl+C again interrupts. Never in PROD sessions: there Ctrl+C always interrupts; copy with Ctrl+Shift+C.").into()
+            tr!(
+                "With text selected, Ctrl+C copies it instead of interrupting the program, and the selection goes away, so pressing Ctrl+C again interrupts. Never in PROD sessions: there Ctrl+C always interrupts; copy with {key}.",
+                key = crate::keybinds::how("copy"),
+            ).into()
         }),
         synonyms: Syns(|| {
             tr!(
@@ -646,7 +655,10 @@ pub(crate) const SETTINGS: [SettingDef; 71] = [
         section: "Terminal", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Ctrl+V pastes").into()),
         help: Msg(|| {
-            tr!("Ctrl+V pastes the clipboard as Ctrl+Shift+V does; several lines or hidden characters still wait for Enter. Off by default: vim uses Ctrl+V for block selection and the shell for typing the next key as is. Never in PROD sessions: there Ctrl+V goes to the program; paste with Ctrl+Shift+V.").into()
+            tr!(
+                "Ctrl+V pastes the clipboard as {key} does; several lines or hidden characters still wait for Enter. Off by default: vim uses Ctrl+V for block selection and the shell for typing the next key as is. Never in PROD sessions: there Ctrl+V goes to the program; paste with {key}.",
+                key = crate::keybinds::how("paste"),
+            ).into()
         }),
         synonyms: Syns(|| {
             tr!(
@@ -1249,12 +1261,29 @@ pub(crate) const SETTINGS: [SettingDef; 71] = [
         }),
         needs: Needs::Now,
     },
+    // APP-009: the list itself is `keys_page`.
+    SettingDef {
+        id: keys_page::SETTING,
+        section: keys_page::SECTION,
+        label: Msg(|| tr!(ctx = "setting", "Keyboard shortcuts").into()),
+        help: Msg(|| {
+            tr!("Which keys run which command. A change works at once in every window.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "keys, hotkey, key binding, keymap, keyboard, change shortcut, remap"
+            )
+        }),
+        needs: Needs::Now,
+    },
 ];
 
 /// Sections in page order (the English names are the keys; the titles shown are [`section_title`]).
-const SECTIONS: [&str; 11] = [
-    "Appearance",     // l10n: not-ui section key
-    "Terminal",       // l10n: not-ui section key
+const SECTIONS: [&str; 12] = [
+    "Appearance", // l10n: not-ui section key
+    "Terminal",   // l10n: not-ui section key
+    keys_page::SECTION,
     "Logging",        // l10n: not-ui section key
     "Files",          // l10n: not-ui section key
     "Hosts",          // l10n: not-ui section key
@@ -1279,15 +1308,16 @@ pub(super) fn section_title(section: &'static str) -> &'static str {
     match section {
         "Appearance" => tr!(ctx = "settings section", "Appearance"), // l10n: not-ui key
         "Terminal" => tr!(ctx = "settings section", "Terminal"),     // l10n: not-ui key
-        "Logging" => tr!(ctx = "settings section", "Logging"),       // l10n: not-ui key
-        "Files" => tr!(ctx = "settings section", "Files"),           // l10n: not-ui key
-        "Hosts" => tr!(ctx = "settings section", "Hosts"),           // l10n: not-ui key
+        keys_page::SECTION => tr!(ctx = "settings section", "Keyboard"),
+        "Logging" => tr!(ctx = "settings section", "Logging"), // l10n: not-ui key
+        "Files" => tr!(ctx = "settings section", "Files"),     // l10n: not-ui key
+        "Hosts" => tr!(ctx = "settings section", "Hosts"),     // l10n: not-ui key
         "Workspaces" => tr!(ctx = "settings section", "Workspaces"), // l10n: not-ui key
-        "Backups" => tr!(ctx = "settings section", "Backups"),       // l10n: not-ui key
+        "Backups" => tr!(ctx = "settings section", "Backups"), // l10n: not-ui key
         "Remote desktop" => tr!(ctx = "settings section", "Remote desktop"), // l10n: not-ui key
-        "Security" => tr!(ctx = "settings section", "Security"),     // l10n: not-ui key
-        "Updates" => tr!(ctx = "settings section", "Updates"),       // l10n: not-ui key
-        "AI agents" => tr!(ctx = "settings section", "AI agents"),   // l10n: not-ui key
+        "Security" => tr!(ctx = "settings section", "Security"), // l10n: not-ui key
+        "Updates" => tr!(ctx = "settings section", "Updates"), // l10n: not-ui key
+        "AI agents" => tr!(ctx = "settings section", "AI agents"), // l10n: not-ui key
         other => other,
     }
 }
@@ -1355,6 +1385,7 @@ impl Workspace {
         self.settings_section = None;
         self.env_labels_init(cx);
         self.backups_refresh(cx);
+        self.keys_page_init(cx);
         self.term_settings_init(window, cx);
         if self.settings_search.is_none() {
             let input = cx.new(|cx| TextInput::new(tr!("Search settings"), "", cx).max_len(80));
@@ -1785,7 +1816,10 @@ impl Workspace {
                         )
                         .child(self.env_labels_card(cx))
                     })
-                    .when(backups_row, |d| d.child(self.backups_card(cx))),
+                    .when(backups_row, |d| d.child(self.backups_card(cx)))
+                    .when(section == keys_page::SECTION && self.keys_shown(cx), |d| {
+                        d.child(self.keys_card(cx))
+                    }),
             );
         }
         if !any {
@@ -2811,6 +2845,7 @@ impl Workspace {
                     )
                     .into_any_element()
             }
+            keys_page::SETTING => self.keys_control(cx),
             "environment_labels" => div()
                 .text_color(c(color::TEXT_SECONDARY))
                 .child(
@@ -3411,7 +3446,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 71] = [
+const SETTING_RESET_IDS: [&str; 72] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3483,6 +3518,7 @@ const SETTING_RESET_IDS: [&str; 71] = [
     "reset-saved-passwords",
     "reset-updates",
     "reset-agents",
+    "reset-keyboard-shortcuts",
 ];
 
 /// What the "VNC client" row shows. Without the engine the row is disabled and shows System app (what will open),
