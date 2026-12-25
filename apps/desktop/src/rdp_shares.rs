@@ -526,6 +526,9 @@ mod tests {
     /// this certificate; PROD asks in every tab.
     #[test]
     fn a_tab_asks_until_somebody_agreed_here() {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
         let dir = tempfile::tempdir().unwrap();
         let file = dir.path().join("agreed.txt");
         let shared = dir.path().join("Work");
@@ -569,6 +572,9 @@ mod tests {
     /// R2 M2, from the session editor's and the session list's side: the real session store, saved, edited, deleted.
     #[test]
     fn a_session_that_shares_less_takes_its_agreement_along() {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
         let dir = tempfile::tempdir().unwrap();
         let work = dir.path().join("Work");
         std::fs::create_dir(&work).unwrap();
@@ -630,6 +636,9 @@ mod tests {
     /// R2 S7: the count is over all folders, and what can be changed is at the top wherever the file has it.
     #[test]
     fn the_question_names_the_important_folders_first() {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
         let dir = tempfile::tempdir().unwrap();
         let list: Vec<Spec> = (0..8)
             .map(|i| {
@@ -652,6 +661,9 @@ mod tests {
 
     #[test]
     fn nothing_opened_is_no_question() {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
         let dir = tempfile::tempdir().unwrap();
         let r = ready(&dir.path().join("gone"), false);
         assert_eq!(r.failed, ["Folder not found: gone"]);

@@ -758,6 +758,9 @@ const FOLDER: u32 = 1;
 
 #[test]
 fn a_server_works_with_files_in_a_writable_folder() {
+    if !myxterm_rdp_folders::SUPPORTED {
+        return;
+    }
     let dir = tempfile::tempdir().unwrap();
     std::fs::write(dir.path().join("old.txt"), b"old").unwrap();
     let mut r = Real::new(&[(dir.path(), true)]);
@@ -814,6 +817,9 @@ fn a_server_works_with_files_in_a_writable_folder() {
 /// the control.
 #[test]
 fn a_server_changes_nothing_in_a_read_only_folder() {
+    if !myxterm_rdp_folders::SUPPORTED {
+        return;
+    }
     let dirs = [tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap()];
     for d in &dirs {
         std::fs::write(d.path().join("a.txt"), b"keep").unwrap();
@@ -869,6 +875,9 @@ fn a_server_changes_nothing_in_a_read_only_folder() {
 
 #[test]
 fn a_server_doesnt_leave_the_folder() {
+    if !myxterm_rdp_folders::SUPPORTED {
+        return;
+    }
     let outer = tempfile::tempdir().unwrap();
     let inner = outer.path().join("inner");
     std::fs::create_dir(&inner).unwrap();

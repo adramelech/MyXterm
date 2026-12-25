@@ -496,6 +496,9 @@ mod tests {
     /// person said yes here; "without sharing" shares nothing for the life of the tab; a second tab isn't asked again.
     #[gpui::test]
     fn a_sessions_file_alone_shares_nothing(cx: &mut TestAppContext) {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
         cx.executor().allow_parking();
         let dir = tempfile::tempdir().unwrap();
         let work = dir.path().join("Work");
@@ -579,6 +582,9 @@ mod tests {
     /// rights again is a question again.
     #[gpui::test]
     fn less_than_agreed_becomes_the_agreement(cx: &mut TestAppContext) {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
         cx.executor().allow_parking();
         let dir = tempfile::tempdir().unwrap();
         let work = dir.path().join("Work");
@@ -638,6 +644,9 @@ mod tests {
     /// path, so having tried shows as "not found".
     #[gpui::test]
     fn a_network_folder_waits_for_the_answer(cx: &mut TestAppContext) {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
         cx.executor().allow_parking();
         let (tab, _, cx) = connected(cx);
         cx.update(|_, cx| tab.update(cx, |v, _| v.shares.as_windows = true));
@@ -662,6 +671,9 @@ mod tests {
     /// What the held-back folder turns out to be decides whether the yes was enough.
     #[test]
     fn a_yes_covers_what_the_question_said() {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
         let dir = tempfile::tempdir().unwrap();
         let specs: Vec<Spec> = ["A", "B"]
             .map(|n| {
@@ -691,6 +703,9 @@ mod tests {
     /// R2 S7: the count is above the list, which has an edge.
     #[gpui::test]
     fn the_question_counts_its_folders_above_the_list(cx: &mut TestAppContext) {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
         cx.executor().allow_parking();
         let dir = tempfile::tempdir().unwrap();
         let (tab, _, cx) = connected(cx);
@@ -711,6 +726,9 @@ mod tests {
     /// A folder that isn't there is said, and the desktop connects without it.
     #[gpui::test]
     fn a_missing_folder_is_said_and_nothing_else_stops(cx: &mut TestAppContext) {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
         cx.executor().allow_parking();
         let dir = tempfile::tempdir().unwrap();
         let (tab, _, cx) = connected(cx);
@@ -784,6 +802,9 @@ mod tests {
     /// needed; it stays off in this tab, whatever the helper says and over a reconnect.
     #[gpui::test]
     fn sharing_shows_in_the_strip_and_stops_for_the_tab(cx: &mut TestAppContext) {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
         let dir = tempfile::tempdir().unwrap();
         let (tab, _, cx) = connected(cx);
         assert!(cx.debug_bounds("rdp-shares").is_none());
