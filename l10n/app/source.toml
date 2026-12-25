@@ -474,6 +474,11 @@ ctx = "reconnect bar"
 src = "Automatic reconnect stopped: it was turned off. Press R."
 files = ["apps/desktop/src/auto_reconnect.rs"]
 
+[msg.04d5869ab51f265d]
+kind = "plain"
+src = "The remote computer hasn't taken the folders yet. If it stays like this, reconnect."
+files = ["apps/desktop/src/rdp_shares.rs"]
+
 [msg.04d9f8fee5a51e64]
 kind = "safety"
 src = "Logging can't be stopped: a policy requires it for production sessions."
@@ -16334,6 +16339,12 @@ files = ["apps/desktop/src/containers_view.rs"]
 kind = "plain"
 src = "Find a saved SSH session, or type user@host"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.af8b9ee254260012]
+kind = "safety"
+src_one = "Offers {n} folder"
+src_other = "Offers {n} folders"
+files = ["apps/desktop/src/rdp_shares.rs"]
 
 [msg.afa78d64bd4a095d]
 kind = "plain"

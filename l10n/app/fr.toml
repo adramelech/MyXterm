@@ -497,6 +497,11 @@ src = "Automatic reconnect stopped: it was turned off. Press R."
 tgt = "Reconnexion automatique arrêtée : elle a été désactivée. Appuyez sur R."
 draft = "machine"
 
+[msg.04d5869ab51f265d]
+src = "The remote computer hasn't taken the folders yet. If it stays like this, reconnect."
+tgt = "L’ordinateur distant n’a pas encore pris les dossiers. Si cela persiste, reconnectez-vous."
+draft = "machine"
+
 [msg.04d9f8fee5a51e64]
 src = "Logging can't be stopped: a policy requires it for production sessions."
 tgt = "La journalisation ne peut pas être arrêtée : une politique l’exige pour les sessions de production."
@@ -16669,6 +16674,14 @@ draft = "machine"
 [msg.af8b0d83271005f4]
 src = "Find a saved SSH session, or type user@host"
 tgt = "Cherchez une session SSH enregistrée ou saisissez utilisateur@hôte"
+draft = "machine"
+
+[msg.af8b9ee254260012]
+src_one = "Offers {n} folder"
+src_other = "Offers {n} folders"
+tgt_one = "Propose {n} dossier"
+tgt_many = "Propose {n} de dossiers"
+tgt_other = "Propose {n} dossiers"
 draft = "machine"
 
 [msg.afa78d64bd4a095d]

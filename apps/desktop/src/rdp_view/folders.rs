@@ -324,7 +324,10 @@ impl RdpView {
         }
         let live = self.shares.live.as_ref();
         if let Some(l) = live.filter(|_| self.shares.sharing()) {
-            let label = tr!("{what} · Stop", what = rdp_shares::strip_text(&l.list));
+            let label = tr!(
+                "{what} · Stop",
+                what = rdp_shares::strip_text(&l.list, l.state)
+            );
             return Some(
                 strip_button("rdp-shares", label)
                     .debug_selector(|| "rdp-shares".into())

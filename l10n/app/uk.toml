@@ -497,6 +497,11 @@ src = "Automatic reconnect stopped: it was turned off. Press R."
 tgt = "Автопідключення зупинено: його вимкнено. Натисніть R."
 draft = "machine"
 
+[msg.04d5869ab51f265d]
+src = "The remote computer hasn't taken the folders yet. If it stays like this, reconnect."
+tgt = "Віддалений комп’ютер ще не прийняв папки. Якщо так і лишається, підключіться знову."
+draft = "machine"
+
 [msg.04d9f8fee5a51e64]
 src = "Logging can't be stopped: a policy requires it for production sessions."
 tgt = "Журналювання не можна зупинити: політика вимагає його для продакшн-сеансів."
@@ -16669,6 +16674,14 @@ draft = "machine"
 [msg.af8b0d83271005f4]
 src = "Find a saved SSH session, or type user@host"
 tgt = "Знайдіть збережений сеанс SSH або введіть user@host"
+draft = "machine"
+
+[msg.af8b9ee254260012]
+src_one = "Offers {n} folder"
+src_other = "Offers {n} folders"
+tgt_one = "Запропоновано {n} папку"
+tgt_few = "Запропоновано {n} папки"
+tgt_many = "Запропоновано {n} папок"
 draft = "machine"
 
 [msg.afa78d64bd4a095d]

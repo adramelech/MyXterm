@@ -490,6 +490,11 @@ src = "Automatic reconnect stopped: it was turned off. Press R."
 tgt = "Automatisches Wiederverbinden beendet: es wurde ausgeschaltet. R drücken."
 draft = "machine"
 
+[msg.04d5869ab51f265d]
+src = "The remote computer hasn't taken the folders yet. If it stays like this, reconnect."
+tgt = "Der entfernte Computer hat die Ordner noch nicht übernommen. Wenn es dabei bleibt, neu verbinden."
+draft = "machine"
+
 [msg.04d9f8fee5a51e64]
 src = "Logging can't be stopped: a policy requires it for production sessions."
 tgt = "Die Protokollierung kann nicht gestoppt werden: Eine Richtlinie verlangt sie für Produktionssitzungen."
@@ -16501,6 +16506,13 @@ draft = "machine"
 [msg.af8b0d83271005f4]
 src = "Find a saved SSH session, or type user@host"
 tgt = "Gespeicherte SSH-Sitzung suchen oder user@host eingeben"
+draft = "machine"
+
+[msg.af8b9ee254260012]
+src_one = "Offers {n} folder"
+src_other = "Offers {n} folders"
+tgt_one = "Bietet {n} Ordner an"
+tgt_other = "Bietet {n} Ordner an"
 draft = "machine"
 
 [msg.afa78d64bd4a095d]

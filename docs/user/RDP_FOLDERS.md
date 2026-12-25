@@ -61,7 +61,8 @@ On Windows the folders are under **This PC**, named like "Work on MYXTERM". On L
 ## Stop sharing
 
 While folders are shared, the strip above the desktop says so: **Shares 2 folders · 1 can be changed · Stop**. The tooltip
-lists the folders and what was changed so far. A click ends the sharing for this tab at once, without disconnecting; the
+lists the folders and what was changed so far. Until the remote computer has taken them the strip says **Offers 2 folders**;
+if it stays like that, reconnect. A click ends the sharing for this tab at once, without disconnecting; the
 tab's menu has **Stop sharing folders** too. If the remote computer is writing a file at that moment, MyXterm asks for a
 second press, because that file stays incomplete.
 

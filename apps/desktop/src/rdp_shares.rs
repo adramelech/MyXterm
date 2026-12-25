@@ -407,15 +407,24 @@ pub(crate) fn line(name: &str, changes: bool) -> String {
     }
 }
 
-/// "Shares 2 folders · 1 can be changed".
-pub(crate) fn strip_text(list: &[(String, bool)]) -> String {
+/// "Shares 2 folders · 1 can be changed". "Offers …" until the remote computer has taken them: it has no drive before that.
+pub(crate) fn strip_text(list: &[(String, bool)], state: FolderState) -> String {
     let n = list.len();
-    let mut s = trn!(
-        safety,
-        n = n,
-        one = "Shares {n} folder",
-        other = "Shares {n} folders"
-    );
+    let mut s = if state == FolderState::Shared {
+        trn!(
+            safety,
+            n = n,
+            one = "Shares {n} folder",
+            other = "Shares {n} folders"
+        )
+    } else {
+        trn!(
+            safety,
+            n = n,
+            one = "Offers {n} folder",
+            other = "Offers {n} folders"
+        )
+    };
     s.push_str(&changed_text(list.iter().filter(|(_, w)| *w).count()));
     s
 }
@@ -437,6 +446,12 @@ fn changed_text(n: usize) -> String {
 /// The strip's tooltip while folders are shared.
 pub(crate) fn tip_text(l: &Live) -> String {
     let mut s = String::new();
+    if l.state != FolderState::Shared {
+        s.push_str(tr!(
+            "The remote computer hasn't taken the folders yet. If it stays like this, reconnect."
+        ));
+        s.push('\n');
+    }
     for (name, changes) in &l.list {
         s.push_str(&line(name, *changes));
         s.push('\n');
@@ -687,7 +702,18 @@ pub(crate) mod tests {
         assert_eq!(place_by_name("~/Reports/2026"), Place::Ordinary);
         assert!(no_changes_text(Place::Home).is_some());
         let list = [("A".to_string(), false), ("B".to_string(), true)];
-        assert_eq!(strip_text(&list), "Shares 2 folders · 1 can be changed");
-        assert_eq!(strip_text(&list[..1]), "Shares 1 folder");
+        let now = FolderState::Shared;
+        assert_eq!(
+            strip_text(&list, now),
+            "Shares 2 folders · 1 can be changed"
+        );
+        assert_eq!(strip_text(&list[..1], now), "Shares 1 folder");
+        // No drive is there yet: it isn't said to be.
+        let now = FolderState::Waiting;
+        assert_eq!(
+            strip_text(&list, now),
+            "Offers 2 folders · 1 can be changed"
+        );
+        assert_eq!(strip_text(&list[..1], now), "Offers 1 folder");
     }
 }

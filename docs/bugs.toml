@@ -6179,6 +6179,7 @@ status = "fixed"
 # compared.
 notes = "Tests: myxterm-files a_folder_names_the_big_files_that_changed_after_their_copy, a_source_that_changes_while_it_is_read_never_ends_as_a_mix, a_log_that_never_stops_growing_is_copied_without_checksums_too, ftp a_file_that_changes_while_it_is_read_is_no_silent_success, s3 a_local_file_that_changes_is_read_again; desktop files_that_changed_are_named_and_copied_again. Not looked at again: files up to 1 MiB that change after their copy. Not verified by hand on Windows."
 
+[[bug]]
 id = "BUG-247"
 title = "Shared folders in RDP tabs: no drive on a real Windows computer although the strip said \"Shares 1 folder\""
 source = "Hands-on test of the 0.1.6 candidate a7ff6b23 against Windows 10 1809 (2026-12-25)"
