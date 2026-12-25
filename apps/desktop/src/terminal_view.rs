@@ -2513,7 +2513,7 @@ impl TerminalView {
         self.break_note.as_ref().map(|n| n.text.to_string())
     }
 
-    /// Tests: what typing wrote to the session.
+    /// Tests: what typing and pasting wrote to the session.
     #[cfg(test)]
     pub(crate) fn written_for_test(&self) -> &[u8] {
         &self.written
@@ -2654,6 +2654,8 @@ impl TerminalView {
             return;
         }
         self.settle_type_ahead(cx);
+        #[cfg(test)]
+        self.written.extend_from_slice(text.as_bytes());
         if self.member && self.can_take_input(cx) {
             cx.emit(TerminalEvent::Pasted {
                 text: text.to_string(),

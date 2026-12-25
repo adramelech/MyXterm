@@ -61,6 +61,8 @@ mod pane_move;
 mod pane_split;
 #[path = "settings_page.rs"]
 mod settings_page;
+#[path = "sidebar_history.rs"]
+mod sidebar_history;
 #[path = "sidebar_size.rs"]
 mod sidebar_size;
 #[path = "sidebar_tree.rs"]
@@ -887,6 +889,8 @@ pub struct Workspace {
     sidebar_width: Option<f32>,
     /// The sidebar is on the window's right (issue #448).
     sidebar_right: bool,
+    /// The Commands panel under the session tree (issue #202).
+    history: sidebar_history::HistoryPanel,
     /// The sidebar's edge is being dragged: terminals keep their grid size until it ends.
     sidebar_drag: bool,
     files_open: bool,
@@ -1321,6 +1325,11 @@ impl Workspace {
             sidebar_open: !settings.sidebar_hidden,
             sidebar_width: settings.sidebar_width.map(f32::from),
             sidebar_right: settings.sidebar_right,
+            history: sidebar_history::HistoryPanel::new(
+                settings.history_panel,
+                settings.history_panel_height,
+                cx,
+            ),
             sidebar_drag: false,
             files_open: false,
             files_auto: settings.files_auto_open,
@@ -2915,6 +2924,9 @@ impl Workspace {
                 TerminalEvent::Command(cmd) => {
                     let (source, label, prod) = ws.history_source(view, cx);
                     crate::cmd_history::record(cmd, source, label, prod, cx);
+                    if ws.history.on {
+                        cx.notify();
+                    }
                 }
             },
         );
@@ -6004,6 +6016,8 @@ impl Workspace {
             )
             .child(list)
             .children(self.tree_shift_bar(window, cx))
+            .children(self.history_panel(window, cx))
+            .map(|d| self.history_drag_area(d, cx))
     }
 
     fn tab_bar(&self, s: usize, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -7156,6 +7170,7 @@ impl Workspace {
                 }
                 cx.notify();
             }))
+            .on_action(cx.listener(|ws, _: &ToggleHistoryPanel, _, cx| ws.toggle_history_panel(cx)))
             .on_action(cx.listener(|ws, _: &ToggleFilesAuto, window, cx| {
                 ws.files_auto = !ws.files_auto;
                 if ws.files_auto {
@@ -9572,6 +9587,8 @@ impl Workspace {
             sidebar_hidden: !self.sidebar_open,
             sidebar_width: self.sidebar_width.map(|w| w.round() as u16),
             sidebar_right: self.sidebar_right,
+            history_panel: self.history.on,
+            history_panel_height: self.history.height.map(|h| h.round() as u16),
             home_list: self.home_list,
             highlight_output: self.highlight,
             highlight_rich: self.highlight_rich,
@@ -9707,6 +9724,7 @@ impl Workspace {
             "a-sidebar" => self.sidebar_open,
             "a-files" => self.dock_visible(s, cx),
             "a-files-auto" => self.files_auto,
+            "a-history-panel" => self.history.on && self.sidebar_open,
             "a-bar-pin" => self.bar_pinned,
             "a-bar-labels" => self.bar_labels,
             "a-multi" => {
@@ -16172,6 +16190,117 @@ mod multi_input_ui_tests {
     ) {
         ws.update(cx, |ws, cx| ws.include_press(MAIN_STRIP, target, p, at, cx));
         cx.run_until_parked();
+    }
+
+    #[test]
+    fn the_commands_panel_inserts_into_the_terminal_in_front() {
+        in_profile("workspace::multi_input_ui_tests::history_panel_child");
+    }
+
+    /// Issue #202: the panel lists the front terminal's commands, a double-click puts one into that terminal without
+    /// Enter, rows that move between two clicks insert nothing, and its height and presence are remembered.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_commands_panel_inserts_into_the_terminal_in_front"]
+    fn history_panel_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 3);
+        cx.update(|_, cx| cx.bind_keys(crate::text_input::key_bindings()));
+        let (_, a) = tab(&ws, &[false], cx);
+        let (bi, b) = tab(&ws, &[false], cx);
+        let record = |v: &Entity<TerminalView>, cmd: &str, cx: &mut VisualTestContext| {
+            ws.update(cx, |ws, cx| {
+                let (source, label, prod) = ws.history_source(v, cx);
+                crate::cmd_history::record(cmd, source, label, prod, cx);
+                cx.notify();
+            });
+            cx.run_until_parked();
+        };
+        record(&a[0], "only-in-a", cx);
+        record(&b[0], "git status", cx);
+        record(&b[0], "uptime", cx);
+        assert!(cx.debug_bounds("side-history").is_none(), "off by default");
+        ws.update(cx, |ws, cx| ws.toggle_history_panel(cx));
+        cx.run_until_parked();
+        let row = |i: usize, cx: &mut VisualTestContext| {
+            let s: &'static str = Box::leak(format!("side-history-row-{i}").into_boxed_str());
+            cx.debug_bounds(s).map(|b| b.center())
+        };
+        assert!(row(1, cx).is_some() && row(2, cx).is_none(), "b's two");
+
+        // A double-click on the older one: in b's terminal, not run, and the keyboard is there.
+        let written = |v: &Entity<TerminalView>, cx: &mut VisualTestContext| {
+            v.read_with(cx, |v, _| {
+                String::from_utf8_lossy(v.written_for_test()).into_owned()
+            })
+        };
+        let click = |at: gpui::Point<gpui::Pixels>, n: usize, cx: &mut VisualTestContext| {
+            cx.simulate_event(MouseDownEvent {
+                position: at,
+                button: MouseButton::Left,
+                modifiers: Modifiers::none(),
+                click_count: n,
+                first_mouse: false,
+            });
+            cx.simulate_event(gpui::MouseUpEvent {
+                position: at,
+                button: MouseButton::Left,
+                modifiers: Modifiers::none(),
+                click_count: n,
+            });
+            cx.run_until_parked();
+        };
+        let second = row(1, cx).expect("row");
+        click(second, 1, cx);
+        assert_eq!(written(&b[0], cx), "", "one click only chooses");
+        click(second, 2, cx);
+        assert_eq!(written(&b[0], cx), "git status");
+        assert!(cx.update(|window, cx| b[0].focus_handle(cx).is_focused(window)));
+
+        // A new command moves the rows between the clicks: nothing goes in.
+        click(second, 1, cx);
+        record(&b[0], "reboot", cx);
+        click(second, 2, cx);
+        assert_eq!(written(&b[0], cx), "git status", "no other command");
+
+        // The filter, by keyboard: Escape clears it, then goes back to the terminal.
+        ws.update_in(cx, |ws, window, cx| ws.focus_history_filter(window, cx));
+        cx.simulate_input("GIT");
+        cx.run_until_parked();
+        assert!(row(0, cx).is_some() && row(1, cx).is_none(), "one match");
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        assert!(row(2, cx).is_some(), "all three again");
+        // "uptime" (the last one clicked) is chosen; "git status" is under it.
+        cx.simulate_keystrokes("down up enter");
+        cx.run_until_parked();
+        assert_eq!(written(&b[0], cx), "git statusuptime");
+
+        // The other tab in front: its own command only, and it goes there.
+        ws.update_in(cx, |ws, window, cx| ws.activate(bi - 1, window, cx));
+        cx.run_until_parked();
+        assert!(row(0, cx).is_some() && row(1, cx).is_none());
+        let first = row(0, cx).expect("row");
+        click(first, 1, cx);
+        click(first, 2, cx);
+        assert_eq!(written(&a[0], cx), "only-in-a");
+        assert_eq!(written(&b[0], cx), "git statusuptime");
+
+        // Dragging its edge makes it higher; that and its presence are kept.
+        let from = cx.debug_bounds("side-history-edge").expect("edge").center();
+        cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::none());
+        for by in [-20.0, -40.0, -60.0] {
+            let at = from + gpui::point(px(0.0), px(by));
+            cx.simulate_mouse_move(at, MouseButton::Left, Modifiers::none());
+            cx.run_until_parked();
+        }
+        let to = from + gpui::point(px(0.0), px(-60.0));
+        cx.simulate_mouse_up(to, MouseButton::Left, Modifiers::none());
+        cx.run_until_parked();
+        let kept = crate::app_settings::load().0;
+        assert!(kept.history_panel);
+        let h = kept.history_panel_height.expect("height");
+        assert!((255..=265).contains(&h), "{h}");
+        ws.update(cx, |ws, cx| ws.toggle_history_panel(cx));
+        assert!(!crate::app_settings::load().0.history_panel);
     }
 
     #[test]

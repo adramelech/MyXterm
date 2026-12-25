@@ -264,6 +264,11 @@ pub struct Settings {
     /// window.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sidebar_width: Option<u16>,
+    /// The Commands panel under the session tree is shown (issue #202), and its height in px if it was dragged.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub history_panel: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub history_panel_height: Option<u16>,
     /// The Sessions sidebar is on the right of the window (issue #448).
     #[serde(default)]
     pub sidebar_right: bool,
@@ -660,6 +665,8 @@ impl Default for Settings {
             home_list: None,
             sidebar_hidden: false,
             sidebar_width: None,
+            history_panel: false,
+            history_panel_height: None,
             sidebar_right: false,
             highlight_output: true,
             highlight_rich: false,

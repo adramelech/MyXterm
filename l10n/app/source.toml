@@ -4757,6 +4757,11 @@ kind = "plain"
 src = "SSH login"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.42cf3fccb3e5f9b3]
+kind = "plain"
+src = "Drag to resize · double-click for the default height"
+files = ["apps/desktop/src/sidebar_history.rs"]
+
 [msg.42e6f788847a7e48]
 kind = "plain"
 src = "Preferences couldn't be read ({name}: {e}). MyXterm started with defaults and won't save preferences in this run, so the file stays as it is. Session logging is off unless a session turns it on."
@@ -8186,6 +8191,11 @@ kind = "safety"
 src = "ProxyCommand {command}"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.74297da0007eb021]
+kind = "plain"
+src = "Recording is paused (Tools > Command history)."
+files = ["apps/desktop/src/sidebar_history.rs"]
+
 [msg.743439a3939b6389]
 kind = "button"
 ctx = "tunnel form"
@@ -9671,6 +9681,11 @@ kind = "plain"
 src = "AI agents are on, but nothing runs until you review what they can reach and allow it for this run."
 files = ["apps/desktop/src/agents_ui.rs"]
 
+[msg.8926bc5f4a892831]
+kind = "plain"
+src = "Commands panel"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.897fcc83af3287b0]
 kind = "plain"
 src_one = "Ungrouped {name}: {n} session moved to {place}."
@@ -10034,6 +10049,11 @@ kind = "plain"
 ctx = "session tree group"
 src = "Favorites"
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.8f42948da34093fa]
+kind = "plain"
+src = "Hide the Commands panel"
+files = ["apps/desktop/src/sidebar_history.rs"]
 
 [msg.8f7bc094cdb790c5]
 kind = "plain"
@@ -10904,7 +10924,7 @@ files = ["apps/desktop/src/auth_card.rs"]
 [msg.9b34c59cd58bce9c]
 kind = "plain"
 src = "No commands yet. Commands you type and run in a terminal appear here (not what you type at a password prompt)."
-files = ["apps/desktop/src/cmd_history.rs"]
+files = ["apps/desktop/src/cmd_history.rs", "apps/desktop/src/sidebar_history.rs"]
 
 [msg.9b4a02228dab283b]
 kind = "plain"
@@ -10940,6 +10960,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Couldn't forget “{label}”: {e}"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.9be99366b17cf5d0]
+kind = "plain"
+src = "Switch to a terminal tab to see its commands."
+files = ["apps/desktop/src/sidebar_history.rs"]
 
 [msg.9bf9c4ebb02e76bb]
 kind = "plain"
@@ -11572,7 +11597,7 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 [msg.a4f95d4a204bd280]
 kind = "plain"
 src = "No command matches."
-files = ["apps/desktop/src/cmd_history.rs"]
+files = ["apps/desktop/src/cmd_history.rs", "apps/desktop/src/sidebar_history.rs"]
 
 [msg.a5281fb908e704ee]
 kind = "safety"
@@ -13978,6 +14003,12 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "plain"
 src = "Start or stop logging"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.c63601d340b1ee6d]
+kind = "plain"
+ctx = "panel title"
+src = "Commands"
+files = ["apps/desktop/src/sidebar_history.rs"]
 
 [msg.c63f02bb0125266d]
 kind = "button"

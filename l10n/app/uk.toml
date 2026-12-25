@@ -4892,6 +4892,11 @@ src = "SSH login"
 tgt = "Вхід SSH"
 draft = "machine"
 
+[msg.42cf3fccb3e5f9b3]
+src = "Drag to resize · double-click for the default height"
+tgt = "Тягніть, щоб змінити висоту · подвійне клацання поверне звичайну"
+draft = "machine"
+
 [msg.42e6f788847a7e48]
 src = "Preferences couldn't be read ({name}: {e}). MyXterm started with defaults and won't save preferences in this run, so the file stays as it is. Session logging is off unless a session turns it on."
 tgt = "Не вдалося прочитати налаштування ({name}: {e}). MyXterm запущено з типовими значеннями, і він не зберігатиме налаштування під час цього запуску, тож файл залишається як є. Журналювання сеансів вимкнено, якщо його не увімкне сеанс."
@@ -8393,6 +8398,11 @@ src = "ProxyCommand {command}"
 tgt = "ProxyCommand {command}"
 draft = "machine"
 
+[msg.74297da0007eb021]
+src = "Recording is paused (Tools > Command history)."
+tgt = "Запис призупинено (Інструменти > Історія команд)."
+draft = "machine"
+
 [msg.743439a3939b6389]
 ctx = "tunnel form"
 src = "Cancel"
@@ -9897,6 +9907,11 @@ src = "AI agents are on, but nothing runs until you review what they can reach a
 tgt = "ШІ-агенти ввімкнені, але нічого не виконується, доки ви не перевірите, до чого вони мають доступ, і не дозволите це на поточний запуск."
 draft = "machine"
 
+[msg.8926bc5f4a892831]
+src = "Commands panel"
+tgt = "Панель «Команди»"
+draft = "machine"
+
 [msg.897fcc83af3287b0]
 src_one = "Ungrouped {name}: {n} session moved to {place}."
 src_other = "Ungrouped {name}: {n} sessions moved to {place}."
@@ -10261,6 +10276,11 @@ draft = "machine"
 ctx = "session tree group"
 src = "Favorites"
 tgt = "Вибране"
+draft = "machine"
+
+[msg.8f42948da34093fa]
+src = "Hide the Commands panel"
+tgt = "Сховати панель «Команди»"
 draft = "machine"
 
 [msg.8f7bc094cdb790c5]
@@ -11185,6 +11205,11 @@ draft = "machine"
 [msg.9be670ff54acd5a0]
 src = "Couldn't forget “{label}”: {e}"
 tgt = "Не вдалося забути «{label}»: {e}"
+draft = "machine"
+
+[msg.9be99366b17cf5d0]
+src = "Switch to a terminal tab to see its commands."
+tgt = "Перейдіть на вкладку термінала, щоб побачити її команди."
 draft = "machine"
 
 [msg.9bf9c4ebb02e76bb]
@@ -14290,6 +14315,12 @@ draft = "machine"
 [msg.c634e13cded197dd]
 src = "Start or stop logging"
 tgt = "Почати або зупинити журналювання"
+draft = "machine"
+
+[msg.c63601d340b1ee6d]
+ctx = "panel title"
+src = "Commands"
+tgt = "Команди"
 draft = "machine"
 
 [msg.c63f02bb0125266d]
@@ -18034,7 +18065,7 @@ draft = "machine"
 
 [msg.f78ab73097a877c5]
 src = "A web session opens in its own web tab, never in a terminal pane: open it from the tree"
-tgt = "Вебсеанс відкривається у власній вебвкладці, ніколи не в панелі термінала: відкрийте її з дерева"
+tgt = "Вебсеанс відкривається у власній вебвкладці, ніколи не в панелі термінала: відкрийте його з дерева"
 draft = "machine"
 
 [msg.f78c714c1e6ed553]

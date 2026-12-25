@@ -136,6 +136,7 @@ actions!(
         SortTopLevel,
         ToggleFiles,
         ToggleFilesAuto,
+        ToggleHistoryPanel,
         EditInLocalEditor,
         ImportMobaXterm,
         ImportPutty,

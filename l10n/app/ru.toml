@@ -4874,6 +4874,11 @@ src = "SSH login"
 tgt = "Вход SSH"
 draft = "machine"
 
+[msg.42cf3fccb3e5f9b3]
+src = "Drag to resize · double-click for the default height"
+tgt = "Тяните, чтобы изменить высоту · двойной щелчок вернёт обычную"
+draft = "machine"
+
 [msg.42e6f788847a7e48]
 src = "Preferences couldn't be read ({name}: {e}). MyXterm started with defaults and won't save preferences in this run, so the file stays as it is. Session logging is off unless a session turns it on."
 tgt = "Не удалось прочитать настройки ({name}: {e}). MyXterm запущен с настройками по умолчанию и не будет сохранять настройки в этом запуске, поэтому файл остаётся как есть. Запись журнала сессий выключена, если её не включит сессия."
@@ -8375,6 +8380,11 @@ src = "ProxyCommand {command}"
 tgt = "ProxyCommand {command}"
 draft = "machine"
 
+[msg.74297da0007eb021]
+src = "Recording is paused (Tools > Command history)."
+tgt = "Запись приостановлена (Инструменты > История команд)."
+draft = "machine"
+
 [msg.743439a3939b6389]
 ctx = "tunnel form"
 src = "Cancel"
@@ -9879,6 +9889,11 @@ src = "AI agents are on, but nothing runs until you review what they can reach a
 tgt = "ИИ-агенты включены, но ничего не выполняется, пока вы не проверите, к чему у них доступ, и не разрешите это на текущий запуск."
 draft = "machine"
 
+[msg.8926bc5f4a892831]
+src = "Commands panel"
+tgt = "Панель «Команды»"
+draft = "machine"
+
 [msg.897fcc83af3287b0]
 src_one = "Ungrouped {name}: {n} session moved to {place}."
 src_other = "Ungrouped {name}: {n} sessions moved to {place}."
@@ -10243,6 +10258,11 @@ draft = "machine"
 ctx = "session tree group"
 src = "Favorites"
 tgt = "Избранное"
+draft = "machine"
+
+[msg.8f42948da34093fa]
+src = "Hide the Commands panel"
+tgt = "Скрыть панель «Команды»"
 draft = "machine"
 
 [msg.8f7bc094cdb790c5]
@@ -11167,6 +11187,11 @@ draft = "machine"
 [msg.9be670ff54acd5a0]
 src = "Couldn't forget “{label}”: {e}"
 tgt = "Не удалось забыть «{label}»: {e}"
+draft = "machine"
+
+[msg.9be99366b17cf5d0]
+src = "Switch to a terminal tab to see its commands."
+tgt = "Перейдите на вкладку терминала, чтобы увидеть её команды."
 draft = "machine"
 
 [msg.9bf9c4ebb02e76bb]
@@ -14272,6 +14297,12 @@ draft = "machine"
 [msg.c634e13cded197dd]
 src = "Start or stop logging"
 tgt = "Начать или остановить журнал"
+draft = "machine"
+
+[msg.c63601d340b1ee6d]
+ctx = "panel title"
+src = "Commands"
+tgt = "Команды"
 draft = "machine"
 
 [msg.c63f02bb0125266d]

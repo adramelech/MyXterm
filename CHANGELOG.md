@@ -7,6 +7,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 ## [Unreleased]
 
 ### Added
+- **Commands panel (issue #202)**: View > Commands panel shows the commands you ran in the terminal in front under the session tree, newest first, with a filter. A double-click or Enter puts one into that terminal through the paste check, without running it. Its upper edge can be dragged; it is off by default. "Open Files automatically" moved from the View menu to the command box (it is also in Settings) to make room.
 - **Shell list for Local shell sessions (issue #456)**: the shells are now a drop-down list with a search field instead of a row of buttons, and it shows all of them (at most 24 before). **Another shell…** takes the full path of any program.
 - Ukrainian: a session is now called by one word everywhere.
 - **Open a session or a workspace from the command line (discussion #464)**: `myxterm --session "Folder/Name"` and `myxterm --workspace "Name"`, each as often as you need; `myxterm --help` lists them. This starts a MyXterm of its own, also when one is running, and it doesn't touch the remembered last session. PROD sessions, sessions with a startup command and the tabs of a workspace wait for Connect. See `docs/user/WORKSPACES.md`. Not tried by hand on Windows or Linux yet.

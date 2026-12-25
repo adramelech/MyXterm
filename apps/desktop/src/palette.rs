@@ -375,7 +375,17 @@ pub fn commands() -> Vec<Cmd> {
             key("⌘⇧L", "Ctrl+Shift+L"),
             ToggleFiles
         ),
+        // Issue #202.
         c!(
+            "a-history-panel",
+            VIEW,
+            "list",
+            tr!("Commands panel"),
+            "",
+            ToggleHistoryPanel
+        ),
+        // Palette only since the Commands panel went in (View is at its 12-row cap): also in Settings.
+        p!(
             "a-files-auto",
             VIEW,
             "panel-right",

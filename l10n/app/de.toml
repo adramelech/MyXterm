@@ -4828,6 +4828,11 @@ src = "SSH login"
 tgt = "SSH-Login"
 draft = "machine"
 
+[msg.42cf3fccb3e5f9b3]
+src = "Drag to resize · double-click for the default height"
+tgt = "Ziehen ändert die Höhe · Doppelklick für die Standardhöhe"
+draft = "machine"
+
 [msg.42e6f788847a7e48]
 src = "Preferences couldn't be read ({name}: {e}). MyXterm started with defaults and won't save preferences in this run, so the file stays as it is. Session logging is off unless a session turns it on."
 tgt = "Die Einstellungen konnten nicht gelesen werden ({name}: {e}). MyXterm wurde mit den Standardwerten gestartet und speichert in diesem Lauf keine Einstellungen, die Datei bleibt also unverändert. Die Sitzungsprotokollierung ist aus, sofern eine Sitzung sie nicht einschaltet."
@@ -8292,6 +8297,11 @@ src = "ProxyCommand {command}"
 tgt = "ProxyCommand {command}"
 draft = "machine"
 
+[msg.74297da0007eb021]
+src = "Recording is paused (Tools > Command history)."
+tgt = "Aufzeichnung ist pausiert (Extras > Befehlsverlauf)."
+draft = "machine"
+
 [msg.743439a3939b6389]
 ctx = "tunnel form"
 src = "Cancel"
@@ -9785,6 +9795,11 @@ src = "AI agents are on, but nothing runs until you review what they can reach a
 tgt = "KI-Agenten sind eingeschaltet, aber nichts läuft, bevor Sie geprüft haben, was sie erreichen können, und es für diesen Programmlauf erlaubt haben."
 draft = "machine"
 
+[msg.8926bc5f4a892831]
+src = "Commands panel"
+tgt = "Befehlsbereich"
+draft = "machine"
+
 [msg.897fcc83af3287b0]
 src_one = "Ungrouped {name}: {n} session moved to {place}."
 src_other = "Ungrouped {name}: {n} sessions moved to {place}."
@@ -10148,6 +10163,11 @@ draft = "machine"
 ctx = "session tree group"
 src = "Favorites"
 tgt = "Favoriten"
+draft = "machine"
+
+[msg.8f42948da34093fa]
+src = "Hide the Commands panel"
+tgt = "Befehlsbereich ausblenden"
 draft = "machine"
 
 [msg.8f7bc094cdb790c5]
@@ -11063,6 +11083,11 @@ draft = "machine"
 [msg.9be670ff54acd5a0]
 src = "Couldn't forget “{label}”: {e}"
 tgt = "„{label}“ konnte nicht vergessen werden: {e}"
+draft = "machine"
+
+[msg.9be99366b17cf5d0]
+src = "Switch to a terminal tab to see its commands."
+tgt = "Wechseln Sie zu einem Terminal-Tab, um dessen Befehle zu sehen."
 draft = "machine"
 
 [msg.9bf9c4ebb02e76bb]
@@ -14134,6 +14159,12 @@ draft = "machine"
 [msg.c634e13cded197dd]
 src = "Start or stop logging"
 tgt = "Protokollierung starten oder beenden"
+draft = "machine"
+
+[msg.c63601d340b1ee6d]
+ctx = "panel title"
+src = "Commands"
+tgt = "Befehle"
 draft = "machine"
 
 [msg.c63f02bb0125266d]

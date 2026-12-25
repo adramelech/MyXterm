@@ -238,6 +238,11 @@ pub fn record(cmd: &str, source: Arc<str>, label: Arc<str>, prod: bool, cx: &mut
     });
 }
 
+/// The placeholder of the filter, in the sheet and in the Commands panel.
+pub(crate) fn filter_label() -> &'static str {
+    tr!("Filter commands")
+}
+
 /// The sheet ended: the workspace puts the keyboard back and shows `note`, if any.
 pub enum SheetEvent {
     Closed { note: Option<String> },
@@ -278,7 +283,7 @@ impl HistorySheet {
         cx: &mut Context<Self>,
     ) -> Self {
         let filter = cx.new(|cx| {
-            TextInput::new(tr!("Filter commands"), "", cx)
+            TextInput::new(filter_label(), "", cx)
                 .first_line_paste()
                 .max_len(256)
         });
