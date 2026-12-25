@@ -664,6 +664,25 @@ enum MenuTarget {
     Files(gpui::WeakEntity<FilesPanel>, crate::files_menu::MenuFor),
 }
 
+/// The commands [`Workspace::command_checked`] can answer "on" for.
+const CHECKED_COMMANDS: [&str; 15] = [
+    "a-sidebar",
+    "a-files",
+    "a-files-auto",
+    "a-history-panel",
+    "a-monitor-panel",
+    "a-snippets-panel",
+    "a-line-times",
+    "a-bar-pin",
+    "a-bar-labels",
+    "a-multi",
+    "a-log",
+    "a-theme-system",
+    "a-theme-dark",
+    "a-theme-light",
+    "a-theme-hc",
+];
+
 /// Issue #391: a terminal pane's right-click menu: (palette command, row id), `None` for a separator. Labels,
 /// icons and shortcuts come from the command itself, so the menu and the palette can't disagree.
 const PANE_MENU: [Option<(&str, &str)>; 15] = [
@@ -7827,6 +7846,7 @@ impl Render for Workspace {
             self.settle_sidebar_drag(cx);
         }
         self.updates_after_first_frame(cx);
+        self.sync_menu_checks(MAIN_STRIP, window, cx);
         // Checks decided elsewhere (Settings, the Updates page): the "checks are on" toast has nothing left to say.
         if !self.upd.strip {
             self.toasts.retain(|t| !t.disclosure);
@@ -10430,6 +10450,22 @@ impl Workspace {
             "a-tab-main-window" if s == MAIN_STRIP => Some(tab_window::in_main_already()),
             "a-tab-main-window" => self.window_move_blocked(self.active_of(s)),
             _ => None,
+        }
+    }
+
+    /// The check marks of the macOS menu bar follow the window in front.
+    fn sync_menu_checks(&self, s: usize, window: &Window, cx: &mut Context<Self>) {
+        if !(crate::platform::IS_MAC || cfg!(test)) || !window.is_window_active() {
+            return;
+        }
+        let on: Vec<&'static str> = (CHECKED_COMMANDS.iter().copied())
+            .filter(|id| self.command_checked(s, id, cx))
+            .collect();
+        if cx
+            .try_global::<crate::MenuChecks>()
+            .is_none_or(|c| c.0 != on)
+        {
+            cx.defer(move |cx| crate::set_menu_checks(on, cx));
         }
     }
 

@@ -216,3 +216,55 @@ fn top_menus_child(cx: &mut TestAppContext) {
         cx.run_until_parked();
     }
 }
+
+/// MENU_GROUPS_R1 S5: the macOS menu bar shows the same checks as the menus in the window, and follows a change.
+#[test]
+fn the_system_menu_bar_shows_what_is_on() {
+    in_profile(&format!("{CHILD}system_checks_child"));
+}
+
+#[gpui::test]
+#[ignore = "a child: run by the test above in a throw-away profile"]
+fn system_checks_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 0);
+    let checked = |cx: &mut VisualTestContext| -> Vec<String> {
+        let menus = cx.update(|_, cx| cx.get_menus()).unwrap_or_default();
+        (menus.iter().flat_map(|m| &m.items))
+            .filter_map(|i| match i {
+                gpui::OwnedMenuItem::Action {
+                    name,
+                    checked: true,
+                    ..
+                } => Some(name.to_string()),
+                _ => None,
+            })
+            .collect()
+    };
+    let label = |id: &str| {
+        let all = crate::palette::commands();
+        all.iter().find(|c| c.id == id).expect(id).label.to_string()
+    };
+    cx.update(|window, _| window.activate_window());
+    cx.run_until_parked();
+    for open in [false, true, false] {
+        ws.update(cx, |ws, cx| {
+            ws.sidebar_open = open;
+            cx.notify();
+        });
+        cx.run_until_parked();
+        assert_eq!(checked(cx).contains(&label("a-sidebar")), open);
+        // Every check in the window's menus is one in the menu bar, and the other way round.
+        let mut own = ws.read_with(cx, |ws, cx| {
+            let menus = crate::palette::MENUS.iter();
+            menus
+                .flat_map(|m| crate::palette::menu_rows(m))
+                .filter(|c| ws.command_checked(MAIN_STRIP, c.id, cx))
+                .map(|c| c.label.to_string())
+                .collect::<Vec<_>>()
+        });
+        let mut bar = checked(cx);
+        own.sort();
+        bar.sort();
+        assert_eq!(bar, own);
+    }
+}

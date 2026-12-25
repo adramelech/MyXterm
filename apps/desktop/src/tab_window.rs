@@ -626,6 +626,7 @@ impl Workspace {
         let win = self.strips[s].win;
         self.watch_focus(s, window, cx);
         self.settle_tab_drag(cx);
+        self.sync_menu_checks(s, window, cx);
         let content: Option<gpui::AnyElement> = match self.tabs.get(self.active_of(s)) {
             Some(Tab::Terminal(t)) => Some(self.panes_view(t, cx)),
             Some(t) => t.view().map(|v| v.into_any_element()),

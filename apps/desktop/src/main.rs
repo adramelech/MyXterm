@@ -295,6 +295,10 @@ pub(crate) const SPLIT_TAB: &str = "split_tab"; // l10n: not-ui key context or l
 fn menus(cx: &mut App) {
     // The macOS menu bar is generated from the same command table as the command bar, the in-window menus and the
     // palette (DES-006 F: one table, so they can never disagree).
+    let checked = cx
+        .try_global::<MenuChecks>()
+        .map(|c| c.0.clone())
+        .unwrap_or_default();
     let mut menus = vec![Menu::new("MyXterm").items([
         MenuItem::action(tr!(ctx = "app menu", "About MyXterm"), OpenAbout),
         MenuItem::action(tr!("Check for Updates…"), CheckForUpdates),
@@ -307,14 +311,28 @@ fn menus(cx: &mut App) {
         MenuItem::action(tr!("Quit MyXterm"), Quit),
     ])];
     for name in palette::MENUS {
-        menus.push(Menu::new(palette::menu_title(name)).items(menu_items(name)));
+        menus.push(Menu::new(palette::menu_title(name)).items(menu_items(name, &checked)));
     }
     menus.push(Menu::new(tr!("Window")).items(window_menu()));
     cx.set_menus(menus);
 }
 
+/// The commands that are on in the window in front: they carry a check in the macOS menu bar, as they do in the menu
+/// drawn in the window (MENU_GROUPS_R1 S5).
+pub(crate) struct MenuChecks(pub(crate) Vec<&'static str>);
+impl gpui::Global for MenuChecks {}
+
+/// Sets the menu bar again when what is checked changed, and only then.
+pub(crate) fn set_menu_checks(on: Vec<&'static str>, cx: &mut App) {
+    if cx.try_global::<MenuChecks>().is_some_and(|c| c.0 == on) {
+        return;
+    }
+    cx.set_global(MenuChecks(on));
+    menus(cx);
+}
+
 /// One menu of the macOS menu bar, in the same groups as the menu drawn in the window.
-fn menu_items(name: &str) -> Vec<MenuItem> {
+fn menu_items(name: &str, on: &[&str]) -> Vec<MenuItem> {
     let mut rows = palette::menu_rows(name);
     // These two are in the app menu on macOS.
     rows.retain(|c| !["a-about", "a-check-updates"].contains(&c.id));
@@ -325,7 +343,7 @@ fn menu_items(name: &str) -> Vec<MenuItem> {
                 name: c.label.into(),
                 action: (c.action)(),
                 os_action: None,
-                checked: false,
+                checked: on.contains(&c.id),
                 disabled: false,
             };
             line.then(MenuItem::separator).into_iter().chain([item])
@@ -695,7 +713,7 @@ mod tests {
     fn the_system_menu_bar_has_the_same_groups() {
         use gpui::MenuItem;
         for name in super::palette::MENUS {
-            let items = super::menu_items(name);
+            let items = super::menu_items(name, &[]);
             let line: Vec<bool> = (items.iter())
                 .map(|i| matches!(i, MenuItem::Separator))
                 .collect();
@@ -704,7 +722,7 @@ mod tests {
             let rows = line.iter().filter(|l| !**l).count();
             assert!(rows <= 6 || line.contains(&true), "{name}");
         }
-        let session = super::menu_items(super::palette::MENUS[0]);
+        let session = super::menu_items(super::palette::MENUS[0], &[]);
         let lines = (session.iter()).filter(|i| matches!(i, MenuItem::Separator));
         assert_eq!(lines.count(), 4, "new, edit, import, reconnect, close");
     }

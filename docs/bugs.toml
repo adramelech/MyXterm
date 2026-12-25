@@ -6015,6 +6015,19 @@ status = "fixed"
 notes = "Test: workspace::pane_menu_ui_tests::tabs_of_one_session_get_numbers."
 
 [[bug]]
+id = "BUG-242"
+title = "Commander on Windows: a click on the drive in the local path said \"Incorrect function (os error 1)\""
+source = "Lab test of a 0.1.6 test build (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: canonicalize answers in the verbatim form, and the first step of the path was cut before the drive's backslash.
+# Fix: the folder is shown in the usual form where that means the same folder; a drive or a share is one step and ends in a backslash.
+notes = "Tests: myxterm-files local a_windows_folder_is_shown_as_people_write_it, file_list windows_breadcrumbs_start_at_a_drive_or_a_share. To be retested on Windows."
+
+[[bug]]
 id = "BUG-240"
 title = "A shell's own folder reports (OSC 7) were ignored in SSH tabs of the built-in engine"
 source = "Found while writing the containers list (2026-12-25)"
