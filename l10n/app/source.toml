@@ -7379,6 +7379,11 @@ kind = "plain"
 src = "Import from MobaXterm…"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.5ebe1ffbe39bc6c4]
+kind = "safety"
+src = "Read the card first: the key can be replaced 5 seconds after the warning appeared."
+files = ["apps/desktop/src/auth_card/replace.rs"]
+
 [msg.5ec6918c81601c7a]
 kind = "button"
 ctx = "card button"
@@ -16712,6 +16717,11 @@ src_one = "{n} run on hosts in progress is cancelled."
 src_other = "{n} runs on hosts in progress are cancelled."
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.d7222389fd13ed52]
+kind = "safety"
+src = "Enter: Trust and save, which adds the key to known_hosts. Trust once is for this connection only · Esc: cancel"
+files = ["apps/desktop/src/auth_card.rs"]
+
 [msg.d726f0e65227f125]
 kind = "button"
 ctx = "password sheet"
@@ -19554,6 +19564,11 @@ kind = "plain"
 ctx = "files menu"
 src = "Refresh"
 files = ["apps/desktop/src/files_menu.rs"]
+
+[msg.f91d071c8e746cc3]
+kind = "plain"
+src = "Trust and save, the default: Enter"
+files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.f931563be8ed0a82]
 kind = "plain"

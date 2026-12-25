@@ -7549,6 +7549,11 @@ src = "Import from MobaXterm…"
 tgt = "Importar desde MobaXterm…"
 draft = "machine"
 
+[msg.5ebe1ffbe39bc6c4]
+src = "Read the card first: the key can be replaced 5 seconds after the warning appeared."
+tgt = "Lea primero la tarjeta: la clave se puede reemplazar 5 segundos después de aparecer la advertencia."
+draft = "machine"
+
 [msg.5ec6918c81601c7a]
 ctx = "card button"
 src = "Reconnect"
@@ -17063,6 +17068,11 @@ tgt_many = "Se cancelan {n} ejecuciones en hosts en curso."
 tgt_other = "Se cancelan {n} ejecuciones en hosts en curso."
 draft = "machine"
 
+[msg.d7222389fd13ed52]
+src = "Enter: Trust and save, which adds the key to known_hosts. Trust once is for this connection only · Esc: cancel"
+tgt = "Enter: Confiar y guardar, que agrega la clave a known_hosts. Confiar una vez es solo para esta conexión · Esc: cancelar"
+draft = "machine"
+
 [msg.d726f0e65227f125]
 ctx = "password sheet"
 src = "Cancel"
@@ -19969,6 +19979,11 @@ draft = "machine"
 ctx = "files menu"
 src = "Refresh"
 tgt = "Actualizar"
+draft = "machine"
+
+[msg.f91d071c8e746cc3]
+src = "Trust and save, the default: Enter"
+tgt = "Confiar y guardar, opción predeterminada: Enter"
 draft = "machine"
 
 [msg.f931563be8ed0a82]

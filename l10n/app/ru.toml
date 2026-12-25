@@ -7531,6 +7531,11 @@ src = "Import from MobaXterm…"
 tgt = "Импорт из MobaXterm…"
 draft = "machine"
 
+[msg.5ebe1ffbe39bc6c4]
+src = "Read the card first: the key can be replaced 5 seconds after the warning appeared."
+tgt = "Сначала прочитайте карточку: ключ можно заменить через 5 секунд после появления предупреждения."
+draft = "machine"
+
 [msg.5ec6918c81601c7a]
 ctx = "card button"
 src = "Reconnect"
@@ -17045,6 +17050,11 @@ tgt_few = "{n} запуска на хостах будут отменены."
 tgt_many = "{n} запусков на хостах будут отменены."
 draft = "machine"
 
+[msg.d7222389fd13ed52]
+src = "Enter: Trust and save, which adds the key to known_hosts. Trust once is for this connection only · Esc: cancel"
+tgt = "Enter: «Доверять и сохранить», ключ добавится в known_hosts. «Доверять один раз» действует только для этого подключения · Esc: отмена"
+draft = "machine"
+
 [msg.d726f0e65227f125]
 ctx = "password sheet"
 src = "Cancel"
@@ -19951,6 +19961,11 @@ draft = "machine"
 ctx = "files menu"
 src = "Refresh"
 tgt = "Обновить"
+draft = "machine"
+
+[msg.f91d071c8e746cc3]
+src = "Trust and save, the default: Enter"
+tgt = "Доверять и сохранить, вариант по умолчанию: Enter"
 draft = "machine"
 
 [msg.f931563be8ed0a82]

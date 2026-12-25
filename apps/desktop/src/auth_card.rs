@@ -71,6 +71,10 @@ const MAX_QUEUED: usize = 4;
 /// not to be noticed by someone who reads the card first.
 pub(crate) const TYPE_AHEAD_GRACE: Duration = Duration::from_millis(500);
 
+/// How long a first-use host key's card must have been visible, with the keyboard on it, before Enter is its default
+/// (FEWER_STEPS_R1, P4), and how long after the last answer in the same connection a card may have one at all.
+const DEFAULT_AFTER: Duration = Duration::from_secs(1);
+
 /// Where a key-down lands on a card.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum KeyAt {
@@ -238,6 +242,11 @@ struct Active {
     shared: usize,
     /// Type-ahead protection, from the moment this card became visible.
     guard: KeyGuard,
+    /// It came right after another card's answer: it never gets a default button.
+    follows: bool,
+    /// Since when the card is on screen in the focused window with the keyboard on the card itself.
+    looked_at: Option<Instant>,
+    _ready: Option<Task<()>>,
 }
 
 /// A card that decides trust: no field to type into, no default button, no key acts on it until typing paused.
@@ -326,6 +335,11 @@ pub struct AuthPane {
     signed_in: bool,
     /// A card was shown in this connection attempt (BUG-083: keys typed before the shell opened are then never sent).
     card_seen: bool,
+    /// A key was pressed in this pane since this connection attempt began: it may have been meant for the shell, so no
+    /// card of the attempt gets a default button (BUG-066, FEWER_STEPS_R1 P4 M1).
+    key_pressed: bool,
+    /// When a card was last answered.
+    answered: Option<Instant>,
     /// The last sign-in activity: the pane opened, a card was shown or answered (bulk connect, RC2 S12.07).
     last_activity: std::time::Instant,
     /// Card root: takes focus for cards without fields.
@@ -395,6 +409,8 @@ impl AuthPane {
             needs_user: None,
             signed_in: false,
             card_seen: false,
+            key_pressed: false,
+            answered: None,
             last_activity: std::time::Instant::now(),
             focus: cx.focus_handle(),
             remember_focus: cx.focus_handle(),
@@ -534,6 +550,7 @@ impl AuthPane {
             _ => (remember, 0),
         };
         self.last_activity = std::time::Instant::now();
+        let now = cx.background_executor().now();
         self.card_seen = true;
         self.card_scroll
             .handle
@@ -546,14 +563,72 @@ impl AuthPane {
             fields,
             remember,
             shared,
-            guard: KeyGuard::new(cx.background_executor().now()),
+            guard: KeyGuard::new(now),
+            follows: self
+                .answered
+                .is_some_and(|t| now.saturating_duration_since(t) < DEFAULT_AFTER),
+            looked_at: None,
+            _ready: None,
         });
+    }
+
+    /// A key went down in the pane, on the terminal or on a card, whatever became of it.
+    pub fn key_was_pressed(&mut self, cx: &mut Context<Self>) {
+        if !std::mem::replace(&mut self.key_pressed, true) && self.active.is_some() {
+            cx.notify();
+        }
+    }
+
+    /// Whether Enter may become "Trust and save" on the visible card: a host's first key, not PROD by any saved
+    /// session (nor with "Always type the fingerprint"), nothing typed in this attempt, and not right behind another
+    /// card.
+    fn may_default(&self, cx: &App) -> bool {
+        let Some(a) = &self.active else { return false };
+        let Ask::Ssh(p) = &a.card.ask else {
+            return false;
+        };
+        matches!(p.kind, PromptKind::HostKey { .. })
+            && p.host_key_first_use
+            && !(self.prod || self.inline || self.key_pressed || a.follows)
+            && !crate::host_key_rule::HostKeyRule::of(cx).types(&p.hop.host, p.hop.port)
+    }
+
+    /// Enter is "Trust and save" now: the card has been looked at for [`DEFAULT_AFTER`].
+    fn has_default(&self, cx: &App) -> bool {
+        let now = cx.background_executor().now();
+        self.may_default(cx)
+            && self
+                .active
+                .as_ref()
+                .and_then(|a| a.looked_at)
+                .is_some_and(|t| now.saturating_duration_since(t) >= DEFAULT_AFTER)
+    }
+
+    /// The card is being drawn: its second starts when the keyboard is on it in the focused window, and starts again
+    /// after either was lost.
+    fn card_drawn(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let looked =
+            self.may_default(cx) && window.is_window_active() && self.focus.is_focused(window);
+        let Some(a) = &mut self.active else { return };
+        if !looked {
+            a.looked_at = None;
+            a._ready = None;
+        } else if a.looked_at.is_none() {
+            a.looked_at = Some(cx.background_executor().now());
+            // One repaint when Enter becomes the default.
+            let timer = cx.background_executor().timer(DEFAULT_AFTER);
+            a._ready = Some(cx.spawn(async move |this, cx| {
+                timer.await;
+                let _ = this.update(cx, |_, cx| cx.notify());
+            }));
+        }
     }
 
     /// The terminal under this pane dropped typed input (built-in engine before the shell is open, or a card is up).
     /// While a card is up that is type-ahead: it counts as typing for the card's guard, and the card says so.
     pub fn typing_held_back(&mut self, cx: &mut Context<Self>) {
         let now = cx.background_executor().now();
+        self.key_pressed = true;
         if let Some(a) = self.active.as_mut() {
             let was = a.guard.paused;
             a.guard.typed_elsewhere(now);
@@ -580,6 +655,18 @@ impl AuthPane {
             return self.guard_stop_key(ev, window, cx);
         }
         let k = &ev.keystroke;
+        let on_card = self.key_at(window, cx) == KeyAt::Card;
+        if k.key == "enter"
+            && !k.modifiers.modified()
+            && !ev.is_held
+            && on_card
+            && self.has_default(cx)
+        {
+            window.prevent_default();
+            cx.stop_propagation();
+            return self.finish(Reply::TrustAndSave, Some(window), cx);
+        }
+        self.key_was_pressed(cx);
         if k.modifiers.platform || k.modifiers.control {
             return; // app chords: no card acts on one
         }
@@ -733,6 +820,7 @@ impl AuthPane {
         if let Some(a) = self.active.take() {
             a.card.answer(reply);
             self.last_activity = std::time::Instant::now();
+            self.answered = Some(cx.background_executor().now());
         }
         if let Some(next) = self.queue.pop_front() {
             self.show(next, cx);
@@ -1185,6 +1273,7 @@ impl AuthPane {
     fn buttons(&self, cx: &mut Context<Self>) -> gpui::Div {
         let row = div().flex().justify_end().gap_2().pt_1();
         let Some(a) = &self.active else { return row };
+        let default = self.has_default(cx);
         // Each button is a Tab stop with its own focus handle, in the order drawn.
         let next = std::cell::Cell::new(0usize);
         let focus = &self.button_focus;
@@ -1199,12 +1288,16 @@ impl AuthPane {
             };
         match &a.card.ask {
             Ask::Ssh(p) => match &p.kind {
-                // No shortcut letters and no primary (default-looking) button: BUG-066, UI_SPEC §5.
+                // No shortcut letters, and a primary (default-looking) button only while Enter is it: BUG-066, UI_SPEC §5.
                 PromptKind::HostKey { .. } => row
                     .child(
-                        btn("hk-save", "check", tr!(button, "Trust and save"), false).on_click(
-                            Self::press(cx, |p, w, cx| p.finish(Reply::TrustAndSave, Some(w), cx)),
-                        ),
+                        btn("hk-save", "check", tr!(button, "Trust and save"), default)
+                            .when(default, |b| {
+                                b.aria_label(tr!("Trust and save, the default: Enter"))
+                            })
+                            .on_click(Self::press(cx, |p, w, cx| {
+                                p.finish(Reply::TrustAndSave, Some(w), cx)
+                            })),
                     )
                     .child(
                         btn("hk-once", "check", tr!(button, "Trust once"), false).on_click(
@@ -1344,11 +1437,14 @@ impl AuthPane {
                     .body(kv(tr!(ctx = "host key card", "Key type"), algorithm.clone(), color::TEXT))
                     .body(kv(tr!(ctx = "host key card", "Fingerprint"), fingerprint.clone(), color::TEXT))
                     .footer(self.buttons(cx))
-                    .footer(hint(tr!(
+                    .footer(hint(if self.has_default(cx) { tr!(
+                        safety,
+                        "Enter: Trust and save, which adds the key to known_hosts. Trust once is for this connection only · Esc: cancel"
+                    ).into() } else { tr!(
                         safety,
                         "{prod}No default: click a button, or Tab to one and press Enter. Trust and save adds the key to known_hosts; Trust once is for this connection only · Esc: cancel",
                         prod = if prod { "PROD. " } else { "" } // l10n: not-ui the PROD word stays English
-                    ))),
+                    ) })),
                 PromptKind::Password => CardParts::new(header("lock", tr!(ctx = "sign-in card title", "Password").into(), Some(&p.hop), prod))
                     .body(div().text_color(c(color::TEXT_SECONDARY)).child(
                         if p.hop.is_target() {
@@ -1836,6 +1932,8 @@ impl Render for AuthPane {
         let stopped = self.active.is_none() && self.shows_hard_stop();
         if stopped {
             self.stop_drawn(window, cx);
+        } else {
+            self.card_drawn(window, cx);
         }
         let (parts, prod) = match self.card_view(cx) {
             None if stopped => match self.stop_parts(cx) {
@@ -2292,6 +2390,207 @@ mod ui_tests {
         for i in 0..3 {
             assert!(!button_focused(&pane, i, cx), "button {i}");
         }
+    }
+
+    fn enter(cx: &mut VisualTestContext, held: bool) {
+        let keystroke = Keystroke::parse("enter").expect("key");
+        cx.simulate_event(KeyDownEvent {
+            keystroke: keystroke.clone(),
+            is_held: held,
+            prefer_character_input: false,
+        });
+        cx.simulate_event(KeyUpEvent { keystroke });
+        cx.run_until_parked();
+    }
+
+    /// A window with a first-use card of a host that no PROD session uses, looked at from its first moment.
+    fn first_use<'a>(
+        cx: &'a mut TestAppContext,
+        prod: bool,
+        sessions: &[&myxterm_sessions::Entry],
+        always: bool,
+    ) -> (
+        Entity<AuthPane>,
+        oneshot::Receiver<Reply>,
+        &'a mut VisualTestContext,
+    ) {
+        let rule = crate::host_key_rule::HostKeyRule::new(Some(sessions), always);
+        cx.update(|cx| cx.set_global(rule));
+        let (pane, reply, cx) = open(cx, prod, host_key());
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        (pane, reply, cx)
+    }
+
+    fn is_default(pane: &Entity<AuthPane>, cx: &mut VisualTestContext) -> bool {
+        pane.read_with(cx, |p, cx| p.has_default(cx))
+    }
+
+    /// FEWER_STEPS_R1 P4: after a second on a card that was looked at, with nothing typed since the connection
+    /// started, Enter trusts and saves.
+    #[gpui::test]
+    fn enter_trusts_a_new_host_that_was_looked_at(cx: &mut TestAppContext) {
+        let (pane, mut reply, cx) = first_use(cx, false, &[], false);
+        assert!(!is_default(&pane, cx));
+        wait(cx, 1_000);
+        assert!(is_default(&pane, cx));
+        enter(cx, false);
+        assert!(matches!(reply.try_recv(), Ok(Reply::TrustAndSave)));
+        assert!(pane.read_with(cx, |p, _| p.active.is_none() && !p.key_pressed));
+    }
+
+    /// M1 to M4: every key that wasn't a fresh, plain Enter on a card looked at takes the default away for good.
+    #[gpui::test]
+    fn a_new_host_keeps_no_default_once_something_was_typed(cx: &mut TestAppContext) {
+        type Act = fn(&Entity<AuthPane>, &mut VisualTestContext);
+        let cases: [(&str, Act); 8] = [
+            ("typed in the terminal", |p, cx| {
+                p.update(cx, |p, cx| p.key_was_pressed(cx))
+            }),
+            ("Enter at 0.9 s", |_, cx| {
+                wait(cx, 900);
+                enter(cx, false);
+            }),
+            ("held Enter", |_, cx| {
+                wait(cx, 1_500);
+                enter(cx, true);
+            }),
+            ("a letter", |_, cx| {
+                wait(cx, 1_500);
+                cx.simulate_keystrokes("s");
+            }),
+            ("Space", |_, cx| {
+                wait(cx, 1_500);
+                press(cx, "space");
+            }),
+            ("Shift+Enter", |_, cx| {
+                wait(cx, 1_500);
+                cx.simulate_keystrokes("shift-enter");
+            }),
+            ("Ctrl+Enter", |_, cx| {
+                wait(cx, 1_500);
+                cx.simulate_keystrokes("ctrl-enter");
+            }),
+            ("Tab", |_, cx| {
+                wait(cx, 1_500);
+                cx.simulate_keystrokes("tab");
+            }),
+        ];
+        for (what, act) in cases {
+            let (pane, mut reply, cx) = first_use(cx, false, &[], false);
+            act(&pane, cx);
+            wait(cx, 3_000);
+            assert!(!is_default(&pane, cx), "{what}");
+            unanswered(&pane, &mut reply, cx);
+            if what != "Tab" {
+                enter(cx, false);
+                unanswered(&pane, &mut reply, cx);
+            }
+        }
+    }
+
+    /// M4: PROD by the tab, by any saved session with this host (also as its jump host), or everything typed.
+    #[gpui::test]
+    fn a_new_prod_host_has_no_default(cx: &mut TestAppContext) {
+        let tagged = |host: &str, jump: Option<&str>, env: &str| {
+            let mut e = myxterm_sessions::entry("s", host, None, None);
+            e.jump = jump.map(Into::into);
+            e.environment = Some(env.into());
+            e
+        };
+        let target = tagged("db1.lab.example", None, "prod");
+        let jump = tagged("other.example", Some("ops@db1.lab.example"), "prod");
+        let test = tagged("db1.lab.example", None, "test");
+        for (prod, session, always, default) in [
+            (false, &test, false, true),
+            (true, &test, false, false),
+            (false, &target, false, false),
+            (false, &jump, false, false),
+            (false, &test, true, false),
+        ] {
+            let (pane, mut reply, cx) = first_use(cx, prod, &[session], always);
+            wait(cx, 2_000);
+            assert_eq!(is_default(&pane, cx), default);
+            if !default {
+                enter(cx, false);
+                unanswered(&pane, &mut reply, cx);
+            }
+        }
+        // Without a rule (the sessions couldn't be read) every host counts as PROD.
+        cx.update(|cx| cx.set_global(crate::host_key_rule::HostKeyRule::new(None, false)));
+        let (pane, _reply, cx) = open(cx, false, host_key());
+        cx.update(|window, _| window.activate_window());
+        wait(cx, 2_000);
+        assert!(!is_default(&pane, cx));
+    }
+
+    /// M2: the second counts only while the keyboard is on the card in the focused window, and starts again.
+    #[gpui::test]
+    fn the_second_counts_only_while_the_card_is_looked_at(cx: &mut TestAppContext) {
+        let (pane, mut reply, cx) = first_use(cx, false, &[], false);
+        wait(cx, 1_500);
+        assert!(is_default(&pane, cx));
+        cx.deactivate_window();
+        wait(cx, 3_000);
+        assert!(!is_default(&pane, cx), "the window lost the focus");
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        assert!(!is_default(&pane, cx));
+        wait(cx, 1_000);
+        assert!(is_default(&pane, cx));
+        let (terminal, card) = pane.read_with(cx, |p, cx| {
+            (p.terminal_focus.clone(), p.focus_target(cx).expect("card"))
+        });
+        cx.update(|window, cx| window.focus(&terminal, cx));
+        wait(cx, 2_000);
+        assert!(!is_default(&pane, cx), "the keyboard is in the terminal");
+        enter(cx, false);
+        unanswered(&pane, &mut reply, cx);
+        cx.update(|window, cx| window.focus(&card, cx));
+        cx.run_until_parked();
+        assert!(!is_default(&pane, cx));
+        wait(cx, 1_000);
+        assert!(is_default(&pane, cx));
+    }
+
+    /// M5: a card right behind an answered one has no default; a later one earns its own.
+    #[gpui::test]
+    fn a_second_hops_card_earns_its_own_default(cx: &mut TestAppContext) {
+        for (gap, default) in [(200, false), (1_500, true)] {
+            let (pane, mut first, cx) = first_use(cx, false, &[], false);
+            wait(cx, 1_000);
+            enter(cx, false);
+            assert!(matches!(first.try_recv(), Ok(Reply::TrustAndSave)));
+            wait(cx, gap);
+            let (card, mut second) = Card::for_test(host_key(), None, RememberOffer::None);
+            cx.update(|window, cx| {
+                let target = pane.update(cx, |p, cx| {
+                    p.handle(Request::Card(card), cx);
+                    cx.notify();
+                    p.focus_target(cx).expect("card")
+                });
+                window.focus(&target, cx);
+            });
+            cx.run_until_parked();
+            wait(cx, 1_500);
+            assert_eq!(is_default(&pane, cx), default, "after {gap} ms");
+            if !default {
+                enter(cx, false);
+                unanswered(&pane, &mut second, cx);
+            }
+        }
+    }
+
+    /// M5: a question about a stored password never gets a default this way.
+    #[gpui::test]
+    fn a_password_card_is_no_trust_default(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(crate::host_key_rule::HostKeyRule::new(Some(&[]), false));
+        });
+        let (pane, _reply, cx) = open(cx, false, password());
+        cx.update(|window, _| window.activate_window());
+        wait(cx, 2_000);
+        assert!(!is_default(&pane, cx));
     }
 
     /// A click on "Trust and save" trusts and saves, once the card has been up for a moment; a click in its first

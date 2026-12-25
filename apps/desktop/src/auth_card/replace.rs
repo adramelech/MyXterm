@@ -5,7 +5,9 @@
 //!    possible (a marker line, a wildcard line, a read-only file) is refused here, with the reason.
 //! 2. The confirm step shows both keys and every line of known_hosts that goes, changes or stays, and asks for the last
 //!    6 characters of the presented fingerprint (PROD, or the setting "Always type the fingerprint"), or else for a tick.
-//! 3. **Replace key and connect**, not before the step has been visible in the focused window for [`MIN_CONFIRM`].
+//! 3. **Replace key and connect**, not before the warning has been visible in the focused window for [`MIN_CONFIRM`]:
+//!    counted from the step itself where the characters are typed, elsewhere from the stop, plus [`MIN_STEP`] of the step
+//!    (FEWER_STEPS_R1, P2).
 //!
 //! No key does act 3 by itself: Enter and Space act only on a button that Tab focused, never repeated, never in the
 //! field. Each failure starts over ([`Stop::new`]): nothing typed, ticked or waited for carries over (M4). Only the key
@@ -18,8 +20,11 @@ use myxterm_ssh::{
     HostKey, KnownHosts, ReplaceError, ReplaceLine, ReplaceOutcome, ReplacePlan, ReplaceRefusal,
 };
 
-/// UI_SPEC §5: act 3 is refused until the confirm step has been visible in the focused window this long.
+/// UI_SPEC §5: act 3 is refused until the confirm step (PROD, "Always type the fingerprint") or this failure's stop
+/// (every other host) has been visible in the focused window this long.
 pub(super) const MIN_CONFIRM: Duration = Duration::from_secs(5);
+/// And in every case until the confirm step has been visible there this long.
+const MIN_STEP: Duration = Duration::from_secs(1);
 /// How much of the fingerprint's end is typed.
 const TYPED: usize = 6;
 
@@ -61,6 +66,8 @@ pub(super) struct Stop {
     /// The keyboard focus is where Tab put it (not a click, not the app).
     tabbed: bool,
     pub(super) refused: Option<ReplaceErrorText>,
+    /// When this failure's stop was first drawn in the focused window.
+    seen: Option<Instant>,
     tick_focus: FocusHandle,
     _task: Option<Task<()>>,
 }
@@ -291,6 +298,7 @@ impl Stop {
             guard: KeyGuard::new(cx.background_executor().now()),
             tabbed: false,
             refused: None,
+            seen: None,
             tick_focus: cx.focus_handle(),
             _task: None,
         }
@@ -436,15 +444,22 @@ impl AuthPane {
         }
     }
 
+    /// From when on act 3 may run; `None`: the step or the stop hasn't been seen yet.
+    fn confirm_from(&self, c: &Confirm, cx: &App) -> Option<Instant> {
+        let step = c.seen?;
+        if self.stop_types(cx) {
+            return Some(step + MIN_CONFIRM);
+        }
+        Some((step + MIN_STEP).max(self.stop.seen? + MIN_CONFIRM))
+    }
+
     /// Whether act 3 may run now, or why not.
     fn check_confirm(&self, cx: &App) -> Result<(), Why> {
         let (Some(c), Some((_, key, _))) = (self.stop.confirm(), self.replaceable()) else {
             return Err(Why::TooSoon);
         };
         let now = cx.background_executor().now();
-        if c.seen
-            .is_none_or(|t| now.saturating_duration_since(t) < MIN_CONFIRM)
-        {
+        if self.confirm_from(c, cx).is_none_or(|t| now < t) {
             return Err(Why::TooSoon);
         }
         match &c.typed {
@@ -639,6 +654,11 @@ impl AuthPane {
     /// PROD meanwhile (or the setting) asks for the stricter step, from its start.
     pub(super) fn stop_drawn(&mut self, window: &Window, cx: &mut Context<Self>) {
         let types = self.stop_types(cx);
+        let now = cx.background_executor().now();
+        let active = window.is_window_active();
+        if active {
+            self.stop.seen.get_or_insert(now);
+        }
         let Stage::Confirm(c) = &mut self.stop.stage else {
             return;
         };
@@ -647,14 +667,20 @@ impl AuthPane {
             self.show_confirm(plan, cx);
             return self.stop_drawn(window, cx);
         }
-        if c.seen.is_none() && window.is_window_active() {
-            c.seen = Some(cx.background_executor().now());
-            // One repaint when the button becomes usable.
-            let timer = cx.background_executor().timer(MIN_CONFIRM);
-            c._ready = Some(cx.spawn(async move |this, cx| {
-                timer.await;
-                let _ = this.update(cx, |_, cx| cx.notify());
-            }));
+        if c.seen.is_some() || !active {
+            return;
+        }
+        c.seen = Some(now);
+        let from = self.stop.confirm().and_then(|c| self.confirm_from(c, cx));
+        // One repaint when the button becomes usable.
+        let wait = from.map_or(MIN_CONFIRM, |t| t.saturating_duration_since(now));
+        let timer = cx.background_executor().timer(wait);
+        let ready = cx.spawn(async move |this, cx| {
+            timer.await;
+            let _ = this.update(cx, |_, cx| cx.notify());
+        });
+        if let Stage::Confirm(c) = &mut self.stop.stage {
+            c._ready = Some(ready);
         }
     }
 
@@ -887,9 +913,14 @@ impl AuthPane {
                 ],
                 match why {
                     None => String::new(),
-                    Some(Why::TooSoon) => tr!(
+                    Some(Why::TooSoon) if self.stop_types(cx) => tr!(
                         safety,
                         "Read the card first: the key can be replaced 5 seconds after this step is shown."
+                    )
+                    .into(),
+                    Some(Why::TooSoon) => tr!(
+                        safety,
+                        "Read the card first: the key can be replaced 5 seconds after the warning appeared."
                     )
                     .into(),
                     Some(Why::Mismatch) => tr!(
@@ -1501,6 +1532,82 @@ mod tests {
         assert_eq!(s.said(), ["replaced"]);
     }
 
+    /// FEWER_STEPS_R1 P2: outside PROD the 5 s count from when the stop was first seen, plus 1 s of the step; where the
+    /// characters are typed, from the step. A new failure starts over.
+    #[gpui::test]
+    fn outside_prod_the_time_counts_from_the_stop(cx: &mut TestAppContext) {
+        // The stop on screen for `read` ms, then act 1 and the tick; act 3 `step` ms after the step came up.
+        for (read, step, replaced) in [
+            (5_000, 700, false),
+            (5_000, 1_000, true),
+            (2_000, 2_900, false),
+            (2_000, 3_000, true),
+        ] {
+            rule(cx, &[], false);
+            let mut s = stopped(cx, false, &plain_line(), |f| changed(hop(), f, Some(NEW)));
+            s.draw();
+            s.wait(read);
+            s.click("hk-replace");
+            assert_eq!(s.stage(), "confirm");
+            s.draw();
+            s.wait(600);
+            s.click("hk-tick");
+            s.wait(step - 600);
+            s.click("hk-confirm");
+            if replaced {
+                assert_eq!(s.said(), ["replaced"], "{read} + {step}");
+            } else {
+                s.untouched("too soon");
+                assert_eq!(s.why(), Some(Why::TooSoon), "{read} + {step}");
+            }
+        }
+        for (prod, always) in [(true, false), (false, true)] {
+            rule(cx, &[], always);
+            let mut s = stopped(cx, prod, &plain_line(), |f| changed(hop(), f, Some(NEW)));
+            s.draw();
+            s.wait(10_000);
+            s.click("hk-replace");
+            s.draw();
+            s.type_text(&end());
+            s.wait(4_900);
+            s.click("hk-confirm");
+            s.untouched("5 s from the step");
+            s.wait(100);
+            s.click("hk-confirm");
+            assert_eq!(s.said(), ["replaced"]);
+        }
+    }
+
+    /// The same, for a second failure under the card, and for a stop that came up in a window without the focus.
+    #[gpui::test]
+    fn the_stops_time_starts_when_it_is_seen_and_with_each_failure(cx: &mut TestAppContext) {
+        rule(cx, &[], false);
+        let mut s = stopped(cx, false, &plain_line(), |f| changed(hop(), f, Some(NEW)));
+        s.draw();
+        s.wait(10_000);
+        s.cx.deactivate_window();
+        let again = changed(hop(), &s.file.clone(), Some(NEW));
+        s.tx.try_send(Request::Failed(again)).expect("queue");
+        s.wait(10_000);
+        let seen = |s: &Setup| s.pane.read_with(s.cx, |p, _| p.stop.seen);
+        assert_eq!(seen(&s), None, "not in the focused window");
+        s.cx.update(|window, _| window.activate_window());
+        s.cx.run_until_parked();
+        s.draw();
+        assert!(seen(&s).is_some());
+        s.wait(600);
+        s.click("hk-replace");
+        s.draw();
+        s.wait(600);
+        s.click("hk-tick");
+        s.wait(1_000);
+        s.click("hk-confirm");
+        s.untouched("the first failure's time doesn't count");
+        s.wait(3_000);
+        s.click("hk-confirm");
+        assert_eq!(s.said(), ["replaced"]);
+    }
+
     /// Test 12: before 5 s, or with anything but the exact characters, act 3 is refused with its reason. The time
     /// counts only from when the step is visible in the focused window.
     #[gpui::test]
@@ -1542,8 +1649,10 @@ mod tests {
         assert_eq!(s.said(), ["replaced"]);
     }
 
+    /// The stop was seen, then the window lost the focus before the step came up: the step's own second still counts from
+    /// when it is seen.
     #[gpui::test]
-    fn the_five_seconds_start_when_the_window_is_focused(cx: &mut TestAppContext) {
+    fn the_steps_time_starts_when_the_window_is_focused(cx: &mut TestAppContext) {
         rule(cx, &[], false);
         let mut s = stopped(cx, false, &plain_line(), |f| changed(hop(), f, Some(NEW)));
         s.wait(600);
@@ -1558,10 +1667,10 @@ mod tests {
         s.cx.update(|window, _| window.activate_window());
         s.cx.run_until_parked();
         s.draw();
-        s.wait(4_000);
+        s.wait(900);
         s.click("hk-confirm");
-        s.untouched("4 seconds after the window got the focus");
-        s.wait(1_100);
+        s.untouched("0.9 seconds after the window got the focus");
+        s.wait(100);
         s.click("hk-confirm");
         assert_eq!(s.said(), ["replaced"]);
     }

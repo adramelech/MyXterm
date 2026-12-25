@@ -42,6 +42,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - Settings > Security > **Always type the fingerprint** (off by default, a policy can lock it on): asks for the typed characters on every host.
 
 ### Changed
+- **Host key cards wait less outside PROD**: on a host that no PROD session uses, the 5 seconds before "Replace key and connect" count from the moment the warning appeared, not from the last step, so whoever read the warning doesn't wait again. And on the first connection to such a host, Enter is "Trust and save", once the card has been in front of you for a second and only if you pressed no key in that tab since it started to connect. PROD hosts, and all hosts with "Always type the fingerprint", stay as they were. Not yet checked by hand.
 - **Import says where the file is**: for MobaXterm, PuTTY, SecureCRT, Xshell and WindTerm a card first tells you where that program keeps its sessions or how to export them. On Windows an installed MobaXterm is found by itself: **Read this file**. Nothing is saved before you have seen the summary, as before.
 - **Copy and paste as in MobaXterm or PuTTY**: after an import from one of them MyXterm asks once whether selecting should copy and a right click should paste. Until you say yes nothing changes; PROD tabs don't paste with a right click either way.
 - **Changed host key card**: the tick box or the field is next to the buttons, also in a low window, and the reason why the key can't be replaced yet is shown before you press the button.

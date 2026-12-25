@@ -3071,6 +3071,10 @@ impl TerminalView {
             // Focus is in a child (the find bar): its keys must never reach the PTY.
             return;
         }
+        // While connecting: a key pressed here may be meant for the shell, so no card gets a default button.
+        if let Some(auth) = self.auth.clone().filter(|a| a.read(cx).blocks_input()) {
+            auth.update(cx, |a, cx| a.key_was_pressed(cx));
+        }
         if std::env::var_os("MYXTERM_DEBUG_KEYS").is_some() {
             // Opt-in diagnostics; never on by default (typed secrets must not reach logs).
             // l10n: not-ui developer diagnostics on stderr
