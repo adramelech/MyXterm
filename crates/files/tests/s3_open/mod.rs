@@ -4,7 +4,7 @@
 
 use super::s3_mock::{ID, Mock, Opts, SECRET};
 use myxterm_files::ftp_signin::{FtpPassword, FtpVault, Remember};
-use myxterm_files::{Event, FileEntry, Files, NotShown, S3Login, S3SignedIn};
+use myxterm_files::{Event, FileEntry, Files, NotShown, S3Login, S3SignedIn, UploadState};
 use myxterm_s3::{BucketName, Config, Prefix};
 use myxterm_vault::{CredentialStore, MemoryStore, Secret};
 use std::path::PathBuf;
@@ -62,6 +62,7 @@ pub fn login(config: Config, vault: Arc<dyn FtpVault>) -> S3Login {
         bucket: Some(BucketName::new("bucket").unwrap()),
         folder: Prefix::root(),
         prod: false,
+        plain_http_confirmed: true,
         vault,
     }
 }
@@ -69,6 +70,8 @@ pub fn login(config: Config, vault: Arc<dyn FtpVault>) -> S3Login {
 pub struct Open {
     pub files: Files,
     pub rx: mpsc::Receiver<Event>,
+    /// What was told of unfinished uploads, as (upload ID, state).
+    pub unfinished: std::cell::RefCell<Vec<(String, UploadState)>>,
 }
 
 impl Open {
@@ -77,17 +80,22 @@ impl Open {
         let files = Files::start_s3_sign_in(login, "mock", move |e| {
             let _ = tx.send(e);
         });
-        Open { files, rx }
+        Open {
+            files,
+            rx,
+            unfinished: Default::default(),
+        }
     }
 
     pub fn next(&self) -> Event {
         loop {
             let e = (self.rx.recv_timeout(Duration::from_secs(30))).expect("event in time");
-            if !matches!(
-                e,
-                Event::TransferProgress { .. } | Event::FolderProgress { .. }
-            ) {
-                return e;
+            match e {
+                Event::TransferProgress { .. } | Event::FolderProgress { .. } => {}
+                Event::UnfinishedUpload { upload, state } => {
+                    self.unfinished.borrow_mut().push((upload.upload_id, state));
+                }
+                e => return e,
             }
         }
     }

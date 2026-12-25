@@ -30,6 +30,9 @@ pub struct S3Login {
     pub folder: Prefix,
     /// A PROD session: no any-host or unencrypted credential.
     pub prod: bool,
+    /// The user agreed to `http://` for this server ([`myxterm_s3::UNENCRYPTED_WARNING`]). Without it such an endpoint
+    /// ends in [`S3Stop::PlainHttp`] before anything is read from the vault or sent. Unused with TLS.
+    pub plain_http_confirmed: bool,
     pub vault: Arc<dyn FtpVault>,
 }
 
@@ -44,6 +47,9 @@ pub struct S3SignedIn {
     pub unencrypted_credential: bool,
     /// As [`crate::FtpSignedIn::remembered`].
     pub remembered: Option<Result<(String, String), String>>,
+    /// The region requests are really signed for: the server may have named another one than the session has.
+    /// [`crate::Event::S3Region`] tells it for other buckets.
+    pub region: String,
 }
 
 /// Why an S3 connection didn't come up, or why it is over ([`crate::Event::S3Stopped`]). Never holds a secret.
@@ -58,6 +64,8 @@ pub enum S3Stop {
         pinned: [u8; 32],
         presented: Box<CertInfo>,
     },
+    /// The endpoint is `http://` and nobody confirmed that ([`S3Login::plain_http_confirmed`]). Nothing was sent.
+    PlainHttp,
     /// The server doesn't take the key. `stored`: the credential it was (marked rejected, not used again).
     Refused {
         reason: String,
@@ -65,7 +73,8 @@ pub enum S3Stop {
     },
     /// The stored credential may not be used here. Nothing was sent.
     Vault { reason: String },
-    /// The key works but may not list the buckets: ask for the bucket's name.
+    /// The key may not list the buckets: ask for the bucket's name. Some servers (Garage) say the same of a wrong
+    /// secret, so the key may be what is wrong.
     BucketNeeded { reason: String },
     /// Anything else: no route, no such bucket, another region, a clock that is wrong.
     Failed { reason: String },
@@ -140,11 +149,13 @@ impl S3Stop {
             S3Stop::Refused { reason, .. } => {
                 format!("the server didn't accept the access key: {reason}")
             }
-            S3Stop::BucketNeeded { reason } => {
-                format!(
-                    "this access key may not list the buckets; enter the bucket's name ({reason})"
-                )
+            S3Stop::PlainHttp => {
+                "the connection wouldn't be encrypted (http), and that wasn't confirmed; nothing was sent"
+                    .into()
             }
+            S3Stop::BucketNeeded { reason } => format!(
+                "this access key may not list the buckets, or it is wrong (some servers don't tell which); enter the bucket's name, or check the key ({reason})"
+            ),
             S3Stop::Vault { reason } | S3Stop::Failed { reason } => reason.clone(),
         }
     }
@@ -178,6 +189,9 @@ pub(crate) async fn reject(vault: &Arc<dyn FtpVault>, stop: &S3Stop) {
 
 pub(crate) async fn sign_in(login: &mut S3Login) -> Result<SignedIn, S3Stop> {
     let encrypted = login.config.endpoint.is_encrypted();
+    if !encrypted && !login.plain_http_confirmed {
+        return Err(S3Stop::PlainHttp);
+    }
     let (host, port) = login.config.endpoint.host_port();
     let place = Place {
         host: &host,

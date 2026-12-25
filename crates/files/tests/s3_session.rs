@@ -306,7 +306,7 @@ fn dropping_the_handle_stops_what_is_under_way() {
     while m.ops().is_empty() {
         std::thread::sleep(Duration::from_millis(5));
     }
-    let Open { files, rx } = o;
+    let Open { files, rx, .. } = o;
     drop(files);
     let ended = std::time::Instant::now();
     assert!(rx.recv_timeout(Duration::from_secs(20)).is_err());
@@ -322,10 +322,46 @@ fn dropping_the_handle_stops_what_is_under_way() {
     while m.count("CopyObject") == 0 {
         std::thread::sleep(Duration::from_millis(5));
     }
-    let Open { files, rx } = o;
+    let Open { files, rx, .. } = o;
     drop(files);
     let ended = std::time::Instant::now();
     while rx.recv_timeout(Duration::from_secs(20)).is_ok() {}
     assert!(ended.elapsed() < Duration::from_secs(3));
     assert!(m.get("a").is_some());
+}
+
+/// Nobody asked about plain http: the key isn't even taken out of the vault.
+#[test]
+fn plain_http_needs_a_yes() {
+    let (m, _stop) = server(Opts::default());
+    let mut l = login(m.config(), vault());
+    l.plain_http_confirmed = false;
+    let o = Open::start(l);
+    let stop = stopped(&o);
+    assert!(matches!(stop, S3Stop::PlainHttp), "{stop:?}");
+    assert!(stop.reason().contains("nothing was sent"));
+    assert_eq!(m.st().conns, 0);
+}
+
+/// The session says one region and the bucket is in another: what is really used is told, per bucket.
+#[test]
+fn the_real_region_is_told() {
+    let (m, _stop) = server(Opts {
+        region: "eu-west-3",
+        ..Opts::default()
+    });
+    (m.st().buckets).insert("other".into(), Default::default());
+    let o = Open::start(login(m.config(), vault()));
+    assert_eq!(o.signed_in().region, "eu-west-3");
+    assert!(matches!(o.next(), Event::Ready { .. }));
+    o.list("/bucket");
+    o.files.list("/other", 2);
+    match o.next() {
+        Event::S3Region { bucket, region } => {
+            assert_eq!((bucket.as_str(), region.as_str()), ("other", "eu-west-3"));
+        }
+        e => panic!("{e:?}"),
+    }
+    o.listing();
+    o.list("/other");
 }

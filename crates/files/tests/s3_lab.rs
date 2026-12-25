@@ -54,6 +54,7 @@ fn connect(dir: &std::path::Path, secret: &str, folder: &str) -> Lab {
         bucket: Some(BucketName::new(&need("BUCKET")).unwrap()),
         folder: Prefix::new(folder).unwrap(),
         prod: false,
+        plain_http_confirmed: var("ALLOW_UNENCRYPTED").is_some(),
         vault: Arc::new(Mutex::new(store.unwrap())),
     };
     let (tx, rx) = mpsc::channel();

@@ -191,10 +191,18 @@ pub enum Condition {
     Overwrite,
 }
 
+impl Condition {
+    /// The server is asked to enforce it.
+    pub(crate) fn is_sent(&self) -> bool {
+        matches!(self, Condition::MustNotExist | Condition::Replace(_))
+    }
+}
+
 /// How sure it is that a write replaced nothing it shouldn't have.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Guarantee {
-    /// The server is known to enforce the condition.
+    /// The server is known to enforce this very condition for this kind of write: it was seen to, or it is AWS, which
+    /// documents it.
     Enforced,
     /// Checked just before; the server took the condition without proof that it looks at it.
     CheckedBefore,

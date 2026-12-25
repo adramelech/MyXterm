@@ -27,6 +27,17 @@ fn big() -> Vec<u8> {
     (0..3 * PART + 17).map(|i| (i * 13 % 251) as u8).collect()
 }
 
+const SSE: [(&str, &str); 3] = [
+    ("x-amz-server-side-encryption", "aws:kms"),
+    (
+        "x-amz-server-side-encryption-aws-kms-key-id",
+        "arn:aws:kms:eu-central-1:0:key/not-real",
+    ),
+    ("x-amz-server-side-encryption-bucket-key-enabled", "true"),
+];
+
+const SSE_C: &str = "x-amz-server-side-encryption-customer-algorithm";
+
 const META: [(&str, &str); 4] = [
     ("content-type", "text/plain"),
     ("cache-control", "no-store"),
@@ -280,6 +291,35 @@ async fn nothing_is_lost_without_a_word() {
     lost(e.error, "lock");
     assert_eq!(e.state, RenameState::NotCopied);
     assert!(m.get("l").is_none() && m.get("locked").is_some());
+    m.put_with("own-key", b"x", &[(SSE_C, "AES256")]);
+    let e = rename(&c, "own-key", "o").await.unwrap_err();
+    lost(e.error, "encryption");
+    assert!(m.get("o").is_none() && m.get("own-key").is_some());
+
+    // The settings of the encryption go along, and a server that drops them is found out before the source goes.
+    for data in [b"x".to_vec(), big()] {
+        m.st().buckets.get_mut("bucket").unwrap().remove("moved");
+        let src = m.put_with("kms", &data, &SSE);
+        rename(&c, "kms", "moved").await.unwrap();
+        assert_eq!(m.obj("moved").unwrap().headers, src.headers);
+        for (h, v) in [
+            (SSE[0].0, Some("AES256")),
+            (SSE[1].0, Some("another")),
+            (SSE[1].0, None),
+            (SSE[2].0, None),
+        ] {
+            m.st().buckets.get_mut("bucket").unwrap().remove("moved");
+            m.put_with("kms", &data, &SSE);
+            // The last look. A small copy comes after three others, one in parts after five.
+            let skip = if data.len() < PART { 3 } else { 5 };
+            m.fail_n("HeadObject", skip, 1, What::Header(h, v.map(Into::into)));
+            let e = rename(&c, "kms", "moved").await.unwrap_err();
+            assert!(matches!(e.error, Error::NotConfirmed(_)), "{h}: {e:?}");
+            assert_eq!(e.state, RenameState::MaybeCopied);
+            assert!(m.get("kms").is_some());
+            assert!(m.st().faults.iter().all(Fault::is_used), "{h}");
+        }
+    }
 }
 
 #[tokio::test]
@@ -339,4 +379,37 @@ async fn copies_on_servers_without_conditions() {
         .unwrap();
     assert_eq!(r.guarantee, Guarantee::CheckedBefore);
     assert_eq!((m.get("a"), m.get("b")), (None, Some(b"x".to_vec())));
+}
+
+/// 501 can mean anything in the request. Conditions are written off only when the same copy works without one.
+#[tokio::test]
+async fn an_unrelated_501_says_nothing_about_conditions() {
+    let m = Mock::start(Opts::default()).await;
+    let c = client(&m);
+    m.put_with("a", b"x", &[("x-amz-storage-class", "ODD")]);
+    m.put("plain", b"y");
+    let no = || What::Reply(501, vec![], error_xml("NotImplemented", "that class"));
+    m.fail_n("CopyObject", 0, 2, no());
+    let e = copy(&c, "a", "b", &CopyOptions::default()).await;
+    let e = e.unwrap_err();
+    assert!(matches!(e.error, Error::ConditionalWritesUnsupported));
+    let checked = CopyOptions {
+        condition: Condition::CheckedBefore,
+        source: None,
+    };
+    let e = copy(&c, "a", "b", &checked).await.unwrap_err();
+    assert!(matches!(e.error, Error::Unsupported(_)), "{e:?}");
+    // So the next one is conditional again.
+    copy(&c, "plain", "c", &CopyOptions::default())
+        .await
+        .unwrap();
+    assert_eq!(m.last("CopyObject").headers["if-none-match"], "*");
+    // And another copy that works without a condition proves nothing about this one.
+    m.fail("CopyObject", no());
+    let e = copy(&c, "a", "b", &CopyOptions::default()).await;
+    assert!(e.is_err());
+    copy(&c, "plain", "d", &checked).await.unwrap();
+    copy(&c, "plain", "e", &CopyOptions::default())
+        .await
+        .unwrap();
 }

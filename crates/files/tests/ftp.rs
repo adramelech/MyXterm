@@ -710,3 +710,51 @@ fn entries_that_cant_be_shown_are_counted() {
         other => panic!("expected FolderDone, got {other:?}"),
     }
 }
+
+/// As in tests/s3.rs: names this computer's disk takes for one, in a folder and picked one by one.
+#[test]
+fn names_the_disk_takes_for_one_never_replace_each_other() {
+    let h = Harness::start("fold", Opts::default());
+    h.files
+        .set_conflict_policy(myxterm_files::ConflictPolicy::Overwrite);
+    h.mock.add_dir(b"/tree");
+    h.mock.add_dir(b"/other");
+    let all = ["/tree/Report.txt", "/tree/report.txt", "/other/REPORT.txt"];
+    for p in all {
+        h.mock.add_file(p.as_bytes(), p.as_bytes());
+    }
+    let saved = |dir: &Path| -> Vec<String> {
+        let all = std::fs::read_dir(dir).expect("dir");
+        all.map(|e| std::fs::read_to_string(e.expect("entry").path()).expect("read"))
+            .collect()
+    };
+    let one = h.local().join("one");
+    std::fs::create_dir(&one).expect("mkdir");
+    let picked = [all[0], all[2]];
+    h.files.download_batch_as(
+        picked.map(String::from).to_vec(),
+        one.clone(),
+        myxterm_files::Mode::Move,
+    );
+    for _ in picked {
+        let e = h.next();
+        assert!(
+            matches!(e, Event::TransferDone { .. } | Event::TransferFailed { .. }),
+            "{e:?}"
+        );
+    }
+    let here = saved(&one);
+    for p in picked {
+        let left = h.mock.file(p.as_bytes()).is_some();
+        assert_ne!(here.contains(&p.to_string()), left, "{p}: {here:?}");
+        h.mock.add_file(p.as_bytes(), p.as_bytes());
+    }
+    h.files
+        .download_batch_as(vec!["/tree".into()], h.local(), myxterm_files::Mode::Move);
+    assert!(matches!(h.next(), Event::FolderDone { .. }));
+    let here = saved(&h.local().join("tree"));
+    for p in &all[..2] {
+        let left = h.mock.file(p.as_bytes()).is_some();
+        assert_ne!(here.contains(&p.to_string()), left, "{p}: {here:?}");
+    }
+}

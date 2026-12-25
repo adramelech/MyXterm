@@ -20,6 +20,8 @@ myxterm-vault = { path = "../vault" }
 # S3 back end (PROTO-007, ADR-0017): our own protocol crate; the integrity layer here stays the same.
 myxterm-s3 = { path = "../s3" }
 zeroize = "1.7"
+# Names a disk takes for one (macOS: also "é" as one or two characters).
+unicode-normalization = "0.1.25"
 
 [dev-dependencies]
 # The in-process mock FTP server of tests/ftp.rs (loopback only); paused time for the SCP timeout tests.

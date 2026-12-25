@@ -247,7 +247,6 @@ async fn servers_without_conditional_writes() {
         );
         assert!(!e.maybe_written);
     }
-    assert_eq!(m.count("PutObject"), 1, "the answer is remembered");
     let e = put(&c, "f", &bytes(3 * PART), Condition::MustNotExist).await;
     assert!(matches!(
         e.unwrap_err().error,
@@ -256,6 +255,14 @@ async fn servers_without_conditional_writes() {
     assert!(m.st().uploads.is_empty() && m.get("f").is_none());
     let s = put(&c, "f", b"x", Condition::CheckedBefore).await.unwrap();
     assert_eq!(s.guarantee, Guarantee::CheckedBefore);
+    // It was the condition, so the server isn't asked again.
+    let puts = m.count("PutObject");
+    let e = put(&c, "g", b"x", Condition::MustNotExist).await;
+    assert!(matches!(
+        e.unwrap_err().error,
+        Error::ConditionalWritesUnsupported
+    ));
+    assert_eq!(m.count("PutObject"), puts);
 
     for (conditions, want) in [
         (Conditions::Enforce, ConditionalWrites::Enforced),
@@ -486,7 +493,7 @@ async fn a_lost_answer_is_not_a_failure() {
 #[tokio::test]
 async fn a_failed_complete_is_seen_and_tidied_up() {
     let m = Mock::start(Opts::default()).await;
-    m.put("f", b"old");
+    let old = ETag::parse(&m.put("f", b"old").etag).unwrap();
     let c = client(small_parts(&m));
     let error = || error_xml("InternalError", "We encountered an internal error.");
     for what in [
@@ -497,10 +504,10 @@ async fn a_failed_complete_is_seen_and_tidied_up() {
         What::Reply(409, vec![], error_xml("ConditionalRequestConflict", "")),
     ] {
         m.fail("CompleteMultipartUpload", what);
-        let e = put(&c, "f", &bytes(2 * PART), Condition::Overwrite)
+        let e = put(&c, "f", &bytes(2 * PART), Condition::Replace(old.clone()))
             .await
             .unwrap_err();
-        // The abort worked, so nothing was put together.
+        // The upload is gone and the name has what it had, so nothing was put together.
         assert!(!e.maybe_written && e.leftover.is_none(), "{e:?}");
         assert!(!e.error.outcome_unknown(), "{e:?}");
         assert!(m.st().uploads.is_empty());
@@ -513,6 +520,124 @@ async fn a_failed_complete_is_seen_and_tidied_up() {
         .unwrap_err();
     assert!(e.maybe_written && e.leftover.is_none(), "{e:?}");
     assert!(c.open_uploads().is_empty());
+
+    // The same, and the server says "removed" to the abort of an upload it no longer has. For a free name and for a
+    // version that was seen.
+    for cond in [None, Some(ETag::parse(&m.obj("f").unwrap().etag).unwrap())] {
+        let name = if cond.is_some() { "f" } else { "new" };
+        m.fail("CompleteMultipartUpload", What::DoThenReply(500, error()));
+        m.fail("AbortMultipartUpload", What::Reply(204, vec![], vec![]));
+        let cond = cond.map_or(Condition::MustNotExist, Condition::Replace);
+        let e = put(&c, name, &bytes(3 * PART), cond).await.unwrap_err();
+        assert!(e.maybe_written, "{name}: {e:?}");
+        assert_eq!(m.get(name).unwrap(), bytes(3 * PART));
+    }
+}
+
+/// A server that knows one condition doesn't have to know the other.
+#[tokio::test]
+async fn enforced_is_said_only_of_what_was_seen_enforced() {
+    let m = Mock::start(Opts {
+        conditions: Conditions::IgnoreIfMatch,
+        ..Opts::default()
+    })
+    .await;
+    let c = client(small_parts(&m));
+    for (op, n) in [("PutObject", 10), ("CompleteMultipartUpload", 2 * PART)] {
+        m.fail(op, What::Race("f", b"theirs"));
+        let e = put(&c, "f", &bytes(n), Condition::MustNotExist).await;
+        assert!(matches!(e.unwrap_err().error, Error::AlreadyExists));
+        let seen = || ETag::parse(&m.obj("f").unwrap().etag).unwrap();
+        let s = put(&c, "f", &bytes(n), Condition::Replace(seen())).await;
+        assert_eq!(s.unwrap().guarantee, Guarantee::CheckedBefore, "{op}");
+        c.delete(&obj("f"), None).await.unwrap();
+    }
+    // Where it is seen at work, it is said.
+    let m = Mock::start(Opts::default()).await;
+    let c = client(small_parts(&m));
+    let v = ETag::parse(&m.put("f", b"v1").etag).unwrap();
+    m.fail("PutObject", What::Race("f", b"v2"));
+    let e = put(&c, "f", b"x", Condition::Replace(v)).await;
+    assert!(matches!(e.unwrap_err().error, Error::ObjectChanged));
+    let v = ETag::parse(&m.obj("f").unwrap().etag).unwrap();
+    let s = put(&c, "f", b"x", Condition::Replace(v)).await.unwrap();
+    assert_eq!(s.guarantee, Guarantee::Enforced);
+    let s = put(&c, "g", b"x", Condition::MustNotExist).await.unwrap();
+    assert_eq!(s.guarantee, Guarantee::CheckedBefore);
+}
+
+/// The cancel comes while the connection for the last step is still being made: nothing was asked for yet.
+#[tokio::test]
+async fn a_cancel_before_the_last_step_is_a_plain_cancel() {
+    let (cert, key) = self_signed(&["localhost"]);
+    let run = async |cancel_at: Option<usize>| {
+        let cancel = CancellationToken::new();
+        let m = Mock::start(Opts {
+            tls: Some(server_config(cert.clone(), key.clone_key())),
+            cancel_at: cancel_at.map(|n| (n, cancel.clone())),
+            ..Opts::default()
+        })
+        .await;
+        let mut cfg = small_parts(&m);
+        cfg.trust = Trust::Roots(vec![cert.clone()]);
+        let c = client(cfg);
+        let data = bytes(3 * PART);
+        let opts = when(Condition::MustNotExist);
+        let r = c
+            .upload(&obj("f"), &mut &data[..], data.len() as u64, &opts, &cancel)
+            .await;
+        (m, c, r)
+    };
+    let (m, _, r) = run(None).await;
+    r.unwrap();
+    let last = m.last("CompleteMultipartUpload").conn;
+    let (m, c, r) = run(Some(last)).await;
+    let e = r.unwrap_err();
+    assert!(matches!(e.error, Error::Cancelled), "{e:?}");
+    assert!(!e.maybe_written && e.leftover.is_none(), "{e:?}");
+    assert_eq!(m.count("CompleteMultipartUpload"), 0);
+    assert!(m.st().uploads.is_empty() && c.open_uploads().is_empty());
+}
+
+/// AWS says "access denied" for a free name too when the key may not list the whole bucket. That isn't "free", even
+/// though AWS documents that it enforces the condition: a listing decides, or nobody.
+#[tokio::test]
+async fn a_denied_look_is_never_a_free_name() {
+    let (ca, cert, key) = ca_signed(&["*.s3.us-east-1.amazonaws.com"]);
+    let m = Mock::start(Opts {
+        tls: Some(server_config(cert, key)),
+        virtual_host: true,
+        conditions: Conditions::Ignore,
+        ..Opts::default()
+    })
+    .await;
+    let mut cfg = Config::new(Endpoint::aws(Region::new("us-east-1").unwrap()).unwrap());
+    cfg.trust = Trust::Roots(vec![ca]);
+    cfg.connect_to = Some(m.addr);
+    let c = client(cfg);
+    let denied = || What::Reply(403, vec![], vec![]);
+    m.put("f", b"old");
+    m.put("free-not", b"x");
+    m.fail("HeadObject", denied());
+    let e = put(&c, "f", b"new", Condition::MustNotExist).await;
+    assert!(matches!(e.unwrap_err().error, Error::AlreadyExists));
+    m.fail("HeadObject", denied());
+    put(&c, "free", b"new", Condition::MustNotExist)
+        .await
+        .unwrap();
+    m.fail("HeadObject", denied());
+    m.fail("ListObjectsV2", denied());
+    let e = put(&c, "f", b"new", Condition::MustNotExist).await;
+    assert!(matches!(e.unwrap_err().error, Error::AccessDenied(_)));
+    // A rename too.
+    m.put("a", b"mine");
+    m.fail_n("HeadObject", 2, 1, denied());
+    let o = CopyOptions::default();
+    let stop = CancellationToken::new();
+    let e = c.rename(&obj("a"), &obj("f"), &o, &stop).await.unwrap_err();
+    assert_eq!(e.state, RenameState::NotCopied, "{e:?}");
+    assert_eq!(m.get("f").unwrap(), b"old");
+    assert_eq!(m.get("a").unwrap(), b"mine");
 }
 
 #[tokio::test]
@@ -627,6 +752,29 @@ async fn deleting() {
     c.delete(&obj("f"), Some(&v)).await.unwrap();
     assert_eq!(m.get("f"), None);
     c.delete(&obj("f"), None).await.unwrap();
+
+    // Every server is asked to enforce it; one that can't still gets the look right before.
+    m.put("f", b"1");
+    m.fail("DeleteObject", What::Race("f", b"theirs"));
+    let e = c.delete(&obj("f"), Some(&v)).await;
+    assert!(matches!(e, Err(Error::ObjectChanged)), "{e:?}");
+    assert_eq!(m.get("f").unwrap(), b"theirs");
+    let no = |status, code| What::Reply(status, vec![], error_xml(code, ""));
+    for no in [no(501, "NotImplemented"), no(400, "InvalidArgument")] {
+        let c = client(m.config());
+        m.put("f", b"1");
+        m.fail("DeleteObject", no.clone());
+        c.delete(&obj("f"), Some(&v)).await.unwrap();
+        assert_eq!(m.get("f"), None);
+        // Changed while the first request was refused.
+        let c = client(m.config());
+        m.put("f", b"1");
+        m.fail("DeleteObject", no);
+        m.fail_n("HeadObject", 1, 1, What::Race("f", b"theirs"));
+        let e = c.delete(&obj("f"), Some(&v)).await;
+        assert!(matches!(e, Err(Error::ObjectChanged)), "{e:?}");
+        assert_eq!(m.get("f").unwrap(), b"theirs");
+    }
 
     // The answer is lost, someone writes a new object under the name: a blind second try would delete that.
     m.put("f", b"1");
@@ -763,4 +911,64 @@ async fn an_object_that_appears_while_the_source_is_read_is_seen() {
     let e = up.await.unwrap().unwrap_err();
     assert!(matches!(e.error, Error::AlreadyExists), "{e:?}");
     assert_eq!(m.get("f").unwrap(), b"theirs");
+}
+
+/// Replacing the content of an object leaves its settings: a web page stays a web page.
+#[tokio::test]
+async fn a_replacement_keeps_the_settings() {
+    let m = Mock::start(Opts::default()).await;
+    let c = client(small_parts(&m));
+    let kept = [
+        ("content-type", "text/html"),
+        ("cache-control", "no-store"),
+        ("x-amz-meta-owner", "me"),
+        ("x-amz-storage-class", "STANDARD_IA"),
+        ("x-amz-server-side-encryption", "aws:kms"),
+    ];
+    for n in [10, 2 * PART] {
+        for (tags, lost) in [(None, vec![]), (Some(()), vec!["tags"])] {
+            let mut old = kept.to_vec();
+            old.extend(tags.map(|()| ("x-amz-tagging-count", "1")));
+            let v = ETag::parse(&m.put_with("index", b"old", &old).etag).unwrap();
+            let opts = PutOptions {
+                condition: Condition::Replace(v),
+                content_type: Some("text/plain".into()),
+            };
+            let data = bytes(n);
+            let stop = CancellationToken::new();
+            let s = c
+                .upload(&obj("index"), &mut &data[..], n as u64, &opts, &stop)
+                .await
+                .unwrap();
+            assert_eq!(s.lost, lost);
+            let now = m.obj("index").unwrap();
+            assert_eq!(now.data, data);
+            let want = kept.map(|(k, v)| (k.to_string(), v.to_string()));
+            assert_eq!(now.headers, want.into());
+        }
+    }
+    let opts = PutOptions {
+        condition: Condition::MustNotExist,
+        content_type: Some("text/plain".into()),
+    };
+    let stop = CancellationToken::new();
+    c.upload(&obj("new"), &mut &b"x"[..], 1, &opts, &stop)
+        .await
+        .unwrap();
+    assert_eq!(m.obj("new").unwrap().headers["content-type"], "text/plain");
+}
+
+/// The server names another region than the one that was typed: the app can show it.
+#[tokio::test]
+async fn the_region_in_use_is_known() {
+    let m = Mock::start(Opts {
+        region: "eu-west-3",
+        ..Opts::default()
+    })
+    .await;
+    let c = client(m.config());
+    assert_eq!(c.region(Some(&bucket())).as_str(), "us-east-1");
+    put(&c, "f", b"x", Condition::MustNotExist).await.unwrap();
+    assert_eq!(c.region(Some(&bucket())).as_str(), "eu-west-3");
+    assert_eq!(c.region(None).as_str(), "us-east-1");
 }

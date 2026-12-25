@@ -351,7 +351,6 @@ impl SignIn {
         };
         self.pinned = pin.is_some();
         let vault = self.vault.clone();
-        // Over http this is reached only after `plain_agreed`: the engine's own flag for it belongs here.
         Step::Start(match &self.target.place {
             Place::Ftp {
                 host, port, mode, ..
@@ -382,6 +381,8 @@ impl SignIn {
                 let mut config = myxterm_s3::Config::new(endpoint.clone());
                 config.pinned_cert = pin;
                 let typed = self.bucket.as_ref().map(|(b, _)| b.clone());
+                // Asked again here, not taken from having come this far: the engine's own check must mean something.
+                let plain_http_confirmed = self.target.plain() && self.plain_agreed(prod);
                 Login::S3(Box::new(S3Login {
                     config,
                     user,
@@ -390,6 +391,7 @@ impl SignIn {
                     bucket: bucket.clone().or(typed),
                     folder: folder.clone(),
                     prod,
+                    plain_http_confirmed,
                     vault,
                 }))
             }
@@ -536,6 +538,11 @@ impl SignIn {
                 info,
             }),
             Stop::S3(S3Stop::Untrusted { host, info }) => self.ask(Ask::Certificate { host, info }),
+            // The engine asks for what `plain_agreed` should have settled: the card again, with what was typed.
+            Stop::S3(S3Stop::PlainHttp) => {
+                self.plain_ok = None;
+                self.ask(Ask::Plain)
+            }
             Stop::S3(S3Stop::BucketNeeded { .. }) => self.ask(Ask::Bucket { why: None }),
             // Most likely the name that was just typed: no need to type the secret again for another one.
             Stop::S3(S3Stop::Failed { reason })

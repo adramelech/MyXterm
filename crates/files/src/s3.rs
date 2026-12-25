@@ -10,6 +10,9 @@
 //! - **Versions**: [`Meta::version`] is the object's entity tag. Times are when the object was written.
 //! - **Rename** is a copy on the server and a delete, for one object. Folders and buckets are refused.
 //!
+//! - **Unfinished uploads**: parts whose upload never became an object are paid for and in no listing. One whose last
+//!   step wasn't answered is left alone while the server may still be at it, then looked at and removed.
+//!
 //! There is no sign-in to lose: every request is signed, on connections of its own. That is why two files can move at
 //! once, and why the connection is over only when the server stops taking the key or shows another certificate.
 
@@ -18,13 +21,14 @@ use crate::remote::{
     NotShown, Onto, RemoteFs, Seal, StageEnd, StageError, Staged,
 };
 use crate::s3_signin::S3Stop;
+use crate::{Event, UnfinishedUpload, UploadState, content_type};
 use myxterm_s3::{
-    BucketName, ByteRange, CancellationToken, Client, Condition, CopyOptions, ETag, Error,
-    GetOptions, Guarantee, Key, Object, Prefix, PutOptions, RenameState, Stored, UploadRef,
-    WriteError,
+    AbortState, BucketName, ByteRange, CancellationToken, Client, Condition, CopyOptions, ETag,
+    Error, GetOptions, Guarantee, Key, Object, Prefix, PutOptions, Region, RenameState, Stored,
+    UploadRef, WriteError,
 };
 use std::cell::RefCell;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::future::Future;
 use std::pin::Pin;
 use std::rc::Rc;
@@ -33,8 +37,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::task::{Context, Poll, ready};
 use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt, DuplexStream, ReadBuf};
+use tokio::sync::Notify;
 use tokio::sync::oneshot;
 use tokio::task::JoinHandle;
+use tokio::time::Instant;
 
 /// Between the integrity layer and the client's task. What an upload keeps in memory besides is one part.
 const PIPE: usize = 256 * 1024;
@@ -69,7 +75,7 @@ impl Ends {
     }
 }
 
-pub(crate) struct S3Fs {
+pub(crate) struct S3Fs<'n> {
     client: Client,
     /// The session's bucket, shown when the key may not list buckets.
     bucket: Option<BucketName>,
@@ -77,8 +83,16 @@ pub(crate) struct S3Fs {
     ends: Rc<Ends>,
     /// Stops a copy on the server when nobody waits for it any more.
     closing: CancellationToken,
-    /// Uploads whose commit wasn't answered: the server may still be putting them together, so they aren't aborted.
-    unsure: RefCell<Vec<UploadRef>>,
+    /// Stops the rename that runs, or is about to.
+    renaming: RefCell<CancellationToken>,
+    /// What is left of uploads, and when to look again: by then the server is through with putting one together, so
+    /// removing its parts can't take away a file that is still becoming one.
+    left: RefCell<Vec<(UploadRef, Instant)>>,
+    /// Something was added to `left`.
+    more_left: Notify,
+    /// Where buckets are, as the app was told.
+    regions: RefCell<HashMap<BucketName, Region>>,
+    notify: &'n (dyn Fn(Event) + Send + Sync),
 }
 
 /// What a path names.
@@ -159,13 +173,15 @@ fn normalize(home: &str, path: &str) -> String {
     format!("/{}", parts.join("/"))
 }
 
-impl S3Fs {
+impl<'n> S3Fs<'n> {
     pub fn new(
         client: Client,
         bucket: Option<BucketName>,
         folder: &Prefix,
         over: oneshot::Sender<S3Stop>,
-    ) -> S3Fs {
+        notify: &'n (dyn Fn(Event) + Send + Sync),
+    ) -> S3Fs<'n> {
+        let closing = CancellationToken::new();
         S3Fs {
             home: match &bucket {
                 Some(b) => normalize("", &format!("/{b}/{}", folder.as_str())),
@@ -174,8 +190,12 @@ impl S3Fs {
             client,
             bucket,
             ends: Rc::new(Ends(RefCell::new(Some(over)))),
-            closing: CancellationToken::new(),
-            unsure: RefCell::new(Vec::new()),
+            renaming: RefCell::new(closing.child_token()),
+            closing,
+            left: RefCell::default(),
+            more_left: Notify::new(),
+            regions: RefCell::default(),
+            notify,
         }
     }
 
@@ -186,6 +206,91 @@ impl S3Fs {
     /// Cancelled when the user closed the connection.
     pub fn closing(&self) -> CancellationToken {
         self.closing.clone()
+    }
+
+    /// The region of the session's own bucket, or the endpoint's.
+    pub fn region(&self) -> String {
+        let region = self.client.region(self.bucket.as_ref());
+        if let Some(b) = &self.bucket {
+            (self.regions.borrow_mut()).insert(b.clone(), region.clone());
+        }
+        region.as_str().to_string()
+    }
+
+    /// After a request about the bucket worked.
+    fn tell_region(&self, bucket: &BucketName) {
+        let now = self.client.region(Some(bucket));
+        let mut known = self.regions.borrow_mut();
+        let before = known.insert(bucket.clone(), now.clone());
+        if before.unwrap_or_else(|| self.client.region(None)) != now {
+            (self.notify)(Event::S3Region {
+                bucket: bucket.to_string(),
+                region: now.as_str().to_string(),
+            });
+        }
+    }
+
+    fn tell_unfinished(&self, up: &UploadRef, state: UploadState) {
+        let upload = UnfinishedUpload {
+            path: format!("/{}", up.object),
+            upload_id: up.upload_id().to_string(),
+        };
+        (self.notify)(Event::UnfinishedUpload { upload, state });
+    }
+
+    fn leave(&self, up: UploadRef) {
+        if self.left.borrow().iter().any(|(u, _)| *u == up) {
+            return;
+        }
+        self.tell_unfinished(&up, UploadState::Kept);
+        let when = Instant::now() + self.client.commit_timeout();
+        self.left.borrow_mut().push((up, when));
+        self.more_left.notify_one();
+    }
+
+    /// Looks at what uploads left behind when it is time. Never ends; no timer runs while nothing is left.
+    pub async fn watch_unfinished(&self) {
+        loop {
+            let due = self.left.borrow().iter().map(|(_, at)| *at).min();
+            tokio::select! {
+                () = self.more_left.notified() => continue,
+                () = tokio::time::sleep_until(due.unwrap_or_else(Instant::now)), if due.is_some() => {}
+            }
+            let now = Instant::now();
+            let ready: Vec<_> = (self.left.borrow().iter())
+                .filter(|(_, at)| *at <= now)
+                .map(|(up, _)| up.clone())
+                .collect();
+            for up in ready {
+                self.settle(&up).await;
+            }
+        }
+    }
+
+    /// Removes what is left of an upload unless the server says that it is gone, and tells the result of one the app
+    /// knows about. If it fails, the end of the connection tries once more.
+    async fn settle(&self, up: &UploadRef) {
+        let state = match self.client.upload_is_open(up).await {
+            Ok(false) => UploadState::Gone,
+            // Not every key may look at parts; removing is still ours to try.
+            Ok(true) | Err(Error::AccessDenied(_) | Error::Unsupported(_)) => {
+                self.drop_parts(up).await
+            }
+            Err(e) => UploadState::Failed(self.err(e).message),
+        };
+        let known = self.left.borrow().iter().any(|(u, _)| u == up);
+        self.left.borrow_mut().retain(|(u, _)| u != up);
+        if known || matches!(state, UploadState::Failed(_)) {
+            self.tell_unfinished(up, state);
+        }
+    }
+
+    async fn drop_parts(&self, up: &UploadRef) -> UploadState {
+        match self.client.abort_upload(up).await {
+            Ok(AbortState::Aborted) => UploadState::Removed,
+            Ok(AbortState::Gone) => UploadState::Gone,
+            Err(e) => UploadState::Failed(self.err(e).message),
+        }
     }
 
     fn err(&self, e: Error) -> FsError {
@@ -252,7 +357,7 @@ impl S3Fs {
                 Some(own) => add(own, None),
                 None => {
                     return Err(FsError::other(format!(
-                        "this access key may not list the buckets ({e}); enter the bucket's name in the session"
+                        "this access key may not list the buckets, or it is wrong ({e}); enter the bucket's name in the session, or check the key"
                     )));
                 }
             },
@@ -265,6 +370,7 @@ impl S3Fs {
         let folder = Prefix::new(key).map_err(invalid)?;
         let l = self.client.list_folder(bucket, &folder).await;
         let l = l.map_err(|e| self.err(e))?;
+        self.tell_region(bucket);
         let empty = l.folders.is_empty() && l.files.is_empty() && !l.marker;
         if empty && !folder.is_root() && l.skipped.count == 0 && !l.truncated {
             let object = Object::new(bucket.clone(), Key::new(key).map_err(invalid)?);
@@ -276,7 +382,13 @@ impl S3Fs {
         let mut folders: HashSet<String> = l.folders.into_iter().collect();
         let mut hidden = 0;
         let mut entries = Vec::with_capacity(folders.len() + l.files.len());
+        let mut seen = HashSet::with_capacity(l.files.len());
         for f in l.files {
+            // No honest server lists a key twice, and nothing here could tell the two apart.
+            if !seen.insert(f.name.clone()) {
+                hidden += 1;
+                continue;
+            }
             if folders.contains(&f.name) {
                 hidden += 1;
                 if f.size == Some(0) {
@@ -310,11 +422,16 @@ impl S3Fs {
             condition: Condition::MustNotExist,
             source: info.etag,
         };
+        let stop = self.renaming.borrow().clone();
         loop {
-            let r = self.client.rename(from, to, &opts, &self.closing).await;
+            let r = self.client.rename(from, to, &opts, &stop).await;
             let Err(e) = r else { return Ok(()) };
-            let left = match &e.leftover {
-                Some(u) => format!("; {}", leftover(u)),
+            let left = match e.leftover {
+                Some(u) => {
+                    let said = format!("; {}", leftover(&u));
+                    self.leave(*u);
+                    said
+                }
                 None => String::new(),
             };
             let state = e.state;
@@ -346,9 +463,8 @@ impl S3Fs {
 
 fn leftover(up: &UploadRef) -> String {
     format!(
-        "parts of an unfinished upload of {} are still stored on the server and use space there (upload ID {})",
-        up.object,
-        up.upload_id()
+        "parts of an unfinished upload of {} are still stored on the server and use space there",
+        up.object
     )
 }
 
@@ -497,22 +613,26 @@ async fn fetch(
                         Err(e) => break e,
                     }
                 };
-                if matches!(e, Error::Truncated { .. }) && at == size {
+                // Everything arrived; only the end of the answer didn't.
+                if broke(&e) && at == size {
                     return Ok(());
                 }
                 e
             }
         };
-        let broke = matches!(
-            e,
-            Error::Truncated { .. } | Error::Io(_) | Error::Timeout(_) | Error::Connect(_)
-        );
-        if !broke || version.is_none() || tries == RESUMES {
+        if !broke(&e) || version.is_none() || tries == RESUMES {
             return Err(e);
         }
         tries += 1;
         tokio::time::sleep(Duration::from_millis(200) * tries).await;
     }
+}
+
+fn broke(e: &Error) -> bool {
+    matches!(
+        e,
+        Error::Truncated { .. } | Error::Io(_) | Error::Timeout(_) | Error::Connect(_)
+    )
 }
 
 fn no_temporary_files<T>() -> Result<T, FsError> {
@@ -522,7 +642,7 @@ fn no_temporary_files<T>() -> Result<T, FsError> {
     ))
 }
 
-impl RemoteFs for S3Fs {
+impl RemoteFs for S3Fs<'_> {
     type Reader = S3Reader;
     type Handle = S3Writer;
 
@@ -649,7 +769,7 @@ impl RemoteFs for S3Fs {
         let task = tokio::spawn(async move {
             let opts = PutOptions {
                 condition,
-                content_type: None,
+                content_type: content_type::guess(to.key.as_str()).map(Into::into),
             };
             client.upload(&to, &mut gate, size, &opts, &stop).await
         });
@@ -700,8 +820,8 @@ impl RemoteFs for S3Fs {
                 let mut open = self.client.open_uploads();
                 open.retain(|u| u.object == w.object);
                 let left = open.first().map(leftover);
+                open.into_iter().for_each(|up| self.leave(up));
                 return Err(if sent {
-                    self.unsure.borrow_mut().append(&mut open);
                     failed(StageEnd::Unknown, format!("{why}; {}", look()), left)
                 } else {
                     failed(StageEnd::Cancelled, why, left)
@@ -712,11 +832,14 @@ impl RemoteFs for S3Fs {
             .map(|s| Staged {
                 version: s.etag.as_str().to_string(),
                 enforced: s.guarantee == Guarantee::Enforced,
+                lost: s.lost,
             })
             .map_err(|e| {
                 let left = e.leftover.as_deref().map(leftover);
+                if let Some(up) = e.leftover {
+                    self.leave(*up);
+                }
                 if e.maybe_written {
-                    self.unsure.borrow_mut().extend(e.leftover.map(|u| *u));
                     let why = match e.error {
                         Error::Cancelled => "cancelled when the last step was already on its way; \
                              the file may or may not have been written"
@@ -849,17 +972,44 @@ impl RemoteFs for S3Fs {
         }))
     }
 
+    fn stop_operation(&self, stop: bool) {
+        if stop {
+            self.renaming.borrow().cancel();
+        } else {
+            self.renaming.replace(self.closing.child_token());
+        }
+    }
+
+    async fn remove_unfinished(&self, upload: &UnfinishedUpload) -> UploadState {
+        let up = object(&upload.path)
+            .and_then(|o| UploadRef::new(o, &upload.upload_id).map_err(invalid));
+        match up {
+            Ok(up) => {
+                let state = self.drop_parts(&up).await;
+                if !matches!(state, UploadState::Failed(_)) {
+                    self.left.borrow_mut().retain(|(u, _)| *u != up);
+                }
+                state
+            }
+            Err(e) => UploadState::Failed(e.message),
+        }
+    }
+
+    /// Also takes away what may still be put together: the user was told "unknown", and it can only be our own new
+    /// file that then doesn't appear. Nobody could remove its parts later, because the app forgets them here.
     async fn close(&self) {
         self.closing.cancel();
-        let unsure = self.unsure.borrow().clone();
         let tidy = async {
             for up in self.client.open_uploads() {
-                if !unsure.contains(&up) {
-                    let _ = self.client.abort_upload(&up).await;
-                }
+                self.settle(&up).await;
             }
         };
-        let _ = tokio::time::timeout(TIDY, tidy).await;
+        if tokio::time::timeout(TIDY, tidy).await.is_err() {
+            for up in self.client.open_uploads() {
+                let why = "the server didn't answer in time before the connection was closed";
+                self.tell_unfinished(&up, UploadState::Failed(why.into()));
+            }
+        }
         self.client.close_idle_connections();
     }
 }

@@ -9,10 +9,12 @@ use crate::key::{ETag, Key, Prefix};
 use crate::time;
 use crate::upload::{PutOptions, Stored, WriteError};
 use bytes::Bytes;
+use hyper::header::HeaderName;
 use hyper::{HeaderMap, Method};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::fmt;
+use std::sync::atomic::Ordering;
 use tokio::io::{AsyncWrite, AsyncWriteExt};
 
 /// S3's limit for one DeleteObjects request.
@@ -41,6 +43,25 @@ impl fmt::Display for Object {
     }
 }
 
+/// What a server encrypts an object with, besides a key the client brings itself.
+pub(crate) const ENCRYPTION: [&str; 3] = [
+    "x-amz-server-side-encryption",
+    "x-amz-server-side-encryption-aws-kms-key-id",
+    "x-amz-server-side-encryption-bucket-key-enabled",
+];
+
+/// An object's settings besides its own metadata: a new version and a copy by parts have to be told them again.
+const SETTINGS: [&str; 8] = [
+    "content-type",
+    "cache-control",
+    "content-disposition",
+    "content-encoding",
+    "content-language",
+    "expires",
+    "x-amz-storage-class",
+    "x-amz-website-redirect-location",
+];
+
 #[derive(Clone, Debug)]
 pub struct ObjectInfo {
     /// Of the whole object.
@@ -65,6 +86,69 @@ impl ObjectInfo {
             storage_class: text("x-amz-storage-class"),
             headers,
         }
+    }
+
+    /// Everything of the old object that a request for the new one can say.
+    pub(crate) fn settings(&self) -> Vec<(HeaderName, String)> {
+        let ours = |n: &str| {
+            SETTINGS.contains(&n) || ENCRYPTION.contains(&n) || n.starts_with("x-amz-meta-")
+        };
+        let names = self.headers.keys().filter(|n| ours(n.as_str()));
+        names
+            .filter_map(|n| Some((n.clone(), self.joined(n)?)))
+            .collect()
+    }
+
+    /// Several lines of one name are one value. `None`: it isn't plain text.
+    fn joined(&self, name: &HeaderName) -> Option<String> {
+        let all: Result<Vec<_>, _> = self
+            .headers
+            .get_all(name)
+            .iter()
+            .map(|v| v.to_str())
+            .collect();
+        Some(all.ok()?.join(", "))
+    }
+
+    /// What [`ObjectInfo::settings`] leaves out.
+    pub(crate) fn not_in_settings(&self) -> Vec<&'static str> {
+        let meta = |n: &HeaderName| n.as_str().starts_with("x-amz-meta-");
+        // S3 leaves out metadata it can't put into a header, and says how many.
+        let unreadable = self.headers.contains_key("x-amz-missing-meta")
+            || self
+                .headers
+                .keys()
+                .any(|n| meta(n) && self.joined(n).is_none());
+        let tags = self
+            .headers
+            .get("x-amz-tagging-count")
+            .is_some_and(|n| n.as_bytes() != b"0");
+        let mut out = Vec::new();
+        if tags {
+            out.push("tags");
+        }
+        if unreadable {
+            out.push("metadata that isn't plain text");
+        }
+        if self.has_customer_key() {
+            out.push("encryption settings");
+        }
+        out
+    }
+
+    /// Encrypted in a way only its owner can ask for again (SSE-C).
+    pub(crate) fn has_customer_key(&self) -> bool {
+        self.headers
+            .keys()
+            .any(|n| n.as_str().starts_with(ENCRYPTION[0]) && !ENCRYPTION.contains(&n.as_str()))
+    }
+
+    /// Whether `copy` is encrypted as this one. One that says nothing about it asks for nothing.
+    pub(crate) fn same_encryption(&self, copy: &ObjectInfo) -> bool {
+        ENCRYPTION.iter().all(|n| {
+            let ours = header(&self.headers, n).filter(|v| *v != "false");
+            ours.is_none() || ours == header(&copy.headers, n)
+        })
     }
 }
 
@@ -339,24 +423,48 @@ impl Client {
     }
 
     /// Deletes one object. S3 also says yes when there was none. With `only`, nothing but that version is deleted: it
-    /// is looked up first, and AWS enforces it.
+    /// is looked up right before, and the server is asked to enforce it, unless it says that it can't.
     pub async fn delete(&self, object: &Object, only: Option<&ETag>) -> Result<(), Error> {
+        let Some(version) = only else {
+            return match self.delete_if(object, None).await {
+                // A server that does report it: the object is gone, as asked.
+                Err(Error::NotFound) => Ok(()),
+                r => r,
+            };
+        };
+        let plain = &self.inner.plain_delete;
+        if !plain.load(Ordering::Relaxed) {
+            self.still(object, version).await?;
+            match self.delete_if(object, Some(version)).await {
+                Err(Error::Unsupported(_)) => {}
+                Err(Error::Server(t)) if t.status == 400 => {}
+                r => return r,
+            }
+        }
+        self.still(object, version).await?;
+        self.delete_if(object, None).await?;
+        plain.store(true, Ordering::Relaxed);
+        Ok(())
+    }
+
+    async fn still(&self, object: &Object, version: &ETag) -> Result<(), Error> {
+        match self.head(object).await {
+            Ok(i) if i.etag.as_ref() == Some(version) => Ok(()),
+            Ok(_) | Err(Error::NotFound) => Err(Error::ObjectChanged),
+            Err(e) => Err(e),
+        }
+    }
+
+    async fn delete_if(&self, object: &Object, version: Option<&ETag>) -> Result<(), Error> {
         let mut call = object.call(Method::DELETE).repeat(Repeat::IfRefused);
-        if let Some(e) = only {
-            match self.head(object).await {
-                Ok(i) if i.etag.as_ref() == Some(e) => {}
-                Ok(_) | Err(Error::NotFound) => return Err(Error::ObjectChanged),
-                Err(e) => return Err(e),
-            }
-            if self.endpoint().is_aws() {
-                call = call.header("if-match", e.quoted());
-            }
+        if let Some(v) = version {
+            call = call.header("if-match", v.quoted());
         }
         match self.run(&call, Want::Head).await {
             Ok(_) => Ok(()),
-            Err(Error::PreconditionFailed) if only.is_some() => Err(Error::ObjectChanged),
-            // A server that does report it: the object is gone, as asked.
-            Err(Error::NotFound) if only.is_none() => Ok(()),
+            Err(Error::PreconditionFailed | Error::NotFound) if version.is_some() => {
+                Err(Error::ObjectChanged)
+            }
             Err(e) => Err(e),
         }
     }
@@ -470,6 +578,25 @@ mod tests {
         }
         assert_eq!(unbase64_sha256("AAAA"), None);
         assert_eq!(unbase64_sha256(&"*".repeat(44)), None);
+    }
+
+    #[test]
+    fn settings_are_whole_or_named_as_lost() {
+        let mut h = HeaderMap::new();
+        for v in ["a", "b"] {
+            h.append("x-amz-meta-x", v.parse().unwrap());
+        }
+        let joined = [(HeaderName::from_static("x-amz-meta-x"), "a, b".to_string())];
+        assert_eq!(ObjectInfo::new(1, h.clone()).settings(), joined);
+        assert!(ObjectInfo::new(1, h.clone()).not_in_settings().is_empty());
+        h.append(
+            "x-amz-meta-y",
+            hyper::header::HeaderValue::from_bytes(b"\xff").unwrap(),
+        );
+        h.append("x-amz-tagging-count", "1".parse().unwrap());
+        let i = ObjectInfo::new(1, h);
+        assert_eq!(i.settings(), joined);
+        assert_eq!(i.not_in_settings().len(), 2);
     }
 
     #[test]

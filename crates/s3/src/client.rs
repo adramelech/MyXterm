@@ -5,6 +5,7 @@ use crate::conn::{Connector, Payload, Response, Waits, lock};
 use crate::encode::{base64, hex, uri_encode};
 use crate::endpoint::{Addressing, BucketName, Endpoint, Region, Security};
 use crate::error::{Condition, Error, Guarantee, ServerText};
+use crate::object::Object;
 use crate::upload::UploadRef;
 use crate::{Config, Credentials, MAX_PART_SIZE, MIN_PART_SIZE, sign, time, xml};
 use bytes::Bytes;
@@ -12,7 +13,7 @@ use hyper::header::{AUTHORIZATION, HeaderName, HeaderValue};
 use hyper::{HeaderMap, Method};
 use std::collections::HashMap;
 use std::hash::{BuildHasher, Hasher, RandomState};
-use std::sync::atomic::{AtomicU8, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -131,8 +132,20 @@ pub(crate) enum WriteOp {
 }
 
 const UNPROVEN: u8 = 0;
+/// Seen at work, or documented (AWS).
 const ENFORCED: u8 = 1;
 const UNSUPPORTED: u8 = 2;
+
+/// Where the knowledge about a condition is kept: per write, and "must not exist" apart from "still this version",
+/// because servers learned the two headers at different times.
+fn slot(op: WriteOp, cond: &Condition) -> Option<usize> {
+    let kind = match cond {
+        Condition::MustNotExist | Condition::CheckedBefore => 0,
+        Condition::Replace(_) | Condition::ReplaceChecked(_) => 1,
+        Condition::Overwrite => return None,
+    };
+    Some(op as usize * 2 + kind)
+}
 
 /// A client for one endpoint and one access key. Cheap to clone; every operation takes `&self` and can run beside
 /// others, each on its own connection. Dropping an operation's future cancels it and closes its connection.
@@ -149,7 +162,13 @@ pub(crate) struct Inner {
     connector: Connector,
     /// Buckets found to be in another region than the endpoint's.
     regions: Mutex<HashMap<BucketName, Region>>,
-    conditions: [AtomicU8; 3],
+    /// By [`slot`].
+    conditions: [AtomicU8; 6],
+    /// By [`slot`]: the target of a conditional write that was answered "not implemented". That can be about
+    /// anything in the request; it was the condition if the same write works without one.
+    suspects: Mutex<[Option<Object>; 6]>,
+    /// The server refuses a delete with a condition, and did the same one without.
+    pub plain_delete: AtomicBool,
     /// Multipart uploads this client started and neither completed nor aborted.
     pub open_uploads: Mutex<Vec<UploadRef>>,
 }
@@ -215,7 +234,9 @@ impl Client {
                 credentials,
                 connector,
                 regions: Mutex::default(),
-                conditions: [state, state, state].map(AtomicU8::new),
+                conditions: [state; 6].map(AtomicU8::new),
+                suspects: Mutex::default(),
+                plain_delete: AtomicBool::new(false),
                 open_uploads: Mutex::default(),
             }),
         })
@@ -228,6 +249,11 @@ impl Client {
     /// Whether the server is expected to keep and tell SHA-256 checksums ([`Config::stored_checksums`]).
     pub fn stores_checksums(&self) -> bool {
         self.inner.config.stored_checksums
+    }
+
+    /// How long the server may take to put an object together ([`Config::commit_timeout`]).
+    pub fn commit_timeout(&self) -> Duration {
+        self.inner.config.commit_timeout
     }
 
     /// Closes connections kept for a next request (there are at most four, unused for at most 15 seconds before they
@@ -244,7 +270,9 @@ impl Client {
         &self.inner.config
     }
 
-    fn region_of(&self, bucket: Option<&BucketName>) -> Region {
+    /// The region requests are signed for: the endpoint's, or the one the server named for this bucket when it
+    /// refused that. Known for certain only after a request about the bucket succeeded.
+    pub fn region(&self, bucket: Option<&BucketName>) -> Region {
         bucket
             .and_then(|b| lock(&self.inner.regions).get(b).cloned())
             .unwrap_or_else(|| self.endpoint().region().clone())
@@ -257,7 +285,7 @@ impl Client {
         // A kept connection may have been closed by the server just now, so only repeatable requests use one.
         let mut reuse = call.repeat == Repeat::Always;
         loop {
-            let region = self.region_of(call.bucket);
+            let region = self.region(call.bucket);
             // Closed before any answer: only then the connection's age explains it, and the free repeat is used once.
             let mut stale = false;
             let Failure { error, sent } = match self.attempt(call, &region, reuse).await {
@@ -615,29 +643,76 @@ impl Client {
 
     // -- Conditional writes.
 
-    fn condition_state(&self, op: WriteOp) -> &AtomicU8 {
-        &self.inner.conditions[op as usize]
+    fn condition_is(&self, op: WriteOp, cond: &Condition, state: u8) -> bool {
+        slot(op, cond).is_some_and(|i| self.inner.conditions[i].load(Ordering::Relaxed) == state)
     }
 
-    pub(crate) fn enforces(&self, op: WriteOp) -> bool {
-        self.condition_state(op).load(Ordering::Relaxed) == ENFORCED
+    fn note(&self, op: WriteOp, cond: &Condition, state: u8) {
+        if let Some(i) = slot(op, cond) {
+            self.inner.conditions[i].store(state, Ordering::Relaxed);
+        }
     }
 
-    pub(crate) fn refuses_conditions(&self, op: WriteOp) -> bool {
-        self.condition_state(op).load(Ordering::Relaxed) == UNSUPPORTED
+    pub(crate) fn refuses_condition(&self, op: WriteOp, cond: &Condition) -> bool {
+        cond.is_sent() && self.condition_is(op, cond, UNSUPPORTED)
     }
 
-    pub(crate) fn note_condition(&self, op: WriteOp, enforced: bool) {
-        let state = if enforced { ENFORCED } else { UNSUPPORTED };
-        self.condition_state(op).store(state, Ordering::Relaxed);
+    /// The server takes "must not exist" and ignores it.
+    pub(crate) fn ignores_conditions(&self) {
+        for op in [WriteOp::Put, WriteOp::Complete, WriteOp::Copy] {
+            self.note(op, &Condition::MustNotExist, UNSUPPORTED);
+        }
     }
 
-    pub(crate) fn guarantee(&self, op: WriteOp, cond: &Condition) -> Guarantee {
-        match cond {
-            Condition::Overwrite => Guarantee::None,
-            Condition::CheckedBefore | Condition::ReplaceChecked(_) => Guarantee::CheckedBefore,
-            _ if self.enforces(op) => Guarantee::Enforced,
-            _ => Guarantee::CheckedBefore,
+    /// After a write that worked: what it proves about the server, and what can be said of it.
+    pub(crate) fn written(&self, op: WriteOp, cond: &Condition, to: &Object) -> Guarantee {
+        let Some(i) = slot(op, cond) else {
+            return Guarantee::None;
+        };
+        if !cond.is_sent() {
+            let suspect = &mut lock(&self.inner.suspects)[i];
+            if suspect.as_ref() == Some(to) {
+                *suspect = None;
+                self.note(op, cond, UNSUPPORTED);
+            }
+            return Guarantee::CheckedBefore;
+        }
+        if self.condition_is(op, cond, ENFORCED) {
+            Guarantee::Enforced
+        } else {
+            Guarantee::CheckedBefore
+        }
+    }
+
+    /// A refused write in terms of its condition, remembering what it says about the server.
+    pub(crate) fn condition_error(
+        &self,
+        e: Error,
+        op: WriteOp,
+        cond: &Condition,
+        to: &Object,
+    ) -> Error {
+        let Some(i) = slot(op, cond) else { return e };
+        match (cond, e) {
+            (Condition::MustNotExist, Error::PreconditionFailed) => {
+                self.note(op, cond, ENFORCED);
+                Error::AlreadyExists
+            }
+            (Condition::Replace(_), Error::PreconditionFailed) => {
+                self.note(op, cond, ENFORCED);
+                Error::ObjectChanged
+            }
+            (Condition::Replace(_), Error::NotFound) => Error::ObjectChanged,
+            (c, Error::Unsupported(_)) if c.is_sent() => {
+                lock(&self.inner.suspects)[i] = Some(to.clone());
+                Error::ConditionalWritesUnsupported
+            }
+            // Without a condition too: it was something else.
+            (_, e @ Error::Unsupported(_)) => {
+                lock(&self.inner.suspects)[i].take_if(|o| o == to);
+                e
+            }
+            (_, e) => e,
         }
     }
 }

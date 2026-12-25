@@ -243,6 +243,8 @@ pub(crate) struct Staged {
     pub version: String,
     /// The server made sure of [`Onto`]; otherwise it was only checked just before.
     pub enforced: bool,
+    /// What the replaced file had and this one hasn't ([`crate::Event::SettingsLost`]).
+    pub lost: Vec<&'static str>,
 }
 
 /// How a staged upload ended without being known to be there.
@@ -404,6 +406,18 @@ pub(crate) trait RemoteFs {
     /// a reply to wait longer while a transfer fills the link: the transfer's own stall check bounds a dead peer.
     fn transferring(&self, on: bool) {
         let _ = on;
+    }
+
+    /// `true`: a rename that is running, or starts before `false`, stops as soon as it can. Only for back ends where
+    /// one can take long.
+    fn stop_operation(&self, stop: bool) {
+        let _ = stop;
+    }
+
+    /// Removes what is stored of an upload that never became a file.
+    async fn remove_unfinished(&self, upload: &crate::UnfinishedUpload) -> crate::UploadState {
+        let _ = upload;
+        crate::UploadState::Failed("this server has no unfinished uploads".into())
     }
 
     /// Ends the session (best effort).

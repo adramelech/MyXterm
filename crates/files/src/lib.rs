@@ -17,6 +17,7 @@
 
 #![forbid(unsafe_code)]
 
+mod content_type;
 mod edit;
 mod ftp;
 pub mod ftp_signin;
@@ -221,6 +222,22 @@ pub enum Event {
         target: String,
         message: String,
     },
+    /// An upload replaced an object that had more than the new one has now (`what`: "tags"): sent just before its
+    /// [`Event::TransferDone`]. `id` is the transfer, or the folder transfer it is part of.
+    SettingsLost {
+        id: u64,
+        target: String,
+        what: Vec<&'static str>,
+    },
+    /// Parts of an upload that never became a file are stored on the server, invisible in listings and paid for:
+    /// told when it happens ([`UploadState::Kept`]) and again when it changes.
+    UnfinishedUpload {
+        upload: UnfinishedUpload,
+        state: UploadState,
+    },
+    /// An S3 bucket is in another region than the one in use so far ([`S3SignedIn::region`]): what the connection's
+    /// identity shows while the bucket is open.
+    S3Region { bucket: String, region: String },
     /// Cancelled by the user; any partial file was removed.
     TransferCancelled { id: u64, name: String },
     /// The upload can't go through a temporary file on this server (FTP without `RNFR`/`RNTO`, R1 B6), so it
@@ -510,6 +527,28 @@ pub enum Commit {
     ObjectChecked,
 }
 
+/// An upload that was begun on the server and neither finished nor removed (S3). Nothing secret.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct UnfinishedUpload {
+    /// Where the file would have appeared.
+    pub path: String,
+    pub upload_id: String,
+}
+
+/// What is known of an [`UnfinishedUpload`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum UploadState {
+    /// Its parts are stored. The engine looks again once the server must be through with it, and when the connection
+    /// is closed, and then removes them; [`Files::remove_unfinished`] does it now.
+    Kept,
+    /// The parts were removed.
+    Removed,
+    /// The server doesn't have it any more: it became the file, or was removed by somebody else.
+    Gone,
+    /// It couldn't be asked about or removed, and may still be there: why.
+    Failed(String),
+}
+
 /// Copy, or move (copy, verify, then remove the source).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Mode {
@@ -662,6 +701,10 @@ enum Request {
         op: Op,
         generation: u64,
     },
+    /// Every operation asked for before [`Files::cancel_operation`] of this generation is over.
+    Ended(u64),
+    /// [`Files::remove_unfinished`].
+    RemoveUnfinished(UnfinishedUpload),
     /// Count what deleting `names` would remove (for the confirmation).
     Count {
         dir: String,
@@ -750,6 +793,14 @@ enum TransferRequest {
     },
 }
 
+/// Equal for names that any usual disk could take for one.
+fn folded(name: &str) -> String {
+    use unicode_normalization::UnicodeNormalization;
+    // Lower case first: "ẞ" is an upper case of its own, "ß" becomes "SS".
+    let name: String = name.nfd().collect();
+    name.to_lowercase().to_uppercase().to_lowercase()
+}
+
 impl TransferRequest {
     fn id(&self) -> u64 {
         match self {
@@ -809,7 +860,11 @@ impl TransferRequest {
         let (local, remote) = match self {
             TransferRequest::Download {
                 remote, local_dir, ..
-            } => (local_dir.join(self.name()), remote.clone()),
+            } => {
+                let name = self.name();
+                let local = local_dir.join(local_name(&name).unwrap_or(name));
+                (local, remote.clone())
+            }
             TransferRequest::Upload {
                 local, remote_dir, ..
             } => (
@@ -823,11 +878,9 @@ impl TransferRequest {
                 local, baseline, ..
             } => (local.clone(), baseline.path.clone()),
         };
-        // Either side may ignore case; waiting for a file of another case costs nothing.
-        (
-            local.to_string_lossy().to_lowercase(),
-            remote.to_lowercase(),
-        )
+        // Either side may take names for one that differ in case or in how letters with accents are written; waiting
+        // for such a file costs nothing.
+        (folded(&local.to_string_lossy()), folded(&remote))
     }
 
     /// Reads or writes a file that `other` reads or writes: they run one after the other, in the order asked for.
@@ -860,6 +913,33 @@ struct Entry {
 struct Batch {
     remaining: usize,
     choice: Option<ConflictChoice>,
+    /// Files this batch saved on this computer, with a hash of the remote path each came from: two names that the
+    /// disk takes for one must not replace each other, whatever was answered about existing files.
+    saved: HashMap<LocalFile, u64>,
+}
+
+/// Which file a local path is, however it is spelled.
+#[cfg(unix)]
+type LocalFile = FileId;
+/// Elsewhere the path as the disk itself spells it.
+#[cfg(not(unix))]
+type LocalFile = PathBuf;
+
+async fn local_file(path: &Path) -> Option<LocalFile> {
+    #[cfg(unix)]
+    return tokio::fs::symlink_metadata(path)
+        .await
+        .ok()
+        .map(|m| file_id(&m));
+    #[cfg(not(unix))]
+    tokio::fs::canonicalize(path).await.ok()
+}
+
+fn hash_of(remote: &str) -> u64 {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let mut h = DefaultHasher::new();
+    remote.hash(&mut h);
+    h.finish()
 }
 
 /// Shared between the UI handle and the worker: transfers that are queued, parked or running, whether the user
@@ -908,6 +988,8 @@ struct Control {
     asked: Mutex<std::collections::HashSet<u64>>,
     /// Where parts of interrupted downloads are kept ([`Files::set_kept`]).
     kept: Mutex<Option<Arc<Kept>>>,
+    /// Operations to stop ([`Files::cancel_operation`]), by their generation; forgotten when they end.
+    stop_ops: Mutex<std::collections::HashSet<u64>>,
     /// Files of folder transfers being copied now, as (folder, file): the first of a folder reports the progress.
     copying: Mutex<std::collections::BTreeSet<(u64, u64)>>,
 }
@@ -944,12 +1026,46 @@ impl Default for Control {
             committing: tokio::sync::RwLock::new(()),
             asked: Mutex::default(),
             kept: Mutex::default(),
+            stop_ops: Mutex::default(),
             copying: Mutex::default(),
         }
     }
 }
 
 impl Control {
+    /// The batch of `id` already saved another remote file as the one `path` names.
+    async fn saved_by_another(&self, id: u64, path: &Path, remote: &str) -> bool {
+        let (Some(file), Some(batch)) = (local_file(path).await, self.batch_of(id)) else {
+            return false;
+        };
+        self.batches.lock().is_ok_and(|b| {
+            let saved = b.get(&batch).and_then(|b| b.saved.get(&file));
+            saved.is_some_and(|by| *by != hash_of(remote))
+        })
+    }
+
+    async fn note_saved(&self, id: u64, path: &Path, remote: &str) {
+        if let (Some(file), Some(batch)) = (local_file(path).await, self.batch_of(id))
+            && let Ok(mut b) = self.batches.lock()
+            && let Some(b) = b.get_mut(&batch)
+        {
+            b.saved.insert(file, hash_of(remote));
+        }
+    }
+
+    /// Resolves once operation `generation` is to stop.
+    async fn op_stopped(&self, generation: u64) {
+        loop {
+            let wake = self.wake.notified();
+            tokio::pin!(wake);
+            wake.as_mut().enable();
+            if (self.stop_ops.lock()).is_ok_and(|s| s.contains(&generation)) {
+                return;
+            }
+            wake.await;
+        }
+    }
+
     fn fresh_id(&self) -> u64 {
         self.next_id.fetch_add(1, Ordering::Relaxed)
     }
@@ -1565,6 +1681,23 @@ impl Files {
             op,
             generation,
         });
+    }
+
+    /// Stops the operation started with `generation`, waiting or running, where that can take long: a rename on S3
+    /// copies the object on the server. How far it had come is in the `OperationFailed` that follows. Quick
+    /// operations just finish.
+    pub fn cancel_operation(&self, generation: u64) {
+        if let Ok(mut s) = self.control.stop_ops.lock() {
+            s.insert(generation);
+        }
+        self.control.wake.notify_waiters();
+        // Behind the operation, wherever it is: nothing to stop any more.
+        let _ = self.tx.send(Request::Ended(generation));
+    }
+
+    /// Removes the parts of an upload that never became a file ([`Event::UnfinishedUpload`], which also answers).
+    pub fn remove_unfinished(&self, upload: UnfinishedUpload) {
+        let _ = self.tx.send(Request::RemoveUnfinished(upload));
     }
 
     /// Counts what deleting `names` in `dir` would remove; answered by `Event::Counted` for `generation`.
@@ -2591,12 +2724,19 @@ async fn s3_worker(
         () = control.handle_dropped() => return,
     };
     let (lost, over) = tokio::sync::oneshot::channel::<S3Stop>();
-    let fs = s3::S3Fs::new(signed.client, login.bucket.take(), &login.folder, lost);
+    let fs = s3::S3Fs::new(
+        signed.client,
+        login.bucket.take(),
+        &login.folder,
+        lost,
+        notify,
+    );
     notify(Event::S3SignedIn(Box::new(S3SignedIn {
         caps: fs.caps(),
         user: signed.user,
         unencrypted_credential: signed.unencrypted_credential,
         remembered: signed.to_remember.store(&login.vault).await,
+        region: fs.region(),
     })));
     notify(Event::Ready {
         home: fs.home().to_string(),
@@ -2621,6 +2761,7 @@ async fn s3_worker(
     tokio::select! {
         () = serving => {}
         () = closed => {}
+        () = fs.watch_unfinished() => {}
     }
     if let Some(mut stop) = why.lock().ok().and_then(|mut w| w.take()) {
         if let S3Stop::Refused { stored, .. } = &mut stop {
@@ -2693,10 +2834,34 @@ async fn serve<F: RemoteFs>(
                     op,
                     generation,
                 } => {
-                    if let Err(message) = run_op(fs, &dir, &op, options).await {
+                    let run = async {
+                        let r = run_op(fs, &dir, &op, options).await;
+                        fs.stop_operation(false);
+                        r
+                    };
+                    let stop = async {
+                        control.op_stopped(generation).await;
+                        fs.stop_operation(true);
+                        std::future::pending::<()>().await;
+                    };
+                    let ended = tokio::select! {
+                        biased;
+                        () = stop => unreachable!("it never ends"),
+                        r = run => r,
+                    };
+                    if let Err(message) = ended {
                         notify(Event::OperationFailed { message });
                     }
                     notify(list_event(fs, &dir, generation).await);
+                }
+                Request::Ended(generation) => {
+                    if let Ok(mut s) = control.stop_ops.lock() {
+                        s.remove(&generation);
+                    }
+                }
+                Request::RemoveUnfinished(upload) => {
+                    let state = fs.remove_unfinished(&upload).await;
+                    notify(Event::UnfinishedUpload { upload, state });
                 }
                 Request::Count {
                     dir,
@@ -4353,6 +4518,13 @@ async fn download<F: RemoteFs>(
     }
 }
 
+fn same_name(path: &Path) -> Stop {
+    Stop::Failed(format!(
+        "another file of this transfer was just saved as {}: this computer takes both for the same name; not copied, the original is untouched",
+        path.display()
+    ))
+}
+
 async fn fetch<F: RemoteFs>(
     ctx: &Ctx<'_, F>,
     remote: &str,
@@ -4417,6 +4589,9 @@ async fn fetch<F: RemoteFs>(
         };
         let shown = final_path.display().to_string();
         match decide(ctx, id, name, false, &shown, sides, answer)? {
+            Resolved::Overwrite if ctx.control.saved_by_another(id, &final_path, remote).await => {
+                return Err(same_name(&final_path));
+            }
             Resolved::Overwrite => {
                 replace = true;
                 approved = Some(sides.existing);
@@ -4685,8 +4860,15 @@ async fn fetch<F: RemoteFs>(
                 }
             }
         }
+        if replace && ctx.control.saved_by_another(id, &final_path, remote).await {
+            cleanup().await;
+            return Err(same_name(&final_path));
+        }
         match commit_local(&part, &final_path, replace).await {
-            Ok(()) => break,
+            Ok(()) => {
+                ctx.control.note_saved(id, &final_path, remote).await;
+                break;
+            }
             Err(e) if e.appeared && attempt < 3 => continue,
             Err(e) => {
                 cleanup().await;
@@ -5093,6 +5275,13 @@ async fn upload_staged<F: RemoteFs>(
         };
         let e = match send_staged(ctx, src, &source, &to, onto, id).await? {
             Ok((staged, hash)) => {
+                if !staged.lost.is_empty() {
+                    (ctx.notify)(Event::SettingsLost {
+                        id: ctx.control.parent_of(id).unwrap_or(id),
+                        target: to.path.clone(),
+                        what: staged.lost,
+                    });
+                }
                 let verified = verify_staged(ctx, &to.path, &staged.version, &source, hash, id);
                 return Ok(Done {
                     verified: verified.await?,
@@ -5410,6 +5599,18 @@ mod tests {
         fn drop(&mut self) {
             self.0.now.fetch_sub(1, Ordering::Relaxed);
         }
+    }
+
+    #[test]
+    fn names_a_disk_may_take_for_one_are_equal() {
+        for (a, b) in [
+            ("Report", "report"),
+            ("caf\u{e9}", "CAFE\u{301}"),
+            ("ß", "ẞ"),
+        ] {
+            assert_eq!(folded(a), folded(b), "{a} {b}");
+        }
+        assert_ne!(folded("e"), folded("\u{e9}"));
     }
 
     #[test]
@@ -7593,6 +7794,40 @@ mod tests {
         assert_eq!(PathBuf::from(&at), mine);
         assert_eq!(s.failed, 0, "{s:?}");
         assert!(mine.join("new.txt").is_file() && mine.join("mine.txt").is_file());
+    }
+
+    /// Two picked files, and a file in two picked folders, that this computer's disk takes for one: "replace all" is
+    /// about what was there before, so neither replaces the other and a move keeps what wasn't saved. (See also
+    /// tests/s3.rs, where one remote folder has both names.)
+    #[test]
+    fn picked_names_the_disk_takes_for_one_never_replace_each_other() {
+        let Some(h) = Harness::start("fold") else {
+            return;
+        };
+        h.files.set_conflict_policy(ConflictPolicy::Overwrite);
+        let r = h.dir.join("remote");
+        let picks = [["x/F.txt", "y/f.txt"], ["x/Dir", "y/dir"]];
+        for d in ["x/Dir", "y/dir"] {
+            std::fs::create_dir_all(r.join(d)).expect("mkdir");
+        }
+        for (pick, files) in picks.iter().zip([picks[0], ["x/Dir/a", "y/dir/a"]]) {
+            for f in files {
+                std::fs::write(r.join(f), f).expect("write");
+            }
+            let picked = pick.map(|p| format!("{}/{p}", h.remote()));
+            h.files
+                .download_batch_as(picked.to_vec(), h.local(), Mode::Move);
+            for _ in pick {
+                h.next();
+            }
+            let here: Vec<String> = ["F.txt", "f.txt", "Dir/a", "dir/a"]
+                .iter()
+                .filter_map(|p| std::fs::read_to_string(h.local().join(p)).ok())
+                .collect();
+            for f in files {
+                assert_ne!(here.iter().any(|d| d == f), r.join(f).exists(), "{f}");
+            }
+        }
     }
 
     /// FABLE_FILES_MULTI M1: a delete is bound to the kinds the confirmation showed. A name shown as a file that is a
