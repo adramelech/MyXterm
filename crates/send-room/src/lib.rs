@@ -75,9 +75,32 @@ mod tests {
     use std::io::Write as _;
     use std::net::{TcpListener, TcpStream};
 
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
+    const RCVBUF: (c_int, c_int) = (0xffff, 0x1002);
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+    const RCVBUF: (c_int, c_int) = (1, 8);
+
+    /// The other side's buffer keeps this size. Left to the system it grows by itself, on a busy computer by more
+    /// than our own buffer holds, and the two runs of a test can't be compared.
+    fn fixed_receive_buffer(l: &TcpListener) {
+        let size: c_int = 64 << 10;
+        // SAFETY: the descriptor is borrowed for the call; the value is one readable `int` of the stated size.
+        let r = unsafe {
+            setsockopt(
+                l.as_fd().as_raw_fd(),
+                RCVBUF.0,
+                RCVBUF.1,
+                (&raw const size).cast(),
+                size_of::<c_int>() as u32,
+            )
+        };
+        assert_eq!(r, 0, "{}", std::io::Error::last_os_error());
+    }
+
     /// Writes 4 KiB at a time while there is room, to somebody who doesn't read.
     fn taken(limit: Option<u32>) -> usize {
         let l = TcpListener::bind("127.0.0.1:0").unwrap();
+        fixed_receive_buffer(&l);
         let mut s = TcpStream::connect(l.local_addr().unwrap()).unwrap();
         let _peer = l.accept().unwrap();
         s.set_nonblocking(true).unwrap();
@@ -98,6 +121,7 @@ mod tests {
     #[test]
     fn a_full_line_leaves_little_unsent() {
         let (free, limited) = (taken(None), taken(Some(8 << 10)));
+        println!("limited {limited}, without a limit {free}");
         assert!(
             limited + (32 << 10) < free,
             "limited {limited}, without a limit {free}"

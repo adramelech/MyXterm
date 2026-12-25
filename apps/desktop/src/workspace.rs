@@ -11089,10 +11089,11 @@ impl Workspace {
             MenuTarget::Pane(p) => Some(p),
             _ => None,
         };
-        // DES-007 §5.8 / R3 M1: as wide as its rows, 200 to 320 px.
+        // DES-007 §5.8 / R3 M1: as wide as its rows, from 200 px. The upper limit holds the longest translated label
+        // with its shortcut (45 characters in French): 320 px cut German and Russian rows.
         let mut items = div()
             .min_w(px(200.0))
-            .max_w(px(320.0))
+            .max_w(px(480.0))
             .p_1()
             .bg(c(color::RAISED))
             .border_1()
