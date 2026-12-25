@@ -46,6 +46,11 @@ const ALLOWED: &[(&str, &str, &str)] = &[
         "finds MobaXterm's own ini to offer it for import (read-only, another program's file)",
     ),
     (
+        "apps/desktop/src/ftp_ui_tests.rs",
+        "var_os(\"HOME\")",
+        "tests only: the throw-away home folder the test process was started with, for sample files",
+    ),
+    (
         "apps/desktop/src/shells.rs",
         "\"LOCALAPPDATA\"",
         "finds per-user installed programs (Git Bash, WSL) to offer as local shells; read-only",
