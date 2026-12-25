@@ -7028,6 +7028,11 @@ impl Workspace {
                     .when(!look.close, |d| {
                         d.invisible().group_hover(group.clone(), |s| s.visible())
                     })
+                    // A background tab's title has the button's place too, until the pointer is on the tab.
+                    .when(
+                        !look.close && !targeted && part.is_some_and(|p| p.plain()),
+                        |d| d.absolute().right(px(6.0)).top(px(5.0)).bg(c(color::HOVER)),
+                    )
                     .on_click(cx.listener(move |ws, _, window, cx| {
                         cx.stop_propagation();
                         ws.request_close(vec![i], window, cx);
@@ -12736,13 +12741,31 @@ impl Workspace {
                 env_style(e.environment.as_deref()).is_some_and(|(col, _)| col == color::PROD)
             });
         let cmds = crate::palette::commands();
-        // DES-007 §5.13: list padding 6, rows 34 high, at most 12 at a time.
-        const VISIBLE: usize = 12;
+        // DES-007 §5.13: list padding 6, rows 34 high, at most 12 at a time, and never more than the window has room
+        // for: below the panel's top (18 %), its input row, its hints and a margin.
+        let vh = f32::from(window.viewport_size().height);
+        let panel_h = (vh * 0.82 - 16.0).clamp(160.0, 560.0);
+        let list_h = (panel_h - 80.0).min(440.0);
+        // A destination that doesn't parse has a line above the rows.
+        let refused = (!(p.tabs_only || p.keys_only) && crate::palette::looks_like_connect(&query))
+            .then(|| connect::parse(&query).err())
+            .flatten();
+        let group_of = |item: &PaletteItem| match item {
+            PaletteItem::Command(i) if p.keys_only => {
+                Some(crate::palette::menu_title(cmds[*i].section))
+            }
+            _ => item.group(empty_query),
+        };
+        let (first, visible) = crate::palette::rows_in_view(
+            &items.iter().map(group_of).collect::<Vec<_>>(),
+            p.selected.unwrap_or(0),
+            list_h - 12.0 - if refused.is_some() { 30.0 } else { 0.0 },
+        );
         let mut list = div()
             .flex()
             .flex_col()
             .py(px(6.0))
-            .max_h(px(440.0))
+            .max_h(px(list_h))
             .overflow_hidden()
             .debug_selector(|| "palette-list".into());
         if p.tabs_only || p.keys_only {
@@ -12752,20 +12775,17 @@ impl Workspace {
                 let Some(p) = ws.palette.as_mut() else { return };
                 p.wheel -= f32::from(ev.delta.pixel_delta(px(34.0)).y);
                 let rows = (p.wheel / 34.0).trunc();
-                if rows == 0.0 || n <= VISIBLE {
+                if rows == 0.0 || n <= visible {
                     return;
                 }
                 p.wheel -= rows * 34.0;
-                let last = p.selected.unwrap_or(0).max(VISIBLE - 1) as f32 + rows;
-                p.selected = Some((last.max(0.0) as usize).clamp(VISIBLE - 1, n - 1));
+                let last = p.selected.unwrap_or(0).max(visible - 1) as f32 + rows;
+                p.selected = Some((last.max(0.0) as usize).clamp(visible - 1, n - 1));
                 cx.notify();
             }));
         }
         // A typed destination that doesn't parse says why, where the connect row would be.
-        if !(p.tabs_only || p.keys_only)
-            && crate::palette::looks_like_connect(&query)
-            && let Err(e) = connect::parse(&query)
-        {
+        if let Some(e) = refused {
             list = list.child(
                 div()
                     .h(px(30.0))
@@ -12779,18 +12799,12 @@ impl Workspace {
                     .child(tr!("Can't connect: {err}", err = e)),
             );
         }
-        let first = p.selected.unwrap_or(0).saturating_sub(VISIBLE - 1);
         let mut last_group: Option<&'static str> = None;
         let mut shown = 0usize;
-        for (row, item) in items.iter().enumerate().skip(first).take(VISIBLE) {
+        for (row, item) in items.iter().enumerate().skip(first).take(visible) {
             let on = p.selected == Some(row);
             // Captions where the kind of result changes.
-            let group = match item {
-                PaletteItem::Command(i) if p.keys_only => {
-                    Some(crate::palette::menu_title(cmds[*i].section))
-                }
-                _ => item.group(empty_query),
-            };
+            let group = group_of(item);
             if group.is_some() && group != last_group {
                 last_group = group;
                 list = list.child(
@@ -13027,7 +13041,6 @@ impl Workspace {
                 hints = hints.child(hint(&["esc"], tr!(ctx = "palette hint", "Close")));
             }
         }
-        let vh = f32::from(window.viewport_size().height);
         Some(
             div()
                 .absolute()
@@ -13052,7 +13065,7 @@ impl Workspace {
                         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                         .w(px(640.0))
                         .max_w(gpui::relative(0.92))
-                        .max_h(px(560.0))
+                        .max_h(px(panel_h))
                         .bg(c(color::RAISED))
                         .border_1()
                         .border_color(c(color::BORDER))

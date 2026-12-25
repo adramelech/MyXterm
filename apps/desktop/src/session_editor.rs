@@ -1132,7 +1132,7 @@ pub struct SessionEditor {
     copied: bool,
     focus: FocusHandle,
     /// The scrolling body between the header and the footer (Tab keeps the focused field in view).
-    body_scroll: gpui::ScrollHandle,
+    body_scroll: crate::page_scroll::PageScroll,
     /// Focus handles of the stops that aren't text fields (made on first use).
     handles: RefCell<HashMap<Stop, FocusHandle>>,
     /// The stops the last render drew, in paint order: Tab never moves to one that isn't on screen.
@@ -1941,7 +1941,7 @@ impl SessionEditor {
             app_log: crate::app_settings::LogSettings::default(),
             copied: false,
             focus,
-            body_scroll: gpui::ScrollHandle::new(),
+            body_scroll: crate::page_scroll::PageScroll::new(),
             handles: RefCell::default(),
             rendered: RefCell::default(),
             stop_bounds: Rc::default(),
@@ -3168,9 +3168,9 @@ impl SessionEditor {
         let Some(field) = bounds else {
             return;
         };
-        let view = self.body_scroll.bounds();
-        let offset = self.body_scroll.offset();
-        let max = self.body_scroll.max_offset().y;
+        let view = self.body_scroll.handle.bounds();
+        let offset = self.body_scroll.handle.offset();
+        let max = self.body_scroll.handle.max_offset().y;
         let y = crate::reveal::offset_for(
             f32::from(offset.y),
             f32::from(max),
@@ -3178,7 +3178,9 @@ impl SessionEditor {
             (f32::from(field.top()), f32::from(field.bottom())),
         );
         if y != f32::from(offset.y) {
-            self.body_scroll.set_offset(gpui::point(offset.x, px(y)));
+            self.body_scroll
+                .handle
+                .set_offset(gpui::point(offset.x, px(y)));
             cx.notify();
         }
     }
@@ -6786,53 +6788,57 @@ impl Render for SessionEditor {
                     // Everything between the header and the footer scrolls, so Save and Cancel stay visible
                     // on a short window (owner finding: the buttons were cut off until the window was resized).
                     .child(
-                        div()
-                            .id("ed-body")
-                            .flex_1()
-                            .min_h_0()
-                            .overflow_y_scroll()
-                            .track_scroll(&self.body_scroll)
-                            .flex()
-                            .flex_col()
-                            // Owner review 2026-11-30: the wheel didn't move the body and the Advanced page's last
-                            // hint hid behind the footer. The settings block had `min_h(200)`, which replaced its
-                            // content-based minimum, so the column shrank it to fit and nothing was left to scroll.
-                            // Every block of the body keeps its full height (`flex_none`); the body scrolls instead.
-                            // Session type row
-                            .child(kind_row)
-                            .child(
-                                div()
-                                    .flex_none()
-                                    .mx_5()
-                                    .mt(px(6.0))
-                                    .text_size(px(size::UI_SECONDARY))
-                                    .text_color(c(color::TEXT_TERTIARY))
-                                    .child(kind_blurb(self.kind)),
-                            )
-                            // Basic settings: no inner panel (DES-007 §5.9), just the fields.
-                            .child(
-                                div()
-                                    .flex_none()
-                                    .mx_5()
-                                    .mt_4()
-                                    .flex()
-                                    .flex_col()
-                                    .gap_2()
-                                    .child(basic),
-                            )
-                            // Settings pages
-                            .child(
-                                div()
-                                    .flex_none()
-                                    .px_5()
-                                    .pt_3()
-                                    .pb_3()
-                                    .min_h(px(200.0))
-                                    .flex()
-                                    .flex_col()
-                                    .child(tabs)
-                                    .child(self.page_body(cx)),
-                            ),
+                        self.body_scroll.wrap_in(
+                            // The sheet is as tall as its content up to its limit: heights in % mean nothing here.
+                            div().flex_1().min_h_0().flex().flex_col(),
+                            div()
+                                .id("ed-body")
+                                .w_full()
+                                .flex_1()
+                                .min_h_0()
+                                .overflow_y_scroll()
+                                .flex()
+                                .flex_col()
+                                // Owner review 2026-11-30: the wheel didn't move the body and the Advanced page's last
+                                // hint hid behind the footer. The settings block had `min_h(200)`, which replaced its
+                                // content-based minimum, so the column shrank it to fit and nothing was left to scroll.
+                                // Every block of the body keeps its full height (`flex_none`); the body scrolls instead.
+                                // Session type row
+                                .child(kind_row)
+                                .child(
+                                    div()
+                                        .flex_none()
+                                        .mx_5()
+                                        .mt(px(6.0))
+                                        .text_size(px(size::UI_SECONDARY))
+                                        .text_color(c(color::TEXT_TERTIARY))
+                                        .child(kind_blurb(self.kind)),
+                                )
+                                // Basic settings: no inner panel (DES-007 §5.9), just the fields.
+                                .child(
+                                    div()
+                                        .flex_none()
+                                        .mx_5()
+                                        .mt_4()
+                                        .flex()
+                                        .flex_col()
+                                        .gap_2()
+                                        .child(basic),
+                                )
+                                // Settings pages
+                                .child(
+                                    div()
+                                        .flex_none()
+                                        .px_5()
+                                        .pt_3()
+                                        .pb_3()
+                                        .min_h(px(200.0))
+                                        .flex()
+                                        .flex_col()
+                                        .child(tabs)
+                                        .child(self.page_body(cx)),
+                                ),
+                        ),
                     )
                     // Footer: preview / error, actions
                     .child(
@@ -6844,6 +6850,8 @@ impl Render for SessionEditor {
                             .border_t_1()
                             .border_color(c(color::SEPARATOR))
                             .bg(c(color::APP))
+                            // Clipping is square: the sheet's round corners need a round footer.
+                            .rounded_b(px(size::R_XL - 1.0))
                             .flex()
                             .flex_col()
                             .gap_2()
@@ -8003,7 +8011,7 @@ mod tests {
         let start = src.find(".id(\"ed-body\")").unwrap();
         let end = start + src[start..].find("// Footer").unwrap();
         let body = &src[start..end];
-        assert!(body.contains(".track_scroll(&self.body_scroll)"));
+        assert!(src.contains("self.body_scroll.wrap_in("));
         assert_eq!(
             body.matches(".child(\n").count(),
             body.matches(".flex_none()").count(),
