@@ -4180,6 +4180,7 @@ dependencies = [
  "myxterm-paste-upload",
  "myxterm-paths",
  "myxterm-preview",
+ "myxterm-quick-terminal",
  "myxterm-rdp",
  "myxterm-rdp-folders",
  "myxterm-remote-display",
@@ -4445,6 +4446,18 @@ dependencies = [
  "alacritty_terminal",
  "libc",
  "polling",
+]
+
+[[package]]
+name = "myxterm-quick-terminal"
+version = "0.1.0"
+dependencies = [
+ "myxterm-keymap",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "raw-window-handle",
+ "x11rb",
 ]
 
 [[package]]

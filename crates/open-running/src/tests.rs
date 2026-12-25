@@ -6,6 +6,7 @@ use std::sync::mpsc::{Receiver, channel};
 fn ask(names: &[&str]) -> Request {
     Request {
         open: names.iter().map(|n| Item::Session(n.to_string())).collect(),
+        drop_terminal: false,
     }
 }
 
@@ -34,6 +35,7 @@ fn a_request_reaches_the_running_one_until_it_quits() {
             Item::Session("Lab/web \u{44f} 01".into()),
             Item::Workspace("Night shift".into()),
         ],
+        drop_terminal: false,
     };
     assert_eq!(send(d.path(), &r), Outcome::Sent);
     assert_eq!(rx.recv_timeout(SOON).unwrap(), r);
@@ -116,6 +118,23 @@ fn limits_hold_on_both_sides() {
     assert!(serde_json::to_vec(&most).unwrap().len() <= MAX_BODY);
     assert_eq!(send(d.path(), &most), Outcome::Sent);
     assert_eq!(rx.recv_timeout(SOON).unwrap(), most);
+}
+
+/// TERM-101: the drop-down terminal needs no name, and a request without it is written as before, so an older MyXterm
+/// goes on reading it.
+#[test]
+fn the_drop_down_terminal_is_a_request_of_its_own() {
+    let d = tempfile::tempdir().unwrap();
+    let (_l, _g, rx) = up(d.path());
+    let r = Request {
+        open: Vec::new(),
+        drop_terminal: true,
+    };
+    assert_eq!(send(d.path(), &r), Outcome::Sent);
+    assert_eq!(rx.recv_timeout(SOON).unwrap(), r);
+    let old = serde_json::to_string(&ask(&["a"])).unwrap();
+    assert_eq!(old, r#"{"open":[{"session":"a"}]}"#);
+    assert_eq!(serde_json::from_str::<Request>(&old).unwrap(), ask(&["a"]));
 }
 
 #[cfg(unix)]

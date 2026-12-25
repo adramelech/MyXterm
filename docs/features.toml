@@ -2050,11 +2050,18 @@ id = "TERM-101"
 name = "Quake-style drop-down terminal on a global hotkey (optional floating window)"
 area = "terminal"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/download-home-edition.html"
-notes = "MobaXterm popup console Ctrl+Alt+M (10.0, floating mode 25.4). Wayland: needs global-shortcut portal; may be unavailable."
+notes = "2026-12-25: crates/quick-terminal (place.rs and rules.rs: state, geometry, which keys are fit, no UI types; one small module per system: Carbon hot key, RegisterHotKey, XGrabKey), apps/desktop/src/drop_terminal.rs (window, settings row, command), docs/user/DROP_DOWN_TERMINAL.md. Off by default; policy id drop_terminal. macOS and Windows hide the window; on Linux it is closed and its tabs stay without one. Wayland: no portal; the row shows `myxterm --drop-terminal` for the desktop's own shortcut, handed over to the running MyXterm. macOS can't tell that another program shares the key; only an exclusive holder is reported. Not verified: Windows, X11 and Wayland by hand; on macOS the window by hand (full-screen spaces, a second screen, focus going back)."
+acceptance = '''
+1. Off by default; the key is registered only while the setting is on, and released when it is turned off, by a policy, and at quit. [all]
+2. A key that can't be had is reported in the settings row with the reason. [all]
+3. The key shows the window on the screen with the pointer and hides it again; hiding ends no program, and the hidden tabs count as background tabs. [macos, windows, linux-x11]
+4. Quit asks about live sessions in the hidden window; menus and questions open there are dropped when it hides. [all]
+5. Escape goes to the terminal. [all]
+'''
 
 [[feature]]
 id = "TERM-102"

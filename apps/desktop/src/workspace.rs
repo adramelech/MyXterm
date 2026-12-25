@@ -51,6 +51,8 @@ pub(crate) mod agents_ws;
 mod backup_page;
 #[path = "command_bar.rs"]
 mod command_bar;
+#[path = "drop_terminal.rs"]
+mod drop_terminal;
 #[path = "edit_guard.rs"]
 mod edit_guard;
 #[path = "env_labels_page.rs"]
@@ -85,6 +87,7 @@ mod sidebar_snippets;
 mod sidebar_tree;
 #[path = "status_monitor.rs"]
 mod status_monitor;
+pub(crate) use drop_terminal::SWITCH as DROP_SWITCH;
 #[path = "strips.rs"]
 pub(crate) mod strips;
 #[path = "tab_history.rs"]
@@ -955,6 +958,8 @@ pub struct Workspace {
     home_recent: usize,
     connect_restored: bool,
     tab_history: bool,
+    /// TERM-101: the drop-down terminal, its settings and its key.
+    drop: drop_terminal::DropTerminal,
     open_many_cold: bool,
     /// Settings > Hosts > "One-click SOCKS proxy on PROD" (issue #335): ask twice (true) or off.
     pub(super) prod_socks_proxy: bool,
@@ -1457,6 +1462,7 @@ impl Workspace {
             restore_last: settings.restore_last_session,
             connect_restored: settings.connect_restored,
             tab_history: settings.tab_history,
+            drop: drop_terminal::DropTerminal::new(&settings),
             open_many_cold: settings.open_many_cold,
             prod_socks_proxy: settings.prod_socks_proxy,
             auto_reconnect: settings.auto_reconnect,
@@ -1788,6 +1794,13 @@ impl Workspace {
         cx.on_next_frame(window, |ws, _, cx| {
             if ws.saved_workspaces().is_ok() {
                 cx.notify();
+            }
+            // TERM-101: the drop-down terminal's key, if it has one.
+            if ws.drop.on {
+                ws.sync_drop(cx);
+            }
+            if crate::cli::drop_asked() {
+                ws.drop_toggle(cx);
             }
         });
         // Issue #360 M6: MyXterm runs as administrator: say what that means, once per install. A banner: not modal,
@@ -4655,6 +4668,9 @@ impl Workspace {
     fn sync_output_watch(&mut self, cx: &mut Context<Self>) {
         self.sync_alerts(cx.active_window().is_some(), cx);
         for s in 0..self.strips.len() {
+            if self.strip_hidden(s) {
+                continue;
+            }
             if let Some(k) = self.tabs.get(self.active_of(s)).map(Tab::key) {
                 self.new_output.remove(&k);
             }
@@ -4772,16 +4788,23 @@ impl Workspace {
         let s = self.strip_of(i);
         let here = self.strip_of_handle(window.window_handle());
         if here.is_some_and(|h| h != s) || (here.is_none() && s != MAIN_STRIP) {
+            let raise = window.is_window_active();
+            // TERM-101: the user asked for a tab of the hidden drop-down terminal.
+            let hidden = self.strip_hidden(s);
             if self.strips[s].handle.is_none() {
                 self.set_active(s, i);
+                if hidden && raise {
+                    self.drop_show(cx);
+                }
                 return;
             }
             let key = self.tabs[i].key();
-            let raise = window.is_window_active();
             self.in_strip(self.strips[s].win, cx, move |ws, window, cx| {
                 if let Some(i) = ws.tab_index(key) {
                     ws.activate(i, window, cx);
-                    if raise {
+                    if raise && hidden {
+                        ws.drop_show(cx);
+                    } else if raise {
                         window.activate_window();
                     }
                 }
@@ -7494,6 +7517,7 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &MoveTabToNewWindow, window, cx| {
                 ws.move_tab_to_new_window(ws.active_in(window), window, cx)
             }))
+            .on_action(cx.listener(|ws, _: &ToggleDropTerminal, _, cx| ws.drop_toggle(cx)))
             .on_action(cx.listener(|ws, _: &MoveTabToMainWindow, window, cx| {
                 ws.move_tab_to_main(ws.active_in(window), window, cx)
             }))
@@ -10092,6 +10116,8 @@ impl Workspace {
         }
         #[cfg(test)]
         quit_tests::SHUTDOWNS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        // TERM-101: the key belongs to the other programs again.
+        self.drop_release();
         // From here on another start hears that this one is closing. The endpoint stays until the process ends, so nobody
         // starts beside the update step below (OPEN_IN_RUNNING_464 review R2 M1).
         if let Some((listening, _)) = &self.wsp.handed {
@@ -10385,6 +10411,10 @@ impl Workspace {
             option_as_meta: self.option_as_meta,
             connect_restored: self.connect_restored,
             tab_history: self.tab_history,
+            drop_terminal: self.drop.on,
+            drop_terminal_key: self.drop.key.clone(),
+            drop_terminal_width: self.drop.width,
+            drop_terminal_height: self.drop.height,
             alert_mark: self.alert_mark,
             alert_after: self.alert_after,
             alert_notify: self.alert_notify,
@@ -10502,6 +10532,7 @@ impl Workspace {
             "a-term-scheme" => term_settings::scheme_locked(),
             // Issue #342 step 2b.
             "a-tab-new-window" => self.new_window_blocked(self.active_of(s)),
+            "a-drop-terminal" => (!self.drop_on()).then(drop_terminal::off_text),
             "a-tab-main-window" if s == MAIN_STRIP => Some(tab_window::in_main_already()),
             "a-tab-main-window" => self.window_move_blocked(self.active_of(s)),
             _ => None,
@@ -10538,6 +10569,7 @@ impl Workspace {
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).line_times()),
             "a-bar-pin" => self.bar_pinned,
             "a-bar-labels" => self.bar_labels,
+            "a-drop-terminal" => self.drop_shown(),
             "a-multi" => {
                 matches!(self.tabs.get(self.active_of(s)), Some(Tab::Terminal(t)) if t.broadcast == Broadcast::On)
             }

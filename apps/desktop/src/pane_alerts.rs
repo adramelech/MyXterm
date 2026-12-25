@@ -214,7 +214,7 @@ impl Workspace {
         let Some((ti, pi)) = self.place_of(id) else {
             return;
         };
-        let in_front = cx.active_window().is_some();
+        let in_front = cx.active_window().is_some() || self.drop_in_front(ti);
         let shown = self.is_shown(ti);
         // The user is looking at it. (So vim, less or top left by hand says nothing either.)
         if (shown && in_front) || !self.alert_wanted(alert) {
@@ -292,7 +292,19 @@ impl Workspace {
         let Some((ti, _)) = self.place_of(id) else {
             return;
         };
-        let win = self.strips[self.strip_of(ti)].win;
+        let s = self.strip_of(ti);
+        // TERM-101: its window is hidden, or closed until the next press.
+        if self.strip_hidden(s) {
+            if let Some((ti, pi)) = self.place_of(id) {
+                if let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti) {
+                    t.focused = pi;
+                }
+                self.set_active(s, ti);
+            }
+            self.drop_show(cx);
+            return;
+        }
+        let win = self.strips[s].win;
         self.in_strip(win, cx, move |ws, window, cx| {
             cx.activate(true);
             window.activate_window();

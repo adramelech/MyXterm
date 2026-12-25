@@ -176,6 +176,7 @@ fn table(mac: bool) -> Vec<Def> {
         // free Ctrl+Shift letter there).
         def!("tab-to-new-window", "a-tab-new-window", ["cmd-alt-n"], [], MoveTabToNewWindow),
         def!("tab-to-main-window", "a-tab-main-window", [], [], MoveTabToMainWindow),
+        def!("drop-terminal", "a-drop-terminal", [], [], ToggleDropTerminal),
         def!("change-split-layout", "a-layout", [], [], CycleLayout),
         def!("equal-pane-sizes", "a-size-eq", [], [], EqualPaneSizes),
         // Keyboard resize of splits (APP_REVIEW_R1 #4): ⌃⌘ arrows move the focused pane's divider 5 %. Windows and Linux

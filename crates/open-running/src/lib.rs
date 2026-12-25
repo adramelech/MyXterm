@@ -61,12 +61,16 @@ impl Item {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Request {
     pub open: Vec<Item>,
+    /// Show the drop-down terminal, or hide it (TERM-101). A MyXterm from before it refuses the request.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub drop_terminal: bool,
 }
 
 impl Request {
     /// Within the limits, and no name could break the line it is shown on.
     fn is_valid(&self) -> bool {
-        (1..=MAX_NAMES).contains(&self.open.len())
+        self.open.len() <= MAX_NAMES
+            && (self.drop_terminal || !self.open.is_empty())
             && self.open.iter().all(|i| {
                 let n = i.name();
                 !n.trim().is_empty() && n.len() <= MAX_NAME && !n.chars().any(char::is_control)

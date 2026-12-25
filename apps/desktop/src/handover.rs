@@ -70,6 +70,7 @@ pub(crate) fn start(r: &cli::Request, data: Option<&Path>) -> Start {
     });
     let asked = Request {
         open: names.collect(),
+        drop_terminal: r.drop_terminal,
     };
     let (code, text) = match send(data, &asked) {
         Ok(o) => said(o),

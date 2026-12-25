@@ -155,7 +155,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 73] = [
+pub(crate) const SETTINGS: [SettingDef; 74] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -749,6 +749,22 @@ pub(crate) const SETTINGS: [SettingDef; 73] = [
             tr!(
                 ctx = "setting search words",
                 "desktop notification, toast, banner, notification center, alert, popup"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // TERM-101.
+    SettingDef {
+        id: drop_terminal::SETTING,
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Drop-down terminal").into()),
+        help: Msg(|| {
+            tr!("A key that works in every program shows a terminal at the top of the screen with the pointer; the same key hides it. What runs in it goes on while it is hidden. As long as this is on, no other program gets the key. Turned off, the tabs move to the main window.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "quake, guake, dropdown, quick terminal, hotkey, global shortcut, system-wide key, slide down"
             )
         }),
         needs: Needs::Now,
@@ -1556,6 +1572,7 @@ impl Workspace {
             "option_as_meta" => self.option_as_meta != d.option_as_meta,
             "connect_restored" => self.connect_restored != d.connect_restored,
             tab_history::SETTING => self.tab_history != d.tab_history,
+            drop_terminal::SETTING => self.drop_changed(&d),
             "alert_mark" => self.alert_mark != d.alert_mark,
             "alert_after" => self.alert_after != d.alert_after,
             "alert_notify" => self.alert_notify != d.alert_notify,
@@ -1655,6 +1672,7 @@ impl Workspace {
                 crate::terminal_view::set_option_as_meta(self.option_as_meta);
             }
             "connect_restored" => self.connect_restored = d.connect_restored,
+            drop_terminal::SETTING => self.drop_reset(&d, cx),
             tab_history::SETTING => {
                 self.tab_history = d.tab_history;
                 self.sync_tab_history(cx);
@@ -2441,6 +2459,7 @@ impl Workspace {
                 )
                 .into_any_element(),
             tab_history::SETTING => self.tab_history_control(locked.is_none(), cx),
+            drop_terminal::SETTING => self.drop_control(locked.is_none(), cx),
             "alert_mark" => self
                 .switch(
                     "set-alert-mark",
@@ -3520,7 +3539,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 73] = [
+const SETTING_RESET_IDS: [&str; 74] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3559,6 +3578,7 @@ const SETTING_RESET_IDS: [&str; 73] = [
     "reset-alert-mark",
     "reset-alert-after",
     "reset-alert-notify",
+    "reset-drop-terminal",
     "reset-files",
     "reset-edit-with",
     "reset-download-folder",

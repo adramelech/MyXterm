@@ -1,0 +1,40 @@
+[package]
+name = "myxterm-quick-terminal"
+version = "0.1.0"
+publish = false
+description = "MyXterm: the drop-down terminal (TERM-101): where its window goes, what a press does, which keys may be global, and the few OS calls GPUI has none for (a global hot key, the pointer's screen, hiding a window)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-keymap = { path = "../keymap" }
+raw-window-handle = "0.6"
+
+# Every crate below is already in the graph through GPUI's backends. Carbon's hot-key functions and the few user32 ones
+# are declared in src/mac.rs and src/win.rs, the reviewed unsafe surface (the same arrangement as myxterm-win-key).
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "NSArray",
+    "NSDictionary",
+    "NSEnumerator",
+    "NSGeometry",
+    "NSString",
+    "NSValue",
+] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "NSApplication",
+    "NSEvent",
+    "NSGraphics",
+    "NSPanel",
+    "NSResponder",
+    "NSScreen",
+    "NSView",
+    "NSWindow",
+] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+x11rb = { version = "0.13", features = ["randr"] }
