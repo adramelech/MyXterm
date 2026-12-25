@@ -67,6 +67,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.
 
 ### Fixed
+- The Files toolbar shows all its buttons in a narrow window: what doesn't fit goes on a second row (BUG-232).
 - The tab of a saved Local shell session carries the session's name, and two of them are numbered, as SSH sessions are (BUG-231).
 - **Files panel on Windows and Linux**: Ctrl+Shift+N makes a new folder there (it opened New session), and Ctrl+C copies the path of the selected files.
 - **RDP tab: a video no longer ends the session**: starting one in Windows Media Player on the remote computer closed the desktop with "access to non existing DVC channel". Not yet repeated by hand.

@@ -5986,6 +5986,19 @@ status = "fixed"
 notes = "Test: files_panel::edit_ui_tests::the_lists_keys_win_over_the_apps_off_macos."
 
 [[bug]]
+id = "BUG-232"
+title = "The last buttons of the Files toolbar were cut off in a narrow window"
+source = "Dot, check of the first 0.1.6 build (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: one fixed row that clips; the dock is 45 % of the window, 285 px in a 950 px window at 150 %.
+# Fix: what doesn't fit goes on a second row.
+notes = "Test: files_panel::tests::a_narrow_dock_shows_every_toolbar_button."
+
+[[bug]]
 id = "BUG-231"
 title = "The tab of a saved Local shell session was named after its shell or folder, not after the session"
 source = "Dot, check of the first 0.1.6 build (2026-12-25)"
