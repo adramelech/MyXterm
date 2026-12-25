@@ -12,6 +12,7 @@ pub mod csv;
 pub mod demo;
 pub mod env_labels;
 pub mod ftp;
+mod hops;
 pub mod icon;
 #[cfg(test)]
 mod import_tests;
@@ -24,11 +25,13 @@ pub mod remmina;
 pub mod s3;
 pub mod securecrt;
 pub mod ssh_config;
+pub mod tabby;
 pub mod web;
 pub mod windterm;
 pub mod workspaces;
 mod xml;
 pub mod xshell;
+mod yaml;
 
 pub use agent_class::{EnvClass, LabelState, agent_class};
 
