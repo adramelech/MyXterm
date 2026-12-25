@@ -10,21 +10,34 @@ pub mod agent_class;
 pub mod code_page;
 pub mod csv;
 pub mod demo;
+pub mod detect;
+pub mod electerm;
 pub mod env_labels;
 pub mod ftp;
+mod hops;
 pub mod icon;
+#[cfg(test)]
+mod import_tests;
+pub mod kitty;
 pub mod look;
 pub mod moba_saved;
 pub mod mobaxterm;
+pub mod mremoteng;
 pub mod putty;
+pub mod rdp_file;
+pub mod remmina;
 pub mod removed;
 pub mod s3;
 pub mod securecrt;
 pub mod ssh_config;
+pub mod superputty;
+pub mod tabby;
 pub mod web;
 pub mod windterm;
 pub mod workspaces;
+mod xml;
 pub mod xshell;
+mod yaml;
 
 pub use agent_class::{EnvClass, LabelState, agent_class};
 

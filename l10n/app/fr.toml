@@ -1020,6 +1020,11 @@ src = "Disconnected"
 tgt = "Déconnecté"
 draft = "machine"
 
+[msg.09e2c0a8ab543e6e]
+src = "Other programs…"
+tgt = "Autres programmes…"
+draft = "machine"
+
 [msg.09e94b2219f4e846]
 src_one = "{n} file from the remote is ready, but your clipboard changed meanwhile, so it was left alone."
 src_other = "{n} files from the remote are ready, but your clipboard changed meanwhile, so it was left alone."
@@ -3893,6 +3898,11 @@ src = "Programs that use it lose their connection."
 tgt = "Les programmes qui l’utilisent perdent leur connexion."
 draft = "machine"
 
+[msg.27fd8a56bf33796a]
+src = "Remote Desktop: one .rdp file, or a folder of them."
+tgt = "Bureau à distance : un fichier .rdp, ou un dossier qui en contient."
+draft = "machine"
+
 [msg.27feb81535fc4705]
 src = "folder"
 tgt = "dossier"
@@ -4986,6 +4996,11 @@ draft = "machine"
 ctx = "tab title"
 src = "Run on hosts"
 tgt = "Exécuter sur les hôtes"
+draft = "machine"
+
+[msg.330ea4d1a67493ef]
+src = "KiTTY: its Sessions folder, or a registry export. SuperPuTTY: Sessions.XML."
+tgt = "KiTTY : son dossier Sessions ou une exportation du registre. SuperPuTTY : Sessions.XML."
 draft = "machine"
 
 [msg.331a8525f1ffc356]
@@ -7775,6 +7790,11 @@ draft = "machine"
 [msg.4f03fe044d25afd7]
 src = "user: at most 256 characters, no control or invisible characters"
 tgt = "utilisateur : 256 caractères au plus, sans caractères de contrôle ni invisibles"
+draft = "machine"
+
+[msg.4f0d8d1707529ebc]
+src = 'Tabby: config.yaml, in %APPDATA%\tabby, ~/.config/tabby or ~/Library/Application Support/tabby.'
+tgt = 'Tabby : config.yaml, dans %APPDATA%\tabby, ~/.config/tabby ou ~/Library/Application Support/tabby.'
 draft = "machine"
 
 [msg.4f2dc74c15bff728]
@@ -11923,6 +11943,11 @@ src = "Less"
 tgt = "Moins"
 draft = "machine"
 
+[msg.7a80dda90845e370]
+src = "Remote Desktop files"
+tgt = "fichiers Bureau à distance"
+draft = "machine"
+
 [msg.7a9b2f9dea816308]
 src = "Files as root was cancelled."
 tgt = "« Fichiers en root » a été annulé."
@@ -12700,6 +12725,11 @@ tgt_many = "{n} profils peuvent envoyer leur mot de passe enregistré à un port
 tgt_other = "{n} profils peuvent envoyer leur mot de passe enregistré à un port autre que 22."
 draft = "machine"
 
+[msg.82bc798f3471a5b4]
+src = "Remmina: the folder ~/.local/share/remmina (Linux)."
+tgt = "Remmina : le dossier ~/.local/share/remmina (Linux)."
+draft = "machine"
+
 [msg.82c11a2fef88fa93]
 src = "What changed:"
 tgt = "Ce qui a changé :"
@@ -12776,6 +12806,11 @@ tgt_other = "{n} sur {total} connectés"
 ctx = "backups"
 src = "Restore…"
 tgt = "Restaurer…"
+draft = "machine"
+
+[msg.8351cd150bc8be03]
+src = "Import from another program"
+tgt = "Importer depuis un autre programme"
 draft = "machine"
 
 [msg.83567960c50a5a53]
@@ -16529,6 +16564,11 @@ src = "Another MyXterm window serves the AI agents; turn them off there to serve
 tgt = "Une autre fenêtre MyXterm sert les agents IA ; désactivez-les là-bas pour les servir depuis cette fenêtre."
 draft = "machine"
 
+[msg.ab3cf19601d01ce0]
+src = "another program"
+tgt = "autre programme"
+draft = "machine"
+
 [msg.ab6af5fe5ab3e3c5]
 src = "New session"
 tgt = "Nouvelle session"
@@ -17337,6 +17377,11 @@ src_other = "{n} environment labels"
 tgt_one = "{n} étiquette d’environnement"
 tgt_many = "{n} étiquettes d’environnement"
 tgt_other = "{n} étiquettes d’environnement"
+draft = "machine"
+
+[msg.b2c076737372eb98]
+src = "Termius and other lists: save them as a CSV table."
+tgt = "Termius et autres listes : enregistrez-les en tableau CSV."
 draft = "machine"
 
 [msg.b3042b361b05ebc8]
@@ -18268,6 +18313,11 @@ src = "Retry"
 tgt = "Relancer"
 draft = "machine"
 
+[msg.bc2855948583fe9d]
+src = "MobaXterm, PuTTY, mRemoteNG, Remmina, Tabby and more"
+tgt = "MobaXterm, PuTTY, mRemoteNG, Remmina, Tabby et d’autres"
+draft = "machine"
+
 [msg.bc30f606f69cbd0c]
 src = "Show as list"
 tgt = "Afficher en liste"
@@ -19020,6 +19070,11 @@ draft = "machine"
 [msg.c3386d0baa3b919d]
 src = "couldn't start the update check"
 tgt = "impossible de lancer la vérification des mises à jour"
+draft = "machine"
+
+[msg.c33d64dfcef2b9dd]
+src = "Import from another program…"
+tgt = "Importer depuis un autre programme…"
 draft = "machine"
 
 [msg.c3460bb623508983]
@@ -20889,6 +20944,11 @@ src = "the archive has no myxterm.exe"
 tgt = "l’archive ne contient pas myxterm.exe"
 draft = "machine"
 
+[msg.d6044df572eb372f]
+src = 'mRemoteNG: confCons.xml, in %APPDATA%\mRemoteNG (Windows).'
+tgt = 'mRemoteNG : confCons.xml, dans %APPDATA%\mRemoteNG (Windows).'
+draft = "machine"
+
 [msg.d60c549dd25bca78]
 ctx = "tab title"
 src = "Updates"
@@ -22083,6 +22143,11 @@ draft = "machine"
 [msg.e1ec08ff3f978b55]
 src = "its tab was closed"
 tgt = "son onglet a été fermé"
+draft = "machine"
+
+[msg.e1f7f60c593c466d]
+src = "electerm: the file made by exporting the bookmarks."
+tgt = "electerm : le fichier créé en exportant les signets."
 draft = "machine"
 
 [msg.e205091dfcd0ea7a]
@@ -23518,6 +23583,11 @@ draft = "machine"
 [msg.ef236ff81528e179]
 src = "Save a template…"
 tgt = "Enregistrer un modèle…"
+draft = "machine"
+
+[msg.ef2664b80ae6b53b]
+src = "Choose a file or folder of one of these programs; MyXterm sees which it is."
+tgt = "Choisissez un fichier ou un dossier de l’un de ces programmes ; MyXterm reconnaît lequel."
 draft = "machine"
 
 [msg.ef27f8486197b513]

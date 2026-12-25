@@ -354,6 +354,13 @@ pub fn commands() -> Vec<Cmd> {
             ImportCsv
         ),
         p!(
+            "a-imp-other",
+            SESSION,
+            "import",
+            tr!("Import from another program…"),
+            ImportOther
+        ),
+        p!(
             "a-exp-csv",
             SESSION,
             "download",

@@ -987,6 +987,11 @@ ctx = "commander"
 src = "Disconnected"
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/ftp_card.rs"]
 
+[msg.09e2c0a8ab543e6e]
+kind = "plain"
+src = "Other programs…"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.09e94b2219f4e846]
 kind = "plain"
 src_one = "{n} file from the remote is ready, but your clipboard changed meanwhile, so it was left alone."
@@ -3800,6 +3805,11 @@ kind = "plain"
 src = "Programs that use it lose their connection."
 files = ["apps/desktop/src/containers_view.rs"]
 
+[msg.27fd8a56bf33796a]
+kind = "plain"
+src = "Remote Desktop: one .rdp file, or a folder of them."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.27feb81535fc4705]
 kind = "plain"
 src = "folder"
@@ -4873,6 +4883,11 @@ kind = "plain"
 ctx = "tab title"
 src = "Run on hosts"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.330ea4d1a67493ef]
+kind = "plain"
+src = "KiTTY: its Sessions folder, or a registry export. SuperPuTTY: Sessions.XML."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.331a8525f1ffc356]
 kind = "plain"
@@ -7614,6 +7629,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "user: at most 256 characters, no control or invisible characters"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.4f0d8d1707529ebc]
+kind = "plain"
+src = 'Tabby: config.yaml, in %APPDATA%\tabby, ~/.config/tabby or ~/Library/Application Support/tabby.'
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.4f2dc74c15bff728]
 kind = "plain"
@@ -11680,6 +11700,11 @@ ctx = "setting help"
 src = "Less"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.7a80dda90845e370]
+kind = "plain"
+src = "Remote Desktop files"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.7a9b2f9dea816308]
 kind = "plain"
 src = "Files as root was cancelled."
@@ -12445,6 +12470,11 @@ src_one = "{n} profile may send its saved password to a port other than 22."
 src_other = "{n} profiles may send their saved password to a port other than 22."
 files = ["apps/desktop/src/agents_ws.rs"]
 
+[msg.82bc798f3471a5b4]
+kind = "plain"
+src = "Remmina: the folder ~/.local/share/remmina (Linux)."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.82c11a2fef88fa93]
 kind = "plain"
 src = "What changed:"
@@ -12521,6 +12551,11 @@ kind = "button"
 ctx = "backups"
 src = "Restore…"
 files = ["apps/desktop/src/backup_page.rs"]
+
+[msg.8351cd150bc8be03]
+kind = "plain"
+src = "Import from another program"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.83567960c50a5a53]
 kind = "plain"
@@ -16209,6 +16244,11 @@ kind = "plain"
 src = "Another MyXterm window serves the AI agents; turn them off there to serve them from this window."
 files = ["apps/desktop/src/agents_ui.rs"]
 
+[msg.ab3cf19601d01ce0]
+kind = "plain"
+src = "another program"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.ab6af5fe5ab3e3c5]
 kind = "plain"
 src = "New session"
@@ -16992,6 +17032,11 @@ ctx = "backup contents"
 src_one = "{n} environment label"
 src_other = "{n} environment labels"
 files = ["apps/desktop/src/backup_page.rs"]
+
+[msg.b2c076737372eb98]
+kind = "plain"
+src = "Termius and other lists: save them as a CSV table."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.b3042b361b05ebc8]
 kind = "plain"
@@ -17908,6 +17953,11 @@ kind = "button"
 src = "Retry"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.bc2855948583fe9d]
+kind = "plain"
+src = "MobaXterm, PuTTY, mRemoteNG, Remmina, Tabby and more"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.bc30f606f69cbd0c]
 kind = "button"
 src = "Show as list"
@@ -18646,6 +18696,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "couldn't start the update check"
 files = ["apps/desktop/src/updates.rs"]
+
+[msg.c33d64dfcef2b9dd]
+kind = "plain"
+src = "Import from another program…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.c3460bb623508983]
 kind = "plain"
@@ -20478,6 +20533,11 @@ kind = "plain"
 src = "the archive has no myxterm.exe"
 files = ["apps/desktop/src/updates.rs"]
 
+[msg.d6044df572eb372f]
+kind = "plain"
+src = 'mRemoteNG: confCons.xml, in %APPDATA%\mRemoteNG (Windows).'
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.d60c549dd25bca78]
 kind = "plain"
 ctx = "tab title"
@@ -21649,6 +21709,11 @@ files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/sidebar_tree.rs
 kind = "plain"
 src = "its tab was closed"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.e1f7f60c593c466d]
+kind = "plain"
+src = "electerm: the file made by exporting the bookmarks."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.e205091dfcd0ea7a]
 kind = "safety"
@@ -23052,6 +23117,11 @@ files = ["apps/desktop/src/term_settings.rs"]
 [msg.ef236ff81528e179]
 kind = "button"
 src = "Save a template…"
+files = ["apps/desktop/src/import_view.rs"]
+
+[msg.ef2664b80ae6b53b]
+kind = "plain"
+src = "Choose a file or folder of one of these programs; MyXterm sees which it is."
 files = ["apps/desktop/src/import_view.rs"]
 
 [msg.ef27f8486197b513]

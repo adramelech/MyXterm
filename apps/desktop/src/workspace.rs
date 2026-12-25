@@ -738,6 +738,15 @@ pub(crate) enum ImportSource {
     Xshell,
     WindTerm,
     Csv,
+    /// "Other programs…": the file or folder says by its content which program wrote it.
+    Other,
+    Kitty,
+    SuperPutty,
+    MRemoteNg,
+    Remmina,
+    Tabby,
+    Electerm,
+    Rdp,
 }
 
 impl ImportSource {
@@ -749,6 +758,14 @@ impl ImportSource {
             ImportSource::Xshell => "Xshell", // l10n: not-ui product name
             ImportSource::WindTerm => "WindTerm",
             ImportSource::Csv => tr!("CSV table"),
+            ImportSource::Other => tr!("another program"),
+            ImportSource::Kitty => "KiTTY",
+            ImportSource::SuperPutty => "SuperPuTTY",
+            ImportSource::MRemoteNg => "mRemoteNG",
+            ImportSource::Remmina => "Remmina", // l10n: not-ui product name
+            ImportSource::Tabby => "Tabby",     // l10n: not-ui product name
+            ImportSource::Electerm => "electerm",
+            ImportSource::Rdp => tr!("Remote Desktop files"),
         }
     }
 }
@@ -7833,6 +7850,9 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &ImportCsv, window, cx| {
                 ws.import_sessions(ImportSource::Csv, window, cx)
             }))
+            .on_action(cx.listener(|ws, _: &ImportOther, window, cx| {
+                ws.import_sessions(ImportSource::Other, window, cx)
+            }))
             .on_action(cx.listener(|ws, _: &ExportCsv, _, cx| ws.export_csv(cx)))
             .on_action(cx.listener(|ws, _: &CheckHosts, _, cx| ws.check_selected_hosts(cx)))
             .on_action(cx.listener(|ws, _: &RecentlyDeleted, window, cx| {
@@ -9150,8 +9170,7 @@ impl Workspace {
                             "first-import",
                             "import",
                             tr!("Import sessions"),
-                            // l10n: not-ui product names
-                            "MobaXterm, PuTTY, SecureCRT, Xshell, WindTerm, CSV".to_owned(),
+                            tr!("MobaXterm, PuTTY, mRemoteNG, Remmina, Tabby and more").to_owned(),
                             true,
                         )
                         .on_click(cx.listener(
@@ -11853,6 +11872,12 @@ impl Workspace {
                                 ws.import_sessions(ImportSource::Csv, window, cx)
                             }),
                         ),
+                    )
+                    .child(
+                        Self::menu_item("i-other", "", tr!("Other programs…").into(), false)
+                            .on_click(cx.listener(|ws, _, window, cx| {
+                                ws.import_sessions(ImportSource::Other, window, cx)
+                            })),
                     )
                     .child(
                         div()

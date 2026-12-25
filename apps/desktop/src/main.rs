@@ -169,6 +169,7 @@ actions!(
         ImportXshell,
         ImportWindTerm,
         ImportCsv,
+        ImportOther,
         ExportCsv,
         RecentlyDeleted,
         CheckHosts,
