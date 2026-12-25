@@ -1,0 +1,10 @@
+[package]
+name = "myxterm-monitor"
+version = "0.1.0"
+publish = false
+description = "Host monitoring: reads what a Linux host's /proc and df print (untrusted text) into figures"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]

@@ -4264,6 +4264,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-monitor"
+version = "0.1.0"
+
+[[package]]
 name = "myxterm-nettools"
 version = "0.1.0"
 dependencies = [
