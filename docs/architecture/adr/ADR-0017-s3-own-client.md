@@ -201,8 +201,15 @@ for it any more.
 
 **"Guarded" or "checked before"** (`Commit::Object`, `ObjectChecked`) is said once, in the connection's line, not per file.
 
-**Waiting for the engine**, each with its place marked in the code: the region the bucket really is in (the strip shows the
-session's), the consent flag for http in `S3Login`, removing an unfinished upload, and a rename that can be stopped.
+**What the engine tells since its review**: the strip shows the region of the open bucket as the server gave it. A rename and what
+unfinished uploads left are rows above the transfers, with "Stop" and "Remove"; the upload's ID is not shown, because
+nobody can do anything with it here. The leftovers are kept per server for the life of the tab, at most 100. The engine's own
+refusal of plain http puts the question again.
+
+**The bucket card takes the secret key too.** Some servers answer "access denied" to a wrong secret. An empty field means the key
+from before; one that is typed replaces it, also a saved one, without being remembered.
+
+**Still to be done in the app**: leftovers across restarts; a rename as an item of the queue.
 
 ## Consequences
 - We own the protocol's edge cases, and new AWS features come only when we write them.
