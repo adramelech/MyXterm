@@ -64,6 +64,24 @@ fn group_title(group: &'static str) -> &'static str {
     }
 }
 
+/// Whether every word of `query` is in `hay` (both in lower case). Beside a modifier, a single character is a key of its
+/// own: "ctrl shift e" is Ctrl+Shift+E, not every Ctrl+Shift command with an "e" in its name.
+fn finds(hay: &str, query: &str) -> bool {
+    let keys = query.split_whitespace().any(|w| {
+        matches!(
+            w,
+            "ctrl" | "shift" | "alt" | "cmd" | "option" | "win" | "super"
+        )
+    });
+    query.split_whitespace().all(|w| {
+        if keys && w.chars().count() == 1 {
+            hay.split([' ', '+']).any(|k| k == w)
+        } else {
+            hay.contains(w)
+        }
+    })
+}
+
 /// Every command that `query` finds, by its name, its group or its keys ("ctrl shift k"), in page order.
 fn rows(map: &Keymap, query: &str) -> Vec<Row> {
     let mac = crate::platform::IS_MAC;
@@ -86,17 +104,14 @@ fn rows(map: &Keymap, query: &str) -> Vec<Row> {
                 hay.push_str(keybinds::shown(c, mac).label);
             }
             let hay = hay.to_lowercase();
-            query
-                .split_whitespace()
-                .all(|w| hay.contains(w))
-                .then(|| Row {
-                    id: d.id,
-                    group,
-                    name,
-                    place: d.place,
-                    chords,
-                    changed: map.changed(d.id),
-                })
+            finds(&hay, &query).then(|| Row {
+                id: d.id,
+                group,
+                name,
+                place: d.place,
+                chords,
+                changed: map.changed(d.id),
+            })
         })
         .collect();
     let at = |g: &str| groups().position(|x| x == g);
