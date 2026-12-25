@@ -2477,6 +2477,12 @@ src = "Trusted: {fingerprint}"
 tgt = "受信任：{fingerprint}"
 draft = "machine"
 
+[msg.1b000a49df5b91a9]
+ctx = "tab title setting"
+src = "Both"
+tgt = "两者"
+draft = "machine"
+
 [msg.1b1edfc331f8b6c6]
 ctx = "tab menu"
 src = "Close tabs to the left ({count})"
@@ -12675,6 +12681,11 @@ src = "The key in the settings file can’t be read. Choose one."
 tgt = "无法读取设置文件中的按键。请选择一个。"
 draft = "machine"
 
+[msg.84f4b2588441a01f]
+src = "Lock tab title"
+tgt = "锁定标签页标题"
+draft = "machine"
+
 [msg.85181d2ef08c9e41]
 src = "ZMODEM: transfer failed"
 tgt = "ZMODEM：传输失败"
@@ -13044,6 +13055,12 @@ draft = "machine"
 [msg.8938ea0130d466ed]
 src = "writes guarded"
 tgt = "写入受保护"
+draft = "machine"
+
+[msg.89475ab6e115cc94]
+ctx = "setting search words"
+src = "tab, title, name, rename, OSC, window title, program, lock, host"
+tgt = "标签页, 标题, 名称, 重命名, OSC, 窗口标题, 程序, 锁定, 主机"
 draft = "machine"
 
 [msg.89725698a310fc39]
@@ -13773,6 +13790,12 @@ draft = "machine"
 [msg.917b7557d6565a7f]
 src = "Files for {label}  {keys}"
 tgt = "{label} 的文件  {keys}"
+draft = "machine"
+
+[msg.917e86434a64c4a9]
+ctx = "tab title setting"
+src = "Session name"
+tgt = "会话名称"
 draft = "machine"
 
 [msg.918e50cd3bbf1cd1]
@@ -18017,6 +18040,12 @@ src = "An installed MobaXterm keeps its saved passwords in the Windows registry.
 tgt = "已安装的 MobaXterm 将密码保存在 Windows 注册表中。请在那台电脑上运行此命令，然后选择它生成的文件。该文件包含用您的主密码加密的密码。"
 draft = "machine"
 
+[msg.bd2b451010f3a50b]
+ctx = "setting name"
+src = "Tab title"
+tgt = "标签页标题"
+draft = "machine"
+
 [msg.bd2d6290322cc546]
 ctx = "agents review"
 src = "suspended"
@@ -18196,6 +18225,12 @@ draft = "machine"
 src_one = "Open {n} selected"
 src_other = "Open {n} selected"
 tgt_other = "打开所选的 {n} 个"
+draft = "machine"
+
+[msg.bf2a0a7a2fc7943a]
+ctx = "tab title setting"
+src = "Program's title"
+tgt = "程序的标题"
 draft = "machine"
 
 [msg.bf5215ce871240ca]
@@ -21127,6 +21162,11 @@ draft = "machine"
 [msg.dcc111011c0c119f]
 src = "It signs every request until you disconnect. The secret itself is never sent."
 tgt = "它会对每个请求签名，直到你断开连接。秘密密钥本身绝不会被发送。"
+draft = "machine"
+
+[msg.dcc2a5e0657f1949]
+src = """What a terminal tab is called: the session's name, the title that the program or the server sets, or both. A server can set any title, so the strip above the terminal and the tab's tooltip always say where you really are. One tab can keep its title: "Lock tab title" in the command box."""
+tgt = "终端标签页的名称：会话名称、程序或服务器设置的标题，或两者。服务器可以设置任意标题，因此终端上方的标识条和标签页的提示始终显示您实际所在的位置。单个标签页可以保留其标题：命令框中的“锁定标签页标题”。"
 draft = "machine"
 
 [msg.dcca24396e64ecf8]

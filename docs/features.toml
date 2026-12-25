@@ -2210,11 +2210,17 @@ id = "TERM-110"
 name = "Tab-title policy: session name vs remote OSC title, lock title, rate-limit title updates"
 area = "terminal"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#4_11"
-notes = "MobaXterm 'Lock terminal title' (docs §4.11) and title-flood fix CVE-2021-28847 (21.0). Identity strip stays authoritative regardless of title."
+acceptance = '''
+1. Settings > Workspaces > Tab title: session name (default), the program's title, or both; without a title from the program a tab shows the session's name. [all]
+2. "Lock tab title" keeps the title shown now for one tab, whatever arrives later; again, it follows. [all]
+3. A title from the other side has no control, direction or invisible characters, at most 256 characters, and reaches the window at most four times a second, the last one always. [all]
+4. The identity strip and the tooltip show the real session whatever the title says. [all]
+'''
+notes = "MobaXterm 'Lock terminal title' (docs §4.11) and title-flood fix CVE-2021-28847 (21.0). Identity strip stays authoritative regardless of title. 2026-12-26: apps/desktop/src/pane_title.rs, TabTitle in crates/sessions/src/terminal.rs. The setting is for all sessions, not per session."
 
 [[feature]]
 id = "TERM-111"

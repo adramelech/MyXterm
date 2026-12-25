@@ -479,3 +479,58 @@ fn times_in_words() {
     );
     assert_eq!(t(7384), "2 h 3 min");
 }
+
+/// TERM-110: whose title the tab shows, and one tab that keeps its own.
+#[test]
+fn a_tab_shows_the_title_that_was_chosen() {
+    in_profile(&format!("{CHILD}title_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_tab_shows_the_title_that_was_chosen"]
+fn title_child(cx: &mut TestAppContext) {
+    use myxterm_sessions::terminal::TabTitle;
+    let (ws, cx) = open(cx, 0);
+    let t = tabs(&ws, cx);
+    let ta = t.at[0];
+    let shown = |cx: &mut VisualTestContext| {
+        ws.read_with(cx, |ws, cx| {
+            let tab = &ws.tabs[ta];
+            let Tab::Terminal(term) = tab else {
+                panic!("a terminal")
+            };
+            (
+                ws.tab_label(tab, cx),
+                ws.one_pane_tooltip(tab, term, cx),
+                ws.tab_title(tab, cx),
+            )
+        })
+    };
+    let title = |v: &Entity<TerminalView>, s: &str, cx: &mut VisualTestContext| {
+        v.update(cx, |v, cx| v.title_for_test(s, cx));
+        cx.run_until_parked();
+    };
+    let (name, _, _) = shown(cx);
+    title(&t.a, "vim notes", cx);
+    assert_eq!(shown(cx), (name.clone(), name.clone(), name.clone()));
+    ws.update(cx, |ws, _| ws.title_from = TabTitle::Program);
+    let tip = format!("vim notes\n{name}");
+    assert_eq!(shown(cx), ("vim notes".into(), tip, name.clone()));
+    ws.update(cx, |ws, _| ws.title_from = TabTitle::Both);
+    let both = format!("{name} \u{2014} vim notes");
+    assert_eq!(shown(cx).0, both);
+
+    cx.dispatch_action(crate::ToggleTitleLock);
+    title(&t.a, "something else", cx);
+    let locked = |cx: &mut VisualTestContext| {
+        ws.read_with(cx, |ws, cx| {
+            ws.command_checked(MAIN_STRIP, "a-lock-title", cx)
+        })
+    };
+    assert!(locked(cx));
+    assert_eq!(shown(cx).0, both, "it keeps the title");
+    assert_eq!(shown(cx).2, name, "the real name is still known");
+    cx.dispatch_action(crate::ToggleTitleLock);
+    assert!(!locked(cx));
+    assert_eq!(shown(cx).0, format!("{name} \u{2014} something else"));
+}

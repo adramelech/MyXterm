@@ -34,6 +34,8 @@ pub(crate) mod long_lines;
 #[path = "pane_bell.rs"]
 mod pane_bell;
 pub(crate) use pane_bell::REST as BELL_REST;
+#[path = "pane_title.rs"]
+mod pane_title;
 
 #[path = "find_bar.rs"]
 mod find_bar;
@@ -555,6 +557,8 @@ pub struct TerminalView {
     /// A paste that is being sent slowly (TERM-104).
     slow: Option<slow_paste::SlowPaste>,
     bell: pane_bell::Bell,
+    /// TERM-110: the next title is looked at when this is over.
+    title_rest: Option<Task<()>>,
     /// The bar for moving sideways then.
     side: long_lines::SideBar,
     /// "Tell me when it goes quiet": runs only from the first output after arming to the silence or the cancel.
@@ -1377,6 +1381,7 @@ impl TerminalView {
             options: Default::default(),
             slow: None,
             bell: Default::default(),
+            title_rest: None,
             side: Default::default(),
             quiet_timer: None,
             font: theme::mono_font(),
@@ -2247,6 +2252,7 @@ impl TerminalView {
         // Armed for the session that ended; the new one starts without it.
         self.quiet_timer = None;
         self.bell_reset();
+        self.title_rest = None;
         self.sessions += 1;
         self.upload_session_over(cx);
         self.attach_zmodem(cx);
@@ -3114,15 +3120,8 @@ impl TerminalView {
         {
             self.folder_reported(wd, cx);
         }
-        // The latest title only, at most MAX_TITLE_CHARS; listeners hear about it only when it really changed (a
-        // program that sets the same title on every prompt, or floods titles, doesn't redraw the window chrome).
-        if got.contains(Notice::Title)
-            && let Some(t) = self.session.take_title()
-            && let Some(title) = next_title(&self.title, t, || self.identity.default_title())
-        {
-            self.title = title;
-            cx.emit(TerminalEvent::TitleChanged);
-            redraw = true;
+        if got.contains(Notice::Title) {
+            self.title_notice(cx);
         }
         // OSC 52 clipboard writes (tmux, vim, neovim "yank to system clipboard"): applied only when the request
         // arrived within 3 s after you typed in this pane, and only up to 1 MB, so a remote program can't replace

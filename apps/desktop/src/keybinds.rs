@@ -210,6 +210,7 @@ fn table(mac: bool) -> Vec<Def> {
         // Rename the active tab from anywhere (owner test 2026-12-01: F2 is brightness on a Mac keyboard and belongs to
         // the remote program inside a terminal). Shift-qualified, so a terminal never loses a chord (UI_SPEC §6).
         def!("rename-tab", "a-rename-tab", ["cmd-shift-r"], ["ctrl-shift-f2"], RenameTab),
+        def!("lock-tab-title", "a-lock-title", [], [], ToggleTitleLock),
         def!("tab-actions", "a-tab-actions", [], [], TabActions),
         // ⌘1…⌘9 on macOS; Alt+1…Alt+9 on Windows/Linux (GNOME Terminal, Konsole).
         def!("tab-1", "", ["cmd-1"], ["alt-1"], SelectTab1),

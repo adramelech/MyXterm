@@ -2468,6 +2468,12 @@ kind = "plain"
 src = "Trusted: {fingerprint}"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.1b000a49df5b91a9]
+kind = "plain"
+ctx = "tab title setting"
+src = "Both"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.1b1edfc331f8b6c6]
 kind = "plain"
 ctx = "tab menu"
@@ -12673,6 +12679,11 @@ kind = "plain"
 src = "The key in the settings file can’t be read. Choose one."
 files = ["apps/desktop/src/drop_terminal.rs"]
 
+[msg.84f4b2588441a01f]
+kind = "plain"
+src = "Lock tab title"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.85181d2ef08c9e41]
 kind = "plain"
 src = "ZMODEM: transfer failed"
@@ -13045,6 +13056,12 @@ files = ["apps/desktop/src/agents_ui.rs"]
 kind = "plain"
 src = "writes guarded"
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.89475ab6e115cc94]
+kind = "plain"
+ctx = "setting search words"
+src = "tab, title, name, rename, OSC, window title, program, lock, host"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.89725698a310fc39]
 kind = "plain"
@@ -13774,6 +13791,12 @@ files = ["apps/desktop/src/session_editor/shares.rs"]
 kind = "plain"
 src = "Files for {label}  {keys}"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.917e86434a64c4a9]
+kind = "plain"
+ctx = "tab title setting"
+src = "Session name"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.918e50cd3bbf1cd1]
 kind = "plain"
@@ -18017,6 +18040,12 @@ kind = "plain"
 src = "An installed MobaXterm keeps its saved passwords in the Windows registry. Run this command on that computer, then choose the file it writes. The file contains the passwords, encrypted with your master password."
 files = ["apps/desktop/src/moba_passwords.rs"]
 
+[msg.bd2b451010f3a50b]
+kind = "plain"
+ctx = "setting name"
+src = "Tab title"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.bd2d6290322cc546]
 kind = "plain"
 ctx = "agents review"
@@ -18197,6 +18226,12 @@ kind = "plain"
 src_one = "Open {n} selected"
 src_other = "Open {n} selected"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.bf2a0a7a2fc7943a]
+kind = "plain"
+ctx = "tab title setting"
+src = "Program's title"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.bf5215ce871240ca]
 kind = "plain"
@@ -21129,6 +21164,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "It signs every request until you disconnect. The secret itself is never sent."
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.dcc2a5e0657f1949]
+kind = "plain"
+src = """What a terminal tab is called: the session's name, the title that the program or the server sets, or both. A server can set any title, so the strip above the terminal and the tab's tooltip always say where you really are. One tab can keep its title: "Lock tab title" in the command box."""
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.dcca24396e64ecf8]
 kind = "plain"

@@ -809,6 +809,14 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Tab actions…"),
             TabActions
         ),
+        // TERM-110: palette only, the menus are full.
+        p!(
+            "a-lock-title",
+            PANE,
+            "file",
+            tr!("Lock tab title"),
+            ToggleTitleLock
+        ),
         // Palette only (the Pane menu is full at 12 rows): also in the tab menu and on their shortcuts.
         p!(
             "a-tab-left",

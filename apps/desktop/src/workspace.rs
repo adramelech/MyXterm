@@ -675,7 +675,8 @@ enum MenuTarget {
 }
 
 /// The commands [`Workspace::command_checked`] can answer "on" for.
-const CHECKED_COMMANDS: [&str; 16] = [
+const CHECKED_COMMANDS: [&str; 17] = [
+    "a-lock-title",
     "a-sidebar",
     "a-files",
     "a-files-auto",
@@ -1078,6 +1079,8 @@ pub struct Workspace {
     plus_session: Option<String>,
     /// Settings › Workspaces › Tab width (issue #358).
     tab_width: crate::app_settings::TabWidth,
+    /// Settings > Workspaces: whose title the tabs show.
+    title_from: myxterm_sessions::terminal::TabTitle,
     /// The one-time "running as administrator" note was shown (issue #360 M6).
     elevated_note_shown: bool,
     /// The AI agents master switch (MCP-001); acted on only with the `agents` feature.
@@ -1578,6 +1581,7 @@ impl Workspace {
             plus_opens: settings.plus_opens,
             plus_session: settings.plus_session.clone(),
             tab_width: settings.tab_width,
+            title_from: settings.tab_title,
             elevated_note_shown: settings.elevated_note_shown,
             agents_enabled: settings.agents_enabled,
             #[cfg(feature = "agents")]
@@ -6266,14 +6270,16 @@ impl Workspace {
     fn one_pane_tooltip(&self, tab: &Tab, t: &TermTab, cx: &App) -> String {
         let title = self.tab_title(tab, cx);
         let p = &t.panes[0];
-        if Self::pane_place(p, cx).is_none() {
-            return title;
-        }
         let whole = p.view.read(cx).identity().default_title();
-        if title.contains(&whole) {
+        let real = if Self::pane_place(p, cx).is_none() || title.contains(&whole) {
             title
         } else {
             format!("{title} \u{2014} {whole}") // l10n: not-ui two names
+        };
+        // TERM-110: the program's title whole, and below it what the tab really is.
+        match self.shown_title(tab, cx) {
+            shown if shown != self.tab_title(tab, cx) => format!("{shown}\n{real}"),
+            _ => real,
         }
     }
 
@@ -6312,8 +6318,18 @@ impl Workspace {
             .count()
     }
 
-    /// The tab's title: a split shows its first pane's, so the title doesn't follow focus around the tab.
+    /// What the tab is: a split is its first pane, so the title doesn't follow focus around the tab. Never from the
+    /// other side; what the pill shows is [`Self::shown_title`].
     fn tab_title(&self, tab: &Tab, cx: &App) -> String {
+        self.title_as(tab, myxterm_sessions::terminal::TabTitle::Session, cx)
+    }
+
+    /// What the tab is called without a name of its own (TERM-110).
+    fn shown_title(&self, tab: &Tab, cx: &App) -> String {
+        self.title_as(tab, self.title_from, cx)
+    }
+
+    fn title_as(&self, tab: &Tab, from: myxterm_sessions::terminal::TabTitle, cx: &App) -> String {
         match tab {
             // A split of several places: the first and how many others ("db-1 +3", MULTI_HOST_SPLIT.md §2.6).
             Tab::Terminal(t) => {
@@ -6328,8 +6344,12 @@ impl Workspace {
                         places.push(place);
                     }
                 }
-                let mut title =
-                    crate::open_split::title(&self.short_title(&t.panes[0], cx), places.len());
+                let first = &t.panes[0];
+                let name = from.of(
+                    self.short_title(first, cx),
+                    first.view.read(cx).program_title(),
+                );
+                let mut title = crate::open_split::title(&name, places.len());
                 // A tab that shows a tmux session says which one (SSH-108).
                 if let [p] = t.panes.as_slice()
                     && let Identity::Ssh(target) = p.view.read(cx).identity()
@@ -6831,7 +6851,8 @@ impl Workspace {
                 .map(|r| r.input.clone());
             let bounds = self.tab_bounds.clone();
             let is_renaming = renaming.is_some();
-            let custom_title_for_drag = custom.clone().unwrap_or_else(|| self.tab_title(tab, cx));
+            let shown = custom.unwrap_or_else(|| self.shown_title(tab, cx));
+            let custom_title_for_drag = shown.clone();
             let mut t = focusable_flat(div().id(("tab", i)))
                 .debug_selector(move || format!("tab-pill-{i}"))
                 .group(group.clone())
@@ -7054,7 +7075,7 @@ impl Workspace {
                             .font_weight(look.weight)
                             // Ended: quiet also under the pointer.
                             .when(exited, |d| d.text_color(c(look.title)))
-                            .child(custom.unwrap_or_else(|| self.tab_title(tab, cx)))
+                            .child(shown)
                             .into_any_element(),
                     })
                     // R3 T6: the pane count is a quiet chip, not "+1" in the title (that read as unread count).
@@ -7709,6 +7730,9 @@ impl Workspace {
                 if let Some(key) = ws.tabs.get(ws.active_in(window)).map(Tab::key) {
                     ws.start_tab_rename(key, window, cx);
                 }
+            }))
+            .on_action(cx.listener(|ws, _: &ToggleTitleLock, window, cx| {
+                ws.toggle_title_lock(ws.active_in(window), cx)
             }))
             .on_action(cx.listener(|ws, _: &TabActions, window, cx| {
                 if let Some(key) = ws.tabs.get(ws.active_in(window)).map(Tab::key) {
@@ -10536,6 +10560,7 @@ impl Workspace {
             plus_session: self.plus_session.clone(),
             vnc_viewer: crate::remote_desktop::vnc_viewer(),
             tab_width: self.tab_width,
+            tab_title: self.title_from,
             elevated_note_shown: self.elevated_note_shown,
             agents_enabled: self.agents_enabled,
             ui_scale: self.ui_scale,
@@ -10588,7 +10613,9 @@ impl Workspace {
                     _ => None,
                 }
             }
-            "a-long-lines" | "a-scroll-left" | "a-scroll-right" if term.is_none() => {
+            "a-long-lines" | "a-scroll-left" | "a-scroll-right" | "a-lock-title"
+                if term.is_none() =>
+            {
                 Some(tr!("Needs a terminal tab"))
             }
             "a-scroll-left" | "a-scroll-right"
@@ -10667,6 +10694,8 @@ impl Workspace {
             "a-snippets-panel" => self.side_shown(sidebar_history::Side::Snippets),
             "a-line-times" => matches!(self.tabs.get(self.active_of(s)),
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).line_times()),
+            "a-lock-title" => (self.tabs.get(self.active_of(s)))
+                .is_some_and(|t| self.tab_names.contains_key(&t.key())),
             "a-long-lines" => matches!(self.tabs.get(self.active_of(s)),
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).long_lines()),
             "a-bar-pin" => self.bar_pinned,

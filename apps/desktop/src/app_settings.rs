@@ -519,6 +519,9 @@ pub struct Settings {
     /// "Tab width" (issue #358). Normal by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub tab_width: TabWidth,
+    /// "Tab title" (TERM-110). The session's name by default.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub tab_title: myxterm_sessions::terminal::TabTitle,
     /// The one-time note "MyXterm is running as administrator" was shown (issue #360 M6): once per install.
     #[serde(default, skip_serializing_if = "is_default")]
     pub elevated_note_shown: bool,
@@ -863,6 +866,7 @@ impl Default for Settings {
             plus_session: None,
             vnc_viewer: String::new(),
             tab_width: TabWidth::Normal,
+            tab_title: Default::default(),
             elevated_note_shown: false,
             agents_enabled: false,
             ui_scale: default_ui_scale(),

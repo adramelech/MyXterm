@@ -39,6 +39,15 @@ fn mouse_paste_labels() -> [&'static str; crate::app_settings::MousePaste::ALL.l
     ]
 }
 
+/// The "Tab title" choices, in `TabTitle::ALL` order (checked when compiling).
+fn tab_title_labels() -> [&'static str; myxterm_sessions::terminal::TabTitle::ALL.len()] {
+    [
+        tr!(ctx = "tab title setting", "Session name"),
+        tr!(ctx = "tab title setting", "Program's title"),
+        tr!(ctx = "tab title setting", "Both"),
+    ]
+}
+
 /// The "Bell" choices, in `BellMode::ALL` order (checked when compiling); the session editor has them too.
 pub(crate) fn bell_labels() -> [&'static str; myxterm_sessions::terminal::BellMode::ALL.len()] {
     [
@@ -177,7 +186,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 78] = [
+pub(crate) const SETTINGS: [SettingDef; 79] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -1210,6 +1219,22 @@ pub(crate) const SETTINGS: [SettingDef; 78] = [
         }),
         needs: Needs::Now,
     },
+    // TERM-110.
+    SettingDef {
+        id: "tab_title",
+        section: "Workspaces", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!(ctx = "setting name", "Tab title").into()),
+        help: Msg(|| {
+            tr!("What a terminal tab is called: the session's name, the title that the program or the server sets, or both. A server can set any title, so the strip above the terminal and the tab's tooltip always say where you really are. One tab can keep its title: \"Lock tab title\" in the command box.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "tab, title, name, rename, OSC, window title, program, lock, host"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // WS-001 / SESS-102 (WORKSPACES_R1): PROD never connects by itself; that is not a setting.
     SettingDef {
         id: "restore_last_session",
@@ -1662,6 +1687,7 @@ impl Workspace {
             "restore_last_session" => self.restore_last != d.restore_last_session,
             "plus_opens" => self.plus_opens != d.plus_opens || self.plus_session != d.plus_session,
             "tab_width" => self.tab_width != d.tab_width,
+            "tab_title" => self.title_from != d.tab_title,
             "option_as_meta" => self.option_as_meta != d.option_as_meta,
             "connect_restored" => self.connect_restored != d.connect_restored,
             tab_history::SETTING => self.tab_history != d.tab_history,
@@ -1822,6 +1848,7 @@ impl Workspace {
                 self.plus_session = d.plus_session;
             }
             "tab_width" => self.tab_width = d.tab_width,
+            "tab_title" => self.title_from = d.tab_title,
             "log_sessions" => self.log_settings.enabled = d.logging.enabled,
             "log_folder" | "log_template" => {
                 let folder = id == "log_folder";
@@ -2798,6 +2825,21 @@ impl Workspace {
                 )
                 .into_any_element()
             }
+            "tab_title" => {
+                use myxterm_sessions::terminal::TabTitle;
+                let choice = (TabTitle::ALL.iter())
+                    .position(|t| *t == self.title_from)
+                    .unwrap_or(0);
+                self.segments(
+                    "set-tab-title",
+                    &tab_title_labels(),
+                    choice,
+                    locked.is_none(),
+                    cx,
+                    |ws, i| ws.title_from = TabTitle::ALL.get(i).copied().unwrap_or_default(),
+                )
+                .into_any_element()
+            }
             "home_recent" => {
                 use crate::app_settings::HOME_RECENT;
                 // Another number (a hand-edited file) works too; then no choice is marked.
@@ -3713,7 +3755,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 78] = [
+const SETTING_RESET_IDS: [&str; 79] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3780,6 +3822,7 @@ const SETTING_RESET_IDS: [&str; 78] = [
     "reset-rdp-sharp",
     "reset-plus",
     "reset-tab-width",
+    "reset-tab-title",
     "reset-restore-last",
     "reset-tab-history",
     "reset-connect-restored",

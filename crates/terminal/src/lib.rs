@@ -1216,10 +1216,12 @@ impl Session {
         Pending::lower(&self.pending.damage)
     }
 
-    /// The latest window title since the last call (after a [`Notice::Title`]), at most [`MAX_TITLE_CHARS`]
-    /// characters; empty = back to the default. Re-arms the notice.
+    /// The latest window title since the last call (after a [`Notice::Title`]): one line of at most
+    /// [`MAX_TITLE_CHARS`] characters without controls and characters nobody sees (it comes from the other side);
+    /// empty = back to the default. Re-arms the notice.
     pub fn take_title(&self) -> Option<String> {
         Pending::take(&self.pending.title_text, &self.pending.title)
+            .map(|t| alerts::clean_to(&t, MAX_TITLE_CHARS))
     }
 
     /// What the session has to tell the user (after a [`Notice::Alert`]), and "tell me when it goes quiet". Local shells

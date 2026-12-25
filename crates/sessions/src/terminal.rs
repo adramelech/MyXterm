@@ -27,6 +27,31 @@ impl BellMode {
     ];
 }
 
+/// What a tab is called (TERM-110). The program's title comes from the other side: the strip over the terminal and the
+/// tab's tooltip say where it really is, whatever this is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum TabTitle {
+    #[default]
+    Session,
+    Program,
+    Both,
+}
+
+impl TabTitle {
+    pub const ALL: [TabTitle; 3] = [TabTitle::Session, TabTitle::Program, TabTitle::Both];
+
+    /// `program`: the title the program set, if any. With both the session's name is first: a narrow tab cuts the rest.
+    pub fn of(self, session: String, program: Option<&str>) -> String {
+        match (self, program) {
+            (TabTitle::Session, _) | (_, None) => session,
+            (TabTitle::Program, Some(p)) => p.into(),
+            (TabTitle::Both, Some(p)) if p == session => session,
+            (TabTitle::Both, Some(p)) => format!("{session} \u{2014} {p}"),
+        }
+    }
+}
+
 /// What each pasted line waits for on a slow device (TERM-104).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "kebab-case")]
@@ -102,5 +127,18 @@ mod tests {
             (Some(200), PasteWait::Prompt)
         );
         assert_eq!(toml::to_string(&o).expect("write"), text);
+    }
+
+    #[test]
+    fn a_tab_is_called_what_was_chosen() {
+        let of = |t: TabTitle, p| t.of("web-1".into(), p);
+        let own = Some("vim notes");
+        assert_eq!(of(TabTitle::default(), own), "web-1");
+        assert_eq!(of(TabTitle::Program, own), "vim notes");
+        assert_eq!(of(TabTitle::Both, own), "web-1 \u{2014} vim notes");
+        for t in TabTitle::ALL {
+            assert_eq!(of(t, None), "web-1");
+        }
+        assert_eq!(of(TabTitle::Both, Some("web-1")), "web-1");
     }
 }

@@ -2537,6 +2537,12 @@ src = "Trusted: {fingerprint}"
 tgt = "Approuvé : {fingerprint}"
 draft = "machine"
 
+[msg.1b000a49df5b91a9]
+ctx = "tab title setting"
+src = "Both"
+tgt = "Les deux"
+draft = "machine"
+
 [msg.1b1edfc331f8b6c6]
 ctx = "tab menu"
 src = "Close tabs to the left ({count})"
@@ -12933,6 +12939,11 @@ src = "The key in the settings file can’t be read. Choose one."
 tgt = "La touche du fichier de paramètres est illisible. Choisissez-en une."
 draft = "machine"
 
+[msg.84f4b2588441a01f]
+src = "Lock tab title"
+tgt = "Figer le titre"
+draft = "machine"
+
 [msg.85181d2ef08c9e41]
 src = "ZMODEM: transfer failed"
 tgt = "ZMODEM : échec du transfert"
@@ -13306,6 +13317,12 @@ draft = "machine"
 [msg.8938ea0130d466ed]
 src = "writes guarded"
 tgt = "écritures protégées"
+draft = "machine"
+
+[msg.89475ab6e115cc94]
+ctx = "setting search words"
+src = "tab, title, name, rename, OSC, window title, program, lock, host"
+tgt = "onglet, titre, nom, renommer, OSC, titre de fenêtre, programme, figer, hôte"
 draft = "machine"
 
 [msg.89725698a310fc39]
@@ -14045,6 +14062,12 @@ draft = "machine"
 [msg.917b7557d6565a7f]
 src = "Files for {label}  {keys}"
 tgt = "Fichiers de {label}  {keys}"
+draft = "machine"
+
+[msg.917e86434a64c4a9]
+ctx = "tab title setting"
+src = "Session name"
+tgt = "Nom de la session"
 draft = "machine"
 
 [msg.918e50cd3bbf1cd1]
@@ -18375,6 +18398,12 @@ src = "An installed MobaXterm keeps its saved passwords in the Windows registry.
 tgt = "Un MobaXterm installé conserve ses mots de passe dans le registre Windows. Exécutez cette commande sur cet ordinateur, puis choisissez le fichier créé. Le fichier contient les mots de passe, chiffrés avec votre mot de passe principal."
 draft = "machine"
 
+[msg.bd2b451010f3a50b]
+ctx = "setting name"
+src = "Tab title"
+tgt = "Titre de l’onglet"
+draft = "machine"
+
 [msg.bd2d6290322cc546]
 ctx = "agents review"
 src = "suspended"
@@ -18556,6 +18585,12 @@ src_other = "Open {n} selected"
 tgt_one = "Ouvrir {n} sélectionné"
 tgt_many = "Ouvrir {n} sélectionnés"
 tgt_other = "Ouvrir {n} sélectionnés"
+draft = "machine"
+
+[msg.bf2a0a7a2fc7943a]
+ctx = "tab title setting"
+src = "Program's title"
+tgt = "Titre du programme"
 draft = "machine"
 
 [msg.bf5215ce871240ca]
@@ -21545,6 +21580,11 @@ draft = "machine"
 [msg.dcc111011c0c119f]
 src = "It signs every request until you disconnect. The secret itself is never sent."
 tgt = "Elle signe chaque requête jusqu’à la déconnexion. Le secret lui-même n’est jamais envoyé."
+draft = "machine"
+
+[msg.dcc2a5e0657f1949]
+src = """What a terminal tab is called: the session's name, the title that the program or the server sets, or both. A server can set any title, so the strip above the terminal and the tab's tooltip always say where you really are. One tab can keep its title: "Lock tab title" in the command box."""
+tgt = "Le nom d’un onglet de terminal : le nom de la session, le titre que donne le programme ou le serveur, ou les deux. Un serveur peut donner n’importe quel titre ; la barre au-dessus du terminal et l’infobulle de l’onglet disent donc toujours où vous êtes vraiment. Un onglet peut garder son titre : « Figer le titre » dans la zone de commande."
 draft = "machine"
 
 [msg.dcca24396e64ecf8]

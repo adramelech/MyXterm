@@ -202,6 +202,7 @@ actions!(
         ShowOpenTabs,
         TabActions,
         RenameTab,
+        ToggleTitleLock,
         MoveTabLeft,
         MoveTabRight,
         OpenTunnels,

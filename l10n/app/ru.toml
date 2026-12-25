@@ -2523,6 +2523,12 @@ src = "Trusted: {fingerprint}"
 tgt = "Доверенный: {fingerprint}"
 draft = "machine"
 
+[msg.1b000a49df5b91a9]
+ctx = "tab title setting"
+src = "Both"
+tgt = "Оба"
+draft = "machine"
+
 [msg.1b1edfc331f8b6c6]
 ctx = "tab menu"
 src = "Close tabs to the left ({count})"
@@ -12915,6 +12921,11 @@ src = "The key in the settings file can’t be read. Choose one."
 tgt = "Клавишу в файле настроек не удалось прочитать. Выберите клавишу."
 draft = "machine"
 
+[msg.84f4b2588441a01f]
+src = "Lock tab title"
+tgt = "Закрепить заголовок"
+draft = "machine"
+
 [msg.85181d2ef08c9e41]
 src = "ZMODEM: transfer failed"
 tgt = "ZMODEM: передача не удалась"
@@ -13288,6 +13299,12 @@ draft = "machine"
 [msg.8938ea0130d466ed]
 src = "writes guarded"
 tgt = "запись защищена"
+draft = "machine"
+
+[msg.89475ab6e115cc94]
+ctx = "setting search words"
+src = "tab, title, name, rename, OSC, window title, program, lock, host"
+tgt = "вкладка, заголовок, имя, переименовать, OSC, заголовок окна, программа, закрепить, хост"
 draft = "machine"
 
 [msg.89725698a310fc39]
@@ -14027,6 +14044,12 @@ draft = "machine"
 [msg.917b7557d6565a7f]
 src = "Files for {label}  {keys}"
 tgt = "Файлы для {label}  {keys}"
+draft = "machine"
+
+[msg.917e86434a64c4a9]
+ctx = "tab title setting"
+src = "Session name"
+tgt = "Имя сессии"
 draft = "machine"
 
 [msg.918e50cd3bbf1cd1]
@@ -18357,6 +18380,12 @@ src = "An installed MobaXterm keeps its saved passwords in the Windows registry.
 tgt = "Установленный MobaXterm хранит пароли в реестре Windows. Выполните эту команду на том компьютере, затем выберите созданный файл. В файле лежат пароли, зашифрованные вашим мастер-паролем."
 draft = "machine"
 
+[msg.bd2b451010f3a50b]
+ctx = "setting name"
+src = "Tab title"
+tgt = "Заголовок вкладки"
+draft = "machine"
+
 [msg.bd2d6290322cc546]
 ctx = "agents review"
 src = "suspended"
@@ -18538,6 +18567,12 @@ src_other = "Open {n} selected"
 tgt_one = "Открыть выбранные ({n})"
 tgt_few = "Открыть выбранные ({n})"
 tgt_many = "Открыть выбранные ({n})"
+draft = "machine"
+
+[msg.bf2a0a7a2fc7943a]
+ctx = "tab title setting"
+src = "Program's title"
+tgt = "Заголовок программы"
 draft = "machine"
 
 [msg.bf5215ce871240ca]
@@ -21527,6 +21562,11 @@ draft = "machine"
 [msg.dcc111011c0c119f]
 src = "It signs every request until you disconnect. The secret itself is never sent."
 tgt = "Он подписывает каждый запрос, пока вы не отключитесь. Сам секрет никогда не отправляется."
+draft = "machine"
+
+[msg.dcc2a5e0657f1949]
+src = """What a terminal tab is called: the session's name, the title that the program or the server sets, or both. A server can set any title, so the strip above the terminal and the tab's tooltip always say where you really are. One tab can keep its title: "Lock tab title" in the command box."""
+tgt = "Как называется вкладка терминала: имя сессии, заголовок, который задаёт программа или сервер, или оба. Сервер может задать любой заголовок, поэтому полоса над терминалом и подсказка вкладки всегда говорят, где вы на самом деле. Одна вкладка может сохранить свой заголовок: «Закрепить заголовок» в строке команд."
 draft = "machine"
 
 [msg.dcca24396e64ecf8]
