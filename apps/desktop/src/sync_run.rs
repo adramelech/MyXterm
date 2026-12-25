@@ -120,6 +120,8 @@ pub(crate) struct SyncState {
     looked: Option<Instant>,
     /// The page was opened: what came in before counts as seen (S2).
     seen: bool,
+    /// What a terminal that is being opened has to say first: the session, and the line.
+    say: Option<(String, String)>,
     pub(super) page: sync_page::Page,
 }
 
@@ -569,6 +571,8 @@ impl Workspace {
         s.page.keep(&r, by_hand);
         s.report = r;
         self.sync_suggestions(cx);
+        #[cfg(feature = "agents")]
+        self.agents_sync_profiles(cx);
         cx.notify();
     }
 
@@ -594,14 +598,14 @@ impl Workspace {
             return Err("the session editor is open".into()); // l10n: not-ui it is tried again after the editor closes
         }
         self.sync_bind(&ch.rerouted, cx);
-        let done = self.sync_write_stores(ch);
+        let done = self.sync_write_stores(ch, cx);
         self.sync_safety(cx);
         self.syncs.saves = myxterm_paths::store::saves();
         cx.refresh_windows();
         done
     }
 
-    fn sync_write_stores(&mut self, ch: &Changes) -> Result<(), String> {
+    fn sync_write_stores(&mut self, ch: &Changes, cx: &mut Context<Self>) -> Result<(), String> {
         use myxterm_sessions::env_labels::{self, EnvLabels};
         if ch.has_labels() {
             let path = env_labels::path().ok_or("no data folder")?; // l10n: not-ui checked before
@@ -616,6 +620,10 @@ impl Workspace {
             let gone = ch.sessions_gone();
             if !gone.is_empty() {
                 self.keep_removed(&gone, &[])?;
+            }
+            // Before the sessions: a tunnel never starts to a place it wasn't made for.
+            if !ch.rerouted.is_empty() {
+                self.sync_tunnels(&ch.rerouted, cx)?;
             }
             // A listener other computers can reach was allowed for the old place.
             let mut asked = false;
@@ -637,6 +645,18 @@ impl Workspace {
                 .map_err(|e| e.to_string())?;
         }
         Ok(())
+    }
+
+    /// Tunnels through these sessions wait for a person from now on (code review N4).
+    fn sync_tunnels(&mut self, ids: &[String], cx: &mut Context<Self>) -> Result<(), String> {
+        use myxterm_tunnels::TunnelStore;
+        if let Some(t) = self.tunnels.clone() {
+            return t.update(cx, |t, cx| t.rerouted(ids, cx));
+        }
+        let path = TunnelStore::default_path().ok_or("no data folder")?; // l10n: not-ui checked before
+        (TunnelStore::load(path).and_then(|mut s| s.rerouted(ids)))
+            .map(drop)
+            .map_err(|e| e.to_string())
     }
 
     /// The end of the run: what was changed here and not sent goes now, if the folder answers in time.
@@ -679,16 +699,39 @@ impl Workspace {
     ) -> Option<String> {
         let key = (what, id.to_owned());
         let from = self.syncs.fresh.remove(&key)?;
-        if what == What::Snippet {
-            self.sync_suggestions(cx);
+        match what {
+            What::Snippet => self.sync_suggestions(cx),
+            #[cfg(feature = "agents")]
+            What::Session => self.agents_sync_profiles(cx),
+            _ => {}
         }
         self.sync_do(Job::Looked(vec![key]), cx);
         Some(from)
     }
 
-    /// One line for the tab that connects to `id`, when there is something to know.
+    /// The person opens `id`: one line for its tab, when there is something to know. It isn't new any more.
     pub(super) fn sync_connecting(&mut self, id: &str, cx: &mut Context<Self>) -> Option<String> {
-        if let Some(from) = self.sync_looked(What::Session, id, cx) {
+        let said = self.sync_note(id);
+        self.sync_looked(What::Session, id, cx);
+        said
+    }
+
+    /// The same for a session that opens in a terminal, which says it itself ([`Self::sync_said`]).
+    pub(super) fn sync_opening(&mut self, id: &str, cx: &mut Context<Self>) {
+        self.syncs.say = self.sync_connecting(id, cx).map(|t| (id.to_owned(), t));
+    }
+
+    /// What a terminal of `id` says first. One that "Open all", a queue or the start opens leaves the session new: nobody
+    /// has looked at it (code review S2).
+    pub(super) fn sync_said(&mut self, id: &str) -> Option<String> {
+        match self.syncs.say.take() {
+            Some((of, text)) if of == id => Some(text),
+            _ => self.sync_note(id),
+        }
+    }
+
+    fn sync_note(&self, id: &str) -> Option<String> {
+        if let Some(from) = self.sync_mark(What::Session, id) {
             return Some(tr!(
                 "This session is new from {computer}. Check that it is the host you mean.",
                 computer = from

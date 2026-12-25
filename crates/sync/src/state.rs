@@ -2,7 +2,8 @@
 //! already, and no secret.
 
 use crate::item::{self, Index, Links, Local, What};
-use crate::record::{MAX_VECTOR, Payload, Record, VERSION, Vector};
+use crate::record::{MAX_VECTOR, Payload, Record, VERSION, Vector, Was};
+use myxterm_sessions::env_labels::EnvLabels;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -20,7 +21,7 @@ pub const MAX_GONE: usize = 20_000;
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Cand {
     pub rec: Record,
-    /// Ids of the computers whose files hold it.
+    /// Ids of the computers whose files hold it, or the names of those that are forgotten.
     pub from: Vec<String>,
     /// Came with many others at once.
     #[serde(default)]
@@ -77,6 +78,9 @@ pub struct Back {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Group {
     pub at: u64,
+    /// The other side of something that was kept as it is here: taking it back changes this computer for the first time.
+    #[serde(default)]
+    pub theirs: bool,
     pub items: BTreeMap<String, Back>,
 }
 
@@ -139,6 +143,8 @@ pub struct State {
     pub former: Vec<(String, String)>,
     /// Came from another computer and wasn't looked at yet: item key to computer (M10).
     pub fresh: BTreeMap<String, String>,
+    /// Edited on more computers than a version vector can name: these items stay as they are, here and in the folder.
+    pub full: BTreeSet<String>,
     pub undo: Vec<Group>,
     pub intent: Option<Intent>,
     /// The day of the last backup before incoming changes.
@@ -186,16 +192,64 @@ impl State {
         Ok(())
     }
 
-    /// Counts one more edit made here into `v`.
-    pub(crate) fn bump(&mut self, v: &mut Vector) -> Result<(), String> {
-        if !v.contains_key(&self.dev) && v.len() >= MAX_VECTOR {
-            return Err(
-                "too many computers have edited one item; connect with a new folder".into(),
-            );
+    /// Counts one more edit made here into `v`. False: it names too many computers already.
+    #[must_use]
+    pub(crate) fn bump(&mut self, v: &mut Vector) -> bool {
+        if v.len() + usize::from(!v.contains_key(&self.dev)) > MAX_VECTOR {
+            return false;
         }
         self.clock += 1;
         v.insert(self.dev.clone(), self.clock);
-        Ok(())
+        true
+    }
+
+    /// Gives up syncing one item, so that all the others go on.
+    pub(crate) fn leave_out(&mut self, key: &str) {
+        self.waiting.remove(key);
+        self.full.insert(key.to_owned());
+    }
+
+    /// What a later item under the id of `key` is judged against, when `old`, the own record, gives way to a deletion.
+    pub(crate) fn was(key: &str, old: &Record, labels: &EnvLabels) -> Option<Was> {
+        if old.gone {
+            return old.was.clone();
+        }
+        let (what, _) = What::of(key)?;
+        if !matches!(what, What::Session | What::Snippet) || old.body.is_empty() {
+            return None;
+        }
+        let (prod, class) = item::class(item::env(&old.body), labels);
+        Some(Was {
+            body: item::guarded(what, &old.body),
+            prod: what == What::Session && prod,
+            class: class.as_str().to_owned(),
+        })
+    }
+
+    /// Forgets the computers that `keep` doesn't name. Where one of them is the source of a waiting change its name stays.
+    pub(crate) fn forget_peers(&mut self, keep: &BTreeSet<String>) {
+        let gone: BTreeMap<String, String> = (self.peers.iter())
+            .filter(|(d, _)| !keep.contains(*d))
+            .map(|(d, p)| (d.clone(), p.name.clone()))
+            .collect();
+        self.peers.retain(|d, _| keep.contains(d));
+        for c in self.waiting.values_mut().flatten() {
+            for f in &mut c.from {
+                if let Some(name) = gone.get(f) {
+                    f.clone_from(name);
+                }
+            }
+        }
+    }
+
+    /// The computers whose file is in the folder.
+    pub(crate) fn present(&self) -> BTreeSet<String> {
+        (self.files.values())
+            .filter_map(|k| match &k.status {
+                Status::Read(d) | Status::Old(d) => Some(d.clone()),
+                _ => None,
+            })
+            .collect()
     }
 
     /// The highest number seen of each other computer.
@@ -209,7 +263,10 @@ impl State {
     /// The own file's content, with the next number.
     pub(crate) fn payload(&self, now: u64) -> Payload {
         let mut records = self.records.clone();
-        records.values_mut().for_each(|r| r.h.clear());
+        for r in records.values_mut() {
+            r.h.clear();
+            r.was = None;
+        }
         Payload {
             version: VERSION,
             app: self.app.clone(),
@@ -248,7 +305,7 @@ impl State {
         }
         if done > 0 {
             self.unsent = true;
-            self.keep_back(intent.at, items);
+            self.keep_back(intent.at, items, false);
         }
         done
     }
@@ -284,8 +341,8 @@ impl State {
         }
     }
 
-    pub(crate) fn keep_back(&mut self, at: u64, items: BTreeMap<String, Back>) {
-        self.undo.push(Group { at, items });
+    pub(crate) fn keep_back(&mut self, at: u64, items: BTreeMap<String, Back>, theirs: bool) {
+        self.undo.push(Group { at, theirs, items });
         self.undo
             .retain(|g| g.at + UNDO_DAYS * 86_400 >= at || g.at > at);
         let mut left = UNDO_ITEMS;
@@ -303,13 +360,15 @@ impl State {
 
     /// The names of the computers with these ids, for "file of …".
     pub fn names_of(&self, devs: &[String]) -> Vec<String> {
-        devs.iter()
-            .map(|d| {
-                self.peers
-                    .get(d)
-                    .map_or_else(|| "?".into(), |p| p.name.clone())
-            })
-            .collect()
+        let mut out: Vec<String> = Vec::new();
+        for d in devs {
+            // One that is forgotten left its name in the place of its id.
+            let name = self.peers.get(d).map_or(d, |p| &p.name);
+            if !out.contains(name) {
+                out.push(name.clone());
+            }
+        }
+        out
     }
 
     pub fn gone(&self) -> usize {
@@ -335,5 +394,28 @@ pub(crate) fn whole(local: &Local, idx: &Index, key: &str) -> Option<Value> {
             let look = local.looks.iter().find(|(p, _)| *p == path).map(|(_, l)| l);
             serde_json::to_value(look.cloned().unwrap_or_default()).ok()
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::record::Was;
+
+    /// What a deleted item was is this computer's own knowledge.
+    #[test]
+    fn what_only_the_own_state_holds_is_not_sent() {
+        let mut st = State::new("A", "0").expect("state");
+        let r = Record {
+            gone: true,
+            h: "hash".into(),
+            was: Some(Was::default()),
+            ..Record::default()
+        };
+        st.records.insert("session:x".into(), r);
+        let r = &st.payload(1).records["session:x"];
+        assert!(r.h.is_empty() && r.was.is_none());
+        let kept = State::parse(&st.to_bytes()).expect("state");
+        assert!(kept.records["session:x"].was.is_some());
     }
 }

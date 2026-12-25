@@ -151,6 +151,18 @@ impl Home for Disk {
             .map_or(true, |c| c.allows_host(NOBODY))
     }
 
+    fn tunnels(&self) -> std::collections::BTreeMap<String, usize> {
+        let mut out = std::collections::BTreeMap::new();
+        // One that can't be read stops the write later (`sync_write_stores`), so nothing is taken unseen.
+        let store = myxterm_tunnels::TunnelStore::load(self.dir.join("tunnels.toml"));
+        for t in store.iter().flat_map(|s| s.tunnels()) {
+            if let myxterm_tunnels::Via::Session(id) = &t.via {
+                *out.entry(id.clone()).or_default() += 1;
+            }
+        }
+        out
+    }
+
     fn secret(&self, id: &str) -> Result<Option<Secrets>, String> {
         let s = secrets().get(id).map_err(|e| e.to_string())?;
         Ok(s.and_then(|s| Secrets::parse(s.expose())))

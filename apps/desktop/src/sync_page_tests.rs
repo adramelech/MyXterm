@@ -45,6 +45,9 @@ impl Home for Other {
     fn any_host(&self, _: &str) -> bool {
         false
     }
+    fn tunnels(&self) -> std::collections::BTreeMap<String, usize> {
+        std::collections::BTreeMap::new()
+    }
     fn secret(&self, _: &str) -> Result<Option<Secrets>, String> {
         let s = self.secret.borrow();
         Ok(s.as_ref().and_then(|s| Secrets::parse(&s.to_bytes())))
@@ -398,11 +401,11 @@ fn waiting_child(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert!(said.expect("a line").contains("A change from Laptop waits"));
 
-    // The bulk button takes the lab one and leaves PROD (M9).
-    click("sync-bulk", cx);
+    // Each goes elsewhere: no button for all of them (M9, code review N2).
+    assert!(cx.debug_bounds("sync-bulk").is_none());
+    click("sync-take-1-0", cx);
     assert_eq!(host(&ws, "lab-one", cx).as_deref(), Some("203.0.113.67"));
     assert_eq!(host(&ws, "core", cx).as_deref(), Some("192.0.2.1"));
-    assert!(cx.debug_bounds("sync-bulk").is_none());
     click("sync-take-0-0", cx);
     assert_eq!(host(&ws, "core", cx).as_deref(), Some("203.0.113.66"));
     ws.read_with(cx, |ws, _| assert_eq!(ws.sync_waiting(), 0));
@@ -582,6 +585,148 @@ fn open_tabs_are_looked_up_by_tab() {
     let again = part("    fn reconnect_pane_with(", "let (bound_prod");
     assert!(again.contains("self.tab_entry(view.entity_id(), id)"));
     assert!(!again.contains("entry_by_id"));
+}
+
+/// Code review N4: a person who takes a session's new place decides nothing about the tunnels through it.
+#[test]
+fn a_tunnel_through_a_rerouted_session_waits_for_a_person() {
+    in_profile("workspace::sync_page::tests::tunnel_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile"]
+fn tunnel_child(cx: &mut TestAppContext) {
+    use myxterm_tunnels::{Kind, Tunnel, TunnelStore, Via};
+    let (mut pc, ws, cx) = joined(vec![ssh("s1", "lab-one", "192.0.2.2")], cx);
+    let load = || {
+        let path = TunnelStore::default_path().expect("path");
+        TunnelStore::load(path).expect("tunnels")
+    };
+    let mut add = Tunnel::new("web", Kind::Dynamic, 18_091, Via::Session("s1".into()));
+    add.autostart = true;
+    add.allow_lan = true;
+    add.bind_host = "0.0.0.0".into();
+    let mut store = load();
+    store.add(add.clone()).expect("add");
+    // The page of the tunnels isn't open the first time, and is the second time.
+    for (n, open) in [(3, false), (4, true)] {
+        if open {
+            let mut store = load();
+            let mut t = store.tunnels()[0].clone();
+            t.autostart = false;
+            t.allow_lan = true;
+            t.bind_host = "0.0.0.0".into();
+            store.update(t).expect("again");
+            ws.update_in(cx, |ws, window, cx| ws.open_tunnels(window, cx));
+            page(&ws, cx);
+        }
+        let place = format!("203.0.113.{n}");
+        pc.edit(|l| l.sessions[0].host = place.clone());
+        now(&ws, cx);
+        ws.read_with(cx, |ws, _| {
+            let r = &ws.syncs.report.rows[0];
+            assert_eq!(r.adds, [Add::Tunnels(1)]);
+            assert_eq!(add_text(&r.adds[0]), "1 tunnel through it");
+        });
+        assert!(load().tunnels()[0].allow_lan, "nothing before the answer");
+        click("sync-take-0-0", cx);
+        assert_eq!(host(&ws, "lab-one", cx), Some(place));
+        let t = load().tunnels()[0].clone();
+        assert!(!t.autostart && !t.allow_lan, "{open}");
+        assert_eq!(t.bind_host, "127.0.0.1");
+        let sessions = ws.read_with(cx, |ws, _| ws.session_snapshot());
+        assert!(load().autostart_plan(&sessions).is_empty());
+    }
+    // A file that can't be read: the session doesn't move either.
+    let path = TunnelStore::default_path().expect("path");
+    ws.update(cx, |ws, _| ws.tunnels = None);
+    std::fs::write(&path, "no toml [").expect("damage");
+    pc.edit(|l| l.sessions[0].host = "203.0.113.5".into());
+    now(&ws, cx);
+    click("sync-take-0-0", cx);
+    assert_eq!(host(&ws, "lab-one", cx).as_deref(), Some("203.0.113.4"));
+}
+
+/// Code review N3: what matters is drawn whole, before the rest, and however much else has changed.
+#[test]
+fn a_row_shows_where_it_would_go_whatever_else_has_changed() {
+    in_profile("workspace::sync_page::tests::long_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile"]
+fn long_child(cx: &mut TestAppContext) {
+    let (mut pc, ws, cx) = joined(vec![ssh("s1", "lab-one", "192.0.2.2")], cx);
+    let long = format!("{}.example", "n".repeat(600));
+    pc.edit(|l| {
+        let e = &mut l.sessions[0];
+        e.notes = Some("w".repeat(900));
+        e.favorite = true;
+        e.files_auto = Some(true);
+        e.term = Some("vt100".into());
+        e.desktop.fullscreen = true;
+        e.desktop.embed = Some(false);
+        e.desktop.keep_alive_mins = Some(3);
+        e.desktop.legacy_graphics = true;
+        e.desktop.sharp_picture = Some(true);
+        e.look.icon = Some("cloud".into());
+        e.look.tint = Some("none".into());
+        e.ssh.compression = true;
+        e.ssh.keepalive_secs = Some(9);
+        e.ssh.connect_timeout_secs = Some(9);
+        e.ssh.agent_forwarding = true;
+        e.host = long.clone();
+        e.user = Some("somebody".into());
+    });
+    now(&ws, cx);
+    ws.read_with(cx, |ws, _| {
+        let c = &ws.syncs.report.rows[0].offers[0].changes;
+        assert!(c.len() > FIELDS + 3);
+        let host = c.iter().find(|c| c.field == "host").expect("host");
+        assert_eq!((&*host.old, &host.new), ("192.0.2.2", &long));
+        assert!(c[..3].iter().all(|c| c.main) && c[3..].iter().all(|c| !c.main));
+    });
+    let card = cx.debug_bounds("sync-row-0").expect("row");
+    for id in ["sync-field-0-0-0", "sync-field-0-0-1", "sync-field-0-0-2"] {
+        let at = cx.debug_bounds(id).expect("drawn");
+        assert!(at.right() <= card.right() && at.bottom() <= card.bottom());
+    }
+    let host = cx.debug_bounds("sync-field-0-0-0").expect("host");
+    let short = cx.debug_bounds("sync-field-0-0-1").expect("user");
+    assert!(
+        host.size.height > short.size.height * 2.0,
+        "in as many lines as it needs"
+    );
+    assert!(cx.debug_bounds("sync-field-0-0-14").is_some());
+    assert!(
+        cx.debug_bounds("sync-field-0-0-15").is_none(),
+        "the rest is counted"
+    );
+}
+
+/// Code review S2: only a person who opens it has looked at it.
+#[test]
+fn a_new_session_stays_new_until_a_person_opens_it() {
+    in_profile("workspace::sync_page::tests::opened_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile"]
+fn opened_child(cx: &mut TestAppContext) {
+    let (_pc, ws, cx) = joined(vec![ssh("s1", "lab-one", "192.0.2.2")], cx);
+    let mark = |ws: &Workspace| ws.sync_mark(What::Session, "s1").is_some();
+    ws.update(cx, |ws, cx| {
+        // A terminal that a queue or the start opens.
+        let said = ws.sync_said("s1").expect("a line");
+        assert!(said.contains("new from Laptop"));
+        assert!(mark(ws), "still new");
+        // A person: the line is kept for the terminal, and nobody else's takes it.
+        ws.sync_opening("s1", cx);
+        assert!(!mark(ws));
+        let said = ws.sync_said("s1").expect("a line");
+        assert!(said.contains("new from Laptop"));
+        assert_eq!(ws.sync_said("s1"), None, "once");
+    });
 }
 
 #[test]

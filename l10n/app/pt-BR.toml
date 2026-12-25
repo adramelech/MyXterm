@@ -1884,6 +1884,14 @@ src = "{client} closed right away (exit code {code})"
 tgt = "{client} fechou logo em seguida (código de saída {code})"
 draft = "machine"
 
+[msg.12a9e4b4eef4ae9e]
+src_one = "{n} of them was new: it is deleted, here and on your other computers."
+src_other = "{n} of them were new: they are deleted, here and on your other computers."
+tgt_one = "{n} deles era novo: ele é excluído, aqui e nos seus outros computadores."
+tgt_many = "{n} deles eram novos: eles são excluídos, aqui e nos seus outros computadores."
+tgt_other = "{n} deles eram novos: eles são excluídos, aqui e nos seus outros computadores."
+draft = "machine"
+
 [msg.12b210b04a116372]
 ctx = "agents review"
 src = "Not now"
@@ -4135,6 +4143,11 @@ src = "folder"
 tgt = "pasta"
 draft = "machine"
 
+[msg.2805469e6f5591b8]
+src = "When you take this, tunnels through it don't start by themselves any more and accept only this computer."
+tgt = "Se você aceitar, os túneis através dela não iniciam mais sozinhos e aceitam só este computador."
+draft = "machine"
+
 [msg.2809fbe176249618]
 src_one = "{n} transfer in progress (cancelled, partial files removed)"
 src_other = "{n} transfers in progress (cancelled, partial files removed)"
@@ -4966,6 +4979,11 @@ draft = "machine"
 ctx = "modified column"
 src = "{month} {year}"
 tgt = "{month} {year}"
+draft = "machine"
+
+[msg.304153d7321468da]
+src = "It is PROD here, or has something that only this computer knows."
+tgt = "Aqui ela é PROD ou tem algo que só este computador conhece."
 draft = "machine"
 
 [msg.304493971109dc8b]
@@ -11111,6 +11129,11 @@ src = "Close MyXterm ({env})?"
 tgt = "Fechar o MyXterm ({env})?"
 draft = "machine"
 
+[msg.6ae78098d8b08fb2]
+src = "Deleted on this computer"
+tgt = "Excluído neste computador"
+draft = "machine"
+
 [msg.6b10da0cb9e15f63]
 ctx = "session menu"
 src = "Check whether it answers"
@@ -13109,6 +13132,11 @@ draft = "machine"
 ctx = "about row"
 src = "Source code"
 tgt = "Código-fonte"
+draft = "machine"
+
+[msg.7dd92d5c8ab7b732]
+src = "On {date} you kept “{name}” as it is here."
+tgt = "Em {date} você manteve “{name}” como está aqui."
 draft = "machine"
 
 [msg.7df57714e605f46a]
@@ -15265,6 +15293,11 @@ draft = "machine"
 [msg.94a829c3a493edf4]
 src = "Open the fonts folder"
 tgt = "Abrir a pasta de fontes"
+draft = "machine"
+
+[msg.94aa4a22086670a5]
+src = "Then the version of the other computer, which you turned down, comes here."
+tgt = "Então a versão do outro computador, que você recusou, vem para cá."
 draft = "machine"
 
 [msg.94b97b7118a3b9f9]
@@ -19312,6 +19345,15 @@ src = "the sign-in helper couldn't start: {e}"
 tgt = "o auxiliar de login não pôde ser iniciado: {e}"
 draft = "machine"
 
+[msg.babdde51b06c401a]
+ctx = "sync: this computer adds"
+src_one = "{n} tunnel through it"
+src_other = "{n} tunnels through it"
+tgt_one = "{n} túnel através dela"
+tgt_many = "{n} túneis através dela"
+tgt_other = "{n} túneis através dela"
+draft = "machine"
+
 [msg.babeaa8fa2496ddd]
 src = "No sound output was found on this computer. MyXterm tries again while the remote computer plays sound."
 tgt = "Nenhuma saída de som foi encontrada neste computador. O MyXterm tenta de novo enquanto o computador remoto reproduz som."
@@ -19664,6 +19706,11 @@ draft = "machine"
 [msg.bda112c2684c438b]
 src = "keepalive must be 1–3600 seconds"
 tgt = "o keepalive deve estar entre 1 e 3600 segundos"
+draft = "machine"
+
+[msg.bda5247fa1c160b5]
+src = "It is a lab here, where AI agents may do more without asking."
+tgt = "Aqui é um laboratório, onde os agentes de IA podem fazer mais sem perguntar."
 draft = "machine"
 
 [msg.bdb58fb65b9b7346]
@@ -20642,6 +20689,14 @@ draft = "machine"
 ctx = "hosts page group"
 src = "Other hosts"
 tgt = "Outros hosts"
+draft = "machine"
+
+[msg.c677883d3beef36f]
+src_one = "{n} item was edited on more computers than sync can count, so it is not synced any more. A connection with a new folder starts again."
+src_other = "{n} items were edited on more computers than sync can count, so they are not synced any more. A connection with a new folder starts again."
+tgt_one = "{n} item foi editado em mais computadores do que a sincronização consegue contar e não é mais sincronizado. Uma conexão com uma pasta nova começa do zero."
+tgt_many = "{n} itens foram editados em mais computadores do que a sincronização consegue contar e não são mais sincronizados. Uma conexão com uma pasta nova começa do zero."
+tgt_other = "{n} itens foram editados em mais computadores do que a sincronização consegue contar e não são mais sincronizados. Uma conexão com uma pasta nova começa do zero."
 draft = "machine"
 
 [msg.c67ad1578dbd9a35]
@@ -23628,6 +23683,11 @@ draft = "machine"
 ctx = "files menu"
 src = "Delete…"
 tgt = "Excluir…"
+draft = "machine"
+
+[msg.e23b6d368519100a]
+src = "Keep it deleted everywhere"
+tgt = "Manter excluído em todos"
 draft = "machine"
 
 [msg.e247571fefae5c47]

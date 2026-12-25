@@ -5,10 +5,10 @@ use super::backup_page::{show_label, when};
 use super::sync_run::{Core, Job, unavailable};
 use super::*;
 use crate::sync_disk::Disk;
-use myxterm_sync::engine::{Computer, JoinFailed, Joining, Preview, Report, Step, Trouble};
+use myxterm_sync::engine::{Computer, JoinFailed, Joining, Last, Preview, Report, Step, Trouble};
 use myxterm_sync::folder::{BadFolder, Folder, Storage as _, choose};
 use myxterm_sync::item::{Add, What};
-use myxterm_sync::plan::{Choice, Go, Offer, Reason, Row, bulk};
+use myxterm_sync::plan::{Change, Choice, Go, Offer, Reason, Row, bulk};
 use myxterm_sync::seal::JoinError;
 use myxterm_sync::state::Status;
 use std::path::PathBuf;
@@ -19,7 +19,7 @@ use zeroize::Zeroizing;
 /// Rows shown before "Show all", and at most.
 const SHOWN: usize = 20;
 const MOST: usize = 200;
-/// Fields and reasons shown of one version.
+/// Fields shown of one version that change nothing that matters, and reasons. The others are shown always.
 const FIELDS: usize = 12;
 const PASSPHRASE_CHARS: usize = 64;
 
@@ -292,6 +292,14 @@ fn reason_text(r: &Reason) -> String {
             tr!(safety, "It is the colour of a label that counts as PROD.").into()
         }
         Reason::Text => tr!("The text of the snippet is another one.").into(),
+        Reason::GoneInUse => {
+            tr!("It is PROD here, or has something that only this computer knows.").into()
+        }
+        Reason::Lab => tr!(
+            safety,
+            "It is a lab here, where AI agents may do more without asking."
+        )
+        .into(),
         Reason::Many => tr!("It came together with many other changes.").into(),
     }
 }
@@ -324,6 +332,12 @@ fn add_text(a: &Add) -> String {
             n = *n,
             one = "{n} environment variable",
             other = "{n} environment variables"
+        ),
+        Add::Tunnels(n) => trn!(
+            ctx = "sync: this computer adds",
+            n = *n,
+            one = "{n} tunnel through it",
+            other = "{n} tunnels through it"
         ),
     }
 }
@@ -431,6 +445,53 @@ fn unfit_text(n: usize) -> String {
         one = "{n} item can't be synced, because its name or address has characters that mislead.",
         other = "{n} items can't be synced, because their names or addresses have characters that mislead."
     )
+}
+
+fn full_text(n: usize) -> String {
+    trn!(
+        n = n,
+        one = "{n} item was edited on more computers than sync can count, so it is not synced any more. A connection with a new folder starts again.",
+        other = "{n} items were edited on more computers than sync can count, so they are not synced any more. A connection with a new folder starts again."
+    )
+}
+
+/// The step "Take back" is about.
+fn back_text(b: &Last) -> String {
+    match &b.kept {
+        Some(name) => tr!(
+            "On {date} you kept \u{201c}{name}\u{201d} as it is here.",
+            date = when(b.at),
+            name = name
+        ),
+        None => trn!(
+            n = b.items,
+            one = "On {date}, {n} item here was changed by sync.",
+            other = "On {date}, {n} items here were changed by sync.",
+            date = when(b.at)
+        ),
+    }
+}
+
+/// What taking it back does: not the same after "Keep mine" as after something that came in (code review S10).
+fn back_means(b: &Last) -> String {
+    if b.kept.is_some() {
+        return tr!(
+            safety,
+            "Then the version of the other computer, which you turned down, comes here."
+        )
+        .into();
+    }
+    let mut out: String = tr!("They become again what they were before, here and on your other computers. What was edited since stays.").into();
+    if b.new > 0 {
+        out.push(' ');
+        out += &trn!(
+            safety,
+            n = b.new,
+            one = "{n} of them was new: it is deleted, here and on your other computers.",
+            other = "{n} of them were new: they are deleted, here and on your other computers."
+        );
+    }
+    out
 }
 
 fn missing_text(n: usize) -> String {
@@ -1263,23 +1324,22 @@ impl Workspace {
                     .into_any_element(),
             );
         }
-        if let Some((at, n)) = r.back {
-            let row = line().debug_selector(|| "sync-back".into()).child(words(
-                trn!(
-                    n = n,
-                    one = "On {date}, {n} item here was changed by sync.",
-                    other = "On {date}, {n} items here were changed by sync.",
-                    date = when(at)
-                ),
-                color::TEXT,
-            ));
+        if r.full > 0 {
+            out.push(
+                line()
+                    .debug_selector(|| "sync-full".into())
+                    .child(words(full_text(r.full), color::TEXT))
+                    .into_any_element(),
+            );
+        }
+        if let Some(last) = &r.back {
+            let row = line()
+                .debug_selector(|| "sync-back".into())
+                .child(words(back_text(last), color::TEXT));
             out.push(if s.page.ask == Some(Ask::TakeBack) {
-                row.child(words(
-                    tr!("They become again what they were before, here and on your other computers. What was edited since stays."),
-                    color::TEXT,
-                ))
-                .children(self.sync_answers(tr!(button, "Take back"), None, cx))
-                .into_any_element()
+                row.child(words(back_means(last), color::TEXT))
+                    .children(self.sync_answers(tr!(button, "Take back"), None, cx))
+                    .into_any_element()
             } else {
                 row.child(self.sync_button(
                     "sync-take-back",
@@ -1512,6 +1572,8 @@ impl Workspace {
         }
         if r.conflict {
             title = title.child(small(tr!("Changed here and on another computer")));
+        } else if r.deleted {
+            title = title.child(small(tr!("Deleted on this computer")));
         } else if !r.here {
             title = title.child(small(tr!("Not on this computer")));
         }
@@ -1523,25 +1585,24 @@ impl Workspace {
         }
         for (n, o) in r.offers.iter().enumerate() {
             row = row.child(words(source_text(o), color::TEXT_SECONDARY));
-            for ch in o.changes.iter().take(FIELDS) {
+            let (main, free): (Vec<&Change>, Vec<&Change>) =
+                o.changes.iter().partition(|ch| ch.main);
+            for (at, ch) in (main.iter().chain(free.iter().take(FIELDS))).enumerate() {
                 let field = field_name(ch.field);
-                let text = if r.here {
+                let text = if r.here || !ch.old.is_empty() {
                     format!("{field}: {} \u{2192} {}", value(&ch.old), value(&ch.new))
                 } else {
                     format!("{field}: {}", value(&ch.new))
                 };
                 row = row.child(
-                    div()
-                        .w_full()
-                        .min_w_0()
-                        .pl_3()
-                        .text_color(c(color::TEXT))
-                        .child(text),
+                    words(text, color::TEXT)
+                        .debug_selector(move || format!("sync-field-{i}-{n}-{at}"))
+                        .pl_3(),
                 );
             }
-            if o.changes.len() > FIELDS {
+            if free.len() > FIELDS {
                 row = row.child(small(trn!(
-                    n = o.changes.len() - FIELDS,
+                    n = free.len() - FIELDS,
                     one = "and {n} more field",
                     other = "and {n} more fields"
                 )));
@@ -1555,6 +1616,13 @@ impl Workspace {
                         "A password that may go to any host is taken off the session when you take this. Pick it again in the session editor."
                     )));
                 }
+            }
+            let tunnels = r.adds.iter().any(|a| matches!(a, Add::Tunnels(_)));
+            if tunnels && !o.gone && (!r.here || r.reasons.contains(&Reason::Route)) {
+                row = row.child(small(tr!(
+                    safety,
+                    "When you take this, tunnels through it don't start by themselves any more and accept only this computer."
+                )));
             }
             let label = match (o.gone, r.here) {
                 (true, _) => tr!(button, "Delete it here too"),
@@ -1572,6 +1640,9 @@ impl Workspace {
         }
         let label = if r.here {
             tr!(button, "Keep mine")
+        } else if r.deleted {
+            // The answer goes to the other computers too: the item ends there as well.
+            tr!(button, "Keep it deleted everywhere")
         } else {
             tr!(button, "Leave it out here")
         };

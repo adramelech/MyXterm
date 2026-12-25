@@ -1814,6 +1814,12 @@ kind = "plain"
 src = "{client} closed right away (exit code {code})"
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.12a9e4b4eef4ae9e]
+kind = "safety"
+src_one = "{n} of them was new: it is deleted, here and on your other computers."
+src_other = "{n} of them were new: they are deleted, here and on your other computers."
+files = ["apps/desktop/src/sync_page.rs"]
+
 [msg.12b210b04a116372]
 kind = "button"
 ctx = "agents review"
@@ -4025,6 +4031,11 @@ kind = "plain"
 src = "folder"
 files = ["apps/desktop/src/paste_upload.rs"]
 
+[msg.2805469e6f5591b8]
+kind = "safety"
+src = "When you take this, tunnels through it don't start by themselves any more and accept only this computer."
+files = ["apps/desktop/src/sync_page.rs"]
+
 [msg.2809fbe176249618]
 kind = "safety"
 src_one = "{n} transfer in progress (cancelled, partial files removed)"
@@ -4828,6 +4839,11 @@ kind = "plain"
 ctx = "modified column"
 src = "{month} {year}"
 files = ["apps/desktop/src/file_list.rs"]
+
+[msg.304153d7321468da]
+kind = "plain"
+src = "It is PROD here, or has something that only this computer knows."
+files = ["apps/desktop/src/sync_page.rs"]
 
 [msg.304493971109dc8b]
 kind = "plain"
@@ -10860,6 +10876,11 @@ kind = "safety"
 src = "Close MyXterm ({env})?"
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.6ae78098d8b08fb2]
+kind = "plain"
+src = "Deleted on this computer"
+files = ["apps/desktop/src/sync_page.rs"]
+
 [msg.6b10da0cb9e15f63]
 kind = "plain"
 ctx = "session menu"
@@ -12809,6 +12830,11 @@ kind = "plain"
 ctx = "about row"
 src = "Source code"
 files = ["apps/desktop/src/about.rs"]
+
+[msg.7dd92d5c8ab7b732]
+kind = "plain"
+src = "On {date} you kept “{name}” as it is here."
+files = ["apps/desktop/src/sync_page.rs"]
 
 [msg.7df57714e605f46a]
 kind = "plain"
@@ -14931,6 +14957,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Open the fonts folder"
 files = ["apps/desktop/src/term_settings.rs"]
+
+[msg.94aa4a22086670a5]
+kind = "safety"
+src = "Then the version of the other computer, which you turned down, comes here."
+files = ["apps/desktop/src/sync_page.rs"]
 
 [msg.94b97b7118a3b9f9]
 kind = "plain"
@@ -18881,6 +18912,13 @@ kind = "plain"
 src = "the sign-in helper couldn't start: {e}"
 files = ["apps/desktop/src/ssh_tab.rs"]
 
+[msg.babdde51b06c401a]
+kind = "plain"
+ctx = "sync: this computer adds"
+src_one = "{n} tunnel through it"
+src_other = "{n} tunnels through it"
+files = ["apps/desktop/src/sync_page.rs"]
+
 [msg.babeaa8fa2496ddd]
 kind = "plain"
 src = "No sound output was found on this computer. MyXterm tries again while the remote computer plays sound."
@@ -19226,6 +19264,11 @@ files = ["apps/desktop/src/find_bar.rs"]
 kind = "plain"
 src = "keepalive must be 1–3600 seconds"
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.bda5247fa1c160b5]
+kind = "safety"
+src = "It is a lab here, where AI agents may do more without asking."
+files = ["apps/desktop/src/sync_page.rs"]
 
 [msg.bdb58fb65b9b7346]
 kind = "button"
@@ -20181,6 +20224,12 @@ kind = "plain"
 ctx = "hosts page group"
 src = "Other hosts"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.c677883d3beef36f]
+kind = "plain"
+src_one = "{n} item was edited on more computers than sync can count, so it is not synced any more. A connection with a new folder starts again."
+src_other = "{n} items were edited on more computers than sync can count, so they are not synced any more. A connection with a new folder starts again."
+files = ["apps/desktop/src/sync_page.rs"]
 
 [msg.c67ad1578dbd9a35]
 kind = "plain"
@@ -23104,6 +23153,11 @@ kind = "plain"
 ctx = "files menu"
 src = "Delete…"
 files = ["apps/desktop/src/files_menu.rs"]
+
+[msg.e23b6d368519100a]
+kind = "button"
+src = "Keep it deleted everywhere"
+files = ["apps/desktop/src/sync_page.rs"]
 
 [msg.e247571fefae5c47]
 kind = "plain"

@@ -7,7 +7,7 @@ use myxterm_sync::engine::{Report, Step, Trouble};
 use myxterm_sync::folder::Storage as _;
 use myxterm_sync::item::Add;
 use myxterm_sync::plan::{Choice, Go, Reason, Row, bulk};
-use myxterm_sync::record::{MAX_COUNT, Payload, Record};
+use myxterm_sync::record::{MAX_COUNT, Record};
 use myxterm_sync::state::Status;
 
 const X: &str = "session:x";
@@ -357,15 +357,6 @@ fn m5_a_computer_the_others_know_better_than_itself_takes_a_new_id() {
     assert_eq!(b.notes("x").as_deref(), Some("heard"));
 }
 
-/// Writes a file as another computer with the key would.
-fn forge(cloud: &Cloud, pc: &mut Pc, name: &str, f: impl FnOnce(&mut Payload)) {
-    let bytes = cloud.get(&pc.state().file.clone());
-    let mut p = pc.s().keys.read(&bytes).expect("own file");
-    f(&mut p);
-    let sealed = pc.s().keys.seal(&p.to_bytes()).expect("seal");
-    cloud.put(name, sealed);
-}
-
 #[test]
 fn m5_nobody_can_mute_a_computer_with_a_huge_number() {
     let (cloud, mut a, mut b) = pair_with_x();
@@ -701,10 +692,11 @@ fn m9_the_bulk_button_leaves_what_matters() {
     let r = b.pass();
     assert_eq!(r.rows[0].name, "prod", "PROD comes first");
     let (picks, left) = bulk(&r.rows);
-    assert_eq!((picks.len(), left), (1, 3));
-    assert_eq!(picks[0].0, "session:plain");
-    let r = b.step(&Step::Decide(picks));
-    assert_eq!(r.rows.len(), 3);
+    assert_eq!(
+        (picks.len(), left),
+        (0, 4),
+        "each goes elsewhere (code review N2)"
+    );
     assert_eq!(r.rows[0].offers[0].files, ["Desktop"]);
 }
 
@@ -904,7 +896,11 @@ fn an_edit_against_a_deletion_is_a_choice() {
     let r = a.pass();
     assert!(one(&r.rows).conflict && !r.rows[0].here);
     b.decide(X, Choice::Mine);
-    a.pass();
+    // It was deleted there, so it doesn't come back without a look (code review N1).
+    let r = a.pass();
+    let row = one(&r.rows).clone();
+    assert!(!row.conflict && row.deleted && a.session("x").is_none());
+    a.take(&row);
     assert_eq!(a.notes("x").as_deref(), Some("in use"));
 }
 

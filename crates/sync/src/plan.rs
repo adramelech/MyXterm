@@ -5,7 +5,7 @@
 
 use crate::item::{self, Add, Body, Col, Index, Links, Local, What};
 use crate::names::{fold, plain};
-use crate::record::{Payload, Record, contains, join};
+use crate::record::{MAX_RECORDS, MAX_TOTAL, Payload, Record, Was, contains, joined};
 use crate::state::{Back, Cand, Intent, Peer, State, Want, whole};
 use myxterm_sessions::Entry;
 use myxterm_sessions::agent_class::EnvClass;
@@ -19,6 +19,8 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 pub const BIG_DELETIONS: usize = 5;
 pub const BIG: usize = 20;
 pub const BIG_NEW: usize = 500;
+/// Most versions of one item that wait: as many as there can be files.
+const MAX_CANDS: usize = crate::folder::MAX_FILES;
 
 /// What a pass needs to know about this computer.
 pub struct Ctx<'a> {
@@ -27,6 +29,8 @@ pub struct Ctx<'a> {
     pub now: u64,
     /// Whether a saved credential may go to any host, or can't be read (M8).
     pub any_host: &'a dyn Fn(&str) -> bool,
+    /// How many tunnels of the Tunnels page go through a session, by its local id.
+    pub tunnels: &'a BTreeMap<String, usize>,
 }
 
 /// A file of another computer, opened.
@@ -84,6 +88,16 @@ pub struct Notes {
     pub new_id: bool,
 }
 
+/// What was found while the files were taken in, one after the other.
+#[derive(Debug, Clone, Default)]
+pub struct Intake {
+    pub notes: Notes,
+    /// The computers whose file was read.
+    met: BTreeSet<String>,
+    /// What waits already, counted once: number and bytes.
+    waiting: Option<(usize, usize)>,
+}
+
 pub enum Planned {
     /// Nothing was changed: a person has to say whether this is to be sent.
     Ask(Tally),
@@ -119,6 +133,10 @@ pub enum Reason {
     NoTunnel,
     /// Deleted there; another session here is tunnelled through it.
     IsTunnel,
+    /// Deleted there; it is PROD here, or has something that only this computer knows.
+    GoneInUse,
+    /// New, and of an environment that is a lab here: AI agents may do more in it.
+    Lab,
     /// PROD there, not here.
     ProdThere,
     /// A label that sessions here use would go.
@@ -137,6 +155,8 @@ pub struct Change {
     pub field: &'static str,
     pub old: String,
     pub new: String,
+    /// Where it goes, how it is guarded, what it is called, what it runs: shown always, and whole.
+    pub main: bool,
 }
 
 /// A version from elsewhere.
@@ -160,6 +180,8 @@ pub struct Row {
     /// Folder of a session, for telling two of one name apart.
     pub folder: String,
     pub here: bool,
+    /// It was here and was deleted: keeping that tells the other computers.
+    pub deleted: bool,
     pub prod: bool,
     /// Edited here and there: a choice, not a question.
     pub conflict: bool,
@@ -218,51 +240,72 @@ fn is_prod(known: &Body, labels: &EnvLabels) -> bool {
     item::class(item::env(known), labels).0
 }
 
-fn show(v: Option<&Value>) -> String {
+/// Characters shown of a field that changes nothing that matters.
+const SHORT: usize = 300;
+
+fn show(v: Option<&Value>, max: usize) -> String {
     match v {
         None | Some(Value::Null) => String::new(),
-        Some(Value::String(s)) => plain(s, 300),
+        Some(Value::String(s)) => plain(s, max),
         Some(Value::Array(a)) => {
-            let parts: Vec<String> = a.iter().map(|x| show(Some(x))).collect();
+            let parts: Vec<String> = a.iter().map(|x| show(Some(x), max)).collect();
             parts.join(" / ")
         }
-        Some(v) => plain(&v.to_string(), 300),
+        Some(v) => plain(&v.to_string(), max),
     }
 }
 
-/// The fields of `new` that differ from `old`.
-fn changes(what: What, old: Option<&Body>, new: &Body) -> Vec<Change> {
+/// What differs from the item here, what matters most first. For one that isn't here: everything it has, and beside it
+/// what it was before it was deleted (`was`). Values that matter are whole: their length has its limits in `item.rs`.
+fn changes(what: What, here: Option<&Body>, was: Option<&Was>, new: &Body) -> Vec<Change> {
+    let change = |field, old: Option<&Value>, new: Option<&Value>, main| {
+        let max = if main { usize::MAX } else { SHORT };
+        let differs = old != new;
+        (here.is_none() || differs).then(|| Change {
+            field,
+            old: old
+                .filter(|_| differs)
+                .map(|v| show(Some(v), max))
+                .unwrap_or_default(),
+            new: show(new, max),
+            main,
+        })
+    };
     let empty = Body::new();
-    let old = old.unwrap_or(&empty);
+    let old = here.or(was.map(|w| &w.body)).unwrap_or(&empty);
     if what == What::Session {
         let (a, b) = (item::leaves(old), item::leaves(new));
-        let keys: BTreeSet<&&str> = a.keys().chain(b.keys()).collect();
+        let mut keys: Vec<(u8, &str)> = (a.iter().chain(b.iter()))
+            .map(|(k, (c, _))| {
+                let rank = match c {
+                    Col::Route => 0,
+                    Col::On | Col::Off => 1,
+                    Col::Env => 2,
+                    Col::Name => 3,
+                    Col::Free | Col::Local => 4,
+                };
+                (rank, *k)
+            })
+            .collect();
+        keys.sort_unstable();
+        keys.dedup();
         return (keys.into_iter())
-            .filter(|k| a.get(**k) != b.get(**k))
-            .map(|k| Change {
-                field: k,
-                old: show(a.get(*k).map(|v| &v.1)),
-                new: show(b.get(*k).map(|v| &v.1)),
+            .filter_map(|(rank, k)| {
+                let of = |m: &BTreeMap<&str, (Col, Value)>| m.get(k).map(|v| v.1.clone());
+                let field = item::column(k)?.0;
+                change(field, of(&a).as_ref(), of(&b).as_ref(), rank < 4)
             })
             .collect();
     }
-    [
-        "name",
-        "colour",
-        "production_like",
-        "text",
-        "icon",
-        "heading",
-        "tint",
-    ]
-    .into_iter()
-    .filter(|k| old.get(*k) != new.get(*k))
-    .map(|field| Change {
-        field,
-        old: show(old.get(field)),
-        new: show(new.get(field)),
-    })
-    .collect()
+    let fields: &[&'static str] = match what {
+        What::Snippet => &["text", "name"],
+        What::Label => &["production_like", "colour", "name"],
+        _ => &["icon", "heading", "tint"],
+    };
+    (fields.iter())
+        .filter(|k| old.contains_key(**k) || new.contains_key(**k))
+        .filter_map(|k| change(*k, old.get(*k), new.get(*k), what != What::Folder))
+        .collect()
 }
 
 /// Whether the session goes elsewhere, and what would protect it less.
@@ -293,6 +336,7 @@ type Names = HashMap<(What, String), Vec<(String, String, bool)>>;
 struct Gate<'a> {
     ctx: &'a Ctx<'a>,
     idx: &'a Index,
+    links: &'a Links,
     labels: EnvLabels,
     names: Names,
     /// Shared ids that sessions here are tunnelled through, and by whom.
@@ -331,6 +375,7 @@ impl<'a> Gate<'a> {
         Gate {
             ctx,
             idx,
+            links: &state.links,
             labels: ctx.local.labels.clone(),
             names,
             tunnels,
@@ -347,11 +392,23 @@ impl<'a> Gate<'a> {
         (self.names.get(&(what, fold(name))))
             .into_iter()
             .flatten()
-            .find(|(k, _, _)| k != key)
+            // Its own former name is no other item's, unless it was deleted: then it is the name of what was here.
+            .find(|(k, _, _)| k != key || !self.idx.items.contains_key(key))
             .map(|(_, other, gone)| Reason::SameName {
                 other: plain(other, 80),
                 gone: *gone,
             })
+    }
+
+    /// What the session with this shared id has on this computer beyond the synced fields.
+    fn adds(&self, id: &str, here: Option<&item::Here>) -> Vec<Add> {
+        let entry = here.and_then(|h| self.ctx.local.sessions.get(h.at));
+        let mut out = entry.map(item::adds).unwrap_or_default();
+        let n = tunnels(self.ctx, self.links, id);
+        if n > 0 {
+            out.push(Add::Tunnels(n));
+        }
+        out
     }
 
     fn label_with(&self, name: &str, rec: &Record) -> Option<EnvLabels> {
@@ -374,6 +431,13 @@ impl<'a> Gate<'a> {
             What::Session if rec.gone => {
                 if self.tunnels.get(id).is_some_and(|by| by != id) {
                     out.push(Reason::IsTunnel);
+                }
+                let kept = |h: &item::Here| {
+                    is_prod(&h.known, &self.labels)
+                        || self.adds(id, Some(h)).iter().any(Add::is_kept_here)
+                };
+                if here.is_some_and(kept) {
+                    out.push(Reason::GoneInUse);
                 }
             }
             What::Session => self.session(key, rec, mine, here.map(|h| &h.known), &mut out),
@@ -409,7 +473,9 @@ impl<'a> Gate<'a> {
                 }
             }
             What::Snippet if !rec.gone => {
-                if here.is_some_and(|h| h.known.get("text") != rec.body.get("text")) {
+                let was = mine.and_then(|m| m.was.as_ref()).map(|w| &w.body);
+                let old = here.map(|h| &h.known).or(was);
+                if old.is_some_and(|o| o.get("text") != rec.body.get("text")) {
                     out.push(Reason::Text);
                 }
                 if here.is_none_or(|h| h.name != rec.name) {
@@ -429,18 +495,33 @@ impl<'a> Gate<'a> {
         here: Option<&Body>,
         out: &mut Vec<Reason>,
     ) {
-        let (route, weaker) = route_and_guards(here.unwrap_or(&Body::new()), &rec.body);
-        if route && here.is_some() {
+        // One that was deleted here and comes back is the old one to everybody who sees it: judged against that.
+        let was = mine.and_then(|m| m.was.as_ref()).filter(|_| here.is_none());
+        let old = here.or(was.map(|w| &w.body));
+        let (route, weaker) = route_and_guards(old.unwrap_or(&Body::new()), &rec.body);
+        if route && old.is_some() {
             out.push(Reason::Route);
         }
         if !weaker.is_empty() {
             out.push(Reason::Weaker(weaker));
         }
         let after = self.class(&rec.body);
-        match here {
-            Some(h) if item::looser(self.class(h), after) => out.push(Reason::Looser(1)),
-            None if rec.prod && !after.0 => out.push(Reason::ProdThere),
-            _ => {}
+        let before = match (here, was) {
+            (Some(h), _) => Some(self.class(h)),
+            (None, Some(w)) => {
+                let class = EnvClass::parse(&w.class).unwrap_or(EnvClass::Prod);
+                Some((w.prod, class))
+            }
+            (None, None) => None,
+        };
+        if before.is_some_and(|b| item::looser(b, after)) {
+            out.push(Reason::Looser(1));
+        }
+        if here.is_none() && rec.prod && !after.0 {
+            out.push(Reason::ProdThere);
+        }
+        if here.is_none() && after.1 == EnvClass::Lab {
+            out.push(Reason::Lab);
         }
         let place = |b: &Body| (b.get("name").cloned(), b.get("folder").cloned());
         if here.is_none_or(|h| place(h) != place(&rec.body)) {
@@ -460,6 +541,21 @@ impl<'a> Gate<'a> {
             out.push(Reason::NoTunnel);
         }
     }
+}
+
+/// How many tunnels go through the session with this shared id.
+fn tunnels(ctx: &Ctx<'_>, links: &Links, shared: &str) -> usize {
+    (ctx.tunnels.iter())
+        .find(|(l, _)| item::shared(links, l) == shared)
+        .map_or(0, |(_, n)| *n)
+}
+
+/// The id here of the session with this shared id.
+fn local_id(links: &Links, shared: &str) -> String {
+    (links.iter())
+        .find(|(_, s)| *s == shared)
+        .map_or(shared, |(l, _)| l)
+        .to_owned()
 }
 
 /// The shared id of the session this one is tunnelled through.
@@ -487,17 +583,17 @@ fn put_label(l: &mut EnvLabels, name: &str, body: &Body) -> bool {
 }
 
 impl State {
-    /// Takes in the files, finds what was edited here, and works out what to write. Nothing is changed when it
+    /// After the files were taken in ([`State::take_in`]): finds what was edited here, and works out what to write. Nothing is changed when it
     /// returns [`Planned::Ask`] or an error: work on a copy.
     pub fn plan(
         &mut self,
-        files: Vec<PeerFile>,
+        intake: Intake,
         ctx: &Ctx<'_>,
         go: Go,
         before: Tally,
     ) -> Result<Planned, String> {
-        let mut notes = Notes::default();
-        self.take_in(files, &mut notes)?;
+        let mut notes = intake.notes;
+        self.behind(&intake.met, &mut notes);
         let mut alike = 0;
         if self.first {
             alike = self.link(ctx.local, go.link);
@@ -529,7 +625,7 @@ impl State {
         }
         let sends = edits.len();
         for (key, _) in edits {
-            self.edited(&key, ctx.local, &idx)?;
+            self.edited(&key, ctx.local, &idx);
         }
         if self.gone() > crate::state::MAX_GONE {
             return Err("more than 20,000 deleted items; connect with a new folder".to_owned());
@@ -605,69 +701,72 @@ impl State {
         }))
     }
 
-    /// Remembers what the files say, without judging it.
-    fn take_in(&mut self, mut files: Vec<PeerFile>, notes: &mut Notes) -> Result<(), String> {
-        files.sort_by_key(|f| std::cmp::Reverse(f.payload.seq));
-        let mut met = BTreeSet::new();
-        for f in files {
-            let p = f.payload;
-            if p.dev == self.dev {
-                if p.seq < self.seq || (p.seq == self.seq && f.digest == self.digest) {
-                    continue;
-                }
-                // Another one writes as this computer, or this one was put back to an older state (M1, M5).
-                self.new_id(true)?;
-                notes.new_id = true;
+    /// Remembers what a file says, without judging it. One file at a time, so that only one is in memory.
+    pub fn take_in(&mut self, f: PeerFile, intake: &mut Intake) -> Result<(), String> {
+        let p = f.payload;
+        if p.dev == self.dev {
+            if p.seq < self.seq || (p.seq == self.seq && f.digest == self.digest) {
+                return Ok(());
             }
-            let used = p.seen.get(&self.dev).is_some_and(|n| *n > self.seq)
-                || (p.records.values())
-                    .any(|r| r.v.get(&self.dev).is_some_and(|n| *n > self.clock));
-            if used {
-                self.new_id(false)?;
-                notes.new_id = true;
-            }
-            let known = self.peers.get(&p.dev).map(|k| (k.seq, k.digest.clone()));
-            let first = met.insert(p.dev.clone());
-            match &known {
-                Some((seq, _)) if p.seq < *seq => {
-                    if first {
-                        notes.old.push(p.name.clone());
-                        // It can only find out from us that its numbers are behind (M5). Told once.
-                        self.unsent |= self.told.get(&p.dev) != Some(seq);
-                    }
-                    continue;
-                }
-                Some((seq, digest)) if p.seq == *seq && *digest == f.digest => continue,
-                _ => {}
-            }
-            for (key, rec) in p.records {
-                self.offer(key, rec, &p.dev, notes);
-            }
-            self.peers.insert(
-                p.dev,
-                Peer {
-                    name: p.name,
-                    seq: p.seq,
-                    digest: f.digest,
-                    time: p.time,
-                    seen: p.seen,
-                },
-            );
+            // Another one writes as this computer, or this one was put back to an older state (M1, M5).
+            self.new_id(true)?;
+            intake.notes.new_id = true;
         }
+        let used = p.seen.get(&self.dev).is_some_and(|n| *n > self.seq)
+            || (p.records.values()).any(|r| r.v.get(&self.dev).is_some_and(|n| *n > self.clock));
+        if used {
+            self.new_id(false)?;
+            intake.notes.new_id = true;
+        }
+        let known = self.peers.get(&p.dev).map(|k| (k.seq, k.digest.clone()));
+        let first = intake.met.insert(p.dev.clone());
+        match &known {
+            Some((seq, _)) if p.seq < *seq => {
+                if first {
+                    intake.notes.old.push(p.name.clone());
+                    // It can only find out from us that its numbers are behind (M5). Told once.
+                    self.unsent |= self.told.get(&p.dev) != Some(seq);
+                }
+                return Ok(());
+            }
+            Some((seq, digest)) if p.seq == *seq && *digest == f.digest => return Ok(()),
+            _ => {}
+        }
+        for (key, rec) in p.records {
+            self.offer(key, rec, &p.dev, intake);
+        }
+        self.peers.insert(
+            p.dev,
+            Peer {
+                name: p.name,
+                seq: p.seq,
+                digest: f.digest,
+                time: p.time,
+                seen: p.seen,
+            },
+        );
+        Ok(())
+    }
+
+    /// Whose file is older than what another one has seen of it.
+    fn behind(&self, met: &BTreeSet<String>, notes: &mut Notes) {
         for (dev, p) in &self.peers {
             let most = (self.peers.values()).filter_map(|o| o.seen.get(dev)).max();
             if met.contains(dev) && most.is_some_and(|n| *n > p.seq) {
                 notes.behind.push(p.name.clone());
             }
         }
-        Ok(())
     }
 
-    fn offer(&mut self, key: String, mut rec: Record, dev: &str, notes: &mut Notes) {
+    fn offer(&mut self, key: String, mut rec: Record, dev: &str, intake: &mut Intake) {
+        let notes = &mut intake.notes;
         let Some((what, id)) = What::of(&key) else {
             notes.refused += 1;
             return;
         };
+        if self.full.contains(&key) {
+            return;
+        }
         if let Some(mine) = self.records.get(&key)
             && contains(&mine.v, &rec.v)
             && (mine.v != rec.v || (mine.gone == rec.gone && mine.body == rec.body))
@@ -688,6 +787,17 @@ impl State {
                 }
             }
         }
+        let all = intake.waiting.get_or_insert_with(|| {
+            let c = self.waiting.values().flatten();
+            c.fold((0, 0), |(n, b), c| (n + 1, b + c.rec.weight()))
+        });
+        let weight = rec.weight();
+        let of_item = self.waiting.get(&key).map_or(0, Vec::len);
+        if of_item >= MAX_CANDS || all.0 >= MAX_RECORDS || all.1 + weight > MAX_TOTAL {
+            notes.refused += 1;
+            return;
+        }
+        *all = (all.0 + 1, all.1 + weight);
         self.waiting.entry(key).or_default().push(Cand {
             rec,
             from: vec![dev.to_owned()],
@@ -760,14 +870,16 @@ impl State {
     /// Keys whose item here differs from the own record; `false`: it was deleted.
     fn edits(&self, idx: &Index) -> Vec<(String, bool)> {
         let changed = idx.items.iter().filter(|(k, h)| {
-            (self.records.get(*k))
-                .is_none_or(|r| r.gone || self.hidden.contains(*k) || r.h != h.hash)
+            !self.full.contains(*k)
+                && (self.records.get(*k))
+                    .is_none_or(|r| r.gone || self.hidden.contains(*k) || r.h != h.hash)
         });
         let gone = self.records.iter().filter(|(k, r)| {
             !r.gone
                 && !idx.items.contains_key(*k)
                 && !idx.skipped.contains_key(*k)
                 && !self.hidden.contains(*k)
+                && !self.full.contains(*k)
         });
         (changed.map(|(k, _)| (k.clone(), true)))
             .chain(gone.map(|(k, _)| (k.clone(), false)))
@@ -775,7 +887,7 @@ impl State {
     }
 
     /// Records the edit made here to `key`.
-    fn edited(&mut self, key: &str, local: &Local, idx: &Index) -> Result<(), String> {
+    fn edited(&mut self, key: &str, local: &Local, idx: &Index) {
         let old = self.records.get(key).cloned().unwrap_or_default();
         self.hidden.remove(key);
         let mut rec = Record {
@@ -801,13 +913,16 @@ impl State {
             .map(|c| c.rec.clone());
         match theirs {
             Some(r) => rec = r,
-            None => self.bump(&mut rec.v)?,
+            None if self.bump(&mut rec.v) => {}
+            None => return self.leave_out(key),
+        }
+        if rec.gone {
+            rec.was = State::was(key, &old, &local.labels);
         }
         self.renamed(key, &rec.name);
         self.records.insert(key.to_owned(), rec);
         self.unsent = true;
         self.drop_contained(key);
-        Ok(())
     }
 
     /// Brings the candidates of `key` down to those that say something new, and takes over what needs no store.
@@ -824,7 +939,9 @@ impl State {
             while m < c.len() {
                 if c[n].rec.same(&c[m].rec) && rest(&c[n].rec) == rest(&c[m].rec) {
                     let o = c.remove(m);
-                    merge_into(&mut c[n].rec, &o.rec);
+                    if !merge_into(&mut c[n].rec, &o.rec) {
+                        return self.leave_out(key);
+                    }
                     c[n].held &= o.held;
                     for f in o.from {
                         if !c[n].from.contains(&f) {
@@ -843,6 +960,7 @@ impl State {
                 .iter()
                 .any(|v| *v != c.rec.v && contains(v, &c.rec.v))
         });
+        let mut full = false;
         if let Some(mine) = self.records.get_mut(key) {
             let mut joined = false;
             c.retain(|c| {
@@ -857,10 +975,14 @@ impl State {
                 }
                 if contains(&c.rec.v, &mine.v) {
                     // Only what this version doesn't know has changed, or nothing.
-                    let h = std::mem::take(&mut mine.h);
-                    *mine = Record { h, ..c.rec.clone() };
+                    let (h, was) = (std::mem::take(&mut mine.h), mine.was.take());
+                    *mine = Record {
+                        h,
+                        was,
+                        ..c.rec.clone()
+                    };
                 } else if rest(mine) == rest(&c.rec) {
-                    merge_into(mine, &c.rec);
+                    full |= !merge_into(mine, &c.rec);
                 } else {
                     return true;
                 }
@@ -872,6 +994,9 @@ impl State {
                 let v = mine.v.clone();
                 c.retain(|c| !contains(&v, &c.rec.v));
             }
+        }
+        if full {
+            return self.leave_out(key);
         }
         if c.is_empty() {
             return;
@@ -888,7 +1013,11 @@ impl State {
             if one.rec.gone {
                 self.hidden.remove(key);
             }
-            self.records.insert(key.to_owned(), one.rec.clone());
+            let mut rec = one.rec.clone();
+            if rec.gone {
+                rec.was = self.records.get(key).and_then(|m| m.was.clone());
+            }
+            self.records.insert(key.to_owned(), rec);
             self.unsent = true;
             return;
         }
@@ -933,12 +1062,10 @@ impl State {
                 continue;
             };
             let here = idx.items.get(key);
-            let entry = (what == What::Session)
-                .then(|| here.and_then(|h| ctx.local.sessions.get(h.at)))
-                .flatten();
+            let mine = self.records.get(key);
             let mut reasons: Vec<Reason> = Vec::new();
             for c in cands {
-                for r in gate.reasons(key, &c.rec, self.records.get(key)) {
+                for r in gate.reasons(key, &c.rec, mine) {
                     if !reasons.contains(&r) {
                         reasons.push(r);
                     }
@@ -950,30 +1077,26 @@ impl State {
             let prod = what == What::Session
                 && (here.is_some_and(|h| is_prod(&h.known, &gate.labels))
                     || (cands.iter()).any(|c| c.rec.prod || is_prod(&c.rec.body, &gate.labels)));
-            let adds = entry.map(item::adds).unwrap_or_default();
-            // Came with many others and would have gone in by itself otherwise: what this computer adds doesn't matter.
-            let only_many = reasons == [Reason::Many];
-            let weak = |r: &Reason| {
-                !matches!(
-                    r,
-                    Reason::Route | Reason::SameName { .. } | Reason::Text | Reason::Many
-                )
+            let adds = match what {
+                What::Session => gate.adds(id, here),
+                _ => Vec::new(),
             };
+            let was = mine.and_then(|m| m.was.as_ref());
             let shown = here.map_or(&cands[0].rec.body, |h| &h.known);
             out.push(Row {
                 what,
                 name: plain(here.map_or(&cands[0].rec.name, |h| &h.name), 200),
                 folder: match what {
                     What::Folder => plain(id, 200),
-                    _ => show(shown.get("folder")),
+                    _ => show(shown.get("folder"), SHORT),
                 },
                 here: here.is_some(),
+                deleted: here.is_none() && mine.is_some_and(|m| m.gone),
                 prod,
                 conflict,
-                single: conflict
-                    || prod
-                    || (!adds.is_empty() && !only_many)
-                    || reasons.iter().any(weak),
+                // Only what came with many others, and would have gone in by itself otherwise, is for the bulk button:
+                // it also takes rows that nobody has looked at.
+                single: conflict || prod || reasons != [Reason::Many],
                 reasons,
                 offers: (cands.iter())
                     .map(|c| Offer {
@@ -984,7 +1107,7 @@ impl State {
                         changes: if c.rec.gone {
                             Vec::new()
                         } else {
-                            changes(what, here.map(|h| &h.known), &c.rec.body)
+                            changes(what, here.map(|h| &h.known), was, &c.rec.body)
                         },
                     })
                     .collect(),
@@ -1000,7 +1123,7 @@ impl State {
 
     /// Carries out what a person chose. A choice about a version that isn't offered any more is left out. Nothing is
     /// changed on an error: work on a copy.
-    pub fn decide(&mut self, picks: &[(String, Choice)], ctx: &Ctx<'_>) -> Result<Changes, String> {
+    pub fn decide(&mut self, picks: &[(String, Choice)], ctx: &Ctx<'_>) -> Changes {
         let idx = ctx.local.index(&self.links);
         let mut take = Vec::new();
         for (key, choice) in picks {
@@ -1011,7 +1134,7 @@ impl State {
                 (None, None) => false,
             };
             if edited && !self.hidden.contains(key) && !idx.skipped.contains_key(key) {
-                self.edited(key, ctx.local, &idx)?;
+                self.edited(key, ctx.local, &idx);
                 self.resolve(key, &idx);
             }
             let Some(cands) = self.waiting.get(key).cloned() else {
@@ -1019,8 +1142,14 @@ impl State {
             };
             let conflict = !matches!(self.standing(key, &idx), Standing::Single);
             let mine = self.records.get(key).cloned();
-            let mut all = mine.as_ref().map(|m| m.v.clone()).unwrap_or_default();
-            cands.iter().for_each(|c| join(&mut all, &c.rec.v));
+            let first = mine.as_ref().map(|m| m.v.clone()).unwrap_or_default();
+            let all = (cands.iter()).try_fold(first, |v, c| joined(&v, &c.rec.v));
+            // The decider has seen every version, and that is an edit of its own (M3).
+            let own = conflict || (*choice == Choice::Mine && mine.is_some());
+            let Some(all) = all.and_then(|mut v| (!own || self.bump(&mut v)).then_some(v)) else {
+                self.leave_out(key);
+                continue;
+            };
             match choice {
                 Choice::Theirs(hash) => {
                     let Some(c) = cands.iter().find(|c| c.rec.h == *hash) else {
@@ -1028,8 +1157,6 @@ impl State {
                     };
                     let mut rec = c.rec.clone();
                     if conflict {
-                        // The decider has seen every version, and that is an edit of its own (M3).
-                        self.bump(&mut all)?;
                         rec.v = all;
                     }
                     take.push((key.clone(), rec));
@@ -1042,14 +1169,10 @@ impl State {
                         // New elsewhere: left out here, and no word to the others.
                         let mut rec = lost;
                         rec.v = all;
-                        if conflict {
-                            self.bump(&mut rec.v)?;
-                        }
                         self.hidden.insert(key.clone());
                         self.records.insert(key.clone(), rec);
                         continue;
                     };
-                    self.bump(&mut all)?;
                     rec.v = all;
                     rec.by.clone_from(&self.name);
                     // What was turned down can still be had: it is what "Take back" of this step brings.
@@ -1060,11 +1183,11 @@ impl State {
                         name: rec.name.clone(),
                     };
                     self.records.insert(key.clone(), rec);
-                    self.keep_back(ctx.now, [(key.clone(), back)].into());
+                    self.keep_back(ctx.now, [(key.clone(), back)].into(), true);
                 }
             }
         }
-        Ok(self.prepare(take, ctx, &idx))
+        self.prepare(take, ctx, &idx)
     }
 
     /// Adds what was left out here after all.
@@ -1106,11 +1229,8 @@ impl State {
                     let to_shared = |id: &str| self.links.get(id).cloned();
                     item::session_body(&e, &to_shared).ok()
                 });
-            if let Some(to) = was
-                && let Some((id, _)) = self.detach(&key, &to, ctx, &idx)
-            {
-                out.rerouted.push(id);
-            }
+            out.rerouted
+                .extend(was.and_then(|to| self.moved(&key, &to, ctx, &idx)));
             out.ops.push(Op {
                 key,
                 expect: b.now,
@@ -1128,42 +1248,49 @@ impl State {
         }
     }
 
-    /// Credentials of the session here that may not follow it to where `new` leads: those that may go to any host (M8).
-    /// `None`: it stays where it is.
-    fn detach(
-        &self,
-        key: &str,
-        new: &Body,
-        ctx: &Ctx<'_>,
-        idx: &Index,
-    ) -> Option<(String, BTreeSet<String>)> {
+    /// The local id of the session, if `new` leads somewhere else than what is here, or was here until it was deleted.
+    fn moved(&self, key: &str, new: &Body, ctx: &Ctx<'_>, idx: &Index) -> Option<String> {
         let (What::Session, id) = What::of(key)? else {
             return None;
         };
-        if !route_and_guards(&idx.items.get(key)?.known, new).0 {
-            return None;
-        }
-        let e = ctx.local.session(&self.links, id)?;
+        let was = self.records.get(key).and_then(|m| m.was.as_ref());
+        let old = (idx.items.get(key).map(|h| &h.known)).or(was.map(|w| &w.body));
+        let elsewhere = old.is_some_and(|old| route_and_guards(old, new).0);
+        // One that wasn't here, and yet a tunnel goes through it: whoever set that up meant the one before.
+        let revived = !idx.items.contains_key(key) && tunnels(ctx, &self.links, id) > 0;
+        let moved = elsewhere || revived;
+        moved.then(|| local_id(&self.links, id))
+    }
+
+    /// Credentials of the session here that may not follow it to another place: those that may go to any host (M8).
+    fn detach(&self, key: &str, ctx: &Ctx<'_>) -> BTreeSet<String> {
+        let entry = (What::of(key)).and_then(|(_, id)| ctx.local.session(&self.links, id));
+        let Some(e) = entry else {
+            return BTreeSet::new();
+        };
         let proxy = e.ssh.proxy.as_ref().and_then(|p| p.credential.as_ref());
-        let drop = (e.credential.iter().chain(proxy))
+        (e.credential.iter().chain(proxy))
             .filter(|c| (ctx.any_host)(c))
             .cloned()
-            .collect();
-        Some((e.id.clone(), drop))
+            .collect()
     }
 
     fn as_it_would_be(&self, key: &str, rec: &Record, ctx: &Ctx<'_>, idx: &Index) -> Option<Value> {
         if rec.gone {
             return None;
         }
-        let drop = self.detach(key, &rec.body, ctx, idx);
+        let moved = self.moved(key, &rec.body, ctx, idx).is_some();
         let mut copy = ctx.local.clone();
         let mut c = self.no_changes();
         c.ops.push(Op {
             key: key.to_owned(),
             expect: idx.hash(key).map(str::to_owned),
             to: To::Body(known_of(key, &rec.body)),
-            drop: drop.map(|d| d.1).unwrap_or_default(),
+            drop: if moved {
+                self.detach(key, ctx)
+            } else {
+                BTreeSet::new()
+            },
         });
         c.apply(&mut copy);
         whole(&copy, &copy.index(&self.links), key)
@@ -1176,15 +1303,16 @@ impl State {
             items: BTreeMap::new(),
         };
         let mut out = Changes::default();
-        for (key, rec) in picks {
+        for (key, mut rec) in picks {
             let here = idx.items.get(&key);
             let now = (!rec.gone).then(|| rec.h.clone());
             let mut drop = BTreeSet::new();
-            if !rec.gone
-                && let Some((id, d)) = self.detach(&key, &rec.body, ctx, idx)
-            {
+            if rec.gone {
+                rec.was =
+                    (self.records.get(&key)).and_then(|m| State::was(&key, m, &ctx.local.labels));
+            } else if let Some(id) = self.moved(&key, &rec.body, ctx, idx) {
                 out.rerouted.push(id);
-                drop = d;
+                drop = self.detach(&key, ctx);
             }
             if let (Some((What::Session, id)), None, false) = (What::of(&key), here, rec.gone)
                 && ctx.local.sessions.iter().any(|e| e.id == id)
@@ -1246,8 +1374,13 @@ fn known_of(key: &str, body: &Body) -> Body {
         .unwrap_or_default()
 }
 
-fn merge_into(a: &mut Record, b: &Record) {
-    join(&mut a.v, &b.v);
+/// False: together they name too many computers.
+#[must_use]
+fn merge_into(a: &mut Record, b: &Record) -> bool {
+    let Some(v) = joined(&a.v, &b.v) else {
+        return false;
+    };
+    a.v = v;
     a.prod |= b.prod;
     for h in &b.has {
         if !a.has.contains(h) {
@@ -1259,6 +1392,7 @@ fn merge_into(a: &mut Record, b: &Record) {
     if b.by > a.by {
         a.by.clone_from(&b.by);
     }
+    true
 }
 
 impl Changes {

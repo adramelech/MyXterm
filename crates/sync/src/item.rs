@@ -322,6 +322,33 @@ pub fn leaves(b: &Body) -> BTreeMap<&'static str, (Col, Value)> {
     out
 }
 
+/// The fields of a session or snippet that a change is judged by: all but the free ones.
+pub fn guarded(what: What, body: &Body) -> Body {
+    fn strip(prefix: &str, b: &mut Body) {
+        b.retain(|k, v| {
+            let path = if prefix.is_empty() {
+                k.clone()
+            } else {
+                format!("{prefix}.{k}")
+            };
+            match (column(&path), v) {
+                (Some((_, c)), _) => !matches!(c, Col::Free | Col::Local),
+                (None, Value::Object(m)) if holds_fields(&path) => {
+                    strip(&path, m);
+                    !m.is_empty()
+                }
+                _ => false,
+            }
+        });
+    }
+    let mut b = body.clone();
+    match what {
+        What::Session => strip("", &mut b),
+        _ => b.retain(|k, _| matches!(k.as_str(), "name" | "text")),
+    }
+    b
+}
+
 /// Why an item isn't synced.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Unfit {
@@ -344,6 +371,15 @@ fn target_ok(s: &str, spaces: bool, what: &'static str) -> Result<(), Unfit> {
     let bad = |c: char| c.is_control() || names::hidden(c) || (c.is_whitespace() && !spaces);
     if s.len() > 1024 || s.starts_with('-') || s.chars().any(bad) {
         return Err(Unfit::Invalid(what));
+    }
+    Ok(())
+}
+
+/// An id as MyXterm makes them. One from a file may end up in a file's name or a log one day.
+fn id_ok(id: &str) -> Result<(), Unfit> {
+    let fine = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-');
+    if id.is_empty() || id.len() > 64 || id.starts_with(['-', '.']) || !id.bytes().all(fine) {
+        return Err(Unfit::Invalid("id"));
     }
     Ok(())
 }
@@ -502,7 +538,7 @@ pub fn normal(what: What, id: &str, body: &Body) -> Result<Normal, Unfit> {
     };
     match what {
         What::Session => {
-            target_ok(id, false, "id")?;
+            id_ok(id)?;
             let (mut known, mut rest) = (Body::new(), Body::new());
             split("", body.clone(), &mut known, &mut rest);
             let base = Entry {
@@ -534,7 +570,7 @@ pub fn normal(what: What, id: &str, body: &Body) -> Result<Normal, Unfit> {
             Ok(of(object(&l), rest, l.name))
         }
         What::Snippet => {
-            target_ok(id, false, "id")?;
+            id_ok(id)?;
             let (known, rest) = keep(body, &["name", "text"]);
             let field = |k: &str| known.get(k).and_then(Value::as_str).unwrap_or_default();
             let (name, text) = (field("name").to_owned(), field("text").to_owned());
@@ -613,7 +649,7 @@ impl Local {
         let mut out = Index::default();
         for (at, e) in self.sessions.iter().enumerate() {
             let key = What::Session.key(shared(links, &e.id));
-            let fit = target_ok(&e.id, false, "id").and_then(|()| session_body(e, &sync_id));
+            let fit = id_ok(&e.id).and_then(|()| session_body(e, &sync_id));
             match fit {
                 Ok(known) if !out.items.contains_key(&key) => {
                     out.items.insert(
@@ -707,7 +743,8 @@ pub fn env(known: &Body) -> Option<&str> {
     known.get("environment").and_then(Value::as_str)
 }
 
-/// What a session here has that the synced fields don't show (M8). `Forwards`, `SharedFolders`, `Variables`: how many.
+/// What a session here has that the synced fields don't show (M8). `Forwards`, `SharedFolders`, `Variables`, `Tunnels`: how
+/// many.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Add {
     Credential,
@@ -720,6 +757,23 @@ pub enum Add {
     ProxyCommand,
     SharedFolders(usize),
     Variables(usize),
+    /// Tunnels of the Tunnels page that go through it.
+    Tunnels(usize),
+}
+
+impl Add {
+    /// Would be lost, or stop working, if another computer's deletion took the session away.
+    pub fn is_kept_here(&self) -> bool {
+        matches!(
+            self,
+            Add::Credential
+                | Add::ProxyCredential
+                | Add::Forwards(_)
+                | Add::StartCommand
+                | Add::ProxyCommand
+                | Add::Tunnels(_)
+        )
+    }
 }
 
 pub fn adds(e: &Entry) -> Vec<Add> {

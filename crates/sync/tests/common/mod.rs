@@ -8,6 +8,7 @@ use myxterm_sync::engine::{Home, Joining, Report, Step, Sync, Trouble};
 use myxterm_sync::folder::{Object, Storage};
 use myxterm_sync::item::Local;
 use myxterm_sync::plan::{Changes, Choice, Go, Row};
+use myxterm_sync::record::Payload;
 use myxterm_sync::seal::Secrets;
 use myxterm_sync::state::State;
 use myxterm_vault_format::KdfParams;
@@ -148,6 +149,10 @@ pub struct Disk {
     pub now: Cell<u64>,
     /// Credentials that may go to any host.
     pub open: RefCell<Vec<String>>,
+    /// Tunnels of the Tunnels page by session.
+    pub tunnels: RefCell<BTreeMap<String, usize>>,
+    /// The state can't be written just now.
+    pub no_save: Cell<bool>,
     pub backups: Cell<usize>,
     pub no_backup: Cell<bool>,
     /// Sessions the app was told go elsewhere now.
@@ -161,6 +166,9 @@ impl Home for Disk {
         Ok(self.state.borrow().as_deref().and_then(State::parse))
     }
     fn save(&self, s: &State) -> Result<(), String> {
+        if self.no_save.get() {
+            return Err("disk full".into());
+        }
         let b = s.to_bytes();
         self.fuse.step(|| *self.state.borrow_mut() = Some(b))
     }
@@ -193,6 +201,9 @@ impl Home for Disk {
     fn any_host(&self, c: &str) -> bool {
         self.open.borrow().iter().any(|o| o == c)
     }
+    fn tunnels(&self) -> BTreeMap<String, usize> {
+        self.tunnels.borrow().clone()
+    }
     fn secret(&self, id: &str) -> Result<Option<Secrets>, String> {
         Ok(self
             .keychain
@@ -209,6 +220,15 @@ impl Home for Disk {
         self.keychain.borrow_mut().remove(id);
         Ok(())
     }
+}
+
+/// Writes a file as another computer with the key would.
+pub fn forge(cloud: &Cloud, pc: &mut Pc, name: &str, f: impl FnOnce(&mut Payload)) {
+    let bytes = cloud.get(&pc.state().file.clone());
+    let mut p = pc.s().keys.read(&bytes).expect("own file");
+    f(&mut p);
+    let sealed = pc.s().keys.seal(&p.to_bytes()).expect("seal");
+    cloud.put(name, sealed);
 }
 
 pub struct Pc {

@@ -1991,6 +1991,9 @@ impl Workspace {
             self.reconnect_if_dropped(i, pi, &entry.name, cx);
             return;
         }
+        if !matches!(entry.kind, Kind::Rdp | Kind::Vnc) {
+            self.sync_opening(&entry.id, cx);
+        }
         if !force_new
             && let Some(i) = self
                 .tabs
@@ -3179,10 +3182,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Pane {
         view.update(cx, |v, cx| v.set_saved(session.is_some(), cx));
-        if let Some(text) = session
-            .as_deref()
-            .and_then(|id| self.sync_connecting(id, cx))
-        {
+        if let Some(text) = session.as_deref().and_then(|id| self.sync_said(id)) {
             view.update(cx, |v, cx| v.say(&text, cx));
         }
         let sub = self.hub_subscribe(

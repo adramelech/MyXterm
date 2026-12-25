@@ -11,8 +11,17 @@ pub const MAX_COUNT: u64 = 1 << 53;
 pub const MAX_VECTOR: usize = 64;
 /// Most records in a file: 20,000 sessions and as many deletions, plus the rest.
 pub const MAX_RECORDS: usize = 48_000;
-/// Largest item, in bytes of its strings.
+/// Largest item, in bytes, with what each value costs in memory.
 pub const MAX_ITEM: usize = 256 * 1024;
+/// All items of a file, counted the same way.
+pub const MAX_TOTAL: usize = 128 << 20;
+/// Most objects and lists in a file's JSON: each costs far more memory than its two characters. A session has a dozen at
+/// most, and nearly always four.
+const MAX_NODES: usize = 600_000;
+/// Longest entry of [`Record::has`].
+const MAX_HAS: usize = 32;
+/// What a value costs beside its text.
+const VALUE: usize = 32;
 /// First bytes of every payload, then one byte with the version (S5).
 pub const MAGIC: &[u8; 8] = b"MYXSYNC\0";
 pub const VERSION: u8 = 1;
@@ -33,8 +42,27 @@ pub fn join(a: &mut Vector, b: &Vector) {
     }
 }
 
+/// The element-wise maximum, `None` when that would be more computers than a vector may name.
+pub fn joined(a: &Vector, b: &Vector) -> Option<Vector> {
+    let mut v = a.clone();
+    join(&mut v, b);
+    (v.len() <= MAX_VECTOR).then_some(v)
+}
+
 fn off(b: &bool) -> bool {
     !*b
+}
+
+/// A session or snippet as it was here when it was deleted: one that comes back under the same id is judged against it.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Was {
+    /// Without the fields that never matter ([`crate::item::guarded`]).
+    pub body: Body,
+    #[serde(default, skip_serializing_if = "off")]
+    pub prod: bool,
+    /// [`myxterm_sessions::agent_class::EnvClass::as_str`], with the labels of that moment.
+    #[serde(default)]
+    pub class: String,
 }
 
 /// One item as some computer knows it.
@@ -61,12 +89,20 @@ pub struct Record {
     /// Hash of the synced fields. Only in this computer's own state: never sent, never believed.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub h: String,
+    /// Only in this computer's own record of a deleted item, and like the hash never sent and never believed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub was: Option<Was>,
 }
 
 impl Record {
     /// Whether both hold the same for this version of MyXterm.
     pub fn same(&self, o: &Record) -> bool {
         self.gone == o.gone && (self.gone || self.h == o.h)
+    }
+
+    /// About what it takes in memory.
+    pub fn weight(&self) -> usize {
+        self.v.len() * 2 * VALUE + self.name.len() + object_size(&self.body)
     }
 }
 
@@ -111,6 +147,9 @@ impl Payload {
         if *version > VERSION {
             return Err(BadPayload::Newer);
         }
+        if nodes(json) > MAX_NODES {
+            return Err(BadPayload::Refused);
+        }
         let mut p: Payload = serde_json::from_slice(json).map_err(|_| BadPayload::Refused)?;
         let ok = valid_dev(&p.dev)
             && p.seq <= MAX_COUNT
@@ -124,8 +163,9 @@ impl Payload {
                     && valid_vector(&r.v)
                     && r.name.len() <= 1024
                     && r.has.len() <= 16
-                    && r.body.iter().map(|(k, v)| k.len() + size(v)).sum::<usize>() <= MAX_ITEM
-            });
+                    && object_size(&r.body) <= MAX_ITEM
+            })
+            && p.records.values().map(Record::weight).sum::<usize>() <= MAX_TOTAL;
         if !ok {
             return Err(BadPayload::Refused);
         }
@@ -133,6 +173,8 @@ impl Payload {
         for r in p.records.values_mut() {
             r.by = computer_name(&r.by);
             r.h.clear();
+            r.was = None;
+            r.has.retain(|h| h.len() <= MAX_HAS);
             if r.gone {
                 r.body.clear();
             }
@@ -151,12 +193,32 @@ fn valid_vector(v: &Vector) -> bool {
 }
 
 fn size(v: &Value) -> usize {
-    match v {
-        Value::String(s) => s.len(),
-        Value::Array(a) => a.iter().map(|x| 1 + size(x)).sum(),
-        Value::Object(m) => m.iter().map(|(k, x)| k.len() + size(x)).sum(),
-        _ => 8,
+    VALUE
+        + match v {
+            Value::String(s) => s.len(),
+            Value::Array(a) => a.iter().map(size).sum(),
+            Value::Object(m) => object_size(m),
+            _ => 0,
+        }
+}
+
+fn object_size(b: &Body) -> usize {
+    b.iter().map(|(k, v)| VALUE + k.len() + size(v)).sum()
+}
+
+/// How many objects and lists a JSON text opens, before anything is built from it.
+fn nodes(json: &[u8]) -> usize {
+    let (mut n, mut text, mut escaped) = (0, false, false);
+    for b in json {
+        match b {
+            _ if escaped => escaped = false,
+            b'\\' if text => escaped = true,
+            b'"' => text = !text,
+            b'{' | b'[' if !text => n += 1,
+            _ => {}
+        }
     }
+    n
 }
 
 /// A computer's name as it is shown: one short line without anything hidden.
@@ -237,10 +299,35 @@ mod tests {
         assert_eq!(Payload::parse(b"MYXVAULT{}"), Err(BadPayload::Refused));
         let deep = [MAGIC.as_slice(), &[1], "[".repeat(100_000).as_bytes()].concat();
         assert_eq!(Payload::parse(&deep), Err(BadPayload::Refused));
-        // A hash in a file is not believed.
+        // What only the own state holds is not believed, and what the others have set is one of a few short words.
         let mut p = payload();
-        first(&mut p, &|r| r.h = "forged".into());
+        first(&mut p, &|r| {
+            r.h = "forged".into();
+            r.was = Some(Was::default());
+            r.has = vec!["forwards".into(), "x".repeat(33)];
+        });
         let back = Payload::parse(&p.to_bytes()).expect("parse");
-        assert!(back.records.values().all(|r| r.h.is_empty()));
+        let r = &back.records["label:x"];
+        assert!(r.h.is_empty() && r.was.is_none());
+        assert_eq!(r.has, ["forwards"]);
+    }
+
+    /// Lists and objects cost far more memory than text: a small file can't take a gigabyte.
+    #[test]
+    fn what_a_value_costs_is_counted() {
+        let with = |json: &str| {
+            let mut p = payload();
+            let r = p.records.get_mut("label:x").expect("there");
+            (r.body).insert("x".into(), serde_json::from_str(json).expect("json"));
+            Payload::parse(&p.to_bytes()).map(drop)
+        };
+        let many = |one: &str, n: usize| format!("[{}{one}]", format!("{one},").repeat(n - 1));
+        assert_eq!(with(&many("[]", 4_000)), Ok(()));
+        assert_eq!(with(&many("[]", 9_000)), Err(BadPayload::Refused));
+        assert_eq!(with(&many("0", 9_000)), Err(BadPayload::Refused));
+        assert_eq!(nodes(br#"{"a":["[{",{"b\"{":[]}]}"#), 4);
+        let flood = format!("[{}0]", "{\"a\":0},".repeat(MAX_NODES + 1));
+        let bytes = [MAGIC.as_slice(), &[1], flood.as_bytes()].concat();
+        assert_eq!(Payload::parse(&bytes), Err(BadPayload::Refused));
     }
 }

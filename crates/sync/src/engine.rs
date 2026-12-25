@@ -9,14 +9,17 @@
 
 use crate::folder::{Object, Storage};
 use crate::item::Local;
-use crate::plan::{Changes, Choice, Ctx, Go, Notes, PeerFile, Planned, Row, Tally};
+use crate::plan::{Changes, Choice, Ctx, Go, Intake, Notes, PeerFile, Planned, Row, Tally};
 use crate::seal::{JoinError, Keys, MAX_FILE, Secrets, Unread};
 use crate::state::{Known, State, Status};
 use myxterm_vault_format::KdfParams;
+use std::collections::{BTreeMap, BTreeSet};
 use zeroize::Zeroizing;
 
 /// Most computers in one folder.
 pub const MAX_COMPUTERS: usize = 16;
+/// Most computers remembered: with ids of earlier connections (M1) more than are there at one time.
+const MAX_PEERS: usize = 4 * MAX_COMPUTERS;
 
 /// This computer, as the app gives it.
 pub trait Home {
@@ -32,6 +35,8 @@ pub trait Home {
     fn now(&self) -> u64;
     /// Whether a saved credential may go to any host, or can't be read.
     fn any_host(&self, credential: &str) -> bool;
+    /// How many tunnels of the Tunnels page go through each session here.
+    fn tunnels(&self) -> BTreeMap<String, usize>;
     fn secret(&self, id: &str) -> Result<Option<Secrets>, String>;
     fn keep_secret(&self, id: &str, s: &Secrets) -> Result<(), String>;
     fn forget_secret(&self, id: &str) -> Result<(), String>;
@@ -87,12 +92,25 @@ pub struct Report {
     pub unsent: bool,
     /// Names that "Take back" left as they are, because they were edited since.
     pub left: Vec<String>,
-    /// When the changes were taken that "Take back" would undo, and how many.
-    pub back: Option<(u64, usize)>,
+    /// What "Take back" would undo.
+    pub back: Option<Last>,
+    /// Items that too many computers have edited: not synced any more.
+    pub full: usize,
     /// Local ids of what came in and wasn't looked at, and from whom (M10).
     pub fresh: Vec<(crate::item::What, String, String)>,
     /// Local ids of sessions here with a change that waits, and from whom (S4).
     pub waits: Vec<(String, String)>,
+}
+
+/// The step that "Take back" would undo.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Last {
+    pub at: u64,
+    pub items: usize,
+    /// Of these: came in, and would be deleted again.
+    pub new: usize,
+    /// The item with this name was kept as it is here, and taking that back brings the other version.
+    pub kept: Option<String>,
 }
 
 /// What a person asks for on the Sync page.
@@ -157,14 +175,14 @@ fn folder_trouble(e: &std::io::Error) -> Trouble {
     }
 }
 
-/// Reads the files that changed since the last pass. Returns how many couldn't be read now.
+/// Takes in the files that changed since the last pass, one after the other. Returns how many couldn't be read now.
 fn read_files(
     st: &mut State,
     objects: &[Object],
     store: &dyn Storage,
     keys: &Keys,
-) -> (Vec<PeerFile>, usize) {
-    let mut out = Vec::new();
+    intake: &mut Intake,
+) -> Result<usize, String> {
     let mut missing = 0;
     st.files.retain(|n, _| objects.iter().any(|o| o.name == *n));
     if st.wrote && !objects.iter().any(|o| o.name == st.file) {
@@ -190,17 +208,19 @@ fn read_files(
                 match keys.read(&bytes) {
                     Ok(payload) => {
                         let dev = payload.dev.clone();
-                        let new = !st.peers.contains_key(&dev);
-                        if new && st.peers.len() >= 4 * MAX_COMPUTERS {
-                            Status::Refused
-                        } else {
-                            let old = st.peers.get(&dev).is_some_and(|p| payload.seq < p.seq);
-                            out.push(PeerFile { payload, digest });
+                        // Whoever wrote this file before isn't there any more if it is another one now.
+                        st.files.remove(&o.name);
+                        let old = st.peers.get(&dev).is_some_and(|p| payload.seq < p.seq);
+                        // A listing has fewer files than there are places, so there is one for each of them.
+                        if room(st, &dev) {
+                            st.take_in(PeerFile { payload, digest }, intake)?;
                             if old {
                                 Status::Old(dev)
                             } else {
                                 Status::Read(dev)
                             }
+                        } else {
+                            Status::Refused
                         }
                     }
                     Err(Unread::Damaged) => Status::Damaged,
@@ -220,7 +240,17 @@ fn read_files(
         };
         st.files.insert(o.name.clone(), known);
     }
-    (out, missing)
+    Ok(missing)
+}
+
+/// Whether the computer `dev` may be remembered. Ids are made anew at every connection, so those that no file in the folder
+/// names make room (M5: nobody may use up the places for ever).
+fn room(st: &mut State, dev: &str) -> bool {
+    if !st.peers.contains_key(dev) && st.peers.len() >= MAX_PEERS {
+        let present = st.present();
+        st.forget_peers(&present);
+    }
+    st.peers.contains_key(dev) || st.peers.len() < MAX_PEERS
 }
 
 fn computers(st: &State) -> Vec<Computer> {
@@ -264,10 +294,12 @@ pub fn quiet(st: &State, objects: &[Object]) -> bool {
 }
 
 fn with_ctx<T>(home: &dyn Home, local: &Local, f: impl FnOnce(&Ctx<'_>) -> T) -> T {
+    let tunnels = home.tunnels();
     f(&Ctx {
         local,
         now: home.now(),
         any_host: &|c| home.any_host(c),
+        tunnels: &tunnels,
     })
 }
 
@@ -424,7 +456,17 @@ impl Sync {
             local_kinds: idx.local_kinds,
             unfit: idx.skipped.len() - idx.local_kinds.min(idx.skipped.len()),
             unsent: st.unsent,
-            back: st.undo.last().map(|g| (g.at, g.items.len())),
+            back: st.undo.last().map(|g| Last {
+                at: g.at,
+                items: g.items.len(),
+                new: (g.items.values())
+                    .filter(|b| b.was.is_none() && b.now.is_some())
+                    .count(),
+                kept: (g.items.values().next())
+                    .filter(|_| g.theirs)
+                    .map(|b| crate::names::plain(&b.name, 80)),
+            }),
+            full: st.full.len(),
             fresh: (st.fresh.iter())
                 .filter(|(k, _)| idx.items.contains_key(*k))
                 .filter_map(|(k, from)| {
@@ -459,10 +501,12 @@ impl Sync {
         }
         // On a copy: when a question comes first, nothing of this has happened.
         let mut st = self.state.clone();
-        let (files, missing) = read_files(&mut st, &objects, store, &self.keys);
+        let mut intake = Intake::default();
+        let missing =
+            read_files(&mut st, &objects, store, &self.keys, &mut intake).map_err(Trouble::Here)?;
         let taken = self.taken;
         let planned =
-            with_ctx(home, &local, |c| st.plan(files, c, go, taken)).map_err(Trouble::Here)?;
+            with_ctx(home, &local, |c| st.plan(intake, c, go, taken)).map_err(Trouble::Here)?;
         let ready = match planned {
             Planned::Ask(t) => {
                 return Ok(Begun::Ask(Box::new(Report {
@@ -504,15 +548,14 @@ impl Sync {
         let mut left = Vec::new();
         let changes = with_ctx(home, &local, |c| match step {
             Step::Decide(picks) => st.decide(picks, c),
-            Step::Unhide => Ok(st.unhide(c)),
-            Step::Revert => Ok(st.revert(c)),
+            Step::Unhide => st.unhide(c),
+            Step::Revert => st.revert(c),
             Step::TakeBack => {
                 let (changes, l) = st.take_back(c);
                 left = l;
-                Ok(changes)
+                changes
             }
-        })
-        .map_err(Trouble::Here)?;
+        });
         let p = self.begin(home, st, changes, *step != Step::Unhide)?;
         Ok(Pending { left, ..p })
     }
@@ -544,7 +587,7 @@ impl Sync {
         let local = self.settle(home)?;
         let mut st = self.state.clone();
         let planned = with_ctx(home, &local, |c| {
-            st.plan(Vec::new(), c, Go::default(), Tally::default())
+            st.plan(Intake::default(), c, Go::default(), Tally::default())
         });
         if let Planned::Ready(_) = planned.map_err(Trouble::Here)? {
             // Whatever could be taken now is found again by the next pass.
@@ -570,7 +613,7 @@ impl Sync {
             .ok_or_else(|| Trouble::Key("no key in the keychain".into()))
     }
 
-    /// Takes over a key: the keychain first, then the state that names it.
+    /// Takes over a key: the keychain first, then the state that names it, and memory only when both are on the disk.
     fn use_keys(
         &mut self,
         home: &dyn Home,
@@ -584,14 +627,21 @@ impl Sync {
         };
         let slot = keys.slot().map_err(Trouble::Key)?;
         home.keep_secret(&id, &secret).map_err(Trouble::Key)?;
-        let old = std::mem::replace(&mut self.state.secret, id);
-        self.state.slot = hex(&slot);
-        self.state.old_keys.push(hex(&self.keys.key_id()));
-        let over = self.state.old_keys.len().saturating_sub(MAX_COMPUTERS);
-        self.state.old_keys.drain(..over);
-        self.state.unsent = true;
+        let mut st = self.state.clone();
+        let old = std::mem::replace(&mut st.secret, id.clone());
+        st.slot = hex(&slot);
+        st.old_keys.push(hex(&self.keys.key_id()));
+        let over = st.old_keys.len().saturating_sub(MAX_COMPUTERS);
+        st.old_keys.drain(..over);
+        // Whoever comes back does so under the new key. Nobody of before keeps a place.
+        st.forget_peers(&BTreeSet::new());
+        st.unsent = true;
+        if let Err(e) = home.save(&st) {
+            let _ = home.forget_secret(&id);
+            return Err(Trouble::Here(e));
+        }
+        self.state = st;
         self.keys = keys;
-        home.save(&self.state).map_err(Trouble::Here)?;
         // The old one opens nothing that is still needed. Left behind it does no harm.
         let _ = home.forget_secret(&old);
         Ok(())
@@ -715,7 +765,7 @@ impl From<Trouble> for JoinFailed {
 pub struct Joining {
     state: State,
     keys: Keys,
-    files: Vec<PeerFile>,
+    intake: Intake,
     missing: usize,
     pub passphrase: Zeroizing<String>,
 }
@@ -750,7 +800,7 @@ impl Joining {
         Ok(Joining {
             state,
             keys,
-            files: Vec::new(),
+            intake: Intake::default(),
             missing: 0,
             passphrase,
         })
@@ -771,11 +821,13 @@ impl Joining {
         let keys = Keys::join(&some_files(store, &objects), &passphrase, go)?;
         let mut state = State::new(name, app).map_err(Trouble::Here)?;
         folder.clone_into(&mut state.folder);
-        let (files, missing) = read_files(&mut state, &objects, store, &keys);
+        let mut intake = Intake::default();
+        let missing =
+            read_files(&mut state, &objects, store, &keys, &mut intake).map_err(Trouble::Here)?;
         Ok(Joining {
             state,
             keys,
-            files,
+            intake,
             missing,
             passphrase,
         })
@@ -789,8 +841,8 @@ impl Joining {
             take: true,
             link,
         };
-        let files = self.files.clone();
-        let planned = with_ctx(home, &local, |c| st.plan(files, c, go, Tally::default()));
+        let intake = self.intake.clone();
+        let planned = with_ctx(home, &local, |c| st.plan(intake, c, go, Tally::default()));
         let Planned::Ready(r) = planned.map_err(Trouble::Here)? else {
             return Ok(Preview::default());
         };
@@ -833,8 +885,8 @@ impl Joining {
             link,
         };
         let mut st = self.state;
-        let files = self.files;
-        let planned = with_ctx(home, &local, |c| st.plan(files, c, go, Tally::default()))
+        let intake = self.intake;
+        let planned = with_ctx(home, &local, |c| st.plan(intake, c, go, Tally::default()))
             .map_err(Trouble::Here)?;
         let Planned::Ready(ready) = planned else {
             return Err(Trouble::Here("no plan".into()));
