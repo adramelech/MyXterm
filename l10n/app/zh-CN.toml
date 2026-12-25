@@ -1725,6 +1725,11 @@ src = "Each download from this tab asks where to save it (Settings › Files). C
 tgt = "此标签页的每次下载都会询问保存位置（设置 › 文件）。点击可改为此标签页选择一个文件夹"
 draft = "machine"
 
+[msg.13e641fe5e900059]
+src = "Asks first. Leave it if somebody is copying into this folder now."
+tgt = "会先询问。如果现在有人正在向此文件夹复制，请保留它。"
+draft = "machine"
+
 [msg.13ec90f183df27e3]
 src = "{account} is PROD. Press “Add key to PROD” once more to add the key there."
 tgt = "{account} 是 PROD。请再按一次“添加密钥到 PROD”，才会把密钥添加到那里。"
@@ -4268,6 +4273,11 @@ draft = "machine"
 [msg.2e1bff5a01be0aa8]
 src = "Leaves the remote desktop and shows the sign-in card, where you can paste a password. Programs on the remote computer keep running."
 tgt = "离开远程桌面并显示登录卡片，你可以在其中粘贴密码。远程计算机上的程序会继续运行。"
+draft = "machine"
+
+[msg.2e1feef685b37920]
+src = "Folders with many small files copy faster over SSH: tar packs them on the server. A server that logs SFTP then doesn't list these files one by one. Off: file by file, and no tar runs on the server. Applies to the next copy."
+tgt = "通过 SSH 复制包含大量小文件的文件夹时更快：tar 会在服务器上将它们打包。此时，记录 SFTP 日志的服务器不会逐个列出这些文件。关闭：逐个文件复制，服务器上不运行 tar。从下一次复制开始生效。"
 draft = "machine"
 
 [msg.2e21f99436622baa]
@@ -7707,6 +7717,11 @@ src = "Since this card came, {address} was marked as using TLS (it connected wit
 tgt = "自此卡片出现以来，{address} 已被标记为使用 TLS（它曾通过 TLS 连接、已信任其证书，或已开启“要求 TLS”），而本次尝试没有 TLS。MyXterm 在发送密码或任何输入之前就已停止。"
 draft = "machine"
 
+[msg.540377d72d0cb2d0]
+src = "Copy small files as one stream"
+tgt = "将小文件合并为一个数据流复制"
+draft = "machine"
+
 [msg.5406094204e91dd9]
 src = "no key file"
 tgt = "无密钥文件"
@@ -9629,6 +9644,12 @@ draft = "machine"
 [msg.68cd1e9a9feaf4d6]
 src = "No backup yet. The first one is made shortly after the start."
 tgt = "尚无备份。启动后不久会创建第一份。"
+draft = "machine"
+
+[msg.68fd24717997a990]
+ctx = "setting search words"
+src = "tar, folder, many files, speed, fast, sftp, copy, upload, download, log, audit"
+tgt = "tar, 文件夹, 大量文件, 速度, 快速, sftp, 复制, 上传, 下载, 日志, 审计"
 draft = "machine"
 
 [msg.68fd47a4185d062c]
@@ -17913,6 +17934,12 @@ src = "Folder not found: {name}"
 tgt = "找不到文件夹：{name}"
 draft = "machine"
 
+[msg.c38d0de07a35ec2e]
+src_one = "An upload that broke off left {n} temporary folder here."
+src_other = "Uploads that broke off left {n} temporary folders here."
+tgt_other = "中断的上传在此留下了 {n} 个临时文件夹。"
+draft = "machine"
+
 [msg.c38fc06e77d82a1f]
 ctx = "host key stop"
 src = "Back"
@@ -19163,6 +19190,12 @@ draft = "machine"
 ctx = "setting search words"
 src = "portable, usb, data folder, profile, appdata, location, config"
 tgt = "便携, usb, 数据文件夹, 配置文件, appdata, 位置, 配置, portable, data folder, profile, location, config"
+draft = "machine"
+
+[msg.d1374d242ee4a745]
+ctx = "temporary folder"
+src = "Delete…"
+tgt = "删除…"
 draft = "machine"
 
 [msg.d13cef3512f346d4]

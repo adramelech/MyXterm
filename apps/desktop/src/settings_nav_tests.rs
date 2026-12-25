@@ -346,6 +346,36 @@ fn policy_child(cx: &mut TestAppContext) {
 }
 
 #[test]
+fn small_files_as_one_stream_is_a_switch_a_policy_can_lock() {
+    in_profile(&format!("{CHILD}one_stream_child"));
+}
+
+#[gpui::test]
+#[ignore = "a child: run by the test above in a throw-away profile"]
+fn one_stream_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 0);
+    page(&ws, 1440.0, 4000.0, cx);
+    click("settings-section-Files", cx);
+    assert!(shown("setting-row-files_one_stream", cx));
+    let saved = || crate::app_settings::load().0.files_one_stream;
+    assert!(crate::downloads::one_stream(), "on by default");
+    click("set-one-stream", cx);
+    assert!(!crate::downloads::one_stream() && !saved());
+    TEST_POLICY.with(|p| {
+        *p.borrow_mut() = Some(("test", vec![("files_one_stream", "a reason")]));
+    });
+    ws.update(cx, |_, cx| cx.notify());
+    cx.run_until_parked();
+    click("set-one-stream", cx);
+    assert!(!crate::downloads::one_stream(), "locked");
+    TEST_POLICY.with(|p| *p.borrow_mut() = None);
+    ws.update(cx, |_, cx| cx.notify());
+    cx.run_until_parked();
+    click("set-one-stream", cx);
+    assert!(crate::downloads::one_stream() && saved());
+}
+
+#[test]
 fn a_narrow_window_has_chips_for_every_section() {
     in_profile(&format!("{CHILD}chips_child"));
 }

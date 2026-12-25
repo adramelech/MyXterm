@@ -1775,6 +1775,11 @@ src = "Each download from this tab asks where to save it (Settings › Files). C
 tgt = "Cada descarga de esta pestaña pregunta dónde guardarla (Ajustes › Archivos). Haz clic para elegir una carpeta para esta pestaña"
 draft = "machine"
 
+[msg.13e641fe5e900059]
+src = "Asks first. Leave it if somebody is copying into this folder now."
+tgt = "Pregunta antes. Déjela si alguien está copiando en esta carpeta ahora."
+draft = "machine"
+
 [msg.13ec90f183df27e3]
 src = "{account} is PROD. Press “Add key to PROD” once more to add the key there."
 tgt = "{account} es PROD. Pulse «Agregar clave a PROD» una vez más para agregar la clave allí."
@@ -4372,6 +4377,11 @@ draft = "machine"
 [msg.2e1bff5a01be0aa8]
 src = "Leaves the remote desktop and shows the sign-in card, where you can paste a password. Programs on the remote computer keep running."
 tgt = "Sale del escritorio remoto y muestra la tarjeta de inicio de sesión, donde puedes pegar una contraseña. Los programas del equipo remoto siguen en marcha."
+draft = "machine"
+
+[msg.2e1feef685b37920]
+src = "Folders with many small files copy faster over SSH: tar packs them on the server. A server that logs SFTP then doesn't list these files one by one. Off: file by file, and no tar runs on the server. Applies to the next copy."
+tgt = "Las carpetas con muchos archivos pequeños se copian más rápido por SSH: tar los empaqueta en el servidor. Un servidor que registra SFTP no anota entonces estos archivos uno por uno. Desactivado: archivo por archivo, y no se ejecuta tar en el servidor. Se aplica a la próxima copia."
 draft = "machine"
 
 [msg.2e21f99436622baa]
@@ -7871,6 +7881,11 @@ src = "Since this card came, {address} was marked as using TLS (it connected wit
 tgt = "Desde que apareció esta tarjeta, {address} se marcó como que usa TLS (se conectó con TLS, se confió en un certificado para él o se activó «Requerir TLS»), y este intento no tenía TLS. MyXterm se detuvo antes de enviar una contraseña o cualquier entrada."
 draft = "machine"
 
+[msg.540377d72d0cb2d0]
+src = "Copy small files as one stream"
+tgt = "Copiar archivos pequeños en un solo flujo"
+draft = "machine"
+
 [msg.5406094204e91dd9]
 src = "no key file"
 tgt = "sin archivo de clave"
@@ -9831,6 +9846,12 @@ draft = "machine"
 [msg.68cd1e9a9feaf4d6]
 src = "No backup yet. The first one is made shortly after the start."
 tgt = "Aún no hay copias de seguridad. La primera se hace poco después del inicio."
+draft = "machine"
+
+[msg.68fd24717997a990]
+ctx = "setting search words"
+src = "tar, folder, many files, speed, fast, sftp, copy, upload, download, log, audit"
+tgt = "tar, carpeta, muchos archivos, velocidad, rápido, sftp, copiar, subir, descargar, registro, auditoría"
 draft = "machine"
 
 [msg.68fd47a4185d062c]
@@ -18279,6 +18300,14 @@ src = "Folder not found: {name}"
 tgt = "Carpeta no encontrada: {name}"
 draft = "machine"
 
+[msg.c38d0de07a35ec2e]
+src_one = "An upload that broke off left {n} temporary folder here."
+src_other = "Uploads that broke off left {n} temporary folders here."
+tgt_one = "Una subida interrumpida dejó aquí {n} carpeta temporal."
+tgt_many = "Subidas interrumpidas dejaron aquí {n} de carpetas temporales."
+tgt_other = "Subidas interrumpidas dejaron aquí {n} carpetas temporales."
+draft = "machine"
+
 [msg.c38fc06e77d82a1f]
 ctx = "host key stop"
 src = "Back"
@@ -19551,6 +19580,12 @@ draft = "machine"
 ctx = "setting search words"
 src = "portable, usb, data folder, profile, appdata, location, config"
 tgt = "portátil, usb, carpeta de datos, perfil, appdata, ubicación, configuración"
+draft = "machine"
+
+[msg.d1374d242ee4a745]
+ctx = "temporary folder"
+src = "Delete…"
+tgt = "Eliminar…"
 draft = "machine"
 
 [msg.d13cef3512f346d4]

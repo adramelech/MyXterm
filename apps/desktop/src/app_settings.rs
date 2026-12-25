@@ -450,6 +450,9 @@ pub struct Settings {
     /// Settings → Files → Keep the server's file date (issue #434). On by default.
     #[serde(default = "yes")]
     pub download_keep_dates: bool,
+    /// Settings → Files → Copy small files as one stream (XFER-106). On by default.
+    #[serde(default = "yes")]
+    pub files_one_stream: bool,
     /// Settings → Terminal → Custom colours (issue #238): `#RRGGBB` words over the scheme, 16 ANSI colours and
     /// optionally foreground, background and cursor (see `myxterm_terminal::ColorOverrides::parse`). Empty: the
     /// scheme's own colours.
@@ -810,6 +813,7 @@ impl Default for Settings {
             download_folder: String::new(),
             download_ask: false,
             download_keep_dates: true,
+            files_one_stream: true,
             terminal_colors: Vec::new(),
             terminal_env_tint: crate::env_tint::TintScope::Off,
             terminal_image: String::new(),
@@ -1582,6 +1586,19 @@ mod tests {
         };
         let text = toml::to_string(&off).expect("ser");
         assert!(text.contains("files_auto_open = false"), "{text}");
+        let back: Settings = toml::from_str(&text).expect("de");
+        assert_eq!(back, off);
+    }
+
+    #[test]
+    fn one_stream_is_on_by_default_and_round_trips() {
+        let old: Settings = toml::from_str("theme = \"dark\"").expect("old file");
+        assert!(old.files_one_stream && Settings::default().files_one_stream);
+        let off = Settings {
+            files_one_stream: false,
+            ..Settings::default()
+        };
+        let text = toml::to_string(&off).expect("ser");
         let back: Settings = toml::from_str(&text).expect("de");
         assert_eq!(back, off);
     }

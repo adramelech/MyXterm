@@ -155,7 +155,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 74] = [
+pub(crate) const SETTINGS: [SettingDef; 75] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -846,6 +846,22 @@ pub(crate) const SETTINGS: [SettingDef; 74] = [
         }),
         needs: Needs::Now,
     },
+    // XFER-106.
+    SettingDef {
+        id: "files_one_stream",
+        section: "Files", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Copy small files as one stream").into()),
+        help: Msg(|| {
+            tr!("Folders with many small files copy faster over SSH: tar packs them on the server. A server that logs SFTP then doesn't list these files one by one. Off: file by file, and no tar runs on the server. Applies to the next copy.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "tar, folder, many files, speed, fast, sftp, copy, upload, download, log, audit"
+            )
+        }),
+        needs: Needs::Now,
+    },
     SettingDef {
         id: "environment_labels",
         section: "Hosts", // l10n: not-ui section key; shown through section_title()
@@ -1532,6 +1548,7 @@ impl Workspace {
             "download_folder" => crate::downloads::folder() != d.download_folder,
             "download_ask" => crate::downloads::ask() != d.download_ask,
             "download_dates" => crate::downloads::keep_dates() != d.download_keep_dates,
+            "files_one_stream" => crate::downloads::one_stream() != d.files_one_stream,
             "highlight_output" => self.highlight != d.highlight_output,
             "highlight_rich" => self.highlight_rich != d.highlight_rich,
             "copy_on_select" => self.copy_on_select != d.copy_on_select,
@@ -1607,6 +1624,7 @@ impl Workspace {
             "download_folder" => self.reset_download_folder(&d.download_folder, cx),
             "download_ask" => crate::downloads::set_ask(d.download_ask),
             "download_dates" => crate::downloads::set_keep_dates(d.download_keep_dates),
+            "files_one_stream" => crate::downloads::set_one_stream(d.files_one_stream),
             "rdp_client" => self.rdp_client = d.rdp_client,
             "vnc_client" => self.vnc_client = d.vnc_client,
             "vnc_viewer" => {
@@ -2700,6 +2718,20 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
+            "files_one_stream" => self
+                .switch(
+                    "set-one-stream",
+                    crate::downloads::one_stream(),
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        crate::downloads::set_one_stream(!crate::downloads::one_stream());
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .debug_selector(|| "set-one-stream".into())
+                .into_any_element(),
             "download_ask" => self
                 .switch(
                     "set-download-ask",
@@ -3539,7 +3571,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 74] = [
+const SETTING_RESET_IDS: [&str; 75] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3584,6 +3616,7 @@ const SETTING_RESET_IDS: [&str; 74] = [
     "reset-download-folder",
     "reset-download-ask",
     "reset-download-dates",
+    "reset-files-one-stream",
     "reset-env-labels",
     "reset-recent",
     "reset-home-recent",

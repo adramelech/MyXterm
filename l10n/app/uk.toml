@@ -1775,6 +1775,11 @@ src = "Each download from this tab asks where to save it (Settings › Files). C
 tgt = "Кожне завантаження з цієї вкладки питає, куди зберегти (Налаштування › Файли). Натисніть, щоб вибрати одну теку для цієї вкладки"
 draft = "machine"
 
+[msg.13e641fe5e900059]
+src = "Asks first. Leave it if somebody is copying into this folder now."
+tgt = "Спершу запитає. Не видаляйте, якщо хтось зараз копіює в цю папку."
+draft = "machine"
+
 [msg.13ec90f183df27e3]
 src = "{account} is PROD. Press “Add key to PROD” once more to add the key there."
 tgt = "{account} — це PROD. Натисніть «Додати ключ до PROD» ще раз, щоб додати ключ туди."
@@ -4372,6 +4377,11 @@ draft = "machine"
 [msg.2e1bff5a01be0aa8]
 src = "Leaves the remote desktop and shows the sign-in card, where you can paste a password. Programs on the remote computer keep running."
 tgt = "Виходить із віддаленого робочого стола й показує картку входу, куди можна вставити пароль. Програми на віддаленому комп’ютері працюють далі."
+draft = "machine"
+
+[msg.2e1feef685b37920]
+src = "Folders with many small files copy faster over SSH: tar packs them on the server. A server that logs SFTP then doesn't list these files one by one. Off: file by file, and no tar runs on the server. Applies to the next copy."
+tgt = "Папки з багатьма малими файлами копіюються через SSH швидше: tar пакує їх на сервері. Якщо сервер веде журнал SFTP, ці файли не потраплять до нього по одному. Вимк.: файл за файлом, tar на сервері не запускається. Діє з наступного копіювання."
 draft = "machine"
 
 [msg.2e21f99436622baa]
@@ -7871,6 +7881,11 @@ src = "Since this card came, {address} was marked as using TLS (it connected wit
 tgt = "Відтоді як з’явилася ця картка, {address} позначено як такий, що використовує TLS (він підключався з TLS, для нього довірений сертифікат або увімкнено «Вимагати TLS»), а ця спроба була без TLS. MyXterm зупинився до надсилання пароля чи будь-якого введення."
 draft = "machine"
 
+[msg.540377d72d0cb2d0]
+src = "Copy small files as one stream"
+tgt = "Копіювати малі файли одним потоком"
+draft = "machine"
+
 [msg.5406094204e91dd9]
 src = "no key file"
 tgt = "немає файлу ключа"
@@ -9831,6 +9846,12 @@ draft = "machine"
 [msg.68cd1e9a9feaf4d6]
 src = "No backup yet. The first one is made shortly after the start."
 tgt = "Резервних копій поки немає. Перша створюється невдовзі після запуску."
+draft = "machine"
+
+[msg.68fd24717997a990]
+ctx = "setting search words"
+src = "tar, folder, many files, speed, fast, sftp, copy, upload, download, log, audit"
+tgt = "tar, папка, багато файлів, швидкість, швидко, sftp, копіювання, надсилання, завантаження, журнал, аудит"
 draft = "machine"
 
 [msg.68fd47a4185d062c]
@@ -18279,6 +18300,14 @@ src = "Folder not found: {name}"
 tgt = "Папку не знайдено: {name}"
 draft = "machine"
 
+[msg.c38d0de07a35ec2e]
+src_one = "An upload that broke off left {n} temporary folder here."
+src_other = "Uploads that broke off left {n} temporary folders here."
+tgt_one = "Після перерваного надсилання тут залишилася {n} тимчасова папка."
+tgt_few = "Після перерваних надсилань тут залишилися {n} тимчасові папки."
+tgt_many = "Після перерваних надсилань тут залишилося {n} тимчасових папок."
+draft = "machine"
+
 [msg.c38fc06e77d82a1f]
 ctx = "host key stop"
 src = "Back"
@@ -19551,6 +19580,12 @@ draft = "machine"
 ctx = "setting search words"
 src = "portable, usb, data folder, profile, appdata, location, config"
 tgt = "портативний, usb, папка даних, профіль, appdata, розташування, конфігурація"
+draft = "machine"
+
+[msg.d1374d242ee4a745]
+ctx = "temporary folder"
+src = "Delete…"
+tgt = "Видалити…"
 draft = "machine"
 
 [msg.d13cef3512f346d4]

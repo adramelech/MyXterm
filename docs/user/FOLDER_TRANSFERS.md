@@ -3,6 +3,9 @@
 Copying a folder with hundreds of small files is slow file by file: each one needs several questions to the server.
 MyXterm sends such files together, as one stream, when it can. You don't have to switch anything on.
 
+You can switch it off: **Settings > Files > Copy small files as one stream**. Then every file goes by itself and no `tar`
+runs on the server. **Do that when your servers must log each file**: see "Logs on the server" below.
+
 ## When it happens
 
 - You **copy** a folder over SSH with MyXterm's built-in SSH engine, in the Files panel or the Commander.
@@ -22,13 +25,33 @@ If the server has no `tar`, or your account no shell, nothing changes and nothin
 - What the server sends is only used for the files MyXterm asked for. Links, devices and paths to other folders in the
   stream are ignored.
 
+- `tar` has to say that it read every file without trouble, and every file has to have the size and time it had in the
+  listing. If one file of a group can't be read or changes meanwhile, nothing of that group is taken: all its files (up to
+  1,000) go one by one. A folder with files that are being written, such as logs, may therefore not get faster.
+- With checksums on (Settings > Files), the server's SHA-256 of every file is compared, as before. With checksums off,
+  or on a server without `sha256sum` and `shasum`, a downloaded file that ends in zero bytes is copied once more by itself,
+  because some versions of `tar` fill up a file with zeros when it gets shorter while they read it.
+- On Windows a name that Windows can't have is changed in the same way as for single files (`a:b` becomes `a_b`, `con`
+  becomes `_con`).
+
 If the connection breaks at the wrong moment, MyXterm may not know whether a file got its name. It says so for that file
 and doesn't copy it again by itself.
 
 ## What you may notice on the server
 
 - During an upload there is a hidden folder `.tar.myxterm-….part` in the new folder. It is removed at the end. If the
-  connection is lost it can stay; you can delete it.
+  connection is lost it can stay. The Files panel then shows a line above the transfers with **Delete…**, which asks
+  first. Folder downloads leave such a folder out.
 - The server runs `tar`, and `sha256sum` or `shasum` when checksums are on (Settings > Files).
 - MyXterm still asks the server to put every uploaded file safely on the disk, now many in a short time. What that
   does to a busy server hasn't been measured.
+
+## Logs on the server
+
+Servers that log SFTP (for example OpenSSH with `internal-sftp -l INFO`) write a line for every file that is opened. **Files
+that go as one stream aren't listed there one by one**: a download leaves almost no trace in that log, an upload shows
+numbered temporary names and the moves to the real names. Command accounting shows `sh`, `tar`, `xargs` and `sha256sum` or
+`shasum` instead, without the names of all files. If your rules ask for a record of each file, switch the setting off.
+
+Before the first such copy on a connection MyXterm asks the server once whether it has `tar`. A server or device that logs
+commands may show that line, also when it has no `tar`.

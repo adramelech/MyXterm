@@ -1716,6 +1716,11 @@ kind = "plain"
 src = "Each download from this tab asks where to save it (Settings › Files). Click to choose one folder for this tab instead"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.13e641fe5e900059]
+kind = "plain"
+src = "Asks first. Leave it if somebody is copying into this folder now."
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.13ec90f183df27e3]
 kind = "safety"
 src = "{account} is PROD. Press “Add key to PROD” once more to add the key there."
@@ -4262,6 +4267,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "Leaves the remote desktop and shows the sign-in card, where you can paste a password. Programs on the remote computer keep running."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.2e1feef685b37920]
+kind = "plain"
+src = "Folders with many small files copy faster over SSH: tar packs them on the server. A server that logs SFTP then doesn't list these files one by one. Off: file by file, and no tar runs on the server. Applies to the next copy."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.2e21f99436622baa]
 kind = "safety"
@@ -7701,6 +7711,11 @@ kind = "safety"
 src = "Since this card came, {address} was marked as using TLS (it connected with TLS, a certificate was trusted for it, or Require TLS was turned on), and this attempt had no TLS. MyXterm stopped before sending a password or any input."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.540377d72d0cb2d0]
+kind = "plain"
+src = "Copy small files as one stream"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.5406094204e91dd9]
 kind = "plain"
 src = "no key file"
@@ -9625,6 +9640,12 @@ files = ["apps/desktop/src/keys_page.rs"]
 kind = "plain"
 src = "No backup yet. The first one is made shortly after the start."
 files = ["apps/desktop/src/backup_page.rs"]
+
+[msg.68fd24717997a990]
+kind = "plain"
+ctx = "setting search words"
+src = "tar, folder, many files, speed, fast, sftp, copy, upload, download, log, audit"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.68fd47a4185d062c]
 kind = "button"
@@ -17914,6 +17935,12 @@ kind = "plain"
 src = "Folder not found: {name}"
 files = ["apps/desktop/src/rdp_shares.rs"]
 
+[msg.c38d0de07a35ec2e]
+kind = "plain"
+src_one = "An upload that broke off left {n} temporary folder here."
+src_other = "Uploads that broke off left {n} temporary folders here."
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.c38fc06e77d82a1f]
 kind = "button"
 ctx = "host key stop"
@@ -19165,6 +19192,12 @@ kind = "plain"
 ctx = "setting search words"
 src = "portable, usb, data folder, profile, appdata, location, config"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.d1374d242ee4a745]
+kind = "button"
+ctx = "temporary folder"
+src = "Delete…"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.d13cef3512f346d4]
 kind = "plain"
