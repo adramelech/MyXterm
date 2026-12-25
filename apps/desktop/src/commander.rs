@@ -1590,15 +1590,6 @@ impl CommanderView {
                         p.loading = true;
                         p.requested = dir;
                         p.reselect = Some(to);
-                        if self.transport(cx).is_some_and(|t| t.s3) {
-                            // Closing the tab is the only way to stop it until the engine can stop one by itself.
-                            self.notice = Some(
-                                tr!(
-                                    "S3 renames by copying the file on the server and deleting the old one. Browsing waits until it is done; closing the tab stops it."
-                                )
-                                .into(),
-                            );
-                        }
                     }
                     Side::Local => self.local_op(
                         move |d| local::rename(d, &from, &to).map(|()| Some(to.clone())),
@@ -3135,13 +3126,128 @@ impl CommanderView {
         )
     }
 
+    /// S3: what happens or is left on the server itself, above the queue: renames that copy there, and the parts of
+    /// uploads that never became a file.
+    fn server_rows(&self, cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
+        let row = |id: gpui::ElementId, (icon_name, col), name: &str, text: String| {
+            div()
+                .id(id)
+                .tooltip(tip(text.clone(), &[]))
+                .min_h(px(22.0))
+                .px(px(10.0))
+                .flex()
+                .items_center()
+                .gap(px(8.0))
+                .text_size(px(size::CAPTION))
+                .child(icon(icon_name, 14.0, col))
+                .child(
+                    div()
+                        .w(px(180.0))
+                        .flex_none()
+                        .overflow_hidden()
+                        .whitespace_nowrap()
+                        .text_ellipsis()
+                        .text_color(c(color::TEXT))
+                        .child(display_name(name).into_owned()),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .overflow_hidden()
+                        .whitespace_nowrap()
+                        .text_ellipsis()
+                        .text_color(c(color::TEXT_SECONDARY))
+                        .child(text),
+                )
+        };
+        let fc = self.fc.read(cx);
+        let ready = fc.takes_transfers();
+        let renames = fc.renames().to_vec();
+        let left = fc.login().map(|l| l.leftovers().all().to_vec());
+        let mut rows = Vec::new();
+        for r in renames {
+            let g = r.generation;
+            let text = if r.stopping {
+                tr!("stopping the rename\u{2026}")
+            } else {
+                tr!(
+                    "renaming: S3 copies the file on the server and deletes the old one; browsing waits until it is done"
+                )
+            };
+            let look = ("info", color::TEXT_SECONDARY);
+            rows.push(
+                row(
+                    ("cmd-rename", g as usize).into(),
+                    look,
+                    &r.name,
+                    text.into(),
+                )
+                .when(!r.stopping, |d| {
+                    d.child(
+                        strip_link(
+                            ("cmd-rename-stop", g as usize),
+                            tr!(ctx = "rename on the server", "Stop").into(),
+                        )
+                        .debug_selector(|| "cmd-rename-stop".into())
+                        .on_click(cx.listener(move |v, _, _, cx| {
+                            v.fc.update(cx, |c, cx| c.stop_rename(g, cx))
+                        })),
+                    )
+                })
+                .into_any_element(),
+            );
+        }
+        for (i, l) in left.into_iter().flatten().enumerate() {
+            let text = match &l.failed {
+                _ if l.removing => tr!("removing the parts of an unfinished upload\u{2026}").into(),
+                Some(why) => tr!(
+                    "parts of an unfinished upload may still use space on the server; they couldn't be removed: {why}",
+                    why = why
+                ),
+                None => tr!(
+                    "parts of an unfinished upload use space on the server; MyXterm removes them by itself later"
+                )
+                .into(),
+            };
+            let id = l.upload.upload_id.clone();
+            rows.push(
+                row(
+                    ("cmd-leftover", i).into(),
+                    ("warning", color::WARN),
+                    &l.upload.path,
+                    text,
+                )
+                .when(ready && !l.removing, |d| {
+                    d.child(
+                        strip_link(
+                            ("cmd-leftover-remove", i),
+                            tr!(ctx = "unfinished upload", "Remove").into(),
+                        )
+                        .debug_selector(move || format!("cmd-leftover-remove-{i}"))
+                        .tooltip(tip(
+                            tr!("Remove them now. If the server is still finishing this upload, the file won't appear."),
+                            &[],
+                        ))
+                        .on_click(cx.listener(move |v, _, _, cx| {
+                            v.fc.update(cx, |c, cx| c.remove_unfinished(&id, cx))
+                        })),
+                    )
+                })
+                .into_any_element(),
+            );
+        }
+        rows
+    }
+
     /// The shared queue of this connection (the same rows the Files dock shows).
     fn queue(&self, tm: &TransferModel, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
-        if tm.is_empty() {
+        let server_rows = self.server_rows(cx);
+        if tm.is_empty() && server_rows.is_empty() {
             return None;
         }
         let ready = self.fc.read(cx).takes_transfers();
-        let mut rows = div().flex().flex_col();
+        let mut rows = div().flex().flex_col().children(server_rows);
         let links = queue_links(&self.fc, tm, ready);
         if !links.is_empty() {
             rows = rows.child(
@@ -3269,8 +3375,7 @@ impl CommanderView {
             };
             // Cut on screen, whole on hover: a failure can name an upload that stayed on the server.
             let whole = detail.clone();
-            // The one thing to do about an unknown outcome. (Removing what it left there comes with the engine's
-            // request for it.)
+            // The one thing to do about an unknown outcome. What it left on the server is a row of its own.
             let look = match &f.outcome {
                 Outcome::Unknown { target, .. } if ready => Some((f.id, target.clone())),
                 _ => None,

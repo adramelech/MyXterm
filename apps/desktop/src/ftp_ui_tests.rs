@@ -339,6 +339,14 @@ impl Ui<'_> {
         }
     }
 
+    fn no_toasts(&mut self) {
+        self.ws.update(self.cx, |ws, cx| {
+            ws.toasts.clear();
+            cx.notify();
+        });
+        self.cx.run_until_parked();
+    }
+
     fn drawn(&mut self, id: &'static str) -> bool {
         self.cx.debug_bounds(id).is_some()
     }
@@ -1634,6 +1642,21 @@ fn s3_bucket_child(cx: &mut TestAppContext) {
         .ws
         .read_with(ui.cx, |ws, _| ws.entry_by_id(&e.id).cloned().unwrap());
     assert_eq!(saved.s3.bucket, None);
+
+    // Some servers say the same of a wrong secret: it can be typed again on the same card.
+    let mut e = mock.session("other", None);
+    e.s3.bucket = None;
+    let e = ui.add(e);
+    let v = ui.open(&e);
+    ui.click("login-plain-yes");
+    ui.type_password("not-the-secret");
+    ui.wait(&v, "the bucket card", bucket);
+    v.update(ui.cx, |v, cx| v.set_bucket_for_test("bucket", cx));
+    ui.keys("tab");
+    ui.cx.simulate_input(S3.secret());
+    ui.keys("enter");
+    ui.ready(&v);
+    ui.listed(&v, "a.txt");
 }
 
 fn bucket_card(ui: &mut Ui, v: &Entity<CommanderView>) -> bool {
@@ -1716,13 +1739,136 @@ fn s3_unknown_child(cx: &mut TestAppContext) {
     ui.listed(&v, "bucket");
     let look: &'static str = Box::leak(format!("cmd-look-{id}").into_boxed_str());
     // A message about the upload may lie over the row for a moment.
-    ui.ws.update(ui.cx, |ws, cx| {
-        ws.toasts.clear();
-        cx.notify();
-    });
-    ui.cx.run_until_parked();
+    ui.no_toasts();
     ui.click(look);
     ui.listed(&v, "up.txt");
+}
+
+#[test]
+fn an_unfinished_upload_can_be_removed_from_the_queue() {
+    in_profile(&format!("{HERE}s3_leftover_child"));
+}
+
+/// The parts of an upload that never became a file are a row with "Remove". That it didn't work is said on the row,
+/// which stays; the upload's ID is nowhere.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by an_unfinished_upload_can_be_removed_from_the_queue"]
+fn s3_leftover_child(cx: &mut TestAppContext) {
+    let mock = Server::plain(S3);
+    mock.put("a.txt", b"a");
+    let mut ui = ui(cx);
+    let e = mock.session("files", None);
+    let (_, v) = s3_open(&mut ui, &mock, e, "a.txt");
+    // A little more than one part.
+    let file = std::path::PathBuf::from(std::env::var_os("HOME").unwrap()).join("big.bin");
+    std::fs::write(&file, vec![7; 9 << 20]).unwrap();
+    mock.s3()
+        .fail("CompleteMultipartUpload", s3_mock::What::Close);
+    let no = s3_mock::What::Reply(403, vec![], s3_mock::error_xml("AccessDenied", "not you"));
+    mock.s3().fail("AbortMultipartUpload", no);
+    v.update(ui.cx, |v, cx| {
+        v.connection().clone().update(cx, |c, cx| {
+            let to = "/bucket".into();
+            c.upload(vec![file.clone()], to, myxterm_files::Mode::Copy, cx)
+        })
+    });
+    let left = |c: &FileConn| c.login().unwrap().leftovers().all().to_vec();
+    ui.wait(&v, "the parts and the outcome", |c| {
+        left(c).len() == 1 && c.transfers.active.is_empty()
+    });
+    let id = ui.login(&v, |l| l.leftovers().all()[0].upload.upload_id.clone());
+    let mut said = Vec::new();
+    v.read_with(ui.cx, |v, cx| {
+        said.extend(v.notice_text());
+        said.push(format!(
+            "{:?}",
+            v.connection().read(cx).transfers.history[0]
+        ));
+    });
+    ui.no_toasts(); // one may lie over the row
+    ui.click("cmd-leftover-remove-0");
+    ui.wait(&v, "why it didn't work", |c| {
+        left(c).first().is_some_and(|l| {
+            !l.removing && l.failed.as_ref().is_some_and(|w| w.contains("not you"))
+        })
+    });
+    said.extend(ui.login(&v, |l| l.leftovers().all()[0].failed.clone()));
+    ui.click("cmd-leftover-remove-0");
+    ui.wait(&v, "removed", |c| left(c).is_empty());
+    ui.cx.run_until_parked();
+    assert!(!ui.drawn("cmd-leftover-remove-0") && mock.s3().st().uploads.is_empty());
+    said.extend(v.read_with(ui.cx, |v, _| v.notice_text()));
+    assert!(said.last().unwrap().contains("big.bin"), "{said:?}");
+    assert!(!said.iter().any(|t| t.contains(&id)), "{said:?}");
+}
+
+#[test]
+fn a_rename_on_the_server_is_shown_and_can_be_stopped() {
+    in_profile(&format!("{HERE}s3_rename_child"));
+}
+
+/// S3 renames by copying: a row while it runs, with "Stop", and then what came of it.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_rename_on_the_server_is_shown_and_can_be_stopped"]
+fn s3_rename_child(cx: &mut TestAppContext) {
+    let mock = Server::plain(S3);
+    mock.put("a.txt", b"a");
+    let mut ui = ui(cx);
+    let e = mock.session("files", None);
+    let (_, v) = s3_open(&mut ui, &mock, e, "a.txt");
+    mock.s3().fail("CopyObject", s3_mock::What::Silence);
+    let remote = v.read_with(ui.cx, |v, cx| v.focus_handle(cx));
+    ui.cx.update(|window, cx| window.focus(&remote, cx));
+    v.update(ui.cx, |v, _| v.cursor_for_test("a.txt"));
+    ui.keys("f2");
+    ui.cx.simulate_input("-2");
+    ui.keys("enter");
+    let start = Instant::now();
+    while mock.s3().count("CopyObject") == 0 {
+        assert!(start.elapsed() < Duration::from_secs(20), "the copy");
+        ui.cx.run_until_parked();
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    ui.no_toasts();
+    ui.click("cmd-rename-stop");
+    assert!(!ui.drawn("cmd-rename-stop"), "once is enough");
+    ui.wait(&v, "stopped", |c| c.renames().is_empty());
+    ui.listed(&v, "a.txt");
+    assert!(!ui.drawn("cmd-rename-stop"));
+    let said = v.read_with(ui.cx, |v, _| v.notice_text().unwrap_or_default());
+    assert!(said.contains("the old name is untouched"), "{said}");
+    assert!(mock.get("a.txt").is_some() && mock.get("a-2.txt").is_none());
+}
+
+#[test]
+fn the_strip_shows_the_region_the_server_told() {
+    in_profile(&format!("{HERE}s3_region_child"));
+}
+
+/// The session says us-east-1. What requests are signed for is another one, and that is what the strip says, for
+/// each bucket.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_strip_shows_the_region_the_server_told"]
+fn s3_region_child(cx: &mut TestAppContext) {
+    let mock = Server::S3(
+        s3_mock::spawn(s3_mock::Opts {
+            region: "eu-west-3",
+            ..Default::default()
+        }),
+        [0; 32],
+    );
+    mock.put("a.txt", b"a");
+    (mock.s3().st().buckets).insert("other".into(), Default::default());
+    let mut ui = ui(cx);
+    let e = mock.session("files", None);
+    assert_eq!(e.s3.region, "us-east-1");
+    let (_, v) = s3_open(&mut ui, &mock, e, "a.txt");
+    let line = |ui: &mut Ui| v.read_with(ui.cx, |v, cx| v.own_line_for_test(cx));
+    assert_eq!(line(&mut ui), "own connection \u{b7} eu-west-3");
+    v.update(ui.cx, |v, cx| v.go_remote_for_test("/other", cx));
+    ui.wait(&v, "the other bucket's", |c| {
+        c.login().unwrap().region("/other") == Some("eu-west-3")
+    });
 }
 
 #[test]

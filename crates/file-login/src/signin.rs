@@ -1,6 +1,7 @@
 //! The steps and what is held between them (see the crate's text).
 
 use crate::consent::Consent;
+use crate::leftovers::Leftovers;
 use crate::target::{Place, Target};
 use myxterm_files::ftp_signin::{FtpPassword, FtpVault, Remember};
 use myxterm_files::{Caps, Event, Files, FtpLogin, FtpSignedIn, FtpStop, FtpWho};
@@ -10,6 +11,7 @@ use myxterm_sessions::ftp::FtpMode;
 use myxterm_tlstrust::pins::{Lookup, PinStore};
 use myxterm_tlstrust::{CertInfo, CertPin};
 use myxterm_vault::Secret;
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -100,6 +102,8 @@ pub struct SignedIn {
     pub unencrypted_credential: bool,
     /// "Remember", when it was ticked: the new credential (id, label), or why nothing was stored.
     pub remembered: Option<Result<(String, String), String>>,
+    /// S3: the region requests are really signed for.
+    pub region: Option<String>,
 }
 
 impl From<FtpSignedIn> for SignedIn {
@@ -109,6 +113,7 @@ impl From<FtpSignedIn> for SignedIn {
             user: s.user,
             unencrypted_credential: s.unencrypted_credential,
             remembered: s.remembered,
+            region: None,
         }
     }
 }
@@ -120,6 +125,7 @@ impl From<S3SignedIn> for SignedIn {
             user: s.user,
             unencrypted_credential: s.unencrypted_credential,
             remembered: s.remembered,
+            region: Some(s.region),
         }
     }
 }
@@ -164,6 +170,16 @@ pub struct Records {
     pub consent: Option<PathBuf>,
 }
 
+/// Most buckets whose region is kept.
+const MAX_REGIONS: usize = 1000;
+
+/// The key typed on the bucket card, because the one before may be what is wrong. Zeroized on drop.
+pub struct Retyped {
+    /// The access key ID, where neither the session nor the sign-in card gave one ([`SignIn::knows_user`]).
+    pub user: Option<String>,
+    pub secret: Secret,
+}
+
 /// The sign-in state of one files-only connection.
 pub struct SignIn {
     target: Target,
@@ -183,6 +199,9 @@ pub struct SignIn {
     credential_off: Option<Why>,
     /// The bucket typed on the card, and whether a server took it: only then is it used again.
     bucket: Option<(BucketName, bool)>,
+    /// S3 buckets that are in another region, as the engine told.
+    regions: BTreeMap<String, String>,
+    leftovers: Leftovers,
     vault: Arc<dyn FtpVault>,
     records: Records,
 }
@@ -205,6 +224,8 @@ impl SignIn {
             confirmed: None,
             credential_off: None,
             bucket: None,
+            regions: BTreeMap::new(),
+            leftovers: Leftovers::default(),
             vault,
             records,
         }
@@ -224,12 +245,46 @@ impl SignIn {
         self.signed.is_some() && self.pinned
     }
 
-    /// S3: the region of the session. (The one the bucket really is in takes its place here once the engine tells it.)
-    pub fn region(&self) -> Option<&str> {
-        match &self.target.place {
-            Place::S3 { endpoint, .. } => Some(endpoint.region().as_str()),
-            Place::Ftp { .. } => None,
+    /// S3: the region requests about `dir` (`/bucket/…`, or `/` for the buckets) are signed for: what the server
+    /// said, not what the session says, once that is known.
+    pub fn region(&self, dir: &str) -> Option<&str> {
+        let Place::S3 {
+            endpoint, bucket, ..
+        } = &self.target.place
+        else {
+            return None;
+        };
+        let open = dir.trim_start_matches('/').split('/').next().unwrap_or("");
+        let own = (bucket.as_ref()).or(self.bucket.as_ref().map(|(b, _)| b));
+        if let Some(told) = self.regions.get(open) {
+            return Some(told);
         }
+        // The one of the sign-in is about the session's bucket, or about the list when it names none.
+        let of_sign_in = own.map_or(open.is_empty(), |b| b.as_str() == open);
+        (self.signed.as_ref().and_then(|s| s.region.as_deref()))
+            .filter(|_| of_sign_in)
+            .or(Some(endpoint.region().as_str()))
+    }
+
+    /// The engine found `bucket` in another region.
+    pub fn region_told(&mut self, bucket: String, region: String) {
+        if self.regions.len() < MAX_REGIONS || self.regions.contains_key(&bucket) {
+            self.regions.insert(bucket, region);
+        }
+    }
+
+    /// S3: what unfinished uploads left on this server.
+    pub fn leftovers(&self) -> &Leftovers {
+        &self.leftovers
+    }
+
+    pub fn leftovers_mut(&mut self) -> &mut Leftovers {
+        &mut self.leftovers
+    }
+
+    /// Whether it is known who signs in, so that only the secret has to be typed.
+    pub fn knows_user(&self) -> bool {
+        self.target.user.is_some() || self.typed.is_some()
     }
 
     pub fn asked(&self) -> Option<&Ask> {
@@ -270,6 +325,8 @@ impl SignIn {
         self.confirmed = None;
         self.plain_ok = None;
         self.signed = None;
+        self.regions.clear();
+        self.leftovers.connection_over();
         self.bucket = self.bucket.take().filter(|(_, taken)| *taken);
     }
 
@@ -289,6 +346,9 @@ impl SignIn {
         }
         if t.place != self.target.place {
             self.bucket = None;
+        }
+        if t.host_port() != self.target.host_port() || t.is_s3() != self.target.is_s3() {
+            self.leftovers.clear();
         }
         self.target = t;
     }
@@ -456,10 +516,28 @@ impl SignIn {
         Some(self.step(prod))
     }
 
-    /// The bucket card was filled in.
-    pub fn bucket(&mut self, name: BucketName, prod: bool) -> Option<Step> {
+    /// The bucket card was filled in. `key`: the secret was typed again there, because it may be what is wrong; it takes
+    /// the place of the one before, with that one's token and "Remember".
+    pub fn bucket(&mut self, name: BucketName, key: Option<Retyped>, prod: bool) -> Option<Step> {
         if !matches!(self.asked, Some(Ask::Bucket { .. })) {
             return None;
+        }
+        if let Some(Retyped { user, secret }) = key {
+            let user = (self.typed.as_ref().map(|t| t.user.clone()))
+                .or_else(|| self.target.user.clone())
+                .or(user)?;
+            let before = self.typed.take();
+            self.confirmed = None;
+            self.typed = Some(match before {
+                Some(t) => Typed { secret, ..t },
+                None => Typed {
+                    user,
+                    secret,
+                    token: None,
+                    remember: false,
+                    allow_unencrypted: false,
+                },
+            });
         }
         self.bucket = Some((name, false));
         Some(self.step(prod))
@@ -951,7 +1029,10 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let mut s = signin(&e, dir.path());
         let name = |n: &str| BucketName::new(n).unwrap();
-        assert!(s.bucket(name("early"), false).is_none(), "not asked yet");
+        assert!(
+            s.bucket(name("early"), None, false).is_none(),
+            "not asked yet"
+        );
         s.begin(false);
         s.typed(typed(), false);
         let needed = || {
@@ -965,7 +1046,7 @@ mod tests {
         ));
         assert!(s.holds_login(), "the key works: it isn't typed twice");
         assert_eq!(
-            bucket_of(&s.bucket(name("wrong"), false).unwrap()).as_deref(),
+            bucket_of(&s.bucket(name("wrong"), None, false).unwrap()).as_deref(),
             Some("wrong")
         );
         let failed = || {
@@ -977,13 +1058,14 @@ mod tests {
             s.stopped(failed()),
             Step::Ask(Ask::Bucket { why: Some(_) })
         ));
-        s.bucket(name("right"), false).unwrap();
+        s.bucket(name("right"), None, false).unwrap();
         assert!(s.label().ends_with("/right"), "{}", s.label());
         s.signed_in(SignedIn {
             caps: caps(),
             user: "u".into(),
             unencrypted_credential: false,
             remembered: None,
+            region: None,
         });
         // It worked, so the next connection uses it; one that never worked is asked for again.
         s.begin(false);
@@ -992,5 +1074,135 @@ mod tests {
             Some("right")
         );
         assert!(matches!(s.stopped(failed()), Step::Failed(_)));
+    }
+
+    fn started(s: Step) -> S3Login {
+        match s {
+            Step::Start(Login::S3(l)) => *l,
+            _ => panic!("nothing starts"),
+        }
+    }
+
+    /// The secret may be what is wrong: typed again on the bucket card it takes the place of the one before, whether
+    /// that was typed or saved, and nothing else changes.
+    #[test]
+    fn the_key_can_be_typed_again_with_the_bucket() {
+        let [_, e] = entries();
+        let dir = tempfile::tempdir().unwrap();
+        let name = || BucketName::new("right").unwrap();
+        let needed = || {
+            Stop::S3(S3Stop::BucketNeeded {
+                reason: String::new(),
+            })
+        };
+        let again = |user: Option<&str>| {
+            Some(Retyped {
+                user: user.map(str::to_string),
+                secret: Secret::from_slice(b"second"),
+            })
+        };
+        let secret = |l: &S3Login| match &l.password {
+            FtpPassword::Typed { password, .. } => password.expose().to_vec(),
+            FtpPassword::Stored { .. } => panic!("the saved one"),
+        };
+        let mut s = signin(&e, dir.path());
+        s.begin(false);
+        let mut t = typed();
+        t.token = Some(Secret::from_slice(b"token"));
+        s.typed(t, false);
+        s.stopped(needed());
+        let l = started(s.bucket(name(), again(None), false).unwrap());
+        assert_eq!(secret(&l), b"second");
+        assert!(l.token.is_some() && l.user == "AKIAIOSFODNN7EXAMPLE");
+
+        // Instead of a saved one; without a name to go with it, it is no answer.
+        let mut e = e;
+        e.credential = Some("other".into());
+        e.user = None;
+        let mut s = signin(&e, dir.path());
+        assert!(starts(&s.begin(false)));
+        s.stopped(needed());
+        assert!(!s.knows_user());
+        assert!(s.bucket(name(), again(None), false).is_none());
+        let l = started(s.bucket(name(), again(Some("me")), false).unwrap());
+        assert_eq!(
+            (secret(&l).as_slice(), l.user.as_str()),
+            (&b"second"[..], "me")
+        );
+        assert!(l.token.is_none());
+    }
+
+    /// The engine is told that http was agreed to only when it was, and its own refusal is the question again.
+    #[test]
+    fn the_engine_hears_of_the_agreement() {
+        let [_, tls] = entries();
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = signin(&tls, dir.path());
+        s.begin(false);
+        assert!(!started(s.typed(typed(), false).unwrap()).plain_http_confirmed);
+
+        let mut s = signin(&plain(tls), dir.path());
+        s.begin(true);
+        s.agree_plain(true);
+        assert!(started(s.typed(typed(), true).unwrap()).plain_http_confirmed);
+        assert!(matches!(
+            s.stopped(Stop::S3(S3Stop::PlainHttp)),
+            Step::Ask(Ask::Plain)
+        ));
+    }
+
+    /// The strip's region is the one of the folder that is open, never the session's word for another bucket's.
+    #[test]
+    fn the_region_is_the_open_buckets() {
+        let [ftp, mut e] = entries();
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(signin(&ftp, dir.path()).region("/a"), None);
+        e.s3.bucket = Some("own".into());
+        let mut s = signin(&e, dir.path());
+        assert_eq!(
+            s.region("/own/x"),
+            Some("us-east-1"),
+            "what the session says"
+        );
+        s.signed_in(SignedIn {
+            caps: caps(),
+            user: "u".into(),
+            unencrypted_credential: false,
+            remembered: None,
+            region: Some("eu-west-3".into()),
+        });
+        s.region_told("far".into(), "ap-south-1".into());
+        for (dir, region) in [
+            ("/own", "eu-west-3"),
+            ("/own/a/b", "eu-west-3"),
+            ("/far/x", "ap-south-1"),
+            ("/owner", "us-east-1"),
+            ("/", "us-east-1"),
+        ] {
+            assert_eq!(s.region(dir), Some(region), "{dir}");
+        }
+        s.begin(false);
+        assert_eq!(s.region("/far"), Some("us-east-1"), "asked anew");
+    }
+
+    /// They are on one server: another connection to it can still remove them, one to another server can't.
+    #[test]
+    fn leftovers_belong_to_their_server() {
+        use myxterm_files::{UnfinishedUpload, UploadState};
+        let [_, mut e] = entries();
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = signin(&e, dir.path());
+        let upload = UnfinishedUpload {
+            path: "/bucket/a".into(),
+            upload_id: "1".into(),
+        };
+        s.leftovers_mut().told(upload, UploadState::Kept);
+        s.begin(false);
+        e.user = Some("another".into());
+        s.retarget(Target::of(&e).unwrap());
+        assert_eq!(s.leftovers().all().len(), 1);
+        e.host = "elsewhere.example".into();
+        s.retarget(Target::of(&e).unwrap());
+        assert!(s.leftovers().all().is_empty());
     }
 }

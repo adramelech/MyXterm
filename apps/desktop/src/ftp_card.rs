@@ -22,7 +22,7 @@ use crate::workspace::{ButtonKind, Workspace};
 use gpui::{
     App, Context, Entity, FocusHandle, Focusable, KeyDownEvent, Window, div, prelude::*, px,
 };
-use myxterm_file_login::{Ask, Note, Target, Transport, Typed, Why};
+use myxterm_file_login::{Ask, Note, Retyped, Target, Transport, Typed, Why};
 use myxterm_l10n::tr;
 use myxterm_tlstrust::fingerprint_hex;
 use myxterm_vault::remember::Offer;
@@ -172,11 +172,11 @@ pub(super) fn guard_text(guarded: bool) -> (&'static str, &'static str) {
     }
 }
 
-/// What the overwrite question says for S3. In one place, so that it can go when the engine carries these over.
+/// What the overwrite question says for S3. In one place, so that it can go when the engine carries them over.
 pub(super) fn replacement_loses() -> &'static str {
     tr!(
         safety,
-        "Replacing makes a new object: the content type, the metadata and the tags of the old one are lost."
+        "Replacing keeps the content type, metadata and encryption settings of the old file, but not its tags."
     )
 }
 
@@ -246,6 +246,12 @@ fn why_text(w: &Why, s3: bool) -> String {
     }
 }
 
+/// Both wipe on drop; the vault's own type is what the engine and the store take.
+fn take_secret(field: &Entity<SecureInput>, cx: &mut App) -> myxterm_vault::Secret {
+    let typed = field.update(cx, |p, cx| p.take_secret(cx));
+    myxterm_vault::Secret::from_slice(typed.expose().as_bytes())
+}
+
 /// `FTPS · host:21`, `S3 · host:9000`.
 fn card_title(t: &Target) -> String {
     let scheme = match (t.is_s3(), t.plain()) {
@@ -272,7 +278,7 @@ impl CommanderView {
         let mut line = vec![tr!("own connection")];
         let fc = self.fc.read(cx);
         if let Some(l) = fc.login() {
-            line.extend(l.region().filter(|_| fc.conn == Conn::Ready));
+            line.extend((l.region(&self.remote.list.path)).filter(|_| fc.conn == Conn::Ready));
             if l.pinned() {
                 line.push(tr!("certificate trusted by you"));
             }
@@ -296,6 +302,11 @@ impl CommanderView {
     /// The login name is asked too when the session has none.
     fn asks_user(&self, cx: &App) -> bool {
         self.login_target(cx).is_some_and(|t| t.user.is_none())
+    }
+
+    /// The bucket card asks for the access key ID only where nobody has said it: the saved credential has it.
+    fn retype_asks_user(&self, cx: &App) -> bool {
+        (self.fc.read(cx).login()).is_some_and(|l| !l.knows_user())
     }
 
     fn offers_remember(&self, cx: &App) -> bool {
@@ -338,7 +349,14 @@ impl CommanderView {
                 Ask::Plain | Ask::Confirm { .. } | Ask::Certificate { .. } => {
                     vec![Stop::No, Stop::Yes]
                 }
-                Ask::Bucket { .. } => vec![Stop::Bucket, Stop::Yes, Stop::No],
+                Ask::Bucket { .. } => {
+                    let mut v = vec![Stop::Bucket];
+                    if self.retype_asks_user(cx) {
+                        v.push(Stop::User);
+                    }
+                    v.extend([Stop::Password, Stop::Yes, Stop::No]);
+                    v
+                }
                 Ask::Secret { .. } => {
                     let mut v = Vec::new();
                     if self.asks_user(cx) {
@@ -625,13 +643,8 @@ impl CommanderView {
         if f.problem.is_some() {
             return;
         }
-        // Both wipe on drop; the vault's own type is what the engine and the store take.
-        let mut take = |field: &Entity<SecureInput>| {
-            let typed = field.update(cx, |p, cx| p.take_secret(cx));
-            myxterm_vault::Secret::from_slice(typed.expose().as_bytes())
-        };
-        let secret = take(&f.fields.password);
-        let token = Some(take(&f.fields.token)).filter(|t| s3 && !t.expose().is_empty());
+        let secret = take_secret(&f.fields.password, cx);
+        let token = Some(take_secret(&f.fields.token, cx)).filter(|t| s3 && !t.expose().is_empty());
         let typed = Typed {
             user,
             secret,
@@ -642,16 +655,32 @@ impl CommanderView {
         self.fc.update(cx, |c, cx| c.login_typed(typed, cx));
     }
 
+    /// The bucket's name, and the secret key if it was typed again.
     fn bucket_submit(&mut self, cx: &mut Context<Self>) {
+        let asks_user = self.retype_asks_user(cx);
         let Some(f) = self.login.as_mut() else { return };
-        let name = f.fields.bucket.read(cx).text();
-        match myxterm_s3::BucketName::new(name.trim()) {
-            Ok(b) => self.fc.update(cx, |c, cx| c.login_bucket(b, cx)),
-            Err(_) => {
-                let why = s3_problem_text(myxterm_sessions::s3::S3Problem::Bucket);
-                f.problem = Some(why.into());
-            }
-        }
+        let name = myxterm_s3::BucketName::new(f.fields.bucket.read(cx).text().trim());
+        let user = f.fields.user.read(cx).text().trim().to_string();
+        let retyped = !f.fields.password.read(cx).is_empty();
+        f.problem = if name.is_err() {
+            Some(s3_problem_text(myxterm_sessions::s3::S3Problem::Bucket).into())
+        } else if let Some(p) = f.fields.password.read(cx).input_problem() {
+            Some(crate::secure_input::problem_text(p).into())
+        } else if retyped && asks_user && user.is_empty() {
+            Some(tr!("Type the access key ID first.").into())
+        } else if user.chars().any(char::is_control) {
+            Some(tr!("user can't contain control characters").into())
+        } else {
+            None
+        };
+        let (Ok(name), None) = (name, &f.problem) else {
+            return;
+        };
+        let key = retyped.then(|| Retyped {
+            user: asks_user.then_some(user),
+            secret: take_secret(&f.fields.password, cx),
+        });
+        self.fc.update(cx, |c, cx| c.login_bucket(name, key, cx));
     }
 
     /// Cancel, "Don't trust", Back: nothing more is sent.
@@ -1019,7 +1048,7 @@ impl CommanderView {
                     col()
                         .child(note(
                             tr!(
-                                "The key works, but it may not list the buckets of {address}. Type the name of the bucket it is for. (Some servers answer the same to a wrong secret key.)",
+                                "The key may not list the buckets of {address}, or it is wrong: some servers answer the same to both. Type the name of the bucket the key is for.",
                                 address = t.address()
                             ),
                             color::TEXT_SECONDARY,
@@ -1028,6 +1057,12 @@ impl CommanderView {
                         .child(f.fields.bucket.clone())
                         .child(note(
                             tr!("It is used in this tab. Add it to the session to keep it."),
+                            color::TEXT_TERTIARY,
+                        ))
+                        .children(self.retype_asks_user(cx).then(|| f.fields.user.clone()))
+                        .child(f.fields.password.clone())
+                        .child(note(
+                            tr!("Type the secret key again only if it may be wrong. Empty: the one from before."),
                             color::TEXT_TERTIARY,
                         ))
                         .children(f.problem.clone().map(|p| note(p, color::WARN)))

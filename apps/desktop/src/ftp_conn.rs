@@ -8,8 +8,10 @@
 
 use super::{Conn, ConnEvent, FileConn, Source};
 use gpui::Context;
-use myxterm_file_login::{Note, Problem, Records, SignIn, SignedIn, Step, Stop, Target, Typed};
-use myxterm_files::Caps;
+use myxterm_file_login::{
+    Note, Problem, Records, Retyped, SignIn, SignedIn, Step, Stop, Target, Typed,
+};
+use myxterm_files::{Caps, UnfinishedUpload, UploadState};
 
 use myxterm_l10n::tr;
 use myxterm_s3::BucketName;
@@ -167,8 +169,49 @@ impl FileConn {
     }
 
     /// The bucket card's button.
-    pub(crate) fn login_bucket(&mut self, bucket: BucketName, cx: &mut Context<Self>) {
-        self.login_do(|l, prod| l.bucket(bucket, prod), cx);
+    pub(crate) fn login_bucket(
+        &mut self,
+        bucket: BucketName,
+        key: Option<Retyped>,
+        cx: &mut Context<Self>,
+    ) {
+        self.login_do(|l, prod| l.bucket(bucket, key, prod), cx);
+    }
+
+    /// The engine found a bucket in another region than the one in use so far.
+    pub(super) fn region_told(&mut self, bucket: String, region: String) {
+        if let Some(l) = self.login.as_mut() {
+            l.region_told(bucket, region);
+        }
+    }
+
+    /// What became of an upload that never got to be a file.
+    pub(super) fn unfinished_told(
+        &mut self,
+        upload: UnfinishedUpload,
+        state: UploadState,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(l) = self.login.as_mut() else { return };
+        let path = upload.path.clone();
+        if l.leftovers_mut().told(upload, state) {
+            cx.emit(ConnEvent::Notice(tr!(
+                "The parts of the unfinished upload of {name} were removed from the server.",
+                name = crate::file_list::display_name(&path)
+            )));
+        }
+    }
+
+    /// "Remove" on the row of an unfinished upload. Answered by [`FileConn::unfinished_told`].
+    pub(crate) fn remove_unfinished(&mut self, upload_id: &str, cx: &mut Context<Self>) {
+        if self.files().is_none() {
+            return;
+        }
+        let up = (self.login.as_mut()).and_then(|l| l.leftovers_mut().remove(upload_id));
+        if let (Some(files), Some(up)) = (self.files(), up) {
+            files.remove_unfinished(up);
+            cx.notify();
+        }
     }
 
     /// "Trust for this host and port": the certificate the user read on the card.

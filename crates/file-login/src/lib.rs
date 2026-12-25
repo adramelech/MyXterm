@@ -11,18 +11,21 @@
 //! 3. **The certificate**: judged by the OS trust store or by the pin for exactly this host and port, before the
 //!    login is used. Unknown: [`Ask::Certificate`]. Another one than the pinned: [`Ask::Changed`], a stop without
 //!    "accept once".
-//! 4. **The bucket** ([`Ask::Bucket`]; S3): only when the key works but may not list the buckets.
+//! 4. **The bucket** ([`Ask::Bucket`]; S3): only when the key may not list the buckets. Some servers
+//!    say the same of a wrong secret, so that can be typed again there.
 //!
 //! A typed secret is held (zeroized on drop) only while its own attempt runs; the certificate and the bucket question
 //! belong to it. An answer counts only for the question that is open.
 
 mod consent;
+mod leftovers;
 mod limits;
 mod server;
 mod signin;
 mod target;
 
+pub use leftovers::{Leftover, Leftovers};
 pub use limits::{Act, Refusal, s3_refuses};
 pub use server::{TypedServer, typed_server};
-pub use signin::{Ask, Login, Note, Records, SignIn, SignedIn, Step, Stop, Typed, Why};
+pub use signin::{Ask, Login, Note, Records, Retyped, SignIn, SignedIn, Step, Stop, Typed, Why};
 pub use target::{Place, Problem, Target, Transport, short_key_id};

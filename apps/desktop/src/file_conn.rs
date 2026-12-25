@@ -14,8 +14,8 @@ use myxterm_files::{
     Channels, Commit, ConflictChoice, Continued, EditAnswer, Event, ExistingFolder, FileEntry,
     Files, Kept, MAX_EDIT_BYTES, MAX_QUEUED_TRANSFERS, Mode, Remote, SourceAfter, Verified,
 };
-use myxterm_l10n::tr;
-use std::collections::VecDeque;
+use myxterm_l10n::{tr, trn};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::PathBuf;
 use std::rc::Rc;
 
@@ -173,6 +173,15 @@ pub(crate) enum Outcome {
     Cancelled,
 }
 
+/// A rename under way that copies the file on the server and then deletes the old one (S3).
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct SlowRename {
+    pub generation: u64,
+    pub name: String,
+    /// "Stop" was pressed.
+    pub stopping: bool,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Finished {
     pub id: u64,
@@ -249,6 +258,8 @@ pub(crate) struct TransferModel {
     /// The user holds every transfer of this connection.
     pub paused: bool,
     next_batch: u64,
+    /// What files replaced by a running transfer had and the new ones haven't: how many files, and what (S3: "tags").
+    lost: BTreeMap<u64, (u64, BTreeSet<&'static str>)>,
 }
 
 /// A transfer that ended (views refresh the folder it went into).
@@ -392,6 +403,9 @@ impl TransferModel {
                     // R1 B6: never reported as an ordinary upload.
                     check = tr!("{check} · written in place, not atomic", check = check);
                 }
+                if let Some(lost) = self.lost_note(*id) {
+                    check = format!("{check} \u{b7} {lost}");
+                }
                 self.end(
                     *id,
                     Outcome::Done(
@@ -402,10 +416,21 @@ impl TransferModel {
             }
             Event::FolderDone {
                 id, at, summary, ..
-            } => self.end(
-                *id,
-                Outcome::Folder(at.clone(), summary.describe(), summary.complete()),
-            ),
+            } => {
+                let mut line = summary.describe();
+                if let Some(lost) = self.lost_note(*id) {
+                    line = format!("{line} \u{b7} {lost}");
+                }
+                self.end(*id, Outcome::Folder(at.clone(), line, summary.complete()))
+            }
+            Event::SettingsLost { id, what, .. } => {
+                if self.active.iter().any(|t| t.id == *id) {
+                    let lost = self.lost.entry(*id).or_default();
+                    lost.0 += 1;
+                    lost.1.extend(what);
+                }
+                None
+            }
             Event::TransferFailed { id, message, .. } => {
                 self.end(*id, Outcome::Failed(message.clone()))
             }
@@ -483,7 +508,25 @@ impl TransferModel {
         self.end(id, outcome)
     }
 
+    /// What the files replaced by `id` had and the new ones haven't, once.
+    fn lost_note(&mut self, id: u64) -> Option<String> {
+        let (files, what) = self.lost.remove(&id)?;
+        let what: Vec<&str> = (what.into_iter())
+            .map(|w| match w {
+                "tags" => tr!(ctx = "s3 object", "tags"),
+                other => other,
+            })
+            .collect();
+        Some(trn!(
+            n = files,
+            one = "{n} replaced file lost its {what}",
+            other = "{n} replaced files lost their {what}",
+            what = what.join(", ")
+        ))
+    }
+
     fn end(&mut self, id: u64, outcome: Outcome) -> Option<Ended> {
+        self.lost.remove(&id);
         let pos = self.active.iter().position(|t| t.id == id)?;
         let t = self.active.remove(pos);
         // A folder's questions go with it.
@@ -584,6 +627,7 @@ impl TransferModel {
         }
         // The next connection starts with nothing held.
         self.paused = false;
+        self.lost.clear();
         self.history.truncate(HISTORY_CAP);
         self.conflicts.clear();
     }
@@ -692,6 +736,8 @@ pub(crate) struct FileConn {
     epoch: u64,
     /// See [`FileConn::write_guard`].
     write_guard: Option<bool>,
+    /// Renames that copy the file on the server (S3), so they can take long and be stopped. Oldest first.
+    renames: Vec<SlowRename>,
     /// Downloads requested, as (items, folder), with or without an engine (UI tests).
     #[cfg(test)]
     pub test_downloads: Vec<TestDownload>,
@@ -754,6 +800,7 @@ impl FileConn {
             download_dir: None,
             epoch: 0,
             write_guard: None,
+            renames: Vec::new(),
             #[cfg(test)]
             test_downloads: Vec::new(),
             #[cfg(test)]
@@ -793,6 +840,7 @@ impl FileConn {
             download_dir: None,
             epoch: 0,
             write_guard: None,
+            renames: Vec::new(),
             test_downloads: Vec::new(),
             #[cfg(test)]
             test_previews: Default::default(),
@@ -922,6 +970,7 @@ impl FileConn {
     fn reset(&mut self, why: &str) {
         self.epoch += 1;
         self.write_guard = None;
+        self.renames.clear();
         self.user_disconnected = false;
         let staged = self.staged();
         self.transfers.connection_lost(why, staged);
@@ -978,6 +1027,7 @@ impl FileConn {
                 self.upload_sources.clear();
                 self.conn = Conn::Unavailable(reason);
                 self.ops.clear();
+                self.renames.clear();
                 self.login_over();
                 cx.emit(ConnEvent::State);
             }
@@ -999,7 +1049,7 @@ impl FileConn {
                 entries,
                 not_shown,
             } => {
-                self.ops.retain(|g| *g != generation);
+                self.op_over(generation);
                 cx.emit(ConnEvent::Listing {
                     generation,
                     path,
@@ -1011,7 +1061,7 @@ impl FileConn {
                 generation,
                 message,
             } => {
-                self.ops.retain(|g| *g != generation);
+                self.op_over(generation);
                 cx.emit(ConnEvent::Error {
                     generation,
                     message,
@@ -1039,9 +1089,16 @@ impl FileConn {
                 generation,
                 result: result.map(std::sync::Arc::new),
             }),
+            Event::S3Region { bucket, region } => self.region_told(bucket, region),
+            Event::UnfinishedUpload { upload, state } => self.unfinished_told(upload, state, cx),
             Event::OperationFailed { message } => {
                 // Operations are served in order and each is followed by its listing: the oldest one in flight.
                 let generation = self.ops.front().copied().unwrap_or(0);
+                if self.renames.iter().any(|r| r.generation == generation) {
+                    // It took a while, so the folder may be another one by now: how far it came is said all the same.
+                    cx.emit(ConnEvent::Notice(message));
+                    return cx.notify();
+                }
                 cx.emit(ConnEvent::OperationFailed {
                     generation,
                     message,
@@ -1123,9 +1180,40 @@ impl FileConn {
 
     pub(crate) fn operate(&mut self, dir: String, op: myxterm_files::Op, generation: u64) {
         if let Some(f) = self.files() {
+            let slow = match &op {
+                myxterm_files::Op::Rename { from, .. } if self.staged() => Some(from.clone()),
+                _ => None,
+            };
             f.operate(dir, op, generation);
             self.ops.push_back(generation);
+            self.renames.extend(slow.map(|name| SlowRename {
+                generation,
+                name,
+                stopping: false,
+            }));
         }
+    }
+
+    fn op_over(&mut self, generation: u64) {
+        self.ops.retain(|g| *g != generation);
+        self.renames.retain(|r| r.generation != generation);
+    }
+
+    /// See [`SlowRename`].
+    pub(crate) fn renames(&self) -> &[SlowRename] {
+        &self.renames
+    }
+
+    /// "Stop" on a rename. What came of it follows as a notice and a fresh listing.
+    pub(crate) fn stop_rename(&mut self, generation: u64, cx: &mut Context<Self>) {
+        let Some(r) = (self.renames.iter_mut()).find(|r| r.generation == generation) else {
+            return;
+        };
+        r.stopping = true;
+        if let Some(f) = self.files() {
+            f.cancel_operation(generation);
+        }
+        cx.notify();
     }
 
     /// Reads the start of `path` into memory to show it. `false`: there is no connection to read it over.
@@ -2127,6 +2215,36 @@ mod tests {
         let targets: Vec<_> = m.history.iter().filter(unknown).map(|f| f.id).collect();
         assert_eq!(targets, [4, 1]);
         assert!(m.history.iter().filter(unknown).all(|f| !f.can_retry()));
+    }
+
+    /// What a replaced file lost is on its row; in a folder, how many files did.
+    #[test]
+    fn what_a_replacement_lost_is_on_the_row() {
+        let mut m = TransferModel::default();
+        let items = (1..=3).map(|i| (i, format!("f{i}"), 10)).collect();
+        m.started(items, true, Mode::Copy, "/b".into());
+        let lost = |id| Event::SettingsLost {
+            id,
+            target: "/b/f".into(),
+            what: vec!["tags"],
+        };
+        for id in [1, 1, 2, 9] {
+            m.on_event(&lost(id));
+        }
+        let summary = FolderSummary::default();
+        m.on_event(&Event::FolderDone {
+            id: 1,
+            name: "f1".into(),
+            upload: true,
+            at: "/b/f1".into(),
+            summary,
+        });
+        let Outcome::Folder(_, line, _) = &m.history[0].outcome else {
+            panic!()
+        };
+        assert!(line.contains("2 replaced files lost their tags"), "{line}");
+        m.connection_lost("gone", true);
+        assert!(m.lost.is_empty());
     }
 
     #[test]
