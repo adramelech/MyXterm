@@ -86,6 +86,8 @@ pub(crate) struct Facts {
     pub live_remote: bool,
     /// PROTO-107: an RDP tab that is connected with sound: whether it is muted. `None` hides the row.
     pub muted: Option<bool>,
+    /// PROTO-107: a connected RDP tab that shares folders of this computer.
+    pub sharing: bool,
     /// Tabs "Close other tabs" would close (Hosts excluded).
     pub others: usize,
     /// Tabs "Close tabs to the left" would close.
@@ -155,6 +157,8 @@ pub(crate) enum Action {
     Disconnect,
     /// PROTO-107: mutes or unmutes this RDP tab's sound.
     ToggleMute,
+    /// PROTO-107: ends the folder sharing of this RDP tab.
+    StopSharing,
     Close,
     /// Opens the "close several tabs" section (others / left / right) in place of the menu's rows.
     CloseMore,
@@ -220,6 +224,8 @@ impl Action {
                 | Action::ChangePassword
                 | Action::OpenFiles
                 | Action::SplitRight
+                // It may ask for a second press.
+                | Action::StopSharing
         )
     }
 }
@@ -468,6 +474,14 @@ pub(crate) fn rows(f: &Facts) -> Vec<Row> {
             tr!(ctx = "tab menu", "Mute sound")
         };
         out.push(row(Action::ToggleMute, label, "u", 3));
+    }
+    if f.kind == TabKind::Rdp && f.sharing {
+        out.push(row(
+            Action::StopSharing,
+            tr!(ctx = "tab menu", "Stop sharing folders"),
+            "f",
+            3,
+        ));
     }
     // 4. Copy (never gated: copying acts on no host).
     if matches!(f.kind, TabKind::Remote | TabKind::Rdp) && f.address {
@@ -1231,6 +1245,7 @@ mod tests {
             password: false,
             live_remote: true,
             muted: None,
+            sharing: false,
             others: 3,
             left: 1,
             right: 2,
@@ -1705,8 +1720,12 @@ mod tests {
         let mut loud = facts(TabKind::Rdp);
         loud.muted = Some(false);
         loud.password = true;
+        assert!(!actions(&loud).contains(&StopSharing));
+        loud.sharing = true;
         let r = rows(&loud);
         assert!(r.len() <= MAX_ROWS);
+        assert_eq!(action_for_key(&r, "f"), Some(StopSharing));
+        assert!(StopSharing.activates(), "it may ask for a second press");
         assert_eq!(action_for_key(&r, "u"), Some(ToggleMute));
         let label = |f: &Facts| {
             let r = rows(f);

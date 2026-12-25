@@ -80,6 +80,7 @@ mod paste_guard;
 mod platform;
 mod preview_view;
 mod rdp_files;
+mod rdp_shares;
 mod rdp_view;
 mod reconnect;
 mod remote_desktop;

@@ -63,6 +63,8 @@ myxterm-highlight = { path = "../../crates/highlight" }
 # RDP in a tab (PROTO-003): the helper-process client and the shared certificate pins. IronRDP itself is in the
 # separate myxterm-rdp-engine executable, never linked here (RDP_EMBED_R1 B1).
 myxterm-rdp = { path = "../../crates/rdp" }
+# Folders shared with a remote desktop: path rules and file access (PROTO-107).
+myxterm-rdp-folders = { path = "../../crates/rdp-folders" }
 # VNC in a tab (PROTO-004): the app side only. The RFB parser runs in the separate myxterm-vnc-engine executable,
 # never linked here (ADR-0014 point 2; CI checks the graph).
 myxterm-vnc = { path = "../../crates/vnc" }
