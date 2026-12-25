@@ -1504,11 +1504,16 @@ impl TerminalView {
                 label: label.clone(),
             }),
             AuthEvent::Note(n) => {
+                // The card once per session; later tabs of it get the plain note.
+                let mut n = n.clone();
                 if n.action == Some(NoteAction::GetXServer) {
-                    this.offer_x_server(cx);
-                } else {
-                    push_note(&mut this.notes, n.clone());
+                    n.action = None;
+                    if this.offer_x_server(cx) {
+                        cx.notify();
+                        return;
+                    }
                 }
+                push_note(&mut this.notes, n);
                 cx.notify();
             }
             AuthEvent::EditSession => cx.emit(TerminalEvent::EditSession),

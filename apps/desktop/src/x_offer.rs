@@ -55,23 +55,27 @@ impl TerminalView {
                 }
             );
             if missing {
-                let _ = this.update(cx, |v, cx| v.offer_x_server(cx));
+                let _ = this.update(cx, |v, cx| {
+                    v.offer_x_server(cx);
+                });
             }
         })
         .detach();
     }
 
-    /// Shows the card, unless this session has had it in this run.
-    pub(super) fn offer_x_server(&mut self, cx: &mut Context<Self>) {
+    /// Shows the card, unless this session has had it in this run. Whether it is shown.
+    pub(super) fn offer_x_server(&mut self, cx: &mut Context<Self>) -> bool {
         let key = match (self.link.session(), &self.identity) {
             (Some(id), _) => id.to_string(),
             (None, Identity::Ssh(t)) => t.label(),
-            (None, _) => return,
+            (None, _) => return false,
         };
-        if cx.default_global::<Offered>().0.insert(key) {
+        let first = cx.default_global::<Offered>().0.insert(key);
+        if first {
             self.x_offer = true;
             cx.notify();
         }
+        first
     }
 
     pub(super) fn x_offer_card(&self, cx: &mut Context<Self>) -> gpui::Div {
@@ -201,6 +205,10 @@ mod tests {
         tx.try_send(engine_note()).expect("note");
         settle(cx);
         assert!(!shown(&term, cx));
+        term.read_with(cx, |t, _| {
+            assert_eq!(t.notes.len(), 1, "the line without a button instead");
+            assert_eq!(t.notes[0].action, None);
+        });
         term.update(cx, |t, cx| t.offer_x_server(cx));
         assert!(!shown(&term, cx));
         term.update(cx, |t, cx| {
