@@ -832,6 +832,10 @@ pub struct DesktopOptions {
     /// `None` follows Settings > Remote desktop. Written only when set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sharp_picture: Option<bool>,
+    /// RDP in a tab (PROTO-107): play the remote computer's sound here. Off by default; never the microphone. Written
+    /// only when ticked.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub play_sound: bool,
 }
 
 /// The keep-alive intervals the session editor offers, in minutes (issue #288). A hand-edited value is clamped to
@@ -874,6 +878,8 @@ struct DesktopOptionsFile {
     blank_password: bool,
     #[serde(default)]
     sharp_picture: Option<bool>,
+    #[serde(default)]
+    play_sound: bool,
     /// Before RDP_TLS_GFX: "allow TLS without NLA". It maps to `prefer`, which is the default now; an explicit `nla`
     /// beside it wins (both present: the stricter one, since `tls_without_nla` can only loosen).
     #[serde(default)]
@@ -898,6 +904,7 @@ impl From<DesktopOptionsFile> for DesktopOptions {
             keep_alive_mins: f.keep_alive_mins,
             blank_password: f.blank_password,
             sharp_picture: f.sharp_picture,
+            play_sound: f.play_sound,
         }
     }
 }
@@ -3777,6 +3784,27 @@ host = "192.0.2.1"
         assert!(both.has_no_password());
         both.credential = Some("c-1".into());
         assert!(!both.has_no_password());
+    }
+
+    /// PROTO-107: sound is off and absent by default (an older build still reads the file), and round-trips.
+    #[test]
+    fn rdp_sound_round_trips_and_is_absent_by_default() {
+        let p = tmp("rdp-sound");
+        let mut s = Store::load(&p).expect("load");
+        let mut rdp = entry("desk", "desk01.lab.example", None, None);
+        rdp.kind = Kind::Rdp;
+        rdp.desktop.legacy_graphics = true;
+        let plain = s.add(rdp.clone()).expect("add");
+        let text = std::fs::read_to_string(&p).expect("read");
+        assert!(!text.contains("play_sound"));
+        rdp.desktop.play_sound = true;
+        assert!(!rdp.desktop.is_default());
+        let id = s.add(rdp).expect("add");
+        let text = std::fs::read_to_string(&p).expect("read");
+        assert!(text.contains("play_sound = true"));
+        let r = Store::load(&p).expect("reload");
+        assert!(r.get(&id).expect("with sound").desktop.play_sound);
+        assert!(!r.get(&plain).expect("without").desktop.play_sound);
     }
 
     /// Issue #288: the RDP keep-alive is off and absent by default, round-trips, and a hand-edited value is clamped.

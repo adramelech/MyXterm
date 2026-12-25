@@ -288,6 +288,8 @@ enum Check {
     AskSignIn,
     /// RDP: "This account has no password" (issue #471).
     Blank,
+    /// RDP: "Play sound from the remote computer" (PROTO-107).
+    Sound,
 }
 
 impl Check {
@@ -297,6 +299,7 @@ impl Check {
             Check::Tofu => "o-tofu",
             Check::RequireNla => "o-require-nla",
             Check::LegacyGraphics => "o-legacy-graphics",
+            Check::Sound => "o-sound",
             Check::RequireTls => "o-require-tls",
             Check::Compress => "o-compress",
             Check::X11 => "o-x11",
@@ -457,6 +460,7 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                     G::OpenIn.into(),
                     C::RequireNla.into(),
                     C::LegacyGraphics.into(),
+                    C::Sound.into(),
                     G::Sharp.into(),
                     G::KeepAlive.into(),
                 ]);
@@ -904,6 +908,8 @@ pub struct SessionEditor {
     blank_password: bool,
     /// RDP in a tab: no graphics pipeline (bitmap updates only).
     legacy_graphics: bool,
+    /// RDP in a tab: play the remote computer's sound (PROTO-107).
+    play_sound: bool,
     /// RDP in a tab: keep-alive interval in minutes (issue #288), None = off.
     keep_alive: Option<u16>,
     /// RDP in a tab: sharp picture on a scaled display (issue #354), None = as in Settings.
@@ -1609,6 +1615,7 @@ impl SessionEditor {
             require_nla: base.desktop.nla == myxterm_sessions::RdpNla::Require,
             blank_password: base.has_no_password(),
             legacy_graphics: base.desktop.legacy_graphics,
+            play_sound: base.desktop.play_sound,
             keep_alive: base.desktop.keep_alive(),
             sharp_picture: base.desktop.sharp_picture,
             require_tls: base.desktop.require_tls,
@@ -2053,6 +2060,7 @@ impl SessionEditor {
                         myxterm_sessions::RdpNla::Prefer
                     },
                     legacy_graphics: rdp && self.legacy_graphics,
+                    play_sound: rdp && self.play_sound,
                     blank_password: rdp && self.blank_password && self.credential.is_none(),
                     keep_alive_mins: self.keep_alive.filter(|_| rdp),
                     sharp_picture: self.sharp_picture.filter(|_| rdp),
@@ -5116,6 +5124,14 @@ impl SessionEditor {
                     |t| t.legacy_graphics = !t.legacy_graphics,
                     cx,
                 ))
+                .child(self.checkbox(
+                    Check::Sound,
+                    self.play_sound,
+                    tr!("Play sound from the remote computer"),
+                    Some(tr!("in a MyXterm tab, from the next connection, also while another tab is in front; the tab has a Mute button. Your microphone is never used")),
+                    |t| t.play_sound = !t.play_sound,
+                    cx,
+                ))
                 .child(self.sharp_choices(cx))
                 .child(self.keep_alive_choices(cx))
             } else {
@@ -6563,6 +6579,7 @@ mod tests {
                     g(G::OpenIn),
                     c(C::RequireNla),
                     c(C::LegacyGraphics),
+                    c(C::Sound),
                     g(G::Sharp),
                     g(G::KeepAlive),
                     g(G::SignIn),
@@ -6945,6 +6962,7 @@ mod tests {
                 C::Tofu,
                 C::RequireNla,
                 C::LegacyGraphics,
+                C::Sound,
                 C::RequireTls,
                 C::Compress,
                 C::X11,
@@ -7857,6 +7875,38 @@ mod env_custom_ui_tests {
         assert_eq!(saved(cx), Some(false));
         ed.update(cx, |e, _| e.kind = Kind::Vnc);
         assert_eq!(saved(cx), None, "not for VNC");
+    }
+
+    /// PROTO-107: sound is off until ticked, is saved, comes back ticked, and is for RDP only.
+    #[gpui::test]
+    fn rdp_sound_is_ticked_in_the_editor_and_saved(cx: &mut TestAppContext) {
+        let mut e = myxterm_sessions::entry("desk", "192.0.2.10", Some("admin"), None);
+        e.kind = Kind::Rdp;
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        let saved = |cx: &mut VisualTestContext| {
+            cx.update(|_, cx| ed.read(cx).build(cx))
+                .expect("valid")
+                .desktop
+        };
+        assert!(!saved(cx).play_sound);
+        focus(&ed, Stop::Check(Check::Sound), cx);
+        cx.simulate_keystrokes("space");
+        let keystroke = gpui::Keystroke::parse("space").expect("key");
+        cx.simulate_event(gpui::KeyUpEvent { keystroke });
+        assert!(saved(cx).play_sound);
+        e.desktop = saved(cx);
+        let again = cx.update(|window, cx| {
+            cx.new(|cx| {
+                SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+            })
+        });
+        assert!(again.read_with(cx, |e, _| e.play_sound));
+        ed.update(cx, |e, _| e.kind = Kind::Vnc);
+        assert!(!saved(cx).play_sound, "not for VNC");
     }
 
     /// Issue #471: "This account has no password" is saved for RDP only and excludes a saved credential both ways.

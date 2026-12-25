@@ -1082,6 +1082,12 @@ src = "This connection is not encrypted"
 tgt = "此连接未加密"
 draft = "machine"
 
+[msg.0d7816132137f1ae]
+ctx = "tab menu"
+src = "Unmute sound"
+tgt = "取消静音"
+draft = "machine"
+
 [msg.0dd7ca14eeb988fa]
 src = "{client}, until {until}"
 tgt = "{client}，截至 {until}"
@@ -4157,6 +4163,11 @@ src = "{done} of {size}"
 tgt = "{done} / {size}"
 draft = "machine"
 
+[msg.3364b63f56ca911b]
+src = "in a MyXterm tab, from the next connection, also while another tab is in front; the tab has a Mute button. Your microphone is never used"
+tgt = "在 MyXterm 标签页中，从下次连接起生效，其他标签页在前台时也会播放；标签页上有静音按钮。绝不会使用你的麦克风"
+draft = "machine"
+
 [msg.338d8799f3d81e54]
 src = "Skipped versions"
 tgt = "已跳过的版本"
@@ -4538,6 +4549,11 @@ draft = "machine"
 [msg.3915d7b6cdf71e91]
 src = "identity files: {files}"
 tgt = "身份文件：{files}"
+draft = "machine"
+
+[msg.39289d6b78513b00]
+src = "Play sound from the remote computer"
+tgt = "播放远程计算机的声音"
 draft = "machine"
 
 [msg.39341d02834e0e3a]
@@ -8080,6 +8096,11 @@ src = "MyXterm signs in with a blank password, inside Network Level Authenticati
 tgt = "MyXterm 会在验证证书后，通过网络级别身份验证（NLA）使用空密码登录；不支持 NLA 的服务器会显示自己的登录界面。"
 draft = "machine"
 
+[msg.65a9c152a3c4838d]
+src = "Sound from the remote computer is muted in this tab."
+tgt = "远程计算机的声音在此标签页中已静音。"
+draft = "machine"
+
 [msg.65c79b9c6636c9f1]
 src = "The user name or password was refused."
 tgt = "用户名或密码被拒绝。"
@@ -8850,6 +8871,12 @@ draft = "machine"
 [msg.70351daa571e9b9d]
 src = "passphrase (at least 5 characters)"
 tgt = "密码短语（至少 5 个字符）"
+draft = "machine"
+
+[msg.7046771327bc1edd]
+ctx = "tab menu"
+src = "Mute sound"
+tgt = "静音"
 draft = "machine"
 
 [msg.7047b28545c28003]
@@ -10122,6 +10149,11 @@ draft = "machine"
 ctx = "identity strip: the keyboard is on a PROD pane's multi-input control"
 src = "Include {host} ({tag}): press Enter"
 tgt = "加入 {host}（{tag}）：按 Enter"
+draft = "machine"
+
+[msg.7ee7968572733235]
+src = "No sound"
+tgt = "没有声音"
 draft = "machine"
 
 [msg.7eee86108cd40510]
@@ -13336,6 +13368,11 @@ src = "Removes the PROD mark: {changes}. Nothing is saved yet: press Confirm sav
 tgt = "将移除 PROD 标记：{changes}。尚未保存任何内容：点击“确认保存”（或“确认并连接”）才会生效。"
 draft = "machine"
 
+[msg.a977818aaf00dfb1]
+src = "Sound on · Mute"
+tgt = "声音已开启 · 静音"
+draft = "machine"
+
 [msg.a9a6a44d519b3314]
 src = "Couldn't update the session: {err}"
 tgt = "无法更新会话：{err}"
@@ -13883,6 +13920,11 @@ draft = "machine"
 [msg.b0a78f4ea5859da5]
 src = " · imported, not confirmed by a server"
 tgt = " · 已导入，未经服务器确认"
+draft = "machine"
+
+[msg.b0b71a97a33578db]
+src = "Sound is on, but the remote computer has no sound channel open right now."
+tgt = "声音已开启，但远程计算机目前没有打开声音通道。"
 draft = "machine"
 
 [msg.b0bd9011b8c22314]
@@ -14680,6 +14722,11 @@ src = "the sign-in helper couldn't start: {e}"
 tgt = "登录助手无法启动：{e}"
 draft = "machine"
 
+[msg.babeaa8fa2496ddd]
+src = "No sound output was found on this computer. MyXterm tries again while the remote computer plays sound."
+tgt = "在本机上找不到声音输出设备。远程计算机播放声音时，MyXterm 会再次尝试。"
+draft = "machine"
+
 [msg.bacd3c272915d1fd]
 src = "Kept for this host only, never in the sessions file. If the sign-in fails, nothing is stored."
 tgt = "仅为此主机保留，绝不写入会话文件。登录失败时不会保存。"
@@ -15282,6 +15329,11 @@ src = "PROD: press R again or click Reconnect to connect to {dest}"
 tgt = "PROD：再按一次 R，或点击“重新连接”，连接到 {dest}"
 draft = "machine"
 
+[msg.c1b82e3966646b18]
+src = "No sound output was found on this computer. MyXterm needs the ALSA library (libasound.so.2) and an output device; it tries again while the remote computer plays sound."
+tgt = "在本机上找不到声音输出设备。MyXterm 需要 ALSA 库 (libasound.so.2) 和输出设备；远程计算机播放声音时会再次尝试。"
+draft = "machine"
+
 [msg.c1d0fee86c81a496]
 src = "No RDP app is installed on this computer, so the session opens in a MyXterm tab."
 tgt = "此计算机上没有安装 RDP 应用，因此会话将在 MyXterm 标签页中打开。"
@@ -15485,6 +15537,11 @@ draft = "machine"
 [msg.c3c73a22a4e617a6]
 src = "Previous prompt"
 tgt = "上一个提示符"
+draft = "machine"
+
+[msg.c3ceceafe8fd6cec]
+src = "Sound from the remote computer plays here, also while another tab is in front. Mute is for this tab only."
+tgt = "远程计算机的声音在本机播放，其他标签页在前台时也是如此。静音只对此标签页生效。"
 draft = "machine"
 
 [msg.c3f534d23fe4b04f]
@@ -17204,6 +17261,11 @@ draft = "machine"
 [msg.d968e5d9da9e0a89]
 src = "TELNET · unencrypted"
 tgt = "TELNET · 未加密"
+draft = "machine"
+
+[msg.d98a4c7c02a68b23]
+src = "The remote computer offers no sound that MyXterm plays (uncompressed 16-bit sound at 48, 44.1 or 22.05 kHz). The desktop works as usual."
+tgt = "远程计算机没有提供 MyXterm 可播放的声音（48、44.1 或 22.05 kHz 的未压缩 16 位声音）。桌面照常工作。"
 draft = "machine"
 
 [msg.d99008cf5d84d214]
@@ -19164,6 +19226,11 @@ draft = "machine"
 [msg.f00de1f1afedd498]
 src = "{sent} sent · {received} received · {loss}% loss"
 tgt = "已发送 {sent} · 已接收 {received} · 丢包 {loss}%"
+draft = "machine"
+
+[msg.f011e7f67007edb7]
+src = "Muted · Unmute"
+tgt = "已静音 · 取消静音"
 draft = "machine"
 
 [msg.f01b59962e058cf3]

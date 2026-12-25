@@ -3392,10 +3392,10 @@ id = "PROTO-107"
 name = "RDP device redirection: drive folders, audio playback/capture, clipboard files (USB later, if at all)"
 area = "protocols"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "docs/research/USER_WANTS_2026-11-30.md"
-notes = "User research 2026-11-30: Moderate counts (mRemoteNG #383 8, Remmina #2049 7, #2086); each redirect widens attack surface"
+notes = "User research 2026-11-30: Moderate counts (mRemoteNG #383 8, Remmina #2049 7, #2086); each redirect widens attack surface. 2026-12-25: sound playback built (docs/user/RDP_SOUND.md): per session, off by default, uncompressed PCM only, played by the RDP helper, Mute on the strip and in the tab menu; tested against a simulated server and simulated devices, not tried by hand with a real server on any system. Acceptance 3 is not applied to playback: it only brings sound here and sends nothing to the PROD host, so there is nothing to confirm; it stands for drives and the microphone. Clipboard files are PROTO-003. Not built: drive folders, microphone"
 acceptance = '''
 1. Every redirect off by default, per session, shown on the identity strip while active. [all]
 2. Drive redirect limited to the chosen folder, read-only option. [all]

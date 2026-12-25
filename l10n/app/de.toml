@@ -1100,6 +1100,12 @@ src = "This connection is not encrypted"
 tgt = "Diese Verbindung ist nicht verschlüsselt"
 draft = "machine"
 
+[msg.0d7816132137f1ae]
+ctx = "tab menu"
+src = "Unmute sound"
+tgt = "Ton einschalten"
+draft = "machine"
+
 [msg.0dd7ca14eeb988fa]
 src = "{client}, until {until}"
 tgt = "{client}, bis {until}"
@@ -4207,6 +4213,11 @@ src = "{done} of {size}"
 tgt = "{done} von {size}"
 draft = "machine"
 
+[msg.3364b63f56ca911b]
+src = "in a MyXterm tab, from the next connection, also while another tab is in front; the tab has a Mute button. Your microphone is never used"
+tgt = "in einem MyXterm-Tab, ab der nächsten Verbindung, auch während ein anderer Tab vorn ist; der Tab hat eine Schaltfläche zum Stummschalten. Ihr Mikrofon wird nie verwendet"
+draft = "machine"
+
 [msg.338d8799f3d81e54]
 src = "Skipped versions"
 tgt = "Übersprungene Versionen"
@@ -4592,6 +4603,11 @@ draft = "machine"
 [msg.3915d7b6cdf71e91]
 src = "identity files: {files}"
 tgt = "Schlüsseldateien: {files}"
+draft = "machine"
+
+[msg.39289d6b78513b00]
+src = "Play sound from the remote computer"
+tgt = "Ton des entfernten Computers wiedergeben"
 draft = "machine"
 
 [msg.39341d02834e0e3a]
@@ -8168,6 +8184,11 @@ src = "MyXterm signs in with a blank password, inside Network Level Authenticati
 tgt = "MyXterm meldet sich mit einem leeren Passwort an, innerhalb der Authentifizierung auf Netzwerkebene (NLA), nachdem das Zertifikat geprüft wurde; ein Server ohne NLA zeigt seinen eigenen Anmeldebildschirm."
 draft = "machine"
 
+[msg.65a9c152a3c4838d]
+src = "Sound from the remote computer is muted in this tab."
+tgt = "Der Ton des entfernten Computers ist in diesem Tab stummgeschaltet."
+draft = "machine"
+
 [msg.65c79b9c6636c9f1]
 src = "The user name or password was refused."
 tgt = "Benutzername oder Passwort wurde abgelehnt."
@@ -8951,6 +8972,12 @@ draft = "machine"
 [msg.70351daa571e9b9d]
 src = "passphrase (at least 5 characters)"
 tgt = "Passphrase (mindestens 5 Zeichen)"
+draft = "machine"
+
+[msg.7046771327bc1edd]
+ctx = "tab menu"
+src = "Mute sound"
+tgt = "Ton stummschalten"
 draft = "machine"
 
 [msg.7047b28545c28003]
@@ -10233,6 +10260,11 @@ draft = "machine"
 ctx = "identity strip: the keyboard is on a PROD pane's multi-input control"
 src = "Include {host} ({tag}): press Enter"
 tgt = "{host} ({tag}) einbeziehen: Eingabetaste drücken"
+draft = "machine"
+
+[msg.7ee7968572733235]
+src = "No sound"
+tgt = "Kein Ton"
 draft = "machine"
 
 [msg.7eee86108cd40510]
@@ -13477,6 +13509,11 @@ src = "Removes the PROD mark: {changes}. Nothing is saved yet: press Confirm sav
 tgt = "Entfernt die PROD-Markierung: {changes}. Noch nichts ist gespeichert: „Speichern bestätigen“ (oder „Bestätigen & verbinden“) drücken, um es anzuwenden."
 draft = "machine"
 
+[msg.a977818aaf00dfb1]
+src = "Sound on · Mute"
+tgt = "Ton an · Stummschalten"
+draft = "machine"
+
 [msg.a9a6a44d519b3314]
 src = "Couldn't update the session: {err}"
 tgt = "Sitzung konnte nicht aktualisiert werden: {err}"
@@ -14033,6 +14070,11 @@ draft = "machine"
 [msg.b0a78f4ea5859da5]
 src = " · imported, not confirmed by a server"
 tgt = " · importiert, von keinem Server bestätigt"
+draft = "machine"
+
+[msg.b0b71a97a33578db]
+src = "Sound is on, but the remote computer has no sound channel open right now."
+tgt = "Der Ton ist eingeschaltet, aber der entfernte Computer hat gerade keinen Tonkanal geöffnet."
 draft = "machine"
 
 [msg.b0bd9011b8c22314]
@@ -14836,6 +14878,11 @@ src = "the sign-in helper couldn't start: {e}"
 tgt = "Der Anmelde-Helfer konnte nicht gestartet werden: {e}"
 draft = "machine"
 
+[msg.babeaa8fa2496ddd]
+src = "No sound output was found on this computer. MyXterm tries again while the remote computer plays sound."
+tgt = "Auf diesem Computer wurde keine Tonausgabe gefunden. MyXterm versucht es erneut, während der entfernte Computer Ton abspielt."
+draft = "machine"
+
 [msg.bacd3c272915d1fd]
 src = "Kept for this host only, never in the sessions file. If the sign-in fails, nothing is stored."
 tgt = "Nur für diesen Host aufbewahrt, nie in der Sitzungsdatei. Schlägt die Anmeldung fehl, wird nichts gespeichert."
@@ -15444,6 +15491,11 @@ src = "PROD: press R again or click Reconnect to connect to {dest}"
 tgt = "PROD: Drücken Sie noch einmal R oder klicken Sie auf Neu verbinden, um sich mit {dest} zu verbinden"
 draft = "machine"
 
+[msg.c1b82e3966646b18]
+src = "No sound output was found on this computer. MyXterm needs the ALSA library (libasound.so.2) and an output device; it tries again while the remote computer plays sound."
+tgt = "Auf diesem Computer wurde keine Tonausgabe gefunden. MyXterm braucht die ALSA-Bibliothek (libasound.so.2) und ein Ausgabegerät; es versucht es erneut, während der entfernte Computer Ton abspielt."
+draft = "machine"
+
 [msg.c1d0fee86c81a496]
 src = "No RDP app is installed on this computer, so the session opens in a MyXterm tab."
 tgt = "Auf diesem Computer ist keine RDP-App installiert, daher öffnet die Sitzung in einem MyXterm-Tab."
@@ -15648,6 +15700,11 @@ draft = "machine"
 [msg.c3c73a22a4e617a6]
 src = "Previous prompt"
 tgt = "Vorheriger Prompt"
+draft = "machine"
+
+[msg.c3ceceafe8fd6cec]
+src = "Sound from the remote computer plays here, also while another tab is in front. Mute is for this tab only."
+tgt = "Der Ton des entfernten Computers wird hier wiedergegeben, auch während ein anderer Tab vorn ist. Das Stummschalten gilt nur für diesen Tab."
 draft = "machine"
 
 [msg.c3f534d23fe4b04f]
@@ -17382,6 +17439,11 @@ draft = "machine"
 [msg.d968e5d9da9e0a89]
 src = "TELNET · unencrypted"
 tgt = "TELNET · unverschlüsselt"
+draft = "machine"
+
+[msg.d98a4c7c02a68b23]
+src = "The remote computer offers no sound that MyXterm plays (uncompressed 16-bit sound at 48, 44.1 or 22.05 kHz). The desktop works as usual."
+tgt = "Der entfernte Computer bietet keinen Ton an, den MyXterm wiedergibt (unkomprimierter 16-Bit-Ton mit 48, 44,1 oder 22,05 kHz). Der Desktop funktioniert wie gewohnt."
 draft = "machine"
 
 [msg.d99008cf5d84d214]
@@ -19363,6 +19425,11 @@ draft = "machine"
 [msg.f00de1f1afedd498]
 src = "{sent} sent · {received} received · {loss}% loss"
 tgt = "{sent} gesendet · {received} empfangen · {loss} % Verlust"
+draft = "machine"
+
+[msg.f011e7f67007edb7]
+src = "Muted · Unmute"
+tgt = "Stumm · Ton einschalten"
 draft = "machine"
 
 [msg.f01b59962e058cf3]
