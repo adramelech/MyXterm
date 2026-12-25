@@ -2550,6 +2550,11 @@ ctx = "agents page"
 src = "Verify chain"
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.231b707faccb7b7b]
+kind = "plain"
+src = "Sharp picture on scaled displays"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.23328d9ce5d5cf40]
 kind = "plain"
 ctx = "port state"
@@ -12564,6 +12569,11 @@ kind = "plain"
 src = 'Connecting an SSH tunnel through "{via_name}" for "{name}"…'
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.b381ebe7f4e3536f]
+kind = "plain"
+src = "Choose Never if text on this computer is too small. Used from the next connection. MyXterm tab only."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.b3870e3ae1519682]
 kind = "plain"
 src = "SSH port forwarding. Tunnels keep running when this tab is closed; they stop when MyXterm quits."
@@ -17833,7 +17843,7 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 ctx = "sharp rdp picture"
 src = "Always"
-files = ["apps/desktop/src/settings_page.rs"]
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/settings_page.rs"]
 
 [msg.f9ae87c52350a12e]
 kind = "plain"
@@ -17860,7 +17870,7 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 ctx = "sharp rdp picture"
 src = "Never"
-files = ["apps/desktop/src/settings_page.rs"]
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/settings_page.rs"]
 
 [msg.f9e9c235944feab9]
 kind = "plain"

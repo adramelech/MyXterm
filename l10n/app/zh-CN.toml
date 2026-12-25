@@ -2558,6 +2558,11 @@ src = "Verify chain"
 tgt = "校验链"
 draft = "machine"
 
+[msg.231b707faccb7b7b]
+src = "Sharp picture on scaled displays"
+tgt = "在缩放显示器上显示清晰的画面"
+draft = "machine"
+
 [msg.23328d9ce5d5cf40]
 ctx = "port state"
 src = "filtered"
@@ -12564,6 +12569,11 @@ draft = "machine"
 [msg.b35d050fde52f199]
 src = 'Connecting an SSH tunnel through "{via_name}" for "{name}"…'
 tgt = "正在通过“{via_name}”为“{name}”连接 SSH 隧道…"
+draft = "machine"
+
+[msg.b381ebe7f4e3536f]
+src = "Choose Never if text on this computer is too small. Used from the next connection. MyXterm tab only."
+tgt = "如果此计算机上的文字太小，请选择“从不”。从下次连接起生效。仅限 MyXterm 标签页。"
 draft = "machine"
 
 [msg.b3870e3ae1519682]

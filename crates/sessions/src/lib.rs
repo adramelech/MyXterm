@@ -824,6 +824,10 @@ pub struct DesktopOptions {
     /// an empty field. A saved credential wins over it. Written only when ticked.
     #[serde(default, skip_serializing_if = "is_false")]
     pub blank_password: bool,
+    /// RDP in a tab (issue #354): `Some(true)` always asks for the display's own pixels and scale, `Some(false)` never,
+    /// `None` follows Settings > Remote desktop. Written only when set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sharp_picture: Option<bool>,
 }
 
 /// The keep-alive intervals the session editor offers, in minutes (issue #288). A hand-edited value is clamped to
@@ -864,6 +868,8 @@ struct DesktopOptionsFile {
     keep_alive_mins: Option<u16>,
     #[serde(default)]
     blank_password: bool,
+    #[serde(default)]
+    sharp_picture: Option<bool>,
     /// Before RDP_TLS_GFX: "allow TLS without NLA". It maps to `prefer`, which is the default now; an explicit `nla`
     /// beside it wins (both present: the stricter one, since `tls_without_nla` can only loosen).
     #[serde(default)]
@@ -887,6 +893,7 @@ impl From<DesktopOptionsFile> for DesktopOptions {
             require_tls: f.require_tls,
             keep_alive_mins: f.keep_alive_mins,
             blank_password: f.blank_password,
+            sharp_picture: f.sharp_picture,
         }
     }
 }
@@ -3770,6 +3777,23 @@ host = "192.0.2.1"
         };
         assert_eq!(d(0).keep_alive(), None, "0 is off");
         assert_eq!(d(1000).keep_alive(), Some(29));
+    }
+
+    /// Issue #354: the session's own answer to "sharp picture" is written only when it has one.
+    #[test]
+    fn rdp_sharp_picture_round_trips_and_is_absent_by_default() {
+        let p = tmp("rdp-sharp-picture");
+        let mut s = Store::load(&p).expect("load");
+        let mut rdp = entry("desk", "desk01.lab.example", None, None);
+        rdp.kind = Kind::Rdp;
+        let plain = s.add(rdp.clone()).expect("add");
+        let text = std::fs::read_to_string(&p).expect("read");
+        assert!(!text.contains("sharp_picture"));
+        rdp.desktop.sharp_picture = Some(false);
+        let id = s.add(rdp).expect("add");
+        let r = Store::load(&p).expect("reload");
+        assert_eq!(r.get(&id).expect("rdp").desktop.sharp_picture, Some(false));
+        assert_eq!(r.get(&plain).expect("rdp").desktop.sharp_picture, None);
     }
 
     /// PROTO-004: `require_tls` is written only when ticked and reads back.

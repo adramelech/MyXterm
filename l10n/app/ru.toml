@@ -2607,6 +2607,11 @@ src = "Verify chain"
 tgt = "Проверить цепочку"
 draft = "machine"
 
+[msg.231b707faccb7b7b]
+src = "Sharp picture on scaled displays"
+tgt = "Чёткое изображение на экранах с масштабом"
+draft = "machine"
+
 [msg.23328d9ce5d5cf40]
 ctx = "port state"
 src = "filtered"
@@ -12834,6 +12839,11 @@ draft = "machine"
 [msg.b35d050fde52f199]
 src = 'Connecting an SSH tunnel through "{via_name}" for "{name}"…'
 tgt = "Подключение SSH-туннеля через «{via_name}» для «{name}»…"
+draft = "machine"
+
+[msg.b381ebe7f4e3536f]
+src = "Choose Never if text on this computer is too small. Used from the next connection. MyXterm tab only."
+tgt = "Выберите «Никогда», если текст на этом компьютере слишком мелкий. Действует со следующего подключения. Только для вкладки MyXterm."
 draft = "machine"
 
 [msg.b3870e3ae1519682]

@@ -191,6 +191,7 @@ enum Group {
     OpenIn,
     Become,
     KeepAlive,
+    Sharp,
     SignIn,
     Env,
     Pages,
@@ -222,6 +223,7 @@ impl Group {
             Group::Become => "g-become",
             Group::FilesAuto => "g-files-auto",
             Group::KeepAlive => "g-keep-alive",
+            Group::Sharp => "g-sharp",
             Group::SignIn => "g-sign-in",
             Group::Env => "g-env",
             Group::Pages => "g-pages",
@@ -423,6 +425,7 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                     G::OpenIn.into(),
                     C::RequireNla.into(),
                     C::LegacyGraphics.into(),
+                    G::Sharp.into(),
                     G::KeepAlive.into(),
                 ]);
             } else {
@@ -847,6 +850,8 @@ pub struct SessionEditor {
     legacy_graphics: bool,
     /// RDP in a tab: keep-alive interval in minutes (issue #288), None = off.
     keep_alive: Option<u16>,
+    /// RDP in a tab: sharp picture on a scaled display (issue #354), None = as in Settings.
+    sharp_picture: Option<bool>,
     /// VNC in a tab: TLS only (sessions.toml `require_tls`).
     require_tls: bool,
     /// VNC: what was recorded for (via, host, port) when the editor opened, when the tunnel hosts arrived or after
@@ -1536,6 +1541,7 @@ impl SessionEditor {
             blank_password: base.has_no_password(),
             legacy_graphics: base.desktop.legacy_graphics,
             keep_alive: base.desktop.keep_alive(),
+            sharp_picture: base.desktop.sharp_picture,
             require_tls: base.desktop.require_tls,
             // A tunnelled identity needs the via session's host: read once the tunnel hosts arrive.
             vnc_tls_known: (base.kind == Kind::Vnc
@@ -1971,6 +1977,7 @@ impl SessionEditor {
                     legacy_graphics: rdp && self.legacy_graphics,
                     blank_password: rdp && self.blank_password && self.credential.is_none(),
                     keep_alive_mins: self.keep_alive.filter(|_| rdp),
+                    sharp_picture: self.sharp_picture.filter(|_| rdp),
                     // The user's own tick only: a lock derived from PROD or the TLS record is never written here.
                     require_tls: !rdp && self.require_tls,
                 };
@@ -4975,6 +4982,7 @@ impl SessionEditor {
                     |t| t.legacy_graphics = !t.legacy_graphics,
                     cx,
                 ))
+                .child(self.sharp_choices(cx))
                 .child(self.keep_alive_choices(cx))
             } else {
                 self.vnc_security(open, cx)
@@ -5155,7 +5163,53 @@ impl SessionEditor {
         self.embed != Some(false) && self.vnc_tab_possible
     }
 
-    /// VNC in a tab: Require TLS (ticked and locked when PROD or a record decides it) and "Forget TLS record…".
+    /// Whether this session's desktop gets the display's own pixels and scale (issue #354): the app setting, or its own
+    /// answer, for the one old server whose text comes out too small. Applies from the next connection.
+    fn sharp_choices(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let items = [
+            ("sharp-default", tr!("As in Settings"), None),
+            (
+                "sharp-always",
+                tr!(ctx = "sharp rdp picture", "Always"),
+                Some(true),
+            ),
+            (
+                "sharp-never",
+                tr!(ctx = "sharp rdp picture", "Never"),
+                Some(false),
+            ),
+        ]
+        .into_iter()
+        .map(|(id, label, value)| {
+            let on = self.sharp_picture == value;
+            (
+                Self::chip(id.into(), label.to_string(), on, cx),
+                on,
+                pick(move |this, _, _| this.sharp_picture = value),
+            )
+        })
+        .collect();
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(4.0))
+            .child(Self::label(tr!("Sharp picture on scaled displays")))
+            .child(self.choices(
+                Group::Sharp,
+                div().flex().flex_wrap().gap_1(),
+                items,
+                cx,
+            ))
+            .child(
+                div()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::TEXT_TERTIARY))
+                    .child(tr!(
+                        "Choose Never if text on this computer is too small. Used from the next connection. MyXterm tab only."
+                    )),
+            )
+    }
+
     /// RDP keep-alive (issue #288): off, or one of a few intervals just under the usual idle locks (5, 10, 15
     /// and 30 minutes). Applies to the MyXterm tab only; the system app has its own settings.
     fn keep_alive_choices(&self, cx: &mut Context<Self>) -> gpui::Div {
@@ -5220,6 +5274,7 @@ impl SessionEditor {
             )
     }
 
+    /// VNC in a tab: Require TLS (ticked and locked when PROD or a record decides it) and "Forget TLS record…".
     fn vnc_security(&self, mut col: gpui::Div, cx: &mut Context<Self>) -> gpui::Div {
         // A PROD session sent to the system app is a stated decision: MyXterm can't check its encryption there
         // (VNC-DEFAULT B1).
@@ -6375,6 +6430,7 @@ mod tests {
                     g(G::OpenIn),
                     c(C::RequireNla),
                     c(C::LegacyGraphics),
+                    g(G::Sharp),
                     g(G::KeepAlive),
                     g(G::SignIn),
                     c(C::Blank),
@@ -6724,6 +6780,7 @@ mod tests {
                 G::OpenIn,
                 G::Become,
                 G::KeepAlive,
+                G::Sharp,
                 G::SignIn,
                 G::Env,
                 G::Pages,
@@ -7624,6 +7681,30 @@ mod env_custom_ui_tests {
             !cx.update(|_, cx| tab_order(&ed.read(cx).shape(cx)))
                 .contains(&Stop::Group(Group::KeepAlive))
         );
+    }
+
+    /// Issue #354: a session's own answer to "sharp picture" is picked and saved, for RDP only.
+    #[gpui::test]
+    fn rdp_sharp_picture_is_picked_in_the_editor_and_saved(cx: &mut TestAppContext) {
+        let mut e = myxterm_sessions::entry("desk", "192.0.2.10", Some("admin"), None);
+        e.kind = Kind::Rdp;
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        let saved = |cx: &mut VisualTestContext| {
+            let e = cx.update(|_, cx| ed.read(cx).build(cx)).expect("valid");
+            e.desktop.sharp_picture
+        };
+        assert_eq!(saved(cx), None);
+        focus(&ed, Stop::Group(Group::Sharp), cx);
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), Some(true));
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), Some(false));
+        ed.update(cx, |e, _| e.kind = Kind::Vnc);
+        assert_eq!(saved(cx), None, "not for VNC");
     }
 
     /// Issue #471: "This account has no password" is saved for RDP only and excludes a saved credential both ways.

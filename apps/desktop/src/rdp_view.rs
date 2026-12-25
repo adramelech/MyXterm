@@ -125,6 +125,15 @@ pub fn set_sharp(choice: RdpSharp) {
     SHARP.store(choice as u8, Ordering::Relaxed);
 }
 
+/// What a session connects with: its own answer first, else the app setting.
+fn sharp_for(own: Option<bool>) -> RdpSharp {
+    match own {
+        Some(true) => RdpSharp::Always,
+        Some(false) => RdpSharp::Never,
+        None => sharp(),
+    }
+}
+
 fn sharp() -> RdpSharp {
     RdpSharp::ALL
         .get(usize::from(SHARP.load(Ordering::Relaxed)))
@@ -992,8 +1001,9 @@ pub struct RdpView {
     bounds: Rc<Cell<Bounds<Pixels>>>,
     /// The window's device pixels per layout px when the pane was last laid out (0 before that).
     device: Rc<Cell<f32>>,
-    /// [`SHARP`] when this session connected.
+    /// The session's own answer, or [`SHARP`], when it connected.
     sharp: RdpSharp,
+    sharp_own: Option<bool>,
     /// Width, height and scale last asked for ([`desktop_for`]).
     requested: (u16, u16, u16),
     resize_task: Option<Task<()>>,
@@ -1231,6 +1241,7 @@ impl RdpView {
             bounds: Rc::new(Cell::new(Bounds::default())),
             device: Rc::new(Cell::new(0.0)),
             sharp: RdpSharp::Auto,
+            sharp_own: entry.desktop.sharp_picture,
             requested: (0, 0, 100),
             resize_task: None,
             resize_unavailable: false,
@@ -2283,7 +2294,7 @@ impl RdpView {
         self.gate = PasswordGate::new(self.source());
         self.connect_user = user.clone();
         let (domain, username) = split_domain(&user);
-        self.sharp = sharp();
+        self.sharp = sharp_for(self.sharp_own);
         self.requested = self.pane_desktop(myxterm_ui_scale::current(cx));
         let (width, height, scale) = self.requested;
         self.sequence = Some(myxterm_rdp::Sequence::new(policy, pin));
@@ -6101,6 +6112,14 @@ mod pane_ui_tests {
         sent(&rdp, cx);
         cx.update(|_, cx| rdp.update(cx, |v, cx| v.reconnect(cx)));
         assert!(sent(&rdp, cx).is_empty());
+    }
+
+    /// Issue #354: the session's own answer wins over the app setting.
+    #[test]
+    fn a_session_decides_its_own_sharpness() {
+        assert_eq!(super::sharp_for(Some(true)), RdpSharp::Always);
+        assert_eq!(super::sharp_for(Some(false)), RdpSharp::Never);
+        assert_eq!(super::sharp_for(None), super::sharp());
     }
 
     /// Issue #288: a session with keep-alive nudges an idle desktop once per wake, and leaves it alone right after
