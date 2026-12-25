@@ -138,7 +138,9 @@ impl Workspace {
             return None;
         };
         let view = t.panes.get(t.focused)?.view.clone();
-        let (source, label, prod) = self.history_source(&view, cx);
+        let (source, _, prod) = self.history_source(&view, cx);
+        // The identity strip's own text, as the monitor shows it: never a title that the host set.
+        let label = view.read(cx).identity().default_title().into();
         Some(Front {
             view,
             source,
@@ -222,7 +224,7 @@ impl Workspace {
                 return;
             }
             "enter" => {
-                if let Some(t) = text(at.unwrap_or(0), cx) {
+                if let Some(t) = text(at.unwrap_or(0), cx).filter(|_| !ev.is_held) {
                     self.insert_from_history(&front.view.downgrade(), &t, window, cx);
                 }
                 cx.stop_propagation();
@@ -401,8 +403,9 @@ impl Workspace {
                 uniform_list(
                     "side-history-list",
                     rows.len(),
-                    cx.processor(move |ws, range: std::ops::Range<usize>, _, cx| {
-                        ws.history_list_rows(&rows, range, &view, cx)
+                    cx.processor(move |ws, range: std::ops::Range<usize>, window, cx| {
+                        let typing = (ws.history.filter.focus_handle(cx)).is_focused(window);
+                        ws.history_list_rows(&rows, range, typing, &view, cx)
                     }),
                 )
                 .track_scroll(&self.history.scroll)
@@ -518,14 +521,24 @@ impl Workspace {
         &self,
         rows: &[usize],
         range: std::ops::Range<usize>,
+        typing: bool,
         view: &WeakEntity<TerminalView>,
         cx: &mut Context<Self>,
     ) -> Vec<gpui::AnyElement> {
+        // Enter in the filter takes the first row when none is chosen: that row is marked.
+        let first = typing && {
+            let all = cx.try_global::<History>().map(|h| h.entries());
+            let chosen = self.history.selected.as_deref();
+            !(rows.iter()).any(|&i| {
+                chosen.is_some() && all.and_then(|e| e.get(i)).map(|e| e.text.as_str()) == chosen
+            })
+        };
         range
             .filter_map(|row| {
                 let i = *rows.get(row)?;
                 let text = cx.try_global::<History>()?.entries().get(i)?.text.clone();
-                let selected = self.history.selected.as_deref() == Some(text.as_str());
+                let selected =
+                    self.history.selected.as_deref() == Some(text.as_str()) || (first && row == 0);
                 let (view, shown) = (view.clone(), text.clone());
                 Some(
                     div()

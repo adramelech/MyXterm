@@ -1395,6 +1395,11 @@ src = "entry path in the database, e.g. Network/core-switch"
 tgt = "Eintragspfad in der Datenbank, z. B. Network/core-switch"
 draft = "machine"
 
+[msg.11f37eefe408111c]
+src = "Set up for {who}. The sign-in card offers “Send code”; nothing is sent without that press."
+tgt = "Eingerichtet für {who}. Die Anmeldekarte bietet „Code senden“ an; ohne diesen Knopfdruck wird nichts gesendet."
+draft = "machine"
+
 [msg.120760d40948b3d9]
 src = "The file as the host returned it at {time}. MyXterm does not judge it."
 tgt = "Die Datei, wie der Host sie um {time} geliefert hat. MyXterm bewertet sie nicht."
@@ -9041,6 +9046,11 @@ src = "If the server's certificate was replaced on purpose, remove the line “r
 tgt = "Wenn das Zertifikat des Servers absichtlich ersetzt wurde, entfernen Sie die Zeile „rdp {address}“ aus {file} und verbinden Sie sich erneut."
 draft = "machine"
 
+[msg.716adfb3045cf3e0]
+src = "Codes go only to {who}, only to a host with this key, and only when you press “Send code”:"
+tgt = "Codes gehen nur an {who}, nur an einen Host mit diesem Schlüssel und nur, wenn Sie „Code senden“ drücken:"
+draft = "machine"
+
 [msg.7184d1e63db9daf7]
 ctx = "status bar hint"
 src = "Edit"
@@ -14906,11 +14916,6 @@ src = "Couldn't save the trusted certificate: {e}"
 tgt = "Das vertraute Zertifikat konnte nicht gespeichert werden: {e}"
 draft = "machine"
 
-[msg.bbcce27ce0e8899d]
-src = "Fill code for {target}"
-tgt = "Code für {target} ausfüllen"
-draft = "machine"
-
 [msg.bbd3d2e66e2440fb]
 ctx = "shared input ready strip"
 src = "Start"
@@ -15865,11 +15870,6 @@ src = "If the log file exists"
 tgt = "Wenn die Log-Datei existiert"
 draft = "machine"
 
-[msg.c7403bb1fe4f7845]
-src = "Codes go only to {who}, only to a host with this key, and only when you press “Fill code”:"
-tgt = "Codes gehen nur an {who}, nur an einen Host mit diesem Schlüssel und nur, wenn Sie „Code ausfüllen“ drücken:"
-draft = "machine"
-
 [msg.c740964f5e3045c7]
 src = "None (type it)"
 tgt = "Keine (eintippen)"
@@ -15900,6 +15900,11 @@ draft = "machine"
 ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on Linux yet."
 tgt = "Dateien aus MyXterm herausziehen wird unter Linux noch nicht unterstützt."
+draft = "machine"
+
+[msg.c7900868164cca2e]
+src = "Send code for {target}"
+tgt = "Code für {target} senden"
 draft = "machine"
 
 [msg.c79152844b067dbc]
@@ -16812,6 +16817,11 @@ draft = "machine"
 [msg.d25362889386a913]
 src = "Deploy the public key “{name}”"
 tgt = "Öffentlichen Schlüssel „{name}“ bereitstellen"
+draft = "machine"
+
+[msg.d260871df51b9e04]
+src = "Delete the exported file afterwards: with the master password, anyone can read the passwords in it."
+tgt = "Löschen Sie die exportierte Datei danach: Mit dem Master-Passwort kann jeder die Passwörter darin lesen."
 draft = "machine"
 
 [msg.d26a4a556846a33d]
@@ -19351,11 +19361,6 @@ src = "Remove every entry for {name}"
 tgt = "Alle Einträge für {name} entfernen"
 draft = "machine"
 
-[msg.f0506e1d12205321]
-src = "Set up for {who}. The sign-in card offers “Fill code”; nothing is sent without that press."
-tgt = "Eingerichtet für {who}. Die Anmeldekarte bietet „Code ausfüllen“ an; ohne diesen Knopfdruck wird nichts gesendet."
-draft = "machine"
-
 [msg.f08278ac7719b471]
 ctx = "agent card"
 src = "{minutes} min"
@@ -19540,6 +19545,11 @@ draft = "machine"
 [msg.f29fa9176e55c155]
 src = "The text is longer than {kb} KB or {n} lines."
 tgt = "Der Text ist länger als {kb} KB oder {n} Zeilen."
+draft = "machine"
+
+[msg.f2abdb814a247bdb]
+src = "Set up for {user}@{host}. The sign-in card offers “Send code”."
+tgt = "Eingerichtet für {user}@{host}. Die Anmeldekarte bietet „Code senden“ an."
 draft = "machine"
 
 [msg.f2c10916dd6a527c]
@@ -20240,11 +20250,6 @@ draft = "machine"
 [msg.fa4dbe3e032d8f29]
 src = "Check this address before opening it"
 tgt = "Prüfen Sie diese Adresse, bevor Sie sie öffnen"
-draft = "machine"
-
-[msg.fa5db76d22f2c222]
-src = "Set up for {user}@{host}. The sign-in card offers “Fill code”."
-tgt = "Eingerichtet für {user}@{host}. Die Anmeldekarte bietet „Code ausfüllen“ an."
 draft = "machine"
 
 [msg.fa6f52a2e985f65e]

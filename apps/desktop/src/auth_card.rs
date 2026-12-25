@@ -352,7 +352,7 @@ pub struct AuthPane {
     /// The card's buttons, in order, as Tab stops after the fields and the checkbox (RC1 S7.04: Tab never reached
     /// them). Enter or Space on a focused button presses that button and nothing else.
     button_focus: [FocusHandle; 3],
-    /// "Fill code" and "Send saved password" ([`myxterm_sshterm::CodeOffer`]).
+    /// "Send code" and "Send saved password" ([`myxterm_sshterm::CodeOffer`]).
     code_focus: [FocusHandle; 2],
     /// Where focus goes back after a card is answered.
     terminal_focus: FocusHandle,
@@ -1283,7 +1283,7 @@ fn unix_now() -> u64 {
         .map_or(0, |d| d.as_secs())
 }
 
-/// The card shows "Fill code", ready to be pressed.
+/// The card shows "Send code", ready to be pressed.
 fn fills(o: &myxterm_sshterm::CodeOffer) -> bool {
     !o.target.is_empty() && o.available_at.is_none()
 }
@@ -1334,7 +1334,7 @@ impl AuthPane {
             row = row.child(
                 button(
                     "code-fill",
-                    tr!(safety, "Fill code for {target}", target = o.target),
+                    tr!(safety, "Send code for {target}", target = o.target),
                     &self.code_focus[0],
                 )
                 .on_click(Self::press(cx, |p, w, cx| {

@@ -3949,7 +3949,11 @@ impl Workspace {
         if self.pending_quit {
             return crate::close_sheet::quit_sheet(&live, runs, &self.quit_work(cx));
         }
-        crate::close_sheet::sheet_with_runs(&scope, &live, runs)
+        let work = self.close_work(tabs, cx);
+        crate::close_sheet::also(
+            crate::close_sheet::sheet_with_runs(&scope, &live, runs),
+            &work,
+        )
     }
 
     /// "Close anyway?" for tabs that still hold live sessions. PROD: no keyboard default, a click is required.
@@ -9763,6 +9767,42 @@ impl Workspace {
         window.focus(&self.close_focus, cx);
         cx.notify();
         false
+    }
+
+    /// What else stops with the panes the open close sheet is about: transfers and file operations on their
+    /// connections, and the Commander tabs over them that stay open.
+    fn close_work(&self, tabs: &[usize], cx: &App) -> crate::close_sheet::Sharing {
+        let mut w = crate::close_sheet::Sharing::default();
+        let mut seen: Vec<gpui::EntityId> = Vec::new();
+        for (i, tab) in self.tabs.iter().enumerate() {
+            let Tab::Terminal(t) = tab else { continue };
+            let closing = |p: &&Pane| match &self.pending_pane {
+                Some(v) => &p.view == v,
+                None => tabs.contains(&i),
+            };
+            for conn in t
+                .panes
+                .iter()
+                .filter(closing)
+                .filter_map(|p| p.conn.as_ref())
+            {
+                if seen.contains(&conn.entity_id()) {
+                    continue;
+                }
+                seen.push(conn.entity_id());
+                w.transfers += conn.read(cx).transfers.active.len();
+                w.operations += conn.read(cx).ops_in_flight();
+                for (n, other) in self.tabs.iter().enumerate() {
+                    if let Tab::Commander(v) = other
+                        && !tabs.contains(&n)
+                        && v.read(cx).connection() == conn
+                    {
+                        w.commanders.push(v.read(cx).title());
+                    }
+                }
+            }
+        }
+        w
     }
 
     /// What quitting (or restarting for an update) stops besides the tabs' sessions: running tunnels (the Tunnels

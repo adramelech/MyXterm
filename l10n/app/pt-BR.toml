@@ -1418,6 +1418,11 @@ src = "entry path in the database, e.g. Network/core-switch"
 tgt = "caminho da entrada no banco de dados, p. ex. Network/core-switch"
 draft = "machine"
 
+[msg.11f37eefe408111c]
+src = "Set up for {who}. The sign-in card offers “Send code”; nothing is sent without that press."
+tgt = "Configurado para {who}. O cartão de login oferece “Enviar código”; nada é enviado sem esse clique."
+draft = "machine"
+
 [msg.120760d40948b3d9]
 src = "The file as the host returned it at {time}. MyXterm does not judge it."
 tgt = "O arquivo como o host o devolveu às {time}. O MyXterm não o avalia."
@@ -9142,6 +9147,11 @@ src = "If the server's certificate was replaced on purpose, remove the line “r
 tgt = "Se o certificado do servidor foi substituído de propósito, remova a linha “rdp {address}” de {file} e conecte novamente."
 draft = "machine"
 
+[msg.716adfb3045cf3e0]
+src = "Codes go only to {who}, only to a host with this key, and only when you press “Send code”:"
+tgt = "Os códigos vão somente para {who}, somente para um host com esta chave e somente quando você pressiona “Enviar código”:"
+draft = "machine"
+
 [msg.7184d1e63db9daf7]
 ctx = "status bar hint"
 src = "Edit"
@@ -15062,11 +15072,6 @@ src = "Couldn't save the trusted certificate: {e}"
 tgt = "Não foi possível salvar o certificado confiável: {e}"
 draft = "machine"
 
-[msg.bbcce27ce0e8899d]
-src = "Fill code for {target}"
-tgt = "Preencher código para {target}"
-draft = "machine"
-
 [msg.bbd3d2e66e2440fb]
 ctx = "shared input ready strip"
 src = "Start"
@@ -16029,11 +16034,6 @@ src = "If the log file exists"
 tgt = "Se o arquivo de log existir"
 draft = "machine"
 
-[msg.c7403bb1fe4f7845]
-src = "Codes go only to {who}, only to a host with this key, and only when you press “Fill code”:"
-tgt = "Os códigos vão somente para {who}, somente para um host com esta chave e somente quando você pressiona “Preencher código”:"
-draft = "machine"
-
 [msg.c740964f5e3045c7]
 src = "None (type it)"
 tgt = "Nenhum (digite)"
@@ -16064,6 +16064,11 @@ draft = "machine"
 ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on Linux yet."
 tgt = "Arrastar arquivos para fora do MyXterm ainda não é compatível com o Linux."
+draft = "machine"
+
+[msg.c7900868164cca2e]
+src = "Send code for {target}"
+tgt = "Enviar código para {target}"
 draft = "machine"
 
 [msg.c79152844b067dbc]
@@ -16986,6 +16991,11 @@ draft = "machine"
 [msg.d25362889386a913]
 src = "Deploy the public key “{name}”"
 tgt = "Implantar a chave pública “{name}”"
+draft = "machine"
+
+[msg.d260871df51b9e04]
+src = "Delete the exported file afterwards: with the master password, anyone can read the passwords in it."
+tgt = "Exclua o arquivo exportado depois: com a senha mestra, qualquer pessoa pode ler as senhas nele."
 draft = "machine"
 
 [msg.d26a4a556846a33d]
@@ -19550,11 +19560,6 @@ src = "Remove every entry for {name}"
 tgt = "Remover todas as entradas de {name}"
 draft = "machine"
 
-[msg.f0506e1d12205321]
-src = "Set up for {who}. The sign-in card offers “Fill code”; nothing is sent without that press."
-tgt = "Configurado para {who}. O cartão de login oferece “Preencher código”; nada é enviado sem esse clique."
-draft = "machine"
-
 [msg.f08278ac7719b471]
 ctx = "agent card"
 src = "{minutes} min"
@@ -19742,6 +19747,11 @@ draft = "machine"
 [msg.f29fa9176e55c155]
 src = "The text is longer than {kb} KB or {n} lines."
 tgt = "O texto tem mais de {kb} KB ou {n} linhas."
+draft = "machine"
+
+[msg.f2abdb814a247bdb]
+src = "Set up for {user}@{host}. The sign-in card offers “Send code”."
+tgt = "Configurado para {user}@{host}. O cartão de login oferece “Enviar código”."
 draft = "machine"
 
 [msg.f2c10916dd6a527c]
@@ -20450,11 +20460,6 @@ draft = "machine"
 [msg.fa4dbe3e032d8f29]
 src = "Check this address before opening it"
 tgt = "Confira este endereço antes de abri-lo"
-draft = "machine"
-
-[msg.fa5db76d22f2c222]
-src = "Set up for {user}@{host}. The sign-in card offers “Fill code”."
-tgt = "Configurado para {user}@{host}. O cartão de login oferece “Preencher código”."
 draft = "machine"
 
 [msg.fa6f52a2e985f65e]

@@ -1404,6 +1404,11 @@ src = "entry path in the database, e.g. Network/core-switch"
 tgt = "путь записи в базе, например Network/core-switch"
 draft = "machine"
 
+[msg.11f37eefe408111c]
+src = "Set up for {who}. The sign-in card offers “Send code”; nothing is sent without that press."
+tgt = "Настроено для {who}. На карточке входа будет «Отправить код»; без нажатия ничего не отправляется."
+draft = "machine"
+
 [msg.120760d40948b3d9]
 src = "The file as the host returned it at {time}. MyXterm does not judge it."
 tgt = "Файл, каким его вернул хост в {time}. MyXterm не оценивает его."
@@ -9124,6 +9129,11 @@ src = "If the server's certificate was replaced on purpose, remove the line “r
 tgt = "Если сертификат сервера был заменён намеренно, удалите строку «rdp {address}» из {file} и подключитесь снова."
 draft = "machine"
 
+[msg.716adfb3045cf3e0]
+src = "Codes go only to {who}, only to a host with this key, and only when you press “Send code”:"
+tgt = "Коды отправляются только на {who}, только хосту с этим ключом и только когда вы нажмёте «Отправить код»:"
+draft = "machine"
+
 [msg.7184d1e63db9daf7]
 ctx = "status bar hint"
 src = "Edit"
@@ -15044,11 +15054,6 @@ src = "Couldn't save the trusted certificate: {e}"
 tgt = "Не удалось сохранить доверенный сертификат: {e}"
 draft = "machine"
 
-[msg.bbcce27ce0e8899d]
-src = "Fill code for {target}"
-tgt = "Подставить код для {target}"
-draft = "machine"
-
 [msg.bbd3d2e66e2440fb]
 ctx = "shared input ready strip"
 src = "Start"
@@ -16011,11 +16016,6 @@ src = "If the log file exists"
 tgt = "Если файл журнала существует"
 draft = "machine"
 
-[msg.c7403bb1fe4f7845]
-src = "Codes go only to {who}, only to a host with this key, and only when you press “Fill code”:"
-tgt = "Коды отправляются только на {who}, только хосту с этим ключом и только когда вы нажмёте «Подставить код»:"
-draft = "machine"
-
 [msg.c740964f5e3045c7]
 src = "None (type it)"
 tgt = "Нет (ввести вручную)"
@@ -16046,6 +16046,11 @@ draft = "machine"
 ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on Linux yet."
 tgt = "Перетаскивание файлов из MyXterm в Linux пока не поддерживается."
+draft = "machine"
+
+[msg.c7900868164cca2e]
+src = "Send code for {target}"
+tgt = "Отправить код для {target}"
 draft = "machine"
 
 [msg.c79152844b067dbc]
@@ -16968,6 +16973,11 @@ draft = "machine"
 [msg.d25362889386a913]
 src = "Deploy the public key “{name}”"
 tgt = "Развернуть открытый ключ «{name}»"
+draft = "machine"
+
+[msg.d260871df51b9e04]
+src = "Delete the exported file afterwards: with the master password, anyone can read the passwords in it."
+tgt = "Потом удалите экспортированный файл: зная мастер-пароль, любой прочитает пароли из него."
 draft = "machine"
 
 [msg.d26a4a556846a33d]
@@ -19532,11 +19542,6 @@ src = "Remove every entry for {name}"
 tgt = "Удалить все записи для {name}"
 draft = "machine"
 
-[msg.f0506e1d12205321]
-src = "Set up for {who}. The sign-in card offers “Fill code”; nothing is sent without that press."
-tgt = "Настроено для {who}. На карточке входа будет «Подставить код»; без нажатия ничего не отправляется."
-draft = "machine"
-
 [msg.f08278ac7719b471]
 ctx = "agent card"
 src = "{minutes} min"
@@ -19724,6 +19729,11 @@ draft = "machine"
 [msg.f29fa9176e55c155]
 src = "The text is longer than {kb} KB or {n} lines."
 tgt = "Текст длиннее {kb} КБ или {n} строк."
+draft = "machine"
+
+[msg.f2abdb814a247bdb]
+src = "Set up for {user}@{host}. The sign-in card offers “Send code”."
+tgt = "Настроено для {user}@{host}. На карточке входа будет «Отправить код»."
 draft = "machine"
 
 [msg.f2c10916dd6a527c]
@@ -20432,11 +20442,6 @@ draft = "machine"
 [msg.fa4dbe3e032d8f29]
 src = "Check this address before opening it"
 tgt = "Проверьте этот адрес перед открытием"
-draft = "machine"
-
-[msg.fa5db76d22f2c222]
-src = "Set up for {user}@{host}. The sign-in card offers “Fill code”."
-tgt = "Настроено для {user}@{host}. На карточке входа будет «Подставить код»."
 draft = "machine"
 
 [msg.fa6f52a2e985f65e]

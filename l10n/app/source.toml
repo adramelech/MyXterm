@@ -1363,6 +1363,11 @@ kind = "plain"
 src = "entry path in the database, e.g. Network/core-switch"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.11f37eefe408111c]
+kind = "safety"
+src = "Set up for {who}. The sign-in card offers “Send code”; nothing is sent without that press."
+files = ["apps/desktop/src/session_editor/code.rs"]
+
 [msg.120760d40948b3d9]
 kind = "safety"
 src = "The file as the host returned it at {time}. MyXterm does not judge it."
@@ -8935,6 +8940,11 @@ kind = "safety"
 src = "If the server's certificate was replaced on purpose, remove the line “rdp {address}” from {file} and connect again."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.716adfb3045cf3e0]
+kind = "safety"
+src = "Codes go only to {who}, only to a host with this key, and only when you press “Send code”:"
+files = ["apps/desktop/src/session_editor/code.rs"]
+
 [msg.7184d1e63db9daf7]
 kind = "plain"
 ctx = "status bar hint"
@@ -14748,11 +14758,6 @@ kind = "safety"
 src = "Couldn't save the trusted certificate: {e}"
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
-[msg.bbcce27ce0e8899d]
-kind = "safety"
-src = "Fill code for {target}"
-files = ["apps/desktop/src/auth_card.rs"]
-
 [msg.bbd3d2e66e2440fb]
 kind = "button"
 ctx = "shared input ready strip"
@@ -15700,11 +15705,6 @@ kind = "plain"
 src = "If the log file exists"
 files = ["apps/desktop/src/settings_page.rs"]
 
-[msg.c7403bb1fe4f7845]
-kind = "safety"
-src = "Codes go only to {who}, only to a host with this key, and only when you press “Fill code”:"
-files = ["apps/desktop/src/session_editor/code.rs"]
-
 [msg.c740964f5e3045c7]
 kind = "plain"
 src = "None (type it)"
@@ -15736,6 +15736,11 @@ kind = "plain"
 ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on Linux yet."
 files = ["apps/desktop/src/drag_out.rs"]
+
+[msg.c7900868164cca2e]
+kind = "safety"
+src = "Send code for {target}"
+files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.c79152844b067dbc]
 kind = "plain"
@@ -16638,6 +16643,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Deploy the public key “{name}”"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.d260871df51b9e04]
+kind = "safety"
+src = "Delete the exported file afterwards: with the master password, anyone can read the passwords in it."
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.d26a4a556846a33d]
 kind = "plain"
@@ -19152,11 +19162,6 @@ kind = "safety"
 src = "Remove every entry for {name}"
 files = ["apps/desktop/src/keys_view.rs"]
 
-[msg.f0506e1d12205321]
-kind = "safety"
-src = "Set up for {who}. The sign-in card offers “Fill code”; nothing is sent without that press."
-files = ["apps/desktop/src/session_editor/code.rs"]
-
 [msg.f08278ac7719b471]
 kind = "button"
 ctx = "agent card"
@@ -19339,6 +19344,11 @@ files = ["apps/desktop/src/edit_guard.rs"]
 kind = "plain"
 src = "The text is longer than {kb} KB or {n} lines."
 files = ["apps/desktop/src/snippet_sheet.rs"]
+
+[msg.f2abdb814a247bdb]
+kind = "plain"
+src = "Set up for {user}@{host}. The sign-in card offers “Send code”."
+files = ["apps/desktop/src/session_editor/code.rs"]
 
 [msg.f2c10916dd6a527c]
 kind = "plain"
@@ -20031,11 +20041,6 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "safety"
 src = "Check this address before opening it"
 files = ["apps/desktop/src/terminal_view.rs"]
-
-[msg.fa5db76d22f2c222]
-kind = "plain"
-src = "Set up for {user}@{host}. The sign-in card offers “Fill code”."
-files = ["apps/desktop/src/session_editor/code.rs"]
 
 [msg.fa6f52a2e985f65e]
 kind = "button"

@@ -104,10 +104,11 @@ impl Workspace {
             return None;
         };
         let view = &t.panes.get(t.focused)?.view;
-        let (_, label, prod) = self.history_source(view, cx);
+        let (_, _, prod) = self.history_source(view, cx);
         Some(Target {
             view: view.downgrade(),
-            label: label.to_string(),
+            // The identity strip's own text, as the monitor shows it: never a title that the host set.
+            label: view.read(cx).identity().default_title(),
             prod: prod || view.read(cx).link().prod(),
         })
     }
@@ -342,8 +343,9 @@ impl Workspace {
             _ if count > 0 => uniform_list(
                 "side-snippets-list",
                 count,
-                cx.processor(move |ws, range: std::ops::Range<usize>, _, cx| {
-                    ws.snippet_list_rows(&rows, range, cx)
+                cx.processor(move |ws, range: std::ops::Range<usize>, window, cx| {
+                    let typing = ws.snip.filter.focus_handle(cx).is_focused(window);
+                    ws.snippet_list_rows(&rows, range, typing, cx)
                 }),
             )
             .track_scroll(&self.snip.scroll)
@@ -424,13 +426,16 @@ impl Workspace {
         &self,
         rows: &[String],
         range: std::ops::Range<usize>,
+        typing: bool,
         cx: &mut Context<Self>,
     ) -> Vec<gpui::AnyElement> {
+        // Enter in the filter takes the first row when none is chosen: that row is marked.
+        let first = typing && !(rows.iter()).any(|r| Some(r) == self.snip.selected.as_ref());
         range
             .filter_map(|row| {
                 let s = self.snip.get(rows.get(row)?)?;
                 let id = s.id.clone();
-                let selected = self.snip.selected.as_ref() == Some(&id);
+                let selected = self.snip.selected.as_ref() == Some(&id) || (first && row == 0);
                 let first = s.text.lines().next().unwrap_or_default().to_owned();
                 Some(
                     div()

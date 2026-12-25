@@ -52,6 +52,7 @@ mod files_auto;
 mod files_menu;
 mod files_panel;
 mod handover;
+mod held_key;
 mod host_index;
 #[cfg(test)]
 mod host_index_reference;
