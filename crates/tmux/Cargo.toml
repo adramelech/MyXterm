@@ -1,0 +1,10 @@
+[package]
+name = "myxterm-tmux"
+version = "0.1.0"
+publish = false
+description = "tmux sessions of a host (SSH-108): the commands that list, attach and create them, and the list's parser (untrusted text)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]

@@ -4492,6 +4492,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-tmux"
+version = "0.1.0"
+
+[[package]]
 name = "myxterm-tunnels"
 version = "0.1.0"
 dependencies = [
