@@ -317,17 +317,17 @@ fn an_exchange_all_the_time_leads_nowhere() {
         });
         let f = folder(&t.shared);
         let end = std::time::Instant::now() + std::time::Duration::from_secs(2);
-        let (mut good, mut bad) = (0u32, 0u32);
+        // Counted and looked at after the end: a panic in here would leave the other thread running.
+        let (mut good, mut bad, mut outside) = (0u32, 0u32, 0u32);
         while std::time::Instant::now() < end {
             match f.open(&names("\\a\\b\\f.txt"), LOOK) {
-                Ok((n, _)) => {
-                    assert_eq!(read_all(&f, &n), INSIDE);
-                    good += 1;
-                }
+                Ok((n, _)) if read_all(&f, &n) == INSIDE => good += 1,
+                Ok(_) => outside += 1,
                 Err(_) => bad += 1,
             }
         }
         stop.store(true, Ordering::Relaxed);
+        assert_eq!(outside, 0);
         assert!(good > 0 && bad > 0, "{good} {bad}");
     });
     t.untouched();
