@@ -9,7 +9,8 @@
 //!   desktop;
 //! - the reply to a format list has at most four formats, whatever the list's length.
 //!
-//! Nothing of this is registered in a session without sound, and the microphone is never offered.
+//! Nothing of this is registered in a session without sound (one with shared folders has the empty [`crate::no_sound`]), and
+//! the microphone is never offered.
 
 use crate::jitter::Jitter;
 use ironrdp_core::impl_as_any;

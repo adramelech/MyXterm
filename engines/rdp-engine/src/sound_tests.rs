@@ -18,13 +18,13 @@ use std::time::{Duration, Instant};
 
 /// A 48 kHz device the test pulls.
 #[derive(Clone, Default)]
-struct Device {
+pub(crate) struct Device {
     feed: Arc<Mutex<Option<Feed>>>,
     opens: Arc<AtomicUsize>,
     missing: bool,
 }
 
-struct Open(Device);
+pub(crate) struct Open(Device);
 impl Drop for Open {
     fn drop(&mut self) {
         *self.0.feed.lock().unwrap() = None;
@@ -70,7 +70,7 @@ fn until(what: &str, f: impl Fn() -> bool) {
     }
 }
 
-fn session() -> (Sound, Device) {
+pub(crate) fn session() -> (Sound, Device) {
     let device = Device::default();
     let timing = Timing {
         silence: Duration::from_secs(600),
@@ -477,7 +477,7 @@ fn a_flood_of_waves_and_negotiations_is_bounded() {
     assert_eq!(device.opens.load(SeqCst), 1);
 }
 
-fn names(connector: &ironrdp_connector::ClientConnector) -> Vec<String> {
+pub(crate) fn names(connector: &ironrdp_connector::ClientConnector) -> Vec<String> {
     let mut all: Vec<String> = connector
         .static_channels
         .values()
@@ -488,6 +488,14 @@ fn names(connector: &ironrdp_connector::ClientConnector) -> Vec<String> {
 }
 
 fn connector(sound: Option<&Sound>) -> ironrdp_connector::ClientConnector {
+    connector_with(sound, None)
+}
+
+/// The connector of a session, with every channel it registers.
+pub(crate) fn connector_with(
+    sound: Option<&Sound>,
+    folders: Option<crate::folders::Shared>,
+) -> ironrdp_connector::ClientConnector {
     let mode = if sound.is_some() {
         SoundMode::On
     } else {
@@ -507,7 +515,7 @@ fn connector(sound: Option<&Sound>) -> ironrdp_connector::ClientConnector {
         ),
         &super::Devices {
             sound: sound.cloned(),
-            folders: None,
+            folders,
         },
     )
 }
@@ -534,14 +542,22 @@ fn request(sound: SoundMode) -> myxterm_rdp::proto::ConnectRequest {
 /// The server asks to open a dynamic channel; what the client answers (0 = opened). The first answer of a connection
 /// comes after the client's capabilities.
 fn creation_status(drdynvc: &mut DrdynvcClient, id: u32, name: &str) -> u32 {
+    creation(|m| drdynvc.process(m).unwrap(), id, name)
+}
+
+pub(crate) fn creation(
+    drdynvc: impl FnOnce(&[u8]) -> Vec<ironrdp_svc::SvcMessage>,
+    id: u32,
+    name: &str,
+) -> u32 {
     use ironrdp_dvc::pdu::{CreateRequestPdu, DrdynvcServerPdu};
     let ask = DrdynvcServerPdu::Create(CreateRequestPdu::new(id, name.into()));
-    let answer = drdynvc.process(&encode_vec(&ask).unwrap()).unwrap();
+    let answer = drdynvc(&encode_vec(&ask).unwrap());
     let bytes = answer.last().unwrap().encode_unframed_pdu().unwrap();
     u32::from_le_bytes(bytes[bytes.len() - 4..].try_into().unwrap())
 }
 
-const DVC: &str = "AUDIO_PLAYBACK_DVC";
+pub(crate) const DVC: &str = "AUDIO_PLAYBACK_DVC";
 
 /// Off: no channel, the client says it wants no sound (INFO_NOAUDIOPLAYBACK), and the dynamic channel is refused like
 /// any unknown one. That is exactly what MyXterm sent before it had sound.

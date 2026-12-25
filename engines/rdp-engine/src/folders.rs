@@ -57,6 +57,7 @@ const MAX_SMALL: usize = 64 << 10;
 
 const IO_REQUEST: &[u8] = b"rDRI";
 const IO_HEADER: usize = 24;
+const DEVICE_LIST: &[u8] = b"rDAD";
 
 type Frame = zeroize::Zeroizing<Vec<u8>>;
 
@@ -877,6 +878,37 @@ impl RdpdrBackend for Bridge {
     }
 }
 
+/// A device list with the drives' names as Windows reads them: UTF-8. `ironrdp-rdpdr` writes UTF-16, as MS-RDPEFS 2.2.3.1
+/// says, and Windows takes that for a name of one letter ("Reports" was the drive "R"; Windows 10 1809, BUG-247). Any other
+/// message stays as it is.
+fn readable_names(m: SvcMessage) -> SvcMessage {
+    match m.encode_unframed_pdu() {
+        Ok(b) if b.starts_with(DEVICE_LIST) => utf8_names(&b).map_or(m, SvcMessage::from),
+        _ => m,
+    }
+}
+
+fn utf8_names(list: &[u8]) -> Option<Vec<u8>> {
+    let (head, mut rest) = list.split_at_checked(8)?;
+    let mut out = head.to_vec();
+    while !rest.is_empty() {
+        // Type, number and the short DOS name; then the length and the name.
+        let (device, more) = rest.split_at_checked(16)?;
+        let (length, more) = more.split_first_chunk::<4>()?;
+        let (name, more) = more.split_at_checked(u32::from_le_bytes(*length) as usize)?;
+        let units = (name.as_chunks::<2>().0.iter()).map(|c| u16::from_le_bytes(*c));
+        // Ends with a zero, as the crate's does.
+        let name: String = char::decode_utf16(units)
+            .map(|c| c.unwrap_or(char::REPLACEMENT_CHARACTER))
+            .collect();
+        out.extend_from_slice(device);
+        out.extend_from_slice(&(name.len() as u32).to_le_bytes());
+        out.extend_from_slice(name.as_bytes());
+        rest = more;
+    }
+    Some(out)
+}
+
 /// The channel. See the module.
 pub struct Drives {
     /// `None`: ended after an error, or never anything to share.
@@ -944,6 +976,22 @@ fn look(m: &[u8]) -> Look {
     }
 }
 
+/// The answer to a file request when nothing is shared any more; `None`: it is none.
+fn gone(m: &[u8]) -> Option<SvcMessage> {
+    let (head, _) = m.split_first_chunk::<IO_HEADER>()?;
+    if !head.starts_with(IO_REQUEST) {
+        return None;
+    }
+    let word = |at: usize| u32::from_le_bytes([head[at], head[at + 1], head[at + 2], head[at + 3]]);
+    // As `empty_body`, for a number that may be none of the known ones.
+    let body = match word(16) {
+        3 | 5 | 6 | 10 | 11 | 14 => 4,
+        _ => 5,
+    };
+    let zeros = &[0; 5][..body];
+    Some(completion(word(4), word(12), Status::CANCELLED, &[zeros]))
+}
+
 impl Drives {
     /// Withdraws the drives: the app closed its files already.
     pub fn stop(&mut self) {
@@ -990,7 +1038,11 @@ impl SvcProcessor for Drives {
     /// that a small answer never lands inside a large one.
     fn process(&mut self, m: &[u8]) -> PduResult<Vec<SvcMessage>> {
         let Some(inner) = &mut self.inner else {
-            if self.no_devices {
+            // The server's requests cross the withdrawal on the line. Without an answer to each, the program that copies
+            // hangs there, and with it all that touches `\\tsclient`, until the session ends (Windows 10 1809).
+            if let Some(a) = gone(m) {
+                self.shared.lock().out.push(a);
+            } else if self.no_devices {
                 let none = crate::rdpdr::answers(m);
                 (self.shared.lock().out).extend(none.into_iter().map(SvcMessage::from));
             }
@@ -1000,7 +1052,9 @@ impl SvcProcessor for Drives {
             Look::Ignore => {}
             Look::Answer(a) => self.shared.lock().out.push(a),
             Look::Pass => match myxterm_helper::contain(|| inner.process(m)) {
-                Some(Ok(messages)) => self.shared.lock().out.extend(messages),
+                Some(Ok(messages)) => {
+                    (self.shared.lock().out).extend(messages.into_iter().map(readable_names))
+                }
                 // A file request this crate can't read: the server gets an error for it.
                 Some(Err(_)) if m.starts_with(IO_REQUEST) && m.len() >= IO_HEADER => {
                     let word =

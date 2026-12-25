@@ -1,5 +1,6 @@
 //! The device redirection channel (MS-RDPEFS) with no device in it, only for sound: Windows opens its sound channels
-//! only to a client that has this one (seen on Windows 10 1809, 2026-12-25; docs/design/RDP_SOUND.md).
+//! only to a client that has this one (seen on Windows 10 1809, 2026-12-25; docs/design/RDP_SOUND.md). [`crate::no_sound`] is
+//! the same the other way round.
 //!
 //! It says who it is, answers the capabilities and announces an empty device list. No drive, printer, port or smart
 //! card is ever offered, and everything else the server sends here is dropped unread. Each answer has a fixed length;
