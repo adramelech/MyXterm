@@ -7,9 +7,11 @@
 # linked into our binaries must carry a permissive license, or MPL-2.0, which is
 # copyleft per file only (if we modify an MPL file we publish that file; using an
 # unmodified crate only requires notices and a pointer to its source).
-# GPL, AGPL and LGPL code is never linked into the binary. It may only ship as a
-# separate external program (for example `mosh-client`), and that is handled
-# outside cargo-deny.
+# GPL, AGPL and LGPL code is never built into or shipped with the binaries. It may
+# only run as a separate external program (for example `mosh-client`), and that is
+# handled outside cargo-deny. One exception, by ADR-0018: on Linux the RDP helper
+# loads the system's own ALSA library (LGPL) at run time (crates/alsa-out). Any
+# other library needs its own ADR.
 #
 # cargo-deny has a blind spot: it reads the license in a crate's Cargo.toml, so a
 # `-sys` crate that declares MIT but compiles in vendored C code under another
