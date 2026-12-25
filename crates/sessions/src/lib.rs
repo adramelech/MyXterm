@@ -22,6 +22,7 @@ pub mod moba_saved;
 pub mod mobaxterm;
 pub mod mremoteng;
 pub mod putty;
+pub mod rdp_file;
 pub mod remmina;
 pub mod s3;
 pub mod securecrt;
