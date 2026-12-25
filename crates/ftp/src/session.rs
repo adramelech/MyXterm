@@ -12,7 +12,9 @@ use crate::passive::{parse_epsv, parse_pasv, pasv_target};
 use crate::reply::{MAX_LINE, Reply};
 use crate::tls::TlsContext;
 use crate::{ANONYMOUS_PASSWORD, Config, Credentials, Security};
+use rustls::SupportedProtocolVersion;
 use rustls::pki_types::CertificateDer;
+use rustls::version::{TLS12, TLS13};
 use std::fmt;
 use std::net::{SocketAddr, SocketAddrV4};
 use std::time::Duration;
@@ -281,6 +283,18 @@ impl Session {
     /// Connects, protects (FTPS) and logs in. On any refusal in TLS mode the connection fails; nothing is retried
     /// in clear text.
     pub async fn connect(config: &Config, creds: &Credentials) -> Result<Session, Error> {
+        match Session::connect_with(config, creds, &TLS12).await {
+            // Refused in the handshake, before any login: the server has only TLS 1.3 ([`crate::tls`]).
+            Err(Error::TlsVersion(_)) => Session::connect_with(config, creds, &TLS13).await,
+            r => r,
+        }
+    }
+
+    async fn connect_with(
+        config: &Config,
+        creds: &Credentials,
+        version: &'static SupportedProtocolVersion,
+    ) -> Result<Session, Error> {
         let tcp = connect_tcp(&config.host, config.port, config.connect_timeout).await?;
         configure_control_socket(&tcp, config.tcp_keepalive)?;
         let mut ctrl = Control::new(tcp, config.reply_timeout)?;
@@ -301,7 +315,8 @@ impl Session {
 
         let tls = match config.security {
             Security::ExplicitTls => {
-                let ctx = TlsContext::new(&config.host, &config.trust, config.pinned_cert)?;
+                let ctx =
+                    TlsContext::new(&config.host, &config.trust, config.pinned_cert, version)?;
                 let r = ctrl.command(Verb::Auth, Some(b"TLS".as_slice())).await?;
                 if r.code() != 234 {
                     return Err(Error::TlsRefused(r.text()));

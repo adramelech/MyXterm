@@ -47,6 +47,9 @@ pub enum Error {
     ProtRefused(ReplyText),
     #[error("TLS: {0}")]
     Tls(String),
+    /// The server speaks none of the TLS versions offered.
+    #[error("TLS: {0}")]
+    TlsVersion(String),
     #[error("the server's certificate is not trusted: {}", .0.error)]
     UntrustedCertificate(Box<CertInfo>),
     #[error(

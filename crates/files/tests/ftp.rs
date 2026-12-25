@@ -553,7 +553,11 @@ fn a_name_the_listing_left_out_is_never_taken_as_free() {
         ("left-cut", vec![line; 100_001], "more entries"),
     ];
     for (tag, extra, says) in cases {
-        let h = Harness::start(tag, gear(vec![], extra));
+        let opts = Opts {
+            no_size: true,
+            ..gear(vec![], extra)
+        };
+        let h = Harness::start(tag, opts);
         h.mock.add_file(b"/router.cfg", b"theirs");
         let src = h.local_file("router.cfg", b"mine");
         h.files.upload(src, "/");
@@ -564,6 +568,60 @@ fn a_name_the_listing_left_out_is_never_taken_as_free() {
         assert!(h.sent("STOR").is_empty() && h.sent("RNTO").is_empty());
         assert_eq!(h.mock.file(b"/router.cfg").unwrap(), b"theirs");
     }
+}
+
+/// vsftpd has no `MLST` and lists no name that starts with a dot. Our temporary files start with one, so every upload
+/// failed; and an existing `.profile` looked free, to be replaced without a question.
+#[test]
+fn names_the_server_hides_are_found_all_the_same() {
+    let opts = |no_size| Opts {
+        feat: vec![
+            "EPSV",
+            "MDTM",
+            "PASV",
+            "REST STREAM",
+            "SIZE",
+            "TVFS",
+            "UTF8",
+        ],
+        hides_dots: true,
+        no_size,
+        ..Default::default()
+    };
+    let h = Harness::start("dots", opts(false));
+    h.mock.add_file(b"/.profile", b"theirs");
+    h.files.upload(h.local_file("notes.txt", b"mine"), "/");
+    h.done();
+    assert_eq!(h.mock.file(b"/notes.txt").unwrap(), b"mine");
+    let id = h.files.upload(h.local_file(".profile", b"mine"), "/");
+    match h.next() {
+        Event::Conflict { remote_size, .. } => assert_eq!(remote_size, 6),
+        other => panic!("expected a conflict, got {other:?}"),
+    }
+    assert_eq!(h.mock.file(b"/.profile").unwrap(), b"theirs");
+    h.files.resolve(id, ConflictChoice::Overwrite, false);
+    h.done();
+    assert_eq!(h.mock.file(b"/.profile").unwrap(), b"mine");
+    assert!(h.leftovers().is_empty());
+
+    // A hidden folder is found as well: a file is never put in its place.
+    h.mock.add_dir(b"/.config");
+    h.files.upload(h.local_file(".config", b"mine"), "/");
+    assert!(!matches!(h.next(), Event::TransferDone { .. }));
+    assert!(h.mock.file(b"/.config").is_none());
+
+    // Nothing can tell: nothing is written over.
+    let h = Harness::start("dots-blind", opts(true));
+    h.mock.add_file(b"/.profile", b"theirs");
+    h.files.upload(h.local_file(".profile", b"mine"), "/");
+    match h.next() {
+        Event::TransferFailed { message, .. } => {
+            assert!(message.contains("start with a dot"), "{message}")
+        }
+        other => panic!("expected a failure, got {other:?}"),
+    }
+    assert_eq!(h.mock.file(b"/.profile").unwrap(), b"theirs");
+    assert!(h.sent("RNTO").is_empty());
 }
 
 /// S2: what a listing can't show is counted, in the panel and in a folder's summary.

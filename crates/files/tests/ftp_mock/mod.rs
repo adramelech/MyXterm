@@ -35,6 +35,10 @@ pub struct Opts {
     pub extra_lines: Vec<&'static [u8]>,
     /// Listings leave this name out (its line is one of `extra_lines`).
     pub unlisted: Option<&'static [u8]>,
+    /// `LIST` leaves out names that start with a dot (vsftpd).
+    pub hides_dots: bool,
+    /// `SIZE` is not implemented (502).
+    pub no_size: bool,
     /// The connection is closed when this command arrives.
     pub hang_up_at: Option<&'static str>,
 }
@@ -61,6 +65,8 @@ impl Default for Opts {
             slow_retr: None,
             extra_lines: Vec::new(),
             unlisted: None,
+            hides_dots: false,
+            no_size: false,
             hang_up_at: None,
         }
     }
@@ -401,6 +407,10 @@ async fn handle(sock: TcpStream, opts: Opts, st: Arc<Mutex<State>>) {
                     continue;
                 }
                 let mut lines = listing(&c.st.lock().unwrap(), &dir, verb == "MLSD");
+                if c.opts.hides_dots && verb == "LIST" {
+                    // "23:59 .name"
+                    lines.retain(|l| !l.windows(7).any(|w| w[2] == b':' && &w[5..] == b" ."));
+                }
                 if let Some(name) = c.opts.unlisted {
                     lines.retain(|l| !l.ends_with(name));
                 }
@@ -504,6 +514,7 @@ async fn handle(sock: TcpStream, opts: Opts, st: Arc<Mutex<State>>) {
                     None => send(&mut c.ctl, "425 No data connection").await,
                 }
             }
+            "SIZE" if c.opts.no_size => send(&mut c.ctl, "502 Not implemented").await,
             "SIZE" => {
                 let size = c.st.lock().unwrap().fs.files.get(&arg).map(Vec::len);
                 match size {

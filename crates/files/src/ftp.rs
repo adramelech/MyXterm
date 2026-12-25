@@ -278,20 +278,47 @@ impl FtpFs {
             .find(|e| e.name.raw() == name.as_bytes())
         else {
             let unread = listing.unrecognised + listing.rejected_names;
+            // LIST leaves names out: vsftpd those that start with a dot (our temporary files among them).
+            let hides = !self.mlst;
+            let dotted = hides && name.starts_with('.');
+            // Our own temporary names are random: one that isn't listed is free, whatever the server hides.
+            let ours = crate::is_temp_name(name) && unread == 0 && !listing.truncated;
+            let sized = if (unread > 0 || hides) && !listing.truncated {
+                match s.size(path.as_bytes()).await {
+                    Ok(size) => Some(size),
+                    Err(e) if maybe_missing(&e) => {
+                        // `SIZE` refuses folders as well.
+                        if dotted && !ours && s.cwd(path.as_bytes()).await.is_ok() {
+                            return Ok(dir_meta());
+                        }
+                        return Err(FsError::new(
+                            ErrorKind::NotFound,
+                            format!("{path}: no such file or folder"),
+                        ));
+                    }
+                    Err(e) => match fs_err(e) {
+                        e if e.kind == ErrorKind::Unsupported => None,
+                        e => return Err(e),
+                    },
+                }
+            } else {
+                None
+            };
             // The name may be on a line that couldn't be read, or beyond the limit: SIZE decides, or nothing does.
             // Never "free": an upload would replace the file without a question.
-            if unread > 0 && !listing.truncated && s.features().size {
-                match s.size(path.as_bytes()).await {
-                    Ok(size) => {
-                        return Ok(Meta {
-                            kind: Kind::File,
-                            size: Some(size),
-                            ..dir_meta()
-                        });
-                    }
-                    Err(e) if maybe_missing(&e) => {}
-                    Err(e) => return Err(fs_err(e)),
-                }
+            if let Some(size) = sized {
+                let mtime = if s.features().mdtm {
+                    (s.mdtm(path.as_bytes()).await.ok())
+                        .and_then(|t| u32::try_from(t.unix_secs).ok())
+                } else {
+                    None
+                };
+                return Ok(Meta {
+                    kind: Kind::File,
+                    size: Some(size),
+                    mtime,
+                    ..dir_meta()
+                });
             } else if listing.truncated {
                 return Err(FsError::other(format!(
                     "{path}: couldn't tell whether it exists: {parent} has more entries than MyXterm reads"
@@ -299,6 +326,17 @@ impl FtpFs {
             } else if unread > 0 {
                 return Err(FsError::other(format!(
                     "{path}: couldn't tell whether it exists: {unread} lines of the server's listing of {parent} can't be read"
+                )));
+            } else if dotted && ours {
+                return Err(FsError::new(
+                    ErrorKind::NotFound,
+                    format!(
+                        "{path}: the server doesn't list it (some leave out names that start with a dot)"
+                    ),
+                ));
+            } else if dotted {
+                return Err(FsError::other(format!(
+                    "{path}: couldn't tell whether it exists: the server may leave names that start with a dot out of its listings"
                 )));
             }
             return Err(FsError::new(
@@ -599,7 +637,13 @@ impl RemoteFs for FtpFs {
 
     async fn rmdir(&self, path: &str) -> Result<(), FsError> {
         let mut c = self.conn.lock().await;
-        c.get().await?.rmd(path.as_bytes()).await.map_err(fs_err)
+        let r = c.get().await?.rmd(path.as_bytes()).await;
+        r.map_err(|e| match maybe_missing(&e) && !self.mlst {
+            true => FsError::other(format!(
+                "{e}; it may hold files whose names start with a dot, which this server doesn't list"
+            )),
+            false => fs_err(e),
+        })
     }
 
     async fn mkdir(&self, path: &str) -> Result<(), FsError> {

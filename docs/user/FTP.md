@@ -54,5 +54,9 @@ names are typed in their `xn--` form.
 
 ## What was tested
 
-The automated tests use small test servers on the same computer. Uploading, replacing, renaming and deleting on real FTP
-servers from the app is not verified yet; keep a copy of anything you replace.
+The part that copies, replaces, renames and deletes was run on 2026-12-25 against vsftpd 3.0.5 and ProFTPD 1.3.8c (FTPS) and
+vsftpd without encryption: `docs/testing/FTP_WRITE_LAB_2026-12-25.md`. Not verified yet: other servers (IIS, FileZilla
+Server, network equipment), and writing by hand from the app's window. Keep a copy of anything you replace.
+
+If the connection is lost during an upload, a file named `.name.myxterm-….part` can stay on the server; the message names
+it. Some servers don't list names that start with a dot, so a folder that looks empty may not be.
