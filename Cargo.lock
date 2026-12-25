@@ -4677,6 +4677,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-sync"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "myxterm-sessions",
+ "myxterm-snippets",
+ "myxterm-vault-format",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "unicode-normalization",
+ "zeroize",
+]
+
+[[package]]
 name = "myxterm-telnet"
 version = "0.1.0"
 

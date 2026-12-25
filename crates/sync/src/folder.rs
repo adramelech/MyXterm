@@ -1,0 +1,311 @@
+//! Where the files are. Each computer replaces only its own file, so no locks and no compare-and-swap are needed: the same
+//! four operations would do for WebDAV or S3.
+
+use std::fs;
+use std::io::{self, Read as _, Write as _};
+use std::path::{Path, PathBuf};
+
+pub const EXT: &str = "mxsync";
+/// The folder made inside the one the person picks.
+pub const NAME: &str = "MyXterm Sync";
+/// Most files looked at.
+pub const MAX_FILES: usize = 64;
+
+/// A file in the storage.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Object {
+    pub name: String,
+    pub size: u64,
+    /// Changes when the content does; newer is larger.
+    pub stamp: u64,
+    /// False: the cloud has it and this computer doesn't yet; reading waits for the download.
+    pub ready: bool,
+}
+
+pub trait Storage {
+    /// Only files whose name ends in [`EXT`]. A folder that isn't there is [`io::ErrorKind::NotFound`].
+    fn list(&self) -> io::Result<Vec<Object>>;
+    /// Larger than `max` is an error, and so is a file that isn't a regular one.
+    fn read(&self, name: &str, max: u64) -> io::Result<Vec<u8>>;
+    /// All or nothing.
+    fn replace(&self, name: &str, bytes: &[u8]) -> io::Result<()>;
+    /// One that is gone already is no error.
+    fn remove(&self, name: &str) -> io::Result<()>;
+}
+
+/// A folder of the file system.
+#[derive(Debug, Clone)]
+pub struct Folder {
+    dir: PathBuf,
+}
+
+/// Why a folder can't be used.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BadFolder {
+    /// A drive's root, or nothing.
+    Root,
+    /// MyXterm's own data, or `~/.ssh`.
+    Own,
+    Missing,
+}
+
+/// The sub-folder for `picked`. `own`: folders that must stay private (MyXterm's data, `~/.ssh`).
+pub fn choose(picked: &Path, own: &[PathBuf]) -> Result<PathBuf, BadFolder> {
+    let real = fs::canonicalize(picked).map_err(|_| BadFolder::Missing)?;
+    if !real.is_dir() {
+        return Err(BadFolder::Missing);
+    }
+    if real.parent().is_none() && !is_share(&real) {
+        return Err(BadFolder::Root);
+    }
+    for o in own {
+        let o = fs::canonicalize(o).unwrap_or_else(|_| o.clone());
+        if real.starts_with(&o) || o.starts_with(real.join(NAME)) {
+            return Err(BadFolder::Own);
+        }
+    }
+    if picked.file_name().is_some_and(|n| n == NAME) {
+        return Ok(picked.to_owned());
+    }
+    Ok(picked.join(NAME))
+}
+
+/// `\\\\server\\share` has no parent either, and is what people pick.
+fn is_share(p: &Path) -> bool {
+    use std::path::{Component, Prefix};
+    matches!(p.components().next(), Some(Component::Prefix(p))
+        if matches!(p.kind(), Prefix::UNC(..) | Prefix::VerbatimUNC(..)))
+}
+
+fn plain_name(name: &str) -> io::Result<()> {
+    let ok = !name.is_empty() && !name.contains(['/', '\\', ':', '\0']) && ends(name);
+    if ok {
+        Ok(())
+    } else {
+        Err(io::Error::new(io::ErrorKind::InvalidInput, "file name"))
+    }
+}
+
+fn ends(name: &str) -> bool {
+    Path::new(name)
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case(EXT))
+}
+
+/// The cloud's marks for "not on this computer yet".
+fn ready(m: &fs::Metadata) -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        use std::os::macos::fs::MetadataExt as _;
+        const SF_DATALESS: u32 = 0x4000_0000;
+        m.st_flags() & SF_DATALESS == 0
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt as _;
+        // FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS, FILE_ATTRIBUTE_OFFLINE.
+        m.file_attributes() & (0x0040_0000 | 0x1000) == 0
+    }
+    #[cfg(not(any(target_os = "macos", windows)))]
+    {
+        let _ = m;
+        true
+    }
+}
+
+fn stamp(m: &fs::Metadata) -> u64 {
+    (m.modified().ok())
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map_or(0, |d| u64::try_from(d.as_nanos()).unwrap_or(u64::MAX))
+}
+
+impl Folder {
+    pub fn new(dir: impl Into<PathBuf>) -> Folder {
+        Folder { dir: dir.into() }
+    }
+
+    /// Makes the folder. Only when the person connects: later a missing one means a drive that isn't there.
+    pub fn make(&self) -> io::Result<()> {
+        fs::create_dir_all(&self.dir)
+    }
+}
+
+impl Storage for Folder {
+    fn list(&self) -> io::Result<Vec<Object>> {
+        let mut out = Vec::new();
+        for entry in fs::read_dir(&self.dir)? {
+            let entry = entry?;
+            let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
+                continue;
+            };
+            // `.name.mxsync.icloud`: a stub of an older macOS.
+            if let Some(real) = (name.strip_prefix('.')).and_then(|n| n.strip_suffix(".icloud")) {
+                if ends(real) {
+                    out.push(Object {
+                        name: real.to_owned(),
+                        size: 0,
+                        stamp: 0,
+                        ready: false,
+                    });
+                }
+                continue;
+            }
+            // Our own half-written ones start with a dot.
+            if !ends(&name) || name.starts_with('.') {
+                continue;
+            }
+            // `DirEntry::metadata` doesn't follow links.
+            let Ok(m) = entry.metadata() else { continue };
+            if m.is_file() {
+                out.push(Object {
+                    name,
+                    size: m.len(),
+                    stamp: stamp(&m),
+                    ready: ready(&m),
+                });
+            }
+        }
+        out.sort_by(|a, b| b.stamp.cmp(&a.stamp).then_with(|| a.name.cmp(&b.name)));
+        out.truncate(MAX_FILES);
+        Ok(out)
+    }
+
+    fn read(&self, name: &str, max: u64) -> io::Result<Vec<u8>> {
+        plain_name(name)?;
+        let path = self.dir.join(name);
+        let m = fs::symlink_metadata(&path)?;
+        let too_large = || io::Error::new(io::ErrorKind::InvalidData, "the file is too large");
+        if !m.is_file() {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "not a file"));
+        }
+        if m.len() > max {
+            return Err(too_large());
+        }
+        let mut b = Vec::new();
+        fs::File::open(&path)?.take(max + 1).read_to_end(&mut b)?;
+        if b.len() as u64 > max {
+            return Err(too_large());
+        }
+        Ok(b)
+    }
+
+    fn replace(&self, name: &str, bytes: &[u8]) -> io::Result<()> {
+        plain_name(name)?;
+        let id = crate::random_id().map_err(io::Error::other)?;
+        // Doesn't end in the extension, so nobody reads it before it is whole.
+        let temp = self.dir.join(format!(".{id}.tmp"));
+        let written = (|| {
+            let mut f = fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&temp)?;
+            f.write_all(bytes)?;
+            f.sync_all()?;
+            drop(f);
+            fs::rename(&temp, self.dir.join(name))
+        })();
+        if written.is_err() {
+            let _ = fs::remove_file(&temp);
+        }
+        written
+    }
+
+    fn remove(&self, name: &str) -> io::Result<()> {
+        plain_name(name)?;
+        match fs::remove_file(self.dir.join(name)) {
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+            r => r,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_whole_regular_files_of_ours_are_seen() {
+        let dir = tempfile::tempdir().expect("dir");
+        let f = Folder::new(dir.path());
+        f.replace("a.mxsync", b"one").expect("write");
+        f.replace("a.mxsync", b"two").expect("replace");
+        fs::write(dir.path().join("a (conflicted copy).mxsync"), b"old").expect("copy");
+        fs::write(dir.path().join("a.sync-conflict-2026.mxsync"), b"old").expect("copy");
+        fs::write(dir.path().join("notes.txt"), b"x").expect("other");
+        fs::write(dir.path().join(".1.tmp"), b"half").expect("half");
+        fs::write(dir.path().join(".b.mxsync.icloud"), b"").expect("stub");
+        fs::create_dir(dir.path().join("dir.mxsync")).expect("dir");
+        #[cfg(unix)]
+        {
+            let secret = dir.path().join("secret");
+            fs::write(&secret, b"private").expect("file");
+            std::os::unix::fs::symlink(&secret, dir.path().join("link.mxsync")).expect("link");
+            assert!(f.read("link.mxsync", 100).is_err());
+        }
+        let list = f.list().expect("list");
+        let mut names: Vec<_> = list.iter().map(|o| (o.name.as_str(), o.ready)).collect();
+        names.sort_unstable();
+        assert_eq!(
+            names,
+            [
+                ("a (conflicted copy).mxsync", true),
+                ("a.mxsync", true),
+                ("a.sync-conflict-2026.mxsync", true),
+                ("b.mxsync", false),
+            ]
+        );
+        assert_eq!(f.read("a.mxsync", 100).expect("read"), b"two");
+        assert!(f.read("a.mxsync", 2).is_err(), "larger than allowed");
+        assert!(f.read("../a.mxsync", 100).is_err());
+        assert!(f.replace("../a.mxsync", b"x").is_err());
+        f.remove("a.mxsync").expect("remove");
+        f.remove("a.mxsync").expect("gone already");
+    }
+
+    #[test]
+    fn a_failed_write_leaves_the_old_file_and_no_rest() {
+        let dir = tempfile::tempdir().expect("dir");
+        let f = Folder::new(dir.path());
+        f.replace("a.mxsync", b"good").expect("write");
+        // The place of the file is taken by a folder: the rename fails.
+        fs::create_dir_all(dir.path().join("b.mxsync/x")).expect("dir");
+        assert!(f.replace("b.mxsync", b"new").is_err());
+        assert_eq!(f.read("a.mxsync", 100).expect("read"), b"good");
+        let rest = fs::read_dir(dir.path()).expect("dir").flatten();
+        assert!(
+            !rest
+                .into_iter()
+                .any(|e| e.file_name().to_string_lossy().ends_with(".tmp"))
+        );
+        let gone = Folder::new(dir.path().join("not mounted"));
+        assert!(gone.replace("a.mxsync", b"x").is_err());
+        assert!(!dir.path().join("not mounted").exists(), "never made here");
+        let e = gone.list().expect_err("missing").kind();
+        assert_eq!(e, io::ErrorKind::NotFound);
+    }
+
+    #[test]
+    fn folders_that_are_refused() {
+        let dir = tempfile::tempdir().expect("dir");
+        let own = dir.path().join("MyXterm");
+        fs::create_dir_all(own.join("deep")).expect("dir");
+        let own = [own];
+        let sub = dir.path().join("Dropbox");
+        fs::create_dir(&sub).expect("dir");
+        assert_eq!(choose(&sub, &own), Ok(sub.join(NAME)));
+        assert_eq!(choose(&own[0].join("deep"), &own), Err(BadFolder::Own));
+        assert_eq!(
+            choose(&dir.path().join("no"), &own),
+            Err(BadFolder::Missing)
+        );
+        #[cfg(unix)]
+        assert_eq!(choose(Path::new("/"), &own), Err(BadFolder::Root));
+        fs::create_dir(sub.join(NAME)).expect("dir");
+        let made = sub.join(NAME);
+        assert_eq!(
+            choose(&made, &own),
+            Ok(made.clone()),
+            "not one in the other"
+        );
+    }
+}

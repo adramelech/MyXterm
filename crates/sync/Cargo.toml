@@ -1,0 +1,26 @@
+[package]
+name = "myxterm-sync"
+version = "0.1.0"
+publish = false
+description = "MyXterm encrypted sync (SYNC-001): saved sessions, folders, labels and snippets through a folder the user owns (no UI, no clock)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-sessions = { path = "../sessions" }
+myxterm-snippets = { path = "../snippets" }
+myxterm-vault-format = { path = "../vault-format" }
+# Device ids, file names, the passphrase.
+getrandom = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+# NFKC for comparing names (review SYNC_FOLDER_R1, M6).
+unicode-normalization = "0.1.25"
+zeroize = { version = "1.9", features = ["alloc"] }
+
+[dev-dependencies]
+# Cheap key derivation in tests.
+myxterm-vault-format = { path = "../vault-format", features = ["insecure-test-hooks"] }
+tempfile = "3"
