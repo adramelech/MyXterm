@@ -6015,7 +6015,7 @@ status = "fixed"
 notes = "Test: workspace::pane_menu_ui_tests::tabs_of_one_session_get_numbers."
 
 [[bug]]
-id = "BUG-233"
+id = "BUG-241"
 title = "PROD: one long Enter armed Delete in Files and confirmed it; the same for discarding edited copies and other questions that ask twice"
 source = "bolausson, GitHub discussion #489 (2026-12-25)"
 report_date = "2026-12-25"

@@ -1691,7 +1691,7 @@ mod ui_tests {
         in_profile("workspace::tab_window::ui_tests::held_discard_child");
     }
 
-    /// BUG-233, in the real windows (main and detached): on PROD one held Enter arms "Discard" and stops there.
+    /// BUG-241, in the real windows (main and detached): on PROD one held Enter arms "Discard" and stops there.
     #[gpui::test]
     #[ignore = "runs in a throw-away profile, started by a_held_enter_never_discards_the_edited_copies"]
     fn held_discard_child(cx: &mut TestAppContext) {

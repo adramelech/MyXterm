@@ -1012,7 +1012,7 @@ fn prod_delete(cx: &mut TestAppContext, p: Proto) {
         std::thread::sleep(Duration::from_millis(10));
         ui.cx.run_until_parked();
     }
-    // To the last button (Delete): the first Enter arms, however long it is held (BUG-233); the second deletes.
+    // To the last button (Delete): the first Enter arms, however long it is held (BUG-241); the second deletes.
     for _ in 0..actions {
         ui.keys("tab");
     }

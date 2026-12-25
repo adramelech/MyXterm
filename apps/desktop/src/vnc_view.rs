@@ -4206,7 +4206,7 @@ mod tests {
         assert!(h.sent(|c| matches!(c, Command::Pointer { buttons: 1, .. })) > 0);
     }
 
-    /// BUG-233: the Enter that gives the desktop the keyboard, held a moment longer, isn't typed there.
+    /// BUG-241: the Enter that gives the desktop the keyboard, held a moment longer, isn't typed there.
     #[gpui::test]
     fn the_held_enter_that_captures_types_nothing(cx: &mut TestAppContext) {
         let lab = Lab::new("held-enter");

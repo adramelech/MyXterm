@@ -4113,7 +4113,7 @@ mod open_all_ui_tests {
         in_profile("workspace::workspaces_view::open_all_ui_tests::save_sheet_child");
     }
 
-    /// BUG-233 and BUG-234: a name that exists asks with Cancel first; Tab goes to Replace and back, and the Enter
+    /// BUG-241 and BUG-234: a name that exists asks with Cancel first; Tab goes to Replace and back, and the Enter
     /// that typed the name, still held, answers nothing.
     #[gpui::test]
     #[ignore = "runs in a throw-away profile, started by tab_reaches_replace_in_the_save_sheet"]

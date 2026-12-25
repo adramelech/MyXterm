@@ -2,7 +2,7 @@
 //!
 //! - The key that put a command into a terminal may still be down when the terminal gets the keyboard: its repeats must
 //!   not run the command or answer the paste card (UI_BATCH_0.1.6_R1 M1, [`HeldKey`]).
-//! - A destructive answer needs a new key press, never the repeat of the one that opened or armed it (BUG-233).
+//! - A destructive answer needs a new key press, never the repeat of the one that opened or armed it (BUG-241).
 //!   [`guard`] on each window's root keeps the repeats of Enter and Space from every button, card, sheet and list, so a
 //!   new two-step control is safe without a check of its own. Only what types them gets them: terminals, remote
 //!   desktops, text fields (Space), Find (Enter goes on to the next hit), and only where the key went down: the Enter

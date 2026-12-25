@@ -1733,7 +1733,7 @@ impl RdpView {
                 let now = Instant::now();
                 let asked = (self.prod_paste.as_mut())
                     .filter(|p| p.text == text && p.at.elapsed() <= PROD_CONFIRM_WINDOW);
-                // The paste keys still down from the press that asked are no answer (BUG-233).
+                // The paste keys still down from the press that asked are no answer (BUG-241).
                 let answered = asked.map(|p| p.again.pressed(now));
                 if answered == Some(false) {
                     return false;
@@ -6502,7 +6502,7 @@ mod pane_ui_tests {
         );
         assert!(!cx.update(|_, cx| rdp.update(cx, |v, cx| v.before_paste(cx))));
         assert!(ask(cx).contains("text: None"), "the first press only asks");
-        // BUG-233: the paste keys still down are no answer; after a release they are.
+        // BUG-241: the paste keys still down are no answer; after a release they are.
         for _ in 0..3 {
             assert!(!cx.update(|_, cx| rdp.update(cx, |v, cx| v.before_paste(cx))));
         }
@@ -6551,7 +6551,7 @@ mod pane_ui_tests {
         cx.simulate_keystrokes("v");
         assert!(sent(&rdp, cx).is_empty(), "asks first");
         cx.simulate_keystrokes("v");
-        assert!(sent(&rdp, cx).is_empty(), "the same press, held (BUG-233)");
+        assert!(sent(&rdp, cx).is_empty(), "the same press, held (BUG-241)");
         cx.simulate_event(KeyUpEvent {
             keystroke: Keystroke::parse("v").expect("a key"),
         });
@@ -6736,7 +6736,7 @@ mod pane_ui_tests {
         );
     }
 
-    /// BUG-233: the Enter that gives the desktop the keyboard, held a moment longer, isn't typed there.
+    /// BUG-241: the Enter that gives the desktop the keyboard, held a moment longer, isn't typed there.
     #[gpui::test]
     fn the_held_enter_that_captures_types_nothing(cx: &mut TestAppContext) {
         let (rdp, _, cx) = connected(cx);

@@ -6895,7 +6895,7 @@ mod edit_ui_tests {
         assert!(o.panel.read_with(o.cx, |p, _| p.new_folder.is_some()));
     }
 
-    /// BUG-233 and BUG-234: Tab reaches the card's buttons, also from the list as the card's hint says, and one held
+    /// BUG-241 and BUG-234: Tab reaches the card's buttons, also from the list as the card's hint says, and one held
     /// Enter arms Delete on PROD but never confirms it.
     #[gpui::test]
     fn a_held_enter_arms_delete_and_never_confirms_it(cx: &mut TestAppContext) {
