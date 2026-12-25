@@ -13,9 +13,12 @@ pub mod demo;
 pub mod env_labels;
 pub mod ftp;
 pub mod icon;
+#[cfg(test)]
+mod import_tests;
 pub mod look;
 pub mod moba_saved;
 pub mod mobaxterm;
+pub mod mremoteng;
 pub mod putty;
 pub mod s3;
 pub mod securecrt;
@@ -23,6 +26,7 @@ pub mod ssh_config;
 pub mod web;
 pub mod windterm;
 pub mod workspaces;
+mod xml;
 pub mod xshell;
 
 pub use agent_class::{EnvClass, LabelState, agent_class};
