@@ -15709,6 +15709,11 @@ src = "Replacing keeps the content type, metadata and encryption settings of the
 tgt = "A substituição mantém o tipo de conteúdo, os metadados e as configurações de criptografia do arquivo antigo, mas não as tags."
 draft = "machine"
 
+[msg.a866681d0304e672]
+src = "No X server on this computer, so remote windows can't open. The session works without them."
+tgt = "Não há servidor X neste computador, então as janelas remotas não podem ser abertas. A sessão funciona sem elas."
+draft = "machine"
+
 [msg.a875355fd1b89c39]
 src = "The session changed since it was granted."
 tgt = "A sessão mudou desde que a permissão foi concedida."
@@ -15842,6 +15847,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the session was edited. Press R."
 tgt = "Reconexão automática interrompida: a sessão foi editada. Pressione R."
+draft = "machine"
+
+[msg.aa865f4d12618266]
+src = "How to get one"
+tgt = "Como obter um"
 draft = "machine"
 
 [msg.aa8b67cf7097d363]

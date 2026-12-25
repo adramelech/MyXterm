@@ -15393,6 +15393,11 @@ kind = "safety"
 src = "Replacing keeps the content type, metadata and encryption settings of the old file, but not its tags."
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.a866681d0304e672]
+kind = "plain"
+src = "No X server on this computer, so remote windows can't open. The session works without them."
+files = ["apps/desktop/src/x_offer.rs"]
+
 [msg.a875355fd1b89c39]
 kind = "plain"
 src = "The session changed since it was granted."
@@ -15525,6 +15530,11 @@ kind = "plain"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the session was edited. Press R."
 files = ["apps/desktop/src/auto_reconnect.rs"]
+
+[msg.aa865f4d12618266]
+kind = "button"
+src = "How to get one"
+files = ["apps/desktop/src/x_offer.rs"]
 
 [msg.aa8b67cf7097d363]
 kind = "plain"
@@ -17966,7 +17976,7 @@ files = ["apps/desktop/src/file_list.rs"]
 kind = "plain"
 ctx = "pane note"
 src = "Dismiss"
-files = ["apps/desktop/src/terminal_view.rs"]
+files = ["apps/desktop/src/terminal_view.rs", "apps/desktop/src/x_offer.rs"]
 
 [msg.c3b894d3754a74e7]
 kind = "plain"
