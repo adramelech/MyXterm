@@ -2472,6 +2472,13 @@ impl From<std::io::Error> for Error {
     }
 }
 
+/// The sessions in the text of a `sessions.toml`, if this MyXterm can open and change such a file (a backup, before it
+/// is restored).
+pub fn sessions_in(text: &str) -> Option<Vec<Entry>> {
+    let file = toml::from_str::<File>(text).ok()?;
+    (file.version <= FILE_VERSION).then(|| file_state(file).0)
+}
+
 fn parse_file(path: &Path, bytes: &[u8]) -> Result<File, Error> {
     let text =
         std::str::from_utf8(bytes).map_err(|e| Error::Parse(path.to_path_buf(), e.to_string()))?;

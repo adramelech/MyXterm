@@ -47,7 +47,7 @@ fn a_restore_brings_every_file_back_and_can_be_undone() {
     assert_eq!(h.apply_staged(T0 + 61).unwrap(), None, "once");
 
     // The way back is the newest entry.
-    let (items, damaged) = h.list().unwrap();
+    let (items, damaged) = h.list(&[]).unwrap();
     assert_eq!((items.len(), damaged), (2, 0));
     assert_eq!(items[0].reason, Reason::BeforeRestore);
     h.stage(&Snapshot::read(&items[0].path).unwrap()).unwrap();
@@ -118,8 +118,8 @@ fn the_history_keeps_the_newest_and_one_a_day() {
     assert_eq!(days.len(), KEEP_DAYS);
     let all = std::fs::read_dir(h.dir()).unwrap().count();
     assert!(
-        all <= names.len() + 1,
-        "one lock file at most, not one per snapshot: {all}"
+        all <= names.len() + 2,
+        "two lock files at most, not one per snapshot: {all}"
     );
 }
 
@@ -181,7 +181,7 @@ fn damaged_and_foreign_backups_are_refused() {
     // One damaged snapshot is counted; the others stay usable, and a new one is made beside it.
     std::fs::write(&p, "{").unwrap();
     assert!(h.snapshot(Reason::Automatic, T0 + 1).unwrap().is_some());
-    let (items, damaged) = h.list().unwrap();
+    let (items, damaged) = h.list(&[]).unwrap();
     assert_eq!((items.len(), damaged), (1, 1));
     drop(d);
 }
@@ -231,8 +231,121 @@ fn an_interrupted_restore_is_finished_at_the_next_start() {
 
 #[test]
 fn the_list_says_what_is_inside() {
-    let (_d, h) = profile();
-    h.snapshot(Reason::Manual, T0).unwrap();
-    let c = h.list().unwrap().0[0].contents;
-    assert_eq!((c.sessions, c.tunnels, c.settings), (2, 0, true));
+    let (d, h) = profile();
+    put(
+        &d,
+        "sessions.toml",
+        "[[session]]\nname = \"a\"\n[[folder]]\npath = [\"x\"]\n[[folder]]\npath = [\"y\"]\n",
+    );
+    put(&d, "tunnels.toml", "version = 1\n");
+    let p = h.snapshot(Reason::Manual, T0).unwrap().unwrap();
+    let (items, _) = h.list(&[]).unwrap();
+    let c = items[0].contents;
+    assert_eq!(
+        (c.sessions, c.tunnels, c.snippets, c.settings),
+        (Some(1), Some(0), None, true),
+        "folders are no sessions, and a missing file is not an empty one"
+    );
+    // A known one isn't read again; a restore reads it all the same.
+    std::fs::write(&p, "{").unwrap();
+    assert_eq!(h.list(&items).unwrap(), (items, 0));
+}
+
+#[test]
+fn a_restore_needs_to_be_alone_on_the_profile() {
+    let (d, h) = profile();
+    let short = Duration::from_millis(60);
+    let p = h.snapshot(Reason::Automatic, T0).unwrap().unwrap();
+    let sessions = get(&d, "sessions.toml");
+    let (first, s) = h.start(T0, short);
+    assert_eq!(s, Start::Nothing);
+    let (second, s) = h.start(T0, short);
+    assert_eq!(s, Start::Nothing, "several run side by side");
+    assert!(first.is_some() && second.is_some());
+
+    put(&d, "sessions.toml", "");
+    h.stage(&Snapshot::read(&p).unwrap()).unwrap();
+    assert_eq!(h.waiting().unwrap().unwrap().created, T0);
+    drop(first);
+    let (third, s) = h.start(T0 + 1, short);
+    assert_eq!(s, Start::NotAlone);
+    assert_eq!(get(&d, "sessions.toml"), "", "nothing is touched");
+    assert!(h.staged() && third.is_some());
+    drop(third);
+
+    // "Restart now": the one before ends a moment later.
+    let ending = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(100));
+        drop(second);
+    });
+    let (held, s) = h.start(T0 + 2, Duration::from_secs(10));
+    ending.join().unwrap();
+    assert_eq!(s, Start::Restored(Restored { created: T0 }));
+    assert_eq!(get(&d, "sessions.toml"), sessions);
+    // It is in use from then on.
+    h.stage(&Snapshot::read(&p).unwrap()).unwrap();
+    assert_eq!(h.start(T0 + 3, short).1, Start::NotAlone);
+    drop(held);
+}
+
+#[test]
+fn a_restore_does_not_turn_ai_agents_on_again() {
+    let (d, h) = profile();
+    put(
+        &d,
+        "settings.toml",
+        "theme = \"dark\"\nagents_enabled = true\n",
+    );
+    let p = h.snapshot(Reason::Automatic, T0).unwrap().unwrap();
+    let old = Snapshot::read(&p).unwrap();
+    for (now, on) in [
+        ("theme = \"light\"\n", false),
+        ("agents_enabled = true\n", true),
+        ("broken = ", false),
+    ] {
+        put(&d, "settings.toml", now);
+        h.stage(&old).unwrap();
+        h.apply_staged(T0 + 1).unwrap().expect("restored");
+        let t: toml::Table = get(&d, "settings.toml").parse().unwrap();
+        assert_eq!(t.get("theme").and_then(|v| v.as_str()), Some("dark"));
+        assert_eq!(t.contains_key("agents_enabled"), on, "{now}");
+    }
+}
+
+#[test]
+fn two_writers_at_once_make_whole_snapshots() {
+    let (d, h) = profile();
+    std::thread::scope(|s| {
+        for t in 0..4 {
+            let (h, d) = (&h, &d);
+            s.spawn(move || {
+                for i in 0..5 {
+                    std::fs::write(
+                        d.path().join(format!(".t{t}")),
+                        format!("n = \"{i}-{t}\"\n"),
+                    )
+                    .unwrap();
+                    std::fs::rename(
+                        d.path().join(format!(".t{t}")),
+                        d.path().join("settings.toml"),
+                    )
+                    .unwrap();
+                    h.snapshot(Reason::Automatic, T0).unwrap();
+                }
+            });
+        }
+    });
+    let (items, damaged) = h.list(&[]).unwrap();
+    assert!(!items.is_empty() && damaged == 0);
+}
+
+#[test]
+fn a_damaged_settings_file_makes_no_backup_and_is_named() {
+    let (d, h) = profile();
+    let s = Snapshot::take(d.path(), "x", Reason::Manual, T0).unwrap();
+    assert_eq!(Snapshot::parse(&s.to_bytes().unwrap()).unwrap(), s);
+    put(&d, "sessions.toml", "[[session");
+    let e = h.snapshot(Reason::Automatic, T0).unwrap_err();
+    assert!(e.to_string().ends_with("sessions.toml is damaged"), "{e}");
+    assert_eq!(h.list(&[]).unwrap().0, []);
 }

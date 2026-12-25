@@ -130,6 +130,19 @@ pub fn write_atomic(path: &Path, bytes: &[u8], backup: bool) -> io::Result<()> {
     write_locked(&path, bytes, backup, &mut |_| {})
 }
 
+/// How many stores this process has saved ([`save_checked`], and what [`count_save`] was called for): somebody who acts on
+/// changes compares it with the number seen last.
+pub fn saves() -> u64 {
+    SAVES.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Counts a settings file saved with [`write_atomic`].
+pub fn count_save() {
+    SAVES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+}
+
+static SAVES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
 /// Saves `path` if it still matches `expected` (steps 1–6 above). `produce` gets [`OnDisk::Unchanged`] or the
 /// changed bytes and returns what to write (its own state, a merge of both, or an error that refuses the save:
 /// nothing is written then). Returns the fingerprint of what was written, for the next save.
@@ -149,6 +162,7 @@ pub fn save_checked<E: From<io::Error>>(
     };
     let bytes = produce(disk)?;
     write_locked(&path, &bytes, backup, &mut |_| {})?;
+    count_save();
     Ok(Fingerprint::of(Some(&bytes)))
 }
 

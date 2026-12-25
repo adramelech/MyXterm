@@ -6,12 +6,16 @@
 //!
 //! **What is never in it** ([`FILES`] is a list of what is, not of what isn't): passwords and keys (keychain or vault),
 //! the credential index, known host keys, certificate pins, and what an agent may do. Bringing an old state of the last
-//! three back would undo a security decision. A session keeps the ID of its credential, nothing more. Text the user typed
+//! three back would undo a security decision; for the same reason a restore leaves the switch for AI agents in
+//! `settings.toml` as it is ([`KEPT_SETTINGS`]). A session keeps the ID of its credential, nothing more. Text the user typed
 //! into a session or a snippet is copied as it is.
 //!
 //! **Restore** doesn't touch the files of a running app: its stores would merge the old and the new state with their next
 //! save. [`History::stage`] writes a checked copy, and [`History::apply_staged`] puts it in place at the next start, before
 //! anything is loaded. The state before that is a snapshot of its own, so a restore can be undone.
+//!
+//! **Alone**: a restore needs to be the only MyXterm on the profile. [`InUse`] proves it: every MyXterm holds that lock
+//! shared for its whole life, and [`History::start`] restores only while it holds it exclusively.
 //!
 //! No interface types and no clock: the caller gives the time (seconds since 1970, UTC).
 
@@ -20,7 +24,9 @@
 use myxterm_paths::store;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use std::fs::{File as OsFile, TryLockError};
 use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
 
 /// The files of the profile a backup holds.
 pub const FILES: [&str; 6] = [
@@ -41,6 +47,11 @@ const KEEP_NEWEST: usize = 20;
 const KEEP_DAYS: usize = 30;
 const STAGED: &str = "restore.json";
 const DAY: u64 = 86_400;
+/// Keys of `settings.toml` a restore doesn't touch: whether AI agents may use MyXterm is decided in Settings only.
+pub const KEPT_SETTINGS: [&str; 1] = ["agents_enabled"];
+const IN_USE: &str = "in-use.lock";
+/// How long a start waits for another one that is restoring right now.
+const RESTORING: Duration = Duration::from_secs(10);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
@@ -106,13 +117,15 @@ pub struct Snapshot {
     files: Vec<File>,
 }
 
-/// What a snapshot holds, for a list.
+/// What a snapshot holds, for a list. `None`: that file isn't in it, and a restore leaves the present one.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Contents {
-    pub sessions: usize,
-    pub tunnels: usize,
-    pub snippets: usize,
-    pub workspaces: usize,
+    pub sessions: Option<usize>,
+    pub tunnels: Option<usize>,
+    pub snippets: Option<usize>,
+    /// With templates.
+    pub workspaces: Option<usize>,
+    pub labels: Option<usize>,
     pub settings: bool,
 }
 
@@ -126,8 +139,8 @@ fn hex(bytes: &[u8]) -> String {
 }
 
 impl Snapshot {
-    /// The files in `profile` now. A file that isn't there is left out; one that can't be read is an error, since a
-    /// backup without it would look complete.
+    /// The files in `profile` now. A file that isn't there is left out; one that is damaged or can't be read is an
+    /// error, since a backup without it would look complete.
     pub fn take(profile: &Path, app: &str, reason: Reason, now: u64) -> Result<Snapshot, Error> {
         let mut files = Vec::new();
         for name in FILES {
@@ -137,6 +150,9 @@ impl Snapshot {
             };
             let text = String::from_utf8(bytes)
                 .map_err(|_| Error::Io(format!("{} is not text", path.display())))?;
+            if text.parse::<toml::Table>().is_err() {
+                return Err(Error::Io(format!("{} is damaged", path.display())));
+            }
             files.push(File {
                 name: name.into(),
                 sha256: hex(text.as_bytes()),
@@ -200,13 +216,19 @@ impl Snapshot {
         Snapshot::parse(&bytes)
     }
 
-    /// Writes it (atomic, 0600) and reads it back: a backup nobody can restore is an error now, not later.
-    pub fn write(&self, path: &Path) -> Result<(), Error> {
+    /// The backup file.
+    pub fn to_bytes(&self) -> Result<Vec<u8>, Error> {
         let bytes = serde_json::to_vec(self).map_err(|e| Error::Io(e.to_string()))?;
         if bytes.len() as u64 > MAX_BYTES {
             return Err(Error::Io("the settings are too large for a backup".into()));
         }
-        store::write_atomic(path, &bytes, false).map_err(|e| io(path, e))?;
+        Ok(bytes)
+    }
+
+    /// Writes it into the profile (atomic, 0600; narrows the folder to 0700) and reads it back: a backup nobody can
+    /// restore is an error now, not later.
+    fn write(&self, path: &Path) -> Result<(), Error> {
+        store::write_atomic(path, &self.to_bytes()?, false).map_err(|e| io(path, e))?;
         if &Snapshot::read(path)? != self {
             return Err(Error::Invalid(
                 "what was written differs from what was read back".into(),
@@ -231,18 +253,17 @@ impl Snapshot {
     }
 
     pub fn contents(&self) -> Contents {
-        // The number of tables in the file's largest list, whatever that list is called.
-        let count = |name: &str| {
-            self.text(name)
-                .and_then(|t| t.parse::<toml::Table>().ok())
-                .and_then(|t| t.values().filter_map(|v| v.as_array().map(Vec::len)).max())
-                .unwrap_or(0)
+        let count = |name: &str, lists: &[&str]| {
+            let t = self.text(name)?.parse::<toml::Table>().ok()?;
+            let of = |l: &&str| t.get(*l).and_then(|v| v.as_array()).map_or(0, Vec::len);
+            Some(lists.iter().map(of).sum())
         };
         Contents {
-            sessions: count("sessions.toml"),
-            tunnels: count("tunnels.toml"),
-            snippets: count("snippets.toml"),
-            workspaces: count("workspaces.toml"),
+            sessions: count("sessions.toml", &["session"]),
+            tunnels: count("tunnels.toml", &["tunnel"]),
+            snippets: count("snippets.toml", &["snippet"]),
+            workspaces: count("workspaces.toml", &["workspace", "template"]),
+            labels: count("environments.toml", &["label"]),
             settings: self.text("settings.toml").is_some(),
         }
     }
@@ -258,11 +279,94 @@ pub struct Item {
     pub contents: Contents,
 }
 
+/// `restored` with the [`KEPT_SETTINGS`] of the settings file in `present`. A file that can't be read has none: the
+/// defaults, which are the safe side.
+fn keep_settings(restored: &str, present: &Path) -> String {
+    let Ok(mut t) = restored.parse::<toml::Table>() else {
+        return restored.into();
+    };
+    let now = store::read(present)
+        .ok()
+        .flatten()
+        .and_then(|b| String::from_utf8(b).ok())
+        .and_then(|s| s.parse::<toml::Table>().ok())
+        .unwrap_or_default();
+    if KEPT_SETTINGS.iter().all(|k| t.get(*k) == now.get(*k)) {
+        return restored.into();
+    }
+    for k in KEPT_SETTINGS {
+        match now.get(k) {
+            Some(v) => t.insert(k.into(), v.clone()),
+            None => t.remove(k),
+        };
+    }
+    t.to_string()
+}
+
 /// What a restore at the start did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Restored {
     /// When the restored snapshot was made.
     pub created: u64,
+}
+
+/// What [`History::start`] did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Start {
+    /// No restore was waiting.
+    Nothing,
+    Restored(Restored),
+    /// Another MyXterm uses the profile: the restore still waits.
+    NotAlone,
+    Failed(Error),
+}
+
+/// Held by every MyXterm for as long as it runs: this profile is in use. (The lock of `myxterm-open-running` can't tell:
+/// an instance whose endpoint doesn't come up gives it back and runs on.)
+#[derive(Debug)]
+pub struct InUse {
+    _file: OsFile,
+}
+
+fn try_until(wait: Duration, lock: impl Fn() -> Result<(), TryLockError>) -> std::io::Result<bool> {
+    let end = Instant::now() + wait;
+    loop {
+        match lock() {
+            Ok(()) => return Ok(true),
+            Err(TryLockError::WouldBlock) if Instant::now() < end => {
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            Err(TryLockError::WouldBlock) => return Ok(false),
+            Err(TryLockError::Error(e)) => return Err(e),
+        }
+    }
+}
+
+impl InUse {
+    /// Marks `profile` as in use. If nobody else does within `wait`, `alone` runs first, while every other start waits.
+    fn enter<T>(
+        profile: &Path,
+        alone: Option<(Duration, impl FnOnce() -> T)>,
+    ) -> std::io::Result<(InUse, Option<T>)> {
+        let path = profile.join(IN_USE);
+        let file = OsFile::options()
+            .create(true)
+            .truncate(false)
+            .read(true)
+            .write(true)
+            .open(path)?;
+        let mut done = None;
+        if let Some((wait, f)) = alone
+            && try_until(wait, || file.try_lock())?
+        {
+            done = Some(f());
+            file.unlock()?;
+        }
+        if !try_until(RESTORING, || file.try_lock_shared())? {
+            return Err(std::io::ErrorKind::TimedOut.into());
+        }
+        Ok((InUse { _file: file }, done))
+    }
 }
 
 /// The snapshots of one profile.
@@ -307,11 +411,16 @@ impl History {
     }
 
     /// The snapshots that can be restored, newest first, and how many can't be read. Reads every file: not for the
-    /// interface's thread.
-    pub fn list(&self) -> Result<(Vec<Item>, usize), Error> {
+    /// interface's thread. Those in `known` (an earlier answer) are not read again: a snapshot never changes, and
+    /// restoring one checks it anyway.
+    pub fn list(&self, known: &[Item]) -> Result<(Vec<Item>, usize), Error> {
         let mut items = Vec::new();
         let mut damaged = 0;
         for (_, _, path) in self.names()? {
+            if let Some(i) = known.iter().find(|i| i.path == path) {
+                items.push(i.clone());
+                continue;
+            }
             match Snapshot::read(&path) {
                 Ok(s) => items.push(Item {
                     created: s.created,
@@ -328,6 +437,10 @@ impl History {
 
     /// Makes a snapshot unless the newest one already holds the same files. Old automatic ones go afterwards.
     pub fn snapshot(&self, reason: Reason, now: u64) -> Result<Option<PathBuf>, Error> {
+        if !FILES.iter().any(|f| self.profile.join(f).exists()) {
+            return Ok(None);
+        }
+        let _one = self.writer()?;
         let s = Snapshot::take(&self.profile, &self.app, reason, now)?;
         if s.is_empty() {
             return Ok(None);
@@ -348,6 +461,22 @@ impl History {
         std::fs::rename(&new, &path).map_err(|e| io(&path, e))?;
         self.thin()?;
         Ok(Some(path))
+    }
+
+    /// One writer at a time, in this process and others: they share the name of the new file.
+    fn writer(&self) -> Result<OsFile, Error> {
+        let dir = self.dir();
+        store::ensure_private_dir(&dir).map_err(|e| io(&dir, e))?;
+        let path = dir.join("writer.lock");
+        let file = OsFile::options()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(&path)
+            .map_err(|e| io(&path, e))?;
+        // A file system without locks: the snapshot is still checked before it gets its name.
+        let _ = file.lock();
+        Ok(file)
     }
 
     /// Keeps the newest [`KEEP_NEWEST`], then the newest of each of [`KEEP_DAYS`] more days.
@@ -374,6 +503,35 @@ impl History {
         self.dir().join(STAGED).exists()
     }
 
+    /// The snapshot that waits. Not for the interface's thread.
+    pub fn waiting(&self) -> Option<Result<Snapshot, Error>> {
+        self.staged()
+            .then(|| Snapshot::read(&self.dir().join(STAGED)))
+    }
+
+    /// The start of a MyXterm that may write to the profile, before any store is loaded: applies a prepared restore if
+    /// this is the only MyXterm on the profile, and marks the profile as in use. `wait`: how long the one that is just
+    /// ending may take ("Restart now"). Keep the [`InUse`] until the process ends.
+    pub fn start(&self, now: u64, wait: Duration) -> (Option<InUse>, Start) {
+        let staged = self.staged();
+        let alone = staged.then_some((wait, || self.apply_staged(now)));
+        match InUse::enter(&self.profile, alone) {
+            Ok((held, done)) => {
+                let what = match done {
+                    Some(Ok(Some(r))) => Start::Restored(r),
+                    Some(Ok(None)) => Start::Nothing,
+                    Some(Err(e)) => Start::Failed(e),
+                    None if staged => Start::NotAlone,
+                    None => Start::Nothing,
+                };
+                (Some(held), what)
+            }
+            // Not known to be alone: nothing is touched.
+            Err(e) if staged => (None, Start::Failed(io(&self.profile.join(IN_USE), e))),
+            Err(_) => (None, Start::Nothing),
+        }
+    }
+
     pub fn cancel_staged(&self) -> Result<(), Error> {
         let p = self.dir().join(STAGED);
         match std::fs::remove_file(&p) {
@@ -382,10 +540,9 @@ impl History {
         }
     }
 
-    /// Puts a prepared restore in place. Call it at the start, before any store is loaded and only while no other
-    /// MyXterm uses the profile. The state before it is kept first; if that fails, nothing is changed. A crash in the
+    /// Puts a prepared restore in place ([`History::start`] calls it, alone on the profile). The state before it is kept first; if that fails, nothing is changed. A crash in the
     /// middle leaves the prepared file, and the next start does it all again. Files the snapshot doesn't have stay.
-    pub fn apply_staged(&self, now: u64) -> Result<Option<Restored>, Error> {
+    fn apply_staged(&self, now: u64) -> Result<Option<Restored>, Error> {
         if !self.staged() {
             return Ok(None);
         }
@@ -405,7 +562,12 @@ impl History {
         }
         for f in &s.files {
             let p = self.profile.join(&f.name);
-            store::write_atomic(&p, f.text.as_bytes(), true).map_err(|e| io(&p, e))?;
+            let text = if f.name == "settings.toml" {
+                keep_settings(&f.text, &p)
+            } else {
+                f.text.clone()
+            };
+            store::write_atomic(&p, text.as_bytes(), true).map_err(|e| io(&p, e))?;
         }
         self.cancel_staged()?;
         Ok(Some(Restored { created: s.created }))

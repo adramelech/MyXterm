@@ -41,6 +41,11 @@ const ALLOWED: &[(&str, &str, &str)] = &[
         "reads PuTTY's own session folder for import (read-only, another program's files)",
     ),
     (
+        "apps/desktop/src/import_view.rs",
+        "\"APPDATA\"",
+        "finds MobaXterm's own ini to offer it for import (read-only, another program's file)",
+    ),
+    (
         "apps/desktop/src/shells.rs",
         "\"LOCALAPPDATA\"",
         "finds per-user installed programs (Git Bash, WSL) to offer as local shells; read-only",
