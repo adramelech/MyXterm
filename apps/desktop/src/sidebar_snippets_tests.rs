@@ -193,6 +193,24 @@ fn variables_child(cx: &mut TestAppContext) {
     cx.simulate_input("/var/log/a b; id");
     assert_eq!(text(&ws, cx), "tail -n 5 /var/log/a b; id # 5");
     assert_eq!(written(&v, cx), "");
+    keys("escape", cx);
+    // Asked for from the panel: the keyboard is in the terminal afterwards, not in the panel.
+    ws.update_in(cx, |ws, window, cx| {
+        window.focus(&ws.snip.filter.focus_handle(cx), cx);
+        ws.use_snippet(&id, window, cx);
+    });
+    cx.run_until_parked();
+    let before = written(&v, cx);
+    click("snippet-use", cx);
+    assert!(!sheet_open(cx));
+    assert!(cx.update(|window, cx| v.focus_handle(cx).is_focused(window)));
+    assert_eq!(written(&v, cx), format!("{before}tail -n 50  # 50"));
+    let before = written(&v, cx);
+    ws.update_in(cx, |ws, window, cx| ws.use_snippet(&id, window, cx));
+    cx.run_until_parked();
+    cx.simulate_input("5");
+    keys("enter", cx);
+    cx.simulate_input("/var/log/a b; id");
     // Another tab comes to the front meanwhile: it still goes where it was asked for.
     let other = terminal(&ws, cx);
     ws.update_in(cx, |ws, window, cx| {
@@ -201,7 +219,10 @@ fn variables_child(cx: &mut TestAppContext) {
     });
     click("snippet-use", cx);
     assert!(!sheet_open(cx));
-    assert_eq!(written(&v, cx), "tail -n 5 /var/log/a b; id # 5");
+    assert_eq!(
+        written(&v, cx),
+        format!("{before}tail -n 5 /var/log/a b; id # 5")
+    );
     assert_eq!(written(&other, cx), "");
 
     // For several hosts: only the command field of that page is filled in.

@@ -17,6 +17,8 @@ use crate::workspace::{ButtonKind, Workspace, focusable_flat, plate};
 
 pub enum SheetEvent {
     Close,
+    /// Put into the terminal, which gets the keyboard.
+    Inserted,
     /// Save this; `id`: instead of that one. The sheet stays until [`SnippetSheet::failed`] or the workspace drops it.
     Save {
         id: Option<String>,
@@ -294,7 +296,7 @@ impl SnippetSheet {
                 let sent = (t.view.update(cx, |v, cx| v.insert_command(&text, cx)))
                     .unwrap_or(Err(tr!("The terminal it was opened from is closed.")));
                 match sent {
-                    Ok(()) => cx.emit(SheetEvent::Close),
+                    Ok(()) => cx.emit(SheetEvent::Inserted),
                     Err(why) => {
                         self.note = Some(why.into());
                         cx.notify();
