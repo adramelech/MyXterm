@@ -1159,8 +1159,16 @@ fn vencrypt_versions_and_acknowledgements() {
     let why = b"Could not load certificate";
     for ack in [0u8, 2, 255] {
         let head = [0, 2, 0, 1, 0, 0, 1, 4, ack];
+        let longest = vec![b'x'; MAX_TEXT];
         for (result, reason) in [
             (cat(&[&u32be(1), &u32be(why.len() as u32), why]), &why[..]),
+            (cat(&[&u32be(2), &u32be(why.len() as u32), why]), &why[..]),
+            (cat(&[&u32be(u32::MAX), &u32be(0)]), b""),
+            (
+                cat(&[&u32be(1), &u32be(MAX_TEXT as u32), &longest]),
+                &longest[..],
+            ),
+            (cat(&[&u32be(1), &u32be(MAX_TEXT as u32 + 1)]), b""),
             (cat(&[&u32be(1), &u32be(0)]), b""),
             (cat(&[&u32be(1), &u32be(u32::MAX)]), b""),
             (cat(&[&u32be(0)]), b""),
@@ -1171,6 +1179,11 @@ fn vencrypt_versions_and_acknowledgements() {
                 None,
             );
             assert_eq!(t.end, End::Failed(Error::VeNCryptSubtypeRefused), "{ack}");
+            assert_eq!(
+                t.sent,
+                cat(&[V38, &[19], &[0, 2], &u32be(260)]),
+                "nothing after the refusal"
+            );
             // The stream may end anywhere on the way there, and it is still the refusal.
             let mut hs = Handshake::new(x509(Choice::X509None));
             let mut out = Outbound::new();

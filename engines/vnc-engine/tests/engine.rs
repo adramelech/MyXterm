@@ -750,6 +750,47 @@ fn a_changed_certificate_is_a_hard_stop_naming_the_pin() {
     assert!(!srv.join().unwrap());
 }
 
+/// The same refusal when the reason is cut off, or never comes: no half reason, and the card doesn't wait long.
+/// Characters that could reorder or hide text arrive escaped.
+#[test]
+fn a_refused_subtype_never_waits_or_shows_half_a_reason() {
+    let half = [&1u32.to_be_bytes()[..], &9u32.to_be_bytes(), b"half"].concat();
+    let odd = "a\u{202e}b\x1b[31m";
+    let whole = [
+        &1u32.to_be_bytes()[..],
+        &(odd.len() as u32).to_be_bytes(),
+        odd.as_bytes(),
+    ]
+    .concat();
+    for (sent, silent) in [
+        (1u32.to_be_bytes().to_vec(), false),
+        (half, false),
+        (whole, false),
+        (Vec::new(), true),
+    ] {
+        let shown = sent.len() > 12 + 4;
+        let (port, srv) = server(move |mut s| {
+            vencrypt_answer(&mut s, 261, 0, &sent);
+            if silent {
+                assert!(closed_silently(&mut s, 10_000), "the client gives up");
+            }
+        });
+        let began = std::time::Instant::now();
+        let mut app = App::start(request(port, allowed::TLS | allowed::VNC_AUTH, None));
+        app.go();
+        let (_, kind, _, detail) = app.failure();
+        assert_eq!(kind, FailKind::VeNCryptNotStarted);
+        assert!(began.elapsed() < std::time::Duration::from_secs(9));
+        assert_eq!(!detail.is_empty(), shown, "{detail}");
+        assert!(
+            !detail.contains(['\u{202e}', '\x1b']),
+            "{}",
+            detail.escape_debug()
+        );
+        srv.join().unwrap();
+    }
+}
+
 /// Issue #445: TurboVNC offers X.509 also without a certificate. It then refuses the subtype and says why in a failed
 /// SecurityResult; a server that only closes gives the same failure without a reason.
 #[test]

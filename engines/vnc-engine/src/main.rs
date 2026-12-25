@@ -58,6 +58,8 @@ const _: () = assert!((proto::MAX_PIXELS as usize) * 4 + (64 << 20) < SOFT_LIMIT
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 /// Each handshake stage (version, negotiation, TLS, authentication result, init), not counting the app's waits.
 const STAGE_TIMEOUT: Duration = Duration::from_secs(20);
+/// How long a server that refused to start TLS may take to say why; the refusal is shown either way.
+const REASON_TIMEOUT: Duration = Duration::from_secs(3);
 /// How long the helper waits for the app's `Go` or password (a card is on screen).
 const WAIT_TIMEOUT: Duration = Duration::from_secs(300);
 /// Every write to the server.
@@ -499,13 +501,13 @@ async fn read_hs(
     let phase = glue::phase(hs.stage());
     // Review F2: while a 3.3 server below the policy owes its answer, a close, read error or timeout is the policy
     // failure, never a network one: a close must not hide a downgrade. The same after a refused VeNCrypt subtype.
-    let below = || hs.cut_off().map(|e| hs_end(hs, e));
+    let cut_off = || hs.cut_off().map(|e| hs_end(hs, e));
     loop {
         tokio::select! {
             r = conn.read(buf) => return match r {
-                Ok(0) => Err(below().unwrap_or_else(|| closed(hs, reported))),
+                Ok(0) => Err(cut_off().unwrap_or_else(|| closed(hs, reported))),
                 Ok(n) => Ok(n),
-                Err(e) => Err(below().unwrap_or_else(|| Fail::new(phase, FailKind::Network, &[net_code(&e)]).into())),
+                Err(e) => Err(cut_off().unwrap_or_else(|| Fail::new(phase, FailKind::Network, &[net_code(&e)]).into())),
             },
             c = rx.recv() => match c {
                 None | Some(Command::Disconnect) => return Err(End::Quiet),
@@ -516,7 +518,7 @@ async fn read_hs(
                 Some(_) => {}
             },
             _ = tokio::time::sleep_until(deadline) => {
-                return Err(below().unwrap_or_else(|| {
+                return Err(cut_off().unwrap_or_else(|| {
                     Fail::new(phase, FailKind::Timeout, &[glue::timeout_code(hs.stage())]).into()
                 }));
             }
@@ -698,6 +700,7 @@ async fn connect(
     let mut stage = hs.stage();
     let mut deadline = Instant::now() + STAGE_TIMEOUT;
     let mut went = false;
+    let mut refused = false;
     let mut auth: Option<Auth> = None;
     loop {
         if pos < len {
@@ -711,6 +714,10 @@ async fn connect(
         if hs.stage() != stage {
             stage = hs.stage();
             deadline = Instant::now() + STAGE_TIMEOUT;
+        }
+        if !refused && hs.cut_off() == Some(myxterm_rfb::Error::VeNCryptSubtypeRefused) {
+            refused = true;
+            deadline = Instant::now() + REASON_TIMEOUT;
         }
         if went {
             match stage {

@@ -5895,6 +5895,6 @@ severity = "medium"
 status = "fixed"
 # Root cause: a server that refuses the VeNCrypt subtype still sends a SecurityResult and its reason; MyXterm stopped at
 # the refusal and called it unreadable (error 4).
-# Fix: the reason is read and shown; the card says TLS couldn't start and offers "Connect without TLS" under the rules of
+# Fix: the reason is read and shown; the card says the server refused to start TLS and offers "Connect without TLS" under the rules of
 # a server without a certificate (never by itself, never for PROD, Require TLS or a host that used TLS before).
 notes = "Tests: crates/rfb/tests/handshake.rs, crates/vnc policy a_server_that_cannot_start_tls_is_explained, engines/vnc-engine a_refused_subtype_brings_the_servers_reason. Read from TurboVNC's source; not tried against a real TurboVNC server yet."

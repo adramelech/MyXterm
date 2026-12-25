@@ -470,7 +470,7 @@ pub mod core_code {
     pub const INVALID_TYPE_33: u32 = 1;
     pub const VENCRYPT_VERSION: u32 = 2;
     pub const VENCRYPT_REFUSED: u32 = 3;
-    // 4 was a refused VeNCrypt subtype, now `FailKind::VeNCryptNotStarted`.
+    // 4 was a refused VeNCrypt subtype, now `FailKind::VeNCryptNotStarted`: do not reuse.
     pub const NAME_TOO_LONG: u32 = 5;
     pub const UNKNOWN_MESSAGE: u32 = 10;
     pub const CUT_TEXT_TOO_LONG: u32 = 11;

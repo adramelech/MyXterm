@@ -1107,7 +1107,9 @@ impl Handshake {
                     if msg.first() == Some(&1) {
                         self.expect(State::AwaitTlsStart(chosen), 0);
                     } else {
-                        // Over either way: only a failed SecurityResult with its reason is still read.
+                        // Over either way: only a failed SecurityResult with its reason is still read, and nothing is
+                        // sent. A server that leaves the acknowledgement out is read one byte out of step here: still
+                        // the refusal, with no reason.
                         self.expect(State::VencSubRefused, 4);
                     }
                 }

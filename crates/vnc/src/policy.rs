@@ -287,7 +287,8 @@ fn policy_card(ctx: &Context, what: String) -> Card {
     }
 }
 
-fn downgrade_card(prod: bool, minor: u32, offered: &str) -> Card {
+/// `now`: what the server did this time, as a sentence.
+fn downgrade_card(prod: bool, now: &str) -> Card {
     let clear = if prod {
         ""
     } else {
@@ -296,10 +297,7 @@ fn downgrade_card(prod: bool, minor: u32, offered: &str) -> Card {
     Card {
         kind: CardKind::Downgrade,
         title: "This server used TLS before".into(),
-        body: format!(
-            "It now offers no TLS (RFB 3.{minor}, offers: {offered}). MyXterm stopped before sending a password or \
-             any input.{clear}"
-        ),
+        body: format!("{now} MyXterm stopped before sending a password or any input.{clear}"),
         // Disconnect first and focused; Reconnect is narrowed the same way and sends nothing more (review F2).
         buttons: vec![Button::Disconnect, Button::Reconnect],
     }
@@ -399,7 +397,10 @@ pub fn card_for(kind: FailKind, numbers: &[u32; 10], ctx: &Context) -> Card {
                 )
             };
             if ctx.narrowed.had_tls() {
-                downgrade_card(ctx.prod, minor, &offered)
+                downgrade_card(
+                    ctx.prod,
+                    &format!("It now offers no TLS (RFB 3.{minor}, offers: {offered})."),
+                )
             } else if ctx.narrowed.any() {
                 policy_card(
                     ctx,
@@ -417,29 +418,35 @@ pub fn card_for(kind: FailKind, numbers: &[u32; 10], ctx: &Context) -> Card {
             }
         }
         FailKind::VeNCryptNoX509 | FailKind::VeNCryptNotStarted => {
-            let (what, offers) = if kind == FailKind::VeNCryptNotStarted {
+            // The refusal and its reason come before any encryption, so MyXterm vouches for no harmless cause
+            // (review of #445, S1).
+            let (mut what, mut again) = if kind == FailKind::VeNCryptNotStarted {
                 (
-                    "The server offered TLS with a certificate but could not start it. Most often no certificate is \
-                     set up on the server.",
-                    "VeNCrypt that did not start TLS",
-                )
-            } else if numbers[8] == 1 {
-                (
-                    "The server's VeNCrypt list is empty.",
-                    "VeNCrypt without X.509",
+                    "The server offered TLS with a certificate, then refused to start it. A server without a \
+                     certificate does this, but so can someone on the network in between: MyXterm can't tell which."
+                        .to_string(),
+                    "It offered TLS now too, but refused to start it.".to_string(),
                 )
             } else {
                 (
-                    "The server's VeNCrypt offers no X.509 certificate.",
-                    "VeNCrypt without X.509",
+                    if numbers[8] == 1 {
+                        "The server's VeNCrypt list is empty."
+                    } else {
+                        "The server's VeNCrypt offers no X.509 certificate."
+                    }
+                    .to_string(),
+                    format!(
+                        "It now offers no TLS (RFB 3.{}, offers: VeNCrypt without X.509).",
+                        ctx.minor
+                    ),
                 )
             };
-            let mut what = what.to_string();
             if ctx.has_detail {
-                what.push_str(" Its reason is under Details.");
+                what.push_str(" The server's reason is under Details.");
+                again.push_str(" Its reason is under Details.");
             }
             if ctx.narrowed.had_tls() {
-                downgrade_card(ctx.prod, u32::from(ctx.minor), offers)
+                downgrade_card(ctx.prod, &again)
             } else {
                 let mut c = policy_card(ctx, what);
                 if ctx.can_retry_without_tls && !ctx.narrowed.any() && !ctx.prod {
@@ -1257,7 +1264,8 @@ mod tests {
         };
         let c = card(false, Narrowed::default());
         assert_eq!(c.kind, CardKind::Policy);
-        assert!(c.body.contains("could not start it"), "{}", c.body);
+        assert!(c.body.contains("refused to start it"), "{}", c.body);
+        assert!(c.body.contains("can't tell which"), "{}", c.body);
         assert!(c.body.contains("under Details"), "{}", c.body);
         assert_ne!(c.buttons.first(), Some(&Button::ConnectWithoutTls));
         assert_eq!(c.buttons.last(), Some(&Button::ConnectWithoutTls));
