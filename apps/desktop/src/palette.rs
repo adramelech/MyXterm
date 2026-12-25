@@ -587,6 +587,15 @@ pub fn commands() -> Vec<Cmd> {
             key("⌘0", "Ctrl+0"),
             ZoomReset
         ),
+        // Asked for by a user (2026-12-25): a light window with a dark terminal, without a trip to Settings.
+        p!(
+            "a-term-scheme",
+            VIEW,
+            "terminal",
+            tr!("Terminal colours\u{2026}"),
+            "",
+            TerminalColours
+        ),
         c!(
             "a-theme-system",
             VIEW,

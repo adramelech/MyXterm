@@ -642,7 +642,7 @@ enum MenuTarget {
 
 /// Issue #391: a terminal pane's right-click menu: (palette command, row id), `None` for a separator. Labels,
 /// icons and shortcuts come from the command itself, so the menu and the palette can't disagree.
-const PANE_MENU: [Option<(&str, &str)>; 13] = [
+const PANE_MENU: [Option<(&str, &str)>; 15] = [
     Some(("a-copy", "pm-copy")),
     Some(("a-paste", "pm-paste")),
     None,
@@ -656,6 +656,8 @@ const PANE_MENU: [Option<(&str, &str)>; 13] = [
     Some(("a-split-d", "pm-split-d")),
     // Issue #457: also with the strip's own buttons gone in a narrow pane.
     Some(("a-pane-to-tab", "pm-to-tab")),
+    None,
+    Some(("a-term-scheme", "pm-scheme")),
     None,
     Some(("a-close", "pm-close")),
 ];
@@ -7340,6 +7342,9 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &DuplicateTab, window, cx| {
                 ws.duplicate_tab_with(ws.active_in(window), true, window, cx)
             }))
+            .on_action(
+                cx.listener(|ws, _: &TerminalColours, window, cx| ws.open_scheme_float(window, cx)),
+            )
             .on_action(cx.listener(|ws, _: &DuplicateTabNewSignIn, window, cx| {
                 ws.duplicate_tab_with(ws.active_in(window), false, window, cx)
             }))
@@ -7606,6 +7611,10 @@ impl Render for Workspace {
         overlays.extend(self.name_sheet_box(cx).map(IntoElement::into_any_element));
         overlays.extend(self.move_picker_box(cx).map(IntoElement::into_any_element));
         overlays.extend(self.icon_picker_box().map(IntoElement::into_any_element));
+        overlays.extend(
+            self.scheme_float_box(main, window)
+                .map(IntoElement::into_any_element),
+        );
         if self.palette.as_ref().is_none_or(|p| p.win == main) {
             overlays.extend(
                 self.palette_box(window, cx)
@@ -11178,6 +11187,8 @@ impl Workspace {
                     ("a-theme-dark", "moon", tr!(ctx = "theme menu", "Dark")),
                     ("a-theme-light", "sun", tr!(ctx = "theme menu", "Light")),
                     ("a-theme-hc", "contrast", tr!("High contrast")),
+                    // Not a theme: the terminal's own colours, under them.
+                    ("a-term-scheme", "terminal", tr!("Terminal colours\u{2026}")),
                 ] {
                     let Some(cmd) = crate::palette::commands().into_iter().find(|c| c.id == id)
                     else {

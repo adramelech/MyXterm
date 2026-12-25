@@ -657,6 +657,7 @@ impl Workspace {
             .when(self.palette.as_ref().is_some_and(|p| p.win == win), |d| {
                 d.children(self.palette_box(window, cx))
             })
+            .children(self.scheme_float_box(win, window))
             .children(self.context_menu(s, cx))
             .children(self.arm_clear_layer(cx))
             .children(self.toast_stack(None, cx))

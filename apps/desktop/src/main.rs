@@ -206,6 +206,7 @@ actions!(
         OpenCommander,
         DuplicateTab,
         DuplicateTabNewSignIn,
+        TerminalColours,
         FocusNextControl,
         FocusPrevControl,
         FocusWebControls,

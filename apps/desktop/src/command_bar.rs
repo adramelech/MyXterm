@@ -356,7 +356,7 @@ impl Workspace {
             label_w: &label_w,
             groups: &groups,
             search_text_w: search_w,
-            trailing: 2.0 * ICON_BTN + controls as f32 * CAPTION_BTN, // theme + pin
+            trailing: 3.0 * ICON_BTN + controls as f32 * CAPTION_BTN, // settings + theme + pin
             labels_on,
         });
 
@@ -642,6 +642,16 @@ impl Workspace {
                     ws.refocus_active(window, cx);
                     window.dispatch_action(Box::new(OpenPalette), cx);
                 })),
+        );
+
+        // Settings, always in sight: in the Tools menu alone people don't find it (a user's remark, 2026-12-25).
+        row = row.child(
+            Self::bar_icon_button("cb-settings", "gear", tr!("Settings"), cx).on_click(
+                cx.listener(|ws, _, window, cx| {
+                    ws.bar_peek = false;
+                    window.dispatch_action(Box::new(OpenSettings), cx);
+                }),
+            ),
         );
 
         // Theme picker (owner request 2026-11-28: light/dark one click away; overrides DES-006 "Theme not a button").
