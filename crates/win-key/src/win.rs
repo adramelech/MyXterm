@@ -52,6 +52,7 @@ unsafe extern "system" {
     fn PostMessageW(hwnd: Handle, message: u32, wparam: usize, lparam: isize) -> i32;
     fn GetAsyncKeyState(vk: i32) -> i16;
     fn MapVirtualKeyW(code: u32, map: u32) -> u32;
+    fn GetKeyboardLayoutList(size: i32, list: *mut Handle) -> i32;
 }
 
 #[link(name = "kernel32")]
@@ -82,6 +83,7 @@ const VK_RSHIFT: u32 = 0xA1;
 /// Shift presses the keyboard driver makes up around extended keys.
 const VK_FAKE: u32 = 0xFF;
 const VK_L: u32 = 0x4C;
+const VK_SPACE: u32 = 0x20;
 const VK_LWIN: u32 = 0x5B;
 const VK_RWIN: u32 = 0x5C;
 const MAPVK_VK_TO_VSC_EX: u32 = 4;
@@ -154,6 +156,12 @@ unsafe extern "system" fn hook(code: i32, wparam: usize, lparam: isize) -> isize
                 let front = unsafe { GetForegroundWindow() } as usize == s.window;
                 if down && event.vk_code == VK_L {
                     s.kept.lock(&mut s.on_key);
+                }
+                if down && event.vk_code == VK_SPACE && !s.kept.holds(key.scancode) {
+                    // SAFETY: size 0 only asks for the number of layouts; nothing is written. 0 is a failure: the
+                    // language is switched here then, as with several.
+                    s.kept.one_language =
+                        unsafe { GetKeyboardLayoutList(0, std::ptr::null_mut()) } == 1;
                 }
                 match s.kept.decide(&mut key, front) {
                     Verdict::Pass => None,

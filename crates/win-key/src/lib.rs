@@ -5,7 +5,8 @@
 //! - a Windows-key press is kept from the system and reported,
 //! - every key pressed while it is held is kept and reported too, in order and by its scancode (what RDP sends anyway),
 //! - Win+Space and Win+Shift+Space switch this computer's input language, as always: the characters typed into a
-//!   remote desktop are made here, by that language,
+//!   remote desktop are made here, by that language. With one language here there is nothing to switch, and they go to
+//!   the remote, whose own language then decides (lab test 2026-12-25),
 //! - everything else passes untouched: nothing else is looked at, stored or reported.
 //!
 //! A key whose press was kept has its release kept as well while the `Grab` lives, also after the window lost the
@@ -99,6 +100,8 @@ enum Verdict {
 #[cfg_attr(not(windows), allow(dead_code))]
 struct Kept {
     keys: [Option<u16>; 16],
+    /// This computer has a single input language: Win+Space belongs to the remote. Set before a Space goes down.
+    one_language: bool,
     /// The Windows key that is held did something on this computer.
     used_here: bool,
     /// When the last key event came, in the system's milliseconds.
@@ -112,6 +115,11 @@ const LOST_AFTER_MS: u32 = 3000;
 
 #[cfg_attr(not(windows), allow(dead_code))]
 impl Kept {
+    /// Whether this key is down and the system never saw it go down.
+    fn holds(&self, scancode: u16) -> bool {
+        self.keys.contains(&Some(scancode))
+    }
+
     /// `front`: the grab's window is the foreground window.
     fn decide(&mut self, key: &mut Key, front: bool) -> Verdict {
         let kept = self.keys.iter().position(|k| *k == Some(key.scancode));
@@ -122,14 +130,14 @@ impl Kept {
                     if key.is_win() {
                         key.quiet = std::mem::take(&mut self.used_here);
                     }
-                    // The Space of Win+Space was never reported.
-                    Verdict::Keep(key.scancode != SPACE)
+                    // The Space that switched the language here was never reported.
+                    Verdict::Keep(key.scancode != SPACE || self.one_language)
                 }
                 None => Verdict::Pass,
             };
         }
         if kept.is_some() {
-            return Verdict::Keep(!key.is_win() && key.scancode != SPACE);
+            return Verdict::Keep(!key.is_win() && (key.scancode != SPACE || self.one_language));
         }
         let win_held = self
             .keys
@@ -143,7 +151,7 @@ impl Kept {
         match self.keys.iter_mut().find(|k| k.is_none()) {
             Some(free) => {
                 *free = Some(key.scancode);
-                if key.scancode == SPACE {
+                if key.scancode == SPACE && !self.one_language {
                     self.used_here = true;
                     return Verdict::Language(shift);
                 }
@@ -194,6 +202,20 @@ mod tests {
     use super::*;
 
     const R: u16 = 0x13;
+
+    /// With one input language here Win+Space is the remote's, like any other shortcut.
+    #[test]
+    fn win_space_goes_to_the_remote_when_this_computer_has_one_language() {
+        let mut k = Kept {
+            one_language: true,
+            ..Kept::default()
+        };
+        let keys = [(LWIN, true), (SPACE, true), (SPACE, true), (SPACE, false)];
+        assert_eq!(run(&mut k, true, &keys), [Verdict::Keep(true); 4]);
+        let mut up = Key::new(LWIN, false);
+        assert_eq!(k.decide(&mut up, true), Verdict::Keep(true));
+        assert!(!up.quiet, "the remote saw the Space itself");
+    }
 
     /// After Win+L the computer is locked and the releases are never seen: the next r is a plain r.
     #[test]
