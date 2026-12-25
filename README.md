@@ -68,7 +68,7 @@ More screenshots, for every system, are on [myxterm.org](https://myxterm.org/dow
 
 - **Terminal:** tabs and split panes, scrollback search, a paste guard, multi-input to several panes, session logs,
   output colouring.
-- **SSH:** system OpenSSH or the built-in engine with in-pane sign-in (password, MFA, keys, agent), ProxyJump and
+- **SSH:** system OpenSSH or the built-in engine with in-pane sign-in (password, MFA, keys, certificates, agent), ProxyJump and
   proxies, X11 forwarding, port forwards per session, an SSH keys tab and a known-hosts manager
   ([when a server's key changed](docs/user/HOST_KEYS.md)).
 - **Files:** an SFTP panel bound to the tab's own connection, a two-panel Commander, verified transfers, SCP and

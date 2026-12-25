@@ -131,6 +131,7 @@ mod tests {
             user: "agent".into(),
             credential: None,
             identity_files: vec![],
+            certificate_files: vec![],
             default_identities: true,
             identity_fingerprints: vec![],
             methods: MethodsPin {

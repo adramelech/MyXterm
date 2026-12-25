@@ -115,6 +115,12 @@ impl SshTarget {
         if let Some(i) = &self.identity_file {
             args.extend(["-i".to_string(), i.clone()]);
         }
+        // SSH-006. Checked by `from_entry`; one that can't be expressed isn't passed, and ssh then says why it failed.
+        if let Some(c) = &self.options.certificate_file
+            && let Ok(o) = myxterm_tunnels::certificate_option(c)
+        {
+            args.extend(["-o".to_string(), o]);
+        }
         // #346: the session's legacy algorithms, also for the Files panel (it may open the connection itself). Target
         // only: options given on the command line apply to the destination, not to `-J` jump hosts (ssh(1),
         // ProxyJump), which keep the user's own ssh_config.
@@ -824,6 +830,7 @@ pub fn parse(input: &str) -> Result<SshTarget, String> {
 #[derive(Clone, Copy)]
 enum TextField {
     KeyFile,
+    CertificateFile,
     RemoteCommand,
 }
 
@@ -831,6 +838,12 @@ fn clean_text(what: TextField, v: &str, max: usize) -> Result<(), String> {
     if v.len() > max {
         return Err(match what {
             TextField::KeyFile => tr!("key file is too long (max {max} characters)", max = max),
+            TextField::CertificateFile => {
+                tr!(
+                    "certificate file is too long (max {max} characters)",
+                    max = max
+                )
+            }
             TextField::RemoteCommand => {
                 tr!(
                     "remote command is too long (max {max} characters)",
@@ -842,6 +855,7 @@ fn clean_text(what: TextField, v: &str, max: usize) -> Result<(), String> {
     if v.chars().any(char::is_control) {
         return Err(match what {
             TextField::KeyFile => tr!("key file can't contain control characters"),
+            TextField::CertificateFile => tr!("certificate file can't contain control characters"),
             TextField::RemoteCommand => tr!("remote command can't contain control characters"),
         }
         .into());
@@ -873,6 +887,12 @@ pub fn from_entry(e: &Entry) -> Result<SshTarget, String> {
     }
     if let Some(i) = e.identity_file.as_deref() {
         clean_text(TextField::KeyFile, i, 1024)?;
+    }
+    if let Some(c) = e.ssh.certificate_file.as_deref() {
+        clean_text(TextField::CertificateFile, c, 1024)?;
+        if c.contains('"') {
+            return Err(tr!("certificate file: the path can't contain a double quote").into());
+        }
     }
     if let Some(cmd) = e.ssh.remote_command.as_deref() {
         clean_text(TextField::RemoteCommand, cmd, 1024)?;
@@ -1215,6 +1235,9 @@ impl SshTarget {
         if let Some(i) = &self.identity_file {
             hop.identity_files.push(expand_home(i));
         }
+        if let Some(c) = &self.options.certificate_file {
+            hop.certificate_files.push(expand_home(c));
+        }
         hop.default_identity_files = defaults.clone();
         // Portable mode: MyXterm's own data/ssh/known_hosts only, never the host computer's (APP-101, ADR-0010).
         let known = match myxterm_paths::known_hosts_override() {
@@ -1531,7 +1554,15 @@ mod tests {
             parse("ssh -p 2222 -J ops@bastion:2200,gw -i ~/keys/id_lab root@db.lab").expect("ok");
         t.options.keepalive_secs = Some(20);
         t.options.connect_timeout_secs = Some(5);
+        t.options.certificate_file = Some("~/keys/id lab%1-cert.pub".into());
+        assert!(
+            t.shared_options()
+                .contains(&"CertificateFile=\"~/keys/id lab%%1-cert.pub\"".to_string())
+        );
         let b = t.builtin(Some("me")).expect("builtin");
+        let cert = &b.hop.certificate_files[0];
+        assert!(cert.is_absolute() && cert.ends_with("keys/id lab%1-cert.pub"));
+        assert!(b.jumps.iter().all(|j| j.certificate_files.is_empty()));
         assert_eq!(b.hop.label(), "root@db.lab:2222");
         assert_eq!(b.jumps.len(), 2);
         assert_eq!(b.jumps[0].label(), "ops@bastion:2200");

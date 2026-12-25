@@ -180,6 +180,7 @@ enum Field {
     /// The custom environment's name (shown after "Custom…" is picked).
     EnvCustom,
     Key,
+    Certificate,
     RemoteCmd,
     Keepalive,
     /// Issue #335: the session's port forwards, `;`-separated rules.
@@ -335,6 +336,7 @@ enum Button {
     TlsForget,
     EngineHint,
     PickKey,
+    PickCertificate,
     /// Bookmark page: the session's icon (issue #343).
     Icon,
     /// Local shell: the drop-down list of shells (issue #456).
@@ -554,7 +556,9 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
             }
             if s.kind == Kind::Ssh {
                 o.extend([
-                    Stop::from(F::RemoteCmd),
+                    Stop::from(F::Certificate),
+                    B::PickCertificate.into(),
+                    F::RemoteCmd.into(),
                     G::Become.into(),
                     F::Keepalive.into(),
                     C::Compress.into(),
@@ -855,6 +859,8 @@ pub struct SessionEditor {
     /// Web sessions (PROTO-008): the address as typed.
     url: Entity<TextInput>,
     key: Entity<TextInput>,
+    /// SSH: the user certificate (SSH-006).
+    certificate: Entity<TextInput>,
     remote_cmd: Entity<TextInput>,
     keepalive: Entity<TextInput>,
     /// Issue #335: the session's forwards (see `myxterm_sessions::parse_forward_lines`).
@@ -1188,6 +1194,11 @@ pub(crate) fn risky_changes(old: &Entry, new: &Entry, is_new: bool) -> Vec<Strin
         new.identity_file.as_deref(),
     );
     diff(
+        "certificate file", // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
+        old.ssh.certificate_file.as_deref(),
+        new.ssh.certificate_file.as_deref(),
+    );
+    diff(
         "remote command", // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
         old.ssh.remote_command.as_deref(),
         new.ssh.remote_command.as_deref(),
@@ -1373,6 +1384,13 @@ impl SessionEditor {
         let key = field(
             tr!("agent keys by default, or ~/.ssh/id_ed25519"),
             opt(&e.identity_file),
+            true,
+            1024,
+            cx,
+        );
+        let certificate = field(
+            tr!("the key's own -cert.pub file, or a path"),
+            opt(&e.ssh.certificate_file),
             true,
             1024,
             cx,
@@ -1680,6 +1698,7 @@ impl SessionEditor {
             port,
             url,
             key,
+            certificate,
             remote_cmd,
             keepalive,
             forwards,
@@ -2204,6 +2223,7 @@ impl SessionEditor {
                 e.ssh.engine = self.engine;
                 e.ssh.legacy = self.legacy;
                 e.files_auto = self.files_auto;
+                e.ssh.certificate_file = none_if_empty(self.text(&self.certificate, cx));
                 e.ssh.remote_command = none_if_empty(self.text(&self.remote_cmd, cx));
                 e.ssh.forwards =
                     myxterm_sessions::parse_forward_lines(&self.text(&self.forwards, cx))
@@ -2586,6 +2606,7 @@ impl SessionEditor {
             Field::Name => &self.name,
             Field::EnvCustom => &self.env_text,
             Field::Key => &self.key,
+            Field::Certificate => &self.certificate,
             Field::RemoteCmd => &self.remote_cmd,
             Field::Keepalive => &self.keepalive,
             Field::Forwards => &self.forwards,
@@ -3160,12 +3181,19 @@ impl SessionEditor {
         (tab, on, pick(move |this, _, _| this.page = page))
     }
 
-    fn pick_key(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    /// Chooses a file for `field` (the key or the certificate).
+    fn pick_file(
+        &mut self,
+        field: Entity<TextInput>,
+        prompt: std::borrow::Cow<'static, str>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
             files: true,
             directories: false,
             multiple: false,
-            prompt: Some(tr!("Use key").into()),
+            prompt: Some(prompt.into()),
         });
         cx.spawn_in(window, async move |this, cx| {
             let Ok(Ok(Some(paths))) = rx.await else {
@@ -3181,8 +3209,8 @@ impl SessionEditor {
                 },
                 _ => path.to_string_lossy().into_owned(),
             };
-            let _ = this.update(cx, |this, cx| {
-                this.key.update(cx, |k, cx| k.set_text(&shown, cx))
+            let _ = this.update(cx, |_, cx| {
+                field.update(cx, |k, cx| k.set_text(&shown, cx));
             });
         })
         .detach();
@@ -3259,7 +3287,44 @@ impl SessionEditor {
                 .child(
                     self.stop(Button::PickKey.into(), choose, cx)
                         .h(px(28.0))
-                        .on_click(cx.listener(|this, _, window, cx| this.pick_key(window, cx))),
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            this.pick_file(this.key.clone(), tr!("Use key").into(), window, cx)
+                        })),
+                ),
+            None,
+        )
+    }
+
+    /// "Certificate file": OpenSSH's `CertificateFile` (SSH-006).
+    fn certificate_row(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let choose = Workspace::button(
+            "pick-certificate",
+            "key",
+            tr!(ctx = "session editor", "Choose…"),
+            false,
+        );
+        Self::row(
+            tr!("Certificate file"),
+            div()
+                .flex()
+                .gap_2()
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .child(self.input(Field::Certificate)),
+                )
+                .child(
+                    self.stop(Button::PickCertificate.into(), choose, cx)
+                        .h(px(28.0))
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            this.pick_file(
+                                this.certificate.clone(),
+                                tr!("Use certificate").into(),
+                                window,
+                                cx,
+                            )
+                        })),
                 ),
             None,
         )
@@ -3280,6 +3345,7 @@ impl SessionEditor {
                     )
                 })
                 .when(self.kind == Kind::Ssh, |d| d
+                .child(self.certificate_row(cx))
                 .child(Self::row(tr!("Remote command"), self.input(Field::RemoteCmd), None))
                 .child(self.become_choices(cx))
                 .child(Self::row(tr!("Keepalive (s)"), div().w(px(96.0)).child(self.input(Field::Keepalive)), Some(tr!("sends a probe when idle"))))
@@ -6499,6 +6565,8 @@ mod tests {
                     g(G::Env),
                     f(F::Folder),
                     g(G::Pages),
+                    f(F::Certificate),
+                    b(B::PickCertificate),
                     f(F::RemoteCmd),
                     g(G::Become),
                     f(F::Keepalive),
@@ -6903,6 +6971,7 @@ mod tests {
             F::Name,
             F::EnvCustom,
             F::Key,
+            F::Certificate,
             F::RemoteCmd,
             F::Keepalive,
             F::Forwards,
@@ -6997,6 +7066,7 @@ mod tests {
                 B::TlsForget,
                 B::EngineHint,
                 B::PickKey,
+                B::PickCertificate,
                 B::Icon,
                 B::Shell,
                 B::PickLogFolder,
@@ -7476,6 +7546,29 @@ mod agent_notes_ui_tests {
         assert!(!order.contains(&Stop::from(Field::AgentNotes)));
         let e = ed.read_with(cx, |ed, cx| ed.build(cx)).unwrap();
         assert_eq!(e.agent_notes.as_deref(), Some("stored"));
+    }
+}
+
+/// SSH-006: the session's own certificate file.
+#[cfg(test)]
+mod certificate_tests {
+    use super::*;
+    use gpui::TestAppContext;
+
+    #[gpui::test]
+    fn the_certificate_file_is_shown_kept_and_cleared(cx: &mut TestAppContext) {
+        let mut e = myxterm_sessions::entry("web", "192.0.2.1", Some("admin"), None);
+        e.ssh.certificate_file = Some("~/certs/work-cert.pub".into());
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        let built = ed.read_with(cx, |ed, cx| ed.build(cx)).unwrap();
+        assert_eq!(built.ssh.certificate_file, e.ssh.certificate_file);
+        ed.update(cx, |ed, cx| {
+            ed.certificate.update(cx, |i, cx| i.set_text(" ", cx))
+        });
+        let built = ed.read_with(cx, |ed, cx| ed.build(cx)).unwrap();
+        assert_eq!(built.ssh.certificate_file, None);
     }
 }
 

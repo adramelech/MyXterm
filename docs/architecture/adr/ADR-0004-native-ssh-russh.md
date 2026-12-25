@@ -28,7 +28,7 @@ v0.1–v0.3 run the system `/usr/bin/ssh` as a ControlMaster (`apps/desktop/src/
    inside the crate (public API is ours: `HostKey`, `Prompt`, `ChannelEvent`, `ChannelStream`, `Error` (russh errors as
    text); the one exception is the re-exported `russh_sftp::client::SftpSession`, until our own SFTP engine lands), `cargo deny` is a CI gate, and the system-ssh path stays.
 3. **Policy in the engine, not in callers**: known_hosts is checked for every hop before any credential is sent; Changed,
-   `@revoked`, `@cert-authority`-only hosts and hosts pinned by an entry we can't read (`Unverifiable`) are refused;
+   `@revoked` hosts, hosts whose `@cert-authority` certificate has a wrong signature (SSH-006), and hosts pinned by an entry we can't read (`Unverifiable`) are refused;
    Unknown goes to the broker and is never persisted implicitly. `KnownHosts::add` is a separate call that appends one
    line like OpenSSH (follows symlinks, file lock + in-process mutex) and refuses unless the host is currently Unknown. Each prompt kind is asked at most once per hop unless the broker opts in
    (hard cap 3); wrong passwords are never re-sent; Cancel aborts with nothing sent. SHA-1 `ssh-rsa` host keys are not
@@ -113,7 +113,7 @@ v0.1–v0.3 run the system `/usr/bin/ssh` as a ControlMaster (`apps/desktop/src/
 | GSSAPI/Kerberos | no (russh has the hook; no adapter yet) | yes |
 | FIDO/`sk-` keys | only through an agent (untested) | yes, direct |
 | PKCS#11 / smart cards | only through an agent | yes |
-| `@cert-authority` host certificates | refused for now | yes |
+| `@cert-authority` host certificates | yes, since 2026-12-25 (SSH-006) | yes |
 | Legacy algorithms | off; first per-hop switch (`rsa_sha1_user_sig`) exists, the rest of SSH-015 not yet | per `~/.ssh/config` |
 | ProxyCommand / SOCKS / HTTP proxies | not yet (SSH-010) | yes |
 | X11 forwarding | yes (SSH-018: untrusted by default via `xauth`, trusted from Xauthority; fake cookie checked before anything reaches the X server; ends with its shell) | yes (`ForwardX11Trusted` set explicitly) |

@@ -161,7 +161,7 @@ fn recorded_key(algorithm: &str, fingerprint: &str, line: usize) -> String {
 }
 
 /// The last characters of a fingerprint, as typed in act 2.
-fn end_of(fingerprint: &str) -> String {
+pub(super) fn end_of(fingerprint: &str) -> String {
     let n = fingerprint.chars().count();
     fingerprint.chars().skip(n.saturating_sub(TYPED)).collect()
 }

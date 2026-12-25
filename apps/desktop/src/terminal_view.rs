@@ -284,6 +284,9 @@ fn clip_chord(key: &str, ctrl: bool, shift: bool, alt: bool, mac: bool) -> Optio
     }
 }
 
+/// Who a tab is connected to. One per tab, never moved in bulk: an unboxed SSH target costs nothing worth an indirection
+/// in every match.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone)]
 pub enum Identity {
     Local {
@@ -5269,14 +5272,19 @@ impl TerminalView {
                         a.read(cx)
                             .connected()
                             .and_then(|c| c.hops.last())
-                            .map(|h| h.known)
+                            .map(|h| (h.known, h.certificate_hold.is_some()))
                     }) {
-                        Some(true) => myxterm_l10n::tr!(
+                        Some((_, true)) => myxterm_l10n::tr!(
+                            safety,
+                            ctx = "identity strip",
+                            "built-in SSH (verified by certificate only)"
+                        ),
+                        Some((true, _)) => myxterm_l10n::tr!(
                             safety,
                             ctx = "identity strip",
                             "built-in SSH (verified)"
                         ),
-                        Some(false) => myxterm_l10n::tr!(
+                        Some((false, _)) => myxterm_l10n::tr!(
                             safety,
                             ctx = "identity strip",
                             "built-in SSH (verified · key trusted now)"
@@ -10304,6 +10312,7 @@ mod type_ahead_tests {
                 ask(PromptKind::HostKey {
                     algorithm: "ssh-ed25519".into(),
                     fingerprint: "SHA256:test".into(),
+                    authority: None,
                 }),
                 None,
                 RememberOffer::None,
@@ -10334,6 +10343,7 @@ mod type_ahead_tests {
             PromptKind::HostKey {
                 algorithm: "ssh-ed25519".into(),
                 fingerprint: "SHA256:test".into(),
+                authority: None,
             },
         ] {
             let host_key = matches!(kind, PromptKind::HostKey { .. });

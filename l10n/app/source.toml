@@ -512,6 +512,11 @@ kind = "plain"
 src = "PROD count"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.05a167ac74ec9517]
+kind = "safety"
+src = "known_hosts says that {host}:{port} proves itself with a certificate ({line})."
+files = ["apps/desktop/src/auth_card/authority.rs"]
+
 [msg.05a7538f06e84b62]
 kind = "plain"
 src = "tunnel: pick a saved SSH session"
@@ -634,7 +639,7 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 ctx = "host key card"
 src = "Key type"
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/auth_card/authority.rs"]
 
 [msg.078860d32a677b4a]
 kind = "plain"
@@ -1299,6 +1304,11 @@ ctx = "text field menu"
 src = "Select all"
 files = ["apps/desktop/src/text_input.rs"]
 
+[msg.108b9dc41d48c2f7]
+kind = "plain"
+src = "certificate file is too long (max {max} characters)"
+files = ["apps/desktop/src/connect.rs"]
+
 [msg.10b212f6dee6223e]
 kind = "plain"
 src = "Reading the file…"
@@ -1308,6 +1318,11 @@ files = ["apps/desktop/src/agent_tab_view/file_block.rs", "apps/desktop/src/prev
 kind = "plain"
 ctx = "field named in an error"
 src = "connect timeout"
+files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.10ce4f0ade8a6adb]
+kind = "plain"
+src = "Use certificate"
 files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.10ea53c242d6ee35]
@@ -1576,6 +1591,12 @@ kind = "plain"
 ctx = "keyboard hint"
 src = "input method"
 files = ["apps/desktop/src/secure_input.rs"]
+
+[msg.1478799fc4d7da9a]
+kind = "safety"
+ctx = "identity strip"
+src = "built-in SSH (verified by certificate only)"
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.148406267623a66a]
 kind = "plain"
@@ -4501,6 +4522,11 @@ src_one = "{n} already saved: left as it is."
 src_other = "{n} already saved: left as they are."
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.373548c17d990c77]
+kind = "safety"
+src = "It may be a host that never got a certificate from this authority, or somebody between you and it. Compare the fingerprint with one from the host's owner before trusting it."
+files = ["apps/desktop/src/auth_card/authority.rs"]
+
 [msg.374461c8b6d0ac0c]
 kind = "plain"
 src = "{name} was missing; preferences were restored from {backup} ({list} unreadable there). Check Settings, including session logging."
@@ -6129,6 +6155,11 @@ ctx = "host monitor"
 src = "Processes"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
+[msg.49b218569c5dc50e]
+kind = "plain"
+src = "Certificate file"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.49d4231c3f5b8b0e]
 kind = "plain"
 src = "IPv6 addresses with a zone (%) aren't supported"
@@ -6556,6 +6587,11 @@ files = ["apps/desktop/src/file_conn.rs"]
 kind = "plain"
 src = "tab to Replace, then ↩ · esc cancels"
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.4f5a767141e905c2]
+kind = "safety"
+src = "By this computer's clock the server's certificate is valid only from {date}."
+files = ["apps/desktop/src/auth_card/authority.rs"]
 
 [msg.4f7c15a8ae8a096e]
 kind = "plain"
@@ -7157,6 +7193,11 @@ kind = "button"
 ctx = "card button"
 src = "Connect"
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
+
+[msg.570e33dc8be939b5]
+kind = "safety"
+src = "The server's certificate names no host."
+files = ["apps/desktop/src/auth_card/authority.rs"]
 
 [msg.57209b74d1f50b00]
 kind = "plain"
@@ -8308,6 +8349,11 @@ ctx = "network tool"
 src = "Port check"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.65890293234de19a]
+kind = "plain"
+src = "certificate file can't contain control characters"
+files = ["apps/desktop/src/connect.rs"]
+
 [msg.658c37ae9c4dd1d1]
 kind = "plain"
 src = "It is remembered for this session until you press Stop."
@@ -8590,6 +8636,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "log file name: {e}"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.6859adee3632436f]
+kind = "safety"
+src = "Host not proven by a certificate"
+files = ["apps/desktop/src/auth_card/authority.rs"]
 
 [msg.6859e5c1fdc49d7a]
 kind = "plain"
@@ -9916,6 +9967,11 @@ kind = "plain"
 src = "Confirm closing live sessions"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.78cfe1b2f34c30f4]
+kind = "safety"
+src = "The server's certificate has a condition MyXterm doesn't know: {name}."
+files = ["apps/desktop/src/auth_card/authority.rs"]
+
 [msg.78dbf555621471dc]
 kind = "plain"
 src = "Saved by a newer MyXterm. Read-only here: changes to sessions and folders are off."
@@ -10366,7 +10422,7 @@ files = ["apps/desktop/src/about.rs"]
 kind = "plain"
 ctx = "host key card"
 src = "Fingerprint"
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/auth_card/authority.rs"]
 
 [msg.7e020eb02ee0f88c]
 kind = "plain"
@@ -10488,6 +10544,11 @@ kind = "plain"
 src = "System OpenSSH: key or agent, reads ~/.ssh/config"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.7f951e839dd1970c]
+kind = "safety"
+src = "The server's certificate is one for signing in as a user, not for a host."
+files = ["apps/desktop/src/auth_card/authority.rs"]
+
 [msg.7fb39dc05576645a]
 kind = "plain"
 ctx = "short month"
@@ -10596,6 +10657,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "safety"
 src = "Repeating did not start. MyXterm could not read {path}: {why}"
 files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
+[msg.8165c35b1099dec0]
+kind = "plain"
+src = "certificate files: {files}"
+files = ["apps/desktop/src/agents_grant.rs"]
 
 [msg.816966f58c4154ea]
 kind = "plain"
@@ -11476,6 +11542,11 @@ files = ["apps/desktop/src/app_settings.rs"]
 kind = "plain"
 src = "No saved workspaces yet. Open the tabs you work with, then Save open tabs."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.8d7a1e6b2f34437a]
+kind = "safety"
+src = "The server's certificate is for another host: {names}."
+files = ["apps/desktop/src/auth_card/authority.rs"]
 
 [msg.8dbe66cee7edef24]
 kind = "safety"
@@ -13077,6 +13148,11 @@ kind = "plain"
 src = "Keys typed while connecting were not sent: this session runs its remote command instead of the login shell, and it may ask for a password first."
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.a14084434012c384]
+kind = "safety"
+src = "The key below came with that certificate and may belong to another host. The cure is a new certificate from the host's owner, so this key can't be saved; trust it once only if they confirm the fingerprint."
+files = ["apps/desktop/src/auth_card/authority.rs"]
+
 [msg.a174ce728d62f792]
 kind = "button"
 ctx = "reconnect bar"
@@ -14228,6 +14304,11 @@ ctx = "saved histories"
 src = "Delete"
 files = ["apps/desktop/src/tab_history.rs"]
 
+[msg.af515045982041c0]
+kind = "safety"
+src = "To trust it, type the end of the fingerprint: {end}"
+files = ["apps/desktop/src/auth_card/authority.rs"]
+
 [msg.af5ec0b1b7269ddc]
 kind = "plain"
 src = "Not accepted: repeating is not allowed for this host."
@@ -14369,6 +14450,11 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "Several items are selected: select just one file to preview"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.b109e5712f16aff5]
+kind = "plain"
+src = "certificate file: the path can't contain a double quote"
+files = ["apps/desktop/src/connect.rs"]
 
 [msg.b116b0a2790b2833]
 kind = "plain"
@@ -14735,6 +14821,11 @@ kind = "plain"
 src = """Can't open "{name}": {why}. Edit the session."""
 files = ["apps/desktop/src/web_session.rs", "apps/desktop/src/workspace.rs"]
 
+[msg.b50e14a354124499]
+kind = "safety"
+src = "MyXterm can't read the authority's key in that line, so no certificate can be checked."
+files = ["apps/desktop/src/auth_card/authority.rs"]
+
 [msg.b516193b123e95d3]
 kind = "button"
 ctx = "edited file"
@@ -14752,6 +14843,11 @@ kind = "plain"
 ctx = "network tools form"
 src = "Ports"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.b51e7a0b6956dbbe]
+kind = "plain"
+src = "the key's own -cert.pub file, or a path"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.b532b6b480a8fd6a]
 kind = "plain"
@@ -15050,6 +15146,11 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "Add at least one SSH session."
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.b9b9c2b5a530e7c1]
+kind = "safety"
+src = "The server's certificate is signed with {algorithm}, which is not accepted any more."
+files = ["apps/desktop/src/auth_card/authority.rs"]
 
 [msg.b9c26649dec1ce90]
 kind = "plain"
@@ -15438,6 +15539,11 @@ files = ["apps/desktop/src/files_menu.rs"]
 kind = "plain"
 src = "Off: your system ssh (reads ~/.ssh/config, asks for passwords in the terminal)."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.be68fca54de2c29b]
+kind = "safety"
+src = "No default: click a button, or Tab to one and press Enter. Trust and save records this key, and this host then needs no certificate · Esc: cancel"
+files = ["apps/desktop/src/auth_card/authority.rs"]
 
 [msg.be6bda174c957b02]
 kind = "safety"
@@ -17418,6 +17524,11 @@ kind = "plain"
 src = "Message from the program: “{text}”"
 files = ["apps/desktop/src/pane_alerts.rs"]
 
+[msg.d4dccb484039cdbe]
+kind = "safety"
+src = "Nothing was trusted: the characters don't match the end of the fingerprint."
+files = ["apps/desktop/src/auth_card/authority.rs"]
+
 [msg.d4f38d44a7fe371e]
 kind = "button"
 ctx = "unsaved edits"
@@ -18212,6 +18323,11 @@ kind = "plain"
 src = "This grant breaks a rule and was not saved: {why}"
 files = ["apps/desktop/src/agents_grant.rs", "apps/desktop/src/agents_page.rs"]
 
+[msg.debbdcd50a95e045]
+kind = "safety"
+src = "No default: click a button, or Tab to one and press Enter. Trust once is for this connection only · Esc: cancel"
+files = ["apps/desktop/src/auth_card/authority.rs"]
+
 [msg.ded3501af748db4e]
 kind = "plain"
 src = "Forget it everywhere? Click again"
@@ -18564,10 +18680,20 @@ ctx = "command history"
 src = "Close"
 files = ["apps/desktop/src/cmd_history.rs"]
 
+[msg.e2c116953cff9412]
+kind = "safety"
+src = "The server's certificate is signed by another authority ({fingerprint})."
+files = ["apps/desktop/src/auth_card/authority.rs"]
+
 [msg.e2c36a5558e8bf7b]
 kind = "plain"
 src = "New SSH host"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.e2c449341019ef50]
+kind = "safety"
+src = "By this computer's clock the server's certificate expired on {date}."
+files = ["apps/desktop/src/auth_card/authority.rs"]
 
 [msg.e2c52d068663e768]
 kind = "plain"
@@ -20050,7 +20176,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.f34b316a2da0a913]
 kind = "plain"
 src = "type the characters shown"
-files = ["apps/desktop/src/auth_card/replace.rs", "apps/desktop/src/keys_view.rs"]
+files = ["apps/desktop/src/auth_card/authority.rs", "apps/desktop/src/auth_card/replace.rs", "apps/desktop/src/keys_view.rs"]
 
 [msg.f36c6c9523e1f924]
 kind = "plain"
@@ -20299,6 +20425,11 @@ kind = "safety"
 ctx = "identity strip: try the session log again"
 src = "Retry"
 files = ["apps/desktop/src/strip_fit.rs"]
+
+[msg.f608e6efd3fd93fe]
+kind = "safety"
+src = "The server didn't present a certificate."
+files = ["apps/desktop/src/auth_card/authority.rs"]
 
 [msg.f6153b12858accf7]
 kind = "plain"

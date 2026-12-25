@@ -303,6 +303,20 @@ pub(super) fn pin_lines(pin: &ProfilePin, class: EnvClass) -> Vec<(String, bool)
                 false,
             ));
         }
+        if !h.certificate_files.is_empty() {
+            let files: Vec<String> = h
+                .certificate_files
+                .iter()
+                .map(|f| sanitise_line(f, 400))
+                .collect();
+            v.push((
+                format!(
+                    "    {}",
+                    tr!("certificate files: {files}", files = files.join(", "))
+                ),
+                false,
+            ));
+        }
         if h.default_identities {
             v.push((format!("    {}", tr!("and the default key files")), false));
         }
@@ -1031,6 +1045,7 @@ mod tests {
             user: "ops".into(),
             credential: cred.then(|| "cred-1".into()),
             identity_files: vec![],
+            certificate_files: vec![],
             default_identities: false,
             identity_fingerprints: vec![],
             methods: MethodsPin {

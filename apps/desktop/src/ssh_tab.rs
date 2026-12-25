@@ -271,10 +271,16 @@ fn jump_session<'a>(
 fn add_jump_keys(t: &mut myxterm_sshterm::Target, sessions: &[Entry]) {
     let local = connect::local_user();
     for hop in &mut t.jumps {
-        let key = jump_session(hop, sessions, local.as_deref())
-            .and_then(|(e, _)| connect::from_entry(e).ok()?.identity_file);
-        if let Some(key) = key {
-            hop.identity_files.push(connect::expand_home(&key));
+        let Some(t) = jump_session(hop, sessions, local.as_deref())
+            .and_then(|(e, _)| connect::from_entry(e).ok())
+        else {
+            continue;
+        };
+        if let Some(key) = &t.identity_file {
+            hop.identity_files.push(connect::expand_home(key));
+        }
+        if let Some(cert) = &t.options.certificate_file {
+            hop.certificate_files.push(connect::expand_home(cert));
         }
     }
 }
@@ -703,6 +709,7 @@ fn tunnel_ssh_target(
                 identity_file: v.identity_file.clone(),
                 options: myxterm_sessions::SshOptions {
                     engine: myxterm_sessions::Engine::Builtin,
+                    certificate_file: v.certificate_file.clone(),
                     ..Default::default()
                 },
                 term: None,
