@@ -547,7 +547,7 @@ impl TextInput {
                             }))
                     })
                     .child(div().flex_1().whitespace_nowrap().child(label))
-                    .child(crate::workspace::shortcut_caps(keys).pl_4()),
+                    .child(crate::workspace::menu_shortcut(keys)),
             );
         }
         gpui::deferred(

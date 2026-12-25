@@ -33,6 +33,9 @@ pub fn theme() -> Theme {
     }
 }
 
+/// The role of a shortcut in a menu row: quieter than the command it stands beside, and still text.
+pub const MENU_SHORTCUT: u32 = color::TEXT_TERTIARY;
+
 /// The bundled terminal scheme that "Automatic" uses for a theme (MyXterm Night / Day / Night HC).
 pub fn theme_scheme(t: Theme) -> myxterm_terminal::Scheme {
     use myxterm_terminal::Scheme;
@@ -543,6 +546,21 @@ mod tests {
             ] {
                 let v = ratio(r(fg), r(bg));
                 assert!(v >= 4.5, "{t:?} {what}: {v:.2}");
+            }
+        }
+    }
+
+    /// W8: a menu's shortcuts are quieter than its commands and readable in every theme, also under the pointer.
+    #[test]
+    fn menu_shortcuts_are_quiet_and_readable() {
+        assert_ne!(super::MENU_SHORTCUT, TEXT);
+        for t in [Theme::Dark, Theme::Light, Theme::HighContrast] {
+            let min = if t == Theme::HighContrast { 7.0 } else { 4.5 };
+            for plane in [RAISED, HOVER] {
+                let of = |role| ratio(resolve(t, role), resolve(t, plane));
+                let v = of(super::MENU_SHORTCUT);
+                assert!(v >= min, "{t:?} on {plane:06X}: {v:.2}");
+                assert!(v < of(TEXT), "{t:?}: quieter than the command");
             }
         }
     }

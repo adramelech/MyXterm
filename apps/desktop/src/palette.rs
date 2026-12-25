@@ -18,6 +18,83 @@ pub struct Cmd {
     pub menu: bool,
 }
 
+/// The rows of the menus in groups, in the order the menus show them: every menu, drawn here or by macOS, puts a line
+/// between two groups. A table of its own, by command id: what a command is stays in [`commands`].
+const MENU_GROUPS: &[&[&str]] = &[
+    // Session
+    &["a-new", "a-connect", "a-local", "a-hosts"],
+    &["a-edit", "a-dup", "a-actions"],
+    &["a-imp-moba", "a-imp-putty", "a-imp-crt"],
+    &["a-reconnect", "a-close"],
+    // Edit
+    &["a-copy", "a-paste"],
+    &["a-find", "a-save-out", "a-save-html"],
+    &["a-prev-prompt", "a-next-prompt", "a-copy-output", "a-links"],
+    &["a-clear"],
+    &["a-palette"],
+    // View
+    &[
+        "a-fullscreen",
+        "a-sidebar",
+        "a-files",
+        "a-history-panel",
+        "a-bar-pin",
+    ],
+    &["a-zoom-in", "a-zoom-out", "a-zoom-0"],
+    &[
+        "a-theme-system",
+        "a-theme-dark",
+        "a-theme-light",
+        "a-theme-hc",
+    ],
+    // Pane
+    &["a-split-r", "a-split-d", "a-layout"],
+    &["a-next", "a-prev"],
+    &["a-log", "a-notes"],
+    &[
+        "a-next-tab",
+        "a-prev-tab",
+        "a-tabs",
+        "a-rename-tab",
+        "a-tab-actions",
+    ],
+    // Tools
+    &["a-creds", "a-keys"],
+    &["a-tunnels", "a-nettools", "a-commander", "a-xquartz"],
+    &["a-history", "a-run-on", "a-multi"],
+    &["a-save-ws", "a-workspaces"],
+    &["a-settings"],
+    // Help
+    &["a-updates", "a-check-updates"],
+    &["a-shortcuts", "a-about"],
+];
+
+/// The group of a menu row; `None` for a command [`MENU_GROUPS`] doesn't know.
+fn group(id: &str) -> Option<usize> {
+    MENU_GROUPS.iter().position(|g| g.contains(&id))
+}
+
+/// The rows of a menu (one of [`MENUS`]), in the order shown. A command without a group comes last.
+pub fn menu_rows(menu: &str) -> Vec<Cmd> {
+    let mut rows: Vec<Cmd> = (commands().into_iter())
+        .filter(|c| c.section == menu && c.menu)
+        .collect();
+    let place = |id: &str| (MENU_GROUPS.iter().copied().flatten()).position(|x| *x == id);
+    rows.sort_by_key(|c| place(c.id).unwrap_or(usize::MAX));
+    rows
+}
+
+/// For each of `rows` (the rows of one menu as shown): whether a line goes above it. A hidden row leaves no stray one.
+pub fn group_lines<'a>(rows: impl IntoIterator<Item = &'a Cmd>) -> Vec<bool> {
+    let mut last = None;
+    rows.into_iter()
+        .map(|c| {
+            let g = group(c.id);
+            last.replace(g).is_some_and(|l| l != g)
+        })
+        .collect()
+}
+
 /// The in-window menus (Windows/Linux) and the native macOS menus, in menu-bar order (DES-006).
 pub const MENUS: [&str; 6] = [SESSION, EDIT, VIEW, PANE, TOOLS, HELP];
 
@@ -76,6 +153,10 @@ fn search_words(id: &str) -> Option<&'static str> {
         "a-settings" => tr!(
             ctx = "palette search words",
             "preferences options font colour right-click"
+        ),
+        "a-term-scheme" => tr!(
+            ctx = "palette search words",
+            "dark terminal light terminal colour scheme color theme palette background"
         ),
         "a-snippets-panel" => tr!(ctx = "palette search words", "macro saved command"),
         "a-history-panel" => tr!(
@@ -592,7 +673,7 @@ pub fn commands() -> Vec<Cmd> {
             "a-term-scheme",
             VIEW,
             "terminal",
-            tr!("Terminal colours\u{2026}"),
+            tr!("Colours of all terminals\u{2026}"),
             "",
             TerminalColours
         ),
@@ -2232,6 +2313,75 @@ mod tests {
                 .any(|c| c.id == "a-edit" && c.label == "Edit selected session…")
         );
         assert!(c.iter().any(|c| c.id == "a-tab-actions"));
+    }
+
+    /// User remark 2026-12-25 (W8): a menu of more than six rows is split into groups of at most six by lines, and no
+    /// line is first, last or doubled, whichever rows are hidden (macOS keeps two of them in the app menu).
+    #[test]
+    fn long_menus_are_split_into_small_groups() {
+        for m in MENUS {
+            let rows = menu_rows(m);
+            for r in &rows {
+                assert!(
+                    group(r.id).is_some(),
+                    "{} needs a place in MENU_GROUPS",
+                    r.id
+                );
+            }
+            let lines = group_lines(&rows);
+            assert!(
+                rows.len() <= 6 || lines.contains(&true),
+                "{m}: {} rows without a line",
+                rows.len()
+            );
+            let mut size = 0;
+            for (r, line) in rows.iter().zip(&lines) {
+                size = if *line { 1 } else { size + 1 };
+                assert!(size <= 6, "{m}: a group of more than six at {}", r.id);
+            }
+            // Any one or two rows hidden: still a line exactly between two groups, never before the first row.
+            for a in 0..rows.len() {
+                for b in a..rows.len() {
+                    let left: Vec<&Cmd> = (rows.iter().enumerate())
+                        .filter(|(i, _)| *i != a && *i != b)
+                        .map(|(_, c)| c)
+                        .collect();
+                    let lines = group_lines(left.iter().copied());
+                    assert_ne!(lines.first(), Some(&true), "{m}");
+                    for (i, w) in left.windows(2).enumerate() {
+                        assert_eq!(lines[i + 1], group(w[0].id) != group(w[1].id), "{m}");
+                    }
+                }
+            }
+        }
+        // Every id in the table is a menu row, once (XQuartz is a row on macOS only).
+        let rows: Vec<&str> = MENUS
+            .iter()
+            .flat_map(|m| menu_rows(m))
+            .map(|c| c.id)
+            .collect();
+        let mut seen = std::collections::HashSet::new();
+        for id in MENU_GROUPS.iter().copied().flatten() {
+            assert!(seen.insert(id), "{id} twice");
+            assert!(
+                rows.contains(id) || *id == "a-xquartz",
+                "{id} is no menu row"
+            );
+        }
+    }
+
+    /// TAB_LOOK_R1 §5: people look for the scheme under these words.
+    #[test]
+    fn the_terminal_colours_are_found_by_the_words_people_use() {
+        let words = search_words("a-term-scheme").expect("words").to_lowercase();
+        let label = english_label("a-term-scheme").to_lowercase();
+        for q in ["dark terminal", "colours", "theme", "colour scheme"] {
+            assert!(
+                has_word_start(&words, q) || has_word_start(&label, q),
+                "{q}"
+            );
+        }
+        assert!(label.contains("all terminals"));
     }
 
     /// DES-006: short menus that never scroll, every command in exactly one of them, in menu order.

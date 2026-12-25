@@ -277,7 +277,7 @@ pub(crate) const SETTINGS: [SettingDef; 67] = [
         synonyms: Syns(|| {
             tr!(
                 ctx = "setting search words",
-                "colour, color, colors, scheme, palette, background, foreground, ansi, light, dark"
+                "colours of all terminals, colour, color, colors, scheme, palette, background, foreground, ansi, light, dark, theme"
             )
         }),
         needs: Needs::Now,
@@ -1268,9 +1268,21 @@ pub(crate) struct Policy {
     pub locked: Vec<(&'static str, &'static str)>,
 }
 
+/// Tests: a policy as a file would give it, for this thread (a GPUI test runs on one).
+#[cfg(test)]
+type TestPolicy = Option<(&'static str, Vec<(&'static str, &'static str)>)>;
+#[cfg(test)]
+thread_local! {
+    pub(super) static TEST_POLICY: std::cell::RefCell<TestPolicy> = const { std::cell::RefCell::new(None) };
+}
+
 impl Policy {
     /// The policy in force: the one place settings and the rows they govern read it (empty until policy files exist).
     pub fn current() -> Policy {
+        #[cfg(test)]
+        if let Some((origin, locked)) = TEST_POLICY.with(|p| p.borrow().clone()) {
+            return Policy { origin, locked };
+        }
         Policy::default()
     }
 

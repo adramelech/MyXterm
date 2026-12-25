@@ -8377,6 +8377,25 @@ pub(crate) fn count_chip(n: usize) -> gpui::Div {
         .child(n.to_string())
 }
 
+/// The line between two groups of a menu, with a little air: every menu drawn here uses this one.
+pub(crate) fn menu_line() -> gpui::Div {
+    div().h(px(1.0)).my_1().bg(c(color::SEPARATOR))
+}
+
+/// A menu row's shortcut: plain quiet text at the row's right edge, as in the system's own menus, so the commands are
+/// what is read (user remark 2026-12-25, W8). Keycaps are for the shortcut list, the palette, tooltips and hints.
+pub(crate) fn menu_shortcut(s: &'static str) -> gpui::Div {
+    div()
+        .flex_none()
+        .ml_auto()
+        .pl_4()
+        .whitespace_nowrap()
+        .text_size(px(size::UI_SECONDARY))
+        .text_color(c(theme::MENU_SHORTCUT))
+        .debug_selector(move || format!("menu-keys-{s}"))
+        .child(s)
+}
+
 /// A command's shortcut as keycaps, 4 px apart (R3 P5, M1: one drawing of a shortcut everywhere).
 pub(crate) fn shortcut_caps(s: &'static str) -> gpui::Div {
     let mut d = div().flex().flex_none().items_center().gap(px(4.0));
@@ -10188,6 +10207,7 @@ impl Workspace {
             "a-files" if self.focused_ssh_target(s, cx).is_none() && !self.dock_visible(s, cx) => {
                 Some(command_bar::files_needs_ssh())
             }
+            "a-term-scheme" => term_settings::scheme_locked(),
             // Issue #342 step 2b.
             "a-tab-new-window" => self.new_window_blocked(self.active_of(s)),
             "a-tab-main-window" if s == MAIN_STRIP => Some(tab_window::in_main_already()),
@@ -10383,6 +10403,7 @@ impl Workspace {
             None => false,
             Some(("a-copy", _)) => selected,
             Some(("a-pane-to-tab", _)) => split,
+            Some(("a-term-scheme", _)) => term_settings::scheme_locked().is_none(),
             Some(_) => true,
         })
     }
@@ -10648,7 +10669,7 @@ impl Workspace {
 
     /// One menu row (DES-007 §5.8, R3 M1): a 16 px icon column that is always reserved (empty unless the icon
     /// distinguishes, or holds the check of a toggle), the label, then the shortcut as keycaps at the right
-    /// (`shortcut_caps`, appended by the caller). Danger rows in `PROD_TEXT`.
+    /// (`menu_shortcut`, appended by the caller). Danger rows in `PROD_TEXT`.
     fn menu_item(
         id: &'static str,
         icon_name: &'static str,
@@ -10663,6 +10684,7 @@ impl Workspace {
             color::TEXT_TERTIARY
         };
         focusable_flat(div().id(id))
+            .debug_selector(move || format!("menu-row-{id}"))
             .h(px(28.0))
             .px_2()
             .mx_1()
@@ -10697,11 +10719,6 @@ impl Workspace {
                     .text_ellipsis()
                     .child(label),
             )
-    }
-
-    /// A menu row's shortcut, right-aligned keycaps.
-    fn menu_shortcut(s: &'static str) -> gpui::Div {
-        shortcut_caps(s).pl_4()
     }
 
     fn context_menu(&self, s: usize, cx: &mut Context<Self>) -> Option<impl IntoElement> {
@@ -10786,7 +10803,7 @@ impl Workspace {
                 }
                 cx.stop_propagation();
             }));
-        let sep = || div().h(px(1.0)).my_1().bg(c(color::SEPARATOR));
+        let sep = menu_line;
         match &m.target {
             MenuTarget::Session(id) => {
                 let e = self.entry_by_id(id)?.clone();
@@ -11162,10 +11179,13 @@ impl Workspace {
                             .child(tr!("Pane: {title}", title = t.pane().view.read(cx).title())),
                     );
                 }
-                for cmd in crate::palette::commands()
-                    .into_iter()
-                    .filter(|c| c.section == name && c.menu)
-                {
+                let rows = crate::palette::menu_rows(name);
+                let lines = crate::palette::group_lines(&rows);
+                for (cmd, line) in rows.into_iter().zip(lines) {
+                    if line {
+                        items = items
+                            .child(sep().debug_selector(move || format!("menu-line-{}", cmd.id)));
+                    }
                     let action = cmd.action;
                     let checked = self.command_checked(s, cmd.id, cx);
                     // DES-007 §5.8: the check sits in the left column; a command that can't run now is greyed and
@@ -11178,7 +11198,9 @@ impl Workspace {
                         cmd.label.to_string(),
                         false,
                     )
-                    .child(Self::menu_shortcut(cmd.shortcut));
+                    .when(!cmd.shortcut.is_empty(), |d| {
+                        d.child(menu_shortcut(cmd.shortcut))
+                    });
                     items = items.child(match blocked {
                         Some(why) => row
                             .opacity(0.45)
@@ -11204,7 +11226,7 @@ impl Workspace {
                     items = items.child(
                         // The bar's own icons: they are what the hidden buttons looked like.
                         Self::menu_item(cmd.id, cmd.icon, cmd.label.to_string(), false)
-                            .child(Self::menu_shortcut(cmd.shortcut))
+                            .child(menu_shortcut(cmd.shortcut))
                             .on_click(cx.listener(move |ws, _, window, cx| {
                                 ws.menu = None;
                                 ws.bar_peek = false;
@@ -11233,7 +11255,7 @@ impl Workspace {
                         .role(gpui::Role::MenuItem)
                         .aria_label(cmd.label)
                         .when(!cmd.shortcut.is_empty(), |d| {
-                            d.child(Self::menu_shortcut(cmd.shortcut))
+                            d.child(menu_shortcut(cmd.shortcut))
                         })
                         .when(self.menu_cursor == Some(i), |d| d.bg(c(color::HOVER)));
                     item = if enabled {
@@ -11241,7 +11263,12 @@ impl Workspace {
                             ws.run_pane_menu(pane, action(), window, cx)
                         }))
                     } else {
-                        item.opacity(0.45).cursor_default()
+                        item.opacity(0.45).cursor_default().when_some(
+                            // A row the administrator locks says so.
+                            self.command_blocked(s, id, cx)
+                                .filter(|_| id == "a-term-scheme"),
+                            |d, why| d.tooltip(crate::files_panel::tip(why, &[])),
+                        )
                     };
                     items = items.child(item);
                 }
@@ -11256,9 +11283,7 @@ impl Workspace {
                     let mut item = Self::menu_item(row.id, row.icon, row.label.into(), danger)
                         .role(gpui::Role::MenuItem)
                         .aria_label(row.label)
-                        .when(!row.keys.is_empty(), |d| {
-                            d.child(Self::menu_shortcut(row.keys))
-                        })
+                        .when(!row.keys.is_empty(), |d| d.child(menu_shortcut(row.keys)))
                         .when(self.menu_cursor == Some(i), |d| d.bg(c(color::HOVER)));
                     item = match row.blocked {
                         None => item.on_click(cx.listener(move |ws, _, window, cx| {
@@ -11286,55 +11311,73 @@ impl Workspace {
                         .text_color(c(color::TEXT_TERTIARY))
                         .child(tr!("Appearance")),
                 );
+                let cmds = crate::palette::commands();
                 for (id, ic, label) in [
                     (
                         "a-theme-system",
                         "monitor",
-                        tr!(ctx = "theme menu", "System"),
+                        Some(tr!(ctx = "theme menu", "System")),
                     ),
-                    ("a-theme-dark", "moon", tr!(ctx = "theme menu", "Dark")),
-                    ("a-theme-light", "sun", tr!(ctx = "theme menu", "Light")),
-                    ("a-theme-hc", "contrast", tr!("High contrast")),
-                    // Not a theme: the terminal's own colours, under them.
-                    ("a-term-scheme", "terminal", tr!("Terminal colours\u{2026}")),
+                    (
+                        "a-theme-dark",
+                        "moon",
+                        Some(tr!(ctx = "theme menu", "Dark")),
+                    ),
+                    (
+                        "a-theme-light",
+                        "sun",
+                        Some(tr!(ctx = "theme menu", "Light")),
+                    ),
+                    ("a-theme-hc", "contrast", Some(tr!("High contrast"))),
+                    // Not themes: actions under a line, with the names they have everywhere (TAB_LOOK_R1 S8, C1).
+                    ("a-term-scheme", "terminal", None),
+                    ("a-settings", "gear", None),
                 ] {
-                    let Some(cmd) = crate::palette::commands().into_iter().find(|c| c.id == id)
-                    else {
+                    let Some(cmd) = cmds.iter().find(|c| c.id == id) else {
                         continue;
                     };
+                    if id == "a-term-scheme" {
+                        items = items.child(sep().debug_selector(|| "theme-menu-line".into()));
+                    }
+                    let label = label.unwrap_or(cmd.label);
                     let action = cmd.action;
                     let checked = self.command_checked(s, id, cx);
-                    items = items.child(
-                        focusable_flat(div().id(id))
-                            .h(px(28.0))
-                            .px_2()
-                            .mx_1()
-                            .flex()
-                            .items_center()
-                            .gap_2()
-                            .rounded(px(size::R_MD))
-                            .cursor_pointer()
-                            .text_size(px(size::UI_TEXT))
-                            .text_color(c(color::TEXT))
-                            .hover(|s| s.bg(c(color::HOVER)))
-                            .child(
-                                div()
-                                    .w(px(16.0))
-                                    .flex_none()
-                                    .flex()
-                                    .justify_center()
-                                    .when(checked, |d| d.child(icon("check", 14.0, color::ACCENT))),
-                            )
-                            .child(icon(ic, 16.0, color::TEXT_TERTIARY))
-                            .child(label)
-                            .on_click(cx.listener(move |ws, _, window, cx| {
-                                ws.menu = None;
-                                ws.bar_peek = false;
-                                ws.refocus_active(window, cx);
-                                window.dispatch_action(action(), cx);
-                                cx.notify();
-                            })),
-                    );
+                    let blocked = self.command_blocked(s, id, cx);
+                    let row = focusable_flat(div().id(id))
+                        .debug_selector(move || format!("theme-row-{id}"))
+                        .h(px(28.0))
+                        .px_2()
+                        .mx_1()
+                        .flex()
+                        .items_center()
+                        .gap_2()
+                        .rounded(px(size::R_MD))
+                        .cursor_pointer()
+                        .text_size(px(size::UI_TEXT))
+                        .text_color(c(color::TEXT))
+                        .hover(|s| s.bg(c(color::HOVER)))
+                        .child(div().w(px(16.0)).flex_none().flex().justify_center().when(
+                            checked,
+                            |d| {
+                                d.debug_selector(move || format!("theme-check-{id}"))
+                                    .child(icon("check", 14.0, color::ACCENT))
+                            },
+                        ))
+                        .child(icon(ic, 16.0, color::TEXT_TERTIARY))
+                        .child(label);
+                    items = items.child(match blocked {
+                        Some(why) => row
+                            .opacity(0.45)
+                            .cursor_default()
+                            .tooltip(crate::files_panel::tip(why, &[])),
+                        None => row.on_click(cx.listener(move |ws, _, window, cx| {
+                            ws.menu = None;
+                            ws.bar_peek = false;
+                            ws.refocus_active(window, cx);
+                            window.dispatch_action(action(), cx);
+                            cx.notify();
+                        })),
+                    });
                 }
             }
             MenuTarget::Menus => {
@@ -19644,7 +19687,7 @@ mod pane_menu_ui_tests {
     }
 
     /// A pane on a stream that never opens (see scrollbar_ui_tests), showing `out`.
-    fn parked(out: &[u8], cx: &mut App) -> Entity<TerminalView> {
+    pub(super) fn parked(out: &[u8], cx: &mut App) -> Entity<TerminalView> {
         let host = Identity::Telnet {
             host: "127.0.0.1".into(),
             port: 23,
@@ -19664,7 +19707,7 @@ mod pane_menu_ui_tests {
         TerminalView::open_stream_seeded(spec, identity, out, cx).expect("view")
     }
 
-    fn right_click(view: &Entity<TerminalView>, cx: &mut VisualTestContext) {
+    pub(super) fn right_click(view: &Entity<TerminalView>, cx: &mut VisualTestContext) {
         let at = view.read_with(cx, |t, _| t.test_bounds().expect("laid out").center());
         cx.simulate_mouse_move(at, None, Modifiers::none());
         cx.simulate_mouse_down(at, MouseButton::Right, Modifiers::none());

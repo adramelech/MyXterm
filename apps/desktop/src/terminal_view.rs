@@ -1709,6 +1709,12 @@ impl TerminalView {
         self.session.end_kind()
     }
 
+    /// Tests: the scheme the pane was last drawn in.
+    #[cfg(test)]
+    pub(crate) fn drawn_scheme_for_test(&self) -> Option<myxterm_terminal::Scheme> {
+        self.palette_key.as_ref().and_then(|k| k.scheme)
+    }
+
     /// Tests: the link is lost (keepalive timeout) after the pane had signed in, without a real engine.
     #[cfg(test)]
     pub(crate) fn lose_for_test(&mut self, cx: &mut Context<Self>) {

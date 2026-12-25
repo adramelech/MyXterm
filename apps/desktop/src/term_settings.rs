@@ -229,6 +229,11 @@ pub(crate) fn font_items(found: &[String]) -> Vec<PickItem> {
         .collect()
 }
 
+/// Why the scheme can't be chosen here: an administrator's policy sets it.
+pub(super) fn scheme_locked() -> Option<&'static str> {
+    super::settings_page::Policy::current().lock_of("terminal_scheme")
+}
+
 impl Workspace {
     /// Builds the [`crate::theme::TerminalLook`] from the stored settings and installs it: every pane takes it on its
     /// next frame (visible ones now; background tabs when shown). A stored family that isn't installed draws the
@@ -604,7 +609,9 @@ impl Workspace {
                 }
                 picker
             }
-            PickerFor::Scheme => self.scheme_picker(cx),
+            PickerFor::Scheme => {
+                self.scheme_picker(tr!(ctx = "list name", "Colour scheme"), false, cx)
+            }
         };
         let sub = self.hub_subscribe(&picker, cx, move |ws, _, ev: &PickerEvent, window, cx| {
             if let PickerEvent::Picked(id) = ev {
@@ -624,38 +631,42 @@ impl Workspace {
         cx.notify();
     }
 
-    fn scheme_picker(&self, cx: &mut Context<Self>) -> Entity<ListPicker> {
+    /// `titled`: over the window, not under the Settings button, so it says what it is.
+    fn scheme_picker(
+        &self,
+        name: &'static str,
+        titled: bool,
+        cx: &mut Context<Self>,
+    ) -> Entity<ListPicker> {
         let selected: SharedString = (self.term_look.scheme.fixed())
             .map_or("auto", Scheme::id)
             .into();
         let items = scheme_items(theme::theme());
         cx.new(|cx| {
-            ListPicker::new(
-                tr!(ctx = "list name", "Colour scheme"),
-                items,
-                selected,
-                false,
-                cx,
-            )
+            let p = ListPicker::new(name, items, selected, false, cx);
+            if titled { p.titled() } else { p }
         })
     }
 
-    /// "Terminal colours…": the scheme list over the window the user is in, for all terminals, as in Settings.
+    /// "Colours of all terminals…": the scheme list over the window the user is in; it says that it is for all of them,
+    /// whichever pane's menu it was opened from (TAB_LOOK_R1 M9). An overlay: no terminal changes its size.
     pub(super) fn open_scheme_float(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(why) = super::settings_page::Policy::current().lock_of("terminal_scheme") {
-            self.banner = Some(why.to_string());
-            cx.notify();
-            return;
+        if let Some(why) = scheme_locked() {
+            return self.push_toast(why.to_string(), cx);
         }
         let win = self.strips[self.strip_in(window)].win;
         self.drop_floating_elsewhere(win, cx);
-        let picker = self.scheme_picker(cx);
+        let picker =
+            self.scheme_picker(tr!(ctx = "list name", "Colours of all terminals"), true, cx);
         let sub = self.hub_subscribe(&picker, cx, |ws, _, ev: &PickerEvent, window, cx| {
-            ws.term_ui.float = None;
+            let float = ws.term_ui.float.take();
             if let PickerEvent::Picked(id) = ev {
                 ws.set_term_scheme(scheme_of_id(id), cx);
             }
-            ws.refocus_active(window, cx);
+            // Back to the pane it was opened from, unless the click that closed it has gone to another control.
+            if float.is_none_or(|(_, p, _)| p.read(cx).focus_handle(cx).is_focused(window)) {
+                ws.refocus_active(window, cx);
+            }
             cx.notify();
         });
         window.focus(&picker.read(cx).focus_handle(cx), cx);
@@ -1241,3 +1252,7 @@ mod tests {
         assert!(format!("{:?}", f.fallbacks).contains(theme::MONO_FONT));
     }
 }
+
+#[cfg(test)]
+#[path = "menu_look_tests.rs"]
+mod menu_look_tests;

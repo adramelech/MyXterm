@@ -2769,7 +2769,7 @@ impl Workspace {
     ) -> gpui::Div {
         let n = self.store.as_ref().map_or(0, |s| s.in_folder(path).len());
         let lock = self.tree_lock_reason();
-        let sep = || div().h(px(1.0)).my_1().bg(c(color::SEPARATOR));
+        let sep = menu_line;
         let p = path.to_vec();
         items = items.child(
             div()

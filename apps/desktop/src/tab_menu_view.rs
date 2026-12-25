@@ -1029,7 +1029,7 @@ impl Workspace {
         let mut group = None;
         for (ri, r) in rows.iter().enumerate() {
             if group.is_some_and(|g| g != r.group) {
-                items = items.child(div().h(px(1.0)).my_1().bg(c(color::SEPARATOR)));
+                items = items.child(menu_line());
             }
             group = Some(r.group);
             let on = self.menu_cursor == Some(ri);
@@ -1054,7 +1054,7 @@ impl Workspace {
                         .text_ellipsis()
                         .child(r.label.clone()),
                 )
-                .when_some(r.shortcut, |d, s| d.child(Self::menu_shortcut(s)))
+                .when_some(r.shortcut, |d, s| d.child(menu_shortcut(s)))
                 .child(
                     div()
                         .w(px(12.0))
