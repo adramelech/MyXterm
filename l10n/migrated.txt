@@ -30,6 +30,7 @@ apps/desktop/src/keybinds.rs
 apps/desktop/src/keys_page.rs
 apps/desktop/src/keys_view.rs
 apps/desktop/src/lang.rs
+apps/desktop/src/long_lines.rs
 apps/desktop/src/main.rs
 apps/desktop/src/nettools_view.rs
 apps/desktop/src/openssh_changed.rs

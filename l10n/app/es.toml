@@ -2998,6 +2998,12 @@ src = "{address} signed in with Network Level Authentication (NLA) before, and n
 tgt = "{address} inició sesión antes con autenticación a nivel de red (NLA) y ahora pide iniciar sesión sin ella (eligió solo TLS). No se envió nada."
 draft = "machine"
 
+[msg.20774956207b998a]
+ctx = "setting search words"
+src = "wrap, word wrap, line wrap, long lines, horizontal scroll, sideways, wide table, truncate"
+tgt = "ajuste de línea, partir líneas, líneas largas, desplazamiento horizontal, tabla ancha, truncar, wrap"
+draft = "machine"
+
 [msg.207f09a06fb2af88]
 src = "Files on an FTP server, in the Commander. No terminal."
 tgt = "Archivos en un servidor FTP, en el Commander. Sin terminal."
@@ -7674,6 +7680,11 @@ src = "{keys} is already “{command}” in MyXterm."
 tgt = "{keys} ya es «{command}» en MyXterm."
 draft = "machine"
 
+[msg.5228db38778190a2]
+src = "Shows a line that is longer than the terminal as one line, and you move sideways: with the trackpad, Shift and the wheel, or the bar at the bottom. Programs still see the same number of columns, and full-screen programs look as always. Each pane has its own switch in its right-click menu."
+tgt = "Muestra una línea más larga que el terminal como una sola línea; para moverse a los lados, use el panel táctil, Mayús y la rueda, o la barra de abajo. Los programas siguen viendo el mismo número de columnas, y los de pantalla completa se ven como siempre. Cada panel tiene su propio interruptor en el menú del botón derecho."
+draft = "machine"
+
 [msg.5275915c59260f68]
 src_one = "You're about to paste {n} line."
 src_other = "You're about to paste {n} lines."
@@ -9984,6 +9995,11 @@ draft = "machine"
 ctx = "session type"
 src = "Local"
 tgt = "Local"
+draft = "machine"
+
+[msg.6acde60fd24cf8bc]
+src = "Long lines are not wrapped here. Move sideways with the trackpad, Shift and the wheel, or the bar at the bottom."
+tgt = "Aquí no se parten las líneas largas. Para moverse a los lados, use el panel táctil, Mayús y la rueda, o la barra de abajo."
 draft = "machine"
 
 [msg.6adfd322e14d4a9a]
@@ -12772,6 +12788,11 @@ src = "Files in S3 buckets, in the Commander. No terminal."
 tgt = "Archivos en buckets S3, en el Commander. Sin terminal."
 draft = "machine"
 
+[msg.897c036e6226bee1]
+src = "Long lines will not be wrapped here once the program gives back the whole screen or the mouse."
+tgt = "Las líneas largas dejarán de partirse aquí cuando el programa libere la pantalla completa o el ratón."
+draft = "machine"
+
 [msg.897fcc83af3287b0]
 src_one = "Ungrouped {name}: {n} session moved to {place}."
 src_other = "Ungrouped {name}: {n} sessions moved to {place}."
@@ -14588,6 +14609,11 @@ tgt_many = "Abrir {n} con entrada compartida"
 tgt_other = "Abrir {n} con entrada compartida"
 draft = "machine"
 
+[msg.9da1159707496e1b]
+src = "Scroll to the left"
+tgt = "Desplazar a la izquierda"
+draft = "machine"
+
 [msg.9daef3d4092f7a9e]
 src = "Copied “{name}” to the remote ({total})."
 tgt = "«{name}» copiado al equipo remoto ({total})."
@@ -15275,6 +15301,11 @@ draft = "machine"
 [msg.a4f95d4a204bd280]
 src = "No command matches."
 tgt = "Ningún comando coincide."
+draft = "machine"
+
+[msg.a500684191a67be4]
+src = "Scroll to the right"
+tgt = "Desplazar a la derecha"
 draft = "machine"
 
 [msg.a50bc604a41cdf7c]
@@ -16253,6 +16284,11 @@ draft = "machine"
 [msg.af0014d1b9e3e922]
 src = "Connecting to {address}…"
 tgt = "Conectando con {address}…"
+draft = "machine"
+
+[msg.af0290961d1f7bf0]
+src = "Do not wrap long lines"
+tgt = "No partir líneas largas"
 draft = "machine"
 
 [msg.af12c2dbc6b51102]

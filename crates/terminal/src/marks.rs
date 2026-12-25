@@ -422,7 +422,7 @@ impl Marks {
 }
 
 /// The nearest prompt row strictly above (`older`) or below `from`, in grid lines.
-fn find_prompt<T>(t: &Term<T>, from: i32, older: bool) -> Option<i32> {
+pub(crate) fn find_prompt<T>(t: &Term<T>, from: i32, older: bool) -> Option<i32> {
     let (top, bottom) = (topmost(t), bottommost(t));
     if older {
         (top..from).rev().find(|&l| mark_at(t, l).prompt)

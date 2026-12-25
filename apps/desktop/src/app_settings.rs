@@ -326,6 +326,9 @@ pub struct Settings {
     /// terminals show it. On by default; off keeps the arrow.
     #[serde(default = "yes")]
     pub text_pointer: bool,
+    /// "Do not wrap long lines" (TERM-146) for the panes that have no switch of their own. Off by default.
+    #[serde(default)]
+    pub long_lines: bool,
     /// "Paste with the mouse" (TERM-124). Off by default.
     #[serde(default)]
     pub mouse_paste: MousePaste,
@@ -775,6 +778,7 @@ impl Default for Settings {
             vnc_client: VncClient::Builtin,
             copy_on_select: false,
             text_pointer: true,
+            long_lines: false,
             mouse_paste: MousePaste::Off,
             prod_right_paste: false,
             ctrl_page_switches_tabs: true,

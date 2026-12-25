@@ -155,7 +155,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 74] = [
+pub(crate) const SETTINGS: [SettingDef; 75] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -560,6 +560,22 @@ pub(crate) const SETTINGS: [SettingDef; 74] = [
             tr!(
                 ctx = "setting search words",
                 "mouse, pointer, cursor, i-beam, ibeam, arrow, text cursor, mouse cursor"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // TERM-146.
+    SettingDef {
+        id: "long_lines",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Do not wrap long lines").into()),
+        help: Msg(|| {
+            tr!("Shows a line that is longer than the terminal as one line, and you move sideways: with the trackpad, Shift and the wheel, or the bar at the bottom. Programs still see the same number of columns, and full-screen programs look as always. Each pane has its own switch in its right-click menu.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "wrap, word wrap, line wrap, long lines, horizontal scroll, sideways, wide table, truncate"
             )
         }),
         needs: Needs::Now,
@@ -1536,6 +1552,7 @@ impl Workspace {
             "highlight_rich" => self.highlight_rich != d.highlight_rich,
             "copy_on_select" => self.copy_on_select != d.copy_on_select,
             "text_pointer" => self.text_pointer != d.text_pointer,
+            "long_lines" => self.long_lines != d.long_lines,
             "agents_enabled" => self.agents_enabled != d.agents_enabled,
             "mouse_paste" => self.mouse_paste != d.mouse_paste,
             "prod_right_paste" => self.prod_right_paste != d.prod_right_paste,
@@ -1628,6 +1645,11 @@ impl Workspace {
             "text_pointer" => {
                 self.text_pointer = d.text_pointer;
                 crate::terminal_view::set_text_pointer(self.text_pointer);
+            }
+            "long_lines" => {
+                self.long_lines = d.long_lines;
+                crate::terminal_view::long_lines::set_default(self.long_lines);
+                cx.refresh_windows();
             }
             "prod_right_paste" => self.set_prod_right_paste(d.prod_right_paste),
             "mouse_paste" => {
@@ -2111,6 +2133,21 @@ impl Workspace {
                         ws.text_pointer = !ws.text_pointer;
                         crate::terminal_view::set_text_pointer(ws.text_pointer);
                         ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
+            "long_lines" => self
+                .switch(
+                    "set-long-lines",
+                    self.long_lines,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.long_lines = !ws.long_lines;
+                        crate::terminal_view::long_lines::set_default(ws.long_lines);
+                        ws.save_settings();
+                        cx.refresh_windows();
                         cx.notify();
                     },
                 )
@@ -3539,7 +3576,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 74] = [
+const SETTING_RESET_IDS: [&str; 75] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3567,6 +3604,7 @@ const SETTING_RESET_IDS: [&str; 74] = [
     "reset-highlight-rich",
     "reset-copy-on-select",
     "reset-text-pointer",
+    "reset-long-lines",
     "reset-mouse-paste",
     "reset-prod-right-paste",
     "reset-ctrl-page-tabs",

@@ -438,6 +438,28 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Copy with line times"),
             CopyWithTimes
         ),
+        // TERM-146: also in the pane's right-click menu.
+        p!(
+            "a-long-lines",
+            EDIT,
+            "arrow-right",
+            tr!("Do not wrap long lines"),
+            ToggleLongLines
+        ),
+        p!(
+            "a-scroll-left",
+            EDIT,
+            "chevron-left",
+            tr!("Scroll to the left"),
+            ScrollLeft
+        ),
+        p!(
+            "a-scroll-right",
+            EDIT,
+            "chevron-right",
+            tr!("Scroll to the right"),
+            ScrollRight
+        ),
         // TERM-145: one switch, listed under the name of what it would do now (the pane menu is at its row cap).
         p!(
             "a-quiet",

@@ -672,7 +672,7 @@ enum MenuTarget {
 }
 
 /// The commands [`Workspace::command_checked`] can answer "on" for.
-const CHECKED_COMMANDS: [&str; 15] = [
+const CHECKED_COMMANDS: [&str; 16] = [
     "a-sidebar",
     "a-files",
     "a-files-auto",
@@ -680,6 +680,7 @@ const CHECKED_COMMANDS: [&str; 15] = [
     "a-monitor-panel",
     "a-snippets-panel",
     "a-line-times",
+    "a-long-lines",
     "a-bar-pin",
     "a-bar-labels",
     "a-multi",
@@ -692,7 +693,7 @@ const CHECKED_COMMANDS: [&str; 15] = [
 
 /// Issue #391: a terminal pane's right-click menu: (palette command, row id), `None` for a separator. Labels,
 /// icons and shortcuts come from the command itself, so the menu and the palette can't disagree.
-const PANE_MENU: [Option<(&str, &str)>; 15] = [
+const PANE_MENU: [Option<(&str, &str)>; 16] = [
     Some(("a-copy", "pm-copy")),
     Some(("a-paste", "pm-paste")),
     None,
@@ -707,6 +708,7 @@ const PANE_MENU: [Option<(&str, &str)>; 15] = [
     // Issue #457: also with the strip's own buttons gone in a narrow pane.
     Some(("a-pane-to-tab", "pm-to-tab")),
     None,
+    Some(("a-long-lines", "pm-long")),
     Some(("a-term-scheme", "pm-scheme")),
     None,
     Some(("a-close", "pm-close")),
@@ -1054,6 +1056,8 @@ pub struct Workspace {
     copy_on_select: bool,
     /// Issue #391: the I-beam pointer over terminal text.
     text_pointer: bool,
+    /// TERM-146: long lines without wrapping, for panes without a switch of their own.
+    long_lines: bool,
     mouse_paste: crate::app_settings::MousePaste,
     /// "Allow right-click paste in PROD tabs" (issue #467), and whether its row asks to confirm right now.
     prod_right_paste: bool,
@@ -1538,6 +1542,10 @@ impl Workspace {
             text_pointer: {
                 crate::terminal_view::set_text_pointer(settings.text_pointer);
                 settings.text_pointer
+            },
+            long_lines: {
+                crate::terminal_view::long_lines::set_default(settings.long_lines);
+                settings.long_lines
             },
             prod_right_paste: {
                 settings_page::apply_prod_right_paste(settings.prod_right_paste);
@@ -10388,6 +10396,7 @@ impl Workspace {
             highlight_rich: self.highlight_rich,
             copy_on_select: self.copy_on_select,
             text_pointer: self.text_pointer,
+            long_lines: self.long_lines,
             mouse_paste: self.mouse_paste,
             prod_right_paste: self.prod_right_paste,
             ctrl_page_switches_tabs: self.ctrl_page_tabs,
@@ -10496,6 +10505,14 @@ impl Workspace {
                     _ => None,
                 }
             }
+            "a-long-lines" | "a-scroll-left" | "a-scroll-right" if term.is_none() => {
+                Some(tr!("Needs a terminal tab"))
+            }
+            "a-scroll-left" | "a-scroll-right"
+                if term.is_some_and(|t| !t.pane().view.read(cx).long_lines()) =>
+            {
+                Some(tr!("Not on in this pane"))
+            }
             "a-xquartz" if !crate::platform::IS_MAC => Some(tr!("XQuartz is for macOS")),
             "a-xquartz" if term.is_none() => Some(tr!("Needs a terminal tab")),
             "a-layout" | "a-size-eq" | "a-next" | "a-prev" | "a-multi"
@@ -10567,6 +10584,8 @@ impl Workspace {
             "a-snippets-panel" => self.side_shown(sidebar_history::Side::Snippets),
             "a-line-times" => matches!(self.tabs.get(self.active_of(s)),
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).line_times()),
+            "a-long-lines" => matches!(self.tabs.get(self.active_of(s)),
+                Some(Tab::Terminal(t)) if t.pane().view.read(cx).long_lines()),
             "a-bar-pin" => self.bar_pinned,
             "a-bar-labels" => self.bar_labels,
             "a-drop-terminal" => self.drop_shown(),
@@ -11604,7 +11623,10 @@ impl Workspace {
                     let action = cmd.action;
                     // Copy with nothing selected is greyed, not hidden: the menu keeps its shape.
                     let enabled = self.pane_menu_on[i];
-                    let mut item = Self::menu_item(row_id, cmd.icon, cmd.label.to_string(), false)
+                    let on = id == "a-long-lines"
+                        && (self.pane_view(pane)).is_some_and(|v| v.read(cx).long_lines());
+                    let icon = if on { "check" } else { cmd.icon };
+                    let mut item = Self::menu_item(row_id, icon, cmd.label.to_string(), false)
                         .role(gpui::Role::MenuItem)
                         .aria_label(cmd.label)
                         .when(!cmd.shortcut.is_empty(), |d| {
@@ -20526,6 +20548,18 @@ mod pane_menu_ui_tests {
         cx.run_until_parked();
         assert!(!has_history(&b, cx), "B was cleared");
         assert!(has_history(&a, cx), "A was not");
+
+        // TERM-146: the switch for long lines is the clicked pane's too.
+        right_click(&b, cx);
+        ws.update(cx, |ws, _| {
+            ws.menu_cursor = PANE_MENU
+                .iter()
+                .position(|r| matches!(r, Some(("a-long-lines", _))))
+        });
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert!(b.read_with(cx, |v, _| v.long_lines()));
+        assert!(!a.read_with(cx, |v, _| v.long_lines()));
 
         // Close and "Move pane to new tab" act on the clicked pane C while A has the focus.
         let c = ws.update_in(cx, |ws, window, cx| {
