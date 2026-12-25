@@ -370,6 +370,12 @@ src = "Never sent by itself. The tab shows Send saved password (one key press, o
 tgt = "不会自动发送。当凭据在“凭据”中标记为“可明文发送”并列出此主机时（串口为 serial: 加端口名，如 serial:ttyUSB0 或 serial:COM3），标签页会显示“发送已保存的密码”（按一次键发送一次）。PROD 会话中永不发送。"
 draft = "machine"
 
+[msg.0382a8dc45e7c341]
+ctx = "drive kind"
+src = "Drive"
+tgt = "驱动器"
+draft = "machine"
+
 [msg.0385d62283314e21]
 src = "Move Tab Right"
 tgt = "标签页右移"
@@ -786,6 +792,12 @@ draft = "machine"
 [msg.07f555246a17abca]
 src = "This restart also goes back to the previous version of MyXterm."
 tgt = "这次重启还会退回到 MyXterm 的上一个版本。"
+draft = "machine"
+
+[msg.07f93311c79a6046]
+ctx = "commander"
+src = "This PC"
+tgt = "此电脑"
 draft = "machine"
 
 [msg.0802ea8ac6f0732b]
@@ -5958,6 +5970,12 @@ src = "HTTPS · trusted by this computer"
 tgt = "HTTPS · 此计算机信任"
 draft = "machine"
 
+[msg.4023581cc1b9dd97]
+ctx = "drive kind"
+src = "CD or DVD drive"
+tgt = "CD 或 DVD 驱动器"
+draft = "machine"
+
 [msg.40237fbcddc1110b]
 src = "{path} isn't an executable any more"
 tgt = "{path} 已不再是可执行文件"
@@ -7345,6 +7363,12 @@ draft = "machine"
 [msg.4dc25114bd760032]
 src = "No password was stored: {e}"
 tgt = "未保存任何密码：{e}"
+draft = "machine"
+
+[msg.4dc9b597a587463b]
+ctx = "drive kind"
+src = "Network drive"
+tgt = "网络驱动器"
 draft = "machine"
 
 [msg.4dcd2a4fd90c9760]
@@ -15515,6 +15539,12 @@ src = "the Commander tab “{title}”"
 tgt = "Commander 标签页“{title}”"
 draft = "machine"
 
+[msg.a6e171364b67fe5b]
+ctx = "drive kind"
+src = "Local disk"
+tgt = "本地磁盘"
+draft = "machine"
+
 [msg.a6e7bff144b67508]
 src = "Saving the new password of “{label}” in the {store}…"
 tgt = "正在将“{label}”的新密码保存到 {store}…"
@@ -16607,6 +16637,12 @@ draft = "machine"
 [msg.b2870cd495e8d075]
 src = 'give the full path, starting with the drive (C:\…\vncviewer.exe)'
 tgt = '请给出以盘符开头的完整路径（C:\…\vncviewer.exe）'
+draft = "machine"
+
+[msg.b2870f98a25a1b92]
+ctx = "drive kind"
+src = "RAM disk"
+tgt = "内存盘"
 draft = "machine"
 
 [msg.b29158619b24defd]
@@ -19438,6 +19474,12 @@ draft = "machine"
 ctx = "command bar button"
 src = "Files"
 tgt = "文件"
+draft = "machine"
+
+[msg.cffdf271d88b0f78]
+ctx = "drive kind"
+src = "Removable drive"
+tgt = "可移动驱动器"
 draft = "machine"
 
 [msg.d0052a76f9aed309]
@@ -22893,6 +22935,11 @@ draft = "machine"
 [msg.f2abdb814a247bdb]
 src = "Set up for {user}@{host}. The sign-in card offers “Send code”."
 tgt = "已为 {user}@{host} 设置。登录卡片会提供“发送验证码”。"
+draft = "machine"
+
+[msg.f2b8cccbff6789d7]
+src = "This is the list of drives, not a folder. Open a drive first."
+tgt = "这是驱动器列表，不是文件夹。请先打开一个驱动器。"
 draft = "machine"
 
 [msg.f2c10916dd6a527c]

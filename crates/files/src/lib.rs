@@ -19,6 +19,7 @@
 
 mod batch;
 mod content_type;
+pub mod drives;
 mod edit;
 mod ftp;
 pub mod ftp_signin;

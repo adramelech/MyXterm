@@ -9,6 +9,7 @@ license.workspace = true
 
 [dependencies]
 myxterm-paths = { path = "../paths" }
+myxterm-drives = { path = "../drives" }
 russh-sftp = "4"
 sha2 = "0.11"
 # Unpredictable per-transfer temporary names (already in the lockfile).

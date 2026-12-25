@@ -377,6 +377,12 @@ src = "Never sent by itself. The tab shows Send saved password (one key press, o
 tgt = "Wird nie von selbst gesendet. Der Tab zeigt Gespeichertes Passwort senden (ein Tastendruck, ein Senden), wenn die Zugangsdaten in „Zugangsdaten“ als „Darf unverschlüsselt gesendet werden“ markiert sind und diesen Host nennen (für seriell: serial: plus Portname, z. B. serial:ttyUSB0 oder serial:COM3). Nie in PROD-Sitzungen."
 draft = "machine"
 
+[msg.0382a8dc45e7c341]
+ctx = "drive kind"
+src = "Drive"
+tgt = "Laufwerk"
+draft = "machine"
+
 [msg.0385d62283314e21]
 src = "Move Tab Right"
 tgt = "Tab nach rechts verschieben"
@@ -798,6 +804,12 @@ draft = "machine"
 [msg.07f555246a17abca]
 src = "This restart also goes back to the previous version of MyXterm."
 tgt = "Dieser Neustart kehrt außerdem zur vorherigen Version von MyXterm zurück."
+draft = "machine"
+
+[msg.07f93311c79a6046]
+ctx = "commander"
+src = "This PC"
+tgt = "Dieser PC"
 draft = "machine"
 
 [msg.0802ea8ac6f0732b]
@@ -6028,6 +6040,12 @@ src = "HTTPS · trusted by this computer"
 tgt = "HTTPS · von diesem Computer vertraut"
 draft = "machine"
 
+[msg.4023581cc1b9dd97]
+ctx = "drive kind"
+src = "CD or DVD drive"
+tgt = "CD- oder DVD-Laufwerk"
+draft = "machine"
+
 [msg.40237fbcddc1110b]
 src = "{path} isn't an executable any more"
 tgt = "{path} ist keine ausführbare Datei mehr"
@@ -7424,6 +7442,12 @@ draft = "machine"
 [msg.4dc25114bd760032]
 src = "No password was stored: {e}"
 tgt = "Es wurde kein Passwort gespeichert: {e}"
+draft = "machine"
+
+[msg.4dc9b597a587463b]
+ctx = "drive kind"
+src = "Network drive"
+tgt = "Netzlaufwerk"
 draft = "machine"
 
 [msg.4dcd2a4fd90c9760]
@@ -15673,6 +15697,12 @@ src = "the Commander tab “{title}”"
 tgt = "der Commander-Tab „{title}“"
 draft = "machine"
 
+[msg.a6e171364b67fe5b]
+ctx = "drive kind"
+src = "Local disk"
+tgt = "Lokaler Datenträger"
+draft = "machine"
+
 [msg.a6e7bff144b67508]
 src = "Saving the new password of “{label}” in the {store}…"
 tgt = "Neues Passwort von „{label}“ wird in {store} gespeichert…"
@@ -16778,6 +16808,12 @@ draft = "machine"
 [msg.b2870cd495e8d075]
 src = 'give the full path, starting with the drive (C:\…\vncviewer.exe)'
 tgt = 'geben Sie den vollständigen Pfad an, beginnend mit dem Laufwerk (C:\…\vncviewer.exe)'
+draft = "machine"
+
+[msg.b2870f98a25a1b92]
+ctx = "drive kind"
+src = "RAM disk"
+tgt = "RAM-Disk"
 draft = "machine"
 
 [msg.b29158619b24defd]
@@ -19635,6 +19671,12 @@ draft = "machine"
 ctx = "command bar button"
 src = "Files"
 tgt = "Dateien"
+draft = "machine"
+
+[msg.cffdf271d88b0f78]
+ctx = "drive kind"
+src = "Removable drive"
+tgt = "Wechseldatenträger"
 draft = "machine"
 
 [msg.d0052a76f9aed309]
@@ -23128,6 +23170,11 @@ draft = "machine"
 [msg.f2abdb814a247bdb]
 src = "Set up for {user}@{host}. The sign-in card offers “Send code”."
 tgt = "Eingerichtet für {user}@{host}. Die Anmeldekarte bietet „Code senden“ an."
+draft = "machine"
+
+[msg.f2b8cccbff6789d7]
+src = "This is the list of drives, not a folder. Open a drive first."
+tgt = "Das ist die Laufwerksliste, kein Ordner. Öffnen Sie zuerst ein Laufwerk."
 draft = "machine"
 
 [msg.f2c10916dd6a527c]

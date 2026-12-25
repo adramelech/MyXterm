@@ -1,0 +1,16 @@
+[package]
+name = "myxterm-drives"
+version = "0.1.0"
+publish = false
+description = "MyXterm: the Windows calls behind the Commander's list of drives (letters, kinds, volume labels); its only unsafe is these calls"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# The windows-sys version crates/comport already uses: no new crate in the build.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.52.0", features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Diagnostics_Debug",
+] }

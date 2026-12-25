@@ -41,6 +41,7 @@ use gpui::{
     MouseDownEvent, Subscription, WeakEntity, Window, canvas, div, prelude::*, px, relative,
 };
 use myxterm_file_login::{Act, Refusal, Target, Transport, s3_refuses};
+use myxterm_files::drives::{self, Drives};
 use myxterm_files::{
     DeleteItem, ExistingFolder, FileEntry, Mode, Op, join_remote, local, parent_remote,
 };
@@ -148,6 +149,22 @@ pub(crate) fn command_for(k: &str) -> Option<Cmd> {
 /// The name of the local panel and of the local end of an operation (a shown name, never compared).
 fn this_computer() -> &'static str {
     tr!(ctx = "commander", "This computer")
+}
+
+/// The one line for everything the list of drives can't do.
+fn drives_refusal() -> &'static str {
+    tr!("This is the list of drives, not a folder. Open a drive first.")
+}
+
+fn kind_text(kind: drives::Kind) -> &'static str {
+    match kind {
+        drives::Kind::Disk => tr!(ctx = "drive kind", "Local disk"),
+        drives::Kind::Removable => tr!(ctx = "drive kind", "Removable drive"),
+        drives::Kind::Network => tr!(ctx = "drive kind", "Network drive"),
+        drives::Kind::Cd => tr!(ctx = "drive kind", "CD or DVD drive"),
+        drives::Kind::Ram => tr!(ctx = "drive kind", "RAM disk"),
+        drives::Kind::Other => tr!(ctx = "drive kind", "Drive"),
+    }
 }
 
 /// One side of an operation, as the card names it.
@@ -522,6 +539,10 @@ pub(crate) struct CommanderView {
     place_keys: (Option<u64>, CardKeys),
     local: Panel,
     remote: Panel,
+    /// Drive letters (Windows): the local panel can show the list of them.
+    drives: Option<Drives>,
+    /// The drive opened from that list (a mapped drive is shown as its share, which names no letter).
+    entered: Option<char>,
     /// The active panel: F5/F6 act from it to the other one. Only a user action changes it.
     active: Side,
     conn: Conn,
@@ -570,6 +591,7 @@ impl ListHost for CommanderView {
         self.set_active(side, window, cx);
         let list = &mut self.panel_mut(side).list;
         if (modifiers.platform || modifiers.control)
+            && list.captions.is_none()
             && let Some(name) = list.entry_at(vi).map(|e| e.name.clone())
             && !list.marked.remove(&name)
         {
@@ -593,8 +615,10 @@ impl ListHost for CommanderView {
         self.drop_files(side, Some(dir_name), files, window, cx);
     }
 
-    fn draggable(&self, _: Side) -> bool {
-        self.conn == Conn::Ready && self.card.is_none()
+    fn draggable(&self, side: Side) -> bool {
+        self.conn == Conn::Ready
+            && self.card.is_none()
+            && !(side == Side::Local && self.on_drives())
     }
 }
 
@@ -652,6 +676,8 @@ impl CommanderView {
             place_keys: (None, CardKeys::default()),
             local: Panel::new(cx),
             remote: Panel::new(cx),
+            drives: None,
+            entered: None,
             active: Side::Local,
             conn: Conn::Starting,
             label,
@@ -673,10 +699,30 @@ impl CommanderView {
             drawn_narrow: Cell::new(false),
             _subs: subs,
         };
+        v.set_drives(Drives::system());
         let start = local::home().unwrap_or_else(|| PathBuf::from("/"));
         v.list_local(start.display().to_string(), None, cx);
         v.sync_state(cx);
         v
+    }
+
+    fn set_drives(&mut self, drives: Option<Drives>) {
+        self.local.list.roots_lead_up = drives.is_some();
+        self.drives = drives;
+    }
+
+    /// The local panel shows the drives: a place, not a folder. Nothing is read from it or written into it.
+    fn on_drives(&self) -> bool {
+        self.local.list.path == drives::PLACE
+    }
+
+    /// Says why, if the local panel shows the drives.
+    fn refused_on_drives(&mut self, side: Side) -> bool {
+        let refused = side == Side::Local && self.on_drives();
+        if refused {
+            self.notice = Some(drives_refusal().into());
+        }
+        refused
     }
 
     /// The connection this Commander shows (one Commander per connection).
@@ -964,6 +1010,10 @@ impl CommanderView {
         if path.is_empty() {
             return;
         }
+        if path == drives::PLACE {
+            return self.show_drives(reselect, cx);
+        }
+        let drives = self.drives.clone();
         let p = &mut self.local;
         p.generation += 1;
         let generation = p.generation;
@@ -973,7 +1023,12 @@ impl CommanderView {
         cx.spawn(async move |this, cx| {
             let target = PathBuf::from(&path);
             let result = cx
-                .background_spawn(async move { local::list(&target) })
+                .background_spawn(async move {
+                    match drives {
+                        Some(d) => d.list_folder(&target),
+                        None => local::list(&target),
+                    }
+                })
                 .await;
             let _ = this.update(cx, |v, cx| {
                 let p = &mut v.local;
@@ -998,6 +1053,7 @@ impl CommanderView {
                             )),
                         };
                         let select = p.reselect.take();
+                        p.list.captions = None;
                         p.list.set_listing(
                             listing.path.display().to_string(),
                             listing.entries,
@@ -1009,13 +1065,75 @@ impl CommanderView {
                     }
                     Err(e) => {
                         p.reselect = None;
-                        p.error = Some((p.requested.clone(), e.to_string()));
+                        let failed = p.requested.clone();
+                        if v.drives.as_ref().is_some_and(|d| d.leads_back(&failed)) {
+                            v.notice = Some(e.to_string());
+                            let drive = drives::letter_of(&failed).map(|l| format!("{l}:"));
+                            v.show_drives(drive, cx);
+                        } else {
+                            p.error = Some((failed, e.to_string()));
+                        }
                     }
                 }
                 cx.notify();
             });
         })
         .detach();
+    }
+
+    /// The local panel shows the drives, at once; their labels follow as each drive answers.
+    fn show_drives(&mut self, select: Option<String>, cx: &mut Context<Self>) {
+        let Some(source) = self.drives.clone() else {
+            return;
+        };
+        let found = source.list();
+        let p = &mut self.local;
+        p.generation += 1;
+        let generation = p.generation;
+        p.loading = false;
+        p.requested = drives::PLACE.into();
+        p.reselect = None;
+        p.error = None;
+        p.note = None;
+        p.list.captions = Some(
+            found
+                .iter()
+                .map(|d| (d.name(), kind_text(d.kind).to_string()))
+                .collect(),
+        );
+        let entries = found
+            .iter()
+            .map(|d| FileEntry {
+                name: d.name(),
+                is_dir: true,
+                is_symlink: false,
+                size: 0,
+                mtime: None,
+                permissions: None,
+            })
+            .collect();
+        p.list.set_listing(drives::PLACE.into(), entries, select);
+        for drive in found {
+            let source = source.clone();
+            cx.spawn(async move |this, cx| {
+                let label = cx
+                    .background_spawn(async move { source.label(drive.letter) })
+                    .await;
+                let Some(label) = label else { return };
+                let _ = this.update(cx, |v, cx| {
+                    if v.local.generation != generation {
+                        return;
+                    }
+                    if let Some(captions) = v.local.list.captions.as_mut() {
+                        captions
+                            .insert(drive.name(), format!("{label} · {}", kind_text(drive.kind)));
+                        cx.notify();
+                    }
+                });
+            })
+            .detach();
+        }
+        cx.notify();
     }
 
     fn refresh(&mut self, side: Side, cx: &mut Context<Self>) {
@@ -1036,6 +1154,17 @@ impl CommanderView {
     fn go_up(&mut self, side: Side, cx: &mut Context<Self>) {
         let path = self.panel(side).list.path.clone();
         match side {
+            Side::Local if self.on_drives() => {
+                // Nothing is above the drives; after an error this is the way back to them.
+                if self.local.error.is_some() {
+                    self.list_local(path, None, cx);
+                }
+            }
+            Side::Local if self.drives.is_some() && drives::is_root(&path) => {
+                let from = drives::letter_of(&path).or(self.entered);
+                let from = from.map(|l| format!("{l}:"));
+                self.list_local(drives::PLACE.into(), from, cx);
+            }
             Side::Local => {
                 let p = Path::new(&path);
                 if let Some(parent) = local::parent(p) {
@@ -1065,6 +1194,12 @@ impl CommanderView {
         };
         let dir = self.panel(side).list.path.clone();
         match side {
+            Side::Local if self.on_drives() => {
+                if let Some(letter) = drives::letter_of(&e.name) {
+                    self.entered = Some(letter);
+                    self.list_local(format!("{letter}:\\"), None, cx);
+                }
+            }
             Side::Local => {
                 let Some(full) = local::join_name(Path::new(&dir), &e.name) else {
                     return;
@@ -1126,6 +1261,16 @@ impl CommanderView {
 
     /// Why a button of the function bar does nothing in the folders that are open now.
     fn bar_refusal(&self, cmd: Cmd, cx: &App) -> Option<&'static str> {
+        let on_it = self.active == Side::Local;
+        if self.on_drives()
+            && match cmd {
+                Cmd::Copy | Cmd::Move => true,
+                Cmd::MakeDir | Cmd::Delete | Cmd::Mark => on_it,
+                _ => false,
+            }
+        {
+            return Some(drives_refusal());
+        }
         let act = match (cmd, self.active) {
             (Cmd::MakeDir, Side::Remote) => Act::MakeDir,
             (Cmd::Delete | Cmd::Move, Side::Remote) => Act::TakeAway,
@@ -1136,6 +1281,9 @@ impl CommanderView {
     }
 
     fn begin_make_dir(&mut self, side: Side, window: &mut Window, cx: &mut Context<Self>) {
+        if self.refused_on_drives(side) {
+            return;
+        }
         if side == Side::Remote
             && let Some(why) = self.refusal(Act::MakeDir, &self.remote.list.path, cx)
         {
@@ -1167,6 +1315,10 @@ impl CommanderView {
     ) {
         if self.conn != Conn::Ready {
             self.notice = Some(tr!("The connection isn't ready.").into());
+            return;
+        }
+        // Source or target, the drives are one of the two panels.
+        if self.refused_on_drives(Side::Local) {
             return;
         }
         if items.is_empty() {
@@ -1209,6 +1361,9 @@ impl CommanderView {
     fn begin_delete(&mut self, side: Side, window: &mut Window, cx: &mut Context<Self>) {
         if side == Side::Remote && self.conn != Conn::Ready {
             self.notice = Some(tr!("The connection isn't ready.").into());
+            return;
+        }
+        if self.refused_on_drives(side) {
             return;
         }
         let items = self.panel(side).list.targets();
@@ -1569,6 +1724,21 @@ impl CommanderView {
                 if typed.is_empty() {
                     return;
                 }
+                if side == Side::Local && self.drives.is_some() {
+                    self.entered = drives::letter_of(&typed);
+                    if let Some(root) = drives::typed_root(&typed) {
+                        return self.navigate(side, root, cx);
+                    }
+                    // Among the drives there is no folder to start a relative path from.
+                    if self.on_drives()
+                        && self.entered.is_none()
+                        && !Path::new(&typed).is_absolute()
+                        && !typed.starts_with(r"\\")
+                    {
+                        self.notice = Some(drives_refusal().into());
+                        return;
+                    }
+                }
                 let target = match side {
                     Side::Remote if typed.starts_with('/') => typed,
                     Side::Remote if typed == "~" => self.home.clone(),
@@ -1592,7 +1762,7 @@ impl CommanderView {
             }
             Edit::MakeDir(side, f) => {
                 let name = f.typed(cx);
-                if name.is_empty() {
+                if name.is_empty() || self.refused_on_drives(side) {
                     return;
                 }
                 let dir = self.panel(side).list.path.clone();
@@ -1623,7 +1793,7 @@ impl CommanderView {
             }
             Edit::Rename(side, from, f) => {
                 let to = f.typed(cx);
-                if to.is_empty() || to == from {
+                if to.is_empty() || to == from || self.refused_on_drives(side) {
                     return;
                 }
                 let dir = self.panel(side).list.path.clone();
@@ -1706,6 +1876,13 @@ impl CommanderView {
             return;
         };
         self.active = side;
+        // Nothing to mark among the drives.
+        if matches!(cmd, Cmd::Mark | Cmd::MarkAll | Cmd::Extend(_)) && self.refused_on_drives(side)
+        {
+            cx.stop_propagation();
+            cx.notify();
+            return;
+        }
         match cmd {
             Cmd::Queue if self.enter_queue(window, cx) => {}
             Cmd::SwitchPanel | Cmd::Queue => {
@@ -1731,6 +1908,7 @@ impl CommanderView {
             }
             Cmd::MakeDir => self.begin_make_dir(side, window, cx),
             Cmd::Delete => self.begin_delete(side, window, cx),
+            Cmd::Rename if self.refused_on_drives(side) => {}
             Cmd::Rename => {
                 let selected = self.panel(side).list.selected_entry();
                 let folder = selected.is_some_and(|e| e.is_dir);
@@ -1748,7 +1926,7 @@ impl CommanderView {
             }
             Cmd::Refresh => self.refresh(side, cx),
             Cmd::EditPath => {
-                let f = Field::new(&self.panel(side).list.path.clone(), "", cx);
+                let f = Field::new(&self.path_for_field(side), "", cx);
                 self.begin_edit(Edit::Path(side, f), window, cx);
             }
             Cmd::ToggleHidden => self.panel_mut(side).list.toggle_hidden(),
@@ -2054,6 +2232,10 @@ impl CommanderView {
     }
 
     #[cfg(test)]
+    pub(crate) fn set_drives_for_test(&mut self, drives: Drives) {
+        self.set_drives(Some(drives));
+    }
+
     pub(crate) fn go_local_for_test(&mut self, dir: &Path, cx: &mut Context<Self>) {
         self.list_local(dir.display().to_string(), None, cx);
     }
@@ -2426,7 +2608,7 @@ impl CommanderView {
         }
         let all = match side {
             Side::Remote => crumbs(&p.list.path),
-            Side::Local => local_crumbs(Path::new(&p.list.path)),
+            Side::Local => self.local_path_crumbs(),
         };
         let inner = (width - 16.0).max(80.0);
         let (start, collapsed) = fit_crumbs(&all, inner - 24.0);
@@ -2438,7 +2620,7 @@ impl CommanderView {
                 keys::EDIT_PATH_CAPS,
             ))
             .on_click(cx.listener(move |v, _, window, cx| {
-                let f = Field::new(&v.panel(side).list.path.clone(), "", cx);
+                let f = Field::new(&v.path_for_field(side), "", cx);
                 v.set_active(side, window, cx);
                 v.begin_edit(Edit::Path(side, f), window, cx);
             }));
@@ -2503,6 +2685,30 @@ impl CommanderView {
             )
         })
         .into_any_element()
+    }
+
+    /// The local breadcrumbs; with drive letters "This PC" comes first and leads to the drives from everywhere.
+    fn local_path_crumbs(&self) -> Vec<(String, String)> {
+        let path = &self.local.list.path;
+        let mut all = Vec::new();
+        if self.drives.is_some() {
+            let this_pc = tr!(ctx = "commander", "This PC");
+            all.push((this_pc.to_string(), drives::PLACE.to_string()));
+        }
+        if !self.on_drives() {
+            all.extend(local_crumbs(Path::new(path)));
+        }
+        all
+    }
+
+    /// What the path field starts with: the list of drives has no path to edit.
+    fn path_for_field(&self, side: Side) -> String {
+        let path = &self.panel(side).list.path;
+        if side == Side::Local && self.on_drives() {
+            String::new()
+        } else {
+            path.clone()
+        }
     }
 
     fn field_box(
@@ -2841,7 +3047,9 @@ impl CommanderView {
     ) -> impl IntoElement + use<> {
         let p = self.panel(side);
         let focused = p.focus.is_focused(window);
-        let show_columns = !(side == Side::Remote && self.conn != Conn::Ready) && p.error.is_none();
+        let show_columns = !(side == Side::Remote && self.conn != Conn::Ready)
+            && p.error.is_none()
+            && p.list.captions.is_none();
         let path = p.list.path.clone();
         let card = (side == Side::Remote)
             .then(|| self.login_body(cx))
@@ -3977,6 +4185,10 @@ impl Render for CommanderView {
             .child(self.function_bar(narrow, cx))
     }
 }
+
+#[cfg(test)]
+#[path = "commander_drives_tests.rs"]
+mod drives_tests;
 
 #[cfg(test)]
 mod tests {

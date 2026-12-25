@@ -28,7 +28,7 @@ use myxterm_files::FileEntry;
 use myxterm_l10n::{tr, trn};
 use std::borrow::Cow;
 use std::cmp::Ordering;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
@@ -243,6 +243,10 @@ pub(crate) struct FileList {
     /// plain click replaces them, Cmd/Ctrl+click toggles, Shift+click selects a range from [`FileList::anchor`].
     /// Off (the Commander): Total Commander marks, the cursor drawn as the selection.
     pub explorer: bool,
+    /// The list is of drives: what is shown after each row's name, instead of the columns.
+    pub captions: Option<HashMap<String, String>>,
+    /// Drive letters exist here: every folder, a drive's root too, has the `..` row (it leads to the drives).
+    pub roots_lead_up: bool,
     /// Where a Shift range starts: an entry's name (rows move with sorting, hidden files and refreshes).
     pub anchor: Option<String>,
 }
@@ -271,6 +275,8 @@ impl FileList {
             scroll: UniformListScrollHandle::new(),
             cursor_on_open: false,
             explorer: false,
+            captions: None,
+            roots_lead_up: false,
             anchor: None,
         }
     }
@@ -290,7 +296,11 @@ impl FileList {
         } else {
             None
         };
-        self.has_parent = has_parent_dir(&path);
+        self.has_parent = if self.roots_lead_up {
+            !path.is_empty() && path != myxterm_files::drives::PLACE
+        } else {
+            has_parent_dir(&path)
+        };
         self.path = path;
         self.entries = entries;
         if same_dir {
@@ -884,7 +894,7 @@ impl FileList {
     ) -> Vec<AnyElement> {
         let host = cx.entity().downgrade();
         let now = now_secs();
-        let cols = Columns::for_width(width);
+        let cols = Columns::for_width(if self.captions.is_some() { 0.0 } else { width });
         let name_cols = ((width - cols.fixed()) / UI_CHAR_PX).max(6.0) as usize;
         range
             .filter_map(|vi| {
@@ -914,7 +924,10 @@ impl FileList {
                 let e = self.entry_at(vi)?;
                 let marked = self.marked.contains(&e.name);
                 let hidden = e.name.starts_with('.');
-                let shown = display_name(&e.name);
+                let shown = match self.captions.as_ref().and_then(|c| c.get(&e.name)) {
+                    Some(caption) => Cow::Owned(format!("{}  {caption}", display_name(&e.name))),
+                    None => display_name(&e.name),
+                };
                 let short = middle_ellipsis(&shown, name_cols);
                 let shortened = short.is_some();
                 let (kind, kind_col) = if e.is_dir {
