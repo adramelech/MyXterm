@@ -525,7 +525,8 @@ fn a_local_file_that_changes_is_not_committed() {
     });
     t.o.files.set_conflict_policy(ConflictPolicy::Overwrite);
     t.m.put("f", b"old");
-    for grow in [true, false] {
+    // Longer, shorter, and written anew with the same length.
+    for len in [17 * PART, 8 * PART, 16 * PART] {
         let before = t.m.count("UploadPart");
         t.m.fail_n("UploadPart", 0, 1, What::Silence); // until it is given up
         // More than the pipe and the parts in flight hold, so that reading isn't over yet.
@@ -534,8 +535,10 @@ fn a_local_file_that_changes_is_not_committed() {
         let f = std::fs::OpenOptions::new()
             .write(true)
             .open(t.dir.join("f"));
-        let len = if grow { 17 * PART } else { 8 * PART };
-        f.unwrap().set_len(len as u64).unwrap();
+        let f = f.unwrap();
+        f.set_len(len as u64).unwrap();
+        f.set_modified(std::time::SystemTime::now() - Duration::from_secs(60))
+            .unwrap();
         let m = t.failed();
         assert!(m.contains("local file changed"), "{m}");
         assert_eq!(t.m.get("f").unwrap(), b"old");
@@ -817,18 +820,20 @@ fn folders_are_copied_and_moved() {
 #[test]
 fn a_moved_object_that_changed_is_kept() {
     let t = start(Conditions::Enforce);
-    t.m.put("f", b"old");
-    // The looks: is it a folder, the file, after the download, before the delete.
-    t.m.fail_n("HeadObject", 3, 1, What::Race("f", b"new"));
-    let to = t.dir.join("in");
-    std::fs::create_dir(&to).unwrap();
-    (t.o.files).download_batch_as(vec!["/bucket/f".into()], to.clone(), Mode::Move);
-    match t.done().3 {
-        SourceAfter::KeptBecause(why) => assert!(why.contains("changed"), "{why}"),
-        s => panic!("{s:?}"),
+    // The looks after the download: its checksum, before the delete, and the delete's own.
+    for look in [3, 4, 5] {
+        t.m.put("f", b"old");
+        t.m.fail_n("HeadObject", look, 1, What::Race("f", b"new"));
+        let to = t.dir.join(format!("in{look}"));
+        std::fs::create_dir(&to).unwrap();
+        (t.o.files).download_batch_as(vec!["/bucket/f".into()], to.clone(), Mode::Move);
+        match t.done().3 {
+            SourceAfter::KeptBecause(why) => assert!(why.contains("changed"), "{why}"),
+            s => panic!("{s:?}"),
+        }
+        assert_eq!(std::fs::read(to.join("f")).unwrap(), b"old");
+        assert_eq!(t.m.get("f").unwrap(), b"new");
     }
-    assert_eq!(std::fs::read(to.join("f")).unwrap(), b"old");
-    assert_eq!(t.m.get("f").unwrap(), b"new");
     // The same the other way: another version is on the server when the upload is looked at.
     t.m.st().buckets.get_mut("bucket").unwrap().clear();
     let f = t.file("f", b"mine");
