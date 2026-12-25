@@ -38,6 +38,12 @@ src_one = "{n} AI agent command running (disconnected; it may keep running on th
 src_other = "{n} AI agent commands running (disconnected; they may keep running on the host)"
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.006168c6ce5448a5]
+kind = "plain"
+ctx = "tab title"
+src = "Help"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.00797a44596b5953]
 kind = "plain"
 src = "Saving the new secret of “{label}” in the {store}…"
@@ -1056,6 +1062,11 @@ kind = "plain"
 src = "Input faster than the connection accepts: some keys were not sent."
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
+[msg.0aaedc05d5d088f7]
+kind = "plain"
+src = "Copy this text"
+files = ["apps/desktop/src/help_view.rs"]
+
 [msg.0ac2e61d976b09d8]
 kind = "safety"
 src = "Show this file in the file manager?"
@@ -1158,6 +1169,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "This container is now called “{name}”. Look at the list again."
 files = ["apps/desktop/src/containers_view.rs"]
+
+[msg.0c027d36779de713]
+kind = "plain"
+src = "Search in help"
+files = ["apps/desktop/src/help_view.rs"]
 
 [msg.0c0da7dff8bb2fe3]
 kind = "plain"
@@ -6378,6 +6394,11 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 kind = "plain"
 src = "Permissions are 3 or 4 octal digits, like 644 or 0755"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.4326a0ec0c001c7a]
+kind = "plain"
+src = "No page has all these words."
+files = ["apps/desktop/src/help_view.rs"]
 
 [msg.4338270efabe9328]
 kind = "plain"
@@ -12150,6 +12171,11 @@ kind = "plain"
 ctx = "form hint"
 src = " save   "
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.7e6886ba26d35319]
+kind = "button"
+src = "Third-party licenses"
+files = ["apps/desktop/src/about.rs"]
 
 [msg.7e833f41158bfb35]
 kind = "plain"
@@ -20680,6 +20706,12 @@ kind = "safety"
 src = "The file is selected in a window; it is never opened or run from here."
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.d69bc05cdbcb3b89]
+kind = "plain"
+ctx = "help page"
+src = "Third-party licenses"
+files = ["apps/desktop/src/help_view.rs"]
+
 [msg.d69d16c086c5b213]
 kind = "plain"
 ctx = "short month"
@@ -22633,6 +22665,11 @@ src_one = "{n} copy couldn't be deleted (open in another MyXterm?)"
 src_other = "{n} copies couldn't be deleted (open in another MyXterm?)"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.e9072183d0941a3a]
+kind = "plain"
+src = "Help pages"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.e92267b7e319ff78]
 kind = "plain"
 src = "Not restored: this version of MyXterm can't read the sessions in it."
@@ -23048,6 +23085,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "only the built-in SSH engine reconnects by itself"
 files = ["apps/desktop/src/reconnect.rs"]
+
+[msg.ed414d61d871ab37]
+kind = "plain"
+src = "The help pages are in English for now."
+files = ["apps/desktop/src/help_view.rs"]
 
 [msg.ed722721e901acc8]
 kind = "plain"

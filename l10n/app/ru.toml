@@ -51,6 +51,12 @@ tgt_few = "{n} команды ИИ-агентов выполняются (свя
 tgt_many = "{n} команд ИИ-агентов выполняются (связь потеряна; на хосте они могут продолжаться)"
 draft = "machine"
 
+[msg.006168c6ce5448a5]
+ctx = "tab title"
+src = "Help"
+tgt = "Справка"
+draft = "machine"
+
 [msg.00797a44596b5953]
 src = "Saving the new secret of “{label}” in the {store}…"
 tgt = "Сохранение нового секрета «{label}» в {store}…"
@@ -1078,6 +1084,11 @@ src = "Input faster than the connection accepts: some keys were not sent."
 tgt = "Ввод идёт быстрее, чем принимает соединение: часть нажатий не отправлена."
 draft = "machine"
 
+[msg.0aaedc05d5d088f7]
+src = "Copy this text"
+tgt = "Скопировать этот текст"
+draft = "machine"
+
 [msg.0ac2e61d976b09d8]
 src = "Show this file in the file manager?"
 tgt = "Показать этот файл в файловом менеджере?"
@@ -1182,6 +1193,11 @@ draft = "machine"
 [msg.0c0142a81cf6be0c]
 src = "This container is now called “{name}”. Look at the list again."
 tgt = "Этот контейнер теперь называется «{name}». Посмотрите список ещё раз."
+draft = "machine"
+
+[msg.0c027d36779de713]
+src = "Search in help"
+tgt = "Поиск по справке"
 draft = "machine"
 
 [msg.0c0da7dff8bb2fe3]
@@ -6507,6 +6523,11 @@ draft = "machine"
 [msg.431fe08f5d3ac55d]
 src = "Permissions are 3 or 4 octal digits, like 644 or 0755"
 tgt = "Права — это 3 или 4 восьмеричные цифры, например 644 или 0755"
+draft = "machine"
+
+[msg.4326a0ec0c001c7a]
+src = "No page has all these words."
+tgt = "Нет страницы со всеми этими словами."
 draft = "machine"
 
 [msg.4338270efabe9328]
@@ -12382,6 +12403,11 @@ draft = "machine"
 ctx = "form hint"
 src = " save   "
 tgt = " сохранить   "
+draft = "machine"
+
+[msg.7e6886ba26d35319]
+src = "Third-party licenses"
+tgt = "Сторонние лицензии"
 draft = "machine"
 
 [msg.7e833f41158bfb35]
@@ -21073,6 +21099,12 @@ src = "The file is selected in a window; it is never opened or run from here."
 tgt = "Файл выделяется в окне; отсюда он никогда не открывается и не запускается."
 draft = "machine"
 
+[msg.d69bc05cdbcb3b89]
+ctx = "help page"
+src = "Third-party licenses"
+tgt = "Сторонние лицензии"
+draft = "machine"
+
 [msg.d69d16c086c5b213]
 ctx = "short month"
 src = "Oct"
@@ -23072,6 +23104,11 @@ tgt_few = "Не удалось удалить {n} копии (открыты в 
 tgt_many = "Не удалось удалить {n} копий (открыты в другом MyXterm?)"
 draft = "machine"
 
+[msg.e9072183d0941a3a]
+src = "Help pages"
+tgt = "Страницы справки"
+draft = "machine"
+
 [msg.e92267b7e319ff78]
 src = "Not restored: this version of MyXterm can't read the sessions in it."
 tgt = "Не восстановлено: эта версия MyXterm не может прочитать сессии в копии."
@@ -23493,6 +23530,11 @@ draft = "machine"
 [msg.ed3cb8b3aa9cbd46]
 src = "only the built-in SSH engine reconnects by itself"
 tgt = "сам переподключается только встроенный SSH-движок"
+draft = "machine"
+
+[msg.ed414d61d871ab37]
+src = "The help pages are in English for now."
+tgt = "Страницы справки пока только на английском."
 draft = "machine"
 
 [msg.ed722721e901acc8]

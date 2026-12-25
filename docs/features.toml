@@ -158,7 +158,7 @@ tier = "P0"
 status = "partial"
 test_status = "none"
 source = "DES-002 §9; PROJECT_INFO.md"
-notes = "v0.1: About tab with developer credit, links, copy version info; no licence viewer yet"
+notes = "v0.1: About tab with developer credit, links, copy version info. 0.1.6: licence viewer (help tab), the generated file of the release build inside the program"
 acceptance = '''
 1. About opens as a tool tab (on macOS the app-menu "About" item opens the tab, not a sheet) and shows name, version, build commit and date, and update status; values equal docs/PROJECT_INFO.md and build metadata (generated-value test). [all]
 2. Credit "Developed by Pavel Stegnii", e-mail and https://myxterm.org are visible text with Copy; links open only on explicit click; the credit is still shown with a policy fixture that tries to hide it. [all]
@@ -2029,11 +2029,18 @@ id = "APP-108"
 name = "Offline built-in help and documentation viewer (no network)"
 area = "app"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#5_4"
 notes = "MobaXterm -doc / Ctrl+Shift+H embedded help; Quick-connect 'Help' (26.0)."
+acceptance = '''
+1. Help > Help pages opens a tab with every page of docs/user, without a network connection; a page added there appears without a change in the code. [all] (tested)
+2. The search finds pages with all words typed, best page first, and shows the place; no hit says so and leaves what was read on screen. [all] (tested)
+3. Every link between pages leads to an existing page and heading; web links open the browser only on a click. [all] (tested)
+4. The keyboard reaches everything: search box, list, links, copy buttons, scrolling. [all] (not tried by hand)
+5. The pages exist in the languages of the interface. (not started: English only)
+'''
 
 [[feature]]
 id = "APP-109"

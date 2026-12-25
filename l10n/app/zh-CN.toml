@@ -47,6 +47,12 @@ src_other = "{n} AI agent commands running (disconnected; they may keep running 
 tgt_other = "{n} 条 AI 智能体命令正在运行（已断开；可能仍在主机上继续运行）"
 draft = "machine"
 
+[msg.006168c6ce5448a5]
+ctx = "tab title"
+src = "Help"
+tgt = "帮助"
+draft = "machine"
+
 [msg.00797a44596b5953]
 src = "Saving the new secret of “{label}” in the {store}…"
 tgt = "正在将“{label}”的新机密保存到 {store}…"
@@ -1065,6 +1071,11 @@ src = "Input faster than the connection accepts: some keys were not sent."
 tgt = "输入速度超过了连接可接受的范围：部分按键未发送。"
 draft = "machine"
 
+[msg.0aaedc05d5d088f7]
+src = "Copy this text"
+tgt = "复制此文本"
+draft = "machine"
+
 [msg.0ac2e61d976b09d8]
 src = "Show this file in the file manager?"
 tgt = "在文件管理器中显示此文件？"
@@ -1166,6 +1177,11 @@ draft = "machine"
 [msg.0c0142a81cf6be0c]
 src = "This container is now called “{name}”. Look at the list again."
 tgt = "此容器现在名为“{name}”。请重新查看列表。"
+draft = "machine"
+
+[msg.0c027d36779de713]
+src = "Search in help"
+tgt = "在帮助中搜索"
 draft = "machine"
 
 [msg.0c0da7dff8bb2fe3]
@@ -6383,6 +6399,11 @@ draft = "machine"
 [msg.431fe08f5d3ac55d]
 src = "Permissions are 3 or 4 octal digits, like 644 or 0755"
 tgt = "权限为 3 或 4 位八进制数字，例如 644 或 0755"
+draft = "machine"
+
+[msg.4326a0ec0c001c7a]
+src = "No page has all these words."
+tgt = "没有页面包含所有这些词。"
 draft = "machine"
 
 [msg.4338270efabe9328]
@@ -12152,6 +12173,11 @@ draft = "machine"
 ctx = "form hint"
 src = " save   "
 tgt = " 保存     "
+draft = "machine"
+
+[msg.7e6886ba26d35319]
+src = "Third-party licenses"
+tgt = "第三方许可证"
 draft = "machine"
 
 [msg.7e833f41158bfb35]
@@ -20679,6 +20705,12 @@ src = "The file is selected in a window; it is never opened or run from here."
 tgt = "文件会在窗口中被选中；绝不会从这里打开或运行。"
 draft = "machine"
 
+[msg.d69bc05cdbcb3b89]
+ctx = "help page"
+src = "Third-party licenses"
+tgt = "第三方许可证"
+draft = "machine"
+
 [msg.d69d16c086c5b213]
 ctx = "short month"
 src = "Oct"
@@ -22632,6 +22664,11 @@ src_other = "{n} copies couldn't be deleted (open in another MyXterm?)"
 tgt_other = "{n} 个副本无法删除（是否已在另一个 MyXterm 中打开？）"
 draft = "machine"
 
+[msg.e9072183d0941a3a]
+src = "Help pages"
+tgt = "帮助页面"
+draft = "machine"
+
 [msg.e92267b7e319ff78]
 src = "Not restored: this version of MyXterm can't read the sessions in it."
 tgt = "未还原：此版本的 MyXterm 无法读取其中的会话。"
@@ -23045,6 +23082,11 @@ draft = "machine"
 [msg.ed3cb8b3aa9cbd46]
 src = "only the built-in SSH engine reconnects by itself"
 tgt = "只有内置 SSH 引擎会自行重连"
+draft = "machine"
+
+[msg.ed414d61d871ab37]
+src = "The help pages are in English for now."
+tgt = "帮助页面目前仅提供英文版。"
 draft = "machine"
 
 [msg.ed722721e901acc8]

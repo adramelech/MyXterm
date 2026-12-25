@@ -54,6 +54,7 @@ myxterm-containers = { path = "../../crates/containers" }
 myxterm-snippets = { path = "../../crates/snippets" }
 # TERM-147: what a command suggestion may offer, and the hints that a line holds a secret (TERM-125).
 myxterm-suggest = { path = "../../crates/suggest" }
+myxterm-help = { path = "../../crates/help" }
 myxterm-preview = { path = "../../crates/preview" }
 myxterm-vault = { path = "../../crates/vault" }
 myxterm-tunnels = { path = "../../crates/tunnels" }
@@ -165,6 +166,9 @@ myxterm-alloc-count = { path = "../../crates/alloc-count" }
 # made on the main thread, its text system can be made anywhere. Already in the graph through gpui_platform.
 [target.'cfg(target_os = "macos")'.dev-dependencies]
 gpui_apple = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", features = ["font-kit"] }
+# Pictures of the program without a screen (src/picture_tests.rs): the renderer that draws into memory.
+gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", features = ["test-support"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", features = ["wayland", "x11"] }

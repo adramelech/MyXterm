@@ -49,6 +49,12 @@ tgt_many = "{n} comandos de agentes de IA en ejecución (desconectados; pueden s
 tgt_other = "{n} comandos de agentes de IA en ejecución (desconectados; pueden seguir ejecutándose en el host)"
 draft = "machine"
 
+[msg.006168c6ce5448a5]
+ctx = "tab title"
+src = "Help"
+tgt = "Ayuda"
+draft = "machine"
+
 [msg.00797a44596b5953]
 src = "Saving the new secret of “{label}” in the {store}…"
 tgt = "Guardando el nuevo secreto de «{label}» en {store}…"
@@ -1091,6 +1097,11 @@ src = "Input faster than the connection accepts: some keys were not sent."
 tgt = "La entrada fue más rápida de lo que acepta la conexión: algunas teclas no se enviaron."
 draft = "machine"
 
+[msg.0aaedc05d5d088f7]
+src = "Copy this text"
+tgt = "Copiar este texto"
+draft = "machine"
+
 [msg.0ac2e61d976b09d8]
 src = "Show this file in the file manager?"
 tgt = "¿Mostrar este archivo en el administrador de archivos?"
@@ -1196,6 +1207,11 @@ draft = "machine"
 [msg.0c0142a81cf6be0c]
 src = "This container is now called “{name}”. Look at the list again."
 tgt = "Este contenedor ahora se llama «{name}». Vuelva a mirar la lista."
+draft = "machine"
+
+[msg.0c027d36779de713]
+src = "Search in help"
+tgt = "Buscar en la ayuda"
 draft = "machine"
 
 [msg.0c0da7dff8bb2fe3]
@@ -6525,6 +6541,11 @@ draft = "machine"
 [msg.431fe08f5d3ac55d]
 src = "Permissions are 3 or 4 octal digits, like 644 or 0755"
 tgt = "Los permisos son 3 o 4 dígitos octales, como 644 o 0755"
+draft = "machine"
+
+[msg.4326a0ec0c001c7a]
+src = "No page has all these words."
+tgt = "Ninguna página contiene todas estas palabras."
 draft = "machine"
 
 [msg.4338270efabe9328]
@@ -12400,6 +12421,11 @@ draft = "machine"
 ctx = "form hint"
 src = " save   "
 tgt = " guardar   "
+draft = "machine"
+
+[msg.7e6886ba26d35319]
+src = "Third-party licenses"
+tgt = "Licencias de terceros"
 draft = "machine"
 
 [msg.7e833f41158bfb35]
@@ -21091,6 +21117,12 @@ src = "The file is selected in a window; it is never opened or run from here."
 tgt = "El archivo se selecciona en una ventana; nunca se abre ni se ejecuta desde aquí."
 draft = "machine"
 
+[msg.d69bc05cdbcb3b89]
+ctx = "help page"
+src = "Third-party licenses"
+tgt = "Licencias de terceros"
+draft = "machine"
+
 [msg.d69d16c086c5b213]
 ctx = "short month"
 src = "Oct"
@@ -23090,6 +23122,11 @@ tgt_many = "No se pudieron eliminar {n} copias (¿abiertas en otro MyXterm?)"
 tgt_other = "No se pudieron eliminar {n} copias (¿abiertas en otro MyXterm?)"
 draft = "machine"
 
+[msg.e9072183d0941a3a]
+src = "Help pages"
+tgt = "Páginas de ayuda"
+draft = "machine"
+
 [msg.e92267b7e319ff78]
 src = "Not restored: this version of MyXterm can't read the sessions in it."
 tgt = "No se restauró: esta versión de MyXterm no puede leer las sesiones que contiene."
@@ -23511,6 +23548,11 @@ draft = "machine"
 [msg.ed3cb8b3aa9cbd46]
 src = "only the built-in SSH engine reconnects by itself"
 tgt = "solo el motor SSH integrado se reconecta por sí solo"
+draft = "machine"
+
+[msg.ed414d61d871ab37]
+src = "The help pages are in English for now."
+tgt = "Las páginas de ayuda están en inglés por ahora."
 draft = "machine"
 
 [msg.ed722721e901acc8]

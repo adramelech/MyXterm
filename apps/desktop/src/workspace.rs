@@ -71,6 +71,9 @@ pub(crate) mod pane_alerts;
 mod pane_move;
 #[path = "pane_split.rs"]
 mod pane_split;
+#[cfg(all(test, target_os = "macos"))]
+#[path = "picture_tests.rs"]
+mod picture_tests;
 #[path = "reach_view.rs"]
 mod reach_view;
 #[path = "removed_page.rs"]
@@ -492,6 +495,7 @@ enum Tab {
     Home,
     Terminal(TermTab),
     About(Entity<AboutView>),
+    Help(Entity<crate::help_view::HelpView>),
     Credentials(Entity<CredentialsView>),
     Tunnels(Entity<TunnelsView>),
     NetTools(Entity<NettoolsView>),
@@ -548,6 +552,7 @@ impl Tab {
             Tab::Cold(t) => t.uid,
             Tab::Terminal(t) => t.uid,
             Tab::About(v) => v.entity_id().as_u64(),
+            Tab::Help(v) => v.entity_id().as_u64(),
             Tab::Credentials(v) => v.entity_id().as_u64(),
             Tab::Tunnels(v) => v.entity_id().as_u64(),
             Tab::NetTools(v) => v.entity_id().as_u64(),
@@ -570,6 +575,7 @@ impl Tab {
         match self {
             Tab::Terminal(t) => t.pane().view.read(cx).title().to_string(),
             Tab::About(_) => tr!(ctx = "tab title", "About MyXterm").into(),
+            Tab::Help(_) => tr!(ctx = "tab title", "Help").into(),
             Tab::Credentials(_) => tr!(ctx = "tab title", "Credentials").into(),
             Tab::Tunnels(_) => tr!(ctx = "tab title", "Tunnels").into(),
             Tab::NetTools(_) => tr!(ctx = "tab title", "Network tools").into(),
@@ -595,6 +601,7 @@ impl Tab {
     fn view(&self) -> Option<AnyView> {
         match self {
             Tab::About(v) => Some(v.clone().into()),
+            Tab::Help(v) => Some(v.clone().into()),
             Tab::Credentials(v) => Some(v.clone().into()),
             Tab::Tunnels(v) => Some(v.clone().into()),
             Tab::NetTools(v) => Some(v.clone().into()),
@@ -618,6 +625,7 @@ impl Tab {
         match self {
             Tab::Home => "home",
             Tab::About(_) => "info",
+            Tab::Help(_) => "file",
             Tab::Credentials(_) => "key",
             Tab::Tunnels(_) => "link",
             Tab::NetTools(_) => "globe",
@@ -1877,6 +1885,8 @@ impl Workspace {
             Ok("run-on") => ws.open_run_on(window, cx),
             // The About page (its app icon is checked in dark, light and high contrast).
             Ok("about") => ws.open_about(window, cx),
+            Ok("help") => ws.open_help(false, window, cx),
+            Ok("licences") => ws.open_help(true, window, cx),
             // Settings (B45: its rows at every interface size, with MYXTERM_UI_SCALE and MYXTERM_WINDOW);
             // `settings:<words>` goes to the row they name.
             Ok("settings") => ws.open_settings(window, cx),
@@ -4823,6 +4833,7 @@ impl Workspace {
             Some(Tab::Credentials(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Tunnels(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::NetTools(v)) => window.focus(&v.focus_handle(cx), cx),
+            Some(Tab::Help(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Keys(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::RunOn(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Commander(v)) => window.focus(&v.focus_handle(cx), cx),
@@ -4917,6 +4928,7 @@ impl Workspace {
         match &self.tabs[i] {
             Tab::Terminal(t) => window.focus(&t.pane().view.focus_handle(cx), cx),
             Tab::About(_) => window.focus(&self.focus, cx),
+            Tab::Help(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Credentials(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Tunnels(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::NetTools(v) => window.focus(&v.focus_handle(cx), cx),
@@ -5809,12 +5821,31 @@ impl Workspace {
         out
     }
 
+    /// The help pages, or the licences page of the same tab.
+    pub(crate) fn open_help(
+        &mut self,
+        licences: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let open = (self.tabs.iter()).position(|t| matches!(t, Tab::Help(_)));
+        let i = open.unwrap_or_else(|| {
+            let view = cx.new(crate::help_view::HelpView::new);
+            self.push_tab(MAIN_STRIP, Tab::Help(view))
+        });
+        if licences && let Some(Tab::Help(v)) = self.tabs.get(i) {
+            v.update(cx, |v, cx| v.show_licences(cx));
+        }
+        self.activate(i, window, cx);
+    }
+
     fn open_about(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let ws = cx.weak_entity();
         if let Some(i) = self.tabs.iter().position(|t| matches!(t, Tab::About(_))) {
             self.activate(i, window, cx);
             return;
         }
-        let view = cx.new(|_| AboutView::new());
+        let view = cx.new(|_| AboutView::new(ws));
         let i = self.push_tab(MAIN_STRIP, Tab::About(view));
         self.activate(i, window, cx);
     }
@@ -7341,6 +7372,7 @@ impl Workspace {
             // DES-007 R2 D17: tool pages don't repeat the tab's name down here.
             Some(
                 Tab::About(_)
+                | Tab::Help(_)
                 | Tab::Credentials(_)
                 | Tab::Tunnels(_)
                 | Tab::NetTools(_)
@@ -7842,6 +7874,7 @@ impl Workspace {
                 cx.listener(|ws, _: &ChangeShortcuts, window, cx| ws.open_keys_page(window, cx)),
             )
             .on_action(cx.listener(|ws, _: &OpenAbout, window, cx| ws.open_about(window, cx)))
+            .on_action(cx.listener(|ws, _: &OpenHelp, window, cx| ws.open_help(false, window, cx)))
             .on_action(
                 cx.listener(|ws, _: &ImportMobaXterm, window, cx| ws.import_mobaxterm(window, cx)),
             )
@@ -16977,11 +17010,12 @@ mod settings_scroll_ui_tests {
     fn tab_child(cx: &mut TestAppContext) {
         use crate::reveal::tests::SHOWN;
         type Open = fn(&mut Workspace, &mut Window, &mut Context<Workspace>);
-        let pages: [Open; 10] = [
+        let pages: [Open; 11] = [
             |_, _, _| {}, // the Hosts page, open already
             |ws, w, cx| ws.open_settings(w, cx),
             |ws, w, cx| ws.open_updates(w, cx),
             |ws, w, cx| ws.open_about(w, cx),
+            |ws, w, cx| ws.open_help(false, w, cx),
             |ws, w, cx| ws.open_workspaces_page(w, cx),
             |ws, w, cx| ws.open_credentials(w, cx),
             |ws, w, cx| ws.open_tunnels(w, cx),
@@ -17060,6 +17094,7 @@ mod settings_scroll_ui_tests {
             Tab::Updates => ("Updates", ws.updates_scroll.clone()),
             Tab::Workspaces => ("Workspaces", ws.workspaces_scroll.clone()),
             Tab::About(v) => ("About", v.read(cx).scroll.clone()),
+            Tab::Help(v) => ("Help", v.read(cx).scroll.clone()),
             Tab::Credentials(v) => ("Credentials", v.read(cx).scroll.clone()),
             Tab::Tunnels(v) => ("Tunnels", v.read(cx).scroll.clone()),
             Tab::NetTools(v) => ("Network tools", v.read(cx).scroll.clone()),
@@ -17095,10 +17130,11 @@ mod settings_scroll_ui_tests {
     #[ignore = "runs in a throw-away profile, started by every_tool_page_scrolls_to_its_end_with_the_wheel_and_the_scrollbar"]
     fn every_page_child(cx: &mut TestAppContext) {
         type Open = fn(&mut Workspace, &mut Window, &mut Context<Workspace>);
-        let pages: [(Open, bool); 9] = [
+        let pages: [(Open, bool); 10] = [
             (|ws, w, cx| ws.open_settings(w, cx), true),
             (|ws, w, cx| ws.open_updates(w, cx), true),
             (|ws, w, cx| ws.open_about(w, cx), true),
+            (|ws, w, cx| ws.open_help(false, w, cx), true),
             (|ws, w, cx| ws.open_tunnels(w, cx), false),
             (|ws, w, cx| ws.open_credentials(w, cx), false),
             (|ws, w, cx| ws.open_keys(w, cx), false),

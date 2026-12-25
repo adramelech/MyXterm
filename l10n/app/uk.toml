@@ -49,6 +49,12 @@ tgt_few = "{n} команди ШІ-агентів виконуються (зв�
 tgt_many = "{n} команд ШІ-агентів виконуються (зв’язок втрачено; на хості вони можуть тривати)"
 draft = "machine"
 
+[msg.006168c6ce5448a5]
+ctx = "tab title"
+src = "Help"
+tgt = "Довідка"
+draft = "machine"
+
 [msg.00797a44596b5953]
 src = "Saving the new secret of “{label}” in the {store}…"
 tgt = "Збереження нового секрету «{label}» у {store}…"
@@ -1091,6 +1097,11 @@ src = "Input faster than the connection accepts: some keys were not sent."
 tgt = "Введення швидше, ніж приймає підключення: частину натискань не надіслано."
 draft = "machine"
 
+[msg.0aaedc05d5d088f7]
+src = "Copy this text"
+tgt = "Скопіювати цей текст"
+draft = "machine"
+
 [msg.0ac2e61d976b09d8]
 src = "Show this file in the file manager?"
 tgt = "Показати цей файл у файловому менеджері?"
@@ -1196,6 +1207,11 @@ draft = "machine"
 [msg.0c0142a81cf6be0c]
 src = "This container is now called “{name}”. Look at the list again."
 tgt = "Цей контейнер тепер називається «{name}». Перегляньте список ще раз."
+draft = "machine"
+
+[msg.0c027d36779de713]
+src = "Search in help"
+tgt = "Пошук у довідці"
 draft = "machine"
 
 [msg.0c0da7dff8bb2fe3]
@@ -6525,6 +6541,11 @@ draft = "machine"
 [msg.431fe08f5d3ac55d]
 src = "Permissions are 3 or 4 octal digits, like 644 or 0755"
 tgt = "Дозволи — 3 або 4 вісімкові цифри, наприклад 644 або 0755"
+draft = "machine"
+
+[msg.4326a0ec0c001c7a]
+src = "No page has all these words."
+tgt = "Немає сторінки з усіма цими словами."
 draft = "machine"
 
 [msg.4338270efabe9328]
@@ -12400,6 +12421,11 @@ draft = "machine"
 ctx = "form hint"
 src = " save   "
 tgt = " зберегти   "
+draft = "machine"
+
+[msg.7e6886ba26d35319]
+src = "Third-party licenses"
+tgt = "Сторонні ліцензії"
 draft = "machine"
 
 [msg.7e833f41158bfb35]
@@ -21091,6 +21117,12 @@ src = "The file is selected in a window; it is never opened or run from here."
 tgt = "Файл виділено у вікні; звідси він ніколи не відкривається й не запускається."
 draft = "machine"
 
+[msg.d69bc05cdbcb3b89]
+ctx = "help page"
+src = "Third-party licenses"
+tgt = "Сторонні ліцензії"
+draft = "machine"
+
 [msg.d69d16c086c5b213]
 ctx = "short month"
 src = "Oct"
@@ -23090,6 +23122,11 @@ tgt_few = "Не вдалося видалити {n} копії (відкрито
 tgt_many = "Не вдалося видалити {n} копій (відкрито в іншому MyXterm?)"
 draft = "machine"
 
+[msg.e9072183d0941a3a]
+src = "Help pages"
+tgt = "Сторінки довідки"
+draft = "machine"
+
 [msg.e92267b7e319ff78]
 src = "Not restored: this version of MyXterm can't read the sessions in it."
 tgt = "Не відновлено: ця версія MyXterm не може прочитати сеанси в копії."
@@ -23511,6 +23548,11 @@ draft = "machine"
 [msg.ed3cb8b3aa9cbd46]
 src = "only the built-in SSH engine reconnects by itself"
 tgt = "самостійно перепідключається лише вбудований SSH-рушій"
+draft = "machine"
+
+[msg.ed414d61d871ab37]
+src = "The help pages are in English for now."
+tgt = "Сторінки довідки поки що лише англійською."
 draft = "machine"
 
 [msg.ed722721e901acc8]

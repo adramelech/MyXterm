@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Help inside the program (APP-108)**: Help > **Help pages** opens all user pages in a tab, with search over all of them and no network. The pages are in English for now. **Third-party licenses**, in the same tab and from About, shows the full licence texts of everything MyXterm is built with (APP-008).
 - **When a session was last used (SESS-112)**: the tooltip in the session tree says when a session last connected, or when the last try failed and why. Kept on this computer only, without addresses or user names. Not yet tried by hand.
 - **Environment variables for the server (SSH-103)**: Edit session > Advanced SSH > **Environment variables** takes a line such as `LANG=de_DE.UTF-8 EDITOR=vim` and sends it at sign-in, with the built-in and the system SSH engine. The server takes only the names its `AcceptEnv` allows. Versions before 0.1.6 can't read a session file that has such a line. Not yet tried by hand.
 - **Check which hosts answer (SESS-112)**: right-click a folder, a selection or a session. MyXterm opens one connection to each host's port, sends nothing and closes it; the tree then shows a sign beside every session, its tooltip says what was found and when, and a message names the hosts that did not answer. Only when you ask, never by itself. Sessions behind a jump host, a tunnel or a proxy can't be checked from here and are counted, not marked. Not yet tried by hand.
