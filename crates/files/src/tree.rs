@@ -230,8 +230,8 @@ impl Tree {
 /// What a parked transfer's question showed: an answer applies only to exactly that.
 #[derive(Debug)]
 enum Shown {
-    /// A conflict: the (size, mtime) of the existing file.
-    Conflict((u64, Option<u32>)),
+    /// A conflict: the existing file.
+    Conflict(Seen),
     /// An edit upload's question.
     Edit(EditShown),
 }
@@ -845,7 +845,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 },
                 Ok(done) => {
                     let source = if t.mode() == Mode::Move {
-                        remove_source(ctx.fs, &t, done.source).await
+                        settle_source(ctx.fs, &t, &done).await
                     } else {
                         SourceAfter::Kept
                     };
@@ -864,6 +864,12 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 Err(Stop::Failed(message) | Stop::Stalled(message) | Stop::FailedKeep(message)) => {
                     Event::TransferFailed { id, name, message }
                 }
+                Err(Stop::Unknown { target, message }) => Event::TransferUnknown {
+                    id,
+                    name,
+                    target,
+                    message,
+                },
                 Err(Stop::NeedsDirect { target, reason }) => Event::NeedsDirectWrite {
                     id,
                     name,
@@ -877,9 +883,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
             return;
         };
         let moved = match &result {
-            Ok(done) if t.mode() == Mode::Move => {
-                Some(remove_source(ctx.fs, &t, done.source).await)
-            }
+            Ok(done) if t.mode() == Mode::Move => Some(settle_source(ctx.fs, &t, done).await),
             _ => None,
         };
         ctx.control.finish(id);
@@ -908,6 +912,10 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                     Stop::Cancelled => tree.summary.cancelled = true,
                     Stop::Skipped(_) => tree.summary.skipped += 1,
                     Stop::Failed(m) | Stop::Stalled(m) | Stop::FailedKeep(m) => tree.error(format!("{name}: {m}")),
+                    Stop::Unknown { message: m, .. } => {
+                        tree.summary.unknown += 1;
+                        tree.note(format!("{name}: {m}"));
+                    }
                     Stop::NeedsDirect { reason, .. } => tree.error(format!(
                         "{name}: {reason}; nothing was written (in-place writes are chosen per file)"
                     )),
@@ -922,7 +930,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
         notify(Event::FolderProgress {
             id: parent,
             name: tree.name.clone(),
-            files_done: s.files + s.skipped + s.failed,
+            files_done: s.files + s.skipped + s.failed + s.unknown,
             files_seen: tree.seen,
             bytes_done: s.bytes,
         });
@@ -1195,20 +1203,27 @@ fn sort_items(items: &mut [Item]) {
     });
 }
 
+/// A move's last step for one file. Where the target can only be looked at after the commit, a look that didn't find
+/// this upload keeps the source: it may be the only copy.
+async fn settle_source<F: RemoteFs>(fs: &F, t: &TransferRequest, done: &Done) -> SourceAfter {
+    match &done.verified {
+        Verified::NotVerified { reason } if fs.caps().staged_upload => {
+            SourceAfter::KeptBecause(reason.clone())
+        }
+        _ => remove_source(fs, t, done.source).await,
+    }
+}
+
 /// A move's last step for one file: remove the source, but only while it is still the regular file that was copied
 /// (same size and modification time). Anything else keeps it and says why.
-async fn remove_source<F: RemoteFs>(
-    fs: &F,
-    t: &TransferRequest,
-    copied: (u64, Option<u32>),
-) -> SourceAfter {
+async fn remove_source<F: RemoteFs>(fs: &F, t: &TransferRequest, copied: Seen) -> SourceAfter {
     match t {
         TransferRequest::Download { remote, .. } => match fs.lstat(remote).await {
             Ok(m) if m.is_symlink() => SourceAfter::KeptBecause(
                 "it is a link; only the file it points to was copied".into(),
             ),
-            Ok(m) if m.is_regular() && (m.size.unwrap_or(0), m.mtime) == copied => {
-                match fs.remove(remote).await {
+            Ok(m) if m.is_regular() && m.seen() == copied => {
+                match fs.remove_exact(remote, m.version.as_deref()).await {
                     Ok(()) => SourceAfter::Removed,
                     Err(e) => SourceAfter::KeptBecause(format!("couldn't remove it: {e}")),
                 }
@@ -1220,7 +1235,7 @@ async fn remove_source<F: RemoteFs>(
             Ok(m) if m.file_type().is_symlink() => SourceAfter::KeptBecause(
                 "it is a link; only the file it points to was copied".into(),
             ),
-            Ok(m) if m.file_type().is_file() && (m.len(), mtime_secs(&m)) == copied => {
+            Ok(m) if m.file_type().is_file() && Seen::new(m.len(), mtime_secs(&m)) == copied => {
                 match tokio::fs::remove_file(local).await {
                     Ok(()) => SourceAfter::Removed,
                     Err(e) => SourceAfter::KeptBecause(format!("couldn't remove it: {e}")),
@@ -1247,7 +1262,8 @@ async fn remove_local_dir(path: &Path) -> bool {
 async fn remove_remote_dir<F: RemoteFs>(fs: &F, path: &str) -> bool {
     match fs.lstat(path).await {
         Ok(m) if m.is_dir() && !m.is_symlink() => fs.rmdir(path).await.is_ok(),
-
+        // The last file took it along.
+        Err(e) if e.kind == ErrorKind::NotFound => fs.caps().implicit_folders,
         _ => false,
     }
 }

@@ -154,6 +154,7 @@ fn meta_of(e: &myxterm_ftp::Entry) -> Meta {
         permissions: e.unix_mode,
         uid: None,
         gid: None,
+        version: None,
     }
 }
 
@@ -165,6 +166,7 @@ fn dir_meta() -> Meta {
         permissions: None,
         uid: None,
         gid: None,
+        version: None,
     }
 }
 
@@ -210,6 +212,8 @@ impl FtpFs {
             concurrent_ops: false,
             utf8_names: f.utf8_names,
             in_place_new: false,
+            staged_upload: false,
+            implicit_folders: false,
         };
         Ok(FtpFs {
             conn: Arc::new(Mutex::new(Conn {

@@ -4214,16 +4214,21 @@ version = "0.1.0"
 name = "myxterm-files"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "getrandom 0.3.4",
+ "hmac 0.13.0",
+ "md-5",
  "myxterm-ftp",
  "myxterm-paths",
+ "myxterm-s3",
  "myxterm-vault",
  "rcgen",
  "russh-sftp",
  "rustls",
- "sha2 0.10.9",
+ "sha2 0.11.2",
  "tokio",
  "tokio-rustls",
+ "zeroize",
 ]
 
 [[package]]

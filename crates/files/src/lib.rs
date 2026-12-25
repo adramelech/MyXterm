@@ -23,6 +23,8 @@ pub mod ftp_signin;
 pub mod local;
 mod preview;
 mod remote;
+mod s3;
+pub mod s3_signin;
 mod scp;
 mod sftp;
 mod tree;
@@ -31,8 +33,11 @@ pub use edit::{EditAnswer, EditBaseline, EditQuestionKind, MAX_EDIT_BYTES};
 use edit::{EditApprovals, EditShown};
 pub use preview::{MAX_PREVIEW_BYTES, Preview, Want};
 pub use remote::{Caps, HashCap, NoclobberCommit, NotShown};
-use remote::{ErrorKind, FsError, Meta, NoHash, RemoteFs, Seal};
+use remote::{
+    ErrorKind, FsError, Meta, NoHash, Onto, RemoteFs, Seal, Seen, StageEnd, StageError, Staged,
+};
 use russh_sftp::client::SftpSession;
+pub use s3_signin::{S3Login, S3SignedIn, S3Stop};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -157,6 +162,11 @@ pub enum Event {
     /// An FTP/FTPS sign-in failed, or (after [`Event::Unavailable`]) the connection broke for good: nothing runs on
     /// this handle any more. What was not sent, and what the user may do next, follows from the reason.
     FtpStopped(FtpStop),
+    /// An S3 access key works; sent just before [`Event::Ready`].
+    S3SignedIn(Box<S3SignedIn>),
+    /// An S3 sign-in failed, or (after [`Event::Unavailable`]) the server doesn't take the key any more: nothing runs
+    /// on this handle any more.
+    S3Stopped(S3Stop),
     /// The server has no SFTP subsystem or refused it (network devices). Not an error: the UI stays quiet unless the
     /// user opened Files on this tab. The terminal is unaffected. Followed by [`Event::ScpMode`] on SSH connections.
     NoSftp { reason: String },
@@ -196,6 +206,14 @@ pub enum Event {
     TransferFailed {
         id: u64,
         name: String,
+        message: String,
+    },
+    /// The server never answered the last step of an upload: the file may or may not be there now (`target`). Neither
+    /// done nor failed, and never tried again by itself; the user has to look.
+    TransferUnknown {
+        id: u64,
+        name: String,
+        target: String,
         message: String,
     },
     /// Cancelled by the user; any partial file was removed.
@@ -479,6 +497,12 @@ pub enum Commit {
     /// Remote, written straight onto the final name because the user chose it for a server that can't take a
     /// temporary file (R1 B6): "written in place, not atomic". An interrupted write would have destroyed the old file.
     Direct,
+    /// Remote, on a server where a file appears complete or not at all (S3): in one step, and the server made sure
+    /// that the name was free, or that exactly the approved version was replaced.
+    Object,
+    /// The same step, but the server doesn't promise the condition: the target was only checked just before, so
+    /// something written in that instant could be replaced.
+    ObjectChecked,
 }
 
 /// Copy, or move (copy, verify, then remove the source).
@@ -514,6 +538,8 @@ pub struct FolderSummary {
     /// Files whose target existed and was kept (policy or answer).
     pub skipped: u64,
     pub failed: u64,
+    /// Files that may or may not have arrived ([`Event::TransferUnknown`]).
+    pub unknown: u64,
     /// Symbolic links found and not followed (never copied: links are not followed in folder copies).
     pub links_skipped: u64,
     /// Sockets, devices, pipes: never copied.
@@ -540,6 +566,7 @@ impl FolderSummary {
     /// True when every file arrived (nothing failed, skipped, left out or stopped).
     pub fn complete(&self) -> bool {
         self.failed == 0
+            && self.unknown == 0
             && self.skipped == 0
             && self.links_skipped == 0
             && self.special_skipped == 0
@@ -572,6 +599,9 @@ impl FolderSummary {
         }
         if self.failed > 0 {
             parts.push(format!("{} failed", self.failed));
+        }
+        if self.unknown > 0 {
+            parts.push(format!("{} with an unknown outcome", self.unknown));
         }
         if self.skipped > 0 {
             parts.push(format!("{} skipped (already there)", self.skipped));
@@ -657,9 +687,9 @@ enum Answer {
     },
 }
 
-/// The user's answer and the (size, mtime) of the existing file the question showed: the answer only applies while
-/// the file is still exactly that one (M1).
-type Given = (ConflictChoice, (u64, Option<u32>));
+/// The user's answer and the state of the existing file the question showed: the answer only applies while the file is
+/// still exactly that one (M1).
+type Given = (ConflictChoice, Seen);
 
 #[derive(Debug, Clone)]
 enum TransferRequest {
@@ -1181,6 +1211,8 @@ enum Transport {
     Channels(Arc<dyn Channels>),
     /// An FTP/FTPS login of its own (no SSH, no helper commands).
     Ftp(Box<FtpStart>),
+    /// An S3 access key (no SSH, no helper commands).
+    S3(Box<S3Login>),
     /// A local `sftp-server` binary on stdio (unit tests only: no SSH, no network).
     #[cfg(test)]
     Local(PathBuf),
@@ -1280,13 +1312,18 @@ enum Stop {
     Skipped(String),
     /// The policy is Ask and the user hasn't answered: an [`Event::Conflict`] was sent and the transfer waits aside
     /// so the rest of the queue keeps moving (M7). Nothing has been committed.
-    Park((u64, Option<u32>)),
+    Park(Seen),
     Failed(String),
     /// Nothing moved for too long and the temporary file is gone: may be tried again from zero (TRANSFER_QUEUE_R1 M8).
     /// Never a refused or failed write: a full disk looks like one.
     Stalled(String),
     /// Failed, and the temporary file must be kept (it may be the only copy of the data; the message says where).
     FailedKeep(String),
+    /// The write was sent and its answer lost: done or not, nobody knows. Never tried again by itself.
+    Unknown {
+        target: String,
+        message: String,
+    },
     /// Only an explicitly chosen in-place write could upload this (R1 B6); nothing was written.
     NeedsDirect {
         target: String,
@@ -1351,6 +1388,22 @@ impl Files {
         );
         files.set_ftp_prod(prod);
         files
+    }
+
+    /// Runs the engine over an S3 access key (PROTO-007), with the sign-in rules of [`s3_signin`]:
+    /// [`Event::S3SignedIn`] then [`Event::Ready`], or [`Event::S3Stopped`] and nothing runs on this handle. Paths are
+    /// `/bucket/key`. Dropping the handle stops a sign-in that is under way.
+    pub fn start_s3_sign_in(
+        login: S3Login,
+        label: impl Into<String>,
+        notify: impl Fn(Event) + Send + Sync + 'static,
+    ) -> Files {
+        Files::spawn(
+            Transport::S3(Box::new(login)),
+            label.into(),
+            Options::default(),
+            notify,
+        )
     }
 
     /// Whether this FTP connection is a PROD one now (its session was edited while it is open): a PROD connection that
@@ -1784,8 +1837,9 @@ enum Link {
         closed: BoxFuture<'static, String>,
         eof: tokio::sync::oneshot::Receiver<()>,
     },
-    /// An FTP login that broke and was not replaced ([`ftp::Relogin`]).
-    Ftp { lost: BoxFuture<'static, String> },
+    /// The back end says when it is over: an FTP login that broke and was not replaced ([`ftp::Relogin`]), an S3
+    /// access key the server doesn't take any more.
+    Told { lost: BoxFuture<'static, String> },
     /// Nothing to watch.
     Never,
 }
@@ -1803,7 +1857,7 @@ impl Link {
                 reason = closed => format!("the SSH connection ended ({reason})"),
                 _ = eof => "the SFTP channel closed; the terminal keeps working".to_string(),
             },
-            Link::Ftp { lost } => lost.await,
+            Link::Told { lost } => lost.await,
             Link::Never => std::future::pending().await,
         }
     }
@@ -2052,7 +2106,7 @@ impl scp::Opener for Transport {
                     c.arg(command);
                     Ok(Box::new(ChildIo::spawn(c)?) as Box<dyn SftpIo>)
                 }
-                Transport::Ftp(_) => Err("an FTP login can't run SCP".into()),
+                Transport::Ftp(_) | Transport::S3(_) => Err("this connection can't run SCP".into()),
                 #[cfg(test)]
                 Transport::Local(_) => {
                     // Tests: the command goes through a real POSIX shell and the machine's own `scp`.
@@ -2144,9 +2198,9 @@ async fn open_transport(
                 }
             };
         }
-        Transport::Ftp(_) => {
+        Transport::Ftp(_) | Transport::S3(_) => {
             notify(Event::Unavailable {
-                reason: "an FTP login has no SFTP subsystem".into(),
+                reason: "this connection has no SFTP subsystem".into(),
             });
             return Err(Unopened::Reported);
         }
@@ -2192,6 +2246,7 @@ async fn worker(
 ) {
     let transport = match transport {
         Transport::Ftp(source) => return ftp_worker(*source, options, rx, notify, control).await,
+        Transport::S3(login) => return s3_worker(*login, options, rx, notify, control).await,
         t => t,
     };
     let (mut link, stream) = match open_transport(&transport, &rx, notify).await {
@@ -2395,20 +2450,7 @@ async fn ftp_worker(
     });
     // An idle connection is not polled (M12): a dropped one is noticed by the next operation, which then says why it
     // couldn't be replaced. A certificate or login problem is told in full after the plain reason.
-    let why = Arc::new(Mutex::new(None));
-    let told = why.clone();
-    let mut link = Link::Ftp {
-        lost: Box::pin(async move {
-            let Ok(stop) = over.await else {
-                return std::future::pending().await;
-            };
-            let reason = stop.reason();
-            if let Ok(mut w) = told.lock() {
-                *w = Some(stop);
-            }
-            reason
-        }),
-    };
+    let (mut link, why) = told(over, FtpStop::reason);
     serve(
         &fs,
         options,
@@ -2421,6 +2463,86 @@ async fn ftp_worker(
     .await;
     if let Some(stop) = why.lock().ok().and_then(|mut w| w.take()) {
         notify(Event::FtpStopped(stop));
+    }
+    fs.close().await;
+}
+
+/// A link whose back end says when it is over, and where the full reason is kept for afterwards.
+fn told<S: Send + 'static>(
+    over: tokio::sync::oneshot::Receiver<S>,
+    reason: fn(&S) -> String,
+) -> (Link, Arc<Mutex<Option<S>>>) {
+    let why = Arc::new(Mutex::new(None));
+    let keep = why.clone();
+    let lost = Box::pin(async move {
+        let Ok(stop) = over.await else {
+            return std::future::pending().await;
+        };
+        let reason = reason(&stop);
+        if let Ok(mut w) = keep.lock() {
+            *w = Some(stop);
+        }
+        reason
+    });
+    (Link::Told { lost }, why)
+}
+
+/// The S3 worker: one signed request as the sign-in, then the same request loop and integrity layer.
+async fn s3_worker(
+    mut login: S3Login,
+    options: Options,
+    mut rx: mpsc::UnboundedReceiver<Request>,
+    notify: &(dyn Fn(Event) + Send + Sync),
+    control: &Control,
+) {
+    let signed = tokio::select! {
+        r = s3_signin::sign_in(&mut login) => match r {
+            Ok(s) => s,
+            Err(stop) => {
+                notify(Event::S3Stopped(stop));
+                return;
+            }
+        },
+        () = control.handle_dropped() => return,
+    };
+    let (lost, over) = tokio::sync::oneshot::channel::<S3Stop>();
+    let fs = s3::S3Fs::new(signed.client, login.bucket.take(), &login.folder, lost);
+    notify(Event::S3SignedIn(Box::new(S3SignedIn {
+        caps: fs.caps(),
+        user: signed.user,
+        unencrypted_credential: signed.unencrypted_credential,
+        remembered: signed.to_remember.store(&login.vault).await,
+    })));
+    notify(Event::Ready {
+        home: fs.home().to_string(),
+    });
+    let (mut link, why) = told(over, S3Stop::reason);
+    let closing = fs.closing();
+    let serving = serve(
+        &fs,
+        options,
+        &mut rx,
+        notify,
+        control,
+        &mut link,
+        Commands::None,
+    );
+    // A large copy on the server (a rename) holds the request loop: closing the tab must stop it.
+    let closed = async {
+        control.handle_dropped().await;
+        closing.cancel();
+        std::future::pending::<()>().await
+    };
+    tokio::select! {
+        () = serving => {}
+        () = closed => {}
+    }
+    if let Some(mut stop) = why.lock().ok().and_then(|mut w| w.take()) {
+        if let S3Stop::Refused { stored, .. } = &mut stop {
+            *stored = signed.stored;
+        }
+        s3_signin::reject(&login.vault, &stop).await;
+        notify(Event::S3Stopped(stop));
     }
     fs.close().await;
 }
@@ -2542,7 +2664,7 @@ async fn serve<F: RemoteFs>(
                     Link::Child(child) => {
                         let _ = child.start_kill();
                     }
-                    Link::Stream { .. } | Link::Ftp { .. } | Link::Never => {
+                    Link::Stream { .. } | Link::Told { .. } | Link::Never => {
                         ended.set(true);
                         notify(Event::Unavailable {
                             reason: "the SSH connection ended (killed by the test)".into(),
@@ -2643,7 +2765,9 @@ async fn run_helper(
             };
             c
         }
-        Transport::Ftp(_) => return Err("FTP can't run commands".into()),
+        Transport::Ftp(_) | Transport::S3(_) => {
+            return Err("this connection can't run commands".into());
+        }
         Transport::Channels(ch) => {
             let argv = match helper {
                 Helper::Hostname => vec!["hostname".to_string()],
@@ -2953,6 +3077,9 @@ async fn run_op<F: RemoteFs>(fs: &F, dir: &str, op: &Op, options: Options) -> Re
             if src == dst {
                 return Ok(());
             }
+            if let Some(why) = fs.fixed(&src) {
+                return Err(format!("{src}: {why}; nothing was renamed"));
+            }
             let m = fs.lstat(&src).await.map_err(|e| format!("{src}: {e}"))?;
             // M1: a link can't replace anything on any server; a checked rename otherwise.
             if options.hardlink && !m.is_dir() {
@@ -2997,6 +3124,9 @@ async fn run_op<F: RemoteFs>(fs: &F, dir: &str, op: &Op, options: Options) -> Re
             // Bound to what the confirmation showed: every item still exists and is still the kind it was shown as,
             // or nothing is deleted (a file replaced by a same-named folder is never deleted with its contents).
             for (p, item) in &targets {
+                if let Some(why) = fs.fixed(p) {
+                    return Err(format!("{p}: {why}; nothing was deleted"));
+                }
                 let m = fs
                     .lstat(p)
                     .await
@@ -3109,6 +3239,9 @@ async fn remove_tree<F: RemoteFs>(
                 Box::pin(remove_tree(fs, &child, true, depth + 1, budget)).await?;
             }
         }
+        if fs.caps().implicit_folders && gone(fs, path).await {
+            return Ok(());
+        }
     }
     still_this_dir().await?;
     fs.rmdir(path).await.map_err(|e| {
@@ -3120,6 +3253,15 @@ async fn remove_tree<F: RemoteFs>(
             format!("couldn't delete folder {path}: {e} (is it empty?)")
         }
     })
+}
+
+/// Where folders are only the common start of names: whether the last file took its folder with it. (A file of the
+/// same name can come to light then; it wasn't what was to be deleted.)
+async fn gone<F: RemoteFs>(fs: &F, dir: &str) -> bool {
+    match fs.lstat(dir).await {
+        Ok(m) => !m.is_dir(),
+        Err(e) => e.kind == ErrorKind::NotFound,
+    }
 }
 
 /// Entries under (and including) `names` in `dir`, counted without following symlinks; stops at
@@ -3144,7 +3286,13 @@ async fn count_tree<F: RemoteFs>(fs: &F, dir: &str, names: &[String]) -> (u64, b
             && let Ok(rd) = fs.list(&path).await
         {
             for e in rd.entries {
-                if let Some(child) = join_remote(&path, &e.name) {
+                // Every look is a request of its own there, and there are no links.
+                if fs.caps().implicit_folders && !e.meta.is_dir() {
+                    count += 1;
+                    if count > MAX_DELETE_ENTRIES {
+                        return (count - 1, true);
+                    }
+                } else if let Some(child) = join_remote(&path, &e.name) {
                     stack.push((child, depth + 1));
                 }
             }
@@ -3197,8 +3345,8 @@ struct Done {
     bytes: u64,
     verified: Verified,
     commit: Commit,
-    /// (size, mtime) of the source as it was copied: a move removes the source only while it is still exactly that.
-    source: (u64, Option<u32>),
+    /// The source as it was copied: a move removes it only while it is still exactly that.
+    source: Seen,
     /// Edit transfers: the baseline to report (downloaded, or the new one after an edit upload).
     edit: Option<EditBaseline>,
 }
@@ -3333,6 +3481,13 @@ where
         ("receiving from the server", "writing the local file")
     };
     let caps = ctx.fs.caps();
+    // A staged upload takes a whole part before it takes more, which can last minutes on a slow link. Its client
+    // watches the bytes on the wire itself.
+    let write_stall = if upload && caps.staged_upload {
+        Duration::MAX
+    } else {
+        stall
+    };
     let holds = caps.concurrent_ops && !caps.in_place_new;
     let mut buf = vec![0u8; CHUNK];
     let mut done = 0u64;
@@ -3368,7 +3523,7 @@ where
         }
         let mut at = 0;
         while at < n {
-            let w = watched(ctx, id, stall, dst.write(&buf[at..n]), writing).await?;
+            let w = watched(ctx, id, write_stall, dst.write(&buf[at..n]), writing).await?;
             if w == 0 {
                 return Err(format!("{writing} stopped: nothing more could be written").into());
             }
@@ -3749,11 +3904,11 @@ enum Resolved {
     Skip(String),
 }
 
-/// The two sides of a conflict: (size, mtime) of the file being sent and of the one already there.
+/// The two sides of a conflict: the file being sent and the one already there.
 #[derive(Debug, Clone, Copy)]
 struct Sides {
-    source: (u64, Option<u32>),
-    existing: (u64, Option<u32>),
+    source: Seen,
+    existing: Seen,
 }
 
 /// Applies the conflict policy to an existing target. `answer` is the user's reply when this transfer was parked and
@@ -3774,7 +3929,7 @@ fn decide<F>(
         _ => ctx.control.policy_for(id),
     };
     if policy == ConflictPolicy::Ask {
-        let ((local_size, local_mtime), (remote_size, remote_mtime)) = if upload {
+        let (local, remote) = if upload {
             (sides.source, sides.existing)
         } else {
             (sides.existing, sides.source)
@@ -3784,10 +3939,10 @@ fn decide<F>(
             name: name.to_string(),
             upload,
             target: target.to_string(),
-            local_size,
-            local_mtime,
-            remote_size,
-            remote_mtime,
+            local_size: local.size,
+            local_mtime: local.mtime,
+            remote_size: remote.size,
+            remote_mtime: remote.mtime,
             folder: ctx.control.parent_of(id),
         });
         return Err(Stop::Park(sides.existing));
@@ -3796,7 +3951,7 @@ fn decide<F>(
         ConflictPolicy::Overwrite => Resolved::Overwrite,
         ConflictPolicy::Rename => Resolved::Rename,
         ConflictPolicy::Skip | ConflictPolicy::Ask => Resolved::Skip("it already exists".into()),
-        ConflictPolicy::NewerOnly => match (sides.source.1, sides.existing.1) {
+        ConflictPolicy::NewerOnly => match (sides.source.mtime, sides.existing.mtime) {
             (Some(new), Some(old)) if new > old => Resolved::Overwrite,
             (Some(_), Some(_)) => Resolved::Skip("the existing file is as new or newer".into()),
             _ => Resolved::Skip("the dates can't be compared, so nothing was replaced".into()),
@@ -3816,11 +3971,11 @@ async fn unique_remote<F: RemoteFs>(fs: &F, dir: &str, name: &str) -> Result<Str
     Err(format!("no free name for {name} in {dir}"))
 }
 
-/// What the user approved for the target: `None` = it was free; `Some((size, mtime))` = replace exactly that file.
-type Approved = Option<(u64, Option<u32>)>;
+/// What the user approved for the target: `None` = it was free; `Some` = replace exactly that file.
+type Approved = Option<Seen>;
 
 /// The state of a target right now, for [`Approved`] comparisons.
-fn same_state(now: Option<(u64, Option<u32>)>, approved: Approved) -> bool {
+fn same_state(now: Option<Seen>, approved: Approved) -> bool {
     now == approved
 }
 
@@ -4058,19 +4213,16 @@ async fn commit_remote<F: RemoteFs>(
 }
 
 /// A remote target as it is now, for comparing with what the user approved.
-async fn remote_state<F: RemoteFs>(fs: &F, target: &str) -> Option<(u64, Option<u32>)> {
-    fs.lstat(target)
-        .await
-        .ok()
-        .map(|m| (m.size.unwrap_or(0), m.mtime))
+async fn remote_state<F: RemoteFs>(fs: &F, target: &str) -> Option<Seen> {
+    fs.lstat(target).await.ok().map(|m| m.seen())
 }
 
 /// A local target as it is now (not following links).
-async fn local_state(path: &Path) -> Option<(u64, Option<u32>)> {
+async fn local_state(path: &Path) -> Option<Seen> {
     tokio::fs::symlink_metadata(path)
         .await
         .ok()
-        .map(|m| (m.len(), mtime_secs(&m)))
+        .map(|m| Seen::new(m.len(), mtime_secs(&m)))
 }
 
 /// The mode for a downloaded file: the server's permission bits as if under umask 022 (`0600` stays `0600`, `0666`
@@ -4137,8 +4289,8 @@ async fn download<F: RemoteFs>(
             .into());
         }
         let sides = Sides {
-            source: (total, meta.mtime),
-            existing: (existing.len(), mtime_secs(&existing)),
+            source: meta.seen(),
+            existing: Seen::new(existing.len(), mtime_secs(&existing)),
         };
         let shown = final_path.display().to_string();
         match decide(ctx, id, name, false, &shown, sides, answer)? {
@@ -4153,7 +4305,7 @@ async fn download<F: RemoteFs>(
     let dir = final_path
         .parent()
         .map_or_else(|| local_dir.to_path_buf(), Path::to_path_buf);
-    let mut src = fs.open_read(remote).await.map_err(not_yet)?;
+    let mut src = (fs.open_exact(remote, meta.version.as_deref()).await).map_err(not_yet)?;
     let (part, mut dst) = create_local_part(&dir, &local).await?;
     let ident = dst
         .metadata()
@@ -4201,7 +4353,7 @@ async fn download<F: RemoteFs>(
         .map_err(|e| e.to_string())?;
         // The file must not have changed on the server while it was read.
         let after = fs.stat(remote).await.map_err(|e| e.to_string())?;
-        if after.size.unwrap_or(0) != total || after.mtime != meta.mtime {
+        if after.seen() != meta.seen() {
             return Err("the file changed on the server during the download; try again".into());
         }
         // B1: hash what this transfer wrote, through its own handle. The server hashes its copy at the same time
@@ -4263,7 +4415,7 @@ async fn download<F: RemoteFs>(
             match now {
                 Some(existing) => {
                     let sides = Sides {
-                        source: (total, meta.mtime),
+                        source: meta.seen(),
                         existing,
                     };
                     let shown = final_path.display().to_string();
@@ -4310,7 +4462,7 @@ async fn download<F: RemoteFs>(
         bytes: total,
         verified,
         commit: Commit::Local,
-        source: (total, meta.mtime),
+        source: meta.seen(),
         edit: None,
     })
 }
@@ -4362,7 +4514,7 @@ async fn upload<F: RemoteFs>(
     if meta.is_dir() {
         return Err("a folder is copied as a folder transfer, not as a file".into());
     }
-    if direct && caps.exclusive_create {
+    if direct && (caps.exclusive_create || caps.staged_upload) {
         return Err(
             "in-place writes are only offered for servers that can't take a temporary file; this one can".into(),
         );
@@ -4419,6 +4571,7 @@ async fn upload<F: RemoteFs>(
     #[cfg(not(unix))]
     let mut mode: Option<u32> = None;
     let mut owner: Option<(u32, u32)> = None;
+    let mut version = None;
     // A name the device just reported free isn't probed again here (the in-place write re-checks it).
     let existing = if new_in_place {
         Err(FsError::other("free"))
@@ -4446,13 +4599,14 @@ async fn upload<F: RemoteFs>(
             return Err(format!("a folder named {name} is already in {remote_dir}").into());
         }
         let sides = Sides {
-            source: (meta.len(), mtime_secs(&meta)),
-            existing: (existing.size.unwrap_or(0), existing.mtime),
+            source: Seen::new(meta.len(), mtime_secs(&meta)),
+            existing: existing.seen(),
         };
         match decide(ctx, id, name, true, &target, sides, answer)? {
             Resolved::Overwrite => {
                 replace = true;
                 approved = Some(sides.existing);
+                version = existing.version;
                 if let Some(p) = existing.permissions {
                     mode = Some(p & 0o7777);
                 }
@@ -4467,13 +4621,22 @@ async fn upload<F: RemoteFs>(
     let mut src = tokio::fs::File::open(local)
         .await
         .map_err(|e| e.to_string())?;
-    if direct || new_in_place {
-        let source = Source {
-            local,
-            total,
-            mtime: local_mtime,
-            mode,
+    let source = Source {
+        local,
+        total,
+        mtime: local_mtime,
+        mode,
+    };
+    if caps.staged_upload {
+        let to = StagedTarget {
+            path: target,
+            dir,
+            name,
+            replace: if replace { Some(version) } else { None },
         };
+        return upload_staged(ctx, &mut src, source, to, id).await;
+    }
+    if direct || new_in_place {
         return upload_in_place(ctx, &mut src, source, target, approved, id, name).await;
     }
     let (part, mut dst) = create_remote_part(fs, &dir, &basename(&target)).await?;
@@ -4495,23 +4658,9 @@ async fn upload<F: RemoteFs>(
         )
         .await?;
         drain(ctx, &mut dst, id).await?;
-        // Minor 9: a local file changed in place while it was read is not "verified".
-        let after = tokio::fs::metadata(local)
-            .await
-            .map_err(|e| e.to_string())?;
-        if done != total || after.len() != total || mtime_secs(&after) != local_mtime {
-            return Err("the local file changed during the upload; nothing was replaced".into());
-        }
-        // The hash is of the bytes that were sent. After a pause in the middle the file may have been written anew
-        // under the same size and time: then those bytes are two versions, and the hash proves nothing.
-        if ctx.control.waited(id)
-            && let Some(h) = &hasher
-            && hash_handle(ctx, &mut src, id).await? != hex(&h.clone().finalize())
-        {
-            return Err(
-                "the local file changed while the upload was paused; nothing was replaced".into(),
-            );
-        }
+        source
+            .still_as_sent(ctx, &mut src, done, hasher.as_ref(), id)
+            .await?;
         // B1: size by the open handle (where the back end has handles), not by a path someone else could swap.
         let written = fs.finish(&mut dst).await.map_err(|e| e.to_string())?;
         if written != total {
@@ -4557,7 +4706,7 @@ async fn upload<F: RemoteFs>(
                 match now {
                     Some(existing) => {
                         let sides = Sides {
-                            source: (total, local_mtime),
+                            source: Seen::new(total, local_mtime),
                             existing,
                         };
                         // The policy covers the file as it is now; Ask parks and the transfer runs again when answered.
@@ -4595,7 +4744,7 @@ async fn upload<F: RemoteFs>(
             bytes: total,
             verified,
             commit,
-            source: (total, local_mtime),
+            source: Seen::new(total, local_mtime),
             edit: None,
         }),
         Err(e) => {
@@ -4625,6 +4774,266 @@ struct Source<'p> {
     total: u64,
     mtime: Option<u32>,
     mode: Option<u32>,
+}
+
+impl Source<'_> {
+    /// Before a commit: the local file is still the one that was read (`done` bytes, hashed on the way).
+    async fn still_as_sent<F>(
+        &self,
+        ctx: &Ctx<'_, F>,
+        src: &mut tokio::fs::File,
+        done: u64,
+        hasher: Option<&sha2::Sha256>,
+        id: u64,
+    ) -> Result<(), Stop> {
+        use sha2::Digest;
+        // Minor 9: a local file changed in place while it was read is not "verified".
+        let after = tokio::fs::metadata(self.local)
+            .await
+            .map_err(|e| e.to_string())?;
+        if done != self.total || after.len() != self.total || mtime_secs(&after) != self.mtime {
+            return Err("the local file changed during the upload; nothing was replaced".into());
+        }
+        // The hash is of the bytes that were sent. After a pause in the middle the file may have been written anew
+        // under the same size and time: then those bytes are two versions, and the hash proves nothing.
+        if ctx.control.waited(id)
+            && let Some(h) = hasher
+            && hash_handle(ctx, src, id).await? != hex(&h.clone().finalize())
+        {
+            return Err(
+                "the local file changed while the upload was paused; nothing was replaced".into(),
+            );
+        }
+        Ok(())
+    }
+}
+
+/// Where a staged upload goes.
+struct StagedTarget<'n> {
+    path: String,
+    dir: String,
+    name: &'n str,
+    /// `Some`: the user approved replacing the existing file, and its [`Meta::version`].
+    replace: Option<Option<String>>,
+}
+
+/// An upload to a back end where a file appears complete, at its commit ([`Caps::staged_upload`]): the condition that
+/// protects the target is part of the commit itself, so there is no window between a last look and a rename where the
+/// server enforces it. A target that appeared or changed is decided about again, with the bytes sent anew.
+async fn upload_staged<F: RemoteFs>(
+    ctx: &Ctx<'_, F>,
+    src: &mut tokio::fs::File,
+    source: Source<'_>,
+    mut to: StagedTarget<'_>,
+    id: u64,
+) -> Result<Done, Stop> {
+    let mut checked_only = false;
+    let mut changes = 0;
+    loop {
+        let version = match &to.replace {
+            None => None,
+            Some(Some(v)) => Some(v.clone()),
+            Some(None) => {
+                return Err(format!(
+                    "the server doesn't say which version of {} it has, so replacing exactly that one isn't possible; nothing was written",
+                    to.path
+                )
+                .into());
+            }
+        };
+        let onto = Onto {
+            version: version.as_deref(),
+            checked_only,
+        };
+        let e = match send_staged(ctx, src, &source, &to, onto, id).await? {
+            Ok((staged, hash)) => {
+                let verified = verify_staged(ctx, &to.path, &staged.version, &source, hash, id);
+                return Ok(Done {
+                    verified: verified.await?,
+                    at: to.path,
+                    bytes: source.total,
+                    commit: if staged.enforced {
+                        Commit::Object
+                    } else {
+                        Commit::ObjectChecked
+                    },
+                    source: Seen::new(source.total, source.mtime),
+                    edit: None,
+                });
+            }
+            Err(e) => e,
+        };
+        let said = match &e.leftover {
+            Some(l) => format!("{}; {l}", e.message),
+            None => e.message.clone(),
+        };
+        match e.end {
+            StageEnd::Cancelled if e.leftover.is_none() => return Err(Stop::Cancelled),
+            StageEnd::Unknown => {
+                return Err(Stop::Unknown {
+                    target: to.path,
+                    message: said,
+                });
+            }
+            // As for a temporary file: what stays behind is said, and nothing is repeated on top of it.
+            StageEnd::TimedOut if e.leftover.is_none() => return Err(Stop::Stalled(said)),
+            StageEnd::NotEnforced if !checked_only && e.leftover.is_none() => checked_only = true,
+            StageEnd::Changed if changes < 3 && e.leftover.is_none() => {
+                changes += 1;
+                look_again(ctx, &source, &mut to, version, id).await?;
+            }
+            _ => return Err(Stop::Failed(said)),
+        }
+    }
+}
+
+/// The target isn't what was approved any more: decides about it as it is now (M1).
+async fn look_again<F: RemoteFs>(
+    ctx: &Ctx<'_, F>,
+    source: &Source<'_>,
+    to: &mut StagedTarget<'_>,
+    approved: Option<String>,
+    id: u64,
+) -> Result<(), Stop> {
+    let now = match ctx.fs.lstat(&to.path).await {
+        Ok(m) if m.is_dir() => {
+            return Err(format!("a folder named {} is already in {}", to.name, to.dir).into());
+        }
+        Ok(m) => m,
+        // The approved file went away: nothing to replace any more.
+        Err(e) if e.kind == ErrorKind::NotFound => {
+            to.replace = None;
+            return Ok(());
+        }
+        Err(e) => {
+            return Err(format!(
+                "{} changed during the upload and couldn't be checked ({e}); nothing was replaced",
+                to.path
+            )
+            .into());
+        }
+    };
+    // Still the approved one: somebody else's write to it just failed.
+    if approved.is_some() && now.version == approved {
+        return Ok(());
+    }
+    let sides = Sides {
+        source: Seen::new(source.total, source.mtime),
+        existing: now.seen(),
+    };
+    match decide(ctx, id, to.name, true, &to.path, sides, None)? {
+        Resolved::Overwrite => to.replace = Some(now.version),
+        Resolved::Rename => {
+            to.path = unique_remote(ctx.fs, &to.dir, to.name).await?;
+            to.replace = None;
+        }
+        Resolved::Skip(why) => return Err(Stop::Skipped(why)),
+    }
+    Ok(())
+}
+
+/// One attempt: the bytes, then the commit. The outer error is about this side (the local file, a cancel), the inner
+/// one about the server's.
+async fn send_staged<F: RemoteFs>(
+    ctx: &Ctx<'_, F>,
+    src: &mut tokio::fs::File,
+    source: &Source<'_>,
+    to: &StagedTarget<'_>,
+    onto: Onto<'_>,
+    id: u64,
+) -> Result<Result<(Staged, Option<String>), StageError>, Stop> {
+    use sha2::Digest;
+    use tokio::io::AsyncSeekExt;
+    let fs = ctx.fs;
+    src.seek(std::io::SeekFrom::Start(0))
+        .await
+        .map_err(|e| e.to_string())?;
+    let mut dst = fs
+        .stage(&to.path, source.total, onto)
+        .await
+        .map_err(not_yet)?;
+    let mut hasher = ctx
+        .control
+        .checksum
+        .load(Ordering::Relaxed)
+        .then(sha2::Sha256::new);
+    let sent: Result<(), Stop> = async {
+        let hash = hasher.as_mut();
+        let done = pump(ctx, src, &mut dst, id, to.name, source.total, hash, true).await?;
+        dst.flush().await.map_err(|e| e.to_string())?;
+        source
+            .still_as_sent(ctx, src, done, hasher.as_ref(), id)
+            .await
+    }
+    .await;
+    let ended = match &sent {
+        Ok(()) => tokio::select! {
+            r = fs.end_stage(&mut dst, true) => r,
+            // Cancelled while the server is at it: what comes back says whether it was too late.
+            () = until_stopped(ctx.control, id) => fs.end_stage(&mut dst, false).await,
+        },
+        Err(_) => fs.end_stage(&mut dst, false).await,
+    };
+    let hash = hasher.map(|h| hex(&h.finalize()));
+    match (ended, sent) {
+        (Ok(staged), _) => Ok(Ok((staged, hash))),
+        // The upload was given up because of this side's error: that is the reason to tell.
+        (Err(e), Err(stop)) if e.end == StageEnd::Cancelled || matches!(stop, Stop::Cancelled) => {
+            Err(match (stop, e.leftover) {
+                (Stop::Failed(m) | Stop::Stalled(m), Some(l)) => Stop::Failed(format!("{m}; {l}")),
+                (Stop::Cancelled, Some(l)) => Stop::Failed(format!("cancelled; {l}")),
+                (stop, _) => stop,
+            })
+        }
+        (Err(e), _) => Ok(Err(e)),
+    }
+}
+
+/// The commit is done: what can be said about it. Another version under the name by now is no failure of this upload.
+async fn verify_staged<F: RemoteFs>(
+    ctx: &Ctx<'_, F>,
+    target: &str,
+    version: &str,
+    source: &Source<'_>,
+    hash: Option<String>,
+    id: u64,
+) -> Result<Verified, Stop> {
+    let now = match ctx.fs.lstat(target).await {
+        Ok(m) => m,
+        Err(e) => {
+            return Ok(Verified::NotVerified {
+                reason: format!("the server confirmed it, but it couldn't be looked at: {e}"),
+            });
+        }
+    };
+    if now.version.as_deref() != Some(version) {
+        return Ok(Verified::NotVerified {
+            reason: "the server confirmed it, but another version is there now".into(),
+        });
+    }
+    if now.size != Some(source.total) {
+        return Err(format!(
+            "size mismatch: {target} has {} of {} bytes on the server now",
+            now.size.unwrap_or(0),
+            source.total
+        )
+        .into());
+    }
+    if hash.is_some() && ctx.fs.caps().hash == HashCap::None {
+        return Ok(Verified::Size {
+            checksum_unavailable: Some(
+                "the server checked the data's SHA-256 while it received it, but keeps none to compare with".into(),
+            ),
+        });
+    }
+    match verify_checksum(ctx, hash, target, source.total, id).await {
+        // It is there, whatever was pressed since.
+        Err(Stop::Cancelled) => Ok(Verified::Size {
+            checksum_unavailable: Some("cancelled before the checksum was compared".into()),
+        }),
+        Err(Stop::Failed(m)) => Err(format!("{m}; it is already at {target}").into()),
+        r => r,
+    }
 }
 
 /// R1 B6, only when the user chose it: writes straight onto `target` (no temporary file), then verifies by name.
@@ -4717,7 +5126,7 @@ async fn upload_in_place<F: RemoteFs>(
             bytes: total,
             verified,
             commit: Commit::Direct,
-            source: (total, source.mtime),
+            source: Seen::new(total, source.mtime),
             edit: None,
         }),
         Err(e) => {

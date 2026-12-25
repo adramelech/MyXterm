@@ -125,6 +125,10 @@ impl ToRemember {
         ToRemember(None)
     }
 
+    pub(crate) fn refused(why: &str) -> ToRemember {
+        ToRemember(Some(Err(why.into())))
+    }
+
     /// Writes it, on the blocking pool. `None`: the box wasn't ticked. Else the new credential (id, label) to assign to
     /// the saved session, or why nothing was stored (shown in the pane; never retried).
     pub async fn store<V: FtpVault + ?Sized>(
@@ -207,6 +211,90 @@ pub(crate) async fn blocking<T: Send + 'static>(f: impl FnOnce() -> T + Send + '
     }
 }
 
+/// Where a password or key is about to be used, for the rules every sign-in of this crate shares.
+pub(crate) struct Place<'a> {
+    pub host: &'a str,
+    /// Unless it is the usual one.
+    pub port: Option<u16>,
+    pub encrypted: bool,
+    pub prod: bool,
+    /// What the unencrypted form of the protocol is called.
+    pub plain: &'static str,
+}
+
+/// A stored credential, for this place only, after the "ask first" rule; and whether it asks.
+pub(crate) async fn release<V: FtpVault + ?Sized>(
+    vault: &Arc<V>,
+    credential: &str,
+    confirmed: bool,
+    place: &Place<'_>,
+) -> Result<(Release, Option<AskFirst>), SignInError> {
+    let (v, id, host) = (
+        vault.clone(),
+        credential.to_string(),
+        place.host.to_string(),
+    );
+    let (encrypted, prod) = (place.encrypted, place.prod);
+    blocking(move || {
+        let asks = v.asks_first(&id).map_err(SignInError::Vault)?;
+        if asks.is_some() && !confirmed {
+            return Err(SignInError::NotConfirmed);
+        }
+        let rel = v
+            .release_to(
+                &id,
+                &Destination {
+                    host: &host,
+                    encrypted,
+                    prod,
+                    exact_scope: false,
+                    confirmed,
+                },
+            )
+            .map_err(SignInError::Vault)?;
+        Ok((rel, asks))
+    })
+    .await
+}
+
+/// Keeps a typed password aside only if the box was ticked where it was offered (unencrypted: with the explicit tick
+/// for that).
+pub(crate) fn hold(
+    password: &myxterm_vault::Secret,
+    user: &str,
+    remember: Option<&Remember>,
+    place: &Place<'_>,
+) -> ToRemember {
+    let Some(r) = remember else {
+        return ToRemember::nothing();
+    };
+    let channel = if place.encrypted {
+        Channel::Authenticated
+    } else {
+        Channel::Unencrypted
+    };
+    ToRemember(Some(
+        match myxterm_vault::remember::offer(channel, true, place.prod) {
+            Offer::Offered {
+                needs_unencrypted_consent: true,
+            } if !r.allow_unencrypted => Err(format!(
+                "{}: tick \u{201c}May be sent unencrypted\u{201d} to remember it",
+                place.plain
+            )),
+            Offer::Offered {
+                needs_unencrypted_consent,
+            } => Ok(Held::new(
+                myxterm_vault::Secret::from_slice(password.expose()),
+                Some(user),
+                place.host,
+                &myxterm_vault::default_label(Some(user), place.host, place.port),
+                needs_unencrypted_consent,
+            )),
+            Offer::NotOffered(why) => Err(why.to_string()),
+        },
+    ))
+}
+
 /// Signs in to `config` as `user` with `password`; see the module docs for what is released and stored when.
 pub async fn sign_in<V: FtpVault + ?Sized>(
     config: &Config,
@@ -216,32 +304,19 @@ pub async fn sign_in<V: FtpVault + ?Sized>(
     vault: Arc<V>,
 ) -> Result<SignedIn, SignInError> {
     let encrypted = config.security.is_encrypted();
+    let place = Place {
+        host: &config.host,
+        port: (config.port != myxterm_ftp::DEFAULT_PORT).then_some(config.port),
+        encrypted,
+        prod,
+        plain: "plain FTP",
+    };
     match password {
         FtpPassword::Stored {
             credential,
             confirmed,
         } => {
-            let (v, id, host) = (vault.clone(), credential.clone(), config.host.clone());
-            let (rel, asked) = blocking(move || {
-                let asks = v.asks_first(&id).map_err(SignInError::Vault)?;
-                if asks.is_some() && !confirmed {
-                    return Err(SignInError::NotConfirmed);
-                }
-                let rel = v
-                    .release_to(
-                        &id,
-                        &Destination {
-                            host: &host,
-                            encrypted,
-                            prod,
-                            exact_scope: false,
-                            confirmed,
-                        },
-                    )
-                    .map_err(SignInError::Vault)?;
-                Ok((rel, asks))
-            })
-            .await?;
+            let (rel, asked) = release(&vault, &credential, confirmed, &place).await?;
             let user = rel.username.clone().unwrap_or_else(|| user.to_string());
             let creds = Credentials::User {
                 user: user.clone(),
@@ -278,49 +353,14 @@ pub async fn sign_in<V: FtpVault + ?Sized>(
             }
         }
         FtpPassword::Typed { password, remember } => {
-            // Held only if the box was ticked where it was offered (plain FTP: with the explicit unencrypted tick).
-            let offered = remember_offer(config, remember.is_some(), prod);
-            let mut refused = None;
-            let held = match (&remember, offered) {
-                (
-                    Some(r),
-                    Offer::Offered {
-                        needs_unencrypted_consent,
-                    },
-                ) => {
-                    if needs_unencrypted_consent && !r.allow_unencrypted {
-                        refused = Some(
-                            "plain FTP: tick \u{201c}May be sent unencrypted\u{201d} to remember it"
-                                .to_string(),
-                        );
-                        None
-                    } else {
-                        Some(Held::new(
-                            myxterm_vault::Secret::from_slice(password.expose()),
-                            Some(user),
-                            &config.host,
-                            &myxterm_vault::default_label(
-                                Some(user),
-                                &config.host,
-                                (config.port != myxterm_ftp::DEFAULT_PORT).then_some(config.port),
-                            ),
-                            needs_unencrypted_consent,
-                        ))
-                    }
-                }
-                (Some(_), Offer::NotOffered(why)) => {
-                    refused = Some(why.to_string());
-                    None
-                }
-                (None, _) => None,
-            };
+            let to_remember = hold(&password, user, remember.as_ref(), &place);
             let creds = Credentials::User {
                 user: user.to_string(),
                 password: Password::from_slice(password.expose()),
                 account: None,
             };
             drop(password);
-            // A failed login drops `held` (wiped) on return: nothing is stored.
+            // A failed login drops `to_remember` (wiped) on return: nothing is stored.
             let session = Session::connect(config, &creds)
                 .await
                 .map_err(SignInError::Ftp)?;
@@ -330,10 +370,7 @@ pub async fn sign_in<V: FtpVault + ?Sized>(
                 stored: None,
                 user: user.to_string(),
                 unencrypted_credential: false,
-                to_remember: ToRemember(match held {
-                    Some(h) => Some(Ok(h)),
-                    None => refused.map(Err),
-                }),
+                to_remember,
             })
         }
     }

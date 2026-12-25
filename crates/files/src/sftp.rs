@@ -95,6 +95,7 @@ fn meta(m: &Metadata) -> Meta {
         permissions: m.permissions,
         uid: m.uid,
         gid: m.gid,
+        version: None,
     }
 }
 
@@ -119,6 +120,8 @@ impl RemoteFs for SftpFs<'_> {
             concurrent_ops: true,
             utf8_names: true,
             in_place_new: false,
+            staged_upload: false,
+            implicit_folders: false,
         }
     }
 

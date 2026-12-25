@@ -10,13 +10,16 @@ license.workspace = true
 [dependencies]
 myxterm-paths = { path = "../paths" }
 russh-sftp = "4"
-sha2 = "0.10"
+sha2 = "0.11"
 # Unpredictable per-transfer temporary names (already in the lockfile).
 getrandom = "0.3"
 tokio = { version = "1", features = ["rt", "process", "io-util", "time", "sync", "fs", "macros"] }
 # FTP/FTPS back end (PROTO-006, ADR-0007): our own protocol crate; the integrity layer here stays the same.
 myxterm-ftp = { path = "../ftp" }
 myxterm-vault = { path = "../vault" }
+# S3 back end (PROTO-007, ADR-0017): our own protocol crate; the integrity layer here stays the same.
+myxterm-s3 = { path = "../s3" }
+zeroize = "1.7"
 
 [dev-dependencies]
 # The in-process mock FTP server of tests/ftp.rs (loopback only); paused time for the SCP timeout tests.
@@ -25,3 +28,7 @@ tokio = { version = "1", features = ["rt", "net", "io-util", "time", "sync", "ma
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
+# The mock S3 server of crates/s3 (tests/s3.rs).
+base64 = "0.22"
+hmac = "0.13"
+md-5 = "0.10"

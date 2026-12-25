@@ -131,7 +131,7 @@ pub(crate) fn edit_capable(caps: Caps) -> Result<(), Stop> {
         Ok(())
     } else {
         Err(Stop::Failed(
-            "editing a remote file needs SFTP: this connection (FTP or SCP) can't replace a file with a checked \
+            "editing a remote file needs SFTP: this connection (FTP, SCP or S3) can't replace a file with a checked \
              rename, so a save could lose someone else's change; download the file instead"
                 .into(),
         ))
@@ -269,7 +269,7 @@ pub(crate) async fn download_edit<F: RemoteFs>(
         bytes: total,
         verified,
         commit: Commit::Local,
-        source: (total, meta.mtime),
+        source: Seen::new(total, meta.mtime),
         edit: Some(EditBaseline {
             path: canon,
             size: total,
@@ -694,7 +694,7 @@ async fn upload_snapshot<F: RemoteFs>(
             bytes: total,
             verified,
             commit,
-            source: (total, snapshot.mtime),
+            source: Seen::new(total, snapshot.mtime),
             edit: Some(next),
         }),
         Err(e) => {
@@ -734,6 +734,8 @@ mod tests {
             concurrent_ops: true,
             utf8_names: true,
             in_place_new: false,
+            staged_upload: false,
+            implicit_folders: false,
         }
     }
 

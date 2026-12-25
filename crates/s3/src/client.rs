@@ -225,6 +225,11 @@ impl Client {
         &self.inner.config.endpoint
     }
 
+    /// Whether the server is expected to keep and tell SHA-256 checksums ([`Config::stored_checksums`]).
+    pub fn stores_checksums(&self) -> bool {
+        self.inner.config.stored_checksums
+    }
+
     /// Closes connections kept for a next request (there are at most four, unused for at most 15 seconds before they
     /// stop being used).
     pub fn close_idle_connections(&self) {

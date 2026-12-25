@@ -618,6 +618,7 @@ impl<'a> ScpFs<'a> {
             permissions: Some(o.mode),
             uid: None,
             gid: None,
+            version: None,
         })
     }
 
@@ -687,6 +688,8 @@ impl RemoteFs for ScpFs<'_> {
             concurrent_ops: true,
             utf8_names: true,
             in_place_new: true,
+            staged_upload: false,
+            implicit_folders: false,
         }
     }
 

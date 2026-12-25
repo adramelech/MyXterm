@@ -63,6 +63,11 @@ pub struct Caps {
     /// without asking (an interruption leaves an incomplete file under that name, and the message says so); replacing
     /// an existing file still needs the user's explicit in-place choice ([`crate::Event::NeedsDirectWrite`]).
     pub in_place_new: bool,
+    /// An upload goes to the final name's own staging area on the server and appears there complete, in one step, at
+    /// its commit; until then the old file is untouched (S3). No temporary file, no rename.
+    pub staged_upload: bool,
+    /// Folders are only the common start of names (S3): one may be gone as soon as the last file in it is.
+    pub implicit_folders: bool,
 }
 
 /// What kind of entry a path names (not following links for `lstat`).
@@ -83,9 +88,43 @@ pub(crate) struct Meta {
     pub permissions: Option<u32>,
     pub uid: Option<u32>,
     pub gid: Option<u32>,
+    /// What the server calls this version of the content, where it has a name for it (S3: the entity tag).
+    pub version: Option<String>,
+}
+
+/// What tells one state of a file from another: an approval to replace it covers exactly this.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Seen {
+    pub size: u64,
+    pub mtime: Option<u32>,
+    /// A digest of [`Meta::version`].
+    version: Option<[u8; 16]>,
+}
+
+impl Seen {
+    pub fn new(size: u64, mtime: Option<u32>) -> Seen {
+        Seen {
+            size,
+            mtime,
+            version: None,
+        }
+    }
 }
 
 impl Meta {
+    pub fn seen(&self) -> Seen {
+        use sha2::Digest;
+        let digest = |v: &String| {
+            let mut out = [0; 16];
+            out.copy_from_slice(&sha2::Sha256::digest(v.as_bytes())[..16]);
+            out
+        };
+        Seen {
+            version: self.version.as_ref().map(digest),
+            ..Seen::new(self.size.unwrap_or(0), self.mtime)
+        }
+    }
+
     pub fn is_dir(&self) -> bool {
         self.kind == Kind::Dir
     }
@@ -184,6 +223,48 @@ pub(crate) struct Seal {
     pub owner: Option<(u32, u32)>,
 }
 
+/// What a staged upload may do when it is committed.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Onto<'a> {
+    /// `None`: only onto a free name. `Some`: only over exactly this [`Meta::version`].
+    pub version: Option<&'a str>,
+    /// The server refused to enforce it ([`StageEnd::NotEnforced`]): the back end looks right before the commit.
+    pub checked_only: bool,
+}
+
+/// A committed upload.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Staged {
+    pub version: String,
+    /// The server made sure of [`Onto`]; otherwise it was only checked just before.
+    pub enforced: bool,
+}
+
+/// How a staged upload ended without being known to be there.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum StageEnd {
+    /// Given up as asked. Nothing was written.
+    Cancelled,
+    /// The name was taken or the version replaced in the meantime. Nothing was written.
+    Changed,
+    /// The server doesn't take the condition. Nothing was written.
+    NotEnforced,
+    /// Nothing moved for too long. Nothing was written.
+    TimedOut,
+    /// Nothing was written.
+    Failed,
+    /// The commit was sent and its answer lost: written or not, nobody knows.
+    Unknown,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct StageError {
+    pub end: StageEnd,
+    pub message: String,
+    /// What the server still stores of it, as a sentence.
+    pub leftover: Option<String>,
+}
+
 /// Why a remote checksum wasn't available.
 pub(crate) enum NoHash {
     /// The server can't compute one at all (SFTP-only account, tools missing, no HASH command): remembered for the
@@ -225,6 +306,11 @@ pub(crate) trait RemoteFs {
     /// After the reader returned end of file: the server's final word on the download (FTP: the 226 reply). The reader
     /// is kept by the caller and dropped where it always was.
     async fn finish_read(&self, reader: &mut Self::Reader) -> Result<(), FsError>;
+    /// [`RemoteFs::open_read`] of exactly this [`Meta::version`]: another one is an error, also half-way.
+    async fn open_exact(&self, path: &str, version: Option<&str>) -> Result<Self::Reader, FsError> {
+        let _ = version;
+        self.open_read(path).await
+    }
 
     /// Creates `path` for writing, exclusively where [`Caps::exclusive_create`] (an existing file is never opened).
     async fn create_temp(&self, path: &str) -> Result<Self::Handle, FsError>;
@@ -250,6 +336,29 @@ pub(crate) trait RemoteFs {
     /// Stops writing (error or cancel). Never removes anything: cleanup is the caller's.
     async fn abort(&self, handle: &mut Self::Handle);
 
+    /// Starts an upload of `size` bytes to `path` that appears only when it is committed ([`Caps::staged_upload`]).
+    async fn stage(&self, path: &str, size: u64, onto: Onto<'_>) -> Result<Self::Handle, FsError> {
+        let _ = (path, size, onto);
+        Err(FsError::new(
+            ErrorKind::Unsupported,
+            "this server has no staged uploads",
+        ))
+    }
+    /// Ends a staged upload: `commit` after every byte was written, or gives it up and removes what the server stores
+    /// of it. May be dropped and called again. `Ok` also from giving up when the commit had already happened.
+    async fn end_stage(
+        &self,
+        handle: &mut Self::Handle,
+        commit: bool,
+    ) -> Result<Staged, StageError> {
+        let _ = (handle, commit);
+        Err(StageError {
+            end: StageEnd::Failed,
+            message: "this server has no staged uploads".into(),
+            leftover: None,
+        })
+    }
+
     /// The no-clobber primitive: make `to` name the file at `from` without ever replacing an existing `to`.
     /// `Ok(false)` = not offered by this server; `Err` = it failed (perhaps because `to` exists).
     async fn commit_free(&self, from: &str, to: &str) -> Result<bool, FsError>;
@@ -258,6 +367,16 @@ pub(crate) trait RemoteFs {
     /// A plain rename. Whether an existing `to` is replaced depends on the server: callers probe first.
     async fn rename(&self, from: &str, to: &str) -> Result<(), FsError>;
     async fn remove(&self, path: &str) -> Result<(), FsError>;
+    /// Removes the file only while it is this [`Meta::version`].
+    async fn remove_exact(&self, path: &str, version: Option<&str>) -> Result<(), FsError> {
+        let _ = version;
+        self.remove(path).await
+    }
+    /// Why `path` can never be deleted or renamed here (S3: a bucket). Asked before anything in it is touched.
+    fn fixed(&self, path: &str) -> Option<&'static str> {
+        let _ = path;
+        None
+    }
     async fn rmdir(&self, path: &str) -> Result<(), FsError>;
     async fn mkdir(&self, path: &str) -> Result<(), FsError>;
     /// Permission bits of `path` (follows links on SFTP: callers refuse links first).
