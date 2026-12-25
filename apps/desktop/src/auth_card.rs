@@ -38,6 +38,7 @@ use gpui::{
     App, ClickEvent, Context, Entity, EventEmitter, FocusHandle, Focusable, FontWeight,
     KeyDownEvent, KeyboardButton, MouseButton, Role, Task, Toggled, Window, div, prelude::*, px,
 };
+use myxterm_files::root::SudoQuestion;
 use myxterm_l10n::{tr, trn};
 use myxterm_ssh::{Answer, HopLabel, PromptKind, Secret, Unverified};
 use myxterm_sshterm::{
@@ -261,7 +262,7 @@ fn decides_trust(ask: &Ask) -> bool {
     match ask {
         Ask::Ssh(p) => matches!(p.kind, PromptKind::HostKey { .. }),
         Ask::ConfirmRelease { .. } | Ask::ConfirmProxyRelease { .. } => true,
-        Ask::SystemPassword { .. } => false,
+        Ask::SystemPassword { .. } | Ask::Sudo { .. } => false,
     }
 }
 
@@ -270,7 +271,42 @@ fn card_hop(card: &Card) -> Option<&HopLabel> {
     match &card.ask {
         Ask::Ssh(p) => Some(&p.hop),
         Ask::SystemPassword { hop } => Some(hop),
-        Ask::ConfirmRelease { .. } | Ask::ConfirmProxyRelease { .. } => None,
+        Ask::ConfirmRelease { .. } | Ask::ConfirmProxyRelease { .. } | Ask::Sudo { .. } => None,
+    }
+}
+
+/// Files as root (SFTP-101): whether an empty answer may go to sudo. An empty password is a failed attempt on a real
+/// host; another question may well take one.
+fn sudo_takes_empty(q: &SudoQuestion) -> bool {
+    q.more || q.whose.is_none()
+}
+
+/// What the sudo card says: whose password sudo asks for, in our words only where sudo's question was ours.
+fn sudo_text(hop: &HopLabel, q: &SudoQuestion) -> String {
+    match &q.whose {
+        _ if q.more => tr!(
+            safety,
+            "sudo on {host} asks something more, for Files as root. The text below is the server's own.",
+            host = hop.host
+        ),
+        Some(who) if *who == hop.user => tr!(
+            safety,
+            "sudo on {host} asks for the password of {user}, for Files as root.",
+            host = hop.host,
+            user = who
+        ),
+        Some(who) => tr!(
+            safety,
+            "sudo on {host} asks for the password of {other}, not of {user}, for Files as root.",
+            host = hop.host,
+            other = crate::file_list::display_name(who),
+            user = hop.user
+        ),
+        None => tr!(
+            safety,
+            "sudo on {host} asks this, for Files as root. The text below is the server's own: check it before answering.",
+            host = hop.host
+        ),
     }
 }
 
@@ -471,6 +507,7 @@ impl AuthPane {
             Request::Progress { hop, step } => self.step = Some((hop, step)),
             Request::Banner { text, .. } => self.banner = Some(text),
             Request::Note(n) => cx.emit(AuthEvent::Note(n)),
+            Request::CardGone => {} // it left above
             Request::Connected(c) => {
                 self.connected = Some(c);
                 self.step = None;
@@ -547,6 +584,14 @@ impl AuthPane {
                 fields.push(Field::Secret(cx.new(|cx| {
                     SecureInput::new(tr!(ctx = "sign-in card", "Password"), cx)
                 })))
+            }
+            Ask::Sudo { question, .. } => {
+                let name = if question.more || question.whose.is_none() {
+                    tr!(ctx = "sudo card", "Answer")
+                } else {
+                    tr!(ctx = "sudo card", "Password for sudo")
+                };
+                fields.push(Field::Secret(cx.new(|cx| SecureInput::new(name, cx))))
             }
             Ask::ConfirmRelease { .. } | Ask::ConfirmProxyRelease { .. } => {}
         }
@@ -792,7 +837,13 @@ impl AuthPane {
             // ssh waits for the card's answer: anything typed now would reach the remote shell later.
             return self.active.is_some();
         }
-        self.connected.is_none()
+        // A password typed for sudo's card must not reach the shell under it, either.
+        self.connected.is_none() || self.asks_for_sudo()
+    }
+
+    /// The visible card is sudo's, for Files as root.
+    fn asks_for_sudo(&self) -> bool {
+        (self.active.as_ref()).is_some_and(|a| matches!(a.card.ask, Ask::Sudo { .. }))
     }
 
     /// The built-in engine finished signing in. System OpenSSH signs in inside the terminal, so this never knows it
@@ -931,6 +982,11 @@ impl AuthPane {
                 Some(f) => answer(Answer::Secret(f.take(cx))),
                 None => return,
             },
+            Ask::Sudo { question, .. } => match a.fields.first() {
+                Some(f) if f.is_empty(cx) && !sudo_takes_empty(question) => return,
+                Some(f) => Reply::Answer(Answer::Secret(f.take(cx))),
+                None => return,
+            },
             Ask::ConfirmRelease { .. } | Ask::ConfirmProxyRelease { .. } => Reply::Confirm(true),
         };
         self.finish(reply, window, cx);
@@ -940,7 +996,7 @@ impl AuthPane {
         let Some(a) = &self.active else { return };
         let reply = match &a.card.ask {
             Ask::ConfirmRelease { .. } | Ask::ConfirmProxyRelease { .. } => Reply::Confirm(false),
-            Ask::Ssh(_) | Ask::SystemPassword { .. } => {
+            Ask::Ssh(_) | Ask::SystemPassword { .. } | Ask::Sudo { .. } => {
                 for f in &a.fields {
                     drop(f.take(cx)); // wipe whatever was typed
                 }
@@ -1310,6 +1366,7 @@ fn button_count(ask: &Ask) -> usize {
             _ => 2,
         },
         Ask::SystemPassword { .. }
+        | Ask::Sudo { .. }
         | Ask::ConfirmRelease { .. }
         | Ask::ConfirmProxyRelease { .. } => 2,
     }
@@ -1489,6 +1546,25 @@ impl AuthPane {
                         "pw-terminal",
                         "terminal",
                         tr!(button, "Type in terminal"),
+                        false,
+                    )
+                    .on_click(Self::press(cx, |p, w, cx| p.cancel(Some(w), cx))),
+                ),
+            Ask::Sudo { .. } => row
+                .child(
+                    btn(
+                        "sudo-ok",
+                        "lock",
+                        tr!(button, ctx = "sudo card", "Continue"),
+                        true,
+                    )
+                    .on_click(Self::press(cx, |p, w, cx| p.submit(Some(w), cx))),
+                )
+                .child(
+                    btn(
+                        "sudo-cancel",
+                        "close",
+                        tr!(button, ctx = "sign-in card", "Cancel"),
                         false,
                     )
                     .on_click(Self::press(cx, |p, w, cx| p.cancel(Some(w), cx))),
@@ -1683,6 +1759,24 @@ impl AuthPane {
                 } else {
                     tr!("Enter: sign in · Esc: type it in the terminal instead").into()
                 })),
+            Ask::Sudo { hop, question } => {
+                let other = question.whose.as_ref().is_some_and(|w| *w != hop.user);
+                let text = sudo_text(hop, question);
+                let col = if other { color::WARN } else { color::TEXT_SECONDARY };
+                CardParts::new(header("lock", tr!(safety, "Files as root: sudo").into(), Some(hop), prod))
+                    .body(div().text_color(c(col)).child(text))
+                    .body_some(question.wrong.then(|| {
+                        note_line(tr!(safety, "sudo didn't take the last answer."))
+                    }))
+                    .body_some((!question.said.is_empty()).then(|| {
+                        server_frame("sudo-said", question.said.clone(), Vec::new())
+                    }))
+                    .field(field_el(&mut fields))
+                    .footer(self.buttons(cx))
+                    .footer(hint(
+                        tr!("Enter: send to sudo · Esc: cancel. It is not saved, and it isn't typed into the terminal.").into(),
+                    ))
+            }
             Ask::ConfirmRelease { hop, credential, unproven } => CardParts::new(header("key", tr!(safety, "Send stored password?").into(), Some(hop), prod))
                 .body(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(
                     safety,
@@ -2723,6 +2817,75 @@ mod ui_tests {
                 enter(cx, false);
                 unanswered(&pane, &mut second, cx);
             }
+        }
+    }
+
+    fn sudo(whose: Option<&str>, wrong: bool, more: bool) -> Ask {
+        Ask::Sudo {
+            hop: hop(),
+            question: myxterm_files::root::SudoQuestion {
+                whose: whose.map(str::to_string),
+                wrong,
+                more,
+                said: vec!["Sorry, try again.".into()],
+            },
+        }
+    }
+
+    /// SFTP-101: sudo's question comes over a signed-in terminal. What is typed goes into the card and not to the shell
+    /// below it, Enter gives it to sudo, and nothing offers to remember or to fill it in.
+    #[gpui::test]
+    fn sudos_card_takes_the_typing_and_gives_it_to_sudo_alone(cx: &mut TestAppContext) {
+        let (pane, mut reply, cx) = open(cx, false, sudo(Some("ops"), true, false));
+        pane.update(cx, |p, _| {
+            p.connected = Some(Connected { hops: Vec::new() })
+        });
+        assert!(pane.read_with(cx, |p, _| p.blocks_input()));
+        assert!(!pane.read_with(cx, |p, _| p.remember_offered()));
+        wait(cx, 1_000);
+        // An empty answer isn't a password.
+        press(cx, "enter");
+        unanswered(&pane, &mut reply, cx);
+        cx.simulate_input("open sesame");
+        press(cx, "enter");
+        match reply.try_recv() {
+            Ok(Reply::Answer(Answer::Secret(s))) => assert_eq!(s.expose(), "open sesame"),
+            _ => panic!("the password as typed"),
+        }
+        assert!(!pane.read_with(cx, |p, _| p.blocks_input()));
+    }
+
+    /// Esc cancels: sudo gets nothing.
+    #[gpui::test]
+    fn esc_on_sudos_card_gives_it_nothing(cx: &mut TestAppContext) {
+        let (_, mut reply, cx) = open(cx, true, sudo(Some("ops"), false, false));
+        wait(cx, 1_000);
+        cx.simulate_input("half a pass");
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        assert!(matches!(
+            reply.try_recv(),
+            Ok(Reply::Answer(Answer::Cancel)) | Err(oneshot::error::TryRecvError::Closed)
+        ));
+    }
+
+    /// Whose password it is comes from sudo's own prompt; anything else is named as the server's words.
+    #[test]
+    fn sudos_card_says_whose_password_it_wants() {
+        let text = |a: Ask| match a {
+            Ask::Sudo { hop, question } => sudo_text(&hop, &question),
+            _ => unreachable!(),
+        };
+        let own = text(sudo(Some("ops"), false, false));
+        assert!(
+            own.contains("ops") && own.contains("db1.lab.example"),
+            "{own}"
+        );
+        let other = text(sudo(Some("root"), false, false));
+        assert!(other.contains("root, not of ops"), "{other}");
+        for a in [sudo(None, false, false), sudo(None, false, true)] {
+            let t = text(a);
+            assert!(t.contains("server's own"), "{t}");
         }
     }
 

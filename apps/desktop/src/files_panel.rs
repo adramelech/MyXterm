@@ -43,6 +43,9 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use unicode_width::UnicodeWidthStr;
 
+#[path = "root_panel.rs"]
+pub(crate) mod as_root;
+
 const HEADER_H: f32 = 36.0;
 const BAR_H: f32 = 28.0;
 const FOOTER_H: f32 = 24.0;
@@ -499,6 +502,15 @@ pub struct FilesPanel {
     /// into a drag out, the drag carries the selection from before the press and the marks come back (Finder,
     /// Explorer). The pressed name and that selection, in list order.
     press_selection: Option<(String, Vec<String>)>,
+    /// Files as root (SFTP-101): the panel shown instead of this one while it is on, and after that while changed copies
+    /// wait.
+    root: Option<as_root::Shown>,
+    /// `Some`: this is that panel; the connection of the one it stands in for.
+    for_root: Option<Entity<FileConn>>,
+    /// "Files as root on …?" is up.
+    root_card: bool,
+    /// Where the keyboard could be in a panel of Files as root that just went.
+    root_focus: Option<[FocusHandle; 2]>,
     /// Renders so far (tests: nothing redraws per synthetic move during an OS drag, M4).
     #[cfg(test)]
     renders: u64,
@@ -579,6 +591,8 @@ pub(crate) enum CardAction {
     UploadAnyway,
     /// "Discard your changes to …?"
     Discard,
+    /// "Files as root on …?" (SFTP-101)
+    RootStart,
 }
 
 impl CardAction {
@@ -598,6 +612,7 @@ impl CardAction {
                 | CardAction::CreateAgain
                 | CardAction::UploadAnyway
                 | CardAction::Discard
+                | CardAction::RootStart
         )
     }
 }
@@ -607,14 +622,20 @@ impl CardAction {
 enum AskKind {
     Changed,
     Missing,
+    /// The same as root, which never makes a file.
+    Gone,
     Retargeted,
     Owner,
+    /// Files as root: something of the file can't be kept.
+    Lost,
 }
 
 impl AskKind {
-    fn of(kind: &EditQuestionKind) -> AskKind {
+    fn of(kind: &EditQuestionKind, as_root: bool) -> AskKind {
         match kind {
             EditQuestionKind::Changed { .. } => AskKind::Changed,
+            EditQuestionKind::Missing if as_root => AskKind::Gone,
+            EditQuestionKind::AttributesLost { .. } => AskKind::Lost,
             EditQuestionKind::Missing => AskKind::Missing,
             EditQuestionKind::Retargeted { .. } => AskKind::Retargeted,
             EditQuestionKind::OwnerChange { .. } => AskKind::Owner,
@@ -635,6 +656,8 @@ enum CardId {
     EditAsk(u64, AskKind),
     /// "Discard your changes?" for the copy `key`.
     EditDiscard(u64),
+    /// "Files as root on …?"
+    RootStart,
 }
 
 /// The card's buttons in Tab order; the first is the safe one (Escape presses it too).
@@ -653,8 +676,11 @@ fn card_actions(id: CardId) -> &'static [CardAction] {
             &[CardAction::KeepMine, CardAction::OverwriteTheirs]
         }
         CardId::EditAsk(_, AskKind::Missing) => &[CardAction::KeepMine, CardAction::CreateAgain],
-        CardId::EditAsk(_, AskKind::Retargeted) => &[CardAction::KeepMine],
-        CardId::EditAsk(_, AskKind::Owner) => &[CardAction::KeepMine, CardAction::UploadAnyway],
+        CardId::EditAsk(_, AskKind::Retargeted | AskKind::Gone) => &[CardAction::KeepMine],
+        CardId::RootStart => &[CardAction::Cancel, CardAction::RootStart],
+        CardId::EditAsk(_, AskKind::Owner | AskKind::Lost) => {
+            &[CardAction::KeepMine, CardAction::UploadAnyway]
+        }
         CardId::EditDiscard(_) => &[CardAction::Cancel, CardAction::Discard],
     }
 }
@@ -801,6 +827,10 @@ pub enum FilesEvent {
     OpenCommander,
     /// Show this remote file in a tab (F3).
     Preview(String),
+    /// Files as root (SFTP-101) went on or off: the tab says so.
+    RootChanged,
+    /// To the normal panel, from the one of Files as root: nothing is left of it.
+    RootOver,
     /// Open the right-click menu here; `keyboard`: Shift+F10, so its first row has the cursor.
     Menu {
         at: gpui::Point<gpui::Pixels>,
@@ -941,11 +971,11 @@ impl ListHost for FilesPanel {
     }
 
     fn accepts_external(&self, _: Side) -> bool {
-        self.conn == Conn::Ready
+        self.conn == Conn::Ready && !self.is_root()
     }
 
     fn drags_out(&self, _: Side) -> bool {
-        self.conn == Conn::Ready
+        self.conn == Conn::Ready && !self.is_root()
     }
 
     fn drag_out_started(
@@ -966,7 +996,10 @@ impl FilesPanel {
             cx.subscribe(&fc, |p: &mut FilesPanel, _, ev: &ConnEvent, cx| {
                 p.on_conn(ev, cx)
             }),
-            cx.observe(&fc, |_, _, cx| cx.notify()),
+            cx.observe(&fc, |p, _, cx| {
+                p.root_look(cx);
+                cx.notify()
+            }),
             // Closing the dock stops what its OS drags still download (the OS was answered "cancelled", so nothing
             // may land there afterwards); the connection may live on in a Commander.
             cx.on_release(|p: &mut FilesPanel, cx| {
@@ -1036,6 +1069,10 @@ impl FilesPanel {
             },
             had_list_focus: false,
             leftovers_armed: false,
+            root: None,
+            for_root: None,
+            root_card: false,
+            root_focus: None,
             width: Rc::new(Cell::new(DEFAULT_W)),
             drag_backend: crate::drag_out::platform_backend(),
             drag: None,
@@ -1097,6 +1134,10 @@ impl FilesPanel {
         }
         if self.sftp() != before {
             cx.emit(FilesEvent::SftpChanged);
+        }
+        if self.is_root() {
+            cx.emit(FilesEvent::RootChanged);
+            self.root_look(cx);
         }
     }
 
@@ -1194,7 +1235,11 @@ impl FilesPanel {
                 self.loading = false;
                 if self.pending == Pending::OpenLink {
                     let name = path.rsplit('/').next().unwrap_or_default().to_string();
-                    self.start_download(path, name, size, cx);
+                    if self.is_root() {
+                        self.edit_path(path, name, size, cx);
+                    } else {
+                        self.start_download(path, name, size, cx);
+                    }
                 } else {
                     self.notice = Some(tr!("{path} is a file, not a folder", path = path));
                 }
@@ -1289,6 +1334,8 @@ impl FilesPanel {
             self.navigate(full, Pending::Browse, cx);
         } else if e.is_symlink {
             self.navigate(full, Pending::OpenLink, cx);
+        } else if self.is_root() {
+            self.edit_path(full, e.name, e.size, cx);
         } else {
             self.start_download(full, e.name, e.size, cx);
         }
@@ -1298,6 +1345,9 @@ impl FilesPanel {
     /// download folder. A single selected link keeps the Open behaviour (a link to a folder is entered, one to a
     /// file is downloaded).
     fn download_selected(&mut self, cx: &mut Context<Self>) {
+        if self.only_edits(cx) {
+            return;
+        }
         let targets = self.list.targets();
         if let [e] = targets.as_slice()
             && e.is_symlink
@@ -1340,6 +1390,9 @@ impl FilesPanel {
     /// is no longer ready when the picker returns, nothing is downloaded. (The footer's folder button only chooses
     /// the folder.)
     fn download_to(&mut self, cx: &mut Context<Self>) {
+        if self.only_edits(cx) {
+            return;
+        }
         if self.conn != Conn::Ready {
             return;
         }
@@ -1483,6 +1536,9 @@ impl FilesPanel {
     }
 
     fn start_download(&mut self, remote: String, name: String, size: u64, cx: &mut Context<Self>) {
+        if self.only_edits(cx) {
+            return;
+        }
         if self.asks_each_time(cx) {
             self.pick_download_dir(
                 Some(Box::new(
@@ -1823,6 +1879,9 @@ impl FilesPanel {
     }
 
     fn upload_paths(&mut self, paths: Vec<PathBuf>, remote_dir: String, cx: &mut Context<Self>) {
+        if self.only_edits(cx) {
+            return;
+        }
         if !matches!(self.conn, Conn::Ready | Conn::Scp(_))
             || remote_dir.is_empty()
             || paths.is_empty()
@@ -1853,6 +1912,9 @@ impl FilesPanel {
         if self.confirm_chmod.is_some() {
             return Some(CardId::Chmod);
         }
+        if self.root_card {
+            return Some(CardId::RootStart);
+        }
         let fc = self.fc.read(cx);
         let edits = &fc.edits.items;
         if let Some(t) = edits.iter().find(|t| t.discard_ask) {
@@ -1862,7 +1924,7 @@ impl FilesPanel {
             .iter()
             .find_map(|t| t.question.as_ref().map(|q| (t, q)))
         {
-            return Some(CardId::EditAsk(t.key, AskKind::of(&q.kind)));
+            return Some(CardId::EditAsk(t.key, AskKind::of(&q.kind, self.is_root())));
         }
         if let Some(c) = fc.transfers.conflicts.first() {
             return Some(CardId::Conflict(c.id));
@@ -1999,6 +2061,8 @@ impl FilesPanel {
                 }
             }
             (CardId::Chmod, _) => self.confirm_chmod = None,
+            (CardId::RootStart, CardAction::RootStart) => return self.root_start(window, cx),
+            (CardId::RootStart, _) => self.root_card = false,
             (CardId::EditSave(k), CardAction::Upload) => {
                 self.fc.update(cx, |c, cx| c.edit_upload(k, cx))
             }
@@ -2059,6 +2123,9 @@ impl FilesPanel {
     }
 
     fn toggle_follow(&mut self, cx: &mut Context<Self>) {
+        if self.only_edits(cx) {
+            return;
+        }
         if self.container.is_some() {
             return;
         }
@@ -2127,6 +2194,9 @@ impl FilesPanel {
 
     /// "Go to terminal folder": the last known folder, or (no OSC 7) ask the server first and go when it answers.
     fn go_to_terminal_click(&mut self, cx: &mut Context<Self>) {
+        if self.only_edits(cx) {
+            return;
+        }
         if self.osc7_seen {
             self.go_to_terminal_folder(cx);
         } else {
@@ -2145,6 +2215,9 @@ impl FilesPanel {
     /// Runs `op` in folder `dir` (named by the card that asked, not read from the list again); the fresh listing of
     /// that folder follows.
     fn operate_in(&mut self, dir: String, op: Op, cx: &mut Context<Self>) {
+        if self.only_edits(cx) {
+            return;
+        }
         if self.conn != Conn::Ready {
             return;
         }
@@ -2167,6 +2240,9 @@ impl FilesPanel {
     }
 
     fn begin_rename(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.only_edits(cx) {
+            return;
+        }
         if self.conn != Conn::Ready || self.loading {
             return;
         }
@@ -2234,6 +2310,9 @@ impl FilesPanel {
 
     /// Delete (key, toolbar): one card for the whole selection, listing every entry (M6).
     fn begin_delete(&mut self, cx: &mut Context<Self>) {
+        if self.only_edits(cx) {
+            return;
+        }
         let items = self.list.targets();
         if items.is_empty() || self.conn != Conn::Ready {
             return;
@@ -2281,6 +2360,9 @@ impl FilesPanel {
     }
 
     fn begin_chmod(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.only_edits(cx) {
+            return;
+        }
         if self.several_selected(tr!("Permissions work on one item: select just that one.")) {
             cx.notify();
             return;
@@ -2362,6 +2444,9 @@ impl FilesPanel {
     }
 
     fn open_terminal_here(&mut self, cx: &mut Context<Self>) {
+        if self.only_edits(cx) {
+            return;
+        }
         if self.conn != Conn::Ready {
             return;
         }
@@ -2392,6 +2477,9 @@ impl FilesPanel {
     }
 
     fn upload_dialog(&mut self, cx: &mut Context<Self>) {
+        if self.only_edits(cx) {
+            return;
+        }
         if self.conn != Conn::Ready {
             return;
         }
@@ -2429,6 +2517,9 @@ impl FilesPanel {
     }
 
     fn begin_new_folder(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.only_edits(cx) {
+            return;
+        }
         if self.conn != Conn::Ready || self.loading {
             return;
         }
@@ -2564,6 +2655,7 @@ impl FilesPanel {
             folder: self.list.single_target().is_some_and(|e| e.is_dir),
             preview_blocked: self.preview_blocked(cx),
             edit_blocked: self.edit_blocked(cx),
+            only_edits: self.is_root(),
         })
     }
 
@@ -2605,6 +2697,9 @@ impl FilesPanel {
     }
 
     fn preview_blocked(&self, cx: &App) -> Option<String> {
+        if self.is_root() {
+            return Some(tr!("Files as root opens a file in your editor: press F4").into());
+        }
         if !matches!(self.conn, Conn::Ready) || self.fc.read(cx).files().is_none() && !cfg!(test) {
             return Some(tr!("A preview needs SFTP").into());
         }
@@ -2671,15 +2766,23 @@ impl FilesPanel {
             return;
         };
         let size = if e.is_symlink { 0 } else { e.size };
+        self.edit_path(full, e.name, size, cx);
+    }
+
+    fn edit_path(&mut self, full: String, name: String, size: u64, cx: &mut Context<Self>) {
         let r = self
             .fc
-            .update(cx, |c, cx| c.edit_open(full, e.name.clone(), size, cx));
+            .update(cx, |c, cx| c.edit_open(full, name.clone(), size, cx));
         self.notice = match r {
             Err(why) => Some(why),
+            Ok(()) if self.is_root() => Some(tr!(
+                "A copy of \u{201c}{name}\u{201d} is on this computer until Files as root ends.",
+                name = display_name(&name)
+            )),
             // S4: before it opens, one line about the copy that stays on this computer.
-            Ok(()) if crate::edit_copy::looks_secret(&e.name) => Some(tr!(
+            Ok(()) if crate::edit_copy::looks_secret(&name) => Some(tr!(
                 "An unencrypted copy of \u{201c}{name}\u{201d} stays on this computer until you stop tracking it.",
-                name = display_name(&e.name)
+                name = display_name(&name)
             )),
             Ok(()) => None,
         };
@@ -3313,6 +3416,23 @@ impl FilesPanel {
                         d.on_click(cx.listener(|p, _, _, cx| {
                             p.go_to_terminal_click(cx);
                             cx.notify();
+                        }))
+                    })
+            })
+            .child({
+                let blocked = self.root_blocked(cx);
+                tool_button("files-root", "lock", blocked.is_none(), self.root_card)
+                    .debug_selector(|| "files-root".into())
+                    .tooltip(tip(
+                        blocked.clone().unwrap_or_else(|| {
+                            tr!("Files as root (sudo)\u{2026}: open and save files your account may not change").into()
+                        }),
+                        &[],
+                    ))
+                    .when(blocked.is_none(), |d| {
+                        d.on_click(cx.listener(|p, _, window, cx| {
+                            window.focus(&p.list_focus, cx);
+                            p.ask_root(cx);
                         }))
                     })
             })
@@ -4560,6 +4680,11 @@ impl FilesPanel {
     }
 
     fn body(&self, focused: bool, scp_focused: bool, cx: &mut Context<Self>) -> gpui::AnyElement {
+        if self.is_root()
+            && let Some(body) = self.root_body(cx)
+        {
+            return body;
+        }
         match &self.conn {
             Conn::Scp(reason) => self.scp_body(reason, scp_focused, cx),
             Conn::Starting | Conn::Waiting => Self::state_message(
@@ -4680,6 +4805,9 @@ impl FilesPanel {
                     .into_any_element()
                 } else if self.list.view.is_empty() && !self.list.path.is_empty() && !self.loading {
                     let mut lines = vec![(tr!("Drop files here to upload them.").to_string(), false)];
+                    if self.is_root() {
+                        lines.clear();
+                    }
                     if self.list.hidden_count > 0 && !self.list.show_hidden {
                         lines.insert(
                             0,
@@ -4824,7 +4952,7 @@ impl FilesPanel {
                     .text_ellipsis()
                     .child(left),
             )
-            .when(ready, |d| {
+            .when(ready && !self.is_root(), |d| {
                 d.child(
                     div()
                         .id("files-dest")
@@ -5475,6 +5603,18 @@ pub(crate) fn edit_question_lines(
             )
             .into(),
         ],
+        EditQuestionKind::AttributesLost { lost } => {
+            let mut v = vec![tr!(
+                safety,
+                "Saving \u{201c}{name}\u{201d} on {host} can't keep everything",
+                name = name,
+                host = host
+            )];
+            v.push(path.to_string());
+            v.extend(as_root::lost_lines(lost));
+            v.push(tr!(safety, "Nothing is written yet.").into());
+            v
+        }
         EditQuestionKind::OwnerChange { from, to } => {
             let id = |o: &(Option<u32>, Option<u32>)| {
                 let n = |v: Option<u32>| v.map_or_else(|| "?".to_string(), |v| v.to_string());
@@ -5521,10 +5661,7 @@ fn edit_action_label(a: CardAction, name: &str) -> String {
 /// The strip's state line: failures say the copy is kept, and that files needing root can't be saved this way.
 pub(crate) fn edit_state_line(state: &EditState) -> String {
     match state {
-        EditState::Failed(_) => tr!(
-            "{state} \u{b7} your copy is kept; files that need root (sudo) can't be saved this way",
-            state = state.text()
-        ),
+        EditState::Failed(_) => tr!("{state} \u{b7} your copy is kept", state = state.text()),
         other => other.text(),
     }
 }
@@ -5547,13 +5684,20 @@ impl FilesPanel {
                     old: 0,
                     new: 0,
                 });
-                (
-                    edit_save_lines(&t.name, &path, &host, s.old, s.new),
-                    color::WARN,
-                )
+                let mut lines = edit_save_lines(&t.name, &path, &host, s.old, s.new);
+                if self.is_root() {
+                    lines.extend(as_root::save_lines(&path));
+                }
+                (lines, color::WARN)
             }
             CardId::EditAsk(..) => match &t.question {
-                Some(q) => (edit_question_lines(t, &q.kind, &q.path, &host), color::WARN),
+                Some(q) => {
+                    let mut lines = edit_question_lines(t, &q.kind, &q.path, &host);
+                    if matches!(id, CardId::EditAsk(_, AskKind::Gone)) {
+                        lines.push(tr!(safety, "Files as root doesn't make a file.").into());
+                    }
+                    (lines, color::WARN)
+                }
                 None => (Vec::new(), color::WARN),
             },
             _ => (
@@ -5874,7 +6018,22 @@ fn text_button_owned(
 
 impl Render for FilesPanel {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.take_root_focus(window, cx);
         self.sync_card(window, cx);
+        if let Some(root) = self.root_shown() {
+            // What this panel still does and asks stays in sight, below the other one's frame.
+            return div()
+                .size_full()
+                .flex()
+                .flex_col()
+                .bg(c(color::SURFACE))
+                .font_family(theme::UI_FONT)
+                .text_size(px(size::UI_TEXT))
+                .child(div().flex_1().min_h_0().child(root))
+                .children(self.transfers(cx))
+                .children(self.edits_strip(cx))
+                .into_any_element();
+        }
         let ready = self.conn == Conn::Ready;
         let width = self.width.clone();
         let entity = cx.entity().downgrade();
@@ -5895,6 +6054,10 @@ impl Render for FilesPanel {
             .flex()
             .flex_col()
             .bg(c(color::SURFACE))
+            // Loud, whatever is in it: this panel writes as root (SFTP-101).
+            .when(self.is_root(), |d| {
+                d.border_2().border_color(c(color::ERROR))
+            })
             // Drag out (SFTP-108): every move of a dock drag, inside or outside the window, and every release.
             .on_drag_move(
                 cx.listener(|p, e: &DragMoveEvent<DraggedRemote>, window, cx| {
@@ -5921,11 +6084,17 @@ impl Render for FilesPanel {
                     .size_full(),
                 ),
             )
-            .child(self.binding_header(cx))
-            .child(self.toolbar(cx))
+            .map(|d| {
+                if self.is_root() {
+                    d.child(self.root_header(cx)).child(self.root_toolbar(cx))
+                } else {
+                    d.child(self.binding_header(cx)).child(self.toolbar(cx))
+                }
+            })
             .child(self.path_row(window, cx))
             .children(self.notice_row(cx))
             .children(self.drag_notice_row(cx))
+            .children(self.root_card_row(cx))
             .children(self.new_folder_row(window, cx))
             .children(self.rename_row(window, cx))
             .children(self.delete_row(cx))
@@ -5991,7 +6160,7 @@ impl Render for FilesPanel {
                             cx.notify();
                         }),
                     )
-                    .when(ready, |d| {
+                    .when(ready && !self.is_root(), |d| {
                         d.drag_over::<ExternalPaths>(|s, _, _, _| {
                             s.border_1()
                                 .border_dashed()
@@ -6016,8 +6185,9 @@ impl Render for FilesPanel {
             )
             .child(self.footer(cx))
             .children(self.transfers(cx))
-            .children(self.leftovers_row(cx))
+            .children((!self.is_root()).then(|| self.leftovers_row(cx)).flatten())
             .children(self.edits_strip(cx))
+            .into_any_element()
     }
 }
 
@@ -6601,6 +6771,10 @@ mod tests {
 
 /// Edit in a local editor (SFTP-006): the panel's keyboard and card rules, on a connection without an engine.
 #[cfg(test)]
+#[path = "root_panel_tests.rs"]
+mod root_panel_tests;
+
+#[cfg(test)]
 mod edit_ui_tests {
     use super::*;
     use crate::edit_copy::{EditAsk, Origin};
@@ -6628,11 +6802,11 @@ mod edit_ui_tests {
         }
     }
 
-    struct Open<'a> {
-        panel: Entity<FilesPanel>,
-        fc: Entity<FileConn>,
-        cx: &'a mut VisualTestContext,
-        dir: PathBuf,
+    pub(super) struct Open<'a> {
+        pub(super) panel: Entity<FilesPanel>,
+        pub(super) fc: Entity<FileConn>,
+        pub(super) cx: &'a mut VisualTestContext,
+        pub(super) dir: PathBuf,
     }
 
     impl Drop for Open<'_> {
@@ -6641,7 +6815,7 @@ mod edit_ui_tests {
         }
     }
 
-    fn open(cx: &mut TestAppContext, prod: bool) -> Open<'_> {
+    pub(super) fn open(cx: &mut TestAppContext, prod: bool) -> Open<'_> {
         let dir = std::env::temp_dir().join(format!(
             "myxterm-edit-ui-{}-{}",
             std::process::id(),
@@ -6703,7 +6877,7 @@ mod edit_ui_tests {
         assert!(o.cx.debug_bounds("files-not-container").is_some());
     }
 
-    fn entry(name: &str, is_dir: bool, size: u64) -> FileEntry {
+    pub(super) fn entry(name: &str, is_dir: bool, size: u64) -> FileEntry {
         FileEntry {
             name: name.into(),
             is_dir,
@@ -6753,11 +6927,11 @@ mod edit_ui_tests {
         o.fc.read_with(o.cx, |c, _| c.edits.get(key).map_or(0, |t| t.uploads))
     }
 
-    fn top(o: &mut Open) -> Option<CardId> {
+    pub(super) fn top(o: &mut Open) -> Option<CardId> {
         o.panel.read_with(o.cx, |p, _| p.nav.id)
     }
 
-    fn press(o: &mut Open, action: CardAction) {
+    pub(super) fn press(o: &mut Open, action: CardAction) {
         let panel = o.panel.clone();
         o.cx.update(|window, cx| panel.update(cx, |p, cx| p.press(action, window, cx)));
         o.cx.run_until_parked();
@@ -6776,7 +6950,7 @@ mod edit_ui_tests {
         assert_eq!(edit_save_lines("a", "/a", "h", 1, 2).len(), 2);
         let f = edit_state_line(&EditState::Failed("permission denied".into()));
         assert!(f.starts_with("not uploaded: permission denied"), "{f}");
-        assert!(f.contains("kept") && f.contains("root"), "{f}");
+        assert!(f.contains("kept"), "{f}");
         assert!(CardAction::Upload.destructive() && CardAction::Discard.destructive());
         assert!(!CardAction::NotNow.destructive() && !CardAction::KeepMine.destructive());
         // Esc / the first button is always the safe one.

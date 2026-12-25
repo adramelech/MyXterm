@@ -159,6 +159,7 @@ actions!(
         ToggleMonitorPanel,
         ToggleSnippetsPanel,
         EditInLocalEditor,
+        FilesAsRoot,
         PreviewFile,
         PauseTransfers,
         ImportMobaXterm,

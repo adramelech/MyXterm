@@ -4991,8 +4991,11 @@ impl Workspace {
                         }
                     }
                     FilesEvent::Menu { at, keyboard } => {
-                        ws.open_files_menu(panel, *at, *keyboard, window, cx)
+                        let shown = FilesPanel::shown(panel, cx);
+                        ws.open_files_menu(&shown, *at, *keyboard, window, cx)
                     }
+                    FilesEvent::RootChanged => cx.notify(),
+                    FilesEvent::RootOver => {}
                 },
             );
         self._subs.push(sub);
@@ -6552,7 +6555,11 @@ impl Workspace {
                 };
                 let env = self.tab_env(tab, cx);
                 let prod = env_style(env.as_deref()).is_some_and(|(col, _)| col == color::PROD);
+                let root = matches!(tab, Tab::Terminal(t) if t.panes.iter().any(|p| {
+                    p.files.as_ref().is_some_and(|f| f.read(cx).root_is_on(cx))
+                }));
                 Some(crate::tab_fit::Parts {
+                    root,
                     panes,
                     prod: match (prod, size.dot) {
                         (false, _) => crate::tab_fit::Prod::No,
@@ -6628,6 +6635,7 @@ impl Workspace {
             let env = self.tab_env(tab, cx);
             let prod = part.is_some_and(|p| p.prod != crate::tab_fit::Prod::No);
             let admin = part.is_some_and(|p| p.admin);
+            let root = part.is_some_and(|p| p.root);
             let multi = part.and_then(|p| p.multi);
             let min_w = mins.get(i - base).copied().unwrap_or(size.min);
             let key = tab.key();
@@ -6943,6 +6951,13 @@ impl Workspace {
                     })
                     .when(admin, |d| {
                         d.child(admin_plate().debug_selector(move || format!("tab-admin-{i}")))
+                    })
+                    .when(root, |d| {
+                        use crate::files_panel::as_root::{TAB_TAG, root_plate};
+                        d.child(
+                            root_plate(TAB_TAG.into())
+                                .debug_selector(move || format!("tab-root-{i}")),
+                        )
                     })
                     .when(exited, |d| {
                         d.child(icon("disconnected", 14.0, color::TEXT_TERTIARY))
@@ -7677,27 +7692,10 @@ impl Workspace {
                 ws.step_sidebar(-sidebar_size::STEP, window, cx)
             }))
             .on_action(cx.listener(|ws, _: &ToggleFiles, window, cx| {
-                let s = ws.strip_in(window);
-                let open = !ws.dock_visible(s, cx);
-                let auto = ws.active_files_auto(s);
-                let ti = ws.active_of(s);
-                match ws.tabs.get_mut(ti) {
-                    // Auto mode: the choice belongs to this pane, and it is remembered for the panes without a
-                    // choice of their own, in every tab and after a restart (issue #212 item 5): closed by hand,
-                    // the dock stops opening by itself until the user opens it again.
-                    Some(Tab::Terminal(t)) if auto => {
-                        t.pane_mut().dock = Some(open);
-                        if ws.files_hidden == open {
-                            ws.files_hidden = !open;
-                            ws.save_settings();
-                        }
-                    }
-                    _ => ws.files_open = open,
-                }
-                if open {
-                    ws.ensure_files(s, cx);
-                }
-                cx.notify();
+                ws.toggle_files(ws.strip_in(window), cx)
+            }))
+            .on_action(cx.listener(|ws, _: &crate::FilesAsRoot, window, cx| {
+                ws.files_as_root(ws.strip_in(window), cx)
             }))
             .on_action(cx.listener(|ws, _: &ToggleHistoryPanel, _, cx| ws.toggle_history_panel(cx)))
             .on_action(cx.listener(|ws, _: &ToggleMonitorPanel, _, cx| {

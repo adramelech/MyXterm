@@ -52,6 +52,8 @@ pub(crate) struct Facts {
     pub folder: bool,
     pub preview_blocked: Option<String>,
     pub edit_blocked: Option<String>,
+    /// Files as root (SFTP-101): only what opens, lists and names.
+    pub only_edits: bool,
 }
 
 pub(crate) fn rows(f: &Facts) -> Vec<FileRow> {
@@ -197,6 +199,14 @@ pub(crate) fn rows(f: &Facts) -> Vec<FileRow> {
             true,
         ));
     }
+    if f.only_edits {
+        v.retain(|r| {
+            matches!(
+                r.act,
+                FileAct::Open | FileAct::Edit | FileAct::CopyPath | FileAct::Refresh
+            )
+        });
+    }
     v
 }
 
@@ -210,6 +220,7 @@ mod tests {
             folder,
             preview_blocked: (selected > 1).then(|| "several".into()),
             edit_blocked: None,
+            only_edits: false,
         };
         let v = rows(&f);
         assert!(v.len() <= 12, "a menu has at most 12 rows");
@@ -237,6 +248,7 @@ mod tests {
             folder: false,
             preview_blocked: Some("several".into()),
             edit_blocked: Some("several".into()),
+            only_edits: false,
         };
         for r in rows(&f) {
             let one_only = matches!(

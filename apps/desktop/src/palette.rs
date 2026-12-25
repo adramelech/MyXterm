@@ -531,6 +531,14 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Edit in local editor"),
             EditInLocalEditor
         ),
+        // SFTP-101: it only shows the card, or ends the mode.
+        p!(
+            "a-files-root",
+            VIEW,
+            "lock",
+            tr!("Files as root (sudo)"),
+            crate::FilesAsRoot
+        ),
         p!(
             "a-files-preview",
             VIEW,

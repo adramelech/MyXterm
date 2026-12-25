@@ -9,7 +9,7 @@
 use crate::connect::SshTarget;
 use crate::edit_copy::{EditAsk, EditState, EditTable, Origin};
 use futures::StreamExt;
-use gpui::{Context, EventEmitter, Task};
+use gpui::{Context, Entity, EventEmitter, Task};
 use myxterm_files::{
     Channels, Commit, ConflictChoice, Continued, EditAnswer, Event, ExistingFolder, FileEntry,
     Files, Kept, MAX_EDIT_BYTES, MAX_QUEUED_TRANSFERS, Mode, Remote, SourceAfter, Verified,
@@ -22,6 +22,8 @@ use std::rc::Rc;
 #[path = "ftp_conn.rs"]
 pub(crate) mod own;
 use myxterm_file_login::Stop;
+#[path = "root_conn.rs"]
+mod as_root;
 
 /// Finished/failed transfers kept for the strip (bounded: ENGINEERING_RULES §4).
 pub(crate) const HISTORY_CAP: usize = 1000;
@@ -703,6 +705,10 @@ pub(crate) struct FileConn {
     source: Option<Source>,
     /// The sign-in of a connection of its own.
     login: Option<myxterm_file_login::SignIn>,
+    /// The built-in engine tab's connection.
+    link: Option<myxterm_sshterm::EngineLink>,
+    /// This is the connection of Files as root (SFTP-101).
+    root: Option<as_root::RootFiles>,
     /// `user@host:port` as the session names it.
     pub label: String,
     /// The bound session's environment (`prod`, `staging` …).
@@ -770,11 +776,12 @@ impl FileConn {
         cx: &mut Context<Self>,
     ) -> FileConn {
         let source = if target.is_builtin() {
-            link.map(|l| Source::Engine(std::sync::Arc::new(l)))
+            (link.clone()).map(|l| Source::Engine(std::sync::Arc::new(l)))
         } else {
             target.files_remote().map(Source::System)
         };
         let mut c = FileConn::blank(source, target.label(), environment, cx);
+        c.link = link.filter(|_| target.is_builtin());
         c.connect(cx);
         c
     }
@@ -789,6 +796,8 @@ impl FileConn {
         FileConn {
             source,
             login: None,
+            link: None,
+            root: None,
             label,
             environment,
             client: None,
@@ -831,6 +840,8 @@ impl FileConn {
         FileConn {
             source: None,
             login: None,
+            link: None,
+            root: None,
             label: label.into(),
             environment,
             client: None,
@@ -860,9 +871,16 @@ impl FileConn {
         }
     }
 
+    /// Something was asked of the server and isn't answered.
+    #[cfg(test)]
+    pub(crate) fn has_ops(&self) -> bool {
+        !self.ops.is_empty()
+    }
+
     /// The pane's built-in-engine connection was replaced (reconnect): SFTP moves to the new one.
     pub(crate) fn rebind(&mut self, link: myxterm_sshterm::EngineLink, cx: &mut Context<Self>) {
-        self.source = Some(Source::Engine(std::sync::Arc::new(link)));
+        self.source = Some(Source::Engine(std::sync::Arc::new(link.clone())));
+        self.link = Some(link);
         self.connect(cx);
     }
 
@@ -955,6 +973,9 @@ impl FileConn {
         if self.login.is_some() {
             return self.login_connect(cx);
         }
+        if self.is_root() {
+            return; // only a person's press starts it
+        }
         self.reset(tr!("the connection ended"));
         let Some(source) = self.source.clone() else {
             // Windows OpenSSH has no ControlMaster, so a system ssh tab has no connection to share.
@@ -1013,7 +1034,10 @@ impl FileConn {
         });
     }
 
-    fn handle(&mut self, e: Event, cx: &mut Context<Self>) {
+    pub(crate) fn handle(&mut self, e: Event, cx: &mut Context<Self>) {
+        if self.on_root_event(&e, cx) {
+            return;
+        }
         match e {
             Event::Waiting => {
                 self.conn = Conn::Waiting;
@@ -1762,6 +1786,7 @@ impl FileConn {
     /// Looks at every copy (off the UI thread; only a changed size or time is read again) and raises the save card
     /// for a new version. Called on window activation, when the Files panel takes the keyboard, and on "Check now".
     pub(crate) fn check_edits(&mut self, cx: &mut Context<Self>) {
+        self.delete_stuck(cx);
         let jobs = self.edits.to_look();
         if jobs.is_empty() || self.edit_look {
             return;
@@ -1810,8 +1835,12 @@ impl FileConn {
         }
         let Some(client) = client else {
             t.state = EditState::Failed(
-                tr!("Files isn't connected; reconnect, then press Upload again (the copy is kept)")
-                    .into(),
+                if self.root.is_some() {
+                    tr!("Files as root has ended; press Files as root again, then Upload (the copy is kept)")
+                } else {
+                    tr!("Files isn't connected; reconnect, then press Upload again (the copy is kept)")
+                }
+                .into(),
             );
             cx.notify();
             return;

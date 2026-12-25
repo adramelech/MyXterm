@@ -1748,6 +1748,121 @@ mod ui_tests {
     }
 
     #[test]
+    fn a_tab_with_files_as_root_says_so_and_never_keeps_a_copy() {
+        in_profile("workspace::tab_window::ui_tests::files_as_root_child");
+    }
+
+    /// SFTP-101: the tab carries the ROOT plate while Files as root is on; hiding the Files panel ends it. Closing the
+    /// tab with a changed copy of a file opened as root offers Cancel and Discard, and nothing that keeps the copy.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_tab_with_files_as_root_says_so_and_never_keeps_a_copy"]
+    fn files_as_root_child(cx: &mut TestAppContext) {
+        cx.executor().allow_parking();
+        let (ws, cx) = open(cx, 0);
+        let _keep = scripted_tab(&ws, cx);
+        let (ti, v) = quiet_tab(&ws, cx);
+        attach_dirty(&ws, &v, cx);
+        let plate: &'static str = Box::leak(format!("tab-root-{ti}").into_boxed_str());
+        let redraw = |cx: &mut VisualTestContext| {
+            cx.run_until_parked();
+            cx.update(|window, _| window.refresh());
+            cx.run_until_parked();
+        };
+        // The normal connection has a changed copy too; it goes first, so that only the one of Files as root is asked for.
+        let (panel, file) = in_main_window(&ws, cx, |ws, window, cx| {
+            let Some(Tab::Terminal(tt)) = ws.tabs.get_mut(ti) else {
+                panic!("the tab")
+            };
+            let p = tt.panes.iter_mut().find(|p| p.view == v).expect("pane");
+            let normal = p.conn.clone().expect("connection");
+            normal.update(cx, |c, _| c.edits.discard_dirty());
+            let target = SshTarget {
+                host: "files.example".into(),
+                ..Default::default()
+            };
+            let panel = cx.new(|cx| FilesPanel::new(normal.clone(), &target, cx));
+            p.files = Some(panel.clone());
+            let root = cx.new(|cx| {
+                let mut c = crate::file_conn::FileConn::as_root(&normal, cx);
+                c.conn = crate::file_conn::Conn::Ready;
+                c
+            });
+            panel.update(cx, |p, cx| p.show_root_for_test(root.clone(), window, cx));
+            let file = root.update(cx, |c, _| {
+                let origin = crate::edit_copy::Origin {
+                    host: c.label.clone(),
+                    server_name: None,
+                };
+                let t = (c.edits.start("/etc/shadow", "shadow", origin)).expect("copy dir");
+                std::fs::write(t.file(), b"a=1\n").expect("write copy");
+                let sha = crate::edit_copy::sha256_file(t.file()).expect("hash");
+                t.downloaded(myxterm_files::EditBaseline {
+                    path: "/etc/shadow".into(),
+                    size: 4,
+                    mtime: Some(1_700_000_000),
+                    sha256: sha,
+                    uid: Some(0),
+                    gid: Some(0),
+                    permissions: Some(0o100600),
+                });
+                std::fs::write(t.file(), b"a=2 changed here\n").expect("save");
+                t.file().to_path_buf()
+            });
+            cx.notify();
+            (panel, file)
+        });
+        redraw(cx);
+        assert!(cx.debug_bounds(plate).is_some(), "the tab says so");
+
+        // Closing asks; the arrows and Tab reach Cancel and Discard only.
+        in_main_window(&ws, cx, |ws, window, cx| {
+            ws.request_close(vec![ti], window, cx)
+        });
+        redraw(cx);
+        assert!(cx.debug_bounds("edits-guard").is_some());
+        for (key, at) in [
+            ("right", 2),
+            ("right", 0),
+            ("tab", 2),
+            ("left", 0),
+            ("shift-tab", 2),
+        ] {
+            cx.simulate_keystrokes(key);
+            let now = ws.read_with(cx, |ws, _| ws.edits_guard.as_ref().map(|g| g.at_for_test()));
+            assert_eq!(now, Some((at, true)), "{key}");
+        }
+        cx.simulate_keystrokes("escape");
+        redraw(cx);
+        assert!(file.exists());
+
+        // Hidden, it can't show its mark: it ends, and the changed copy waits.
+        in_main_window(&ws, cx, |ws, window, cx| {
+            ws.activate(ti, window, cx);
+            let s = ws.strip_in(window);
+            if !ws.dock_visible(s, cx) {
+                ws.toggle_files(s, cx);
+            }
+            assert!(panel.read(cx).root_is_on(cx));
+            ws.toggle_files(s, cx);
+            assert!(!panel.read(cx).root_is_on(cx));
+        });
+        redraw(cx);
+        assert!(cx.debug_bounds(plate).is_none());
+        assert!(file.exists());
+
+        // Closed with Discard: nothing of the file is left.
+        in_main_window(&ws, cx, |ws, window, cx| {
+            ws.request_close(vec![ti], window, cx)
+        });
+        redraw(cx);
+        assert!(cx.debug_bounds("edits-guard").is_some(), "it still asks");
+        cx.simulate_keystrokes("right enter");
+        redraw(cx);
+        assert!(!file.exists());
+        assert!(ws.read_with(cx, |ws, _| ws.edits_guard.is_none()));
+    }
+
+    #[test]
     fn the_open_edits_guard_answers_in_the_window_that_asked() {
         in_profile("workspace::tab_window::ui_tests::guard_in_window_child");
     }

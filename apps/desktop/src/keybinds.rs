@@ -155,6 +155,7 @@ fn table(mac: bool) -> Vec<Def> {
         def!("commands-panel", "a-history-panel", [], [], ToggleHistoryPanel),
         def!("files-automatically", "a-files-auto", [], [], ToggleFilesAuto),
         def!("edit-file", "a-files-edit", [], [], EditInLocalEditor),
+        def!("files-as-root", "a-files-root", [], [], crate::FilesAsRoot),
         def!("preview-file", "a-files-preview", [], [], PreviewFile),
         def!("pause-transfers", "a-files-pause", [], [], PauseTransfers),
         def!("pin-command-bar", "a-bar-pin", [], [], ToggleCommandBar),

@@ -363,6 +363,11 @@ src = "Data"
 tgt = "Дані"
 draft = "machine"
 
+[msg.0373029e4ab4383e]
+src = "sudo on {host} ran the program, but not as root. Nothing was opened."
+tgt = "sudo на {host} запустив програму, але не від імені root. Нічого не відкрито."
+draft = "machine"
+
 [msg.03730555a1340aba]
 src = "PROD {host}: press Receive again to accept files from this host."
 tgt = "PROD {host}: натисніть «Отримати» ще раз, щоб прийняти файли від цього хоста."
@@ -754,6 +759,11 @@ src = "New folder"
 tgt = "Нова папка"
 draft = "machine"
 
+[msg.079be4c6bbec440a]
+src = "These are the files of {host}, also when the terminal has gone on to another server."
+tgt = "Це файли {host}, навіть якщо термінал уже перейшов на інший сервер."
+draft = "machine"
+
 [msg.07ca16b758ba2738]
 src = "Restore from a backup file"
 tgt = "Відновлення з файла резервної копії"
@@ -778,6 +788,11 @@ draft = "machine"
 [msg.07f555246a17abca]
 src = "This restart also goes back to the previous version of MyXterm."
 tgt = "Цей перезапуск також поверне попередню версію MyXterm."
+draft = "machine"
+
+[msg.0802ea8ac6f0732b]
+src = "sudo on {host} said nothing for two minutes."
+tgt = "sudo на {host} дві хвилини не відповідав."
 draft = "machine"
 
 [msg.08117be0ef0372eb]
@@ -888,6 +903,11 @@ src = "Plain: the text as shown, colours and control codes removed. Raw: every b
 tgt = "Звичайний: текст як є, без кольорів і керувальних кодів. Сирий: кожен байт, як його отримано (відтворюється через cat)."
 draft = "machine"
 
+[msg.09359ef6b4a9452d]
+src = "It has other names (hard links): they keep the old content."
+tgt = "Файл має інші імена (жорсткі посилання): у них залишиться старий вміст."
+draft = "machine"
+
 [msg.093af99bf1ab1c81]
 src = "Couldn't start XQuartz: {e}"
 tgt = "Не вдалося запустити XQuartz: {e}"
@@ -950,6 +970,11 @@ src_other = "{n} files from the remote are ready, but your clipboard changed mea
 tgt_one = "{n} файл із віддаленого комп’ютера готовий, але буфер обміну за цей час змінився, тому його не чіпали."
 tgt_few = "{n} файли з віддаленого комп’ютера готові, але буфер обміну за цей час змінився, тому його не чіпали."
 tgt_many = "{n} файлів із віддаленого комп’ютера готово, але буфер обміну за цей час змінився, тому його не чіпали."
+draft = "machine"
+
+[msg.09efaaa2105db0ee]
+src = "sudo on {host} didn't take the password."
+tgt = "sudo на {host} не прийняв пароль."
 draft = "machine"
 
 [msg.0a080bd571b3112e]
@@ -1601,6 +1626,11 @@ src = "{short} console"
 tgt = "консоль {short}"
 draft = "machine"
 
+[msg.126dcde0c7960963]
+src = "Files as root ended: the Files panel was hidden."
+tgt = "«Файли від root» завершено: панель «Файли» приховано."
+draft = "machine"
+
 [msg.127f5185cecfaf55]
 ctx = "network tools form"
 src = "Target"
@@ -1686,6 +1716,11 @@ draft = "machine"
 [msg.1353fc250e5e72b5]
 src = "Moved {what}. This folder now keeps your order; its menu has {sort}."
 tgt = "Переміщено {what}. Тепер ця папка зберігає ваш порядок; у її меню є {sort}."
+draft = "machine"
+
+[msg.13714663ea85890f]
+src = "Saving “{name}” on {host} can't keep everything"
+tgt = "Під час збереження «{name}» на {host} збережеться не все"
 draft = "machine"
 
 [msg.13756952aee87c3e]
@@ -2041,6 +2076,11 @@ draft = "machine"
 [msg.1753db08dafafdf1]
 src = "Find in scrollback"
 tgt = "Знайти в буфері прокручування"
+draft = "machine"
+
+[msg.1779860e2242797c]
+src = "Files as root isn't for a tab in a container: open a tab on the host itself."
+tgt = "«Файли від root» не працює у вкладці контейнера: відкрийте вкладку на самому хості."
 draft = "machine"
 
 [msg.179f6b41b91d3b43]
@@ -3489,6 +3529,11 @@ src = "Dismiss"
 tgt = "Сховати"
 draft = "machine"
 
+[msg.25b239c96a3e6c66]
+src = "Files as root has ended; press Files as root again, then Upload (the copy is kept)"
+tgt = "«Файли від root» завершено; запустіть його знову й натисніть «Вивантажити» (копію збережено)"
+draft = "machine"
+
 [msg.25e9ad80989cc57c]
 src = "No answer from the host. Asking once more…"
 tgt = "Хост не відповів. Запитую ще раз…"
@@ -3560,6 +3605,11 @@ draft = "machine"
 [msg.26b38dd5b2cbd467]
 src = "BREAK length must be 1–5000 ms"
 tgt = "Тривалість BREAK має бути від 1 до 5000 мс"
+draft = "machine"
+
+[msg.26b7fb977f0c6a66]
+src = "No sudo that can be trusted on {host}: it isn't installed, or someone other than root can change it or a folder it is in."
+tgt = "На {host} немає sudo, якому можна довіряти: його не встановлено, або хтось, крім root, може змінити його чи теку, де він лежить."
 draft = "machine"
 
 [msg.26d6a3fdd06ed1a4]
@@ -4723,6 +4773,11 @@ src = "in a MyXterm tab, from the next connection, also while another tab is in 
 tgt = "у вкладці MyXterm, з наступного підключення, і коли попереду інша вкладка; на вкладці є кнопка вимкнення звуку. Ваш мікрофон ніколи не використовується"
 draft = "machine"
 
+[msg.337a8c847465f07e]
+src = "If it asks for a password, answer in the terminal pane."
+tgt = "Якщо він спитає пароль, дайте відповідь у панелі термінала."
+draft = "machine"
+
 [msg.338d8799f3d81e54]
 src = "Skipped versions"
 tgt = "Пропущені версії"
@@ -5235,9 +5290,20 @@ src = "The text on screen says “{text}”, but the link goes to:"
 tgt = "Текст на екрані: «{text}», але посилання веде на:"
 draft = "machine"
 
+[msg.39afd090bc1736da]
+src = "Files as root ended: {why}"
+tgt = "«Файли від root» завершено: {why}"
+draft = "machine"
+
 [msg.39b2653f029ef6f1]
 src = "Open this workspace when MyXterm starts, instead of the last session"
 tgt = "Відкривати цю робочу область під час запуску MyXterm замість останнього сеансу"
+draft = "machine"
+
+[msg.39b4c811ea91d0c4]
+ctx = "sudo card"
+src = "Answer"
+tgt = "Відповідь"
 draft = "machine"
 
 [msg.39bc49715514bd84]
@@ -5789,6 +5855,11 @@ draft = "machine"
 [msg.3fb7e40f729b6048]
 src = "Some of these sessions use passwords that MobaXterm saved. Type the MobaXterm master password to copy them to the {store}, or skip this."
 tgt = "Деякі з цих сеансів використовують паролі, збережені в MobaXterm. Введіть головний пароль MobaXterm, щоб скопіювати їх (куди: {store}), або пропустіть цей крок."
+draft = "machine"
+
+[msg.3fc1cbc7efabf288]
+src = "Files as root again…"
+tgt = "Знову файли від root…"
 draft = "machine"
 
 [msg.3fcc6473c4603c7d]
@@ -6513,6 +6584,12 @@ src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says
 tgt = "Відкривається у вкладці MyXterm, якщо тільки «Відкрити в» або «Налаштування» > «Клієнт RDP» не вказують системний застосунок: Windows App від Microsoft (або FreeRDP з Homebrew), який сам запитує пароль. Якщо такого застосунку не встановлено, відкривається вкладка."
 draft = "machine"
 
+[msg.47996c33df69f4e5]
+ctx = "sudo card"
+src = "Password for sudo"
+tgt = "Пароль для sudo"
+draft = "machine"
+
 [msg.47b083e27067e35e]
 src = "Serial settings"
 tgt = "Параметри послідовного порту"
@@ -6522,6 +6599,11 @@ draft = "machine"
 ctx = "banner"
 src = "Dismiss"
 tgt = "Закрити"
+draft = "machine"
+
+[msg.47b98523bfc9e76e]
+src = "sudo on {host} only works in a terminal (requiretty), so Files as root can't use it."
+tgt = "sudo на {host} працює лише в терміналі (requiretty), тому «Файли від root» не може його використати."
 draft = "machine"
 
 [msg.47bdc0a270ba2a83]
@@ -6835,6 +6917,11 @@ src = "This session is no longer saved"
 tgt = "Цей сеанс більше не збережено"
 draft = "machine"
 
+[msg.4a77c981667b30e0]
+src = "Files as root was started again"
+tgt = "«Файли від root» запущено знову"
+draft = "machine"
+
 [msg.4ab80cd109f74b7e]
 src_one = "{n} hidden or control character (shown as ⟨…⟩)"
 src_other = "{n} hidden or control characters (shown as ⟨…⟩)"
@@ -6873,6 +6960,11 @@ draft = "machine"
 [msg.4aec380397d04faf]
 src = "↩ inserts without running · ↑↓ select · delete removes (empty filter) · esc closes · kept in memory only, cleared at quit"
 tgt = "↩ вставляє без виконання · ↑↓ вибір · delete видаляє (порожній фільтр) · esc закриває · зберігається лише в пам’яті, очищається під час виходу"
+draft = "machine"
+
+[msg.4af0f1e75b5bbe61]
+src = "Its SELinux label can't be kept: a service may no longer be allowed to read it."
+tgt = "Мітку SELinux не вдасться зберегти: службі може бути заборонено читати цей файл."
 draft = "machine"
 
 [msg.4b22ee48ac2f9651]
@@ -6961,6 +7053,14 @@ draft = "machine"
 ctx = "this machine"
 src = "this PC"
 tgt = "цей ПК"
+draft = "machine"
+
+[msg.4bebee27f118db8a]
+src_one = "It ends after {n} minute without use, when the connection ends, when this computer sleeps, or with End."
+src_other = "It ends after {n} minutes without use, when the connection ends, when this computer sleeps, or with End."
+tgt_one = "Завершується через {n} хвилину без використання, разом із підключенням, коли комп’ютер переходить у сон, або кнопкою «Завершити»."
+tgt_few = "Завершується через {n} хвилини без використання, разом із підключенням, коли комп’ютер переходить у сон, або кнопкою «Завершити»."
+tgt_many = "Завершується через {n} хвилин без використання, разом із підключенням, коли комп’ютер переходить у сон, або кнопкою «Завершити»."
 draft = "machine"
 
 [msg.4beed4eaae1b2a5f]
@@ -7169,6 +7269,11 @@ draft = "machine"
 ctx = "VNC"
 src = "Control"
 tgt = "Керувати"
+draft = "machine"
+
+[msg.4e3578c40a34cbda]
+src = "Starting sudo"
+tgt = "Запускається sudo"
 draft = "machine"
 
 [msg.4e5488477bc10b6f]
@@ -7589,6 +7694,11 @@ src = "Terminal type"
 tgt = "Тип терміналу"
 draft = "machine"
 
+[msg.53c13079f85ea84d]
+src = "The copy of “{name}” is still on this computer and couldn't be deleted. Close the editor that has it open."
+tgt = "Копія «{name}» досі на цьому комп’ютері, видалити її не вдалося. Закрийте редактор, у якому вона відкрита."
+draft = "machine"
+
 [msg.53c470685d8405ee]
 src = "Remote command"
 tgt = "Віддалена команда"
@@ -7760,6 +7870,11 @@ src = "Open folders and selections without connecting"
 tgt = "Відкривати папки й виділення без підключення"
 draft = "machine"
 
+[msg.5574d592f32f8ddf]
+src = "Files as root: sudo"
+tgt = "Файли від root: sudo"
+draft = "machine"
+
 [msg.558802f80d33b5ca]
 ctx = "keyboard shortcuts"
 src = "Add"
@@ -7801,6 +7916,11 @@ draft = "machine"
 [msg.55e2b87bf615b37c]
 src = "Settings sections"
 tgt = "Розділи налаштувань"
+draft = "machine"
+
+[msg.55e7b17eb3d504de]
+src = """Files as root needs the built-in SSH engine: tick "Built-in SSH engine" in this session's Advanced SSH settings and connect again."""
+tgt = "Для «Файлів від root» потрібен вбудований рушій SSH: позначте «Вбудований рушій SSH» у розширених налаштуваннях SSH цього сеансу та підключіться знову."
 draft = "machine"
 
 [msg.55ffe02fe4b607ea]
@@ -8241,6 +8361,16 @@ src_other = "Reverting will close {n} sessions"
 tgt_one = "Відкат закриє {n} сеанс"
 tgt_few = "Відкат закриє {n} сеанси"
 tgt_many = "Відкат закриє {n} сеансів"
+draft = "machine"
+
+[msg.5a6c86035b7ff090]
+src = "Enter: send to sudo · Esc: cancel. It is not saved, and it isn't typed into the terminal."
+tgt = "Enter: надіслати sudo · Esc: скасувати. Відповідь не зберігається і не потрапляє в термінал."
+draft = "machine"
+
+[msg.5a78599049e41c96]
+src = "Files as root on {host}?"
+tgt = "Файли від root на {host}?"
 draft = "machine"
 
 [msg.5a882a9ff8e68b47]
@@ -8694,6 +8824,16 @@ src = "Undo the last move"
 tgt = "Скасувати останнє переміщення"
 draft = "machine"
 
+[msg.6060e0fa623b9386]
+src = "Files as root ended."
+tgt = "«Файли від root» завершено."
+draft = "machine"
+
+[msg.60651150eca2039a]
+src = "sudo didn't take the last answer."
+tgt = "sudo не прийняв останню відповідь."
+draft = "machine"
+
 [msg.606f0663d16b7ef3]
 src = "ZMODEM: Receiving {file}"
 tgt = "ZMODEM: отримання {file}"
@@ -8774,6 +8914,11 @@ draft = "machine"
 [msg.615294d6a41db35c]
 src = "The remote copied text while you weren't working in this pane, so it wasn't put on your clipboard. Click to copy it."
 tgt = "Віддалений комп’ютер скопіював текст, поки ви не працювали в цій панелі, тому його не скопійовано до вашого буфера обміну. Натисніть, щоб скопіювати його."
+draft = "machine"
+
+[msg.618594bd9609e403]
+src = "Files as root only opens and saves single files."
+tgt = "«Файли від root» лише відкриває та зберігає окремі файли."
 draft = "machine"
 
 [msg.618cc94b2f6f2f18]
@@ -8928,6 +9073,12 @@ draft = "machine"
 [msg.62e867fa6d2ee1bc]
 src = "Created folder {place}."
 tgt = "Створено папку {place}."
+draft = "machine"
+
+[msg.62f0d94dae1be5db]
+ctx = "sudo card"
+src = "Continue"
+tgt = "Продовжити"
 draft = "machine"
 
 [msg.62f478a5d06ef0d7]
@@ -10892,6 +11043,11 @@ src = "Save new password"
 tgt = "Зберегти новий пароль"
 draft = "machine"
 
+[msg.78007c52da4348ee]
+src = "root files"
+tgt = "файли root"
+draft = "machine"
+
 [msg.7811d4831dfdc9b9]
 src = "A file didn't reach the remote: it was no longer on the remote clipboard when the remote asked for it. Copy it again."
 tgt = "Файл не дійшов до віддаленого комп’ютера: його уже не було в буфері обміну віддаленого комп’ютера, коли той його запитав. Скопіюйте його знову."
@@ -11127,6 +11283,11 @@ draft = "machine"
 ctx = "setting help"
 src = "Less"
 tgt = "Згорнути"
+draft = "machine"
+
+[msg.7a9b2f9dea816308]
+src = "Files as root was cancelled."
+tgt = "«Файли від root»: скасовано."
 draft = "machine"
 
 [msg.7aa16176a274a61a]
@@ -11516,6 +11677,11 @@ src = "Anonymous (no account)"
 tgt = "Анонімно (без облікового запису)"
 draft = "machine"
 
+[msg.7e5504b26815a3a6]
+src = "sudo on {host} asks this, for Files as root. The text below is the server's own: check it before answering."
+tgt = "sudo на {host} питає це для «Файлів від root». Текст нижче надіслав сервер: перевірте його, перш ніж відповідати."
+draft = "machine"
+
 [msg.7e5a801b9dbea6c0]
 src = "Reading known_hosts…"
 tgt = "Читання known_hosts…"
@@ -11878,6 +12044,11 @@ draft = "machine"
 ctx = "keyboard hint"
 src = "not a Latin layout"
 tgt = "нелатинська розкладка"
+draft = "machine"
+
+[msg.82e0c82d2ba8bed3]
+src = "This server can't say whether it has an ACL or an SELinux label. If it has, they are lost."
+tgt = "Цей сервер не може сказати, чи має файл ACL або мітку SELinux. Якщо має, вони зникнуть."
 draft = "machine"
 
 [msg.82f3cc839b636c61]
@@ -12695,6 +12866,11 @@ src = "This isn't a file that the Windows registry was exported to."
 tgt = "Це не файл експорту реєстру Windows."
 draft = "machine"
 
+[msg.8cf864b0755ebb8d]
+src = "A copy of “{name}” is on this computer until Files as root ends."
+tgt = "Копія «{name}» залишається на цьому комп’ютері, доки «Файли від root» не завершиться."
+draft = "machine"
+
 [msg.8d0de7e3a009e5d4]
 src = "{n}. {title} — {what}{env}"
 tgt = "{n}. {title} — {what}{env}"
@@ -13094,6 +13270,11 @@ src = "MyXterm asks once for this session on this computer. Use FTPS or SFTP whe
 tgt = "MyXterm запитує один раз для цього сеансу на цьому комп’ютері. Використовуйте FTPS або SFTP, де сервер це підтримує."
 draft = "machine"
 
+[msg.919cac14324187d5]
+src = "A mistake in this file can take sudo away from everybody. Keep a root shell open until sudo works again, and check the file with visudo -c."
+tgt = "Помилка в цьому файлі може позбавити sudo всіх. Тримайте відкритою оболонку root, доки не переконаєтеся, що sudo працює, і перевірте файл командою visudo -c."
+draft = "machine"
+
 [msg.919f68a5d749c9c1]
 ctx = "tab menu"
 src = "Start"
@@ -13260,6 +13441,11 @@ draft = "machine"
 ctx = "new-tab button action"
 src = "New session…"
 tgt = "Новий сеанс…"
+draft = "machine"
+
+[msg.93ead24e5c0b9ef2]
+src = "sudo on {host} asks for the password of {user}, for Files as root."
+tgt = "sudo на {host} питає пароль {user} для «Файлів від root»."
 draft = "machine"
 
 [msg.94001c100ba26222]
@@ -13465,6 +13651,11 @@ src = "Multi-input · {receiving}"
 tgt = "Багатоканальне введення · {receiving}"
 draft = "machine"
 
+[msg.9584d8b99d66f6b9]
+src = "MyXterm runs sudo on this connection and asks for its password in the terminal pane. Then this panel opens and saves files as root, one at a time."
+tgt = "MyXterm запускає sudo в цьому підключенні й питає його пароль у панелі термінала. Після цього тут можна відкривати та зберігати файли від імені root, по одному."
+draft = "machine"
+
 [msg.95892d91229c848d]
 src = "Reconnect this tab"
 tgt = "Перепідключити вкладку"
@@ -13630,6 +13821,11 @@ src = "Close and disconnect"
 tgt = "Закрити й відключити"
 draft = "machine"
 
+[msg.97d3be94732e1027]
+src = "Files as root (sudo)…: open and save files your account may not change"
+tgt = "Файли від root (sudo)…: відкривати та зберігати файли, які ваш обліковий запис змінювати не може"
+draft = "machine"
+
 [msg.97d81688e8d429ce]
 src = "Another editor for these file types:"
 tgt = "Інший редактор для цих типів файлів:"
@@ -13736,6 +13932,11 @@ draft = "machine"
 [msg.99348ecd50c9562d]
 src = "this session type has no terminal to log"
 tgt = "цей тип сеансу не має термінала для журналу"
+draft = "machine"
+
+[msg.9940307e9bbe2418]
+src = "sudo on {host} asks for the password of {other}, not of {user}, for Files as root."
+tgt = "sudo на {host} питає пароль {other}, а не {user}, для «Файлів від root»."
 draft = "machine"
 
 [msg.9940f013bd18ea68]
@@ -13876,6 +14077,11 @@ draft = "machine"
 [msg.9a840b825de02113]
 src = "No session matches."
 tgt = "Немає відповідних сеансів."
+draft = "machine"
+
+[msg.9a8e999ba307373d]
+src = "There is no sftp-server program on {host} that only root can change, so files can't be opened as root."
+tgt = "На {host} немає програми sftp-server, яку може змінити лише root, тому відкрити файли від root не можна."
 draft = "machine"
 
 [msg.9a90fb0b89ece94d]
@@ -14276,11 +14482,6 @@ draft = "machine"
 [msg.9f1b5422d7f9b345]
 src = "Copy to saved sessions…"
 tgt = "Копіювати до збережених сеансів…"
-draft = "machine"
-
-[msg.9f1f89f795384d16]
-src = "{state} · your copy is kept; files that need root (sudo) can't be saved this way"
-tgt = "{state} · вашу копію збережено; файли, що потребують root (sudo), так зберегти не можна"
 draft = "machine"
 
 [msg.9f27f62e67901ff5]
@@ -14748,6 +14949,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "arrangement, drag, drop, freeze, folders, read only"
 tgt = "розташування, перетягування, скидання, заморозити, папки, лише читання"
+draft = "machine"
+
+[msg.a3748e3b1f907778]
+src = "Files opened as root are among them, and copies of those are never kept. To save them, press Cancel and upload them first."
+tgt = "Серед них є файли, відкриті від root, а їхні копії ніколи не зберігаються. Щоб зберегти їх, натисніть «Скасувати» і спершу вивантажте їх на сервер."
 draft = "machine"
 
 [msg.a37c17a7bacb8c9f]
@@ -15493,6 +15699,11 @@ draft = "machine"
 [msg.ac21f14cca7d05ce]
 src = "the remote host can use your keys while connected"
 tgt = "віддалений хост може використовувати ваші ключі, поки підключено"
+draft = "machine"
+
+[msg.ac63dbf66d38255f]
+src = "sudo on {host} asks something more, for Files as root. The text below is the server's own."
+tgt = "sudo на {host} питає ще щось для «Файлів від root». Текст нижче надіслав сервер."
 draft = "machine"
 
 [msg.ac69b3972cefafb8]
@@ -16569,6 +16780,11 @@ src = "PROD tabs don't paste with a right click. Ctrl with a right click still o
 tgt = "У вкладках PROD права кнопка не вставляє. Ctrl із правою кнопкою, як і раніше, відкриває меню. Змінити це можна будь-коли: «Налаштування» > «Термінал»."
 draft = "machine"
 
+[msg.b6449ba57fdbbc4e]
+src = "sudo on {host} doesn't let this account run what Files as root needs."
+tgt = "sudo на {host} не дозволяє цьому обліковому запису запускати те, що потрібно «Файлам від root»."
+draft = "machine"
+
 [msg.b64bb13d02ee891f]
 src = "opens at start"
 tgt = "відкривається під час запуску"
@@ -16954,10 +17170,23 @@ src = "Without this, agents can sign in to this host with keys only."
 tgt = "Без цього агенти можуть входити на цей хост лише за ключами."
 draft = "machine"
 
+[msg.bb4e78b62f83da39]
+src = "Files as root works in an SSH tab."
+tgt = "«Файли від root» працює у вкладці SSH."
+draft = "machine"
+
 [msg.bb67d371ff95edda]
 ctx = "agents page"
 src = "Remove"
 tgt = "Видалити"
+draft = "machine"
+
+[msg.bb68049722342f0a]
+src_one = "{n} changed copy wasn't saved on the server. Start Files as root again to upload it, or stop tracking it to delete it."
+src_other = "{n} changed copies weren't saved on the server. Start Files as root again to upload them, or stop tracking them to delete them."
+tgt_one = "{n} змінену копію не збережено на сервері. Запустіть «Файли від root» знову, щоб вивантажити її, або припиніть відстеження, щоб видалити її."
+tgt_few = "{n} змінені копії не збережено на сервері. Запустіть «Файли від root» знову, щоб вивантажити їх, або припиніть відстеження, щоб видалити їх."
+tgt_many = "{n} змінених копій не збережено на сервері. Запустіть «Файли від root» знову, щоб вивантажити їх, або припиніть відстеження, щоб видалити їх."
 draft = "machine"
 
 [msg.bb7819665df3d753]
@@ -17270,6 +17499,11 @@ draft = "machine"
 [msg.be6bda174c957b02]
 src = "Trust this certificate for {host}:{port}"
 tgt = "Довіряти цьому сертифікату для {host}:{port}"
+draft = "machine"
+
+[msg.be6ce77537857974]
+src = "Files as root (sudo)"
+tgt = "Файли від root (sudo)"
 draft = "machine"
 
 [msg.be83addb67aeb4d4]
@@ -17865,6 +18099,11 @@ src_other = "{n} more uploads wait for an answer."
 tgt_one = "Ще {n} вивантаження чекає на відповідь."
 tgt_few = "Ще {n} вивантаження чекають на відповідь."
 tgt_many = "Ще {n} вивантажень чекають на відповідь."
+draft = "machine"
+
+[msg.c432105af8bd0a17]
+src = "Nothing is written yet."
+tgt = "Поки що нічого не записано."
 draft = "machine"
 
 [msg.c43c590733f88e93]
@@ -18534,6 +18773,11 @@ src = "the credential “{label}” couldn't be read: {e}"
 tgt = "облікові дані «{label}» не вдалося прочитати: {e}"
 draft = "machine"
 
+[msg.cb2ae7532d195b8a]
+src = "Files as root opens a file in your editor: press F4"
+tgt = "«Файли від root» відкриває файл у вашому редакторі: натисніть F4"
+draft = "machine"
+
 [msg.cb7d599e9db9f893]
 src = "Ctrl+V pastes the clipboard as {key} does; several lines or hidden characters still wait for Enter. Off by default: vim uses Ctrl+V for block selection and the shell for typing the next key as is. Never in PROD sessions: there Ctrl+V goes to the program; paste with {key}."
 tgt = "Ctrl+V вставляє буфер обміну так само, як {key}; кілька рядків або приховані символи все одно чекають на Enter. Типово вимкнено: vim використовує Ctrl+V для блокового виділення, а оболонка — для введення наступної клавіші як є. Ніколи в сеансах PROD: там Ctrl+V надходить до програми; вставляйте за допомогою {key}."
@@ -18782,6 +19026,11 @@ draft = "machine"
 [msg.ce4be024065f3c34]
 src = "This host has no SFTP, only SCP, where MyXterm can't make sure that nothing is overwritten. Nothing was uploaded. The Files panel can send single files there."
 tgt = "На цьому хості немає SFTP, лише SCP, а з ним MyXterm не може гарантувати, що нічого не буде перезаписано. Нічого не завантажено. Окремі файли можна надіслати через панель файлів."
+draft = "machine"
+
+[msg.ce645bd3b58e4cfd]
+src = "Files as root is off"
+tgt = "«Файли від root» вимкнено"
 draft = "machine"
 
 [msg.ce6986162f553721]
@@ -19637,6 +19886,11 @@ src = "{name} · logs"
 tgt = "{name} · журнал"
 draft = "machine"
 
+[msg.d71fabe87c2fd69d]
+src = "Files as root uses the terminal's connection, and the terminal isn't signed in."
+tgt = "«Файли від root» використовує підключення термінала, а вхід у терміналі не виконано."
+draft = "machine"
+
 [msg.d7222389fd13ed52]
 src = "Enter: Trust and save, which adds the key to known_hosts. Trust once is for this connection only · Esc: cancel"
 tgt = "Enter: «Довіряти й зберегти», ключ додасться до known_hosts. «Довірити один раз» — лише для цього підключення · Esc: скасувати"
@@ -19827,6 +20081,14 @@ draft = "machine"
 ctx = "list name"
 src = "Shell"
 tgt = "Оболонка"
+draft = "machine"
+
+[msg.d966301b22ed9fec]
+src_one = "Files as root ended: it wasn't used for {n} minute."
+src_other = "Files as root ended: it wasn't used for {n} minutes."
+tgt_one = "«Файли від root» завершено: не використовувався {n} хвилину."
+tgt_few = "«Файли від root» завершено: не використовувався {n} хвилини."
+tgt_many = "«Файли від root» завершено: не використовувався {n} хвилин."
 draft = "machine"
 
 [msg.d968e5d9da9e0a89]
@@ -20251,6 +20513,11 @@ src = """This session's forwards run in the tab "{tab}"; this tab runs none."""
 tgt = "Переспрямування цього сеансу працюють у вкладці «{tab}»; ця вкладка жодного не виконує."
 draft = "machine"
 
+[msg.dd91612e0742771a]
+src = "Open files as root"
+tgt = "Відкривати файли від root"
+draft = "machine"
+
 [msg.dd9f111b61203ed1]
 src = "The picture can't be saved on this computer: {why}"
 tgt = "Не вдається зберегти зображення на цьому комп’ютері: {why}"
@@ -20277,6 +20544,11 @@ draft = "machine"
 ctx = "auth plate"
 src = "VNC password"
 tgt = "пароль VNC"
+draft = "machine"
+
+[msg.ddf6fb0e97175ba6]
+src = "Delete now"
+tgt = "Видалити зараз"
 draft = "machine"
 
 [msg.de151648ec5653b4]
@@ -21036,6 +21308,11 @@ src = "This server signs in with Network Level Authentication (NLA): type the us
 tgt = "Цей сервер входить з автентифікацією на рівні мережі (NLA): введіть ім’я користувача, потім натисніть «Підключитися». Нічого не надіслано."
 draft = "machine"
 
+[msg.e59d74cd9e944e70]
+src = "Its extended attributes can't all be kept."
+tgt = "Не всі розширені атрибути файлу вдасться зберегти."
+draft = "machine"
+
 [msg.e59fcbaefcd4e323]
 src = "couldn't make a private folder for the copy: {e}"
 tgt = "не вдалося створити приватну папку для копії: {e}"
@@ -21164,6 +21441,12 @@ src = "Delete…"
 tgt = "Видалити…"
 draft = "machine"
 
+[msg.e6d2b358a29a5a0d]
+ctx = "files as root"
+src = "End"
+tgt = "Завершити"
+draft = "machine"
+
 [msg.e6e32b43eed631cf]
 ctx = "files toolbar"
 src = "Delete the selection…"
@@ -21223,6 +21506,11 @@ draft = "machine"
 [msg.e76d1f82952f88b1]
 src = "Load"
 tgt = "Навантаження"
+draft = "machine"
+
+[msg.e788d6698a540e9f]
+src = "Files as root ended: this computer went to sleep."
+tgt = "«Файли від root» завершено: комп’ютер перейшов у сон."
 draft = "machine"
 
 [msg.e78905f5bbcc5fb6]
@@ -21313,6 +21601,11 @@ draft = "machine"
 [msg.e831220b3067620f]
 src = "Enter: unlock (on an empty field: skip this key) · Esc: cancel"
 tgt = "Enter: розблокувати (у порожньому полі: пропустити цей ключ) · Esc: скасувати"
+draft = "machine"
+
+[msg.e8405bad8d8287e9]
+src = "This host's key was replaced just now. Files as root works from the next connection on: reconnect the terminal first."
+tgt = "Ключ цього хоста щойно замінено. «Файли від root» працює з наступного підключення: спершу перепідключіть термінал."
 draft = "machine"
 
 [msg.e863ea36e7414229]
@@ -22084,9 +22377,19 @@ src = "Remove every entry for {name}"
 tgt = "Вилучити всі записи для {name}"
 draft = "machine"
 
+[msg.f03298aac5e32dc7]
+src = "It is written as root. Owner, group and permissions stay as they are."
+tgt = "Файл записується від імені root. Власник, група та права не змінюються."
+draft = "machine"
+
 [msg.f037ff4e7ad78308]
 src = "Write in place"
 tgt = "Записати на місці"
+draft = "machine"
+
+[msg.f0442f8cec49e368]
+src = "Ends Files as root. Unchanged copies on this computer are deleted; changed ones wait for you."
+tgt = "Завершує «Файли від root». Незмінені копії на цьому комп’ютері видаляються, змінені чекають на вас."
 draft = "machine"
 
 [msg.f05ba1e113a1f4e4]
@@ -22520,6 +22823,11 @@ src = "Check the file: MyXterm signs in to {destination} now, reads this one fil
 tgt = "Перевірити файл: MyXterm зараз увійде на {destination}, прочитає цей один файл і від’єднається. Команда не запускається."
 draft = "machine"
 
+[msg.f4c77c6ea05f217f]
+src = "Files as root doesn't make a file."
+tgt = "«Файли від root» не створює файли."
+draft = "machine"
+
 [msg.f4ce3fa4af719302]
 src = "The page asked for the microphone: denied."
 tgt = "Сторінка запросила мікрофон: відмовлено."
@@ -22656,6 +22964,11 @@ draft = "machine"
 [msg.f618e8e94d831b35]
 src = "A grant is suspended or a client is paused; open the Agents page."
 tgt = "Доступ призупинено або клієнт на паузі; відкрийте сторінку «Агенти»."
+draft = "machine"
+
+[msg.f620a6af4cb3328f]
+src = "Its ACL can't be kept: other users and groups may lose or get access."
+tgt = "ACL файлу не вдасться зберегти: інші користувачі та групи можуть втратити або отримати доступ."
 draft = "machine"
 
 [msg.f6401b696aef6c38]
@@ -23250,6 +23563,11 @@ src = "Available"
 tgt = "Доступно"
 draft = "machine"
 
+[msg.fc2e3635c5be37b4]
+src = "The terminal is signed in to another server or account than the changed copies came from, so they can't be saved. Stop tracking them, or sign in there again."
+tgt = "Термінал увійшов на інший сервер або під іншим обліковим записом, ніж ті, звідки взято змінені копії, тому зберегти їх не можна. Припиніть їх відстеження або увійдіть туди знову."
+draft = "machine"
+
 [msg.fc3892bffe0c9d62]
 src_one = "… {n} more character"
 src_other = "… {n} more characters"
@@ -23577,6 +23895,11 @@ draft = "machine"
 [msg.ff91561574a57db5]
 src = "Minimize"
 tgt = "Згорнути"
+draft = "machine"
+
+[msg.ffa697d267e045f9]
+src = "{state} · your copy is kept"
+tgt = "{state} · вашу копію збережено"
 draft = "machine"
 
 [msg.ffce6a5875ec402b]

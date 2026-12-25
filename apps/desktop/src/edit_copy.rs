@@ -587,6 +587,27 @@ pub(crate) fn sweep(root: &Path) -> Vec<Leftover> {
     kept
 }
 
+/// At start: every copy of a file opened as root (SFTP-101) goes, changed or not, unless a running MyXterm holds it.
+/// Nothing from there is ever listed or kept: it may be `shadow`.
+pub(crate) fn sweep_root_files(root: &Path) {
+    if !std::fs::symlink_metadata(root).is_ok_and(|m| m.is_dir()) {
+        return;
+    }
+    for dir in entries(root) {
+        let named = (dir.file_name().and_then(|n| n.to_str())).is_some_and(is_copy_dir_name);
+        if named
+            && std::fs::symlink_metadata(&dir).is_ok_and(|m| m.is_dir())
+            && classify(&dir) != Found::InUse
+            && let Err(e) = std::fs::remove_dir_all(&dir)
+        {
+            eprintln!(
+                "myxterm: a copy of a file opened as root couldn't be deleted ({})", // l10n: not-ui log text
+                e.kind()
+            );
+        }
+    }
+}
+
 static LEFTOVERS: Mutex<Vec<Leftover>> = Mutex::new(Vec::new());
 
 /// Runs the start-up sweep (off the UI thread) and remembers what it kept for the Files area's one notice.
@@ -594,6 +615,9 @@ pub(crate) fn sweep_at_start() {
     if let Some(root) = myxterm_paths::edit_dir() {
         let kept = sweep(&root);
         *LEFTOVERS.lock().unwrap_or_else(|e| e.into_inner()) = kept;
+    }
+    if let Some(root) = myxterm_paths::admin_edit_dir() {
+        sweep_root_files(&root);
     }
 }
 
@@ -880,6 +904,17 @@ pub(crate) struct EditTable {
     next: u64,
     /// Where new copy folders go (tests use a temporary one).
     root: Option<PathBuf>,
+    /// Copies of files opened as root (SFTP-101): in a folder of their own, and none of them is kept at the end.
+    as_root: bool,
+    /// Those that couldn't be deleted (an editor holds them): tried again, and named until they are gone.
+    stuck: Vec<Stuck>,
+}
+
+/// A copy of a file opened as root that couldn't be deleted.
+#[derive(Debug)]
+struct Stuck {
+    name: String,
+    dir: PathBuf,
 }
 
 /// Why a file can't be opened for editing now.
@@ -899,6 +934,50 @@ impl EditTable {
             items: Vec::new(),
             next: 0,
             root: Some(root),
+            as_root: false,
+            stuck: Vec::new(),
+        }
+    }
+
+    /// The copies of files opened as root.
+    pub(crate) fn of_root_files() -> EditTable {
+        let mut t = EditTable::default();
+        t.as_root = true;
+        t
+    }
+
+    #[cfg(test)]
+    pub(crate) fn root_files_in(root: PathBuf) -> EditTable {
+        let mut t = EditTable::of_root_files();
+        t.root = Some(root);
+        t
+    }
+
+    #[cfg(test)]
+    pub(crate) fn test_root(&self) -> Option<PathBuf> {
+        self.root.clone()
+    }
+
+    /// The names of the copies that couldn't be deleted yet.
+    pub(crate) fn stuck(&self) -> Vec<String> {
+        self.stuck.iter().map(|s| s.name.clone()).collect()
+    }
+
+    /// Tries again to delete them.
+    pub(crate) fn delete_stuck(&mut self) {
+        self.stuck
+            .retain(|s| std::fs::remove_dir_all(&s.dir).is_err() && s.dir.exists());
+    }
+
+    /// Files as root ended: a copy that equals the server's file goes at once; a changed one waits for its person.
+    pub(crate) fn drop_unchanged(&mut self) {
+        self.dirty_now();
+        let keys: Vec<u64> = (self.items.iter())
+            .filter(|t| !t.dirty())
+            .map(|t| t.key)
+            .collect();
+        for k in keys {
+            self.remove(k);
         }
     }
 
@@ -907,7 +986,12 @@ impl EditTable {
             return Ok(r.clone());
         }
         myxterm_paths::ensure_writable().map_err(io::Error::other)?;
-        myxterm_paths::edit_dir().ok_or_else(|| {
+        let dir = if self.as_root {
+            myxterm_paths::admin_edit_dir()
+        } else {
+            myxterm_paths::edit_dir()
+        };
+        dir.ok_or_else(|| {
             io::Error::new(
                 io::ErrorKind::NotFound,
                 tr!("this computer has no folder for MyXterm's data"),
@@ -976,7 +1060,14 @@ impl EditTable {
         if let Some(i) = self.items.iter().position(|t| t.key == key) {
             let t = self.items.remove(i);
             let k = t.key;
+            let at = Stuck {
+                name: t.name.clone(),
+                dir: t.dir().to_path_buf(),
+            };
             if let Err(e) = t.copy.remove() {
+                if self.as_root && at.dir.exists() {
+                    self.stuck.push(at);
+                }
                 eprintln!(
                     "myxterm: edit #{k}: couldn't delete the copy ({})", // l10n: not-ui log text
                     e.kind()
@@ -1027,6 +1118,14 @@ impl EditTable {
 
     /// The connection goes (close or quit): clean copies are deleted, dirty ones kept for the next start (B3).
     pub(crate) fn close_all(&mut self) {
+        if self.as_root {
+            // The card already asked about the changed ones.
+            for t in std::mem::take(&mut self.items) {
+                let _ = t.copy.remove();
+            }
+            self.delete_stuck();
+            return;
+        }
         for t in &mut self.items {
             if t.baseline.is_some() {
                 t.look_now();
@@ -1109,6 +1208,75 @@ mod tests {
         tr.look_now();
         tr.save_manifest("open", Some(&base(remote, data).sha256));
         tr
+    }
+
+    /// SUDO_FILES_R1 M5: when the mode ends an unchanged copy goes with its folder, a changed one waits; nothing is left
+    /// when the table goes; one that can't be deleted is named until it can.
+    #[test]
+    fn no_copy_of_a_file_opened_as_root_stays() {
+        let root = tmp("as-root");
+        let mut t = EditTable::root_files_in(root.clone());
+        downloaded(&mut t, "/etc/shadow", b"root:x\n");
+        let changed = downloaded(&mut t, "/etc/hosts", b"a\n")
+            .file()
+            .to_path_buf();
+        std::fs::write(&changed, b"b\n").expect("write");
+        t.drop_unchanged();
+        assert_eq!(t.items.len(), 1, "the changed one waits");
+        assert_eq!(std::fs::read_dir(&root).expect("root").count(), 1);
+        assert!(changed.exists() && t.stuck().is_empty());
+        t.close_all();
+        assert_eq!(std::fs::read_dir(&root).expect("root").count(), 0);
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let lock = |d: &Path, m| {
+                std::fs::set_permissions(d, std::fs::Permissions::from_mode(m)).expect("chmod")
+            };
+            let held = downloaded(&mut t, "/etc/shadow", b"root:x\n")
+                .file()
+                .parent()
+                .expect("dir")
+                .to_path_buf();
+            lock(&held, 0o500);
+            t.drop_unchanged();
+            assert_eq!(t.stuck(), ["shadow"], "said by its name, never as gone");
+            t.delete_stuck();
+            assert_eq!(t.stuck(), ["shadow"]);
+            lock(&held, 0o700);
+            t.delete_stuck();
+            assert!(t.stuck().is_empty());
+            assert_eq!(std::fs::read_dir(&root).expect("root").count(), 0);
+        }
+        drop(t);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// A crash left copies of files opened as root: the next start deletes them, changed or not, except those a running
+    /// MyXterm holds and what isn't ours.
+    #[test]
+    fn the_start_deletes_every_copy_of_a_file_opened_as_root() {
+        let root = tmp("as-root-sweep");
+        let mut t = EditTable::root_files_in(root.clone());
+        let held = downloaded(&mut t, "/etc/hosts", b"a\n").dir().to_path_buf();
+        for (name, manifest) in [("0".repeat(32), true), ("1".repeat(32), false)] {
+            let d = root.join(name);
+            std::fs::create_dir_all(d.join(FILES)).expect("mkdir");
+            std::fs::write(d.join(FILES).join("shadow"), b"changed").expect("write");
+            if manifest {
+                std::fs::write(d.join(MANIFEST), b"{}").expect("write");
+            }
+        }
+        std::fs::create_dir_all(root.join("mine")).expect("mkdir");
+        sweep_root_files(&root);
+        let mut left: Vec<PathBuf> = entries(&root);
+        left.sort();
+        let mut want = vec![held, root.join("mine")];
+        want.sort();
+        assert_eq!(left, want);
+        drop(t);
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     /// Issue #437: the editor by file type, else the one for all files.

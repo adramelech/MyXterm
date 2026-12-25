@@ -67,7 +67,7 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 ctx = "files toolbar"
 src = "Refresh"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/files_panel.rs", "apps/desktop/src/root_panel.rs"]
 
 [msg.00f5f4842a80feb8]
 kind = "plain"
@@ -340,6 +340,11 @@ ctx = "about row"
 src = "Data"
 files = ["apps/desktop/src/about.rs"]
 
+[msg.0373029e4ab4383e]
+kind = "plain"
+src = "sudo on {host} ran the program, but not as root. Nothing was opened."
+files = ["apps/desktop/src/root_conn.rs"]
+
 [msg.03730555a1340aba]
 kind = "safety"
 src = "PROD {host}: press Receive again to accept files from this host."
@@ -532,7 +537,7 @@ files = ["apps/desktop/src/strip_fit.rs"]
 kind = "plain"
 ctx = "toolbar"
 src = "Show hidden files"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/files_panel.rs", "apps/desktop/src/root_panel.rs"]
 
 [msg.0577b16f609ab705]
 kind = "plain"
@@ -721,6 +726,11 @@ ctx = "session tree"
 src = "New folder"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.079be4c6bbec440a]
+kind = "safety"
+src = "These are the files of {host}, also when the terminal has gone on to another server."
+files = ["apps/desktop/src/root_panel.rs"]
+
 [msg.07ca16b758ba2738]
 kind = "plain"
 src = "Restore from a backup file"
@@ -746,6 +756,11 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "safety"
 src = "This restart also goes back to the previous version of MyXterm."
 files = ["apps/desktop/src/settings_restart.rs"]
+
+[msg.0802ea8ac6f0732b]
+kind = "plain"
+src = "sudo on {host} said nothing for two minutes."
+files = ["apps/desktop/src/root_conn.rs"]
 
 [msg.08117be0ef0372eb]
 kind = "plain"
@@ -855,6 +870,11 @@ kind = "plain"
 src = "Plain: the text as shown, colours and control codes removed. Raw: every byte as received (replay with cat)."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.09359ef6b4a9452d]
+kind = "safety"
+src = "It has other names (hard links): they keep the old content."
+files = ["apps/desktop/src/root_panel.rs"]
+
 [msg.093af99bf1ab1c81]
 kind = "plain"
 src = "Couldn't start XQuartz: {e}"
@@ -916,6 +936,11 @@ kind = "plain"
 src_one = "{n} file from the remote is ready, but your clipboard changed meanwhile, so it was left alone."
 src_other = "{n} files from the remote are ready, but your clipboard changed meanwhile, so it was left alone."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.09efaaa2105db0ee]
+kind = "plain"
+src = "sudo on {host} didn't take the password."
+files = ["apps/desktop/src/root_conn.rs"]
 
 [msg.0a080bd571b3112e]
 kind = "plain"
@@ -1544,6 +1569,11 @@ kind = "plain"
 src = "{short} console"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.126dcde0c7960963]
+kind = "plain"
+src = "Files as root ended: the Files panel was hidden."
+files = ["apps/desktop/src/edit_guard.rs"]
+
 [msg.127f5185cecfaf55]
 kind = "plain"
 ctx = "network tools form"
@@ -1628,6 +1658,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "Moved {what}. This folder now keeps your order; its menu has {sort}."
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.13714663ea85890f]
+kind = "safety"
+src = "Saving “{name}” on {host} can't keep everything"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.13756952aee87c3e]
 kind = "plain"
@@ -1979,6 +2014,11 @@ files = ["apps/desktop/src/downloads.rs"]
 kind = "plain"
 src = "Find in scrollback"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.1779860e2242797c]
+kind = "plain"
+src = "Files as root isn't for a tab in a container: open a tab on the host itself."
+files = ["apps/desktop/src/root_panel.rs"]
 
 [msg.179f6b41b91d3b43]
 kind = "plain"
@@ -2631,7 +2671,7 @@ files = ["apps/desktop/src/password_change.rs"]
 [msg.1e36d4dced783bba]
 kind = "plain"
 src = "Edit in local editor: {why}"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/files_panel.rs", "apps/desktop/src/root_panel.rs"]
 
 [msg.1e3eed04ee6714eb]
 kind = "plain"
@@ -3400,6 +3440,11 @@ ctx = "web"
 src = "Dismiss"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.25b239c96a3e6c66]
+kind = "plain"
+src = "Files as root has ended; press Files as root again, then Upload (the copy is kept)"
+files = ["apps/desktop/src/file_conn.rs"]
+
 [msg.25e9ad80989cc57c]
 kind = "plain"
 src = "No answer from the host. Asking once more…"
@@ -3468,6 +3513,11 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "plain"
 src = "BREAK length must be 1–5000 ms"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.26b7fb977f0c6a66]
+kind = "plain"
+src = "No sudo that can be trusted on {host}: it isn't installed, or someone other than root can change it or a folder it is in."
+files = ["apps/desktop/src/root_conn.rs"]
 
 [msg.26d6a3fdd06ed1a4]
 kind = "plain"
@@ -4609,6 +4659,11 @@ kind = "plain"
 src = "in a MyXterm tab, from the next connection, also while another tab is in front; the tab has a Mute button. Your microphone is never used"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.337a8c847465f07e]
+kind = "plain"
+src = "If it asks for a password, answer in the terminal pane."
+files = ["apps/desktop/src/root_panel.rs"]
+
 [msg.338d8799f3d81e54]
 kind = "plain"
 src = "Skipped versions"
@@ -5113,10 +5168,21 @@ kind = "safety"
 src = "The text on screen says “{text}”, but the link goes to:"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.39afd090bc1736da]
+kind = "plain"
+src = "Files as root ended: {why}"
+files = ["apps/desktop/src/root_conn.rs"]
+
 [msg.39b2653f029ef6f1]
 kind = "plain"
 src = "Open this workspace when MyXterm starts, instead of the last session"
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.39b4c811ea91d0c4]
+kind = "plain"
+ctx = "sudo card"
+src = "Answer"
+files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.39bc49715514bd84]
 kind = "plain"
@@ -5650,6 +5716,11 @@ files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "Some of these sessions use passwords that MobaXterm saved. Type the MobaXterm master password to copy them to the {store}, or skip this."
 files = ["apps/desktop/src/moba_passwords.rs"]
+
+[msg.3fc1cbc7efabf288]
+kind = "button"
+src = "Files as root again…"
+files = ["apps/desktop/src/root_panel.rs"]
 
 [msg.3fcc6473c4603c7d]
 kind = "plain"
@@ -6361,6 +6432,12 @@ kind = "plain"
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Microsoft's Windows App (or FreeRDP from Homebrew), which asks for the password itself. With no such app installed, the tab opens."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.47996c33df69f4e5]
+kind = "plain"
+ctx = "sudo card"
+src = "Password for sudo"
+files = ["apps/desktop/src/auth_card.rs"]
+
 [msg.47b083e27067e35e]
 kind = "plain"
 src = "Serial settings"
@@ -6371,6 +6448,11 @@ kind = "plain"
 ctx = "banner"
 src = "Dismiss"
 files = ["apps/desktop/src/backup_page.rs", "apps/desktop/src/workspace.rs"]
+
+[msg.47b98523bfc9e76e]
+kind = "plain"
+src = "sudo on {host} only works in a terminal (requiretty), so Files as root can't use it."
+files = ["apps/desktop/src/root_conn.rs"]
 
 [msg.47bdc0a270ba2a83]
 kind = "plain"
@@ -6681,6 +6763,11 @@ kind = "plain"
 src = "This session is no longer saved"
 files = ["apps/desktop/src/tab_menu.rs"]
 
+[msg.4a77c981667b30e0]
+kind = "plain"
+src = "Files as root was started again"
+files = ["apps/desktop/src/root_conn.rs"]
+
 [msg.4ab80cd109f74b7e]
 kind = "plain"
 src_one = "{n} hidden or control character (shown as ⟨…⟩)"
@@ -6718,6 +6805,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "↩ inserts without running · ↑↓ select · delete removes (empty filter) · esc closes · kept in memory only, cleared at quit"
 files = ["apps/desktop/src/cmd_history.rs"]
+
+[msg.4af0f1e75b5bbe61]
+kind = "safety"
+src = "Its SELinux label can't be kept: a service may no longer be allowed to read it."
+files = ["apps/desktop/src/root_panel.rs"]
 
 [msg.4b22ee48ac2f9651]
 kind = "plain"
@@ -6806,6 +6898,12 @@ kind = "plain"
 ctx = "this machine"
 src = "this PC"
 files = ["apps/desktop/src/platform.rs"]
+
+[msg.4bebee27f118db8a]
+kind = "safety"
+src_one = "It ends after {n} minute without use, when the connection ends, when this computer sleeps, or with End."
+src_other = "It ends after {n} minutes without use, when the connection ends, when this computer sleeps, or with End."
+files = ["apps/desktop/src/root_panel.rs"]
 
 [msg.4beed4eaae1b2a5f]
 kind = "plain"
@@ -7014,6 +7112,11 @@ kind = "button"
 ctx = "VNC"
 src = "Control"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.4e3578c40a34cbda]
+kind = "plain"
+src = "Starting sudo"
+files = ["apps/desktop/src/root_panel.rs"]
 
 [msg.4e5488477bc10b6f]
 kind = "plain"
@@ -7423,6 +7526,11 @@ ctx = "session editor"
 src = "Terminal type"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.53c13079f85ea84d]
+kind = "safety"
+src = "The copy of “{name}” is still on this computer and couldn't be deleted. Close the editor that has it open."
+files = ["apps/desktop/src/root_panel.rs"]
+
 [msg.53c470685d8405ee]
 kind = "plain"
 src = "Remote command"
@@ -7590,6 +7698,11 @@ kind = "plain"
 src = "Open folders and selections without connecting"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.5574d592f32f8ddf]
+kind = "safety"
+src = "Files as root: sudo"
+files = ["apps/desktop/src/auth_card.rs"]
+
 [msg.558802f80d33b5ca]
 kind = "button"
 ctx = "keyboard shortcuts"
@@ -7628,6 +7741,11 @@ files = ["apps/desktop/src/tmux_view.rs"]
 kind = "plain"
 src = "Settings sections"
 files = ["apps/desktop/src/settings_nav.rs"]
+
+[msg.55e7b17eb3d504de]
+kind = "plain"
+src = """Files as root needs the built-in SSH engine: tick "Built-in SSH engine" in this session's Advanced SSH settings and connect again."""
+files = ["apps/desktop/src/root_panel.rs"]
 
 [msg.55ffe02fe4b607ea]
 kind = "plain"
@@ -7863,7 +7981,7 @@ files = ["apps/desktop/src/paste_upload.rs"]
 [msg.582a3b521372acaf]
 kind = "plain"
 src = "Edit in local editor: saving there offers to upload it back"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/files_panel.rs", "apps/desktop/src/root_panel.rs"]
 
 [msg.582dfca874ef3010]
 kind = "plain"
@@ -8061,6 +8179,16 @@ src_one = "Reverting will close {n} session"
 src_other = "Reverting will close {n} sessions"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.5a6c86035b7ff090]
+kind = "plain"
+src = "Enter: send to sudo · Esc: cancel. It is not saved, and it isn't typed into the terminal."
+files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.5a78599049e41c96]
+kind = "safety"
+src = "Files as root on {host}?"
+files = ["apps/desktop/src/root_panel.rs"]
+
 [msg.5a882a9ff8e68b47]
 kind = "plain"
 src = 'User name (DOMAIN\user or user@domain)'
@@ -8199,7 +8327,7 @@ files = ["apps/desktop/src/about.rs"]
 [msg.5c2a0a99551dee90]
 kind = "plain"
 src = "Up one folder"
-files = ["apps/desktop/src/file_list.rs", "apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/file_list.rs", "apps/desktop/src/files_panel.rs", "apps/desktop/src/root_panel.rs"]
 
 [msg.5c2c6e3a3cba8383]
 kind = "plain"
@@ -8509,6 +8637,16 @@ kind = "plain"
 src = "Undo the last move"
 files = ["apps/desktop/src/keybinds.rs"]
 
+[msg.6060e0fa623b9386]
+kind = "plain"
+src = "Files as root ended."
+files = ["apps/desktop/src/edit_guard.rs", "apps/desktop/src/root_panel.rs"]
+
+[msg.60651150eca2039a]
+kind = "safety"
+src = "sudo didn't take the last answer."
+files = ["apps/desktop/src/auth_card.rs"]
+
 [msg.606f0663d16b7ef3]
 kind = "plain"
 src = "ZMODEM: Receiving {file}"
@@ -8588,6 +8726,11 @@ files = ["apps/desktop/src/strip_trust.rs"]
 kind = "plain"
 src = "The remote copied text while you weren't working in this pane, so it wasn't put on your clipboard. Click to copy it."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.618594bd9609e403]
+kind = "plain"
+src = "Files as root only opens and saves single files."
+files = ["apps/desktop/src/root_panel.rs"]
 
 [msg.618cc94b2f6f2f18]
 kind = "plain"
@@ -8734,6 +8877,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Created folder {place}."
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.62f0d94dae1be5db]
+kind = "button"
+ctx = "sudo card"
+src = "Continue"
+files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.62f478a5d06ef0d7]
 kind = "plain"
@@ -10659,6 +10808,11 @@ kind = "plain"
 src = "Save new password"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.78007c52da4348ee]
+kind = "safety"
+src = "root files"
+files = ["apps/desktop/src/root_panel.rs"]
+
 [msg.7811d4831dfdc9b9]
 kind = "plain"
 src = "A file didn't reach the remote: it was no longer on the remote clipboard when the remote asked for it. Copy it again."
@@ -10891,6 +11045,11 @@ kind = "button"
 ctx = "setting help"
 src = "Less"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.7a9b2f9dea816308]
+kind = "plain"
+src = "Files as root was cancelled."
+files = ["apps/desktop/src/root_conn.rs"]
 
 [msg.7aa16176a274a61a]
 kind = "plain"
@@ -11271,6 +11430,11 @@ kind = "plain"
 src = "Anonymous (no account)"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.7e5504b26815a3a6]
+kind = "safety"
+src = "sudo on {host} asks this, for Files as root. The text below is the server's own: check it before answering."
+files = ["apps/desktop/src/auth_card.rs"]
+
 [msg.7e5a801b9dbea6c0]
 kind = "plain"
 src = "Reading known_hosts…"
@@ -11630,6 +11794,11 @@ kind = "plain"
 ctx = "keyboard hint"
 src = "not a Latin layout"
 files = ["apps/desktop/src/secure_input.rs"]
+
+[msg.82e0c82d2ba8bed3]
+kind = "safety"
+src = "This server can't say whether it has an ACL or an SELinux label. If it has, they are lost."
+files = ["apps/desktop/src/root_panel.rs"]
 
 [msg.82f3cc839b636c61]
 kind = "plain"
@@ -12437,6 +12606,11 @@ kind = "plain"
 src = "This isn't a file that the Windows registry was exported to."
 files = ["apps/desktop/src/moba_passwords.rs"]
 
+[msg.8cf864b0755ebb8d]
+kind = "plain"
+src = "A copy of “{name}” is on this computer until Files as root ends."
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.8d0de7e3a009e5d4]
 kind = "plain"
 src = "{n}. {title} — {what}{env}"
@@ -12830,6 +13004,11 @@ kind = "plain"
 src = "MyXterm asks once for this session on this computer. Use FTPS or SFTP where the server supports it."
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.919cac14324187d5]
+kind = "safety"
+src = "A mistake in this file can take sudo away from everybody. Keep a root shell open until sudo works again, and check the file with visudo -c."
+files = ["apps/desktop/src/root_panel.rs"]
+
 [msg.919f68a5d749c9c1]
 kind = "plain"
 ctx = "tab menu"
@@ -12995,6 +13174,11 @@ kind = "plain"
 ctx = "new-tab button action"
 src = "New session…"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.93ead24e5c0b9ef2]
+kind = "safety"
+src = "sudo on {host} asks for the password of {user}, for Files as root."
+files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.94001c100ba26222]
 kind = "plain"
@@ -13193,6 +13377,11 @@ kind = "plain"
 src = "Multi-input · {receiving}"
 files = ["apps/desktop/src/command_bar.rs"]
 
+[msg.9584d8b99d66f6b9]
+kind = "safety"
+src = "MyXterm runs sudo on this connection and asks for its password in the terminal pane. Then this panel opens and saves files as root, one at a time."
+files = ["apps/desktop/src/root_panel.rs"]
+
 [msg.95892d91229c848d]
 kind = "plain"
 src = "Reconnect this tab"
@@ -13354,6 +13543,11 @@ kind = "button"
 src = "Close and disconnect"
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.97d3be94732e1027]
+kind = "plain"
+src = "Files as root (sudo)…: open and save files your account may not change"
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.97d81688e8d429ce]
 kind = "plain"
 src = "Another editor for these file types:"
@@ -13459,6 +13653,11 @@ files = ["apps/desktop/src/paste_upload.rs"]
 kind = "plain"
 src = "this session type has no terminal to log"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.9940307e9bbe2418]
+kind = "safety"
+src = "sudo on {host} asks for the password of {other}, not of {user}, for Files as root."
+files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.9940f013bd18ea68]
 kind = "plain"
@@ -13597,6 +13796,11 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "No session matches."
 files = ["apps/desktop/src/agents_grant.rs"]
+
+[msg.9a8e999ba307373d]
+kind = "plain"
+src = "There is no sftp-server program on {host} that only root can change, so files can't be opened as root."
+files = ["apps/desktop/src/root_conn.rs"]
 
 [msg.9a90fb0b89ece94d]
 kind = "plain"
@@ -13994,11 +14198,6 @@ kind = "plain"
 src = "Copy to saved sessions…"
 files = ["apps/desktop/src/workspace.rs"]
 
-[msg.9f1f89f795384d16]
-kind = "plain"
-src = "{state} · your copy is kept; files that need root (sudo) can't be saved this way"
-files = ["apps/desktop/src/files_panel.rs"]
-
 [msg.9f27f62e67901ff5]
 kind = "plain"
 src = "Sign in with"
@@ -14030,7 +14229,7 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 ctx = "toolbar"
 src = "Hide hidden files"
-files = ["apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/files_panel.rs", "apps/desktop/src/root_panel.rs"]
 
 [msg.9f61c1ab380cddbf]
 kind = "plain"
@@ -14457,6 +14656,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "arrangement, drag, drop, freeze, folders, read only"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.a3748e3b1f907778]
+kind = "safety"
+src = "Files opened as root are among them, and copies of those are never kept. To save them, press Cancel and upload them first."
+files = ["apps/desktop/src/edit_guard.rs"]
 
 [msg.a37c17a7bacb8c9f]
 kind = "plain"
@@ -15182,6 +15386,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "the remote host can use your keys while connected"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.ac63dbf66d38255f]
+kind = "safety"
+src = "sudo on {host} asks something more, for Files as root. The text below is the server's own."
+files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.ac69b3972cefafb8]
 kind = "plain"
@@ -16229,6 +16438,11 @@ kind = "plain"
 src = "PROD tabs don't paste with a right click. Ctrl with a right click still opens the menu. Settings > Terminal changes this at any time."
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.b6449ba57fdbbc4e]
+kind = "plain"
+src = "sudo on {host} doesn't let this account run what Files as root needs."
+files = ["apps/desktop/src/root_conn.rs"]
+
 [msg.b64bb13d02ee891f]
 kind = "plain"
 src = "opens at start"
@@ -16612,11 +16826,22 @@ kind = "plain"
 src = "Without this, agents can sign in to this host with keys only."
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.bb4e78b62f83da39]
+kind = "plain"
+src = "Files as root works in an SSH tab."
+files = ["apps/desktop/src/edit_guard.rs"]
+
 [msg.bb67d371ff95edda]
 kind = "button"
 ctx = "agents page"
 src = "Remove"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.bb68049722342f0a]
+kind = "safety"
+src_one = "{n} changed copy wasn't saved on the server. Start Files as root again to upload it, or stop tracking it to delete it."
+src_other = "{n} changed copies weren't saved on the server. Start Files as root again to upload them, or stop tracking them to delete them."
+files = ["apps/desktop/src/root_panel.rs"]
 
 [msg.bb7819665df3d753]
 kind = "plain"
@@ -16925,6 +17150,11 @@ files = ["apps/desktop/src/auth_card/authority.rs"]
 kind = "safety"
 src = "Trust this certificate for {host}:{port}"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.be6ce77537857974]
+kind = "plain"
+src = "Files as root (sudo)"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.be83addb67aeb4d4]
 kind = "safety"
@@ -17507,6 +17737,11 @@ kind = "plain"
 src_one = "{n} more upload waits for an answer."
 src_other = "{n} more uploads wait for an answer."
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
+
+[msg.c432105af8bd0a17]
+kind = "safety"
+src = "Nothing is written yet."
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.c43c590733f88e93]
 kind = "plain"
@@ -18169,6 +18404,11 @@ kind = "plain"
 src = "the credential “{label}” couldn't be read: {e}"
 files = ["apps/desktop/src/vault_io.rs"]
 
+[msg.cb2ae7532d195b8a]
+kind = "plain"
+src = "Files as root opens a file in your editor: press F4"
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.cb7d599e9db9f893]
 kind = "plain"
 src = "Ctrl+V pastes the clipboard as {key} does; several lines or hidden characters still wait for Enter. Off by default: vim uses Ctrl+V for block selection and the shell for typing the next key as is. Never in PROD sessions: there Ctrl+V goes to the program; paste with {key}."
@@ -18410,6 +18650,11 @@ files = ["apps/desktop/src/edit_guard.rs"]
 kind = "plain"
 src = "This host has no SFTP, only SCP, where MyXterm can't make sure that nothing is overwritten. Nothing was uploaded. The Files panel can send single files there."
 files = ["apps/desktop/src/paste_upload.rs"]
+
+[msg.ce645bd3b58e4cfd]
+kind = "plain"
+src = "Files as root is off"
+files = ["apps/desktop/src/root_panel.rs"]
 
 [msg.ce6986162f553721]
 kind = "plain"
@@ -19246,6 +19491,11 @@ ctx = "a tab that shows a container's log"
 src = "{name} · logs"
 files = ["apps/desktop/src/connect.rs"]
 
+[msg.d71fabe87c2fd69d]
+kind = "plain"
+src = "Files as root uses the terminal's connection, and the terminal isn't signed in."
+files = ["apps/desktop/src/root_conn.rs"]
+
 [msg.d7222389fd13ed52]
 kind = "safety"
 src = "Enter: Trust and save, which adds the key to known_hosts. Trust once is for this connection only · Esc: cancel"
@@ -19433,6 +19683,12 @@ kind = "plain"
 ctx = "list name"
 src = "Shell"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.d966301b22ed9fec]
+kind = "plain"
+src_one = "Files as root ended: it wasn't used for {n} minute."
+src_other = "Files as root ended: it wasn't used for {n} minutes."
+files = ["apps/desktop/src/root_conn.rs"]
 
 [msg.d968e5d9da9e0a89]
 kind = "plain"
@@ -19848,6 +20104,11 @@ kind = "plain"
 src = """This session's forwards run in the tab "{tab}"; this tab runs none."""
 files = ["apps/desktop/src/session_forwards.rs"]
 
+[msg.dd91612e0742771a]
+kind = "button"
+src = "Open files as root"
+files = ["apps/desktop/src/root_panel.rs"]
+
 [msg.dd9f111b61203ed1]
 kind = "plain"
 src = "The picture can't be saved on this computer: {why}"
@@ -19876,11 +20137,16 @@ ctx = "auth plate"
 src = "VNC password"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.ddf6fb0e97175ba6]
+kind = "button"
+src = "Delete now"
+files = ["apps/desktop/src/root_panel.rs"]
+
 [msg.de151648ec5653b4]
 kind = "button"
 ctx = "files card"
 src = "Cancel"
-files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs", "apps/desktop/src/root_panel.rs"]
 
 [msg.de194513a1db6163]
 kind = "safety"
@@ -20611,6 +20877,11 @@ kind = "plain"
 src = "This server signs in with Network Level Authentication (NLA): type the user name, then press Connect. Nothing was sent."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.e59d74cd9e944e70]
+kind = "safety"
+src = "Its extended attributes can't all be kept."
+files = ["apps/desktop/src/root_panel.rs"]
+
 [msg.e59fcbaefcd4e323]
 kind = "plain"
 src = "couldn't make a private folder for the copy: {e}"
@@ -20739,6 +21010,12 @@ ctx = "workspace row"
 src = "Delete…"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.e6d2b358a29a5a0d]
+kind = "button"
+ctx = "files as root"
+src = "End"
+files = ["apps/desktop/src/root_panel.rs"]
+
 [msg.e6e32b43eed631cf]
 kind = "plain"
 ctx = "files toolbar"
@@ -20799,6 +21076,11 @@ files = ["apps/desktop/src/edit_guard.rs"]
 kind = "plain"
 src = "Load"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
+
+[msg.e788d6698a540e9f]
+kind = "plain"
+src = "Files as root ended: this computer went to sleep."
+files = ["apps/desktop/src/root_panel.rs"]
 
 [msg.e78905f5bbcc5fb6]
 kind = "plain"
@@ -20889,6 +21171,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "Enter: unlock (on an empty field: skip this key) · Esc: cancel"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.e8405bad8d8287e9]
+kind = "plain"
+src = "This host's key was replaced just now. Files as root works from the next connection on: reconnect the terminal first."
+files = ["apps/desktop/src/root_conn.rs"]
 
 [msg.e863ea36e7414229]
 kind = "plain"
@@ -21646,10 +21933,20 @@ kind = "safety"
 src = "Remove every entry for {name}"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.f03298aac5e32dc7]
+kind = "safety"
+src = "It is written as root. Owner, group and permissions stay as they are."
+files = ["apps/desktop/src/root_panel.rs"]
+
 [msg.f037ff4e7ad78308]
 kind = "button"
 src = "Write in place"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.f0442f8cec49e368]
+kind = "plain"
+src = "Ends Files as root. Unchanged copies on this computer are deleted; changed ones wait for you."
+files = ["apps/desktop/src/root_panel.rs"]
 
 [msg.f05ba1e113a1f4e4]
 kind = "plain"
@@ -22076,6 +22373,11 @@ kind = "safety"
 src = "Check the file: MyXterm signs in to {destination} now, reads this one file and disconnects. The command is not run."
 files = ["apps/desktop/src/agents_file.rs"]
 
+[msg.f4c77c6ea05f217f]
+kind = "safety"
+src = "Files as root doesn't make a file."
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.f4ce3fa4af719302]
 kind = "plain"
 src = "The page asked for the microphone: denied."
@@ -22209,6 +22511,11 @@ files = ["apps/desktop/src/connect.rs"]
 kind = "plain"
 src = "A grant is suspended or a client is paused; open the Agents page."
 files = ["apps/desktop/src/agents_ui.rs"]
+
+[msg.f620a6af4cb3328f]
+kind = "safety"
+src = "Its ACL can't be kept: other users and groups may lose or get access."
+files = ["apps/desktop/src/root_panel.rs"]
 
 [msg.f6401b696aef6c38]
 kind = "button"
@@ -22786,6 +23093,11 @@ ctx = "updates page"
 src = "Available"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.fc2e3635c5be37b4]
+kind = "safety"
+src = "The terminal is signed in to another server or account than the changed copies came from, so they can't be saved. Stop tracking them, or sign in there again."
+files = ["apps/desktop/src/root_conn.rs"]
+
 [msg.fc3892bffe0c9d62]
 kind = "plain"
 src_one = "… {n} more character"
@@ -23112,6 +23424,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "Minimize"
 files = ["apps/desktop/src/main.rs"]
+
+[msg.ffa697d267e045f9]
+kind = "plain"
+src = "{state} · your copy is kept"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.ffce6a5875ec402b]
 kind = "plain"

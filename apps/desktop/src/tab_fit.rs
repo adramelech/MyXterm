@@ -53,6 +53,8 @@ pub(crate) struct Parts {
     pub panes: usize,
     pub prod: Prod,
     pub admin: bool,
+    /// Files as root is on in a pane (SFTP-101).
+    pub root: bool,
     pub exited: bool,
     pub cold: bool,
     /// A sign-in card waits (the key glyph).
@@ -64,7 +66,7 @@ pub(crate) struct Parts {
 /// The least width a pill with `p` is drawn in: padding, border, icon, the title's floor, every badge whole and the
 /// close button, with their gaps.
 pub(crate) fn floor(m: &mut impl Measure, p: &Parts) -> f32 {
-    let mut items: [f32; 10] = [0.0; 10];
+    let mut items: [f32; 11] = [0.0; 11];
     let mut n = 0;
     let mut push = |w: f32| {
         items[n] = w;
@@ -86,6 +88,10 @@ pub(crate) fn floor(m: &mut impl Measure, p: &Parts) -> f32 {
     }
     if p.admin {
         push(m.width(crate::admin::TAG, Face::Bold, size::TAG) + PLATE_PAD + SLACK);
+    }
+    if p.root {
+        let tag = crate::files_panel::as_root::TAB_TAG;
+        push(m.width(tag, Face::Bold, size::TAG) + PLATE_PAD + PLATE_BORDER + SLACK);
     }
     if p.exited {
         push(EXITED);
@@ -119,6 +125,7 @@ mod tests {
         panes: 1,
         prod: Prod::No,
         admin: false,
+        root: false,
         exited: false,
         cold: false,
         waiting: false,
@@ -165,6 +172,7 @@ mod tests {
             panes: 12,
             prod: Prod::Plate,
             admin: true,
+            root: true,
             exited: true,
             cold: true,
             waiting: true,

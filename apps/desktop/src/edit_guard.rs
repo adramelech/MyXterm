@@ -29,12 +29,41 @@ pub(super) struct EditsGuard {
     lines: Vec<String>,
     count: usize,
     prod: bool,
+    /// Some are copies of files opened as root (SFTP-101): none is kept, so there is no second button.
+    as_root: bool,
     /// 0 Cancel, 1 keep, 2 discard.
     selected: usize,
     armed: bool,
     focus: FocusHandle,
     /// Issue #342 (Fable M-1): the window it was asked in, the only one that draws it (its keyboard is there).
     win: super::strips::WinId,
+}
+
+impl EditsGuard {
+    /// Cancel, keep and discard; without keep when a copy of a file opened as root is among them.
+    fn buttons(&self) -> &'static [usize] {
+        if self.as_root { &[0, 2] } else { &[0, 1, 2] }
+    }
+
+    fn step(&mut self, by: usize) {
+        let all = self.buttons();
+        let at = all.iter().position(|b| *b == self.selected).unwrap_or(0);
+        self.selected = all[(at + by) % all.len()];
+        self.armed = false;
+    }
+}
+
+#[cfg(test)]
+impl EditsGuard {
+    pub(super) fn at_for_test(&self) -> (usize, bool) {
+        (self.selected, self.as_root)
+    }
+}
+
+/// The pane's file connections: its own, and that of Files as root.
+fn conns_in(p: &Pane, cx: &App) -> Vec<Entity<FileConn>> {
+    let root = p.files.as_ref().and_then(|f| f.read(cx).root_conn(cx));
+    p.conn.iter().cloned().chain(root).collect()
 }
 
 /// The card's words (pure, tested).
@@ -108,7 +137,7 @@ impl Workspace {
                     .panes
                     .iter()
                     .filter(|p| pane.is_none_or(|v| &p.view == v))
-                    .filter_map(|p| p.conn.clone())
+                    .flat_map(|p| conns_in(p, cx))
                     .collect(),
                 Some(Tab::Commander(v)) if pane.is_none() => vec![v.read(cx).connection().clone()],
                 _ => Vec::new(),
@@ -140,7 +169,7 @@ impl Workspace {
                             Some(v) => &p.view != v,
                             None => !tabs.contains(&i),
                         })
-                        .filter_map(|p| p.conn.clone())
+                        .flat_map(|p| conns_in(p, cx))
                         .collect(),
                     Some(Tab::Commander(v)) if pane.is_some() || !tabs.contains(&i) => {
                         vec![v.read(cx).connection().clone()]
@@ -185,7 +214,7 @@ impl Workspace {
         };
         let mut lines = Vec::new();
         let mut count = 0;
-        let mut prod = false;
+        let (mut prod, mut as_root) = (false, false);
         for c in &conns {
             c.update(cx, |c, _| {
                 let n = c.edits.dirty_now();
@@ -194,6 +223,7 @@ impl Workspace {
                 }
                 count += n;
                 prod |= c.is_prod();
+                as_root |= c.is_root();
                 for t in c.edits.items.iter().filter(|t| t.dirty()) {
                     let v = t.view();
                     lines.push(format!(
@@ -219,6 +249,7 @@ impl Workspace {
             lines,
             count,
             prod,
+            as_root,
             selected: 0,
             armed: false,
             focus,
@@ -231,6 +262,9 @@ impl Workspace {
         let Some(g) = self.edits_guard.as_mut() else {
             return;
         };
+        if i == 1 && g.as_root {
+            return;
+        }
         if i == 0 {
             self.edits_guard = None;
             self.activate(self.active_in(window), window, cx);
@@ -295,6 +329,70 @@ impl Workspace {
         }
     }
 
+    /// Shows or hides the Files dock. Hidden, it can't show its mark, so Files as root ends with it (SFTP-101).
+    pub(super) fn toggle_files(&mut self, s: usize, cx: &mut Context<Self>) {
+        let open = !self.dock_visible(s, cx);
+        let auto = self.active_files_auto(s);
+        let ti = self.active_of(s);
+        match self.tabs.get_mut(ti) {
+            // Auto mode: the choice belongs to this pane, and it is remembered for the panes without a
+            // choice of their own, in every tab and after a restart (issue #212 item 5): closed by hand,
+            // the dock stops opening by itself until the user opens it again.
+            Some(Tab::Terminal(t)) if auto => {
+                t.pane_mut().dock = Some(open);
+                if self.files_hidden == open {
+                    self.files_hidden = !open;
+                    self.save_settings();
+                }
+            }
+            _ => self.files_open = open,
+        }
+        if open {
+            self.ensure_files(s, cx);
+        }
+        cx.notify();
+        if !open
+            && let Some(Tab::Terminal(t)) = self.tabs.get(ti)
+            && let Some(files) = t.pane().files.clone()
+        {
+            files.update(cx, |p, cx| {
+                if p.root_is_on(cx) {
+                    p.root_end(
+                        tr!("Files as root ended: the Files panel was hidden.").into(),
+                        cx,
+                    );
+                }
+            });
+        }
+    }
+
+    /// The palette's "Files as root (sudo)": opens the Files panel with the card that asks, or ends the mode.
+    pub(super) fn files_as_root(&mut self, s: usize, cx: &mut Context<Self>) {
+        if !matches!(self.tabs.get(self.active_of(s)), Some(Tab::Terminal(t))
+            if matches!(t.pane().view.read(cx).identity(), Identity::Ssh(_)))
+        {
+            self.banner = Some(tr!("Files as root works in an SSH tab.").into());
+            return cx.notify();
+        }
+        if !self.dock_visible(s, cx) {
+            self.toggle_files(s, cx);
+        }
+        self.ensure_files(s, cx);
+        let panel = match self.tabs.get(self.active_of(s)) {
+            Some(Tab::Terminal(t)) => t.pane().files.clone(),
+            _ => None,
+        };
+        if let Some(p) = panel {
+            p.update(cx, |p, cx| {
+                if p.root_is_on(cx) {
+                    p.root_end(tr!("Files as root ended.").into(), cx)
+                } else {
+                    p.ask_root(cx)
+                }
+            });
+        }
+    }
+
     /// The palette's "Edit in local editor": the file selected in the active tab's Files panel.
     pub(super) fn edit_in_local_editor(&mut self, s: usize, cx: &mut Context<Self>) {
         let panel = match self.tabs.get(self.active_of(s)) {
@@ -302,7 +400,7 @@ impl Workspace {
             _ => None,
         };
         match panel {
-            Some(p) => p.update(cx, |p, cx| p.edit_selected(cx)),
+            Some(p) => FilesPanel::shown(&p, cx).update(cx, |p, cx| p.edit_selected(cx)),
             None => {
                 self.banner = Some(
                     tr!("Edit in local editor works on the file selected in the Files panel of an SSH tab: open Files and select a file.")
@@ -320,7 +418,7 @@ impl Workspace {
             _ => None,
         };
         match panel {
-            Some(p) => p.update(cx, |p, cx| p.preview_selected(cx)),
+            Some(p) => FilesPanel::shown(&p, cx).update(cx, |p, cx| p.preview_selected(cx)),
             None => {
                 self.banner = Some(
                     tr!("Select a file in the Files panel of an SSH tab first: it opens in a tab of its own.")
@@ -732,15 +830,13 @@ impl Workspace {
                         .track_focus(&g.focus)
                         .on_action(cx.listener(|ws, _: &FocusNextControl, _, cx| {
                             if let Some(g) = ws.edits_guard.as_mut() {
-                                g.selected = (g.selected + 1) % 3;
-                                g.armed = false;
+                                g.step(1);
                             }
                             cx.notify();
                         }))
                         .on_action(cx.listener(|ws, _: &FocusPrevControl, _, cx| {
                             if let Some(g) = ws.edits_guard.as_mut() {
-                                g.selected = (g.selected + 2) % 3;
-                                g.armed = false;
+                                g.step(g.buttons().len() - 1);
                             }
                             cx.notify();
                         }))
@@ -751,12 +847,10 @@ impl Workspace {
                             match ev.keystroke.key.as_str() {
                                 "escape" => ws.edits_guard_press(0, window, cx),
                                 "tab" | "right" if !ev.keystroke.modifiers.shift => {
-                                    g.selected = (g.selected + 1) % 3;
-                                    g.armed = false;
+                                    g.step(1);
                                 }
                                 "tab" | "left" => {
-                                    g.selected = (g.selected + 2) % 3;
-                                    g.armed = false;
+                                    g.step(g.buttons().len() - 1);
                                 }
                                 "enter" | "space" => {
                                     let i = g.selected;
@@ -809,9 +903,16 @@ impl Workspace {
                             div()
                                 .text_size(px(size::UI_SECONDARY))
                                 .text_color(c(color::TEXT_SECONDARY))
-                                .child(tr!(
-                                    "Kept copies are listed in Files at the next start (Show in folder / Discard); they can't be uploaded from there."
-                                )),
+                                .child(if g.as_root {
+                                    tr!(
+                                        safety,
+                                        "Files opened as root are among them, and copies of those are never kept. To save them, press Cancel and upload them first."
+                                    )
+                                } else {
+                                    tr!(
+                                        "Kept copies are listed in Files at the next start (Show in folder / Discard); they can't be uploaded from there."
+                                    )
+                                }),
                         )
                         .when_some(original, |d, (otitle, obody, okeep, odiscard)| {
                             d.child(crate::lang::original_block(
@@ -832,15 +933,15 @@ impl Workspace {
                                             ws.edits_guard_press(0, window, cx)
                                         })),
                                 )
-                                .child(
+                                .children((!g.as_root).then(|| {
                                     ring(
                                         Self::button_kind("edits-guard-keep", "file", keep, ButtonKind::Secondary),
                                         g.selected == 1,
                                     )
                                     .on_click(cx.listener(|ws, _, window, cx| {
                                         ws.edits_guard_press(1, window, cx)
-                                    })),
-                                )
+                                    }))
+                                }))
                                 .child(
                                     ring(
                                         Self::button_kind("edits-guard-discard", "trash", discard, ButtonKind::Danger),

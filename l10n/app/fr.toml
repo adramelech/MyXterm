@@ -363,6 +363,11 @@ src = "Data"
 tgt = "Données"
 draft = "machine"
 
+[msg.0373029e4ab4383e]
+src = "sudo on {host} ran the program, but not as root. Nothing was opened."
+tgt = "sudo sur {host} a lancé le programme, mais pas en tant que root. Rien n’a été ouvert."
+draft = "machine"
+
 [msg.03730555a1340aba]
 src = "PROD {host}: press Receive again to accept files from this host."
 tgt = "PROD {host} : appuyez de nouveau sur Recevoir pour accepter les fichiers de cet hôte."
@@ -754,6 +759,11 @@ src = "New folder"
 tgt = "Nouveau dossier"
 draft = "machine"
 
+[msg.079be4c6bbec440a]
+src = "These are the files of {host}, also when the terminal has gone on to another server."
+tgt = "Ce sont les fichiers de {host}, même si le terminal est passé sur un autre serveur."
+draft = "machine"
+
 [msg.07ca16b758ba2738]
 src = "Restore from a backup file"
 tgt = "Restaurer depuis un fichier de sauvegarde"
@@ -778,6 +788,11 @@ draft = "machine"
 [msg.07f555246a17abca]
 src = "This restart also goes back to the previous version of MyXterm."
 tgt = "Ce redémarrage revient aussi à la version précédente de MyXterm."
+draft = "machine"
+
+[msg.0802ea8ac6f0732b]
+src = "sudo on {host} said nothing for two minutes."
+tgt = "sudo sur {host} n’a rien dit pendant deux minutes."
 draft = "machine"
 
 [msg.08117be0ef0372eb]
@@ -888,6 +903,11 @@ src = "Plain: the text as shown, colours and control codes removed. Raw: every b
 tgt = "Texte : le texte tel qu’affiché, sans couleurs ni codes de contrôle. Brut : chaque octet tel que reçu (à rejouer avec cat)."
 draft = "machine"
 
+[msg.09359ef6b4a9452d]
+src = "It has other names (hard links): they keep the old content."
+tgt = "Il a d’autres noms (liens physiques) : ils gardent l’ancien contenu."
+draft = "machine"
+
 [msg.093af99bf1ab1c81]
 src = "Couldn't start XQuartz: {e}"
 tgt = "Impossible de démarrer XQuartz : {e}"
@@ -950,6 +970,11 @@ src_other = "{n} files from the remote are ready, but your clipboard changed mea
 tgt_one = "{n} fichier de l’ordinateur distant est prêt, mais votre presse-papiers a changé entre-temps ; il n’a donc pas été modifié."
 tgt_many = "{n} fichiers de l’ordinateur distant sont prêts, mais votre presse-papiers a changé entre-temps ; il n’a donc pas été modifié."
 tgt_other = "{n} fichiers de l’ordinateur distant sont prêts, mais votre presse-papiers a changé entre-temps ; il n’a donc pas été modifié."
+draft = "machine"
+
+[msg.09efaaa2105db0ee]
+src = "sudo on {host} didn't take the password."
+tgt = "sudo sur {host} n’a pas accepté le mot de passe."
 draft = "machine"
 
 [msg.0a080bd571b3112e]
@@ -1601,6 +1626,11 @@ src = "{short} console"
 tgt = "Console {short}"
 draft = "machine"
 
+[msg.126dcde0c7960963]
+src = "Files as root ended: the Files panel was hidden."
+tgt = "« Fichiers en root » est terminé : le panneau Fichiers a été masqué."
+draft = "machine"
+
 [msg.127f5185cecfaf55]
 ctx = "network tools form"
 src = "Target"
@@ -1686,6 +1716,11 @@ draft = "machine"
 [msg.1353fc250e5e72b5]
 src = "Moved {what}. This folder now keeps your order; its menu has {sort}."
 tgt = "{what} déplacé. Ce dossier conserve désormais votre ordre ; son menu propose {sort}."
+draft = "machine"
+
+[msg.13714663ea85890f]
+src = "Saving “{name}” on {host} can't keep everything"
+tgt = "L’enregistrement de « {name} » sur {host} ne peut pas tout conserver"
 draft = "machine"
 
 [msg.13756952aee87c3e]
@@ -2041,6 +2076,11 @@ draft = "machine"
 [msg.1753db08dafafdf1]
 src = "Find in scrollback"
 tgt = "Rechercher dans l’historique de défilement"
+draft = "machine"
+
+[msg.1779860e2242797c]
+src = "Files as root isn't for a tab in a container: open a tab on the host itself."
+tgt = "« Fichiers en root » n’existe pas dans l’onglet d’un conteneur : ouvrez un onglet sur l’hôte lui-même."
 draft = "machine"
 
 [msg.179f6b41b91d3b43]
@@ -3489,6 +3529,11 @@ src = "Dismiss"
 tgt = "Ignorer"
 draft = "machine"
 
+[msg.25b239c96a3e6c66]
+src = "Files as root has ended; press Files as root again, then Upload (the copy is kept)"
+tgt = "« Fichiers en root » est terminé ; relancez-le, puis appuyez sur Téléverser (la copie est conservée)"
+draft = "machine"
+
 [msg.25e9ad80989cc57c]
 src = "No answer from the host. Asking once more…"
 tgt = "Pas de réponse de l'hôte. Nouvelle tentative…"
@@ -3560,6 +3605,11 @@ draft = "machine"
 [msg.26b38dd5b2cbd467]
 src = "BREAK length must be 1–5000 ms"
 tgt = "La durée du BREAK doit être comprise entre 1 et 5000 ms"
+draft = "machine"
+
+[msg.26b7fb977f0c6a66]
+src = "No sudo that can be trusted on {host}: it isn't installed, or someone other than root can change it or a folder it is in."
+tgt = "Pas de sudo digne de confiance sur {host} : il n’est pas installé, ou quelqu’un d’autre que root peut le modifier, lui ou un dossier où il se trouve."
 draft = "machine"
 
 [msg.26d6a3fdd06ed1a4]
@@ -4723,6 +4773,11 @@ src = "in a MyXterm tab, from the next connection, also while another tab is in 
 tgt = "dans un onglet MyXterm, dès la prochaine connexion, même quand un autre onglet est au premier plan ; l’onglet a un bouton pour couper le son. Votre micro n’est jamais utilisé"
 draft = "machine"
 
+[msg.337a8c847465f07e]
+src = "If it asks for a password, answer in the terminal pane."
+tgt = "S’il demande un mot de passe, répondez dans le volet du terminal."
+draft = "machine"
+
 [msg.338d8799f3d81e54]
 src = "Skipped versions"
 tgt = "Versions ignorées"
@@ -5235,9 +5290,20 @@ src = "The text on screen says “{text}”, but the link goes to:"
 tgt = "Le texte à l’écran indique « {text} », mais le lien mène à :"
 draft = "machine"
 
+[msg.39afd090bc1736da]
+src = "Files as root ended: {why}"
+tgt = "« Fichiers en root » est terminé : {why}"
+draft = "machine"
+
 [msg.39b2653f029ef6f1]
 src = "Open this workspace when MyXterm starts, instead of the last session"
 tgt = "Ouvrir cet espace de travail au démarrage de MyXterm, au lieu de la dernière session"
+draft = "machine"
+
+[msg.39b4c811ea91d0c4]
+ctx = "sudo card"
+src = "Answer"
+tgt = "Réponse"
 draft = "machine"
 
 [msg.39bc49715514bd84]
@@ -5789,6 +5855,11 @@ draft = "machine"
 [msg.3fb7e40f729b6048]
 src = "Some of these sessions use passwords that MobaXterm saved. Type the MobaXterm master password to copy them to the {store}, or skip this."
 tgt = "Certaines de ces sessions utilisent des mots de passe enregistrés par MobaXterm. Saisissez le mot de passe principal de MobaXterm pour les copier (destination : {store}), ou passez cette étape."
+draft = "machine"
+
+[msg.3fc1cbc7efabf288]
+src = "Files as root again…"
+tgt = "De nouveau fichiers en root…"
 draft = "machine"
 
 [msg.3fcc6473c4603c7d]
@@ -6513,6 +6584,12 @@ src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says
 tgt = "S’ouvre dans un onglet MyXterm, sauf si « Ouvrir dans » ou Paramètres > Client RDP indique l’app du système : Windows App de Microsoft (ou FreeRDP de Homebrew), qui demande lui-même le mot de passe. Si aucune de ces apps n’est installée, l’onglet s’ouvre."
 draft = "machine"
 
+[msg.47996c33df69f4e5]
+ctx = "sudo card"
+src = "Password for sudo"
+tgt = "Mot de passe pour sudo"
+draft = "machine"
+
 [msg.47b083e27067e35e]
 src = "Serial settings"
 tgt = "Paramètres série"
@@ -6522,6 +6599,11 @@ draft = "machine"
 ctx = "banner"
 src = "Dismiss"
 tgt = "Masquer"
+draft = "machine"
+
+[msg.47b98523bfc9e76e]
+src = "sudo on {host} only works in a terminal (requiretty), so Files as root can't use it."
+tgt = "sudo sur {host} ne fonctionne que dans un terminal (requiretty) ; « Fichiers en root » ne peut pas l’utiliser."
 draft = "machine"
 
 [msg.47bdc0a270ba2a83]
@@ -6835,6 +6917,11 @@ src = "This session is no longer saved"
 tgt = "Cette session n’est plus enregistrée"
 draft = "machine"
 
+[msg.4a77c981667b30e0]
+src = "Files as root was started again"
+tgt = "« Fichiers en root » a été relancé"
+draft = "machine"
+
 [msg.4ab80cd109f74b7e]
 src_one = "{n} hidden or control character (shown as ⟨…⟩)"
 src_other = "{n} hidden or control characters (shown as ⟨…⟩)"
@@ -6873,6 +6960,11 @@ draft = "machine"
 [msg.4aec380397d04faf]
 src = "↩ inserts without running · ↑↓ select · delete removes (empty filter) · esc closes · kept in memory only, cleared at quit"
 tgt = "↩ insère sans exécuter · ↑↓ sélectionner · Delete retire (filtre vide) · Esc ferme · conservé en mémoire uniquement, effacé à la fermeture"
+draft = "machine"
+
+[msg.4af0f1e75b5bbe61]
+src = "Its SELinux label can't be kept: a service may no longer be allowed to read it."
+tgt = "Son étiquette SELinux ne peut pas être conservée : un service n’aura peut-être plus le droit de le lire."
 draft = "machine"
 
 [msg.4b22ee48ac2f9651]
@@ -6961,6 +7053,14 @@ draft = "machine"
 ctx = "this machine"
 src = "this PC"
 tgt = "ce PC"
+draft = "machine"
+
+[msg.4bebee27f118db8a]
+src_one = "It ends after {n} minute without use, when the connection ends, when this computer sleeps, or with End."
+src_other = "It ends after {n} minutes without use, when the connection ends, when this computer sleeps, or with End."
+tgt_one = "Cela se termine après {n} minute sans utilisation, avec la connexion, à la mise en veille de cet ordinateur ou avec « Terminer »."
+tgt_many = "Cela se termine après {n} minutes sans utilisation, avec la connexion, à la mise en veille de cet ordinateur ou avec « Terminer »."
+tgt_other = "Cela se termine après {n} minutes sans utilisation, avec la connexion, à la mise en veille de cet ordinateur ou avec « Terminer »."
 draft = "machine"
 
 [msg.4beed4eaae1b2a5f]
@@ -7169,6 +7269,11 @@ draft = "machine"
 ctx = "VNC"
 src = "Control"
 tgt = "Contrôle"
+draft = "machine"
+
+[msg.4e3578c40a34cbda]
+src = "Starting sudo"
+tgt = "Démarrage de sudo"
 draft = "machine"
 
 [msg.4e5488477bc10b6f]
@@ -7589,6 +7694,11 @@ src = "Terminal type"
 tgt = "Type de terminal"
 draft = "machine"
 
+[msg.53c13079f85ea84d]
+src = "The copy of “{name}” is still on this computer and couldn't be deleted. Close the editor that has it open."
+tgt = "La copie de « {name} » est encore sur cet ordinateur et n’a pas pu être supprimée. Fermez l’éditeur dans lequel elle est ouverte."
+draft = "machine"
+
 [msg.53c470685d8405ee]
 src = "Remote command"
 tgt = "Commande distante"
@@ -7760,6 +7870,11 @@ src = "Open folders and selections without connecting"
 tgt = "Ouvrir les dossiers et les sélections sans se connecter"
 draft = "machine"
 
+[msg.5574d592f32f8ddf]
+src = "Files as root: sudo"
+tgt = "Fichiers en root : sudo"
+draft = "machine"
+
 [msg.558802f80d33b5ca]
 ctx = "keyboard shortcuts"
 src = "Add"
@@ -7801,6 +7916,11 @@ draft = "machine"
 [msg.55e2b87bf615b37c]
 src = "Settings sections"
 tgt = "Sections des paramètres"
+draft = "machine"
+
+[msg.55e7b17eb3d504de]
+src = """Files as root needs the built-in SSH engine: tick "Built-in SSH engine" in this session's Advanced SSH settings and connect again."""
+tgt = "« Fichiers en root » a besoin du moteur SSH intégré : cochez « Moteur SSH intégré » dans les réglages SSH avancés de cette session et reconnectez-vous."
 draft = "machine"
 
 [msg.55ffe02fe4b607ea]
@@ -8241,6 +8361,16 @@ src_other = "Reverting will close {n} sessions"
 tgt_one = "Revenir en arrière fermera {n} session"
 tgt_many = "Revenir en arrière fermera {n} sessions"
 tgt_other = "Revenir en arrière fermera {n} sessions"
+draft = "machine"
+
+[msg.5a6c86035b7ff090]
+src = "Enter: send to sudo · Esc: cancel. It is not saved, and it isn't typed into the terminal."
+tgt = "Entrée : envoyer à sudo · Échap : annuler. Rien n’est enregistré ni tapé dans le terminal."
+draft = "machine"
+
+[msg.5a78599049e41c96]
+src = "Files as root on {host}?"
+tgt = "Fichiers en root sur {host} ?"
 draft = "machine"
 
 [msg.5a882a9ff8e68b47]
@@ -8694,6 +8824,16 @@ src = "Undo the last move"
 tgt = "Annuler le dernier déplacement"
 draft = "machine"
 
+[msg.6060e0fa623b9386]
+src = "Files as root ended."
+tgt = "« Fichiers en root » est terminé."
+draft = "machine"
+
+[msg.60651150eca2039a]
+src = "sudo didn't take the last answer."
+tgt = "sudo n’a pas accepté la dernière réponse."
+draft = "machine"
+
 [msg.606f0663d16b7ef3]
 src = "ZMODEM: Receiving {file}"
 tgt = "ZMODEM : réception de {file}"
@@ -8774,6 +8914,11 @@ draft = "machine"
 [msg.615294d6a41db35c]
 src = "The remote copied text while you weren't working in this pane, so it wasn't put on your clipboard. Click to copy it."
 tgt = "L’ordinateur distant a copié du texte pendant que vous ne travailliez pas dans ce volet ; il n’a donc pas été placé dans votre presse-papiers. Cliquez pour le copier."
+draft = "machine"
+
+[msg.618594bd9609e403]
+src = "Files as root only opens and saves single files."
+tgt = "« Fichiers en root » ouvre et enregistre seulement des fichiers un par un."
 draft = "machine"
 
 [msg.618cc94b2f6f2f18]
@@ -8928,6 +9073,12 @@ draft = "machine"
 [msg.62e867fa6d2ee1bc]
 src = "Created folder {place}."
 tgt = "Dossier {place} créé."
+draft = "machine"
+
+[msg.62f0d94dae1be5db]
+ctx = "sudo card"
+src = "Continue"
+tgt = "Continuer"
 draft = "machine"
 
 [msg.62f478a5d06ef0d7]
@@ -10892,6 +11043,11 @@ src = "Save new password"
 tgt = "Enregistrer le nouveau mot de passe"
 draft = "machine"
 
+[msg.78007c52da4348ee]
+src = "root files"
+tgt = "fichiers root"
+draft = "machine"
+
 [msg.7811d4831dfdc9b9]
 src = "A file didn't reach the remote: it was no longer on the remote clipboard when the remote asked for it. Copy it again."
 tgt = "Un fichier n’est pas arrivé sur l’ordinateur distant : il n’était plus dans le presse-papiers distant lorsque l’ordinateur distant l’a demandé. Copiez-le à nouveau."
@@ -11127,6 +11283,11 @@ draft = "machine"
 ctx = "setting help"
 src = "Less"
 tgt = "Moins"
+draft = "machine"
+
+[msg.7a9b2f9dea816308]
+src = "Files as root was cancelled."
+tgt = "« Fichiers en root » a été annulé."
 draft = "machine"
 
 [msg.7aa16176a274a61a]
@@ -11516,6 +11677,11 @@ src = "Anonymous (no account)"
 tgt = "Anonyme (sans compte)"
 draft = "machine"
 
+[msg.7e5504b26815a3a6]
+src = "sudo on {host} asks this, for Files as root. The text below is the server's own: check it before answering."
+tgt = "sudo sur {host} demande ceci, pour « Fichiers en root ». Le texte ci-dessous vient du serveur : vérifiez-le avant de répondre."
+draft = "machine"
+
 [msg.7e5a801b9dbea6c0]
 src = "Reading known_hosts…"
 tgt = "Lecture de known_hosts…"
@@ -11878,6 +12044,11 @@ draft = "machine"
 ctx = "keyboard hint"
 src = "not a Latin layout"
 tgt = "pas une disposition latine"
+draft = "machine"
+
+[msg.82e0c82d2ba8bed3]
+src = "This server can't say whether it has an ACL or an SELinux label. If it has, they are lost."
+tgt = "Ce serveur ne peut pas dire s’il a une ACL ou une étiquette SELinux. Si oui, elles sont perdues."
 draft = "machine"
 
 [msg.82f3cc839b636c61]
@@ -12695,6 +12866,11 @@ src = "This isn't a file that the Windows registry was exported to."
 tgt = "Ce n'est pas un fichier exporté du registre Windows."
 draft = "machine"
 
+[msg.8cf864b0755ebb8d]
+src = "A copy of “{name}” is on this computer until Files as root ends."
+tgt = "Une copie de « {name} » reste sur cet ordinateur jusqu’à la fin de « Fichiers en root »."
+draft = "machine"
+
 [msg.8d0de7e3a009e5d4]
 src = "{n}. {title} — {what}{env}"
 tgt = "{n}. {title} — {what}{env}"
@@ -13094,6 +13270,11 @@ src = "MyXterm asks once for this session on this computer. Use FTPS or SFTP whe
 tgt = "MyXterm ne le demande qu’une fois pour cette session sur cet ordinateur. Utilisez FTPS ou SFTP quand le serveur le permet."
 draft = "machine"
 
+[msg.919cac14324187d5]
+src = "A mistake in this file can take sudo away from everybody. Keep a root shell open until sudo works again, and check the file with visudo -c."
+tgt = "Une erreur dans ce fichier peut priver tout le monde de sudo. Gardez un shell root ouvert jusqu’à ce que sudo refonctionne, et vérifiez le fichier avec visudo -c."
+draft = "machine"
+
 [msg.919f68a5d749c9c1]
 ctx = "tab menu"
 src = "Start"
@@ -13260,6 +13441,11 @@ draft = "machine"
 ctx = "new-tab button action"
 src = "New session…"
 tgt = "Nouvelle session…"
+draft = "machine"
+
+[msg.93ead24e5c0b9ef2]
+src = "sudo on {host} asks for the password of {user}, for Files as root."
+tgt = "sudo sur {host} demande le mot de passe de {user}, pour « Fichiers en root »."
 draft = "machine"
 
 [msg.94001c100ba26222]
@@ -13465,6 +13651,11 @@ src = "Multi-input · {receiving}"
 tgt = "Saisie multiple · {receiving}"
 draft = "machine"
 
+[msg.9584d8b99d66f6b9]
+src = "MyXterm runs sudo on this connection and asks for its password in the terminal pane. Then this panel opens and saves files as root, one at a time."
+tgt = "MyXterm lance sudo sur cette connexion et demande son mot de passe dans le volet du terminal. Ensuite, ce panneau ouvre et enregistre des fichiers en tant que root, un par un."
+draft = "machine"
+
 [msg.95892d91229c848d]
 src = "Reconnect this tab"
 tgt = "Reconnecter cet onglet"
@@ -13630,6 +13821,11 @@ src = "Close and disconnect"
 tgt = "Fermer et déconnecter"
 draft = "machine"
 
+[msg.97d3be94732e1027]
+src = "Files as root (sudo)…: open and save files your account may not change"
+tgt = "Fichiers en root (sudo)… : ouvrir et enregistrer des fichiers que votre compte ne peut pas modifier"
+draft = "machine"
+
 [msg.97d81688e8d429ce]
 src = "Another editor for these file types:"
 tgt = "Autre éditeur pour ces types de fichiers :"
@@ -13736,6 +13932,11 @@ draft = "machine"
 [msg.99348ecd50c9562d]
 src = "this session type has no terminal to log"
 tgt = "ce type de session n’a pas de terminal à journaliser"
+draft = "machine"
+
+[msg.9940307e9bbe2418]
+src = "sudo on {host} asks for the password of {other}, not of {user}, for Files as root."
+tgt = "sudo sur {host} demande le mot de passe de {other}, pas celui de {user}, pour « Fichiers en root »."
 draft = "machine"
 
 [msg.9940f013bd18ea68]
@@ -13876,6 +14077,11 @@ draft = "machine"
 [msg.9a840b825de02113]
 src = "No session matches."
 tgt = "Aucune session ne correspond."
+draft = "machine"
+
+[msg.9a8e999ba307373d]
+src = "There is no sftp-server program on {host} that only root can change, so files can't be opened as root."
+tgt = "Il n’y a pas sur {host} de programme sftp-server que seul root peut modifier ; les fichiers ne peuvent donc pas être ouverts en root."
 draft = "machine"
 
 [msg.9a90fb0b89ece94d]
@@ -14276,11 +14482,6 @@ draft = "machine"
 [msg.9f1b5422d7f9b345]
 src = "Copy to saved sessions…"
 tgt = "Copier dans les sessions enregistrées…"
-draft = "machine"
-
-[msg.9f1f89f795384d16]
-src = "{state} · your copy is kept; files that need root (sudo) can't be saved this way"
-tgt = "{state} · votre copie est conservée ; les fichiers qui exigent root (sudo) ne peuvent pas être enregistrés ainsi"
 draft = "machine"
 
 [msg.9f27f62e67901ff5]
@@ -14748,6 +14949,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "arrangement, drag, drop, freeze, folders, read only"
 tgt = "disposition, glisser, déposer, figer, dossiers, lecture seule"
+draft = "machine"
+
+[msg.a3748e3b1f907778]
+src = "Files opened as root are among them, and copies of those are never kept. To save them, press Cancel and upload them first."
+tgt = "Des fichiers ouverts en root en font partie, et leurs copies ne sont jamais conservées. Pour les enregistrer, appuyez sur Annuler et téléversez-les d’abord."
 draft = "machine"
 
 [msg.a37c17a7bacb8c9f]
@@ -15493,6 +15699,11 @@ draft = "machine"
 [msg.ac21f14cca7d05ce]
 src = "the remote host can use your keys while connected"
 tgt = "l’hôte distant peut utiliser vos clés tant que vous êtes connecté"
+draft = "machine"
+
+[msg.ac63dbf66d38255f]
+src = "sudo on {host} asks something more, for Files as root. The text below is the server's own."
+tgt = "sudo sur {host} demande autre chose, pour « Fichiers en root ». Le texte ci-dessous vient du serveur."
 draft = "machine"
 
 [msg.ac69b3972cefafb8]
@@ -16569,6 +16780,11 @@ src = "PROD tabs don't paste with a right click. Ctrl with a right click still o
 tgt = "Les onglets PROD ne collent rien au clic droit. Ctrl avec clic droit ouvre toujours le menu. Vous pouvez changer cela à tout moment dans Paramètres > Terminal."
 draft = "machine"
 
+[msg.b6449ba57fdbbc4e]
+src = "sudo on {host} doesn't let this account run what Files as root needs."
+tgt = "sudo sur {host} ne permet pas à ce compte de lancer ce dont « Fichiers en root » a besoin."
+draft = "machine"
+
 [msg.b64bb13d02ee891f]
 src = "opens at start"
 tgt = "s’ouvre au démarrage"
@@ -16954,10 +17170,23 @@ src = "Without this, agents can sign in to this host with keys only."
 tgt = "Sans cela, les agents ne peuvent se connecter à cet hôte qu’avec des clés."
 draft = "machine"
 
+[msg.bb4e78b62f83da39]
+src = "Files as root works in an SSH tab."
+tgt = "« Fichiers en root » fonctionne dans un onglet SSH."
+draft = "machine"
+
 [msg.bb67d371ff95edda]
 ctx = "agents page"
 src = "Remove"
 tgt = "Retirer"
+draft = "machine"
+
+[msg.bb68049722342f0a]
+src_one = "{n} changed copy wasn't saved on the server. Start Files as root again to upload it, or stop tracking it to delete it."
+src_other = "{n} changed copies weren't saved on the server. Start Files as root again to upload them, or stop tracking them to delete them."
+tgt_one = "{n} copie modifiée n’a pas été enregistrée sur le serveur. Relancez « Fichiers en root » pour la téléverser, ou arrêtez son suivi pour la supprimer."
+tgt_many = "{n} copies modifiées n’ont pas été enregistrées sur le serveur. Relancez « Fichiers en root » pour les téléverser, ou arrêtez leur suivi pour les supprimer."
+tgt_other = "{n} copies modifiées n’ont pas été enregistrées sur le serveur. Relancez « Fichiers en root » pour les téléverser, ou arrêtez leur suivi pour les supprimer."
 draft = "machine"
 
 [msg.bb7819665df3d753]
@@ -17270,6 +17499,11 @@ draft = "machine"
 [msg.be6bda174c957b02]
 src = "Trust this certificate for {host}:{port}"
 tgt = "Faire confiance à ce certificat pour {host}:{port}"
+draft = "machine"
+
+[msg.be6ce77537857974]
+src = "Files as root (sudo)"
+tgt = "Fichiers en root (sudo)"
 draft = "machine"
 
 [msg.be83addb67aeb4d4]
@@ -17865,6 +18099,11 @@ src_other = "{n} more uploads wait for an answer."
 tgt_one = "{n} autre téléversement attend une réponse."
 tgt_many = "{n} autres téléversements attendent une réponse."
 tgt_other = "{n} autres téléversements attendent une réponse."
+draft = "machine"
+
+[msg.c432105af8bd0a17]
+src = "Nothing is written yet."
+tgt = "Rien n’est encore écrit."
 draft = "machine"
 
 [msg.c43c590733f88e93]
@@ -18534,6 +18773,11 @@ src = "the credential “{label}” couldn't be read: {e}"
 tgt = "l’identifiant « {label} » n’a pas pu être lu : {e}"
 draft = "machine"
 
+[msg.cb2ae7532d195b8a]
+src = "Files as root opens a file in your editor: press F4"
+tgt = "« Fichiers en root » ouvre un fichier dans votre éditeur : appuyez sur F4"
+draft = "machine"
+
 [msg.cb7d599e9db9f893]
 src = "Ctrl+V pastes the clipboard as {key} does; several lines or hidden characters still wait for Enter. Off by default: vim uses Ctrl+V for block selection and the shell for typing the next key as is. Never in PROD sessions: there Ctrl+V goes to the program; paste with {key}."
 tgt = "Ctrl+V colle le presse-papiers comme {key} ; plusieurs lignes ou des caractères cachés attendent toujours Enter. Désactivé par défaut : vim utilise Ctrl+V pour la sélection par bloc et le shell pour saisir la touche suivante telle quelle. Jamais dans les sessions PROD : Ctrl+V y va au programme ; collez avec {key}."
@@ -18782,6 +19026,11 @@ draft = "machine"
 [msg.ce4be024065f3c34]
 src = "This host has no SFTP, only SCP, where MyXterm can't make sure that nothing is overwritten. Nothing was uploaded. The Files panel can send single files there."
 tgt = "Cet hôte n’a pas SFTP, seulement SCP, avec lequel MyXterm ne peut pas garantir que rien ne sera écrasé. Rien n’a été envoyé. Le panneau Fichiers peut y envoyer des fichiers un par un."
+draft = "machine"
+
+[msg.ce645bd3b58e4cfd]
+src = "Files as root is off"
+tgt = "« Fichiers en root » est arrêté"
 draft = "machine"
 
 [msg.ce6986162f553721]
@@ -19637,6 +19886,11 @@ src = "{name} · logs"
 tgt = "{name} · journal"
 draft = "machine"
 
+[msg.d71fabe87c2fd69d]
+src = "Files as root uses the terminal's connection, and the terminal isn't signed in."
+tgt = "« Fichiers en root » utilise la connexion du terminal, et le terminal n’est pas connecté."
+draft = "machine"
+
 [msg.d7222389fd13ed52]
 src = "Enter: Trust and save, which adds the key to known_hosts. Trust once is for this connection only · Esc: cancel"
 tgt = "Enter : Faire confiance et enregistrer, qui ajoute la clé à known_hosts. Faire confiance une fois ne vaut que pour cette connexion · Esc : annuler"
@@ -19827,6 +20081,14 @@ draft = "machine"
 ctx = "list name"
 src = "Shell"
 tgt = "Shell"
+draft = "machine"
+
+[msg.d966301b22ed9fec]
+src_one = "Files as root ended: it wasn't used for {n} minute."
+src_other = "Files as root ended: it wasn't used for {n} minutes."
+tgt_one = "« Fichiers en root » est terminé : pas utilisé pendant {n} minute."
+tgt_many = "« Fichiers en root » est terminé : pas utilisé pendant {n} minutes."
+tgt_other = "« Fichiers en root » est terminé : pas utilisé pendant {n} minutes."
 draft = "machine"
 
 [msg.d968e5d9da9e0a89]
@@ -20251,6 +20513,11 @@ src = """This session's forwards run in the tab "{tab}"; this tab runs none."""
 tgt = "Les redirections de cette session s’exécutent dans l’onglet « {tab} » ; cet onglet n’en exécute aucune."
 draft = "machine"
 
+[msg.dd91612e0742771a]
+src = "Open files as root"
+tgt = "Ouvrir les fichiers en root"
+draft = "machine"
+
 [msg.dd9f111b61203ed1]
 src = "The picture can't be saved on this computer: {why}"
 tgt = "Impossible d’enregistrer l’image sur cet ordinateur : {why}"
@@ -20277,6 +20544,11 @@ draft = "machine"
 ctx = "auth plate"
 src = "VNC password"
 tgt = "mot de passe VNC"
+draft = "machine"
+
+[msg.ddf6fb0e97175ba6]
+src = "Delete now"
+tgt = "Supprimer maintenant"
 draft = "machine"
 
 [msg.de151648ec5653b4]
@@ -21036,6 +21308,11 @@ src = "This server signs in with Network Level Authentication (NLA): type the us
 tgt = "Ce serveur se connecte avec l’authentification au niveau du réseau (NLA) : saisissez le nom d’utilisateur, puis cliquez sur « Connexion ». Rien n’a été envoyé."
 draft = "machine"
 
+[msg.e59d74cd9e944e70]
+src = "Its extended attributes can't all be kept."
+tgt = "Tous ses attributs étendus ne peuvent pas être conservés."
+draft = "machine"
+
 [msg.e59fcbaefcd4e323]
 src = "couldn't make a private folder for the copy: {e}"
 tgt = "impossible de créer un dossier privé pour la copie : {e}"
@@ -21164,6 +21441,12 @@ src = "Delete…"
 tgt = "Supprimer…"
 draft = "machine"
 
+[msg.e6d2b358a29a5a0d]
+ctx = "files as root"
+src = "End"
+tgt = "Terminer"
+draft = "machine"
+
 [msg.e6e32b43eed631cf]
 ctx = "files toolbar"
 src = "Delete the selection…"
@@ -21223,6 +21506,11 @@ draft = "machine"
 [msg.e76d1f82952f88b1]
 src = "Load"
 tgt = "Charge"
+draft = "machine"
+
+[msg.e788d6698a540e9f]
+src = "Files as root ended: this computer went to sleep."
+tgt = "« Fichiers en root » est terminé : cet ordinateur s’est mis en veille."
 draft = "machine"
 
 [msg.e78905f5bbcc5fb6]
@@ -21313,6 +21601,11 @@ draft = "machine"
 [msg.e831220b3067620f]
 src = "Enter: unlock (on an empty field: skip this key) · Esc: cancel"
 tgt = "Enter : déverrouiller (champ vide : ignorer cette clé) · Esc : annuler"
+draft = "machine"
+
+[msg.e8405bad8d8287e9]
+src = "This host's key was replaced just now. Files as root works from the next connection on: reconnect the terminal first."
+tgt = "La clé de cet hôte vient d’être remplacée. « Fichiers en root » fonctionne à partir de la prochaine connexion : reconnectez d’abord le terminal."
 draft = "machine"
 
 [msg.e863ea36e7414229]
@@ -22084,9 +22377,19 @@ src = "Remove every entry for {name}"
 tgt = "Supprimer toutes les entrées de {name}"
 draft = "machine"
 
+[msg.f03298aac5e32dc7]
+src = "It is written as root. Owner, group and permissions stay as they are."
+tgt = "Il est écrit en tant que root. Propriétaire, groupe et droits restent les mêmes."
+draft = "machine"
+
 [msg.f037ff4e7ad78308]
 src = "Write in place"
 tgt = "Écrire sur place"
+draft = "machine"
+
+[msg.f0442f8cec49e368]
+src = "Ends Files as root. Unchanged copies on this computer are deleted; changed ones wait for you."
+tgt = "Termine « Fichiers en root ». Les copies inchangées sur cet ordinateur sont supprimées ; les copies modifiées vous attendent."
 draft = "machine"
 
 [msg.f05ba1e113a1f4e4]
@@ -22520,6 +22823,11 @@ src = "Check the file: MyXterm signs in to {destination} now, reads this one fil
 tgt = "Vérifier le fichier : MyXterm se connecte maintenant à {destination}, lit ce seul fichier et se déconnecte. La commande n’est pas exécutée."
 draft = "machine"
 
+[msg.f4c77c6ea05f217f]
+src = "Files as root doesn't make a file."
+tgt = "« Fichiers en root » ne crée pas de fichier."
+draft = "machine"
+
 [msg.f4ce3fa4af719302]
 src = "The page asked for the microphone: denied."
 tgt = "La page a demandé le microphone : refusé."
@@ -22656,6 +22964,11 @@ draft = "machine"
 [msg.f618e8e94d831b35]
 src = "A grant is suspended or a client is paused; open the Agents page."
 tgt = "Une autorisation est suspendue ou un client est en pause ; ouvrez la page Agents."
+draft = "machine"
+
+[msg.f620a6af4cb3328f]
+src = "Its ACL can't be kept: other users and groups may lose or get access."
+tgt = "Son ACL ne peut pas être conservée : d’autres utilisateurs et groupes peuvent perdre ou obtenir l’accès."
 draft = "machine"
 
 [msg.f6401b696aef6c38]
@@ -23250,6 +23563,11 @@ src = "Available"
 tgt = "Disponible"
 draft = "machine"
 
+[msg.fc2e3635c5be37b4]
+src = "The terminal is signed in to another server or account than the changed copies came from, so they can't be saved. Stop tracking them, or sign in there again."
+tgt = "Le terminal est connecté à un autre serveur ou compte que celui d’où viennent les copies modifiées ; elles ne peuvent pas être enregistrées. Arrêtez leur suivi ou reconnectez-vous là-bas."
+draft = "machine"
+
 [msg.fc3892bffe0c9d62]
 src_one = "… {n} more character"
 src_other = "… {n} more characters"
@@ -23577,6 +23895,11 @@ draft = "machine"
 [msg.ff91561574a57db5]
 src = "Minimize"
 tgt = "Réduire"
+draft = "machine"
+
+[msg.ffa697d267e045f9]
+src = "{state} · your copy is kept"
+tgt = "{state} · votre copie est conservée"
 draft = "machine"
 
 [msg.ffce6a5875ec402b]
