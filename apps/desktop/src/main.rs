@@ -49,6 +49,7 @@ mod env_tint;
 mod file_conn;
 mod file_list;
 mod files_auto;
+mod files_menu;
 mod files_panel;
 mod handover;
 mod host_index;

@@ -2799,6 +2799,12 @@ src = "Comment"
 tgt = "Kommentar"
 draft = "machine"
 
+[msg.22e3a4b4bd7a76f3]
+ctx = "files menu"
+src = "Open"
+tgt = "Öffnen"
+draft = "machine"
+
 [msg.22e540b21f8e2dbe]
 ctx = "agents page"
 src = "Verify chain"
@@ -4338,6 +4344,12 @@ src = "If you trust it, your password will be sent to this computer. Compare the
 tgt = "Wenn Sie ihm vertrauen, wird Ihr Passwort an diesen Computer gesendet. Vergleichen Sie den Fingerabdruck mit dem, den sein Administrator sieht (Remotedesktop-Zertifikat)."
 draft = "machine"
 
+[msg.37965df1e28b281c]
+ctx = "files menu"
+src = "Download to…"
+tgt = "Herunterladen nach…"
+draft = "machine"
+
 [msg.37a6e58f2e811fc5]
 src = "the top level"
 tgt = "die oberste Ebene"
@@ -5444,6 +5456,11 @@ src = "This removes the stored password from the {store} for every session that 
 tgt = "Das entfernt das gespeicherte Passwort aus {store} für jede Sitzung, die es nutzt; sie fragen erneut danach."
 draft = "machine"
 
+[msg.4570a60f7cf8abf8]
+src = "The list changed while the menu was open: nothing was done."
+tgt = "Die Liste hat sich geändert, während das Menü offen war: Es wurde nichts ausgeführt."
+draft = "machine"
+
 [msg.458098ba3eade20e]
 ctx = "tab menu"
 src = "Copy port {port} (on the server)"
@@ -5764,6 +5781,12 @@ draft = "machine"
 [msg.489c475c3bcca790]
 src = "Order: {stages}"
 tgt = "Reihenfolge: {stages}"
+draft = "machine"
+
+[msg.48aabb21b50d2f2e]
+ctx = "files menu"
+src = "Copy paths"
+tgt = "Pfade kopieren"
 draft = "machine"
 
 [msg.48bb999ad14f9ce4]
@@ -8746,6 +8769,12 @@ src = "the SSH tunnel's host can't be part of a record"
 tgt = "der Host des SSH-Tunnels kann nicht Teil eines Eintrags sein"
 draft = "machine"
 
+[msg.70c5a5ef29ce19bb]
+ctx = "files menu"
+src = "Rename…"
+tgt = "Umbenennen…"
+draft = "machine"
+
 [msg.70d648e2aa4fe177]
 src = "Contains a question mark, so MobaXterm may have lost a letter: {names}"
 tgt = "Enthält ein Fragezeichen, MobaXterm hat hier vielleicht einen Buchstaben verloren: {names}"
@@ -9104,6 +9133,12 @@ draft = "machine"
 [msg.753d1fc856d61041]
 src = "{name} {version} is available"
 tgt = "{name} {version} ist verfügbar"
+draft = "machine"
+
+[msg.7547ee2071ff7169]
+ctx = "files menu"
+src = "Copy path"
+tgt = "Pfad kopieren"
 draft = "machine"
 
 [msg.75542eaca3b50fcc]
@@ -10419,6 +10454,12 @@ src = "A certificate is already trusted for {host}:{port}. MyXterm doesn't repla
 tgt = "Für {host}:{port} ist bereits ein Zertifikat vertrauenswürdig. MyXterm ersetzt es nicht von hier aus."
 draft = "machine"
 
+[msg.86190a9d9a36f00e]
+ctx = "files menu"
+src = "Open a terminal here"
+tgt = "Terminal hier öffnen"
+draft = "machine"
+
 [msg.8625e375e9251d43]
 src = "Opened: {path}"
 tgt = "Geöffnet: {path}"
@@ -11013,6 +11054,12 @@ src = "Weekly"
 tgt = "Wöchentlich"
 draft = "machine"
 
+[msg.8f89af607313a06f]
+ctx = "files menu"
+src = "Upload files…"
+tgt = "Dateien hochladen…"
+draft = "machine"
+
 [msg.8f90dcb94be99017]
 src = "the address must start with http:// or https://"
 tgt = "die Adresse muss mit http:// oder https:// beginnen"
@@ -11045,6 +11092,11 @@ draft = "machine"
 ctx = "agents review"
 src = "addresses shown"
 tgt = "Adressen sichtbar"
+draft = "machine"
+
+[msg.9001b98a8b813e30]
+src = "Works on one item: select just that one"
+tgt = "Geht nur mit einem Element: Wählen Sie nur dieses aus"
 draft = "machine"
 
 [msg.901e4227407f76ad]
@@ -11281,6 +11333,12 @@ draft = "machine"
 [msg.931fb36285f6fcad]
 src = "Only the first {max} items are shown."
 tgt = "Es werden nur die ersten {max} Elemente angezeigt."
+draft = "machine"
+
+[msg.934c62d9a088ee79]
+ctx = "files menu"
+src = "Preview"
+tgt = "Vorschau"
 draft = "machine"
 
 [msg.934c9369ac86edbf]
@@ -14661,6 +14719,12 @@ src = "next step (Enter alone never runs anything)"
 tgt = "nächster Schritt (Enter allein führt nie etwas aus)"
 draft = "machine"
 
+[msg.be400bedc2c1f85b]
+ctx = "files menu"
+src = "Download"
+tgt = "Herunterladen"
+draft = "machine"
+
 [msg.be601466538ab641]
 src = "Off: your system ssh (reads ~/.ssh/config, asks for passwords in the terminal)."
 tgt = "Aus: Ihr System-ssh (liest ~/.ssh/config, fragt im Terminal nach Passwörtern)."
@@ -17588,6 +17652,12 @@ src = "Can't copy the ssh command: {why}."
 tgt = "ssh-Befehl kann nicht kopiert werden: {why}."
 draft = "machine"
 
+[msg.e230b60c29868908]
+ctx = "files menu"
+src = "Delete…"
+tgt = "Löschen…"
+draft = "machine"
+
 [msg.e247571fefae5c47]
 src = "Filter this tree"
 tgt = "Diesen Baum filtern"
@@ -18691,6 +18761,12 @@ src = "Weaker, legacy algorithms are in use on this connection: {names}. Allowed
 tgt = "Auf dieser Verbindung werden schwächere Legacy-Algorithmen verwendet: {names}. Für diese Sitzung unter Sitzung bearbeiten > Erweitertes SSH erlaubt."
 draft = "machine"
 
+[msg.eeddde436d6a06cf]
+ctx = "files menu"
+src = "Permissions…"
+tgt = "Berechtigungen…"
+draft = "machine"
+
 [msg.eedec9e3592588ea]
 src = "A preview needs SFTP"
 tgt = "Die Vorschau benötigt SFTP"
@@ -19521,6 +19597,12 @@ src = "now: {new}"
 tgt = "jetzt: {new}"
 draft = "machine"
 
+[msg.f918376b7ca91092]
+ctx = "files menu"
+src = "Refresh"
+tgt = "Aktualisieren"
+draft = "machine"
+
 [msg.f931563be8ed0a82]
 src = "Protection"
 tgt = "Schutz"
@@ -20060,6 +20142,12 @@ draft = "machine"
 [msg.ff91561574a57db5]
 src = "Minimize"
 tgt = "Minimieren"
+draft = "machine"
+
+[msg.ffce6a5875ec402b]
+ctx = "files menu"
+src = "New folder…"
+tgt = "Neuer Ordner…"
 draft = "machine"
 
 [msg.ffe98228b53d4315]

@@ -616,6 +616,8 @@ enum MenuTarget {
     /// Issue #391: a terminal pane's right-click menu, by the pane's entity (never "the focused pane": a click
     /// elsewhere while the menu is up can't retarget it to another host).
     Pane(gpui::EntityId),
+    /// The Files list's right-click menu: that panel, and what was selected when it opened.
+    Files(gpui::WeakEntity<FilesPanel>, crate::files_menu::MenuFor),
 }
 
 /// Issue #391: a terminal pane's right-click menu: (palette command, row id), `None` for a separator. Labels,
@@ -4752,29 +4754,33 @@ impl Workspace {
                 }
             }));
         let source = view.downgrade();
-        let sub = self.hub_subscribe(
-            panel,
-            cx,
-            move |ws, _, ev: &FilesEvent, window, cx| match ev {
-                FilesEvent::OpenTerminalHere(dir) => {
-                    if let Some(view) = source.upgrade() {
-                        ws.open_terminal_here(&view, dir, window, cx);
+        let sub =
+            self.hub_subscribe(
+                panel,
+                cx,
+                move |ws, panel, ev: &FilesEvent, window, cx| match ev {
+                    FilesEvent::OpenTerminalHere(dir) => {
+                        if let Some(view) = source.upgrade() {
+                            ws.open_terminal_here(&view, dir, window, cx);
+                        }
                     }
-                }
-                // Nothing moves: not the dock (files_auto, BUG-075), not the keyboard.
-                FilesEvent::SftpChanged => ws.sftp_changed(&source, cx),
-                FilesEvent::OpenCommander => {
-                    if let Some(view) = source.upgrade() {
-                        ws.open_commander_for(&view, window, cx);
+                    // Nothing moves: not the dock (files_auto, BUG-075), not the keyboard.
+                    FilesEvent::SftpChanged => ws.sftp_changed(&source, cx),
+                    FilesEvent::OpenCommander => {
+                        if let Some(view) = source.upgrade() {
+                            ws.open_commander_for(&view, window, cx);
+                        }
                     }
-                }
-                FilesEvent::Preview(path) => {
-                    if let Some(view) = source.upgrade() {
-                        ws.open_preview(&view, path, window, cx);
+                    FilesEvent::Preview(path) => {
+                        if let Some(view) = source.upgrade() {
+                            ws.open_preview(&view, path, window, cx);
+                        }
                     }
-                }
-            },
-        );
+                    FilesEvent::Menu { at, keyboard } => {
+                        ws.open_files_menu(panel, *at, *keyboard, window, cx)
+                    }
+                },
+            );
         self._subs.push(sub);
     }
 
@@ -9948,6 +9954,110 @@ impl Workspace {
         cx.notify();
     }
 
+    /// The Files list's right-click menu (usability review 2026-12-25).
+    fn open_files_menu(
+        &mut self,
+        panel: &Entity<FilesPanel>,
+        at: gpui::Point<gpui::Pixels>,
+        keyboard: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.menu_return = window.focused(cx).filter(|h| *h != self.menu_focus);
+        self.menu_password = None;
+        self.menu_cursor = None;
+        let win = self.strips[self.strip_in(window)].win;
+        self.drop_floating_elsewhere(win, cx);
+        let on = panel.read(cx).menu_for();
+        self.menu = Some(ContextMenu {
+            target: MenuTarget::Files(panel.downgrade(), on),
+            at,
+            armed: None,
+            win,
+        });
+        if keyboard {
+            self.step_files_menu(1, cx);
+        }
+        window.focus(&self.menu_focus, cx);
+        cx.notify();
+    }
+
+    /// The open Files menu: its panel, what it is about, and its rows.
+    fn files_menu(
+        &self,
+        cx: &App,
+    ) -> Option<(
+        Entity<FilesPanel>,
+        crate::files_menu::MenuFor,
+        Vec<crate::files_menu::FileRow>,
+    )> {
+        let MenuTarget::Files(panel, on) = &self.menu.as_ref()?.target else {
+            return None;
+        };
+        let panel = panel.upgrade()?;
+        let rows = panel.read(cx).menu_rows(cx);
+        Some((panel, on.clone(), rows))
+    }
+
+    /// Moves the Files menu's keyboard row to the next one that does something, wrapping.
+    pub(super) fn step_files_menu(&mut self, delta: isize, cx: &mut Context<Self>) {
+        let Some((_, _, rows)) = self.files_menu(cx) else {
+            return;
+        };
+        let n = rows.len() as isize;
+        let mut i = match self.menu_cursor {
+            Some(c) => c as isize,
+            None if delta >= 0 => -1,
+            None => n,
+        };
+        for _ in 0..n {
+            i = (i + delta.signum()).rem_euclid(n);
+            if rows[i as usize].blocked.is_none() {
+                self.menu_cursor = Some(i as usize);
+                break;
+            }
+        }
+        cx.notify();
+    }
+
+    fn files_menu_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        match ev.keystroke.key.as_str() {
+            "escape" => self.dismiss_tab_menu(window, cx),
+            "up" => self.step_files_menu(-1, cx),
+            "down" => self.step_files_menu(1, cx),
+            "home" | "end" => {
+                self.menu_cursor = None;
+                let forward = ev.keystroke.key == "home";
+                self.step_files_menu(if forward { 1 } else { -1 }, cx)
+            }
+            "enter" | "space" => {
+                let act = self.menu_cursor.and_then(|c| {
+                    let (_, _, rows) = self.files_menu(cx)?;
+                    rows.get(c).filter(|r| r.blocked.is_none()).map(|r| r.act)
+                });
+                if let Some(act) = act {
+                    self.run_files_menu(act, window, cx);
+                }
+            }
+            _ => {}
+        }
+        cx.stop_propagation();
+    }
+
+    /// Closes the menu, gives the keyboard back to the list, then runs the row there.
+    fn run_files_menu(
+        &mut self,
+        act: crate::files_menu::FileAct,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let open = self.files_menu(cx);
+        self.dismiss_tab_menu(window, cx);
+        if let Some((panel, on, _)) = open {
+            panel.update(cx, |p, cx| p.run_menu(&on, act, window, cx));
+        }
+    }
+
     /// Which rows of a pane's menu do something: Copy needs a selection, Move pane to new tab a split; separators
     /// never.
     fn pane_menu_enabled(&self, pane: gpui::EntityId, cx: &App) -> [bool; PANE_MENU.len()] {
@@ -10292,8 +10402,13 @@ impl Workspace {
         // The tab and strip menus own the keyboard (TAB_MENU_R1 M3); the others keep their row-focus model.
         let owns_keys = matches!(
             m.target,
-            MenuTarget::Tab(_) | MenuTarget::Strip | MenuTarget::Plus(_) | MenuTarget::Pane(_)
+            MenuTarget::Tab(_)
+                | MenuTarget::Strip
+                | MenuTarget::Plus(_)
+                | MenuTarget::Pane(_)
+                | MenuTarget::Files(..)
         );
+        let files_menu = matches!(m.target, MenuTarget::Files(..));
         let pane_menu = match m.target {
             MenuTarget::Pane(p) => Some(p),
             _ => None,
@@ -10340,6 +10455,9 @@ impl Workspace {
             .on_key_down(cx.listener(move |ws, ev: &KeyDownEvent, window, cx| {
                 if let Some(pane) = pane_menu {
                     return ws.pane_menu_key(pane, ev, window, cx);
+                }
+                if files_menu {
+                    return ws.files_menu_key(ev, window, cx);
                 }
                 if owns_keys {
                     return ws.tab_menu_key(ev, window, cx);
@@ -10813,6 +10931,33 @@ impl Workspace {
                         }))
                     } else {
                         item.opacity(0.45).cursor_default()
+                    };
+                    items = items.child(item);
+                }
+            }
+            MenuTarget::Files(..) => {
+                let (_, _, rows) = self.files_menu(cx)?;
+                for (i, row) in rows.into_iter().enumerate() {
+                    if row.sep {
+                        items = items.child(sep());
+                    }
+                    let danger = row.act == crate::files_menu::FileAct::Delete;
+                    let mut item = Self::menu_item(row.id, row.icon, row.label.into(), danger)
+                        .role(gpui::Role::MenuItem)
+                        .aria_label(row.label)
+                        .when(!row.keys.is_empty(), |d| {
+                            d.child(Self::menu_shortcut(row.keys))
+                        })
+                        .when(self.menu_cursor == Some(i), |d| d.bg(c(color::HOVER)));
+                    item = match row.blocked {
+                        None => item.on_click(cx.listener(move |ws, _, window, cx| {
+                            ws.run_files_menu(row.act, window, cx)
+                        })),
+                        // Greyed, not hidden; the tooltip says why.
+                        Some(why) => item
+                            .opacity(0.45)
+                            .cursor_default()
+                            .tooltip(crate::files_panel::tip(why, &[])),
                     };
                     items = items.child(item);
                 }
@@ -18770,6 +18915,11 @@ mod pane_menu_ui_tests {
         in_profile("workspace::pane_menu_ui_tests::pane_menu_child");
     }
 
+    #[test]
+    fn the_files_menu_owns_the_keys_and_acts_on_its_panel() {
+        in_profile("workspace::pane_menu_ui_tests::files_menu_child");
+    }
+
     /// A pane on a stream that never opens (see scrollbar_ui_tests), showing `out`.
     fn parked(out: &[u8], cx: &mut App) -> Entity<TerminalView> {
         let spec = StreamSpec {
@@ -18808,6 +18958,76 @@ mod pane_menu_ui_tests {
 
     fn has_history(view: &Entity<TerminalView>, cx: &mut VisualTestContext) -> bool {
         view.read_with(cx, |t, _| t.scrollbar_probe().1.is_some())
+    }
+
+    /// The Files list's menu (usability review 2026-12-25): it owns the keyboard while open, greyed rows are skipped and
+    /// never run, Escape gives the keyboard back to the list, and a row goes to the panel the menu was opened on.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_files_menu_owns_the_keys_and_acts_on_its_panel"]
+    fn files_menu_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let panel = ws.update_in(cx, |_, _, cx| {
+            let root = std::env::temp_dir().join("myxterm-files-menu-test-unused");
+            let fc = cx.new(|_| {
+                crate::file_conn::FileConn::for_test(
+                    "ops@files.example",
+                    None,
+                    crate::file_conn::Conn::Ready,
+                    root,
+                )
+            });
+            let target = SshTarget {
+                host: "files.example".into(),
+                ..Default::default()
+            };
+            cx.new(|cx| FilesPanel::new(fc, &target, cx))
+        });
+        panel.update(cx, |p, _| p.test_listing("/srv", &["a", "b"], &["a", "b"]));
+        let at = gpui::point(px(40.0), px(60.0));
+        ws.update_in(cx, |ws, window, cx| {
+            ws.open_files_menu(&panel, at, true, window, cx)
+        });
+        cx.run_until_parked();
+        let row = |ws: &Entity<Workspace>, cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, cx| {
+                let (_, _, rows) = ws.files_menu(cx)?;
+                ws.menu_cursor.map(|c| rows[c].id)
+            })
+        };
+        // Two files: Preview and Edit work on one, so the first row with something to do is Download.
+        assert_eq!(row(&ws, cx), Some("fm-download"));
+        cx.simulate_keystrokes("down down");
+        assert_eq!(
+            row(&ws, cx),
+            Some("fm-copy-path"),
+            "Rename, Permissions skipped"
+        );
+        cx.simulate_keystrokes("home up");
+        assert_eq!(row(&ws, cx), Some("fm-delete"), "wraps");
+        // A greyed row never runs, even with the cursor on it.
+        ws.update(cx, |ws, _| ws.menu_cursor = Some(0));
+        cx.simulate_keystrokes("enter");
+        assert!(ws.read_with(cx, |ws, _| ws.menu.is_some()));
+        cx.simulate_keystrokes("escape");
+        assert!(ws.read_with(cx, |ws, _| ws.menu.is_none()));
+
+        // The selection changed under the open menu: Delete asks nothing and does nothing.
+        ws.update_in(cx, |ws, window, cx| {
+            ws.open_files_menu(&panel, at, true, window, cx)
+        });
+        panel.update(cx, |p, _| p.test_listing("/srv", &["a", "b"], &["b"]));
+        cx.simulate_keystrokes("up enter");
+        assert!(ws.read_with(cx, |ws, _| ws.menu.is_none()));
+        assert_eq!(panel.read_with(cx, |p, _| p.test_delete_card()), None);
+        // The same selection: the usual question about exactly those names.
+        ws.update_in(cx, |ws, window, cx| {
+            ws.open_files_menu(&panel, at, true, window, cx)
+        });
+        cx.simulate_keystrokes("up enter");
+        assert_eq!(
+            panel.read_with(cx, |p, _| p.test_delete_card()),
+            Some(vec!["b".to_string()])
+        );
     }
 
     /// Issue #391, Fable M1/M3: a right click in pane B while A has the keyboard opens B's menu, which then owns

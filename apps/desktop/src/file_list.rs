@@ -168,6 +168,16 @@ pub(crate) trait ListHost: Sized + 'static {
         window: &mut Window,
         cx: &mut Context<Self>,
     );
+    /// The right button went down on a row (the dock: select it and open its menu).
+    fn row_menu(
+        &mut self,
+        _side: Side,
+        _index: usize,
+        _at: gpui::Point<gpui::Pixels>,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) {
+    }
     /// Files from the OS were dropped on folder row `dir_name` (dock: upload into it).
     fn external_drop(
         &mut self,
@@ -392,6 +402,15 @@ impl FileList {
         // A mark never applies to something the user can't see.
         self.marked.retain(|m| visible.contains(m));
         self.relayout();
+    }
+
+    /// Where a menu opened by the keyboard goes: under the cursor's row, or at the top of the list.
+    pub(crate) fn menu_point(&self) -> gpui::Point<gpui::Pixels> {
+        let base = &self.scroll.0.borrow().base_handle;
+        let (b, off) = (base.bounds(), base.offset());
+        let y = self.selected.map_or(0.0, |i| (i + 1) as f32 * ROW_H) + f32::from(off.y);
+        let max = f32::from(b.size.height).max(0.0);
+        b.origin + gpui::point(px(24.0), px(y.clamp(0.0, max)))
     }
 
     /// Moves the cursor to `i` (clamped), scrolling it into view.
@@ -815,6 +834,12 @@ impl FileList {
                 MouseButton::Left,
                 cx.listener(move |host: &mut V, ev: &MouseDownEvent, window, cx| {
                     host.row_pressed(side, row, ev.click_count, ev.modifiers, window, cx);
+                }),
+            )
+            .on_mouse_down(
+                MouseButton::Right,
+                cx.listener(move |host: &mut V, ev: &MouseDownEvent, window, cx| {
+                    host.row_menu(side, row, ev.position, window, cx);
                 }),
             )
     }

@@ -848,6 +848,9 @@ impl Workspace {
             // Tab / Shift+Tab in a pane's menu (issue #391): its own rows, greyed ones skipped.
             return self.step_pane_menu(delta, cx);
         }
+        if matches!(target, MenuTarget::Files(..)) {
+            return self.step_files_menu(delta, cx);
+        }
         let n = self.menu_rows(&target, cx).len();
         if n == 0 {
             return;

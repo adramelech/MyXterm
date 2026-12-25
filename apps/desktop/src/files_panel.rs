@@ -21,6 +21,7 @@ use crate::file_list::{
     Columns, FileList, ListHost, MONO_CHAR_PX, Side, UI_CHAR_PX, crumbs, display_name, fit_crumbs,
     human_size, middle_ellipsis, modified_label, now_secs, path_ellipsis, perms_label, tail_cols,
 };
+use crate::files_menu::{Facts, FileAct, FileRow, MenuFor};
 use crate::theme::{self, c, color, size};
 use crate::workspace::{keycap, plate};
 use gpui::{
@@ -76,6 +77,13 @@ pub(crate) mod keys {
     } else {
         &["ctrl-v", "ctrl-shift-v", "shift-insert"]
     };
+    // The same keys as one text, for the right-click menu.
+    pub const REFRESH_TEXT: &str = if MAC { "⌘R" } else { "Ctrl+R" }; // l10n: not-ui key caps
+    pub const NEW_FOLDER_TEXT: &str = if MAC { "⇧⌘N" } else { "Ctrl+Shift+N" }; // l10n: not-ui key caps
+    pub const PERMISSIONS_TEXT: &str = if MAC { "⌘I" } else { "Ctrl+I" }; // l10n: not-ui key caps
+    pub const COPY_TEXT: &str = if MAC { "⌘C" } else { "Ctrl+C" }; // l10n: not-ui key caps
+    pub const DELETE_TEXT: &str = if MAC { "⌘⌫" } else { "Delete" }; // l10n: not-ui key caps
+    pub const DOWNLOAD_TO_TEXT: &str = if MAC { "⇧↩" } else { "Shift+Enter" }; // l10n: not-ui key caps
     pub const REFRESH_CAPS: &[&str] = if MAC { &["⌘", "R"] } else { &["Ctrl", "R"] }; // l10n: not-ui key caps
     pub const PARENT_CAPS: &[&str] = if MAC {
         &["⌘", "↑"]
@@ -787,6 +795,11 @@ pub enum FilesEvent {
     OpenCommander,
     /// Show this remote file in a tab (F3).
     Preview(String),
+    /// Open the right-click menu here; `keyboard`: Shift+F10, so its first row has the cursor.
+    Menu {
+        at: gpui::Point<gpui::Pixels>,
+        keyboard: bool,
+    },
 }
 
 impl gpui::EventEmitter<FilesEvent> for FilesPanel {}
@@ -884,6 +897,28 @@ impl ListHost for FilesPanel {
             self.open(vi, cx);
         }
         cx.notify();
+    }
+
+    /// Explorer/Finder: a right click inside the selection keeps it, anywhere else it selects that row alone.
+    fn row_menu(
+        &mut self,
+        _: Side,
+        vi: usize,
+        at: gpui::Point<gpui::Pixels>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        cx.stop_propagation();
+        let inside = (self.list.entry_at(vi)).is_some_and(|e| self.list.marked.contains(&e.name));
+        if !inside {
+            self.list.marked.clear();
+            self.list.selected = None;
+            if !self.list.is_parent_row(vi) {
+                self.list.click_row(vi);
+            }
+            self.selection_changed();
+        }
+        self.ask_menu(at, false, window, cx);
     }
 
     fn external_drop(
@@ -2441,6 +2476,102 @@ impl FilesPanel {
     // ---- Edit in a local editor (SFTP-006) ----
 
     /// Why the selected entry can't be shown, or `None`.
+    /// A listing of plain files with these names selected (workspace tests).
+    #[cfg(test)]
+    pub(crate) fn test_listing(&mut self, dir: &str, names: &[&str], selected: &[&str]) {
+        let entries = (names.iter())
+            .map(|n| FileEntry {
+                name: (*n).into(),
+                is_dir: false,
+                is_symlink: false,
+                size: 1,
+                mtime: None,
+                permissions: Some(0o100644),
+            })
+            .collect();
+        self.list.set_listing(dir.into(), entries, None);
+        self.list.marked = selected.iter().map(|n| (*n).to_string()).collect();
+    }
+
+    /// The names the open delete card asks about (workspace tests).
+    #[cfg(test)]
+    pub(crate) fn test_delete_card(&self) -> Option<Vec<String>> {
+        let card = self.confirm_delete.as_ref()?;
+        Some(card.items.iter().map(|e| e.name.clone()).collect())
+    }
+
+    /// Asks the workspace to open the list's menu (it owns every menu); none while there is no listing to act on.
+    fn ask_menu(
+        &mut self,
+        at: gpui::Point<gpui::Pixels>,
+        keyboard: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        window.focus(&self.list_focus, cx);
+        self.path_field = None;
+        self.drag = None;
+        self.press_selection = None;
+        if self.conn == Conn::Ready && !self.loading && self.error.is_none() {
+            cx.emit(FilesEvent::Menu { at, keyboard });
+        }
+        cx.notify();
+    }
+
+    /// What a menu opened now is about.
+    pub(crate) fn menu_for(&self) -> MenuFor {
+        MenuFor {
+            dir: self.list.path.clone(),
+            names: self.list.targets().into_iter().map(|e| e.name).collect(),
+        }
+    }
+
+    pub(crate) fn menu_rows(&self, cx: &App) -> Vec<FileRow> {
+        crate::files_menu::rows(&Facts {
+            selected: self.list.targets().len(),
+            folder: self.list.single_target().is_some_and(|e| e.is_dir),
+            preview_blocked: self.preview_blocked(cx),
+            edit_blocked: self.edit_blocked(cx),
+        })
+    }
+
+    /// Runs a row of the menu that was opened on `on`. If the folder or the selection is another one by now, nothing
+    /// happens and the panel says so.
+    pub(crate) fn run_menu(
+        &mut self,
+        on: &MenuFor,
+        act: FileAct,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if *on != self.menu_for() || self.conn != Conn::Ready || self.loading {
+            self.notice =
+                Some(tr!("The list changed while the menu was open: nothing was done.").into());
+            cx.notify();
+            return;
+        }
+        match act {
+            FileAct::Open => {
+                if let Some(i) = self.list.selected {
+                    self.open(i, cx);
+                }
+            }
+            FileAct::Preview => self.preview_selected(cx),
+            FileAct::Edit => self.edit_selected(cx),
+            FileAct::Download => self.download_selected(cx),
+            FileAct::DownloadTo => self.download_to(cx),
+            FileAct::Rename => self.begin_rename(window, cx),
+            FileAct::Permissions => self.begin_chmod(window, cx),
+            FileAct::CopyPath => self.copy_path(cx),
+            FileAct::TerminalHere => self.open_terminal_here(cx),
+            FileAct::NewFolder => self.begin_new_folder(window, cx),
+            FileAct::Upload => self.upload_dialog(cx),
+            FileAct::Refresh => self.refresh(cx),
+            FileAct::Delete => self.begin_delete(cx),
+        }
+        cx.notify();
+    }
+
     fn preview_blocked(&self, cx: &App) -> Option<String> {
         if !matches!(self.conn, Conn::Ready) || self.fc.read(cx).files().is_none() && !cfg!(test) {
             return Some(tr!("A preview needs SFTP").into());
@@ -3024,7 +3155,7 @@ impl FilesPanel {
             .child({
                 let blocked = self.preview_blocked(cx);
                 let ok = blocked.is_none();
-                tool_button("files-preview", "file", ok, false)
+                tool_button("files-preview", "eye", ok, false)
                     .tooltip(tip(
                         blocked.unwrap_or_else(|| {
                             tr!("Preview: opens the file in a tab, nothing is saved on this computer").into()
@@ -5631,6 +5762,22 @@ impl Render for FilesPanel {
                     .key_context("FilesList")
                     .on_key_down(cx.listener(Self::list_key))
                     .on_action(cx.listener(|p, _: &crate::Copy, _, cx| p.copy_path(cx)))
+                    .on_action(cx.listener(|p, _: &crate::SessionActions, window, cx| {
+                        let at = p.list.menu_point();
+                        p.ask_menu(at, true, window, cx);
+                    }))
+                    // On empty space: the folder's own menu (a row stops the press before it gets here).
+                    .on_mouse_down(
+                        MouseButton::Right,
+                        cx.listener(|p, ev: &MouseDownEvent, window, cx| {
+                            if p.conn == Conn::Ready {
+                                p.list.marked.clear();
+                                p.list.selected = None;
+                                p.selection_changed();
+                            }
+                            p.ask_menu(ev.position, false, window, cx);
+                        }),
+                    )
                     .on_mouse_down(
                         MouseButton::Left,
                         cx.listener(|p, _: &MouseDownEvent, window, cx| {
@@ -6619,6 +6766,70 @@ mod edit_ui_tests {
             notice.is_some_and(|n| n.contains("nothing was deleted")),
             "the card says why it went"
         );
+    }
+
+    /// The right-click menu acts on what was clicked: a row outside the selection is selected alone, one inside keeps
+    /// it, and a list that changed under the open menu gets nothing.
+    #[gpui::test]
+    fn the_right_click_menu_acts_only_on_what_it_was_opened_on(cx: &mut gpui::TestAppContext) {
+        let o = &mut open(cx, false);
+        listed(o, &[("a", false), ("b", false), ("c", false)]);
+        let menus = std::rc::Rc::new(std::cell::Cell::new(0));
+        let seen = menus.clone();
+        let _sub = o.cx.update(|_, cx| {
+            cx.subscribe(&o.panel, move |_, ev: &FilesEvent, _| {
+                if matches!(ev, FilesEvent::Menu { .. }) {
+                    seen.set(seen.get() + 1);
+                }
+            })
+        });
+        fn right(o: &mut Open<'_>, vi: usize) -> MenuFor {
+            let panel = o.panel.clone();
+            o.cx.update(|window, cx| {
+                panel.update(cx, |p, cx| {
+                    p.row_menu(Side::Remote, vi, gpui::Point::default(), window, cx)
+                })
+            });
+            o.cx.run_until_parked();
+            o.panel.read_with(o.cx, |p, _| p.menu_for())
+        }
+        fn run(o: &mut Open<'_>, on: &MenuFor, act: FileAct) {
+            let (panel, on) = (o.panel.clone(), on.clone());
+            o.cx.update(|window, cx| {
+                panel.update(cx, |p, cx| p.run_menu(&on, act, window, cx));
+            });
+            o.cx.run_until_parked();
+        }
+        // Row 0 is `..`: the folder's own menu.
+        assert_eq!(right(o, 0).names, Vec::<String>::new());
+        assert_eq!(right(o, 2).names, ["b"]);
+        o.cx.simulate_keystrokes(keys::SELECT_ALL);
+        assert_eq!(right(o, 2).names, ["a", "b", "c"], "inside the selection");
+        assert_eq!(menus.get(), 3);
+
+        let on = right(o, 2);
+        o.panel.update(o.cx, |p, _| {
+            p.list.marked.clear();
+            p.list.selected = Some(1);
+        });
+        run(o, &on, FileAct::Delete);
+        let (card, notice) =
+            (o.panel).read_with(o.cx, |p, _| (p.confirm_delete.is_some(), p.notice.clone()));
+        assert!(!card, "another selection: no delete card");
+        assert!(notice.is_some_and(|n| n.contains("nothing was done")));
+
+        // The same selection: the usual card, with its question.
+        let on = right(o, 3);
+        run(o, &on, FileAct::Delete);
+        let card = o.panel.read_with(o.cx, |p, _| p.confirm_delete.clone());
+        let names: Vec<_> = (card.expect("a delete card").items.iter())
+            .map(|e| e.name.clone())
+            .collect();
+        assert_eq!(names, ["c"]);
+        let on = o.panel.read_with(o.cx, |p, _| p.menu_for());
+        run(o, &on, FileAct::Rename);
+        let renaming = (o.panel).read_with(o.cx, |p, _| p.rename.as_ref().map(|r| r.0.clone()));
+        assert_eq!(renaming.as_deref(), Some("c"));
     }
 
     /// F4 on a folder opens nothing (no copy, no editor) and says why.

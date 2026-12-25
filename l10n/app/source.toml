@@ -2757,6 +2757,12 @@ ctx = "key form"
 src = "Comment"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.22e3a4b4bd7a76f3]
+kind = "plain"
+ctx = "files menu"
+src = "Open"
+files = ["apps/desktop/src/files_menu.rs"]
+
 [msg.22e540b21f8e2dbe]
 kind = "button"
 ctx = "agents page"
@@ -4278,6 +4284,12 @@ kind = "safety"
 src = "If you trust it, your password will be sent to this computer. Compare the fingerprint with the one its administrator sees (Remote Desktop certificate)."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.37965df1e28b281c]
+kind = "plain"
+ctx = "files menu"
+src = "Download to…"
+files = ["apps/desktop/src/files_menu.rs"]
+
 [msg.37a6e58f2e811fc5]
 kind = "plain"
 src = "the top level"
@@ -5370,6 +5382,11 @@ kind = "plain"
 src = "This removes the stored password from the {store} for every session that uses it; they ask for it again."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.4570a60f7cf8abf8]
+kind = "plain"
+src = "The list changed while the menu was open: nothing was done."
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.458098ba3eade20e]
 kind = "plain"
 ctx = "tab menu"
@@ -5689,6 +5706,12 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Order: {stages}"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.48aabb21b50d2f2e]
+kind = "plain"
+ctx = "files menu"
+src = "Copy paths"
+files = ["apps/desktop/src/files_menu.rs"]
 
 [msg.48bb999ad14f9ce4]
 kind = "plain"
@@ -8640,6 +8663,12 @@ kind = "plain"
 src = "the SSH tunnel's host can't be part of a record"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.70c5a5ef29ce19bb]
+kind = "plain"
+ctx = "files menu"
+src = "Rename…"
+files = ["apps/desktop/src/files_menu.rs"]
+
 [msg.70d648e2aa4fe177]
 kind = "plain"
 src = "Contains a question mark, so MobaXterm may have lost a letter: {names}"
@@ -8996,6 +9025,12 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "{name} {version} is available"
 files = ["apps/desktop/src/updates.rs"]
+
+[msg.7547ee2071ff7169]
+kind = "plain"
+ctx = "files menu"
+src = "Copy path"
+files = ["apps/desktop/src/files_menu.rs"]
 
 [msg.75542eaca3b50fcc]
 kind = "plain"
@@ -10300,6 +10335,12 @@ kind = "safety"
 src = "A certificate is already trusted for {host}:{port}. MyXterm doesn't replace it from here."
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.86190a9d9a36f00e]
+kind = "plain"
+ctx = "files menu"
+src = "Open a terminal here"
+files = ["apps/desktop/src/files_menu.rs"]
+
 [msg.8625e375e9251d43]
 kind = "safety"
 src = "Opened: {path}"
@@ -10893,6 +10934,12 @@ ctx = "update frequency"
 src = "Weekly"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.8f89af607313a06f]
+kind = "plain"
+ctx = "files menu"
+src = "Upload files…"
+files = ["apps/desktop/src/files_menu.rs"]
+
 [msg.8f90dcb94be99017]
 kind = "plain"
 src = "the address must start with http:// or https://"
@@ -10926,6 +10973,11 @@ kind = "plain"
 ctx = "agents review"
 src = "addresses shown"
 files = ["apps/desktop/src/agents_page.rs", "apps/desktop/src/agents_ws.rs"]
+
+[msg.9001b98a8b813e30]
+kind = "plain"
+src = "Works on one item: select just that one"
+files = ["apps/desktop/src/files_menu.rs"]
 
 [msg.901e4227407f76ad]
 kind = "plain"
@@ -11160,6 +11212,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Only the first {max} items are shown."
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.934c62d9a088ee79]
+kind = "plain"
+ctx = "files menu"
+src = "Preview"
+files = ["apps/desktop/src/files_menu.rs"]
 
 [msg.934c9369ac86edbf]
 kind = "plain"
@@ -12320,7 +12378,7 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 [msg.a1aa563588b27aac]
 kind = "plain"
 src = "Edit in local editor"
-files = ["apps/desktop/src/palette.rs"]
+files = ["apps/desktop/src/files_menu.rs", "apps/desktop/src/palette.rs"]
 
 [msg.a1c41b2a4b1eec3c]
 kind = "plain"
@@ -14502,6 +14560,12 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "next step (Enter alone never runs anything)"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.be400bedc2c1f85b]
+kind = "plain"
+ctx = "files menu"
+src = "Download"
+files = ["apps/desktop/src/files_menu.rs"]
 
 [msg.be601466538ab641]
 kind = "plain"
@@ -17402,6 +17466,12 @@ kind = "plain"
 src = "Can't copy the ssh command: {why}."
 files = ["apps/desktop/src/tab_menu_view.rs"]
 
+[msg.e230b60c29868908]
+kind = "plain"
+ctx = "files menu"
+src = "Delete…"
+files = ["apps/desktop/src/files_menu.rs"]
+
 [msg.e247571fefae5c47]
 kind = "plain"
 src = "Filter this tree"
@@ -18493,6 +18563,12 @@ kind = "safety"
 src = "Weaker, legacy algorithms are in use on this connection: {names}. Allowed for this session in Edit session > Advanced SSH."
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.eeddde436d6a06cf]
+kind = "plain"
+ctx = "files menu"
+src = "Permissions…"
+files = ["apps/desktop/src/files_menu.rs"]
+
 [msg.eedec9e3592588ea]
 kind = "plain"
 src = "A preview needs SFTP"
@@ -19313,6 +19389,12 @@ kind = "plain"
 src = "now: {new}"
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.f918376b7ca91092]
+kind = "plain"
+ctx = "files menu"
+src = "Refresh"
+files = ["apps/desktop/src/files_menu.rs"]
+
 [msg.f931563be8ed0a82]
 kind = "plain"
 src = "Protection"
@@ -19851,6 +19933,12 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "Minimize"
 files = ["apps/desktop/src/main.rs"]
+
+[msg.ffce6a5875ec402b]
+kind = "plain"
+ctx = "files menu"
+src = "New folder…"
+files = ["apps/desktop/src/files_menu.rs"]
 
 [msg.ffe98228b53d4315]
 kind = "safety"
