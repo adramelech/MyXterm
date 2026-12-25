@@ -65,6 +65,48 @@ fn moba_key(
     (on_a_drive && exists(&path)).then_some(path)
 }
 
+/// The settings file of an installed MobaXterm (Home and Professional installer editions keep it in the roaming
+/// profile; seen with 26.7). A portable one keeps it next to its program, which can be anywhere.
+fn installed_moba_ini(
+    appdata: Option<std::path::PathBuf>,
+    is_file: &dyn Fn(&std::path::Path) -> bool,
+) -> Option<std::path::PathBuf> {
+    let p = appdata?.join("MobaXterm").join("MobaXterm.ini");
+    is_file(&p).then_some(p)
+}
+
+/// Where a program keeps what MyXterm can import, in a sentence or two.
+fn where_to_find(source: ImportSource) -> Vec<String> {
+    let lines: &[&str] = match source {
+        ImportSource::MobaXterm => &[
+            tr!(
+                "Choose MobaXterm.ini. The portable edition keeps it next to MobaXterm.exe, an installed one in %APPDATA%\\MobaXterm."
+            ),
+            tr!(
+                "Or, in MobaXterm, right-click User sessions, export the sessions and choose that .mxtsessions file."
+            ),
+        ],
+        ImportSource::Putty => &[
+            tr!(
+                "On Windows PuTTY keeps its sessions in the registry. This command saves them to a file you can choose here:"
+            ),
+            // l10n: not-ui a command
+            r"reg export HKCU\Software\SimonTatham\PuTTY\Sessions putty.reg",
+            tr!("On Linux and macOS choose the folder ~/.putty/sessions."),
+        ],
+        ImportSource::SecureCrt => &[tr!(
+            "In SecureCRT, Tools > Export Settings… saves an XML file. Or choose SecureCRT's Config folder."
+        )],
+        ImportSource::Xshell => &[tr!(
+            "Choose a .xsh file or Xshell's Sessions folder, in your Documents under NetSarang Computer."
+        )],
+        ImportSource::WindTerm => &[tr!(
+            "Choose the file user.sessions in WindTerm's folder, under .wind/profiles."
+        )],
+    };
+    lines.iter().map(|l| l.to_string()).collect()
+}
+
 impl PendingImport {
     /// The sessions of a MobaXterm file. `chosen`: the code page the user picked; otherwise the likeliest one.
     fn mobaxterm(
@@ -252,17 +294,54 @@ impl Workspace {
 
     /// File > Import: MobaXterm (.mxtsessions / MobaXterm.ini), PuTTY (registry export .reg, or the ~/.putty
     /// sessions folder), SecureCRT (XML export, or its Config folder), Xshell (.xsh or its Sessions folder), WindTerm
-    /// (user.sessions). Parsed off the UI thread, then summarised.
+    /// (user.sessions). First a card that says where the file is; an installed MobaXterm's own file is offered.
     pub(super) fn import_sessions(
         &mut self,
         source: ImportSource,
-        _window: &mut Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         self.menu = None;
         if let Some(page) = myxterm_package_identity::ansi_code_page().and_then(CodePage::new) {
             code_page::set_system(page);
         }
+        let found = match source {
+            ImportSource::MobaXterm if cfg!(windows) => {
+                installed_moba_ini(std::env::var_os("APPDATA").map(Into::into), &|p| {
+                    p.is_file()
+                })
+            }
+            _ => None,
+        };
+        let lines = match &found {
+            Some(p) => vec![
+                tr!("MobaXterm on this computer keeps its sessions here:").to_string(),
+                p.display().to_string(),
+            ],
+            None => where_to_find(source),
+        };
+        self.ask(
+            sidebar_tree::Confirm {
+                title: tr!("Import from {source}", source = source.name()),
+                lines,
+                prod: 0,
+                button: if found.is_some() {
+                    tr!(button, "Read this file").into()
+                } else {
+                    tr!(button, "Choose file…").into()
+                },
+                alt: (found.is_some()).then(|| tr!(button, "Another file…").to_string()),
+                action: sidebar_tree::ConfirmAction::PickImport(source, found),
+                // Reading saves nothing: the summary asks before anything is written.
+                at: sidebar_tree::Stop::Confirm,
+            },
+            window,
+            cx,
+        );
+    }
+
+    /// The system's file dialog for an import.
+    pub(super) fn pick_import(&mut self, source: ImportSource, cx: &mut Context<Self>) {
         let (files, directories, prompt) = match source {
             ImportSource::MobaXterm => (true, false, tr!("Import MobaXterm sessions")),
             ImportSource::Putty => (
@@ -290,14 +369,26 @@ impl Workspace {
             multiple: false,
             prompt: Some(gpui::SharedString::new_static(prompt)),
         });
-        // The import's question is the main window's (issue #342, Fable M-5: not tied to the window that asked).
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(paths))) = rx.await else {
                 return;
             };
-            let Some(path) = paths.into_iter().next() else {
-                return;
-            };
+            if let Some(path) = paths.into_iter().next() {
+                let _ = this.update(cx, |ws, cx| ws.read_import(source, path, cx));
+            }
+        })
+        .detach();
+    }
+
+    /// Reads and parses the file or folder off the UI thread, then shows the summary.
+    pub(super) fn read_import(
+        &mut self,
+        source: ImportSource,
+        path: std::path::PathBuf,
+        cx: &mut Context<Self>,
+    ) {
+        // The import's question is the main window's (issue #342, Fable M-5: not tied to the window that asked).
+        cx.spawn(async move |this, cx| {
             use myxterm_sessions::{putty, securecrt, windterm, xshell};
             let parsed: Result<PendingImport, String> = match source {
                 ImportSource::MobaXterm => std::fs::read(&path)
@@ -460,6 +551,11 @@ impl Workspace {
         let (message, warning) = match self.store.as_mut().map(|s| s.import(entries)) {
             Some(Ok((added, dup))) => {
                 let offered = self.offer_moba_passwords(offer.as_ref(), cx);
+                if !offered {
+                    self.in_main(cx, move |ws, window, cx| {
+                        ws.offer_mouse_habits(source, window, cx)
+                    });
+                }
                 let added_text = trn!(
                     ctx = "import result",
                     n = added,
@@ -541,6 +637,7 @@ impl Workspace {
                         None => ws.refocus_active(window, cx),
                     }
                 }
+                ws.offer_mouse_habits(ImportSource::MobaXterm, window, cx);
                 cx.notify();
             });
             ws._subs.push(sub);
@@ -548,6 +645,61 @@ impl Workspace {
             cx.notify();
         });
         true
+    }
+
+    /// Usability review 2026-12-25, finding 4: people who come from MobaXterm or PuTTY copy by selecting and paste
+    /// with a right click. Asked once, after their sessions are in, and only while both are as MyXterm ships them.
+    fn offer_mouse_habits(
+        &mut self,
+        source: ImportSource,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let policy = super::settings_page::Policy::current();
+        let untouched = !self.copy_on_select
+            && self.mouse_paste == crate::app_settings::MousePaste::Off
+            && ["copy_on_select", "mouse_paste"]
+                .iter()
+                .all(|id| policy.lock_of(id).is_none());
+        if !untouched
+            || !matches!(source, ImportSource::MobaXterm | ImportSource::Putty)
+            || self.tree.confirm.is_some()
+        {
+            return;
+        }
+        self.ask(
+            sidebar_tree::Confirm {
+                title: tr!(
+                    "Copy and paste with the mouse as in {source}?",
+                    source = source.name()
+                ),
+                lines: vec![
+                    tr!("Selecting text in a terminal copies it, and a right click pastes. Text of several lines is still shown first.").into(),
+                    if crate::platform::IS_MAC {
+                        tr!("PROD tabs don't paste with a right click. ⌘ with a right click still opens the menu. Settings > Terminal changes this at any time.")
+                    } else {
+                        tr!("PROD tabs don't paste with a right click. Ctrl with a right click still opens the menu. Settings > Terminal changes this at any time.")
+                    }
+                    .into(),
+                ],
+                prod: 0,
+                button: tr!(button, "Turn on").into(),
+                alt: None,
+                action: sidebar_tree::ConfirmAction::MouseHabits,
+                at: sidebar_tree::Stop::Cancel,
+            },
+            window,
+            cx,
+        );
+    }
+
+    pub(super) fn use_mouse_habits(&mut self, cx: &mut Context<Self>) {
+        self.copy_on_select = true;
+        self.mouse_paste = crate::app_settings::MousePaste::RightClick;
+        crate::terminal_view::set_copy_on_select(true);
+        crate::terminal_view::set_mouse_paste(self.mouse_paste);
+        self.save_settings();
+        cx.notify();
     }
 
     /// The passwords are in the keychain: the sessions get them, with one write.
@@ -812,7 +964,12 @@ mod tests {
             let at = src.find(&format!("fn {name}(")).expect(name);
             &src[at..at + src[at..].find("\n    }\n").unwrap()]
         };
-        for f in ["import_sessions", "ask_import"] {
+        for f in [
+            "import_sessions",
+            "pick_import",
+            "read_import",
+            "ask_import",
+        ] {
             let b = body(f);
             assert!(
                 !b.contains(".import(") && !b.contains("import_counting"),
@@ -823,6 +980,94 @@ mod tests {
         assert!(body("finish_import").contains("s.import(entries)"));
         let tree = include_str!("sidebar_tree.rs");
         assert!(tree.contains("ConfirmAction::Import(p) => self.finish_import(*p, cx),"));
+    }
+}
+
+#[cfg(test)]
+mod start_tests {
+    use super::*;
+    use crate::app_settings::MousePaste;
+    use gpui::TestAppContext;
+    use std::path::{Path, PathBuf};
+
+    #[test]
+    fn an_installed_mobaxterm_is_found_only_where_it_is() {
+        let base = PathBuf::from("roaming");
+        let ini = base.join("MobaXterm").join("MobaXterm.ini");
+        let there = |p: &Path| p == ini;
+        assert_eq!(
+            installed_moba_ini(Some(base.clone()), &there),
+            Some(ini.clone())
+        );
+        assert_eq!(installed_moba_ini(Some(base), &|_| false), None);
+        assert_eq!(installed_moba_ini(None, &|_| true), None);
+        for s in [
+            ImportSource::MobaXterm,
+            ImportSource::Putty,
+            ImportSource::SecureCrt,
+            ImportSource::Xshell,
+            ImportSource::WindTerm,
+        ] {
+            assert!(!where_to_find(s).is_empty(), "{}", s.name());
+        }
+    }
+
+    #[test]
+    fn import_says_where_the_file_is_and_asks_about_the_mouse() {
+        super::hosts_ui_tests::in_profile("workspace::import_view::start_tests::start_child");
+    }
+
+    /// The first card saves nothing; after the import the mouse question comes, changes nothing on Cancel, sets both
+    /// habits on Turn on, and isn't asked again once they are set.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by import_says_where_the_file_is_and_asks_about_the_mouse"]
+    fn start_child(cx: &mut TestAppContext) {
+        use sidebar_tree::{ConfirmAction, Stop};
+        let (ws, cx) = super::hosts_ui_tests::open(cx, 0);
+        let file = |n: usize| {
+            format!(
+                "[Bookmarks]\r\nSubRep=\r\nImgNum=42\r\nsw{n}= #109#0%192.0.2.{n}%22%admin%%-1%-1%%%22%%0%0%0%%%-1%0%0%0%%1080%%0%0%1#F\r\n"
+            )
+        };
+        ws.update_in(cx, |ws, window, cx| {
+            ws.import_sessions(ImportSource::Putty, window, cx);
+            let card = ws.tree.confirm.as_ref().expect("the first card");
+            assert!(matches!(card.action, ConfirmAction::PickImport(_, None)));
+            assert!(card.lines.iter().any(|l| l.contains("reg export")));
+            ws.close_confirm(Stop::Cancel, window, cx);
+            assert!(ws.tree.confirm.is_none());
+        });
+        let import = |n: usize, cx: &mut gpui::VisualTestContext| {
+            let p = PendingImport::mobaxterm(
+                file(n).into_bytes().into(),
+                None,
+                Path::new("MobaXterm.ini").into(),
+            );
+            ws.update(cx, |ws, cx| ws.finish_import(p, cx));
+            cx.run_until_parked();
+        };
+        let asked = |cx: &mut gpui::VisualTestContext| {
+            ws.read_with(cx, |ws, _| {
+                matches!(
+                    ws.tree.confirm.as_ref().map(|c| &c.action),
+                    Some(ConfirmAction::MouseHabits)
+                )
+            })
+        };
+        let answer = |stop: Stop, cx: &mut gpui::VisualTestContext| {
+            ws.update_in(cx, |ws, window, cx| ws.close_confirm(stop, window, cx));
+            ws.read_with(cx, |ws, _| (ws.copy_on_select, ws.mouse_paste))
+        };
+        import(1, cx);
+        assert!(asked(cx));
+        assert_eq!(answer(Stop::Cancel, cx), (false, MousePaste::Off));
+        import(2, cx);
+        assert!(asked(cx));
+        assert_eq!(answer(Stop::Confirm, cx), (true, MousePaste::RightClick));
+        import(3, cx);
+        assert!(!asked(cx), "already on");
+        let store = ws.read_with(cx, |ws, _| ws.store.as_ref().map(|s| s.entries().len()));
+        assert_eq!(store, Some(3), "the question never holds an import back");
     }
 }
 

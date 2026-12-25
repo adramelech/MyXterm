@@ -8770,6 +8770,9 @@ impl Workspace {
         if total == 0 {
             body = body.child(self.first_run(cx));
         } else if matched == 0 {
+            let typed = self.filter.trim();
+            let can_connect =
+                crate::palette::desktop_entry(typed).is_some() || connect::parse(typed).is_ok();
             body = body.child(
                 div()
                     .pt_8()
@@ -8783,7 +8786,25 @@ impl Workspace {
                             .text_color(c(color::TEXT_SECONDARY))
                             .child(tr!("No hosts match \u{201c}{f}\u{201d}.", f = f)),
                     )
-                    .child(
+                    .child(if can_connect {
+                        // What was typed is an address: this connects, it doesn't only fill the search box.
+                        Self::button(
+                            "nomatch-connect",
+                            "bolt",
+                            tr!(button, "Connect to this address"),
+                            false,
+                        )
+                        .on_click(cx.listener(|ws, _, window, cx| {
+                            let text = ws.filter.trim().to_string();
+                            ws.run_palette_item(
+                                PaletteItem::Connect(text),
+                                false,
+                                false,
+                                window,
+                                cx,
+                            )
+                        }))
+                    } else {
                         Self::button(
                             "nomatch-connect",
                             "bolt",
@@ -8798,8 +8819,8 @@ impl Workspace {
                         .on_click(cx.listener(|ws, _, window, cx| {
                             let text = ws.filter.trim().to_string();
                             ws.open_palette_with(connect_placeholder(), &text, window, cx)
-                        })),
-                    ),
+                        }))
+                    }),
             );
         }
         if list_mode && matched > 0 {

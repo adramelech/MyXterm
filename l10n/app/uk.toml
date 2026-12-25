@@ -967,6 +967,11 @@ src = "This session no longer exists."
 tgt = "Цього сеансу більше немає."
 draft = "machine"
 
+[msg.0b8a912920425c41]
+src = 'Choose MobaXterm.ini. The portable edition keeps it next to MobaXterm.exe, an installed one in %APPDATA%\MobaXterm.'
+tgt = 'Виберіть MobaXterm.ini. У портативної версії він лежить поруч із MobaXterm.exe, у встановленої в %APPDATA%\MobaXterm.'
+draft = "machine"
+
 [msg.0b8c4f4c47911868]
 src = "Download to your Downloads folder again"
 tgt = "Знову завантажувати до теки «Завантаження»"
@@ -2761,6 +2766,11 @@ src = "The saved session now points to another host, so its saved sign-in isn't 
 tgt = "Збережений сеанс тепер вказує на інший хост, тому його збережений вхід для цієї вкладки не використовується."
 draft = "machine"
 
+[msg.220d6aabcf268c7e]
+src = "PROD tabs don't paste with a right click. ⌘ with a right click still opens the menu. Settings > Terminal changes this at any time."
+tgt = "У вкладках PROD права кнопка не вставляє. ⌘ із правою кнопкою, як і раніше, відкриває меню. Змінити це можна будь-коли: «Налаштування» > «Термінал»."
+draft = "machine"
+
 [msg.22124b3ca61f4d51]
 src = "Keys held by your SSH agent (SSH_AUTH_SOCK; on Windows the OpenSSH agent or Pageant). Asked only when you click: some agents show an unlock window."
 tgt = "Ключі, які зберігає ваш агент SSH (SSH_AUTH_SOCK; у Windows — агент OpenSSH або Pageant). Запит виконується лише після вашого клацання: деякі агенти показують вікно розблокування."
@@ -3112,6 +3122,11 @@ draft = "machine"
 [msg.25e9ad80989cc57c]
 src = "No answer from the host. Asking once more…"
 tgt = "Хост не відповів. Запитую ще раз…"
+draft = "machine"
+
+[msg.25f235e07b6ee86f]
+src = "Turn on"
+tgt = "Увімкнути"
 draft = "machine"
 
 [msg.25f89d6e69749cc2]
@@ -5746,6 +5761,11 @@ src = "Dismiss"
 tgt = "Закрити"
 draft = "machine"
 
+[msg.47c25dd7543bbe33]
+src = "Read this file"
+tgt = "Прочитати цей файл"
+draft = "machine"
+
 [msg.47c3cd1101475efd]
 src_one = "{n} more waiting"
 src_other = "{n} more waiting"
@@ -7044,6 +7064,11 @@ src = "ai, agent, agents, mcp, claude, opencode, llm, assistant, automation"
 tgt = "ШІ, агент, агенти, MCP, Claude, OpenCode, LLM, асистент, автоматизація"
 draft = "machine"
 
+[msg.585527f29022bcc4]
+src = "In SecureCRT, Tools > Export Settings… saves an XML file. Or choose SecureCRT's Config folder."
+tgt = "У SecureCRT пункт Tools > Export Settings… зберігає файл XML. Або виберіть папку Config програми SecureCRT."
+draft = "machine"
+
 [msg.585925dbc59b9ad2]
 src = "Shells from /etc/shells and PATH; they start as login shells."
 tgt = "Оболонки з /etc/shells і PATH; вони запускаються як оболонки входу."
@@ -7569,6 +7594,11 @@ draft = "machine"
 [msg.600463d866558e19]
 src = "Font files (.ttf, .otf) in MyXterm's fonts folder are loaded at the next start, without installing them."
 tgt = "Файли шрифтів (.ttf, .otf) з теки шрифтів MyXterm завантажуються під час наступного запуску, без встановлення."
+draft = "machine"
+
+[msg.60079af70e3377e0]
+src = "Choose a .xsh file or Xshell's Sessions folder, in your Documents under NetSarang Computer."
+tgt = "Виберіть файл .xsh або папку Sessions програми Xshell: вона в «Документах», у папці NetSarang Computer."
 draft = "machine"
 
 [msg.601376608c3e5645]
@@ -9456,6 +9486,11 @@ src = "A console port on this computer (USB or built-in)."
 tgt = "Консольний порт на цьому комп’ютері (USB або вбудований)."
 draft = "machine"
 
+[msg.779ce3c9e8531bb2]
+src = "Another file…"
+tgt = "Інший файл…"
+draft = "machine"
+
 [msg.779d3e3fdcf9847a]
 ctx = "tab menu"
 src = "{label} · stopped here (the server didn't confirm)"
@@ -9620,6 +9655,11 @@ draft = "machine"
 [msg.793f2131e2337ef8]
 src = "Right: copy or paste"
 tgt = "Права кнопка: копіювати або вставити"
+draft = "machine"
+
+[msg.7947d606c46a8286]
+src = "On Windows PuTTY keeps its sessions in the registry. This command saves them to a file you can choose here:"
+tgt = "У Windows PuTTY зберігає сеанси в реєстрі. Ця команда збереже їх у файл, який можна вибрати тут:"
 draft = "machine"
 
 [msg.79673811c60ca09e]
@@ -13386,6 +13426,11 @@ src = "Verifying the download…"
 tgt = "Перевірка завантаженого…"
 draft = "machine"
 
+[msg.abd78215171b1516]
+src = "Connect to this address"
+tgt = "Підключитися до цієї адреси"
+draft = "machine"
+
 [msg.abdad47c925af356]
 src_one = "ZMODEM: sent {n} file"
 src_other = "ZMODEM: sent {n} files"
@@ -14296,6 +14341,11 @@ tgt_few = "{n} непідтримувані налаштування не зас
 tgt_many = "{n} непідтримуваних налаштувань не застосовано"
 draft = "machine"
 
+[msg.b6414e108ad72f03]
+src = "PROD tabs don't paste with a right click. Ctrl with a right click still opens the menu. Settings > Terminal changes this at any time."
+tgt = "У вкладках PROD права кнопка не вставляє. Ctrl із правою кнопкою, як і раніше, відкриває меню. Змінити це можна будь-коли: «Налаштування» > «Термінал»."
+draft = "machine"
+
 [msg.b64bb13d02ee891f]
 src = "opens at start"
 tgt = "відкривається під час запуску"
@@ -15060,6 +15110,11 @@ tgt_few = "ZMODEM: отримано {n} файли"
 tgt_many = "ZMODEM: отримано {n} файлів"
 draft = "machine"
 
+[msg.c0522ec8d988791b]
+src = "Choose the file user.sessions in WindTerm's folder, under .wind/profiles."
+tgt = "Виберіть файл user.sessions у папці WindTerm, всередині .wind/profiles."
+draft = "machine"
+
 [msg.c0538138e9699d74]
 src = "Typing was paused while this question is open: nothing typed was sent."
 tgt = "Уведення було призупинено, поки відкрито це запитання: нічого з набраного не надіслано."
@@ -15115,6 +15170,11 @@ draft = "machine"
 [msg.c0cbf9f7f5d5fb95]
 src = "Choose the SSH tab whose host gets the key."
 tgt = "Виберіть вкладку SSH, чий хост отримає ключ."
+draft = "machine"
+
+[msg.c0cd5d699227af55]
+src = "Copy and paste with the mouse as in {source}?"
+tgt = "Копіювати та вставляти мишею, як у {source}?"
 draft = "machine"
 
 [msg.c102dd37328a0ef6]
@@ -15712,6 +15772,11 @@ src = "This looks like a password or a token. Snippets are kept in a plain text 
 tgt = "Схоже на пароль або токен. Сніпети зберігаються у звичайному текстовому файлі без шифрування: поставте там змінну на зразок {example} або збережіть ще раз, щоб залишити як є."
 draft = "machine"
 
+[msg.c86de80ef627ddae]
+src = "Choose file…"
+tgt = "Вибрати файл…"
+draft = "machine"
+
 [msg.c86eeb7d9f3b48d3]
 ctx = "tab menu"
 src = "Change saved password…"
@@ -16198,6 +16263,11 @@ src = "“{name}” was saved in your editor. Upload it to {path} on {host}?"
 tgt = "«{name}» збережено у вашому редакторі. Вивантажити його в {path} на {host}?"
 draft = "machine"
 
+[msg.cddabd89f524a7f3]
+src = "MobaXterm on this computer keeps its sessions here:"
+tgt = "MobaXterm на цьому комп’ютері зберігає сеанси тут:"
+draft = "machine"
+
 [msg.ce439802bd5271c8]
 src = "Forgotten: {host}:{port} through {via} will be treated as never seen (other tunnels to it keep theirs)."
 tgt = "Забуто: {host}:{port} через {via} вважатиметься ще не баченим (інші тунелі до нього зберігають свої записи)."
@@ -16326,6 +16396,11 @@ draft = "machine"
 ctx = "cold tab"
 src = "Connect, shared input ready"
 tgt = "Підключити, спільне введення готове"
+draft = "machine"
+
+[msg.cfec996fdbbc1315]
+src = "On Linux and macOS choose the folder ~/.putty/sessions."
+tgt = "У Linux і macOS виберіть папку ~/.putty/sessions."
 draft = "machine"
 
 [msg.cfef51bbf938766c]
@@ -16755,6 +16830,11 @@ draft = "machine"
 [msg.d4a53a1a0f78e61a]
 src = "couldn't write the .rdp file: {e}"
 tgt = "не вдалося записати файл .rdp: {e}"
+draft = "machine"
+
+[msg.d4a66628fb1350c6]
+src = "Or, in MobaXterm, right-click User sessions, export the sessions and choose that .mxtsessions file."
+tgt = "Або в MobaXterm натисніть правою кнопкою на User sessions, експортуйте сеанси й виберіть цей файл .mxtsessions."
 draft = "machine"
 
 [msg.d4bad45483d74253]
@@ -18857,6 +18937,11 @@ src = "The clients file {file} could not be read; it was left as it is: {e}"
 tgt = "Не вдалося прочитати файл клієнтів {file}; його залишено як є: {e}"
 draft = "machine"
 
+[msg.ecb3d05d26c14804]
+src = "Selecting text in a terminal copies it, and a right click pastes. Text of several lines is still shown first."
+tgt = "Виділений у терміналі текст копіюється, права кнопка вставляє. Текст із кількох рядків, як і раніше, спершу показується."
+draft = "machine"
+
 [msg.eccefc783c1c15bc]
 src = "Saving “{label}”…"
 tgt = "Збереження «{label}»…"
@@ -19035,6 +19120,11 @@ draft = "machine"
 [msg.ef5f0294d61df8bb]
 src = "This session's forwards weren't started: {e}. Fix them in Edit session > Advanced SSH > Forwards."
 tgt = "Переспрямування цього сеансу не запущено: {e}. Виправте їх у розділі «Редагування сеансу» > «Розширений SSH» > «Переспрямування»."
+draft = "machine"
+
+[msg.ef62e766689e4b57]
+src = "Import from {source}"
+tgt = "Імпорт із {source}"
 draft = "machine"
 
 [msg.efaced0d17de4afb]

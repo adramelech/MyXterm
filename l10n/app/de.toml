@@ -953,6 +953,11 @@ src = "This session no longer exists."
 tgt = "Diese Sitzung existiert nicht mehr."
 draft = "machine"
 
+[msg.0b8a912920425c41]
+src = 'Choose MobaXterm.ini. The portable edition keeps it next to MobaXterm.exe, an installed one in %APPDATA%\MobaXterm.'
+tgt = 'Wählen Sie MobaXterm.ini. Die portable Ausgabe hat sie neben MobaXterm.exe, die installierte in %APPDATA%\MobaXterm.'
+draft = "machine"
+
 [msg.0b8c4f4c47911868]
 src = "Download to your Downloads folder again"
 tgt = "Wieder in Ihren Ordner „Downloads“ herunterladen"
@@ -2728,6 +2733,11 @@ src = "The saved session now points to another host, so its saved sign-in isn't 
 tgt = "Die gespeicherte Sitzung zeigt jetzt auf einen anderen Host, daher wird ihre gespeicherte Anmeldung für diesen Tab nicht verwendet."
 draft = "machine"
 
+[msg.220d6aabcf268c7e]
+src = "PROD tabs don't paste with a right click. ⌘ with a right click still opens the menu. Settings > Terminal changes this at any time."
+tgt = "PROD-Tabs fügen per Rechtsklick nichts ein. ⌘ mit Rechtsklick öffnet weiterhin das Menü. Unter Einstellungen > Terminal lässt sich das jederzeit ändern."
+draft = "machine"
+
 [msg.22124b3ca61f4d51]
 src = "Keys held by your SSH agent (SSH_AUTH_SOCK; on Windows the OpenSSH agent or Pageant). Asked only when you click: some agents show an unlock window."
 tgt = "Schlüssel in Ihrem SSH-Agenten (SSH_AUTH_SOCK; unter Windows der OpenSSH-Agent oder Pageant). Wird nur bei Ihrem Klick abgefragt: Manche Agenten zeigen ein Entsperrfenster."
@@ -3073,6 +3083,11 @@ draft = "machine"
 [msg.25e9ad80989cc57c]
 src = "No answer from the host. Asking once more…"
 tgt = "Keine Antwort vom Host. Es wird noch einmal gefragt…"
+draft = "machine"
+
+[msg.25f235e07b6ee86f]
+src = "Turn on"
+tgt = "Einschalten"
 draft = "machine"
 
 [msg.25f89d6e69749cc2]
@@ -5678,6 +5693,11 @@ src = "Dismiss"
 tgt = "Ausblenden"
 draft = "machine"
 
+[msg.47c25dd7543bbe33]
+src = "Read this file"
+tgt = "Diese Datei lesen"
+draft = "machine"
+
 [msg.47c3cd1101475efd]
 src_one = "{n} more waiting"
 src_other = "{n} more waiting"
@@ -6966,6 +6986,11 @@ src = "ai, agent, agents, mcp, claude, opencode, llm, assistant, automation"
 tgt = "KI, Agent, Agenten, MCP, Claude, OpenCode, LLM, Assistent, Automatisierung"
 draft = "machine"
 
+[msg.585527f29022bcc4]
+src = "In SecureCRT, Tools > Export Settings… saves an XML file. Or choose SecureCRT's Config folder."
+tgt = "In SecureCRT speichert Tools > Export Settings… eine XML-Datei. Oder wählen Sie den Config-Ordner von SecureCRT."
+draft = "machine"
+
 [msg.585925dbc59b9ad2]
 src = "Shells from /etc/shells and PATH; they start as login shells."
 tgt = "Shells aus /etc/shells und PATH; sie starten als Login-Shells."
@@ -7486,6 +7511,11 @@ draft = "machine"
 [msg.600463d866558e19]
 src = "Font files (.ttf, .otf) in MyXterm's fonts folder are loaded at the next start, without installing them."
 tgt = "Schriftdateien (.ttf, .otf) im Schriftordner von MyXterm werden beim nächsten Start geladen, ohne sie zu installieren."
+draft = "machine"
+
+[msg.60079af70e3377e0]
+src = "Choose a .xsh file or Xshell's Sessions folder, in your Documents under NetSarang Computer."
+tgt = "Wählen Sie eine .xsh-Datei oder den Sessions-Ordner von Xshell, in Ihren Dokumenten unter NetSarang Computer."
 draft = "machine"
 
 [msg.601376608c3e5645]
@@ -9352,6 +9382,11 @@ src = "A console port on this computer (USB or built-in)."
 tgt = "Ein Konsolenport dieses Computers (USB oder eingebaut)."
 draft = "machine"
 
+[msg.779ce3c9e8531bb2]
+src = "Another file…"
+tgt = "Andere Datei…"
+draft = "machine"
+
 [msg.779d3e3fdcf9847a]
 ctx = "tab menu"
 src = "{label} · stopped here (the server didn't confirm)"
@@ -9512,6 +9547,11 @@ draft = "machine"
 [msg.793f2131e2337ef8]
 src = "Right: copy or paste"
 tgt = "Rechts: kopieren oder einfügen"
+draft = "machine"
+
+[msg.7947d606c46a8286]
+src = "On Windows PuTTY keeps its sessions in the registry. This command saves them to a file you can choose here:"
+tgt = "Unter Windows speichert PuTTY seine Sitzungen in der Registry. Dieser Befehl sichert sie in eine Datei, die Sie hier wählen können:"
 draft = "machine"
 
 [msg.79673811c60ca09e]
@@ -13244,6 +13284,11 @@ src = "Verifying the download…"
 tgt = "Download wird überprüft…"
 draft = "machine"
 
+[msg.abd78215171b1516]
+src = "Connect to this address"
+tgt = "Mit dieser Adresse verbinden"
+draft = "machine"
+
 [msg.abdad47c925af356]
 src_one = "ZMODEM: sent {n} file"
 src_other = "ZMODEM: sent {n} files"
@@ -14142,6 +14187,11 @@ tgt_one = "{n} nicht unterstützte Einstellung nicht angewendet"
 tgt_other = "{n} nicht unterstützte Einstellungen nicht angewendet"
 draft = "machine"
 
+[msg.b6414e108ad72f03]
+src = "PROD tabs don't paste with a right click. Ctrl with a right click still opens the menu. Settings > Terminal changes this at any time."
+tgt = "PROD-Tabs fügen per Rechtsklick nichts ein. Strg mit Rechtsklick öffnet weiterhin das Menü. Unter Einstellungen > Terminal lässt sich das jederzeit ändern."
+draft = "machine"
+
 [msg.b64bb13d02ee891f]
 src = "opens at start"
 tgt = "wird beim Start geöffnet"
@@ -14901,6 +14951,11 @@ tgt_one = "ZMODEM: {n} Datei empfangen"
 tgt_other = "ZMODEM: {n} Dateien empfangen"
 draft = "machine"
 
+[msg.c0522ec8d988791b]
+src = "Choose the file user.sessions in WindTerm's folder, under .wind/profiles."
+tgt = "Wählen Sie die Datei user.sessions im Ordner von WindTerm, unter .wind/profiles."
+draft = "machine"
+
 [msg.c0538138e9699d74]
 src = "Typing was paused while this question is open: nothing typed was sent."
 tgt = "Die Eingabe ist pausiert, solange diese Frage offen ist: Nichts von dem Getippten wurde gesendet."
@@ -14955,6 +15010,11 @@ draft = "machine"
 [msg.c0cbf9f7f5d5fb95]
 src = "Choose the SSH tab whose host gets the key."
 tgt = "Wählen Sie den SSH-Tab, dessen Host den Schlüssel erhält."
+draft = "machine"
+
+[msg.c0cd5d699227af55]
+src = "Copy and paste with the mouse as in {source}?"
+tgt = "Mit der Maus kopieren und einfügen wie in {source}?"
 draft = "machine"
 
 [msg.c102dd37328a0ef6]
@@ -15549,6 +15609,11 @@ src = "This looks like a password or a token. Snippets are kept in a plain text 
 tgt = "Das sieht nach einem Passwort oder einem Token aus. Snippets stehen in einer Klartextdatei: Setzen Sie dort eine Variable wie {example} ein, oder speichern Sie noch einmal, um es so zu lassen."
 draft = "machine"
 
+[msg.c86de80ef627ddae]
+src = "Choose file…"
+tgt = "Datei wählen…"
+draft = "machine"
+
 [msg.c86eeb7d9f3b48d3]
 ctx = "tab menu"
 src = "Change saved password…"
@@ -16030,6 +16095,11 @@ src = "“{name}” was saved in your editor. Upload it to {path} on {host}?"
 tgt = "„{name}“ wurde in Ihrem Editor gespeichert. Nach {path} auf {host} hochladen?"
 draft = "machine"
 
+[msg.cddabd89f524a7f3]
+src = "MobaXterm on this computer keeps its sessions here:"
+tgt = "MobaXterm auf diesem Computer speichert seine Sitzungen hier:"
+draft = "machine"
+
 [msg.ce439802bd5271c8]
 src = "Forgotten: {host}:{port} through {via} will be treated as never seen (other tunnels to it keep theirs)."
 tgt = "Vergessen: {host}:{port} über {via} wird als nie gesehen behandelt (andere Tunnel dorthin behalten ihren Eintrag)."
@@ -16156,6 +16226,11 @@ draft = "machine"
 ctx = "cold tab"
 src = "Connect, shared input ready"
 tgt = "Verbinden, gemeinsame Eingabe bereit"
+draft = "machine"
+
+[msg.cfec996fdbbc1315]
+src = "On Linux and macOS choose the folder ~/.putty/sessions."
+tgt = "Unter Linux und macOS wählen Sie den Ordner ~/.putty/sessions."
 draft = "machine"
 
 [msg.cfef51bbf938766c]
@@ -16581,6 +16656,11 @@ draft = "machine"
 [msg.d4a53a1a0f78e61a]
 src = "couldn't write the .rdp file: {e}"
 tgt = "die .rdp-Datei konnte nicht geschrieben werden: {e}"
+draft = "machine"
+
+[msg.d4a66628fb1350c6]
+src = "Or, in MobaXterm, right-click User sessions, export the sessions and choose that .mxtsessions file."
+tgt = "Oder klicken Sie in MobaXterm mit der rechten Maustaste auf User sessions, exportieren Sie die Sitzungen und wählen Sie diese .mxtsessions-Datei."
 draft = "machine"
 
 [msg.d4bad45483d74253]
@@ -18660,6 +18740,11 @@ src = "The clients file {file} could not be read; it was left as it is: {e}"
 tgt = "Die Client-Datei {file} konnte nicht gelesen werden; sie wurde nicht verändert: {e}"
 draft = "machine"
 
+[msg.ecb3d05d26c14804]
+src = "Selecting text in a terminal copies it, and a right click pastes. Text of several lines is still shown first."
+tgt = "Markierter Text im Terminal wird kopiert, ein Rechtsklick fügt ein. Mehrzeiliger Text wird weiterhin zuerst angezeigt."
+draft = "machine"
+
 [msg.eccefc783c1c15bc]
 src = "Saving “{label}”…"
 tgt = "„{label}“ wird gespeichert…"
@@ -18837,6 +18922,11 @@ draft = "machine"
 [msg.ef5f0294d61df8bb]
 src = "This session's forwards weren't started: {e}. Fix them in Edit session > Advanced SSH > Forwards."
 tgt = "Die Weiterleitungen dieser Sitzung wurden nicht gestartet: {e}. Beheben Sie das unter Sitzung bearbeiten > Erweitertes SSH > Weiterleitungen."
+draft = "machine"
+
+[msg.ef62e766689e4b57]
+src = "Import from {source}"
+tgt = "Import aus {source}"
 draft = "machine"
 
 [msg.efaced0d17de4afb]

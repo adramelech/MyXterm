@@ -930,6 +930,11 @@ kind = "plain"
 src = "This session no longer exists."
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.0b8a912920425c41]
+kind = "plain"
+src = 'Choose MobaXterm.ini. The portable edition keeps it next to MobaXterm.exe, an installed one in %APPDATA%\MobaXterm.'
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.0b8c4f4c47911868]
 kind = "plain"
 src = "Download to your Downloads folder again"
@@ -2686,6 +2691,11 @@ kind = "plain"
 src = "The saved session now points to another host, so its saved sign-in isn't used for this tab."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.220d6aabcf268c7e]
+kind = "plain"
+src = "PROD tabs don't paste with a right click. ⌘ with a right click still opens the menu. Settings > Terminal changes this at any time."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.22124b3ca61f4d51]
 kind = "plain"
 src = "Keys held by your SSH agent (SSH_AUTH_SOCK; on Windows the OpenSSH agent or Pageant). Asked only when you click: some agents show an unlock window."
@@ -3027,6 +3037,11 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "No answer from the host. Asking once more…"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
+
+[msg.25f235e07b6ee86f]
+kind = "button"
+src = "Turn on"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.25f89d6e69749cc2]
 kind = "safety"
@@ -5603,6 +5618,11 @@ ctx = "banner"
 src = "Dismiss"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.47c25dd7543bbe33]
+kind = "button"
+src = "Read this file"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.47c3cd1101475efd]
 kind = "plain"
 src_one = "{n} more waiting"
@@ -6881,6 +6901,11 @@ ctx = "setting search words"
 src = "ai, agent, agents, mcp, claude, opencode, llm, assistant, automation"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.585527f29022bcc4]
+kind = "plain"
+src = "In SecureCRT, Tools > Export Settings… saves an XML file. Or choose SecureCRT's Config folder."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.585925dbc59b9ad2]
 kind = "plain"
 src = "Shells from /etc/shells and PATH; they start as login shells."
@@ -7398,6 +7423,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Font files (.ttf, .otf) in MyXterm's fonts folder are loaded at the next start, without installing them."
 files = ["apps/desktop/src/term_settings.rs"]
+
+[msg.60079af70e3377e0]
+kind = "plain"
+src = "Choose a .xsh file or Xshell's Sessions folder, in your Documents under NetSarang Computer."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.601376608c3e5645]
 kind = "plain"
@@ -9244,6 +9274,11 @@ kind = "plain"
 src = "A console port on this computer (USB or built-in)."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.779ce3c9e8531bb2]
+kind = "button"
+src = "Another file…"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.779d3e3fdcf9847a]
 kind = "plain"
 ctx = "tab menu"
@@ -9401,6 +9436,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "Right: copy or paste"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.7947d606c46a8286]
+kind = "plain"
+src = "On Windows PuTTY keeps its sessions in the registry. This command saves them to a file you can choose here:"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.79673811c60ca09e]
 kind = "button"
@@ -13100,6 +13140,11 @@ kind = "plain"
 src = "Verifying the download…"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.abd78215171b1516]
+kind = "button"
+src = "Connect to this address"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.abdad47c925af356]
 kind = "plain"
 src_one = "ZMODEM: sent {n} file"
@@ -13986,6 +14031,11 @@ src_one = "{n} unsupported setting not applied"
 src_other = "{n} unsupported settings not applied"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.b6414e108ad72f03]
+kind = "plain"
+src = "PROD tabs don't paste with a right click. Ctrl with a right click still opens the menu. Settings > Terminal changes this at any time."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.b64bb13d02ee891f]
 kind = "plain"
 src = "opens at start"
@@ -14741,6 +14791,11 @@ src_one = "ZMODEM: received {n} file"
 src_other = "ZMODEM: received {n} files"
 files = ["apps/desktop/src/zmodem_card.rs"]
 
+[msg.c0522ec8d988791b]
+kind = "plain"
+src = "Choose the file user.sessions in WindTerm's folder, under .wind/profiles."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.c0538138e9699d74]
 kind = "safety"
 src = "Typing was paused while this question is open: nothing typed was sent."
@@ -14795,6 +14850,11 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "plain"
 src = "Choose the SSH tab whose host gets the key."
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.c0cd5d699227af55]
+kind = "plain"
+src = "Copy and paste with the mouse as in {source}?"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.c102dd37328a0ef6]
 kind = "plain"
@@ -15385,6 +15445,11 @@ kind = "safety"
 src = "This looks like a password or a token. Snippets are kept in a plain text file: put a variable such as {example} there, or save again to keep it as it is."
 files = ["apps/desktop/src/snippet_sheet.rs"]
 
+[msg.c86de80ef627ddae]
+kind = "button"
+src = "Choose file…"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.c86eeb7d9f3b48d3]
 kind = "plain"
 ctx = "tab menu"
@@ -15861,6 +15926,11 @@ kind = "safety"
 src = "“{name}” was saved in your editor. Upload it to {path} on {host}?"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.cddabd89f524a7f3]
+kind = "plain"
+src = "MobaXterm on this computer keeps its sessions here:"
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.ce439802bd5271c8]
 kind = "plain"
 src = "Forgotten: {host}:{port} through {via} will be treated as never seen (other tunnels to it keep theirs)."
@@ -15986,6 +16056,11 @@ kind = "button"
 ctx = "cold tab"
 src = "Connect, shared input ready"
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.cfec996fdbbc1315]
+kind = "plain"
+src = "On Linux and macOS choose the folder ~/.putty/sessions."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.cfef51bbf938766c]
 kind = "plain"
@@ -16407,6 +16482,11 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src = "couldn't write the .rdp file: {e}"
 files = ["apps/desktop/src/remote_desktop.rs"]
+
+[msg.d4a66628fb1350c6]
+kind = "plain"
+src = "Or, in MobaXterm, right-click User sessions, export the sessions and choose that .mxtsessions file."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.d4bad45483d74253]
 kind = "plain"
@@ -18463,6 +18543,11 @@ kind = "plain"
 src = "The clients file {file} could not be read; it was left as it is: {e}"
 files = ["apps/desktop/src/agents_ws.rs"]
 
+[msg.ecb3d05d26c14804]
+kind = "plain"
+src = "Selecting text in a terminal copies it, and a right click pastes. Text of several lines is still shown first."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.eccefc783c1c15bc]
 kind = "plain"
 src = "Saving “{label}”…"
@@ -18640,6 +18725,11 @@ files = ["apps/desktop/src/palette.rs", "apps/desktop/src/settings_page.rs", "ap
 kind = "plain"
 src = "This session's forwards weren't started: {e}. Fix them in Edit session > Advanced SSH > Forwards."
 files = ["apps/desktop/src/session_forwards.rs"]
+
+[msg.ef62e766689e4b57]
+kind = "plain"
+src = "Import from {source}"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.efaced0d17de4afb]
 kind = "plain"

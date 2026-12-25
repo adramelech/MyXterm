@@ -939,6 +939,11 @@ src = "This session no longer exists."
 tgt = "此会话已不存在。"
 draft = "machine"
 
+[msg.0b8a912920425c41]
+src = 'Choose MobaXterm.ini. The portable edition keeps it next to MobaXterm.exe, an installed one in %APPDATA%\MobaXterm.'
+tgt = '请选择 MobaXterm.ini。便携版将其放在 MobaXterm.exe 旁边，安装版放在 %APPDATA%\MobaXterm 中。'
+draft = "machine"
+
 [msg.0b8c4f4c47911868]
 src = "Download to your Downloads folder again"
 tgt = "重新下载到您的“下载”文件夹"
@@ -2695,6 +2700,11 @@ src = "The saved session now points to another host, so its saved sign-in isn't 
 tgt = "已保存的会话现在指向另一台主机，因此此标签页不使用其已保存的登录信息。"
 draft = "machine"
 
+[msg.220d6aabcf268c7e]
+src = "PROD tabs don't paste with a right click. ⌘ with a right click still opens the menu. Settings > Terminal changes this at any time."
+tgt = "PROD 标签页不会通过右键粘贴。按住 ⌘ 再右键单击仍会打开菜单。可随时在“设置 > 终端”中更改。"
+draft = "machine"
+
 [msg.22124b3ca61f4d51]
 src = "Keys held by your SSH agent (SSH_AUTH_SOCK; on Windows the OpenSSH agent or Pageant). Asked only when you click: some agents show an unlock window."
 tgt = "SSH 代理（SSH_AUTH_SOCK；在 Windows 上为 OpenSSH 代理或 Pageant）所持有的密钥。仅在你点击时才会询问：某些代理会弹出解锁窗口。"
@@ -3034,6 +3044,11 @@ draft = "machine"
 [msg.25e9ad80989cc57c]
 src = "No answer from the host. Asking once more…"
 tgt = "主机没有回应。正在再问一次…"
+draft = "machine"
+
+[msg.25f235e07b6ee86f]
+src = "Turn on"
+tgt = "开启"
 draft = "machine"
 
 [msg.25f89d6e69749cc2]
@@ -5610,6 +5625,11 @@ src = "Dismiss"
 tgt = "关闭"
 draft = "machine"
 
+[msg.47c25dd7543bbe33]
+src = "Read this file"
+tgt = "读取此文件"
+draft = "machine"
+
 [msg.47c3cd1101475efd]
 src_one = "{n} more waiting"
 src_other = "{n} more waiting"
@@ -6888,6 +6908,11 @@ src = "ai, agent, agents, mcp, claude, opencode, llm, assistant, automation"
 tgt = "人工智能, AI, 代理, 智能体, MCP, Claude, OpenCode, 大模型, 助手, 自动化"
 draft = "machine"
 
+[msg.585527f29022bcc4]
+src = "In SecureCRT, Tools > Export Settings… saves an XML file. Or choose SecureCRT's Config folder."
+tgt = "在 SecureCRT 中，Tools > Export Settings… 会保存一个 XML 文件。也可以选择 SecureCRT 的 Config 文件夹。"
+draft = "machine"
+
 [msg.585925dbc59b9ad2]
 src = "Shells from /etc/shells and PATH; they start as login shells."
 tgt = "来自 /etc/shells 和 PATH 的 Shell；以登录 Shell 方式启动。"
@@ -7403,6 +7428,11 @@ draft = "machine"
 [msg.600463d866558e19]
 src = "Font files (.ttf, .otf) in MyXterm's fonts folder are loaded at the next start, without installing them."
 tgt = "MyXterm 字体文件夹中的字体文件（.ttf、.otf）会在下次启动时加载，无需安装。"
+draft = "machine"
+
+[msg.60079af70e3377e0]
+src = "Choose a .xsh file or Xshell's Sessions folder, in your Documents under NetSarang Computer."
+tgt = "请选择 .xsh 文件或 Xshell 的 Sessions 文件夹，它位于“文档”中的 NetSarang Computer 下。"
 draft = "machine"
 
 [msg.601376608c3e5645]
@@ -9248,6 +9278,11 @@ src = "A console port on this computer (USB or built-in)."
 tgt = "此计算机上的控制台端口（USB 或内置）。"
 draft = "machine"
 
+[msg.779ce3c9e8531bb2]
+src = "Another file…"
+tgt = "其他文件…"
+draft = "machine"
+
 [msg.779d3e3fdcf9847a]
 ctx = "tab menu"
 src = "{label} · stopped here (the server didn't confirm)"
@@ -9404,6 +9439,11 @@ draft = "machine"
 [msg.793f2131e2337ef8]
 src = "Right: copy or paste"
 tgt = "右键：复制或粘贴"
+draft = "machine"
+
+[msg.7947d606c46a8286]
+src = "On Windows PuTTY keeps its sessions in the registry. This command saves them to a file you can choose here:"
+tgt = "在 Windows 上，PuTTY 将会话保存在注册表中。以下命令会将其保存为可在此处选择的文件："
 draft = "machine"
 
 [msg.79673811c60ca09e]
@@ -13102,6 +13142,11 @@ src = "Verifying the download…"
 tgt = "正在验证下载…"
 draft = "machine"
 
+[msg.abd78215171b1516]
+src = "Connect to this address"
+tgt = "连接到此地址"
+draft = "machine"
+
 [msg.abdad47c925af356]
 src_one = "ZMODEM: sent {n} file"
 src_other = "ZMODEM: sent {n} files"
@@ -13988,6 +14033,11 @@ src_other = "{n} unsupported settings not applied"
 tgt_other = "{n} 项不支持的设置未应用"
 draft = "machine"
 
+[msg.b6414e108ad72f03]
+src = "PROD tabs don't paste with a right click. Ctrl with a right click still opens the menu. Settings > Terminal changes this at any time."
+tgt = "PROD 标签页不会通过右键粘贴。按住 Ctrl 再右键单击仍会打开菜单。可随时在“设置 > 终端”中更改。"
+draft = "machine"
+
 [msg.b64bb13d02ee891f]
 src = "opens at start"
 tgt = "启动时打开"
@@ -14742,6 +14792,11 @@ src_other = "ZMODEM: received {n} files"
 tgt_other = "ZMODEM：已接收 {n} 个文件"
 draft = "machine"
 
+[msg.c0522ec8d988791b]
+src = "Choose the file user.sessions in WindTerm's folder, under .wind/profiles."
+tgt = "请选择 WindTerm 文件夹中 .wind/profiles 下的 user.sessions 文件。"
+draft = "machine"
+
 [msg.c0538138e9699d74]
 src = "Typing was paused while this question is open: nothing typed was sent."
 tgt = "此问题打开期间输入已暂停：已输入的内容均未发送。"
@@ -14795,6 +14850,11 @@ draft = "machine"
 [msg.c0cbf9f7f5d5fb95]
 src = "Choose the SSH tab whose host gets the key."
 tgt = "请选择其主机要接收该密钥的 SSH 标签页。"
+draft = "machine"
+
+[msg.c0cd5d699227af55]
+src = "Copy and paste with the mouse as in {source}?"
+tgt = "像 {source} 一样用鼠标复制和粘贴？"
 draft = "machine"
 
 [msg.c102dd37328a0ef6]
@@ -15386,6 +15446,11 @@ src = "This looks like a password or a token. Snippets are kept in a plain text 
 tgt = "这看起来像密码或令牌。命令片段保存在未加密的纯文本文件中：请在该处使用 {example} 之类的变量，或再次保存以保持原样。"
 draft = "machine"
 
+[msg.c86de80ef627ddae]
+src = "Choose file…"
+tgt = "选择文件…"
+draft = "machine"
+
 [msg.c86eeb7d9f3b48d3]
 ctx = "tab menu"
 src = "Change saved password…"
@@ -15862,6 +15927,11 @@ src = "“{name}” was saved in your editor. Upload it to {path} on {host}?"
 tgt = "“{name}”已在你的编辑器中保存。要上传到 {host} 的 {path} 吗？"
 draft = "machine"
 
+[msg.cddabd89f524a7f3]
+src = "MobaXterm on this computer keeps its sessions here:"
+tgt = "此计算机上的 MobaXterm 将会话保存在此处："
+draft = "machine"
+
 [msg.ce439802bd5271c8]
 src = "Forgotten: {host}:{port} through {via} will be treated as never seen (other tunnels to it keep theirs)."
 tgt = "已忘记：经 {via} 到 {host}:{port} 的连接将视为从未见过（到它的其他隧道保留各自的记录）。"
@@ -15986,6 +16056,11 @@ draft = "machine"
 ctx = "cold tab"
 src = "Connect, shared input ready"
 tgt = "连接，共享输入就绪"
+draft = "machine"
+
+[msg.cfec996fdbbc1315]
+src = "On Linux and macOS choose the folder ~/.putty/sessions."
+tgt = "在 Linux 和 macOS 上，请选择文件夹 ~/.putty/sessions。"
 draft = "machine"
 
 [msg.cfef51bbf938766c]
@@ -16407,6 +16482,11 @@ draft = "machine"
 [msg.d4a53a1a0f78e61a]
 src = "couldn't write the .rdp file: {e}"
 tgt = "无法写入 .rdp 文件：{e}"
+draft = "machine"
+
+[msg.d4a66628fb1350c6]
+src = "Or, in MobaXterm, right-click User sessions, export the sessions and choose that .mxtsessions file."
+tgt = "或者在 MobaXterm 中右键单击 User sessions，导出会话并选择该 .mxtsessions 文件。"
 draft = "machine"
 
 [msg.d4bad45483d74253]
@@ -18463,6 +18543,11 @@ src = "The clients file {file} could not be read; it was left as it is: {e}"
 tgt = "无法读取客户端文件 {file}；文件保持原样：{e}"
 draft = "machine"
 
+[msg.ecb3d05d26c14804]
+src = "Selecting text in a terminal copies it, and a right click pastes. Text of several lines is still shown first."
+tgt = "在终端中选中文本即可复制，右键单击即可粘贴。多行文本仍会先显示出来。"
+draft = "machine"
+
 [msg.eccefc783c1c15bc]
 src = "Saving “{label}”…"
 tgt = "正在保存“{label}”…"
@@ -18639,6 +18724,11 @@ draft = "machine"
 [msg.ef5f0294d61df8bb]
 src = "This session's forwards weren't started: {e}. Fix them in Edit session > Advanced SSH > Forwards."
 tgt = "此会话的转发未能启动：{e}。请在“编辑会话 > 高级 SSH > 转发”中修复。"
+draft = "machine"
+
+[msg.ef62e766689e4b57]
+src = "Import from {source}"
+tgt = "从 {source} 导入"
 draft = "machine"
 
 [msg.efaced0d17de4afb]

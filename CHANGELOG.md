@@ -41,6 +41,10 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - Settings > Security > **Always type the fingerprint** (off by default, a policy can lock it on): asks for the typed characters on every host.
 
 ### Changed
+- **Import says where the file is**: for MobaXterm, PuTTY, SecureCRT, Xshell and WindTerm a card first tells you where that program keeps its sessions or how to export them. On Windows an installed MobaXterm is found by itself: **Read this file**. Nothing is saved before you have seen the summary, as before.
+- **Copy and paste as in MobaXterm or PuTTY**: after an import from one of them MyXterm asks once whether selecting should copy and a right click should paste. Until you say yes nothing changes; PROD tabs don't paste with a right click either way.
+- **Changed host key card**: the tick box or the field is next to the buttons, also in a low window, and the reason why the key can't be replaced yet is shown before you press the button.
+- Hosts page: when nothing matches what you typed and it is an address, the button connects to it.
 - **Easier to find things** (first part of a usability review): the search box also finds commands by other words people
   type ("password", "sftp", "broadcast", "fingerprint", "detach"…); typing the whole name of a session and Enter opens it
   even when others have similar names (never on PROD); in a narrow window the search box keeps its text longer than the

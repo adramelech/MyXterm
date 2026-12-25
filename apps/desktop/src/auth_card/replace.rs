@@ -839,6 +839,16 @@ impl AuthPane {
         );
         let expected = end_of(&fingerprint);
         let typing = confirm.typed.is_some();
+        // Why the button can't be used yet, said before it is pressed (usability review 2026-12-25, finding 6).
+        let why = self.check_confirm(cx).err().map(|w| {
+            // The line under the field also says what to type into it, until something is typed.
+            let empty = (confirm.typed.as_ref()).is_some_and(|t| t.read(cx).text().is_empty());
+            if empty && confirm.why.is_none() {
+                Why::Mismatch
+            } else {
+                w
+            }
+        });
         // A confirmation: an unreviewed translation shows with its English original under it (l10n/README.md).
         let m = myxterm_l10n::modal(|| {
             (
@@ -875,7 +885,7 @@ impl AuthPane {
                         tr!(safety, "I know why this host's key changed").into()
                     },
                 ],
-                match confirm.why {
+                match why {
                     None => String::new(),
                     Some(Why::TooSoon) => tr!(
                         safety,
@@ -949,29 +959,18 @@ impl AuthPane {
             all.push(error);
             parts = parts.body(crate::lang::original_block(Some(title.into()), all));
         }
+        // Next to the buttons, outside the part that scrolls: in a low window the act was below the fold.
         parts = match &confirm.typed {
             Some(t) => parts
                 .body(div().child(super::mono_part(prompt, &expected)))
-                .field(Some(
-                    div()
-                        .child(t.clone())
-                        .debug_selector(|| "hk-typed".into())
-                        .into_any_element(),
-                )),
-            None => parts.field(Some(self.tick_row(confirm.ticked, prompt, cx))),
+                .footer(div().child(t.clone()).debug_selector(|| "hk-typed".into())),
+            None => parts.footer(self.tick_row(confirm.ticked, prompt, cx)),
         };
-        let ready = self.check_confirm(cx).is_ok();
+        let ready = why.is_none();
+        let pressed = confirm.why.is_some();
         use crate::workspace::ButtonKind;
         Some(
             parts
-                .footer_some((!error.is_empty()).then(|| {
-                    div()
-                        .id("hk-why")
-                        .role(Role::Status)
-                        .text_color(c(color::ERROR))
-                        .child(error)
-                        .debug_selector(|| "hk-why".into())
-                }))
                 .footer(
                     div()
                         .flex()
@@ -1000,13 +999,29 @@ impl AuthPane {
                             .when(!ready, |d| d.opacity(0.6)),
                         ),
                 )
-                .footer(hint(
-                    tr!(
-                        safety,
-                        "No default: no key replaces the host key by itself · Esc: back"
+                .footer(if error.is_empty() {
+                    hint(
+                        tr!(
+                            safety,
+                            "No default: no key replaces the host key by itself · Esc: back"
+                        )
+                        .into(),
                     )
-                    .into(),
-                )),
+                    .into_any_element()
+                } else {
+                    div()
+                        .id("hk-why")
+                        .role(Role::Status)
+                        .text_size(px(size::UI_SECONDARY))
+                        .text_color(c(if pressed {
+                            color::ERROR
+                        } else {
+                            color::TEXT_SECONDARY
+                        }))
+                        .child(error)
+                        .debug_selector(|| "hk-why".into())
+                        .into_any_element()
+                }),
         )
     }
 
@@ -1854,7 +1869,8 @@ mod tests {
                         ids.extend(if step == "stop" {
                             vec!["hk-replace"]
                         } else {
-                            vec!["hk-back", "hk-confirm"]
+                            // The act itself too: it was below the fold in a low window.
+                            vec!["hk-back", "hk-confirm", "hk-typed", "hk-why"]
                         });
                         for id in ids {
                             let b = s.bounds(id).unwrap_or_else(|| panic!("{what}: {id}"));
@@ -1872,6 +1888,30 @@ mod tests {
                 }
             });
         }
+    }
+
+    /// Usability review 2026-12-25, finding 6: the tick is in view with the buttons in a low window, and the reason
+    /// why the button can't be used yet is there before anyone presses it.
+    #[gpui::test]
+    fn the_tick_and_the_reason_are_in_view_before_a_press(cx: &mut TestAppContext) {
+        rule(cx, &[], false);
+        let mut s = stopped(cx, false, &plain_line(), |f| changed(hop(), f, Some(NEW)));
+        s.cx.simulate_resize(gpui::size(px(533.0), px(320.0)));
+        s.open_step();
+        let card = s.bounds("auth-card-frame").expect("card");
+        for id in ["hk-tick", "hk-why", "hk-confirm"] {
+            let b = s.bounds(id).unwrap_or_else(|| panic!("{id}"));
+            assert!(
+                b.top() >= card.top() && b.bottom() <= card.bottom() + px(0.5),
+                "{id}: {b:?}"
+            );
+        }
+        assert_eq!(s.why(), None, "nothing was pressed yet");
+        s.click("hk-tick");
+        s.wait(5_100);
+        assert!(s.bounds("hk-why").is_none(), "ready: no reason left");
+        s.click("hk-confirm");
+        assert_eq!(s.said(), ["replaced"]);
     }
 
     /// Test 16: both steps draw in every theme, with colours of the theme only.
