@@ -443,6 +443,11 @@ pub(crate) enum ConnEvent {
         items: u64,
         truncated: bool,
     },
+    /// Answer to [`FileConn::preview`]. Shared: every view on the connection is told.
+    Preview {
+        generation: u64,
+        result: Result<std::sync::Arc<myxterm_files::Preview>, String>,
+    },
     /// A file operation requested with `generation` failed (its fresh listing follows).
     OperationFailed {
         generation: u64,
@@ -499,6 +504,8 @@ pub(crate) struct FileConn {
     /// Downloads requested, as (items, folder), with or without an engine (UI tests).
     #[cfg(test)]
     pub test_downloads: Vec<TestDownload>,
+    #[cfg(test)]
+    pub test_previews: std::cell::RefCell<Vec<(String, u64)>>,
     _task: Task<()>,
 }
 
@@ -540,6 +547,8 @@ impl FileConn {
             epoch: 0,
             #[cfg(test)]
             test_downloads: Vec::new(),
+            #[cfg(test)]
+            test_previews: Default::default(),
             _task: Task::ready(()),
         };
         c.connect(cx);
@@ -575,6 +584,8 @@ impl FileConn {
             download_dir: None,
             epoch: 0,
             test_downloads: Vec::new(),
+            #[cfg(test)]
+            test_previews: Default::default(),
             _task: Task::ready(()),
         }
     }
@@ -773,6 +784,10 @@ impl FileConn {
                 items,
                 truncated,
             }),
+            Event::Preview { generation, result } => cx.emit(ConnEvent::Preview {
+                generation,
+                result: result.map(std::sync::Arc::new),
+            }),
             Event::OperationFailed { message } => {
                 // Operations are served in order and each is followed by its listing: the oldest one in flight.
                 let generation = self.ops.front().copied().unwrap_or(0);
@@ -845,6 +860,25 @@ impl FileConn {
         if let Some(f) = self.files() {
             f.operate(dir, op, generation);
             self.ops.push_back(generation);
+        }
+    }
+
+    /// Reads the start of `path` into memory to show it. `false`: there is no connection to read it over.
+    pub(crate) fn preview(&self, path: String, generation: u64) -> bool {
+        #[cfg(test)]
+        self.test_previews
+            .borrow_mut()
+            .push((path.clone(), generation));
+        match (self.files(), &self.conn) {
+            (Some(f), Conn::Ready) => f.preview(path, generation, myxterm_preview::wanted),
+            _ => return cfg!(test) && matches!(self.conn, Conn::Ready),
+        }
+        true
+    }
+
+    pub(crate) fn forget_preview(&self, generation: u64) {
+        if let Some(f) = self.files() {
+            f.forget_preview(generation);
         }
     }
 

@@ -21,6 +21,7 @@ mod edit;
 mod ftp;
 pub mod ftp_signin;
 pub mod local;
+mod preview;
 mod remote;
 mod scp;
 mod sftp;
@@ -28,6 +29,7 @@ mod tree;
 
 pub use edit::{EditAnswer, EditBaseline, EditQuestionKind, MAX_EDIT_BYTES};
 use edit::{EditApprovals, EditShown};
+pub use preview::{MAX_PREVIEW_BYTES, Preview, Want};
 pub use remote::{Caps, HashCap, NoclobberCommit};
 use remote::{ErrorKind, FsError, Meta, NoHash, RemoteFs, Seal};
 use russh_sftp::client::SftpSession;
@@ -241,6 +243,11 @@ pub enum Event {
         generation: u64,
         items: u64,
         truncated: bool,
+    },
+    /// Answer to [`Files::preview`].
+    Preview {
+        generation: u64,
+        result: Result<Preview, String>,
     },
     /// [`Files::download_edit`] finished: `local` is the private copy (0600 on Unix), `baseline` what the server's file
     /// was (canonical path, size, time, owner, mode, SHA-256 of the bytes copied). Keep the baseline for
@@ -596,6 +603,8 @@ enum Request {
         names: Vec<String>,
         generation: u64,
     },
+    /// Read the start of a file to look at it, or stop doing so.
+    Preview(preview::Ask),
     Transfer(TransferRequest),
     /// The user answered a parked conflict, or cancelled a transfer (forwarded to the transfer loop).
     Answer(Answer),
@@ -1143,6 +1152,23 @@ impl Files {
             names,
             generation,
         });
+    }
+
+    /// Reads the start of `path` into memory to look at it: `want` says from the first bytes how much is wanted, at most
+    /// [`MAX_PREVIEW_BYTES`]. Answered by [`Event::Preview`] for `generation`, unless forgotten before.
+    pub fn preview(&self, path: impl Into<String>, generation: u64, want: Want) {
+        let _ = self.tx.send(Request::Preview(preview::Ask::Read {
+            path: path.into(),
+            generation,
+            want,
+        }));
+    }
+
+    /// Nobody waits for this preview any more: its read stops.
+    pub fn forget_preview(&self, generation: u64) {
+        let _ = self
+            .tx
+            .send(Request::Preview(preview::Ask::Forget(generation)));
     }
 
     fn next_id(&self, batch: u64) -> u64 {
@@ -2019,6 +2045,7 @@ async fn serve<F: RemoteFs>(
     // Answers and cancels for parked transfers; bounded by the queue cap too (one answer per parked transfer is useful,
     // extras are dropped).
     let (answer_tx, answer_rx) = mpsc::channel::<Answer>(MAX_QUEUED_TRANSFERS);
+    let (preview_tx, preview_rx) = mpsc::channel::<preview::Ask>(2 * preview::MAX_WAITING);
     let ended = std::cell::Cell::new(false);
     let (stop_host, host_stopped) = tokio::sync::oneshot::channel::<()>();
     let requests = async {
@@ -2068,6 +2095,14 @@ async fn serve<F: RemoteFs>(
                         truncated,
                     });
                 }
+                Request::Preview(ask) => {
+                    if let Err(e) = preview_tx.try_send(ask)
+                        && let preview::Ask::Read { generation, .. } = e.into_inner()
+                    {
+                        let result = Err("too many files are being opened".into());
+                        notify(Event::Preview { generation, result });
+                    }
+                }
                 Request::Transfer(t) => {
                     if let Err(e) = queue_tx.try_send(t) {
                         let t = match e {
@@ -2113,6 +2148,7 @@ async fn serve<F: RemoteFs>(
         drop(queue_tx);
         drop(answer_tx);
         drop(probe_tx);
+        drop(preview_tx);
     };
     let ctx = Ctx {
         fs,
@@ -2140,7 +2176,10 @@ async fn serve<F: RemoteFs>(
             }
         }
     };
-    tokio::join!(requests, transfers, host, probes);
+    let previews = preview::run(fs, preview_rx, |generation, result| {
+        notify(Event::Preview { generation, result })
+    });
+    tokio::join!(requests, transfers, host, probes, previews);
 }
 
 /// What [`serve`] may run on the server besides file operations (helper commands on their own channels).
@@ -4384,6 +4423,99 @@ mod tests {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.dir);
         }
+    }
+
+    fn previewed(h: &Harness, name: &str, want: Want) -> Result<Preview, String> {
+        h.files.preview(format!("{}/{name}", h.remote()), 5, want);
+        match h.next() {
+            Event::Preview {
+                generation: 5,
+                result,
+            } => result,
+            e => panic!("{e:?}"),
+        }
+    }
+
+    #[test]
+    fn a_preview_reads_only_what_is_wanted_and_leaves_no_copy() {
+        let Some(h) = Harness::start("preview") else {
+            return;
+        };
+        let at = h.dir.join("remote");
+        let big: Vec<u8> = (0..300_000u32).map(|i| i as u8).collect();
+        std::fs::write(at.join("small"), b"hello\n").expect("write");
+        std::fs::write(at.join("exact"), &big[..100_000]).expect("write");
+        std::fs::write(at.join("big"), &big).expect("write");
+        std::fs::write(at.join("empty"), b"").expect("write");
+
+        let small = previewed(&h, "small", |_| 100_000).expect("small");
+        assert_eq!((&small.data[..], small.complete), (&b"hello\n"[..], true));
+        assert_eq!(small.size, Some(6));
+        assert!(previewed(&h, "empty", |_| 100_000).expect("empty").complete);
+        let exact = previewed(&h, "exact", |_| 100_000).expect("exact");
+        assert_eq!((exact.data.len(), exact.complete), (100_000, true));
+        let cut = previewed(&h, "big", |head| {
+            assert_eq!(head.len(), 4096, "decides on the first piece");
+            100_000
+        })
+        .expect("big");
+        assert_eq!((cut.data.len(), cut.complete), (100_000, false));
+        assert_eq!(cut.data, big[..100_000]);
+        assert!(!format!("{small:?}").contains("hello"), "never in a log");
+        assert_eq!(std::fs::read_dir(h.local()).expect("dir").count(), 0);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_preview_names_the_real_file_and_refuses_folders_and_pipes() {
+        let Some(h) = Harness::start("preview-kind") else {
+            return;
+        };
+        let at = h.dir.join("remote");
+        std::fs::create_dir(at.join("dir")).expect("mkdir");
+        std::fs::write(at.join("real"), b"x").expect("write");
+        std::os::unix::fs::symlink(at.join("real"), at.join("link")).expect("link");
+        let made = std::process::Command::new("mkfifo")
+            .arg(at.join("pipe"))
+            .status();
+        assert!(made.expect("mkfifo").success());
+
+        let link = previewed(&h, "link", |_| 10).expect("link");
+        assert!(link.path.ends_with("/real"), "{}", link.path);
+        let why = previewed(&h, "dir", |_| 10).unwrap_err();
+        assert!(why.ends_with("is a folder"), "{why}");
+        let why = previewed(&h, "pipe", |_| 10).unwrap_err();
+        assert!(why.ends_with("isn't a regular file"), "{why}");
+        assert!(previewed(&h, "missing", |_| 10).is_err());
+        // Browsing goes on.
+        h.files.list(h.remote(), 9);
+        assert!(matches!(h.next(), Event::Listing { generation: 9, .. }));
+    }
+
+    #[test]
+    fn a_forgotten_preview_is_not_answered() {
+        let Some(server) = sftp_server() else {
+            return;
+        };
+        // Asked before the connection is up, so all four are taken in one go.
+        let h = Harness::over(
+            "preview-forget",
+            Transport::Local(server),
+            Options::default(),
+        );
+        std::fs::write(h.dir.join("remote/f"), b"x").expect("write");
+        let path = format!("{}/f", h.remote());
+        h.files.preview(&path, 1, |_| 10);
+        h.files.preview(&path, 2, |_| 10);
+        h.files.forget_preview(2);
+        h.files.preview(&path, 3, |_| 10);
+        let mut answered = Vec::new();
+        while answered.last() != Some(&3) {
+            if let Event::Preview { generation, .. } = h.next() {
+                answered.push(generation);
+            }
+        }
+        assert!(!answered.contains(&2), "{answered:?}");
     }
 
     #[test]

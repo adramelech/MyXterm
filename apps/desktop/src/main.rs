@@ -74,6 +74,7 @@ mod palette;
 mod password_change;
 mod paste_guard;
 mod platform;
+mod preview_view;
 mod rdp_files;
 mod rdp_view;
 mod reconnect;
@@ -148,6 +149,7 @@ actions!(
         ToggleMonitorPanel,
         ToggleSnippetsPanel,
         EditInLocalEditor,
+        PreviewFile,
         ImportMobaXterm,
         ImportPutty,
         ImportSecureCrt,

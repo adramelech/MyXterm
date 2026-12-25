@@ -130,6 +130,11 @@ kind = "plain"
 src = "The Monitor panel reads a host's load with a shell command of its own. On a PROD host it always waits for Start, in each tab and after each new connection. Off: never on PROD hosts."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.01aac06adfc0bb7c]
+kind = "plain"
+src = "Select a file in the Files panel of an SSH tab first: it opens in a tab of its own."
+files = ["apps/desktop/src/edit_guard.rs"]
+
 [msg.01b5d26724256b4e]
 kind = "plain"
 src_one = "Delete {n} item"
@@ -836,6 +841,12 @@ kind = "plain"
 src = "Stored only in the {store}, never in the sessions file."
 files = ["apps/desktop/src/password_change.rs"]
 
+[msg.0a7ae277e6538894]
+kind = "plain"
+ctx = "preview"
+src = "Find"
+files = ["apps/desktop/src/preview_view.rs"]
+
 [msg.0a9eab5c0a33bb24]
 kind = "safety"
 src = "The key can't be replaced here: {path} line {line} also records this host, and MyXterm doesn't write that file."
@@ -932,6 +943,11 @@ kind = "plain"
 ctx = "updates page"
 src = "Previous version"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.0c0da7dff8bb2fe3]
+kind = "plain"
+src = "Only the first {mib} MiB are shown. Download the file to see all of it."
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.0c1a332507a271d3]
 kind = "plain"
@@ -1127,6 +1143,11 @@ kind = "plain"
 src = "Telnet · not encrypted"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.0f16adb6a3837bf0]
+kind = "plain"
+src = "This image is too large to show here. Download it to open it."
+files = ["apps/desktop/src/preview_view.rs"]
+
 [msg.0f19b59ce58c441b]
 kind = "button"
 src = "Allow unencrypted"
@@ -1203,7 +1224,7 @@ files = ["apps/desktop/src/text_input.rs"]
 [msg.10b212f6dee6223e]
 kind = "plain"
 src = "Reading the file…"
-files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+files = ["apps/desktop/src/agent_tab_view/file_block.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.10cce85cd2f2b07b]
 kind = "plain"
@@ -1958,6 +1979,11 @@ kind = "plain"
 src = "Environment"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.1a9dc64f7935a611]
+kind = "plain"
+src = "Preview the selected file"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.1ab0bf65dcfc8899]
 kind = "plain"
 src = "Credentials"
@@ -2400,6 +2426,11 @@ ctx = "reconnect bar"
 src = "Not automatic: only the built-in SSH engine reconnects by itself."
 files = ["apps/desktop/src/auto_reconnect.rs"]
 
+[msg.1f4dbba1738ec91d]
+kind = "plain"
+src = "only the first {n} columns"
+files = ["apps/desktop/src/preview_view.rs"]
+
 [msg.1f4dc4f9ad938542]
 kind = "plain"
 ctx = "network tools page"
@@ -2432,6 +2463,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "The {store} hasn't answered after {secs} seconds. {hint} MyXterm keeps waiting and shows the result here; nothing is saved anywhere else."
 files = ["apps/desktop/src/vault_io.rs"]
+
+[msg.1f97512eb98673bc]
+kind = "plain"
+src = "Preview: opens the file in a tab, nothing is saved on this computer"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.1f9daac52a1b13cb]
 kind = "plain"
@@ -2668,6 +2704,11 @@ kind = "button"
 ctx = "zmodem"
 src = "Send (confirm)"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.22b2cb08ca3b4efd]
+kind = "plain"
+src = "The connection ended before the file was read."
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.22b383f77c563d11]
 kind = "plain"
@@ -3248,6 +3289,11 @@ kind = "plain"
 src = "Looking for shells…"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.2a86dd552d993b9a]
+kind = "plain"
+src = "As it is"
+files = ["apps/desktop/src/preview_view.rs"]
+
 [msg.2a9fc4fff1d30081]
 kind = "safety"
 src = "Type {expected} (the end of the presented fingerprint) to confirm:"
@@ -3515,6 +3561,12 @@ kind = "safety"
 src = "Question from the server, not verified: {text}"
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.2da52fe3c7cf0f4a]
+kind = "plain"
+src_one = "{n} row"
+src_other = "{n} rows"
+files = ["apps/desktop/src/preview_view.rs"]
+
 [msg.2dc06822ba237d87]
 kind = "plain"
 ctx = "text encoding"
@@ -3669,6 +3721,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "The server rejected the saved credential “{label}”: it won't be used again until it is updated. Reconnect and type the new password: the card offers to update the saved one."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.2fe66631faeb7eb9]
+kind = "plain"
+src = "read only"
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.2fed73b7add63491]
 kind = "plain"
@@ -4050,6 +4107,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "Command bar labels"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.354e2b018b375021]
+kind = "plain"
+src = "The connection this file was opened on has ended."
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.355cbd71f6a85c3f]
 kind = "plain"
@@ -4823,6 +4885,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "Update checks are off in demo mode and without a home folder."
 files = ["apps/desktop/src/updates.rs"]
+
+[msg.3f7c9df0dcdf31da]
+kind = "plain"
+src = "This is a folder: Enter opens it"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.3f92f34bab909144]
 kind = "plain"
@@ -5615,6 +5682,11 @@ kind = "plain"
 src = "Read with keepassxc-cli. The database password is asked each time it's needed, goes straight to keepassxc-cli and is never stored. Databases that need a key file or hardware key aren't supported yet."
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.49661a00e164f7bb]
+kind = "plain"
+src = "Formatted"
+files = ["apps/desktop/src/preview_view.rs"]
+
 [msg.496a5a404949b8e6]
 kind = "plain"
 src = "On: Ctrl+PgUp and Ctrl+PgDn go to the previous and next tab. Off: in a terminal they go to the program (vim -p, tmux, mc), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab."
@@ -5747,6 +5819,12 @@ kind = "safety"
 src = "Names are chosen by the remote end and made safe; existing files are never replaced; at most {max} files of up to 4 GiB each."
 files = ["apps/desktop/src/zmodem_card.rs"]
 
+[msg.4b401d8ffdf9b97e]
+kind = "plain"
+ctx = "preview"
+src = "Copy"
+files = ["apps/desktop/src/preview_view.rs"]
+
 [msg.4b74b11e8c7069b7]
 kind = "plain"
 src = "Update check needs attention"
@@ -5803,6 +5881,11 @@ files = ["apps/desktop/src/platform.rs"]
 kind = "plain"
 src = "Snippets"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.4c1ba3adb65d6f47]
+kind = "plain"
+src = "Reads the file from the server again"
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.4c26767f9cf553f8]
 kind = "plain"
@@ -6037,6 +6120,11 @@ kind = "plain"
 ctx = "tab menu"
 src = "SOCKS proxy (this tab)"
 files = ["apps/desktop/src/session_forwards.rs"]
+
+[msg.4f8b621178cb9b21]
+kind = "plain"
+src = "changed {when}"
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.4fd317e289c107b0]
 kind = "plain"
@@ -8741,6 +8829,16 @@ kind = "safety"
 src = "Discard your changes to “{name}”?"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.7443ef61f3c8fd87]
+kind = "plain"
+src = "Table"
+files = ["apps/desktop/src/preview_view.rs"]
+
+[msg.7448977f20e649f1]
+kind = "plain"
+src = "This image can't be shown: the file is damaged."
+files = ["apps/desktop/src/preview_view.rs"]
+
 [msg.7450ad1ecfd6cbbf]
 kind = "plain"
 src = "Always stops after 3 sign-in failures in a row, so a wrong key can't lock accounts."
@@ -9595,6 +9693,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "{name}: skipped by the remote program (a file with that name exists there?)"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.7e2117a74870ad71]
+kind = "plain"
+src = "Previous match"
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.7e30891fa0a2216a]
 kind = "plain"
@@ -10820,6 +10923,12 @@ ctx = "security plate"
 src = "SSH tunnel"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.91258f50482791da]
+kind = "plain"
+src_one = "{n} line"
+src_other = "{n} lines"
+files = ["apps/desktop/src/preview_view.rs"]
+
 [msg.9128d6223fd46577]
 kind = "plain"
 ctx = "web"
@@ -11370,6 +11479,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "The saved password wasn't updated: without NLA MyXterm can't tell whether the new one was right."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.985a8f4ff67dd2a5]
+kind = "plain"
+src = "Read again"
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.98603a913ce14960]
 kind = "safety"
@@ -12083,6 +12197,11 @@ kind = "safety"
 src = "Replace the recorded host key?"
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.a11603ca6eec7675]
+kind = "plain"
+src = "Select a file to preview"
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.a12c89d7e98e1b67]
 kind = "plain"
 src = "The download folder from Settings, {dir}, isn't there; nothing was downloaded. Choose another one in Settings › Files, or use Download to…"
@@ -12430,6 +12549,12 @@ kind = "plain"
 src_one = "New workspace from “{name}”: {n} tab added, not connected. Save workspace to keep it."
 src_other = "New workspace from “{name}”: {n} tabs added, not connected. Save workspace to keep it."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.a5a6eb9511ac3915]
+kind = "plain"
+ctx = "preview"
+src = "Close"
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.a5bea9e8a29538ed]
 kind = "plain"
@@ -13250,6 +13375,11 @@ kind = "safety"
 src = "The certificate of {host}:{port} can't be checked"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.b0ea8f85813791e9]
+kind = "plain"
+src = "Several items are selected: select just one file to preview"
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.b116b0a2790b2833]
 kind = "plain"
 src = "the VNC viewer program in Settings can't be used: {why}. Change it in Settings › Remote desktop."
@@ -13720,6 +13850,11 @@ files = ["apps/desktop/src/term_settings.rs"]
 kind = "button"
 src = "Resume"
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.b6d4a69f1a60202f]
+kind = "plain"
+src = "This isn't a text file or an image that can be shown here. Download it to open it."
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.b6f57a3ef66fe365]
 kind = "button"
@@ -14599,6 +14734,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "safety"
 src = "Delete workspace “{name}”?"
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.c244dce2598d9be8]
+kind = "plain"
+src = "Can't read it again: the connection has ended. This is what was read before."
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.c24715cdd3970e71]
 kind = "plain"
@@ -16115,6 +16255,11 @@ kind = "safety"
 src = "{path}: owner {from} → {to} (the server didn't let MyXterm keep it); a service that reads it may stop working."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.d54fba12cc6afc3f]
+kind = "plain"
+src = "The file is empty."
+files = ["apps/desktop/src/preview_view.rs"]
+
 [msg.d551d1d27b4e92bf]
 kind = "plain"
 src = "No home folder: choose a log folder in Settings."
@@ -16357,6 +16502,11 @@ kind = "plain"
 src = "Released {date} · you have {have} · download {size}"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.d872e43c4b3f64df]
+kind = "plain"
+src = "Find in this file"
+files = ["apps/desktop/src/preview_view.rs"]
+
 [msg.d87a409f99ad895e]
 kind = "button"
 ctx = "hosts page"
@@ -16398,6 +16548,12 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "A file didn't reach the remote: reading it on this computer took longer than 30 seconds."
 files = ["apps/desktop/src/rdp_files.rs"]
+
+[msg.d939f474e00fa53a]
+kind = "plain"
+src_one = "Copied {n} line"
+src_other = "Copied {n} lines"
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.d944e69b5682ed7b]
 kind = "plain"
@@ -17497,6 +17653,11 @@ kind = "plain"
 src = "Waiting to ask for sign-in: another tunnel is asking first."
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.e621c98443899371]
+kind = "plain"
+src = "Next match"
+files = ["apps/desktop/src/preview_view.rs"]
+
 [msg.e6226adb5b0cddcb]
 kind = "plain"
 src = "Couldn't remove all of the imported passwords: {e}"
@@ -17568,6 +17729,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "{i}. {what}: {names}"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.e73ebaa3c684dd32]
+kind = "plain"
+src = "Not found"
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.e7497ae1ad02c24a]
 kind = "safety"
@@ -18211,6 +18377,11 @@ kind = "safety"
 src = "Weaker, legacy algorithms are in use on this connection: {names}. Allowed for this session in Edit session > Advanced SSH."
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.eedec9e3592588ea]
+kind = "plain"
+src = "A preview needs SFTP"
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.eee5b9ba4d433cff]
 kind = "plain"
 src = "{d} d {h} h"
@@ -18383,6 +18554,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "mouse, pointer, cursor, i-beam, ibeam, arrow, text cursor, mouse cursor"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.f13d8a4551ab6bd3]
+kind = "plain"
+src = "not all of it is UTF-8: other characters are shown as �"
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.f155103f113c3f7f]
 kind = "plain"
@@ -19250,6 +19426,12 @@ ctx = "updates page"
 src = "Available"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.fc3892bffe0c9d62]
+kind = "plain"
+src_one = "… {n} more character"
+src_other = "… {n} more characters"
+files = ["apps/desktop/src/preview_view.rs"]
+
 [msg.fc4199a622b8e658]
 kind = "plain"
 src = "Card view"
@@ -19459,6 +19641,11 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "safety"
 src = "Mouse paste is off in PROD sessions:"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.fee9fc85099c9b34]
+kind = "plain"
+src = "Copies the selected lines, or all of them"
+files = ["apps/desktop/src/preview_view.rs"]
 
 [msg.feee394ebe21c0bd]
 kind = "plain"

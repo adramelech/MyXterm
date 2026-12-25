@@ -650,6 +650,8 @@ impl CommanderView {
             ConnEvent::State => self.sync_state(cx),
             ConnEvent::RemoteHost(_) | ConnEvent::TermFolder(_) => {}
             // Edits run from the Files dock; its notice line says these.
+            // For the tab that asked (preview_view.rs).
+            ConnEvent::Preview { .. } => {}
             ConnEvent::EditNotice(_) => {}
             ConnEvent::Listing {
                 generation,

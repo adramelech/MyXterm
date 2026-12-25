@@ -309,6 +309,24 @@ impl Workspace {
         }
     }
 
+    /// The palette's "Look at the selected file" (F3 in Files).
+    pub(super) fn preview_file(&mut self, s: usize, cx: &mut Context<Self>) {
+        let panel = match self.tabs.get(self.active_of(s)) {
+            Some(Tab::Terminal(t)) => t.pane().files.clone(),
+            _ => None,
+        };
+        match panel {
+            Some(p) => p.update(cx, |p, cx| p.preview_selected(cx)),
+            None => {
+                self.banner = Some(
+                    tr!("Select a file in the Files panel of an SSH tab first: it opens in a tab of its own.")
+                        .into(),
+                );
+                cx.notify();
+            }
+        }
+    }
+
     // ---- Settings › Files › Edit with (the row lives in settings_page.rs) ----
 
     pub(super) fn ensure_edit_with_input(&mut self, cx: &mut Context<Self>) {

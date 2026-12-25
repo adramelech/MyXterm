@@ -785,6 +785,8 @@ pub enum FilesEvent {
     SftpChanged,
     /// "Open in Commander" was pressed in the dock header.
     OpenCommander,
+    /// Show this remote file in a tab (F3).
+    Preview(String),
 }
 
 impl gpui::EventEmitter<FilesEvent> for FilesPanel {}
@@ -1157,6 +1159,8 @@ impl FilesPanel {
                 generation,
                 message,
             } if generation == self.generation => self.notice = Some(message),
+            // For the tab that asked (preview_view.rs).
+            ConnEvent::Preview { .. } => {}
             ConnEvent::EditNotice(message) => self.notice = Some(message),
             // Stale responses after fast navigation, and answers to the other view, are ignored (REG-004).
             ConnEvent::Listing { .. }
@@ -2436,6 +2440,33 @@ impl FilesPanel {
 
     // ---- Edit in a local editor (SFTP-006) ----
 
+    /// Why the selected entry can't be shown, or `None`.
+    fn preview_blocked(&self, cx: &App) -> Option<String> {
+        if !matches!(self.conn, Conn::Ready) || self.fc.read(cx).files().is_none() && !cfg!(test) {
+            return Some(tr!("A preview needs SFTP").into());
+        }
+        if self.list.marked.len() > 1 {
+            return Some(tr!("Several items are selected: select just one file to preview").into());
+        }
+        match self.list.single_target() {
+            None => Some(tr!("Select a file to preview").into()),
+            Some(e) if e.is_dir => Some(tr!("This is a folder: Enter opens it").into()),
+            Some(_) => None,
+        }
+    }
+
+    /// F3 and the eye: the selected file in a tab, read into memory, no copy on this computer.
+    pub(crate) fn preview_selected(&mut self, cx: &mut Context<Self>) {
+        self.notice = self.preview_blocked(cx);
+        if self.notice.is_none()
+            && let Some(e) = self.list.single_target()
+            && let Some(full) = join_remote(&self.list.path, &e.name)
+        {
+            cx.emit(FilesEvent::Preview(full));
+        }
+        cx.notify();
+    }
+
     /// Why the selected entry can't be edited now (the Edit button's tooltip, F4's notice), or `None`.
     fn edit_blocked(&self, cx: &App) -> Option<String> {
         if let Some(why) = crate::file_conn::edit_blocked(&self.conn) {
@@ -2531,6 +2562,7 @@ impl FilesPanel {
             k if k == keys::PERMISSIONS => self.begin_chmod(window, cx),
             k if k == keys::DELETE => self.begin_delete(cx),
             "f2" => self.begin_rename(window, cx),
+            "f3" => self.preview_selected(cx),
             "f4" => self.edit_selected(cx),
             "down" => self.list.select(cur.map_or(0, |i| i + 1)),
             "up" => self.list.select(cur.map_or(0, |i| i.saturating_sub(1))),
@@ -2989,6 +3021,23 @@ impl FilesPanel {
                         }))
                     }),
             )
+            .child({
+                let blocked = self.preview_blocked(cx);
+                let ok = blocked.is_none();
+                tool_button("files-preview", "eye", ok, false)
+                    .tooltip(tip(
+                        blocked.unwrap_or_else(|| {
+                            tr!("Preview: opens the file in a tab, nothing is saved on this computer").into()
+                        }),
+                        &["F3"],
+                    ))
+                    .when(ok, |d| {
+                        d.on_click(cx.listener(|p, _, window, cx| {
+                            window.focus(&p.list_focus, cx);
+                            p.preview_selected(cx);
+                        }))
+                    })
+            })
             .child({
                 let blocked = self.edit_blocked(cx);
                 tool_button("files-edit", "file", blocked.is_none(), false)
@@ -6612,6 +6661,40 @@ mod edit_ui_tests {
             p.edit_selected(cx);
         });
         assert_eq!(o.fc.read_with(o.cx, |c, _| c.edits.items.len()), 0);
+    }
+
+    /// F3 asks for the selected file's tab with its full path; on a folder it says why not.
+    #[gpui::test]
+    fn f3_shows_a_file_and_not_a_folder(cx: &mut TestAppContext) {
+        let o = &mut open(cx, false);
+        let asked = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let seen = asked.clone();
+        let panel = o.panel.clone();
+        o.cx.update(|_, cx| {
+            cx.subscribe(&panel, move |_, ev: &FilesEvent, _| {
+                if let FilesEvent::Preview(path) = ev {
+                    seen.borrow_mut().push(path.clone());
+                }
+            })
+            .detach();
+        });
+        for name in ["logs", "app.conf"] {
+            o.panel.update_in(o.cx, |p, window, cx| {
+                p.list.set_listing(
+                    "/srv".into(),
+                    vec![entry("logs", true, 0), entry("app.conf", false, 10)],
+                    None,
+                );
+                let row = p.list.position_of(name).expect("row");
+                p.list.select(row);
+                window.focus(&p.list_focus, cx);
+            });
+            o.cx.run_until_parked();
+            o.cx.simulate_keystrokes("f3");
+            let notice = o.panel.read_with(o.cx, |p, _| p.notice.clone());
+            assert_eq!(notice.is_some(), name == "logs", "{notice:?}");
+        }
+        assert_eq!(*asked.borrow(), ["/srv/app.conf"]);
     }
 
     /// The save card is found in the background: it never takes the keyboard, so Enter typed after coming back to

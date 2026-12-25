@@ -435,6 +435,14 @@ pub fn commands() -> Vec<Cmd> {
             "",
             EditInLocalEditor
         ),
+        p!(
+            "a-files-preview",
+            VIEW,
+            "eye",
+            tr!("Preview the selected file"),
+            "",
+            PreviewFile
+        ),
         c!(
             "a-bar-pin",
             VIEW,

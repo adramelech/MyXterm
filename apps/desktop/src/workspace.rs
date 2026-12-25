@@ -444,6 +444,8 @@ enum Tab {
     Settings,
     /// Two-panel Commander over an SSH tab's connection (SFTP-005).
     Commander(Entity<CommanderView>),
+    /// A remote file to look at (SFTP-004): read into memory over an SSH tab's connection.
+    Preview(Entity<crate::preview_view::PreviewView>),
     /// A remote desktop in a tab (PROTO-003, experimental): one helper process per tab.
     Rdp(Entity<crate::rdp_view::RdpView>),
     /// VNC in a tab (PROTO-004): one helper process per tab, like RDP.
@@ -493,6 +495,7 @@ impl Tab {
             Tab::Keys(v) => v.entity_id().as_u64(),
             Tab::RunOn(v) => v.entity_id().as_u64(),
             Tab::Commander(v) => v.entity_id().as_u64(),
+            Tab::Preview(v) => v.entity_id().as_u64(),
             Tab::Rdp(v) => v.entity_id().as_u64(),
             Tab::Vnc(v) => v.entity_id().as_u64(),
             #[cfg(feature = "agents")]
@@ -518,6 +521,7 @@ impl Tab {
             Tab::Workspaces => tr!(ctx = "tab title", "Workspaces").into(),
             Tab::Cold(_) => tr!(ctx = "tab title", "Not connected").into(),
             Tab::Commander(v) => v.read(cx).title(),
+            Tab::Preview(v) => v.read(cx).title(),
             Tab::Rdp(v) => v.read(cx).title(),
             Tab::Vnc(v) => v.read(cx).title(),
             #[cfg(feature = "agents")]
@@ -539,6 +543,7 @@ impl Tab {
             Tab::RunOn(v) => Some(v.clone().into()),
             Tab::Settings | Tab::Updates | Tab::Workspaces | Tab::Cold(_) => None,
             Tab::Commander(v) => Some(v.clone().into()),
+            Tab::Preview(v) => Some(v.clone().into()),
             Tab::Rdp(v) => Some(v.clone().into()),
             Tab::Vnc(v) => Some(v.clone().into()),
             #[cfg(feature = "agents")]
@@ -564,6 +569,7 @@ impl Tab {
             Tab::Workspaces => "grid",
             Tab::Cold(t) => t.icon,
             Tab::Commander(_) => "columns",
+            Tab::Preview(_) => "eye",
             Tab::Rdp(_) => kind_icon(Kind::Rdp),
             Tab::Vnc(_) => kind_icon(Kind::Vnc),
             #[cfg(feature = "agents")]
@@ -4513,6 +4519,7 @@ impl Workspace {
             Some(Tab::Keys(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::RunOn(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Commander(v)) => window.focus(&v.focus_handle(cx), cx),
+            Some(Tab::Preview(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Rdp(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Vnc(v)) => window.focus(&v.focus_handle(cx), cx),
             #[cfg(feature = "agents")]
@@ -4606,6 +4613,7 @@ impl Workspace {
                 None => window.focus(&self.focus, cx),
             },
             Tab::Commander(v) => window.focus(&v.focus_handle(cx), cx),
+            Tab::Preview(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Rdp(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Vnc(v) => window.focus(&v.focus_handle(cx), cx),
             #[cfg(feature = "agents")]
@@ -4760,9 +4768,51 @@ impl Workspace {
                         ws.open_commander_for(&view, window, cx);
                     }
                 }
+                FilesEvent::Preview(path) => {
+                    if let Some(view) = source.upgrade() {
+                        ws.open_preview(&view, path, window, cx);
+                    }
+                }
             },
         );
         self._subs.push(sub);
+    }
+
+    /// F3 in Files (SFTP-004): `path` in a tab of its own, read over the connection of the pane showing `view`. A tab
+    /// that already shows it comes to the front.
+    fn open_preview(
+        &mut self,
+        view: &Entity<TerminalView>,
+        path: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(ti) = (self.tabs.iter())
+            .position(|t| matches!(t, Tab::Terminal(t) if t.panes.iter().any(|p| &p.view == view)))
+        else {
+            return;
+        };
+        let Some(fc) = (match &self.tabs[ti] {
+            Tab::Terminal(t) => (t.panes.iter()).find(|p| &p.view == view),
+            _ => None,
+        })
+        .and_then(|p| p.conn.clone()) else {
+            return;
+        };
+        let open = (self.tabs.iter())
+            .position(|t| matches!(t, Tab::Preview(v) if v.read(cx).is_for(&fc, path)));
+        let at = match open {
+            Some(i) => i,
+            None => {
+                let v = cx.new(|cx| crate::preview_view::PreviewView::new(&fc, path.into(), cx));
+                // Like Commander: beside its SSH tab, or in the main window for a detached one.
+                match self.strip_of(ti) {
+                    MAIN_STRIP => self.insert_tab(MAIN_STRIP, ti + 1, Tab::Preview(v)),
+                    _ => self.push_tab(MAIN_STRIP, Tab::Preview(v)),
+                }
+            }
+        };
+        self.activate(at, window, cx);
     }
 
     /// "Open in Commander" (SFTP-005): a Commander tab over the SFTP connection of the SSH pane showing `view`, bound
@@ -5744,6 +5794,7 @@ impl Workspace {
                     .map(|p| self.session_env(p.session.as_deref())),
             ),
             Tab::Commander(v) => v.read(cx).environment(),
+            Tab::Preview(v) => v.read(cx).environment(),
             Tab::Rdp(v) => v.read(cx).environment(),
             Tab::Vnc(v) => v.read(cx).environment(),
             Tab::Web(v) => v.read(cx).environment(),
@@ -6797,6 +6848,7 @@ impl Workspace {
                 | Tab::Updates
                 | Tab::Workspaces
                 | Tab::Commander(_)
+                | Tab::Preview(_)
                 | Tab::Rdp(_)
                 | Tab::Vnc(_)
                 | Tab::Web(_),
@@ -7137,6 +7189,9 @@ impl Workspace {
             }))
             .on_action(cx.listener(|ws, _: &EditInLocalEditor, window, cx| {
                 ws.edit_in_local_editor(ws.strip_in(window), cx)
+            }))
+            .on_action(cx.listener(|ws, _: &crate::PreviewFile, window, cx| {
+                ws.preview_file(ws.strip_in(window), cx)
             }))
             .on_action(cx.listener(|ws, _: &Quit, window, cx| {
                 if ws.request_quit(window, cx) {

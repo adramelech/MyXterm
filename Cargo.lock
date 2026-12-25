@@ -4112,6 +4112,7 @@ dependencies = [
  "myxterm-open-running",
  "myxterm-package-identity",
  "myxterm-paths",
+ "myxterm-preview",
  "myxterm-rdp",
  "myxterm-remote-display",
  "myxterm-runon",
@@ -4301,6 +4302,15 @@ version = "0.1.0"
 dependencies = [
  "myxterm-package-identity",
  "tempfile",
+]
+
+[[package]]
+name = "myxterm-preview"
+version = "0.1.0"
+dependencies = [
+ "image",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
