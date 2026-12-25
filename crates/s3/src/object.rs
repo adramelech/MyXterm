@@ -123,6 +123,38 @@ fn content_length(a: &Answer) -> Result<u64, Error> {
         .ok_or(Error::Protocol("it doesn't say how long the object is"))
 }
 
+/// The stored SHA-256 over the whole content, in base64. One with a suffix ("…-3") is over part checksums.
+fn whole_sha256(a: &Answer) -> Option<String> {
+    a.header("x-amz-checksum-sha256")
+        .filter(|s| {
+            a.header("x-amz-checksum-type") != Some("COMPOSITE")
+                && s.len() == 44
+                && !s.contains('-')
+        })
+        .map(str::to_string)
+}
+
+fn unbase64_sha256(s: &str) -> Option<[u8; 32]> {
+    let mut out = Vec::with_capacity(33);
+    for four in s.trim_end_matches('=').as_bytes().chunks(4) {
+        let mut n = 0u32;
+        for i in 0..4 {
+            let v = match four.get(i) {
+                None => 0,
+                Some(c @ b'A'..=b'Z') => c - b'A',
+                Some(c @ b'a'..=b'z') => c - b'a' + 26,
+                Some(c @ b'0'..=b'9') => c - b'0' + 52,
+                Some(b'+') => 62,
+                Some(b'/') => 63,
+                Some(_) => return None,
+            };
+            n = n << 6 | u32::from(v);
+        }
+        out.extend_from_slice(&n.to_be_bytes()[1..four.len()]);
+    }
+    out.try_into().ok()
+}
+
 impl Download {
     /// The object the bytes belong to. For a range, `size` is still that of the whole object.
     pub fn info(&self) -> &ObjectInfo {
@@ -233,6 +265,16 @@ impl Client {
         Ok(ObjectInfo::new(size, a.headers))
     }
 
+    /// The SHA-256 the server keeps for the object's content, if it has one. One over part checksums is none: it says
+    /// nothing about the bytes of a file.
+    pub async fn stored_sha256(&self, object: &Object) -> Result<Option<[u8; 32]>, Error> {
+        let call = object
+            .call(Method::HEAD)
+            .header("x-amz-checksum-mode", "ENABLED");
+        let a = self.run(&call, Want::Head).await?;
+        Ok(whole_sha256(&a).and_then(|s| unbase64_sha256(&s)))
+    }
+
     /// Starts a download. The answer's version and range are checked against what was asked, for servers that ignore
     /// the conditions.
     pub async fn get(&self, object: &Object, opts: &GetOptions) -> Result<Download, Error> {
@@ -271,12 +313,9 @@ impl Client {
             Some(_) => return Err(Error::Protocol("it ignores the range that was asked for")),
             None => return Err(Error::Protocol("it sends a part of the object only")),
         };
-        // A stored checksum with a suffix ("…-3") is one over part checksums, not over the content.
-        let whole = opts.range.is_none() && a.header("x-amz-checksum-type") != Some("COMPOSITE");
-        let hash = a
-            .header("x-amz-checksum-sha256")
-            .filter(|s| whole && s.len() == 44 && !s.contains('-'))
-            .map(|s| (Sha256::new(), s.to_string()));
+        let hash = whole_sha256(&a)
+            .filter(|_| opts.range.is_none())
+            .map(|s| (Sha256::new(), s));
         let stream = a.stream.take();
         let info = ObjectInfo::new(size, a.headers);
         if let Some(want) = &opts.if_match
@@ -400,21 +439,38 @@ impl Client {
         let key = folder
             .marker()
             .ok_or(Error::Config("a folder needs a name"))?;
-        if self.folder_exists(bucket, folder).await? {
+        let c = self.folder_content(bucket, folder).await?;
+        if c.marker || c.more {
             return Err(Error::AlreadyExists.into());
         }
-        let opts = PutOptions {
+        let to = Object::new(bucket.clone(), key);
+        let mut opts = PutOptions {
             condition: Condition::MustNotExist,
             content_type: Some("application/x-directory".into()),
         };
-        self.put_empty(&Object::new(bucket.clone(), key), &opts)
-            .await
+        match self.put_empty(&to, &opts).await {
+            // Two empty markers are one: a look before is enough.
+            Err(e) if matches!(e.error, Error::ConditionalWritesUnsupported) => {
+                opts.condition = Condition::CheckedBefore;
+                self.put_empty(&to, &opts).await
+            }
+            r => r,
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn checksums_are_decoded() {
+        for sum in [[0u8; 32], [0xff; 32], Sha256::digest(b"x").into()] {
+            assert_eq!(unbase64_sha256(&base64(&sum)), Some(sum));
+        }
+        assert_eq!(unbase64_sha256("AAAA"), None);
+        assert_eq!(unbase64_sha256(&"*".repeat(44)), None);
+    }
 
     #[test]
     fn content_ranges() {

@@ -704,3 +704,63 @@ async fn new_folders() {
     let e = c.new_folder(&bucket(), &Prefix::root()).await;
     assert!(matches!(e.unwrap_err().error, Error::Config(_)));
 }
+
+/// "Replace this version", where the server can't be asked to enforce it.
+#[tokio::test]
+async fn a_version_can_be_checked_by_the_client_alone() {
+    let m = Mock::start(Opts {
+        conditions: Conditions::Refuse,
+        ..Opts::default()
+    })
+    .await;
+    let c = client(small_parts(&m));
+    for n in [10, 2 * PART] {
+        m.put("f", b"old");
+        let seen = c.head(&obj("f")).await.unwrap().etag.unwrap();
+        let e = put(&c, "f", &bytes(n), Condition::Replace(seen.clone()))
+            .await
+            .unwrap_err();
+        assert!(matches!(e.error, Error::ConditionalWritesUnsupported));
+        assert_eq!(m.get("f").unwrap(), b"old");
+        let s = put(&c, "f", &bytes(n), Condition::ReplaceChecked(seen.clone()))
+            .await
+            .unwrap();
+        assert_eq!(s.guarantee, Guarantee::CheckedBefore);
+        assert_eq!(m.get("f").unwrap(), bytes(n));
+        let e = put(&c, "f", b"x", Condition::ReplaceChecked(seen))
+            .await
+            .unwrap_err();
+        assert!(matches!(e.error, Error::ObjectChanged), "{e:?}");
+        assert_eq!(m.get("f").unwrap(), bytes(n));
+    }
+    // "New folder" works on such a server too.
+    let dir = Prefix::new("dir").unwrap();
+    c.new_folder(&bucket(), &dir).await.unwrap();
+    assert_eq!(m.get("dir/").unwrap(), b"");
+}
+
+/// The look before a small upload comes after its bytes were read: reading can take as long as it likes.
+#[tokio::test]
+async fn an_object_that_appears_while_the_source_is_read_is_seen() {
+    let m = Mock::start(Opts {
+        conditions: Conditions::Ignore,
+        ..Opts::default()
+    })
+    .await;
+    let c = client(small_parts(&m));
+    let (mut tx, mut rx) = tokio::io::duplex(64);
+    let up = tokio::spawn(async move {
+        let opts = PutOptions::default();
+        let stop = CancellationToken::new();
+        c.upload(&obj("f"), &mut rx, 4, &opts, &stop).await
+    });
+    use tokio::io::AsyncWriteExt;
+    tx.write_all(b"mi").await.unwrap();
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    m.put("f", b"theirs");
+    tx.write_all(b"ne").await.unwrap();
+    drop(tx);
+    let e = up.await.unwrap().unwrap_err();
+    assert!(matches!(e.error, Error::AlreadyExists), "{e:?}");
+    assert_eq!(m.get("f").unwrap(), b"theirs");
+}

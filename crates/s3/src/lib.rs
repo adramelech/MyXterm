@@ -44,7 +44,7 @@ pub use creds::Credentials;
 pub use endpoint::{Addressing, BucketName, Endpoint, Region, Security, UNENCRYPTED_WARNING};
 pub use error::{Condition, Error, Guarantee, ServerText};
 pub use key::{ETag, Key, Prefix, check_segment};
-pub use list::{Bucket, Buckets, File, Listing, Skipped};
+pub use list::{Bucket, Buckets, File, FolderContent, Listing, Skipped};
 pub use myxterm_tlstrust::{CertInfo, CertPin, Trust};
 pub use object::{
     BatchDelete, ByteRange, DeleteOutcome, Download, GetOptions, Integrity, Object, ObjectInfo,

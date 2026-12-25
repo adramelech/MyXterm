@@ -630,7 +630,7 @@ impl Client {
     pub(crate) fn guarantee(&self, op: WriteOp, cond: &Condition) -> Guarantee {
         match cond {
             Condition::Overwrite => Guarantee::None,
-            Condition::CheckedBefore => Guarantee::CheckedBefore,
+            Condition::CheckedBefore | Condition::ReplaceChecked(_) => Guarantee::CheckedBefore,
             _ if self.enforces(op) => Guarantee::Enforced,
             _ => Guarantee::CheckedBefore,
         }

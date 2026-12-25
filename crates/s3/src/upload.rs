@@ -181,12 +181,12 @@ fn plan(len: u64, part: u64, max: u64) -> Result<u64, Error> {
 }
 
 impl<'a> Call<'a> {
-    /// The header the server enforces the condition with. [`Condition::CheckedBefore`] has none.
+    /// The header the server enforces the condition with, if it is to.
     pub(crate) fn condition(self, c: &Condition) -> Call<'a> {
         match c {
             Condition::MustNotExist => self.header("if-none-match", "*"),
             Condition::Replace(e) => self.header("if-match", e.quoted()),
-            Condition::CheckedBefore | Condition::Overwrite => self,
+            Condition::CheckedBefore | Condition::ReplaceChecked(_) | Condition::Overwrite => self,
         }
     }
 
@@ -237,7 +237,8 @@ impl Client {
                 }
                 Err(e) => Err(e),
             },
-            Condition::Replace(want) => match self.head(to).await {
+            Condition::Replace(want) | Condition::ReplaceChecked(want) => match self.head(to).await
+            {
                 Ok(i) if i.etag.as_ref() == Some(want) => Ok(()),
                 Ok(_) | Err(Error::NotFound) => Err(Error::ObjectChanged),
                 Err(e) => Err(e),
@@ -340,10 +341,11 @@ impl Client {
             return self.upload_parts(to, src, (len, part), opts, cancel).await;
         }
         let body = or_cancel(cancel, async {
-            self.check_condition(to, &opts.condition, WriteOp::Put)
-                .await?;
             let body = read_part(src, len, 0, len).await?;
             expect_end(src, len).await?;
+            // After reading, which can take long: right before it counts.
+            self.check_condition(to, &opts.condition, WriteOp::Put)
+                .await?;
             Ok(body)
         })
         .await?;

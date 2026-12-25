@@ -63,12 +63,21 @@ pub struct File {
     pub storage_class: Option<String>,
 }
 
+/// What [`Client::folder_content`] found.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FolderContent {
+    /// The folder's own marker object exists.
+    pub marker: bool,
+    /// Something else is under the folder, at any depth, whether it can be shown or not.
+    pub more: bool,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct Listing {
     /// Names of the folders; [`Prefix::folder`] makes the prefix. A file and a folder can have the same name.
     pub folders: Vec<String>,
     pub files: Vec<File>,
-    /// The folder's own zero-byte marker object exists.
+    /// The folder's own marker object exists (usually zero bytes; one with content is also in `skipped`).
     pub marker: bool,
     pub skipped: Skipped,
     /// There is more than this. Never conclude "not there" from a truncated listing, or from one with `skipped`.
@@ -94,6 +103,10 @@ impl Listing {
         };
         if key == prefix && !prefix.is_empty() {
             self.marker = true;
+            // Some programs keep data in the marker. It isn't a file of the folder, but it isn't nothing.
+            if e.text_of("Size").parse::<u64>().is_ok_and(|n| n > 0) {
+                self.skipped.add(key.as_bytes());
+            }
             return;
         }
         // A key outside the prefix would be shown in a folder it isn't in.
@@ -225,18 +238,35 @@ impl Client {
         Ok(out)
     }
 
-    /// Whether anything exists under `folder` (its marker included).
-    pub(crate) async fn folder_exists(
+    /// What is under `folder`, in one cheap request. Neither: S3 has no such folder.
+    pub async fn folder_content(
         &self,
         bucket: &BucketName,
         folder: &Prefix,
-    ) -> Result<bool, Error> {
-        let call = Call::new(Method::GET, Some(bucket), None)
+    ) -> Result<FolderContent, Error> {
+        let mut call = Call::new(Method::GET, Some(bucket), None)
             .query("list-type", "2")
-            .query("max-keys", "1")
-            .query("prefix", folder.as_str());
+            .query("encoding-type", "url")
+            .query("max-keys", "2");
+        if !folder.is_root() {
+            call = call.query("prefix", folder.as_str());
+        }
         let doc = self.run(&call, Want::Xml("ListBucketResult")).await?.xml;
-        Ok(doc.child("Contents").is_some())
+        let encoded = doc.text_of("EncodingType") == "url";
+        let mut out = FolderContent {
+            marker: false,
+            // More pages than keys shown: a server that filters, but there is something.
+            more: doc.text_of("IsTruncated") == "true",
+        };
+        for e in doc.all("Contents") {
+            let own = raw_key(e.text_of("Key"), encoded).is_ok_and(|k| k == folder.as_str());
+            if own && !folder.is_root() {
+                out.marker = true;
+            } else {
+                out.more = true;
+            }
+        }
+        Ok(out)
     }
 }
 

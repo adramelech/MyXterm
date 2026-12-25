@@ -185,6 +185,8 @@ pub enum Condition {
     CheckedBefore,
     /// Replace exactly the version the user saw.
     Replace(ETag),
+    /// The same, checked just before writing and not enforced by the server, as [`Condition::CheckedBefore`].
+    ReplaceChecked(ETag),
     /// Replace whatever is there.
     Overwrite,
 }

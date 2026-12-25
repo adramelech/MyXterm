@@ -697,3 +697,59 @@ fn an_idle_client_runs_nothing() {
         assert_eq!((m.st().open, tasks), (1, 0));
     });
 }
+
+#[tokio::test]
+async fn what_a_folder_holds_and_a_marker_with_data() {
+    for page in [1, 1000] {
+        let m = Mock::start(Opts {
+            page,
+            ..Opts::default()
+        })
+        .await;
+        for k in ["empty/", "deep/a/b/c", "both/", "both/x", "odd/\n"] {
+            m.put(k, b"");
+        }
+        m.put("data/", b"not nothing");
+        let c = client(&m);
+        for (dir, marker, more) in [
+            ("empty", true, false),
+            ("deep", false, true),
+            ("both", true, true),
+            ("odd", false, true),
+            ("data", true, false),
+            ("dee", false, false),
+        ] {
+            let dir = Prefix::new(dir).unwrap();
+            let got = c.folder_content(&bucket(), &dir).await.unwrap();
+            assert_eq!(got, FolderContent { marker, more }, "{dir:?} {page}");
+        }
+        let root = c.folder_content(&bucket(), &Prefix::root()).await.unwrap();
+        assert!(root.more && !root.marker);
+        // A marker with content is shown as something that isn't listed.
+        let data = Prefix::new("data").unwrap();
+        let l = c.list_folder(&bucket(), &data).await.unwrap();
+        assert!(l.marker && l.files.is_empty());
+        assert_eq!(l.skipped.count, 1);
+    }
+}
+
+#[tokio::test]
+async fn the_stored_checksum_can_be_asked_for() {
+    use sha2::Digest;
+    let m = Mock::start(Opts::default()).await;
+    let mut cfg = m.config();
+    m.put("plain", b"abc");
+    let c = Client::new(cfg.clone(), credentials(false)).unwrap();
+    assert_eq!(c.stored_sha256(&obj("plain")).await.unwrap(), None);
+    cfg.stored_checksums = true;
+    let c = Client::new(cfg, credentials(false)).unwrap();
+    let opts = PutOptions::default();
+    let stop = CancellationToken::new();
+    c.upload(&obj("f"), &mut &b"abc"[..], 3, &opts, &stop)
+        .await
+        .unwrap();
+    let want: [u8; 32] = sha2::Sha256::digest(b"abc").into();
+    assert_eq!(c.stored_sha256(&obj("f")).await.unwrap(), Some(want));
+    let gone = c.stored_sha256(&obj("gone")).await;
+    assert!(matches!(gone, Err(Error::NotFound)));
+}
