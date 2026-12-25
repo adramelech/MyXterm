@@ -294,10 +294,10 @@ fn web_no_tab() -> &'static str {
     tr!("A web session opens in its own web tab, never in a terminal pane: open it from the tree")
 }
 
-/// Why an FTP session has no terminal pane (PROTO-006).
-fn ftp_no_pane() -> &'static str {
+/// Why an FTP or S3 session has no terminal pane (PROTO-006, PROTO-007).
+fn files_no_pane() -> &'static str {
     tr!(
-        "An FTP session opens in its own Commander tab, never in a terminal pane: open it from the tree"
+        "FTP and S3 sessions open in a Commander tab of their own, never in a terminal pane: open it from the tree"
     )
 }
 
@@ -453,9 +453,9 @@ impl Workspace {
                     ..SavedTab::default()
                 }
             }
-            // An FTP session's own tab (a Commander over an SSH tab isn't in `ftp_ids`).
+            // A files-only session's own tab (a Commander over an SSH tab isn't in `files_ids`).
             Tab::Commander(v) => {
-                let id = self.ftp_ids.get(&v.entity_id())?;
+                let id = self.files_ids.get(&v.entity_id())?;
                 let e = self.entry_by_id(id);
                 SavedTab {
                     title,
@@ -808,16 +808,16 @@ impl Workspace {
                 }
                 continue;
             }
-            // So does an FTP session: it connects only on its own Connect.
+            // So does an FTP or S3 session: it connects only on its own Connect.
             if let [p] = t.panes.as_slice()
                 && p.kind == PaneKind::Session
                 && let Some(e) = p
                     .session
                     .as_deref()
                     .and_then(|id| self.saved_entry(id))
-                    .filter(|e| e.kind == Kind::Ftp)
+                    .filter(|e| e.kind.files_only())
                     .cloned()
-                && let Ok(v) = self.ftp_tab_at_end(&e, cx)
+                && let Ok(v) = self.files_tab_at_end(&e, cx)
             {
                 if let Some(title) = &t.title {
                     self.tab_names.insert(v.entity_id().as_u64(), title.clone());
@@ -1039,8 +1039,7 @@ impl Workspace {
                     }
                     // Review M9: a web session is never opened by restore, a preset or the queue.
                     Kind::Web => return Err(web_no_tab().to_owned()),
-                    Kind::Ftp => return Err(ftp_no_pane().to_owned()),
-                    Kind::S3 => return Err(crate::workspace::s3_not_yet().to_owned()),
+                    Kind::Ftp | Kind::S3 => return Err(files_no_pane().to_owned()),
                     Kind::Serial | Kind::Local | Kind::Telnet | Kind::Rdp | Kind::Vnc => {}
                 }
                 Ok(Plan::Entry(Box::new(e)))
@@ -1110,8 +1109,7 @@ impl Workspace {
             Kind::Rdp | Kind::Vnc => Err(tr!("A remote desktop can't share a tab").to_owned()),
             // Review M9: never opened by restore, presets or a queue; it has no tab.
             Kind::Web => Err(web_no_tab().to_owned()),
-            Kind::Ftp => Err(ftp_no_pane().to_owned()),
-            Kind::S3 => Err(crate::workspace::s3_not_yet().to_owned()),
+            Kind::Ftp | Kind::S3 => Err(files_no_pane().to_owned()),
         }
     }
 
@@ -1602,9 +1600,9 @@ impl Workspace {
             .iter()
             .filter(|id| self.entry_by_id(id).is_some_and(|e| e.kind == Kind::Web))
             .count();
-        let ftps = ids
+        let files = ids
             .iter()
-            .filter(|id| self.entry_by_id(id).is_some_and(|e| e.kind == Kind::Ftp))
+            .filter(|id| self.entry_by_id(id).is_some_and(|e| e.kind.files_only()))
             .count();
         // Built inside the sheet's closure: the PROD line is safety text (a draft shows with its original).
         let cold_mode = self.open_many_cold;
@@ -1625,11 +1623,11 @@ impl Workspace {
                         "{n} are web sessions: each gets a tab that waits for Load page (PROD ones are skipped)."
                 ));
             }
-            if ftps > 0 {
+            if files > 0 {
                 lines.push(trn!(
-                    n = ftps,
-                    one = "{n} is an FTP session: it gets a tab that waits for Connect.",
-                    other = "{n} are FTP sessions: each gets a tab that waits for Connect."
+                    n = files,
+                    one = "{n} is an FTP or S3 session: it gets a tab that waits for Connect.",
+                    other = "{n} are FTP or S3 sessions: each gets a tab that waits for Connect."
                 ));
             }
             lines.push(from.clone());
@@ -1686,12 +1684,12 @@ impl Workspace {
                 return;
             }
         }
-        // FTP sessions get Commander tabs that wait for their own Connect (PROTO-006).
-        let (ftp, rest): (Vec<String>, Vec<String>) = rest
+        // Files-only sessions get Commander tabs that wait for their own Connect (PROTO-006).
+        let (files, rest): (Vec<String>, Vec<String>) = rest
             .into_iter()
-            .partition(|id| self.entry_by_id(id).is_some_and(|e| e.kind == Kind::Ftp));
-        if !ftp.is_empty() {
-            let entries: Vec<Entry> = ftp
+            .partition(|id| self.entry_by_id(id).is_some_and(|e| e.kind.files_only()));
+        if !files.is_empty() {
+            let entries: Vec<Entry> = files
                 .iter()
                 .filter_map(|id| self.entry_by_id(id).cloned())
                 .collect();
@@ -1699,7 +1697,7 @@ impl Workspace {
                 crate::app_settings::push_recent(&mut self.recent, &e.id);
             }
             self.save_settings();
-            self.open_ftp_many(&entries, window, cx);
+            self.open_files_sessions(&entries, window, cx);
             if rest.is_empty() {
                 cx.notify();
                 return;

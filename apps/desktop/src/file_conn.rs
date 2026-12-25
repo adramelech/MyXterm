@@ -20,7 +20,8 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 #[path = "ftp_conn.rs"]
-pub(crate) mod ftp;
+pub(crate) mod own;
+use myxterm_file_login::Stop;
 
 /// Finished/failed transfers kept for the strip (bounded: ENGINEERING_RULES §4).
 pub(crate) const HISTORY_CAP: usize = 1000;
@@ -88,19 +89,19 @@ pub(crate) enum Conn {
     Scp(String),
     /// Files can't run for this tab on this platform/setup at all (no reconnect offered).
     Unsupported(String),
-    /// FTP: the user is asked something first; nothing is connected ([`ftp`]).
-    Asking(Box<ftp::FtpAsk>),
+    /// A files-only session: the user is asked something first; nothing is connected ([`own`]).
+    Asking(Box<own::Ask>),
 }
 
-/// How the connection reaches its bound host: through the terminal's own connection, or (FTP) a login of its own.
+/// How the connection reaches its bound host: through the terminal's own connection, or (FTP, S3) a login of its own.
 #[derive(Clone)]
 pub(crate) enum Source {
     /// The system ssh tab's control master.
     System(Remote),
     /// New channels on the built-in engine tab's connection (SSH-013).
     Engine(std::sync::Arc<dyn Channels>),
-    /// An FTP or FTPS session: [`FileConn::ftp`] says where and how.
-    Ftp,
+    /// An FTP, FTPS or S3 session: [`FileConn::login`] says where and how.
+    Own,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -163,6 +164,12 @@ pub(crate) enum Outcome {
     Failed(String),
     /// The target existed and was kept.
     Skipped(String),
+    /// The server never answered the last step of an upload: the file may or may not be at `target` now (S3). Neither
+    /// done nor failed.
+    Unknown {
+        target: String,
+        why: String,
+    },
     Cancelled,
 }
 
@@ -176,7 +183,8 @@ pub(crate) struct Finished {
 }
 
 impl Finished {
-    /// Whether "Retry" is offered: it did not arrive, and what it was is known.
+    /// Whether "Retry" is offered: it did not arrive, and what it was is known. Where nobody knows whether it arrived,
+    /// the user looks first.
     pub(crate) fn can_retry(&self) -> bool {
         self.again.is_some() && matches!(self.outcome, Outcome::Failed(_) | Outcome::Cancelled)
     }
@@ -401,11 +409,18 @@ impl TransferModel {
             Event::TransferFailed { id, message, .. } => {
                 self.end(*id, Outcome::Failed(message.clone()))
             }
-            // "Failed" is the nearest word the queue has; the message says that it is unknown. Never sent again by
-            // itself.
-            Event::TransferUnknown { id, message, .. } => {
-                self.end(*id, Outcome::Failed(message.clone()))
-            }
+            Event::TransferUnknown {
+                id,
+                target,
+                message,
+                ..
+            } => self.end(
+                *id,
+                Outcome::Unknown {
+                    target: target.clone(),
+                    why: message.clone(),
+                },
+            ),
             Event::TransferCancelled { id, .. } => self.end(*id, Outcome::Cancelled),
             Event::TransferSkipped { id, reason, .. } => {
                 self.end(*id, Outcome::Skipped(reason.clone()))
@@ -478,6 +493,7 @@ impl TransferModel {
         let cancelled = outcome == Outcome::Cancelled;
         let error = match &outcome {
             Outcome::Failed(m) => Some(m.clone()),
+            Outcome::Unknown { why, .. } => Some(why.clone()),
             Outcome::Folder(_, summary, false) => Some(summary.clone()),
             Outcome::Done(..) | Outcome::Folder(..) | Outcome::Skipped(_) | Outcome::Cancelled => {
                 None
@@ -544,14 +560,25 @@ impl TransferModel {
         others + usize::from(card.folder.is_some())
     }
 
-    /// The connection went away: everything still running failed, and nobody can answer the questions.
-    pub(crate) fn connection_lost(&mut self, why: &str) {
+    /// The connection went away: everything still running failed, and nobody can answer the questions. `staged`: an
+    /// upload appears in one last step (S3), so one that had sent everything may be there.
+    pub(crate) fn connection_lost(&mut self, why: &str, staged: bool) {
         for t in std::mem::take(&mut self.active) {
+            let asked = self.conflicts.iter().any(|c| c.id == t.id);
+            let sent = t.total > 0 && t.done >= t.total;
+            let outcome = if staged && t.upload && t.folder.is_none() && sent && !asked {
+                Outcome::Unknown {
+                    target: format!("{}/{}", t.dir.trim_end_matches('/'), t.name),
+                    why: why.to_string(),
+                }
+            } else {
+                Outcome::Failed(why.to_string())
+            };
             self.history.push_front(Finished {
                 id: t.id,
                 name: t.name,
                 upload: t.upload,
-                outcome: Outcome::Failed(why.to_string()),
+                outcome,
                 again: t.again,
             });
         }
@@ -575,7 +602,7 @@ pub(crate) enum ConnEvent {
         generation: u64,
         path: String,
         entries: Vec<FileEntry>,
-        /// What the server's listing had but can't be shown (FTP).
+        /// What the server's listing had but can't be shown (FTP, S3).
         not_shown: myxterm_files::NotShown,
     },
     Error {
@@ -609,7 +636,7 @@ pub(crate) enum ConnEvent {
     EditNotice(String),
     /// Something else for the views' notice line.
     Notice(String),
-    /// "Remember this password" after a successful FTP sign-in: the credential is stored; the workspace assigns it to
+    /// "Remember this password" after a successful sign-in of a connection of its own: the credential is stored; the workspace assigns it to
     /// the saved session.
     AssignCredential {
         session: String,
@@ -624,8 +651,8 @@ pub(crate) type TestDownload = (Vec<(String, String, u64)>, PathBuf);
 
 pub(crate) struct FileConn {
     source: Option<Source>,
-    /// The state of an FTP connection.
-    ftp: Option<ftp::FtpState>,
+    /// The sign-in of a connection of its own.
+    login: Option<myxterm_file_login::SignIn>,
     /// `user@host:port` as the session names it.
     pub label: String,
     /// The bound session's environment (`prod`, `staging` …).
@@ -663,6 +690,8 @@ pub(crate) struct FileConn {
     /// Changes whenever the engine is replaced or lost (connect, reconnect, disconnect, unavailable): a drag out
     /// started before writes nothing after (SFTP-108, design §4.1).
     epoch: u64,
+    /// See [`FileConn::write_guard`].
+    write_guard: Option<bool>,
     /// Downloads requested, as (items, folder), with or without an engine (UI tests).
     #[cfg(test)]
     pub test_downloads: Vec<TestDownload>,
@@ -704,7 +733,7 @@ impl FileConn {
     ) -> FileConn {
         FileConn {
             source,
-            ftp: None,
+            login: None,
             label,
             environment,
             client: None,
@@ -724,6 +753,7 @@ impl FileConn {
             edit_look: false,
             download_dir: None,
             epoch: 0,
+            write_guard: None,
             #[cfg(test)]
             test_downloads: Vec::new(),
             #[cfg(test)]
@@ -742,7 +772,7 @@ impl FileConn {
     ) -> FileConn {
         FileConn {
             source: None,
-            ftp: None,
+            login: None,
             label: label.into(),
             environment,
             client: None,
@@ -762,6 +792,7 @@ impl FileConn {
             edit_look: false,
             download_dir: None,
             epoch: 0,
+            write_guard: None,
             test_downloads: Vec::new(),
             #[cfg(test)]
             test_previews: Default::default(),
@@ -781,7 +812,8 @@ impl FileConn {
     pub(crate) fn disconnect(&mut self, cx: &mut Context<Self>) {
         self.epoch += 1;
         let why = tr!("the terminal was disconnected");
-        self.transfers.connection_lost(why);
+        let staged = self.staged();
+        self.transfers.connection_lost(why, staged);
         self.edits_connection_lost(why);
         self.client = None;
         self.ops.clear();
@@ -801,6 +833,17 @@ impl FileConn {
         self.ops.len()
     }
 
+    /// An upload appears on the server in one last step.
+    fn staged(&self) -> bool {
+        self.login_caps().is_some_and(|c| c.staged_upload)
+    }
+
+    /// S3: whether this server was seen to refuse a write onto a name that changed meanwhile (`true`), or MyXterm can
+    /// only look right before it writes. A property of the connection, known from its first upload on.
+    pub(crate) fn write_guard(&self) -> Option<bool> {
+        self.write_guard
+    }
+
     pub(crate) fn can_reconnect(&self) -> bool {
         self.source.is_some()
     }
@@ -816,7 +859,7 @@ impl FileConn {
     pub(crate) fn set_environment(&mut self, environment: Option<String>, cx: &mut Context<Self>) {
         if self.environment != environment {
             self.environment = environment;
-            self.ftp_environment_changed(cx);
+            self.login_environment_changed(cx);
             cx.emit(ConnEvent::State);
             cx.notify();
         }
@@ -849,8 +892,8 @@ impl FileConn {
     /// Starts (or restarts, after a disconnect) the engine for the bound host. The old engine, if any, is dropped,
     /// which stops its thread, transfers and `ssh` child.
     pub(crate) fn connect(&mut self, cx: &mut Context<Self>) {
-        if self.ftp.is_some() {
-            return self.ftp_connect(cx);
+        if self.login.is_some() {
+            return self.login_connect(cx);
         }
         self.reset(tr!("the connection ended"));
         let Some(source) = self.source.clone() else {
@@ -869,7 +912,7 @@ impl FileConn {
             |notify| match source {
                 Source::System(remote) => Files::start(remote, notify),
                 Source::Engine(channels) => Files::start_on(channels, label, notify),
-                Source::Ftp => unreachable!("an FTP connection has its own steps"),
+                Source::Own => unreachable!("a connection of its own has its own steps"),
             },
             cx,
         );
@@ -878,8 +921,10 @@ impl FileConn {
     /// The old engine, if any, is gone, and everything that ran on it failed with `why`.
     fn reset(&mut self, why: &str) {
         self.epoch += 1;
+        self.write_guard = None;
         self.user_disconnected = false;
-        self.transfers.connection_lost(why);
+        let staged = self.staged();
+        self.transfers.connection_lost(why, staged);
         self.edits_connection_lost(why);
         self.client = None;
         self.ops.clear();
@@ -926,17 +971,20 @@ impl FileConn {
             Event::TermFolder(t) => cx.emit(ConnEvent::TermFolder(t)),
             Event::Unavailable { reason } => {
                 self.epoch += 1;
-                self.transfers.connection_lost(&reason);
+                let staged = self.staged();
+                self.transfers.connection_lost(&reason, staged);
                 self.edits_connection_lost(&reason);
                 self.in_place.clear();
                 self.upload_sources.clear();
                 self.conn = Conn::Unavailable(reason);
                 self.ops.clear();
-                self.ftp_attempt_over();
+                self.login_over();
                 cx.emit(ConnEvent::State);
             }
-            Event::FtpSignedIn(s) => self.ftp_signed_in(*s, cx),
-            Event::FtpStopped(stop) => self.ftp_stopped(stop, cx),
+            Event::FtpSignedIn(s) => self.login_signed_in((*s).into(), cx),
+            Event::S3SignedIn(s) => self.login_signed_in((*s).into(), cx),
+            Event::FtpStopped(stop) => self.login_stopped(Stop::Ftp(stop), cx),
+            Event::S3Stopped(stop) => self.login_stopped(Stop::S3(stop), cx),
             Event::NoSftp { reason } => {
                 self.conn = Conn::NoSftp(reason);
                 cx.emit(ConnEvent::State);
@@ -1025,10 +1073,17 @@ impl FileConn {
                         remote_dir,
                     });
                     // The shared text says that the file exists; on an FTP server without rename nothing may be there.
-                    if self.ftp.is_some()
+                    if self.login.is_some()
                         && let Some(ended) = self.transfers.finish(*id, Outcome::Skipped(why))
                     {
                         cx.emit(ConnEvent::TransferEnded(ended));
+                    }
+                }
+                if let Event::TransferDone { commit, .. } = &other {
+                    match commit {
+                        Commit::Object => self.write_guard = Some(true),
+                        Commit::ObjectChecked => self.write_guard = Some(false),
+                        _ => {}
                     }
                 }
                 if let Some(ended) = self.transfers.on_event(&other) {
@@ -1897,7 +1952,7 @@ mod tests {
         let mut m = TransferModel::default();
         m.started(vec![(1, "a".into(), 1)], false, Mode::Move, "/tmp".into());
         m.on_event(&conflict(1, None));
-        m.connection_lost("the SSH connection ended");
+        m.connection_lost("the SSH connection ended", false);
         assert!(m.active.is_empty() && m.conflicts.is_empty());
         assert_eq!(
             m.history[0].outcome,
@@ -2019,7 +2074,7 @@ mod tests {
         });
         m.paused = true;
         // 4 is a move (nothing remembered), 5 was waiting.
-        m.connection_lost("the SSH connection ended");
+        m.connection_lost("the SSH connection ended", false);
         assert!(!m.paused, "the next connection isn't paused");
         assert_eq!(m.failed(), [1, 5], "oldest first; not the cancelled one");
         assert_eq!(m.take_again(2), Some(("f2".into(), up("/tmp/f2"))));
@@ -2027,6 +2082,51 @@ mod tests {
         assert_eq!(m.take_again(3), None);
         assert_eq!(m.take_again(4), None);
         assert_eq!(m.history.len(), 4);
+    }
+
+    /// PROTO-007: an upload whose last answer never came is a state of its own, and is never sent again from here.
+    #[test]
+    fn an_unknown_outcome_is_no_failure_and_not_retried() {
+        let mut m = TransferModel::default();
+        let items = (1..=6).map(|i| (i, format!("f{i}"), 10)).collect();
+        m.started(items, true, Mode::Copy, "/b".into());
+        for id in 1..=6 {
+            m.remember(id, Again::Upload("/tmp/f".into(), "/b".into()));
+        }
+        let ended = m
+            .on_event(&Event::TransferUnknown {
+                id: 1,
+                name: "f1".into(),
+                target: "/b/f1".into(),
+                message: "no answer".into(),
+            })
+            .expect("it ended");
+        assert!(!ended.ok && !ended.cancelled);
+        assert_eq!(ended.error.as_deref(), Some("no answer"));
+        for id in [2, 3] {
+            m.on_event(&Event::TransferFailed {
+                id,
+                name: String::new(),
+                message: "no".into(),
+            });
+        }
+        assert_eq!(m.failed(), [2, 3]);
+        assert_eq!(m.take_again(1), None);
+        // The connection ends: what had sent everything may be there, the others are not.
+        let progress = |id, done| Event::TransferProgress {
+            id,
+            name: String::new(),
+            done,
+            total: 10,
+        };
+        m.on_event(&progress(4, 10));
+        m.on_event(&progress(5, 9));
+        m.connection_lost("gone", true);
+        assert_eq!(m.failed(), [2, 3, 5, 6]);
+        let unknown = |f: &&Finished| matches!(&f.outcome, Outcome::Unknown { .. });
+        let targets: Vec<_> = m.history.iter().filter(unknown).map(|f| f.id).collect();
+        assert_eq!(targets, [4, 1]);
+        assert!(m.history.iter().filter(unknown).all(|f| !f.can_retry()));
     }
 
     #[test]

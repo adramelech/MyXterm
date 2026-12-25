@@ -590,8 +590,7 @@ impl Tab {
             Tab::Updates => "arrow-down",
             Tab::Workspaces => "grid",
             Tab::Cold(t) => t.icon,
-            Tab::Commander(v) if v.read(cx).is_ftp() => kind_icon(Kind::Ftp),
-            Tab::Commander(_) => "columns",
+            Tab::Commander(v) => v.read(cx).own_kind(cx).map_or("columns", kind_icon),
             Tab::Preview(_) => "eye",
             Tab::Rdp(_) => kind_icon(Kind::Rdp),
             Tab::Vnc(_) => kind_icon(Kind::Vnc),
@@ -778,8 +777,8 @@ pub struct Workspace {
     vnc_ids: std::collections::HashMap<gpui::EntityId, String>,
     /// Which saved session each web tab shows.
     web_ids: std::collections::HashMap<gpui::EntityId, String>,
-    /// The saved session of each FTP tab (a Commander with a connection of its own; PROTO-006).
-    ftp_ids: std::collections::HashMap<gpui::EntityId, String>,
+    /// The saved session of each FTP or S3 tab (a Commander with a connection of its own).
+    files_ids: std::collections::HashMap<gpui::EntityId, String>,
     /// The pending close is a quit (⌘Q / Ctrl+Shift+Q with live sessions).
     pending_quit: bool,
     /// The close sheet went away by itself (every tab it was about closed): the next frame gives the keyboard back
@@ -1098,11 +1097,6 @@ fn shell_name() -> String {
     crate::platform::local_shell().2
 }
 
-/// S3 sessions (PROTO-007) exist in the file engine and the session store; their tab comes in the next stage.
-pub(crate) fn s3_not_yet() -> &'static str {
-    tr!("S3 sessions can't be opened in this version yet")
-}
-
 /// Sidebar, list, card and palette glyph of a session type (SESSION_TREE_R1 §3). No wildcard arm: a new `Kind`
 /// does not compile until it has its own glyph (it must never fall back to a generic server).
 /// The glyph is never a security indicator: "not encrypted" is said in words (tooltip, editor, strip).
@@ -1330,7 +1324,7 @@ impl Workspace {
             rdp_ids: std::collections::HashMap::new(),
             vnc_ids: std::collections::HashMap::new(),
             web_ids: std::collections::HashMap::new(),
-            ftp_ids: std::collections::HashMap::new(),
+            files_ids: std::collections::HashMap::new(),
             palette: None,
             // Saved since issue #212 item 4.
             home_list: settings.home_list,
@@ -1793,18 +1787,9 @@ impl Workspace {
         }
         // Opening anything else ends a pending PROD web arming (code review S3).
         self.web.disarm();
-        // An FTP session has a Commander tab of its own (PROTO-006); its vault read is part of its sign-in.
-        if entry.kind == Kind::Ftp {
-            self.open_ftp(entry, window, cx);
-            return;
-        }
-        if entry.kind == Kind::S3 {
-            self.banner = Some(tr!(
-                "Can't open \"{name}\": {why}",
-                name = entry.name,
-                why = s3_not_yet()
-            ));
-            cx.notify();
+        // An FTP or S3 session has a Commander tab of its own (PROTO-006, PROTO-007); its vault read is part of its sign-in.
+        if entry.kind.files_only() {
+            self.open_files_session(entry, window, cx);
             return;
         }
         if !force_new && let Some((i, pi)) = self.open_pane_of(&entry.id, cx) {
@@ -1953,7 +1938,9 @@ impl Workspace {
                 Tab::Web(v) if self.web_ids.get(&v.entity_id()).is_some_and(|s| s == id) => {
                     (false, None)
                 }
-                Tab::Commander(v) if self.ftp_ids.get(&v.entity_id()).is_some_and(|s| s == id) => {
+                Tab::Commander(v)
+                    if self.files_ids.get(&v.entity_id()).is_some_and(|s| s == id) =>
+                {
                     (false, None)
                 }
                 Tab::Cold(c) if c.has_session(id) => (true, None),
@@ -2130,12 +2117,10 @@ impl Workspace {
                 self.open_web(entry, window, cx);
                 return;
             }
-            Kind::Ftp => {
-                self.open_ftp(entry, window, cx);
+            Kind::Ftp | Kind::S3 => {
+                self.open_files_session(entry, window, cx);
                 return;
             }
-            // Told in `open_entry`.
-            Kind::S3 => return,
             // Issue #465: its tab asks who signs in before anything connects.
             Kind::Ssh if entry.ssh.ask_sign_in => {
                 self.open_asking_session(entry, window, cx);
@@ -4008,16 +3993,16 @@ impl Workspace {
         if self.pending_quit {
             return crate::close_sheet::quit_sheet(&live, runs, &self.quit_work(cx));
         }
-        // Each kind once: `close_work` counts what rides on terminal tabs, `ftp_work_of` an FTP tab's own connection.
-        let ftp = if self.pending_pane.is_some() {
+        // Each kind once: `close_work` counts what rides on terminal tabs, `files_work_of` a files-only tab's own connection.
+        let files = if self.pending_pane.is_some() {
             0
         } else {
-            self.ftp_work_of(tabs, cx)
+            self.files_work_of(tabs, cx)
         };
         let sheet = crate::close_sheet::sheet_with_runs(&scope, &live, runs);
-        crate::close_sheet::with_ftp_work(
+        crate::close_sheet::with_files_work(
             crate::close_sheet::also(sheet, &self.close_work(tabs, cx)),
-            ftp,
+            files,
         )
     }
 
@@ -5138,7 +5123,7 @@ impl Workspace {
                 let ask = v.is_live() && v.is_prod();
                 (usize::from(ask), ask)
             }
-            // An FTP session's own connection: its transfers and file operations end with the tab.
+            // A files-only session's own connection: its transfers and file operations end with the tab.
             Some(Tab::Commander(v)) => {
                 let v = v.read(cx);
                 let ask = v.asks_on_close(cx);
@@ -5156,7 +5141,7 @@ impl Workspace {
     fn close_asks(&self, tabs: &[usize], cx: &App) -> bool {
         if !self.confirm_close {
             // "Confirm closing live sessions" off (issue #227): only a live PROD session, a running Run on hosts or
-            // an FTP tab with transfers in progress still asks (UI_SPEC §5); other live sessions close at once.
+            // a files-only tab with transfers in progress still asks (UI_SPEC §5); other live sessions close at once.
             return tabs.iter().any(|&i| {
                 let (live, prod) = self.live_panes(i, cx);
                 live > 0
@@ -5322,7 +5307,7 @@ impl Workspace {
         // A web tab's key is its view's entity id: it no longer counts against the live-page cap (review S3).
         self.web_live.remove(key);
         self.web_ids.retain(|id, _| id.as_u64() != key);
-        self.ftp_ids.retain(|id, _| id.as_u64() != key);
+        self.files_ids.retain(|id, _| id.as_u64() != key);
         self.tab_names.remove(&key);
         self.tab_bounds.borrow_mut().remove(&key);
         if self.renaming.as_ref().is_some_and(|r| r.key == key) {
@@ -5713,7 +5698,7 @@ impl Workspace {
             Tab::Rdp(v) => self.rdp_session_is(v, id),
             Tab::Vnc(v) => self.vnc_ids.get(&v.entity_id()).is_some_and(|s| s == id),
             Tab::Web(v) => self.web_ids.get(&v.entity_id()).is_some_and(|s| s == id),
-            Tab::Commander(v) => self.ftp_ids.get(&v.entity_id()).is_some_and(|s| s == id),
+            Tab::Commander(v) => self.files_ids.get(&v.entity_id()).is_some_and(|s| s == id),
             Tab::Cold(t) => t.has_session(id),
             _ => false,
         })
@@ -5749,7 +5734,9 @@ impl Workspace {
                 Tab::Web(v) if self.web_ids.get(&v.entity_id()).is_some_and(|s| s == id) => {
                     return AlreadyOpen::Live;
                 }
-                Tab::Commander(v) if self.ftp_ids.get(&v.entity_id()).is_some_and(|s| s == id) => {
+                Tab::Commander(v)
+                    if self.files_ids.get(&v.entity_id()).is_some_and(|s| s == id) =>
+                {
                     return AlreadyOpen::Live;
                 }
                 Tab::Cold(c) if cold.is_none() && c.has_session(id) => cold = Some(c.uid),
@@ -10819,7 +10806,7 @@ impl Workspace {
                 }
                 let web = e.kind == Kind::Web;
                 // One tab per session: "Connect in a new tab" isn't offered.
-                let one_tab = web || e.kind == Kind::Ftp;
+                let one_tab = web || e.kind.files_only();
                 items = items
                     .child(
                         sidebar_tree::with_access_key(
@@ -12638,7 +12625,7 @@ impl Workspace {
         let mut desktops = Vec::new();
         let mut vnc_desktops = Vec::new();
         let mut webs: Vec<(Entity<crate::web_tab::WebTab>, Entry)> = Vec::new();
-        let mut ftps: Vec<(Entity<CommanderView>, Entry)> = Vec::new();
+        let mut files: Vec<(Entity<CommanderView>, Entry)> = Vec::new();
         for tab in &self.tabs {
             match tab {
                 Tab::Terminal(t) => {
@@ -12694,11 +12681,11 @@ impl Workspace {
                 }
                 Tab::Commander(v) => {
                     if let Some(e) = self
-                        .ftp_ids
+                        .files_ids
                         .get(&v.entity_id())
                         .and_then(|id| self.entry_by_id(id))
                     {
-                        ftps.push((v.clone(), e.clone()));
+                        files.push((v.clone(), e.clone()));
                     }
                 }
                 _ => {}
@@ -12747,9 +12734,9 @@ impl Workspace {
         for (view, entry) in webs {
             view.update(cx, |v, cx| v.rebind(&entry, cx));
         }
-        // An FTP tab's name and environment follow at once; where it connects, from the next connection on.
-        for (view, entry) in ftps {
-            view.update(cx, |v, cx| v.rebind_ftp(&entry, cx));
+        // A files-only tab's name and environment follow at once; where it connects, from the next connection on.
+        for (view, entry) in files {
+            view.update(cx, |v, cx| v.rebind_own(&entry, cx));
         }
         // A pane that became PROD leaves multi-input at once; one that stopped being PROD doesn't join by it.
         self.refresh_all_members(cx);
@@ -15711,7 +15698,14 @@ mod open_session_click_ui_tests {
                     "{kind:?}"
                 );
             }
-            for kind in [Kind::Rdp, Kind::Vnc, Kind::Serial, Kind::Web, Kind::Ftp] {
+            for kind in [
+                Kind::Rdp,
+                Kind::Vnc,
+                Kind::Serial,
+                Kind::Web,
+                Kind::Ftp,
+                Kind::S3,
+            ] {
                 assert!(
                     !ws.doubles(
                         &Entry {

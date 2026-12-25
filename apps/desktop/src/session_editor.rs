@@ -7,6 +7,7 @@ mod code;
 
 use crate::assets::icon;
 use crate::connect;
+use crate::file_conn::own::{problem_text, s3_problem_text};
 use crate::secure_input::SecureInput;
 use crate::text_input::{InputEvent, TextInput};
 use crate::theme::{self, c, color, size};
@@ -15,7 +16,9 @@ use gpui::{
     App, ClipboardItem, Context, Entity, EventEmitter, FocusHandle, Focusable, FontWeight,
     KeyDownEvent, SharedString, Subscription, Task, Window, div, prelude::*, px,
 };
+use myxterm_file_login::{Problem, Target, typed_server};
 use myxterm_l10n::tr;
+use myxterm_sessions::s3::{S3Addressing, S3Options, S3Problem, S3Security, S3Service};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -169,6 +172,11 @@ enum Field {
     FtpPort,
     /// FTP sessions: the folder shown first.
     FtpFolder,
+    S3Port,
+    S3Region,
+    S3Bucket,
+    /// S3 sessions: the folder shown first, inside the bucket.
+    S3Folder,
     Workdir,
     /// Local shell: the path typed for "Another shell" (issue #456).
     ShellPath,
@@ -235,6 +243,12 @@ enum Group {
     Tint,
     /// FTP sessions: FTPS or plain FTP.
     FtpMode,
+    /// S3 sessions: Amazon's or another server.
+    S3Service,
+    /// S3 sessions: https or http.
+    S3Security,
+    /// S3 sessions: where the bucket's name goes.
+    S3Addressing,
 }
 
 impl Group {
@@ -267,6 +281,9 @@ impl Group {
             Group::Folders => "g-folders",
             Group::Tint => "g-tint",
             Group::FtpMode => "g-ftp-mode",
+            Group::S3Service => "g-s3-service",
+            Group::S3Security => "g-s3-security",
+            Group::S3Addressing => "g-s3-addressing",
         }
     }
 }
@@ -425,6 +442,8 @@ struct Shape {
     agent_notes: bool,
     /// FTP: anonymous, so no user name and no "Sign in with".
     anonymous: bool,
+    /// S3: a server of the user's choice, so its name, port, protection and addressing show.
+    s3_server: bool,
 }
 
 /// The editor's Tab order: every control of the visible form in visual order (header, type row, basic settings,
@@ -444,9 +463,9 @@ fn become_note() -> &'static str {
 /// Session types with a "Sign in with" choice (an anonymous FTP login has none).
 fn signs_in(kind: Kind, anonymous: bool) -> bool {
     match kind {
-        Kind::Ssh | Kind::Rdp | Kind::Telnet | Kind::Serial => true,
+        Kind::Ssh | Kind::Rdp | Kind::Telnet | Kind::Serial | Kind::S3 => true,
         Kind::Ftp => !anonymous,
-        Kind::Mosh | Kind::Vnc | Kind::Local | Kind::Web | Kind::S3 => false,
+        Kind::Mosh | Kind::Vnc | Kind::Local | Kind::Web => false,
     }
 }
 
@@ -509,7 +528,23 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                 F::FtpFolder.into(),
             ]);
         }
-        Kind::S3 => {}
+        Kind::S3 => {
+            o.push(G::S3Service.into());
+            if s.s3_server {
+                o.extend([
+                    Stop::from(F::Host),
+                    F::S3Port.into(),
+                    G::S3Security.into(),
+                    G::S3Addressing.into(),
+                ]);
+            }
+            o.extend([
+                Stop::from(F::S3Region),
+                F::User.into(),
+                F::S3Bucket.into(),
+                F::S3Folder.into(),
+            ]);
+        }
         Kind::Serial => {
             o.extend([Stop::from(F::SerialPort), B::PortsRefresh.into()]);
             if s.ports_listed {
@@ -753,10 +788,17 @@ const LOG_NAME_TOKENS: &str =
 
 /// A type tile's side padding, and the gap between its icon and its name.
 const TYPE_PAD: f32 = 4.0;
-/// A type tile wide enough for the longest name ("Telnet", ~42 px, beside the 14 px icon).
+/// The selected tile: wide enough for the longest name ("Telnet", ~42 px, beside the 14 px icon).
+#[cfg(test)]
 const TYPE_W: f32 = 14.0 + 3.0 * TYPE_PAD + 42.0;
-/// The type row with every name shown: equal tiles, 2 px apart, in a 2 px frame.
-const TYPE_ROW_NAMED_W: f32 = KINDS.len() as f32 * TYPE_W + (KINDS.len() - 1) as f32 * 2.0 + 4.0;
+/// All ten names together: most are three letters (~26 px), "Telnet" ~42, "Serial" and "Local" ~36.
+const TYPE_NAMES_W: f32 = 6.0 * 26.0 + 42.0 + 3.0 * 36.0;
+/// The type row with every name shown: each tile as wide as its name needs (the rest is shared out), 2 px apart, in a
+/// 2 px frame.
+const TYPE_ROW_NAMED_W: f32 = KINDS.len() as f32 * (14.0 + 3.0 * TYPE_PAD)
+    + TYPE_NAMES_W
+    + (KINDS.len() - 1) as f32 * 2.0
+    + 4.0;
 /// The type row with only the selected type named: the others are icon tiles (checked by the tests against the
 /// smallest window).
 #[cfg(test)]
@@ -803,7 +845,7 @@ fn kind_blurb(k: Kind) -> &'static str {
             "A device's web page, opened in a MyXterm tab. MyXterm keeps the address and the login name, never a password."
         ),
         Kind::Ftp => tr!("Files on an FTP server, in the Commander. No terminal."),
-        Kind::S3 => crate::workspace::s3_not_yet(),
+        Kind::S3 => tr!("Files in S3 buckets, in the Commander. No terminal."),
     }
 }
 
@@ -811,8 +853,8 @@ fn kind_name(k: Kind) -> &'static str {
     k.name()
 }
 
-/// The type tiles, in display order. S3 (PROTO-007) gets one together with its form.
-const KINDS: [Kind; 9] = [
+/// The type tiles, in display order.
+const KINDS: [Kind; 10] = [
     Kind::Ssh,
     Kind::Mosh,
     Kind::Telnet,
@@ -820,6 +862,7 @@ const KINDS: [Kind; 9] = [
     Kind::Rdp,
     Kind::Vnc,
     Kind::Ftp,
+    Kind::S3,
     Kind::Web,
     Kind::Local,
 ];
@@ -840,6 +883,9 @@ fn same_env(a: &str, b: &str) -> bool {
     }
     canon(a) == canon(b)
 }
+
+/// What S3-compatible servers mostly call their region; a new session has it unless something else is typed.
+const S3_USUAL_REGION: &str = "us-east-1";
 
 /// The longest custom environment name, in characters: it is a tag on the identity strip and in the tree.
 pub(crate) const ENV_CUSTOM_MAX: usize = 12;
@@ -878,6 +924,17 @@ fn check_custom_env(name: &str) -> Result<(), String> {
         return Err(tr!("environment: letters, digits, spaces, - _ and . only").into());
     }
     Ok(())
+}
+
+/// The fields only S3 sessions have (PROTO-007); the server is the host field, the access key ID the user field.
+struct S3Form {
+    service: S3Service,
+    security: S3Security,
+    addressing: S3Addressing,
+    port: Entity<TextInput>,
+    region: Entity<TextInput>,
+    bucket: Entity<TextInput>,
+    folder: Entity<TextInput>,
 }
 
 pub struct SessionEditor {
@@ -936,6 +993,7 @@ pub struct SessionEditor {
     ftp_folder: Entity<TextInput>,
     ftp_mode: myxterm_sessions::ftp::FtpMode,
     ftp_anonymous: bool,
+    s3: S3Form,
     vnc_port: Entity<TextInput>,
     /// RDP/VNC: full screen, FreeRDP trust-on-first-use, and the saved SSH session carrying a tunnel.
     fullscreen: bool,
@@ -1270,6 +1328,8 @@ pub(crate) fn risky_changes(old: &Entry, new: &Entry, is_new: bool) -> Vec<Strin
         })
     };
     diff("protocol", ftp(old).as_deref(), ftp(new).as_deref());
+    let s3 = |e: &Entry| (e.kind == Kind::S3).then(|| e.label());
+    diff("s3 server", s3(old).as_deref(), s3(new).as_deref()); // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
     diff(
         "serial port", // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
         Some(&old.serial.port),
@@ -1618,6 +1678,38 @@ impl SessionEditor {
             myxterm_sessions::ftp::MAX_FOLDER_LEN,
             cx,
         );
+        // A new session is for a server of one's own; Amazon's is a choice, never what an empty field means.
+        let s3 = S3Form {
+            service: if e.kind == Kind::S3 {
+                e.s3.service
+            } else {
+                S3Service::Custom
+            },
+            security: e.s3.security,
+            addressing: e.s3.addressing,
+            port: field(
+                tr!(ctx = "s3 port field", "usual"),
+                &kind_port(Kind::S3),
+                true,
+                5,
+                cx,
+            ),
+            region: field(S3_USUAL_REGION, &e.s3.region, true, 64, cx),
+            bucket: field(
+                tr!("empty: the buckets the key may list"),
+                opt(&e.s3.bucket),
+                true,
+                63,
+                cx,
+            ),
+            folder: field(
+                tr!("backups/2026 (optional)"),
+                opt(&e.s3.folder),
+                true,
+                myxterm_sessions::s3::MAX_FOLDER_LEN,
+                cx,
+            ),
+        };
         // While "Custom…" is the environment, the environment is what its field holds (`None` while empty).
         subs.push(
             cx.subscribe(&env_text, |this: &mut Self, input, _: &InputEvent, cx| {
@@ -1631,8 +1723,14 @@ impl SessionEditor {
             Kind::Local => &workdir,
             Kind::Serial => &serial_port,
             Kind::Web => &url,
-            Kind::S3 => &name,
-            Kind::Ssh | Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Mosh | Kind::Ftp => &host,
+            Kind::S3 if s3.service == S3Service::Aws => &s3.region,
+            Kind::Ssh
+            | Kind::Telnet
+            | Kind::Rdp
+            | Kind::Vnc
+            | Kind::Mosh
+            | Kind::Ftp
+            | Kind::S3 => &host,
         };
         window.focus(&first.focus_handle(cx), cx);
         let proxy_mode = match (&base.ssh.proxy, base.ssh.proxy_command.is_empty()) {
@@ -1674,6 +1772,7 @@ impl SessionEditor {
             ftp_folder,
             ftp_mode: base.ftp.mode,
             ftp_anonymous: base.ftp.anonymous,
+            s3,
             fullscreen: base.desktop.fullscreen,
             cert_tofu: base.desktop.cert_tofu,
             embed: base.desktop.embed,
@@ -1822,6 +1921,30 @@ impl SessionEditor {
         self.ftp_mode = myxterm_sessions::ftp::FtpMode::Plain;
         self.ftp_anonymous = true;
         for (field, text) in [(&self.host, host), (&self.ftp_port, port)] {
+            field.update(cx, |f, cx| f.set_text(text, cx));
+        }
+        if prod {
+            self.env = Some("prod".into());
+        }
+        self.save(false, cx);
+    }
+
+    /// The S3 page filled in for a server over http, and Save pressed.
+    #[cfg(test)]
+    pub(crate) fn save_s3_for_test(
+        &mut self,
+        server: &str,
+        bucket: &str,
+        prod: bool,
+        cx: &mut Context<Self>,
+    ) {
+        self.set_kind(Kind::S3, cx);
+        self.s3.security = S3Security::Plain;
+        for (field, text) in [
+            (&self.host, server),
+            (&self.s3.port, ""),
+            (&self.s3.bucket, bucket),
+        ] {
             field.update(cx, |f, cx| f.set_text(text, cx));
         }
         if prod {
@@ -2026,6 +2149,10 @@ impl SessionEditor {
     /// The entry the form describes, validated. The error names the field.
     fn build(&self, cx: &App) -> Result<Entry, String> {
         let mut e = self.base.clone();
+        if self.kind != Kind::S3 {
+            // Nothing of another type may make the file need a newer version (`[session.s3]` does).
+            e.s3 = Default::default();
+        }
         e.kind = self.kind;
         if self.env_custom
             && let Some(env) = &self.env
@@ -2156,8 +2283,7 @@ impl SessionEditor {
                     .unwrap_or_else(|| format!("{} {}", kind_name(self.kind), t.host));
             }
             Kind::Ftp => self.build_ftp(&mut e, cx)?,
-            // Not saved, so that nothing of the session is lost.
-            Kind::S3 => return Err(crate::workspace::s3_not_yet().into()),
+            Kind::S3 => self.build_s3(&mut e, cx)?,
             Kind::Web => {
                 let typed = self.text(&self.url, cx);
                 let u = myxterm_sessions::web::parse_url(&typed).map_err(|why| {
@@ -2354,10 +2480,97 @@ impl SessionEditor {
         e.identity_file = None;
         e.ssh = Default::default();
         e.desktop = Default::default();
-        let t = crate::file_conn::ftp::FtpTarget::of(e)?;
+        let t = Target::of(e).map_err(problem_text)?;
         e.name = none_if_empty(self.text(&self.name, cx))
-            .unwrap_or_else(|| format!("{} {}", e.ftp.mode.scheme(), t.host));
+            .unwrap_or_else(|| format!("{} {}", e.ftp.mode.scheme(), t.host_port().0));
         Ok(())
+    }
+
+    /// The S3 form into `e`.
+    fn build_s3(&self, e: &mut Entry, cx: &App) -> Result<(), String> {
+        e.user = none_if_empty(self.text(&self.user, cx).trim().to_string());
+        if e.user
+            .as_deref()
+            .is_some_and(|u| u.chars().any(char::is_control))
+        {
+            return Err(tr!("user can't contain control characters").into());
+        }
+        (e.host, e.port, e.s3) = self.s3_parts(cx).map_err(|(_, why)| why)?;
+        e.jump = None;
+        e.identity_file = None;
+        e.ssh = Default::default();
+        e.desktop = Default::default();
+        e.ftp = Default::default();
+        e.name = none_if_empty(self.text(&self.name, cx)).unwrap_or_else(|| e.label());
+        Ok(())
+    }
+
+    /// Host, port and S3 settings as typed, or the control that is wrong and why.
+    fn s3_parts(&self, cx: &App) -> Result<(String, Option<u16>, S3Options), (Stop, String)> {
+        let f = &self.s3;
+        let text = |t: &Entity<TextInput>| self.text(t, cx).trim().to_string();
+        let aws = f.service == S3Service::Aws;
+        let mut o = S3Options {
+            service: f.service,
+            region: text(&f.region),
+            security: S3Security::default(),
+            addressing: S3Addressing::default(),
+            bucket: none_if_empty(text(&f.bucket)),
+            folder: none_if_empty(text(&f.folder).trim_end_matches('/').to_string()),
+        };
+        let (mut host, mut port) = (String::new(), None);
+        if !aws {
+            o.security = f.security;
+            o.addressing = f.addressing;
+            if o.region.is_empty() {
+                o.region = S3_USUAL_REGION.into();
+            }
+            let at = |why: &str| (Stop::from(Field::Host), why.to_string());
+            let typed = typed_server(&self.text(&self.host, cx))
+                .ok_or_else(|| at(s3_problem_text(S3Problem::Host)))?;
+            // What a pasted address says never overrules the choice below it, and is never dropped without a word.
+            if typed.security.is_some_and(|s| s != f.security) {
+                return Err(at(tr!(
+                    safety,
+                    "the address and the choice of HTTPS or http below don't agree"
+                )));
+            }
+            let own =
+                parse_num::<u16>(tr!(ctx = "field named in an error", "port"), &text(&f.port))
+                    .map_err(|why| (Stop::from(Field::S3Port), why))?;
+            if own.is_some() && typed.port.is_some() && own != typed.port {
+                return Err(at(tr!("the server's port is given twice")));
+            }
+            host = typed.host;
+            port = own
+                .or(typed.port)
+                .filter(|p| *p != o.security.default_port());
+        }
+        let entry = Entry {
+            kind: Kind::S3,
+            host,
+            port,
+            s3: o,
+            ..self.base.clone()
+        };
+        match Target::of(&entry) {
+            Ok(_) => Ok((entry.host, entry.port, entry.s3)),
+            Err(p) => {
+                let place = match p {
+                    Problem::S3(S3Problem::Region) => Stop::from(Field::S3Region),
+                    Problem::S3(S3Problem::Port) => Field::S3Port.into(),
+                    Problem::S3(S3Problem::Addressing) => Group::S3Addressing.into(),
+                    Problem::S3(S3Problem::Bucket) => Field::S3Bucket.into(),
+                    Problem::S3(S3Problem::Folder) => Field::S3Folder.into(),
+                    Problem::S3(S3Problem::Host)
+                    | Problem::Kind
+                    | Problem::NoHost
+                    | Problem::HostNotAscii
+                    | Problem::HostCharacters => Field::Host.into(),
+                };
+                Err((place, problem_text(p).to_string()))
+            }
+        }
     }
 
     /// The proxy fields into `e.ssh` (validated again by `connect::from_entry`).
@@ -2488,6 +2701,7 @@ impl SessionEditor {
             tint_own: self.tint == TintPick::Own,
             agent_notes: self.agent_notes_shown(),
             anonymous: self.ftp_anonymous,
+            s3_server: self.s3.service == S3Service::Custom,
         }
     }
 
@@ -2709,6 +2923,10 @@ impl SessionEditor {
             Field::VncPort => &self.vnc_port,
             Field::FtpPort => &self.ftp_port,
             Field::FtpFolder => &self.ftp_folder,
+            Field::S3Port => &self.s3.port,
+            Field::S3Region => &self.s3.region,
+            Field::S3Bucket => &self.s3.bucket,
+            Field::S3Folder => &self.s3.folder,
             Field::Workdir => &self.workdir,
             Field::ShellPath => &self.shell_path,
             Field::SerialPort => &self.serial_port,
@@ -3160,7 +3378,7 @@ impl SessionEditor {
         // DES-007 §5.9: one segmented control (icon + name) instead of seven outlined two-line tiles.
         let tile = div()
             .id(id)
-            .when(named, |d| d.flex_1().min_w_0())
+            .when(named, |d| d.flex_auto().min_w_0())
             .when(!named, |d| {
                 d.flex_none().tooltip(crate::files_panel::tip(text, &[]))
             })
@@ -3262,8 +3480,14 @@ impl SessionEditor {
             Kind::Local => &self.workdir,
             Kind::Serial => &self.serial_port,
             Kind::Web => &self.url,
-            Kind::S3 => &self.name,
-            Kind::Ssh | Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Mosh | Kind::Ftp => &self.host,
+            Kind::S3 if self.s3.service == S3Service::Aws => &self.s3.region,
+            Kind::Ssh
+            | Kind::Telnet
+            | Kind::Rdp
+            | Kind::Vnc
+            | Kind::Mosh
+            | Kind::Ftp
+            | Kind::S3 => &self.host,
         };
         window.focus(&f.focus_handle(cx), cx);
     }
@@ -4340,6 +4564,8 @@ impl SessionEditor {
             None,
             if ssh {
                 tr!("SSH keys / agent").into()
+            } else if self.kind == Kind::S3 {
+                tr!("Type the secret key").into()
             } else if rdp || self.kind == Kind::Ftp {
                 tr!("Type the password").into()
             } else {
@@ -4399,6 +4625,13 @@ impl SessionEditor {
                         tr!("This session's credential no longer exists. Pick another or use keys.")
                     } else if rdp {
                         tr!("RDP in a tab only: the credential's password is sent for you inside Network Level Authentication, after the server's certificate is verified. The system client always asks itself.")
+                    } else if self.kind == Kind::S3 {
+                        tr!("A credential's password is the secret access key. It signs requests and is never sent. Without a credential the key is asked for when you connect, and MyXterm can remember it.")
+                    } else if self.kind == Kind::Ftp {
+                        tr!(
+                            safety,
+                            "The credential's password is sent after the server's certificate is verified; over plain FTP only when it is marked \u{201c}May be sent unencrypted\u{201d} in Credentials, and never on PROD. Without a credential the password is asked for when you connect."
+                        )
                     } else if !ssh {
                         telnet_saved_hint()
                     } else if self.ask_sign_in {
@@ -5464,6 +5697,129 @@ impl SessionEditor {
             .child(self.field(tr!("Start folder"), Field::FtpFolder))
     }
 
+    /// The S3 form (PROTO-007): whose service, where, how, and which bucket. What is wrong is said under its control
+    /// once Save was refused, and goes when it is put right.
+    fn s3_basic(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let aws = self.s3.service == S3Service::Aws;
+        let plain = !aws && self.s3.security == S3Security::Plain;
+        let wrong = self.error.as_ref().and_then(|_| self.s3_parts(cx).err());
+        let why = |at: Stop| {
+            let (_, text) = wrong.as_ref().filter(|(stop, _)| *stop == at)?;
+            Some(
+                div()
+                    .id("s3-field-error")
+                    .debug_selector(|| "s3-field-error".into())
+                    .role(gpui::Role::Alert)
+                    .aria_label(text.clone())
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::ERROR))
+                    .child(text.clone()),
+            )
+        };
+        let field = |label: &'static str, f: Field| self.field(label, f).children(why(f.into()));
+        let line = |text: &'static str, warn: bool| {
+            div()
+                .flex()
+                .items_start()
+                .gap_1()
+                .text_size(px(size::UI_SECONDARY))
+                .text_color(c(if warn {
+                    color::WARN
+                } else {
+                    color::TEXT_TERTIARY
+                }))
+                .when(warn, |d| {
+                    let sign = icon("warning", 12.0, color::WARN);
+                    d.child(div().flex_none().pt(px(2.0)).child(sign))
+                })
+                .child(div().flex_1().min_w_0().child(text))
+        };
+        let row = || div().flex().gap_3();
+        let half = || div().flex_1().min_w_0();
+        let mut form = div().flex().flex_col().gap_2().child(self.chip_row(
+            Group::S3Service,
+            &[
+                (S3Service::Custom, tr!("S3-compatible server")),
+                (S3Service::Aws, tr!("Amazon S3 (not verified)")),
+            ],
+            self.s3.service,
+            |t, v| t.s3.service = v,
+            cx,
+        ));
+        if aws {
+            form = form.child(line(
+                tr!(
+                    "MyXterm hasn't been tested against Amazon S3 yet, only against servers that speak its protocol. Try it on a bucket you can afford to lose first."
+                ),
+                true,
+            ));
+        } else {
+            let port = field(tr!(ctx = "session editor", "Port"), Field::S3Port);
+            form = form
+                .child(
+                    row()
+                        .child(half().child(field(tr!("Server *"), Field::Host)))
+                        .child(div().w(px(120.0)).flex_none().child(port)),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .flex_wrap()
+                        .items_center()
+                        .gap_3()
+                        .child(self.chip_row(
+                            Group::S3Security,
+                            &[
+                                (S3Security::Https, tr!("HTTPS (encrypted)")),
+                                (S3Security::Plain, tr!(safety, "http (unencrypted)")),
+                            ],
+                            self.s3.security,
+                            |t, v| t.s3.security = v,
+                            cx,
+                        ))
+                        .child(self.chip_row(
+                            Group::S3Addressing,
+                            &[
+                                (S3Addressing::Path, tr!("Bucket in the path")),
+                                (S3Addressing::VirtualHost, tr!("Bucket in the host name")),
+                            ],
+                            self.s3.addressing,
+                            |t, v| t.s3.addressing = v,
+                            cx,
+                        )),
+                )
+                .children(why(Group::S3Addressing.into()))
+                .child(line(
+                    if plain {
+                        tr!(
+                            safety,
+                            "http is unencrypted: every file, its name, the access key ID and a session token cross the network in clear text. The secret key itself is never sent."
+                        )
+                    } else if self.s3.addressing == S3Addressing::VirtualHost {
+                        tr!(
+                            "Most servers take the bucket in the path. In the host name, the server needs a certificate this computer trusts already."
+                        )
+                    } else {
+                        tr!(
+                            "The certificate is checked before the key is used. One this computer doesn't know is shown to you first."
+                        )
+                    },
+                    plain,
+                ));
+        }
+        let region = if aws { tr!("Region *") } else { tr!("Region") };
+        form.child(
+            row()
+                .child(half().child(field(region, Field::S3Region)))
+                .child(half().child(self.field(tr!("Access key ID"), Field::User))),
+        )
+        .child(
+            row()
+                .child(half().child(field(tr!("Bucket"), Field::S3Bucket)))
+                .child(half().child(field(tr!("Start folder in the bucket"), Field::S3Folder))),
+        )
+    }
+
     fn web_basic(&self, cx: &mut Context<Self>) -> gpui::Div {
         use myxterm_sessions::web::parse_url;
         let typed = self.text(&self.url, cx);
@@ -5955,7 +6311,7 @@ impl Render for SessionEditor {
             Kind::Rdp | Kind::Vnc => self.desktop_basic(cx),
             Kind::Web => self.web_basic(cx),
             Kind::Ftp => self.ftp_basic(cx),
-            Kind::S3 => div(),
+            Kind::S3 => self.s3_basic(cx),
             Kind::Ssh | Kind::Mosh => div()
                 .flex()
                 .gap_3()
@@ -6684,6 +7040,7 @@ mod tests {
             tint_own: false,
             agent_notes: false,
             anonymous: false,
+            s3_server: true,
         }
     }
 
@@ -6712,7 +7069,29 @@ mod tests {
         let g = Stop::Group;
         let c = Stop::Check;
         let b = Stop::Button;
-        let cases: [(Kind, Vec<Stop>); 8] = [
+        let cases: [(Kind, Vec<Stop>); 9] = [
+            (
+                Kind::S3,
+                stops(&[
+                    g(G::S3Service),
+                    f(F::Host),
+                    f(F::S3Port),
+                    g(G::S3Security),
+                    g(G::S3Addressing),
+                    f(F::S3Region),
+                    f(F::User),
+                    f(F::S3Bucket),
+                    f(F::S3Folder),
+                    g(G::SignIn),
+                    f(F::Name),
+                    g(G::Env),
+                    f(F::Folder),
+                    g(G::Pages),
+                    b(B::Icon),
+                    f(F::Notes),
+                    c(C::Favorite),
+                ]),
+            ),
             (
                 Kind::Ftp,
                 stops(&[
@@ -7108,6 +7487,8 @@ mod tests {
                             agent_notes: bit(3),
                             // Only FTP reads it; via_search is not on that form.
                             anonymous: bit(1),
+                            // Only S3 reads it, and has none of the above on its form.
+                            s3_server: bit(1),
                         };
                         let o = tab_order(&s);
                         let unique: std::collections::HashSet<_> = o.iter().collect();
@@ -7143,6 +7524,10 @@ mod tests {
             F::VncPort,
             F::FtpPort,
             F::FtpFolder,
+            F::S3Port,
+            F::S3Region,
+            F::S3Bucket,
+            F::S3Folder,
             F::Workdir,
             F::ShellPath,
             F::SerialPort,
@@ -7179,6 +7564,9 @@ mod tests {
             [
                 G::Kind,
                 G::FtpMode,
+                G::S3Service,
+                G::S3Security,
+                G::S3Addressing,
                 G::SerialPorts,
                 G::Baud,
                 G::DataBits,
@@ -8407,5 +8795,124 @@ mod env_custom_ui_tests {
         let (ed, cx) = open(cx, Some("PRODUCTION"));
         assert!(!ed.read_with(cx, |e, _| e.env_custom));
         assert_eq!(saved_env(&ed, cx).as_deref(), Some("PRODUCTION"));
+    }
+}
+
+/// PROTO-007: the S3 form in a window.
+#[cfg(test)]
+mod s3_form_tests {
+    use super::*;
+    use gpui::{Entity, TestAppContext, VisualTestContext};
+
+    fn open(cx: &mut TestAppContext) -> (Entity<SessionEditor>, &mut VisualTestContext) {
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(None, Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        ed.update(cx, |e, cx| e.set_kind(Kind::S3, cx));
+        cx.run_until_parked();
+        (ed, cx)
+    }
+
+    /// `server`, `port`, `region`, `bucket`, `folder` typed, then Save.
+    fn save(
+        ed: &Entity<SessionEditor>,
+        [server, port, region, bucket, folder]: [&str; 5],
+        cx: &mut VisualTestContext,
+    ) -> Result<Entry, (Stop, String)> {
+        ed.update(cx, |e, cx| {
+            for (f, text) in [
+                (&e.host, server),
+                (&e.s3.port, port),
+                (&e.s3.region, region),
+                (&e.s3.bucket, bucket),
+                (&e.s3.folder, folder),
+            ] {
+                f.update(cx, |f, cx| f.set_text(text, cx));
+            }
+        });
+        ed.update(cx, |e, cx| {
+            e.save(false, cx);
+            match e.build(cx) {
+                Ok(entry) => Ok(entry),
+                Err(why) => {
+                    let (at, text) = e.s3_parts(cx).unwrap_err();
+                    assert_eq!((e.error.as_ref(), &why), (Some(&text), &text));
+                    Err((at, text))
+                }
+            }
+        })
+    }
+
+    /// What is wrong is said under its own control, and goes when that is typed again.
+    #[gpui::test]
+    fn an_error_is_shown_beside_its_field(cx: &mut TestAppContext) {
+        let (ed, cx) = open(cx);
+        assert!(cx.debug_bounds("s3-field-error").is_none(), "nothing yet");
+        for (typed, at) in [
+            (["", "", "", "", ""], Stop::from(Field::Host)),
+            (["nas/x", "", "", "", ""], Field::Host.into()),
+            // The address and the choice below it disagree: neither wins silently.
+            (["http://nas", "", "", "", ""], Field::Host.into()),
+            (["nas:1", "2", "", "", ""], Field::Host.into()),
+            (["nas", "0", "", "", ""], Field::S3Port.into()),
+            (["nas", "", "eu central", "", ""], Field::S3Region.into()),
+            (["nas", "", "", "No", ""], Field::S3Bucket.into()),
+            (["nas", "", "", "", "a"], Field::S3Folder.into()),
+        ] {
+            let (stop, _) = save(&ed, typed, cx).unwrap_err();
+            assert_eq!(stop, at, "{typed:?}");
+            cx.run_until_parked();
+            assert!(cx.debug_bounds("s3-field-error").is_some(), "{typed:?}");
+        }
+        save(&ed, ["nas", "", "", "", ""], cx).unwrap();
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("s3-field-error").is_none());
+    }
+
+    #[gpui::test]
+    fn a_new_session_is_never_amazon_by_leaving_a_field_empty(cx: &mut TestAppContext) {
+        let (ed, cx) = open(cx);
+        assert!(save(&ed, ["", "", "eu-central-1", "", ""], cx).is_err());
+        let e = save(
+            &ed,
+            ["https://nas.example:9000/", "", "", "backups", "2026/"],
+            cx,
+        )
+        .unwrap();
+        assert_eq!((e.host.as_str(), e.port), ("nas.example", Some(9000)));
+        assert_eq!(e.s3.service, S3Service::Custom);
+        assert_eq!(e.s3.region, "us-east-1");
+        assert_eq!(e.s3.folder.as_deref(), Some("2026"));
+        // Chosen: no server, no port, a real region; what was typed for the server isn't kept.
+        ed.update(cx, |e, _| e.s3.service = S3Service::Aws);
+        assert_eq!(
+            save(&ed, ["nas", "1", "", "", ""], cx).unwrap_err().0,
+            Field::S3Region.into()
+        );
+        let e = save(&ed, ["nas", "1", "eu-central-1", "", ""], cx).unwrap();
+        assert_eq!((e.host.as_str(), e.port), ("", None));
+        assert_eq!(e.s3.service, S3Service::Aws);
+        // Another type leaves nothing of S3 in the file.
+        ed.update(cx, |e, cx| e.set_kind(Kind::Telnet, cx));
+        let e = ed.read_with(cx, |e, cx| e.build(cx)).unwrap_or_default();
+        assert!(e.s3.is_default());
+    }
+
+    /// PROD: another server, or http instead of https, is confirmed like any other change of what it reaches.
+    #[test]
+    fn a_prod_change_of_protection_is_shown_first() {
+        let mut old = Entry {
+            kind: Kind::S3,
+            host: "nas.example".into(),
+            environment: Some("prod".into()),
+            ..Entry::default()
+        };
+        old.s3.service = S3Service::Custom;
+        let mut new = old.clone();
+        new.s3.security = S3Security::Plain;
+        assert_eq!(risky_changes(&old, &new, false).len(), 1);
+        new = old.clone();
+        new.s3.bucket = Some("other".into());
+        assert_eq!(risky_changes(&old, &new, false).len(), 1);
     }
 }

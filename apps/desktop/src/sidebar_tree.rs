@@ -1676,11 +1676,14 @@ impl SessionRowData {
         let (glyph, mark) = crate::session_icons::row_glyph(e);
         let http = web_cleartext(e);
         let ftp = e.kind == Kind::Ftp && e.ftp.mode == myxterm_sessions::ftp::FtpMode::Plain;
+        let s3 = e.kind == Kind::S3 && e.s3.security == myxterm_sessions::s3::S3Security::Plain;
         SessionRowData {
             glyph,
             mark: if http { Some("HTTP") } else { mark }, // l10n: not-ui protocol name
             note: if ftp {
                 Some(tr!("FTP · not encrypted"))
+            } else if s3 {
+                Some(tr!("S3 over http · not encrypted"))
             } else {
                 http.then(|| tr!("HTTP · not encrypted"))
             },

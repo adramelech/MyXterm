@@ -5108,6 +5108,7 @@ impl FilesPanel {
                     color::TEXT_TERTIARY,
                     tr!("skipped: {why}", why = why),
                 ),
+                Outcome::Unknown { why, .. } => ("warning", color::WARN, unknown_text(why)),
                 Outcome::Cancelled => ("close", color::TEXT_TERTIARY, tr!("cancelled").to_string()),
             };
             let reveal = match &f.outcome {
@@ -5229,8 +5230,20 @@ impl FilesPanel {
     }
 }
 
+/// What both queues say of an upload the server never confirmed.
+pub(crate) fn unknown_text(why: &str) -> String {
+    tr!(
+        safety,
+        "it may or may not be there: look before you try again ({why})",
+        why = why
+    )
+}
+
 /// A text link of the transfer strip.
-fn strip_link(id: impl Into<gpui::ElementId>, label: SharedString) -> gpui::Stateful<gpui::Div> {
+pub(crate) fn strip_link(
+    id: impl Into<gpui::ElementId>,
+    label: SharedString,
+) -> gpui::Stateful<gpui::Div> {
     crate::workspace::focusable_flat(div().id(id))
         .flex_none()
         .px(px(6.0))

@@ -1125,7 +1125,20 @@ pub(crate) fn build_view(
 /// (FTP_COMMANDER_R1 m5). The real name is kept for every operation.
 pub(crate) fn display_name(name: &str) -> Cow<'_, str> {
     let bidi = |ch: char| matches!(ch, '\u{200E}' | '\u{200F}' | '\u{061C}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}');
-    let needs = name.chars().any(|ch| ch.is_control() || bidi(ch))
+    // Drawn as nothing at all. The two joiners are part of some scripts' and emoji's spelling: only one that follows
+    // an ASCII letter (or nothing) is out of place.
+    let nothing = |ch: char| {
+        matches!(
+            ch,
+            '\u{AD}' | '\u{180E}' | '\u{200B}' | '\u{2060}'..='\u{2064}' | '\u{FEFF}'
+        )
+    };
+    let joiner = |i: usize, ch: char| {
+        matches!(ch, '\u{200C}' | '\u{200D}')
+            && name[..i].chars().next_back().is_none_or(|p| p.is_ascii())
+    };
+    let odd = |i: usize, ch: char| ch.is_control() || bidi(ch) || nothing(ch) || joiner(i, ch);
+    let needs = name.char_indices().any(|(i, ch)| odd(i, ch))
         || name.starts_with(' ')
         || name.ends_with(' ');
     if !needs {
@@ -1138,7 +1151,7 @@ pub(crate) fn display_name(name: &str) -> Cow<'_, str> {
         let edge_space = ch == ' ' && (i < lead || i >= name.len() - trail);
         if edge_space {
             out.push('␠');
-        } else if ch.is_control() || bidi(ch) {
+        } else if odd(i, ch) {
             out.push_str(&format!("\\u{{{:X}}}", ch as u32));
         } else {
             out.push(ch);
@@ -1780,6 +1793,10 @@ mod tests {
         assert_eq!(display_name(" lead"), "␠lead");
         assert_eq!(display_name("trail  "), "trail␠␠");
         assert_eq!(display_name("evil\u{202E}txt.exe"), "evil\\u{202E}txt.exe");
+        assert_eq!(display_name("a\u{200B}b"), "a\\u{200B}b");
+        assert_eq!(display_name("a\u{200D}b"), "a\\u{200D}b");
+        let family = "\u{1F468}\u{200D}\u{1F467}";
+        assert_eq!(display_name(family), family, "one emoji of two");
         assert_eq!(display_name("line\nbreak"), "line\\u{A}break");
         assert_eq!(display_name("esc\u{1b}[31m"), "esc\\u{1B}[31m");
     }

@@ -200,7 +200,7 @@ impl myxterm_files::ftp_signin::FtpVault for AppVault {
     }
 }
 
-pub(crate) fn ftp_vault() -> Arc<dyn myxterm_files::ftp_signin::FtpVault> {
+pub(crate) fn login_vault() -> Arc<dyn myxterm_files::ftp_signin::FtpVault> {
     Arc::new(AppVault)
 }
 

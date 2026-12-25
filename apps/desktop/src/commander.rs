@@ -26,22 +26,22 @@ use crate::file_list::{
 use crate::files_panel::{
     CONFLICT_ACTIONS, CardAction, Field, FieldKey, NavKey, PressOutcome, combo, conflict_choice,
     conflict_lines, conflict_target_line, keys, move_selection, nav_key, press_outcome,
-    queue_links, retry_link, tip,
+    queue_links, retry_link, strip_link, tip,
 };
 use crate::terminal_view::TerminalView;
 use crate::theme::{self, c, color, size};
 use crate::workspace::{env_plate, keycap, plate};
 #[path = "ftp_card.rs"]
-mod ftp_card;
+mod login_card;
 use gpui::{
     App, Context, Entity, FocusHandle, Focusable, FontWeight, KeyDownEvent, Modifiers, MouseButton,
     MouseDownEvent, Subscription, WeakEntity, Window, canvas, div, prelude::*, px, relative,
 };
+use myxterm_file_login::{Act, Refusal, Target, Transport, s3_refuses};
 use myxterm_files::{
     DeleteItem, ExistingFolder, FileEntry, Mode, Op, join_remote, local, parent_remote,
 };
 use myxterm_l10n::{tr, trn};
-use myxterm_sessions::ftp::FtpMode;
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -149,8 +149,8 @@ pub(crate) struct Endpoint {
     pub identity: String,
     pub env: Option<String>,
     pub path: String,
-    /// The remote end of an FTP session, and how it is reached.
-    pub ftp: Option<FtpMode>,
+    /// The remote end of an FTP or S3 session, and how it is reached.
+    pub own: Option<Transport>,
 }
 
 impl Endpoint {
@@ -238,10 +238,17 @@ pub(crate) struct OpText {
     pub button: String,
 }
 
-/// The footer of a folder whose listing couldn't be shown whole (FTP): never silently less than the server has.
-fn not_shown_note(n: myxterm_files::NotShown, shown: usize) -> Option<String> {
+/// The footer of a folder whose listing couldn't be shown whole (FTP, S3): never silently less than the server has.
+fn not_shown_note(n: myxterm_files::NotShown, shown: usize, s3: bool) -> Option<String> {
     if n.more {
         return Some(tr!("Only the first {max} items are shown.", max = shown));
+    }
+    if n.entries > 0 && s3 {
+        return Some(trn!(
+            n = n.entries,
+            one = "{n} object is not shown: its name doesn't fit a folder view.",
+            other = "{n} objects are not shown: their names don't fit a folder view."
+        ));
     }
     (n.entries > 0).then(|| {
         trn!(
@@ -283,11 +290,21 @@ pub(crate) fn op_text(card: &OpCard) -> OpText {
     let what = what(&card.items);
     let from = card.from.describe();
     let to = card.to.as_ref().map(Endpoint::describe);
-    let ftp = card.from.ftp.is_some() || card.to.as_ref().is_some_and(|t| t.ftp.is_some());
+    let own = |e: &Endpoint, s3: bool| e.own.is_some_and(|t| t.s3 == s3);
+    let to_own = |s3: bool| card.to.as_ref().is_some_and(|e| own(e, s3));
+    let dirs = card.items.iter().any(|e| e.is_dir);
+    let from_ftp = own(&card.from, false);
+    let (to_ftp, to_s3) = (to_own(false), to_own(true));
+    let s3 = to_s3 || own(&card.from, true);
     let (headline, note, button) = match card.kind {
         OpKind::Copy => (
             tr!(safety, "Copy {what}", what = what),
-            if card.to.as_ref().is_some_and(|t| t.ftp.is_some()) {
+            if to_s3 {
+                tr!(
+                    safety,
+                    "Each file appears in the bucket only when all of it has arrived; existing files are asked about."
+                )
+            } else if to_ftp {
                 tr!(
                     safety,
                     "Each file is written to a temporary name, checked by name, then renamed; how safe the rename is depends on the server. Existing files are asked about."
@@ -303,12 +320,17 @@ pub(crate) fn op_text(card: &OpCard) -> OpText {
         ),
         OpKind::Move => (
             tr!(safety, "Move {what}", what = what),
-            if card.from.ftp.is_some() && card.items.iter().any(|e| e.is_dir) {
+            if s3 {
+                tr!(
+                    safety,
+                    "Each source file is deleted only after its copy is checked. Anything that fails, or that the server never confirmed, stays where it is."
+                )
+            } else if from_ftp && dirs {
                 tr!(
                     safety,
                     "Each source file is deleted after a check of its copy: only the size, unless the server offers a checksum. Anything that fails stays where it is. This server may not tell links from folders: files behind a link to a folder are moved too."
                 )
-            } else if ftp {
+            } else if from_ftp || to_ftp {
                 tr!(
                     safety,
                     "Each source file is deleted after a check of its copy: only the size, unless the server offers a checksum. Anything that fails stays where it is."
@@ -351,7 +373,12 @@ pub(crate) fn op_text(card: &OpCard) -> OpText {
                     safety,
                     "There is no Trash for this folder: this is permanent."
                 )
-            } else if card.from.ftp.is_some() && card.items.iter().any(|e| e.is_dir) {
+            } else if s3 && dirs {
+                tr!(
+                    safety,
+                    "This can't be undone. Objects whose names don't fit a folder view are not deleted: they stay in the bucket."
+                )
+            } else if from_ftp && dirs {
                 // FTP_APP_R1 S3: there is no lstat to stop at a link.
                 tr!(
                     safety,
@@ -483,11 +510,11 @@ impl Edit {
 pub(crate) struct CommanderView {
     fc: Entity<FileConn>,
     /// The SSH pane whose connection this uses; gone = "the tab closed" (never reconnects elsewhere). `None`: an FTP
-    /// session with a connection of its own.
+    /// or S3 session with a connection of its own.
     source: Option<WeakEntity<TerminalView>>,
     source_title: String,
-    /// The cards of an FTP session (with `source` `None`).
-    ftp: Option<ftp_card::FtpCards>,
+    /// The cards of an FTP or S3 session (with `source` `None`).
+    login: Option<login_card::LoginCards>,
     /// The "write it in place?" question shown (its transfer) and its keyboard state (R1 B6).
     place_keys: (Option<u64>, CardKeys),
     local: Panel,
@@ -576,13 +603,15 @@ impl CommanderView {
         Self::build(fc, Some(source), source_title, None, cx)
     }
 
-    /// A Commander over an FTP session's own connection (PROTO-006). `name`: the saved session's.
-    pub(crate) fn new_ftp(
+    /// A Commander over the own connection of an FTP or S3 session (PROTO-006, PROTO-007). `name`: the saved
+    /// session's.
+    pub(crate) fn new_own(
         fc: Entity<FileConn>,
         name: String,
         cx: &mut Context<Self>,
     ) -> CommanderView {
-        let cards = ftp_card::FtpCards::new(name, cx);
+        let s3 = (fc.read(cx).login()).is_some_and(|l| l.target().is_s3());
+        let cards = login_card::LoginCards::new(name, s3, cx);
         Self::build(fc, None, String::new(), Some(cards), cx)
     }
 
@@ -590,7 +619,7 @@ impl CommanderView {
         fc: Entity<FileConn>,
         source: Option<WeakEntity<TerminalView>>,
         source_title: String,
-        ftp: Option<ftp_card::FtpCards>,
+        login: Option<login_card::LoginCards>,
         cx: &mut Context<Self>,
     ) -> CommanderView {
         let subs = vec![
@@ -604,7 +633,7 @@ impl CommanderView {
             fc,
             source,
             source_title,
-            ftp,
+            login,
             place_keys: (None, CardKeys::default()),
             local: Panel::new(cx),
             remote: Panel::new(cx),
@@ -634,23 +663,27 @@ impl CommanderView {
         &self.fc
     }
 
-    /// The title of the tab: "Commander · user@host"; an FTP session's name.
+    /// The title of the tab: "Commander · user@host"; a files-only session's name.
     pub(crate) fn title(&self) -> String {
-        match &self.ftp {
+        match &self.login {
             Some(f) => f.name.clone(),
             None => format!("Commander · {}", self.label),
         }
     }
 
-    /// An FTP session's own tab (not a Commander beside an SSH tab).
-    pub(crate) fn is_ftp(&self) -> bool {
-        self.ftp.is_some()
+    /// The kind of a files-only session's own tab; `None` for a Commander beside an SSH tab.
+    pub(crate) fn own_kind(&self, cx: &App) -> Option<myxterm_sessions::Kind> {
+        Some(if self.transport(cx)?.s3 {
+            myxterm_sessions::Kind::S3
+        } else {
+            myxterm_sessions::Kind::Ftp
+        })
     }
 
     /// Transfers and file operations that closing this tab would stop, for a Commander with its own connection (one
     /// over an SSH tab's connection leaves them running in that tab).
     pub(crate) fn work_lost_on_close(&self, cx: &App) -> usize {
-        if self.ftp.is_none() {
+        if self.login.is_none() {
             return 0;
         }
         let c = self.fc.read(cx);
@@ -660,22 +693,22 @@ impl CommanderView {
     /// Closing this tab is asked about: it stops work, or it cuts a PROD connection (UI_SPEC §5).
     pub(crate) fn asks_on_close(&self, cx: &App) -> bool {
         self.work_lost_on_close(cx) > 0
-            || self.ftp.is_some() && self.conn == Conn::Ready && self.is_prod()
+            || self.login.is_some() && self.conn == Conn::Ready && self.is_prod()
     }
 
     /// The saved session was edited: its name and environment apply at once (a session that became PROD is PROD here
     /// before anything else happens); where it connects, from the next connection on.
-    pub(crate) fn rebind_ftp(&mut self, e: &myxterm_sessions::Entry, cx: &mut Context<Self>) {
-        let Some(f) = self.ftp.as_mut() else { return };
+    pub(crate) fn rebind_own(&mut self, e: &myxterm_sessions::Entry, cx: &mut Context<Self>) {
+        let Some(f) = self.login.as_mut() else { return };
         f.name = e.name.clone();
-        let target = crate::file_conn::ftp::FtpTarget::of(e);
+        let target = Target::of(e);
         self.fc.update(cx, |c, cx| {
             if c.environment != e.environment {
                 c.set_environment(e.environment.clone(), cx);
             }
             // An edit that left no valid host keeps the old target; opening it again says why.
             if let Ok(t) = target {
-                c.set_ftp_target(t, cx);
+                c.set_login_target(t, cx);
             }
         });
         cx.notify();
@@ -688,7 +721,7 @@ impl CommanderView {
     /// What has the keyboard when `side` is the active one: its list, or the card in its place.
     fn side_focus(&self, side: Side, cx: &App) -> FocusHandle {
         (side == Side::Remote)
-            .then(|| self.ftp_focus(cx))
+            .then(|| self.login_focus(cx))
             .flatten()
             .unwrap_or_else(|| self.panel(side).focus.clone())
     }
@@ -734,14 +767,14 @@ impl CommanderView {
                 identity: this_computer().into(),
                 env: None,
                 path,
-                ftp: None,
+                own: None,
             },
             Side::Remote => Endpoint {
                 side,
                 identity: self.label.clone(),
                 env: self.environment.clone(),
                 path,
-                ftp: self.ftp_mode(cx),
+                own: self.transport(cx),
             },
         }
     }
@@ -763,10 +796,10 @@ impl CommanderView {
         self.conn = conn;
         self.home = home.clone();
         self.environment = env;
-        if self.conn == Conn::Ready && !was_ready && self.ftp.is_some() {
+        if self.conn == Conn::Ready && !was_ready && self.login.is_some() {
             // What the sign-in had to say stays on screen.
             let notice = self.notice.take();
-            self.list_ftp_start(home, cx);
+            self.list_start(home, cx);
             self.notice = notice;
         } else if self.conn == Conn::Ready && !was_ready {
             let start = if self.remote.list.path.is_empty() {
@@ -800,9 +833,9 @@ impl CommanderView {
             ConnEvent::Error {
                 generation,
                 message,
-            } if self.awaits_start(generation) => self.ftp_start_failed(message, cx),
+            } if self.awaits_start(generation) => self.start_failed(message, cx),
             ConnEvent::NotADirectory { generation, .. } if self.awaits_start(generation) => {
-                self.ftp_start_failed(tr!("not a folder").into(), cx)
+                self.start_failed(tr!("not a folder").into(), cx)
             }
             ConnEvent::Listing {
                 generation,
@@ -810,13 +843,14 @@ impl CommanderView {
                 entries,
                 not_shown,
             } if generation == self.remote.generation => {
-                if let Some(f) = self.ftp.as_mut() {
+                if let Some(f) = self.login.as_mut() {
                     f.start = None;
                 }
+                let s3 = self.transport(cx).is_some_and(|t| t.s3);
                 let p = &mut self.remote;
                 p.loading = false;
                 p.error = None;
-                p.note = not_shown_note(not_shown, entries.len());
+                p.note = not_shown_note(not_shown, entries.len(), s3);
                 let select = p.reselect.take();
                 p.list.set_listing(path, entries, select);
             }
@@ -1041,6 +1075,55 @@ impl CommanderView {
 
     // ---- Operations ----
 
+    /// Why `act` in `dir` of the server can't be done, for a server that has no such thing (S3): said instead of asked
+    /// for and refused.
+    fn refusal(&self, act: Act, dir: &str, cx: &App) -> Option<&'static str> {
+        let why = s3_refuses(act, dir).filter(|_| self.transport(cx).is_some_and(|t| t.s3))?;
+        Some(match why {
+            Refusal::Buckets => {
+                tr!(
+                    "Buckets are created, renamed and deleted in the storage service's own console."
+                )
+            }
+            Refusal::OutsideBucket => tr!("Open a bucket first: files can only be inside one."),
+            Refusal::FolderRename => {
+                tr!(
+                    "S3 can't rename a folder. Make a new one and move the files through this computer."
+                )
+            }
+        })
+    }
+
+    /// Why a button of the function bar does nothing in the folders that are open now.
+    fn bar_refusal(&self, cmd: Cmd, cx: &App) -> Option<&'static str> {
+        let act = match (cmd, self.active) {
+            (Cmd::MakeDir, Side::Remote) => Act::MakeDir,
+            (Cmd::Delete | Cmd::Move, Side::Remote) => Act::TakeAway,
+            (Cmd::Copy | Cmd::Move, Side::Local) => Act::Put,
+            _ => return None,
+        };
+        self.refusal(act, &self.remote.list.path, cx)
+    }
+
+    fn begin_make_dir(&mut self, side: Side, window: &mut Window, cx: &mut Context<Self>) {
+        if side == Side::Remote
+            && let Some(why) = self.refusal(Act::MakeDir, &self.remote.list.path, cx)
+        {
+            self.notice = Some(why.into());
+            return;
+        }
+        let f = Field::new(String::new(), cx.focus_handle());
+        self.begin_edit(Edit::MakeDir(side, f), window, cx);
+    }
+
+    /// Shows the remote file `target` in its folder, if it is there.
+    fn look_at(&mut self, target: &str, cx: &mut Context<Self>) {
+        let (dir, name) = target.rsplit_once('/').unwrap_or(("", target));
+        let dir = if dir.is_empty() { "/" } else { dir };
+        self.list_remote(dir.to_string(), Some(name.to_string()), cx);
+        cx.notify();
+    }
+
     /// F5 / F6: the card for copying or moving the active panel's targets to the other panel (or into `into`, a
     /// folder row of the other panel the files were dropped on).
     fn begin_transfer(
@@ -1073,6 +1156,15 @@ impl CommanderView {
                     .unwrap_or(to_path),
             };
         }
+        let refused = match (from, kind) {
+            (Side::Local, _) => self.refusal(Act::Put, &to_path, cx),
+            (Side::Remote, OpKind::Move) => self.refusal(Act::TakeAway, &from_path, cx),
+            (Side::Remote, _) => None,
+        };
+        if let Some(why) = refused {
+            self.notice = Some(why.into());
+            return;
+        }
         let card = OpCard {
             kind,
             items,
@@ -1093,23 +1185,34 @@ impl CommanderView {
         if items.is_empty() {
             return;
         }
-        // Q6: over FTP a folder is emptied file by file with nothing to undo it, so on PROD one folder at a time.
+        // Q6: over FTP and S3 a folder is emptied file by file with nothing to undo it, so on PROD one folder at a time.
         if side == Side::Remote
-            && self.ftp.is_some()
+            && self.login.is_some()
             && self.is_prod()
             && items.len() > 1
             && items.iter().any(|e| e.is_dir)
         {
-            self.notice = Some(
+            let text = if self.transport(cx).is_some_and(|t| t.s3) {
+                tr!(
+                    safety,
+                    "PROD over S3: delete one folder at a time, without other items marked."
+                )
+            } else {
                 tr!(
                     safety,
                     "PROD over FTP: delete one folder at a time, without other items marked."
                 )
-                .into(),
-            );
+            };
+            self.notice = Some(text.into());
             return;
         }
         let path = self.panel(side).list.path.clone();
+        if side == Side::Remote
+            && let Some(why) = self.refusal(Act::TakeAway, &path, cx)
+        {
+            self.notice = Some(why.into());
+            return;
+        }
         let kind = if side == Side::Local && local::trash_program().is_some() {
             OpKind::Trash
         } else {
@@ -1487,6 +1590,15 @@ impl CommanderView {
                         p.loading = true;
                         p.requested = dir;
                         p.reselect = Some(to);
+                        if self.transport(cx).is_some_and(|t| t.s3) {
+                            // Closing the tab is the only way to stop it until the engine can stop one by itself.
+                            self.notice = Some(
+                                tr!(
+                                    "S3 renames by copying the file on the server and deleting the old one. Browsing waits until it is done; closing the tab stops it."
+                                )
+                                .into(),
+                            );
+                        }
                     }
                     Side::Local => self.local_op(
                         move |d| local::rename(d, &from, &to).map(|()| Some(to.clone())),
@@ -1569,18 +1681,17 @@ impl CommanderView {
                 let items = self.panel(side).list.targets();
                 self.begin_transfer(kind, side, items, None, window, cx);
             }
-            Cmd::MakeDir => {
-                let f = Field::new(String::new(), cx.focus_handle());
-                self.begin_edit(Edit::MakeDir(side, f), window, cx);
-            }
+            Cmd::MakeDir => self.begin_make_dir(side, window, cx),
             Cmd::Delete => self.begin_delete(side, window, cx),
             Cmd::Rename => {
-                if let Some(name) = self
-                    .panel(side)
-                    .list
-                    .selected_entry()
-                    .map(|e| e.name.clone())
-                {
+                let selected = self.panel(side).list.selected_entry();
+                let folder = selected.is_some_and(|e| e.is_dir);
+                let refused = (side == Side::Remote && selected.is_some())
+                    .then(|| self.refusal(Act::Rename { folder }, &self.remote.list.path, cx))
+                    .flatten();
+                if let Some(why) = refused {
+                    self.notice = Some(why.into());
+                } else if let Some(name) = selected.map(|e| e.name.clone()) {
                     let mut f = Field::new(name.clone(), cx.focus_handle());
                     if let Some((stem, _)) = name.rsplit_once('.')
                         && !stem.is_empty()
@@ -1645,7 +1756,10 @@ impl CommanderView {
 
     /// The server's times are a listing's approximation, so "newer" can't be told (R1 M7).
     fn inexact_times(&self, cx: &App) -> bool {
-        self.fc.read(cx).ftp_caps().is_some_and(|c| !c.exact_mtime)
+        self.fc
+            .read(cx)
+            .login_caps()
+            .is_some_and(|c| !c.exact_mtime)
     }
 
     fn answer_conflict(
@@ -1690,18 +1804,15 @@ impl CommanderView {
         }
     }
 
-    /// The first listing of an FTP connection: where the user was, if it is still the same server and login; else the
+    /// The first listing of a connection of its own: where the user was, if it is still the same server and login; else the
     /// session's start folder, else the login folder.
-    fn list_ftp_start(&mut self, home: String, cx: &mut Context<Self>) {
-        let Some(target) = self.fc.read(cx).ftp().map(|f| f.target.clone()) else {
+    fn list_start(&mut self, home: String, cx: &mut Context<Self>) {
+        let Some(target) = self.fc.read(cx).login().map(|l| l.target().clone()) else {
             return;
         };
-        let folder = target.folder.clone();
-        let Some(f) = self.ftp.as_mut() else { return };
-        let same = f.listed.as_ref().is_some_and(|l| {
-            (&l.host, l.port, &l.user, l.anonymous)
-                == (&target.host, target.port, &target.user, target.anonymous)
-        });
+        let folder = target.start_folder().map(str::to_string);
+        let Some(f) = self.login.as_mut() else { return };
+        let same = f.listed.as_ref().is_some_and(|l| l.same_files(&target));
         f.listed = Some(target);
         f.start = None;
         if same && !self.remote.list.path.is_empty() {
@@ -1717,7 +1828,7 @@ impl CommanderView {
             Some(dir) => {
                 self.list_remote(dir.clone(), None, cx);
                 let g = self.remote.generation;
-                if let Some(f) = self.ftp.as_mut() {
+                if let Some(f) = self.login.as_mut() {
                     f.start = Some((g, dir));
                 }
             }
@@ -1726,15 +1837,15 @@ impl CommanderView {
     }
 
     fn awaits_start(&self, generation: u64) -> bool {
-        self.ftp
+        self.login
             .as_ref()
             .and_then(|f| f.start.as_ref())
             .is_some_and(|(g, _)| *g == generation)
     }
 
     /// The session's start folder can't be shown: the login folder instead, and why.
-    fn ftp_start_failed(&mut self, why: String, cx: &mut Context<Self>) {
-        let Some((_, dir)) = self.ftp.as_mut().and_then(|f| f.start.take()) else {
+    fn start_failed(&mut self, why: String, cx: &mut Context<Self>) {
+        let Some((_, dir)) = self.login.as_mut().and_then(|f| f.start.take()) else {
             return;
         };
         let home = self.home.clone();
@@ -1752,7 +1863,7 @@ impl CommanderView {
     fn sync_place(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let top = {
             let c = self.fc.read(cx);
-            (self.ftp.is_some() && c.transfers.conflicts.is_empty())
+            (self.login.is_some() && c.transfers.conflicts.is_empty())
                 .then(|| c.in_place.shown().map(|a| a.id))
                 .flatten()
         };
@@ -1858,6 +1969,21 @@ impl CommanderView {
         l.select(row);
     }
 
+    pub(crate) fn go_remote_for_test(&mut self, dir: &str, cx: &mut Context<Self>) {
+        self.list_remote(dir.to_string(), None, cx);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn clear_notice_for_test(&mut self) {
+        self.notice = None;
+    }
+
+    #[cfg(test)]
+    pub(crate) fn own_line_for_test(&self, cx: &App) -> String {
+        self.own_connection_line(cx)
+    }
+
+    #[cfg(test)]
     pub(crate) fn go_local_for_test(&mut self, dir: &Path, cx: &mut Context<Self>) {
         self.list_local(dir.display().to_string(), None, cx);
     }
@@ -1957,7 +2083,7 @@ impl CommanderView {
         let active = self.active == side;
         let hc = !theme::tints();
         let alive = self.source_alive();
-        let transport = self.ftp_mode(cx).map(ftp_card::transport_plate);
+        let transport = self.transport(cx).map(login_card::transport_plate);
         let mut row = div()
             .id(("cmd-header", side as usize))
             .relative()
@@ -2021,11 +2147,8 @@ impl CommanderView {
                 .child(plate("LOCAL".into(), color::LOCAL, false)),
             Side::Remote => inner
                 .child(icon(
-                    if transport.is_some() {
-                        "kind-ftp"
-                    } else {
-                        "server"
-                    },
+                    self.own_kind(cx)
+                        .map_or("server", crate::workspace::kind_icon),
                     16.0,
                     color::TEXT_SECONDARY,
                 ))
@@ -2056,15 +2179,19 @@ impl CommanderView {
                 .child(div().flex_1().min_w_0())
                 .child(
                     div()
+                        .id("cmd-via")
+                        .when_some(self.fc.read(cx).write_guard(), |d, guarded| {
+                            d.tooltip(tip(login_card::guard_text(guarded).1, &[]))
+                        })
                         .flex_none()
-                        .max_w(px(220.0))
+                        .max_w(px(260.0))
                         .overflow_hidden()
                         .whitespace_nowrap()
                         .text_ellipsis()
                         .text_size(px(size::CAPTION))
                         .text_color(c(color::TEXT_TERTIARY))
                         .child(if transport.is_some() {
-                            tr!("own connection").to_string()
+                            self.own_connection_line(cx)
                         } else if alive {
                             tr!("via tab {title}", title = self.source_title)
                         } else {
@@ -2355,7 +2482,7 @@ impl CommanderView {
                         ],
                     );
                 }
-                // Its card is drawn in place of the list (`ftp_body`).
+                // Its card is drawn in place of the list (`login_body`).
                 Conn::Asking(_) => return div().into_any_element(),
                 Conn::Unavailable(reason) | Conn::NoSftp(reason) | Conn::Unsupported(reason) => {
                     let alive = self.source_alive() && self.fc.read(cx).can_reconnect();
@@ -2442,7 +2569,7 @@ impl CommanderView {
     /// Transfers and browsing share one login on this server, and one runs now.
     fn browsing_waits(&self, cx: &App) -> bool {
         let c = self.fc.read(cx);
-        c.ftp_caps().is_some_and(|caps| !caps.concurrent_ops)
+        c.login_caps().is_some_and(|caps| !caps.concurrent_ops)
             && !c.transfers.active.is_empty()
             && !c.transfers.paused
     }
@@ -2517,7 +2644,9 @@ impl CommanderView {
         let focused = p.focus.is_focused(window);
         let show_columns = !(side == Side::Remote && self.conn != Conn::Ready) && p.error.is_none();
         let path = p.list.path.clone();
-        let card = (side == Side::Remote).then(|| self.ftp_body(cx)).flatten();
+        let card = (side == Side::Remote)
+            .then(|| self.login_body(cx))
+            .flatten();
         if let Some(card) = card {
             // Not inside the list area: its keys (F5, letters, Tab) are not the card's.
             return div()
@@ -2610,12 +2739,9 @@ impl CommanderView {
                     color::TEXT_SECONDARY,
                 ))
                 .when_some(ep.env.as_deref(), |d, env| d.child(env_plate(env, true)))
-                .when(ep.ftp == Some(FtpMode::Plain), |d| {
-                    d.child(plate(
-                        ftp_card::transport_plate(FtpMode::Plain).0.into(),
-                        color::WARN,
-                        false,
-                    ))
+                .when_some(ep.own.filter(|t| t.plain), |d, t| {
+                    let text = login_card::transport_plate(t).0;
+                    d.child(plate(text.into(), color::WARN, false))
                 })
                 .child(
                     div()
@@ -2746,6 +2872,7 @@ impl CommanderView {
         let prod = self.is_prod();
         let rest = tm.batch_rest(card);
         let inexact = self.inexact_times(cx);
+        let s3 = self.transport(cx).is_some_and(|t| t.s3);
         let mut buttons = div().flex().flex_wrap().gap(px(8.0));
         for (i, (a, label)) in [
             (CardAction::Skip, tr!(button, ctx = "conflict card", "Skip")),
@@ -2852,6 +2979,13 @@ impl CommanderView {
                         .text_color(c(color::TEXT_SECONDARY))
                         .child(lines.incoming),
                 )
+                .when(card.upload && s3, |d| {
+                    d.child(
+                        div()
+                            .text_color(c(color::WARN))
+                            .child(login_card::replacement_loses()),
+                    )
+                })
                 .when(inexact, |d| {
                     d.child(div().text_color(c(color::TEXT_TERTIARY)).child(tr!(
                         "This server's file times are not exact, so \"Newer only\" is off."
@@ -3117,14 +3251,29 @@ impl CommanderView {
                     color::TEXT_TERTIARY,
                     tr!(ctx = "commander transfers", "skipped: {why}", why = w),
                 ),
+                Outcome::Unknown { why, .. } => (
+                    "warning",
+                    color::WARN,
+                    crate::files_panel::unknown_text(why),
+                ),
                 Outcome::Cancelled => (
                     "close",
                     color::TEXT_TERTIARY,
                     tr!(ctx = "commander transfers", "cancelled").into(),
                 ),
             };
+            // Cut on screen, whole on hover: a failure can name an upload that stayed on the server.
+            let whole = detail.clone();
+            // The one thing to do about an unknown outcome. (Removing what it left there comes with the engine's
+            // request for it.)
+            let look = match &f.outcome {
+                Outcome::Unknown { target, .. } if ready => Some((f.id, target.clone())),
+                _ => None,
+            };
             rows = rows.child(
                 div()
+                    .id(("cmd-done", f.id as usize))
+                    .tooltip(tip(whole, &[]))
                     .h(px(22.0))
                     .px(px(10.0))
                     .flex()
@@ -3154,6 +3303,17 @@ impl CommanderView {
                     )
                     .when(ready && f.can_retry(), |d| {
                         d.child(retry_link(&self.fc, f.id))
+                    })
+                    .when_some(look, |d, (id, target)| {
+                        d.child(
+                            strip_link(
+                                ("cmd-look", id as usize),
+                                tr!(ctx = "transfers", "Show").into(),
+                            )
+                            .debug_selector(move || format!("cmd-look-{id}"))
+                            .tooltip(tip(tr!("Open its folder on the server"), &[]))
+                            .on_click(cx.listener(move |v, _, _, cx| v.look_at(&target, cx))),
+                        )
                     }),
             );
         }
@@ -3174,13 +3334,15 @@ impl CommanderView {
 
     /// The function bar: every F-key action as a button with its keycaps (the mouse and discoverability route).
     fn function_bar(&self, narrow: bool, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let enabled = self.card.is_none();
+        let free = self.card.is_none();
         let item = |i: usize,
                     key: &'static str,
                     label: &'static str,
                     alias: &'static [&'static str],
                     cmd: Cmd,
                     cx: &mut Context<Self>| {
+            let refused = self.bar_refusal(cmd, cx);
+            let enabled = free && refused.is_none();
             div()
                 .id(("cmd-fn", i))
                 .h(px(28.0))
@@ -3196,7 +3358,10 @@ impl CommanderView {
                         .hover(|s| s.bg(c(color::HOVER)).text_color(c(color::TEXT)))
                 })
                 .when(!enabled, |d| d.opacity(0.45))
-                .tooltip(tip(label, alias))
+                .map(|d| match refused {
+                    Some(why) => d.tooltip(tip(why, &[])),
+                    None => d.tooltip(tip(label, alias)),
+                })
                 .child(keycap(key))
                 .child(label)
                 .when(enabled, |d| {
@@ -3212,10 +3377,7 @@ impl CommanderView {
                                 let items = v.panel(side).list.targets();
                                 v.begin_transfer(kind, side, items, None, window, cx);
                             }
-                            Cmd::MakeDir => {
-                                let f = Field::new(String::new(), cx.focus_handle());
-                                v.begin_edit(Edit::MakeDir(side, f), window, cx);
-                            }
+                            Cmd::MakeDir => v.begin_make_dir(side, window, cx),
                             Cmd::Delete => v.begin_delete(side, window, cx),
                             Cmd::Refresh => v.refresh(side, cx),
                             Cmd::SwitchPanel => v.set_active(side.other(), window, cx),
@@ -3292,7 +3454,7 @@ impl CommanderView {
             .gap(px(2.0))
             .rounded(px(size::R_LG))
             .bg(c(color::APP));
-        let plain = self.ftp_mode(cx) == Some(FtpMode::Plain);
+        let plain = self.transport(cx).filter(|t| t.plain);
         for side in [Side::Local, Side::Remote] {
             let name = match side {
                 Side::Local => this_computer().to_string(),
@@ -3319,12 +3481,9 @@ impl CommanderView {
                             .text_ellipsis()
                             .child(name),
                     )
-                    .when(side == Side::Remote && plain, |d| {
-                        d.child(plate(
-                            ftp_card::transport_plate(FtpMode::Plain).0.into(),
-                            color::WARN,
-                            false,
-                        ))
+                    .when_some(plain.filter(|_| side == Side::Remote), |d, t| {
+                        let text = login_card::transport_plate(t).0;
+                        d.child(plate(text.into(), color::WARN, false))
                     })
                     .when(side == Side::Remote, |d| {
                         d.when_some(self.environment.as_deref(), |d, env| {
@@ -3346,7 +3505,7 @@ impl Render for CommanderView {
         let tm = self.fc.read(cx).transfers.clone();
         self.sync_conflict(&tm, window, cx);
         self.sync_place(window, cx);
-        self.sync_ftp(window, cx);
+        self.sync_login(window, cx);
         let width = self.width.get();
         let narrow = width < NARROW_W;
         let measure = self.width.clone();
@@ -3467,7 +3626,7 @@ mod tests {
             identity: "This computer".into(),
             env: None,
             path: path.into(),
-            ftp: None,
+            own: None,
         }
     }
 
@@ -3477,7 +3636,7 @@ mod tests {
             identity: "deploy@web01:22".into(),
             env: env.map(str::to_string),
             path: path.into(),
-            ftp: None,
+            own: None,
         }
     }
 
@@ -3668,12 +3827,47 @@ mod tests {
         );
     }
 
+    /// PROTO-007: a card names S3's own rules: complete or not there, what a folder delete leaves, and nothing about
+    /// links, which S3 hasn't.
+    #[test]
+    fn s3_cards_say_what_is_true_of_s3() {
+        let mut s3 = remote_ep("/bucket", None);
+        s3.own = Some(Transport {
+            s3: true,
+            plain: false,
+        });
+        let note = |c: &OpCard| op_text(c).note.to_string();
+        let up = card(OpKind::Copy, local_ep("/tmp"), Some(s3.clone()));
+        assert!(note(&up).contains("only when all of it has arrived"));
+        for (from, to) in [
+            (s3.clone(), local_ep("/tmp")),
+            (local_ep("/tmp"), s3.clone()),
+        ] {
+            let m = note(&card(OpKind::Move, from, Some(to)));
+            assert!(m.contains("never confirmed, stays"), "{m}");
+        }
+        let mut c = card(OpKind::Delete, s3, None);
+        assert!(note(&c).contains("they stay in the bucket"));
+        c.items = vec![entry("a.txt", false, 1)];
+        assert_eq!(note(&c), "This can't be undone.");
+        let skipped = myxterm_files::NotShown {
+            entries: 2,
+            more: false,
+            dots: false,
+        };
+        let footer = not_shown_note(skipped, 5, true).unwrap();
+        assert!(footer.starts_with("2 objects are not shown"), "{footer}");
+    }
+
     /// Security review FTP_APP_R1 S3 and S2: over FTP a folder's card says that links may be followed, and a listing
     /// that isn't whole says so in the footer.
     #[test]
     fn ftp_cards_and_footers_say_what_the_server_cant_tell() {
         let mut from = remote_ep("/srv", None);
-        from.ftp = Some(FtpMode::ExplicitTls);
+        from.own = Some(Transport {
+            s3: false,
+            plain: false,
+        });
         let mut c = card(OpKind::Delete, from.clone(), None);
         assert!(op_text(&c).note.contains("may not tell links from folders"));
         let m = card(OpKind::Move, from, Some(local_ep("/tmp")));
@@ -3691,6 +3885,7 @@ mod tests {
                     dots: false,
                 },
                 shown,
+                false,
             )
         };
         assert_eq!(note(0, false, 5), None);
