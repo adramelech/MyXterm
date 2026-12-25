@@ -54,6 +54,14 @@ on:
         description: "Build as this released version (e.g. 0.1.0); empty = a normal dev build"
         required: false
         default: ""
+      # Between releases: the Windows packages alone (about 20 minutes, no macOS or Linux runner), unsigned and built
+      # like a pull-request rehearsal, for testing by hand. The full set is built when everything works there.
+      only:
+        description: "windows = only the unsigned Windows packages; empty = everything"
+        required: false
+        type: choice
+        options: ["", windows]
+        default: ""
   push:
     tags: ["v*"]
     branches: [main]
@@ -111,6 +119,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       build: ${{ steps.diff.outputs.build }}
+      systems: ${{ steps.systems.outputs.systems }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -131,6 +140,23 @@ jobs:
             echo "nothing a package is made of changed: no rehearsal needed"
             echo "build=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Systems to build
+        id: systems
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          # 64-bit ARM Linux (#363): built, packed and started natively on GitHub's ARM runner, not cross-compiled.
+          # Intel Macs (APP-112, ADR-0013): built and tested natively on GitHub's Intel macOS image.
+          all='[
+            {"os": "ubuntu-24.04", "label": "linux-x86_64", "arch": "x86_64"},
+            {"os": "ubuntu-24.04-arm", "label": "linux-aarch64", "arch": "aarch64"},
+            {"os": "macos-15", "label": "macos-arm64", "arch": "arm64"},
+            {"os": "macos-15-intel", "label": "macos-x86_64", "arch": "x86_64"},
+            {"os": "windows-latest", "label": "windows-x86_64"}
+          ]'
+          if [[ "$ONLY" == windows ]]; then filter='map(select(.label == "windows-x86_64"))'; else filter=.; fi
+          echo "systems=$(jq -c "$filter" <<< "$all")" | tee -a "$GITHUB_OUTPUT"
 
   # THIRD_PARTY_LICENSES.md for this commit: every crate linked into myxterm, myxterm-vnc-engine and myxterm-rdp-engine with its licence
   # text (cargo-about over both Cargo.lock files), the font, the libraries bundled on Linux. Generated once, so
@@ -196,14 +222,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: ubuntu-24.04, label: linux-x86_64, arch: x86_64 }
-          # 64-bit ARM Linux (#363): built, packed and started natively on GitHub's ARM runner, not cross-compiled.
-          - { os: ubuntu-24.04-arm, label: linux-aarch64, arch: aarch64 }
-          - { os: macos-15, label: macos-arm64, arch: arm64 }
-          # Intel Macs (APP-112, ADR-0013): built and tested natively on GitHub's Intel macOS image.
-          - { os: macos-15-intel, label: macos-x86_64, arch: x86_64 }
-          - { os: windows-latest, label: windows-x86_64 }
+        include: ${{ fromJSON(needs.changes.outputs.systems) }}   # job `changes`, step "Systems to build"
     runs-on: ${{ matrix.os }}
     # No environment and no secret, ever: this job runs third-party build code (build.rs, proc-macros, cargo install).
     # The packages it makes are UNSIGNED; jobs sign-macos and sign-windows sign them (docs/release/SIGNING.md).
@@ -305,7 +324,7 @@ jobs:
       # build below (the Linux container and xtask bundle-macos included). Tags, main and manual runs use the
       # Cargo.toml profiles unchanged.
       - name: Rehearsal profile (pull requests)
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || inputs.only == 'windows'
         run: |
           { echo "CARGO_PROFILE_RELEASE_LTO=off"; echo "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16"; } >> "$GITHUB_ENV"
           echo "pull-request rehearsal: release profile with LTO off, 16 codegen units"
@@ -313,7 +332,7 @@ jobs:
         with:
           prefix-key: v0-release
           # Rehearsal objects (no LTO) and shipping objects (fat LTO) never share a cache.
-          key: ${{ github.event_name == 'pull_request' && 'rehearsal' || 'full' }}
+          key: ${{ (github.event_name == 'pull_request' || inputs.only == 'windows') && 'rehearsal' || 'full' }}
           cache-on-failure: true
       - name: Build (release profile)
         if: runner.os == 'Windows'
@@ -1003,6 +1022,7 @@ jobs:
   sign-macos:
     name: sign-macos ${{ matrix.arch }}
     needs: [notices, build]
+    if: inputs.only != 'windows'   # `msix` and `checksums` need these jobs, so they are skipped too
     runs-on: macos-15
     strategy:
       fail-fast: false
@@ -1163,6 +1183,7 @@ jobs:
   sign-windows:
     name: sign-windows
     needs: [notices, build]
+    if: inputs.only != 'windows'   # `msix` and `checksums` need these jobs, so they are skipped too
     runs-on: windows-latest
     timeout-minutes: 30
     environment: ${{ (github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) && 'windows-signing' || '' }}
@@ -1428,6 +1449,7 @@ jobs:
   linux-smoke:
     name: linux-smoke ${{ matrix.kind }} ${{ matrix.os }} ${{ matrix.arch }}
     needs: build
+    if: inputs.only != 'windows'   # `msix` and `checksums` need these jobs, so they are skipped too
     runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 20
     permissions:
@@ -1535,7 +1557,8 @@ jobs:
   # check, the Linux package smoke test and SHA256SUMS passed, or when the pull request needed none of them; fails if
   # any failed or was cancelled.
   release-gate:
-    name: release-gate
+    # Another name when only Windows was built: such a run must never count as the required check `release-gate`.
+    name: ${{ inputs.only == 'windows' && 'windows-only' || 'release-gate' }}
     needs: [changes, notices, build, sign-macos, sign-windows, msix, linux-smoke, checksums]
     if: always()
     runs-on: ubuntu-24.04
@@ -1546,6 +1569,7 @@ jobs:
           echo "build needed: ${{ needs.changes.outputs.build }}"
           echo "changes=${{ needs.changes.result }} notices=${{ needs.notices.result }} build=${{ needs.build.result }} sign-macos=${{ needs.sign-macos.result }} sign-windows=${{ needs.sign-windows.result }} msix=${{ needs.msix.result }} linux-smoke=${{ needs.linux-smoke.result }} checksums=${{ needs.checksums.result }}"
           [[ "${{ needs.changes.result }}" == success ]] || exit 1
+          if [[ "${{ inputs.only }}" == windows ]]; then [[ "${{ needs.build.result }}" == success ]]; exit; fi
           if [[ "${{ needs.changes.outputs.build }}" == true ]]; then
             # Needed: every job must have succeeded (a skip here means something upstream failed).
             for r in "${{ needs.notices.result }}" "${{ needs.build.result }}" "${{ needs.sign-macos.result }}" "${{ needs.sign-windows.result }}" "${{ needs.msix.result }}" "${{ needs.linux-smoke.result }}" "${{ needs.checksums.result }}"; do
