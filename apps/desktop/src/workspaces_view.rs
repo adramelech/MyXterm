@@ -31,6 +31,9 @@ pub(super) struct ColdTab {
     pub icon: &'static str,
     /// Every pane is a local shell: it starts when the tab is looked at (R1 N4).
     pub local_only: bool,
+    /// Another start of MyXterm asked for it (discussion #464), nobody here did: until someone connects it, looking at it
+    /// starts nothing and the last session doesn't remember it, so it never connects by itself at the next start either.
+    pub handed: bool,
     /// Some pane is PROD (current entry or saved snapshot): the keyboard starts on the card, not on Connect.
     pub prod: bool,
     pub connect_focus: FocusHandle,
@@ -59,7 +62,21 @@ thread_local! {
     pub(super) static PARKED_PANES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
+/// Tells the gate of `handover` that a request was dealt with.
+struct Done(std::sync::Arc<myxterm_open_running::Gate>);
+
+impl Drop for Done {
+    fn drop(&mut self) {
+        self.0.done();
+    }
+}
+
 impl ColdTab {
+    /// Local shells only, opened by a person: they start when the tab is looked at.
+    pub fn starts_at_a_look(&self) -> bool {
+        self.local_only && !self.handed
+    }
+
     /// Where the keyboard goes when the tab is shown: Connect (one Enter) unless PROD, which needs Tab then Enter.
     pub fn default_focus(&self) -> FocusHandle {
         if let Some(q) = &self.ask.who {
@@ -155,7 +172,7 @@ pub(super) struct WsState {
     pub queue: cold::ConnectQueue,
     pub(super) queue_task: Option<gpui::Task<()>>,
     /// The restore bar is up (after a restore or a bulk open); dismissed by the user or when nothing is cold.
-    bar: bool,
+    pub(super) bar: bool,
     pub(super) sheet: Option<NameSheet>,
     pub page_focus: FocusHandle,
     /// The keyboard row of the Workspaces page (workspaces, then templates).
@@ -430,6 +447,9 @@ impl Workspace {
         let mut tabs = Vec::new();
         let mut active = 0;
         for (i, tab) in self.tabs.iter().enumerate() {
+            if transient && matches!(tab, Tab::Cold(t) if t.handed) {
+                continue;
+            }
             let Some(saved) = self.saved_tab_of(tab, transient, cx) else {
                 continue;
             };
@@ -619,6 +639,7 @@ impl Workspace {
             saved,
             icon,
             local_only,
+            handed: false,
             prod,
             connect_focus: cx.focus_handle(),
             body_focus: cx.focus_handle(),
@@ -1047,7 +1068,7 @@ impl Workspace {
             Why::Queue => cold::Trigger::Queue,
         };
         // Eligibility now, not when queued: a session edited to PROD meanwhile doesn't connect (R1 M3).
-        if !cold::may_start(trigger, t.local_only, self.cold_exclusion(t)) {
+        if !cold::may_start(trigger, t.starts_at_a_look(), self.cold_exclusion(t)) {
             return false;
         }
         let uid = t.uid;
@@ -1365,7 +1386,11 @@ impl Workspace {
         let Some(Tab::Cold(t)) = self.tabs.get(i) else {
             return false;
         };
-        if !cold::may_start(cold::Trigger::Queue, t.local_only, self.cold_exclusion(t)) {
+        if !cold::may_start(
+            cold::Trigger::Queue,
+            t.starts_at_a_look(),
+            self.cold_exclusion(t),
+        ) {
             return false;
         }
         let had_focus = t.connect_focus.is_focused(window) || t.body_focus.is_focused(window);
@@ -2034,17 +2059,18 @@ impl Workspace {
         let (gate, mut requests) = (inbox.gate, inbox.requests);
         let task = cx.spawn(async move |ws, cx| {
             while let Some(r) = requests.next().await {
-                let gate = gate.clone();
+                // Counted as done however this ends, also when the window is gone.
+                let done = Done(gate.clone());
                 let up = ws.update(cx, |ws, cx| {
                     ws.in_main(cx, move |ws, window, cx| {
+                        let _done = done;
                         // One bad request costs itself, never the window and its sessions.
-                        let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                        let ok = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                             ws.open_handed(&r.open, window, cx)
                         }));
-                        if done.is_err() {
+                        if ok.is_err() {
                             eprintln!("myxterm: a request from the command line failed"); // l10n: not-ui stderr log
                         }
-                        gate.done();
                     });
                 });
                 if up.is_err() {
@@ -2066,6 +2092,13 @@ impl Workspace {
     ) {
         use myxterm_open_running::Item;
         const MAX: usize = sidebar_tree::OPEN_ALL_MAX;
+        // What other starts may leave waiting in all, or a script that repeats itself could fill the window.
+        let waiting = self
+            .tabs
+            .iter()
+            .filter(|t| matches!(t, Tab::Cold(t) if t.handed))
+            .count();
+        let room = MAX.saturating_sub(waiting);
         let (mut said, mut names) = (Vec::new(), Vec::new());
         let mut tabs: Vec<SavedTab> = Vec::new();
         let (mut there, mut left_out) = (0, 0);
@@ -2092,7 +2125,7 @@ impl Workspace {
             for t in asked {
                 if tabs.contains(&t) || self.tab_is_there(&t, cx) {
                     there += 1;
-                } else if tabs.len() == MAX {
+                } else if tabs.len() == room {
                     left_out += 1;
                 } else {
                     tabs.push(t);
@@ -2103,12 +2136,19 @@ impl Workspace {
             }
         }
         if left_out > 0 {
-            said.push(trn!(
-                n = MAX,
-                one = "Only the first {n} of {total} open at once.",
-                other = "Only the first {n} of {total} open at once.",
-                total = MAX + left_out
-            ));
+            said.push(if waiting == 0 {
+                trn!(
+                    n = MAX,
+                    one = "Only the first {n} of {total} open at once.",
+                    other = "Only the first {n} of {total} open at once.",
+                    total = MAX + left_out
+                )
+            } else {
+                tr!(
+                    "Not all tabs from the command line were added: no more than {n} wait at once. Connect or close some of them first.",
+                    n = MAX
+                )
+            });
         }
         let added = tabs.len();
         if added > 0 {
@@ -2117,14 +2157,27 @@ impl Workspace {
                 tabs,
                 ..SavedWorkspace::default()
             };
-            self.add_cold_tabs(&w, false, false, window, cx);
+            // Nobody here asked for them: the bar about waiting tabs, which moves the terminal, stays as it is.
+            let bar = self.wsp.bar;
+            let keys = self.add_cold_tabs(&w, false, false, window, cx);
+            self.wsp.bar = bar;
+            for t in self.tabs.iter_mut() {
+                if let Tab::Cold(t) = t
+                    && keys.contains(&t.uid)
+                {
+                    t.handed = true;
+                }
+            }
             if let Some(first) = self.tabs.get(at).map(Tab::key) {
                 self.tell_handed(names, added, first, cx);
             }
         } else if there > 0 && said.is_empty() {
             self.push_toast(cold::open_many_notes(there, Default::default(), 0), cx);
         }
-        self.say_handed(said, cx);
+        let news = self.say_handed(said, cx);
+        if added == 0 && !news {
+            return;
+        }
         // The one sign outside the window. It is never brought to the front: whoever types somewhere else goes on
         // typing there, and whoever comes back finds the tab they left.
         window.request_attention();
@@ -2164,21 +2217,28 @@ impl Workspace {
         self.wsp.told = told;
     }
 
-    /// What was wrong with a handed request stays until dismissed, beside a banner that is already there; the same
-    /// text is said once, and a banner never grows without end.
-    fn say_handed(&mut self, said: Vec<String>, cx: &mut Context<Self>) {
-        const BANNER_MAX: usize = 600;
-        for s in said {
-            match &mut self.banner {
-                None => self.banner = Some(s),
-                Some(b) if b.contains(&s) => {}
-                Some(b) if b.len() + s.len() <= BANNER_MAX => {
-                    b.push(' ');
-                    b.push_str(&s);
-                }
-                Some(_) => self.push_toast(s, cx),
+    /// What was wrong with a handed request stays until dismissed, in one toast: a banner would move the terminal in
+    /// front. The same text is said once, and it never grows without end. Whether there was anything new.
+    fn say_handed(&mut self, said: Vec<String>, cx: &mut Context<Self>) -> bool {
+        const LONGEST: usize = 400;
+        let mut text = self.lasting_toast().unwrap_or_default().to_owned();
+        let mut news = false;
+        for s in said.into_iter().filter(|s| !s.is_empty()) {
+            if text.contains(&s) {
+                continue;
+            }
+            news = true;
+            if text.is_empty() || text.len() + s.len() > LONGEST {
+                text = s;
+            } else {
+                text.push(' ');
+                text.push_str(&s);
             }
         }
+        if news {
+            self.push_lasting_toast(text, cx);
+        }
+        news
     }
 
     /// The Hosts page's row of saved workspaces (discussion #464): a click opens one, its tabs wait for Connect.

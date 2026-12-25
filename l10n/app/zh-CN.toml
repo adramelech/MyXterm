@@ -11966,6 +11966,11 @@ src = "Tab actions…"
 tgt = "标签页操作…"
 draft = "machine"
 
+[msg.a60a082c3977d8b8]
+src = "Not all tabs from the command line were added: no more than {n} wait at once. Connect or close some of them first."
+tgt = "命令行中的标签页未全部添加：同时等待的标签页最多为 {n} 个。请先连接或关闭其中一些。"
+draft = "machine"
+
 [msg.a60f6385fbae9de9]
 src = "PROD {host}: files will be written on this production host."
 tgt = "PROD {host}：文件将写入这台生产主机。"

@@ -36,6 +36,10 @@ pub(crate) struct Toast {
     pub update: Option<UpdateToastClock>,
     /// The "update checks are on" disclosure.
     pub disclosure: bool,
+    /// No timer: it stays until closed, and isn't pushed out.
+    pub lasting: bool,
+    /// Its time is over, but nobody was at the window: it starts again when the window is used.
+    pub unseen: bool,
 }
 
 /// An action a toast can offer.
@@ -164,6 +168,8 @@ impl Workspace {
             actions: action.into_iter().collect(),
             update: None,
             disclosure: false,
+            lasting: false,
+            unseen: false,
         });
         self.trim_toasts();
         let ttl = if action.is_some() {
@@ -174,6 +180,31 @@ impl Workspace {
         Self::expire_toast(id, ttl, cx);
         cx.notify();
         id
+    }
+
+    /// The text of the toast [`Self::push_lasting_toast`] left on screen.
+    pub(crate) fn lasting_toast(&self) -> Option<&str> {
+        self.toasts
+            .iter()
+            .find(|t| t.lasting)
+            .map(|t| t.text.as_str())
+    }
+
+    /// A problem nobody at this window caused: it stays until closed, like a banner, but moves nothing. One at a time.
+    pub(crate) fn push_lasting_toast(&mut self, text: String, cx: &mut Context<Self>) {
+        self.toasts.retain(|t| !t.lasting);
+        self.toast_seq += 1;
+        self.toasts.push(Toast {
+            id: self.toast_seq,
+            text,
+            actions: Vec::new(),
+            update: None,
+            disclosure: false,
+            lasting: true,
+            unseen: false,
+        });
+        self.trim_toasts();
+        cx.notify();
     }
 
     /// The "update available" toast (one at a time: a newer one replaces it). Its timer runs only while the window
@@ -197,6 +228,8 @@ impl Workspace {
                 exposure: Exposure::default(),
             }),
             disclosure: false,
+            lasting: false,
+            unseen: false,
         });
         self.trim_toasts();
         self.update_toast_clock(cx);
@@ -217,6 +250,8 @@ impl Workspace {
             ],
             update: None,
             disclosure: true,
+            lasting: false,
+            unseen: false,
         });
         self.trim_toasts();
         cx.notify();
@@ -227,7 +262,7 @@ impl Workspace {
             let kept: Vec<bool> = self
                 .toasts
                 .iter()
-                .map(|t| t.update.is_some() || t.disclosure)
+                .map(|t| t.update.is_some() || t.disclosure || t.lasting)
                 .collect();
             match evict_index(&kept) {
                 Some(i) => {
@@ -279,6 +314,14 @@ impl Workspace {
     /// The window became active or inactive (minimised included).
     pub(crate) fn toast_window_active(&mut self, active: bool, cx: &mut Context<Self>) {
         self.win_active = active;
+        if active {
+            let ids: Vec<u64> = (self.toasts.iter_mut())
+                .filter_map(|t| std::mem::take(&mut t.unseen).then_some(t.id))
+                .collect();
+            for id in ids {
+                Self::expire_toast(id, ACTION_TTL, cx);
+            }
+        }
         self.update_toast_clock(cx);
     }
 
@@ -295,6 +338,14 @@ impl Workspace {
                 #[cfg(feature = "agents")]
                 if ws.agents.toasts_held {
                     Self::expire_toast(id, HOVER_RECHECK, cx);
+                    return;
+                }
+                // Tabs from the command line: whoever typed it is at another window, and comes here next.
+                if !ws.win_active
+                    && let Some(t) = ws.toasts.iter_mut().find(|t| t.id == id)
+                    && matches!(t.actions[..], [ToastAction::ShowTab(_)])
+                {
+                    t.unseen = true;
                     return;
                 }
                 ws.toasts.retain(|t| t.id != id);

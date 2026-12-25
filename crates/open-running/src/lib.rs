@@ -90,8 +90,8 @@ pub enum Refusal {
 /// What became of a request.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Outcome {
-    /// Nothing to connect to: the asking process opens a window of its own.
-    NotRunning,
+    /// Another process holds the lock, but nothing listens.
+    NotListening,
     /// The running MyXterm took it.
     Sent,
     /// Connected, but no usable answer in time. It may still open the tabs.
@@ -175,6 +175,20 @@ fn socket_path(data_dir: &Path) -> Option<std::path::PathBuf> {
     let data = canonical(data_dir);
     let name = format!("{}.sock", short_hash(DOMAIN, &[&path_bytes(&data)]));
     default_socket_path(&data, &name)
+}
+
+/// Where the MyXterm on `data_dir` may listen: where it said it does (its environment can name another runtime folder
+/// than this process's: a sandboxed terminal, cron, `su`), then where this process would.
+#[cfg(unix)]
+fn places(data_dir: &Path) -> Vec<std::path::PathBuf> {
+    use std::os::unix::ffi::OsStringExt as _;
+    let own = socket_path(data_dir);
+    let noted = myxterm_local_endpoint::Lock::noted(data_dir, LOCK_FILE)
+        .map(|n| std::path::PathBuf::from(std::ffi::OsString::from_vec(n)))
+        .filter(|n| n.is_absolute() && Some(n) != own.as_ref())
+        // Only ever this data folder's name; the folder and the peer are checked before anything is sent.
+        .filter(|n| own.as_ref().is_none_or(|o| o.file_name() == n.file_name()));
+    noted.into_iter().chain(own).collect()
 }
 
 /// The pipe of this user, this logon session and `data_dir`.

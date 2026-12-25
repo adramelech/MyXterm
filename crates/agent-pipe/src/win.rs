@@ -38,7 +38,7 @@ use windows_sys::Win32::Storage::FileSystem::{
     PIPE_ACCESS_DUPLEX, ReadFile, SECURITY_IDENTIFICATION, SECURITY_SQOS_PRESENT, WriteFile,
 };
 use windows_sys::Win32::System::Console::{
-    ATTACH_PARENT_PROCESS, AttachConsole, GetStdHandle, STD_OUTPUT_HANDLE,
+    ATTACH_PARENT_PROCESS, AttachConsole, GetStdHandle, STD_ERROR_HANDLE, STD_OUTPUT_HANDLE,
 };
 use windows_sys::Win32::System::IO::{
     CancelIoEx, GetOverlappedResult, OVERLAPPED, OVERLAPPED_0, OVERLAPPED_0_0,
@@ -338,13 +338,13 @@ pub fn current_user_sid() -> io::Result<String> {
 }
 
 /// Joins the console of the process that started this one, for a window program that prints a line and ends. Does
-/// nothing when the output already goes somewhere (a file, a pipe) or the parent has no console.
+/// nothing when the output and the errors already go somewhere (a file, a pipe) or the parent has no console.
 #[allow(unsafe_code)]
 pub fn attach_parent_console() {
     // SAFETY: plain calls without pointers; the handle is only compared.
     unsafe {
-        let out = GetStdHandle(STD_OUTPUT_HANDLE);
-        if out == 0 || out == INVALID_HANDLE_VALUE {
+        let nowhere = |h: HANDLE| h == 0 || h == INVALID_HANDLE_VALUE;
+        if nowhere(GetStdHandle(STD_OUTPUT_HANDLE)) || nowhere(GetStdHandle(STD_ERROR_HANDLE)) {
             AttachConsole(ATTACH_PARENT_PROCESS);
         }
     }

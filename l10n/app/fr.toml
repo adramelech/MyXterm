@@ -12238,6 +12238,11 @@ src = "Tab actions…"
 tgt = "Actions de l’onglet…"
 draft = "machine"
 
+[msg.a60a082c3977d8b8]
+src = "Not all tabs from the command line were added: no more than {n} wait at once. Connect or close some of them first."
+tgt = "Tous les onglets de la ligne de commande n’ont pas été ajoutés : pas plus de {n} attendent en même temps. Connectez-en ou fermez-en d’abord quelques-uns."
+draft = "machine"
+
 [msg.a60f6385fbae9de9]
 src = "PROD {host}: files will be written on this production host."
 tgt = "PROD {host} : des fichiers vont être écrits sur cet hôte de production."

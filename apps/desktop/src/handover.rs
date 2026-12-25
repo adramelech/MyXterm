@@ -68,32 +68,31 @@ pub(crate) fn start(r: &cli::Request, data: Option<&Path>) -> Start {
         Open::Session(n) => Item::Session(n.clone()),
         Open::Workspace(n) => Item::Workspace(n.clone()),
     });
-    let outcome = send(
-        data,
-        &Request {
-            open: names.collect(),
-        },
-    );
-    match said(outcome) {
-        None => Start::Window(Role::Listener(None)),
-        Some((0, text)) => {
-            crate::platform::attach_console();
-            println!("{text}");
-            Start::Exit(0)
-        }
-        Some((code, text)) => {
-            crate::platform::attach_console();
-            eprintln!("myxterm: {text}");
-            Start::Exit(code)
-        }
+    let asked = Request {
+        open: names.collect(),
+    };
+    let (code, text) = match send(data, &asked) {
+        Ok(o) => said(o),
+        // It ended meanwhile: this process is the instance now.
+        Err(lock) => return Start::Window(Role::Listener(Some(lock))),
+    };
+    crate::platform::attach_console();
+    if code == 0 {
+        println!("{text}");
+    } else {
+        eprintln!("myxterm: {text}");
     }
+    Start::Exit(code)
 }
 
-/// The exit code and the line for `o`; `None`: nobody was there, so this process opens its own window.
-fn said(o: Outcome) -> Option<(i32, &'static str)> {
+/// The exit code and the line for `o`.
+fn said(o: Outcome) -> (i32, &'static str) {
     // l10n: not-ui command line output
-    Some(match o {
-        Outcome::NotRunning => return None,
+    match o {
+        Outcome::NotListening => (
+            EXIT_NO_ANSWER,
+            "a MyXterm is running, but it takes no requests. --new opens a separate one.",
+        ),
         Outcome::Sent => (0, "Sent to the MyXterm that is running."),
         Outcome::NoAnswer => (
             EXIT_NO_ANSWER,
@@ -114,12 +113,12 @@ fn said(o: Outcome) -> Option<(i32, &'static str)> {
                 }
             },
         ),
-    })
+    }
 }
 
 /// The endpoint and what came through it.
 pub(crate) struct Inbox {
-    /// Dropping it refuses what still comes.
+    /// Told to refuse at quit; dropped with the process.
     pub listening: Listening,
     pub gate: Arc<Gate>,
     pub requests: UnboundedReceiver<Request>,
@@ -252,17 +251,17 @@ mod tests {
     }
 
     #[test]
-    fn only_nobody_there_opens_a_window() {
-        assert!(said(Outcome::NotRunning).is_none());
+    fn every_answer_has_its_exit_code() {
         let codes: Vec<i32> = [
             Outcome::Sent,
+            Outcome::NotListening,
             Outcome::NoAnswer,
             Outcome::Refused(Refusal::Busy),
             Outcome::Refused(Refusal::Version),
         ]
-        .map(|o| said(o).unwrap().0)
+        .map(|o| said(o).0)
         .to_vec();
-        assert_eq!(codes, [0, EXIT_NO_ANSWER, EXIT_REFUSED, EXIT_REFUSED]);
+        assert_eq!(codes, [0, 3, 3, 4, 4]);
         for c in ["\n  0 ", "\n  2 ", "\n  3 ", "\n  4 "] {
             assert!(cli::HELP.contains(c), "{c} is in --help");
         }

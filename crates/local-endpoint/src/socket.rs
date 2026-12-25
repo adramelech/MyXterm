@@ -5,6 +5,12 @@ use std::io;
 use std::os::unix::fs::{FileTypeExt, MetadataExt, PermissionsExt};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+/// How often, and how far apart, a taken name is tried: the instance before this one released the lock as it died, and
+/// the system may close its socket a moment later.
+const TRIES: u32 = 20;
+const BETWEEN: Duration = Duration::from_millis(100);
 
 /// The peer's uid, from the kernel.
 pub fn peer_uid(s: &UnixStream) -> io::Result<u32> {
@@ -61,14 +67,21 @@ pub struct OwnedSocket {
 
 impl OwnedSocket {
     /// Binds `path` (0600) in its checked control folder, created if missing. Call only while holding the endpoint's
-    /// [`crate::Lock`].
+    /// [`crate::Lock`]. Waits up to two seconds for a name that still answers.
     pub fn bind(path: &Path) -> io::Result<(OwnedSocket, UnixListener)> {
         let uid = current_uid();
         let dir = path
             .parent()
             .ok_or_else(|| io::Error::other("the socket path has no folder"))?;
         ensure_control_dir(dir, uid).map_err(|e| io::Error::other(e.to_string()))?;
-        clear_stale(path, uid)?;
+        let mut tries = 1;
+        while let Err(e) = clear_stale(path, uid) {
+            if e.kind() != io::ErrorKind::AddrInUse || tries == TRIES {
+                return Err(e);
+            }
+            tries += 1;
+            std::thread::sleep(BETWEEN);
+        }
         let listener = UnixListener::bind(path)?;
         std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))?;
         let owned = OwnedSocket {
@@ -101,8 +114,13 @@ mod tests {
         assert_eq!(e.kind(), io::ErrorKind::AddrInUse);
         assert!(UnixStream::connect(&p).is_ok());
         // The owner crashed: its name is taken over, and its late drop leaves the new socket alone.
-        drop(listening);
+        // The system closes a dead process's descriptors one by one: the lock was free first.
+        let dying = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(300));
+            drop(listening);
+        });
         let (b, _listening) = OwnedSocket::bind(&p).unwrap();
+        dying.join().unwrap();
         drop(a);
         assert!(p.exists());
         drop(b);

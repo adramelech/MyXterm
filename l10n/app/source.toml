@@ -11964,6 +11964,11 @@ kind = "plain"
 src = "Tab actions…"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.a60a082c3977d8b8]
+kind = "plain"
+src = "Not all tabs from the command line were added: no more than {n} wait at once. Connect or close some of them first."
+files = ["apps/desktop/src/workspaces_view.rs"]
+
 [msg.a60f6385fbae9de9]
 kind = "safety"
 src = "PROD {host}: files will be written on this production host."

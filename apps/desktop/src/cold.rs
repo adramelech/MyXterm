@@ -349,11 +349,12 @@ pub(crate) enum Trigger {
     Queue,
 }
 
-/// Whether a cold tab may start now. Looking never starts a remote session; the queue never starts PROD, a startup
+/// Whether a cold tab may start now. `at_a_look`: it holds only local shells, and a person opened it. Looking never
+/// starts a remote session; the queue never starts PROD, a startup
 /// command, an unsaved host or a missing session.
-pub(crate) fn may_start(trigger: Trigger, local_only: bool, exclusion: Option<Exclusion>) -> bool {
+pub(crate) fn may_start(trigger: Trigger, at_a_look: bool, exclusion: Option<Exclusion>) -> bool {
     match trigger {
-        Trigger::Looked => local_only,
+        Trigger::Looked => at_a_look,
         Trigger::Queue => exclusion.is_none(),
         Trigger::Asked => true,
     }

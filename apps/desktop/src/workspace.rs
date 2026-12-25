@@ -4619,7 +4619,7 @@ impl Workspace {
             v.update(cx, |v, cx| v.set_visible(j == i, window, cx));
         }
         // R1 N4: a cold tab of local shells only starts when it is looked at (no network, no credentials).
-        if matches!(&self.tabs[i], Tab::Cold(t) if t.local_only) {
+        if matches!(&self.tabs[i], Tab::Cold(t) if t.starts_at_a_look()) {
             self.connect_cold(i, workspaces_view::Why::Looked, window, cx);
         }
         self.tabs_changed(cx);
@@ -9446,8 +9446,11 @@ impl Workspace {
         }
         #[cfg(test)]
         quit_tests::SHUTDOWNS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-        // From here on another start opens a window of its own, or hears that this one is closing.
-        self.wsp.handed = None;
+        // From here on another start hears that this one is closing. The endpoint stays until the process ends, so nobody
+        // starts beside the update step below (OPEN_IN_RUNNING_464 review R2 M1).
+        if let Some((listening, _)) = &self.wsp.handed {
+            listening.refuse();
+        }
         // F-SEC-3: every session log gets what was received before the quit, its footer, and a flush, before the
         // process ends (bounded: a stalled disk can't hold the quit for more than LOG_FLUSH_AT_QUIT). Before the
         // update swap, which may replace the executable.
@@ -13546,14 +13549,18 @@ mod hosts_ui_tests {
                     assert!(matches!(t, Tab::Cold(_)), "nothing connects");
                 }
                 assert!(!ws.wsp.queue.is_active(), "nothing waits to connect");
+                assert!(
+                    !ws.wsp.bar && ws.banner.is_none(),
+                    "nothing moves the terminal in front"
+                );
                 (
                     ws.tabs.len() - 1,
                     ws.toasts
                         .iter()
-                        .filter(|t| !t.disclosure)
+                        .filter(|t| !t.disclosure && !t.lasting)
                         .map(|t| t.text.clone())
                         .collect::<Vec<_>>(),
-                    ws.banner.clone(),
+                    ws.lasting_toast().map(str::to_owned),
                 )
             })
         };
@@ -13585,13 +13592,37 @@ mod hosts_ui_tests {
         // An unknown name is said once and stays; the others still open.
         let some = vec![session("nope"), session("imported-003"), session("nope")];
         let (tabs, _, banner) = hand(some.clone(), cx);
-        let said = banner.expect("a banner");
+        let said = banner.expect("a toast that stays");
         assert_eq!((tabs, said.matches("nope").count()), (3, 1), "{said}");
         assert_eq!(hand(some, cx).2, Some(said));
 
+        // Review R2 S5: the message waits for whoever typed the command somewhere else.
+        let shown = |cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, _| {
+                ws.toasts
+                    .iter()
+                    .any(|t| matches!(t.actions[..], [toasts::ToastAction::ShowTab(_)]))
+            })
+        };
+        let wait = |s: u64, cx: &mut VisualTestContext| {
+            cx.executor()
+                .advance_clock(std::time::Duration::from_secs(s));
+            cx.run_until_parked();
+        };
+        ws.update(cx, |ws, cx| ws.toast_window_active(false, cx));
+        wait(60, cx);
+        assert!(shown(cx), "nobody was there");
+        ws.update(cx, |ws, cx| ws.toast_window_active(true, cx));
+        wait(5, cx);
+        assert!(shown(cx), "its time starts now");
+
         // Show, and only Show, goes to the first of them.
         ws.update_in(cx, |ws, window, cx| {
-            let t = ws.toasts.iter().find(|t| !t.disclosure).expect("a toast");
+            let t = ws
+                .toasts
+                .iter()
+                .find(|t| !t.actions.is_empty() && !t.disclosure)
+                .expect("a toast");
             let (id, action) = (t.id, t.actions[0]);
             assert_eq!(action, toasts::ToastAction::ShowTab(ws.tabs[1].key()));
             ws.run_toast_action(id, action, window, cx);
@@ -13616,8 +13647,26 @@ mod hosts_ui_tests {
             .map(|i| session(&format!("imported-{i:03}")))
             .collect();
         let (tabs, _, banner) = hand(all, cx);
-        assert_eq!(tabs, 4 + sidebar_tree::OPEN_ALL_MAX);
+        assert_eq!(tabs, sidebar_tree::OPEN_ALL_MAX, "all that may wait");
         assert!(banner.expect("said").contains("50"));
+
+        // Review R2 S1, S2: whoever looks at a tab of local shells starts nothing, and the last session, which connects
+        // by itself, doesn't get any of them. Tabs a person opens later are remembered as before.
+        ws.update_in(cx, |ws, window, cx| {
+            assert!(ws.snapshot(true, cx).tabs.is_empty());
+            assert_eq!(
+                ws.snapshot(false, cx).tabs.len(),
+                sidebar_tree::OPEN_ALL_MAX,
+                "a saved workspace has them"
+            );
+            let Tab::Cold(t) = &mut ws.tabs[2] else {
+                panic!("cold");
+            };
+            t.local_only = true;
+            assert!(t.handed && !t.starts_at_a_look());
+            ws.activate(2, window, cx);
+            assert!(matches!(ws.tabs[2], Tab::Cold(_)), "still waits");
+        });
     }
 
     #[test]

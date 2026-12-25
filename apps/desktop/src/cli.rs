@@ -20,9 +20,9 @@ Otherwise a new window opens: sessions connect, except production sessions and t
 a startup command; the tabs of a workspace wait for Connect.
 
 Exit codes, when a running MyXterm was asked:
-  0  sent; a name it doesn't know is said in its window
+  0  sent; a name it doesn't know is said in its window, and one that is just closing may not open it
   2  a name is missing after an option
-  3  no confirmation: it may still open the tabs
+  3  no confirmation (it may still open the tabs), or it takes no requests
   4  refused, for the reason printed
 On Windows, use `start /wait myxterm ...` in a script to get the code.
 

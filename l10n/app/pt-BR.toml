@@ -12238,6 +12238,11 @@ src = "Tab actions…"
 tgt = "Ações da aba…"
 draft = "machine"
 
+[msg.a60a082c3977d8b8]
+src = "Not all tabs from the command line were added: no more than {n} wait at once. Connect or close some of them first."
+tgt = "Nem todas as abas da linha de comando foram adicionadas: no máximo {n} esperam ao mesmo tempo. Conecte ou feche algumas delas primeiro."
+draft = "machine"
+
 [msg.a60f6385fbae9de9]
 src = "PROD {host}: files will be written on this production host."
 tgt = "PROD {host}: os arquivos serão gravados neste host de produção."

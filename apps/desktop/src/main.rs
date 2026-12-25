@@ -629,6 +629,7 @@ fn main() {
     myxterm_vault::external::capture_launch_session();
     // Prints and exits before any window or GPU work: CI's launch smoke check (the binary loads and links) on every OS.
     if std::env::args().nth(1).as_deref() == Some("--version") {
+        platform::attach_console();
         println!("{} {} ({})", about::NAME, about::version(), about::commit());
         return;
     }
@@ -639,6 +640,7 @@ fn main() {
     }
     // Where this copy keeps its files (APP-101): CI checks the portable zip and tarball with it on every OS.
     if std::env::args().nth(1).as_deref() == Some("--paths") {
+        platform::attach_console();
         let l = myxterm_paths::layout();
         let show =
             |p: Option<&std::path::Path>| p.map_or_else(|| "-".into(), |p| p.display().to_string());

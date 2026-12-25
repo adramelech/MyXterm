@@ -13,6 +13,8 @@ use std::time::{Duration, Instant};
 
 /// How long a client may take to send its request: a silent one costs the next this much, no more.
 const REQUEST: Duration = Duration::from_secs(2);
+/// Failed accepts in a row, each waited for a little longer, before the endpoint is given up.
+const FAILURES: u32 = 20;
 
 /// Whether requests are taken now. Shared with the app.
 #[derive(Debug, Default)]
@@ -67,6 +69,14 @@ pub struct Listening {
     held: Arc<Mutex<Held>>,
 }
 
+impl Listening {
+    /// Refuses what still comes and stays: until this process has ended, others hear that it is closing instead of
+    /// starting beside it (review R2 M1).
+    pub fn refuse(&self) {
+        self.gate.quit();
+    }
+}
+
 impl Drop for Listening {
     fn drop(&mut self) {
         self.gate.quit();
@@ -98,6 +108,8 @@ pub fn listen(
                 None => Lock::wait(&dir, LOCK_FILE),
             };
             if let Err(e) = up.and_then(|l| serve(&dir, l, &slot, &g, &take)) {
+                // Another instance may serve better: the lock goes with the rest.
+                hold(&slot, Held::No);
                 eprintln!(
                     "myxterm: sessions named on the command line open in a window of their own: {e}"
                 );
@@ -130,6 +142,9 @@ fn serve(
     let path = crate::socket_path(dir)
         .ok_or_else(|| io::Error::other("the data folder's path is too long for a socket"))?;
     let (socket, listener) = myxterm_local_endpoint::OwnedSocket::bind(&path)?;
+    if let Err(e) = lock.note(&myxterm_local_endpoint::path_bytes(&path)) {
+        eprintln!("myxterm: can't note where this window listens: {e}");
+    }
     if !hold(
         slot,
         Held::Yes {
@@ -139,16 +154,17 @@ fn serve(
     ) {
         return Ok(());
     }
+    let mut failed = 0;
     loop {
         match listener.accept() {
             Ok((s, _)) => {
+                failed = 0;
                 if let Ok(mut w) = crate::unix_wire(s, REQUEST) {
                     answer(&mut w, gate, take);
                 }
             }
             Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
-            // Out of descriptors or similar: don't spin on it.
-            Err(_) => std::thread::sleep(Duration::from_millis(100)),
+            Err(e) => pause(&mut failed, e)?,
         }
     }
 }
@@ -163,14 +179,28 @@ fn serve(
 ) -> io::Result<()> {
     let user = myxterm_agent_pipe::current_user_sid()?;
     // One being answered, one waiting for the next, and room for one more.
-    let mut listener = myxterm_agent_pipe::Listener::bind(&crate::pipe_name(dir)?, 3, REQUEST)?;
+    let name = crate::pipe_name(dir)?;
+    let mut tries = 0;
+    let mut listener = loop {
+        match myxterm_agent_pipe::Listener::bind(&name, 3, REQUEST) {
+            Ok(l) => break l,
+            // The instance before this one released the lock; its pipe closes a moment later.
+            Err(e) if e.kind() == io::ErrorKind::AddrInUse && tries < 20 => {
+                tries += 1;
+                std::thread::sleep(Duration::from_millis(100));
+            }
+            Err(e) => return Err(e),
+        }
+    };
     let stop = listener.stopper();
     if !hold(slot, Held::Yes { stop, _lock: lock }) {
         return Ok(());
     }
+    let mut failed = 0;
     loop {
         match listener.accept() {
             Ok(Some(s)) => {
+                failed = 0;
                 let (c, peer) = (s.control.clone(), s.control.clone());
                 let user = user.clone();
                 let mut w = Wire {
@@ -187,9 +217,19 @@ fn serve(
             // The name is no longer this user's pipe.
             Err(e) if e.kind() == io::ErrorKind::AddrInUse => return Err(e),
             Err(e) if myxterm_agent_pipe::client_went_away(&e) => {}
-            Err(_) => std::thread::sleep(Duration::from_millis(100)),
+            Err(e) => pause(&mut failed, e)?,
         }
     }
+}
+
+/// Out of descriptors or similar: waits before the next accept, longer each time, and gives up in the end.
+fn pause(failed: &mut u32, e: io::Error) -> io::Result<()> {
+    *failed += 1;
+    if *failed == FAILURES {
+        return Err(e);
+    }
+    std::thread::sleep(Duration::from_millis(100) * *failed);
+    Ok(())
 }
 
 /// One connection, start to end. The sender hears "taken" before the app gets the request, and the app gets it only if
@@ -236,10 +276,11 @@ fn read(w: &mut Wire, gate: &Gate) -> Option<Result<Request, Refusal>> {
     if let Some(no) = gate.refusal() {
         return Some(Err(no));
     }
-    Some(
-        serde_json::from_slice(&body)
-            .ok()
-            .filter(Request::is_valid)
-            .ok_or(Refusal::Bad),
-    )
+    Some(match serde_json::from_slice::<Request>(&body) {
+        Ok(r) if r.is_valid() => Ok(r),
+        Ok(_) => Err(Refusal::Bad),
+        // Well formed, but it asks for something this version doesn't know.
+        Err(e) if e.is_data() => Err(Refusal::Version),
+        Err(_) => Err(Refusal::Bad),
+    })
 }

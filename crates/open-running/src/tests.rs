@@ -17,6 +17,11 @@ fn up(dir: &Path) -> (Listening, Arc<Gate>, Receiver<Request>) {
     (l, gate, rx)
 }
 
+/// The answer, from an instance that is there.
+fn send(dir: &Path, r: &Request) -> Outcome {
+    super::send(dir, r).expect("an instance holds the lock")
+}
+
 const SOON: Duration = Duration::from_secs(10);
 
 #[test]
@@ -49,6 +54,13 @@ fn a_request_reaches_the_running_one_until_it_quits() {
         Outcome::Refused(Refusal::Quitting)
     );
     assert_eq!(rx.try_iter().count(), 0);
+    // Review R2 M1: closing takes a while (logs, an update); nobody starts beside it.
+    l.refuse();
+    assert!(Lock::try_acquire(d.path(), LOCK_FILE).unwrap().is_none());
+    assert_eq!(
+        send(d.path(), &ask(&["a"])),
+        Outcome::Refused(Refusal::Quitting)
+    );
     drop(l);
     #[cfg(unix)]
     assert!(!socket_path(d.path()).unwrap().exists());
@@ -56,21 +68,31 @@ fn a_request_reaches_the_running_one_until_it_quits() {
 }
 
 #[test]
-fn nobody_there_is_not_running() {
+fn with_nobody_there_the_asking_one_is_the_instance() {
     let d = tempfile::tempdir().unwrap();
-    assert_eq!(send(d.path(), &ask(&["a"])), Outcome::NotRunning);
+    let lock = super::send(d.path(), &ask(&["a"])).expect_err("nobody");
+    assert!(Lock::try_acquire(d.path(), LOCK_FILE).unwrap().is_none());
+    // It ends while another one asks: that one is next.
+    let p = d.path().to_owned();
+    let t = std::thread::spawn(move || super::send(&p, &ask(&["b"])).is_err());
+    std::thread::sleep(Duration::from_millis(200));
+    drop(lock);
+    assert!(t.join().unwrap());
 }
 
 #[test]
 fn the_next_instance_takes_over() {
-    let d = tempfile::tempdir().unwrap();
-    let (first, _g, rx1) = up(d.path());
-    let (_second, _g, rx2) = up(d.path());
-    assert_eq!(send(d.path(), &ask(&["a"])), Outcome::Sent);
-    assert_eq!(rx1.recv_timeout(SOON).unwrap(), ask(&["a"]));
-    drop(first);
-    assert_eq!(send(d.path(), &ask(&["b"])), Outcome::Sent);
-    assert_eq!(rx2.recv_timeout(SOON).unwrap(), ask(&["b"]));
+    for _ in 0..20 {
+        let d = tempfile::tempdir().unwrap();
+        let (first, _g, rx1) = up(d.path());
+        let (_second, _g, rx2) = up(d.path());
+        assert_eq!(send(d.path(), &ask(&["a"])), Outcome::Sent);
+        assert_eq!(rx1.recv_timeout(SOON).unwrap(), ask(&["a"]));
+        drop(first);
+        // The asking one can win the lock first; it lets go here.
+        while super::send(d.path(), &ask(&["b"])).is_err() {}
+        assert_eq!(rx2.recv_timeout(SOON).unwrap(), ask(&["b"]));
+    }
 }
 
 #[test]
@@ -137,10 +159,14 @@ mod raw {
         assert_eq!(say(d.path(), &frame(2, newer)), no(Refusal::Version));
         for body in [
             &b"{"[..],
-            br#"{"open":[{"host":"a"}]}"#,
-            br#"{"open":["a"]}"#,
+            br#"{"open":[]}"#,
+            br#"{"open":[{"session":" "}]}"#,
         ] {
             assert_eq!(say(d.path(), &frame(1, body)), no(Refusal::Bad));
+        }
+        // Something to open that this version doesn't know.
+        for body in [&br#"{"open":[{"host":"a"}]}"#[..], br#"{"open":["a"]}"#] {
+            assert_eq!(say(d.path(), &frame(1, body)), no(Refusal::Version));
         }
         let mut huge = frame(1, b"");
         huge[5..9].copy_from_slice(&u32::MAX.to_le_bytes());
@@ -148,6 +174,34 @@ mod raw {
         assert_eq!(say(d.path(), b"GET / HTTP/1.1\r\n\r\n"), b"");
         assert_eq!(say(d.path(), &frame(1, newer)[..20]), b"");
         assert_eq!(rx.try_iter().count(), 0);
+    }
+
+    /// Review R2 S4: the running one was started with another runtime folder than the asking one.
+    #[test]
+    fn it_is_found_where_it_says_it_listens() {
+        let d = tempfile::tempdir().unwrap();
+        let own = socket_path(d.path()).unwrap();
+        let there = d.path().join("elsewhere").join(own.file_name().unwrap());
+        let lock = Lock::try_acquire(d.path(), LOCK_FILE).unwrap().unwrap();
+        let note = |p: &Path| {
+            lock.note(&myxterm_local_endpoint::path_bytes(p)).unwrap();
+            places(d.path())
+        };
+        assert_eq!(note(&there), [there.clone(), own.clone()]);
+        // Another name, a relative path or rubbish: the usual place only.
+        for no in ["/tmp/x.sock", "x.sock", ""] {
+            assert_eq!(note(Path::new(no)), std::slice::from_ref(&own), "{no}");
+        }
+        note(&there);
+        let (_name, listener) = myxterm_local_endpoint::OwnedSocket::bind(&there).unwrap();
+        let t = std::thread::spawn(move || {
+            let (mut s, _) = listener.accept().unwrap();
+            let mut head = [0; HEADER];
+            s.read_exact(&mut head).unwrap();
+            s.write_all(&[&MAGIC[..], &[TAKEN]].concat()).unwrap();
+        });
+        assert_eq!(send(d.path(), &ask(&["a"])), Outcome::Sent);
+        t.join().unwrap();
     }
 
     /// Review M2: connected, then silence. The client must not take it for "not running".
