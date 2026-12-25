@@ -1,0 +1,12 @@
+[package]
+name = "myxterm-keymap"
+version = "0.1.0"
+publish = false
+description = "Changed keyboard shortcuts (APP-009): what a chord is, which ones an app may take from a terminal, conflicts, and the file"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"
