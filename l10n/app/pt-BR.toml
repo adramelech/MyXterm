@@ -303,11 +303,6 @@ src = "critical"
 tgt = "crítica"
 draft = "machine"
 
-[msg.032ecb9c80b93a19]
-src = "What a click on “+” in the tab strip opens: a local terminal, New session…, Connect… (pick a host), or one saved session, chosen below from the sessions you opened recently (an open one is shown, not opened twice). A right click on “+”, or the arrow next to it, offers all of these and your recent saved sessions, whatever this says."
-tgt = "O que um clique em “+” na barra de abas abre: um terminal local, Nova sessão…, Conectar… (escolha um host) ou uma sessão salva, escolhida abaixo entre as sessões abertas recentemente (uma já aberta é exibida, não aberta duas vezes). Um clique com o botão direito em “+”, ou na seta ao lado, oferece tudo isso e suas sessões salvas recentes, independentemente desta opção."
-draft = "machine"
-
 [msg.03361efebd205c06]
 src = "{client} and its model provider will receive the output."
 tgt = "{client} e o provedor do modelo dele receberão a saída."
@@ -11143,6 +11138,12 @@ src = "Only terminal tabs can move to another window"
 tgt = "Só abas de terminal podem ir para outra janela"
 draft = "machine"
 
+[msg.8a8a99bff66b39d4]
+ctx = "setting search words"
+src = "plus, +, new tab, tab strip, button, default, open, saved session, menu, drop-down"
+tgt = "mais, +, nova aba, barra de abas, botão, padrão, abrir, sessão salva, plus, new tab, tab strip, button, default, open, saved session, menu, lista suspensa"
+draft = "machine"
+
 [msg.8a9340a614055f3c]
 src = "Puts files on the remote clipboard; then paste them into a remote folder with Ctrl+V. You can also drop files on the desktop, or copy them in Finder and paste here. They are taken off again when you leave this tab."
 tgt = "Coloca arquivos na área de transferência remota; depois cole-os em uma pasta remota com Ctrl+V. Você também pode soltar arquivos na área de trabalho, ou copiá-los no Finder e colar aqui. Eles são retirados quando você sai desta aba."
@@ -17829,6 +17830,11 @@ src = "Name, e.g. Disk use"
 tgt = "Nome, ex.: Uso do disco"
 draft = "machine"
 
+[msg.dca907b71ce5ef32]
+src = "What a click on “+” in the tab strip opens: a local terminal, New session…, Connect… (pick a host), one saved session, chosen below from the sessions you opened recently (an open one is shown, not opened twice), or a menu with all of these and your recent saved sessions. A right click on “+”, or the arrow next to it, always opens that menu."
+tgt = "O que um clique em “+” na barra de abas abre: um terminal local, Nova sessão…, Conectar… (escolha um host), uma sessão salva, escolhida abaixo entre as sessões abertas recentemente (uma já aberta é exibida, não aberta duas vezes), ou um menu com tudo isso e suas sessões salvas recentes. Um clique com o botão direito em “+”, ou na seta ao lado, sempre abre esse menu."
+draft = "machine"
+
 [msg.dcbd26f115df9de4]
 src = "Windows did not open the administrator shell (error {code})."
 tgt = "O Windows não abriu o shell de administrador (erro {code})."
@@ -19105,12 +19111,6 @@ draft = "machine"
 [msg.ea8ad23b43c133b3]
 src = "Generating…"
 tgt = "Gerando…"
-draft = "machine"
-
-[msg.ea8f2f6091841e87]
-ctx = "setting search words"
-src = "plus, +, new tab, tab strip, button, default, open, saved session"
-tgt = "mais, +, nova aba, barra de abas, botão, padrão, abrir, sessão salva, plus, new tab, tab strip, button, default, open, saved session"
 draft = "machine"
 
 [msg.ea965a2c98524c96]
@@ -20792,6 +20792,12 @@ draft = "machine"
 ctx = "session menu"
 src = "Edit…"
 tgt = "Editar…"
+draft = "machine"
+
+[msg.fdecf243dd8fcd8a]
+ctx = "new-tab button action"
+src = "Menu"
+tgt = "Menu"
 draft = "machine"
 
 [msg.fdeffbaf946422e4]
