@@ -1,0 +1,20 @@
+[package]
+name = "myxterm-x-server"
+version = "0.1.0"
+publish = false
+description = "MyXterm's side of its own X server for Windows: checks remote X clients, hands connections to the caged server process and pumps their bytes. Not connected to the app"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints.rust]
+unsafe_code = "forbid"
+
+# No GPUI, no Windows calls: starting the caged process and duplicating sockets into it belongs to a platform layer
+# that implements `Server` (docs/design/X_SERVER_PROTOTYPE_2026-12-25.md, section 13).
+[dependencies]
+tokio = { version = "1.47", features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+zeroize = "1.7"
+
+[dev-dependencies]
+tokio = { version = "1.47", features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "test-util", "time"] }

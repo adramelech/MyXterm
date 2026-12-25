@@ -4856,6 +4856,14 @@ name = "myxterm-win-key"
 version = "0.1.0"
 
 [[package]]
+name = "myxterm-x-server"
+version = "0.1.0"
+dependencies = [
+ "tokio",
+ "zeroize",
+]
+
+[[package]]
 name = "myxterm-zmodem"
 version = "0.1.0"
 dependencies = [
