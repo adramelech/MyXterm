@@ -18,6 +18,8 @@ pub(crate) trait Backend {
         render: u64,
         decision: UserDecision,
     ) -> Result<(), DecideError>;
+    /// The human's "Check the file": sign in, read the one file, disconnect.
+    fn check_file(&self, request_id: &str, render: u64) -> Result<(), DecideError>;
     fn pause_client(&self, client: &str);
 }
 
@@ -39,6 +41,9 @@ impl Backend for ServiceBackend {
     ) -> Result<(), DecideError> {
         self.0.decide(request_id, render, decision)
     }
+    fn check_file(&self, request_id: &str, render: u64) -> Result<(), DecideError> {
+        self.0.check_file(request_id, render)
+    }
     fn pause_client(&self, client: &str) {
         self.0.pause_client(client);
     }
@@ -59,6 +64,9 @@ impl Backend for Service {
     ) -> Result<(), DecideError> {
         Service::decide(self, request_id, render, decision)
     }
+    fn check_file(&self, request_id: &str, render: u64) -> Result<(), DecideError> {
+        Service::check_file(self, request_id, render)
+    }
     fn pause_client(&self, client: &str) {
         Service::pause_client(self, client);
     }
@@ -71,6 +79,7 @@ pub(crate) enum Call {
     Presented(String, u64),
     Hidden(String),
     Decide(String, u64, UserDecision),
+    Check(String, u64),
     Pause(String),
 }
 
@@ -128,6 +137,12 @@ impl Backend for Fake {
         });
         Ok(())
     }
+    fn check_file(&self, request_id: &str, render: u64) -> Result<(), DecideError> {
+        self.calls
+            .borrow_mut()
+            .push(Call::Check(request_id.into(), render));
+        self.refuse.borrow_mut().take().map_or(Ok(()), Err)
+    }
     fn pause_client(&self, client: &str) {
         self.calls.borrow_mut().push(Call::Pause(client.into()));
     }
@@ -137,7 +152,12 @@ impl Backend for Fake {
 #[cfg(debug_assertions)]
 pub(crate) fn demo_events() -> Vec<Event> {
     use myxterm_agent_policy::EnvClass;
-    use myxterm_agent_service::{ApprovalCard, CardKey, CardRelease, connect::SecretUse};
+    use myxterm_agent_policy::approval::FileBinding;
+    use myxterm_agent_service::script_file::ScriptFile;
+    use myxterm_agent_service::{
+        ApprovalCard, CardFile, CardKey, CardRelease, CheckedFile, Compared, FileCheck,
+        connect::SecretUse,
+    };
     use std::time::Duration;
     let base = ApprovalCard {
         request_id: "demo-1".into(),
@@ -173,6 +193,8 @@ pub(crate) fn demo_events() -> Vec<Event> {
         recent_approvals: 0,
         command: "systemctl status nginx --no-pager".into(),
         reason: Some("Check whether the web server is running before reading its logs.".into()),
+        expected: Some("active (running)".into()),
+        file: CardFile::NotDetected,
         new_command: true,
         repeat_allowed: true,
         armed_after: Duration::from_millis(600),
@@ -215,7 +237,31 @@ pub(crate) fn demo_events() -> Vec<Event> {
         command: "df -h /var/lib/postgresql".into(),
         ..base.clone()
     };
+    let script = "#!/bin/sh\nset -eu\ncd /srv/app\ngit pull --ff-only\nsystemctl restart app\n";
+    let now = jiff::Timestamp::now();
+    let file = ApprovalCard {
+        request_id: "demo-0".into(),
+        command: "cd /srv/app && ./deploy.sh".into(),
+        file: CardFile::File {
+            path: "/srv/app/./deploy.sh".into(),
+            state: FileCheck::Checked(Box::new(CheckedFile {
+                file: ScriptFile {
+                    binding: FileBinding {
+                        real_path: "/srv/releases/42/deploy.sh".into(),
+                        sha256: [0x5a; 32],
+                        size: script.len() as u64,
+                    },
+                    modified: u32::try_from(now.as_second() - 3600).ok(),
+                    bytes: script.as_bytes().into(),
+                },
+                at: now,
+                compared: Compared::First,
+            })),
+        },
+        ..base.clone()
+    };
     vec![
+        Event::Approval(Box::new(file)),
         Event::Approval(Box::new(base)),
         Event::Approval(Box::new(second)),
         Event::Approval(Box::new(stg)),

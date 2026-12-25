@@ -321,6 +321,11 @@ src = "Signing in (Network Level Authentication)…"
 tgt = "正在登录（网络级别身份验证）…"
 draft = "machine"
 
+[msg.03d2672ab8948530]
+src = "This command seems to run a file on the host, and MyXterm can't tell which one. It can't be checked, and the command can't be repeated without a card."
+tgt = "此命令似乎会运行主机上的某个文件，但 MyXterm 无法确定是哪一个。无法检查该文件，也不能在没有卡片的情况下重复此命令。"
+draft = "machine"
+
 [msg.0402b230b56ca99b]
 src = "OK, a secret was received. {cli} {version} at {path} (owner {owner})."
 tgt = "正常，已收到机密。{cli} {version}，位于 {path}（所有者 {owner}）。"
@@ -330,6 +335,11 @@ draft = "machine"
 ctx = "run on section"
 src = "Preview"
 tgt = "预览"
+draft = "machine"
+
+[msg.040f7ff5b7ccad36]
+src = "It is not a text file, so it is not shown."
+tgt = "这不是文本文件，因此不显示。"
 draft = "machine"
 
 [msg.04116da23bc7148a]
@@ -621,6 +631,11 @@ draft = "machine"
 [msg.08117be0ef0372eb]
 src = "valid until {when}"
 tgt = "有效期至 {when}"
+draft = "machine"
+
+[msg.081c29a7bf672c0a]
+src = "signing in failed."
+tgt = "登录失败。"
 draft = "machine"
 
 [msg.081e4d3aef65fd7a]
@@ -1158,6 +1173,11 @@ src = "Select all"
 tgt = "全选"
 draft = "machine"
 
+[msg.10b212f6dee6223e]
+src = "Reading the file…"
+tgt = "正在读取文件…"
+draft = "machine"
+
 [msg.10cce85cd2f2b07b]
 ctx = "field named in an error"
 src = "connect timeout"
@@ -1231,6 +1251,11 @@ draft = "machine"
 [msg.11f1702580a6851e]
 src = "entry path in the database, e.g. Network/core-switch"
 tgt = "数据库中的条目路径，例如 Network/core-switch"
+draft = "machine"
+
+[msg.120760d40948b3d9]
+src = "The file as the host returned it at {time}. MyXterm does not judge it."
+tgt = "主机在 {time} 返回的文件。MyXterm 不对其作出判断。"
 draft = "machine"
 
 [msg.12528f1e07234cce]
@@ -1823,6 +1848,11 @@ src = "Stop"
 tgt = "停止"
 draft = "machine"
 
+[msg.1a3c0e276a6aff1f]
+src = "MyXterm has not read this file before since it started."
+tgt = "MyXterm 启动以来尚未读取过此文件。"
+draft = "machine"
+
 [msg.1a445beb66fd73c7]
 src = "Following the terminal folder, but this server doesn't show where the terminal is (Linux /proc or OSC 7 needed: see docs/user/OSC7.md). Click to stop"
 tgt = "正在跟随终端所在文件夹，但此服务器未显示终端位置（需要 Linux /proc 或 OSC 7：见 docs/user/OSC7.md）。点击停止"
@@ -1960,6 +1990,11 @@ draft = "machine"
 [msg.1ba06002498edd8d]
 src = "Require TLS applies in the MyXterm tab only; the system VNC app decides its own encryption."
 tgt = "“要求 TLS”仅对 MyXterm 标签页生效；系统 VNC 应用自行决定加密方式。"
+draft = "machine"
+
+[msg.1ba3f0f4de87f691]
+src = "It runs the ProxyCommand above too."
+tgt = "同时会运行上面的 ProxyCommand。"
 draft = "machine"
 
 [msg.1babb473227d85c2]
@@ -2445,6 +2480,11 @@ src = "The tab menu > Forwards > “Open a SOCKS proxy” on a PROD session. Ask
 tgt = "PROD 会话中的“标签页菜单 > 转发 > 打开 SOCKS 代理”。询问两次：第一次按下只说明第二次按下会做什么——在 127.0.0.1 上打开一个代理，此计算机上的任何程序都能通过它访问该主机后面的网络。关：该行在 PROD 上显示为灰色。其他会话按一次即可打开。"
 draft = "machine"
 
+[msg.216977b3f93276a0]
+src = "Approve this command, and the same command again without a card while {path} is unchanged when each run starts, for:"
+tgt = "批准此命令，并且在每次运行开始时 {path} 未改变的前提下，无需卡片即可再次运行同一命令，时长："
+draft = "machine"
+
 [msg.217cb00e66ac7192]
 src = "waits for R even when Settings reconnects lost sessions"
 tgt = "即使设置中会自动重连断开的会话，仍需按 R 键"
@@ -2567,6 +2607,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Verify chain"
 tgt = "校验链"
+draft = "machine"
+
+[msg.230f2e47d71cff1d]
+src = "the host does not let this user read it."
+tgt = "主机不允许此用户读取该文件。"
 draft = "machine"
 
 [msg.231b707faccb7b7b]
@@ -3485,6 +3530,11 @@ src = "{month} {year}"
 tgt = "{year}年{month}"
 draft = "machine"
 
+[msg.3042b3946f34611c]
+src = "MyXterm checked this one file. It can change before or while it runs, and files it uses are not checked."
+tgt = "MyXterm 只检查了这一个文件。它可能在运行之前或运行期间改变，它所使用的文件不会被检查。"
+draft = "machine"
+
 [msg.304493971109dc8b]
 src = "Multi-input"
 tgt = "同步输入"
@@ -3698,6 +3748,11 @@ draft = "machine"
 ctx = "tab title"
 src = "Run on hosts"
 tgt = "在多台主机上运行"
+draft = "machine"
+
+[msg.331a8525f1ffc356]
+src = "Not checked: too many checks in the last 5 minutes. You can still decide."
+tgt = "未检查：最近 5 分钟内检查次数过多。您仍然可以作出决定。"
 draft = "machine"
 
 [msg.331d642183d4f81b]
@@ -3968,6 +4023,11 @@ src = "Disconnected."
 tgt = "已断开连接。"
 draft = "machine"
 
+[msg.382a0daf93de0d95]
+src = "the host offers no SFTP here."
+tgt = "主机在此不提供 SFTP。"
+draft = "machine"
+
 [msg.3839c0be1e6a5047]
 src = "on: this host and port used TLS before (Forget TLS record… to change that)"
 tgt = "开：此主机和端口以前使用过 TLS（使用“忘记 TLS 记录…”可更改）"
@@ -4160,6 +4220,12 @@ src = """Can't open "{name}": {m}. Edit the session."""
 tgt = "无法打开“{name}”：{m}。请编辑该会话。"
 draft = "machine"
 
+[msg.3a992851e5614e17]
+ctx = "agent card"
+src = "Check the file"
+tgt = "检查文件"
+draft = "machine"
+
 [msg.3ab302ae3cc0f472]
 src = "Compression is set for this session; the built-in SSH engine doesn't use it."
 tgt = "此会话已设置压缩；内置 SSH 引擎不使用压缩。"
@@ -4211,6 +4277,11 @@ draft = "machine"
 [msg.3b57a8128bcfe01b]
 src = "key file is too long (max {max} characters)"
 tgt = "密钥文件路径过长（最多 {max} 个字符）"
+draft = "machine"
+
+[msg.3b67f530168344c3]
+src = "MyXterm can't tell which file this command runs."
+tgt = "MyXterm 无法确定此命令运行哪个文件。"
 draft = "machine"
 
 [msg.3b6a703175c42b52]
@@ -5371,6 +5442,11 @@ draft = "machine"
 [msg.4a27c3db1afb23c4]
 src = "This system has no folder picker; downloads keep going to the folder shown below."
 tgt = "此系统没有文件夹选择器；下载仍会保存到下方显示的文件夹。"
+draft = "machine"
+
+[msg.4a3830c84bdefa79]
+src = "Agent's description and expectation (unverified)"
+tgt = "代理的描述和预期（未经核实）"
 draft = "machine"
 
 [msg.4a3b5ba6b1c8298e]
@@ -7017,6 +7093,17 @@ src = "input locked"
 tgt = "输入已锁定"
 draft = "machine"
 
+[msg.6292921f9cd3f2ad]
+src = "It may send the saved passwords named below, and approving sends them again."
+tgt = "可能会发送下面列出的已保存密码，批准后会再次发送。"
+draft = "machine"
+
+[msg.62aedddb66f79832]
+src_one = "{n} byte"
+src_other = "{n} bytes"
+tgt_other = "{n} 字节"
+draft = "machine"
+
 [msg.62b64ba77ae0377d]
 src = "Open here"
 tgt = "在此打开"
@@ -7712,6 +7799,11 @@ src = "Save"
 tgt = "保存"
 draft = "machine"
 
+[msg.6c3e1db4b38efd88]
+src = "Nothing ran, and repeating ended: {path} changed."
+tgt = "未运行任何内容，重复已结束：{path} 已改变。"
+draft = "machine"
+
 [msg.6c42da95ddd166f3]
 src = "End run here"
 tgt = "在此结束运行"
@@ -7869,6 +7961,11 @@ draft = "machine"
 [msg.6e66b35faa318da1]
 src = "ZMODEM: Sending… (waiting for the remote program)"
 tgt = "ZMODEM：正在发送…（等待远程程序）"
+draft = "machine"
+
+[msg.6e68560116828c2e]
+src = "MyXterm could not read the file: {why} You can approve this one run; it can't be repeated without a card."
+tgt = "MyXterm 无法读取该文件：{why}您可以批准这一次运行；没有卡片则不能重复。"
 draft = "machine"
 
 [msg.6e70675be41a0593]
@@ -8840,6 +8937,12 @@ src = "More ({n}) ›"
 tgt = "更多 ({n}) ›"
 draft = "machine"
 
+[msg.7c5ccae2e2e4558a]
+src_one = "End of the file: {n} line"
+src_other = "End of the file: {n} lines"
+tgt_other = "文件结束：共 {n} 行"
+draft = "machine"
+
 [msg.7c62d308aa9c1de8]
 src_one = "{n} typed character was not sent: a sign-in question came up, or the connection failed, before the shell opened."
 src_other = "{n} typed characters were not sent: a sign-in question came up, or the connection failed, before the shell opened."
@@ -9211,6 +9314,11 @@ src = "SecureCRT (XML or folder)…"
 tgt = "SecureCRT（XML 或文件夹）…"
 draft = "machine"
 
+[msg.815ca7978e106c19]
+src = "Repeating did not start. MyXterm could not read {path}: {why}"
+tgt = "重复未开始。MyXterm 无法读取 {path}：{why}"
+draft = "machine"
+
 [msg.816966f58c4154ea]
 src = "This page is the result of a form. Reloading sends the form to {host} again."
 tgt = "此页面是表单提交的结果。重新加载会再次向 {host} 提交表单。"
@@ -9551,6 +9659,11 @@ src = "Empty: the colour scheme's. Made lighter or darker where it couldn't be s
 tgt = "留空：使用配色方案的颜色。看不清时会自动变亮或变暗；高对比度模式下不使用。"
 draft = "machine"
 
+[msg.868dab32cbb5e445]
+src = "it is larger than 256 KiB."
+tgt = "文件大于 256 KiB。"
+draft = "machine"
+
 [msg.869a0cbbf64b639c]
 ctx = "setting search words"
 src = "font, size, zoom, bigger, smaller, text size, points"
@@ -9665,6 +9778,11 @@ draft = "machine"
 ctx = "menu"
 src = "More"
 tgt = "更多"
+draft = "machine"
+
+[msg.882dca48100912aa]
+src = "the host's answer made no sense."
+tgt = "主机的响应无法理解。"
 draft = "machine"
 
 [msg.8839d4b128dd0c12]
@@ -9834,6 +9952,11 @@ src = "The system font of this computer."
 tgt = "此计算机的系统字体。"
 draft = "machine"
 
+[msg.8b5989349250b494]
+src = "Same content as at {time}."
+tgt = "内容与 {time} 时相同。"
+draft = "machine"
+
 [msg.8b5e53da943794ce]
 src = "(connection refused)"
 tgt = "（连接被拒绝）"
@@ -9848,6 +9971,11 @@ draft = "machine"
 ctx = "session icon"
 src = "Load balancer"
 tgt = "负载均衡器"
+draft = "machine"
+
+[msg.8b81b2eba22e64da]
+src = "Nothing ran: {path} differs from the file you checked."
+tgt = "未运行任何内容：{path} 与您检查过的文件不同。"
 draft = "machine"
 
 [msg.8b9a84308c65d81d]
@@ -10257,6 +10385,12 @@ src = "OpenSSH picks the name for {place}: User in your ssh config, else your lo
 tgt = "{place} 的用户名由 OpenSSH 决定：ssh 配置中的 User，否则为本地用户名。"
 draft = "machine"
 
+[msg.91da2b0c867e089b]
+ctx = "agent card"
+src = "Real path"
+tgt = "实际路径"
+draft = "machine"
+
 [msg.91e3ad74934e3ec6]
 ctx = "permission bit"
 src = "run"
@@ -10572,6 +10706,12 @@ draft = "machine"
 ctx = "sign-in card"
 src = "Sign in"
 tgt = "登录"
+draft = "machine"
+
+[msg.95f4b9bd7bf1b9f1]
+ctx = "agent card"
+src = "Runs the file"
+tgt = "运行文件"
 draft = "machine"
 
 [msg.95f609838655e5d7]
@@ -11058,6 +11198,11 @@ src = "canary"
 tgt = "金丝雀"
 draft = "machine"
 
+[msg.9cb53f65d1a341c5]
+src = "the host could not be reached."
+tgt = "无法连接到主机。"
+draft = "machine"
+
 [msg.9cb6a8e7cb08b617]
 src = "The audit log could not be written, so the agents were stopped. Restart MyXterm to use them again."
 tgt = "无法写入审计日志，因此已停止代理。请重启 MyXterm 以再次使用。"
@@ -11249,6 +11394,11 @@ draft = "machine"
 ctx = "toolbar"
 src = "Hide hidden files"
 tgt = "不显示隐藏文件"
+draft = "machine"
+
+[msg.9f64fb35441dcc5b]
+src = "the host took too long."
+tgt = "主机响应时间过长。"
 draft = "machine"
 
 [msg.9f99df73da100cf6]
@@ -11916,6 +12066,11 @@ src_other = "Contains {n} characters outside ASCII"
 tgt_other = "包含 {n} 个 ASCII 以外的字符"
 draft = "machine"
 
+[msg.a83e231f047b34a5]
+src = "Another file than at {time}: the path led to {path} then."
+tgt = "与 {time} 时不是同一个文件：当时该路径指向 {path}。"
+draft = "machine"
+
 [msg.a875355fd1b89c39]
 src = "The session changed since it was granted."
 tgt = "自授权以来，该会话已更改。"
@@ -12385,6 +12540,11 @@ src = "Allow for this run"
 tgt = "本次运行允许"
 draft = "machine"
 
+[msg.affee9310893f9f9]
+src = "The agent expects: {expected}"
+tgt = "代理预期：{expected}"
+draft = "machine"
+
 [msg.b0040fb4c8228e32]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: vncviewer (TigerVNC) or Remmina if installed, which asks for the password itself."
 tgt = "在 MyXterm 标签页中打开，除非“打开方式”或“设置 > VNC 客户端”指定为系统应用：已安装的 vncviewer（TigerVNC）或 Remmina，由其自行询问密码。"
@@ -12483,6 +12643,11 @@ draft = "machine"
 [msg.b12bf5f80a99c23b]
 src = "AI agents need a writable data folder for their audit log; this portable folder is read-only."
 tgt = "AI 代理需要可写的数据文件夹来保存审计日志；此便携文件夹为只读。"
+draft = "machine"
+
+[msg.b1393f522b8998be]
+src = "it is not a regular file."
+tgt = "它不是普通文件。"
 draft = "machine"
 
 [msg.b145c946f7ce59d6]
@@ -14051,6 +14216,11 @@ src = "→ {path} (appended to if it exists) · outside the app log folder"
 tgt = "→ {path}（若已存在则追加）· 位于应用日志文件夹之外"
 draft = "machine"
 
+[msg.c6137ab1e42e9d50]
+src = "the host has no such file."
+tgt = "主机上没有该文件。"
+draft = "machine"
+
 [msg.c62ec5e4a5f030ed]
 src = "proxy {proxy}"
 tgt = "代理服务器 {proxy}"
@@ -14171,6 +14341,11 @@ draft = "machine"
 [msg.c7f811b0d58dc6db]
 src = "Open in system VNC app"
 tgt = "在系统 VNC 应用中打开"
+draft = "machine"
+
+[msg.c7fda4a414b787cd]
+src = "modified {time} by the host's clock"
+tgt = "修改时间 {time}（以主机时钟为准）"
 draft = "machine"
 
 [msg.c825b2703c35be36]
@@ -14974,6 +15149,12 @@ src = "Host key changed: not connecting"
 tgt = "主机密钥已更改：未连接"
 draft = "machine"
 
+[msg.d2ec707d6d9b461c]
+ctx = "agent log"
+src = "Repeat you allowed"
+tgt = "您允许的重复运行"
+draft = "machine"
+
 [msg.d2ef081c1c8cd97d]
 src = "When your display is scaled, the remote desktop can get all of its pixels and the same scale, so text is as sharp as local text; otherwise a smaller desktop is stretched. Automatic does it at scales such as 125 % and 150 %, Always also at 200 % (Retina), which takes more memory and network. Choose Never if text on an old server is too small. After moving the window to a display with another scale, some remote programs stay blurred until you sign in again."
 tgt = "当你的显示器使用缩放时，远程桌面可以获得显示器的全部像素和相同的缩放比例，文字与本地文字一样清晰；否则会拉伸较小的桌面。“自动”在 125 %、150 % 等比例下这样做，“始终”在 200 %（Retina）下也这样做，会占用更多内存和网络。如果旧服务器上的文字太小，请选择“从不”。将窗口移到缩放比例不同的显示器后，某些远程程序会保持模糊，直到你重新登录。"
@@ -15209,6 +15390,11 @@ draft = "machine"
 [msg.d62587472a668f4f]
 src = "Something covers this card: close it to decide"
 tgt = "有内容遮挡了此卡片：请先关闭它再做决定"
+draft = "machine"
+
+[msg.d631e42ff0f1f09b]
+src = "the host asks something only you can answer."
+tgt = "主机提出了只有您才能回答的问题。"
 draft = "machine"
 
 [msg.d6589155340f22ae]
@@ -15922,6 +16108,12 @@ src = "Notes for agents, sent with this grant (edit them in the session):"
 tgt = "给代理的备注，随此授权发送（请在会话中编辑）："
 draft = "machine"
 
+[msg.dfca946ba208c65a]
+src_one = "At most {n} more run. It signs in to the host again."
+src_other = "At most {n} more runs. Each one signs in to the host again."
+tgt_other = "最多再运行 {n} 次。每次都会重新登录主机。"
+draft = "machine"
+
 [msg.dfdbac7a1eaa7af2]
 src = "Where downloads from the Files panel go: the full path of a folder. Empty: your Downloads folder (on Linux the one your desktop names, such as ~/Загрузки). A tab can still choose its own folder with Download to… in the panel. If the folder is missing when a download starts (an unplugged drive), nothing is downloaded and the panel says so."
 tgt = "“文件”面板下载的保存位置：文件夹的完整路径。留空：您的“下载”文件夹（在 Linux 上为桌面环境命名的文件夹，例如 ~/Загрузки）。标签页仍可在面板中通过“下载到…”选择自己的文件夹。如果下载开始时文件夹不存在（例如已拔出的驱动器），则不会下载任何内容，面板会给出提示。"
@@ -16162,6 +16354,11 @@ draft = "machine"
 [msg.e2c52d068663e768]
 src = "option `{w}` isn't supported in quick connect (use a saved session)"
 tgt = "快速连接不支持选项 `{w}`（请使用已保存的会话）"
+draft = "machine"
+
+[msg.e30111db0462e0c9]
+src = "Changed since {time}: it had {bytes} bytes then."
+tgt = "自 {time} 以来已改变：当时为 {bytes} 字节。"
 draft = "machine"
 
 [msg.e309f5966a44c2da]
@@ -17116,6 +17313,12 @@ src = "Expected"
 tgt = "预期"
 draft = "machine"
 
+[msg.ee8311fe3f00b324]
+ctx = "agent card"
+src = "Show the file"
+tgt = "显示文件"
+draft = "machine"
+
 [msg.ee87fa7bfc1646b3]
 src = "No saved SSH session matches. Type user@host to use a server directly."
 tgt = "没有匹配的已保存 SSH 会话。键入 user@host 可直接使用服务器。"
@@ -17510,6 +17713,11 @@ draft = "machine"
 [msg.f4b538359daf05ea]
 src = "Replace only if the new file is newer; otherwise skip"
 tgt = "仅当新文件更新时才替换；否则跳过"
+draft = "machine"
+
+[msg.f4bb7c80a66333c1]
+src = "Check the file: MyXterm signs in to {destination} now, reads this one file and disconnects. The command is not run."
+tgt = "检查文件：MyXterm 现在登录 {destination}，读取这一个文件，然后断开连接。不会运行该命令。"
 draft = "machine"
 
 [msg.f4ce3fa4af719302]

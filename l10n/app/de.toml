@@ -328,6 +328,11 @@ src = "Signing in (Network Level Authentication)…"
 tgt = "Anmeldung (Authentifizierung auf Netzwerkebene)…"
 draft = "machine"
 
+[msg.03d2672ab8948530]
+src = "This command seems to run a file on the host, and MyXterm can't tell which one. It can't be checked, and the command can't be repeated without a card."
+tgt = "Dieser Befehl scheint eine Datei auf dem Host auszuführen, und MyXterm kann nicht erkennen, welche. Sie kann nicht geprüft und der Befehl nicht ohne Karte wiederholt werden."
+draft = "machine"
+
 [msg.0402b230b56ca99b]
 src = "OK, a secret was received. {cli} {version} at {path} (owner {owner})."
 tgt = "OK, ein Geheimnis wurde empfangen. {cli} {version} unter {path} (Eigentümer {owner})."
@@ -337,6 +342,11 @@ draft = "machine"
 ctx = "run on section"
 src = "Preview"
 tgt = "Vorschau"
+draft = "machine"
+
+[msg.040f7ff5b7ccad36]
+src = "It is not a text file, so it is not shown."
+tgt = "Es ist keine Textdatei, deshalb wird sie nicht angezeigt."
 draft = "machine"
 
 [msg.04116da23bc7148a]
@@ -633,6 +643,11 @@ draft = "machine"
 [msg.08117be0ef0372eb]
 src = "valid until {when}"
 tgt = "gültig bis {when}"
+draft = "machine"
+
+[msg.081c29a7bf672c0a]
+src = "signing in failed."
+tgt = "die Anmeldung ist fehlgeschlagen."
 draft = "machine"
 
 [msg.081e4d3aef65fd7a]
@@ -1178,6 +1193,11 @@ src = "Select all"
 tgt = "Alles auswählen"
 draft = "machine"
 
+[msg.10b212f6dee6223e]
+src = "Reading the file…"
+tgt = "Datei wird gelesen…"
+draft = "machine"
+
 [msg.10cce85cd2f2b07b]
 ctx = "field named in an error"
 src = "connect timeout"
@@ -1253,6 +1273,11 @@ draft = "machine"
 [msg.11f1702580a6851e]
 src = "entry path in the database, e.g. Network/core-switch"
 tgt = "Eintragspfad in der Datenbank, z. B. Network/core-switch"
+draft = "machine"
+
+[msg.120760d40948b3d9]
+src = "The file as the host returned it at {time}. MyXterm does not judge it."
+tgt = "Die Datei, wie der Host sie um {time} geliefert hat. MyXterm bewertet sie nicht."
 draft = "machine"
 
 [msg.12528f1e07234cce]
@@ -1851,6 +1876,11 @@ src = "Stop"
 tgt = "Stopp"
 draft = "machine"
 
+[msg.1a3c0e276a6aff1f]
+src = "MyXterm has not read this file before since it started."
+tgt = "MyXterm hat diese Datei seit dem Start noch nicht gelesen."
+draft = "machine"
+
 [msg.1a445beb66fd73c7]
 src = "Following the terminal folder, but this server doesn't show where the terminal is (Linux /proc or OSC 7 needed: see docs/user/OSC7.md). Click to stop"
 tgt = "Folgt dem Terminalordner, aber dieser Server zeigt nicht, wo sich das Terminal befindet (Linux /proc oder OSC 7 nötig: siehe docs/user/OSC7.md). Klicken zum Beenden"
@@ -1988,6 +2018,11 @@ draft = "machine"
 [msg.1ba06002498edd8d]
 src = "Require TLS applies in the MyXterm tab only; the system VNC app decides its own encryption."
 tgt = "„TLS verlangen“ gilt nur im MyXterm-Tab; die VNC-App des Systems entscheidet selbst über die Verschlüsselung."
+draft = "machine"
+
+[msg.1ba3f0f4de87f691]
+src = "It runs the ProxyCommand above too."
+tgt = "Dabei wird auch der ProxyCommand oben ausgeführt."
 draft = "machine"
 
 [msg.1babb473227d85c2]
@@ -2476,6 +2511,11 @@ src = "The tab menu > Forwards > “Open a SOCKS proxy” on a PROD session. Ask
 tgt = "Das Tab-Menü > Weiterleitungen > „SOCKS-Proxy öffnen“ in einer PROD-Sitzung. Zweimal fragen: Der erste Druck sagt nur, was ein zweiter bewirkt – er öffnet einen Proxy auf 127.0.0.1, über den jedes Programm auf diesem Computer das Netzwerk hinter diesem Host erreichen kann. Aus: Die Zeile ist auf PROD ausgegraut. Andere Sitzungen öffnen ihn mit einem Druck."
 draft = "machine"
 
+[msg.216977b3f93276a0]
+src = "Approve this command, and the same command again without a card while {path} is unchanged when each run starts, for:"
+tgt = "Diesen Befehl genehmigen, und denselben Befehl erneut ohne Karte, solange {path} beim Start jeder Ausführung unverändert ist, für:"
+draft = "machine"
+
 [msg.217cb00e66ac7192]
 src = "waits for R even when Settings reconnects lost sessions"
 tgt = "wartet auf R, auch wenn die Einstellungen verlorene Sitzungen wieder verbinden"
@@ -2600,6 +2640,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Verify chain"
 tgt = "Kette prüfen"
+draft = "machine"
+
+[msg.230f2e47d71cff1d]
+src = "the host does not let this user read it."
+tgt = "der Host erlaubt diesem Benutzer nicht, sie zu lesen."
 draft = "machine"
 
 [msg.231b707faccb7b7b]
@@ -3532,6 +3577,11 @@ src = "{month} {year}"
 tgt = "{month} {year}"
 draft = "machine"
 
+[msg.3042b3946f34611c]
+src = "MyXterm checked this one file. It can change before or while it runs, and files it uses are not checked."
+tgt = "MyXterm hat nur diese eine Datei geprüft. Sie kann sich vor oder während der Ausführung ändern, und Dateien, die sie verwendet, werden nicht geprüft."
+draft = "machine"
+
 [msg.304493971109dc8b]
 src = "Multi-input"
 tgt = "Mehrfacheingabe"
@@ -3746,6 +3796,11 @@ draft = "machine"
 ctx = "tab title"
 src = "Run on hosts"
 tgt = "Auf Hosts ausführen"
+draft = "machine"
+
+[msg.331a8525f1ffc356]
+src = "Not checked: too many checks in the last 5 minutes. You can still decide."
+tgt = "Nicht geprüft: zu viele Prüfungen in den letzten 5 Minuten. Sie können trotzdem entscheiden."
 draft = "machine"
 
 [msg.331d642183d4f81b]
@@ -4019,6 +4074,11 @@ src = "Disconnected."
 tgt = "Getrennt."
 draft = "machine"
 
+[msg.382a0daf93de0d95]
+src = "the host offers no SFTP here."
+tgt = "der Host bietet hier kein SFTP an."
+draft = "machine"
+
 [msg.3839c0be1e6a5047]
 src = "on: this host and port used TLS before (Forget TLS record… to change that)"
 tgt = "an: Dieser Host und Port haben bereits TLS verwendet (zum Ändern „TLS-Eintrag vergessen…“)"
@@ -4212,6 +4272,12 @@ src = """Can't open "{name}": {m}. Edit the session."""
 tgt = "„{name}“ lässt sich nicht öffnen: {m}. Bearbeiten Sie die Sitzung."
 draft = "machine"
 
+[msg.3a992851e5614e17]
+ctx = "agent card"
+src = "Check the file"
+tgt = "Datei prüfen"
+draft = "machine"
+
 [msg.3ab302ae3cc0f472]
 src = "Compression is set for this session; the built-in SSH engine doesn't use it."
 tgt = "Für diese Sitzung ist Kompression eingestellt; die eingebaute SSH-Engine nutzt sie nicht."
@@ -4264,6 +4330,11 @@ draft = "machine"
 [msg.3b57a8128bcfe01b]
 src = "key file is too long (max {max} characters)"
 tgt = "Schlüsseldatei ist zu lang (max. {max} Zeichen)"
+draft = "machine"
+
+[msg.3b67f530168344c3]
+src = "MyXterm can't tell which file this command runs."
+tgt = "MyXterm kann nicht erkennen, welche Datei dieser Befehl ausführt."
 draft = "machine"
 
 [msg.3b6a703175c42b52]
@@ -5438,6 +5509,11 @@ draft = "machine"
 [msg.4a27c3db1afb23c4]
 src = "This system has no folder picker; downloads keep going to the folder shown below."
 tgt = "Dieses System hat keine Ordnerauswahl; Downloads gehen weiter in den unten angezeigten Ordner."
+draft = "machine"
+
+[msg.4a3830c84bdefa79]
+src = "Agent's description and expectation (unverified)"
+tgt = "Beschreibung und Erwartung des Agenten (ungeprüft)"
 draft = "machine"
 
 [msg.4a3b5ba6b1c8298e]
@@ -7102,6 +7178,18 @@ src = "input locked"
 tgt = "Eingabe gesperrt"
 draft = "machine"
 
+[msg.6292921f9cd3f2ad]
+src = "It may send the saved passwords named below, and approving sends them again."
+tgt = "Dabei können die unten genannten gespeicherten Passwörter gesendet werden; beim Genehmigen werden sie erneut gesendet."
+draft = "machine"
+
+[msg.62aedddb66f79832]
+src_one = "{n} byte"
+src_other = "{n} bytes"
+tgt_one = "{n} Byte"
+tgt_other = "{n} Bytes"
+draft = "machine"
+
 [msg.62b64ba77ae0377d]
 src = "Open here"
 tgt = "Hier öffnen"
@@ -7803,6 +7891,11 @@ src = "Save"
 tgt = "Speichern"
 draft = "machine"
 
+[msg.6c3e1db4b38efd88]
+src = "Nothing ran, and repeating ended: {path} changed."
+tgt = "Nichts wurde ausgeführt, und die Wiederholung ist beendet: {path} hat sich geändert."
+draft = "machine"
+
 [msg.6c42da95ddd166f3]
 src = "End run here"
 tgt = "Lauf hier beenden"
@@ -7965,6 +8058,11 @@ draft = "machine"
 [msg.6e66b35faa318da1]
 src = "ZMODEM: Sending… (waiting for the remote program)"
 tgt = "ZMODEM: Senden… (wartet auf das entfernte Programm)"
+draft = "machine"
+
+[msg.6e68560116828c2e]
+src = "MyXterm could not read the file: {why} You can approve this one run; it can't be repeated without a card."
+tgt = "MyXterm konnte die Datei nicht lesen: {why} Sie können diese eine Ausführung genehmigen; ohne Karte wiederholt werden kann sie nicht."
 draft = "machine"
 
 [msg.6e70675be41a0593]
@@ -8944,6 +9042,13 @@ src = "More ({n}) ›"
 tgt = "Weitere ({n}) ›"
 draft = "machine"
 
+[msg.7c5ccae2e2e4558a]
+src_one = "End of the file: {n} line"
+src_other = "End of the file: {n} lines"
+tgt_one = "Ende der Datei: {n} Zeile"
+tgt_other = "Ende der Datei: {n} Zeilen"
+draft = "machine"
+
 [msg.7c62d308aa9c1de8]
 src_one = "{n} typed character was not sent: a sign-in question came up, or the connection failed, before the shell opened."
 src_other = "{n} typed characters were not sent: a sign-in question came up, or the connection failed, before the shell opened."
@@ -9318,6 +9423,11 @@ src = "SecureCRT (XML or folder)…"
 tgt = "SecureCRT (XML oder Ordner)…"
 draft = "machine"
 
+[msg.815ca7978e106c19]
+src = "Repeating did not start. MyXterm could not read {path}: {why}"
+tgt = "Die Wiederholung hat nicht begonnen. MyXterm konnte {path} nicht lesen: {why}"
+draft = "machine"
+
 [msg.816966f58c4154ea]
 src = "This page is the result of a form. Reloading sends the form to {host} again."
 tgt = "Diese Seite ist das Ergebnis eines Formulars. Neu laden sendet das Formular erneut an {host}."
@@ -9662,6 +9772,11 @@ src = "Empty: the colour scheme's. Made lighter or darker where it couldn't be s
 tgt = "Leer: die Farbe des Farbschemas. Wird heller oder dunkler, wo sie nicht zu sehen wäre; nicht bei hohem Kontrast."
 draft = "machine"
 
+[msg.868dab32cbb5e445]
+src = "it is larger than 256 KiB."
+tgt = "sie ist größer als 256 KiB."
+draft = "machine"
+
 [msg.869a0cbbf64b639c]
 ctx = "setting search words"
 src = "font, size, zoom, bigger, smaller, text size, points"
@@ -9777,6 +9892,11 @@ draft = "machine"
 ctx = "menu"
 src = "More"
 tgt = "Mehr"
+draft = "machine"
+
+[msg.882dca48100912aa]
+src = "the host's answer made no sense."
+tgt = "die Antwort des Hosts war unverständlich."
 draft = "machine"
 
 [msg.8839d4b128dd0c12]
@@ -9947,6 +10067,11 @@ src = "The system font of this computer."
 tgt = "Die Systemschrift dieses Computers."
 draft = "machine"
 
+[msg.8b5989349250b494]
+src = "Same content as at {time}."
+tgt = "Gleicher Inhalt wie um {time}."
+draft = "machine"
+
 [msg.8b5e53da943794ce]
 src = "(connection refused)"
 tgt = "(Verbindung abgelehnt)"
@@ -9961,6 +10086,11 @@ draft = "machine"
 ctx = "session icon"
 src = "Load balancer"
 tgt = "Load Balancer"
+draft = "machine"
+
+[msg.8b81b2eba22e64da]
+src = "Nothing ran: {path} differs from the file you checked."
+tgt = "Nichts wurde ausgeführt: {path} unterscheidet sich von der Datei, die Sie geprüft haben."
 draft = "machine"
 
 [msg.8b9a84308c65d81d]
@@ -10371,6 +10501,12 @@ src = "OpenSSH picks the name for {place}: User in your ssh config, else your lo
 tgt = "OpenSSH wählt den Namen für {place}: User aus Ihrer SSH-Konfiguration, sonst Ihren lokalen Namen."
 draft = "machine"
 
+[msg.91da2b0c867e089b]
+ctx = "agent card"
+src = "Real path"
+tgt = "Echter Pfad"
+draft = "machine"
+
 [msg.91e3ad74934e3ec6]
 ctx = "permission bit"
 src = "run"
@@ -10689,6 +10825,12 @@ draft = "machine"
 ctx = "sign-in card"
 src = "Sign in"
 tgt = "Anmelden"
+draft = "machine"
+
+[msg.95f4b9bd7bf1b9f1]
+ctx = "agent card"
+src = "Runs the file"
+tgt = "Führt die Datei aus"
 draft = "machine"
 
 [msg.95f609838655e5d7]
@@ -11181,6 +11323,11 @@ src = "canary"
 tgt = "Canary"
 draft = "machine"
 
+[msg.9cb53f65d1a341c5]
+src = "the host could not be reached."
+tgt = "der Host war nicht erreichbar."
+draft = "machine"
+
 [msg.9cb6a8e7cb08b617]
 src = "The audit log could not be written, so the agents were stopped. Restart MyXterm to use them again."
 tgt = "Das Prüfprotokoll konnte nicht geschrieben werden, daher wurden die Agenten gestoppt. Starten Sie MyXterm neu, um sie wieder zu nutzen."
@@ -11374,6 +11521,11 @@ draft = "machine"
 ctx = "toolbar"
 src = "Hide hidden files"
 tgt = "Versteckte Dateien ausblenden"
+draft = "machine"
+
+[msg.9f64fb35441dcc5b]
+src = "the host took too long."
+tgt = "der Host hat zu lange gebraucht."
 draft = "machine"
 
 [msg.9f99df73da100cf6]
@@ -12051,6 +12203,11 @@ tgt_one = "Enthält {n} Zeichen außerhalb von ASCII"
 tgt_other = "Enthält {n} Zeichen außerhalb von ASCII"
 draft = "machine"
 
+[msg.a83e231f047b34a5]
+src = "Another file than at {time}: the path led to {path} then."
+tgt = "Eine andere Datei als um {time}: Der Pfad führte damals zu {path}."
+draft = "machine"
+
 [msg.a875355fd1b89c39]
 src = "The session changed since it was granted."
 tgt = "Die Sitzung hat sich seit der Freigabe geändert."
@@ -12529,6 +12686,11 @@ src = "Allow for this run"
 tgt = "Für diesen Lauf erlauben"
 draft = "machine"
 
+[msg.affee9310893f9f9]
+src = "The agent expects: {expected}"
+tgt = "Der Agent erwartet: {expected}"
+draft = "machine"
+
 [msg.b0040fb4c8228e32]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: vncviewer (TigerVNC) or Remmina if installed, which asks for the password itself."
 tgt = "Öffnet sich in einem MyXterm-Tab, außer „Öffnen in“ oder Einstellungen > VNC-Client legen die System-App fest: vncviewer (TigerVNC) oder Remmina, sofern installiert, die selbst nach dem Passwort fragt."
@@ -12627,6 +12789,11 @@ draft = "machine"
 [msg.b12bf5f80a99c23b]
 src = "AI agents need a writable data folder for their audit log; this portable folder is read-only."
 tgt = "KI-Agenten brauchen für ihr Prüfprotokoll einen beschreibbaren Datenordner; dieser portable Ordner ist schreibgeschützt."
+draft = "machine"
+
+[msg.b1393f522b8998be]
+src = "it is not a regular file."
+tgt = "es ist keine normale Datei."
 draft = "machine"
 
 [msg.b145c946f7ce59d6]
@@ -14207,6 +14374,11 @@ src = "→ {path} (appended to if it exists) · outside the app log folder"
 tgt = "→ {path} (wird angehängt, falls vorhanden) · außerhalb des App-Log-Ordners"
 draft = "machine"
 
+[msg.c6137ab1e42e9d50]
+src = "the host has no such file."
+tgt = "auf dem Host gibt es keine solche Datei."
+draft = "machine"
+
 [msg.c62ec5e4a5f030ed]
 src = "proxy {proxy}"
 tgt = "Proxy {proxy}"
@@ -14327,6 +14499,11 @@ draft = "machine"
 [msg.c7f811b0d58dc6db]
 src = "Open in system VNC app"
 tgt = "In der System-VNC-App öffnen"
+draft = "machine"
+
+[msg.c7fda4a414b787cd]
+src = "modified {time} by the host's clock"
+tgt = "geändert {time} nach der Uhr des Hosts"
 draft = "machine"
 
 [msg.c825b2703c35be36]
@@ -15139,6 +15316,12 @@ src = "Host key changed: not connecting"
 tgt = "Hostschlüssel geändert: keine Verbindung"
 draft = "machine"
 
+[msg.d2ec707d6d9b461c]
+ctx = "agent log"
+src = "Repeat you allowed"
+tgt = "Von Ihnen erlaubte Wiederholung"
+draft = "machine"
+
 [msg.d2ef081c1c8cd97d]
 src = "When your display is scaled, the remote desktop can get all of its pixels and the same scale, so text is as sharp as local text; otherwise a smaller desktop is stretched. Automatic does it at scales such as 125 % and 150 %, Always also at 200 % (Retina), which takes more memory and network. Choose Never if text on an old server is too small. After moving the window to a display with another scale, some remote programs stay blurred until you sign in again."
 tgt = "Ist Ihr Bildschirm skaliert, kann der entfernte Desktop alle seine Pixel und dieselbe Skalierung erhalten, sodass Text so scharf ist wie lokaler Text; sonst wird ein kleinerer Desktop gestreckt. Automatisch macht das bei Skalierungen wie 125 % und 150 %, Immer auch bei 200 % (Retina), was mehr Speicher und Netzwerk braucht. Wählen Sie Nie, wenn Text auf einem alten Server zu klein ist. Nach dem Verschieben des Fensters auf einen Bildschirm mit anderer Skalierung bleiben manche entfernte Programme unscharf, bis Sie sich neu anmelden."
@@ -15375,6 +15558,11 @@ draft = "machine"
 [msg.d62587472a668f4f]
 src = "Something covers this card: close it to decide"
 tgt = "Etwas verdeckt diese Karte: Schließen Sie es, um zu entscheiden"
+draft = "machine"
+
+[msg.d631e42ff0f1f09b]
+src = "the host asks something only you can answer."
+tgt = "der Host fragt etwas, das nur Sie beantworten können."
 draft = "machine"
 
 [msg.d6589155340f22ae]
@@ -16095,6 +16283,13 @@ src = "Notes for agents, sent with this grant (edit them in the session):"
 tgt = "Notizen für Agenten, mit dieser Freigabe gesendet (in der Sitzung bearbeiten):"
 draft = "machine"
 
+[msg.dfca946ba208c65a]
+src_one = "At most {n} more run. It signs in to the host again."
+src_other = "At most {n} more runs. Each one signs in to the host again."
+tgt_one = "Höchstens {n} weitere Ausführung. Sie meldet sich erneut beim Host an."
+tgt_other = "Höchstens {n} weitere Ausführungen. Jede meldet sich erneut beim Host an."
+draft = "machine"
+
 [msg.dfdbac7a1eaa7af2]
 src = "Where downloads from the Files panel go: the full path of a folder. Empty: your Downloads folder (on Linux the one your desktop names, such as ~/Загрузки). A tab can still choose its own folder with Download to… in the panel. If the folder is missing when a download starts (an unplugged drive), nothing is downloaded and the panel says so."
 tgt = "Wohin Downloads aus dem Dateien-Bereich gehen: der vollständige Pfad eines Ordners. Leer: Ihr Downloads-Ordner (unter Linux der Ordner, den Ihr Desktop so nennt, etwa ~/Загрузки). Ein Tab kann im Bereich weiterhin mit Herunterladen nach… einen eigenen Ordner wählen. Fehlt der Ordner beim Start eines Downloads (ein abgezogenes Laufwerk), wird nichts heruntergeladen und der Bereich meldet es."
@@ -16338,6 +16533,11 @@ draft = "machine"
 [msg.e2c52d068663e768]
 src = "option `{w}` isn't supported in quick connect (use a saved session)"
 tgt = "Option `{w}` wird bei der Schnellverbindung nicht unterstützt (verwenden Sie eine gespeicherte Sitzung)"
+draft = "machine"
+
+[msg.e30111db0462e0c9]
+src = "Changed since {time}: it had {bytes} bytes then."
+tgt = "Seit {time} geändert: Damals hatte sie {bytes} Bytes."
 draft = "machine"
 
 [msg.e309f5966a44c2da]
@@ -17304,6 +17504,12 @@ src = "Expected"
 tgt = "Erwartet"
 draft = "machine"
 
+[msg.ee8311fe3f00b324]
+ctx = "agent card"
+src = "Show the file"
+tgt = "Datei anzeigen"
+draft = "machine"
+
 [msg.ee87fa7bfc1646b3]
 src = "No saved SSH session matches. Type user@host to use a server directly."
 tgt = "Keine gespeicherte SSH-Sitzung passt. Geben Sie user@host ein, um einen Server direkt zu verwenden."
@@ -17700,6 +17906,11 @@ draft = "machine"
 [msg.f4b538359daf05ea]
 src = "Replace only if the new file is newer; otherwise skip"
 tgt = "Nur ersetzen, wenn die neue Datei neuer ist; sonst überspringen"
+draft = "machine"
+
+[msg.f4bb7c80a66333c1]
+src = "Check the file: MyXterm signs in to {destination} now, reads this one file and disconnects. The command is not run."
+tgt = "Datei prüfen: MyXterm meldet sich jetzt bei {destination} an, liest diese eine Datei und trennt die Verbindung. Der Befehl wird nicht ausgeführt."
 draft = "machine"
 
 [msg.f4ce3fa4af719302]

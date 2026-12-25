@@ -328,7 +328,7 @@ ships a `myxterm` MCP entry like any other untrusted configuration.
 | Tool | Phase | Inputs (limits) | Output |
 |---|---|---|---|
 | `list_profiles` | v1 | `filter` (≤ 100 chars), `limit` (default 100, max 500), `cursor` | Granted, unexpired, unsuspended profiles only: `profile_id`, `name`, `folder` (both sanitised), `environment` (label and class LAB/STG/PROD), `address` (`user@host:port`, present only when the grant shows addresses), `via` (jump hop names), `capabilities`, `approval` (`each`, or `repeat_window_open` while one is open), `expires_at`. Never credential ids, key paths, notes, proxy settings or host-key fingerprints. |
-| `run_command` | v1 | `profile_id`; `command` (UTF-8, 1 B–16 KiB, no NUL); `timeout_s` (1–600, default 120); `max_output_bytes` (1 KiB–1 MiB, default 64 KiB, shared by stdout and stderr); `wait_s` (0–55, default 50); `reason` (optional, ≤ 200 chars, unverified) | `request_id`; `status` (`pending_approval`, `connecting`, `running`, `completed`, `rejected`, `expired`, `timed_out`, `cancelled`, `withheld`, `failed`); `exit_code`; `exit_signal`; `stdout`, `stderr`; `stdout_bytes`, `stderr_bytes` (totals); `truncated`; `duration_ms`; `host` (`profile_id`, `name`, `environment`, and `address` only when the grant shows it); `note` (the human's rejection note, if any); `audit_seq`; `audit_degraded` (12) |
+| `run_command` | v1 | `profile_id`; `command` (UTF-8, 1 B–16 KiB, no NUL); `timeout_s` (1–600, default 120); `max_output_bytes` (1 KiB–1 MiB, default 64 KiB, shared by stdout and stderr); `wait_s` (0–55, default 50); `reason` and `expected` (optional, ≤ 200 chars each, unverified) | `request_id`; `status` (`pending_approval`, `connecting`, `running`, `completed`, `rejected`, `expired`, `timed_out`, `cancelled`, `withheld`, `failed`); `exit_code`; `exit_signal`; `stdout`, `stderr`; `stdout_bytes`, `stderr_bytes` (totals); `truncated`; `duration_ms`; `host` (`profile_id`, `name`, `environment`, and `address` only when the grant shows it); `note` (the human's rejection note, if any); `audit_seq`; `audit_degraded` (12) |
 | `command_status` | v1 | `request_id`, `wait_s` (0–55) | As `run_command` |
 | `cancel_command` | v1 | `request_id` | Withdraws a pending approval, or closes a running channel. The result and the tab say that closing an exec channel does not signal the remote process, which may keep running or stop half done |
 | `session_open` | v2 | `profile_id`; `cols` (20–500, default 120); `rows` (5–200, default 40); `wait_s` | `session_id`, `status` (`pending_approval`, `open`, `sign_in_needed`, …), `host` |
@@ -462,7 +462,26 @@ The only loosening in v1, STG and LAB only, memory only:
 - No prefix matching and no "similar" commands in v1. Two commands that start with the same words can do entirely
   different things, because what follows is often a script, an option that runs a program, or a path.
 - A window ends on revoke, suspension, pause, any class change, a new connection, app restart, and when its run count
-  is used up.
+  is used up. "Connection" here is the client's connection to MyXterm (the bridge). Every run opens an SSH connection
+  of its own and signs in again (9), so a window also releases a saved password for each of its runs; the card says so.
+
+**When the command runs a file on the host** (added 2026-12-25 after a user's request and an independent review):
+identical bytes don't mean the same action if `./deploy.sh` changed in between.
+- MyXterm recognises the common forms: a path as the command, or as the argument of `sh`, `bash`, `python3` and the
+  like, after an optional `cd <dir> &&`. When the command seems to run a file but MyXterm can't tell which, the card
+  says so and offers no window. When nothing is recognised the card says nothing, which is not a statement that no file
+  is run.
+- **Check the file** on the card signs in as the pinned identity, reads that one file over SFTP (a regular file, at most
+  256 KiB, 10 s) and disconnects. The card returns on a new render with the real path, size, the host's modification
+  time, SHA-256 and a comparison with the last reading since MyXterm started; **Show the file** shows the content.
+- The file is read again on the run's own connection right before the command is sent. If its real path or hash is not
+  what the human checked, nothing is sent and the agent gets `file_changed`.
+- A window on such a command is bound to the file read in the approved run and opens only once that command was sent. If
+  the file could not be read, the command still runs once and no window opens. When a later run finds another file,
+  nothing is sent and the window ends.
+- At most 10 checks per client in 5 minutes. A check doesn't count as an approval. The agent can't ask for one and isn't
+  told about it; `file_changed` is the only answer that differs.
+- What the hash doesn't promise is listed in `docs/user/AI_AGENTS.md`.
 
 ### 7.7 Allow and deny lists (v1.1, LAB only)
 
@@ -512,8 +531,10 @@ Contents, top to bottom:
    MyXterm started". No pattern matching; it only marks the odd one out.
 5. The line **"<client name> and its model provider will receive the output."** Approving a command is approving the
    release of its output (section 10).
-6. The agent's `reason`, collapsed behind "Agent's description (unverified)", at most 200 characters, sanitised like
-   output, always below the bytes, never above them.
+   When the command runs a file, a block right below the bytes names it, with MyXterm's own facts once it was checked
+   (7.6). The block must be on screen in full for Approve to work, like the identity and the bytes.
+6. The agent's `reason` and `expected`, collapsed behind "Agent's description (unverified)" (or "…description and
+   expectation…"), at most 200 characters each, sanitised like output, always below the bytes, never above them.
 7. The approval state in force (each, or an open exact-repeat window with its remaining runs) and the grant's expiry.
 
 Buttons:
@@ -620,6 +641,8 @@ review (14).
   - copied: connect timeout, keepalive, compression, algorithm settings the profile needs to connect at all;
   - dropped (forced off): agent forwarding, X11 forwarding, port forwards, remote or start-up command, session logging
     settings that would write agent output elsewhere, terminal type for exec (no PTY).
+  - used for one purpose: the `sftp` subsystem, read-only, for the one file of 7.6. MyXterm never writes, lists or
+    follows a path the agent didn't put into the command.
 - **Server-initiated channels are refused** on agent connections: agent, X11 and forwarded-tcpip channel opens are
   rejected, not only the client-side requests. A compromised server must not reach the user's SSH agent or local
   ports through an AI session.
@@ -702,7 +725,8 @@ rows are added to that document when implementation starts.
   grant list shown and dismissed; connection requested, approved or rejected, opened, closed (profile id and name,
   `user@host:port`, hop chain, class, fingerprints, auth method kind); sign-in failed; command requested (the exact
   command, JSON-escaped, up to 16 KiB, longer ones stored with their SHA-256 and first 16 KiB; the agent's reason);
-  decision (approved by user, approved by exact-repeat window id and run number, rejected with note, expired); command
+  decision (approved by user, approved by exact-repeat window id and run number, rejected with note, expired); a file
+  check approved, the file read (path, real path, size, SHA-256; for the card or for the run), the file changed; command
   finished (exit code or signal, duration, stdout and stderr byte counts, truncated); output withheld after a
   known-secret hit (no content); client paused and resumed; errors. v2 adds interactive submissions, prompt detection,
   take-over, pause and stop.

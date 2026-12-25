@@ -26,6 +26,8 @@ use std::cell::Cell;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
+mod file_block;
+
 /// The approve chord's key caps.
 const APPROVE_KEYS: &[&str] = &[crate::platform::SECONDARY, "Enter"]; // l10n: not-ui key caps
 
@@ -53,12 +55,20 @@ struct Drawn {
     command: Cell<Option<Bounds<Pixels>>>,
     /// The command text itself, inside its scrolling viewport.
     command_text: Cell<Option<Bounds<Pixels>>>,
+    /// The file block, on a card that has one (`file_expected`).
+    file: Cell<Option<Bounds<Pixels>>>,
+    file_expected: Cell<bool>,
     buttons: Cell<Option<Bounds<Pixels>>>,
 }
 
 impl Drawn {
     fn layout(&self) -> Option<Layout> {
+        let file = self.file.get().filter(|_| self.file_expected.get());
+        if file.is_none() && self.file_expected.get() {
+            return None;
+        }
         Some(Layout {
+            file,
             pane: self.pane.get()?,
             card: self.card.get()?,
             identity: self.identity.get()?,
@@ -82,6 +92,7 @@ impl Drawn {
         self.identity.set(None);
         self.command.set(None);
         self.command_text.set(None);
+        self.file.set(None);
         self.buttons.set(None);
     }
 }
@@ -121,6 +132,8 @@ pub struct AgentTabView {
     /// The approve chord went down and has not been released since (recheck R1): a second key-down without a release
     /// in between is a repeat, whatever the platform reports (X11 never marks repeats as held).
     chord_down: bool,
+    /// The checked file, open over the card.
+    viewer: Option<file_block::Viewer>,
 }
 
 impl EventEmitter<AgentTabEvent> for AgentTabView {}
@@ -146,6 +159,7 @@ impl AgentTabView {
             focus: cx.focus_handle(),
             arm_timer: None,
             chord_down: false,
+            viewer: None,
         };
         v.sync_front(cx);
         // Code review M8: a view that goes away (its tab closed) while its card is presented tells the service.
@@ -209,24 +223,40 @@ impl AgentTabView {
         if same {
             return;
         }
-        if let Some(old) = self.shown.take()
+        let old = self.shown.take();
+        if let Some(old) = &old
             && old.state.is_presented()
         {
             self.backend.card_hidden(&old.request_id);
         }
+        // The same request on a new render (its file was read): what the human typed and opened stays, the command
+        // has to be read to its end again.
+        let kept = old.filter(|o| {
+            self.tab
+                .card()
+                .is_some_and(|c| c.request_id == o.request_id)
+        });
+        self.viewer = None;
         self.drawn.clear_card();
+        self.drawn.file_expected.set(
+            self.tab
+                .card()
+                .is_some_and(|c| c.file != myxterm_agent_service::CardFile::NotDetected),
+        );
         self.arm_timer = None;
         self.command_scroll = ScrollHandle::new();
-        self.note.update(cx, |n, cx| n.set_text("", cx));
+        if kept.is_none() {
+            self.note.update(cx, |n, cx| n.set_text("", cx));
+        }
         self.shown = self.tab.card().map(|c| Shown {
             request_id: c.request_id.clone(),
             render: c.render,
             text: Rc::new(card_text::layout(&c.command)),
             // 3c recheck (S2): never sooner than the policy's own arming delay, whatever the service sent.
             state: CardState::new(c.armed_after.max(limits::ARMING)),
-            reason_open: false,
+            reason_open: kept.as_ref().is_some_and(|o| o.reason_open),
             repeat_opened: None,
-            seen: false,
+            seen: kept.as_ref().is_some_and(|o| o.seen),
             presented_at: None,
         });
     }
@@ -257,7 +287,11 @@ impl AgentTabView {
             l.pane = l.pane.intersect(&viewport);
             l
         });
-        let verdict = presence(window_active, selected, layout.as_ref(), covers);
+        let verdict = if self.viewer.is_some() {
+            Err(Hidden::Covered)
+        } else {
+            presence(window_active, selected, layout.as_ref(), covers)
+        };
         self.hidden = verdict.err();
         let newly_seen = selected && layout.is_some() && !s.seen;
         s.seen |= newly_seen;
@@ -276,7 +310,10 @@ impl AgentTabView {
             && verdict.is_ok()
             && match (s.presented_at, layout) {
                 (Some(a), Some(b)) => {
-                    a.identity != b.identity || a.command != b.command || a.buttons != b.buttons
+                    a.identity != b.identity
+                        || a.command != b.command
+                        || a.file != b.file
+                        || a.buttons != b.buttons
                 }
                 _ => false,
             };
@@ -324,7 +361,10 @@ impl AgentTabView {
         };
         let approve = matches!(decision, UserDecision::Approve { .. });
         let now = Instant::now();
-        if approve && s.state.approve_ready(self.hidden, now).is_err() {
+        if approve
+            && (s.state.approve_ready(self.hidden, now).is_err()
+                || self.tab.card().is_some_and(crate::agents_file::reading))
+        {
             return;
         }
         if let UserDecision::Approve { repeat: Some(_) } = decision {
@@ -359,6 +399,10 @@ impl AgentTabView {
 
     fn on_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let m = &ev.keystroke.modifiers;
+        if self.viewer.is_some() && !m.modified() && self.viewer_key(&ev.keystroke.key, cx) {
+            cx.stop_propagation();
+            return;
+        }
         let act = key_act(&ev.keystroke.key, m.platform, m.control, m.shift, m.alt);
         if act == KeyAct::Nothing {
             return;
@@ -374,6 +418,12 @@ impl AgentTabView {
         // M2 (code review), R1 (recheck): a key held down repeats; only a fresh press approves, never the repeat that
         // arrives after the next card arms. Fresh means: the chord was released since the last one.
         if ev.is_held || std::mem::replace(&mut self.chord_down, true) {
+            return;
+        }
+        if act == KeyAct::File {
+            if focus == Focus::Card && self.viewer.is_none() {
+                self.file_act(window, cx);
+            }
             return;
         }
         if act == KeyAct::Reject {
@@ -480,6 +530,10 @@ impl AgentTabView {
                     tr!(ctx = "agent log", "Ended without your decision"),
                     color::TEXT_TERTIARY,
                 ),
+                Outcome::InWindow => (
+                    tr!(ctx = "agent log", "Repeat you allowed"),
+                    color::TEXT_SECONDARY,
+                ),
             };
             // S9: agent text, cleaned of controls and invisible characters before it is drawn.
             let first = myxterm_agent_policy::text::sanitise_line(
@@ -518,7 +572,13 @@ impl AgentTabView {
                                     other = "and {n} more lines"
                                 )))
                             }),
-                    ),
+                    )
+                    .children(b.note.as_ref().map(|n| {
+                        div()
+                            .text_size(px(size::UI_SECONDARY))
+                            .text_color(c(color::WARN))
+                            .child(file_block::note(n))
+                    })),
             );
         }
         list
@@ -584,6 +644,7 @@ impl AgentTabView {
     fn card(&self, card: &ApprovalCard, s: &Shown, cx: &mut Context<Self>) -> impl IntoElement {
         let now = Instant::now();
         let ready = s.state.approve_ready(self.hidden, now);
+        let reading = crate::agents_file::reading(card);
         let (col, _) = class_style(card.class);
         let drawn_id = self.drawn.clone();
         let drawn_btn = self.drawn.clone();
@@ -676,7 +737,9 @@ impl AgentTabView {
                 .text_color(c(color::WARN))
                 .child(parts.join(" · "))
         });
-        let reason = card.reason.clone().map(|r| {
+        // The agent's words, apart from MyXterm's own facts (MCP_SCRIPT_FILES R1 M6).
+        let words = card.reason.is_some() || card.expected.is_some();
+        let reason = words.then(|| {
             let open = s.reason_open;
             div()
                 .flex()
@@ -691,7 +754,11 @@ impl AgentTabView {
                         // l10n: not-ui disclosure arrow after the label
                         .child(format!(
                             "{} {}",
-                            tr!("Agent's description (unverified)"),
+                            if card.expected.is_some() {
+                                tr!("Agent's description and expectation (unverified)")
+                            } else {
+                                tr!("Agent's description (unverified)")
+                            },
                             if open { "▾" } else { "▸" }
                         ))
                         .on_click(cx.listener(|v, _, _, cx| {
@@ -702,11 +769,16 @@ impl AgentTabView {
                         })),
                 )
                 .when(open, |d| {
-                    d.child(
+                    let said = |t: &str| {
                         small(div())
                             .px_2()
                             .text_color(c(color::TEXT_SECONDARY))
-                            .child(myxterm_agent_policy::text::sanitise_line(&r, 2000)),
+                            .child(myxterm_agent_policy::text::sanitise_line(t, 2000))
+                    };
+                    d.children(card.reason.as_deref().map(said)).children(
+                        card.expected
+                            .as_deref()
+                            .map(|e| said(&tr!("The agent expects: {expected}", expected = e))),
                     )
                 })
         });
@@ -724,7 +796,7 @@ impl AgentTabView {
             Err(Blocked::ReadToEnd) => Some(tr!("Scroll to the end of the command to approve it")),
         };
         let repeat_offered = s.state.offers_repeat(card.repeat_allowed, s.text.non_ascii);
-        let approve_enabled = ready.is_ok();
+        let approve_enabled = ready.is_ok() && !reading;
         let approve = disabled_unless(
             Workspace::button_kind(
                 "agent-approve",
@@ -742,6 +814,10 @@ impl AgentTabView {
                 }
             }))
         });
+        let file_path = match &card.file {
+            myxterm_agent_service::CardFile::File { path, .. } => Some(path.as_str()),
+            _ => None,
+        };
         // M5: the repeat choices get a row of their own, above the buttons and never under the opener.
         let repeat_row = (repeat_offered && s.repeat_opened.is_some()).then(|| {
             let mut row = div()
@@ -754,9 +830,17 @@ impl AgentTabView {
                     small(div())
                         .w_auto()
                         .text_color(c(color::TEXT_SECONDARY))
-                        .child(tr!(
-                            "Approve this command, and the same command again without a card for:"
-                        )),
+                        .child(match file_path {
+                            Some(path) => tr!(
+                                safety,
+                                "Approve this command, and the same command again without a card while {path} is unchanged when each run starts, for:",
+                                path = path
+                            ),
+                            None => tr!(
+                                "Approve this command, and the same command again without a card for:"
+                            )
+                            .into(),
+                        }),
                 );
             for (i, d) in limits::REPEAT_WINDOWS.iter().copied().enumerate() {
                 let label = tr!(
@@ -785,7 +869,16 @@ impl AgentTabView {
                     }),
                 );
             }
-            row
+            // MCP_SCRIPT_FILES R1 S10: what a window means for the saved sign-in.
+            row.child(
+                small(div())
+                    .text_color(c(color::TEXT_SECONDARY))
+                    .child(trn!(
+                        n = limits::REPEAT_RUNS as usize,
+                        one = "At most {n} more run. It signs in to the host again.",
+                        other = "At most {n} more runs. Each one signs in to the host again."
+                    )),
+            )
         });
         let mut buttons = div()
             .debug_selector(|| "agent-buttons".into())
@@ -831,7 +924,7 @@ impl AgentTabView {
                 })),
             )
             .child(div().flex_1());
-        if repeat_offered && s.repeat_opened.is_none() {
+        if repeat_offered && !reading && s.repeat_opened.is_none() {
             buttons = buttons.child(
                 Workspace::button_kind(
                     "agent-repeat-open",
@@ -971,6 +1064,7 @@ impl AgentTabView {
                     .children(marks),
             )
             .child(self.command_block(s))
+            .children(self.file_block(card, s, cx))
             .child(facts)
             .children(reason)
             .children(repeat_row)
@@ -1159,6 +1253,10 @@ fn refusal_text(e: &DecideError) -> String {
             tr!("Not accepted yet: another command of this agent is still running. The card stays.")
                 .into()
         }
+        DecideError::NoFile => tr!("MyXterm can't tell which file this command runs.").into(),
+        DecideError::TooManyChecks => {
+            tr!("Not checked: too many checks in the last 5 minutes. You can still decide.").into()
+        }
         DecideError::NoLongerAllowed(code) => tr!(
             "Withdrawn: the client, grant or host changed since the card was shown ({code}).",
             code = format!("{code:?}")
@@ -1213,6 +1311,7 @@ impl Render for AgentTabView {
             .child(self.strip())
             .child(self.log())
             .children(bottom)
+            .children(self.viewer(cx))
             .child(capture(drawn, |d| &d.pane))
     }
 }

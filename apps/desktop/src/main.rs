@@ -23,6 +23,8 @@ mod agents_config;
 #[cfg(feature = "agents")]
 mod agents_desk;
 #[cfg(feature = "agents")]
+mod agents_file;
+#[cfg(feature = "agents")]
 mod agents_profiles;
 #[cfg(feature = "agents")]
 mod agents_review;

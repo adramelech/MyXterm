@@ -1183,7 +1183,11 @@ mod ui_tests {
     use crate::agents_backend::{Call, Fake};
     use crate::agents_desk::tests::card;
     use gpui::{Modifiers, TestAppContext, VisualTestContext};
-    use myxterm_agent_service::UserDecision;
+    use myxterm_agent_policy::approval::FileBinding;
+    use myxterm_agent_service::script_file::{ReadError, ScriptFile};
+    use myxterm_agent_service::{
+        ApprovalCard, CardFile, CheckedFile, Compared, FileCheck, UserDecision,
+    };
     use std::time::Duration;
 
     const CHORD: &str = if cfg!(target_os = "macos") {
@@ -2604,5 +2608,243 @@ mod ui_tests {
             count(&fake, |c| matches!(c, Call::Presented(id, _) if id == "r2")),
             1
         );
+    }
+
+    fn checked(content: &[u8], compared: Compared) -> FileCheck {
+        FileCheck::Checked(Box::new(CheckedFile {
+            file: ScriptFile {
+                binding: FileBinding {
+                    real_path: "/srv/releases/42/deploy.sh".into(),
+                    sha256: [0x5a; 32],
+                    size: content.len() as u64,
+                },
+                modified: Some(1_766_000_000),
+                bytes: content.into(),
+            },
+            at: jiff::Timestamp::now(),
+            compared,
+        }))
+    }
+
+    fn file_card(id: &str, render: u64, file: CardFile) -> Box<ApprovalCard> {
+        let mut c = card(id, "oc", "p1", "cd /srv/app && ./deploy.sh");
+        c.armed_after = Duration::ZERO;
+        c.render = render;
+        c.file = file;
+        Box::new(c)
+    }
+
+    fn with(state: FileCheck) -> CardFile {
+        CardFile::File {
+            path: "/srv/app/./deploy.sh".into(),
+            state,
+        }
+    }
+
+    const FILE_CHORD: &str = if cfg!(target_os = "macos") {
+        "cmd-shift-enter"
+    } else {
+        "ctrl-shift-enter"
+    };
+
+    fn approvals(fake: &Fake) -> usize {
+        count(fake, |c| {
+            matches!(c, Call::Decide(_, _, UserDecision::Approve { .. }))
+        })
+    }
+
+    fn click(sel: &'static str, cx: &mut VisualTestContext) {
+        let at = cx.debug_bounds(sel).unwrap_or_else(|| panic!("{sel}"));
+        click_n(cx, at.center(), 1);
+    }
+
+    #[test]
+    fn a_file_is_checked_read_and_approved_as_checked() {
+        in_profile("workspace::agents_ws::ui_tests::file_child");
+    }
+
+    /// MCP_SCRIPT_FILES 8: the check needs an armed card and is not a decision; while the file is read nothing can be
+    /// approved; the card comes back in its place on a new render that arms again; the viewer covers the card, and
+    /// closing it arms again.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_file_is_checked_read_and_approved_as_checked"]
+    fn file_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 2);
+        let fake = attach(&ws, cx);
+        fake.send(AgentEvent::Approval(file_card(
+            "r1",
+            1,
+            with(FileCheck::NotChecked),
+        )));
+        cx.run_until_parked();
+        let i = agent_tab(&ws, cx);
+        ws.update_in(cx, |ws, window, cx| ws.activate(i, window, cx));
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        click("agent-file-check", cx);
+        assert_eq!(
+            count(&fake, |c| matches!(c, Call::Check(..))),
+            0,
+            "not armed yet: a check sends a saved password"
+        );
+        arm(cx);
+        click("agent-file-check", cx);
+        assert_eq!(
+            count(
+                &fake,
+                |c| matches!(c, Call::Check(id, render) if id == "r1" && *render == 1)
+            ),
+            1
+        );
+        assert!(decisions(&fake).is_empty(), "a check decides nothing");
+
+        fake.send(AgentEvent::CardChanged(file_card(
+            "r1",
+            2,
+            with(FileCheck::Checking),
+        )));
+        cx.run_until_parked();
+        arm(cx);
+        assert!(cx.debug_bounds("agent-file-reading").is_some());
+        assert!(cx.debug_bounds("agent-file-check").is_none());
+        assert!(cx.debug_bounds("agent-repeat-open").is_none());
+        click("agent-approve", cx);
+        press(cx, CHORD);
+        assert_eq!(approvals(&fake), 0, "nothing is approved while reading");
+
+        fake.send(AgentEvent::CardChanged(file_card(
+            "r1",
+            3,
+            with(checked(b"#!/bin/sh\nexit 0\n", Compared::First)),
+        )));
+        cx.run_until_parked();
+        click("agent-approve", cx);
+        assert_eq!(approvals(&fake), 0, "the new render arms from the start");
+        arm(cx);
+        click("agent-file-show", cx);
+        assert!(cx.debug_bounds("agent-file-viewer").is_some());
+        assert!(
+            matches!(fake.calls.borrow().last(), Some(Call::Hidden(id)) if id == "r1"),
+            "the viewer covers the card"
+        );
+        press(cx, CHORD);
+        assert_eq!(approvals(&fake), 0, "not behind the viewer");
+        press(cx, "escape");
+        assert!(cx.debug_bounds("agent-file-viewer").is_none());
+        press(cx, CHORD);
+        assert_eq!(approvals(&fake), 0, "closing it arms again");
+        arm(cx);
+        // The keyboard path to the viewer and back.
+        press(cx, FILE_CHORD);
+        assert!(cx.debug_bounds("agent-file-viewer").is_some());
+        press(cx, "end");
+        press(cx, "pageup");
+        press(cx, "escape");
+        arm(cx);
+        assert_eq!(approvals(&fake), 0);
+        press(cx, CHORD);
+        assert_eq!(
+            decisions(&fake),
+            vec![Call::Decide(
+                "r1".into(),
+                3,
+                UserDecision::Approve { repeat: None }
+            )]
+        );
+    }
+
+    #[test]
+    fn every_state_of_a_file_fits_and_says_what_it_allows() {
+        in_profile("workspace::agents_ws::ui_tests::file_states_child");
+    }
+
+    /// Review 21, 23: each state is drawn, the card can still be decided in a 900 × 700 window, a file nobody could
+    /// name or read offers no check or no repeating, and a binary file is not shown.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by every_state_of_a_file_fits_and_says_what_it_allows"]
+    fn file_states_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 2);
+        cx.simulate_resize(gpui::size(px(900.0), px(700.0)));
+        let fake = attach(&ws, cx);
+        let old = FileBinding {
+            real_path: "/srv/releases/42/deploy.sh".into(),
+            sha256: [1; 32],
+            size: 7,
+        };
+        let moved = FileBinding {
+            real_path: "/srv/releases/41/deploy.sh".into(),
+            ..old.clone()
+        };
+        let at = jiff::Timestamp::now();
+        // (state, block, check, show, repeat)
+        let states = [
+            (CardFile::NotDetected, false, false, false, true),
+            (CardFile::Unclear, true, false, false, false),
+            (with(FileCheck::NotChecked), true, true, false, true),
+            (
+                with(FileCheck::Failed(ReadError::TooLarge)),
+                true,
+                true,
+                false,
+                false,
+            ),
+            (
+                with(checked(b"exit 0\n", Compared::First)),
+                true,
+                false,
+                true,
+                true,
+            ),
+            (
+                with(checked(b"exit 0\n", Compared::Same { at })),
+                true,
+                false,
+                true,
+                true,
+            ),
+            (
+                with(checked(b"exit 0\n", Compared::Changed { at, old })),
+                true,
+                false,
+                true,
+                true,
+            ),
+            (
+                with(checked(b"exit 0\n", Compared::Changed { at, old: moved })),
+                true,
+                false,
+                true,
+                true,
+            ),
+            (
+                with(checked(b"\x7fELF\0", Compared::First)),
+                true,
+                false,
+                false,
+                true,
+            ),
+        ];
+        for (n, (file, block, check, show_it, repeat)) in states.into_iter().enumerate() {
+            let id = format!("s{n}");
+            let mut c = file_card(&id, 1, file);
+            c.repeat_allowed = repeat;
+            c.expected = (n % 2 == 1).then(|| "exit code 0".into());
+            fake.send(AgentEvent::Approval(c));
+            cx.run_until_parked();
+            let i = agent_tab(&ws, cx);
+            show(&ws, i, cx);
+            let drawn = |sel, cx: &mut VisualTestContext| cx.debug_bounds(sel).is_some();
+            assert_eq!(drawn("agent-file", cx), block, "{n}: the block");
+            assert_eq!(drawn("agent-file-check", cx), check, "{n}: Check the file");
+            assert_eq!(drawn("agent-file-show", cx), show_it, "{n}: Show the file");
+            assert_eq!(drawn("agent-repeat-open", cx), repeat, "{n}: repeating");
+            assert!(!drawn("agent-blocked", cx), "{n}: it can be decided");
+            click("agent-reject", cx);
+            assert_eq!(
+                count(&fake, |c| matches!(c, Call::Decide(r, ..) if *r == id)),
+                1,
+                "{n}"
+            );
+        }
     }
 }

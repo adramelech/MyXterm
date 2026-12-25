@@ -312,6 +312,11 @@ kind = "plain"
 src = "Signing in (Network Level Authentication)…"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.03d2672ab8948530]
+kind = "safety"
+src = "This command seems to run a file on the host, and MyXterm can't tell which one. It can't be checked, and the command can't be repeated without a card."
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.0402b230b56ca99b]
 kind = "plain"
 src = "OK, a secret was received. {cli} {version} at {path} (owner {owner})."
@@ -322,6 +327,11 @@ kind = "plain"
 ctx = "run on section"
 src = "Preview"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.040f7ff5b7ccad36]
+kind = "plain"
+src = "It is not a text file, so it is not shown."
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
 [msg.04116da23bc7148a]
 kind = "plain"
@@ -613,6 +623,11 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 src = "valid until {when}"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.081c29a7bf672c0a]
+kind = "plain"
+src = "signing in failed."
+files = ["apps/desktop/src/agents_file.rs"]
 
 [msg.081e4d3aef65fd7a]
 kind = "plain"
@@ -1149,6 +1164,11 @@ ctx = "text field menu"
 src = "Select all"
 files = ["apps/desktop/src/text_input.rs"]
 
+[msg.10b212f6dee6223e]
+kind = "plain"
+src = "Reading the file…"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.10cce85cd2f2b07b]
 kind = "plain"
 ctx = "field named in an error"
@@ -1223,6 +1243,11 @@ files = ["apps/desktop/src/about.rs"]
 kind = "plain"
 src = "entry path in the database, e.g. Network/core-switch"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.120760d40948b3d9]
+kind = "safety"
+src = "The file as the host returned it at {time}. MyXterm does not judge it."
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
 [msg.12528f1e07234cce]
 kind = "plain"
@@ -1814,6 +1839,11 @@ ctx = "network tools"
 src = "Stop"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.1a3c0e276a6aff1f]
+kind = "safety"
+src = "MyXterm has not read this file before since it started."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.1a445beb66fd73c7]
 kind = "plain"
 src = "Following the terminal folder, but this server doesn't show where the terminal is (Linux /proc or OSC 7 needed: see docs/user/OSC7.md). Click to stop"
@@ -1952,6 +1982,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Require TLS applies in the MyXterm tab only; the system VNC app decides its own encryption."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.1ba3f0f4de87f691]
+kind = "safety"
+src = "It runs the ProxyCommand above too."
+files = ["apps/desktop/src/agents_file.rs"]
 
 [msg.1babb473227d85c2]
 kind = "plain"
@@ -2436,6 +2471,11 @@ ctx = "settings"
 src = "The tab menu > Forwards > “Open a SOCKS proxy” on a PROD session. Ask twice: the first press only says what a second press does, which opens a proxy on 127.0.0.1 that every program on this computer can use to reach the network behind that host. Off: the row is greyed on PROD. Other sessions open it with one press."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.216977b3f93276a0]
+kind = "safety"
+src = "Approve this command, and the same command again without a card while {path} is unchanged when each run starts, for:"
+files = ["apps/desktop/src/agent_tab_view.rs"]
+
 [msg.217cb00e66ac7192]
 kind = "plain"
 src = "waits for R even when Settings reconnects lost sessions"
@@ -2560,6 +2600,11 @@ kind = "button"
 ctx = "agents page"
 src = "Verify chain"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.230f2e47d71cff1d]
+kind = "plain"
+src = "the host does not let this user read it."
+files = ["apps/desktop/src/agents_file.rs"]
 
 [msg.231b707faccb7b7b]
 kind = "plain"
@@ -3477,6 +3522,11 @@ ctx = "modified column"
 src = "{month} {year}"
 files = ["apps/desktop/src/file_list.rs"]
 
+[msg.3042b3946f34611c]
+kind = "safety"
+src = "MyXterm checked this one file. It can change before or while it runs, and files it uses are not checked."
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.304493971109dc8b]
 kind = "plain"
 src = "Multi-input"
@@ -3692,6 +3742,11 @@ kind = "plain"
 ctx = "tab title"
 src = "Run on hosts"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.331a8525f1ffc356]
+kind = "plain"
+src = "Not checked: too many checks in the last 5 minutes. You can still decide."
+files = ["apps/desktop/src/agent_tab_view.rs"]
 
 [msg.331d642183d4f81b]
 kind = "button"
@@ -3961,6 +4016,11 @@ ctx = "remote desktop"
 src = "Disconnected."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.382a0daf93de0d95]
+kind = "plain"
+src = "the host offers no SFTP here."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.3839c0be1e6a5047]
 kind = "plain"
 src = "on: this host and port used TLS before (Forget TLS record… to change that)"
@@ -4153,6 +4213,12 @@ kind = "plain"
 src = """Can't open "{name}": {m}. Edit the session."""
 files = ["apps/desktop/src/remote_desktop.rs"]
 
+[msg.3a992851e5614e17]
+kind = "button"
+ctx = "agent card"
+src = "Check the file"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.3ab302ae3cc0f472]
 kind = "plain"
 src = "Compression is set for this session; the built-in SSH engine doesn't use it."
@@ -4205,6 +4271,11 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 src = "key file is too long (max {max} characters)"
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.3b67f530168344c3]
+kind = "plain"
+src = "MyXterm can't tell which file this command runs."
+files = ["apps/desktop/src/agent_tab_view.rs"]
 
 [msg.3b6a703175c42b52]
 kind = "safety"
@@ -5365,6 +5436,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "This system has no folder picker; downloads keep going to the folder shown below."
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.4a3830c84bdefa79]
+kind = "plain"
+src = "Agent's description and expectation (unverified)"
+files = ["apps/desktop/src/agent_tab_view.rs"]
 
 [msg.4a3b5ba6b1c8298e]
 kind = "plain"
@@ -7011,6 +7087,17 @@ ctx = "identity strip, after LOG FAILED"
 src = "input locked"
 files = ["apps/desktop/src/strip_fit.rs"]
 
+[msg.6292921f9cd3f2ad]
+kind = "safety"
+src = "It may send the saved passwords named below, and approving sends them again."
+files = ["apps/desktop/src/agents_file.rs"]
+
+[msg.62aedddb66f79832]
+kind = "plain"
+src_one = "{n} byte"
+src_other = "{n} bytes"
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.62b64ba77ae0377d]
 kind = "plain"
 src = "Open here"
@@ -7706,6 +7793,11 @@ kind = "button"
 src = "Save"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.6c3e1db4b38efd88]
+kind = "safety"
+src = "Nothing ran, and repeating ended: {path} changed."
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.6c42da95ddd166f3]
 kind = "button"
 src = "End run here"
@@ -7865,6 +7957,11 @@ files = ["apps/desktop/src/pane_move.rs"]
 kind = "plain"
 src = "ZMODEM: Sending… (waiting for the remote program)"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.6e68560116828c2e]
+kind = "safety"
+src = "MyXterm could not read the file: {why} You can approve this one run; it can't be repeated without a card."
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
 [msg.6e70675be41a0593]
 kind = "plain"
@@ -8836,6 +8933,12 @@ ctx = "tab menu"
 src = "More ({n}) ›"
 files = ["apps/desktop/src/tab_menu.rs"]
 
+[msg.7c5ccae2e2e4558a]
+kind = "plain"
+src_one = "End of the file: {n} line"
+src_other = "End of the file: {n} lines"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.7c62d308aa9c1de8]
 kind = "plain"
 src_one = "{n} typed character was not sent: a sign-in question came up, or the connection failed, before the shell opened."
@@ -8903,7 +9006,7 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "button"
 ctx = "card button"
 src = "Close"
-files = ["apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/agent_tab_view/file_block.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.7cff5a5d2f1df689]
 kind = "plain"
@@ -9206,6 +9309,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "SecureCRT (XML or folder)…"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.815ca7978e106c19]
+kind = "safety"
+src = "Repeating did not start. MyXterm could not read {path}: {why}"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
 [msg.816966f58c4154ea]
 kind = "plain"
@@ -9548,6 +9656,11 @@ kind = "plain"
 src = "Empty: the colour scheme's. Made lighter or darker where it couldn't be seen; not used in high contrast."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.868dab32cbb5e445]
+kind = "plain"
+src = "it is larger than 256 KiB."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.869a0cbbf64b639c]
 kind = "plain"
 ctx = "setting search words"
@@ -9663,6 +9776,11 @@ kind = "plain"
 ctx = "menu"
 src = "More"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.882dca48100912aa]
+kind = "plain"
+src = "the host's answer made no sense."
+files = ["apps/desktop/src/agents_file.rs"]
 
 [msg.8839d4b128dd0c12]
 kind = "safety"
@@ -9832,6 +9950,11 @@ kind = "plain"
 src = "The system font of this computer."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.8b5989349250b494]
+kind = "safety"
+src = "Same content as at {time}."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.8b5e53da943794ce]
 kind = "plain"
 src = "(connection refused)"
@@ -9847,6 +9970,11 @@ kind = "plain"
 ctx = "session icon"
 src = "Load balancer"
 files = ["apps/desktop/src/session_icons.rs"]
+
+[msg.8b81b2eba22e64da]
+kind = "safety"
+src = "Nothing ran: {path} differs from the file you checked."
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
 [msg.8b9a84308c65d81d]
 kind = "plain"
@@ -10255,6 +10383,12 @@ kind = "plain"
 src = "OpenSSH picks the name for {place}: User in your ssh config, else your local name."
 files = ["apps/desktop/src/who_view.rs"]
 
+[msg.91da2b0c867e089b]
+kind = "plain"
+ctx = "agent card"
+src = "Real path"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.91e3ad74934e3ec6]
 kind = "plain"
 ctx = "permission bit"
@@ -10571,6 +10705,12 @@ kind = "button"
 ctx = "sign-in card"
 src = "Sign in"
 files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/vnc_view.rs"]
+
+[msg.95f4b9bd7bf1b9f1]
+kind = "plain"
+ctx = "agent card"
+src = "Runs the file"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
 [msg.95f609838655e5d7]
 kind = "plain"
@@ -11056,6 +11196,11 @@ ctx = "run plate"
 src = "canary"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.9cb53f65d1a341c5]
+kind = "plain"
+src = "the host could not be reached."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.9cb6a8e7cb08b617]
 kind = "plain"
 src = "The audit log could not be written, so the agents were stopped. Restart MyXterm to use them again."
@@ -11248,6 +11393,11 @@ kind = "plain"
 ctx = "toolbar"
 src = "Hide hidden files"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.9f64fb35441dcc5b]
+kind = "plain"
+src = "the host took too long."
+files = ["apps/desktop/src/agents_file.rs"]
 
 [msg.9f99df73da100cf6]
 kind = "plain"
@@ -11914,6 +12064,11 @@ src_one = "Contains {n} character outside ASCII"
 src_other = "Contains {n} characters outside ASCII"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.a83e231f047b34a5]
+kind = "safety"
+src = "Another file than at {time}: the path led to {path} then."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.a875355fd1b89c39]
 kind = "plain"
 src = "The session changed since it was granted."
@@ -12383,6 +12538,11 @@ ctx = "agents review"
 src = "Allow for this run"
 files = ["apps/desktop/src/agents_ws.rs"]
 
+[msg.affee9310893f9f9]
+kind = "plain"
+src = "The agent expects: {expected}"
+files = ["apps/desktop/src/agent_tab_view.rs"]
+
 [msg.b0040fb4c8228e32]
 kind = "plain"
 src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: vncviewer (TigerVNC) or Remmina if installed, which asks for the password itself."
@@ -12482,6 +12642,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "AI agents need a writable data folder for their audit log; this portable folder is read-only."
 files = ["apps/desktop/src/agents_ui.rs"]
+
+[msg.b1393f522b8998be]
+kind = "plain"
+src = "it is not a regular file."
+files = ["apps/desktop/src/agents_file.rs"]
 
 [msg.b145c946f7ce59d6]
 kind = "button"
@@ -14050,6 +14215,11 @@ kind = "plain"
 src = "→ {path} (appended to if it exists) · outside the app log folder"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.c6137ab1e42e9d50]
+kind = "plain"
+src = "the host has no such file."
+files = ["apps/desktop/src/agents_file.rs"]
+
 [msg.c62ec5e4a5f030ed]
 kind = "safety"
 src = "proxy {proxy}"
@@ -14171,6 +14341,11 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "Open in system VNC app"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.c7fda4a414b787cd]
+kind = "plain"
+src = "modified {time} by the host's clock"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 
 [msg.c825b2703c35be36]
 kind = "plain"
@@ -14973,6 +15148,12 @@ kind = "safety"
 src = "Host key changed: not connecting"
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.d2ec707d6d9b461c]
+kind = "plain"
+ctx = "agent log"
+src = "Repeat you allowed"
+files = ["apps/desktop/src/agent_tab_view.rs"]
+
 [msg.d2ef081c1c8cd97d]
 kind = "plain"
 src = "When your display is scaled, the remote desktop can get all of its pixels and the same scale, so text is as sharp as local text; otherwise a smaller desktop is stretched. Automatic does it at scales such as 125 % and 150 %, Always also at 200 % (Retina), which takes more memory and network. Choose Never if text on an old server is too small. After moving the window to a display with another scale, some remote programs stay blurred until you sign in again."
@@ -15209,6 +15390,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Something covers this card: close it to decide"
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.d631e42ff0f1f09b]
+kind = "plain"
+src = "the host asks something only you can answer."
+files = ["apps/desktop/src/agents_file.rs"]
 
 [msg.d6589155340f22ae]
 kind = "plain"
@@ -15921,6 +16107,12 @@ kind = "plain"
 src = "Notes for agents, sent with this grant (edit them in the session):"
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.dfca946ba208c65a]
+kind = "plain"
+src_one = "At most {n} more run. It signs in to the host again."
+src_other = "At most {n} more runs. Each one signs in to the host again."
+files = ["apps/desktop/src/agent_tab_view.rs"]
+
 [msg.dfdbac7a1eaa7af2]
 kind = "plain"
 src = "Where downloads from the Files panel go: the full path of a folder. Empty: your Downloads folder (on Linux the one your desktop names, such as ~/Загрузки). A tab can still choose its own folder with Download to… in the panel. If the folder is missing when a download starts (an unplugged drive), nothing is downloaded and the panel says so."
@@ -16162,6 +16354,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "option `{w}` isn't supported in quick connect (use a saved session)"
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.e30111db0462e0c9]
+kind = "safety"
+src = "Changed since {time}: it had {bytes} bytes then."
+files = ["apps/desktop/src/agents_file.rs"]
 
 [msg.e309f5966a44c2da]
 kind = "plain"
@@ -17116,6 +17313,12 @@ ctx = "host key card"
 src = "Expected"
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.ee8311fe3f00b324]
+kind = "button"
+ctx = "agent card"
+src = "Show the file"
+files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
 [msg.ee87fa7bfc1646b3]
 kind = "plain"
 src = "No saved SSH session matches. Type user@host to use a server directly."
@@ -17511,6 +17714,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Replace only if the new file is newer; otherwise skip"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.f4bb7c80a66333c1]
+kind = "safety"
+src = "Check the file: MyXterm signs in to {destination} now, reads this one file and disconnects. The command is not run."
+files = ["apps/desktop/src/agents_file.rs"]
 
 [msg.f4ce3fa4af719302]
 kind = "plain"

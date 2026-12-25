@@ -202,6 +202,9 @@ pub enum Event {
     FileChanged {
         request_id: String,
         client: String,
+        profile_id: String,
+        /// A window's run never had a card, so the UI hears of its command here.
+        command: String,
         path: String,
         window: bool,
     },
@@ -2375,10 +2378,11 @@ impl Inner {
         target: &str,
         read: Result<ScriptFile, ReadError>,
     ) -> Option<ErrorCode> {
-        let Some((client, grant, profile, expect, window, repeat)) =
+        let Some((client, command, grant, profile, expect, window, repeat)) =
             lock(&self.state).requests.get(request_id).map(|r| {
                 (
                     r.client.clone(),
+                    r.command.clone(),
                     r.grant.clone(),
                     r.profile.profile_id.clone(),
                     r.expect.clone(),
@@ -2418,14 +2422,14 @@ impl Inner {
             }
             match &read {
                 Ok(file) => {
-                    let key = (grant, profile, target.to_string());
+                    let key = (grant, profile.clone(), target.to_string());
                     remember_file(st, key, &file.binding, jiff::Timestamp::now());
                     if let Some(r) = st.requests.get_mut(request_id) {
                         r.read = Some(file.binding.clone());
                     }
                 }
                 Err(e) if e.no_use_trying_again() => {
-                    st.no_sftp.insert((grant, profile));
+                    st.no_sftp.insert((grant, profile.clone()));
                 }
                 Err(_) => {}
             }
@@ -2443,6 +2447,8 @@ impl Inner {
             self.emit(Event::FileChanged {
                 request_id: request_id.to_string(),
                 client,
+                profile_id: profile,
+                command,
                 path: target.to_string(),
                 window: window.is_some(),
             });
