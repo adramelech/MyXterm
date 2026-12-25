@@ -706,7 +706,7 @@ mod tests {
         }
         let session = super::menu_items(super::palette::MENUS[0]);
         let lines = (session.iter()).filter(|i| matches!(i, MenuItem::Separator));
-        assert_eq!(lines.count(), 3, "new, edit, import, reconnect and close");
+        assert_eq!(lines.count(), 4, "new, edit, import, reconnect, close");
     }
 
     /// `KeyBinding::new` panics on an unparsable keystroke, which would crash the app at launch.

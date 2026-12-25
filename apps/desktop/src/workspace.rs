@@ -11448,7 +11448,9 @@ impl Workspace {
                     items = items.child(
                         // The bar's own icons: they are what the hidden buttons looked like.
                         Self::menu_item(cmd.id, cmd.icon, cmd.label.to_string(), false)
-                            .child(menu_shortcut(cmd.shortcut))
+                            .when(!cmd.shortcut.is_empty(), |d| {
+                                d.child(menu_shortcut(cmd.shortcut))
+                            })
                             .on_click(cx.listener(move |ws, _, window, cx| {
                                 ws.menu = None;
                                 ws.bar_peek = false;
@@ -13497,6 +13499,13 @@ mod tests {
         }
         assert!(PANE_MENU.first().is_some_and(Option::is_some));
         assert!(PANE_MENU.last().is_some_and(Option::is_some));
+        // MENU_GROUPS_R1 M2: what ends or destroys something has no neighbour in its group.
+        for (i, row) in PANE_MENU.iter().enumerate() {
+            if row.is_some_and(|(id, _)| ["a-clear", "a-close"].contains(&id)) {
+                assert!(i == 0 || PANE_MENU[i - 1].is_none());
+                assert!(PANE_MENU.get(i + 1).is_none_or(Option::is_none));
+            }
+        }
         assert!(
             PANE_MENU
                 .windows(2)

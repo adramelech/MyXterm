@@ -24,21 +24,17 @@ const MENU_GROUPS: &[&[&str]] = &[
     &["a-new", "a-connect", "a-local", "a-hosts"],
     &["a-edit", "a-dup", "a-actions"],
     &["a-imp-moba", "a-imp-putty", "a-imp-crt"],
-    &["a-reconnect", "a-close"],
+    // Close alone: never beside Reconnect (MENU_GROUPS_R1 M1).
+    &["a-reconnect"],
+    &["a-close"],
     // Edit
-    &["a-copy", "a-paste"],
-    &["a-find", "a-save-out", "a-save-html"],
-    &["a-prev-prompt", "a-next-prompt", "a-copy-output", "a-links"],
+    &["a-copy", "a-paste", "a-copy-output"],
+    &["a-find", "a-prev-prompt", "a-next-prompt", "a-links"],
+    &["a-save-out", "a-save-html"],
     &["a-clear"],
     &["a-palette"],
     // View
-    &[
-        "a-fullscreen",
-        "a-sidebar",
-        "a-files",
-        "a-history-panel",
-        "a-bar-pin",
-    ],
+    &["a-sidebar", "a-files", "a-history-panel", "a-bar-pin"],
     &["a-zoom-in", "a-zoom-out", "a-zoom-0"],
     &[
         "a-theme-system",
@@ -46,10 +42,11 @@ const MENU_GROUPS: &[&[&str]] = &[
         "a-theme-light",
         "a-theme-hc",
     ],
+    &["a-fullscreen"],
     // Pane
     &["a-split-r", "a-split-d", "a-layout"],
-    &["a-next", "a-prev"],
     &["a-log", "a-notes"],
+    &["a-next", "a-prev"],
     &[
         "a-next-tab",
         "a-prev-tab",
@@ -59,13 +56,20 @@ const MENU_GROUPS: &[&[&str]] = &[
     ],
     // Tools
     &["a-creds", "a-keys"],
-    &["a-tunnels", "a-nettools", "a-commander", "a-xquartz"],
+    &[
+        "a-tunnels",
+        "a-nettools",
+        "a-containers",
+        "a-commander",
+        "a-xquartz",
+    ],
     &["a-history", "a-run-on", "a-multi"],
     &["a-save-ws", "a-workspaces"],
     &["a-settings"],
     // Help
+    &["a-shortcuts", "a-change-keys"],
     &["a-updates", "a-check-updates"],
-    &["a-shortcuts", "a-change-keys", "a-about"],
+    &["a-about"],
 ];
 
 /// The group of a menu row; `None` for a command [`MENU_GROUPS`] doesn't know.
@@ -77,6 +81,8 @@ fn group(id: &str) -> Option<usize> {
 pub fn menu_rows(menu: &str) -> Vec<Cmd> {
     let mut rows: Vec<Cmd> = (commands().into_iter())
         .filter(|c| c.section == menu && c.menu)
+        // macOS has Settings… in the app menu.
+        .filter(|c| !(crate::platform::IS_MAC && c.id == "a-settings"))
         .collect();
     let place = |id: &str| (MENU_GROUPS.iter().copied().flatten()).position(|x| *x == id);
     rows.sort_by_key(|c| place(c.id).unwrap_or(usize::MAX));
@@ -458,52 +464,6 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Search or connect…"),
             OpenPalette
         ),
-        // Tab order (the Pane menu is full at 12 rows).
-        // Palette only (Edit is at its 12-row cap): also in the tab menu and on their shortcuts.
-        p!(
-            "a-tab-left",
-            EDIT,
-            "chevron-left",
-            tr!("Move tab left"),
-            MoveTabLeft
-        ),
-        p!(
-            "a-tab-right",
-            EDIT,
-            "chevron-right",
-            tr!("Move tab right"),
-            MoveTabRight
-        ),
-        // SESS-106: Duplicate (tab menu, D) opens a new shell on a built-in SSH tab's connection; this one signs in
-        // anew (X11, or a deliberately separate connection).
-        p!(
-            "a-tab-dup",
-            EDIT,
-            "copy",
-            tr!("Duplicate tab"),
-            DuplicateTab
-        ),
-        p!(
-            "a-tab-dup-new",
-            EDIT,
-            "copy",
-            tr!("Duplicate, new sign-in"),
-            DuplicateTabNewSignIn
-        ),
-        p!(
-            "a-tmux",
-            EDIT,
-            "terminal",
-            tr!("tmux sessions of this host\u{2026}"),
-            TmuxSessions
-        ),
-        p!(
-            "a-containers",
-            EDIT,
-            "dev-container",
-            tr!("Containers of this host\u{2026}"),
-            HostContainers
-        ),
         c!(
             "a-fullscreen",
             VIEW,
@@ -781,6 +741,37 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Tab actions…"),
             TabActions
         ),
+        // Palette only (the Pane menu is full at 12 rows): also in the tab menu and on their shortcuts.
+        p!(
+            "a-tab-left",
+            PANE,
+            "chevron-left",
+            tr!("Move tab left"),
+            MoveTabLeft
+        ),
+        p!(
+            "a-tab-right",
+            PANE,
+            "chevron-right",
+            tr!("Move tab right"),
+            MoveTabRight
+        ),
+        // SESS-106: Duplicate (tab menu, D) opens a new shell on a built-in SSH tab's connection; this one signs in
+        // anew (X11, or a deliberately separate connection).
+        p!(
+            "a-tab-dup",
+            PANE,
+            "copy",
+            tr!("Duplicate tab"),
+            DuplicateTab
+        ),
+        p!(
+            "a-tab-dup-new",
+            PANE,
+            "copy",
+            tr!("Duplicate, new sign-in"),
+            DuplicateTabNewSignIn
+        ),
         // TERM-125 (issue #202): in Tools; no shortcut in v1 (review CMD_HISTORY_R1 M1: ⌘⇧H / Ctrl+Shift+H is Go to Hosts).
         c!(
             "a-history",
@@ -804,6 +795,20 @@ pub fn commands() -> Vec<Cmd> {
             "globe",
             tr!("Network tools"),
             OpenNetTools
+        ),
+        c!(
+            "a-containers",
+            TOOLS,
+            "dev-container",
+            tr!("Containers of this host\u{2026}"),
+            HostContainers
+        ),
+        p!(
+            "a-tmux",
+            TOOLS,
+            "terminal",
+            tr!("tmux sessions of this host\u{2026}"),
+            TmuxSessions
         ),
         // MON-001: palette only (Tools is at its 12-row cap); View > Commands and host monitor shows the same panel.
         p!(
@@ -2209,6 +2214,13 @@ mod tests {
                 size = if *line { 1 } else { size + 1 };
                 assert!(size <= 6, "{m}: a group of more than six at {}", r.id);
             }
+            // MENU_GROUPS_R1 M2: what ends or destroys something has no neighbour in its group.
+            for (i, r) in rows.iter().enumerate() {
+                if ["a-close", "a-clear"].contains(&r.id) {
+                    assert!(i == 0 || lines[i], "{} is alone", r.id);
+                    assert!(lines.get(i + 1) != Some(&false), "{} is alone", r.id);
+                }
+            }
             // Any one or two rows hidden: still a line exactly between two groups, never before the first row.
             for a in 0..rows.len() {
                 for b in a..rows.len() {
@@ -2234,7 +2246,7 @@ mod tests {
         for id in MENU_GROUPS.iter().copied().flatten() {
             assert!(seen.insert(id), "{id} twice");
             assert!(
-                rows.contains(id) || *id == "a-xquartz",
+                rows.contains(id) || ["a-xquartz", "a-settings"].contains(id),
                 "{id} is no menu row"
             );
         }
@@ -2301,7 +2313,7 @@ mod tests {
             "every menu has commands, in menu-bar order"
         );
         for m in MENUS {
-            let n = cmds.iter().filter(|c| c.section == m && c.menu).count();
+            let n = menu_rows(m).len();
             assert!(n <= 12, "{m} has {n} rows: menus must not scroll");
         }
         for c in &cmds {
