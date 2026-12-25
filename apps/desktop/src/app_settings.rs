@@ -382,12 +382,12 @@ pub struct Settings {
     #[serde(default)]
     pub drop_terminal: bool,
     /// Its key, as `myxterm_keymap::Chord` writes it.
-    #[serde(default = "drop_key")]
+    #[serde(default = "drop_key", skip_serializing_if = "is_drop_key")]
     pub drop_terminal_key: String,
     /// Its share of the screen, in percent: `myxterm_quick_terminal::WIDTHS` and `HEIGHTS`.
-    #[serde(default = "drop_width")]
+    #[serde(default = "drop_width", skip_serializing_if = "is_drop_width")]
     pub drop_terminal_width: u8,
-    #[serde(default = "drop_height")]
+    #[serde(default = "drop_height", skip_serializing_if = "is_drop_height")]
     pub drop_terminal_height: u8,
     /// "Mark the tab when a long command ends" (TERM-145), also for a program's messages and the bell.
     #[serde(default = "yes")]
@@ -692,6 +692,18 @@ pub const RECENT_MAX: usize = 16;
 
 /// The choices of "Recent hosts shown".
 pub const HOME_RECENT: [usize; 4] = [0, 4, 8, RECENT_MAX];
+
+fn is_drop_key(v: &str) -> bool {
+    v == drop_key()
+}
+
+fn is_drop_width(v: &u8) -> bool {
+    *v == drop_width()
+}
+
+fn is_drop_height(v: &u8) -> bool {
+    *v == drop_height()
+}
 
 fn drop_key() -> String {
     "ctrl-`".into()

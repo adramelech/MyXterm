@@ -597,6 +597,14 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Theme: high contrast"),
             ThemeHighContrast
         ),
+        // TERM-101: what its key does, for a desktop that keeps the key and for finding it at all.
+        p!(
+            "a-drop-terminal",
+            VIEW,
+            "terminal",
+            tr!("Show drop-down terminal"),
+            ToggleDropTerminal
+        ),
         c!(
             "a-split-r",
             PANE,
@@ -641,14 +649,6 @@ pub fn commands() -> Vec<Cmd> {
             "desktop",
             tr!("Move tab to main window"),
             MoveTabToMainWindow
-        ),
-        // TERM-101: what its key does, for a desktop that keeps the key and for finding it at all.
-        p!(
-            "a-drop-terminal",
-            VIEW,
-            "terminal",
-            tr!("Show drop-down terminal"),
-            ToggleDropTerminal
         ),
         c!(
             "a-layout",
