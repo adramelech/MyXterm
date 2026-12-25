@@ -6198,3 +6198,17 @@ status = "fixed"
 # Fix: both channels or neither (main.rs with_devices, no_sound.rs: takes no sound, opens no device); names rewritten to UTF-8
 # (folders.rs readable_names); an error for every request after the withdrawal (folders.rs gone).
 notes = "Tests: rdp-engine folders::tests windows_shows_the_folders_with_and_without_sound (a fake server with Windows' order and rules, all four combinations of folders and sound), the_sound_channel_of_a_session_without_sound_takes_none, drive_names_are_rewritten_and_nothing_else, requests_that_cross_the_withdrawal_are_answered. Against Windows 10 1809 from macOS with the engine and the app's folder code, not through the app's window: 200 MB both ways with equal SHA-256, read-only refuses 11 kinds of change, links show nothing, Stop and disconnect during a copy, typing during a copy. Open: in 1 of 21 returns to a disconnected session the drives weren't reported as accepted within 20 s; no detail was recorded, 18 later returns were fine, cause unknown. Not verified: other Windows versions, xrdp after this change, Windows and Linux as this computer (junctions), a handover."
+
+[[bug]]
+id = "BUG-248"
+title = "After a cut connection the temporary folder of a folder upload stayed on the server for good"
+source = "Hands-on test on Windows (build b7dabcb5, 2026-12-25): link cut in the middle of 1,004 small files, reconnect, Retry; every file right, but 322 hidden temporary files left"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5 (single files), 0.1.6 development builds (folders)"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the engine clears up over the connection that just ended, says so and forgets the name.
+# Fix: the tab remembers what it couldn't remove (64 at most, exact names with a random tag) and its next connection removes it:
+# only regular files with the batch's names, owner and size; anything else in the folder stays, and the folder with it. Not as root.
+notes = "Tests: myxterm-files what_couldnt_be_removed_goes_with_the_next_connection. Not covered: MyXterm closed before the tab connected again."

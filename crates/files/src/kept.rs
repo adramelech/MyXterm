@@ -30,11 +30,50 @@ pub struct Kept(Mutex<Parts>);
 #[derive(Debug, Default)]
 struct Parts {
     list: VecDeque<Part>,
+    stranded: VecDeque<Stranded>,
     /// The app ends: a download that is only stopped now leaves nothing ([`Kept::close`]).
     closed: bool,
 }
 
+/// What an upload left on the server because the connection was gone when it cleared up (BUG-248). The next
+/// connection of the same tab removes it. The names hold a random tag, so another server can't have them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Stranded {
+    pub path: String,
+    /// Who the server said owns the folder it is in, or it.
+    pub owner: Option<u32>,
+    pub what: Rest,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Rest {
+    /// The temporary file of one upload.
+    File,
+    /// The folder a batch was unpacked in: files `0`, `1`, … of at most these sizes, and an empty marker.
+    Folder { marker: String, sizes: Vec<u64> },
+}
+
+/// Most of them remembered; the oldest go first and stay where they are.
+const MAX_STRANDED: usize = 64;
+
 impl Kept {
+    /// Remembers what couldn't be removed.
+    pub(crate) fn strand(&self, s: Stranded) {
+        if let Ok(mut p) = self.0.lock()
+            && !p.closed
+            && !p.stranded.contains(&s)
+        {
+            if p.stranded.len() >= MAX_STRANDED {
+                p.stranded.pop_front();
+            }
+            p.stranded.push_back(s);
+        }
+    }
+
+    pub(crate) fn stranded(&self) -> Vec<Stranded> {
+        (self.0.lock()).map_or_else(|_| Vec::new(), |mut p| p.stranded.drain(..).collect())
+    }
+
     /// Removes every part and its file.
     pub fn clear(&self) {
         let all = self.0.lock().map(|mut p| std::mem::take(&mut p.list));
@@ -70,6 +109,11 @@ impl Kept {
     #[cfg(test)]
     pub(crate) fn len(&self) -> usize {
         self.0.lock().map_or(0, |p| p.list.len())
+    }
+
+    #[cfg(test)]
+    pub(crate) fn len_stranded(&self) -> usize {
+        self.0.lock().map_or(0, |p| p.stranded.len())
     }
 
     pub(crate) fn put(&self, part: Part) {

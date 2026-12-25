@@ -1658,3 +1658,80 @@ fn jobs_run_side_by_side_and_answer_in_order() {
         );
     });
 }
+
+/// BUG-248: a cut connection left the temporary folder on the server, and nothing removed it later.
+#[test]
+fn what_couldnt_be_removed_goes_with_the_next_connection() {
+    let foreign = |s: &str| match s {
+        // Somebody's file in the folder: it can't be removed then.
+        UNPACK => Does::Instead(
+            "IFS= read -r d; IFS= read -r m; cd -- \"$d\"; echo x > notes; echo y > 3; exit 1"
+                .into(),
+        ),
+        _ => Does::Runs,
+    };
+    let Some(r) = rig("stranded", Options::default(), foreign) else {
+        return;
+    };
+    let kept = Arc::new(Kept::default());
+    r.files.set_kept(kept.clone());
+    let files = tree(&r.local(), 40);
+    r.up();
+    assert_eq!(r.done().files, 40);
+    let left = || -> Vec<PathBuf> {
+        (std::fs::read_dir(r.remote()).expect("list"))
+            .map(|e| e.expect("entry").path())
+            .filter(|p| is_staging_name(&p.file_name().expect("name").to_string_lossy()))
+            .collect()
+    };
+    let folders = left();
+    assert!(!folders.is_empty(), "it stays, with the stranger's file");
+    let part = r.remote().join(part_name("a.txt"));
+    std::fs::write(&part, "half").expect("write");
+    kept.strand(Stranded {
+        path: part.display().to_string(),
+        owner: None,
+        what: Rest::File,
+    });
+    // One that is there with files of the batch, and one with a file that is no part of it.
+    for f in &folders {
+        std::fs::remove_file(f.join("notes")).expect("remove");
+        std::fs::write(f.join("0"), "").expect("write");
+    }
+    let stranger = &folders[0];
+    std::fs::write(stranger.join("notes"), "mine").expect("write");
+    let connect = |tag: &str| {
+        let (tx, rx) = channel();
+        let again = Files::spawn(
+            Transport::Channels(r.server.clone()),
+            tag.into(),
+            Options::default(),
+            move |e| {
+                let _ = tx.send(e);
+            },
+        );
+        again.set_kept(kept.clone());
+        (again, rx)
+    };
+    let gone = |all: &dyn Fn() -> bool| {
+        for _ in 0..200 {
+            if all() {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        panic!("still there: {:?}", left());
+    };
+    let first = connect("again");
+    gone(&|| !part.exists() && left().len() == 1 && kept.len_stranded() == 1);
+    assert_eq!(
+        std::fs::read(stranger.join("notes")).expect("read"),
+        b"mine",
+        "never somebody else's file"
+    );
+    drop(first);
+    std::fs::remove_file(stranger.join("notes")).expect("remove");
+    let _second = connect("third");
+    gone(&|| left().is_empty() && kept.len_stranded() == 0);
+    same(&r.remote(), &files);
+}

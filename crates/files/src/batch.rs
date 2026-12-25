@@ -977,52 +977,69 @@ impl<F: RemoteFs> Run<'_, F> {
     /// Removes the staging folder: only what this batch put there, then the folder if it is empty. A note when it
     /// stays.
     async fn clear(&self, s: &Staging) -> Option<String> {
-        let fs = self.ctx.fs;
-        let work = async {
-            // A stopped `tar` may still write its last file.
-            for wait in [0, 200, 1000] {
-                tokio::time::sleep(Duration::from_millis(wait)).await;
-                // The last file may be there in part.
-                let ours = |e: &DirEntry| {
-                    let most = if e.name == s.marker {
-                        Some(0)
-                    } else {
-                        let i = e.name.parse().ok();
-                        i.and_then(|i: usize| Some(self.b.members.get(i)?.size))
-                    };
-                    e.meta.is_regular()
-                        && e.meta.uid == s.owner
-                        && most.is_some_and(|m| e.meta.size.is_some_and(|size| size <= m))
-                };
-                match fs.lstat(&s.path).await {
-                    // Swapped for something else: nothing is removed through it.
-                    Ok(m) if !m.is_dir() || m.is_symlink() || m.uid != s.owner => return false,
-                    Ok(_) => {}
-                    // Nobody else removes it, so the connection is gone.
-                    Err(_) => return false,
-                }
-                let Ok(DirList { entries: left, .. }) = fs.list(&s.path).await else {
-                    return false;
-                };
-                let names: Vec<String> = (left.iter())
-                    .filter(|e| ours(e))
-                    .map(|e| s.file(&e.name))
-                    .collect();
-                each(WIDE, names.iter().map(|p| fs.remove(p))).await;
-                if fs.rmdir(&s.path).await.is_ok() {
-                    return true;
-                }
-            }
-            false
-        };
-        let gone = tokio::time::timeout(CLEANUP_WAIT, work).await;
-        (gone != Ok(true)).then(|| {
-            format!(
-                "the temporary folder {} couldn't be removed; it can be deleted",
-                s.path
-            )
-        })
+        let sizes: Vec<u64> = self.b.members.iter().map(|m| m.size).collect();
+        let work = clear_folder(self.ctx.fs, &s.path, s.owner, &s.marker, &sizes);
+        if tokio::time::timeout(CLEANUP_WAIT, work).await == Ok(true) {
+            return None;
+        }
+        self.ctx.control.strand(Stranded {
+            path: s.path.clone(),
+            owner: s.owner,
+            what: Rest::Folder {
+                marker: s.marker.clone(),
+                sizes,
+            },
+        });
+        Some(format!(
+            "the temporary folder {} couldn't be removed; it can be deleted",
+            s.path
+        ))
     }
+}
+
+/// Removes a staging folder: only what a batch put there, then the folder if it is empty. `false`: it may still be there.
+pub(super) async fn clear_folder<F: RemoteFs>(
+    fs: &F,
+    path: &str,
+    owner: Option<u32>,
+    marker: &str,
+    sizes: &[u64],
+) -> bool {
+    // A stopped `tar` may still write its last file.
+    for wait in [0, 200, 1000] {
+        tokio::time::sleep(Duration::from_millis(wait)).await;
+        // The last file may be there in part.
+        let ours = |e: &DirEntry| {
+            let most = if e.name == marker {
+                Some(0)
+            } else {
+                let i = e.name.parse().ok();
+                i.and_then(|i: usize| sizes.get(i).copied())
+            };
+            e.meta.is_regular()
+                && e.meta.uid == owner
+                && most.is_some_and(|m| e.meta.size.is_some_and(|size| size <= m))
+        };
+        match fs.lstat(path).await {
+            // Swapped for something else: nothing is removed through it.
+            Ok(m) if !m.is_dir() || m.is_symlink() || m.uid != owner => return false,
+            Ok(_) => {}
+            // Nobody else removes it, so the connection is gone.
+            Err(_) => return false,
+        }
+        let Ok(DirList { entries: left, .. }) = fs.list(path).await else {
+            return false;
+        };
+        let names: Vec<String> = (left.iter())
+            .filter(|e| ours(e))
+            .map(|e| format!("{path}/{}", e.name))
+            .collect();
+        each(WIDE, names.iter().map(|p| fs.remove(p))).await;
+        if fs.rmdir(path).await.is_ok() {
+            return true;
+        }
+    }
+    false
 }
 
 struct Staging {
