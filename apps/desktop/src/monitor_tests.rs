@@ -4,9 +4,10 @@ use super::*;
 use gpui::{AppContext, Entity, TestAppContext};
 use myxterm_files::{BoxFuture, CommandOutput, OpenError, SftpIo};
 use std::sync::Mutex;
+use std::sync::atomic::AtomicU64;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, duplex, split};
 
-const SAMPLE: &str = "cpu  100 0 100 {idle} 0 0 0 0 0 0\n0.10 0.20 0.30 1/442 63366\n{up}.00 1.00\n\
+const SAMPLE: &str = "cpu  {user} 0 100 {idle} 0 0 0 0 0 0\n0.10 0.20 0.30 1/442 63366\n{up}.00 1.00\n\
     MYXMON1 mem\nMemTotal: 2000000 kB\nMemAvailable: 1500000 kB\nSwapTotal: 0 kB\nSwapFree: 0 kB\n\
     MYXMON1 net\n eth0: 1000 1 0 0 0 0 0 0 2000 1 0 0 0 0 0 0\nMYXMON1 route\n\
     eth0\t00000000\t010200C0\t0003\t0\t0\t100\t00000000\t0\t0\t0\n";
@@ -23,6 +24,8 @@ pub(crate) struct Host {
     pub ready: AtomicBool,
     /// Closes the channel at this question, once.
     pub hangs_up_at: Mutex<Option<char>>,
+    /// How busy its CPUs are from now on, in percent.
+    pub busy: AtomicU64,
     /// Every question asked, and `(` and `)` for a channel opened and closed.
     pub log: Arc<Mutex<String>>,
 }
@@ -38,6 +41,7 @@ impl Host {
             mounts: Mutex::new("/ ext4\n".into()),
             ready: AtomicBool::new(true),
             hangs_up_at: Mutex::default(),
+            busy: AtomicU64::new(0),
             log: Arc::default(),
         })
     }
@@ -92,6 +96,7 @@ impl Channels for Link {
                     let _ = w.write_all(hello.as_bytes()).await;
                     let mut lines = BufReader::new(r).lines();
                     let mut n = 0u64;
+                    let (mut user, mut idle) = (100, 100);
                     while let Ok(Some(l)) = lines.next_line().await {
                         let (q, nonce) = l.split_once(' ').expect("question");
                         note(&h, q);
@@ -105,9 +110,14 @@ impl Channels for Link {
                             break;
                         }
                         n += 1;
+                        if q == "s" {
+                            let busy = h.busy.load(Ordering::Acquire);
+                            (user, idle) = (user + busy, idle + 100 - busy);
+                        }
                         let text = match q {
                             "s" => SAMPLE
-                                .replace("{idle}", &(100 + n * 100).to_string())
+                                .replace("{user}", &user.to_string())
+                                .replace("{idle}", &idle.to_string())
                                 .replace("{up}", &(1000 + n).to_string()),
                             "c" => "2\n\n\n".into(),
                             "m" => h.mounts.lock().expect("mounts").clone(),
@@ -148,7 +158,7 @@ fn phase(m: &Entity<Monitor>, cx: &mut TestAppContext) -> Phase {
 /// `n` seconds in which the figures are drawn after each answer.
 fn watched(m: &Entity<Monitor>, n: u64, cx: &mut TestAppContext) {
     for _ in 0..n {
-        m.read_with(cx, |m, _| m.seen());
+        m.read_with(cx, |m, _| m.look.seen());
         cx.executor().advance_clock(Duration::from_secs(1));
         cx.run_until_parked();
     }
@@ -187,7 +197,7 @@ fn asks_while_somebody_looks_and_not_otherwise(cx: &mut TestAppContext) {
     assert_eq!(host.asked(), "");
 
     // Drawn again: a new channel by itself, and the line has a gap.
-    m.read_with(cx, |m, _| m.seen());
+    m.read_with(cx, |m, _| m.look.seen());
     cx.run_until_parked();
     assert_eq!(host.asked(), "(csmd");
     assert_eq!(phase(&m, cx), Phase::Running);
@@ -212,7 +222,7 @@ fn back_within_the_minute_it_goes_on(cx: &mut TestAppContext) {
     pass(2, cx);
     pass(20, cx);
     host.asked();
-    m.read_with(cx, |m, _| m.seen());
+    m.read_with(cx, |m, _| m.look.seen());
     cx.run_until_parked();
     assert_eq!(host.asked(), "s", "on the same channel");
     // The server closed the quiet channel meanwhile: not a failure.
@@ -220,7 +230,7 @@ fn back_within_the_minute_it_goes_on(cx: &mut TestAppContext) {
     pass(20, cx);
     host.asked();
     *host.hangs_up_at.lock().expect("hang up") = Some('c');
-    m.read_with(cx, |m, _| m.seen());
+    m.read_with(cx, |m, _| m.look.seen());
     cx.run_until_parked();
     assert_eq!(host.asked(), "c)(csmd");
     watched(&m, 14, cx);
@@ -228,8 +238,8 @@ fn back_within_the_minute_it_goes_on(cx: &mut TestAppContext) {
     // Off the screen: not one question more.
     host.asked();
     m.read_with(cx, |m, _| {
-        m.seen();
-        m.unseen();
+        m.look.seen();
+        m.look.unseen();
     });
     pass(30, cx);
     assert_eq!((host.asked(), phase(&m, cx)), (String::new(), Phase::Away));
@@ -239,12 +249,12 @@ fn back_within_the_minute_it_goes_on(cx: &mut TestAppContext) {
 fn processes_are_asked_for_only_while_they_are_open(cx: &mut TestAppContext) {
     let (m, host) = started(cx);
     host.asked();
-    m.read_with(cx, |m, _| m.want_processes(true));
+    m.read_with(cx, |m, _| m.look.want_processes(true));
     watched(&m, 12, cx);
     let asked = host.asked();
     let n = asked.matches('p').count();
     assert!((2..=3).contains(&n), "{asked}");
-    m.read_with(cx, |m, _| m.want_processes(false));
+    m.read_with(cx, |m, _| m.look.want_processes(false));
     watched(&m, 10, cx);
     assert!(!host.asked().contains('p'));
     m.read_with(cx, |m, _| {
@@ -389,16 +399,16 @@ fn a_bad_answer_costs_only_its_section(cx: &mut TestAppContext) {
 
     // No answer about processes: asked again only when the list is opened again.
     *host.silent.lock().expect("silent") = "p".into();
-    m.read_with(cx, |m, _| m.want_processes(true));
+    m.read_with(cx, |m, _| m.look.want_processes(true));
     watched(&m, 60, cx);
     let asked = host.asked();
     assert_eq!(asked.matches('p').count(), 1, "{asked}");
     assert_eq!(phase(&m, cx), Phase::Running);
     assert!(m.read_with(cx, |m, _| m.shot.as_ref().expect("shot").no_processes));
     host.silent.lock().expect("silent").clear();
-    m.read_with(cx, |m, _| m.want_processes(false));
+    m.read_with(cx, |m, _| m.look.want_processes(false));
     watched(&m, 5, cx);
-    m.read_with(cx, |m, _| m.want_processes(true));
+    m.read_with(cx, |m, _| m.look.want_processes(true));
     watched(&m, 5, cx);
     assert!(host.asked().contains('p'));
     assert!(m.read_with(cx, |m, _| {

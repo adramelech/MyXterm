@@ -30,6 +30,12 @@ src = "Move MyXterm to the Applications folder first: this copy's path changes o
 tgt = "Primeiro mova o MyXterm para a pasta Aplicativos: o caminho desta cópia muda a cada início."
 draft = "machine"
 
+[msg.00573e64f232b106]
+ctx = "setting search words"
+src = "monitoring, performance, load, cpu, memory, ram, disk, network, bottom, server status"
+tgt = "monitoramento, desempenho, carga, cpu, processador, memória, ram, disco, rede, embaixo, estado do servidor"
+draft = "machine"
+
 [msg.005a5465d9b05c04]
 src = "Open a shell"
 tgt = "Abrir um shell"
@@ -646,6 +652,12 @@ src = "No snippets yet. Save a command you use often; a double-click then puts i
 tgt = "Ainda não há snippets. Salve um comando que você usa com frequência; um clique duplo o coloca no terminal que está na frente, sem executá-lo."
 draft = "machine"
 
+[msg.06930810fcd73481]
+ctx = "status bar figure, very short"
+src = "MEM"
+tgt = "MEM"
+draft = "machine"
+
 [msg.0694f45664957424]
 ctx = "palette search words"
 src = "add host server ssh rdp vnc serial"
@@ -1225,6 +1237,17 @@ draft = "machine"
 ctx = "tab menu"
 src = "Unmute sound"
 tgt = "Ativar som"
+draft = "machine"
+
+[msg.0daae61100697a4b]
+ctx = "status bar figure, very short"
+src = "NET"
+tgt = "REDE"
+draft = "machine"
+
+[msg.0dbc4999d820f3ed]
+src = "No figure from the host."
+tgt = "Nenhum valor do host."
 draft = "machine"
 
 [msg.0dcbcc58d126acbc]
@@ -3702,6 +3725,11 @@ src = "Open selected in split"
 tgt = "Abrir seleção dividida"
 draft = "machine"
 
+[msg.28671aefe997c31b]
+src = "Start runs one read-only shell command on this host and asks it for its load every two seconds while this tab is in front, also with this panel closed: the status bar shows it. Nothing is installed; the host may log the command."
+tgt = "Iniciar executa neste host um comando de shell somente leitura e pergunta a carga dele a cada dois segundos enquanto esta aba estiver na frente, também com este painel fechado: a barra de status a mostra. Nada é instalado; o host pode registrar o comando nos logs."
+draft = "machine"
+
 [msg.287819046d67449b]
 src = "No password"
 tgt = "Sem senha"
@@ -3912,6 +3940,12 @@ draft = "machine"
 [msg.2b1dea5a01afb6ff]
 src = "missing session"
 tgt = "sessão ausente"
+draft = "machine"
+
+[msg.2b30d8148b62d893]
+ctx = "host monitor"
+src = "Show in the status bar"
+tgt = "Mostrar na barra de status"
 draft = "machine"
 
 [msg.2b36498da341a17a]
@@ -4521,6 +4555,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Connect"
 tgt = "Conectar"
+draft = "machine"
+
+[msg.31d7dd732c5765fe]
+src = "Host load in the status bar"
+tgt = "Carga do host na barra de status"
 draft = "machine"
 
 [msg.31da520f6009ecf1]
@@ -6757,6 +6796,11 @@ src = "Filter by command or keys"
 tgt = "Filtrar por comando ou teclas"
 draft = "machine"
 
+[msg.49f5711a1a2e9248]
+src = "Press Start in the panel to see this host's load here."
+tgt = "Pressione Iniciar no painel para ver aqui a carga deste host."
+draft = "machine"
+
 [msg.4a02d00f0b00665e]
 ctx = "palette search words"
 src = "broadcast type in all terminals multi-exec"
@@ -7825,6 +7869,11 @@ draft = "machine"
 [msg.56751bea94371b93]
 src = "Updating “{label}” in the {store}…"
 tgt = "Atualizando “{label}” em {store}…"
+draft = "machine"
+
+[msg.567d705c9ab1428d]
+src = "CPU: {cpu}"
+tgt = "CPU: {cpu}"
 draft = "machine"
 
 [msg.5692d4974a91f03f]
@@ -13501,6 +13550,11 @@ src = "Close"
 tgt = "Fechar"
 draft = "machine"
 
+[msg.966f1780799f8e0b]
+src = "CPU: {cpu}. Load over 1, 5 and 15 minutes: {load}"
+tgt = "CPU: {cpu}. Carga em 1, 5 e 15 minutos: {load}"
+draft = "machine"
+
 [msg.968a0d969e5888d0]
 src = "{name}  {keys}"
 tgt = "{name}  {keys}"
@@ -13736,6 +13790,11 @@ src = "New password saved for “{label}” in the {store}. Every session that u
 tgt = "Nova senha salva para “{label}” em {store}. Toda sessão que a usa passa a enviar a nova daqui em diante."
 draft = "machine"
 
+[msg.99ddd6df9cd88533]
+src = "Fullest disk: {path}, {used} of {total} used"
+tgt = "Disco mais cheio: {path}, {used} de {total} em uso"
+draft = "machine"
+
 [msg.99f17ab746a96a7f]
 src = "{frequency} (default)"
 tgt = "{frequency} (padrão)"
@@ -13902,6 +13961,11 @@ draft = "machine"
 [msg.9b9d06bdd27af03d]
 src = "Forget password"
 tgt = "Esquecer senha"
+draft = "machine"
+
+[msg.9bbcfa0c1d885840]
+src = "Network, all interfaces: {down} received, {up} sent"
+tgt = "Rede, todas as interfaces: {down} recebidos, {up} enviados"
 draft = "machine"
 
 [msg.9bbea9298fd03c36]
@@ -15107,6 +15171,11 @@ src = "Full path of the log folder"
 tgt = "Caminho completo da pasta de logs"
 draft = "machine"
 
+[msg.a7b414cb86b9fd94]
+src = "CPU, memory, fullest disk and network of the host whose SSH tab is in front. Only for hosts you pressed Start for in the Monitor panel, on PROD in each tab. They are then asked every two seconds while their tab is in front and the window can be seen, also with the panel closed."
+tgt = "CPU, memória, disco mais cheio e rede do host cuja aba SSH está na frente. Só para hosts em que você pressionou Iniciar no painel Monitor; em PROD, em cada aba. Eles são então consultados a cada dois segundos enquanto a aba estiver na frente e a janela estiver visível, também com o painel fechado."
+draft = "machine"
+
 [msg.a7c2979e416bf7ef]
 ctx = "edited file"
 src = "Stop tracking"
@@ -15821,6 +15890,12 @@ draft = "machine"
 [msg.afbee233a7286874]
 src = "Through SSH"
 tgt = "Por SSH"
+draft = "machine"
+
+[msg.afce6610cba6bd5a]
+ctx = "status bar figure, very short"
+src = "CPU"
+tgt = "CPU"
 draft = "machine"
 
 [msg.afde82ea5e187c4e]
@@ -19452,6 +19527,12 @@ src = "Settings  {keys}"
 tgt = "Configurações  {keys}"
 draft = "machine"
 
+[msg.d636f17b53a5ae53]
+ctx = "host monitor"
+src = "Hide from the status bar"
+tgt = "Ocultar da barra de status"
+draft = "machine"
+
 [msg.d6528b7bafa84828]
 src = "FTP unencrypted"
 tgt = "FTP sem criptografia"
@@ -19943,6 +20024,11 @@ src = "remote command is too long (max {max} characters)"
 tgt = "o comando remoto é longo demais (máximo de {max} caracteres)"
 draft = "machine"
 
+[msg.dbe163f6c424b9f3]
+src = "The figures are the host's, not the container's, so they are only in the panel."
+tgt = "Os valores são do host, não do contêiner; por isso estão só no painel."
+draft = "machine"
+
 [msg.dc09adf126c57493]
 src = "The page asks"
 tgt = "A página pergunta"
@@ -20343,6 +20429,11 @@ draft = "machine"
 [msg.dff40dd7c1273cbd]
 src = "It may be sent unencrypted to {host} (plain FTP)"
 tgt = "Ela pode ser enviada sem criptografia para {host} (FTP simples)"
+draft = "machine"
+
+[msg.e008d0399eeeea91]
+src = "Memory: {used} of {total} used"
+tgt = "Memória: {used} de {total} em uso"
 draft = "machine"
 
 [msg.e00cf86e8652872a]
@@ -20874,6 +20965,11 @@ src_other = "{n} entries are not shown: MyXterm can't read their names or lines.
 tgt_one = "{n} entrada não é exibida: o MyXterm não consegue ler o nome ou a linha dela."
 tgt_many = "{n} entradas não são exibidas: o MyXterm não consegue ler os nomes ou as linhas delas."
 tgt_other = "{n} entradas não são exibidas: o MyXterm não consegue ler os nomes ou as linhas delas."
+draft = "machine"
+
+[msg.e54e3d4c3ba1e3fc]
+src = "CPU {cpu}, memory {memory}, fullest disk {disk}, network {network}"
+tgt = "CPU {cpu}, memória {memory}, disco mais cheio {disk}, rede {network}"
 draft = "machine"
 
 [msg.e55723e5f8e8f072]
@@ -23005,6 +23101,12 @@ draft = "machine"
 [msg.fb2498a6d1efde36]
 src = '"{name}" is a PROD session. Open it again to launch the {protocol} client to {address}.'
 tgt = "“{name}” é uma sessão PROD. Abra-a novamente para iniciar o cliente {protocol} para {address}."
+draft = "machine"
+
+[msg.fb25ee901a4408dd]
+ctx = "status bar figure, very short"
+src = "DISK"
+tgt = "DISCO"
 draft = "machine"
 
 [msg.fb40117a2c73c818]

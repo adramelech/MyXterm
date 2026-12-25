@@ -284,6 +284,9 @@ pub struct Settings {
     /// Hosts of PROD sessions may be monitored, asked for in each tab (UI_SPEC §5); off = not at all.
     #[serde(default = "yes")]
     pub monitor_prod: bool,
+    /// The status bar shows the figures of the host in front, once Start was pressed for it (MON-001).
+    #[serde(default)]
+    pub monitor_bar: bool,
     /// The Sessions sidebar is on the right of the window (issue #448).
     #[serde(default)]
     pub sidebar_right: bool,
@@ -723,6 +726,7 @@ impl Default for Settings {
             side_panel: String::new(),
             monitor_hosts: Vec::new(),
             monitor_prod: true,
+            monitor_bar: false,
             sidebar_right: false,
             highlight_output: true,
             highlight_rich: false,

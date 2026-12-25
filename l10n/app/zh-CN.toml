@@ -30,6 +30,12 @@ src = "Move MyXterm to the Applications folder first: this copy's path changes o
 tgt = "请先将 MyXterm 移到“应用程序”文件夹：此副本的路径每次启动都会变化。"
 draft = "machine"
 
+[msg.00573e64f232b106]
+ctx = "setting search words"
+src = "monitoring, performance, load, cpu, memory, ram, disk, network, bottom, server status"
+tgt = "监视, 性能, 负载, cpu, 处理器, 内存, ram, 磁盘, 网络, 底部, 服务器状态"
+draft = "machine"
+
 [msg.005a5465d9b05c04]
 src = "Open a shell"
 tgt = "打开 Shell"
@@ -624,6 +630,12 @@ src = "No snippets yet. Save a command you use often; a double-click then puts i
 tgt = "还没有命令片段。保存一条常用命令；之后双击即可将其放入前台终端，但不会运行。"
 draft = "machine"
 
+[msg.06930810fcd73481]
+ctx = "status bar figure, very short"
+src = "MEM"
+tgt = "内存"
+draft = "machine"
+
 [msg.0694f45664957424]
 ctx = "palette search words"
 src = "add host server ssh rdp vnc serial"
@@ -1189,6 +1201,17 @@ draft = "machine"
 ctx = "tab menu"
 src = "Unmute sound"
 tgt = "取消静音"
+draft = "machine"
+
+[msg.0daae61100697a4b]
+ctx = "status bar figure, very short"
+src = "NET"
+tgt = "网络"
+draft = "machine"
+
+[msg.0dbc4999d820f3ed]
+src = "No figure from the host."
+tgt = "主机未提供数值。"
 draft = "machine"
 
 [msg.0dcbcc58d126acbc]
@@ -3614,6 +3637,11 @@ src = "Open selected in split"
 tgt = "分屏打开所选"
 draft = "machine"
 
+[msg.28671aefe997c31b]
+src = "Start runs one read-only shell command on this host and asks it for its load every two seconds while this tab is in front, also with this panel closed: the status bar shows it. Nothing is installed; the host may log the command."
+tgt = "“开始”会在此主机上运行一条只读的 shell 命令，并在此标签页位于前面期间每两秒询问一次负载，即使此面板已关闭也是如此：负载会显示在状态栏中。不会安装任何内容；主机可能会在日志中记录该命令。"
+draft = "machine"
+
 [msg.287819046d67449b]
 src = "No password"
 tgt = "无密码"
@@ -3820,6 +3848,12 @@ draft = "machine"
 [msg.2b1dea5a01afb6ff]
 src = "missing session"
 tgt = "会话缺失"
+draft = "machine"
+
+[msg.2b30d8148b62d893]
+ctx = "host monitor"
+src = "Show in the status bar"
+tgt = "在状态栏中显示"
 draft = "machine"
 
 [msg.2b36498da341a17a]
@@ -4415,6 +4449,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Connect"
 tgt = "连接"
+draft = "machine"
+
+[msg.31d7dd732c5765fe]
+src = "Host load in the status bar"
+tgt = "在状态栏中显示主机负载"
 draft = "machine"
 
 [msg.31da520f6009ecf1]
@@ -6609,6 +6648,11 @@ src = "Filter by command or keys"
 tgt = "按命令或按键筛选"
 draft = "machine"
 
+[msg.49f5711a1a2e9248]
+src = "Press Start in the panel to see this host's load here."
+tgt = "在面板中按“开始”，即可在此处查看此主机的负载。"
+draft = "machine"
+
 [msg.4a02d00f0b00665e]
 ctx = "palette search words"
 src = "broadcast type in all terminals multi-exec"
@@ -7657,6 +7701,11 @@ draft = "machine"
 [msg.56751bea94371b93]
 src = "Updating “{label}” in the {store}…"
 tgt = "正在更新 {store} 中的“{label}”…"
+draft = "machine"
+
+[msg.567d705c9ab1428d]
+src = "CPU: {cpu}"
+tgt = "CPU：{cpu}"
 draft = "machine"
 
 [msg.5692d4974a91f03f]
@@ -13227,6 +13276,11 @@ src = "Close"
 tgt = "关闭"
 draft = "machine"
 
+[msg.966f1780799f8e0b]
+src = "CPU: {cpu}. Load over 1, 5 and 15 minutes: {load}"
+tgt = "CPU：{cpu}。1、5 和 15 分钟的负载：{load}"
+draft = "machine"
+
 [msg.968a0d969e5888d0]
 src = "{name}  {keys}"
 tgt = "{name}  {keys}"
@@ -13456,6 +13510,11 @@ src = "New password saved for “{label}” in the {store}. Every session that u
 tgt = "已将“{label}”的新密码保存到 {store}。所有使用它的会话此后都会发送新密码。"
 draft = "machine"
 
+[msg.99ddd6df9cd88533]
+src = "Fullest disk: {path}, {used} of {total} used"
+tgt = "最满的磁盘：{path}，已用 {used}，共 {total}"
+draft = "machine"
+
 [msg.99f17ab746a96a7f]
 src = "{frequency} (default)"
 tgt = "{frequency}（默认）"
@@ -13622,6 +13681,11 @@ draft = "machine"
 [msg.9b9d06bdd27af03d]
 src = "Forget password"
 tgt = "忘记密码"
+draft = "machine"
+
+[msg.9bbcfa0c1d885840]
+src = "Network, all interfaces: {down} received, {up} sent"
+tgt = "网络（所有接口）：接收 {down}，发送 {up}"
 draft = "machine"
 
 [msg.9bbea9298fd03c36]
@@ -14803,6 +14867,11 @@ src = "Full path of the log folder"
 tgt = "日志文件夹的完整路径"
 draft = "machine"
 
+[msg.a7b414cb86b9fd94]
+src = "CPU, memory, fullest disk and network of the host whose SSH tab is in front. Only for hosts you pressed Start for in the Monitor panel, on PROD in each tab. They are then asked every two seconds while their tab is in front and the window can be seen, also with the panel closed."
+tgt = "显示位于前面的 SSH 标签页所连主机的 CPU、内存、最满的磁盘和网络。仅限您在监视器面板中按过“开始”的主机；对于 PROD，每个标签页都要按。之后，只要其标签页在前面且窗口可见，就会每两秒询问一次，面板关闭时也是如此。"
+draft = "machine"
+
 [msg.a7c2979e416bf7ef]
 ctx = "edited file"
 src = "Stop tracking"
@@ -15495,6 +15564,12 @@ draft = "machine"
 [msg.afbee233a7286874]
 src = "Through SSH"
 tgt = "通过 SSH"
+draft = "machine"
+
+[msg.afce6610cba6bd5a]
+ctx = "status bar figure, very short"
+src = "CPU"
+tgt = "CPU"
 draft = "machine"
 
 [msg.afde82ea5e187c4e]
@@ -19064,6 +19139,12 @@ src = "Settings  {keys}"
 tgt = "设置  {keys}"
 draft = "machine"
 
+[msg.d636f17b53a5ae53]
+ctx = "host monitor"
+src = "Hide from the status bar"
+tgt = "从状态栏中隐藏"
+draft = "machine"
+
 [msg.d6528b7bafa84828]
 src = "FTP unencrypted"
 tgt = "FTP 未加密"
@@ -19543,6 +19624,11 @@ src = "remote command is too long (max {max} characters)"
 tgt = "远程命令过长（最多 {max} 个字符）"
 draft = "machine"
 
+[msg.dbe163f6c424b9f3]
+src = "The figures are the host's, not the container's, so they are only in the panel."
+tgt = "这些数值属于主机而非容器，因此只在面板中显示。"
+draft = "machine"
+
 [msg.dc09adf126c57493]
 src = "The page asks"
 tgt = "页面询问"
@@ -19937,6 +20023,11 @@ draft = "machine"
 [msg.dff40dd7c1273cbd]
 src = "It may be sent unencrypted to {host} (plain FTP)"
 tgt = "允许未加密发送到 {host}（普通 FTP）"
+draft = "machine"
+
+[msg.e008d0399eeeea91]
+src = "Memory: {used} of {total} used"
+tgt = "内存：已用 {used}，共 {total}"
 draft = "machine"
 
 [msg.e00cf86e8652872a]
@@ -20450,6 +20541,11 @@ draft = "machine"
 src_one = "{n} entry is not shown: MyXterm can't read its name or line."
 src_other = "{n} entries are not shown: MyXterm can't read their names or lines."
 tgt_other = "有 {n} 个条目未显示：MyXterm 无法读取它们的名称或所在行。"
+draft = "machine"
+
+[msg.e54e3d4c3ba1e3fc]
+src = "CPU {cpu}, memory {memory}, fullest disk {disk}, network {network}"
+tgt = "CPU {cpu}，内存 {memory}，最满的磁盘 {disk}，网络 {network}"
 draft = "machine"
 
 [msg.e55723e5f8e8f072]
@@ -22543,6 +22639,12 @@ draft = "machine"
 [msg.fb2498a6d1efde36]
 src = '"{name}" is a PROD session. Open it again to launch the {protocol} client to {address}.'
 tgt = "“{name}”是 PROD 会话。请再次打开它，以启动连接到 {address} 的 {protocol} 客户端。"
+draft = "machine"
+
+[msg.fb25ee901a4408dd]
+ctx = "status bar figure, very short"
+src = "DISK"
+tgt = "磁盘"
 draft = "machine"
 
 [msg.fb40117a2c73c818]

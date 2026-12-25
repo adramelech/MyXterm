@@ -81,6 +81,8 @@ mod sidebar_size;
 mod sidebar_snippets;
 #[path = "sidebar_tree.rs"]
 mod sidebar_tree;
+#[path = "status_monitor.rs"]
+mod status_monitor;
 #[path = "strips.rs"]
 pub(crate) mod strips;
 #[path = "tab_history.rs"]
@@ -1000,6 +1002,8 @@ pub struct Workspace {
     snip: sidebar_snippets::SnippetsPanel,
     monitor_hosts: Vec<String>,
     monitor_prod: bool,
+    /// Figures of the host in front in the status bar.
+    monitor_bar: bool,
     /// The sidebar's edge is being dragged: terminals keep their grid size until it ends.
     sidebar_drag: bool,
     files_open: bool,
@@ -1469,7 +1473,7 @@ impl Workspace {
             sidebar_open: !settings.sidebar_hidden,
             sidebar_width: settings.sidebar_width.map(f32::from),
             sidebar_right: settings.sidebar_right,
-            monitor: sidebar_monitor::MonitorPanel::new(),
+            monitor: sidebar_monitor::MonitorPanel::new(cx),
             tmux_pick: None,
             containers: None,
             #[cfg(test)]
@@ -1477,6 +1481,7 @@ impl Workspace {
             snip: sidebar_snippets::SnippetsPanel::new(cx),
             monitor_hosts: settings.monitor_hosts.clone(),
             monitor_prod: settings.monitor_prod,
+            monitor_bar: settings.monitor_bar,
             history: sidebar_history::HistoryPanel::new(
                 settings.history_panel,
                 settings.history_panel_height,
@@ -1631,6 +1636,10 @@ impl Workspace {
                 ws.geometry.shown(window);
                 ws.geometry
                     .changed(window, cx, |ws: &mut Workspace| &mut ws.geometry);
+                // The figures of the host in front are asked for again.
+                cx.notify();
+            } else {
+                ws.hide_monitor(cx);
             }
         });
         ws._subs.push(sub);
@@ -7153,13 +7162,15 @@ impl Workspace {
         if self.agents_enabled {
             left = left.child(self.agents_plate(cx));
         }
-        let mut door = false;
+        let mut figures = false;
+        let mut door = None;
         match self.tabs.get(self.active_in(window)) {
             Some(Tab::Terminal(t)) => {
                 let v = t.pane().view.read(cx);
                 // The monitor knows the main window's tabs only.
-                door =
-                    matches!(v.identity(), Identity::Ssh(_)) && self.strip_in(window) == MAIN_STRIP;
+                if matches!(v.identity(), Identity::Ssh(_)) && self.strip_in(window) == MAIN_STRIP {
+                    door = Some(t.pane().view.entity_id());
+                }
                 let (cols, rows) = v.grid_size();
                 let focused_env = self.session_env(t.pane().session.as_deref());
                 match v.identity() {
@@ -7271,8 +7282,11 @@ impl Workspace {
             }
             None => {}
         }
-        if door {
-            left = left.child(self.monitor_door(cx));
+        if let Some(pane) = door {
+            figures = self.monitor.bar.update(cx, |b, _| b.beside(pane));
+            left = left
+                .when(figures, |d| d.flex_1())
+                .child(self.monitor.bar.clone());
         }
         div()
             .h(px(size::STATUS_BAR))
@@ -7288,7 +7302,8 @@ impl Workspace {
             .text_color(c(color::TEXT_TERTIARY))
             .gap_3()
             .child(left)
-            .child(div().flex_1())
+            // Figures take what is left over themselves.
+            .when(!figures, |d| d.child(div().flex_1()))
             .children(update)
             .when(self.main_width(window, cx) >= 760.0, |d| {
                 // A selected host on Hosts: the keys for it, with "Connect to PROD" said out loud (R2 S1).
@@ -7841,7 +7856,7 @@ impl Render for Workspace {
         if self.tree.drag.is_some() && !cx.has_active_drag() {
             self.tree.drag = None; // dropped outside the tree
         }
-        self.sync_monitor(cx);
+        self.sync_monitor(window, cx);
         let strip = self.strip_in(window);
         let content: Option<gpui::AnyElement> = match self.tabs.get(self.active_of(strip)) {
             Some(Tab::Home) => Some(self.home(window, cx).into_any_element()),
@@ -10277,6 +10292,7 @@ impl Workspace {
             side_panel: self.history.side.setting().to_owned(),
             monitor_hosts: self.monitor_hosts.clone(),
             monitor_prod: self.monitor_prod,
+            monitor_bar: self.monitor_bar,
             home_list: self.home_list,
             highlight_output: self.highlight,
             highlight_rich: self.highlight_rich,
