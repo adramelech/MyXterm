@@ -605,6 +605,11 @@ impl AuthPane {
     /// session (nor with "Always type the fingerprint"), nothing typed in this attempt, and not right behind another
     /// card.
     fn may_default(&self, cx: &App) -> bool {
+        !self.key_pressed && self.may_default_untouched(cx)
+    }
+
+    /// [`Self::may_default`] apart from the keys pressed in this attempt.
+    fn may_default_untouched(&self, cx: &App) -> bool {
         let Some(a) = &self.active else { return false };
         let Ask::Ssh(p) = &a.card.ask else {
             return false;
@@ -612,7 +617,7 @@ impl AuthPane {
         matches!(p.kind, PromptKind::HostKey { .. })
             // Asked about a key that isn't verified yet. `host_key_first_use` speaks of the questions after it.
             && p.host_key_status.is_none()
-            && !(self.prod || self.inline || self.key_pressed || a.follows)
+            && !(self.prod || self.inline || a.follows)
             && !crate::host_key_rule::HostKeyRule::of(cx).types(&p.hop.host, p.hop.port)
     }
 
@@ -1535,6 +1540,10 @@ impl AuthPane {
                     )))
                     .body(kv(tr!(ctx = "host key card", "Key type"), algorithm.clone(), color::TEXT))
                     .body(kv(tr!(ctx = "host key card", "Fingerprint"), fingerprint.clone(), color::TEXT))
+                    .body_some((self.key_pressed && self.may_default_untouched(cx)).then(|| {
+                        note_line(tr!(safety, "Enter doesn't trust this key: another key was pressed in this pane while it was connecting."))
+                            .debug_selector(|| "auth-key-pressed".into())
+                    }))
                     .footer(self.buttons(cx))
                     .footer(hint(if self.has_default(cx) { tr!(
                         safety,

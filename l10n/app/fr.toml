@@ -1620,6 +1620,11 @@ src = "Type {expected} exactly as shown, capitals included."
 tgt = "Saisissez {expected} exactement comme affiché, majuscules comprises."
 draft = "machine"
 
+[msg.14a39c18dbda1921]
+src = "Enter doesn't trust this key: another key was pressed in this pane while it was connecting."
+tgt = "Enter ne fait pas confiance à cette clé : une autre touche a été pressée dans ce volet pendant la connexion."
+draft = "machine"
+
 [msg.14adc2f11ccb13d7]
 src = "Can't move: {why}."
 tgt = "Déplacement impossible : {why}."
@@ -4804,14 +4809,6 @@ draft = "machine"
 ctx = "setting search words"
 src = "sidebar, side, left, right, sessions, panel, width"
 tgt = "barre latérale, côté, gauche, droite, sessions, panneau, largeur"
-draft = "machine"
-
-[msg.3b4bc520c9f268cc]
-src_one = "{n} saved password in the file was not read: add them as credentials."
-src_other = "{n} saved passwords in the file were not read: add them as credentials."
-tgt_one = "{n} mot de passe enregistré dans le fichier n’a pas été lu : ajoutez-le comme identifiant."
-tgt_many = "{n} mots de passe enregistrés dans le fichier n’ont pas été lus : ajoutez-les comme identifiants."
-tgt_other = "{n} mots de passe enregistrés dans le fichier n’ont pas été lus : ajoutez-les comme identifiants."
 draft = "machine"
 
 [msg.3b4ea5c604e6bd52]
@@ -8949,6 +8946,14 @@ src = "This version has a known security issue. Nothing will restart unless you 
 tgt = "Cette version présente un problème de sécurité connu. Rien ne redémarrera sans votre choix."
 draft = "machine"
 
+[msg.6ea9da92e77e21f7]
+src_one = "{n} saved password was not imported: add it as a credential."
+src_other = "{n} saved passwords were not imported: add them as credentials."
+tgt_one = "{n} mot de passe enregistré n’a pas été importé : ajoutez-le comme identifiant."
+tgt_many = "{n} mots de passe enregistrés n’ont pas été importés : ajoutez-les comme identifiants."
+tgt_other = "{n} mots de passe enregistrés n’ont pas été importés : ajoutez-les comme identifiants."
+draft = "machine"
+
 [msg.6eb1e9296ba976a3]
 src = "If nothing was changed on that server on purpose, something on the network may be interfering: cancel. Continue only if you know the server was reconfigured."
 tgt = "Si rien n’a été modifié volontairement sur ce serveur, quelque chose sur le réseau interfère peut-être : annulez. Ne continuez que si vous savez que le serveur a été reconfiguré."
@@ -12098,14 +12103,6 @@ src = "ZMODEM: Receiving… (waiting for the remote program)"
 tgt = "ZMODEM : réception… (en attente du programme distant)"
 draft = "machine"
 
-[msg.977afe70ced942d5]
-src_one = "{n} saved password(s) were not imported: add them as credentials."
-src_other = "{n} saved password(s) were not imported: add them as credentials."
-tgt_one = "{n} mot de passe enregistré n’a pas été importé : ajoutez-le comme identifiant."
-tgt_many = "{n} mots de passe enregistrés n’ont pas été importés : ajoutez-les comme identifiants."
-tgt_other = "{n} mots de passe enregistrés n’ont pas été importés : ajoutez-les comme identifiants."
-draft = "machine"
-
 [msg.97995f4ff82487b9]
 src = "Reading key files…"
 tgt = "Lecture des fichiers de clé…"
@@ -14255,6 +14252,14 @@ draft = "machine"
 ctx = "toast action"
 src = "Show"
 tgt = "Afficher"
+draft = "machine"
+
+[msg.b16ec8049670f247]
+src_one = "{n} saved password in the file was not read: add it as a credential."
+src_other = "{n} saved passwords in the file were not read: add them as credentials."
+tgt_one = "{n} mot de passe enregistré dans le fichier n’a pas été lu : ajoutez-le comme identifiant."
+tgt_many = "{n} mots de passe enregistrés dans le fichier n’ont pas été lus : ajoutez-les comme identifiants."
+tgt_other = "{n} mots de passe enregistrés dans le fichier n’ont pas été lus : ajoutez-les comme identifiants."
 draft = "machine"
 
 [msg.b17d1737d1a81a0c]

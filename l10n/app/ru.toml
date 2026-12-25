@@ -1606,6 +1606,11 @@ src = "Type {expected} exactly as shown, capitals included."
 tgt = "Введите {expected} в точности как показано, с учётом заглавных букв."
 draft = "machine"
 
+[msg.14a39c18dbda1921]
+src = "Enter doesn't trust this key: another key was pressed in this pane while it was connecting."
+tgt = "Enter не доверяет этому ключу: во время подключения в этой панели уже нажимали клавишу."
+draft = "machine"
+
 [msg.14adc2f11ccb13d7]
 src = "Can't move: {why}."
 tgt = "Нельзя переместить: {why}."
@@ -4786,14 +4791,6 @@ draft = "machine"
 ctx = "setting search words"
 src = "sidebar, side, left, right, sessions, panel, width"
 tgt = "боковая панель, сторона, слева, справа, сессии, панель, ширина"
-draft = "machine"
-
-[msg.3b4bc520c9f268cc]
-src_one = "{n} saved password in the file was not read: add them as credentials."
-src_other = "{n} saved passwords in the file were not read: add them as credentials."
-tgt_one = "{n} сохранённый пароль в файле не прочитан: добавьте его как учётные данные."
-tgt_few = "{n} сохранённых пароля в файле не прочитаны: добавьте их как учётные данные."
-tgt_many = "{n} сохранённых паролей в файле не прочитаны: добавьте их как учётные данные."
 draft = "machine"
 
 [msg.3b4ea5c604e6bd52]
@@ -8931,6 +8928,14 @@ src = "This version has a known security issue. Nothing will restart unless you 
 tgt = "В этой версии есть известная проблема безопасности. Ничего не перезапустится, пока вы сами этого не выберете."
 draft = "machine"
 
+[msg.6ea9da92e77e21f7]
+src_one = "{n} saved password was not imported: add it as a credential."
+src_other = "{n} saved passwords were not imported: add them as credentials."
+tgt_one = "{n} сохранённый пароль не импортирован: добавьте его как учётные данные."
+tgt_few = "{n} сохранённых пароля не импортированы: добавьте их как учётные данные."
+tgt_many = "{n} сохранённых паролей не импортированы: добавьте их как учётные данные."
+draft = "machine"
+
 [msg.6eb1e9296ba976a3]
 src = "If nothing was changed on that server on purpose, something on the network may be interfering: cancel. Continue only if you know the server was reconfigured."
 tgt = "Если на этом сервере ничего не меняли намеренно, возможно, что-то в сети вмешивается: отмените. Продолжайте, только если знаете, что сервер перенастроили."
@@ -12080,14 +12085,6 @@ src = "ZMODEM: Receiving… (waiting for the remote program)"
 tgt = "ZMODEM: приём… (ожидание удалённой программы)"
 draft = "machine"
 
-[msg.977afe70ced942d5]
-src_one = "{n} saved password(s) were not imported: add them as credentials."
-src_other = "{n} saved password(s) were not imported: add them as credentials."
-tgt_one = "{n} сохранённый пароль не импортирован: добавьте его как учётные данные."
-tgt_few = "{n} сохранённых пароля не импортированы: добавьте их как учётные данные."
-tgt_many = "{n} сохранённых паролей не импортированы: добавьте их как учётные данные."
-draft = "machine"
-
 [msg.97995f4ff82487b9]
 src = "Reading key files…"
 tgt = "Чтение файлов ключей…"
@@ -14237,6 +14234,14 @@ draft = "machine"
 ctx = "toast action"
 src = "Show"
 tgt = "Показать"
+draft = "machine"
+
+[msg.b16ec8049670f247]
+src_one = "{n} saved password in the file was not read: add it as a credential."
+src_other = "{n} saved passwords in the file were not read: add them as credentials."
+tgt_one = "{n} сохранённый пароль в файле не прочитан: добавьте его как учётные данные."
+tgt_few = "{n} сохранённых пароля в файле не прочитаны: добавьте их как учётные данные."
+tgt_many = "{n} сохранённых паролей в файле не прочитаны: добавьте их как учётные данные."
 draft = "machine"
 
 [msg.b17d1737d1a81a0c]

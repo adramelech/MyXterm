@@ -1620,6 +1620,11 @@ src = "Type {expected} exactly as shown, capitals included."
 tgt = "Escriba {expected} exactamente como se muestra, con las mayúsculas."
 draft = "machine"
 
+[msg.14a39c18dbda1921]
+src = "Enter doesn't trust this key: another key was pressed in this pane while it was connecting."
+tgt = "Enter no confía en esta clave: se pulsó otra tecla en este panel mientras se conectaba."
+draft = "machine"
+
 [msg.14adc2f11ccb13d7]
 src = "Can't move: {why}."
 tgt = "No se puede mover: {why}."
@@ -4804,14 +4809,6 @@ draft = "machine"
 ctx = "setting search words"
 src = "sidebar, side, left, right, sessions, panel, width"
 tgt = "barra lateral, lado, izquierda, derecha, sesiones, panel, ancho"
-draft = "machine"
-
-[msg.3b4bc520c9f268cc]
-src_one = "{n} saved password in the file was not read: add them as credentials."
-src_other = "{n} saved passwords in the file were not read: add them as credentials."
-tgt_one = "{n} contraseña guardada del archivo no se leyó: agréguela como credencial."
-tgt_many = "{n} contraseñas guardadas del archivo no se leyeron: agréguelas como credenciales."
-tgt_other = "{n} contraseñas guardadas del archivo no se leyeron: agréguelas como credenciales."
 draft = "machine"
 
 [msg.3b4ea5c604e6bd52]
@@ -8949,6 +8946,14 @@ src = "This version has a known security issue. Nothing will restart unless you 
 tgt = "Esta versión tiene un problema de seguridad conocido. Nada se reiniciará a menos que usted lo elija."
 draft = "machine"
 
+[msg.6ea9da92e77e21f7]
+src_one = "{n} saved password was not imported: add it as a credential."
+src_other = "{n} saved passwords were not imported: add them as credentials."
+tgt_one = "{n} contraseña guardada no se importó: agréguela como credencial."
+tgt_many = "{n} contraseñas guardadas no se importaron: agréguelas como credenciales."
+tgt_other = "{n} contraseñas guardadas no se importaron: agréguelas como credenciales."
+draft = "machine"
+
 [msg.6eb1e9296ba976a3]
 src = "If nothing was changed on that server on purpose, something on the network may be interfering: cancel. Continue only if you know the server was reconfigured."
 tgt = "Si no se cambió nada en ese servidor a propósito, algo en la red podría estar interfiriendo: cancele. Continúe solo si sabe que el servidor se reconfiguró."
@@ -12098,14 +12103,6 @@ src = "ZMODEM: Receiving… (waiting for the remote program)"
 tgt = "ZMODEM: recibiendo… (esperando al programa remoto)"
 draft = "machine"
 
-[msg.977afe70ced942d5]
-src_one = "{n} saved password(s) were not imported: add them as credentials."
-src_other = "{n} saved password(s) were not imported: add them as credentials."
-tgt_one = "{n} contraseña guardada no se importó: agréguela como credencial."
-tgt_many = "{n} contraseñas guardadas no se importaron: agréguelas como credenciales."
-tgt_other = "{n} contraseñas guardadas no se importaron: agréguelas como credenciales."
-draft = "machine"
-
 [msg.97995f4ff82487b9]
 src = "Reading key files…"
 tgt = "Leyendo archivos de clave…"
@@ -14255,6 +14252,14 @@ draft = "machine"
 ctx = "toast action"
 src = "Show"
 tgt = "Mostrar"
+draft = "machine"
+
+[msg.b16ec8049670f247]
+src_one = "{n} saved password in the file was not read: add it as a credential."
+src_other = "{n} saved passwords in the file were not read: add them as credentials."
+tgt_one = "{n} contraseña guardada del archivo no se leyó: agréguela como credencial."
+tgt_many = "{n} contraseñas guardadas del archivo no se leyeron: agréguelas como credenciales."
+tgt_other = "{n} contraseñas guardadas del archivo no se leyeron: agréguelas como credenciales."
 draft = "machine"
 
 [msg.b17d1737d1a81a0c]

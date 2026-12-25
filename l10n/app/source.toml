@@ -1561,6 +1561,11 @@ kind = "safety"
 src = "Type {expected} exactly as shown, capitals included."
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.14a39c18dbda1921]
+kind = "safety"
+src = "Enter doesn't trust this key: another key was pressed in this pane while it was connecting."
+files = ["apps/desktop/src/auth_card.rs"]
+
 [msg.14adc2f11ccb13d7]
 kind = "plain"
 src = "Can't move: {why}."
@@ -4690,12 +4695,6 @@ kind = "plain"
 ctx = "setting search words"
 src = "sidebar, side, left, right, sessions, panel, width"
 files = ["apps/desktop/src/settings_page.rs"]
-
-[msg.3b4bc520c9f268cc]
-kind = "plain"
-src_one = "{n} saved password in the file was not read: add them as credentials."
-src_other = "{n} saved passwords in the file were not read: add them as credentials."
-files = ["apps/desktop/src/import_view.rs"]
 
 [msg.3b4ea5c604e6bd52]
 kind = "plain"
@@ -8746,6 +8745,12 @@ kind = "safety"
 src = "This version has a known security issue. Nothing will restart unless you choose it."
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.6ea9da92e77e21f7]
+kind = "plain"
+src_one = "{n} saved password was not imported: add it as a credential."
+src_other = "{n} saved passwords were not imported: add them as credentials."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.6eb1e9296ba976a3]
 kind = "safety"
 src = "If nothing was changed on that server on purpose, something on the network may be interfering: cancel. Continue only if you know the server was reconfigured."
@@ -11848,12 +11853,6 @@ kind = "plain"
 src = "ZMODEM: Receiving… (waiting for the remote program)"
 files = ["apps/desktop/src/zmodem_card.rs"]
 
-[msg.977afe70ced942d5]
-kind = "plain"
-src_one = "{n} saved password(s) were not imported: add them as credentials."
-src_other = "{n} saved password(s) were not imported: add them as credentials."
-files = ["apps/desktop/src/import_view.rs"]
-
 [msg.97995f4ff82487b9]
 kind = "plain"
 src = "Reading key files…"
@@ -13952,6 +13951,12 @@ kind = "button"
 ctx = "toast action"
 src = "Show"
 files = ["apps/desktop/src/toasts.rs"]
+
+[msg.b16ec8049670f247]
+kind = "plain"
+src_one = "{n} saved password in the file was not read: add it as a credential."
+src_other = "{n} saved passwords in the file were not read: add them as credentials."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.b17d1737d1a81a0c]
 kind = "plain"

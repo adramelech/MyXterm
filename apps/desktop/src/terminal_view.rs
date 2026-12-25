@@ -10207,6 +10207,8 @@ mod type_ahead_tests {
             settle(cx);
             cx.executor().advance_clock(Duration::from_millis(1_100));
             cx.run_until_parked();
+            let why = cx.debug_bounds("auth-key-pressed").is_some();
+            assert_eq!(why, touched, "the card says why Enter does nothing");
             cx.simulate_keystrokes("enter");
             cx.run_until_parked();
             let trusted = matches!(reply.try_recv(), Ok(myxterm_sshterm::Reply::TrustAndSave));
