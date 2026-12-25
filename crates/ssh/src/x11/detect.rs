@@ -56,9 +56,19 @@ pub enum X11Status {
     },
     Unavailable {
         reason: String,
-        /// macOS: XQuartz is installed but isn't running; starting it (`open -a XQuartz`) makes X11 available.
-        can_start_xquartz: bool,
+        why: X11Why,
     },
+}
+
+/// Why there is no X server, for what the UI offers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum X11Why {
+    /// macOS and Windows: none is installed or answering on this computer. The UI offers how to get one.
+    NoServer,
+    /// macOS: XQuartz is installed but isn't running; starting it (`open -a XQuartz`) makes X11 available.
+    XQuartzStopped,
+    /// Anything else (Linux without a graphical session, a bad or remote `DISPLAY`, a server that is installed).
+    Other,
 }
 
 impl X11Status {
@@ -104,7 +114,7 @@ impl X11Status {
         matches!(
             self,
             X11Status::Unavailable {
-                can_start_xquartz: true,
+                why: X11Why::XQuartzStopped,
                 ..
             }
         )
@@ -114,7 +124,14 @@ impl X11Status {
 fn unavailable(reason: impl Into<String>) -> X11Status {
     X11Status::Unavailable {
         reason: reason.into(),
-        can_start_xquartz: false,
+        why: X11Why::Other,
+    }
+}
+
+fn no_server(reason: impl Into<String>) -> X11Status {
+    X11Status::Unavailable {
+        reason: reason.into(),
+        why: X11Why::NoServer,
     }
 }
 
@@ -130,6 +147,8 @@ pub struct Inputs {
     pub wslg_dir: bool,
     /// `/opt/X11` (XQuartz) exists.
     pub xquartz_installed: bool,
+    /// Windows: VcXsrv or Xming is in Program Files (X410, a Store app, isn't looked for).
+    pub windows_server_installed: bool,
     /// The Unix socket of the display exists; `None` = not checked.
     pub socket_exists: Option<bool>,
     /// macOS without `DISPLAY`: the lowest `n` whose `/tmp/.X11-unix/X<n>` is a live socket owned by this user.
@@ -161,10 +180,10 @@ pub fn classify(i: &Inputs) -> X11Status {
             return if i.xquartz_installed {
                 X11Status::Unavailable {
                     reason: "XQuartz is installed but isn't running: start XQuartz and reconnect (after installing it, logging out and back in once also works)".into(),
-                    can_start_xquartz: true,
+                    why: X11Why::XQuartzStopped,
                 }
             } else {
-                unavailable("no X server: install XQuartz (xquartz.org) to show remote X11 windows")
+                no_server("no X server: install XQuartz (xquartz.org) to show remote X11 windows")
             };
         }
         (None, _) => {
@@ -189,7 +208,20 @@ pub fn classify(i: &Inputs) -> X11Status {
         Os::Linux | Os::OtherUnix => ServerKind::Xorg,
         _ => ServerKind::Unknown,
     };
-    let not_running = |what: &str| unavailable(format!("no X server is listening at {raw}{what}"));
+    let installed = match os {
+        Os::MacOs => i.xquartz_installed,
+        Os::Windows => i.windows_server_installed,
+        // Linux: a desktop has a server; nothing to offer.
+        _ => true,
+    };
+    let not_running = |what: &str| {
+        let reason = format!("no X server is listening at {raw}{what}");
+        if !installed && display.target.is_local() {
+            no_server(reason)
+        } else {
+            unavailable(reason)
+        }
+    };
     let (on_demand, assumed) = match &display.target {
         XTarget::Unix { abstract_too, .. } => match i.socket_exists {
             Some(false) if !abstract_too => return not_running(""),
@@ -237,6 +269,7 @@ pub fn gather(probe: bool) -> Inputs {
         wsl: os == Os::Linux && var("WSL_DISTRO_NAME").is_some(),
         wslg_dir: os == Os::Linux && Path::new("/mnt/wslg").is_dir(),
         xquartz_installed: os == Os::MacOs && Path::new("/opt/X11").is_dir(),
+        windows_server_installed: os == Os::Windows && windows_server_installed(),
         socket_exists: None,
         user_socket: None,
         tcp_open: None,
@@ -260,6 +293,17 @@ pub fn gather(probe: bool) -> Inputs {
         }
     }
     i
+}
+
+fn windows_server_installed() -> bool {
+    ["ProgramFiles", "ProgramFiles(x86)"]
+        .iter()
+        .filter_map(std::env::var_os)
+        .any(|pf| {
+            let pf = Path::new(&pf);
+            pf.join("VcXsrv").join("vcxsrv.exe").is_file()
+                || pf.join("Xming").join("Xming.exe").is_file()
+        })
 }
 
 /// Where X servers put their Unix sockets.
@@ -470,6 +514,44 @@ mod tests {
         assert!(!s.line().contains("not checked"));
         // WSLg is never suggested for a native Windows program.
         assert!(!classify(&base(Os::Windows)).line().contains("WSLg"));
+    }
+
+    #[test]
+    fn the_typed_reason_of_each_case() {
+        let why = |i: &Inputs| match classify(i) {
+            X11Status::Unavailable { why, .. } => Some(why),
+            X11Status::Available { .. } => None,
+        };
+        let mut m = base(Os::MacOs);
+        assert_eq!(why(&m), Some(X11Why::NoServer), "nothing installed");
+        m.display = Some("/private/tmp/com.apple.launchd.abc/org.xquartz:0".into());
+        m.socket_exists = Some(false);
+        assert_eq!(
+            why(&m),
+            Some(X11Why::NoServer),
+            "a DISPLAY nothing is behind"
+        );
+        m.xquartz_installed = true;
+        assert_eq!(why(&m), Some(X11Why::Other));
+        m.display = None;
+        assert_eq!(why(&m), Some(X11Why::XQuartzStopped));
+
+        let mut w = base(Os::Windows);
+        w.tcp_open = Some(false);
+        assert_eq!(why(&w), Some(X11Why::NoServer));
+        w.windows_server_installed = true;
+        assert_eq!(why(&w), Some(X11Why::Other), "installed, not started");
+        w.windows_server_installed = false;
+        w.display = Some("far.example:0".into());
+        assert_eq!(why(&w), Some(X11Why::Other), "another computer's server");
+        w.display = Some("bad::0".into());
+        assert_eq!(why(&w), Some(X11Why::Other));
+
+        let mut l = base(Os::Linux);
+        assert_eq!(why(&l), Some(X11Why::Other), "Linux: no offer");
+        l.display = Some("localhost:10".into());
+        l.tcp_open = Some(false);
+        assert_eq!(why(&l), Some(X11Why::Other));
     }
 
     #[test]

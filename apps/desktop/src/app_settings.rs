@@ -123,6 +123,34 @@ fn default_option_as_meta() -> OptionAsMeta {
     }
 }
 
+/// "Command suggestions" (TERM-147): from the user's own commands on this host and the snippets. Off by default.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum CommandSuggestions {
+    #[default]
+    Off,
+    /// The list, when its key is pressed.
+    OnKey,
+    /// The rest of the line in grey while typing too.
+    WhileTyping,
+}
+
+impl CommandSuggestions {
+    pub const ALL: [CommandSuggestions; 3] = [
+        CommandSuggestions::Off,
+        CommandSuggestions::OnKey,
+        CommandSuggestions::WhileTyping,
+    ];
+
+    pub fn mode(self) -> myxterm_suggest::Mode {
+        match self {
+            CommandSuggestions::Off => myxterm_suggest::Mode::Off,
+            CommandSuggestions::OnKey => myxterm_suggest::Mode::Key,
+            CommandSuggestions::WhileTyping => myxterm_suggest::Mode::Typing,
+        }
+    }
+}
+
 /// "Paste with the mouse" (TERM-124): which mouse button pastes the clipboard into a terminal, as PuTTY's right
 /// click and the X11 middle click do. Off by default on every OS; never pastes in PROD panes (UI_SPEC §5).
 /// `RightCopyPaste` (issue #344) is Windows Terminal's right click: it copies the selection and clears it, or pastes
@@ -332,6 +360,9 @@ pub struct Settings {
     /// "Paste with the mouse" (TERM-124). Off by default.
     #[serde(default)]
     pub mouse_paste: MousePaste,
+    /// "Command suggestions" (TERM-147). Off by default and then not written.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub command_suggestions: CommandSuggestions,
     /// "Allow right-click paste in PROD tabs" (issue #467, UI_SPEC §5). Off by default; turning it on asks first.
     /// Only here, never in a session file, an import or a settings sync: each computer asks its own user.
     #[serde(default)]
@@ -453,6 +484,9 @@ pub struct Settings {
     /// Settings → Files → Keep the server's file date (issue #434). On by default.
     #[serde(default = "yes")]
     pub download_keep_dates: bool,
+    /// Settings → Files → Copy small files as one stream (XFER-106). On by default.
+    #[serde(default = "yes")]
+    pub files_one_stream: bool,
     /// Settings → Terminal → Custom colours (issue #238): `#RRGGBB` words over the scheme, 16 ANSI colours and
     /// optionally foreground, background and cursor (see `myxterm_terminal::ColorOverrides::parse`). Empty: the
     /// scheme's own colours.
@@ -780,6 +814,7 @@ impl Default for Settings {
             text_pointer: true,
             long_lines: false,
             mouse_paste: MousePaste::Off,
+            command_suggestions: CommandSuggestions::Off,
             prod_right_paste: false,
             ctrl_page_switches_tabs: true,
             alt_digits_switch_tabs: true,
@@ -814,6 +849,7 @@ impl Default for Settings {
             download_folder: String::new(),
             download_ask: false,
             download_keep_dates: true,
+            files_one_stream: true,
             terminal_colors: Vec::new(),
             terminal_env_tint: crate::env_tint::TintScope::Off,
             terminal_image: String::new(),
@@ -1431,6 +1467,32 @@ mod tests {
     }
 
     #[test]
+    fn command_suggestions_are_off_by_default_and_round_trip() {
+        let d = Settings::default();
+        assert_eq!(d.command_suggestions, CommandSuggestions::Off);
+        assert!(
+            !toml::to_string(&d)
+                .expect("write")
+                .contains("command_suggestions")
+        );
+        let s: Settings = toml::from_str("command_suggestions = \"while-typing\"").expect("typing");
+        assert_eq!(s.command_suggestions, CommandSuggestions::WhileTyping);
+        assert!(
+            toml::to_string(&s)
+                .expect("write")
+                .contains("\"while-typing\"")
+        );
+        assert_eq!(
+            CommandSuggestions::ALL.map(CommandSuggestions::mode),
+            [
+                myxterm_suggest::Mode::Off,
+                myxterm_suggest::Mode::Key,
+                myxterm_suggest::Mode::Typing
+            ]
+        );
+    }
+
+    #[test]
     fn copy_on_select_and_mouse_paste_are_off_by_default_and_round_trip() {
         let d = Settings::default();
         assert!(!d.copy_on_select);
@@ -1586,6 +1648,19 @@ mod tests {
         };
         let text = toml::to_string(&off).expect("ser");
         assert!(text.contains("files_auto_open = false"), "{text}");
+        let back: Settings = toml::from_str(&text).expect("de");
+        assert_eq!(back, off);
+    }
+
+    #[test]
+    fn one_stream_is_on_by_default_and_round_trips() {
+        let old: Settings = toml::from_str("theme = \"dark\"").expect("old file");
+        assert!(old.files_one_stream && Settings::default().files_one_stream);
+        let off = Settings {
+            files_one_stream: false,
+            ..Settings::default()
+        };
+        let text = toml::to_string(&off).expect("ser");
         let back: Settings = toml::from_str(&text).expect("de");
         assert_eq!(back, off);
     }

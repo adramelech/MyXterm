@@ -11,8 +11,9 @@ use crate::edit_copy::{EditAsk, EditState, EditTable, Origin};
 use futures::StreamExt;
 use gpui::{Context, Entity, EventEmitter, Task};
 use myxterm_files::{
-    Channels, Commit, ConflictChoice, Continued, EditAnswer, Event, ExistingFolder, FileEntry,
-    Files, Kept, MAX_EDIT_BYTES, MAX_QUEUED_TRANSFERS, Mode, Remote, SourceAfter, Verified,
+    ChangedFile, Channels, Commit, ConflictChoice, Continued, EditAnswer, Event, ExistingFolder,
+    FileEntry, Files, FolderSummary, Kept, MAX_EDIT_BYTES, MAX_QUEUED_TRANSFERS, Mode, Remote,
+    SourceAfter, Verified,
 };
 use myxterm_l10n::{tr, trn};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -198,13 +199,29 @@ pub(crate) struct Finished {
     pub again: Option<Again>,
     /// The connection ended first, for this reason. Its engine is still ending the transfer and says what came of it.
     pub open: Option<String>,
+    /// It arrived, and some of its files are others by now where they came from: those, as far as they can be asked
+    /// for again.
+    pub changed: Option<Vec<(String, Again)>>,
 }
 
 impl Finished {
-    /// Whether "Retry" is offered: it did not arrive, and what it was is known. Where nobody knows whether it arrived,
-    /// the user looks first.
+    /// Whether "Retry" is offered: it did not arrive, or its source changed, and what it was is known. Where nobody
+    /// knows whether it arrived, the user looks first.
     pub(crate) fn can_retry(&self) -> bool {
         self.again.is_some() && matches!(self.outcome, Outcome::Failed(_) | Outcome::Cancelled)
+            || self.changed.as_ref().is_some_and(|c| !c.is_empty())
+    }
+
+    /// The icon and colour of something that arrived; `complete`: all of it.
+    pub(crate) fn arrived_mark(&self, complete: bool) -> (&'static str, u32) {
+        use crate::theme::color;
+        if complete && self.changed.is_none() {
+            ("status-ok", color::OK)
+        } else if complete {
+            ("warning", color::WARN)
+        } else {
+            ("status-error", color::WARN)
+        }
     }
 }
 
@@ -238,6 +255,26 @@ fn done_note(check: String, s: &SourceAfter) -> String {
             )
         }
     }
+}
+
+/// The files of a folder that are others by now where they came from, the first ones by name.
+fn changed_note(s: &FolderSummary) -> Option<String> {
+    /// More are in the count only.
+    const NAMED: usize = 5;
+    let mut names: Vec<_> = (s.changed_files.iter().take(NAMED))
+        .map(|f| crate::file_list::display_name(&f.name).into_owned())
+        .collect();
+    if s.changed > names.len() as u64 {
+        names.push("\u{2026}".into());
+    }
+    (s.changed > 0).then(|| {
+        trn!(
+            n = s.changed,
+            one = "{n} file changed while the folder was copied: {names}",
+            other = "{n} files changed while the folder was copied: {names}",
+            names = names.join(", ")
+        )
+    })
 }
 
 /// Whether an interrupted download went on, before what was verified.
@@ -343,14 +380,29 @@ impl TransferModel {
         }
     }
 
-    /// Takes finished transfer `id` out of the history to start it again.
-    fn take_again(&mut self, id: u64) -> Option<(String, Again)> {
-        let at = self
-            .history
-            .iter()
-            .position(|f| f.id == id && f.can_retry())?;
-        let f = self.history.remove(at)?;
-        Some((f.name, f.again?))
+    /// Takes what is to be started again of finished transfer `id`, at most `room`: itself, out of the history, or its
+    /// files that changed. The row of those stays: the rest of it arrived.
+    fn take_again(&mut self, id: u64, room: usize) -> Vec<(String, Again)> {
+        let at = (self.history.iter()).position(|f| f.id == id && f.can_retry());
+        let Some(at) = at.filter(|_| room > 0) else {
+            return Vec::new();
+        };
+        if let Some(files) = &mut self.history[at].changed {
+            return files.drain(..room.min(files.len())).collect();
+        }
+        (self.history.remove(at))
+            .and_then(|f| Some((f.name, f.again?)))
+            .into_iter()
+            .collect()
+    }
+
+    /// Says that files of finished transfer `id` changed while they were copied.
+    fn mark_changed(&mut self, id: u64, files: Vec<(String, Again)>) {
+        if let Some(f) = self.history.iter_mut().find(|f| f.id == id) {
+            // A move is not asked for again.
+            let known = f.again.is_some();
+            f.changed = Some(if known { files } else { Vec::new() });
+        }
     }
 
     /// Finished ones that failed and can be started again, oldest first. Cancelled ones were the user's choice.
@@ -409,6 +461,8 @@ impl TransferModel {
                 commit,
                 source,
                 continued,
+                changed,
+                name,
                 ..
             } => {
                 let mut check = check_label(verified);
@@ -419,18 +473,32 @@ impl TransferModel {
                 if let Some(lost) = self.lost_note(*id) {
                     check = format!("{check} \u{b7} {lost}");
                 }
-                self.end(
-                    *id,
-                    Outcome::Done(
-                        local_or_remote.clone(),
-                        continued_note(done_note(check, source), *continued),
-                    ),
-                )
+                let mut note = continued_note(done_note(check, source), *continued);
+                if *changed {
+                    note = tr!(
+                        "it grew while it was copied, the copy has its first part · {note}",
+                        note = note
+                    );
+                }
+                let ended = self.end(*id, Outcome::Done(local_or_remote.clone(), note));
+                if *changed {
+                    let again = self.history.iter().find(|f| f.id == *id);
+                    let again = again.and_then(|f| f.again.clone());
+                    self.mark_changed(*id, again.into_iter().map(|a| (name.clone(), a)).collect());
+                }
+                ended
             }
             Event::FolderDone {
-                id, at, summary, ..
+                id,
+                at,
+                summary,
+                upload,
+                ..
             } => {
                 let mut line = summary.describe();
+                if let Some(note) = changed_note(summary) {
+                    line = format!("{line} \u{b7} {note}");
+                }
                 if let Some(lost) = self.lost_note(*id) {
                     line = format!("{line} \u{b7} {lost}");
                 }
@@ -442,7 +510,24 @@ impl TransferModel {
                     let why = format!("{why} \u{b7} {line}");
                     return self.end(*id, Outcome::Failed(why));
                 }
-                self.end(*id, Outcome::Folder(at.clone(), line, summary.complete()))
+                let ended = self.end(*id, Outcome::Folder(at.clone(), line, summary.complete()));
+                if summary.changed > 0 {
+                    let again = |f: &ChangedFile| {
+                        let again = if *upload {
+                            Again::Upload(f.local.clone(), f.remote.clone())
+                        } else {
+                            Again::Download(
+                                f.remote.clone(),
+                                f.size,
+                                f.local.clone(),
+                                ExistingFolder::KeepBoth,
+                            )
+                        };
+                        (f.name.clone(), again)
+                    };
+                    self.mark_changed(*id, summary.changed_files.iter().map(again).collect());
+                }
+                ended
             }
             Event::SettingsLost { id, what, .. } => {
                 if self.active.iter().any(|t| t.id == *id) {
@@ -588,6 +673,7 @@ impl TransferModel {
             outcome,
             again: t.again.clone(),
             open: None,
+            changed: None,
         });
         self.history.truncate(HISTORY_CAP);
         let last_into_dir = !self
@@ -653,6 +739,7 @@ impl TransferModel {
             outcome: Outcome::Rename(r, why),
             again: None,
             open: None,
+            changed: None,
         });
         self.history.truncate(HISTORY_CAP);
     }
@@ -679,6 +766,7 @@ impl TransferModel {
                 outcome,
                 again: t.again,
                 open: open.then(|| why.to_string()),
+                changed: None,
             });
         }
         // The next connection starts with nothing held.
@@ -832,6 +920,12 @@ fn guard_after(so_far: Option<bool>, commit: Commit) -> Option<bool> {
 
 /// Where the engine's events go.
 type Notify = Box<dyn Fn(Event) + Send + Sync>;
+
+/// What Settings › Files says for copies that start now.
+fn from_settings(f: &Files) {
+    f.set_keep_dates(crate::downloads::keep_dates());
+    f.set_one_stream(crate::downloads::one_stream());
+}
 
 impl FileConn {
     /// The connection of `target`'s pane. Built-in-engine tabs pass their pane's `link` (SFTP opens on that
@@ -1452,7 +1546,7 @@ impl FileConn {
         #[cfg(test)]
         self.test_downloads.push((items.clone(), local_dir.clone()));
         let Some(f) = self.files() else { return };
-        f.set_keep_dates(crate::downloads::keep_dates());
+        from_settings(f);
         let remotes: Vec<String> = items.iter().map(|(r, _, _)| r.clone()).collect();
         let ids = f.download_batch_with(remotes, local_dir.clone(), mode, existing);
         let started = ids
@@ -1481,7 +1575,7 @@ impl FileConn {
             return Some((0, self.transfers.new_batch()));
         }
         let f = self.files()?;
-        f.set_keep_dates(crate::downloads::keep_dates());
+        from_settings(f);
         let engine = f.begin_batch();
         Some((engine, self.transfers.new_batch()))
     }
@@ -1552,6 +1646,7 @@ impl FileConn {
                     .unwrap_or_default()
             })
             .collect();
+        from_settings(f);
         let ids = f.upload_batch_as(paths.clone(), remote_dir.clone(), mode);
         for (id, path) in ids.iter().zip(&paths) {
             self.upload_sources
@@ -1595,7 +1690,10 @@ impl FileConn {
         let ids: Vec<u64> = match test {
             Some(ids) => ids,
             None => match self.files() {
-                Some(f) => f.upload_new(paths.clone(), remote_dir.clone(), how),
+                Some(f) => {
+                    from_settings(f);
+                    f.upload_new(paths.clone(), remote_dir.clone(), how)
+                }
                 None => return Vec::new(),
             },
         };
@@ -1683,16 +1781,15 @@ impl FileConn {
         if !self.takes_transfers() {
             return;
         }
-        let room = MAX_QUEUED_TRANSFERS.saturating_sub(self.transfers.active.len());
-        for id in ids.iter().take(room) {
-            match self.transfers.take_again(*id) {
-                Some((_, Again::Upload(path, dir))) => {
-                    self.upload(vec![path], dir, Mode::Copy, cx);
+        for id in ids {
+            let room = MAX_QUEUED_TRANSFERS.saturating_sub(self.transfers.active.len());
+            for (name, again) in self.transfers.take_again(*id, room) {
+                match again {
+                    Again::Upload(path, dir) => self.upload(vec![path], dir, Mode::Copy, cx),
+                    Again::Download(remote, size, dir, existing) => {
+                        self.download(vec![(remote, name, size)], dir, Mode::Copy, existing, cx);
+                    }
                 }
-                Some((name, Again::Download(remote, size, dir, existing))) => {
-                    self.download(vec![(remote, name, size)], dir, Mode::Copy, existing, cx);
-                }
-                None => {}
             }
         }
         cx.notify();
@@ -2129,6 +2226,18 @@ mod tests {
         }
     }
 
+    /// XFER-106: the switch in Settings reaches the engine.
+    #[test]
+    fn copies_are_told_whether_small_files_may_go_as_one_stream() {
+        let link = std::sync::Arc::new(myxterm_sshterm::EngineLink::default());
+        let f = Files::start_on(link, "test", |_| {});
+        for on in [false, true] {
+            crate::downloads::set_one_stream(on);
+            from_settings(&f);
+            assert_eq!(f.one_stream(), on);
+        }
+    }
+
     #[test]
     fn transfers_start_progress_and_end_into_history() {
         let mut m = TransferModel::default();
@@ -2439,6 +2548,7 @@ mod tests {
             commit: myxterm_files::Commit::Local,
             source,
             continued: None,
+            changed: false,
         };
         m.on_event(&done(1, SourceAfter::Removed));
         m.on_event(&done(2, SourceAfter::KeptBecause("it changed".into())));
@@ -2488,11 +2598,102 @@ mod tests {
         m.connection_lost("the SSH connection ended", false);
         assert!(!m.paused, "the next connection isn't paused");
         assert_eq!(m.failed(), [1, 5], "oldest first; not the cancelled one");
-        assert_eq!(m.take_again(2), Some(("f2".into(), up("/tmp/f2"))));
-        assert_eq!(m.take_again(2), None, "once");
-        assert_eq!(m.take_again(3), None);
-        assert_eq!(m.take_again(4), None);
+        assert_eq!(m.take_again(2, 0), [], "no room");
+        assert_eq!(m.take_again(2, 9), [("f2".into(), up("/tmp/f2"))]);
+        assert_eq!(m.take_again(2, 9), [], "once");
+        assert_eq!(m.take_again(3, 9), []);
+        assert_eq!(m.take_again(4, 9), []);
         assert_eq!(m.history.len(), 4);
+    }
+
+    /// BUG-246: files that changed while their folder was copied are named, the row isn't green, and Retry copies them.
+    #[test]
+    fn files_that_changed_are_named_and_copied_again() {
+        let dir = PathBuf::from("/home/x/d");
+        let file = |name: &str| ChangedFile {
+            name: name.into(),
+            local: dir.clone(),
+            remote: format!("/srv/d/{name}"),
+            size: 21,
+        };
+        let over = |changed: u64, names: &[&str]| Event::FolderDone {
+            id: 1,
+            name: "d".into(),
+            upload: false,
+            at: "/home/x/d".into(),
+            summary: FolderSummary {
+                files: 9,
+                folders: 1,
+                changed,
+                changed_files: names.iter().map(|n| file(n)).collect(),
+                ..FolderSummary::default()
+            },
+        };
+        let run = |e: &Event, copy: bool| {
+            let mut m = TransferModel::default();
+            let mode = if copy { Mode::Copy } else { Mode::Move };
+            m.started(vec![(1, "d".into(), 0)], false, mode, "/home/x".into());
+            if copy {
+                let home = "/home/x".into();
+                let again = Again::Download("/srv/d".into(), 0, home, ExistingFolder::Merge);
+                m.remember(1, again);
+            }
+            let ended = m.on_event(e).expect("it ended");
+            assert!(ended.ok && ended.error.is_none(), "{ended:?}");
+            m
+        };
+        let line = |m: &TransferModel| match &m.history[0].outcome {
+            Outcome::Folder(_, line, true) | Outcome::Done(_, line) => line.clone(),
+            o => panic!("{o:?}"),
+        };
+        let mark = |m: &TransferModel| m.history[0].arrived_mark(true).0;
+
+        let mut m = run(&over(2, &["a\u{202e}.log", "b.bin"]), true);
+        let said = line(&m);
+        let want = "2 files changed while the folder was copied: ";
+        assert!(said.contains(want) && said.ends_with(", b.bin"), "{said}");
+        assert!(!said.contains('\u{202e}'), "{said:?}");
+        assert_eq!(mark(&m), "warning");
+        assert!(m.history[0].can_retry());
+        assert!(m.failed().is_empty(), "nothing failed");
+        let again = |n: &str| {
+            let remote = format!("/srv/d/{n}");
+            let again = Again::Download(remote, 21, dir.clone(), ExistingFolder::KeepBoth);
+            (n.to_string(), again)
+        };
+        assert_eq!(m.take_again(1, 1), [again("a\u{202e}.log")]);
+        assert_eq!(m.take_again(1, 9), [again("b.bin")]);
+        assert!(!m.history[0].can_retry(), "once");
+        assert_eq!((line(&m), mark(&m)), (said, "warning"), "the row stays");
+
+        let m = run(&over(7, &["1", "2", "3", "4", "5", "6", "7"]), true);
+        assert!(
+            line(&m).ends_with(": 1, 2, 3, 4, 5, \u{2026}"),
+            "{}",
+            line(&m)
+        );
+        let m = run(&over(1, &["x"]), false);
+        assert_eq!(mark(&m), "warning");
+        assert!(!m.history[0].can_retry(), "a move is not repeated");
+        let m = run(&over(0, &[]), true);
+        assert_eq!(mark(&m), "status-ok");
+        assert!(!m.history[0].can_retry());
+
+        let one = Event::TransferDone {
+            id: 1,
+            name: "a.log".into(),
+            local_or_remote: "/home/x/a.log".into(),
+            bytes: 1,
+            verified: Verified::Sha256("ab".into()),
+            commit: Commit::Local,
+            source: SourceAfter::Kept,
+            continued: None,
+            changed: true,
+        };
+        let mut m = run(&one, true);
+        assert!(line(&m).starts_with("it grew while it was copied"));
+        assert_eq!(mark(&m), "warning");
+        assert_eq!(m.take_again(1, 9).len(), 1);
     }
 
     /// PROTO-007: an upload whose last answer never came is a state of its own, and is never sent again from here.
@@ -2522,7 +2723,7 @@ mod tests {
             });
         }
         assert_eq!(m.failed(), [2, 3]);
-        assert_eq!(m.take_again(1), None);
+        assert_eq!(m.take_again(1, 9), []);
         // The connection ends. Whatever was sent, any of them may be there until the engine says.
         m.started(vec![(7, "empty".into(), 0)], true, Mode::Copy, "/b".into());
         m.remember(7, Again::Upload("/tmp/f".into(), "/b".into()));

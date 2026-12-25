@@ -2070,10 +2070,13 @@ impl FilesPanel {
 
     /// Delete (key, toolbar): one card for the whole selection, listing every entry (M6).
     fn begin_delete(&mut self, cx: &mut Context<Self>) {
+        self.begin_delete_of(self.list.targets(), cx);
+    }
+
+    fn begin_delete_of(&mut self, items: Vec<FileEntry>, cx: &mut Context<Self>) {
         if self.only_edits(cx) {
             return;
         }
-        let items = self.list.targets();
         if items.is_empty() || self.conn != Conn::Ready {
             return;
         }
@@ -4963,16 +4966,14 @@ impl FilesPanel {
         }
         for (i, f) in tm.history.iter().take(HISTORY_SHOWN).enumerate() {
             let (icon_name, icon_col, detail) = match &f.outcome {
-                Outcome::Done(at, check) => ("status-ok", color::OK, format!("{check} · {at}")),
-                Outcome::Folder(at, line, complete) => (
-                    if *complete {
-                        "status-ok"
-                    } else {
-                        "status-error"
-                    },
-                    if *complete { color::OK } else { color::WARN },
-                    format!("{line} · {at}"),
-                ),
+                Outcome::Done(at, check) => {
+                    let (icon, col) = f.arrived_mark(true);
+                    (icon, col, format!("{check} · {at}"))
+                }
+                Outcome::Folder(at, line, complete) => {
+                    let (icon, col) = f.arrived_mark(*complete);
+                    (icon, col, format!("{line} · {at}"))
+                }
                 Outcome::Failed(m) => (
                     "status-error",
                     color::ERROR,
@@ -5438,6 +5439,66 @@ impl FilesPanel {
             .child(self.card_hint())
     }
 
+    /// The temporary folders in the listed folder that uploads left when their connection was lost (XFER-106).
+    fn broken_uploads(&self, cx: &App) -> Vec<FileEntry> {
+        if self.conn != Conn::Ready || !self.fc.read(cx).transfers.active.is_empty() {
+            // One of them may be in use.
+            return Vec::new();
+        }
+        (self.list.entries.iter())
+            .filter(|e| e.is_dir && !e.is_symlink && myxterm_files::is_staging_name(&e.name))
+            .cloned()
+            .collect()
+    }
+
+    /// "An upload that broke off left…", with a button that asks as Delete always does.
+    fn broken_uploads_row(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
+        let n = self.broken_uploads(cx).len();
+        // As root nothing is deleted here.
+        if n == 0 || self.is_root() || self.confirm_delete.is_some() {
+            return None;
+        }
+        Some(
+            div()
+                .flex_none()
+                .px(px(8.0))
+                .py(px(5.0))
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .gap(px(6.0))
+                .border_t_1()
+                .border_color(c(color::SEPARATOR))
+                .bg(c(color::RAISED))
+                .text_size(px(size::UI_SECONDARY))
+                .text_color(c(color::TEXT_SECONDARY))
+                .child(icon("info", 14.0, color::WARN))
+                .child(div().flex_1().min_w_0().child(trn!(
+                    n = n,
+                    one = "An upload that broke off left {n} temporary folder here.",
+                    other = "Uploads that broke off left {n} temporary folders here."
+                )))
+                .child(
+                    text_button(
+                        "broken-uploads-delete",
+                        tr!(button, ctx = "temporary folder", "Delete…"),
+                        false,
+                    )
+                    .debug_selector(|| "broken-uploads-delete".into())
+                    .tooltip(tip(
+                        tr!("Asks first. Leave it if somebody is copying into this folder now."),
+                        &[],
+                    ))
+                    .on_click(cx.listener(|p, _, window, cx| {
+                        let left = p.broken_uploads(cx);
+                        window.focus(&p.list_focus, cx);
+                        p.begin_delete_of(left, cx);
+                        cx.notify();
+                    })),
+                ),
+        )
+    }
+
     /// "N edited files from last time were not uploaded": once, until answered (R1 M8). No re-attach, no upload.
     fn leftovers_row(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
         let n = crate::edit_copy::leftover_count();
@@ -5891,6 +5952,7 @@ impl Render for FilesPanel {
             )
             .child(self.footer(cx))
             .children(self.transfers(cx))
+            .children(self.broken_uploads_row(cx))
             .children((!self.is_root()).then(|| self.leftovers_row(cx)).flatten())
             .children(self.edits_strip(cx))
             .into_any_element()
@@ -6672,6 +6734,35 @@ mod edit_ui_tests {
             })
         });
         o.cx.run_until_parked();
+    }
+
+    /// XFER-106: what an upload left when its connection was lost is offered for deletion, which asks as always.
+    #[gpui::test]
+    fn the_folder_of_a_broken_upload_is_offered_for_deletion(cx: &mut TestAppContext) {
+        let o = &mut open(cx, false);
+        let left = ".tar.myxterm-0123456789abcdef01234567.part";
+        let offered = |o: &mut Open| {
+            o.panel
+                .read_with(o.cx, |p, cx| p.broken_uploads(cx))
+                .into_iter()
+                .map(|e| e.name)
+                .collect::<Vec<_>>()
+        };
+        listed(o, &[("a", false), (".tar.myxterm-1.part", true)]);
+        assert!(offered(o).is_empty());
+        // A file of that name isn't one, and hidden names needn't be shown.
+        listed(o, &[("a", false), (left, false)]);
+        assert!(offered(o).is_empty());
+        listed(o, &[("a", false), (left, true)]);
+        assert_eq!(offered(o), [left]);
+        o.panel.update(o.cx, |_, cx| cx.notify());
+        o.cx.run_until_parked();
+        let at =
+            o.cx.debug_bounds("broken-uploads-delete")
+                .expect("a button");
+        o.cx.simulate_click(at.center(), gpui::Modifiers::none());
+        let asks = o.panel.read_with(o.cx, |p, _| p.test_delete_card());
+        assert_eq!(asks, Some(vec![left.to_string()]));
     }
 
     fn marked(o: &mut Open) -> Vec<String> {

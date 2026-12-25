@@ -25,7 +25,7 @@ pub mod setup;
 pub mod xauth;
 
 use crate::channel::ChannelStream;
-pub use detect::{ServerKind, X11Status};
+pub use detect::{ServerKind, X11Status, X11Why};
 pub use display::{Os, XDisplay, XTarget};
 use russh::Channel;
 use russh::client::Msg;

@@ -449,6 +449,18 @@ pub struct LineBeforeCursor {
     pub cells: Vec<CellPoint>,
 }
 
+/// A line being typed at a marked prompt (see [`Session::at_prompt`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AtPrompt {
+    /// The cursor's cell; the row counts from the top of the live screen.
+    pub col: usize,
+    pub row: usize,
+    /// Cells from the cursor to the end of its row, its own included.
+    pub room: usize,
+    /// Something is drawn after the cursor on its row: the shell's own suggestion, a right prompt.
+    pub text_after: bool,
+}
+
 pub struct Session {
     term: Arc<FairMutex<Term<Listener>>>,
     io: Io,
@@ -857,6 +869,11 @@ impl Session {
         self.cwd.take()
     }
 
+    /// The next OSC 7 report gives a [`Notice::Cwd`] even if it equals the last one (which is dropped otherwise).
+    pub fn expect_cwd(&self) {
+        self.cwd.expect_repeat();
+    }
+
     /// Whether this session runs on a byte stream rather than a PTY.
     pub fn is_stream(&self) -> bool {
         matches!(self.io, Io::Stream(_))
@@ -1020,7 +1037,7 @@ impl Session {
     pub fn scroll_to_bottom(&self) {
         let mut t = self.term.lock();
         t.scroll_display(Scroll::Bottom);
-        if self.long.on() {
+        if self.long.active(t.mode()) {
             long_lines::follow(&t, &mut self.long.state());
         }
     }
@@ -1306,6 +1323,37 @@ impl Session {
             row: t.grid().history_size() as i64 + i64::from(p.line.0),
             col: p.column.0,
         })
+    }
+
+    /// TERM-147: whether exactly `typed` stands between the end of a marked prompt (OSC 133 B) and the cursor. That
+    /// also says the shell echoes it, no full-screen program runs and the cursor is at the end of what was typed.
+    /// `None` when it doesn't. One lock and no allocation; reads the cells of `typed` and the cursor's row.
+    pub fn at_prompt(&self, typed: &str) -> Option<AtPrompt> {
+        let t = self.term.lock();
+        if t.mode().contains(TermMode::ALT_SCREEN) || !marks::typed_is(&*t, typed) {
+            return None;
+        }
+        let p = t.grid().cursor.point;
+        Some(AtPrompt {
+            col: p.column.0,
+            row: usize::try_from(p.line.0).ok()?,
+            room: if t.grid().cursor.input_needs_wrap {
+                0
+            } else {
+                t.columns() - p.column.0
+            },
+            text_after: marks::text_after_cursor(&*t),
+        })
+    }
+
+    /// TERM-147: the command line at a marked prompt as the screen shows it, up to the end of the cursor's row (a
+    /// right prompt too) and from at most `max_cells` cells before it. For what the keys alone don't tell (completion, the shell's history).
+    pub fn prompt_input(&self, max_cells: usize) -> Option<String> {
+        let t = self.term.lock();
+        if t.mode().contains(TermMode::ALT_SCREEN) {
+            return None;
+        }
+        marks::input_line(&*t, max_cells)
     }
 
     /// TERM-125: the text before the cursor on its line, soft-wrapped rows above it joined, with each character's
@@ -2301,6 +2349,75 @@ mod tests {
             !snap.lines.iter().any(|l| l.text.contains("file://")),
             "OSC 7 is not printed"
         );
+    }
+
+    /// TERM-147 with real line editors (readline, zle) and the lines docs/user/COMMAND_SUGGESTIONS.md gives: what is
+    /// typed at the prompt is known, at a no-echo question it isn't, and at the next prompt it is again.
+    #[test]
+    fn a_real_shell_with_the_guides_lines_is_followed() {
+        let guide = include_str!("../../../docs/user/COMMAND_SUGGESTIONS.md");
+        let dir = tempfile::tempdir().expect("dir");
+        for (shell, ask) in [
+            ("bash", "read -r -s -p 'Password: ' x\r"),
+            ("zsh", "read -r -s 'x?Password: '\r"),
+        ] {
+            let program = format!("/bin/{shell}");
+            if !std::path::Path::new(&program).exists() {
+                continue;
+            }
+            let lines = (guide.split(&format!("```{shell}\n")).nth(1))
+                .and_then(|s| s.split("```").next())
+                .expect("the shell's lines");
+            // `.zshrc` is the name zsh looks for in ZDOTDIR.
+            let rc = dir.path().join(format!(".{shell}rc"));
+            std::fs::write(&rc, format!("PS1='lab$ '\n{lines}")).expect("write");
+            let rc = rc.display().to_string();
+            follow_a_shell(
+                &Command {
+                    program: Some(program),
+                    args: match shell {
+                        "bash" => vec!["--noprofile".into(), "--rcfile".into(), rc, "-i".into()],
+                        _ => vec!["-i".into()],
+                    },
+                    env: vec![("ZDOTDIR".into(), dir.path().display().to_string())],
+                    ..Default::default()
+                },
+                ask,
+            );
+        }
+    }
+
+    fn follow_a_shell(cmd: &Command, ask: &str) {
+        let s = Session::spawn(cmd, size(), |_| {}).expect("spawn");
+        let until = |what: &str, ok: &dyn Fn() -> bool| {
+            let deadline = Instant::now() + Duration::from_secs(20);
+            while !ok() {
+                assert!(Instant::now() < deadline, "{what}: {}", s.transcript());
+                std::thread::sleep(Duration::from_millis(10));
+            }
+        };
+        until("the first prompt", &|| s.at_prompt("").is_some());
+        // Long enough to wrap (80 columns), and a character taken back.
+        let long = format!("echo {}", "0123456789".repeat(9));
+        s.write(format!("{long}x\x7f").into_bytes());
+        until("typed", &|| s.at_prompt(&long).is_some());
+        assert_eq!(s.prompt_input(500).as_deref(), Some(long.as_str()));
+        s.write(b"\r".to_vec());
+        until("the next prompt", &|| s.at_prompt("").is_some());
+        s.write(ask.as_bytes().to_vec());
+        until("the question", &|| {
+            s.line_before_cursor(80)
+                .is_some_and(|l| l.text.ends_with("Password: ") && !l.text.contains("read"))
+        });
+        s.write(b"hunter2".to_vec());
+        std::thread::sleep(Duration::from_millis(200));
+        assert_eq!(s.at_prompt("hunter2"), None);
+        assert_eq!(s.at_prompt(""), None);
+        s.write(b"\r".to_vec());
+        until("a prompt again", &|| s.at_prompt("").is_some());
+        assert_eq!(s.at_prompt("").map(|a| a.text_after), Some(false));
+        // The report beside the marks names the host.
+        assert!(s.take_cwd().is_some_and(|wd| !wd.host.is_empty()));
     }
 
     /// TERM-125: the text before the cursor is what the terminal echoed, joined across a soft wrap, and nothing of a

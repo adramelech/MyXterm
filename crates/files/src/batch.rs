@@ -10,7 +10,7 @@
 //! has said that it is really running.
 
 use super::*;
-use crate::remote::DirList;
+use crate::remote::{DirEntry, DirList};
 use crate::scp::Opener;
 use crate::tar::{self, BLOCK, Broken};
 use std::cell::Cell;
@@ -29,13 +29,16 @@ pub(super) const MIN_FILES: usize = 16;
 /// `$((6*7))`: a device that only echoes the command line doesn't say these words.
 const PROBE: &str = "command -v tar >/dev/null && echo myxterm-$((6*7))-tar";
 const PROBED: &[u8] = b"myxterm-42-tar\n";
-/// Reads the folder, then the names (`./…`), and writes the archive after a line that says it began.
-const PACK: &str = "export TAR_OPTIONS= COPYFILE_DISABLE=1 LC_ALL=C; IFS= read -r d && cd -- \"$d\" && echo myxterm-$((6*7))-go && exec tar -cf - -T -";
+/// Reads the folder, then the names (`./…`), and writes the archive after a line that says it began. The line after
+/// the archive comes only if `tar` ended with status 0 and said nothing: a file that got shorter, or couldn't be read,
+/// is filled up with zeros (GNU: a warning and status 1), or the archive ends there (busybox: status 1).
+const PACK: &str = "export TAR_OPTIONS= COPYFILE_DISABLE=1 LC_ALL=C; IFS= read -r d && cd -- \"$d\" && echo myxterm-$((6*7))-go && exec 3>&1 && s=$({ tar -cf - -T - >&3; echo rc=$?; } 2>&1) && test \"$s\" = rc=0 && echo myxterm-$((6*7))-good";
 /// Reads the staging folder and the name of a file that only this transfer knows is in it, then the archive.
 const UNPACK: &str = "export TAR_OPTIONS= LC_ALL=C; IFS= read -r d && IFS= read -r m && cd -- \"$d\" && test -f \"./$m\" && echo myxterm-$((6*7))-go && tar -xpof - && echo myxterm-$((6*7))-done";
 /// Reads the folder, then names with a NUL after each. The empty line ends a greeting that had no end of its own.
 const HASH_MANY: &str = "export LC_ALL=C; IFS= read -r d && cd -- \"$d\" || exit 1; echo; if command -v sha256sum >/dev/null; then exec xargs -0 sha256sum --; elif command -v shasum >/dev/null; then exec xargs -0 shasum -a 256 --; else echo myxterm-$((6*7))-none; fi";
 const GO: &[u8] = b"myxterm-42-go\n";
+const GOOD: &[u8] = b"myxterm-42-good\n";
 const UNPACKED: &[u8] = b"myxterm-42-done\n";
 const NO_TOOL: &str = "myxterm-42-none";
 
@@ -44,7 +47,7 @@ const NOISE: u64 = 64 * 1024;
 /// So long it may take to say anything.
 const PROBE_LIMIT: Duration = Duration::from_secs(20);
 /// Requests at once. Those that make a file durable hold it open: servers allow at least some hundred.
-const WIDE: usize = 64;
+pub(super) const WIDE: usize = 64;
 /// So much goes to the disk in one go.
 const GROUP_BYTES: usize = 4 * 1024 * 1024;
 const GROUP_FILES: usize = 64;
@@ -108,8 +111,10 @@ pub(super) enum Tar {
     Works,
     /// No free channel just now.
     Refused,
-    /// It ran and brought nothing.
+    /// It ran and brought little or nothing.
     Failed,
+    /// The batch was stopped before anything could be told.
+    Unknown,
     /// Not there, not a shell, or not to be trusted.
     Unusable,
 }
@@ -120,6 +125,8 @@ pub(super) struct Ended {
     pub root: String,
     pub files: Vec<(Member, Outcome)>,
     pub tar: Tar,
+    /// The server has shown that it has a shell with `tar`.
+    pub probed: bool,
     pub note: Option<String>,
 }
 
@@ -151,10 +158,10 @@ fn command(script: &str) -> String {
     format!("sh -c '{script}'")
 }
 
-/// Whether a path can be one line of a list: no control characters (they are never sent), and no backslash, which
-/// `tar` takes for an escape.
+/// Whether a path can be one line of a list: no control characters (they are never sent), no backslash, which `tar`
+/// takes for an escape, and no blank at the end, which by its manual GNU `tar` may cut off.
 pub(super) fn plain(path: &str) -> bool {
-    !path.contains(|c: char| c.is_control() || c == '\\')
+    !path.contains(|c: char| c.is_control() || c == '\\') && !path.ends_with(' ')
 }
 
 /// Runs a batch. Every file has an outcome in the end, and nothing of it is left under a temporary name (or the note
@@ -174,16 +181,17 @@ pub(super) async fn run<F: RemoteFs>(ctx: Ctx<'_, F>, b: Batch, probed: bool) ->
         moved: Cell::new(tokio::time::Instant::now()),
         held: Cell::new(false),
         left: Cell::new(NOISE),
+        probed,
         note: None,
     };
-    let tar = match run.go(probed).await {
+    let tar = match run.go().await {
         Ok(tar) => tar,
-        Err(Cut::Cancelled) => Tar::Works,
+        Err(Cut::Cancelled) => Tar::Unknown,
         Err(Cut::Refused) => Tar::Refused,
         Err(Cut::Io) => Tar::Failed,
         Err(Cut::Broken) => Tar::Unusable,
     };
-    let (out, note) = (run.out, run.note);
+    let (out, note, probed) = (run.out, run.note, run.probed);
     if let (Some(key), Ok(mut c)) = (key, ctx.control.copying.lock()) {
         c.remove(&key);
     }
@@ -202,6 +210,7 @@ pub(super) async fn run<F: RemoteFs>(ctx: Ctx<'_, F>, b: Batch, probed: bool) ->
         root: b.root,
         files,
         tar,
+        probed,
         note,
     }
 }
@@ -217,6 +226,7 @@ struct Run<'a, F> {
     held: Cell<bool>,
     /// Bytes the server may still send.
     left: Cell<u64>,
+    probed: bool,
     note: Option<String>,
 }
 
@@ -268,7 +278,7 @@ async fn wait_for<R: tokio::io::AsyncRead + Unpin>(
 }
 
 /// Runs jobs with at most `wide` at once; the results are in the order of the jobs.
-async fn each<T, Fut: Future<Output = T>>(
+pub(super) async fn each<T, Fut: Future<Output = T>>(
     wide: usize,
     jobs: impl IntoIterator<Item = Fut>,
 ) -> Vec<T> {
@@ -320,15 +330,30 @@ impl<F: RemoteFs> Run<'_, F> {
         }
     }
 
-    async fn go(&mut self, probed: bool) -> Result<Tar, Cut> {
+    async fn go(&mut self) -> Result<Tar, Cut> {
         self.check()?;
-        if !probed && !self.probe().await? {
+        if !self.probed && !self.probe().await? {
             return Ok(Tar::Unusable);
         }
+        self.probed = true;
         if self.b.upload {
             self.upload().await
         } else {
             self.download().await
+        }
+    }
+
+    /// What the outcomes tell about the server.
+    fn learned(&self) -> Tar {
+        let over = |o: &&Option<Outcome>| matches!(o, Some(Outcome::Done(_) | Outcome::Failed(_)));
+        let over = self.out.iter().filter(over).count();
+        if self.stopped() {
+            Tar::Unknown
+        } else if over * 2 < self.out.len() {
+            // The bytes went twice: that must not go on for a whole connection.
+            Tar::Failed
+        } else {
+            Tar::Works
         }
     }
 
@@ -378,7 +403,9 @@ impl<F: RemoteFs> Run<'_, F> {
                 .split_inclusive(|b| *b == b'\n')
                 .any(|l| l.ends_with(PROBED))),
             Ok(Err(Cut::Cancelled)) => Err(Cut::Cancelled),
-            Ok(Err(_)) | Err(_) => Ok(false),
+            Ok(Err(_)) => Ok(false),
+            // A slow login script is no answer yet: asked again a few times.
+            Err(_) => Err(Cut::Refused),
         }
     }
 
@@ -487,28 +514,20 @@ impl<F: RemoteFs> Run<'_, F> {
         let received = self.receive(&mut disk).await;
         // Whatever happened, the writes under way end and are known.
         disk.finish().await;
-        let paused = match received {
-            Ok(paused) => paused,
-            // What arrived whole is checked like the rest.
-            Err(Cut::Io) => false,
-            Err(e) => {
-                disk.clear().await;
-                return Err(e);
+        let tar = match received {
+            Ok(true) => self.settle(&mut disk).await,
+            // Paused: without the archive's end nothing that arrived is good. It is asked for again afterwards.
+            Ok(false) => {
+                self.out.fill_with(|| Some(Outcome::Again));
+                Ok(Tar::Unknown)
             }
+            Err(e) => Err(e),
         };
-        let tar = self.settle(&mut disk).await;
         disk.clear().await;
-        if !paused {
-            return tar;
-        }
-        for o in self.out.iter_mut().filter(|o| o.is_none()) {
-            *o = Some(Outcome::Again);
-        }
-        // Too early to tell.
-        tar.map(|t| if t == Tar::Failed { Tar::Works } else { t })
+        tar
     }
 
-    /// Reads the archive. `Ok(true)`: it ended because transfers were paused.
+    /// Reads the archive. `Ok(true)`: up to its end, and `tar` is content with it. `Ok(false)`: transfers were paused.
     async fn receive(&self, disk: &mut Disk<'_>) -> Result<bool, Cut> {
         let b = self.b;
         let (rd, mut wr) = tokio::io::split(self.open(PACK).await?);
@@ -568,13 +587,14 @@ impl<F: RemoteFs> Run<'_, F> {
         let mut done = 0;
         let last = Cell::new(None);
         let mut block = [0u8; BLOCK];
-        while !wanted.is_empty() {
+        loop {
             if self.ctx.control.paused() {
-                return Ok(true);
+                return Ok(false);
             }
             rd.read_exact(&mut block).await?;
             let Some(head) = tar::head(&block)? else {
-                break;
+                // `tar` may be wrong about any of the files until it has said that it isn't.
+                return ending(rd).await.map(|()| true);
             };
             match head.kind {
                 tar::Kind::LongName | tar::Kind::Pax | tar::Kind::Ignored => {
@@ -606,9 +626,11 @@ impl<F: RemoteFs> Run<'_, F> {
                     let name = name.split(|b| *b == 0).next().unwrap_or(&[]);
                     let name = name.strip_prefix(b"./").unwrap_or(name);
                     let known = !next.vague && !next.pax.sparse;
-                    let is = |i: &&usize| known && members[**i].size == size;
-                    if let Some(i) = wanted.get(name).filter(is).copied() {
-                        wanted.remove(name);
+                    if let Some(i) = wanted.remove(name).filter(|_| known) {
+                        if members[i].size != size {
+                            // Somebody writes in this folder.
+                            return Err(Cut::Io);
+                        }
                         disk.put(i, data(rd, size).await?).await;
                         done += size;
                         self.progress(&last, i, done, total);
@@ -619,7 +641,6 @@ impl<F: RemoteFs> Run<'_, F> {
             }
             next = Next::default();
         }
-        Ok(false)
     }
 
     /// Checks what arrived and moves it into place.
@@ -642,10 +663,8 @@ impl<F: RemoteFs> Run<'_, F> {
         let mut good: Vec<usize> = disk.parts.keys().copied().collect();
         good.sort_unstable();
         let same = each(WIDE, good.iter().map(|i| look(*i))).await;
-        let mut same = same.into_iter();
-        good.retain(|_| same.next() == Some(true));
         self.check()?;
-        if good.is_empty() {
+        if good.is_empty() || same.contains(&false) {
             return Ok(Tar::Failed);
         }
         if let Some(probe) = pick(&good, &b.members)
@@ -665,7 +684,11 @@ impl<F: RemoteFs> Run<'_, F> {
         } else {
             None
         };
+        // bsdtar fills up a file that got shorter without a word and ends with status 0. Zeros at the end that no
+        // checksum of the server vouches for may be such a filling: that file goes alone.
+        let vouched = matches!(theirs, Some(Ok(_)));
         let mut verified: HashMap<usize, Verified> = (good.iter())
+            .filter(|i| vouched || !disk.parts[i].zero_end)
             .filter_map(|i| {
                 let name = format!("./{}", b.members[*i].rel);
                 Some((*i, Self::verdict(&disk.parts[i].sha, &name, &theirs)?))
@@ -673,7 +696,7 @@ impl<F: RemoteFs> Run<'_, F> {
             .collect();
         good.retain(|i| verified.contains_key(i));
         disk.flush_parts(&good).await;
-        let mut placed: Vec<(usize, PathBuf)> = Vec::new();
+        let mut placed: Vec<(usize, Part)> = Vec::new();
         for group in good.chunks(GROUP_FILES) {
             // A commit that began is waited for: what is on disk is what is counted.
             if self.stopped() {
@@ -682,23 +705,23 @@ impl<F: RemoteFs> Run<'_, F> {
             let _turn = self.ctx.control.turn(false).await;
             placed.extend(disk.place(group).await);
         }
-        for (i, path) in &placed {
+        for (i, part) in &placed {
             if let TransferRequest::Download { id, remote, .. } = &b.members[*i].t {
-                self.ctx.control.note_saved(*id, path, remote).await;
+                self.ctx.control.note_saved(*id, &part.to, remote).await;
             }
         }
         disk.flush_folders(&placed).await;
-        for (i, path) in placed {
+        for (i, part) in placed {
             if let Some(verified) = verified.remove(&i) {
                 self.out[i] = Some(Outcome::Done(self.done(
                     i,
-                    path.display().to_string(),
+                    part.to.display().to_string(),
                     verified,
                     Commit::Local,
                 )));
             }
         }
-        Ok(Tar::Works)
+        Ok(self.learned())
     }
 
     fn done(&self, i: usize, at: String, verified: Verified, commit: Commit) -> Done {
@@ -711,6 +734,7 @@ impl<F: RemoteFs> Run<'_, F> {
             source: m.seen(),
             edit: None,
             continued: None,
+            changed: false,
         }
     }
 
@@ -737,19 +761,23 @@ impl<F: RemoteFs> Run<'_, F> {
         let owner = fs.lstat(&self.b.root).await.ok()?.uid;
         // Fails when anything has the name.
         fs.mkdir(&path).await.ok()?;
-        let s = Staging {
+        let mut s = Staging {
             path,
             marker: random_tag(),
             owner,
+            mode: 0,
         };
         let made = async {
             let mode = fs.lstat(&s.path).await.ok()?.permissions?;
             // The setgid bit decides which group the files get: it stays.
             fs.set_mode(&s.path, (mode & 0o7000) | 0o700).await.ok()?;
             let mut f = fs.create_temp(&s.file(&s.marker)).await.ok()?;
-            f.shutdown().await.ok()
+            f.shutdown().await.ok()?;
+            Some(fs.lstat(&s.file(&s.marker)).await.ok()?.permissions? & 0o777)
         };
-        if made.await.is_none() || !self.private(&s).await {
+        let mode = made.await;
+        s.mode = mode.unwrap_or_default();
+        if mode.is_none() || !self.private(&s).await {
             let _ = self.clear(&s).await;
             return None;
         }
@@ -786,7 +814,8 @@ impl<F: RemoteFs> Run<'_, F> {
                         t.is_regular()
                             && t.size == Some(m.size)
                             && t.mtime.is_some_and(|t| t.abs_diff(m.mtime) <= 2)
-                            && (m.mode.zip(t.permissions)).is_none_or(|(a, b)| (a ^ b) & 0o777 == 0)
+                            && (t.permissions)
+                                .is_some_and(|p| p & 0o777 == m.mode.unwrap_or(s.mode))
                     })
             })
             .collect();
@@ -870,7 +899,7 @@ impl<F: RemoteFs> Run<'_, F> {
                 _ => None,
             };
         }
-        Ok(Tar::Works)
+        Ok(self.learned())
     }
 
     /// Sends the files; their hashes. Files that are no longer what the batch was made of are left out.
@@ -914,7 +943,7 @@ impl<F: RemoteFs> Run<'_, F> {
                 for (i, file) in group.zip(read) {
                     let Some((data, sha)) = file else { continue };
                     let m = &b.members[i];
-                    let head = tar::write_head(i as u32, m.size, m.mode.unwrap_or(0o644), m.mtime);
+                    let head = tar::write_head(i as u32, m.size, m.mode.unwrap_or(s.mode), m.mtime);
                     self.put(&mut wr, &head).await?;
                     self.put(&mut wr, &data).await?;
                     let end = (tar::padded(m.size)? - m.size) as usize;
@@ -953,8 +982,17 @@ impl<F: RemoteFs> Run<'_, F> {
             // A stopped `tar` may still write its last file.
             for wait in [0, 200, 1000] {
                 tokio::time::sleep(Duration::from_millis(wait)).await;
-                let ours = |n: &str| {
-                    n == s.marker || n.parse().is_ok_and(|i: usize| i < self.b.members.len())
+                // The last file may be there in part.
+                let ours = |e: &DirEntry| {
+                    let most = if e.name == s.marker {
+                        Some(0)
+                    } else {
+                        let i = e.name.parse().ok();
+                        i.and_then(|i: usize| Some(self.b.members.get(i)?.size))
+                    };
+                    e.meta.is_regular()
+                        && e.meta.uid == s.owner
+                        && most.is_some_and(|m| e.meta.size.is_some_and(|size| size <= m))
                 };
                 match fs.lstat(&s.path).await {
                     // Swapped for something else: nothing is removed through it.
@@ -967,7 +1005,7 @@ impl<F: RemoteFs> Run<'_, F> {
                     return false;
                 };
                 let names: Vec<String> = (left.iter())
-                    .filter(|e| e.meta.is_regular() && ours(&e.name))
+                    .filter(|e| ours(e))
                     .map(|e| s.file(&e.name))
                     .collect();
                 each(WIDE, names.iter().map(|p| fs.remove(p))).await;
@@ -991,6 +1029,8 @@ struct Staging {
     path: String,
     marker: String,
     owner: Option<u32>,
+    /// What the server makes of a file that comes without permissions (its umask): that of a client without any.
+    mode: u32,
 }
 
 impl Staging {
@@ -1014,7 +1054,7 @@ async fn place<F: RemoteFs>(ctx: &Ctx<'_, F>, from: &str, to: &str, m: &Member) 
     if ctx.options.hardlink && fs.caps().noclobber_commit == NoclobberCommit::Link {
         let linked = fs.commit_free(from, to).await;
         #[cfg(test)]
-        let linked = tests::lose_answer(ctx, linked);
+        let linked = tests::lose_answer(ctx, m, linked);
         match linked {
             // The staged name goes with the staging folder.
             Ok(true) => return Placed::As(Commit::Link),
@@ -1071,6 +1111,31 @@ async fn data<R: tokio::io::AsyncRead + Unpin>(
     rd.read_exact(&mut data).await?;
     skip(rd, tar::padded(size)? - size).await?;
     Ok(data)
+}
+
+/// The end of the stream after the archive's first empty block: more zeros, then the line that says `tar` is content.
+async fn ending<R: tokio::io::AsyncRead + Unpin>(rd: &mut BufReader<R>) -> Result<(), Cut> {
+    let mut said = Vec::new();
+    loop {
+        let have = rd.fill_buf().await?;
+        if have.is_empty() {
+            return Err(Cut::Io);
+        }
+        let n = have.len();
+        let zeros = if said.is_empty() {
+            have.iter().take_while(|b| **b == 0).count()
+        } else {
+            0
+        };
+        said.extend_from_slice(&have[zeros..]);
+        rd.consume(n);
+        if said == GOOD {
+            return Ok(());
+        }
+        if !GOOD.starts_with(&said) {
+            return Err(Cut::Io);
+        }
+    }
 }
 
 async fn skip<R: tokio::io::AsyncRead + Unpin>(
@@ -1191,6 +1256,7 @@ struct Part {
     ident: FileId,
     device: u64,
     sha: String,
+    zero_end: bool,
 }
 
 struct Job {
@@ -1302,7 +1368,7 @@ impl<'a> Disk<'a> {
     }
 
     /// Moves a group into place; those that are there now.
-    async fn place(&mut self, group: &[usize]) -> Vec<(usize, PathBuf)> {
+    async fn place(&mut self, group: &[usize]) -> Vec<(usize, Part)> {
         let parts: Vec<(usize, Part)> = (group.iter())
             .filter_map(|i| Some((*i, self.parts.remove(i)?)))
             .collect();
@@ -1321,7 +1387,7 @@ impl<'a> Disk<'a> {
         let mut out = Vec::new();
         for (i, p, done) in placed.await.unwrap_or_default() {
             if done {
-                out.push((i, p.to));
+                out.push((i, p));
             } else {
                 self.parts.insert(i, p);
             }
@@ -1330,9 +1396,9 @@ impl<'a> Disk<'a> {
     }
 
     /// The names are durable after this, as far as a system offers it.
-    async fn flush_folders(&self, placed: &[(usize, PathBuf)]) {
-        let folders: HashSet<PathBuf> = (placed.iter())
-            .filter_map(|(_, p)| p.parent().map(Path::to_path_buf))
+    async fn flush_folders(&self, placed: &[(usize, Part)]) {
+        let folders: HashMap<PathBuf, u64> = (placed.iter())
+            .filter_map(|(_, p)| Some((p.to.parent()?.to_path_buf(), p.device)))
             .collect();
         let log = self.log.clone();
         let _ = tokio::task::spawn_blocking(move || flush_folders(&folders, &log)).await;
@@ -1390,6 +1456,7 @@ fn write_part(j: &Job, log: &FlushLog) -> Option<Part> {
             ident,
             device,
             sha,
+            zero_end: j.data.last() == Some(&0),
         }),
         Err(_) => {
             // Exclusively made just now, under a name nobody else knows.
@@ -1427,17 +1494,16 @@ fn flush_device(path: &Path, log: &FlushLog) -> std::io::Result<()> {
     Ok(())
 }
 
-fn flush_folders(folders: &HashSet<PathBuf>, log: &FlushLog) {
+/// `folders` with the device each is on.
+fn flush_folders(folders: &HashMap<PathBuf, u64>, log: &FlushLog) {
     #[cfg(unix)]
     {
         let mut devices = HashMap::new();
-        for dir in folders {
+        for (dir, device) in folders {
             if let Ok(d) = std::fs::File::open(dir) {
                 let _ = flush(&d);
                 log.note(Flush::Folder);
-                if let Ok(m) = d.metadata() {
-                    devices.entry(device(&m)).or_insert(dir);
-                }
+                devices.entry(*device).or_insert(dir);
             }
         }
         for dir in devices.values() {

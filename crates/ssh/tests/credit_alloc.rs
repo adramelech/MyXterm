@@ -55,6 +55,8 @@ async fn taking_queued_data_and_crediting_allocates_nothing() {
         assert!(t.elapsed() < Duration::from_secs(5), "window never filled");
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
+    // The last event is in the queue before the client's task that put it there is back to waiting.
+    tokio::time::sleep(Duration::from_millis(200)).await;
 
     let adjusts = server.adjusts.load(Ordering::SeqCst);
 

@@ -1759,7 +1759,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "both"
 source = "M10 T10.2"
-notes = "2026-11-30: myxterm_ssh::x11::detect: pure classify() over env (DISPLAY, WAYLAND_DISPLAY, WSL_DISTRO_NAME), /opt/X11, /mnt/wslg, socket existence (stat only inside the X socket folders, X11_R1 S11) and a 300 ms localhost TCP probe (Windows, never on the UI thread). Reports XQuartz (launchd socket, starts on first use), Xorg, XWayland, WSLg (only inside WSL), Windows server on localhost:6000+n, remote (unencrypted) display, or a reason. Shown as the X11 note/line of SSH panes. Unit tests per OS. Not yet: a status in Settings or the status bar, verification on real X servers. 2026-11-30: macOS without DISPLAY falls back to the lowest live user-owned /tmp/.X11-unix/X<n>; XQuartz installed but not running is reported with can_start_xquartz (UI: Start XQuartz). Live on macOS 26 + XQuartz 2.8.6: detection gives \"XQuartz at :0\" with DISPLAY unset."
+notes = "2026-11-30: myxterm_ssh::x11::detect: pure classify() over env (DISPLAY, WAYLAND_DISPLAY, WSL_DISTRO_NAME), /opt/X11, /mnt/wslg, socket existence (stat only inside the X socket folders, X11_R1 S11) and a 300 ms localhost TCP probe (Windows, never on the UI thread). Reports XQuartz (launchd socket, starts on first use), Xorg, XWayland, WSLg (only inside WSL), Windows server on localhost:6000+n, remote (unencrypted) display, or a reason. Shown as the X11 note/line of SSH panes. Unit tests per OS. Not yet: a status in Settings or the status bar, verification on real X servers. 2026-11-30: macOS without DISPLAY falls back to the lowest live user-owned /tmp/.X11-unix/X<n>; XQuartz installed but not running is reported with can_start_xquartz (UI: Start XQuartz). Live on macOS 26 + XQuartz 2.8.6: detection gives \"XQuartz at :0\" with DISPLAY unset. 2026-12-25: the reason is typed (X11Why); macOS and Windows with no server installed or answering show a card with How to get one (once per session and run; system OpenSSH looks off the UI thread; an installed VcXsrv or Xming gets none, X410 is not recognised). Automated tests only; not tried by hand."
 acceptance = '''
 1. Detects XQuartz (installed / running / socket-activated), Xorg, XWayland, WSLg (inside WSL) and a Windows X server on localhost:6000+n, each with a one-line status; no X server gives an actionable reason. [all]
 2. Detection never blocks the UI thread on the network or a network file system. [all]
@@ -2546,7 +2546,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "none"
 source = "docs/user/FOLDER_TRANSFERS.md"
-notes = "2026-12-25: crates/files/src/batch.rs (batches, checks, commits), tar.rs (the part of the format that is needed: no tar crate is in the lock file, and unpacking by path is exactly what must not happen). Built-in SSH engine only, copies only, files up to 1 MiB whose target needs no question; an upload only into folders this transfer made. Constant scripts, folder and names on stdin, nothing sent before the script answers. Archive names are only looked up among the requested files. Any doubt sends the file the usual way; an unanswered move is reported as unknown, never repeated. Measured with 1 KB files: 19 to 35 times faster to a Linux host, at 50 ms RTT 5 to 15 times on 100 files; against 32 files at once there 6 to 8 times with checksums, about 2 times without; an upload without checksums and without delay is not clearly faster (benchmarks/results/2026-12-25-small-files-tar). Checked on macOS bsdtar and by hand GNU tar 1.35; busybox without -T: uploads only. Not verified: MyXterm on Windows and Linux, other servers, the load many fsync calls put on a busy server."
+notes = "2026-12-25: crates/files/src/batch.rs (batches, checks, commits), tar.rs (the part of the format that is needed: no tar crate is in the lock file, and unpacking by path is exactly what must not happen). Built-in SSH engine only, copies only, files up to 1 MiB whose target needs no question; an upload only into folders this transfer made. Constant scripts, folder and names on stdin, nothing sent before the script answers. Archive names are only looked up among the requested files. Any doubt sends the file the usual way; an unanswered move is reported as unknown, never repeated. Measured with 1 KB files: 19 to 35 times faster to a Linux host, at 50 ms RTT 5 to 15 times on 100 files; against 32 files at once there 6 to 8 times with checksums, about 2 times without; an upload without checksums and without delay is not clearly faster (benchmarks/results/2026-12-25-small-files-tar). Checked on macOS bsdtar and by hand GNU tar 1.35; busybox without -T: uploads only. A download is used only when tar ended with status 0 and said nothing, the whole archive was read and no size or time changed; bsdtar fills up a file that got shorter with zeros and says nothing (seen with 3.5.3 and 3.8.5), so without a server checksum a file that ends in a zero byte goes alone. Switch: Settings > Files, files_one_stream. Run over the built-in engine against OpenSSH (crates/sshterm/tests/small_files.rs; also once against a Linux host: 1,000 files both ways with checksums on and off, pause, cancel, a cut connection, every checksum compared). Not verified: MyXterm on Windows and Linux, toybox, other servers, the load many fsync calls put on a busy server."
 acceptance = '''
 1. A copied folder has the same files, bytes, times and permissions with and without the stream; a target that exists or appears is asked about as always. [all]
 2. Nothing in an archive from the server can make a file that wasn't asked for, a link, a device or anything outside the folder; bytes read are bounded by the listing. [all]
@@ -4023,6 +4023,25 @@ acceptance = '''
 3. The title of a notification is MyXterm's own name of the session (with PROD); text from the program is quoted, one line, at most 120 characters, without control, format or bidi characters. [all]
 4. At most one notification per pane in 5 s and ten a minute in all. [all]
 5. No allocation on the output path and no timer unless "Tell me when it goes quiet" is on. [all]
+'''
+
+[[feature]]
+id = "TERM-147"
+name = "Command suggestions while typing, from the host's own command history and snippets"
+area = "terminal"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "docs/research/COMPETITORS_FULL_2026-12-25.md, item 14"
+notes = "2026-12-25: crates/suggest (what may be offered, when a command line leaves the host; no UI types), crates/terminal marks.rs (OSC 133 B leaves a mark on the prompt's last visible cell) and Session::at_prompt, apps/desktop/src/suggest_view.rs (grey text, list, keys), Settings > Terminal > Command suggestions (off / on a key only / while typing), docs/user/COMMAND_SUGGESTIONS.md. Shows only when the keys sent and the cells between the prompt's end mark and the cursor agree; quiet after Tab, arrows or the shell's own history until the next line. History is TERM-125's: in memory, this run only. After a command that may leave the host (ssh, docker exec ...) nothing is offered until an OSC 7 report names the first host again; an alias or a script that does the same is seen only through OSC 7. Off costs nothing per key, frame or byte; one short check per Enter stays, so that a pane which went to another host is known when it is turned on. Local shells on Windows send no marks to MyXterm, so nothing shows there. Not tried by hand on any system."
+acceptance = '''
+1. Grey text and the list show only at a marked prompt with the cursor at the end of a line whose keys were followed; never without echo, on the alternate screen, in a multi-input member, or with text after the cursor (grey text). [all]
+2. Taking a suggestion types it through the paste guard, never with Enter; a text with a line break, a control or an invisible character is never offered. [all]
+3. PROD and ADMIN panes show no grey text; a policy lock means off. [all]
+4. A command is offered only on the host it was typed on; lines that look like they hold a secret never. [all]
+5. The grey text is in no copy, search, log, recording or saved output. [all]
+6. The lookup with 1,000 commands and 2,000 snippets takes less than 1 ms per key. [all]
 '''
 
 [[feature]]

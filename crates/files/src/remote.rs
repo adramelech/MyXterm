@@ -113,6 +113,32 @@ impl Seen {
     }
 }
 
+/// What became of a source while it was read.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Since {
+    Same,
+    /// Bigger and not older: most likely something was added to its end, as in a log.
+    Grown,
+    /// Shorter, or of another time or version: what was read may be old and new content.
+    Changed,
+}
+
+impl Seen {
+    pub fn since(&self, now: Seen) -> Since {
+        if now == *self {
+            Since::Same
+        } else if self.size > 0
+            && now.size > self.size
+            && now.mtime >= self.mtime
+            && (self.version, now.version) == (None, None)
+        {
+            Since::Grown
+        } else {
+            Since::Changed
+        }
+    }
+}
+
 impl Meta {
     pub fn seen(&self) -> Seen {
         use sha2::Digest;
@@ -406,6 +432,20 @@ pub(crate) trait RemoteFs {
         path: &'s str,
         limit: Duration,
     ) -> Result<impl Future<Output = Result<String, NoHash>> + 's, NoHash>;
+
+    /// The same of its first `size` bytes, for a file that grew while it was read.
+    #[allow(clippy::type_complexity)]
+    fn hash_first<'s>(
+        &'s self,
+        path: &'s str,
+        size: u64,
+        limit: Duration,
+    ) -> Result<impl Future<Output = Result<String, NoHash>> + 's, NoHash> {
+        let _ = (path, size, limit);
+        Err::<std::future::Ready<_>, _>(NoHash::Unavailable(
+            "this server can't checksum the first part of a file".into(),
+        ))
+    }
 
     /// A transfer starts (`true`) or ended (`false`). Back ends whose requests time out by the clock (SFTP) allow
     /// a reply to wait longer while a transfer fills the link: the transfer's own stall check bounds a dead peer.

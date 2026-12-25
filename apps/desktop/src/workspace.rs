@@ -1060,6 +1060,8 @@ pub struct Workspace {
     /// TERM-146: long lines without wrapping, for panes without a switch of their own.
     long_lines: bool,
     mouse_paste: crate::app_settings::MousePaste,
+    /// "Command suggestions" (TERM-147).
+    suggestions: crate::app_settings::CommandSuggestions,
     /// "Allow right-click paste in PROD tabs" (issue #467), and whether its row asks to confirm right now.
     prod_right_paste: bool,
     prod_right_paste_ask: Option<std::time::Instant>,
@@ -1310,6 +1312,7 @@ impl Workspace {
         crate::downloads::set_folder(&settings.download_folder);
         crate::downloads::set_ask(settings.download_ask);
         crate::downloads::set_keep_dates(settings.download_keep_dates);
+        crate::downloads::set_one_stream(settings.files_one_stream);
         let (store, banner) = match myxterm_sessions::data_dir()
             .map(|d| Store::load(d.join("sessions.toml")))
         {
@@ -1563,6 +1566,7 @@ impl Workspace {
                 crate::terminal_view::set_mouse_paste(settings.mouse_paste);
                 settings.mouse_paste
             },
+            suggestions: settings.command_suggestions,
             plus_opens: settings.plus_opens,
             plus_session: settings.plus_session.clone(),
             tab_width: settings.tab_width,
@@ -1712,6 +1716,7 @@ impl Workspace {
         ws.backups_at_start(window, cx);
         // Before any local shell starts (discussion #473).
         ws.sync_tab_history(cx);
+        ws.sync_suggestions(cx);
         // The app-level Quit asks this workspace (issue #342, Fable M-2).
         cx.set_global(HubGlobal(cx.weak_entity()));
         // Quit (menu, keys, the drawn close button, "Restart now"): the app's end-of-run work (`shutdown`). A close with
@@ -3186,9 +3191,9 @@ impl Workspace {
                     ws.follow_pane_focus(view, window, cx);
                     ws.open_palette_with(palette_placeholder(), host, window, cx);
                 }
-                TerminalEvent::Command(cmd) => {
+                TerminalEvent::Command { text, here } => {
                     let (source, label, prod) = ws.history_source(view, cx);
-                    crate::cmd_history::record(cmd, source, label, prod, cx);
+                    crate::cmd_history::record(text, source, label, prod, here.clone(), cx);
                     if ws.history.on {
                         cx.notify();
                     }
@@ -10404,6 +10409,7 @@ impl Workspace {
             text_pointer: self.text_pointer,
             long_lines: self.long_lines,
             mouse_paste: self.mouse_paste,
+            command_suggestions: self.suggestions,
             prod_right_paste: self.prod_right_paste,
             ctrl_page_switches_tabs: self.ctrl_page_tabs,
             alt_digits_switch_tabs: self.alt_digit_tabs,
@@ -10446,6 +10452,7 @@ impl Workspace {
             download_folder: crate::downloads::folder(),
             download_ask: crate::downloads::ask(),
             download_keep_dates: crate::downloads::keep_dates(),
+            files_one_stream: crate::downloads::one_stream(),
             terminal_colors: self
                 .term_look
                 .colors
@@ -18082,7 +18089,7 @@ mod multi_input_ui_tests {
         let record = |v: &Entity<TerminalView>, cmd: &str, cx: &mut VisualTestContext| {
             ws.update(cx, |ws, cx| {
                 let (source, label, prod) = ws.history_source(v, cx);
-                crate::cmd_history::record(cmd, source, label, prod, cx);
+                crate::cmd_history::record(cmd, source, label, prod, None, cx);
                 cx.notify();
             });
             cx.run_until_parked();

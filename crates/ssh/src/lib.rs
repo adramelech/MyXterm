@@ -80,4 +80,4 @@ pub use proxy::{Proxy, ProxyAuth, ProxyKind, ProxyServer};
 /// Re-exported so callers of [`Connection::open_sftp`] need no direct russh-sftp dependency (the one russh-family type in
 /// the API until our own SFTP engine lands).
 pub use russh_sftp::client::SftpSession;
-pub use x11::{X11Forwarding, X11Mode, X11Outcome, X11Status, XDisplay};
+pub use x11::{X11Forwarding, X11Mode, X11Outcome, X11Status, X11Why, XDisplay};

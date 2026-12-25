@@ -162,6 +162,86 @@ fn meta(m: &Metadata) -> Meta {
     }
 }
 
+impl SftpFs<'_> {
+    /// SHA-256 of all of `path`, or of its `first` bytes.
+    #[allow(clippy::type_complexity)]
+    fn hash_of<'s>(
+        &'s self,
+        path: &'s str,
+        first: Option<u64>,
+        limit: Duration,
+    ) -> Result<impl Future<Output = Result<String, NoHash>> + 's, NoHash> {
+        if let Some(reason) = self.exec_unavailable.borrow().clone() {
+            return Err(NoHash::Unavailable(reason));
+        }
+        if path.contains('\n') || path.contains('\0') {
+            return Err(NoHash::ThisFile("the name contains a line break".into()));
+        }
+        Ok(async move {
+            let (helper, stdin) = match first {
+                Some(n) => (Helper::HashFirst, format!("{n}\n{path}\n")),
+                None => (Helper::Hash, format!("{path}\n")),
+            };
+            let run = async |turns| {
+                // Never closed.
+                let _turn = self.helpers.acquire_many(turns).await;
+                let helper = run_helper(self.transport, helper, stdin.as_bytes(), 16 * 1024);
+                (tokio::time::timeout(limit, helper).await)
+                    .map_err(|_| NoHash::ThisFile("the checksum command timed out".into()))
+            };
+            let mut ran = run(1).await?;
+            // The server may allow only one more channel, which the other file's checksum has: once more, alone (M5).
+            if refused(&ran) {
+                // The server may still be putting away the last one.
+                tokio::time::sleep(Duration::from_millis(300)).await;
+                ran = run(HELPERS).await?;
+                let n = if refused(&ran) {
+                    self.refusals.get() + 1
+                } else {
+                    0
+                };
+                self.refusals.set(n);
+                if n >= REFUSALS {
+                    let reason = "the server refuses the checksum command".to_string();
+                    *self.exec_unavailable.borrow_mut() = Some(reason.clone());
+                    return Err(NoHash::Unavailable(reason));
+                }
+            } else {
+                self.refusals.set(0);
+            }
+            let CommandOutput {
+                stdout: out,
+                exit_status,
+            } = match ran {
+                Ok(o) => o,
+                // For this file only: there may be room for the next one.
+                Err(e) => {
+                    return Err(NoHash::ThisFile(format!(
+                        "couldn't run the checksum command: {e}"
+                    )));
+                }
+            };
+            // Of nothing: `head` couldn't read it.
+            let nothing = |h: &String| first.is_some() && *h == crate::sha256_of_nothing();
+            if let Some(h) = parse_sha256(&out).filter(|h| !nothing(h)) {
+                return Ok(h);
+            }
+            // Only "command not found" (or a shell that isn't one: an SFTP-only account answers with SFTP noise and
+            // no exit code 0) turns checksums off for the session; a per-file failure doesn't (design review R1 minor 8).
+            let missing = exit_status == Some(127) || out.contains(&0);
+            if missing {
+                let reason = "the server can't run sha256sum or shasum (SFTP only?)".to_string();
+                *self.exec_unavailable.borrow_mut() = Some(reason.clone());
+                Err(NoHash::Unavailable(reason))
+            } else {
+                Err(NoHash::ThisFile(
+                    "the server couldn't checksum this file".into(),
+                ))
+            }
+        })
+    }
+}
+
 impl RemoteFs for SftpFs<'_> {
     type Reader = File;
     type Handle = File;
@@ -335,69 +415,16 @@ impl RemoteFs for SftpFs<'_> {
         path: &'s str,
         limit: Duration,
     ) -> Result<impl Future<Output = Result<String, NoHash>> + 's, NoHash> {
-        if let Some(reason) = self.exec_unavailable.borrow().clone() {
-            return Err(NoHash::Unavailable(reason));
-        }
-        if path.contains('\n') || path.contains('\0') {
-            return Err(NoHash::ThisFile("the name contains a line break".into()));
-        }
-        Ok(async move {
-            let stdin = format!("{path}\n");
-            let run = async |turns| {
-                // Never closed.
-                let _turn = self.helpers.acquire_many(turns).await;
-                let helper = run_helper(self.transport, Helper::Hash, stdin.as_bytes(), 16 * 1024);
-                (tokio::time::timeout(limit, helper).await)
-                    .map_err(|_| NoHash::ThisFile("the checksum command timed out".into()))
-            };
-            let mut ran = run(1).await?;
-            // The server may allow only one more channel, which the other file's checksum has: once more, alone (M5).
-            if refused(&ran) {
-                // The server may still be putting away the last one.
-                tokio::time::sleep(Duration::from_millis(300)).await;
-                ran = run(HELPERS).await?;
-                let n = if refused(&ran) {
-                    self.refusals.get() + 1
-                } else {
-                    0
-                };
-                self.refusals.set(n);
-                if n >= REFUSALS {
-                    let reason = "the server refuses the checksum command".to_string();
-                    *self.exec_unavailable.borrow_mut() = Some(reason.clone());
-                    return Err(NoHash::Unavailable(reason));
-                }
-            } else {
-                self.refusals.set(0);
-            }
-            let CommandOutput {
-                stdout: out,
-                exit_status,
-            } = match ran {
-                Ok(o) => o,
-                // For this file only: there may be room for the next one.
-                Err(e) => {
-                    return Err(NoHash::ThisFile(format!(
-                        "couldn't run the checksum command: {e}"
-                    )));
-                }
-            };
-            if let Some(h) = parse_sha256(&out) {
-                return Ok(h);
-            }
-            // Only "command not found" (or a shell that isn't one: an SFTP-only account answers with SFTP noise and
-            // no exit code 0) turns checksums off for the session; a per-file failure doesn't (design review R1 minor 8).
-            let missing = exit_status == Some(127) || out.contains(&0);
-            if missing {
-                let reason = "the server can't run sha256sum or shasum (SFTP only?)".to_string();
-                *self.exec_unavailable.borrow_mut() = Some(reason.clone());
-                Err(NoHash::Unavailable(reason))
-            } else {
-                Err(NoHash::ThisFile(
-                    "the server couldn't checksum this file".into(),
-                ))
-            }
-        })
+        self.hash_of(path, None, limit)
+    }
+
+    fn hash_first<'s>(
+        &'s self,
+        path: &'s str,
+        size: u64,
+        limit: Duration,
+    ) -> Result<impl Future<Output = Result<String, NoHash>> + 's, NoHash> {
+        self.hash_of(path, Some(size), limit)
     }
 
     fn transferring(&self, on: bool) {

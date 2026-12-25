@@ -35,6 +35,7 @@ If your shell marks its prompts (OSC 133), MyXterm can:
   palette;
 - show a small red square in the left margin next to the prompt of a command that failed (exit code not 0);
 - copy the output of the last command: **Copy last command output** in the palette;
+- offer commands you ran before while you type: [Command suggestions](COMMAND_SUGGESTIONS.md), off by default;
 - tell you when a long command ended in a tab in the background: [Alerts](ALERTS.md).
 
 The terminal stays a normal terminal: there are no command blocks, and copying, searching and logging are the same

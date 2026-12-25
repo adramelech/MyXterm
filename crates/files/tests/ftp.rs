@@ -758,3 +758,38 @@ fn names_the_disk_takes_for_one_never_replace_each_other() {
         assert_ne!(here.contains(&p.to_string()), left, "{p}: {here:?}");
     }
 }
+
+/// BUG-246: a file that is written to all the time is copied up to where it ended, and says so; one that gets shorter
+/// each time is not saved. The connection goes on after the reads that were given up.
+#[test]
+fn a_file_that_changes_while_it_is_read_is_no_silent_success() {
+    let grows = |f: &mut Vec<u8>| f.extend(b"twenty-one bytes more");
+    let shortens = |f: &mut Vec<u8>| f.truncate(f.len() - 1000);
+    for (at_retr, copied) in [(grows as fn(&mut Vec<u8>), true), (shortens, false)] {
+        let opts = Opts {
+            at_retr: Some(at_retr),
+            ..Opts::default()
+        };
+        let h = Harness::start(&format!("changes-{copied}"), opts);
+        let old = data(3 << 20);
+        h.mock.add_file(b"/a.log", &old);
+        h.files.download("/a.log", h.local());
+        let copy = h.local().join("a.log");
+        match h.next() {
+            Event::TransferDone { changed: true, .. } if copied => {
+                // Of the second try: once is no proof that it only grew.
+                let want = [&old[..], b"twenty-one bytes more"].concat();
+                assert!(std::fs::read(&copy).expect("copy") == want);
+            }
+            Event::TransferFailed { message, .. } if !copied => {
+                assert!(message.contains("kept changing"), "{message}");
+                assert_eq!(std::fs::read_dir(h.local()).expect("dir").count(), 0);
+            }
+            e => panic!("{e:?}"),
+        }
+        assert_eq!(h.sent("RETR").len(), 2);
+        let up = h.local_file("up", b"after it");
+        h.files.upload(up, "/");
+        h.done();
+    }
+}

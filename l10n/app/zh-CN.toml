@@ -1760,6 +1760,11 @@ src = "Each download from this tab asks where to save it (Settings › Files). C
 tgt = "此标签页的每次下载都会询问保存位置（设置 › 文件）。点击可改为此标签页选择一个文件夹"
 draft = "machine"
 
+[msg.13e641fe5e900059]
+src = "Asks first. Leave it if somebody is copying into this folder now."
+tgt = "会先询问。如果现在有人正在向此文件夹复制，请保留它。"
+draft = "machine"
+
 [msg.13ec90f183df27e3]
 src = "{account} is PROD. Press “Add key to PROD” once more to add the key there."
 tgt = "{account} 是 PROD。请再按一次“添加密钥到 PROD”，才会把密钥添加到那里。"
@@ -4331,6 +4336,11 @@ src = "Leaves the remote desktop and shows the sign-in card, where you can paste
 tgt = "离开远程桌面并显示登录卡片，你可以在其中粘贴密码。远程计算机上的程序会继续运行。"
 draft = "machine"
 
+[msg.2e1feef685b37920]
+src = "Folders with many small files copy faster over SSH: tar packs them on the server. A server that logs SFTP then doesn't list these files one by one. Off: file by file, and no tar runs on the server. Applies to the next copy."
+tgt = "通过 SSH 复制包含大量小文件的文件夹时更快：tar 会在服务器上将它们打包。此时，记录 SFTP 日志的服务器不会逐个列出这些文件。关闭：逐个文件复制，服务器上不运行 tar。从下一次复制开始生效。"
+draft = "machine"
+
 [msg.2e21f99436622baa]
 src = "No Network Level Authentication"
 tgt = "无网络级别身份验证"
@@ -5797,6 +5807,11 @@ draft = "machine"
 [msg.3eb42b808a66f1ce]
 src = "unavailable (no home folder)"
 tgt = "不可用（没有主文件夹）"
+draft = "machine"
+
+[msg.3eb6a69189f1940f]
+src = "Transfers that were running stopped; each row says whether Retry goes on from there."
+tgt = "正在进行的传输已停止；每一行都会说明“重试”能否从该处继续。"
 draft = "machine"
 
 [msg.3ecffc792e5e2ab4]
@@ -7852,6 +7867,11 @@ src = "Since this card came, {address} was marked as using TLS (it connected wit
 tgt = "自此卡片出现以来，{address} 已被标记为使用 TLS（它曾通过 TLS 连接、已信任其证书，或已开启“要求 TLS”），而本次尝试没有 TLS。MyXterm 在发送密码或任何输入之前就已停止。"
 draft = "machine"
 
+[msg.540377d72d0cb2d0]
+src = "Copy small files as one stream"
+tgt = "将小文件合并为一个数据流复制"
+draft = "machine"
+
 [msg.5406094204e91dd9]
 src = "no key file"
 tgt = "无密钥文件"
@@ -8899,6 +8919,11 @@ src = "Apply to the other {rest} in this batch ({key}; asks again for a new batc
 tgt = "应用于本批次中其余 {rest} 项（{key}；新一批会再次询问）"
 draft = "machine"
 
+[msg.5fffd0ffef0b6cf2]
+src = "No suggestions: this shell may be on another host now (its OSC 7 report would tell)"
+tgt = "没有建议：此 shell 现在可能在另一台主机上（它的 OSC 7 报告会说明）"
+draft = "machine"
+
 [msg.600463d866558e19]
 src = "Font files (.ttf, .otf) in MyXterm's fonts folder are loaded at the next start, without installing them."
 tgt = "MyXterm 字体文件夹中的字体文件（.ttf、.otf）会在下次启动时加载，无需安装。"
@@ -8965,11 +8990,6 @@ draft = "machine"
 [msg.60906bcd3f39607a]
 src = "Session tree locked: click to unlock"
 tgt = "会话树已锁定：点击解锁"
-draft = "machine"
-
-[msg.60b0eacf3ec9965b]
-src = "Transfers that were running failed; nothing half-written was kept."
-tgt = "正在进行的传输已失败；未保留任何写到一半的文件。"
 draft = "machine"
 
 [msg.60bf30674ea1ed40]
@@ -9817,6 +9837,12 @@ src = "No backup yet. The first one is made shortly after the start."
 tgt = "尚无备份。启动后不久会创建第一份。"
 draft = "machine"
 
+[msg.68fd24717997a990]
+ctx = "setting search words"
+src = "tar, folder, many files, speed, fast, sftp, copy, upload, download, log, audit"
+tgt = "tar, 文件夹, 大量文件, 速度, 快速, sftp, 复制, 上传, 下载, 日志, 审计"
+draft = "machine"
+
 [msg.68fd47a4185d062c]
 ctx = "background image"
 src = "Remove"
@@ -10115,6 +10141,11 @@ src = "It is saved on this computer, in a temporary folder that only you can ope
 tgt = "图片保存在此计算机上只有您能打开的临时文件夹中。MyXterm 不会删除它。"
 draft = "machine"
 
+[msg.6cdb98e4d1f798d7]
+src = "Offers commands you ran on this host since MyXterm started, and one-line snippets. While typing: the rest of the newest one in grey; Right or End takes it, {word} one word. {key} opens a list. Taking one never runs it. Needs a shell that marks its prompts: bash and zsh with the lines from the user guide, page Command suggestions; fish has suggestions of its own. PROD sessions only show the list."
+tgt = "提供自 MyXterm 启动以来您在此主机上运行过的命令以及单行命令片段。输入时：以灰色显示最近一条的剩余部分；按右箭头或 End 接受全部，按 {word} 接受一个单词。{key} 打开列表。接受建议绝不会执行它。需要会标记提示符的 shell：bash 和 zsh 需加入用户指南 Command suggestions 页面中的几行；fish 自带建议。PROD 会话只显示列表。"
+draft = "machine"
+
 [msg.6ce1e38a3f656c78]
 src_one = "{n} item ({size})"
 src_other = "{n} items ({size})"
@@ -10166,6 +10197,11 @@ draft = "machine"
 [msg.6d8c350ff7213e95]
 src = "Some preferences in {name} couldn't be read and use their defaults here: {list}. The file keeps them. Session logging settings are among them: check Settings → Logging."
 tgt = "{name} 中的某些首选项无法读取，此处使用其默认值：{list}。文件仍会保留它们。会话日志设置也在其中：请检查“设置 → 日志”。"
+draft = "machine"
+
+[msg.6d942720b6811dd7]
+src = "Suggest a command"
+tgt = "建议命令"
 draft = "machine"
 
 [msg.6dabae36c1e76fa5]
@@ -11265,6 +11301,12 @@ draft = "machine"
 [msg.78e0fcd16c8e8f9a]
 src = "a proxy command with the system OpenSSH engine isn't supported on Windows yet: use the built-in engine"
 tgt = "Windows 上暂不支持在系统 OpenSSH 引擎中使用代理命令：请改用内置引擎"
+draft = "machine"
+
+[msg.78e12496696d3e0b]
+ctx = "setting search words"
+src = "autocomplete, autosuggestion, complete, completion, history, snippet, grey text, ghost text, inline, prompt, predict"
+tgt = "自动补全, 补全, 建议, 历史, 命令片段, 灰色文字, 提示符, 预测, autocomplete"
 draft = "machine"
 
 [msg.78fe66abbeede046]
@@ -13025,6 +13067,12 @@ src = "the address and the choice of HTTPS or http below don't agree"
 tgt = "地址与下方所选的 HTTPS 或 http 不一致"
 draft = "machine"
 
+[msg.8d24a1f365bad1c6]
+ctx = "setting name"
+src = "Command suggestions"
+tgt = "命令建议"
+draft = "machine"
+
 [msg.8d2fc0d4ac54692a]
 src = "Command"
 tgt = "命令"
@@ -13160,6 +13208,12 @@ draft = "machine"
 [msg.8ea84fd3930c271b]
 src = '"{label}" is for another user name'
 tgt = "“{label}”适用于另一个用户名"
+draft = "machine"
+
+[msg.8eaa68f54c18fa14]
+ctx = "palette search words"
+src = "autocomplete complete completion autosuggestion history snippet"
+tgt = "自动补全 补全 建议 历史 命令片段"
 draft = "machine"
 
 [msg.8ebc5dfa6ecf3387]
@@ -15623,9 +15677,19 @@ src = "Replacing keeps the content type, metadata and encryption settings of the
 tgt = "替换会保留旧文件的内容类型、元数据和加密设置，但不保留其标签。"
 draft = "machine"
 
+[msg.a866681d0304e672]
+src = "No X server on this computer, so remote windows can't open. The session works without them."
+tgt = "此计算机上没有 X 服务器，因此无法打开远程窗口。会话在没有它们的情况下仍可使用。"
+draft = "machine"
+
 [msg.a875355fd1b89c39]
 src = "The session changed since it was granted."
 tgt = "自授权以来，该会话已更改。"
+draft = "machine"
+
+[msg.a89001e2bb3839f8]
+src = "it grew while it was copied, the copy has its first part · {note}"
+tgt = "复制期间文件变大，副本只包含开头部分 · {note}"
 draft = "machine"
 
 [msg.a896ecefad28b4e3]
@@ -15754,6 +15818,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the session was edited. Press R."
 tgt = "自动重连已停止：会话已被编辑。按 R 键重连。"
+draft = "machine"
+
+[msg.aa865f4d12618266]
+src = "How to get one"
+tgt = "如何获取"
 draft = "machine"
 
 [msg.aa8b67cf7097d363]
@@ -17041,6 +17110,11 @@ src = "{address} {stage}"
 tgt = "{address} {stage}"
 draft = "machine"
 
+[msg.b7e37a84e7456c1a]
+src = "No suggestions while several panes get what you type"
+tgt = "多个窗格同时接收输入时没有建议"
+draft = "machine"
+
 [msg.b80ca2608f8354bf]
 ctx = "palette search words"
 src = "password login secret vault"
@@ -17177,6 +17251,11 @@ src = "Sign-in for tunnel “{name}”"
 tgt = "隧道“{name}”的登录"
 draft = "machine"
 
+[msg.b9b1f4e9daa62335]
+src = "No command of this host and no snippet starts like this"
+tgt = "没有以此开头的本机命令或命令片段"
+draft = "machine"
+
 [msg.b9b3d94dee68610c]
 src = "Add at least one SSH session."
 tgt = "请至少添加一个 SSH 会话。"
@@ -17248,6 +17327,12 @@ draft = "machine"
 [msg.ba51e0e203749e40]
 src = "the session no longer exists"
 tgt = "会话已不存在"
+draft = "machine"
+
+[msg.ba534d93bff0ec08]
+ctx = "command suggestions"
+src = "On a key only"
+tgt = "仅按键时"
 draft = "machine"
 
 [msg.ba6600587e5a223b]
@@ -18205,6 +18290,12 @@ src = "Folder not found: {name}"
 tgt = "找不到文件夹：{name}"
 draft = "machine"
 
+[msg.c38d0de07a35ec2e]
+src_one = "An upload that broke off left {n} temporary folder here."
+src_other = "Uploads that broke off left {n} temporary folders here."
+tgt_other = "中断的上传在此留下了 {n} 个临时文件夹。"
+draft = "machine"
+
 [msg.c38fc06e77d82a1f]
 ctx = "host key stop"
 src = "Back"
@@ -18576,6 +18667,11 @@ draft = "machine"
 [msg.c7c747fa3fe74921]
 src = "Terminal and files over SSH."
 tgt = "通过 SSH 使用终端和文件。"
+draft = "machine"
+
+[msg.c7d1bc594365c7ff]
+src = "This terminal can't take input right now"
+tgt = "此终端现在无法接收输入"
 draft = "machine"
 
 [msg.c7da1e64e60fe1a8]
@@ -19470,6 +19566,12 @@ draft = "machine"
 ctx = "setting search words"
 src = "portable, usb, data folder, profile, appdata, location, config"
 tgt = "便携, usb, 数据文件夹, 配置文件, appdata, 位置, 配置, portable, data folder, profile, location, config"
+draft = "machine"
+
+[msg.d1374d242ee4a745]
+ctx = "temporary folder"
+src = "Delete…"
+tgt = "删除…"
 draft = "machine"
 
 [msg.d13cef3512f346d4]
@@ -20593,6 +20695,11 @@ draft = "machine"
 [msg.dcca24396e64ecf8]
 src = "{name} was missing; preferences were restored from {backup}. Check Settings, including session logging."
 tgt = "缺少 {name}；已从 {backup} 恢复首选项。请检查设置，包括会话日志。"
+draft = "machine"
+
+[msg.dccab1d75f98f9cc]
+src = "Command suggestions are off (Settings > Terminal)"
+tgt = "命令建议已关闭（设置 > 终端）"
 draft = "machine"
 
 [msg.dcda57ee3d6e33b9]
@@ -21996,6 +22103,12 @@ src = "Connect {eligible} eligible"
 tgt = "连接 {eligible} 个可连接项"
 draft = "machine"
 
+[msg.ea16547ac184c007]
+ctx = "command suggestions"
+src = "While typing"
+tgt = "输入时"
+draft = "machine"
+
 [msg.ea3f5787656a84db]
 ctx = "agents page"
 src = "Confirm these pins"
@@ -22305,6 +22418,12 @@ draft = "machine"
 ctx = "palette search words"
 src = "preferences options font colour right-click"
 tgt = "首选项 选项 字体 颜色 右键"
+draft = "machine"
+
+[msg.ed0dc020a9486cb8]
+ctx = "command suggestions"
+src = "Snippet"
+tgt = "命令片段"
 draft = "machine"
 
 [msg.ed1cf82a2b122858]
@@ -22925,6 +23044,12 @@ src = "Screen Sharing wasn't found; it ships with macOS in /System/Applications/
 tgt = "未找到“屏幕共享”；它随 macOS 提供，位于 /System/Applications/Utilities。"
 draft = "machine"
 
+[msg.f40a3b948417f912]
+src_one = "{n} file changed while the folder was copied: {names}"
+src_other = "{n} files changed while the folder was copied: {names}"
+tgt_other = "复制文件夹期间有 {n} 个文件发生了更改：{names}"
+draft = "machine"
+
 [msg.f411f3c9fe883922]
 src = "Trusted X11"
 tgt = "受信任的 X11"
@@ -23534,6 +23659,11 @@ src = "From a newer MyXterm (kept)"
 tgt = "来自更新版本的 MyXterm（已保留）"
 draft = "machine"
 
+[msg.f9fa75b64026f459]
+src = "No suggestions: they need prompt marks (OSC 133) and a line typed without Tab or arrow keys"
+tgt = "没有建议：需要提示符标记（OSC 133），且该行输入时未用 Tab 或方向键"
+draft = "machine"
+
 [msg.f9fbafc1e0966a98]
 src = "A shell on this computer."
 tgt = "此计算机上的 Shell。"
@@ -23969,6 +24099,11 @@ draft = "machine"
 [msg.fe74ff862299ea10]
 src = "serves older notes for agents than the session has; revoke and grant again to change them"
 tgt = "发送的代理备注比会话中的旧；如需更改，请撤销后重新授权"
+draft = "machine"
+
+[msg.fea129e1b871b9bd]
+src = "Enter puts it on the line without running it · Esc closes"
+tgt = "按 Enter 放入命令行但不执行 · Esc 关闭"
 draft = "machine"
 
 [msg.fea55f89f412f582]

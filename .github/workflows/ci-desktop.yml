@@ -106,6 +106,14 @@ jobs:
           echo "127.0.0.1 ats-check.myxterm.test" | sudo tee -a /etc/hosts
           echo "MYXTERM_WEB_ATS_NAME=ats-check.myxterm.test" >> "$GITHUB_ENV"
           echo "MYXTERM_WEB_REQUIRE_ATS=1" >> "$GITHUB_ENV"
+      - name: Short file names (Windows)
+        # Two tests open a file by its 8.3 name (PROTO-107); without short names they would prove nothing, so they fail.
+        if: runner.os == 'Windows'
+        run: |
+          for d in C: D:; do
+            fsutil 8dot3name set "$d" 0 || true
+            fsutil 8dot3name query "$d" || true
+          done
       - name: Tests
         run: cargo nextest run --workspace --locked --no-fail-fast
       - name: Credential Manager round trip (Windows)

@@ -19,6 +19,8 @@ type Plan = Box<dyn Fn(&str) -> Does + Send + Sync>;
 
 struct Server {
     sftp: PathBuf,
+    /// The umask of the SFTP server; commands keep the machine's.
+    umask: Option<&'static str>,
     plan: Plan,
     /// The scripts asked for, in order.
     asked: Mutex<Vec<String>>,
@@ -74,7 +76,13 @@ impl Channels for Server {
     }
     fn open_sftp(&self) -> BoxFuture<'_, Result<Box<dyn SftpIo>, OpenError>> {
         Box::pin(async move {
-            let io = ChildIo::spawn(tokio::process::Command::new(&self.sftp));
+            let mut c = tokio::process::Command::new("/bin/sh");
+            c.arg("-c").arg(match self.umask {
+                Some(m) => format!("umask {m}; exec \"$0\""),
+                None => "exec \"$0\"".into(),
+            });
+            c.arg(&self.sftp);
+            let io = ChildIo::spawn(c);
             Ok(Box::new(io.map_err(OpenError::Failed)?) as Box<dyn SftpIo>)
         })
     }
@@ -142,6 +150,15 @@ fn rig(
     options: Options,
     plan: impl Fn(&str) -> Does + Send + Sync + 'static,
 ) -> Option<Rig> {
+    rig_with(tag, options, None, plan)
+}
+
+fn rig_with(
+    tag: &str,
+    options: Options,
+    umask: Option<&'static str>,
+    plan: impl Fn(&str) -> Does + Send + Sync + 'static,
+) -> Option<Rig> {
     let sftp = [
         "/usr/libexec/sftp-server",
         "/usr/lib/openssh/sftp-server",
@@ -156,6 +173,7 @@ fn rig(
     let dir = dir.canonicalize().expect("canonical");
     let server = Arc::new(Server {
         sftp,
+        umask,
         plan: Box::new(plan),
         asked: Mutex::default(),
         single: AtomicU64::new(0),
@@ -186,8 +204,10 @@ fn runs(_: &str) -> Does {
 
 /// `n` files of some bytes in a few folders below `root`, by path, some with names that need care.
 fn tree(root: &Path, n: usize) -> Vec<(String, Vec<u8>)> {
+    // Windows has no such name.
+    let star = if cfg!(windows) { "a+b" } else { "a*b" };
     let odd = [
-        "a b", "-x", "@y", "ü", "it's", "$HOME", "a*b", "#1", "~", "%s", ".hidden", "trail ",
+        "a b", "-x", "@y", "ü", "it's", "$HOME", star, "#1", "~", "%s", ".hidden", " lead",
     ];
     let mut out = Vec::new();
     for i in 0..n {
@@ -313,14 +333,20 @@ impl Rig {
     }
 }
 
-/// The answer to the `lost`-th move never comes, though the move was made.
+/// The answer to the `lost`-th move never comes, though the move was made. At the `cancel`-th the folder is cancelled.
 pub(super) fn lose_answer<F>(
     ctx: &Ctx<'_, F>,
+    m: &Member,
     result: Result<bool, FsError>,
 ) -> Result<bool, FsError> {
     let n = ctx.control.placed.fetch_add(1, Ordering::Relaxed) + 1;
     if n == ctx.options.fail.lost {
         return Err(FsError::new(ErrorKind::TimedOut, "lost by the test"));
+    }
+    if n == ctx.options.fail.cancel
+        && let Some(tree) = m.t.folder()
+    {
+        ctx.control.cancel(tree);
     }
     result
 }
@@ -330,7 +356,7 @@ fn the_scripts_pass_every_login_shell_unchanged() {
     for script in [PROBE, PACK, UNPACK, HASH_MANY] {
         assert!(!script.contains(['\'', '\\', '!', '\n']), "{script}");
     }
-    for said in [PROBED, GO, UNPACKED, NO_TOOL.as_bytes()] {
+    for said in [PROBED, GO, GOOD, UNPACKED, NO_TOOL.as_bytes()] {
         let said = std::str::from_utf8(said).expect("text").trim_end();
         for script in [PROBE, PACK, UNPACK, HASH_MANY] {
             assert!(
@@ -770,7 +796,150 @@ fn a_server_without_a_checksum_tool_says_so_once() {
     assert_eq!(r.single(), 0);
 }
 
-/// The checksum script with odd names in the shells of this machine.
+/// Names a server may have and Windows may not get the same names here in a batch as file by file, and two that
+/// become one are never written over each other.
+#[test]
+fn names_that_windows_forbids_arrive_as_they_do_file_by_file() {
+    let odd = [
+        "a:b",
+        "a_b",
+        "x\\y",
+        "con",
+        "nul.txt",
+        "COM1.log",
+        "dot.",
+        "blank ",
+        "q?",
+        "lt<gt>",
+        "sub/aux/f1",
+        "sub/a|b/f2",
+        "sub/dot./f3",
+    ];
+    let mut got = Vec::new();
+    for one_stream in [true, false] {
+        let options = Options {
+            fail: Fail {
+                windows_names: true,
+                no_modes: true,
+                ..Fail::default()
+            },
+            ..Options::default()
+        };
+        let Some(r) = rig_with("winnames", options, None, runs) else {
+            return;
+        };
+        r.files.set_one_stream(one_stream);
+        r.files.set_conflict_policy(ConflictPolicy::Rename);
+        let mut files: Vec<(String, Vec<u8>)> = (odd.iter())
+            .map(|n| (n.to_string(), n.as_bytes().to_vec()))
+            .collect();
+        files.extend((0..40).map(|i| (format!("f{i}"), vec![b'x'; i])));
+        write(&r.remote(), &files);
+        r.down();
+        let s = r.done();
+        assert_eq!(
+            (s.files, s.failed),
+            (files.len() as u64, 0),
+            "{:?}",
+            s.errors
+        );
+        let packed = r
+            .server
+            .asked
+            .lock()
+            .expect("lock")
+            .iter()
+            .any(|a| a == PACK);
+        assert_eq!(packed, one_stream);
+        got.push(all(&r.local()));
+    }
+    assert_eq!(got[0], got[1], "one stream and file by file");
+    let of = |name: &str| got[0].get(name).map(|d| &d[..]);
+    for (here, there) in [
+        ("x_y", "x\\y"),
+        ("_con", "con"),
+        ("_nul.txt", "nul.txt"),
+        ("_COM1.log", "COM1.log"),
+        ("dot_", "dot."),
+        ("blank_", "blank "),
+        ("q_", "q?"),
+        ("lt_gt_", "lt<gt>"),
+        ("sub/_aux/f1", "sub/aux/f1"),
+        ("sub/a_b/f2", "sub/a|b/f2"),
+        ("sub/dot_/f3", "sub/dot./f3"),
+    ] {
+        assert_eq!(of(here), Some(there.as_bytes()), "{here}");
+    }
+    let (first, second) = (of("a_b"), of("a_b (1)"));
+    let mut both = [first.expect("the first"), second.expect("the second")];
+    both.sort_unstable();
+    assert_eq!(both, [&b"a:b"[..], b"a_b"]);
+}
+
+/// What a batch writes itself, on the system this runs on: on Windows these names would be a stream, a folder, a
+/// device or cut short.
+#[test]
+fn a_batch_writes_names_this_system_can_have() {
+    let dir = std::env::temp_dir().join(format!("mx-batch-names-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("mkdir");
+    let names = [
+        ("a:b", "a_b"),
+        ("x\\y", "x_y"),
+        ("con", "_con"),
+        ("nul.txt", "_nul.txt"),
+        ("dot.", "dot_"),
+        ("blank ", "blank_"),
+    ];
+    let members: Vec<Member> = (names.iter())
+        .map(|(there, _)| Member {
+            t: TransferRequest::Download {
+                id: 0,
+                remote: format!("/r/{there}"),
+                local_dir: dir.clone(),
+                answer: None,
+                mode: Mode::Copy,
+                folder: Some(1),
+                existing: ExistingFolder::Merge,
+            },
+            rel: there.to_string(),
+            size: there.len() as u64,
+            mtime: 1_500_000_000,
+            mode: None,
+        })
+        .collect();
+    let b = Batch {
+        tree: 1,
+        upload: false,
+        root: "/r".into(),
+        members,
+        ends: Ends::default(),
+    };
+    let control = Control::default();
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .build()
+        .expect("runtime");
+    rt.block_on(async {
+        let mut disk = Disk::new(&control, &b);
+        for (i, (there, _)) in names.iter().enumerate() {
+            disk.put(i, there.as_bytes().to_vec()).await;
+        }
+        disk.finish().await;
+        let group: Vec<usize> = (0..names.len()).collect();
+        assert_eq!(disk.place(&group).await.len(), names.len());
+        disk.clear().await;
+    });
+    let want: std::collections::BTreeMap<String, Vec<u8>> = (names.iter())
+        .map(|(there, windows)| {
+            let here = if cfg!(windows) { windows } else { there };
+            (here.to_string(), there.as_bytes().to_vec())
+        })
+        .collect();
+    assert_eq!(all(&dir), want);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The checksum script with odd names in the shells of this machine (Windows has none: it is only a client here).
 #[test]
 fn checksums_come_back_by_name_in_every_shell() {
     let dir = std::env::temp_dir().join(format!("mx-batch-shells-{}", std::process::id()));
@@ -1023,14 +1192,389 @@ fn a_refused_channel_is_not_a_missing_tar() {
     let Some(r) = rig("refuse", Options::default(), every_second) else {
         return;
     };
+    r.files.set_checksum(false);
     let files = tree(&r.remote(), 20);
-    for _ in 0..6 {
+    let mut asked = 0;
+    for i in 0..10 {
+        r.down();
+        assert_eq!(r.done().files, 20);
+        same(&r.local(), &files);
+        std::fs::remove_dir_all(r.local()).expect("again");
+        if i == 7 {
+            asked = r.times(PACK);
+        }
+    }
+    assert_eq!(r.times(PROBE), 2, "one was refused, one said yes");
+    assert_eq!(r.times(PACK), asked + 2, "still asked in the end");
+}
+
+/// R2 S2: a server that never checks anything makes every byte go twice. Not for long.
+#[test]
+fn batches_that_bring_nothing_are_not_tried_for_ever() {
+    let Some(r) = rig("nohash", Options::default(), |s| match s {
+        HASH_MANY => Does::Refuses,
+        _ => Does::Runs,
+    }) else {
+        return;
+    };
+    let files = tree(&r.remote(), 20);
+    for _ in 0..5 {
         r.down();
         assert_eq!(r.done().files, 20);
         same(&r.local(), &files);
         std::fs::remove_dir_all(r.local()).expect("again");
     }
-    assert!(r.times(PACK) > 1, "still asked");
+    assert_eq!(r.times(PACK), 3);
+}
+
+/// R2 S1: a cancel before the server has answered teaches nothing.
+#[test]
+fn a_cancel_is_no_answer_of_the_server() {
+    let first = AtomicU64::new(0);
+    let Some(r) = rig("cancel-probe", Options::default(), move |s| match s {
+        PROBE if first.fetch_add(1, Ordering::Relaxed) == 0 => Does::Instead("sleep 20".into()),
+        _ => Does::Runs,
+    }) else {
+        return;
+    };
+    let files = tree(&r.remote(), 20);
+    let id = r.down();
+    let start = std::time::Instant::now();
+    while r.times(PROBE) == 0 {
+        assert!(start.elapsed() < Duration::from_secs(30));
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    r.files.cancel(id);
+    assert!(r.done().cancelled);
+    let _ = std::fs::remove_dir_all(r.local());
+    r.down();
+    assert_eq!(r.done().files, 20);
+    same(&r.local(), &files);
+    assert_eq!((r.times(PROBE), r.times(PACK)), (2, 1));
+}
+
+/// Switched off in Settings: no command runs but the checksums' of single files.
+#[test]
+fn it_can_be_switched_off() {
+    let Some(r) = rig("off", Options::default(), runs) else {
+        return;
+    };
+    let files = tree(&r.remote(), 40);
+    r.files.set_one_stream(false);
+    r.down();
+    assert_eq!(r.done().files, 40);
+    same(&r.local(), &files);
+    assert!(r.server.asked.lock().expect("lock").is_empty());
+    r.files.set_one_stream(true);
+    std::fs::remove_dir_all(r.local()).expect("again");
+    r.down();
+    assert_eq!(r.done().files, 40);
+    assert_eq!(r.times(PACK), 1);
+}
+
+/// The names of the ways a server may be unable to vouch for a file.
+const CHECKS: [&str; 3] = ["on", "off", "no tool"];
+
+fn check(r: &Rig, how: &str) {
+    r.files.set_checksum(how != "off");
+}
+
+fn no_tool(how: &str, s: &str) -> bool {
+    how == "no tool" && s == HASH_MANY
+}
+
+/// R2 M1: a `tar` that fills one file up with zeros. GNU's then ends with status 1 (no last line), bsdtar's with 0.
+#[test]
+fn a_file_filled_up_with_zeros_is_never_taken() {
+    for how in CHECKS {
+        for content in [false, true] {
+            let tag = format!("filled-{how}-{content}").replace(' ', "");
+            let dir = std::env::temp_dir().join(format!("mx-batch-{tag}-{}", std::process::id()));
+            let archive = dir.join("else/archive");
+            let last = if content { "echo myxterm-42-good" } else { ":" };
+            let script = format!("echo myxterm-42-go; cat '{}'; {last}", archive.display());
+            let Some(r) = rig(&tag, Options::default(), move |s| match s {
+                PACK => Does::Instead(script.clone()),
+                _ if no_tool(how, s) => {
+                    Does::Instead("cat >/dev/null; echo myxterm-42-none".into())
+                }
+                _ => Does::Runs,
+            }) else {
+                return;
+            };
+            check(&r, how);
+            let files = tree(&r.remote(), 40);
+            let mut a = Vec::new();
+            for (rel, data) in &files {
+                let mut data = data.clone();
+                if rel.ends_with("f30") {
+                    data[5..].fill(0);
+                }
+                a.extend(entry(&format!("./{rel}"), b'0', &data, ""));
+            }
+            a.extend([0; 20 * BLOCK]);
+            std::fs::write(r.dir.join("else/archive"), a).expect("write");
+            r.down();
+            assert_eq!(r.done().files, 40, "{how} {content}");
+            same(&r.local(), &files);
+            let placed = |f: &&Flush| **f == Flush::Placed;
+            let log = r.files.control.flushes.0.lock().expect("lock").clone();
+            // Without the last line nothing at all is taken; with it all but the one.
+            let want = if content { 39 } else { 0 };
+            assert_eq!(log.iter().filter(placed).count(), want, "{how} {content}");
+        }
+    }
+}
+
+/// The same with this machine's real `tar`: a file is cut while it is read, and is as before when anybody looks.
+#[test]
+fn a_file_cut_while_tar_reads_it_is_never_taken() {
+    for how in ["off", "no tool"] {
+        let tag = format!("cut-{how}").replace(' ', "");
+        let dir = std::env::temp_dir().join(format!("mx-batch-{tag}-{}", std::process::id()));
+        let (f, kept, got) = (
+            dir.join("remote/t/0big"),
+            dir.join("else/kept"),
+            dir.join("else/got"),
+        );
+        // `tar` waits for room in the pipe with most of the first file unread.
+        let script = format!(
+            "cp -p '{f}' '{kept}'; sh -c \"$0\" | {{ dd bs=512 count=1 2>/dev/null; sleep 1; printf 12345 > '{f}'; cat > '{got}'; cp -p '{kept}' '{f}'; cat '{got}'; }}",
+            f = f.display(),
+            kept = kept.display(),
+            got = got.display()
+        );
+        let Some(r) = rig(&tag, Options::default(), move |s| match s {
+            PACK => Does::Instead(script.clone()),
+            _ if no_tool(how, s) => Does::Instead("cat >/dev/null; echo myxterm-42-none".into()),
+            _ => Does::Runs,
+        }) else {
+            return;
+        };
+        check(&r, how);
+        let mut files = tree(&r.remote(), 40);
+        let big = [("0big".to_string(), vec![b'x'; 1_000_000])];
+        write(&r.remote(), &big);
+        files.extend(big);
+        r.down();
+        assert_eq!(r.done().files, 41, "{how}");
+        let archive = std::fs::read(r.dir.join("else/got")).expect("it ran");
+        let x = archive.iter().filter(|b| **b == b'x').count();
+        assert!(x < 900_000, "the file was cut in time: {x}");
+        same(&r.local(), &files);
+    }
+}
+
+/// Real warnings: a file that can't be read, and one that is gone.
+#[cfg(unix)]
+#[test]
+fn a_warning_sends_every_file_alone() {
+    let dir = std::env::temp_dir().join(format!("mx-batch-warn-{}", std::process::id()));
+    let gone = dir.join("remote/t/f30");
+    let Some(r) = rig("warn", Options::default(), move |s| {
+        if s == PACK {
+            let _ = std::fs::remove_file(&gone);
+        }
+        Does::Runs
+    }) else {
+        return;
+    };
+    let mut files = tree(&r.remote(), 40);
+    r.down();
+    let s = r.done();
+    assert_eq!((s.files, s.failed), (39, 1), "{s:?}");
+    files.retain(|(n, _)| n != "f30");
+    same(&r.local(), &files);
+    assert_eq!(r.single(), 39);
+
+    let Some(r) = rig("unreadable", Options::default(), runs) else {
+        return;
+    };
+    let mut files = tree(&r.remote(), 40);
+    let shut = r.remote().join("f30");
+    std::fs::set_permissions(&shut, std::os::unix::fs::PermissionsExt::from_mode(0o0))
+        .expect("mode");
+    if std::fs::read(&shut).is_ok() {
+        // As root nothing is unreadable.
+        return;
+    }
+    r.down();
+    let s = r.done();
+    assert_eq!((s.files, s.failed), (39, 1), "{s:?}");
+    files.retain(|(n, _)| n != "f30");
+    same(&r.local(), &files);
+    assert_eq!(r.single(), 39);
+}
+
+/// R2 M2: a client without file modes (Windows) leaves them to the server, as file by file.
+#[cfg(unix)]
+#[test]
+fn without_local_modes_the_servers_umask_decides() {
+    for (umask, want) in [("077", 0o600), ("002", 0o664)] {
+        let mut options = Options::default();
+        options.fail.no_modes = true;
+        let Some(r) = rig_with(&format!("umask-{umask}"), options, Some(umask), runs) else {
+            return;
+        };
+        let files = tree(&r.local(), 40);
+        r.up();
+        assert_eq!(r.done().files, 40);
+        same(&r.remote(), &files);
+        assert_eq!((r.times(UNPACK), r.single()), (1, 0), "in one stream");
+        for (rel, _) in &files {
+            let m = std::fs::metadata(r.remote().join(rel)).expect("meta");
+            let mode = std::os::unix::fs::PermissionsExt::mode(&m.permissions()) & 0o777;
+            assert_eq!(mode, want, "umask {umask}: {rel} is {mode:o}");
+        }
+    }
+}
+
+/// R2 S3: a file that goes alone keeps its turn before a later batch with a name that may be the same.
+#[test]
+fn a_later_batch_never_passes_a_file_of_the_same_name() {
+    let drops = |s: &str| match s {
+        HASH_MANY => Does::Instead("sh -c \"$0\" | grep -v Zz".into()),
+        _ => Does::Runs,
+    };
+    let Some(r) = rig("turns", Options::default(), drops) else {
+        return;
+    };
+    let mut files = vec![("Zz".to_string(), b"first".to_vec())];
+    files.extend((0..20).map(|i| (format!("f{i:02}"), vec![b'f'; i])));
+    files.push(("zz".into(), b"second".to_vec()));
+    files.extend((0..20).map(|i| (format!("zz{i:02}"), vec![b'z'; i])));
+    write(&r.remote(), &files);
+    if all(&r.remote()).len() < files.len() {
+        eprintln!("SKIP: this disk takes Zz and zz for one name");
+        return;
+    }
+    r.down();
+    assert_eq!(r.done().files, files.len() as u64);
+    same(&r.local(), &files);
+    assert_eq!(r.times(PACK), 1, "the second batch gave way");
+}
+
+/// R2 S7: files on two devices: each is flushed before any file gets its name.
+#[test]
+fn every_device_is_flushed_before_the_names() {
+    let dir = std::env::temp_dir().join(format!("mx-batch-devices-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("sub")).expect("mkdir");
+    let members = |i: usize| Member {
+        t: TransferRequest::Download {
+            id: i as u64,
+            remote: format!("/r/f{i}"),
+            local_dir: if i.is_multiple_of(2) {
+                dir.clone()
+            } else {
+                dir.join("sub")
+            },
+            answer: None,
+            mode: Mode::Copy,
+            folder: Some(1),
+            existing: ExistingFolder::Merge,
+        },
+        rel: format!("f{i}"),
+        size: 1,
+        mtime: 1,
+        mode: None,
+    };
+    let b = Batch {
+        tree: 1,
+        upload: false,
+        root: "/r".into(),
+        members: (0..6).map(members).collect(),
+        ends: Ends::default(),
+    };
+    let control = Control::default();
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .build()
+        .expect("runtime");
+    rt.block_on(async {
+        let mut disk = Disk::new(&control, &b);
+        for i in 0..6 {
+            disk.put(i, vec![b'x']).await;
+        }
+        disk.finish().await;
+        for (i, p) in &mut disk.parts {
+            // As if `sub` were another disk.
+            p.device = (*i % 2) as u64;
+        }
+        let good: Vec<usize> = (0..6).collect();
+        disk.flush_parts(&good).await;
+        let placed = disk.place(&good).await;
+        assert_eq!(placed.len(), 6);
+        disk.flush_folders(&placed).await;
+    });
+    let log = control.flushes.0.lock().expect("lock").clone();
+    let mut want = vec![Flush::Part; 6];
+    want.extend(vec![Flush::Device; 2]);
+    want.extend(vec![Flush::Placed; 6]);
+    if cfg!(unix) {
+        want.extend(vec![Flush::Folder; 2]);
+        want.extend(vec![Flush::Device; 2]);
+    }
+    assert_eq!(log, want);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// R2 S7 (M3.2): a folder that somebody else made in the new one is never unpacked into.
+#[test]
+fn a_subfolder_somebody_else_made_is_never_in_a_batch() {
+    let Some(r) = rig("theirs", Options::default(), runs) else {
+        return;
+    };
+    let mut files: Vec<_> = (0..20).map(|i| (format!("f{i}"), vec![b'f'; i])).collect();
+    files.extend((0..20).map(|i| (format!("sub/s{i}"), vec![b's'; i])));
+    files.extend((0..20).map(|i| (format!("sub/deep/d{i}"), vec![b'd'; i])));
+    write(&r.local(), &files);
+    let made = r.files.control.before_mkdir.set(Box::new(|path| {
+        if path.ends_with("/sub") {
+            std::fs::create_dir(path).expect("theirs");
+        }
+    }));
+    assert!(made.is_ok());
+    r.up();
+    assert_eq!(r.done().files, 60);
+    same(&r.remote(), &files);
+    assert_eq!((r.times(UNPACK), r.single()), (1, 40));
+}
+
+/// R2 S7: a cancel while the files are being moved into place.
+#[test]
+fn a_cancel_between_the_moves_counts_what_is_there() {
+    let mut options = Options::default();
+    options.fail.cancel = 70;
+    let Some(r) = rig("cancel-moves", options, runs) else {
+        return;
+    };
+    let files = tree(&r.local(), 400);
+    r.up();
+    let s = r.done();
+    assert!(s.cancelled && s.files >= 70 && s.files < 400, "{s:?}");
+    let there = all(&r.remote());
+    assert_eq!(there.len() as u64, s.files, "{:?}", there.keys());
+    for (rel, data) in &there {
+        assert!(files.iter().any(|(n, d)| n == rel && d == data), "{rel}");
+    }
+    r.forgotten();
+}
+
+/// R2 S5: what an upload that broke off left behind is not copied along.
+#[test]
+fn a_left_over_temporary_folder_is_not_copied() {
+    let Some(r) = rig("leftover", Options::default(), runs) else {
+        return;
+    };
+    let files = tree(&r.remote(), 20);
+    let name = ".tar.myxterm-0123456789abcdef01234567.part";
+    assert!(crate::is_staging_name(name) && !crate::is_staging_name(".tar.myxterm-01.part"));
+    write(&r.remote(), &[(format!("sub/{name}/0"), b"half".to_vec())]);
+    r.down();
+    let s = r.done();
+    assert_eq!((s.files, s.failed), (20, 0), "{s:?}");
+    assert!(s.errors.iter().any(|e| e.contains(name)), "{:?}", s.errors);
+    same(&r.local(), &files);
 }
 
 #[test]
