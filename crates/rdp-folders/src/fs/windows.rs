@@ -1,9 +1,10 @@
 //! Windows: `myxterm-dir-handle` does the opens, renames and deletes on handles.
 
-use super::{Fs, Kind, Make, Want, room, steps};
+use super::{Fs, Kind, Make, Want, room, room_to_write, steps};
 use crate::names;
 use myxterm_dir_handle as dir;
 use myxterm_rdp::folders::{Entry, Meta, Status};
+use std::cell::Cell;
 use std::fs::File;
 use std::os::windows::fs::FileExt as _;
 
@@ -13,6 +14,29 @@ pub struct Folder {
 
 pub struct Node {
     file: File,
+    /// It has contents at least up to here, as far as is known.
+    filled: Cell<u64>,
+}
+
+/// A write that leaves out more than this makes the file sparse. Otherwise Windows writes the zeros in between first:
+/// one byte at the end of a file of 100 GB would hold up the folder for minutes, long after the server was told that it
+/// failed. Files that are written from the start to the end stay as they are.
+const FAR: u64 = 64 << 20;
+
+impl Node {
+    fn leave_a_hole(&self, offset: u64) {
+        let far = |n: &Node| offset > n.filled.get().saturating_add(FAR);
+        if !far(self) {
+            return;
+        }
+        // Where Windows can't say it (FAT, some network folders) nothing is done.
+        if let Ok(n) = dir::contents(&self.file) {
+            self.filled.set(n);
+            if far(self) {
+                let _ = dir::sparse(&self.file);
+            }
+        }
+    }
 }
 
 fn nt(s: u32) -> Status {
@@ -60,13 +84,23 @@ const LOOK: dir::Rights = dir::Rights {
 };
 const READ: dir::Rights = dir::Rights { read: true, ..LOOK };
 
+/// Whether a file that was there already may be written to or replaced: decided by the name it really has, not by the one
+/// it was opened with (`DESKTO~1.INI`).
+fn may_write(file: &File, asked: &str) -> bool {
+    match dir::own_name(file) {
+        Ok(name) => names::creatable(&name),
+        // Not every network folder can say it. Short names have a `~`.
+        Err(_) => !asked.contains('~'),
+    }
+}
+
 impl Folder {
     pub fn new(root: File) -> Result<Folder, Status> {
         Ok(Folder { root })
     }
 
     fn free(&self) -> Result<u64, Status> {
-        Ok(dir::volume(&self.root).map_err(nt)?.1)
+        Ok(steps::free(dir::volume(&self.root).map_err(nt)?.1))
     }
 }
 
@@ -101,6 +135,10 @@ impl Fs for Folder {
             if want.write && i.links > 1 {
                 return Err(Status::ACCESS_DENIED);
             }
+            // (A new one has the name that was asked for, which passed already.)
+            if want.write && !names.last().is_some_and(|n| may_write(&file, n)) {
+                return Err(Status::ACCESS_DENIED);
+            }
             if want.empty {
                 dir::set_end(&file, 0).map_err(nt)?;
             }
@@ -108,7 +146,8 @@ impl Fs for Folder {
         if !new && i.directory && want.empty {
             return Err(Status::OBJECT_NAME_COLLISION);
         }
-        Ok((Node { file }, new))
+        let filled = Cell::new(0);
+        Ok((Node { file, filled }, new))
     }
 
     fn meta(&self, node: &Node) -> Result<Meta, Status> {
@@ -138,9 +177,8 @@ impl Fs for Folder {
             .checked_add(data.len() as u64)
             .ok_or(Status::INVALID_PARAMETER)?;
         let now = dir::info(&node.file).map_err(nt)?.size;
-        if end > now {
-            room(now, end, self.free()?)?;
-        }
+        room_to_write(now, end, data.len() as u64, self.free()?)?;
+        node.leave_a_hole(offset);
         let mut done = 0;
         while done < data.len() {
             match node.file.seek_write(&data[done..], offset + done as u64) {
@@ -149,6 +187,7 @@ impl Fs for Folder {
                 Err(e) => return Err(io(e)),
             }
         }
+        node.filled.set(node.filled.get().max(end));
         Ok(())
     }
 
@@ -156,7 +195,9 @@ impl Fs for Folder {
         let now = dir::info(&node.file).map_err(nt)?.size;
         room(now, size, self.free()?)?;
         let size = i64::try_from(size).map_err(|_| Status::INVALID_PARAMETER)?;
-        dir::set_end(&node.file, size).map_err(nt)
+        dir::set_end(&node.file, size).map_err(nt)?;
+        node.filled.set(node.filled.get().min(size as u64));
+        Ok(())
     }
 
     fn set_times(
@@ -249,6 +290,13 @@ impl Fs for Folder {
         }
         let (parent, _) =
             dir::open_in(&self.root, way, dir::Kind::Folder, dir::Make::Open, READ).map_err(nt)?;
+        // What it would take the place of, known by its short name perhaps.
+        if let Ok((there, _)) =
+            dir::open_in(&parent, &[leaf], dir::Kind::Any, dir::Make::Open, LOOK)
+            && !may_write(&there, leaf)
+        {
+            return Err(Status::ACCESS_DENIED);
+        }
         steps::reached("rename");
         dir::rename(&node.file, &parent, leaf, replace).map_err(nt)
     }

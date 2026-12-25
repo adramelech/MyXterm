@@ -241,7 +241,9 @@ impl SnippetSheet {
         let Mode::Edit { id, warned, .. } = &mut self.mode else {
             return;
         };
-        let secret = text.split('\n').any(crate::secret_hint::line_is_secret);
+        let secret = text
+            .split('\n')
+            .any(myxterm_suggest::secret::line_is_secret);
         if secret && warned.as_ref() != Some(&text) {
             *warned = Some(text);
             self.note = Some(tr!(

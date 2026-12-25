@@ -99,6 +99,30 @@ fn parts(path: &str, os: Os) -> Vec<String> {
     p
 }
 
+/// Windows: the `\\server\share` or device a written path names, `None` for a drive letter. Opening such a path makes this
+/// computer sign in there with the person's own account.
+pub fn network(path: &str, os: Os) -> Option<String> {
+    if os != Os::Windows {
+        return None;
+    }
+    let path = path.trim().replace('/', "\\").to_lowercase();
+    let (long, rest) = match (path.strip_prefix("\\\\?\\")).or(path.strip_prefix("\\??\\")) {
+        Some(rest) => (true, rest),
+        None => (false, path.as_str()),
+    };
+    if long && !rest.starts_with("unc\\") {
+        // `\\?\C:\…` is a drive like any other; a volume, a pipe or anything else isn't.
+        let mut c = rest.chars();
+        let drive = c.next().is_some_and(|c| c.is_ascii_alphabetic()) && c.next() == Some(':');
+        return (!drive).then_some(path);
+    }
+    if !long && !path.starts_with("\\\\") {
+        return None;
+    }
+    let path = if long { format!("\\\\?\\{rest}") } else { path };
+    parts(&path, os).into_iter().next()
+}
+
 fn within(inner: &[String], outer: &[String]) -> bool {
     inner.len() >= outer.len() && inner[..outer.len()] == *outer
 }
@@ -360,6 +384,32 @@ mod tests {
                 (r"\\?\D:\work", Ordinary),
             ],
         );
+    }
+
+    #[test]
+    fn a_path_that_signs_in_somewhere_is_known_by_its_text() {
+        let n = |p: &str| network(p, Os::Windows);
+        for p in [
+            r"\\Host\Share\a",
+            r"\\?\UNC\host\share",
+            r"//host/share/x/y",
+            r" \\host\share",
+            r"\??\UNC\host\share\z",
+        ] {
+            assert_eq!(n(p).as_deref(), Some(r"\\host\share"), "{p}");
+        }
+        for p in [
+            r"\\.\pipe\x",
+            r"\\?\GLOBALROOT\Device\Mup\h\s",
+            r"\\host",
+            r"\\?\Volume{1}\",
+        ] {
+            assert!(n(p).is_some(), "{p}");
+        }
+        for p in [r"C:\Work", r"\\?\C:\Work", "C:/Work", "relative", ""] {
+            assert_eq!(n(p), None, "{p}");
+        }
+        assert_eq!(network(r"\\host\share", Os::Linux), None);
     }
 
     #[test]

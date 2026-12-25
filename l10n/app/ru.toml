@@ -2986,6 +2986,12 @@ src = "{address} signed in with Network Level Authentication (NLA) before, and n
 tgt = "{address} ранее входил с проверкой подлинности на уровне сети (NLA), а теперь просит вход без неё (выбран только TLS). Ничего не отправлено."
 draft = "machine"
 
+[msg.20774956207b998a]
+ctx = "setting search words"
+src = "wrap, word wrap, line wrap, long lines, horizontal scroll, sideways, wide table, truncate"
+tgt = "перенос, перенос строк, длинные строки, горизонтальная прокрутка, вбок, широкая таблица, обрезать, wrap"
+draft = "machine"
+
 [msg.207f09a06fb2af88]
 src = "Files on an FTP server, in the Commander. No terminal."
 tgt = "Файлы на FTP-сервере, в Commander. Без терминала."
@@ -7666,6 +7672,11 @@ src = "{keys} is already “{command}” in MyXterm."
 tgt = "{keys} в MyXterm уже занято: «{command}»."
 draft = "machine"
 
+[msg.5228db38778190a2]
+src = "Shows a line that is longer than the terminal as one line, and you move sideways: with the trackpad, Shift and the wheel, or the bar at the bottom. Programs still see the same number of columns, and full-screen programs look as always. Each pane has its own switch in its right-click menu."
+tgt = "Строка длиннее терминала показывается одной строкой, а вбок можно двигаться трекпадом, колесом с Shift или полосой внизу. Программы по-прежнему видят то же число столбцов, а полноэкранные выглядят как всегда. У каждой панели есть свой переключатель в меню по правой кнопке."
+draft = "machine"
+
 [msg.5275915c59260f68]
 src_one = "You're about to paste {n} line."
 src_other = "You're about to paste {n} lines."
@@ -8915,6 +8926,11 @@ src = "Apply to the other {rest} in this batch ({key}; asks again for a new batc
 tgt = "Применить к остальным ({rest}) в этом пакете ({key}; для нового пакета спросит снова)"
 draft = "machine"
 
+[msg.5fffd0ffef0b6cf2]
+src = "No suggestions: this shell may be on another host now (its OSC 7 report would tell)"
+tgt = "Нет подсказок: оболочка сейчас может быть на другом хосте (об этом сказало бы её сообщение OSC 7)"
+draft = "machine"
+
 [msg.600463d866558e19]
 src = "Font files (.ttf, .otf) in MyXterm's fonts folder are loaded at the next start, without installing them."
 tgt = "Файлы шрифтов (.ttf, .otf) из папки шрифтов MyXterm загружаются при следующем запуске, без установки."
@@ -9989,6 +10005,11 @@ src = "Local"
 tgt = "Локальная"
 draft = "machine"
 
+[msg.6acde60fd24cf8bc]
+src = "Long lines are not wrapped here. Move sideways with the trackpad, Shift and the wheel, or the bar at the bottom."
+tgt = "Длинные строки здесь не переносятся. Вбок можно двигаться трекпадом, колесом с Shift или полосой внизу."
+draft = "machine"
+
 [msg.6adfd322e14d4a9a]
 src = "Close MyXterm ({env})?"
 tgt = "Закрыть MyXterm ({env})?"
@@ -10135,6 +10156,11 @@ src = "It is saved on this computer, in a temporary folder that only you can ope
 tgt = "Оно сохраняется на этом компьютере во временной папке, открыть которую можете только вы. MyXterm его не удаляет."
 draft = "machine"
 
+[msg.6cdb98e4d1f798d7]
+src = "Offers commands you ran on this host since MyXterm started, and one-line snippets. While typing: the rest of the newest one in grey; Right or End takes it, {word} one word. {key} opens a list. Taking one never runs it. Needs a shell that marks its prompts: bash and zsh with the lines from the user guide, page Command suggestions; fish has suggestions of its own. PROD sessions only show the list."
+tgt = "Предлагает команды, которые вы запускали на этом хосте с начала работы MyXterm, и сниппеты в одну строку. Во время ввода: остаток самой новой серым; стрелка вправо или End принимает его, {word} — одно слово. {key} открывает список. Принятая команда никогда не запускается сама. Нужна оболочка, которая отмечает свои приглашения: bash и zsh со строками из руководства, страница Command suggestions; у fish свои подсказки. В PROD-сессиях есть только список."
+draft = "machine"
+
 [msg.6ce1e38a3f656c78]
 src_one = "{n} item ({size})"
 src_other = "{n} items ({size})"
@@ -10190,6 +10216,11 @@ draft = "machine"
 [msg.6d8c350ff7213e95]
 src = "Some preferences in {name} couldn't be read and use their defaults here: {list}. The file keeps them. Session logging settings are among them: check Settings → Logging."
 tgt = "Некоторые настройки в {name} не удалось прочитать, и здесь используются значения по умолчанию: {list}. В файле они остаются. Среди них настройки записи журнала сессий: проверьте «Настройки» → «Журналирование»."
+draft = "machine"
+
+[msg.6d942720b6811dd7]
+src = "Suggest a command"
+tgt = "Подсказать команду"
 draft = "machine"
 
 [msg.6dabae36c1e76fa5]
@@ -11303,6 +11334,12 @@ draft = "machine"
 [msg.78e0fcd16c8e8f9a]
 src = "a proxy command with the system OpenSSH engine isn't supported on Windows yet: use the built-in engine"
 tgt = "команда прокси в системном движке OpenSSH пока не поддерживается в Windows: используйте встроенный движок"
+draft = "machine"
+
+[msg.78e12496696d3e0b]
+ctx = "setting search words"
+src = "autocomplete, autosuggestion, complete, completion, history, snippet, grey text, ghost text, inline, prompt, predict"
+tgt = "автодополнение, дополнение, подсказка, подсказки, история, сниппет, серый текст, приглашение, автозаполнение, autocomplete"
 draft = "machine"
 
 [msg.78fe66abbeede046]
@@ -12775,6 +12812,11 @@ src = "Files in S3 buckets, in the Commander. No terminal."
 tgt = "Файлы в бакетах S3, в Commander. Без терминала."
 draft = "machine"
 
+[msg.897c036e6226bee1]
+src = "Long lines will not be wrapped here once the program gives back the whole screen or the mouse."
+tgt = "Длинные строки перестанут переноситься здесь, когда программа освободит весь экран или мышь."
+draft = "machine"
+
 [msg.897fcc83af3287b0]
 src_one = "Ungrouped {name}: {n} session moved to {place}."
 src_other = "Ungrouped {name}: {n} sessions moved to {place}."
@@ -13064,6 +13106,12 @@ src = "the address and the choice of HTTPS or http below don't agree"
 tgt = "адрес и выбор HTTPS или http ниже не согласуются"
 draft = "machine"
 
+[msg.8d24a1f365bad1c6]
+ctx = "setting name"
+src = "Command suggestions"
+tgt = "Подсказки команд"
+draft = "machine"
+
 [msg.8d2fc0d4ac54692a]
 src = "Command"
 tgt = "Команда"
@@ -13201,6 +13249,12 @@ draft = "machine"
 [msg.8ea84fd3930c271b]
 src = '"{label}" is for another user name'
 tgt = "«{label}» предназначено для другого имени пользователя"
+draft = "machine"
+
+[msg.8eaa68f54c18fa14]
+ctx = "palette search words"
+src = "autocomplete complete completion autosuggestion history snippet"
+tgt = "автодополнение дополнить подсказка история сниппет"
 draft = "machine"
 
 [msg.8ebc5dfa6ecf3387]
@@ -14591,6 +14645,11 @@ tgt_few = "Открыть {n} с общим вводом"
 tgt_many = "Открыть {n} с общим вводом"
 draft = "machine"
 
+[msg.9da1159707496e1b]
+src = "Scroll to the left"
+tgt = "Прокрутить влево"
+draft = "machine"
+
 [msg.9daef3d4092f7a9e]
 src = "Copied “{name}” to the remote ({total})."
 tgt = "«{name}» скопирован на удалённый компьютер ({total})."
@@ -15278,6 +15337,11 @@ draft = "machine"
 [msg.a4f95d4a204bd280]
 src = "No command matches."
 tgt = "Нет подходящих команд."
+draft = "machine"
+
+[msg.a500684191a67be4]
+src = "Scroll to the right"
+tgt = "Прокрутить вправо"
 draft = "machine"
 
 [msg.a50bc604a41cdf7c]
@@ -16258,6 +16322,11 @@ src = "Connecting to {address}…"
 tgt = "Подключение к {address}…"
 draft = "machine"
 
+[msg.af0290961d1f7bf0]
+src = "Do not wrap long lines"
+tgt = "Не переносить длинные строки"
+draft = "machine"
+
 [msg.af12c2dbc6b51102]
 src_one = "used by {n} session"
 src_other = "used by {n} sessions"
@@ -17116,6 +17185,11 @@ src = "{address} {stage}"
 tgt = "{address} {stage}"
 draft = "machine"
 
+[msg.b7e37a84e7456c1a]
+src = "No suggestions while several panes get what you type"
+tgt = "Нет подсказок, пока ввод идёт в несколько панелей"
+draft = "machine"
+
 [msg.b80ca2608f8354bf]
 ctx = "palette search words"
 src = "password login secret vault"
@@ -17252,6 +17326,11 @@ src = "Sign-in for tunnel “{name}”"
 tgt = "Вход для туннеля «{name}»"
 draft = "machine"
 
+[msg.b9b1f4e9daa62335]
+src = "No command of this host and no snippet starts like this"
+tgt = "Ни команда этого хоста, ни сниппет так не начинаются"
+draft = "machine"
+
 [msg.b9b3d94dee68610c]
 src = "Add at least one SSH session."
 tgt = "Добавьте хотя бы одну сессию SSH."
@@ -17325,6 +17404,12 @@ draft = "machine"
 [msg.ba51e0e203749e40]
 src = "the session no longer exists"
 tgt = "сессии больше нет"
+draft = "machine"
+
+[msg.ba534d93bff0ec08]
+ctx = "command suggestions"
+src = "On a key only"
+tgt = "Только по клавише"
 draft = "machine"
 
 [msg.ba6600587e5a223b]
@@ -18660,6 +18745,11 @@ draft = "machine"
 [msg.c7c747fa3fe74921]
 src = "Terminal and files over SSH."
 tgt = "Терминал и файлы по SSH."
+draft = "machine"
+
+[msg.c7d1bc594365c7ff]
+src = "This terminal can't take input right now"
+tgt = "Этот терминал сейчас не принимает ввод"
 draft = "machine"
 
 [msg.c7da1e64e60fe1a8]
@@ -20050,6 +20140,11 @@ src = "Save"
 tgt = "Сохранить"
 draft = "machine"
 
+[msg.d5f7b717aea9cfc6]
+src = "Network folder: it is opened when you agree. This computer may sign in there with your account."
+tgt = "Сетевая папка: она откроется, когда вы согласитесь. Этот компьютер может войти туда под вашей учётной записью."
+draft = "machine"
+
 [msg.d5fa4311e2e1175f]
 src = "the archive has no myxterm.exe"
 tgt = "в архиве нет myxterm.exe"
@@ -20699,6 +20794,11 @@ src = "{name} was missing; preferences were restored from {backup}. Check Settin
 tgt = "Не найден {name}; настройки восстановлены из {backup}. Проверьте настройки, включая запись журнала сессий."
 draft = "machine"
 
+[msg.dccab1d75f98f9cc]
+src = "Command suggestions are off (Settings > Terminal)"
+tgt = "Подсказки команд выключены (Настройки > Терминал)"
+draft = "machine"
+
 [msg.dcda57ee3d6e33b9]
 src = "login (optional)"
 tgt = "логин (необязательно)"
@@ -21226,6 +21326,14 @@ draft = "machine"
 [msg.e2222c26cc147ba3]
 src = "Can't copy the ssh command: {why}."
 tgt = "Не удаётся скопировать команду ssh: {why}."
+draft = "machine"
+
+[msg.e222a00774ab3edd]
+src_one = "{n} file was downloaded from the cloud because the remote computer opened it."
+src_other = "{n} files were downloaded from the cloud because the remote computer opened them."
+tgt_one = "{n} файл загружен из облака, потому что его открыл удалённый компьютер."
+tgt_few = "{n} файла загружены из облака, потому что их открыл удалённый компьютер."
+tgt_many = "{n} файлов загружено из облака, потому что их открыл удалённый компьютер."
 draft = "machine"
 
 [msg.e230b60c29868908]
@@ -22097,6 +22205,12 @@ src = "Connect {eligible} eligible"
 tgt = "Подключить подходящие: {eligible}"
 draft = "machine"
 
+[msg.ea16547ac184c007]
+ctx = "command suggestions"
+src = "While typing"
+tgt = "Во время ввода"
+draft = "machine"
+
 [msg.ea3f5787656a84db]
 ctx = "agents page"
 src = "Confirm these pins"
@@ -22410,6 +22524,12 @@ draft = "machine"
 ctx = "palette search words"
 src = "preferences options font colour right-click"
 tgt = "параметры опции шрифт цвет правая кнопка"
+draft = "machine"
+
+[msg.ed0dc020a9486cb8]
+ctx = "command suggestions"
+src = "Snippet"
+tgt = "Сниппет"
 draft = "machine"
 
 [msg.ed1cf82a2b122858]
@@ -23645,6 +23765,11 @@ src = "From a newer MyXterm (kept)"
 tgt = "Из более новой версии MyXterm (сохранён)"
 draft = "machine"
 
+[msg.f9fa75b64026f459]
+src = "No suggestions: they need prompt marks (OSC 133) and a line typed without Tab or arrow keys"
+tgt = "Нет подсказок: нужны метки приглашения (OSC 133) и строка, набранная без Tab и стрелок"
+draft = "machine"
+
 [msg.f9fbafc1e0966a98]
 src = "A shell on this computer."
 tgt = "Оболочка на этом компьютере."
@@ -24079,6 +24204,11 @@ draft = "machine"
 [msg.fe74ff862299ea10]
 src = "serves older notes for agents than the session has; revoke and grant again to change them"
 tgt = "отправляет более старые заметки для агентов, чем в сессии; чтобы изменить, отзовите и выдайте заново"
+draft = "machine"
+
+[msg.fea129e1b871b9bd]
+src = "Enter puts it on the line without running it · Esc closes"
+tgt = "Enter вставит её в строку, не запуская · Esc закроет"
 draft = "machine"
 
 [msg.fea55f89f412f582]

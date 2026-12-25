@@ -543,6 +543,9 @@ pub(crate) struct CommanderView {
     /// Requests for local delete counts (their answers arrive from a background thread).
     local_count: u64,
     width: Rc<Cell<f32>>,
+    /// What the last frame was drawn as.
+    #[cfg(test)]
+    drawn_narrow: Cell<bool>,
     _subs: Vec<Subscription>,
 }
 
@@ -666,6 +669,8 @@ impl CommanderView {
             notice: None,
             local_count: 0,
             width: Rc::new(Cell::new(1000.0)),
+            #[cfg(test)]
+            drawn_narrow: Cell::new(false),
             _subs: subs,
         };
         let start = local::home().unwrap_or_else(|| PathBuf::from("/"));
@@ -1992,6 +1997,11 @@ impl CommanderView {
         self.notice.clone()
     }
 
+    pub(crate) fn drawn_narrow_for_test(&self) -> bool {
+        self.drawn_narrow.get()
+    }
+
+    #[cfg(test)]
     pub(crate) fn card_focus_for_test(&self) -> FocusHandle {
         self.card_focus.clone()
     }
@@ -3867,6 +3877,8 @@ impl Render for CommanderView {
         self.sync_queue(window, cx);
         let width = self.width.get();
         let narrow = width < NARROW_W;
+        #[cfg(test)]
+        self.drawn_narrow.set(narrow);
         let measure = self.width.clone();
         let entity = cx.entity().downgrade();
         let panel_w = if narrow { width } else { (width - 1.0) / 2.0 };
@@ -3912,7 +3924,11 @@ impl Render for CommanderView {
                             let w = f32::from(bounds.size.width);
                             if (w - measure.get()).abs() > 0.5 {
                                 measure.set(w);
-                                let _ = entity.update(cx, |_, cx| cx.notify());
+                                // Asked for in the middle of a frame, another frame would only come with the next event.
+                                let entity = entity.clone();
+                                cx.defer(move |cx| {
+                                    let _ = entity.update(cx, |_, cx| cx.notify());
+                                });
                             }
                         },
                         |_, _, _, _| {},

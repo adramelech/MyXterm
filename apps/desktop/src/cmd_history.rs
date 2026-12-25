@@ -3,7 +3,7 @@
 //! What is recorded: a line the user typed in a terminal pane and ended with Enter, only when the terminal showed it
 //! (the echo check: the text before the cursor ends with exactly the typed text, starting at or after where the
 //! cursor was when the first character was typed). A password typed at a no-echo prompt is not on screen, so it is
-//! never recorded. Secret-looking prompts and lines are dropped as well ([`crate::secret_hint`], best effort), and
+//! never recorded. Secret-looking prompts and lines are dropped as well ([`myxterm_suggest::secret`], best effort), and
 //! so is any line that starts with a space. The stored text is always the local buffer, never screen text, so remote
 //! output can't add an entry. Kept in memory only, at most [`MAX_ENTRIES`], gone at quit.
 //!
@@ -93,6 +93,11 @@ impl LineBuffer {
         }
     }
 
+    /// The line as it stands, while the keys tell it completely.
+    pub fn sure_text(&self) -> Option<&str> {
+        (!self.unsure).then_some(self.text.as_str())
+    }
+
     /// Something reached the terminal without passing through [`Self::feed`] (a saved password, type-ahead released
     /// later, multi-input from another pane, mouse reports): the current line can't be trusted.
     pub fn poison(&mut self) {
@@ -153,7 +158,9 @@ pub fn decide(f: &Finished, screen: &LineBeforeCursor) -> Option<String> {
     if echoed != text || screen.cells[have - n] < f.start {
         return None;
     }
-    if crate::secret_hint::prompt_is_secret(prompt) || crate::secret_hint::line_is_secret(text) {
+    if myxterm_suggest::secret::prompt_is_secret(prompt)
+        || myxterm_suggest::secret::line_is_secret(text)
+    {
         return None;
     }
     let check = crate::paste_guard::check(text);
@@ -172,12 +179,17 @@ pub struct Entry {
     /// The session's name as shown.
     pub label: Arc<str>,
     pub prod: bool,
+    /// TERM-147: the host it was typed on, when that is sure (a marked prompt, no other host in between). Only such a
+    /// command is ever suggested, and only there.
+    pub here: Option<Arc<str>>,
 }
 
 /// Every pane's commands, newest first. App-wide, in memory only.
 #[derive(Default)]
 pub struct History {
     entries: VecDeque<Entry>,
+    /// Grows with every change of `entries`.
+    revision: u64,
     /// "Pause recording": nothing new is kept until resumed.
     pub paused: bool,
 }
@@ -189,11 +201,12 @@ impl History {
         if self.paused || e.text.trim().is_empty() || e.text.len() > MAX_LINE {
             return;
         }
-        if self
-            .entries
-            .front()
-            .is_some_and(|n| n.text == e.text && n.source == e.source)
+        self.revision += 1;
+        if let Some(n) = self.entries.front_mut()
+            && n.text == e.text
+            && n.source == e.source
         {
+            n.here = e.here.or(n.here.take());
             return;
         }
         self.entries.push_front(e);
@@ -204,11 +217,17 @@ impl History {
         &self.entries
     }
 
+    pub fn revision(&self) -> u64 {
+        self.revision
+    }
+
     pub fn remove(&mut self, i: usize) {
+        self.revision += 1;
         self.entries.remove(i);
     }
 
     pub fn clear(&mut self) {
+        self.revision += 1;
         self.entries.clear();
     }
 
@@ -229,12 +248,20 @@ impl History {
 }
 
 /// Records `cmd` from a pane (the workspace knows its session).
-pub fn record(cmd: &str, source: Arc<str>, label: Arc<str>, prod: bool, cx: &mut App) {
+pub fn record(
+    cmd: &str,
+    source: Arc<str>,
+    label: Arc<str>,
+    prod: bool,
+    here: Option<Arc<str>>,
+    cx: &mut App,
+) {
     cx.default_global::<History>().record(Entry {
         text: cmd.to_string(),
         source,
         label,
         prod,
+        here,
     });
 }
 
@@ -715,6 +742,21 @@ mod tests {
     }
 
     #[test]
+    fn the_line_is_sure_only_while_the_keys_tell_it() {
+        let at = p(1, 2);
+        let mut b = LineBuffer::default();
+        assert_eq!(b.sure_text(), Some(""));
+        b.feed(b"ls -", || Some(at));
+        assert_eq!(b.sure_text(), Some("ls -"));
+        b.feed(b"\t", || Some(at));
+        assert_eq!(b.sure_text(), None, "completion");
+        b.feed(b"\x03", || Some(at));
+        assert_eq!(b.sure_text(), Some(""));
+        b.poison();
+        assert_eq!(b.sure_text(), None, "a write past the keys");
+    }
+
+    #[test]
     fn only_an_echoed_line_after_its_start_is_recorded() {
         let at = p(10, 9);
         let f = |t: &str| Finished {
@@ -817,6 +859,7 @@ mod tests {
             source: s.into(),
             label: s.into(),
             prod: false,
+            here: None,
         };
         for i in 0..(MAX_ENTRIES + 5) {
             h.record(e(&format!("cmd {i}"), "a"));

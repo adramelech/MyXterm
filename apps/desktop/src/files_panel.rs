@@ -5677,7 +5677,11 @@ impl Render for FilesPanel {
                             let w = f32::from(bounds.size.width);
                             if (w - width.get()).abs() > 0.5 {
                                 width.set(w);
-                                let _ = entity.update(cx, |_, cx| cx.notify());
+                                // Asked for in the middle of a frame, another frame would only come with the next event.
+                                let entity = entity.clone();
+                                cx.defer(move |cx| {
+                                    let _ = entity.update(cx, |_, cx| cx.notify());
+                                });
                             }
                         },
                         |_, _, _, _| {},

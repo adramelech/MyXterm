@@ -77,6 +77,16 @@ pub struct Capture {
 
 /// Copies `scope` of `term`. Safe to call from any thread; holds the lock only to copy raw cells.
 pub fn capture<T>(term: &FairMutex<Term<T>>, scope: Scope, palette: &Palette) -> Capture {
+    capture_view(term, scope, palette, |_| None)
+}
+
+/// [`capture`] where the screen shows other rows than the grid's own window: `view` names the first and the last one.
+pub(crate) fn capture_view<T>(
+    term: &FairMutex<Term<T>>,
+    scope: Scope,
+    palette: &Palette,
+    view: impl FnOnce(&mut Term<T>) -> Option<(i32, i32)>,
+) -> Capture {
     let (rows_hint, cols_hint) = {
         let t = term.lock();
         let rows = match scope {
@@ -91,17 +101,19 @@ pub fn capture<T>(term: &FairMutex<Term<T>>, scope: Scope, palette: &Palette) ->
     let mut zero_width: Vec<(usize, char)> = Vec::new();
     let (colors, alt_screen, cols): (Colors, bool, usize);
     {
-        let t = term.lock();
+        let mut t = term.lock();
+        let shown = (scope == Scope::Screen).then(|| view(&mut t)).flatten();
         colors = *t.colors();
         alt_screen = t.mode().contains(TermMode::ALT_SCREEN);
         cols = t.columns();
         let screen = i32::try_from(t.screen_lines()).unwrap_or(i32::MAX);
-        let (top, bottom) = match scope {
-            Scope::Scrollback => (
+        let (top, bottom) = match (scope, shown) {
+            (Scope::Scrollback, _) => (
                 -i32::try_from(t.grid().history_size()).unwrap_or(i32::MAX),
                 screen - 1,
             ),
-            Scope::Screen => {
+            (Scope::Screen, Some(rows)) => rows,
+            (Scope::Screen, None) => {
                 // Never past the history (see feed::clamp_display_offset; sessions without our feeder aren't clamped
                 // until their next frame).
                 let off = t.grid().display_offset().min(t.grid().history_size());

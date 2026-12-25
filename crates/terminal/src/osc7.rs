@@ -132,6 +132,8 @@ pub fn same_host(reported: &str, bound: &[&str]) -> bool {
 #[derive(Debug, Default)]
 pub struct CwdSlot {
     inner: Mutex<SlotInner>,
+    /// The next report counts even if it equals the one before ([`CwdSlot::expect_repeat`]).
+    repeat: std::sync::atomic::AtomicBool,
 }
 
 #[derive(Debug, Default)]
@@ -167,6 +169,13 @@ impl CwdSlot {
         Some(s.value.clone())
     }
 
+    /// Lets the next report through even if it says the same as the last one. A shell that comes back from another
+    /// host which reported nothing says exactly what it said before, and that it said it again is the news.
+    pub fn expect_repeat(&self) {
+        self.repeat
+            .store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+
     /// The latest report, if any.
     pub fn latest(&self) -> Option<WorkingDir> {
         let s = self.inner.lock().ok()?;
@@ -175,7 +184,7 @@ impl CwdSlot {
 }
 
 /// Watches PTY output for OSC 7 and publishes valid reports to a [`CwdSlot`]. Steady state allocates nothing: a report
-/// equal to the previous raw payload is dropped before parsing, and parsing reuses its buffers.
+/// equal to the previous raw payload is dropped before parsing (unless [`CwdSlot::expect_repeat`] asked for it), and parsing reuses its buffers.
 pub struct Osc7Watcher {
     scanner: Osc7Scanner,
     last: Vec<u8>,
@@ -208,7 +217,10 @@ impl Osc7Watcher {
             wake,
         } = self;
         scanner.feed_raw(bytes, |payload| {
-            if payload == last.as_slice() {
+            let again = slot
+                .repeat
+                .swap(false, std::sync::atomic::Ordering::Relaxed);
+            if payload == last.as_slice() && !again {
                 return;
             }
             last.clear();
@@ -524,6 +536,13 @@ mod tests {
         w.observe(a);
         assert_eq!(wakes.load(Ordering::Relaxed), 2);
         assert_eq!(slot.latest().map(|d| d.path), Some("/a".into()));
+        // One repeat counts when somebody waits for it, and only one.
+        assert!(slot.take().is_some());
+        slot.expect_repeat();
+        w.observe(a);
+        assert_eq!(slot.take().map(|d| d.path), Some("/a".into()));
+        w.observe(a);
+        assert_eq!(slot.take(), None);
     }
 
     /// Throughput probe for the PTY hot path (ENGINEERING_RULES §4: measure first). Run with

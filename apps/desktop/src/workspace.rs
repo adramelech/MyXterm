@@ -85,6 +85,7 @@ mod sidebar_size;
 mod sidebar_snippets;
 #[path = "sidebar_tree.rs"]
 mod sidebar_tree;
+pub(crate) use sidebar_tree::folders_n;
 #[path = "status_monitor.rs"]
 mod status_monitor;
 pub(crate) use drop_terminal::SWITCH as DROP_SWITCH;
@@ -672,7 +673,7 @@ enum MenuTarget {
 }
 
 /// The commands [`Workspace::command_checked`] can answer "on" for.
-const CHECKED_COMMANDS: [&str; 15] = [
+const CHECKED_COMMANDS: [&str; 16] = [
     "a-sidebar",
     "a-files",
     "a-files-auto",
@@ -680,6 +681,7 @@ const CHECKED_COMMANDS: [&str; 15] = [
     "a-monitor-panel",
     "a-snippets-panel",
     "a-line-times",
+    "a-long-lines",
     "a-bar-pin",
     "a-bar-labels",
     "a-multi",
@@ -692,7 +694,7 @@ const CHECKED_COMMANDS: [&str; 15] = [
 
 /// Issue #391: a terminal pane's right-click menu: (palette command, row id), `None` for a separator. Labels,
 /// icons and shortcuts come from the command itself, so the menu and the palette can't disagree.
-const PANE_MENU: [Option<(&str, &str)>; 15] = [
+const PANE_MENU: [Option<(&str, &str)>; 16] = [
     Some(("a-copy", "pm-copy")),
     Some(("a-paste", "pm-paste")),
     None,
@@ -707,6 +709,7 @@ const PANE_MENU: [Option<(&str, &str)>; 15] = [
     // Issue #457: also with the strip's own buttons gone in a narrow pane.
     Some(("a-pane-to-tab", "pm-to-tab")),
     None,
+    Some(("a-long-lines", "pm-long")),
     Some(("a-term-scheme", "pm-scheme")),
     None,
     Some(("a-close", "pm-close")),
@@ -1054,7 +1057,11 @@ pub struct Workspace {
     copy_on_select: bool,
     /// Issue #391: the I-beam pointer over terminal text.
     text_pointer: bool,
+    /// TERM-146: long lines without wrapping, for panes without a switch of their own.
+    long_lines: bool,
     mouse_paste: crate::app_settings::MousePaste,
+    /// "Command suggestions" (TERM-147).
+    suggestions: crate::app_settings::CommandSuggestions,
     /// "Allow right-click paste in PROD tabs" (issue #467), and whether its row asks to confirm right now.
     prod_right_paste: bool,
     prod_right_paste_ask: Option<std::time::Instant>,
@@ -1347,6 +1354,11 @@ impl Workspace {
             // Demo mode is a status-bar plate, not a banner (DES-007 §5.10).
             (demo_store().0, None)
         } else {
+            let mut store = store;
+            if let Some(s) = &mut store {
+                // What was taken away in a session is taken out of the agreements at once (PROTO-107).
+                s.watch(crate::rdp_shares::sessions_saved);
+            }
             (store, banner)
         };
         // Custom environment labels (discussion #86), before anything is drawn or gated.
@@ -1540,6 +1552,10 @@ impl Workspace {
                 crate::terminal_view::set_text_pointer(settings.text_pointer);
                 settings.text_pointer
             },
+            long_lines: {
+                crate::terminal_view::long_lines::set_default(settings.long_lines);
+                settings.long_lines
+            },
             prod_right_paste: {
                 settings_page::apply_prod_right_paste(settings.prod_right_paste);
                 settings.prod_right_paste
@@ -1550,6 +1566,7 @@ impl Workspace {
                 crate::terminal_view::set_mouse_paste(settings.mouse_paste);
                 settings.mouse_paste
             },
+            suggestions: settings.command_suggestions,
             plus_opens: settings.plus_opens,
             plus_session: settings.plus_session.clone(),
             tab_width: settings.tab_width,
@@ -1699,6 +1716,7 @@ impl Workspace {
         ws.backups_at_start(window, cx);
         // Before any local shell starts (discussion #473).
         ws.sync_tab_history(cx);
+        ws.sync_suggestions(cx);
         // The app-level Quit asks this workspace (issue #342, Fable M-2).
         cx.set_global(HubGlobal(cx.weak_entity()));
         // Quit (menu, keys, the drawn close button, "Restart now"): the app's end-of-run work (`shutdown`). A close with
@@ -1807,7 +1825,7 @@ impl Workspace {
         // Issue #360 M6: MyXterm runs as administrator: say what that means, once per install. A banner: not modal,
         // it takes no focus, and it stays until dismissed.
         if let Some(note) =
-            crate::admin::elevated_note(myxterm_elevation::app_elevated(), ws.elevated_note_shown)
+            crate::admin::elevated_note(crate::admin::note_elevated(), ws.elevated_note_shown)
         {
             ws.banner = Some(note.to_string());
             ws.elevated_note_shown = true;
@@ -3167,9 +3185,9 @@ impl Workspace {
                     ws.follow_pane_focus(view, window, cx);
                     ws.open_palette_with(palette_placeholder(), host, window, cx);
                 }
-                TerminalEvent::Command(cmd) => {
+                TerminalEvent::Command { text, here } => {
                     let (source, label, prod) = ws.history_source(view, cx);
-                    crate::cmd_history::record(cmd, source, label, prod, cx);
+                    crate::cmd_history::record(text, source, label, prod, here.clone(), cx);
                     if ws.history.on {
                         cx.notify();
                     }
@@ -10389,7 +10407,9 @@ impl Workspace {
             highlight_rich: self.highlight_rich,
             copy_on_select: self.copy_on_select,
             text_pointer: self.text_pointer,
+            long_lines: self.long_lines,
             mouse_paste: self.mouse_paste,
+            command_suggestions: self.suggestions,
             prod_right_paste: self.prod_right_paste,
             ctrl_page_switches_tabs: self.ctrl_page_tabs,
             alt_digits_switch_tabs: self.alt_digit_tabs,
@@ -10498,6 +10518,14 @@ impl Workspace {
                     _ => None,
                 }
             }
+            "a-long-lines" | "a-scroll-left" | "a-scroll-right" if term.is_none() => {
+                Some(tr!("Needs a terminal tab"))
+            }
+            "a-scroll-left" | "a-scroll-right"
+                if term.is_some_and(|t| !t.pane().view.read(cx).long_lines()) =>
+            {
+                Some(tr!("Not on in this pane"))
+            }
             "a-xquartz" if !crate::platform::IS_MAC => Some(tr!("XQuartz is for macOS")),
             "a-xquartz" if term.is_none() => Some(tr!("Needs a terminal tab")),
             "a-layout" | "a-size-eq" | "a-next" | "a-prev" | "a-multi"
@@ -10569,6 +10597,8 @@ impl Workspace {
             "a-snippets-panel" => self.side_shown(sidebar_history::Side::Snippets),
             "a-line-times" => matches!(self.tabs.get(self.active_of(s)),
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).line_times()),
+            "a-long-lines" => matches!(self.tabs.get(self.active_of(s)),
+                Some(Tab::Terminal(t)) if t.pane().view.read(cx).long_lines()),
             "a-bar-pin" => self.bar_pinned,
             "a-bar-labels" => self.bar_labels,
             "a-drop-terminal" => self.drop_shown(),
@@ -11606,7 +11636,10 @@ impl Workspace {
                     let action = cmd.action;
                     // Copy with nothing selected is greyed, not hidden: the menu keeps its shape.
                     let enabled = self.pane_menu_on[i];
-                    let mut item = Self::menu_item(row_id, cmd.icon, cmd.label.to_string(), false)
+                    let on = id == "a-long-lines"
+                        && (self.pane_view(pane)).is_some_and(|v| v.read(cx).long_lines());
+                    let icon = if on { "check" } else { cmd.icon };
+                    let mut item = Self::menu_item(row_id, icon, cmd.label.to_string(), false)
                         .role(gpui::Role::MenuItem)
                         .aria_label(cmd.label)
                         .when(!cmd.shortcut.is_empty(), |d| {
@@ -18056,7 +18089,7 @@ mod multi_input_ui_tests {
         let record = |v: &Entity<TerminalView>, cmd: &str, cx: &mut VisualTestContext| {
             ws.update(cx, |ws, cx| {
                 let (source, label, prod) = ws.history_source(v, cx);
-                crate::cmd_history::record(cmd, source, label, prod, cx);
+                crate::cmd_history::record(cmd, source, label, prod, None, cx);
                 cx.notify();
             });
             cx.run_until_parked();
@@ -20528,6 +20561,18 @@ mod pane_menu_ui_tests {
         cx.run_until_parked();
         assert!(!has_history(&b, cx), "B was cleared");
         assert!(has_history(&a, cx), "A was not");
+
+        // TERM-146: the switch for long lines is the clicked pane's too.
+        right_click(&b, cx);
+        ws.update(cx, |ws, _| {
+            ws.menu_cursor = PANE_MENU
+                .iter()
+                .position(|r| matches!(r, Some(("a-long-lines", _))))
+        });
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert!(b.read_with(cx, |v, _| v.long_lines()));
+        assert!(!a.read_with(cx, |v, _| v.long_lines()));
 
         // Close and "Move pane to new tab" act on the clicked pane C while A has the focus.
         let c = ws.update_in(cx, |ws, window, cx| {

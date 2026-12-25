@@ -2,6 +2,7 @@
 //! special to Windows is refused on Linux too, and a local file with such a name is not shown: the server never sees a
 //! name it can't open.
 
+use crate::places::Os;
 use myxterm_rdp::folders::{MAX_PATH, Status};
 
 /// Most components of one path.
@@ -77,11 +78,31 @@ fn device(name: &str) -> bool {
     matches!(n.next(), Some('0'..='9' | '¹' | '²' | '³')) && n.next().is_none()
 }
 
-/// Names the server can't create or rename to: a file manager acts on them as soon as somebody opens the folder.
+/// Whether the server may write to, create or rename to this name: a file manager acts on some as soon as somebody opens
+/// the folder.
 pub fn creatable(name: &str) -> bool {
-    !["desktop.ini", "autorun.inf", ".ds_store", ".localized"]
+    creatable_on(name, Os::HERE)
+}
+
+fn creatable_on(name: &str, os: Os) -> bool {
+    // Both ways: a file system may take `ſ` or `ı` for the letter it becomes in upper case.
+    let name = name.to_uppercase().to_lowercase();
+    if ["desktop.ini", "autorun.inf", ".ds_store", ".localized"].contains(&name.as_str()) {
+        return false;
+    }
+    // Explorer fetches a shortcut's icon from wherever it says, and signs in there with the person's own account.
+    os != Os::Windows
+        || ![
+            ".lnk",
+            ".url",
+            ".scf",
+            ".pif",
+            ".website",
+            ".library-ms",
+            ".searchconnector-ms",
+        ]
         .iter()
-        .any(|n| n.eq_ignore_ascii_case(name))
+        .any(|end| name.ends_with(end))
 }
 
 fn fold(c: char) -> char {
@@ -151,8 +172,9 @@ impl Pattern {
         let p = &self.chars;
         let mut at = vec![false; p.len() + 1];
         at[0] = true;
+        let mut next = vec![false; p.len() + 1];
         for (k, c) in name.iter().enumerate() {
-            let mut next = vec![false; p.len() + 1];
+            next.fill(false);
             for i in 0..p.len() {
                 if !at[i] {
                     continue;
@@ -180,7 +202,7 @@ impl Pattern {
             if !next.contains(&true) {
                 return false;
             }
-            at = next;
+            std::mem::swap(&mut at, &mut next);
         }
         for i in 0..p.len() {
             if at[i] && matches!(p[i], '*' | '<' | '>' | '"') {
@@ -431,9 +453,16 @@ mod tests {
             "AutoRun.inf",
             ".DS_Store",
             ".localized",
+            "de\u{17F}ktop.ini",
+            "desktop.\u{131}n\u{131}",
         ] {
             assert!(!creatable(n), "{n}");
         }
         assert!(creatable("desktop.ini.txt"));
+        for n in ["a.lnk", "Site.URL", "x.Scf", "x.library-ms", "x.PIF"] {
+            assert!(!creatable_on(n, Os::Windows), "{n}");
+            assert!(creatable_on(n, Os::Mac), "{n}");
+        }
+        assert!(creatable_on("lnk", Os::Windows) && creatable_on("a.lnk.txt", Os::Windows));
     }
 }

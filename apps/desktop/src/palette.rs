@@ -201,6 +201,10 @@ fn search_words(id: &str) -> Option<&'static str> {
         "a-split-d" => tr!(ctx = "palette search words", "horizontal rows"),
         "a-zoom-in" => tr!(ctx = "palette search words", "bigger font text size"),
         "a-find" => tr!(ctx = "palette search words", "search text"),
+        "a-suggest" => tr!(
+            ctx = "palette search words",
+            "autocomplete complete completion autosuggestion history snippet"
+        ),
         "a-quiet" | "a-quiet-stop" => tr!(
             ctx = "palette search words",
             "notify alert monitor silence idle done finished"
@@ -431,12 +435,42 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Line times in this pane"),
             ToggleLineTimes
         ),
+        // TERM-147: the menus are full.
+        p!(
+            "a-suggest",
+            EDIT,
+            "history",
+            tr!("Suggest a command"),
+            SuggestCommand
+        ),
         p!(
             "a-copy-times",
             EDIT,
             "copy",
             tr!("Copy with line times"),
             CopyWithTimes
+        ),
+        // TERM-146: also in the pane's right-click menu.
+        p!(
+            "a-long-lines",
+            EDIT,
+            "arrow-right",
+            tr!("Do not wrap long lines"),
+            ToggleLongLines
+        ),
+        p!(
+            "a-scroll-left",
+            EDIT,
+            "chevron-left",
+            tr!("Scroll to the left"),
+            ScrollLeft
+        ),
+        p!(
+            "a-scroll-right",
+            EDIT,
+            "chevron-right",
+            tr!("Scroll to the right"),
+            ScrollRight
         ),
         // TERM-145: one switch, listed under the name of what it would do now (the pane menu is at its row cap).
         p!(

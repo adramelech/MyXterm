@@ -3452,7 +3452,7 @@ tier = "P2"
 status = "partial"
 test_status = "partial"
 source = "docs/research/USER_WANTS_2026-11-30.md"
-notes = "User research 2026-11-30: Moderate counts (mRemoteNG #383 8, Remmina #2049 7, #2086); each redirect widens attack surface. 2026-12-25: sound playback built (docs/user/RDP_SOUND.md): per session, off by default, uncompressed PCM only, played by the RDP helper, Mute on the strip and in the tab menu; tested against a simulated server and simulated devices. One real server tried: Windows 10 1809 from macOS, before the last buffer changes, a test tone checked by the player's log, not by ear. Open: a listening test on each system (sound, delay behind the picture), Windows and Linux as the client (whether the PipeWire and PulseAudio plugins load and connect from the hardened helper is not verified), xrdp and GNOME as the server, and by hand that no redirected drive or printer shows up in the remote desktop. On Linux the system's libasound is loaded at run time, never shipped (ADR-0018, accepted by the owner). Acceptance 3 is not applied to playback: it only brings sound here and sends nothing to the PROD host, so there is nothing to confirm; it stands for drives and the microphone. Clipboard files are PROTO-003. 2026-12-25: shared folders built (docs/user/RDP_FOLDERS.md): per session, off by default, read-only unless 'Allow changes' is ticked, a question in the tab before the first sharing and in every tab for PROD and wide folders, shown on the strip with Stop; file work in the app (crates/rdp-folders, no-follow access relative to the folder's handle), the helper only translates (engines/rdp-engine/src/folders.rs); tested with a simulated server that sends real MS-RDPEFS messages to real folders on macOS. Not verified: any real server, Windows and Linux as the client (the Windows file code is only compiled), the by-hand list. Not built: change notifications, more than 8 folders, microphone"
+notes = "User research 2026-11-30: Moderate counts (mRemoteNG #383 8, Remmina #2049 7, #2086); each redirect widens attack surface. 2026-12-25: sound playback built (docs/user/RDP_SOUND.md): per session, off by default, uncompressed PCM only, played by the RDP helper, Mute on the strip and in the tab menu; tested against a simulated server and simulated devices. One real server tried: Windows 10 1809 from macOS, before the last buffer changes, a test tone checked by the player's log, not by ear. Open: a listening test on each system (sound, delay behind the picture), Windows and Linux as the client (whether the PipeWire and PulseAudio plugins load and connect from the hardened helper is not verified), xrdp and GNOME as the server, and by hand that no redirected drive or printer shows up in the remote desktop. On Linux the system's libasound is loaded at run time, never shipped (ADR-0018, accepted by the owner). Acceptance 3 is not applied to playback: it only brings sound here and sends nothing to the PROD host, so there is nothing to confirm; it stands for drives and the microphone. Clipboard files are PROTO-003. 2026-12-25: shared folders built (docs/user/RDP_FOLDERS.md): per session, off by default, read-only unless 'Allow changes' is ticked, a question in the tab before the first sharing and in every tab for PROD and wide folders, shown on the strip with Stop; file work in the app (crates/rdp-folders, no-follow access relative to the folder's handle), the helper only translates (engines/rdp-engine/src/folders.rs); tested with a simulated server that sends real MS-RDPEFS messages to real folders on macOS. Not verified: any real server, Windows and Linux as the client (the Windows file code is only compiled), the by-hand list. 2026-12-25, after the code review: agreements shrink with the saved session at once, network paths on Windows are opened only after the answer, short names can't get around the name rules, a failed request can't happen late, files from the cloud count against the free space; `ON_WINDOWS` in crates/rdp-folders switches folder sharing off on Windows. Not built: change notifications, more than 8 folders, microphone, renaming on exFAT under macOS"
 acceptance = '''
 1. Every redirect off by default, per session, shown on the identity strip while active. [all]
 2. Drive redirect limited to the chosen folder, read-only option. [all]
@@ -4026,6 +4026,25 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "TERM-147"
+name = "Command suggestions while typing, from the host's own command history and snippets"
+area = "terminal"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "docs/research/COMPETITORS_FULL_2026-12-25.md, item 14"
+notes = "2026-12-25: crates/suggest (what may be offered, when a command line leaves the host; no UI types), crates/terminal marks.rs (OSC 133 B leaves a mark on the prompt's last visible cell) and Session::at_prompt, apps/desktop/src/suggest_view.rs (grey text, list, keys), Settings > Terminal > Command suggestions (off / on a key only / while typing), docs/user/COMMAND_SUGGESTIONS.md. Shows only when the keys sent and the cells between the prompt's end mark and the cursor agree; quiet after Tab, arrows or the shell's own history until the next line. History is TERM-125's: in memory, this run only. After a command that may leave the host (ssh, docker exec ...) nothing is offered until an OSC 7 report names the first host again; an alias or a script that does the same is seen only through OSC 7. Off costs nothing per key, frame or byte; one short check per Enter stays, so that a pane which went to another host is known when it is turned on. Local shells on Windows send no marks to MyXterm, so nothing shows there. Not tried by hand on any system."
+acceptance = '''
+1. Grey text and the list show only at a marked prompt with the cursor at the end of a line whose keys were followed; never without echo, on the alternate screen, in a multi-input member, or with text after the cursor (grey text). [all]
+2. Taking a suggestion types it through the paste guard, never with Enter; a text with a line break, a control or an invisible character is never offered. [all]
+3. PROD and ADMIN panes show no grey text; a policy lock means off. [all]
+4. A command is offered only on the host it was typed on; lines that look like they hold a secret never. [all]
+5. The grey text is in no copy, search, log, recording or saved output. [all]
+6. The lookup with 1,000 commands and 2,000 snippets takes less than 1 ms per key. [all]
+'''
+
+[[feature]]
 id = "APP-123"
 name = "Background image behind the terminals (fill, fit or tile; three strengths)"
 area = "app"
@@ -4057,6 +4076,24 @@ acceptance = '''
 3. A joined pane never receives multi-input until included; a moved-out pane receives nothing. [all]
 4. A tab dragged over a terminal lights up the half of the pane it goes to and joins there when dropped; Esc or a drop elsewhere changes nothing; the zones are there only during a drag. [all]
 5. A tab held over another tab for a moment shows that tab, so the active tab can be dropped on its panes. [all]
+'''
+
+[[feature]]
+id = "TERM-146"
+name = "Long lines without wrapping in a pane, scrolled sideways"
+area = "terminal"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "docs/research/COMPETITORS_FULL_2026-12-25.md, item 6 (Windows Terminal #1860)"
+notes = "2026-12-25: a view over the grid that joins the rows marked as wrapped (crates/terminal/src/long_lines.rs, no UI types); the grid, the parser and the size the program sees are untouched. Not a wider grid than the reported size: cursor moves, erasing and wrapping would then happen at another width than the program counts with. Switch per pane (right-click menu, command box) and Settings > Terminal, off at first; bar at the bottom, Shift+wheel, trackpad, keys (apps/desktop/src/long_lines.rs). Kept over a reconnect and in another window, not saved with the session. A line of more than 256 rows is shown in pieces. Cost: benchmarks/results/2026-12-25-long-lines. Not verified by hand: Windows, Linux, a trackpad, an input method."
+acceptance = '''
+1. Off: a frame and the output path cost what they did (benchmark), and nothing is allocated for it. [all]
+2. On: a wrapped line is one line; no size is sent to the program and the grid keeps its columns and rows. [all]
+3. A full-screen program and one that uses the mouse get the plain grid; the joined view comes back after them. [all]
+4. Selection, copy, find, links, prompt jumps, line times, the pointer and the input method's window name the cell that is shown. [all]
+5. The line being typed keeps the cursor in sight; output, typing past the edge, erasing and a resize never move the lines above it. [all]
 '''
 
 [[feature]]

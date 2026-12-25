@@ -42,8 +42,9 @@ impl RdpView {
             pin: request.pin,
             folders: Vec::new(),
         };
+        let hold = self.shares.hold(&wanted.session);
         let open = cx.background_executor().spawn(async move {
-            let ready = Ready::open(&specs);
+            let ready = Ready::open(&specs, hold);
             wanted.folders = ready.list();
             let known = file.is_some_and(|f| approvals::agreed(&f, &wanted));
             (ready, wanted, known)
@@ -69,6 +70,7 @@ impl RdpView {
         if !dial.ready.failed.is_empty() {
             self.notice = Some((dial.ready.failed.join(" "), true));
         }
+        self.shares.known = known;
         if self
             .shares
             .must_ask(&dial.ready, self.prod, &dial.wanted, known)
@@ -94,6 +96,10 @@ impl RdpView {
         else {
             return;
         };
+        if share && !dial.ready.held.is_empty() {
+            self.open_held(*dial, cx);
+            return;
+        }
         let Dial {
             engine,
             request,
@@ -108,6 +114,45 @@ impl RdpView {
             Ready::default()
         };
         self.dial(engine, request, ready, cx);
+    }
+
+    /// The person agreed: now the network folders are opened too. All of them again, so that names and places are judged
+    /// together; what turns out to be something else than the question said is asked once more.
+    fn open_held(&mut self, asked: Dial, cx: &mut Context<Self>) {
+        cx.notify();
+        let specs = self.shares.wanted.clone();
+        let open = cx
+            .background_executor()
+            .spawn(async move { Ready::open(&specs, |_| false) });
+        self.folders_task = Some(cx.spawn(async move |this, cx| {
+            let ready = open.await;
+            let _ = this.update(cx, |v, cx| {
+                if !matches!(v.phase, Phase::Connecting(_)) || v.client.is_some() {
+                    return;
+                }
+                if !ready.failed.is_empty() {
+                    v.notice = Some((ready.failed.join(" "), true));
+                }
+                let as_asked = ready.as_asked(&asked.ready);
+                let dial = Dial {
+                    wanted: Agreement {
+                        folders: ready.list(),
+                        ..asked.wanted
+                    },
+                    ready,
+                    ..asked
+                };
+                if as_asked {
+                    if !dial.ready.opened.is_empty() {
+                        v.shares.agree(&dial.ready, v.prod, dial.wanted);
+                    }
+                    v.dial(dial.engine, dial.request, dial.ready, cx);
+                } else {
+                    v.phase = Phase::Share(Box::new(dial));
+                    cx.notify();
+                }
+            });
+        }));
     }
 
     /// Starts the helper. Only what is in `ready` is shared.
@@ -183,16 +228,28 @@ impl RdpView {
 
     /// The connection is up: what was agreed holds for this computer and this certificate from now on.
     pub(super) fn remember_agreement(&mut self, cx: &mut Context<Self>) {
-        let (Some(a), Some(file)) = (self.shares.to_remember.take(), self.shares.file.clone())
-        else {
+        let Some(file) = self.shares.file.clone() else {
             return;
         };
-        cx.background_executor()
-            .spawn(async move {
-                // Not written: the next tab asks again, nothing worse.
-                let _ = approvals::remember(&file, &a);
-            })
-            .detach();
+        if let Some(a) = self.shares.to_remember.take() {
+            cx.background_executor()
+                .spawn(async move {
+                    // Not written: the next tab asks again, nothing worse.
+                    let _ = approvals::remember(&file, &a);
+                })
+                .detach();
+        } else if std::mem::take(&mut self.shares.known) && self.saved {
+            // No question, because more was agreed before: the rest goes (review R2 M2).
+            let id = self.entry.id.clone();
+            let list = rdp_shares::listed(&self.shares.wanted);
+            cx.background_executor()
+                .spawn(async move {
+                    if let Err(e) = approvals::narrow(&file, &id, &list) {
+                        eprintln!("myxterm: an agreement about folders can't be shortened: {e}"); // l10n: not-ui stderr log
+                    }
+                })
+                .detach();
+        }
     }
 
     pub(super) fn folders_event(&mut self, state: FolderState) {
@@ -297,21 +354,20 @@ impl RdpView {
 
     /// "Share folders with {host}?" No default button: Enter does nothing here (UI_SPEC §5).
     pub(super) fn share_card(&self, dial: &Dial, cx: &mut Context<Self>) -> gpui::Div {
+        let lines = dial.ready.lines();
+        let count = rdp_shares::count_text(&lines);
         let mut list = div().flex().flex_col().gap_1();
-        for o in &dial.ready.opened {
+        for l in lines {
             list = list
-                .child(Self::note(
-                    rdp_shares::line(&o.name, o.changes),
-                    color::TEXT,
-                ))
+                .child(Self::note(l.name, color::TEXT))
                 .child(
                     div()
                         .font_family(theme::MONO_FONT)
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::TEXT_TERTIARY))
-                        .child(o.real.clone()),
+                        .child(l.path),
                 )
-                .children(rdp_shares::place_text(o.place).map(|t| Self::note(t, color::WARN)));
+                .children(l.note.map(|t| Self::note(t, color::WARN)));
         }
         let button =
             |id, text: &'static str| crate::workspace::Workspace::button(id, "", text, false);
@@ -327,8 +383,12 @@ impl RdpView {
                 color::TEXT_SECONDARY,
             ))
             .child(
+                Self::note(count, color::TEXT).debug_selector(|| "rdp-share-count".into()),
+            )
+            .child(
                 div()
                     .id("rdp-share-list")
+                    .debug_selector(|| "rdp-share-list".into())
                     .max_h(px(220.0))
                     .overflow_y_scroll()
                     .child(list),
@@ -436,8 +496,11 @@ mod tests {
     /// person said yes here; "without sharing" shares nothing for the life of the tab; a second tab isn't asked again.
     #[gpui::test]
     fn a_sessions_file_alone_shares_nothing(cx: &mut TestAppContext) {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
         cx.executor().allow_parking();
-        let dir = tempfile::tempdir().unwrap();
+        let dir = rdp_shares::tests::ordinary_dir();
         let work = dir.path().join("Work");
         std::fs::create_dir(&work).unwrap();
         let file = dir.path().join("agreed.txt");
@@ -485,7 +548,11 @@ mod tests {
                     host: "192.0.2.10".into(),
                     port: RDP_PORT,
                     pin: None,
-                    folders: vec![(real.to_string_lossy().into_owned(), false)],
+                    folders: vec![approvals::Agreed {
+                        real: real.to_string_lossy().into_owned(),
+                        written: work.to_string_lossy().into_owned(),
+                        changes: false,
+                    }],
                 });
                 v.remember_agreement(cx);
             })
@@ -511,11 +578,159 @@ mod tests {
         assert_eq!(next(&tab, false, true, cx), (true, vec![]));
     }
 
+    /// R2 M2: a tab that connects without a question with less than was agreed leaves only that agreed; asking for the old
+    /// rights again is a question again.
+    #[gpui::test]
+    fn less_than_agreed_becomes_the_agreement(cx: &mut TestAppContext) {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
+        cx.executor().allow_parking();
+        let dir = rdp_shares::tests::ordinary_dir();
+        let work = dir.path().join("Work");
+        std::fs::create_dir(&work).unwrap();
+        let file = dir.path().join("agreed.txt");
+        let (tab, _, cx) = connected(cx);
+        let mut open = |changes: bool, yes: bool| {
+            cx.update(|_, cx| {
+                tab.update(cx, |v, _| {
+                    v.saved = true;
+                    v.shares = rdp_shares::Shares::new(&[]);
+                    v.shares.file = Some(file.clone());
+                })
+            });
+            press_connect(&tab, &[(&work, changes)], cx);
+            let asked = asks(&tab, cx);
+            // The engine isn't there, so the end of the attempt has cleared what the tab would have remembered.
+            cx.update(|_, cx| {
+                tab.update(cx, |v, cx| {
+                    let known = approvals::agreed(&file, &agreement(v, &work, changes));
+                    if asked && yes {
+                        v.answer_share(true, cx);
+                        v.shares.to_remember = Some(agreement(v, &work, changes));
+                    } else {
+                        v.shares.known = known;
+                    }
+                    if !asked || yes {
+                        v.remember_agreement(cx);
+                    }
+                })
+            });
+            cx.run_until_parked();
+            asked
+        };
+        assert!(open(true, true));
+        assert!(!open(true, false), "agreed");
+        assert!(!open(false, false), "less is no question");
+        assert!(open(true, false), "the old rights are one again");
+        assert!(!open(false, false));
+    }
+
+    fn agreement(v: &RdpView, work: &std::path::Path, changes: bool) -> Agreement {
+        let spec = Spec {
+            path: work.to_path_buf(),
+            changes,
+        };
+        Agreement {
+            session: v.entry.id.clone(),
+            host: v.host.clone(),
+            port: v.port,
+            pin: None,
+            folders: Ready::open(&[spec], |_| false).list(),
+        }
+    }
+
+    /// R2 S4: a network path isn't opened before the answer (opening it signs in there); then it is. Here there is no such
+    /// path, so having tried shows as "not found".
+    #[gpui::test]
+    fn a_network_folder_waits_for_the_answer(cx: &mut TestAppContext) {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
+        cx.executor().allow_parking();
+        let (tab, _, cx) = connected(cx);
+        cx.update(|_, cx| tab.update(cx, |v, _| v.shares.as_windows = true));
+        let path = std::path::Path::new(r"\\192.0.2.1\x\Plans");
+        press_connect(&tab, &[(path, true)], cx);
+        assert!(asks(&tab, cx));
+        cx.update(|_, cx| {
+            let v = tab.read(cx);
+            let Phase::Share(d) = &v.phase else { panic!() };
+            assert_eq!((d.ready.held.len(), d.ready.failed.len()), (1, 0));
+            assert!(v.notice.is_none());
+        });
+        cx.update(|_, cx| tab.update(cx, |v, cx| v.answer_share(true, cx)));
+        cx.run_until_parked();
+        assert_eq!(sent(&tab, cx), ["Dial(share: false)"]);
+        assert!(
+            cx.update(|_, cx| tab.read(cx).notice.is_some()),
+            "tried now"
+        );
+    }
+
+    /// What the held-back folder turns out to be decides whether the yes was enough.
+    #[test]
+    fn a_yes_covers_what_the_question_said() {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
+        let dir = rdp_shares::tests::ordinary_dir();
+        let specs: Vec<Spec> = ["A", "B"]
+            .map(|n| {
+                let path = dir.path().join(n);
+                std::fs::create_dir(&path).unwrap();
+                Spec {
+                    path,
+                    changes: false,
+                }
+            })
+            .into();
+        let asked = Ready::open(&specs, |s| s.path.ends_with("B"));
+        let all = Ready::open(&specs, |_| false);
+        assert!(all.as_asked(&asked));
+        assert!(
+            !all.as_asked(&Ready::open(&specs[..1], |_| false)),
+            "one more"
+        );
+        let home = Spec {
+            path: crate::platform::home_dir().expect("home"),
+            changes: false,
+        };
+        let asked = Ready::open(std::slice::from_ref(&home), |_| true);
+        assert!(!Ready::open(&[home], |_| false).as_asked(&asked), "wide");
+    }
+
+    /// R2 S7: the count is above the list, which has an edge.
+    #[gpui::test]
+    fn the_question_counts_its_folders_above_the_list(cx: &mut TestAppContext) {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
+        cx.executor().allow_parking();
+        let dir = rdp_shares::tests::ordinary_dir();
+        let (tab, _, cx) = connected(cx);
+        let paths: Vec<PathBuf> = (0..8).map(|i| dir.path().join(format!("F{i}"))).collect();
+        for p in &paths {
+            std::fs::create_dir(p).unwrap();
+        }
+        let list: Vec<_> = paths
+            .iter()
+            .map(|p| (p.as_path(), p.ends_with("F7")))
+            .collect();
+        press_connect(&tab, &list, cx);
+        let count = cx.debug_bounds("rdp-share-count").expect("the count");
+        let list = cx.debug_bounds("rdp-share-list").expect("the list");
+        assert!(count.size.height > px(0.0) && count.bottom() <= list.top());
+    }
+
     /// A folder that isn't there is said, and the desktop connects without it.
     #[gpui::test]
     fn a_missing_folder_is_said_and_nothing_else_stops(cx: &mut TestAppContext) {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
         cx.executor().allow_parking();
-        let dir = tempfile::tempdir().unwrap();
+        let dir = rdp_shares::tests::ordinary_dir();
         let (tab, _, cx) = connected(cx);
         press_connect(&tab, &[(&dir.path().join("Reports"), false)], cx);
         assert_eq!(sent(&tab, cx), ["Dial(share: false)"]);
@@ -526,7 +741,7 @@ mod tests {
     /// Disconnect while the folders are opened ends the attempt; an answer that comes later starts nothing.
     #[gpui::test]
     fn disconnect_while_the_folders_open_stays_disconnected(cx: &mut TestAppContext) {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = rdp_shares::tests::ordinary_dir();
         let (tab, _, cx) = connected(cx);
         cx.update(|_, cx| {
             tab.update(cx, |v, cx| {
@@ -546,10 +761,11 @@ mod tests {
     }
 
     fn live(tab: &Tab, dir: &std::path::Path, cx: &mut VisualTestContext) -> Arc<Folders> {
-        let ready = Ready::open(&[Spec {
+        let spec = Spec {
             path: dir.to_path_buf(),
             changes: true,
-        }]);
+        };
+        let ready = Ready::open(&[spec], |_| false);
         let folders = Arc::new(Folders::new(ready.opened));
         cx.update(|_, cx| {
             tab.update(cx, |v, cx| {
@@ -586,7 +802,10 @@ mod tests {
     /// needed; it stays off in this tab, whatever the helper says and over a reconnect.
     #[gpui::test]
     fn sharing_shows_in_the_strip_and_stops_for_the_tab(cx: &mut TestAppContext) {
-        let dir = tempfile::tempdir().unwrap();
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
+        let dir = rdp_shares::tests::ordinary_dir();
         let (tab, _, cx) = connected(cx);
         assert!(cx.debug_bounds("rdp-shares").is_none());
         assert!(!cx.update(|_, cx| tab.read(cx).sharing()));

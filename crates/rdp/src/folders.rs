@@ -18,6 +18,9 @@ pub const REQUEST: u8 = 0x9A;
 pub const WRITE_PIECE: u8 = 0x9B;
 /// Helper → app: the server started over (or another server took over): close every file, delete nothing.
 pub const RESET: u8 = 0x9C;
+/// Helper → app: the server was told that everything asked of a folder so far failed: what hasn't begun must not happen
+/// any more. Answers are still sent.
+pub const GIVE_UP: u8 = 0x9E;
 
 /// Folders one session can share.
 pub const MAX_SHARES: usize = 8;
@@ -530,6 +533,13 @@ pub fn encode(r: &Request) -> Vec<Zeroizing<Vec<u8>>> {
     out
 }
 
+/// The [`GIVE_UP`] frame.
+pub fn encode_give_up(share: u8) -> Zeroizing<Vec<u8>> {
+    let mut w = Writer::new(GIVE_UP);
+    w.u8(share);
+    w.finish()
+}
+
 /// The [`RESET`] frame.
 pub fn encode_reset() -> Zeroizing<Vec<u8>> {
     Writer::new(RESET).finish()
@@ -548,11 +558,13 @@ pub struct Assembler {
 pub enum Asked {
     Request(Request),
     Reset,
+    /// Everything asked of this folder so far.
+    GiveUp(u8),
 }
 
 impl Assembler {
     pub fn is_message(tag: u8) -> bool {
-        matches!(tag, REQUEST | WRITE_PIECE | RESET)
+        matches!(tag, REQUEST | WRITE_PIECE | RESET | GIVE_UP)
     }
 
     /// `Ok(None)`: more pieces must come.
@@ -579,6 +591,15 @@ impl Assembler {
             RESET => {
                 Reader::new(payload).end()?;
                 Ok(Some(Asked::Reset))
+            }
+            GIVE_UP => {
+                let mut r = Reader::new(payload);
+                let share = r.u8()?;
+                r.end()?;
+                if usize::from(share) >= MAX_SHARES {
+                    return Err(DecodeError("bad folder number"));
+                }
+                Ok(Some(Asked::GiveUp(share)))
             }
             REQUEST => {
                 let (r, missing) = decode(payload)?;
@@ -806,6 +827,14 @@ mod tests {
             a
         };
         assert!(start().push(RESET, &[]).is_err());
+        assert!(start().push(GIVE_UP, &[0]).is_err());
+        let give_up = |p: &[u8]| Assembler::default().push(GIVE_UP, p);
+        let f = encode_give_up(3);
+        assert_eq!(f[4], GIVE_UP);
+        assert_eq!(give_up(&f[5..]).unwrap(), Some(Asked::GiveUp(3)));
+        for bad in [&[][..], &[8], &[1, 1]] {
+            assert!(give_up(bad).is_err());
+        }
         assert!(start().push(REQUEST, &frames[0][5..]).is_err());
         assert!(start().push(WRITE_PIECE, &[]).is_err());
         assert!(start().push(WRITE_PIECE, &vec![0; MAX_PIECE + 1]).is_err());

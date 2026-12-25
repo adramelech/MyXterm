@@ -54,6 +54,9 @@ tab FocusNextControl Workspace && !Terminal && !TextInput && !SecureInput && !Fi
 shift-tab FocusPrevControl Workspace && !Terminal && !TextInput && !SecureInput && !FilesList && !FindBar && !UpdateSheet && !CardKeys
 cmd-up PrevPrompt Terminal
 cmd-down NextPrompt Terminal
+cmd-alt-left ScrollLeft Terminal && long_lines
+cmd-alt-right ScrollRight Terminal && long_lines
+cmd-j SuggestCommand Terminal && command_suggestions
 cmd-alt-b SendBreak Terminal
 cmd-alt-p SendSavedPassword Terminal
 cmd-m Minimize
@@ -121,6 +124,9 @@ tab FocusNextControl Workspace && !Terminal && !TextInput && !SecureInput && !Fi
 shift-tab FocusPrevControl Workspace && !Terminal && !TextInput && !SecureInput && !FilesList && !FindBar && !UpdateSheet && !CardKeys
 ctrl-shift-pageup PrevPrompt Terminal
 ctrl-shift-pagedown NextPrompt Terminal
+ctrl-shift-home ScrollLeft Terminal && long_lines
+ctrl-shift-end ScrollRight Terminal && long_lines
+ctrl-shift-j SuggestCommand Terminal && command_suggestions
 ctrl-shift-f9 SendBreak Terminal
 ctrl-shift-f8 SendSavedPassword Terminal
 ctrl-pagedown NoAction Terminal && ctrl_page_to_program
@@ -531,7 +537,7 @@ fn free() -> (Chord, Chord) {
     let k = |mac, other| Chord::parse(platform::key(mac, other)).unwrap();
     (
         k("ctrl-cmd-y", "ctrl-shift-y"),
-        k("ctrl-cmd-j", "ctrl-shift-j"),
+        k("ctrl-cmd-j", "ctrl-alt-j"),
     )
 }
 

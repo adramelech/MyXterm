@@ -456,8 +456,9 @@ struct Shape {
     anonymous: bool,
     /// S3: a server of the user's choice, so its name, port, protection and addressing show.
     s3_server: bool,
-    /// RDP: the shared folders, one bit each: listed, and with a usable "Allow changes" (PROTO-107).
-    shares: (u8, u8),
+    /// RDP: the shared folders, one bit each: listed, and with a usable "Allow changes" (PROTO-107). `None`:
+    /// they can't be shared on this system.
+    shares: Option<(u8, u8)>,
 }
 
 /// The editor's Tab order: every control of the visible form in visual order (header, type row, basic settings,
@@ -514,15 +515,16 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                     G::Sharp.into(),
                     G::KeepAlive.into(),
                 ]);
-                let (listed, tick) = s.shares;
-                for i in (0..8u8).filter(|i| listed & (1 << i) != 0) {
-                    if tick & (1 << i) != 0 {
-                        o.push(C::ShareChanges(i).into());
+                if let Some((listed, tick)) = s.shares {
+                    for i in (0..8u8).filter(|i| listed & (1 << i) != 0) {
+                        if tick & (1 << i) != 0 {
+                            o.push(C::ShareChanges(i).into());
+                        }
+                        o.push(B::ShareRemove(i).into());
                     }
-                    o.push(B::ShareRemove(i).into());
-                }
-                if listed != u8::MAX {
-                    o.push(B::ShareAdd.into());
+                    if listed != u8::MAX {
+                        o.push(B::ShareAdd.into());
+                    }
                 }
             } else {
                 o.push(G::OpenIn.into());
@@ -2759,7 +2761,7 @@ impl SessionEditor {
             agent_notes: self.agent_notes_shown(),
             anonymous: self.ftp_anonymous,
             s3_server: self.s3.service == S3Service::Custom,
-            shares: self.shares.shape(),
+            shares: myxterm_rdp_folders::SUPPORTED.then(|| self.shares.shape()),
         }
     }
 
@@ -5615,7 +5617,9 @@ impl SessionEditor {
                 ))
                 .child(self.sharp_choices(cx))
                 .child(self.keep_alive_choices(cx))
-                .child(self.shared_folders(cx))
+                .when(myxterm_rdp_folders::SUPPORTED, |d| {
+                    d.child(self.shared_folders(cx))
+                })
             } else {
                 self.vnc_security(open, cx)
             }
@@ -7183,7 +7187,7 @@ mod tests {
             shell_other: false,
             vnc_tls: kind == Kind::Vnc,
             tls_forget: false,
-            shares: (0, 0),
+            shares: Some((0, 0)),
             term_other: false,
             tint_own: false,
             agent_notes: false,
@@ -7642,8 +7646,10 @@ mod tests {
                             // Only S3 reads it, and has none of the above on its form.
                             s3_server: bit(1),
                             // Only RDP reads it, and not these bits.
-                            shares: [(0, 0), (1, 0), (3, 2), (255, 255)]
-                                [usize::from(bit(10)) + 2 * usize::from(bit(8))],
+                            shares: Some(
+                                [(0, 0), (1, 0), (3, 2), (255, 255)]
+                                    [usize::from(bit(10)) + 2 * usize::from(bit(8))],
+                            ),
                         };
                         let o = tab_order(&s);
                         let unique: std::collections::HashSet<_> = o.iter().collect();
@@ -8749,6 +8755,9 @@ mod env_custom_ui_tests {
     /// PROTO-107: a shared folder is read-only until "Allow changes" is ticked, saved for RDP only, and removed again.
     #[gpui::test]
     fn rdp_shared_folders_are_read_only_until_ticked(cx: &mut TestAppContext) {
+        if !myxterm_rdp_folders::SUPPORTED {
+            return;
+        }
         let mut e = myxterm_sessions::entry("desk", "192.0.2.10", Some("admin"), None);
         e.kind = Kind::Rdp;
         let (ed, cx) = cx.add_window_view(|window, cx| {

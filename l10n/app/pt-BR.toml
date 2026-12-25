@@ -3003,6 +3003,12 @@ src = "{address} signed in with Network Level Authentication (NLA) before, and n
 tgt = "{address} já entrou com autenticação em nível de rede (NLA) e agora pede um login sem ela (escolheu apenas TLS). Nada foi enviado."
 draft = "machine"
 
+[msg.20774956207b998a]
+ctx = "setting search words"
+src = "wrap, word wrap, line wrap, long lines, horizontal scroll, sideways, wide table, truncate"
+tgt = "quebra de linha, linhas longas, rolagem horizontal, para os lados, tabela larga, truncar, wrap"
+draft = "machine"
+
 [msg.207f09a06fb2af88]
 src = "Files on an FTP server, in the Commander. No terminal."
 tgt = "Arquivos em um servidor FTP, no Commander. Sem terminal."
@@ -7684,6 +7690,11 @@ src = "{keys} is already “{command}” in MyXterm."
 tgt = "{keys} já é “{command}” no MyXterm."
 draft = "machine"
 
+[msg.5228db38778190a2]
+src = "Shows a line that is longer than the terminal as one line, and you move sideways: with the trackpad, Shift and the wheel, or the bar at the bottom. Programs still see the same number of columns, and full-screen programs look as always. Each pane has its own switch in its right-click menu."
+tgt = "Mostra uma linha mais longa que o terminal como uma só linha; para mover para os lados, use o trackpad, Shift e a roda do mouse, ou a barra embaixo. Os programas continuam vendo o mesmo número de colunas, e os de tela cheia ficam como sempre. Cada painel tem sua própria opção no menu do botão direito."
+draft = "machine"
+
 [msg.5275915c59260f68]
 src_one = "You're about to paste {n} line."
 src_other = "You're about to paste {n} lines."
@@ -8933,6 +8944,11 @@ src = "Apply to the other {rest} in this batch ({key}; asks again for a new batc
 tgt = "Aplicar aos outros {rest} deste lote ({key}; pergunta novamente em um novo lote)"
 draft = "machine"
 
+[msg.5fffd0ffef0b6cf2]
+src = "No suggestions: this shell may be on another host now (its OSC 7 report would tell)"
+tgt = "Sem sugestões: este shell pode estar em outro host agora (o aviso OSC 7 dele diria)"
+draft = "machine"
+
 [msg.600463d866558e19]
 src = "Font files (.ttf, .otf) in MyXterm's fonts folder are loaded at the next start, without installing them."
 tgt = "Arquivos de fonte (.ttf, .otf) na pasta de fontes do MyXterm são carregados na próxima inicialização, sem instalá-los."
@@ -10007,6 +10023,11 @@ src = "Local"
 tgt = "Local"
 draft = "machine"
 
+[msg.6acde60fd24cf8bc]
+src = "Long lines are not wrapped here. Move sideways with the trackpad, Shift and the wheel, or the bar at the bottom."
+tgt = "Aqui as linhas longas não são quebradas. Para mover para os lados, use o trackpad, Shift e a roda do mouse, ou a barra embaixo."
+draft = "machine"
+
 [msg.6adfd322e14d4a9a]
 src = "Close MyXterm ({env})?"
 tgt = "Fechar o MyXterm ({env})?"
@@ -10153,6 +10174,11 @@ src = "It is saved on this computer, in a temporary folder that only you can ope
 tgt = "Ela é salva neste computador, em uma pasta temporária que só você pode abrir. O MyXterm não a exclui."
 draft = "machine"
 
+[msg.6cdb98e4d1f798d7]
+src = "Offers commands you ran on this host since MyXterm started, and one-line snippets. While typing: the rest of the newest one in grey; Right or End takes it, {word} one word. {key} opens a list. Taking one never runs it. Needs a shell that marks its prompts: bash and zsh with the lines from the user guide, page Command suggestions; fish has suggestions of its own. PROD sessions only show the list."
+tgt = "Oferece comandos que você executou neste host desde que o MyXterm foi iniciado e snippets de uma linha. Ao digitar: o resto do mais recente em cinza; Direita ou End o aceita, {word} uma palavra. {key} abre uma lista. Aceitar nunca executa. Precisa de um shell que marque seus prompts: bash e zsh com as linhas do guia do usuário, página Command suggestions; o fish tem sugestões próprias. Sessões PROD mostram só a lista."
+draft = "machine"
+
 [msg.6ce1e38a3f656c78]
 src_one = "{n} item ({size})"
 src_other = "{n} items ({size})"
@@ -10208,6 +10234,11 @@ draft = "machine"
 [msg.6d8c350ff7213e95]
 src = "Some preferences in {name} couldn't be read and use their defaults here: {list}. The file keeps them. Session logging settings are among them: check Settings → Logging."
 tgt = "Algumas preferências em {name} não puderam ser lidas e usam aqui seus padrões: {list}. O arquivo as mantém. Entre elas estão as configurações de registro de sessões: verifique Configurações → Registro."
+draft = "machine"
+
+[msg.6d942720b6811dd7]
+src = "Suggest a command"
+tgt = "Sugerir um comando"
 draft = "machine"
 
 [msg.6dabae36c1e76fa5]
@@ -11321,6 +11352,12 @@ draft = "machine"
 [msg.78e0fcd16c8e8f9a]
 src = "a proxy command with the system OpenSSH engine isn't supported on Windows yet: use the built-in engine"
 tgt = "um comando de proxy com o motor OpenSSH do sistema ainda não é compatível no Windows: use o motor integrado"
+draft = "machine"
+
+[msg.78e12496696d3e0b]
+ctx = "setting search words"
+src = "autocomplete, autosuggestion, complete, completion, history, snippet, grey text, ghost text, inline, prompt, predict"
+tgt = "autocompletar, completar, sugestão, sugestões, histórico, snippet, texto cinza, prompt, previsão, autocomplete"
 draft = "machine"
 
 [msg.78fe66abbeede046]
@@ -12793,6 +12830,11 @@ src = "Files in S3 buckets, in the Commander. No terminal."
 tgt = "Arquivos em buckets S3, no Commander. Sem terminal."
 draft = "machine"
 
+[msg.897c036e6226bee1]
+src = "Long lines will not be wrapped here once the program gives back the whole screen or the mouse."
+tgt = "As linhas longas deixarão de ser quebradas aqui quando o programa liberar a tela inteira ou o mouse."
+draft = "machine"
+
 [msg.897fcc83af3287b0]
 src_one = "Ungrouped {name}: {n} session moved to {place}."
 src_other = "Ungrouped {name}: {n} sessions moved to {place}."
@@ -13082,6 +13124,12 @@ src = "the address and the choice of HTTPS or http below don't agree"
 tgt = "o endereço e a escolha de HTTPS ou http abaixo não combinam"
 draft = "machine"
 
+[msg.8d24a1f365bad1c6]
+ctx = "setting name"
+src = "Command suggestions"
+tgt = "Sugestões de comandos"
+draft = "machine"
+
 [msg.8d2fc0d4ac54692a]
 src = "Command"
 tgt = "Comando"
@@ -13219,6 +13267,12 @@ draft = "machine"
 [msg.8ea84fd3930c271b]
 src = '"{label}" is for another user name'
 tgt = "“{label}” é para outro nome de usuário"
+draft = "machine"
+
+[msg.8eaa68f54c18fa14]
+ctx = "palette search words"
+src = "autocomplete complete completion autosuggestion history snippet"
+tgt = "autocompletar completar sugestão histórico snippet"
 draft = "machine"
 
 [msg.8ebc5dfa6ecf3387]
@@ -14609,6 +14663,11 @@ tgt_many = "Abrir {n} com entrada compartilhada"
 tgt_other = "Abrir {n} com entrada compartilhada"
 draft = "machine"
 
+[msg.9da1159707496e1b]
+src = "Scroll to the left"
+tgt = "Rolar para a esquerda"
+draft = "machine"
+
 [msg.9daef3d4092f7a9e]
 src = "Copied “{name}” to the remote ({total})."
 tgt = "“{name}” copiado para o computador remoto ({total})."
@@ -15296,6 +15355,11 @@ draft = "machine"
 [msg.a4f95d4a204bd280]
 src = "No command matches."
 tgt = "Nenhum comando corresponde."
+draft = "machine"
+
+[msg.a500684191a67be4]
+src = "Scroll to the right"
+tgt = "Rolar para a direita"
 draft = "machine"
 
 [msg.a50bc604a41cdf7c]
@@ -16276,6 +16340,11 @@ src = "Connecting to {address}…"
 tgt = "Conectando a {address}…"
 draft = "machine"
 
+[msg.af0290961d1f7bf0]
+src = "Do not wrap long lines"
+tgt = "Não quebrar linhas longas"
+draft = "machine"
+
 [msg.af12c2dbc6b51102]
 src_one = "used by {n} session"
 src_other = "used by {n} sessions"
@@ -17134,6 +17203,11 @@ src = "{address} {stage}"
 tgt = "{address} {stage}"
 draft = "machine"
 
+[msg.b7e37a84e7456c1a]
+src = "No suggestions while several panes get what you type"
+tgt = "Sem sugestões enquanto vários painéis recebem o que você digita"
+draft = "machine"
+
 [msg.b80ca2608f8354bf]
 ctx = "palette search words"
 src = "password login secret vault"
@@ -17270,6 +17344,11 @@ src = "Sign-in for tunnel “{name}”"
 tgt = "Login do túnel “{name}”"
 draft = "machine"
 
+[msg.b9b1f4e9daa62335]
+src = "No command of this host and no snippet starts like this"
+tgt = "Nenhum comando deste host nem snippet começa assim"
+draft = "machine"
+
 [msg.b9b3d94dee68610c]
 src = "Add at least one SSH session."
 tgt = "Adicione pelo menos uma sessão SSH."
@@ -17343,6 +17422,12 @@ draft = "machine"
 [msg.ba51e0e203749e40]
 src = "the session no longer exists"
 tgt = "a sessão não existe mais"
+draft = "machine"
+
+[msg.ba534d93bff0ec08]
+ctx = "command suggestions"
+src = "On a key only"
+tgt = "Só com uma tecla"
 draft = "machine"
 
 [msg.ba6600587e5a223b]
@@ -18678,6 +18763,11 @@ draft = "machine"
 [msg.c7c747fa3fe74921]
 src = "Terminal and files over SSH."
 tgt = "Terminal e arquivos por SSH."
+draft = "machine"
+
+[msg.c7d1bc594365c7ff]
+src = "This terminal can't take input right now"
+tgt = "Este terminal não pode receber entrada agora"
 draft = "machine"
 
 [msg.c7da1e64e60fe1a8]
@@ -20068,6 +20158,11 @@ src = "Save"
 tgt = "Salvar"
 draft = "machine"
 
+[msg.d5f7b717aea9cfc6]
+src = "Network folder: it is opened when you agree. This computer may sign in there with your account."
+tgt = "Pasta de rede: ela é aberta quando você concorda. Este computador pode entrar lá com a sua conta."
+draft = "machine"
+
 [msg.d5fa4311e2e1175f]
 src = "the archive has no myxterm.exe"
 tgt = "o arquivo não contém myxterm.exe"
@@ -20717,6 +20812,11 @@ src = "{name} was missing; preferences were restored from {backup}. Check Settin
 tgt = "{name} estava ausente; as preferências foram restauradas de {backup}. Verifique as configurações, inclusive o registro de sessões."
 draft = "machine"
 
+[msg.dccab1d75f98f9cc]
+src = "Command suggestions are off (Settings > Terminal)"
+tgt = "As sugestões de comandos estão desativadas (Configurações > Terminal)"
+draft = "machine"
+
 [msg.dcda57ee3d6e33b9]
 src = "login (optional)"
 tgt = "login (opcional)"
@@ -21244,6 +21344,14 @@ draft = "machine"
 [msg.e2222c26cc147ba3]
 src = "Can't copy the ssh command: {why}."
 tgt = "Não é possível copiar o comando ssh: {why}."
+draft = "machine"
+
+[msg.e222a00774ab3edd]
+src_one = "{n} file was downloaded from the cloud because the remote computer opened it."
+src_other = "{n} files were downloaded from the cloud because the remote computer opened them."
+tgt_one = "{n} arquivo foi baixado da nuvem porque o computador remoto o abriu."
+tgt_many = "{n} de arquivos foram baixados da nuvem porque o computador remoto os abriu."
+tgt_other = "{n} arquivos foram baixados da nuvem porque o computador remoto os abriu."
 draft = "machine"
 
 [msg.e230b60c29868908]
@@ -22115,6 +22223,12 @@ src = "Connect {eligible} eligible"
 tgt = "Conectar {eligible} elegíveis"
 draft = "machine"
 
+[msg.ea16547ac184c007]
+ctx = "command suggestions"
+src = "While typing"
+tgt = "Ao digitar"
+draft = "machine"
+
 [msg.ea3f5787656a84db]
 ctx = "agents page"
 src = "Confirm these pins"
@@ -22428,6 +22542,12 @@ draft = "machine"
 ctx = "palette search words"
 src = "preferences options font colour right-click"
 tgt = "preferências opções fonte cor clique direito"
+draft = "machine"
+
+[msg.ed0dc020a9486cb8]
+ctx = "command suggestions"
+src = "Snippet"
+tgt = "Snippet"
 draft = "machine"
 
 [msg.ed1cf82a2b122858]
@@ -23663,6 +23783,11 @@ src = "From a newer MyXterm (kept)"
 tgt = "De um MyXterm mais recente (mantido)"
 draft = "machine"
 
+[msg.f9fa75b64026f459]
+src = "No suggestions: they need prompt marks (OSC 133) and a line typed without Tab or arrow keys"
+tgt = "Sem sugestões: elas precisam de marcas de prompt (OSC 133) e de uma linha digitada sem Tab nem setas"
+draft = "machine"
+
 [msg.f9fbafc1e0966a98]
 src = "A shell on this computer."
 tgt = "Um shell neste computador."
@@ -24097,6 +24222,11 @@ draft = "machine"
 [msg.fe74ff862299ea10]
 src = "serves older notes for agents than the session has; revoke and grant again to change them"
 tgt = "envia notas para agentes mais antigas que as da sessão; revogue e conceda de novo para alterá-las"
+draft = "machine"
+
+[msg.fea129e1b871b9bd]
+src = "Enter puts it on the line without running it · Esc closes"
+tgt = "Enter o coloca na linha sem executar · Esc fecha"
 draft = "machine"
 
 [msg.fea55f89f412f582]

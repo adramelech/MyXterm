@@ -11,6 +11,8 @@
 //! - **A** (prompt start) at column 0 waits until the prompt is printed: a temporary `PENDING` sentinel goes on the row
 //!   above, and at the next mark or the end of the chunk the row below it becomes the prompt row (exact even when the
 //!   prompt wraps or scrolls). At column > 0 the row is marked at once.
+//! - **B** (the prompt ended) puts a sentinel on the prompt's last visible character, so what is typed can be told from the prompt.
+//!   A shell that redraws its line sends B again; one that doesn't erases the sentinel, and nothing is known.
 //! - **C** (output start) marks the command line (the row above the cursor) "output starts on the next row".
 //! - **D** (command end) records the exit code on the command's prompt row; the last D before the next A wins, and a
 //!   per-session phase machine (Idle → Prompt → Input → Output → Done) plus a per-chunk scan budget keep the work
@@ -24,7 +26,7 @@ use crate::osc_filter::Mark;
 use alacritty_terminal::event::EventListener;
 use alacritty_terminal::grid::{Dimensions, Scroll};
 use alacritty_terminal::index::{Column, Line, Point};
-use alacritty_terminal::term::cell::Cell;
+use alacritty_terminal::term::cell::{Cell, Flags};
 use alacritty_terminal::term::{Term, TermMode};
 
 pub const PROMPT: char = '\u{FDD0}';
@@ -35,6 +37,10 @@ pub const EXIT: char = '\u{FDD4}';
 pub const EXIT_OTHER: char = '\u{FDD5}';
 /// When the line was received (`times.rs`), followed by its digits as nibbles.
 pub(crate) const TIME: char = '\u{FDD6}';
+/// The end of the prompt (TERM-147), on its last visible character, followed by a nibble: how many blanks come after
+/// it before the cell where the user's typing starts. Not in column 0 like the others, and never on a blank: a blank
+/// with something on it would be copied where a line's trailing blanks are not.
+pub(crate) const INPUT: char = '\u{FDD7}';
 const NIBBLE: u32 = 0xFDE0;
 
 pub(crate) fn nibble_char(n: u8) -> char {
@@ -158,7 +164,11 @@ fn mark_at<T>(t: &Term<T>, line: i32) -> RowMark {
 /// Adds a kind sentinel (or an exit sequence) to column 0 of `line`. Idempotent for kinds (R2 N1): a cell never
 /// holds the same kind twice, and nothing is added to a cell that already has many zero-width characters.
 fn push<T>(t: &mut Term<T>, line: i32, chars: &[char]) {
-    let cell = &mut t.grid_mut()[Line(line)][Column(0)];
+    push_at(t, Point::new(Line(line), Column(0)), chars);
+}
+
+fn push_at<T>(t: &mut Term<T>, at: Point, chars: &[char]) {
+    let cell = &mut t.grid_mut()[at];
     let zw = cell.zerowidth().unwrap_or(&[]);
     if zw.len() > MAX_ZW_FOR_MARK {
         return;
@@ -290,8 +300,10 @@ impl Marks {
             }
             Mark::CommandStart => {
                 self.resolve(t, true);
-                if self.phase == Phase::Prompt {
+                // Again while the line is edited: the shell drew its prompt anew.
+                if matches!(self.phase, Phase::Prompt | Phase::Input) {
                     self.phase = Phase::Input;
+                    mark_input(t);
                 }
             }
             Mark::OutputStart => {
@@ -421,8 +433,135 @@ impl Marks {
     }
 }
 
+/// The cell written last on the cursor's row: the one before the cursor, or the cursor's own while the next character
+/// wraps.
+fn before_cursor<T>(t: &Term<T>) -> Option<Point> {
+    let cursor = &t.grid().cursor;
+    if cursor.input_needs_wrap {
+        return Some(cursor.point);
+    }
+    let col = cursor.point.column.0.checked_sub(1)?;
+    Some(Point::new(cursor.point.line, Column(col)))
+}
+
+/// [`before_cursor`], or the end of the row above when the cursor just wrapped.
+fn first_before<T>(t: &Term<T>) -> Option<Point> {
+    before_cursor(t).or_else(|| cell_before(t, t.grid().cursor.point))
+}
+
+/// The cell before `at` on the same line of text (a soft-wrapped row above it counts).
+fn cell_before<T>(t: &Term<T>, at: Point) -> Option<Point> {
+    if at.column.0 > 0 {
+        return Some(Point::new(at.line, at.column - 1));
+    }
+    let above = at.line.0 - 1;
+    (above >= topmost(t)
+        && t.grid()[Line(above)][t.last_column()]
+            .flags
+            .contains(Flags::WRAPLINE))
+    .then(|| Point::new(Line(above), t.last_column()))
+}
+
+/// The blanks between a prompt's last visible character, if `cell` is that, and what is typed.
+fn ends_prompt(cell: &Cell) -> Option<u8> {
+    let zw = cell.zerowidth()?;
+    let zw = &zw[..zw.len().min(SCAN)];
+    let i = zw.iter().position(|c| *c == INPUT)?;
+    nibble(*zw.get(i + 1)?)
+}
+
+/// Mark B: the prompt ends at the cursor. A prompt without a visible character in its last 16 cells gets no mark.
+fn mark_input<T>(t: &mut Term<T>) {
+    let mut at = first_before(t);
+    for blanks in 0..16u8 {
+        let Some(p) = at else { return };
+        let cell = &t.grid()[p];
+        if cell.c != ' ' {
+            if ends_prompt(cell).is_none() {
+                push_at(t, p, &[INPUT, nibble_char(blanks)]);
+            }
+            return;
+        }
+        at = cell_before(t, p);
+    }
+}
+
+const SPACER: Flags = Flags::WIDE_CHAR_SPACER.union(Flags::LEADING_WIDE_CHAR_SPACER);
+
+/// Whether exactly `typed` stands between a prompt's end (mark B) and the cursor. Looks at the cells of `typed` and a
+/// few more; allocates nothing.
+pub(crate) fn typed_is<T>(t: &Term<T>, typed: &str) -> bool {
+    let mut at = first_before(t);
+    let mut want = typed.chars().rev().peekable();
+    while want.peek().is_some() {
+        let Some(p) = at else {
+            return false;
+        };
+        let cell = &t.grid()[p];
+        if ends_prompt(cell).is_some() {
+            return false;
+        }
+        if !cell.flags.intersects(SPACER) {
+            let marks = cell.zerowidth().unwrap_or(&[]).iter().rev();
+            let shown = marks.filter(|c| !is_sentinel(**c)).copied();
+            for c in shown.chain([cell.c]) {
+                if want.next() != Some(c) {
+                    return false;
+                }
+            }
+        }
+        at = cell_before(t, p);
+    }
+    let mut blanks = 0;
+    while let Some(p) = at {
+        let cell = &t.grid()[p];
+        if let Some(n) = ends_prompt(cell) {
+            return n == blanks;
+        }
+        // A wide character that didn't fit leaves an empty cell at the end of the row above.
+        if !cell.flags.contains(Flags::LEADING_WIDE_CHAR_SPACER) {
+            if cell.c != ' ' || blanks == 15 {
+                return false;
+            }
+            blanks += 1;
+        }
+        at = cell_before(t, p);
+    }
+    false
+}
+
+/// Whether anything visible stands on the cursor's row from the cursor on: a shell's own suggestion, a right prompt,
+/// the rest of a line the cursor went back in.
+pub(crate) fn text_after_cursor<T>(t: &Term<T>) -> bool {
+    let cursor = &t.grid().cursor;
+    let from = cursor.point.column.0 + usize::from(cursor.input_needs_wrap);
+    let row = &t.grid()[cursor.point.line];
+    (from..t.columns()).any(|c| !matches!(row[Column(c)].c, ' ' | '\t' | '\0'))
+}
+
+/// The line on the screen from the prompt's end to the end of the cursor's row, looking back at most `max_cells`
+/// cells. `None` when the cursor is not at a marked prompt.
+pub(crate) fn input_line<T>(t: &Term<T>, max_cells: usize) -> Option<String> {
+    let end = Point::new(t.grid().cursor.point.line, t.last_column());
+    let mut line = Vec::new();
+    let mut at = Some(end);
+    for _ in 0..max_cells + t.columns() {
+        let p = at?;
+        let cell = &t.grid()[p];
+        if let Some(blanks) = ends_prompt(cell) {
+            let line: String = line.iter().rev().skip(blanks.into()).collect();
+            return Some(line.trim_end().to_owned());
+        }
+        if !cell.flags.intersects(SPACER) {
+            line.push(cell.c);
+        }
+        at = cell_before(t, p);
+    }
+    None
+}
+
 /// The nearest prompt row strictly above (`older`) or below `from`, in grid lines.
-fn find_prompt<T>(t: &Term<T>, from: i32, older: bool) -> Option<i32> {
+pub(crate) fn find_prompt<T>(t: &Term<T>, from: i32, older: bool) -> Option<i32> {
     let (top, bottom) = (topmost(t), bottommost(t));
     if older {
         (top..from).rev().find(|&l| mark_at(t, l).prompt)

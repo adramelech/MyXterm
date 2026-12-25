@@ -21,15 +21,28 @@ fn link(at: &Path, to: &Path) {
     std::os::unix::fs::symlink(to, at).unwrap();
     #[cfg(windows)]
     {
-        let ok = std::process::Command::new("cmd")
+        // cmd takes what follows a `/` for an option.
+        let path = |p: &Path| p.to_str().unwrap().replace('/', "\\");
+        let out = std::process::Command::new("cmd")
             .args(["/c", "mklink", "/J"])
-            .arg(at)
-            .arg(to)
+            .args([path(at), path(to)])
             .output()
-            .expect("cmd")
-            .status
-            .success();
-        assert!(ok, "no junction");
+            .expect("cmd");
+        assert!(out.status.success(), "no junction: {out:?}");
+    }
+}
+
+/// The other kind of link to a folder that Windows has. `false`: this account may not make one.
+#[cfg(windows)]
+fn symbolic(at: &Path, to: &Path) -> bool {
+    match std::os::windows::fs::symlink_dir(to, at) {
+        Ok(()) => true,
+        // ERROR_PRIVILEGE_NOT_HELD: neither an administrator nor developer mode.
+        Err(e) if e.raw_os_error() == Some(1314) => {
+            eprintln!("SKIPPED: this account may not make symbolic links ({e})");
+            false
+        }
+        Err(e) => panic!("no symbolic link: {e}"),
     }
 }
 
@@ -90,11 +103,16 @@ impl Two {
         }
     }
 
-    /// Exchanges `in/<which>` for a link to the matching folder outside.
-    fn swap(&self, which: &str) {
+    /// Exchanges `in/<which>` for a link to the matching folder outside. `false`: Windows doesn't move a folder while
+    /// something in it is open.
+    fn swap(&self, which: &str) -> bool {
         let at = self.shared.join(which);
         if at.symlink_metadata().is_ok_and(|m| m.is_dir()) {
-            std::fs::rename(&at, self.shared.join("aside")).unwrap();
+            if let Err(e) = std::fs::rename(&at, self.shared.join("aside")) {
+                let open = cfg!(windows) && matches!(e.raw_os_error(), Some(5 | 32));
+                assert!(open, "{e}");
+                return false;
+            }
             let to = if which == "a" {
                 self.out.clone()
             } else {
@@ -102,6 +120,7 @@ impl Two {
             };
             link(&at, &to);
         }
+        true
     }
 }
 
@@ -114,9 +133,25 @@ fn read_all(f: &Folder, n: &<Folder as Fs>::Node) -> Vec<u8> {
 
 #[test]
 fn links_are_refused_at_every_depth_and_never_listed() {
+    links_are_refused(|at, to| {
+        link(at, to);
+        true
+    });
+}
+
+/// Review R2 M1: a symbolic link beside the junction.
+#[cfg(windows)]
+#[test]
+fn symbolic_links_are_refused_at_every_depth_and_never_listed() {
+    links_are_refused(symbolic);
+}
+
+fn links_are_refused(link: fn(&Path, &Path) -> bool) {
     let t = two();
-    link(&t.shared.join("l"), &t.out);
-    link(&t.shared.join("a/l"), &t.out);
+    if !link(&t.shared.join("l"), &t.out) {
+        return;
+    }
+    link(&t.shared.join("a").join("l"), &t.out);
     link(&t.shared.join("back"), &t.shared.join("a"));
     let f = folder(&t.shared);
     for p in [
@@ -204,26 +239,37 @@ fn links_to_files_pipes_and_strange_names_are_no_files() {
 
 /// Runs `act` once for every step it has, exchanging `which` at that step. Returns whether anything from outside was seen.
 fn at_every_step(which: &str, act: impl Fn(&Two) -> Vec<Vec<u8>>, check: bool) -> bool {
-    let mut leaked = false;
+    let (mut leaked, mut swapped) = (false, 0);
     for k in 0..64 {
         let t = Rc::new(two());
         let n = Rc::new(Cell::new(0));
+        let did = Rc::new(Cell::new(None));
         let (tt, nn, w) = (Rc::clone(&t), Rc::clone(&n), which.to_string());
+        let d = Rc::clone(&did);
         steps::set(Some(Box::new(move |_| {
             if nn.get() == k {
-                tt.swap(&w);
+                d.set(Some(tt.swap(&w)));
             }
             nn.set(nn.get() + 1);
         })));
         let seen = act(&t);
         steps::set(None);
         leaked |= seen.iter().any(|b| b == SECRET);
+        swapped += u32::from(did.get() == Some(true));
+        if did.get() == Some(false) {
+            // It really was the open file: with everything closed the same exchange works.
+            let end = std::time::Instant::now() + std::time::Duration::from_secs(10);
+            while !t.swap(which) {
+                assert!(std::time::Instant::now() < end, "step {k}: never exchanged");
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+        }
         if check {
             assert!(!leaked, "step {k}");
             t.untouched();
         }
         if n.get() <= k {
-            assert!(k > 0, "no step was reached");
+            assert!(swapped > 0, "nothing was exchanged");
             return leaked;
         }
     }
@@ -331,6 +377,61 @@ fn an_exchange_all_the_time_leads_nowhere() {
         assert!(good > 0 && bad > 0, "{good} {bad}");
     });
     t.untouched();
+}
+
+/// Review R2 S1: big files without contents don't take the reserve away: every write counts, also inside a file's size.
+#[test]
+fn holes_dont_fill_the_disk() {
+    let t = two();
+    let f = folder(&t.shared);
+    let new = Want {
+        make: Make::New,
+        kind: Kind::File,
+        ..FULL
+    };
+    steps::set_free(Some(RESERVE + 1000));
+    let (a, _) = f.open(&names("\\one"), new).unwrap();
+    let (b, _) = f.open(&names("\\two"), new).unwrap();
+    for n in [&a, &b] {
+        f.set_end(n, 1000).unwrap();
+    }
+    f.write(&a, 0, &[1; 1000]).unwrap();
+    // The system's own number would have gone down.
+    steps::set_free(Some(RESERVE));
+    assert_eq!(f.write(&b, 0, &[1; 1000]), Err(Status::DISK_FULL));
+    assert_eq!(f.write(&b, 0, &[1; 1]), Err(Status::DISK_FULL));
+    steps::set_free(None);
+    f.write(&b, 0, &[1; 1000]).unwrap();
+}
+
+/// Review R2 S2: an existing `desktop.ini` can't be written to or replaced through its short name. Fails where the disk makes
+/// no short names: it would prove nothing.
+#[cfg(windows)]
+#[test]
+fn a_short_name_doesnt_get_around_the_rule_for_names() {
+    let t = two();
+    let ini = t.shared.join("desktop.ini");
+    std::fs::write(&ini, INSIDE).unwrap();
+    let f = folder(&t.shared);
+    let short = names("\\DESKTO~1.INI");
+    let (n, _) = f.open(&short, LOOK).expect("8.3 names on");
+    assert_eq!(read_all(&f, &n), INSIDE);
+    drop(n);
+    let emptied = Want {
+        empty: true,
+        make: Make::OpenOrNew,
+        ..FULL
+    };
+    for want in [FULL, emptied] {
+        assert_eq!(f.open(&short, want).err(), Some(Status::ACCESS_DENIED));
+    }
+    let from = names("\\a\\b\\f.txt");
+    let (n, _) = f.open(&from, FULL).unwrap();
+    assert_eq!(
+        f.rename(&n, &from, &short, true),
+        Err(Status::ACCESS_DENIED)
+    );
+    assert_eq!(std::fs::read(&ini).unwrap(), INSIDE);
 }
 
 /// Another file under the name of the open one is not deleted or renamed in its place.

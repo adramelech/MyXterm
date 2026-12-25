@@ -195,6 +195,14 @@ fn end_child(cx: &mut TestAppContext) {
 }
 
 #[test]
+fn a_letter_beside_a_modifier_is_a_key() {
+    let edit = "edit selected session session ctrl+shift+e";
+    let new = "new session session ctrl+shift+n";
+    assert!(finds(edit, "ctrl shift e") && !finds(new, "ctrl shift e"));
+    assert!(finds(new, "ctrl+shift+n") && finds(new, "e") && finds(new, "new s"));
+}
+
+#[test]
 fn the_list_is_filtered_grouped_and_fits() {
     in_profile(&format!("{CHILD}list_child"));
 }
