@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm на Mac: SSH-сесія, розділена на дві панелі, поруч із панеллю Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm на Mac: дерево сесій, SSH-термінал і панель Files (SFTP) в одному вікні.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Ціна Xshell і безкоштовна ліцензія: ліміти, аналог">
   <meta name="twitter:description" content="Xshell коштує $119, а безкоштовна ліцензія — лише для дому й навчання. MyXterm безкоштовний і для роботи: відкритий SSH і SFTP для Windows, macOS і Linux.">
@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Головна", "item": "https://myxterm.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Безкоштовно назавжди", "item": "https://myxterm.org/uk/free"}, {"@type": "ListItem", "position": 3, "name": "Ціна Xshell", "item": "https://myxterm.org/uk/xshell-license-key"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чи Xshell безкоштовний?", "acceptedAnswer": {"@type": "Answer", "text": "Лише для дому й навчання. Безкоштовна ліцензія NetSarang охоплює особисте й навчальне некомерційне використання; для бізнесу потрібна платна ліцензія — $119 за користувача для Xshell (перевірено 6 грудня 2026 р.)."}}, {"@type": "Question", "name": "Чи є Xshell для Mac або Linux?", "acceptedAnswer": {"@type": "Answer", "text": "NetSarang указує для Xshell системи Windows і Windows Server. MyXterm працює нативно на macOS і Linux, а також на Windows."}}, {"@type": "Question", "name": "Чи може MyXterm імпортувати сесії Xshell?", "acceptedAnswer": {"@type": "Answer", "text": "Ні, імпорту з Xshell немає. MyXterm імпортує конфігурацію OpenSSH, сесії PuTTY, MobaXterm і SecureCRT, а хости можна додати через швидке підключення (Quick connect)."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чи Xshell безкоштовний?", "acceptedAnswer": {"@type": "Answer", "text": "Лише для дому й навчання. Безкоштовна ліцензія NetSarang охоплює особисте й навчальне некомерційне використання; для бізнесу потрібна платна ліцензія — $119 за користувача для Xshell (перевірено 6 грудня 2026 р.)."}}, {"@type": "Question", "name": "Чи є Xshell для Mac або Linux?", "acceptedAnswer": {"@type": "Answer", "text": "NetSarang указує для Xshell системи Windows і Windows Server. MyXterm працює нативно на macOS і Linux, а також на Windows."}}, {"@type": "Question", "name": "Чи може MyXterm імпортувати сесії Xshell?", "acceptedAnswer": {"@type": "Answer", "text": "Так: сесії SSH і Telnet з папками, з файлу .xsh або папки Sessions від Xshell. Збережені паролі не читаються."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics увімкнено в цьому браузері.", "analytics_off": "Ви відмовилися: Google Analytics у цьому браузері вимкнено.", "analytics_gpc": "Ваш браузер надсилає сигнал Global Privacy Control, тому Google Analytics вимкнено.", "analytics_opt_out": "Відмовитися від аналітики", "analytics_opt_in": "Знову ввімкнути аналітику"}</script>
 </head>
 <body>
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/uk/">MyXterm</a>
       <nav class="site-nav" aria-label="Основна навігація">
         <ul>
+          <li><a href="/uk/features">Функції</a></li>
           <li><a href="/uk/docs/">Документація</a></li>
           <li><a href="/uk/articles/">Статті</a></li>
           <li><a href="/uk/alternatives">Порівняння</a></li>
@@ -68,7 +69,7 @@
       <button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Мова: Українська UK"><span class="lang-name" lang="uk">Українська</span><span class="lang-code" aria-hidden="true">UK</span></summary><nav aria-label="Мова"><a class="lang-link" href="/xshell-license-key" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/xshell-license-key" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/xshell-license-key" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/xshell-license-key" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/xshell-license-key" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/xshell-license-key" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/xshell-license-key" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/xshell-license-key" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/zh-cn/xshell-license-key" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/uk/download">Завантажити</a>
-      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основна навігація (мобільна)"><a href="/uk/docs/">Документація</a><a href="/uk/articles/">Статті</a><a href="/uk/alternatives">Порівняння</a><a href="/uk/faq">FAQ</a><a href="/uk/roadmap">Дорожня карта</a><a href="/uk/news">Новини</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основна навігація (мобільна)"><a href="/uk/features">Функції</a><a href="/uk/docs/">Документація</a><a href="/uk/articles/">Статті</a><a href="/uk/alternatives">Порівняння</a><a href="/uk/faq">FAQ</a><a href="/uk/roadmap">Дорожня карта</a><a href="/uk/news">Новини</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -105,36 +106,36 @@
         <table class="stack">
           <thead><tr><th scope="col">Сфера</th><th scope="col">Xshell (за NetSarang)</th><th scope="col">MyXterm сьогодні</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Платформи</th><td data-label="Xshell (за NetSarang)">Windows 8 і новіші, Windows Server 2012 і новіші <a class="src" href="#s-xshell-features">[3]</a></td><td data-label="MyXterm сьогодні">macOS, Windows і Linux <span class="st st-partial">частково</span> <span class="id">APP-001</span></td></tr>
-            <tr><th scope="row">Термінальні сесії</th><td data-label="Xshell (за NetSarang)">SSH1, SSH2, SFTP, Telnet, Rlogin, serial і RDP <a class="src" href="#s-xshell-features">[3]</a></td><td data-label="MyXterm сьогодні">SSH (вбудований рушій або системний OpenSSH), Telnet, serial із BREAK і пресетами виробників, mosh; вкладки й розділення на панелі <span class="st st-partial">частково</span> <span class="id">SSH-013</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span> <span class="id">PROTO-002</span> <span class="id">TERM-004</span></td></tr>
-            <tr><th scope="row">Передавання файлів</th><td data-label="Xshell (за NetSarang)">Xftp, входить до Xshell Plus <a class="src" href="#s-xshell">[1]</a></td><td data-label="MyXterm сьогодні">Панель Files на власному підключенні SSH-вкладки і двопанельний Commander <span class="st st-partial">частково</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span></td></tr>
-            <tr><th scope="row">Тунелі та X11</th><td data-label="Xshell (за NetSarang)">Переадресація TCP/IP і X11, динамічна переадресація SOCKS4/5, панель тунелів <a class="src" href="#s-xshell-features">[3]</a></td><td data-label="MyXterm сьогодні">Локальні, віддалені й SOCKS-переадресації, без обмежень <span class="st st-partial">частково</span> <span class="id">TUN-001</span>; переадресація X11 на X-сервер у вашій системі, наприклад XQuartz; власного X-сервера в комплекті немає <span class="st st-partial">частково</span> <span class="id">SSH-018</span></td></tr>
-            <tr><th scope="row">Скрипти</th><td data-label="Xshell (за NetSarang)">Скрипти на VB, JScript і Python <a class="src" href="#s-xshell-features">[3]</a></td><td data-label="MyXterm сьогодні">Скриптів і макросів поки немає <span class="st st-planned">заплановано</span> <span class="id">AUTO-001</span>; Run on N hosts із попереднім переглядом і контрольним (canary) хостом <span class="st st-partial">частково</span> <span class="id">AUTO-002</span></td></tr>
-            <tr><th scope="row">Вкладки</th><td data-label="Xshell (за NetSarang)">Вкладки й групи вкладок; Compose Pane надсилає рядки в кілька сесій <a class="src" href="#s-xshell-features">[3]</a></td><td data-label="MyXterm сьогодні">Вкладки й розділення на панелі <span class="st st-partial">частково</span> <span class="id">TERM-003</span> <span class="id">TERM-004</span>; введення в кожну панель вкладки <span class="st st-partial">частково</span> <span class="id">AUTO-003</span></td></tr>
-            <tr><th scope="row">Віддалений робочий стіл</th><td data-label="Xshell (за NetSarang)">RDP <a class="src" href="#s-xshell-features">[3]</a></td><td data-label="MyXterm сьогодні">RDP у вбудованій вкладці <span class="st st-partial">частково</span> <span class="id">PROTO-003</span>; VNC у вбудованій вкладці з версії 0.1.3 <span class="st st-in_progress">у роботі</span> <span class="id">PROTO-004</span>; системні клієнти як варіант <span class="st st-partial">частково</span> <span class="id">SESS-111</span></td></tr>
+            <tr><th scope="row">Платформи</th><td data-label="Xshell (за NetSarang)">Windows 8 і новіші, Windows Server 2012 і новіші <a class="src" href="#s-xshell-features">[3]</a></td><td data-label="MyXterm сьогодні">macOS, Windows і Linux</td></tr>
+            <tr><th scope="row">Термінальні сесії</th><td data-label="Xshell (за NetSarang)">SSH1, SSH2, SFTP, Telnet, Rlogin, serial і RDP <a class="src" href="#s-xshell-features">[3]</a></td><td data-label="MyXterm сьогодні">SSH (вбудований рушій або системний OpenSSH), Telnet, serial із BREAK і пресетами виробників, mosh; вкладки, розділення на панелі та вкладки в окремих вікнах</td></tr>
+            <tr><th scope="row">Передавання файлів</th><td data-label="Xshell (за NetSarang)">Xftp, входить до Xshell Plus <a class="src" href="#s-xshell">[1]</a></td><td data-label="MyXterm сьогодні">Панель SFTP на власному підключенні вкладки SSH і Commander із двома панелями, з паузою, продовженням і переглядом; FTP, FTPS і S3</td></tr>
+            <tr><th scope="row">Тунелі та X11</th><td data-label="Xshell (за NetSarang)">Переадресація TCP/IP і X11, динамічна переадресація SOCKS4/5, панель тунелів <a class="src" href="#s-xshell-features">[3]</a></td><td data-label="MyXterm сьогодні">Локальні, віддалені та SOCKS-переспрямування, без обмежень; переадресація X11 на X-сервер вашої системи, наприклад XQuartz, та експериментальний X-сервер для Windows, типово вимкнений</td></tr>
+            <tr><th scope="row">Скрипти</th><td data-label="Xshell (за NetSarang)">Скрипти на VB, JScript і Python <a class="src" href="#s-xshell-features">[3]</a></td><td data-label="MyXterm сьогодні">Без скриптів і записаних макросів. Сніпети з полями, стартова команда для кожної сесії, одна команда на багатьох хостах з попереднім переглядом і спершу одним хостом</td></tr>
+            <tr><th scope="row">Вкладки</th><td data-label="Xshell (за NetSarang)">Вкладки й групи вкладок; Compose Pane надсилає рядки в кілька сесій <a class="src" href="#s-xshell-features">[3]</a></td><td data-label="MyXterm сьогодні">Вкладки, розділення на панелі та вкладки в окремих вікнах; набір в усі панелі вкладки; Compose text надсилає кілька рядків разом</td></tr>
+            <tr><th scope="row">Віддалений робочий стіл</th><td data-label="Xshell (за NetSarang)">RDP <a class="src" href="#s-xshell-features">[3]</a></td><td data-label="MyXterm сьогодні">RDP і VNC у вкладці або в програмі вашої системи. У RDP є буфер обміну, а також звук і спільні папки, коли ви їх увімкнете; у VNC поки немає буфера обміну й передавання файлів</td></tr>
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact" class="small muted">Стовпець MyXterm: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>, 16 грудня 2026 року: <q>частково</q> працює, але не завершено, <q>заплановано</q> ще не створено.</p>
+      <p data-i18n="fact" class="small muted">Стовпець MyXterm: версія 1.0.0, 27 грудня 2026 року. <a href="/uk/docs/features">Стан функцій за ID</a> показує, наскільки готова кожна функція.</p>
 
       <h2 id="stay">Коли краще обрати Xshell?</h2>
       <ul data-i18n="fact">
         <li><strong>Ваша команда працює лише у Windows</strong> і вже має ліцензії; Xshell&nbsp;— зрілий продукт із супроводом і підтримкою.</li>
-        <li><strong>Ви автоматизуєте сесії скриптами</strong> на VB, JScript чи Python або щодня користуєтеся Compose Pane.</li>
+        <li><strong>Ви автоматизуєте сесії скриптами</strong> на VB, JScript чи Python. MyXterm не виконує скриптів.</li>
         <li><strong>Вам потрібні Rlogin або SSH-1.</strong> MyXterm сьогодні не пропонує жодного з них.</li>
         <li><strong>Ви користуєтеся ним лише вдома чи для навчання.</strong> Тоді вам, можливо, уже достатньо безкоштовної ліцензії NetSarang <a class="src" href="#s-xshell-free">[2]</a>.</li>
       </ul>
 
       <h2 id="move">Як перенести сесії Xshell у MyXterm?</h2>
-      <p data-i18n="fact">Імпорту з Xshell у MyXterm немає, і його немає в списку функцій. Що працює вже сьогодні:</p>
-      <ul data-i18n="fact">
-        <li>Якщо ці хости є також у PuTTY, MobaXterm чи SecureCRT, імпортуйте звідти. Кожен імпорт переносить SSH-сесії з папками й ніколи не читає паролів.</li>
-        <li>Якщо хости є в <code>~/.ssh/config</code>, MyXterm імпортує цей файл <span class="st st-partial">частково</span> <span class="id">SSH-011</span>.</li>
-        <li>Інакше додайте їх через швидке підключення (<code>user@host:port</code>, адреси <code>ssh://</code>, поширені прапорці <code>ssh</code>) і збережіть. Імпорт CSV і JSON <span class="st st-planned">заплановано</span> <span class="id">SESS-007</span>.</li>
-      </ul>
+      <ol data-i18n="fact">
+        <li>У MyXterm виберіть Hosts, Import, Xshell і вкажіть файл <code>.xsh</code> або папку <code>Sessions</code> від Xshell. На картці сказано, де Xshell її зберігає.</li>
+        <li>Прочитайте підсумок: сесії SSH і Telnet переносяться разом із папками. Паролі, ключі, проксі та переспрямування портів не переносяться, і картка їх перелічує.</li>
+        <li>Натисніть Import. Той самий файл, імпортований двічі, не створює дублікатів.</li>
+      </ol>
+
 
       <h2 id="download">Завантажити MyXterm</h2>
-      <p data-i18n="fact"><data class="rel" value="v0.1.5">v0.1.5</data> працює у Windows, macOS і Linux; чого він поки не вміє, сказано в <a href="/uk/docs/changelog#v0.1.0-limitations">примітках до релізу</a>.</p>
+      <p data-i18n="fact"><data class="rel" value="v0.1.5">v0.1.5</data> працює у Windows, macOS і Linux; чого він поки не вміє, сказано в <a href="/uk/docs/changelog#v1.0.0-limitations">примітках до релізу</a>.</p>
       <p class="actions"><a class="btn btn-primary" href="/uk/download">Завантажити MyXterm безкоштовно</a></p>
 
       <h2 id="faq">Поширені запитання</h2>
@@ -148,7 +149,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-xshkey-4">
         <h3 id="faq-xshkey-4">Чи може MyXterm імпортувати сесії Xshell?</h3>
-        <p>Ні, імпорту з Xshell немає. MyXterm імпортує конфігурацію OpenSSH, сесії PuTTY, MobaXterm і SecureCRT, а хости можна додати через швидке підключення (Quick connect).</p>
+        <p>Так: сесії SSH і Telnet з папками, з файлу <code>.xsh</code> або папки <code>Sessions</code> від Xshell. Збережені паролі не читаються.</p>
       </section>
 
       <h2 id="sources">Джерела</h2>
@@ -162,7 +163,7 @@
       <ul data-i18n="fact">
         <li><a href="/uk/xshell-alternative">Альтернатива Xshell: повне порівняння</a> і <a href="/uk/articles/free-ssh-client-windows">Безкоштовний SSH-клієнт для Windows із вкладками й SFTP</a></li>
       </ul>
-      <p data-i18n="fact" class="updated">Оновлено <time datetime="2026-12-16">16.12.2026</time></p>
+      <p data-i18n="fact" class="updated">Оновлено <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -173,12 +174,13 @@
           <h2 class="footer-h">Сайт</h2>
           <ul>
             <li><a href="/uk/download">Завантажити</a></li>
+            <li><a href="/uk/features">Функції</a></li>
             <li><a href="/uk/docs/">Документація</a></li>
             <li><a href="/uk/alternatives">Порівняння</a></li>
             <li><a href="/uk/free">Безкоштовно назавжди</a></li>
             <li><a href="/uk/mobaxterm-alternative">Аналог MobaXterm</a></li>
+            <li><a href="/uk/articles/mobaxterm-for-mac">MobaXterm для Mac: порівняння аналогів</a></li>
             <li><a href="/uk/docs/guides/">Посібники</a></li>
-            <li><a href="/uk/termius-securecrt-alternative">Альтернатива Termius і SecureCRT</a></li>
             <li><a href="/uk/faq">FAQ</a></li>
             <li><a href="/uk/news">Новини</a></li>
             <li><a href="/uk/docs/changelog">Примітки до релізів</a></li>
@@ -210,7 +212,7 @@
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>Xshell, Xftp і NetSarang&nbsp;— товарні знаки їхніх власників; MyXterm не пов’язаний із ними, не схвалений і не спонсорований жодним із них. Їх згадано лише для опису сумісності й відмінностей.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated">Оновлено <time datetime="2026-12-16">16.12.2026</time></p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </footer>
 </body>

@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>יכולות MyXterm: SSH, SFTP, RDP, VNC, tunnels ופורט טורי</title>
+  <meta data-i18n="fact" name="description" content="מה MyXterm 1.0 עושה, לפי משימה: SSH עם jump hosts, קבצים ב־SFTP, FTP ו־S3, לשוניות RDP ו־VNC, tunnels, קונסולות, host monitor ו־snippets. הכול בחינם.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/features">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/features">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/features">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/features">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/features">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/features">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/features">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/features">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/features">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/features">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/features">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/features">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="יכולות MyXterm: SSH, SFTP, RDP, VNC, tunnels ופורט טורי">
+  <meta property="og:description" content="מה MyXterm 1.0 עושה, לפי משימה: SSH עם jump hosts, קבצים ב־SFTP, FTP ו־S3, לשוניות RDP ו־VNC, tunnels, קונסולות, host monitor ו־snippets. הכול בחינם.">
+  <meta property="og:url" content="https://myxterm.org/he/features">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm על Mac: עץ ה־sessions, מסוף SSH וחלונית Files (SFTP) בחלון אחד.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="יכולות MyXterm: SSH, SFTP, RDP, VNC, tunnels ופורט טורי">
+  <meta name="twitter:description" content="מה MyXterm 1.0 עושה, לפי משימה: SSH עם jump hosts, קבצים ב־SFTP, FTP ו־S3, לשוניות RDP ו־VNC, tunnels, קונסולות, host monitor ו־snippets. הכול בחינם.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "יכולות", "item": "https://myxterm.org/he/features"}]}, {"@type": "WebPage", "name": "What MyXterm can do", "url": "https://myxterm.org/he/features", "about": {"@id": "https://myxterm.org/he/#app"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/features" aria-current="page">יכולות</a></li>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/features" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/features" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/features" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/features" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/features" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/features" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/features" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/features" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/features" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/features">יכולות</a><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/he/">דף הבית</a> / יכולות</p>
+      <h1>מה <bdi dir="ltr">MyXterm</bdi> יודע לעשות</h1>
+
+      <p data-i18n="fact" class="lede"><bdi dir="ltr">MyXterm 1.0</bdi> הוא תוכנה אחת, חינמית ובקוד פתוח, ל־<bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi>. הוא יציב ושלם לעבודה יומיומית. הוא פותח מסופי <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">Telnet</bdi>, <bdi dir="ltr">mosh</bdi> ופורט טורי, קבצים ב־<bdi dir="ltr">SFTP</bdi>, <bdi dir="ltr">FTP</bdi> ו־<bdi dir="ltr">S3</bdi> ושולחנות עבודה ב־<bdi dir="ltr">RDP</bdi> וב־<bdi dir="ltr">VNC</bdi>, כל אחד בלשונית. יש בו גם <bdi dir="ltr">tunnels</bdi>, <bdi dir="ltr">containers</bdi>, <bdi dir="ltr">tmux</bdi>, <bdi dir="ltr">host monitor</bdi>, <bdi dir="ltr">snippets</bdi>, קודים חד־פעמיים ושרת <bdi dir="ltr">MCP</bdi> ל־<bdi dir="ltr">AI agents</bdi>. יש מהדורה אחת, שהכול נמצא בה, ואין חשבון.</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> היא הגרסה היציבה הנוכחית. גרסאות <bdi dir="ltr">macOS</bdi> חתומות ומאושרות <bdi dir="ltr">(notarized)</bdi>; גרסאות <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> עדיין לא חתומות דיגיטלית.</strong></span> <span><a href="/he/docs/changelog#v1.0.0-limitations">מגבלות ידועות</a></span></p>
+
+      <h2 id="glance">במבט מהיר</h2>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="MyXterm במבט מהיר" tabindex="0">
+        <table>
+          <tbody>
+            <tr><th scope="row">מסופים</th><td><bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">Telnet</bdi>, <bdi dir="ltr">mosh</bdi>, פורט טורי, <bdi dir="ltr">shells</bdi> מקומיים, <bdi dir="ltr">WSL</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Files</bdi></th><td><bdi dir="ltr">SFTP</bdi>, <bdi dir="ltr">SCP</bdi>, <bdi dir="ltr">FTP</bdi>, <bdi dir="ltr">FTPS</bdi>, <bdi dir="ltr">S3</bdi>, <bdi dir="ltr">ZMODEM</bdi></td></tr>
+            <tr><th scope="row">שולחנות עבודה</th><td><bdi dir="ltr">RDP</bdi> ו־<bdi dir="ltr">VNC</bdi> בלשונית, הפניית <bdi dir="ltr">X11</bdi></td></tr>
+            <tr><th scope="row">מייבא מ־</th><td><bdi dir="ltr">MobaXterm</bdi>, <bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">SuperPuTTY</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">electerm</bdi>, <bdi dir="ltr">Remote Desktop Connection Manager</bdi>, קבצי <bdi dir="ltr">.rdp</bdi>, טבלאות <bdi dir="ltr">CSV</bdi>, <code>~/.ssh/config</code></td></tr>
+            <tr><th scope="row">מערכות</th><td><bdi dir="ltr">macOS</bdi> (<bdi dir="ltr">Apple silicon</bdi> ו־<bdi dir="ltr">Intel</bdi>), <bdi dir="ltr">Windows 10</bdi> ו־<bdi dir="ltr">11 (x64)</bdi>, <bdi dir="ltr">Linux</bdi> (<bdi dir="ltr">x64</bdi> ו־<bdi dir="ltr">ARM</bdi> של 64 ביט)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tour-layout">
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#terminal">מסוף</a></li><li><a href="#ssh"><bdi dir="ltr">SSH</bdi> וכניסה</a></li><li><a href="#files">קבצים והעברות</a></li><li><a href="#desktop">שולחנות עבודה מרוחקים</a></li><li><a href="#sessions"><bdi dir="ltr">Sessions</bdi> וייבוא</a></li><li><a href="#watch">שרתים ו־<bdi dir="ltr">containers</bdi></a></li><li><a href="#network"><bdi dir="ltr">Tunnels</bdi> וכלי רשת</a></li><li><a href="#many">הרבה <bdi dir="ltr">hosts</bdi> ו־<bdi dir="ltr">snippets</bdi></a></li><li><a href="#safety">בטיחות</a></li><li><a href="#look">מראה ונוחות</a></li><li><a href="#backup">גיבויים וסנכרון</a></li><li><a href="#agents"><bdi dir="ltr">AI agents</bdi></a></li><li><a href="#systems">הבדלים בין המערכות</a></li><li><a href="#not-yet">מה עדיין אין</a></li><li><a href="#questions">שאלות</a></li></ul></nav>
+      <div class="tour-body">
+
+      <p data-i18n="fact">תווית ליד שם אומרת איפה הפונקציה מוגבלת: למערכת אחת, כבויה עד שמפעילים אותה, תצוגה מקדימה או ניסיונית. לרוב הפונקציות יש בדיקות אוטומטיות; מה שנוסה באפליקציה הרצה מופיע ב<a href="/he/docs/changelog#v1.0.0-limitations">הערות הגרסה</a>.</p>
+
+      <h2 id="terminal">עבודה במסוף</h2>
+      <p data-i18n="fact"><bdi dir="ltr">shells</bdi> מקומיים, <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">Telnet</bdi>, פורט טורי ו־<bdi dir="ltr">mosh</bdi> נפתחים כולם באותו סוג לשונית. רוב ההגדרות נמצאות תחת <bdi dir="ltr">Settings</bdi>, <bdi dir="ltr">Terminal</bdi>.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>לשוניות, פיצולים וחלונות</dt><dd>גררו לשונית אל מסוף כדי לפצל את המסך, או אל מחוץ לחלון כדי לתת לה חלון משלה. שום דבר לא מתחבר מחדש. עד תשעה <bdi dir="ltr">sessions</bdi> שמורים יכולים להיפתח זה לצד זה בלשונית אחת.</dd>
+        <dt><bdi dir="ltr">shells</bdi> מקומיים</dt><dd><bdi dir="ltr">bash</bdi>, <bdi dir="ltr">zsh</bdi>, <bdi dir="ltr">fish</bdi>, <bdi dir="ltr">tcsh</bdi>, <bdi dir="ltr">PowerShell</bdi>, <bdi dir="ltr">cmd</bdi>, <bdi dir="ltr">Git Bash</bdi> והפצות <bdi dir="ltr">WSL</bdi>, מה שמותקן. החץ ליד + מציג אותם.</dd>
+        <dt>תיבת החיפוש</dt><dd><kbd>⌘K</kbd> ב־<bdi dir="ltr">Mac</bdi>, <kbd>Ctrl+Shift+K</kbd> ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi>. היא מוצאת כל פקודה, לשונית פתוחה, <bdi dir="ltr">session</bdi> שמור והגדרה. הקלידו שם <code>user@host</code> כדי להתחבר בלי לשמור שום דבר.</dd>
+        <dt>הדגשה</dt><dd>שגיאות, אזהרות ושינויי מצב בולטים בפלט, עם ערכות לציוד רשת ול־<bdi dir="ltr">logs</bdi> של <bdi dir="ltr">Linux</bdi>. הוסיפו מילים משלכם, כמו שם לקוח או מספר מעגל, תחת <bdi dir="ltr">Settings</bdi>, <bdi dir="ltr">Terminal</bdi>, <bdi dir="ltr">Your own words</bdi>. מילה יכולה גם להקפיץ התראה כשהיא מופיעה בלשונית שאתם לא מסתכלים עליה.</dd>
+        <dt>התראות מלשוניות ברקע</dt><dd>לשונית מראה על האייקון שלה שפקודה ארוכה הסתיימה או נכשלה, או שתוכנית צלצלה. “<bdi dir="ltr">Tell me when it goes quiet</bdi>” בתיבת החיפוש עוקב אחרי לשונית פעם אחת.</dd>
+        <dt>מצב העתקה</dt><dd><kbd>Ctrl+Shift+Space</kbd> מזיז סמן על המסך וההיסטוריה בעזרת המקלדת. <kbd>F</kbd> שם אותיות על כל כתובת, קישור, <bdi dir="ltr">hash</bdi> ונתיב: הקלידו אותן והטקסט הזה מועתק.</dd>
+        <dt>שורות ארוכות וזמני שורות</dt><dd>“<bdi dir="ltr">Do not wrap long lines</bdi>” בתפריט הלחיצה הימנית שומר טבלאות רחבות כמו <code>docker ps</code> בעמודות. “<bdi dir="ltr">Line times in this pane</bdi>” מראה מתי הגיעה כל שורה, עד למילישנייה.</dd>
+        <dt>בדיקת הדבקה והיסטוריית הדבקות</dt><dd>הדבקה של כמה שורות מוצגת קודם ומחכה ל־<bdi dir="ltr">Enter</bdi>; אפשר לערוך אותה לפני שהיא נשלחת. אפשר להדביק שוב את 50 הטקסטים האחרונים שהודבקו. הם נשמרים בזיכרון עד היציאה.</dd>
+        <dt>הצעות לפקודות <span class="plate plate-muted">כבוי כברירת מחדל</span></dt><dd>ההמשך של פקודה שהרצתם ב־<bdi dir="ltr">host</bdi> הזה מופיע באפור בזמן ההקלדה. חץ ימינה מקבל אותו. שום דבר לא נשלח לשום מקום, ו־<bdi dir="ltr">Enter</bdi> אף פעם לא נלחץ בשבילכם. ה־<bdi dir="ltr">shell</bdi> בשרת צריך לסמן את ה־<bdi dir="ltr">prompts</bdi> שלו.</dd>
+        <dt>מסוף נשלף מלמעלה <span class="plate plate-muted">כבוי כברירת מחדל</span></dt><dd>מקש אחד מציג מסוף בראש המסך מכל תוכנית, ומסתיר אותו שוב. תחת <bdi dir="ltr">Wayland</bdi> אתם קושרים בעצמכם את הפקודה <code>myxterm --drop-terminal</code> למקש.</dd>
+        <dt><bdi dir="ltr">session logs</bdi> ופלט שמור</dt><dd>רשמו <bdi dir="ltr">session</bdi> לקובץ עם תבנית לשם, קבצים חדשים לפי גודל וזמן על כל שורה. שמרו בחירה או את כל הפלט כטקסט, כטקסט עם צבעים או כ־<bdi dir="ltr">HTML</bdi>.</dd>
+        <dt>קבצים דרך המסוף</dt><dd><bdi dir="ltr">ZMODEM</bdi> (<code>sz</code> ו־<code>rz</code>) עובד בלשוניות <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">Telnet</bdi>, פורט טורי, וב־<bdi dir="ltr">macOS</bdi> וב־<bdi dir="ltr">Linux</bdi> גם מקומיות. <bdi dir="ltr">MyXterm</bdi> שואל לפני שהוא שומר משהו.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-split-prod-dark.png" aria-label="הצגת החלון המלא: ארבע חלוניות מסוף בלשונית אחת של MyXterm, לכל אחת פס שמציין את ה־host שלה; אחת מסומנת PROD."><picture><source type="image/webp" srcset="/assets/shots1120/v1-split-prod-dark.webp"><img src="/assets/shots1120/v1-split-prod-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="ארבע חלוניות מסוף בלשונית אחת של MyXterm, לכל אחת פס שמציין את ה־host שלה; אחת מסומנת PROD."></picture></a><figcaption>ארבעה <bdi dir="ltr">hosts</bdi> בלשונית אחת. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+
+      <h2 id="ssh">התחברות דרך <bdi dir="ltr">SSH</bdi> וכניסה</h2>
+      <p data-i18n="fact">ל־<bdi dir="ltr">MyXterm</bdi> יש מנוע <bdi dir="ltr">SSH</bdi> משלו והוא יכול גם להשתמש ב־<bdi dir="ltr">OpenSSH</bdi> של המערכת שלכם. אתם בוחרים לכל <bdi dir="ltr">session</bdi>. פונקציות שמסומנות ”<bdi dir="ltr">built-in SSH engine</bdi>” צריכות את הראשון. הוא ברירת המחדל ב־<bdi dir="ltr">Windows</bdi>; ב־<bdi dir="ltr">macOS</bdi> וב־<bdi dir="ltr">Linux</bdi> מתחילים עם <bdi dir="ltr">OpenSSH</bdi> של המערכת.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>סיסמאות, מפתחות ו־<bdi dir="ltr">agents</bdi></dt><dd>סיסמאות, שאלות <bdi dir="ltr">keyboard-interactive</bdi>, מפתחות <bdi dir="ltr">OpenSSH</bdi>, <bdi dir="ltr">PEM</bdi> ו־<bdi dir="ltr">PuTTY</bdi> <code>.ppk</code> (גם מוצפנים), ו־<bdi dir="ltr">ssh-agent</bdi> או <bdi dir="ltr">Pageant</bdi>. השאלות מופיעות בתוך החלונית ששואלת.</dd>
+        <dt>קודים חד־פעמיים <span class="plate plate-muted">מנוע <bdi dir="ltr">SSH</bdi> מובנה</span></dt><dd>שמרו את מפתח ההגדרה של קוד המאמת של שרת ב־<bdi dir="ltr">keychain</bdi> של המערכת. כשהשרת שואל, לחיצה אחת שולחת את הקוד. הוא אף פעם לא יוצא בלי הלחיצה הזו.</dd>
+        <dt>תעודות <bdi dir="ltr">SSH</bdi> <span class="plate plate-muted">מנוע <bdi dir="ltr">SSH</bdi> מובנה</span></dt><dd>היכנסו עם תעודה שלצד המפתח שלכם, מה־<bdi dir="ltr">agent</bdi> או מבחירה ב־<bdi dir="ltr">session</bdi>. אפשר לסמוך על <bdi dir="ltr">hosts</bdi> דרך רשות התעודות שלהם ב־<code>known_hosts</code>.</dd>
+        <dt><bdi dir="ltr">jump hosts</bdi> ו־<bdi dir="ltr">proxies</bdi></dt><dd>שרשראות <bdi dir="ltr">jump hosts</bdi>, שבהן כל <bdi dir="ltr">host</bdi> נכנס עם מפתח שמור משלו. <bdi dir="ltr">SOCKS5</bdi>, <bdi dir="ltr">HTTP CONNECT</bdi> ופקודות <bdi dir="ltr">proxy</bdi> עובדים לפני ה־<bdi dir="ltr">host</bdi> הראשון.</dd>
+        <dt>ה־<bdi dir="ltr">~/.ssh/config</bdi> שלכם</dt><dd><bdi dir="ltr">hosts</bdi> מהקובץ מופיעים ליד ה־<bdi dir="ltr">sessions</bdi> השמורים שלכם. <bdi dir="ltr">Include</bdi>, <bdi dir="ltr">Match</bdi> ו־<bdi dir="ltr">wildcards</bdi> נפתרים כמו ש־<code>ssh</code> עושה; <bdi dir="ltr">host</bdi> שאי אפשר לקרוא בוודאות את הנתיב אליו נשאר בחוץ ושמו מצוין.</dd>
+        <dt>איפה חיבור נכשל <span class="plate plate-muted">מנוע <bdi dir="ltr">SSH</bdi> מובנה</span></dt><dd>חיבור שנכשל מציין את ה־<bdi dir="ltr">host</bdi> ואת השלב, למשל ה־<bdi dir="ltr">jump host</bdi> השני שמסרב לכניסה. <bdi dir="ltr">Details</bdi> מפרט כל שלב עם הזמן שלו ואפשר להעתיק אותו ל־<bdi dir="ltr">ticket</bdi>.</dd>
+        <dt>חיבור מחדש</dt><dd><bdi dir="ltr">R</bdi> מתחבר מחדש באותה חלונית ושומר את הפלט שמעל. התחברות מחדש אוטומטית כבויה כברירת מחדל, דורשת את מנוע ה־<bdi dir="ltr">SSH</bdi> המובנה ואף פעם לא נוגעת ב־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">PROD</bdi>. “<bdi dir="ltr">Reconnect all dropped tabs</bdi>” עוזר אחרי שינוי <bdi dir="ltr">VPN</bdi>.</dd>
+        <dt>מכשירים ישנים</dt><dd>אפשר לאפשר <bdi dir="ltr">SHA-1 key exchange</bdi>, מפתחות <bdi dir="ltr">host</bdi> מסוג <bdi dir="ltr">ssh-rsa</bdi> ו־<bdi dir="ltr">ciphers</bdi> של <bdi dir="ltr">CBC</bdi> ל־<bdi dir="ltr">session</bdi> אחד, מחלקה אחת בכל פעם. לשרתים עדכניים המנוע המובנה מציע קודם החלפת מפתחות פוסט־קוונטית.</dd>
+        <dt>תוכניות <bdi dir="ltr">X11</bdi></dt><dd>הפניית <bdi dir="ltr">X11</bdi> מציגה כאן כחלונות תוכניות גרפיות של שרת. נדרש שרת <bdi dir="ltr">X: XQuartz</bdi> ב־<bdi dir="ltr">Mac</bdi>, זה של שולחן העבודה שלכם ב־<bdi dir="ltr">Linux</bdi>, <bdi dir="ltr">VcXsrv</bdi> או <bdi dir="ltr">X410</bdi> ב־<bdi dir="ltr">Windows</bdi>.</dd>
+        <dt>שרת <bdi dir="ltr">X</bdi> ל־<bdi dir="ltr">Windows</bdi> <span class="plate plate-warn">ניסיוני</span> <span class="plate plate-muted">כבוי כברירת מחדל</span></dt><dd>שרת <bdi dir="ltr">X</bdi> של <bdi dir="ltr">MyXterm</bdi> עצמו, כך שאין צורך ב־<bdi dir="ltr">VcXsrv</bdi>. מפעילים אותו לכל <bdi dir="ltr">session</bdi> תחת <bdi dir="ltr">Advanced</bdi>, <bdi dir="ltr">X11 forwarding</bdi>, ורק לשרתים שאתם סומכים עליהם: תוכנית שם יכולה אז לראות את המסך שלכם. הוא כלול ב־<bdi dir="ltr">.zip</bdi> וב־<bdi dir="ltr">.msi</bdi>, לא בגרסה של <bdi dir="ltr">Microsoft Store</bdi>, ודורש את מנוע ה־<bdi dir="ltr">SSH</bdi> המובנה.</dd>
+        <dt>מפתחות ו־<bdi dir="ltr">known hosts</bdi></dt><dd><bdi dir="ltr">Tools</bdi>, <bdi dir="ltr">SSH keys and known hosts</bdi>: ליצור מפתחות <bdi dir="ltr">Ed25519</bdi>, <bdi dir="ltr">ECDSA</bdi> או <bdi dir="ltr">RSA</bdi>, לראות מה ה־<bdi dir="ltr">agent</bdi> מחזיק, לשים מפתח ציבורי על שרת ולהסיר <bdi dir="ltr">host keys</bdi> ישנים.</dd>
+      </dl>
+
+      <h2 id="files">העברת קבצים</h2>
+      <p data-i18n="fact">חלונית <bdi dir="ltr">Files</bdi> נמצאת בצד לשונית <bdi dir="ltr">SSH</bdi> ומשתמשת בחיבור של הלשונית הזו, כך שאין כניסה שנייה.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>חלונית <bdi dir="ltr">Files (SFTP)</bdi></dt><dd>דפדוף, העלאה, הורדה, שינוי שם, מחיקה ושינוי הרשאות. החלונית מציינת את ה־<bdi dir="ltr">host</bdi> שהיא קשורה אליו ויכולה לעקוב אחרי התיקייה של המסוף. גררו קבצים פנימה; ב־<bdi dir="ltr">Mac</bdi> אפשר גם לגרור אותם החוצה אל <bdi dir="ltr">Finder</bdi>.</dd>
+        <dt><bdi dir="ltr">Commander</bdi></dt><dd>שתי חלוניות זו לצד זו, המחשב הזה והשרת, עם המקשים של <bdi dir="ltr">Total Commander</bdi>. ב־<bdi dir="ltr">Windows</bdi> רשימת הכוננים נמצאת צעד אחד מעל השורש.</dd>
+        <dt>העברות מאומתות</dt><dd>קובץ נכתב בשם זמני, מושווה לפי <bdi dir="ltr">SHA-256</bdi> ורק אז מקבל את שמו האמיתי. קבצים קיימים לעולם לא נדרסים בלי שאלה.</dd>
+        <dt>השהיה, המשך וניסיון חוזר</dt><dd>ברשימת ההעברות יש <bdi dir="ltr">Pause</bdi>, <bdi dir="ltr">Resume</bdi> ו־<bdi dir="ltr">Retry</bdi>. הורדת <bdi dir="ltr">SFTP</bdi> שנקטעה ממשיכה מהמקום שבו נעצרה אם ה־<bdi dir="ltr">checksum</bdi> של השרת מאשר זאת. תיקיות עם הרבה קבצים קטנים עוברות כזרם אחד עם מנוע ה־<bdi dir="ltr">SSH</bdi> המובנה.</dd>
+        <dt>תצוגה מקדימה ועריכה</dt><dd><kbd>F3</kbd> מציג קובץ טקסט, <bdi dir="ltr">JSON</bdi>, <bdi dir="ltr">CSV</bdi> או תמונה בלשונית, לקריאה בלבד. <kbd>F4</kbd> פותח קובץ בעורך שלכם ומציע להעלות אותו כשאתם שומרים; הוא מזהיר אם הקובץ השתנה בשרת.</dd>
+        <dt>השוואת שתי תיקיות</dt><dd><kbd>Shift+F2</kbd> ב־<bdi dir="ltr">Commander</bdi> מסמן מה חסר בצד השני או ישן יותר אצלו. שום דבר לא מועתק עד שתלחצו <kbd>F5</kbd>. תיקיות משנה לא מושוות.</dd>
+        <dt>קבצים כ־<bdi dir="ltr">root</bdi> <span class="plate plate-muted">מנוע <bdi dir="ltr">SSH</bdi> מובנה</span></dt><dd>כפתור המנעול בחלונית <bdi dir="ltr">Files</bdi> פותח ושומר קבצים בודדים עם ההרשאות של <bdi dir="ltr">sudo</bdi>, כמו אלה שב־<code>/etc</code>. החלונית הופכת אדומה כל עוד זה פעיל, והסיסמה לא נשמרת.</dd>
+        <dt><bdi dir="ltr">FTP</bdi> ו־<bdi dir="ltr">FTPS</bdi></dt><dd><bdi dir="ltr">New session</bdi>, <bdi dir="ltr">FTP</bdi> פותח שרת ב־<bdi dir="ltr">Commander. TLS</bdi> הוא ברירת המחדל, ו־<bdi dir="ltr">MyXterm</bdi> אף פעם לא נופל חזרה לחיבור לא מוצפן. מצב <bdi dir="ltr">passive</bdi> בלבד.</dd>
+        <dt>אחסון <bdi dir="ltr">S3</bdi></dt><dd><bdi dir="ltr">New session</bdi>, <bdi dir="ltr">S3</bdi> פותח <bdi dir="ltr">buckets</bdi> ב־<bdi dir="ltr">Commander</bdi>. הוא נבדק עם <bdi dir="ltr">RustFS</bdi>, <bdi dir="ltr">SeaweedFS</bdi>, <bdi dir="ltr">Garage</bdi> ו־<bdi dir="ltr">Versity S3 Gateway. Amazon S3</bdi> עצמו לא אומת.</dd>
+        <dt>הדבקת קבצים למסוף</dt><dd>הדביקו צילום מסך או קבצים למסוף <bdi dir="ltr">SSH: MyXterm</bdi> שואל, מעלה אותם ומקליד את הנתיב ב־<bdi dir="ltr">prompt</bdi>.</dd>
+        <dt>התקנים בלי <bdi dir="ltr">SFTP</bdi></dt><dd>קבצים בודדים עוברים ב־<bdi dir="ltr">SCP</bdi> כשבראוטר או ב־<bdi dir="ltr">appliance</bdi> אין <bdi dir="ltr">SFTP</bdi>.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-compare-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-compare-dark.webp"><img src="/assets/shots1120/v1-compare-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="ה־Commander ב־MyXterm: המחשב הזה משמאל, שרת מימין, והקבצים השונים מסומנים."></picture></a><figcaption>ה־<bdi dir="ltr">Commander</bdi> אחרי שהשווה שתי תיקיות. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+
+      <h2 id="desktop">פתיחת שולחן עבודה מרוחק</h2>
+      <p data-i18n="fact"><bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">RDP</bdi> ו־<bdi dir="ltr">VNC</bdi> נפתחים בלשונית של <bdi dir="ltr">MyXterm</bdi> לצד המסופים שלכם. אם אתם מעדיפים את התוכנה של המערכת, בחרו בה תחת <bdi dir="ltr">Settings</bdi>, <bdi dir="ltr">Remote desktop</bdi>, או לכל <bdi dir="ltr">session</bdi>.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt><bdi dir="ltr">RDP</bdi> בלשונית</dt><dd><bdi dir="ltr">Network Level Authentication</bdi>, בדיקת תעודה, והעתקה והדבקה של טקסט וקבצים. התמונה חדה במסכים עם קנה מידה ומתאימה את עצמה לגודל הלשונית.</dd>
+        <dt>צליל <span class="plate plate-muted">כבוי כברירת מחדל</span></dt><dd>הפעילו אותו לכל <bdi dir="ltr">session</bdi>. הלשונית מציגה אז <bdi dir="ltr">Sound on</bdi> ו־<bdi dir="ltr">Mute</bdi>. המיקרופון שלכם אף פעם לא מוצע.</dd>
+        <dt>תיקיות משותפות <span class="plate plate-muted">כבוי כברירת מחדל</span></dt><dd>בחרו תיקיות במחשב הזה ששולחן העבודה המרוחק מציג ככוננים. כל אחת לקריאה בלבד עד שתאפשרו שינויים.</dd>
+        <dt>מקש <bdi dir="ltr">Windows</bdi> <span class="plate plate-muted"><bdi dir="ltr">Windows</bdi> בלבד</span></dt><dd>מקש <bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">Win+R</bdi> ו־<bdi dir="ltr">Win+E</bdi> עוברים לשולחן העבודה המרוחק כל עוד המקלדת אצלו. <bdi dir="ltr">Win+L</bdi> עדיין נועל את המחשב שלכם.</dd>
+        <dt><bdi dir="ltr">VNC</bdi> בלשונית</dt><dd>לשרתים עם כניסת <bdi dir="ltr">VNC</bdi> הסטנדרטית, עם <bdi dir="ltr">TLS</bdi> או בלעדיו. עדיין אין לוח העתקה ואין העברת קבצים, והסיסמה לא נזכרת.</dd>
+        <dt>הקלדת לוח ההעתקה כמקשים</dt><dd>בתפריט <bdi dir="ltr">Edit</bdi>, למסכי כניסה ולקונסולות שלא מקבלים הדבקה. קודם מוצגים הטקסט וה־<bdi dir="ltr">host</bdi>.</dd>
+        <dt>דרך <bdi dir="ltr">session</bdi> של <bdi dir="ltr">SSH</bdi></dt><dd><bdi dir="ltr">session</bdi> של <bdi dir="ltr">RDP</bdi> או <bdi dir="ltr">VNC</bdi> יכול לעבור דרך אחד מ־<bdi dir="ltr">sessions</bdi> ה־<bdi dir="ltr">SSH</bdi> השמורים שלכם, כך שלשולחן העבודה לא צריך פורט פתוח משלו. <bdi dir="ltr">VNC</bdi> נשאר בלשונית; <bdi dir="ltr">RDP</bdi> נפתח אז בתוכנה של המערכת שלכם.</dd>
+        <dt>דף האינטרנט של מכשיר <span class="plate plate-muted"><bdi dir="ltr">macOS</bdi> בלבד</span></dt><dd><bdi dir="ltr">session</bdi> מסוג <bdi dir="ltr">web</bdi> שומר את הדף של סוויץ', פיירוול או <bdi dir="ltr">iLO</bdi> ברשימת ה־<bdi dir="ltr">sessions</bdi> ופותח אותו בלשונית.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="952" loading="lazy" decoding="async" alt="שולחן עבודה של Windows 11 דרך Remote Desktop בלשונית של MyXterm ב־Mac."></a><figcaption><bdi dir="ltr">Remote Desktop</bdi> למכונת מעבדה עם <bdi dir="ltr">Windows 11</bdi>, בלשונית ב־<bdi dir="ltr">Mac</bdi>. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+
+      <h2 id="sessions">שמרו על סדר ב־<bdi dir="ltr">sessions</bdi> שלכם והביאו אותם איתכם</h2>
+      <p data-i18n="fact">רשימת ה־<bdi dir="ltr">sessions</bdi> בצד שמאל; הדף <bdi dir="ltr">Hosts</bdi> מציג את אותם <bdi dir="ltr">sessions</bdi> ככרטיסים או כרשימה.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>תיקיות, אייקונים וסביבות</dt><dd>תיקיות, מועדפים, אייקונים והתוויות <bdi dir="ltr">PROD</bdi>, <bdi dir="ltr">STG</bdi> ו־<bdi dir="ltr">LAB</bdi>. הרשימה מתוכננת ליותר מ־10,<bdi dir="ltr">000 sessions</bdi>.</dd>
+        <dt>חיפוש וחיפושים שמורים</dt><dd>חפשו לפי שדה, למשל <code>env:prod kind:ssh -folder:old</code>, ושמרו חיפוש ככפתור.</dd>
+        <dt>ייבוא מתוכנות אחרות</dt><dd><bdi dir="ltr">MobaXterm</bdi>, <bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">SuperPuTTY</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">electerm</bdi>, <bdi dir="ltr">Remote Desktop Connection Manager</bdi>, קבצי <code>.rdp</code>, טבלאות <bdi dir="ltr">CSV</bdi> ו־<code>~/.ssh/config</code>. סיכום אומר מה עובר ומה לא, לפני שמשהו נשמר. מתחילים עם <bdi dir="ltr">Import</bdi> בדף <bdi dir="ltr">Hosts</bdi>.</dd>
+        <dt>סיסמאות מ־<bdi dir="ltr">MobaXterm</bdi></dt><dd>אחרי ה־<bdi dir="ltr">sessions</bdi>, <bdi dir="ltr">MyXterm</bdi> מציע להעתיק את הסיסמאות שלהם אל ה־<bdi dir="ltr">keychain</bdi> של המערכת. הוא מבקש את הסיסמה הראשית של <bdi dir="ltr">MobaXterm</bdi> ולא שומר אותה. סיסמאות של תוכנות אחרות לא מיובאות.</dd>
+        <dt>הוספת הרבה <bdi dir="ltr">sessions</bdi></dt><dd>הדביקו רשימת <bdi dir="ltr">hosts</bdi> או כתבו טווחים כמו <code>10.0.0.1-20</code> ו־<code>sw-[01-24]</code>, בדקו את התוצאה ושמרו אותה בתיקייה.</dd>
+        <dt>אילו <bdi dir="ltr">hosts</bdi> עונים</dt><dd>לחיצה ימנית על תיקייה או על בחירה: <bdi dir="ltr">MyXterm</bdi> פותח חיבור אחד לפורט של כל <bdi dir="ltr">host</bdi> ומסמן מי ענה. הוא עושה זאת רק כשאתם מבקשים.</dd>
+        <dt><bdi dir="ltr">Workspaces</bdi></dt><dd>שמרו את הלשוניות הפתוחות תחת שם ופתחו אותן שוב בהמשך. <bdi dir="ltr">workspace</bdi> אחד יכול להיפתח בהפעלה.</dd>
+        <dt>שורת פקודה וקיצורי דרך</dt><dd><code>myxterm --session</code>, <code>--workspace</code> ו־<code>--folder</code> פותחים דברים מסקריפט. “<bdi dir="ltr">Desktop shortcut</bdi>…” יוצר בשולחן העבודה קובץ שפותח <bdi dir="ltr">session</bdi> אחד.</dd>
+        <dt>כלים חיצוניים</dt><dd>הפעילו תוכניות משלכם, כמו <bdi dir="ltr">Wireshark</bdi> או <bdi dir="ltr">WinSCP</bdi>, כשה־<bdi dir="ltr">host</bdi>, הפורט והמשתמש של <bdi dir="ltr">session</bdi> ממולאים.</dd>
+        <dt>טורי ו־<bdi dir="ltr">Telnet</bdi></dt><dd>קונסולות טוריות עם הגדרות קו, <bdi dir="ltr">BREAK</bdi>, <bdi dir="ltr">DTR</bdi> ו־<bdi dir="ltr">RTS</bdi>, ו־<bdi dir="ltr">presets</bdi> ל־<bdi dir="ltr">Cisco</bdi>, <bdi dir="ltr">Juniper</bdi>, <bdi dir="ltr">Arista</bdi> ו־<bdi dir="ltr">FortiGate</bdi>; הדבקה איטית למכשירים שמאבדים טקסט. לשוניות <bdi dir="ltr">Telnet</bdi> מסומנות כלא מוצפנות ויכולות לעבור דרך שרת <bdi dir="ltr">SSH</bdi>. החיבור הטורי לא נבדק עם מתאם <bdi dir="ltr">USB</bdi> אמיתי.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-hosts-dark.png" aria-label="הצגת החלון המלא: הדף Hosts של MyXterm: sessions שמורים ככרטיסים, כל אחד עם המשתמש, הכתובת והסביבה שלו."><picture><source type="image/webp" srcset="/assets/shots1120/v1-hosts-dark.webp"><img src="/assets/shots1120/v1-hosts-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="הדף Hosts של MyXterm: sessions שמורים ככרטיסים, כל אחד עם המשתמש, הכתובת והסביבה שלו."></picture></a><figcaption>הדף <bdi dir="ltr">Hosts</bdi>. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+
+      <h2 id="watch">מה השרת עושה</h2>
+      <p data-i18n="fact">הפונקציות האלה משתמשות בחיבור של לשונית ה־<bdi dir="ltr">SSH</bdi> הקדמית. שום דבר לא מותקן בשרת.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt><bdi dir="ltr">Host monitor</bdi> <span class="plate plate-muted">מנוע <bdi dir="ltr">SSH</bdi> מובנה</span></dt><dd><bdi dir="ltr">CPU</bdi>, עומס, זיכרון, רשת, זמן פעולה, דיסקים והתהליכים העסוקים ביותר ב־<bdi dir="ltr">host</bdi> של <bdi dir="ltr">Linux</bdi>, בחלונית שמתחת לרשימת ה־<bdi dir="ltr">sessions</bdi>. הוא מתחיל מעצמו, ולכל <bdi dir="ltr">session</bdi> יש מתג עבורו.</dd>
+        <dt>עומס השרת בשורת המצב</dt><dd><bdi dir="ltr">CPU</bdi>, זיכרון, הדיסק המלא ביותר והרשת של ה־<bdi dir="ltr">host</bdi> הקדמי, בתחתית החלון, מיד אחרי ההתחברות. לחיצה פותחת את החלונית. אפשר לכבות ל־<bdi dir="ltr">session</bdi> אחד או לכולם.</dd>
+        <dt><bdi dir="ltr">Containers</bdi></dt><dd>“<bdi dir="ltr">Containers of this host</bdi>…” בתיבת החיפוש מציג את ה־<bdi dir="ltr">containers</bdi> של <bdi dir="ltr">docker</bdi> ושל <bdi dir="ltr">podman</bdi> ב־<bdi dir="ltr">host</bdi>. פתחו <bdi dir="ltr">shell</bdi> או את ה־<bdi dir="ltr">logs</bdi> בלשונית, הפעילו, עצרו או הפעילו מחדש אחד. <bdi dir="ltr">Kubernetes</bdi> עדיין לא נתמך.</dd>
+        <dt><bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">tmux</bdi> <span class="plate plate-muted">מנוע <bdi dir="ltr">SSH</bdi> מובנה</span></dt><dd>“<bdi dir="ltr">tmux sessions of this host</bdi>…” מציג אותם ופותח אחד בלשונית. אחרי חיבור שנפל הלשונית יכולה לפתוח שוב את אותו <bdi dir="ltr">session</bdi>.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-monitor-dark.png" aria-label="הצגת החלון המלא: ה־monitor של MyXterm לצד מסוף: מעבד, עומס, זיכרון, רשת ודיסקים של host של Linux."><picture><source type="image/webp" srcset="/assets/shots1120/v1-monitor-dark.webp"><img src="/assets/shots1120/v1-monitor-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="ה־monitor של MyXterm לצד מסוף: מעבד, עומס, זיכרון, רשת ודיסקים של host של Linux."></picture></a><figcaption>ה־<bdi dir="ltr">monitor</bdi> של <bdi dir="ltr">host</bdi> של <bdi dir="ltr">Linux</bdi>. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+
+      <h2 id="network"><bdi dir="ltr">Tunnels</bdi> וכלי רשת</h2>
+      <p data-i18n="fact">תחת <bdi dir="ltr">Tools</bdi>.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt><bdi dir="ltr">Tunnels</bdi></dt><dd>הפניות מקומיות, מרוחקות ו־<bdi dir="ltr">SOCKS</bdi> בדף משלהן, עם כרטיס כניסה לסיסמאות ולקודים. הן מאזינות במחשב הזה בלבד אלא אם תאפשרו את הרשת.</dd>
+        <dt>הפניות של <bdi dir="ltr">session</bdi></dt><dd><bdi dir="ltr">session</bdi> שמור של <bdi dir="ltr">SSH</bdi> יכול לשאת הפניות משלו. תפריט הלשונית מציג אותן ויכול לעצור, להפעיל ולהעתיק כל אחת.</dd>
+        <dt>איזו תוכנית מחזיקה פורט</dt><dd><bdi dir="ltr">Network tools</bdi>, <bdi dir="ltr">Local ports</bdi> מציג את הפורטים המאזינים של המחשב הזה ואת התוכנית שמאחורי כל אחד.</dd>
+        <dt><bdi dir="ltr">Ping</bdi>, <bdi dir="ltr">traceroute</bdi>, <bdi dir="ltr">DNS</bdi>, בדיקת פורט, <bdi dir="ltr">Wake-on-LAN</bdi></dt><dd>הבדיקות היומיומיות, בלשונית, בלי לצאת מהתוכנית.</dd>
+      </dl>
+
+      <h2 id="many">עבודה על הרבה <bdi dir="ltr">hosts</bdi> בבת אחת</h2>
+      <dl data-i18n="fact" class="facts tour">
+        <dt><bdi dir="ltr">Run command on hosts</bdi></dt><dd>בחרו <bdi dir="ltr">sessions</bdi> או תיקייה והקלידו פקודה אחת. קודם אתם רואים כל <bdi dir="ltr">host</bdi>; <bdi dir="ltr">host</bdi> אחד רץ לפני האחרים, ו־<bdi dir="ltr">hosts</bdi> של <bdi dir="ltr">PROD</bdi> רצים אחרונים אחרי סימון נפרד. התוצאות מקובצות לפי פלט זהה.</dd>
+        <dt><bdi dir="ltr">Multi-input</bdi></dt><dd>הקלדה לכל החלוניות של לשונית בבת אחת: <kbd>⌘⌥I</kbd> ב־<bdi dir="ltr">Mac</bdi>, <kbd>Ctrl+Shift+I</kbd> ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi>. כל חלונית אומרת אם היא מקבלת את ההקלדה שלכם. חלוניות <bdi dir="ltr">PROD</bdi> נשארות בחוץ עד שתכללו אותן.</dd>
+        <dt><bdi dir="ltr">Snippets</bdi></dt><dd>שמרו פקודות בחלונית שמתחת לרשימת ה־<bdi dir="ltr">sessions</bdi>. לחיצה כפולה שמה אחת ב־<bdi dir="ltr">prompt</bdi> בלי להריץ אותה, ו־<code>{{name}}</code> נשאל בכל פעם.</dd>
+        <dt>היסטוריית פקודות</dt><dd><bdi dir="ltr">Tools</bdi>, <bdi dir="ltr">Command history</bdi> מציג את הפקודות שהרצתם מאז ההפעלה, עם סינון. ב־<bdi dir="ltr">macOS</bdi> וב־<bdi dir="ltr">Linux</bdi> לשונית מקומית יכולה לשמור היסטוריה משלה (כבוי כברירת מחדל).</dd>
+        <dt>לכתוב קודם, לשלוח אחר כך</dt><dd>“<bdi dir="ltr">Compose text</bdi>…” מקבל כמה שורות ושולח אותן יחד.</dd>
+      </dl>
+
+      <h2 id="safety">להישאר ב־<bdi dir="ltr">host</bdi> הנכון</h2>
+      <p data-i18n="fact">לא נעשתה ביקורת אבטחה חיצונית. הכללים נמצאים בדף <a href="/he/docs/security">מודל האבטחה</a>.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt><bdi dir="ltr">PROD</bdi> במילים</dt><dd>לכל חלונית מרוחקת יש פס עם משתמש, <bdi dir="ltr">host</bdi> וסביבה שאי אפשר להסתיר. <bdi dir="ltr">PROD</bdi> כתוב במילה, לא רק בצבע, ופעולות מסוכנות שם שואלות פעמיים.</dd>
+        <dt><bdi dir="ltr">Host keys</bdi></dt><dd>בחיבור ראשון מוצג ה־<bdi dir="ltr">fingerprint</bdi> ונשאלת שאלה. מפתח ששונה עוצר את החיבור לפני שנשלח משהו. אפשר להחליף את המפתח אחרי השוואת הישן והחדש.</dd>
+        <dt>סיסמאות</dt><dd>סיסמאות שמורות נכנסות רק ל־<bdi dir="ltr">Keychain</bdi> של <bdi dir="ltr">macOS</bdi>, ל־<bdi dir="ltr">Windows Credential Manager</bdi> או ל־<bdi dir="ltr">Secret Service</bdi> של <bdi dir="ltr">Linux. MyXterm</bdi> אף פעם לא כותב אחת לקובץ.</dd>
+        <dt><bdi dir="ltr">Watch only</bdi></dt><dd><kbd>⌘⌥L</kbd> או <kbd>Ctrl+Shift+R</kbd> נועל חלונית. הפלט שלה ממשיך, ושום דבר שתקלידו או תדביקו לא מגיע אליה.</dd>
+        <dt><bdi dir="ltr">Offline mode</bdi> <span class="plate plate-muted">כבוי כברירת מחדל</span></dt><dd><bdi dir="ltr">MyXterm</bdi> לא מתחבר לשום דבר מעצמו, אפילו לא לבדיקת עדכונים. החיבורים שלכם עובדים כרגיל.</dd>
+        <dt>איפה הנתונים שלי?</dt><dd>בתפריט <bdi dir="ltr">Help</bdi>: כל קובץ ש־<bdi dir="ltr">MyXterm</bdi> שומר, עם המיקום והגודל שלו.</dd>
+        <dt><bdi dir="ltr">shells</bdi> של מנהל מערכת <span class="plate plate-muted"><bdi dir="ltr">Windows</bdi> בלבד</span></dt><dd>פתחו <bdi dir="ltr">PowerShell</bdi> או <bdi dir="ltr">cmd</bdi> עם הרשאות מנהל בחלון שמסומן <bdi dir="ltr">ADMIN</bdi>. רק בגרסה שהותקנה עם ה־<bdi dir="ltr">.msi</bdi>.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hostkey-dark.png"><img src="/assets/os/windows-hostkey-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="כרטיס host key חדש עם סוג המפתח, ה־fingerprint מסוג SHA256 והכפתורים Trust and save, Trust once ו־Cancel."></a><figcaption>החיבור הראשון ל־<bdi dir="ltr">host</bdi>, ב־<bdi dir="ltr">Windows</bdi>. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+
+      <h2 id="look">התאימו אותו אליכם</h2>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>ערכות נושא וגודל</dt><dd>ערכות נושא כהה, בהירה וניגודיות גבוהה, ערכות צבעים למסוף וצבעים משלכם. אפשר להגדיל את כל הממשק מ־100 עד 200 %.</dd>
+        <dt>תמונת רקע</dt><dd>תמונה מאחורי הטקסט של כל המסופים או של <bdi dir="ltr">session</bdi> אחד. היא אף פעם לא מוצגת מאחורי <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">PROD</bdi>.</dd>
+        <dt>קיצורי מקלדת</dt><dd><bdi dir="ltr">Settings</bdi>, <bdi dir="ltr">Keyboard</bdi> מציג כל פקודה. אפשר לשנות, להוסיף או להסיר את המקשים שלה.</dd>
+        <dt>שפות</dt><dd>אנגלית, רוסית, גרמנית, ספרדית, צרפתית, פורטוגזית ברזילאית, אוקראינית וסינית מפושטת. התרגומים נעשו בתרגום מכונה ולא כולם נבדקו בידי דוברי שפת אם.</dd>
+        <dt>עזרה בתוך התוכנית</dt><dd><bdi dir="ltr">Help</bdi>, <bdi dir="ltr">Help pages</bdi> פותח את כל דפי המשתמש עם חיפוש. הם לא דורשים רשת והם באנגלית.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-anime-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-anime-dark.webp"><img src="/assets/shots1120/v1-background-anime-dark.png" width="1120" height="733" loading="lazy" decoding="async" alt="מסוף SSH ב־MyXterm עם ציור אנימה עמום מאחורי הטקסט: מנהל מערכת עם ספל ליד חלון בלילה, לצד ארון שרתים וחתול ישן."></picture></a><figcaption>תמונה משלכם מאחורי המסוף. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <div class="theme-grid theme-pair"><figure class="detail-figure"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-off-dark.png" aria-label="הצגת החלון המלא: מסוף SSH ב־MyXterm בלי תמונת רקע."><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-off-dark.webp"><img src="/assets/shots1120/v1-background-off-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="מסוף SSH ב־MyXterm בלי תמונת רקע."></picture></a><figcaption>בלי תמונת רקע</figcaption></figure><figure class="detail-figure"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-dark.png" aria-label="הצגת החלון המלא: אותו מסוף ב־MyXterm עם תמונת רקע של גבעות בלילה מאחורי הטקסט."><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-dark.webp"><img src="/assets/shots1120/v1-background-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="אותו מסוף ב־MyXterm עם תמונת רקע של גבעות בלילה מאחורי הטקסט."></picture></a><figcaption>עם תמונה</figcaption></figure></div>
+
+      <h2 id="backup">שמרו עותק, ואת אותם <bdi dir="ltr">sessions</bdi> בכל מקום</h2>
+      <p data-i18n="fact">אף אחד מהם לא מכיל סיסמה.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>גיבויים</dt><dd><bdi dir="ltr">MyXterm</bdi> שומר את 20 העותקים החדשים ביותר של ה־<bdi dir="ltr">sessions</bdi> וההגדרות שלכם ועוד אחד ליום ל־30 ימים נוספים. שחזרו אחד תחת <bdi dir="ltr">Settings</bdi>, <bdi dir="ltr">Backups</bdi>. אפשר להחזיר שם <bdi dir="ltr">sessions</bdi> שנמחקו במשך 30 יום.</dd>
+        <dt>סנכרון דרך תיקייה <span class="plate plate-muted">כבוי כברירת מחדל</span></dt><dd>שמרו <bdi dir="ltr">sessions</bdi>, תיקיות, תוויות ו־<bdi dir="ltr">snippets</bdi> זהים במחשבים שלכם דרך תיקייה שתבחרו, כמו <bdi dir="ltr">iCloud Drive</bdi>, <bdi dir="ltr">OneDrive</bdi>, <bdi dir="ltr">Dropbox</bdi>, <bdi dir="ltr">Syncthing</bdi> או שיתוף רשת. הקבצים מוצפנים, ואין חשבון ואין שרת שלנו. זה נוסה עם תיקיות רגילות, עדיין לא עם תוכנות הענן האמיתיות.</dd>
+        <dt>ייצוא</dt><dd>קובץ אחד עם הכול, או טבלת <bdi dir="ltr">CSV</bdi> של ה־<bdi dir="ltr">sessions</bdi> שלכם. אף אחד מהם לא מוצפן.</dd>
+      </dl>
+
+      <h2 id="agents">לתת ל־<bdi dir="ltr">AI agent</bdi> להריץ פקודה</h2>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>שרת <bdi dir="ltr">MCP</bdi> <span class="plate plate-warn">תצוגה מקדימה</span> <span class="plate plate-muted">כבוי כברירת מחדל</span> <span class="plate plate-muted"><bdi dir="ltr">macOS</bdi> ו־<bdi dir="ltr">Linux</bdi></span></dt><dd><bdi dir="ltr">agent</bdi> תכנות במחשב שלכם יכול לבקש מ־<bdi dir="ltr">MyXterm</bdi> להריץ פקודה ב־<bdi dir="ltr">host</bdi>. אתם מאשרים כל חיבור וכל פקודה ב־<bdi dir="ltr">MyXterm</bdi>. אי אפשר לתת גישה ל־<bdi dir="ltr">hosts</bdi> של <bdi dir="ltr">PROD</bdi>, וה־<bdi dir="ltr">agent</bdi> אף פעם לא רואה סיסמה. מפעילים אותו תחת <bdi dir="ltr">Settings</bdi>, <bdi dir="ltr">AI agents</bdi>.</dd>
+      </dl>
+
+      <h2 id="systems">הבדלים בין <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi></h2>
+      <ul data-i18n="fact">
+        <li><strong>רק ב־<bdi dir="ltr">macOS</bdi>:</strong> דפי אינטרנט של מכשירים בלשונית, וגרירת קבצים מחלונית <bdi dir="ltr">Files</bdi> אל <bdi dir="ltr">Finder</bdi>.</li>
+        <li><strong>רק ב־<bdi dir="ltr">Windows</bdi>:</strong> שרת ה־<bdi dir="ltr">X</bdi> הניסיוני, מקש <bdi dir="ltr">Windows</bdi> בשולחן עבודה מרוחק, ו־<bdi dir="ltr">shells</bdi> של מנהל מערכת.</li>
+        <li><strong>רק ב־<bdi dir="ltr">macOS</bdi> וב־<bdi dir="ltr">Linux</bdi>:</strong> שרת <bdi dir="ltr">MCP</bdi> ל־<bdi dir="ltr">AI agents</bdi>, ו־<bdi dir="ltr">ZMODEM</bdi> בלשוניות מקומיות.</li>
+        <li><strong><bdi dir="ltr">SSH</bdi>:</strong> <bdi dir="ltr">Windows</bdi> מתחיל עם המנוע המובנה, <bdi dir="ltr">macOS</bdi> ו־<bdi dir="ltr">Linux</bdi> עם <bdi dir="ltr">OpenSSH</bdi> של המערכת. אפשר לשנות לכל <bdi dir="ltr">session</bdi>.</li>
+        <li><strong>מקשים:</strong> <kbd>&#8984;</kbd> ב־<bdi dir="ltr">Mac</bdi> הוא ברוב המקרים <kbd>Ctrl+Shift</kbd> ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi>.</li>
+        <li><strong>שיטות קלט:</strong> קלט בסינית, ביפנית ובקוריאנית לא נבדק במסופים ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi>.</li>
+      </ul>
+
+      <h2 id="not-yet">מה עדיין אין</h2>
+      <p data-i18n="fact">אלה לא נמצאים בתוכנית היום. הסדר לא אומר כלום על תאריכים.</p>
+      <ul data-i18n="fact" id="missing">
+        <li data-status-of="PROTO-105=planned">כמה מסכים ל־<bdi dir="ltr">session</bdi> אחד של <bdi dir="ltr">RDP</bdi></li>
+        <li data-status-of="PROTO-106=planned"><bdi dir="ltr">Remote Desktop Gateway</bdi></li>
+        <li data-status-of="PROTO-103=planned">כניסה עם <bdi dir="ltr">Microsoft Entra</bdi> ו־<bdi dir="ltr">Azure Virtual Desktop</bdi></li>
+        <li data-status-of="PROTO-004=in_progress">לוח העתקה והעברת קבצים ב־<bdi dir="ltr">VNC</bdi></li>
+        <li data-status-of="VAULT-102=partial">סיסמאות מ־<bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> או <bdi dir="ltr">KeePassXC</bdi> בכניסה (אפשר להגדיר ולבדוק אותם, לא יותר)</li>
+        <li data-status-of="SSH-007=planned">מפתחות אבטחה <bdi dir="ltr">FIDO2</bdi></li>
+        <li data-status-of="SSH-105=planned">כרטיסים חכמים</li>
+        <li data-status-of="SSH-110=planned"><bdi dir="ltr">Kerberos</bdi> במנוע ה־<bdi dir="ltr">SSH</bdi> המובנה</li>
+        <li data-status-of="PLUG-001=planned">תוספים</li>
+        <li data-status-of="EDIT-001=planned">עורך טקסט בתוך התוכנית</li>
+        <li data-status-of="REC-001=planned">הקלטה והשמעה חוזרת של <bdi dir="ltr">session</bdi></li>
+        <li data-status-of="APP-110=planned">נעילה של התוכנית אחרי זמן ללא פעילות</li>
+        <li data-status-of="TEAM-001=planned"><bdi dir="ltr">sessions</bdi> משותפים לצוות</li>
+        <li data-status-of="SRV-001=planned"><bdi dir="ltr">TFTP</bdi> ושרתים מובנים אחרים</li>
+        <li data-status-of="MOB-001=planned">אפליקציות ל־<bdi dir="ltr">iOS</bdi> ול־<bdi dir="ltr">Android</bdi></li>
+      </ul>
+      <p data-i18n="fact">הרבה פונקציות קיימות לא עושות את כל מה שאנחנו מתכננים עבורן. <a href="/he/docs/features">סטטוס יכולות לפי מזהה</a> מציג את המצב של כל אחת.</p>
+
+      <h2 id="questions">שאלות</h2>
+      <dl data-i18n="fact" class="qa">
+        <dt>האם הכול עובד אותו דבר ב־<bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi> ו־<bdi dir="ltr">Linux</bdi>?</dt><dd>כמעט הכול. החריגים <a href="#systems">מפורטים למעלה</a>.</dd>
+        <dt>אילו פונקציות ניסיוניות?</dt><dd>שרת ה־<bdi dir="ltr">X</bdi> ל־<bdi dir="ltr">Windows</bdi>. שרת <bdi dir="ltr">MCP</bdi> ל־<bdi dir="ltr">AI agents</bdi> הוא תצוגה מקדימה. שניהם כבויים כברירת מחדל.</dd>
+        <dt>האם יש פונקציה בתשלום?</dt><dd>לא. אין מהדורה בתשלום, אין מפתח רישיון ואין חשבון.</dd>
+        <dt>האם <bdi dir="ltr">MyXterm</bdi> עובד בלי אינטרנט?</dt><dd>כן. הוא פונה ל־<bdi dir="ltr">GitHub</bdi> רק לעדכונים, ו־<bdi dir="ltr">Offline mode</bdi> עוצר גם את זה.</dd>
+        <dt>מה השתנה מאז 0.1.5?</dt><dd><a href="/he/docs/changelog#v1.0.0">הערות הגרסה של 1.0.0</a> מכילות את הרשימה המלאה.</dd>
+      </dl>
+
+      <h2 id="next">נסו, או המשיכו לקרוא</h2>
+      <p class="actions"><a class="btn btn-primary" href="/he/download">הורידו את <bdi dir="ltr">MyXterm</bdi> בחינם</a> <a class="btn" href="/he/docs/getting-started">תחילת העבודה</a></p>
+      <ul data-i18n="fact">
+        <li><a href="/he/docs/features">סטטוס יכולות לפי מזהה</a>: המצב של כל פונקציה</li>
+        <li><a href="/he/news/myxterm-1-0-0">חדשות: מה הביאה 1.0.0</a>, ו<a href="/he/docs/changelog#v1.0.0">הערות הגרסה</a></li>
+        <li><a href="/he/mobaxterm-alternative"><bdi dir="ltr">MyXterm</bdi> לצד <bdi dir="ltr">MobaXterm</bdi></a>, או <a href="/he/alternatives">לצד שתים־עשרה תוכנות אחרות</a></li>
+        <li><a href="/he/roadmap">מפת דרכים</a>: מה בא אחרי 1.0</li>
+      </ul>
+      </div>
+      </div>
+      <p data-i18n="fact" class="updated">עודכן לאחרונה <time datetime="2026-12-26">26.12.2026</time></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/features">יכולות</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> למק: השוואת חלופות</a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/features" hreflang="en" lang="en">English</a></li><li><a href="/ar/features" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/features" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/features" hreflang="es" lang="es">Español</a></li><li><a href="/fr/features" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/features" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/features" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/features" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/features" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/features" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין לא נבדק על ידי דובר עברית שפת אם. אפשר לעזור לשפר אותו ב־GitHub: <a href="/he/docs/contributing#translations">איך לעזור בתרגום</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">MobaXterm</bdi> ושאר המוצרים שמוזכרים כאן הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> לא קשור לאף אחד מהם, לא מאושר על ידם ולא בחסותם. הם מוזכרים רק לתיאור תאימות.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>; סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-26">26.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

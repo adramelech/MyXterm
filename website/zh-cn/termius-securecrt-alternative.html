@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Termius 和 SecureCRT 的开源替代品 | MyXterm">
   <meta name="twitter:description" content="MyXterm 是免费开源的 SSH 连接管理器，本页将它与 Termius、SecureCRT、Royal TS、Remote Desktop Manager、PuTTY 和 Tabby 对比。内容均有来源和日期。">
@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "Termius、SecureCRT 和 Royal TS 的替代品", "item": "https://myxterm.org/zh-cn/termius-securecrt-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm 是 Termius 的免费替代品吗？", "acceptedAnswer": {"@type": "Answer", "text": "就桌面端的 SSH 和 SFTP 而言，是：MyXterm 对所有人免费，采用 Apache-2.0 许可证，无需账号，也没有付费方案。它没有移动应用和设备同步，大多数功能仍属部分完成，所以目前 Termius 更完善。"}}, {"@type": "Question", "name": "MyXterm 能导入我的 SecureCRT 或 PuTTY 会话吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。它能从 XML 导出文件或 Config 文件夹导入 SecureCRT 会话，从 .reg 导出文件或 ~/.putty/sessions 文件夹导入 PuTTY 会话，并保留文件夹。已保存的密码一律不会读取；你需要重新添加机密，它们会存入系统钥匙串。"}}, {"@type": "Question", "name": "MyXterm 能取代 Royal TS 或 Remote Desktop Manager 吗？", "acceptedAnswer": {"@type": "Answer", "text": "对以远程桌面为主的工作，目前还不能。MyXterm 把 RDP 和 VNC 会话放在同一棵树中；RDP 在内置标签页中打开，仍属部分完成，VNC 的内置标签页在 0.1.3 中新增，仍在开发中。它不支持团队共享。Royal TS 导入计划中。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm 是 Termius 的免费替代品吗？", "acceptedAnswer": {"@type": "Answer", "text": "就桌面端 SSH 和 SFTP 而言，可以：MyXterm 以 Apache-2.0 向所有人免费提供，无需账户，也没有付费方案。它没有移动应用，也没有团队密码库。"}}, {"@type": "Question", "name": "MyXterm 能导入我的 SecureCRT 或 PuTTY 会话吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。它从 XML 导出文件或 Config 文件夹导入 SecureCRT 会话，从 .reg 导出文件或 ~/.putty/sessions 文件夹导入 PuTTY 会话。已保存的密码绝不读取；你需要重新添加机密，它们会存入系统钥匙串。"}}, {"@type": "Question", "name": "MyXterm 能取代 Royal TS 或 Remote Desktop Manager 吗？", "acceptedAnswer": {"@type": "Answer", "text": "对终端和文件工作可以。如果工作以远程桌面为主，它缺少网关和多显示器，也没有团队共享。两款程序的导出格式都未公开；可以用 CSV 表格。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/">文章</a></li>
           <li><a href="/zh-cn/alternatives" aria-current="true">对比</a></li>
@@ -68,7 +69,7 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/termius-securecrt-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/termius-securecrt-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/termius-securecrt-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/termius-securecrt-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/termius-securecrt-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/termius-securecrt-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/termius-securecrt-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/termius-securecrt-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/termius-securecrt-alternative" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -77,10 +78,10 @@
       <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / Termius、SecureCRT 和 Royal TS 的替代品</p>
       <h1>Termius、SecureCRT 和 Royal TS 的免费开源替代品</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源 SSH 客户端和连接管理器。本页将它与人们常拿来比较的工具放在一起：Termius、SecureCRT、Royal TS、Remote Desktop Manager、PuTTY 和 Tabby。各厂商对自身产品的说法均引自其官网，并注明读取日期；MyXterm 落后的地方，页面里也会直说。</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></span> <span>各版本已在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试；Linux 安装包还在 10 个发行版上做过安装测试</span> <span><a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a></span></p>
+      <p data-i18n="fact" class="lede">MyXterm 1.0 是一个面向 macOS、Windows 和 Linux 的免费开源（Apache-2.0）程序：SSH、SFTP、FTP 和 S3、RDP 和 VNC、Telnet 和串口、隧道、容器、tmux 和主机监视器，都在一个窗口的标签页中。没有付费版，也不需要账户。本页把它与 Termius、SecureCRT、Royal TS、Remote Desktop Manager、PuTTY 和 Tabby 放在一起比较。各厂商的说法引自其自己的网站，并注明查阅日期。</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前的稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未做代码签名。</strong></span> <span>各版本在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试</span> <span><a href="/zh-cn/docs/changelog#v1.0.0-limitations">已知限制</a></span></p>
 
-      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#tools">工具一览</a></li><li><a href="#differs">MyXterm 的不同之处</a></li><li><a href="#behind">落后之处</a></li><li><a href="#move">迁移会话</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#tools">工具一览</a></li><li><a href="#differs">MyXterm 能给你什么</a></li><li><a href="#move">迁移会话</a></li><li><a href="#behind">其他产品有而 MyXterm 没有的功能</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
 
       <h2 id="tools">工具一览</h2>
       <p data-i18n="fact">许可证和价格均为各厂商公布的内容，读取于 2026 年 11 月 28 日。价格会变动，决定前请核对来源。</p>
@@ -99,46 +100,46 @@
         </table>
       </div>
 
-      <h2 id="differs">MyXterm 的不同之处</h2>
+      <h2 id="differs">MyXterm 能给你什么</h2>
       <ul data-i18n="fact">
         <li><strong>免费，毫无保留。</strong>Apache-2.0 下的单一版本：没有付费档，没有连接数限制，没有许可证密钥，无需注册。企业用户可使用全部功能。</li>
-        <li><strong>机密留在你的系统钥匙串里。</strong>macOS 钥匙串、Windows 凭据管理器或 Linux 的 Secret Service；绝不写入文件，也没有 MyXterm 云。无遥测。凭据也可以选择通过 1Password、Bitwarden 或 KeePassXC 的命令行工具获取。</li>
+        <li><strong>机密留在你的系统钥匙串中：</strong>macOS 钥匙串、Windows 凭据管理器或 Linux 的 Secret Service；绝不写入文件，也没有我们的云。没有遥测。</li>
         <li><strong>为生产主机而设计。</strong>每个远程窗格都有无法隐藏的身份栏（主机、跳板、环境），生产环境用文字标为 PROD，主机密钥变更时会直接中止连接，粘贴保护会在 PROD 下对任何包含换行的粘贴先行询问。参见<a href="/zh-cn/docs/security">安全模型</a>。</li>
         <li><strong>适合大规模主机清单的连接管理器。</strong>会话树支持文件夹、环境标签、收藏和搜索，按 10,000+ 个已保存会话的规模设计，另有命令面板可跳转到任意主机。</li>
-        <li><strong>同一连接上的 SFTP。</strong>SSH 标签页上的文件面板复用该标签页的连接（无需二次登录），并绑定到它的主机；传输使用临时文件、原子重命名和可选的 SHA-256 校验。</li>
+        <li><strong>同一连接上的 SFTP。</strong>SSH 标签页上的“文件”面板复用该标签页的连接，因此无需再次登录，并绑定到其主机。副本只有经过 SHA-256 校验后才获得名称。</li>
         <li><strong>一个原生桌面应用</strong>，支持 macOS、Windows 和 Linux，用 Rust 编写，界面由 GPU 渲染。</li>
-      </ul>
-
-      <h2 id="behind">MyXterm 目前落后的地方</h2>
-      <ul data-i18n="fact">
-        <li><strong>成熟度。</strong>MyXterm 自 2026 年 12 月才有稳定版：大多数功能相对其规格说明仍属部分完成（<a href="/zh-cn/docs/features">功能状态</a>）；Windows 和 Linux 版本尚未代码签名（macOS 版本已签名）；Windows 版本只在 Windows Server 2022 上手动检查过（能启动并通过自检，尚未在 Windows 10 或 11 上检查），Linux 安装包只在 CI 中做过安装测试；也没有经过人工或第三方的安全审计。</li>
-        <li><strong>没有移动应用，也没有同步。</strong>Termius、Royal TS 和 Remote Desktop Manager 列有 iOS 和 Android 应用；MyXterm 仅支持桌面端，没有设备间同步，也没有团队共享密码库。</li>
-        <li data-status-of="PROTO-003=partial PROTO-004=in_progress"><strong>远程桌面。</strong>RDP 和 VNC 会话与其他会话在同一棵树中。RDP 默认在内置标签页中打开，该功能仍属部分完成；VNC 自 0.1.3 起默认在内置标签页中打开，仍在开发中。两者也都可以改用系统客户端打开（Windows App 或“远程桌面连接”、Remmina、FreeRDP、“屏幕共享”）。</li>
-        <li><strong>自动化。</strong>SecureCRT 列有脚本功能；MyXterm 的片段、宏和登录脚本是计划中的功能，尚未实现。</li>
-        <li><strong>导入。</strong>暂时无法导入 Termius、Royal TS 和 Remote Desktop Manager 的导出文件（Royal TS 和 Remote Desktop Manager 的导入功能计划中）。</li>
       </ul>
 
       <h2 id="move">迁移会话</h2>
       <ul data-i18n="fact">
-        <li><strong>从 SecureCRT 迁移：</strong>导入 XML 导出文件或 <code>Config</code> 文件夹（<q>导入 SecureCRT 会话</q>）。文件夹、主机、端口和用户会一并导入；已保存的密码只计数，不读取。</li>
-        <li><strong>从 PuTTY 迁移：</strong>在 Windows 上导入 <code>HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions</code> 的 <code>.reg</code> 导出文件，在 Linux 上导入 <code>~/.putty/sessions</code>（<q>导入 PuTTY 会话</q>）。</li>
+        <li>从 SecureCRT 迁移：导入 XML 导出文件或 Config 文件夹。SSH 和 Telnet 会话连同文件夹、主机、端口和用户一起导入；已保存的密码只计数，绝不读取。</li>
+        <li>从 PuTTY 迁移：在 Windows 上导入 <code>HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions</code> 的 <code>.reg</code> 导出文件，在 Linux 上导入 <code>~/.putty/sessions</code>。</li>
         <li><strong>从 MobaXterm 迁移：</strong>使用 <code>.mxtsessions</code> 导出文件或 <code>MobaXterm.ini</code>；参见 <a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品页面</a>。</li>
         <li><strong>从任何会写 <code>~/.ssh/config</code> 的工具迁移：</strong>MyXterm 会导入 Host、HostName、User、Port、ProxyJump、IdentityFile 和 Include。</li>
-        <li>密码一律不会导入。请在 MyXterm 中重新添加，它们会直接存入系统钥匙串。</li>
+        <li>密码不导入，只有一个例外：MobaXterm，如果你要求并输入它的主密码。其他来源的密码在 MyXterm 中输入一次即可，它们会存入系统钥匙串。</li>
+      </ul>
+
+      <h2 id="behind">其他产品有而 MyXterm 没有的功能</h2>
+      <ul data-i18n="fact">
+        <li>移动应用和团队密码库：Termius、Royal TS 和 Remote Desktop Manager。</li>
+        <li>脚本和厂商支持：SecureCRT。</li>
+        <li>Remote Desktop Gateway、RDP 多显示器和 VNC 剪贴板。RDP 和 VNC 在标签页中打开，但没有这些功能。</li>
+        <li>插件：Tabby。</li>
+        <li><strong>项目情况。</strong>稳定版自 2026年12月起才有。Windows 和 Linux 版本尚未做代码签名，也没有做过第三方安全审计。</li>
       </ul>
 
       <h2 id="faq">常见问题</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-termius">
         <h3 id="faq-termius">MyXterm 是 Termius 的免费替代品吗？</h3>
-        <p>就桌面端的 SSH 和 SFTP 而言，是：MyXterm 对所有人免费，采用 Apache-2.0 许可证，无需账号，也没有付费方案。它没有移动应用和设备同步，大多数功能仍属部分完成，所以目前 Termius 更完善。</p>
+        <p>就桌面端 SSH 和 SFTP 而言，可以：MyXterm 以 Apache-2.0 向所有人免费提供，无需账户，也没有付费方案。它没有移动应用，也没有团队密码库。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-import">
         <h3 id="faq-import">MyXterm 能导入我的 SecureCRT 或 PuTTY 会话吗？</h3>
-        <p>可以。它能从 XML 导出文件或 Config 文件夹导入 SecureCRT 会话，从 .reg 导出文件或 ~/.putty/sessions 文件夹导入 PuTTY 会话，并保留文件夹。已保存的密码一律不会读取；你需要重新添加机密，它们会存入系统钥匙串。</p>
+        <p>可以。它从 XML 导出文件或 Config 文件夹导入 SecureCRT 会话，从 <code>.reg</code> 导出文件或 <code>~/.putty/sessions</code> 文件夹导入 PuTTY 会话。已保存的密码绝不读取；你需要重新添加机密，它们会存入系统钥匙串。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-royal">
         <h3 id="faq-royal">MyXterm 能取代 Royal TS 或 Remote Desktop Manager 吗？</h3>
-        <p data-status-of="PROTO-003=partial PROTO-004=in_progress">对以远程桌面为主的工作，目前还不能。MyXterm 把 RDP 和 VNC 会话放在同一棵树中；RDP 在内置标签页中打开，仍属部分完成，VNC 的内置标签页在 0.1.3 中新增，仍在开发中。它不支持团队共享。Royal TS 导入计划中。</p>
+        <p>对终端和文件工作可以。如果工作以远程桌面为主，它缺少网关和多显示器，也没有团队共享。两款程序的导出格式都未公开；可以用 CSV 表格。</p>
       </section>
 
       <h2 id="sources">来源</h2>
@@ -156,12 +157,12 @@
 
       <h2 id="more">更多</h2>
       <ul>
-        <li><a href="/zh-cn/mobaxterm-alternative">适用于 Mac 和 Linux 的 MobaXterm 替代品：完整对比</a></li>
+        <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品：完整对比</a></li>
         <li>每个工具一页：<a href="/zh-cn/alternatives">所有替代品</a>，包括 <a href="/zh-cn/termius-alternative">Termius</a>、<a href="/zh-cn/securecrt-alternative">SecureCRT</a>、<a href="/zh-cn/royal-ts-alternative">Royal TS</a>、<a href="/zh-cn/remote-desktop-manager-alternative">Remote Desktop Manager</a>、<a href="/zh-cn/putty-alternative">PuTTY</a>、<a href="/zh-cn/tabby-alternative">Tabby</a> 和 <a href="/zh-cn/xshell-alternative">Xshell</a></li>
         <li>免费 SSH 客户端下载：<a href="/zh-cn/download-windows">Windows</a>、<a href="/zh-cn/download-macos">Mac</a> 和 <a href="/zh-cn/download-linux">Linux</a></li>
-        <li><a href="/zh-cn/docs/features">目前哪些功能可用，逐项说明</a></li>
+        <li><a href="/zh-cn/docs/features">按 ID 查看功能状态</a></li>
       </ul>
-      <p class="updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -172,12 +173,13 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -208,7 +210,7 @@
       <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

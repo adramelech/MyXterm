@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SecureCRT 替代品，免费开源 | MyXterm">
   <meta name="twitter:description" content="面向网络工程师的免费开源 SecureCRT 替代品：标签页、串口和 Telnet、关键字高亮，可导入 SecureCRT 会话。">
@@ -47,7 +47,7 @@
   <script src="/assets/analytics.js" defer></script>
   <script src="/assets/lightbox.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "替代品", "item": "https://myxterm.org/zh-cn/alternatives"}, {"@type": "ListItem", "position": 3, "name": "SecureCRT 替代品", "item": "https://myxterm.org/zh-cn/securecrt-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm 是 SecureCRT 的免费替代品吗？", "acceptedAnswer": {"@type": "Answer", "text": "在交互式 SSH、Telnet、串口和 SFTP 工作上，它的目标就是如此：采用 Apache-2.0 许可，免费，没有许可证密钥。它目前还没有脚本功能，所以需要脚本化工作时，SecureCRT 仍是更合适的选择。"}}, {"@type": "Question", "name": "MyXterm 能导入 SecureCRT 会话吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。它能读取 XML 导出文件或 SecureCRT 的 Config 文件夹，并导入 SSH2 会话及其文件夹、主机、端口和用户。其他会话类型会被跳过并计数，已保存的密码绝不会被读取。"}}, {"@type": "Question", "name": "MyXterm 像 SecureCRT 一样支持脚本吗？", "acceptedAnswer": {"@type": "Answer", "text": "暂不支持。片段和宏在计划中；登录脚本目前只有第一部分：会话可以在登录后立即用 su - 或 sudo -i 切换为 root。目前 MyXterm 提供向标签页的所有窗格同时输入（除非你确认，否则会跳过生产窗格），以及在多台主机上运行同一条命令，运行前会先预览，并先在一台金丝雀主机上试跑。"}}, {"@type": "Question", "name": "MyXterm 适合网络工程师吗？", "acceptedAnswer": {"@type": "Answer", "text": "它是以网络工程师的需求为出发点构建的：带厂商预设和 BREAK 的串口控制台、用于实验设备的 Telnet、每个会话可单独设置的终端类型（老设备用 vt100）、ZMODEM 传输、针对设备输出的关键字高亮，以及生产环境标注。这些功能目前都只是部分完成，而且 MyXterm 还是一个年轻的项目。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm 是 SecureCRT 的免费替代品吗？", "acceptedAnswer": {"@type": "Answer", "text": "在交互式 SSH、Telnet、串口和 SFTP 工作上，它的目标就是如此：采用 Apache-2.0 许可，免费，没有许可证密钥。它目前还没有脚本功能，所以需要脚本化工作时，SecureCRT 仍是更合适的选择。"}}, {"@type": "Question", "name": "MyXterm 能导入 SecureCRT 会话吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。它读取 XML 导出文件或 SecureCRT 的 Config 文件夹，导入 SSH2 和 Telnet 会话及其文件夹、主机、端口和用户。其他会话类型会被跳过并计数，已保存的密码绝不会被读取。"}}, {"@type": "Question", "name": "MyXterm 像 SecureCRT 一样支持脚本吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能。MyXterm 有带字段的片段、每个会话的启动命令，以及登录后用 su - 或 sudo -i 切换为 root。它可以向标签页的所有窗格输入，并在多台主机上执行一条命令（带预览并先在一台主机上执行）。"}}, {"@type": "Question", "name": "MyXterm 适合网络工程师吗？", "acceptedAnswer": {"@type": "Answer", "text": "它是为网络工程师考虑设计的：带厂商预设和 BREAK 的串口控制台、为会丢字的设备提供慢速粘贴、经 SSH 服务器的 Telnet、按会话设置终端类型（老设备用 vt100）、单个会话允许旧 SSH 算法、ZMODEM、带自定义词语的设备输出高亮，以及生产环境标记。串口尚未用真实的 USB 适配器试过。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -57,6 +57,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/">文章</a></li>
           <li><a href="/zh-cn/alternatives" aria-current="true">对比</a></li>
@@ -69,7 +70,7 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/securecrt-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/securecrt-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/securecrt-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/securecrt-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/securecrt-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/securecrt-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/securecrt-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/securecrt-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/securecrt-alternative" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -78,10 +79,10 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/alternatives">替代品</a> / SecureCRT 替代品</p>
       <h1>面向网络和系统工程师的免费开源 SecureCRT 替代品</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）SSH 客户端和连接管理器，最新稳定版为 <data class="rel" value="v0.1.5">v0.1.5</data>。SecureCRT 是 VanDyke Software 的商业终端客户端，支持 Windows、macOS 和 Linux <a class="src" href="#s-crt">[1]</a>，按许可证销售，附带一年或三年的更新 <a class="src" href="#s-crt-pricing">[2]</a>。它成熟且可编写脚本；MyXterm 更年轻，但免费。本页说明这在实际使用中意味着什么。</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></span> <span>各版本已在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试；Linux 安装包还在 10 个发行版上做过安装测试</span> <span><a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a></span></p>
+      <p data-i18n="fact" class="lede">MyXterm 1.0 是一个面向 macOS、Windows 和 Linux 的免费开源（Apache-2.0）程序：SSH、SFTP、FTP 和 S3、RDP 和 VNC、Telnet 和串口、隧道、容器、tmux 和主机监视器，都在一个窗口的标签页中。没有付费版，也不需要账户。SecureCRT 是商业终端客户端，按许可证销售，含一年或三年更新；MyXterm 不花钱，并能连同文件夹导入你的 SecureCRT 会话。<a class="src" href="#s-crt">[1]</a> <a class="src" href="#s-crt-pricing">[2]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前的稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未做代码签名。</strong></span> <span>各版本在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试</span> <span><a href="/zh-cn/docs/changelog#v1.0.0-limitations">已知限制</a></span></p>
 
-      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#glance">概览</a></li><li><a href="#stay">哪些人适合继续使用 SecureCRT</a></li><li><a href="#differs">MyXterm 的不同之处</a></li><li><a href="#behind">落后之处</a></li><li><a href="#move">导入 SecureCRT 会话</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#glance">概览</a></li><li><a href="#differs">MyXterm 能给你什么</a></li><li><a href="#move">导入 SecureCRT 会话</a></li><li><a href="#behind">SecureCRT 有而 MyXterm 没有的功能</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
 
       <h2 id="glance">SecureCRT 和 MyXterm 概览</h2>
       <p data-i18n="fact">SecureCRT 列：VanDyke 的产品和价格页面，阅读于 2026年11月28日。价格会变动，增值税在结账时加收，请核对来源。</p>
@@ -89,17 +90,17 @@
         <table class="stack">
           <thead><tr><th scope="col">方面</th><th scope="col">SecureCRT（据 VanDyke）</th><th scope="col">MyXterm</th></tr></thead>
           <tbody>
-            <tr><th scope="row">平台</th><td data-label="SecureCRT">Windows、macOS 和 Linux；VanDyke 还列出了适用于 iOS 的 SecureCRT <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">macOS、Windows 和 Linux 桌面端 <span class="st st-partial">部分完成</span> <span class="id">APP-001</span></td></tr>
+            <tr><th scope="row">平台</th><td data-label="SecureCRT">Windows、macOS 和 Linux；VanDyke 还列出了适用于 iOS 的 SecureCRT <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">macOS、Windows 和 Linux 桌面端</td></tr>
             <tr><th scope="row">价格</th><td data-label="SecureCRT">每个许可证 $119，含 1 年更新，3 年为 $190；有批量档位；SecureCRT + SecureFX 套装为 $129 或 $206 <a class="src" href="#s-crt-pricing">[2]</a>；30 天试用 <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">免费，Apache-2.0，没有许可证密钥</td></tr>
-            <tr><th scope="row">协议</th><td data-label="SecureCRT">SSH2、SSH1、Telnet、Telnet/TLS、串口、RDP（仅限 Windows）等 <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">SSH-2、Telnet、串口、mosh <span class="st st-partial">部分完成</span> <span class="id">SSH-013</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span> <span class="id">PROTO-002</span>；内置标签页中的 RDP <span class="st st-partial">部分完成</span> <span class="id">PROTO-003</span>；内置标签页中的 VNC <span class="st st-in_progress">进行中</span> <span class="id">PROTO-004</span>，或使用系统 VNC 应用 <span class="st st-partial">部分完成</span> <span class="id">SESS-111</span>。按设计拒绝 SSH-1</td></tr>
-            <tr><th scope="row">脚本</th><td data-label="SecureCRT">VBScript、JScript、PerlScript 或 Python <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">目前没有脚本功能。片段和宏 <span class="st st-planned">计划中</span> <span class="id">AUTO-001</span>；登录脚本，目前只有<q>登录后切换为 root</q>（<code>su -</code> 或 <code>sudo -i</code>）<span class="st st-partial">部分完成</span> <span class="id">AUTO-107</span>；“在多台主机上运行” <span class="st st-partial">部分完成</span> <span class="id">AUTO-002</span></td></tr>
-            <tr><th scope="row">标签页和工作区</th><td data-label="SecureCRT">标签页、标签页分组、快照（已保存的工作区）、克隆会话 <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">标签页 <span class="st st-partial">部分完成</span> <span class="id">TERM-003</span>，最多 9 个可通过拖动调整大小的拆分窗格 <span class="st st-partial">部分完成</span> <span class="id">TERM-004</span>；已保存的工作区 <span class="st st-partial">部分完成</span> <span class="id">WS-001</span></td></tr>
-            <tr><th scope="row">向多个会话发送命令</th><td data-label="SecureCRT">Command Manager 和按钮栏 <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">向一个标签页的所有窗格输入，除非确认，否则排除生产环境窗格 <span class="st st-partial">部分完成</span> <span class="id">AUTO-003</span></td></tr>
-            <tr><th scope="row">高亮</th><td data-label="SecureCRT">关键字高亮，支持正则表达式 <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">内置规则集，包括网络设备和 Linux syslog <span class="st st-partial">部分完成</span> <span class="id">TERM-015</span></td></tr>
-            <tr><th scope="row">终端类型</th><td data-label="SecureCRT">此处不作比较</td><td data-label="MyXterm">每个会话可设置：xterm-256color（默认）、xterm、vt220、vt100 或其他名称，用于会输出乱码的旧设备 <span class="st st-partial">部分完成</span> <span class="id">TERM-126</span></td></tr>
-            <tr><th scope="row">字体和颜色</th><td data-label="SecureCRT">此处不作比较</td><td data-label="MyXterm">电脑上安装的任何等宽字体、字号、配色方案以及你自己的 16 种 ANSI 颜色 <span class="st st-partial">部分完成</span> <span class="id">TERM-126</span></td></tr>
-            <tr><th scope="row">粘贴安全</th><td data-label="SecureCRT">此处不作比较</td><td data-label="MyXterm">包含换行或隐藏字符的粘贴内容会等待 Enter，并逐行显示文本；PROD 始终开启 <span class="st st-partial">部分完成</span> <span class="id">TERM-009</span></td></tr>
-            <tr><th scope="row">文件传输</th><td data-label="SecureCRT">SecureFX 是单独的产品，以套装形式出售 <a class="src" href="#s-crt-pricing">[2]</a></td><td data-label="MyXterm">同一应用中提供 SFTP 的“文件”面板和 Commander，使用标签页的连接 <span class="st st-partial">部分完成</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span>；SSH、Telnet 和串口终端中的 ZMODEM（rz/sz）<span class="st st-partial">部分完成</span> <span class="id">XFER-101</span></td></tr>
+            <tr><th scope="row">协议</th><td data-label="SecureCRT">SSH2、SSH1、Telnet、Telnet/TLS、串口、RDP（仅限 Windows）等 <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">SSH-2、Telnet（也可经 SSH 服务器）、串口、mosh。RDP 和 VNC 可在标签页中打开，或在系统的程序中打开。RDP 支持剪贴板，声音和共享文件夹在你打开后可用；VNC 目前还没有剪贴板和文件传输。按设计拒绝 SSH-1</td></tr>
+            <tr><th scope="row">脚本</th><td data-label="SecureCRT">VBScript、JScript、PerlScript 或 Python <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">没有脚本功能。带询问字段的片段；每个会话的启动命令，以及登录后切换为 root（<code>su -</code> 或 <code>sudo -i</code>）；在多台主机上执行一条命令</td></tr>
+            <tr><th scope="row">标签页和工作区</th><td data-label="SecureCRT">标签页、标签页分组、快照（已保存的工作区）、克隆会话 <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">标签页、最多 9 个拆分窗格、独立窗口中的标签页、已保存工作区</td></tr>
+            <tr><th scope="row">向多个会话发送命令</th><td data-label="SecureCRT">Command Manager 和按钮栏 <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">向一个标签页的所有窗格输入，PROD 窗格在你加入之前不参与；一个可把多行发送到所有窗格的输入框</td></tr>
+            <tr><th scope="row">高亮</th><td data-label="SecureCRT">关键字高亮，支持正则表达式 <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">内置网络设备和 Linux 日志规则集，以及七种颜色的自定义词语和模式，可按需提醒</td></tr>
+            <tr><th scope="row">终端类型</th><td data-label="SecureCRT">此处不作比较</td><td data-label="MyXterm">按会话设置：xterm-256color（默认）、xterm、vt220、vt100 或其他名称，用于会输出乱码字符的老旧设备</td></tr>
+            <tr><th scope="row">字体和颜色</th><td data-label="SecureCRT">此处不作比较</td><td data-label="MyXterm">电脑上安装的任意等宽字体、字号、配色方案以及自定义 16 种 ANSI 颜色</td></tr>
+            <tr><th scope="row">粘贴安全</th><td data-label="SecureCRT">此处不作比较</td><td data-label="MyXterm">含换行或隐藏字符的粘贴内容会逐行显示并等待 Enter；PROD 上始终启用</td></tr>
+            <tr><th scope="row">文件传输</th><td data-label="SecureCRT">SecureFX 是单独的产品，以套装形式出售 <a class="src" href="#s-crt-pricing">[2]</a></td><td data-label="MyXterm">同一程序中的 SFTP 面板和双面板 Commander；面向无 SFTP 设备的 SCP；FTP、FTPS 和 S3；SSH、Telnet 和串口终端中的 ZMODEM</td></tr>
           </tbody>
         </table>
       </div>
@@ -109,42 +110,35 @@
         <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/news/0.1.3/become-root.png"><img src="/assets/news/0.1.3/become-root.png" width="1120" height="730" loading="lazy" decoding="async" alt="处于 root 提示符的 SSH 标签页，并提示该会话运行的是其远程命令，而不是登录 Shell：sudo -i。"></a><figcaption>一个已保存的会话，登录后通过 <code>sudo -i</code> 切换为 root。虚构的演示数据。 <span class="view-hint">查看完整窗口</span></figcaption></figure>
       </div>
 
-      <h2 id="stay">哪些人更适合继续用 SecureCRT</h2>
-      <ul data-i18n="fact">
-        <li><strong>你的工作靠脚本运行。</strong>如果你在 SecureCRT 里用 Python 或 VBScript 操作设备，MyXterm 无法运行这些脚本；自动化功能目前处于计划中，尚未实现。</li>
-        <li><strong>你依赖按钮栏、Command Manager 或快照。</strong>MyXterm 目前没有对应的功能。</li>
-        <li><strong>你需要厂商支持和成熟的版本。</strong>VanDyke 的许可证包含一年的更新和支持 <a class="src" href="#s-crt-pricing">[2]</a>。MyXterm 是开源项目，自 2026 年 12 月起才有稳定版，通过 GitHub Issue 提供支持。</li>
-        <li><strong>你需要用 Telnet/TLS 或 SSH-1 连接老设备。</strong>MyXterm 两者都不支持。</li>
-      </ul>
-
-      <h2 id="differs">MyXterm 的不同之处</h2>
+      <h2 id="differs">MyXterm 能给你什么</h2>
       <ul data-i18n="fact">
         <li><strong>整个团队免费使用。</strong>没有按用户数计费的许可证，更新无需续费，也没有试用期。所有功能都在同一个版本里，代码采用 Apache-2.0 许可。</li>
         <li><strong>用文字标明生产环境。</strong>每个远程窗格都带有无法隐藏的身份栏（主机、环境）；在 PROD 上，任何含换行的粘贴之前，粘贴保护都会先询问；同步输入默认跳过 PROD 窗格，除非你确认。</li>
-        <li><strong>串口和 Telnet 如实标注。</strong>串口控制台支持线路设置、BREAK，以及 Cisco、Juniper、Arista 和 FortiGate 的预设 <span class="st st-partial">部分完成</span> <span class="id">SER-001</span>。Telnet 标签页带有<q>TELNET · 未加密</q>标识栏。</li>
+        <li><strong>串口和 Telnet 如实标注。</strong>串口控制台支持线路设置、BREAK，以及 Cisco、Juniper、Arista 和 FortiGate 预设。Telnet 标签页带有 <q>TELNET · 未加密</q> 身份栏。</li>
         <li><strong>文件就在同一个窗口里。</strong>SFTP 文件面板和双面板 Commander 复用 SSH 标签页自己的连接：无需再次登录，文件浏览器也不会跑到另一台主机上。</li>
-        <li><strong>机密保存在系统钥匙串中。</strong>绝不写入 MyXterm 的任何文件。会话日志可按模板和轮转规则写入磁盘，磁盘写满时会明确报错，而不会悄悄丢行 <span class="st st-partial">部分完成</span> <span class="id">TERM-014</span>。</li>
+        <li><strong>机密保存在系统钥匙串中。</strong>绝不写入 MyXterm 的任何文件。写入磁盘的会话日志支持模板和轮转，磁盘写满时会明确报错，而不会悄悄丢行。</li>
       </ul>
 
-      <h2 id="behind">MyXterm 目前落后的地方</h2>
-      <ul data-i18n="fact">
-        <li><strong>自动化：</strong>暂无脚本、宏和按钮栏；登录脚本目前只有<q>登录后切换为 root</q>。</li>
-        <li data-status-of="WS-001=partial"><strong>工作区：</strong>命名工作区可以保存和恢复标签页与拆分窗格，但暂不保存窗口、显示器位置、隧道组和拆分窗格的大小。</li>
-        <li data-status-of="PROTO-003=partial"><strong>协议：</strong>不支持 Telnet/TLS 和 SSH-1；内置 RDP 标签页（RDP 的默认方式）仍为部分完成；ZMODEM 传输 <span class="st st-partial">部分完成</span> <span class="id">XFER-101</span>，XMODEM 尚未支持。</li>
-        <li><strong>关键字高亮：</strong>只有内置规则集；在应用中加载你自己的规则文件尚未完成。</li>
-        <li><strong>成熟度：</strong>2026年12月6日起才有稳定版；macOS 版本已签名并经公证，Windows 和 Linux 版本尚未代码签名；0.1.3 中的大多数变更目前只有自动化测试；没有第三方安全审计。</li>
-      </ul>
-
-      <p>想更全面地了解适用于串口控制台、Telnet 和批量命令的免费工具，请看<a href="/zh-cn/articles/securecrt-alternatives-network-engineers">面向网络工程师的免费 SecureCRT 替代品</a>。</p>
       <h2 id="move">导入 SecureCRT 会话</h2>
       <ol data-i18n="fact">
         <li>使用 SecureCRT 设置的 XML 导出文件，或直接使用 <code>Config</code> 文件夹（导入器会读取 <code>Config/Sessions/&hellip;/*.ini</code>）。</li>
-        <li>在 MyXterm 中运行<q>从 SecureCRT 导入…</q>（命令面板，或“主机”页面上的 “导入”）<span class="st st-partial">部分完成</span> <span class="id">SESS-008</span>。</li>
-        <li>SSH2 会话会连同文件夹、主机、端口和用户一起导入。Telnet、串口、RLogin 等其他会话类型会被跳过并计数；SSH-1 会话会被跳过并注明原因。</li>
+        <li>在 MyXterm 中运行 <q>从 SecureCRT 导入…</q>（命令面板，或“主机”页面上的“导入”）。</li>
+        <li>SSH2 和 Telnet 会话连同文件夹、主机、端口和用户一起导入。串口、RLogin 及其他类型会被跳过并计数；SSH-1 会话会被跳过并说明原因。</li>
         <li>已保存的密码只计数，从不解码：摘要会告诉你有多少个需要重新输入，输入后会存入系统钥匙串。防火墙（跳板）设置和密钥路径只会列出供你核对，不会悄悄应用。</li>
       </ol>
       <p>分步说明，附带生成 <code>~/.ssh/config</code> 的脚本：<a href="/zh-cn/articles/move-securecrt-sessions">如何导出 SecureCRT 会话</a>。</p>
       <p data-i18n="fact" class="small muted">SecureCRT 导入器目前只用单元测试的样例做过测试，还没有用大型的真实导出文件验证过。如果有内容没能导入，请<a href="https://github.com/adramelech/MyXterm/issues">报告</a>，注意不要附上主机名。</p>
+
+      <h2 id="behind">SecureCRT 有而 MyXterm 没有的功能</h2>
+      <ul data-i18n="fact">
+        <li>Python 和 VBScript 脚本、录制宏和按钮栏。MyXterm 有带字段的片段和在多台主机上执行一条命令。</li>
+        <li>厂商支持。MyXterm 有 GitHub Issues。</li>
+        <li>基于 TLS 的 Telnet、SSH-1、XMODEM 和 YMODEM。</li>
+        <li>同时恢复窗口、显示器和隧道的工作区。MyXterm 的工作区恢复标签页和拆分。</li>
+        <li>按会话设置的高亮规则。在 MyXterm 中，你的规则（最多 50 条）适用于所有会话。</li>
+        <li><strong>项目情况。</strong>稳定版自 2026年12月起才有。Windows 和 Linux 版本尚未做代码签名，也没有做过第三方安全审计。</li>
+      </ul>
+      <p>想更全面地了解适用于串口控制台、Telnet 和批量命令的免费工具，请看<a href="/zh-cn/articles/securecrt-alternatives-network-engineers">面向网络工程师的免费 SecureCRT 替代品</a>。</p>
 
       <h2 id="faq">常见问题</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-crt-1">
@@ -153,19 +147,19 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-crt-2">
         <h3 id="faq-crt-2">MyXterm 能导入 SecureCRT 会话吗？</h3>
-        <p>可以。它能读取 XML 导出文件或 SecureCRT 的 Config 文件夹，并导入 SSH2 会话及其文件夹、主机、端口和用户。其他会话类型会被跳过并计数，已保存的密码绝不会被读取。</p>
+        <p>可以。它读取 XML 导出文件或 SecureCRT 的 Config 文件夹，导入 SSH2 和 Telnet 会话及其文件夹、主机、端口和用户。其他会话类型会被跳过并计数，已保存的密码绝不会被读取。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-crt-3">
         <h3 id="faq-crt-3">MyXterm 像 SecureCRT 一样支持脚本吗？</h3>
-        <p>暂不支持。片段和宏在计划中；登录脚本目前只有第一部分：会话可以在登录后立即用 su - 或 sudo -i 切换为 root。目前 MyXterm 提供向标签页的所有窗格同时输入（除非你确认，否则会跳过生产窗格），以及在多台主机上运行同一条命令，运行前会先预览，并先在一台金丝雀主机上试跑。</p>
+        <p>不能。MyXterm 有带字段的片段、每个会话的启动命令，以及登录后用 <code>su -</code> 或 <code>sudo -i</code> 切换为 root。它可以向标签页的所有窗格输入，并在多台主机上执行一条命令（带预览并先在一台主机上执行）。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-crt-4">
         <h3 id="faq-crt-4">MyXterm 适合网络工程师吗？</h3>
-        <p>它是以网络工程师的需求为出发点构建的：带厂商预设和 BREAK 的串口控制台、用于实验设备的 Telnet、每个会话可单独设置的终端类型（老设备用 vt100）、ZMODEM 传输、针对设备输出的关键字高亮，以及生产环境标注。这些功能目前都只是部分完成，而且 MyXterm 还是一个年轻的项目。</p>
+        <p>它是为网络工程师考虑设计的：带厂商预设和 BREAK 的串口控制台、为会丢字的设备提供慢速粘贴、经 SSH 服务器的 Telnet、按会话设置终端类型（老设备用 vt100）、单个会话允许旧 SSH 算法、ZMODEM、带自定义词语的设备输出高亮，以及生产环境标记。串口尚未用真实的 USB 适配器试过。</p>
       </section>
 
       <h2 id="sources">来源</h2>
-      <p data-i18n="fact" class="small muted">全部阅读于 2026年11月28日。厂商会更改页面、价格和许可条款，决定之前请先核对来源。MyXterm 的状态取自 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>（2026年12月14日针对 0.1.3 版本更新），并附有功能 ID；<q>部分完成</q>表示该功能在应用中可以使用，但尚未达到其完整的验收标准。</p>
+      <p data-i18n="fact" class="small muted">全部查阅于 2026年11月28日。厂商会修改页面、价格和许可证，做决定前请核对来源。MyXterm 一侧描述的是 1.0.0 版。<a href="/zh-cn/docs/features">按 ID 查看功能状态</a>说明每项功能做到了什么程度。</p>
       <ol data-i18n="fact" class="small">
         <li id="s-crt">SecureCRT 产品页面：<a href="https://www.vandyke.com/products/securecrt/">vandyke.com/products/securecrt</a></li>
         <li id="s-crt-pricing">VanDyke 价格：<a href="https://www.vandyke.com/pricing/">vandyke.com/pricing</a></li>
@@ -175,12 +169,12 @@
       <ul data-i18n="fact">
         <li><a href="/zh-cn/alternatives">全部替代品对比</a>，以及完整的 <a href="/zh-cn/mobaxterm-alternative">MobaXterm 对比</a></li>
         <li>免费 SSH 客户端下载：<a href="/zh-cn/download-windows">Windows</a>、<a href="/zh-cn/download-macos">Mac</a>、<a href="/zh-cn/download-linux">Linux</a>，或<a href="/zh-cn/download">全部下载</a></li>
-        <li><a href="/zh-cn/docs/features">逐项功能：目前哪些可用</a>和<a href="/zh-cn/docs/security">安全模型</a></li>
+        <li><a href="/zh-cn/docs/features">按 ID 列出的功能状态</a>和<a href="/zh-cn/docs/security">安全模型</a></li>
         <li><a href="/zh-cn/xshell-alternative">Xshell 替代品</a>和 <a href="/zh-cn/putty-alternative">PuTTY 替代品</a></li>
         <li><a href="/zh-cn/securecrt-license-key">SecureCRT 价格与许可证</a>：SecureCRT 的费用，以及 MyXterm 免费覆盖的部分</li>
         <li><a href="/zh-cn/articles/securecrt-free-license">SecureCRT 免费许可证</a>：30 天试用和免费的选择</li>
       </ul>
-      <p data-i18n="fact" class="updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p data-i18n="fact" class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -191,12 +185,13 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -228,7 +223,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>SecureCRT、SecureFX 和 VanDyke 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得它们的认可或赞助。文中提到它们，只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-23">2026-12-23</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

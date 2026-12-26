@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
-  <title>SSH 客户端的功能和状态 | MyXterm 文档</title>
+  <title>按 ID 查看功能状态 | MyXterm 文档</title>
   <meta data-i18n="fact" name="description" content="MyXterm 目前能做什么，附状态汇总和来自 features.toml 的功能跟踪列表。">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
@@ -32,20 +32,20 @@
   <meta property="og:site_name" content="MyXterm">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="SSH 客户端的功能和状态 | MyXterm 文档">
+  <meta property="og:title" content="按 ID 查看功能状态 | MyXterm 文档">
   <meta property="og:description" content="MyXterm 目前能做什么，附状态汇总和来自 features.toml 的功能跟踪列表。">
   <meta property="og:url" content="https://myxterm.org/zh-cn/docs/features">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SSH 客户端的功能和状态 | MyXterm 文档">
+  <meta name="twitter:title" content="按 ID 查看功能状态 | MyXterm 文档">
   <meta name="twitter:description" content="MyXterm 目前能做什么，附状态汇总和来自 features.toml 的功能跟踪列表。">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "文档", "item": "https://myxterm.org/zh-cn/docs/"}, {"@type": "ListItem", "position": 2, "name": "功能与状态", "item": "https://myxterm.org/zh-cn/docs/features"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "文档", "item": "https://myxterm.org/zh-cn/docs/"}, {"@type": "ListItem", "position": 2, "name": "按 ID 查看功能状态", "item": "https://myxterm.org/zh-cn/docs/features"}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -55,6 +55,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/" aria-current="true">文档</a></li>
           <li><a href="/zh-cn/articles/">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -67,23 +68,23 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/docs/features" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/features" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/features" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/features" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/features" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/features" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/docs/features" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/features" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/features" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
-      <p data-i18n="fact" class="breadcrumbs"><a href="/zh-cn/docs/">文档</a> / 功能和状态</p>
-      <details class="docs-mobile"><summary>文档菜单</summary>      <nav class="docs-nav" aria-label="移动端文档页面"><ul><li><a href="/zh-cn/docs/">概览</a></li><li><a href="/zh-cn/docs/getting-started">快速入门</a></li><li><a href="/zh-cn/docs/guides/">指南</a></li><li><a href="/zh-cn/docs/features" aria-current="page">功能与状态</a></li><li><a href="/zh-cn/docs/roadmap">路线图</a></li><li><a href="/zh-cn/docs/security">安全模型</a></li><li><a href="/zh-cn/docs/contributing">参与贡献</a></li><li><a href="/zh-cn/docs/changelog">发行说明</a></li></ul></nav></details>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/zh-cn/docs/">文档</a> / 按 ID 查看功能状态</p>
+      <details class="docs-mobile"><summary>文档菜单</summary>      <nav class="docs-nav" aria-label="移动端文档页面"><ul><li><a href="/zh-cn/docs/">概览</a></li><li><a href="/zh-cn/docs/getting-started">快速入门</a></li><li><a href="/zh-cn/docs/guides/">指南</a></li><li><a href="/zh-cn/docs/features" aria-current="page">按 ID 查看功能状态</a></li><li><a href="/zh-cn/docs/roadmap">路线图</a></li><li><a href="/zh-cn/docs/security">安全模型</a></li><li><a href="/zh-cn/docs/contributing">参与贡献</a></li><li><a href="/zh-cn/docs/changelog">发行说明</a></li></ul></nav></details>
       <div data-i18n="fact" class="docs-layout">
-      <nav class="docs-nav" aria-label="文档页面"><ul><li><a href="/zh-cn/docs/">概览</a></li><li><a href="/zh-cn/docs/getting-started">快速入门</a></li><li><a href="/zh-cn/docs/guides/">指南</a></li><li><a href="/zh-cn/docs/features" aria-current="page">功能与状态</a></li><li><a href="/zh-cn/docs/roadmap">路线图</a></li><li><a href="/zh-cn/docs/security">安全模型</a></li><li><a href="/zh-cn/docs/contributing">参与贡献</a></li><li><a href="/zh-cn/docs/changelog">发行说明</a></li></ul></nav>
+      <nav class="docs-nav" aria-label="文档页面"><ul><li><a href="/zh-cn/docs/">概览</a></li><li><a href="/zh-cn/docs/getting-started">快速入门</a></li><li><a href="/zh-cn/docs/guides/">指南</a></li><li><a href="/zh-cn/docs/features" aria-current="page">按 ID 查看功能状态</a></li><li><a href="/zh-cn/docs/roadmap">路线图</a></li><li><a href="/zh-cn/docs/security">安全模型</a></li><li><a href="/zh-cn/docs/contributing">参与贡献</a></li><li><a href="/zh-cn/docs/changelog">发行说明</a></li></ul></nav>
       <article>
 <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#numbers">数据</a></li><li><a href="#today">目前可用的功能</a></li><li><a href="#all">所有已跟踪的功能</a></li></ul></nav>
-      <h1>功能和状态</h1>
+      <h1>按 ID 查看功能状态</h1>
       
-      <p data-i18n="fact" class="doc-meta">来源：<a href="https://github.com/adramelech/MyXterm/blob/main/README.md">README.md</a>（目前能用的功能）、<a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a>（自动生成的数据）和 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>（每一项功能及其验收标准），渲染自提交 <code>d3c5c87</code>。代码仓库始终比本页更新。</p>
+      <p data-i18n="fact" class="doc-meta">来源：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a>（自动生成的数据）和 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>（每一项功能及其验收标准），渲染自提交 <code class="features-commit">a98e805b</code>。代码仓库可能比本页更新。</p>
 
-      <p data-i18n="fact" class="lede">MyXterm 为每项功能都设定验收标准并加以跟踪。数据在每次构建网站时从 <code>features.toml</code> 统计；下面的功能表是上述提交时的快照。</p>
+      <p data-i18n="fact" class="lede">MyXterm 为每项功能设定验收标准并加以跟踪，本页按 ID 列出每项功能的状态。想看通俗的介绍，请阅读<a href="/zh-cn/features">MyXterm 能做什么</a>。数据在每次构建网站时从 <code>features.toml</code> 统计；下面的功能表是上述提交时的快照。</p>
 
       <h2 id="numbers">数据</h2>
       <p data-i18n="fact">每次构建网站时从 <code>features.toml</code> 统计。<q>部分完成</q>表示它能用，但规格中的内容尚未全部实现；<q>已验证</q>表示已实现，且测试在所有适用的平台上都通过。</p>
@@ -91,78 +92,83 @@
         <table>
           <thead><tr><th scope="col">优先级</th><th scope="col" class="num">总计</th><th scope="col" class="num">计划中</th><th scope="col" class="num">进行中</th><th scope="col" class="num">部分完成</th><th scope="col" class="num">已实现</th><th scope="col" class="num">已验证</th></tr></thead>
           <tbody>
-            <tr><th scope="row">P0 (v1.0)</th><td class="num"><data class="fcount" value="P0">98</data></td><td class="num"><data class="fcount" value="P0:planned">27</data></td><td class="num"><data class="fcount" value="P0:in_progress">1</data></td><td class="num"><data class="fcount" value="P0:partial">69</data></td><td class="num"><data class="fcount" value="P0:implemented">1</data></td><td class="num"><data class="fcount" value="P0:verified">0</data></td></tr>
-            <tr><th scope="row">P1</th><td class="num"><data class="fcount" value="P1">97</data></td><td class="num"><data class="fcount" value="P1:planned">60</data></td><td class="num"><data class="fcount" value="P1:in_progress">1</data></td><td class="num"><data class="fcount" value="P1:partial">21</data></td><td class="num"><data class="fcount" value="P1:implemented">15</data></td><td class="num"><data class="fcount" value="P1:verified">0</data></td></tr>
-            <tr><th scope="row">P2</th><td class="num"><data class="fcount" value="P2">62</data></td><td class="num"><data class="fcount" value="P2:planned">51</data></td><td class="num"><data class="fcount" value="P2:in_progress">2</data></td><td class="num"><data class="fcount" value="P2:partial">5</data></td><td class="num"><data class="fcount" value="P2:implemented">4</data></td><td class="num"><data class="fcount" value="P2:verified">0</data></td></tr>
-            <tr><th scope="row">全部</th><td class="num"><data class="fcount" value="total">257</data></td><td class="num"><data class="fcount" value="planned">138</data></td><td class="num"><data class="fcount" value="in_progress">4</data></td><td class="num"><data class="fcount" value="partial">95</data></td><td class="num"><data class="fcount" value="implemented">20</data></td><td class="num"><data class="fcount" value="verified">0</data></td></tr>
+            <tr><th scope="row">P0</th><td class="num"><data class="fcount" value="P0">98</data></td><td class="num"><data class="fcount" value="P0:planned">14</data></td><td class="num"><data class="fcount" value="P0:in_progress">3</data></td><td class="num"><data class="fcount" value="P0:partial">76</data></td><td class="num"><data class="fcount" value="P0:implemented">5</data></td><td class="num"><data class="fcount" value="P0:verified">0</data></td></tr>
+            <tr><th scope="row">P1</th><td class="num"><data class="fcount" value="P1">107</data></td><td class="num"><data class="fcount" value="P1:planned">32</data></td><td class="num"><data class="fcount" value="P1:in_progress">4</data></td><td class="num"><data class="fcount" value="P1:partial">44</data></td><td class="num"><data class="fcount" value="P1:implemented">27</data></td><td class="num"><data class="fcount" value="P1:verified">0</data></td></tr>
+            <tr><th scope="row">P2</th><td class="num"><data class="fcount" value="P2">65</data></td><td class="num"><data class="fcount" value="P2:planned">40</data></td><td class="num"><data class="fcount" value="P2:in_progress">3</data></td><td class="num"><data class="fcount" value="P2:partial">14</data></td><td class="num"><data class="fcount" value="P2:implemented">8</data></td><td class="num"><data class="fcount" value="P2:verified">0</data></td></tr>
+            <tr><th scope="row">全部</th><td class="num"><data class="fcount" value="total">270</data></td><td class="num"><data class="fcount" value="planned">86</data></td><td class="num"><data class="fcount" value="in_progress">10</data></td><td class="num"><data class="fcount" value="partial">134</data></td><td class="num"><data class="fcount" value="implemented">40</data></td><td class="num"><data class="fcount" value="verified">0</data></td></tr>
           </tbody>
         </table>
       </div>
       <p data-i18n="fact" class="small muted">回归需求和缺陷（<code>bugs.toml</code>）统计在 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> 中。</p>
 
       <h2 id="today">目前可用的功能</h2>
-      <p data-i18n="fact">以下全部包含在适用于 macOS、Windows 和 Linux 的当前版本中。仅属于某一系统的条目会注明。</p>
+      <p data-i18n="fact">简要说明如下；<a href="/zh-cn/features">功能导览</a>会告诉你每项功能在哪里。这里列出的内容，除非指明某一系统，否则在 macOS、Windows 和 Linux 的当前版本中都有。<q>Partial</q> 表示该功能可用，但书面计划中的某些内容尚未完成。</p>
       <div data-i18n="fact" class="grid">
-        <div class="card"><h3>终端</h3><ul>
-          <li>GPU 渲染的终端、本地 Shell（zsh、bash、fish、PowerShell，可检测 WSL）、标签页和拆分窗格。</li>
-          <li>标签页菜单（重命名、复制、断开连接但保留标签页、关闭其他标签页、复制 SSH 命令）；标签页可通过拖动或按键调整顺序。</li>
-          <li>回滚缓冲区搜索、粘贴保护（多行粘贴前会询问；在 PROD 上，任何带换行的粘贴之前都会询问）、工作目录跟踪、按窗格缩放字体。</li>
-          <li>用 <kbd>Ctrl+Shift+C</kbd> / <kbd>Ctrl+Shift+V</kbd> 复制和粘贴（Mac 上为 ⌘C / ⌘V）；可选的选中即复制、用鼠标按键粘贴，以及在 Windows 和 Linux 上用 <kbd>Ctrl+C</kbd> 复制选区、用 <kbd>Ctrl+V</kbd> 粘贴。这些选项在 PROD 会话中一律不生效（<a href="/zh-cn/docs/getting-started#copy-paste">工作方式</a>）。</li>
-          <li>程序输出的链接（OSC 8）在打开之前会显示真实地址；命令标记（OSC 133）可在提示符之间跳转，并复制上一条命令的输出。</li>
-          <li>服务器上的程序只能在你刚在该窗格中输入之后复制到你的剪贴板（OSC 52）；按住 ⌘ 点击或按住 Ctrl 点击可打开网址。</li>
-          <li>会话日志，每个会话单独设置（文件夹、文件名模板、追加或新建文件、时间戳），并可将输出保存为文本或 HTML 文件。</li>
-          <li>输出高亮：错误、警告、状态变化和地址。</li>
-          <li>支持需要鼠标的程序，例如 Midnight Commander、htop、vim 和 tmux；按住 Shift 可照常选择文本或回滚查看。</li>
-          <li>窗口会按上次的大小、位置和显示器重新打开，如果之前是最大化或全屏，也同样如此。</li>
+        <div class="card"><h3><a href="/zh-cn/features#terminal">终端</a></h3><ul>
+          <li>本地 Shell、标签页、拆分窗格，以及独立窗口中的标签页。</li>
+          <li>在输出中搜索、按自定义词语高亮、复制模式、行时间，以及长行不换行。</li>
+          <li>粘贴检查、粘贴历史、命令历史记录和命令建议（默认关闭）。</li>
+          <li>后台标签页提醒、响铃设置、仅查看、会话日志和保存的输出。</li>
+          <li>程序打印的链接（OSC 8）会在打开前显示其真实地址；服务器只能在你刚在该窗格中输入之后复制到你的剪贴板（OSC 52）。</li>
         </ul></div>
-        <div class="card"><h3>SSH</h3><ul>
-          <li>系统 OpenSSH，或内置引擎（russh），在窗格内登录：密码、keyboard-interactive/MFA、密钥、代理。</li>
-          <li>带指纹的主机密钥卡片；密钥变更时会直接中止连接。</li>
-          <li>ProxyJump 链；导入 <code>~/.ssh/config</code> 时按 <code>ssh</code> 的方式解析每台主机，包括 <code>ProxyCommand</code>，并略过路线无法确定的主机。</li>
-          <li>第一跳之前可使用 SOCKS5、HTTP CONNECT 和代理命令类代理；代理失败时绝不会回退为直连。</li>
-          <li>两种 SSH 引擎都支持 X11 转发，默认不受信任；MyXterm 会查找本地 X 服务器（XQuartz、Xorg 或 XWayland、WSLg、VcXsrv）。</li>
-          <li>SSH 密钥标签页：显示你的密钥及指纹，可生成 Ed25519、ECDSA 和 RSA 密钥，查看代理中的密钥，管理 known_hosts，并把公钥部署到主机（类似 <code>ssh-copy-id</code>）。</li>
-          <li>记住此密码：只有服务器接受之后才存入系统钥匙串，内置引擎支持，在 macOS 和 Linux 上系统 ssh 也支持。</li>
-          <li>重新连接栏：在同一窗格中重连，保留回滚内容，如实说明丢失的进程。</li>
+        <div class="card"><h3><a href="/zh-cn/features#ssh">SSH</a></h3><ul>
+          <li>使用系统的 OpenSSH，或在窗格内登录的内置引擎。</li>
+          <li>密码、keyboard-interactive、一次性验证码、密钥（OpenSSH、PEM、PuTTY）、证书和代理。</li>
+          <li>跳板机、SOCKS5、HTTP CONNECT 和代理命令。代理失败时绝不会回退为直连。</li>
+          <li>X11 转发，以及 Windows 上的实验性 X 服务器（默认关闭，商店版中没有）。</li>
+          <li>连接详情会指出失败的步骤，可在同一窗格中重新连接，旧算法按会话启用。</li>
         </ul></div>
-        <div class="card"><h3>文件（SFTP）</h3><ul>
-          <li>SSH 标签页会自动打开“文件”停靠栏，绑定到该标签页自己的连接，绝不根据提示符文本推断。</li>
-          <li>跟随终端所在文件夹：来自 OSC 7；在 Linux 服务器上则通过独立通道询问服务器，不会向终端输入任何内容。</li>
-          <li>双面板 Commander（本地和远程，Total Commander 风格）。</li>
-          <li>已校验的传输：临时文件加原子重命名，SHA-256 校验，校验通过后才算成功。冲突卡片支持“应用于全部”。上传在远距离服务器上会保持更多在途数据，慢速链路也不再因超时而失败（<a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/SFTP_SCALE_2026-11-30.md">与 OpenSSH 的对比结果</a>）。</li>
-          <li>面向不支持 SFTP 的设备的 SCP 模式：通过输入路径一次传输一个文件，不能浏览文件夹。</li>
-          <li>终端中的 ZMODEM：在 SSH、Telnet 和串口标签页中使用 <code>sz</code> 和 <code>rz</code>，无需 SFTP（XMODEM 和 YMODEM 暂未支持）。</li>
+        <div class="card"><h3><a href="/zh-cn/features#files">文件</a></h3><ul>
+          <li>使用标签页自身连接的“文件”面板，以及双面板 Commander。</li>
+          <li>经临时文件传输并做 SHA-256 校验（<a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/SFTP_SCALE_2026-11-30.md">与 OpenSSH 对比实测</a>）；支持暂停、续传和重试。</li>
+          <li>预览、在你自己的编辑器中编辑、比较两个文件夹、以 root 操作文件。</li>
+          <li>FTP 和 FTPS、S3 存储（Amazon S3 本身未经验证）、面向无 SFTP 设备的 SCP，以及 ZMODEM。</li>
         </ul></div>
-        <div class="card"><h3>会话</h3><ul>
-          <li>按 10,000+ 台主机设计的会话存储：文件夹、环境（PROD / STG / LAB / 自定义）、收藏、最近使用（<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">侧边栏索引在 10,000 个会话下的实测结果</a>；应用内的帧率尚未测量）。</li>
-          <li>网格和列表视图。快速连接和粘贴即连接。</li>
-          <li>可从 MobaXterm（SSH、RDP 和 VNC 会话）、PuTTY、SecureCRT 和 OpenSSH 配置导入（Royal TS 计划中）。</li>
+        <div class="card"><h3><a href="/zh-cn/features#desktop">远程桌面</a></h3><ul>
+          <li>标签页中的 RDP，支持剪贴板、声音和共享文件夹（后两项默认关闭）。</li>
+          <li>标签页中的 VNC，目前还不支持剪贴板和文件传输。</li>
+          <li>也可选用系统自带的程序。密码绝不会出现在它们的命令行上。</li>
+          <li>在标签页中打开设备的网页，仅限 macOS。</li>
         </ul></div>
-        <div class="card"><h3>凭据</h3><ul>
-          <li>具名凭据保存在系统钥匙串中；改一处，所有使用它的会话都随之更新。</li>
-          <li>可选的外部提供方：1Password、Bitwarden、KeePassXC 命令行工具。</li>
+        <div class="card"><h3><a href="/zh-cn/features#sessions">会话</a></h3><ul>
+          <li>文件夹、图标、环境、已保存的搜索和工作区，按 10,000 个以上会话设计（<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">索引已在 10,000 个会话下实测</a>）。</li>
+          <li>可从 MobaXterm、PuTTY、SecureCRT、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm、KiTTY、SuperPuTTY、RDCMan、<code>.rdp</code> 文件、CSV 表格和 <code>~/.ssh/config</code> 导入。</li>
+          <li>串口控制台、Telnet（标明为未加密）和 mosh。</li>
         </ul></div>
-        <div class="card"><h3>更多协议和工具</h3><ul>
-          <li>SSH 隧道（本地 / 远程 / SOCKS），带冲突检测。监听器默认绑定到回环地址。</li>
-          <li>串口控制台、Telnet（标明为未加密）、mosh。</li>
-          <li>RDP 会话默认在 MyXterm 内置标签页中打开，仍可选择系统的 RDP 应用；VNC 用系统客户端打开。系统客户端的命令行中绝不会出现密码。“连接”框支持 <code>rdp://</code> 和 <code>vnc://</code> 地址。</li>
-          <li>在主机上运行命令：一条命令在多台 SSH 主机上执行，带预览，先在金丝雀主机上试跑，PROD 最后执行且需逐台勾选，并留有审计记录。</li>
-          <li>网络工具箱：ping、traceroute、DNS 查询、TCP 端口检测、Wake-on-LAN。</li>
-          <li>FTP/FTPS：协议核心和传输引擎已就绪（仅显式 TLS，不降级，防注入）；应用集成是下一步。</li>
+        <div class="card"><h3><a href="/zh-cn/features#watch">服务器与网络</a></h3><ul>
+          <li>面向 Linux 主机的主机监视器、容器（docker、podman）和 tmux 会话。</li>
+          <li>隧道、按会话的转发、ping、traceroute、DNS、端口检查、Wake-on-LAN，以及本机正在使用的端口。</li>
+          <li>在多台主机上运行命令、同步输入和片段。</li>
         </ul></div>
-        <div class="card"><h3>应用</h3><ul>
-          <li>深色、浅色和高对比度主题。</li>
-          <li>可固定或隐藏的命令栏、由同一张命令表生成的菜单、命令面板。</li>
-          <li>可搜索的设置、提示消息、内置 JetBrains Mono。</li>
-          <li>默认开启、可以关闭的更新检查；预览版绝不会作为更新推送。</li>
-          <li>Windows <code>.zip</code> 和 Linux <code>.tar.gz</code> 的便携模式：数据保存在程序旁边的文件夹中（已在 CI 中验证）。</li>
+        <div class="card"><h3><a href="/zh-cn/features#safety">安全</a></h3><ul>
+          <li>每个远程窗格都有身份栏；PROD 用文字标明。</li>
+          <li>主机密钥变更时会中止连接。</li>
+          <li>保存的密码只存放在系统钥匙串中。</li>
+          <li>离线模式，以及一个列出 MyXterm 保存的每个文件的页面。</li>
+        </ul></div>
+        <div class="card"><h3><a href="/zh-cn/features#look">外观、备份与代理</a></h3><ul>
+          <li>主题、背景图片、自定义快捷键、八种界面语言、100 % 到 200 % 的界面大小。</li>
+          <li>本机备份；通过你指定的文件夹同步（默认关闭）。</li>
+          <li>AI 代理经 MCP 接入：在 macOS 和 Linux 上为预览功能，默认关闭，绝不用于 PROD 主机。</li>
+          <li>Windows <code>.zip</code> 和 Linux <code>.tar.gz</code> 的便携模式。</li>
         </ul></div>
       </div>
 
       <h2 id="all">所有已跟踪的功能</h2>
-      <p data-i18n="fact"><code>features.toml</code> 的每一行，按领域分组。P0 级是 v1.0 的范围；P1 和 P2 稍后推出（<a href="/zh-cn/docs/roadmap">路线图</a>）。每个 ID 的验收标准和备注见源文件。</p>
+      <p data-i18n="fact"><code>features.toml</code> 的每一行，按领域分组。分级表示工作顺序，而不是某个版本的内容：1.0.0 包含全部三级的功能，P0 中仍有一些未完成（<a href="/zh-cn/docs/roadmap">里程碑</a>）。每个 ID 的验收标准和说明见源文件。</p>
 <p class="small muted">展开一个领域即可查看其中的功能。</p>
-<details class="area" id="area-app"><summary><h3>app <span class="muted small">（22 项：1 项已实现，1 项进行中，7 项部分完成，13 项计划中）</span></h3></summary>
+<!-- features:tables:begin -->
+<details class="area" id="area-ai"><summary><h3>ai <span class="muted small">（1 项：1 项计划中）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ai 领域的功能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
+<tbody>
+<tr><td class="id">AI-001</td><td>可选的本地 AI 助手（默认关闭，关闭时界面上没有任何入口）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-app"><summary><h3>app <span class="muted small">（31 项：7 项已实现，1 项进行中，16 项部分完成，7 项计划中）</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="app 领域的功能" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
@@ -172,23 +178,32 @@
 <tr><td class="id">APP-003</td><td>密度（紧凑/舒适/宽松）和界面层级（完整/紧凑/专注）</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">APP-004</td><td>命令框（命令面板与“转到”合一，Cmd+K / Ctrl+Shift+K）</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">APP-005</td><td>状态栏、通知中心、不打断操作的提示消息</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
-<tr><td class="id">APP-006</td><td>首次运行界面（无需账户），含更新检查提示和导入入口</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">APP-006</td><td>首次运行界面（无需账户），含更新同意选项和导入入口</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">APP-007</td><td>可搜索的设置，支持同义词、重置、需要重启/重连的标记和策略锁定状态</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">APP-008</td><td>“关于”界面（工具标签页、开发者署名、许可证查看器、复制版本信息）</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
-<tr><td class="id">APP-009</td><td>键盘模型：终端占用 Ctrl 键、Leader 层、预设、重新绑定、配置导出</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">APP-011</td><td>离线 / 隔离网络模式（零网络调用）和“我的数据在哪里？”页面</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">APP-009</td><td>键盘模型：终端占用 Ctrl 键、Leader 层、预设、重新绑定、配置导出</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">APP-011</td><td>离线 / 隔离网络模式（零网络调用）和“我的数据在哪里？”页面</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">APP-102</td><td>各系统原生的已签名安装程序和软件包（MSI/MSIX、DMG/pkg、deb/rpm/AppImage/Flatpak），安装目录权限已锁紧</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
-<tr><td class="id">APP-104</td><td>自动的、带版本的配置/会话库备份（最近 N 个快照，写入经过校验），一键恢复</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">APP-104</td><td>自动的、带版本的配置/会话库备份（最近 N 个快照，写入经过校验），一键恢复</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">APP-105</td><td>默认单实例（再次启动时在运行中的实例里打开新标签页），可选多实例</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">APP-010</td><td>工作区预设：专注、工作站、运维、文件管理、故障调查</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">APP-101</td><td>便携模式：无需安装或管理员权限，从文件夹/U 盘运行；配置和数据放在程序旁边</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
 <tr><td class="id">APP-103</td><td>可配置的配置文件/数据位置（命令行参数、环境变量、便携目录），包括只读的共享配置</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">APP-106</td><td>可选开启的应用调试日志，带脱敏、轮转和策略关闭开关</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">APP-108</td><td>离线的内置帮助和文档查看器（无需网络）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">APP-109</td><td>与系统文件管理器集成：“在此处打开 MyXterm”和“用 MyXterm 编辑/比较”（资源管理器、访达服务、Nautilus/Dolphin）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">APP-108</td><td>离线的内置帮助和文档查看器（无需网络）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">APP-109</td><td>与系统文件管理器集成：“在此处打开 MyXterm”和“用 MyXterm 编辑/比较”（资源管理器、访达服务、Nautilus/Dolphin）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">APP-112</td><td>面向 Intel Mac（x86_64）的 macOS 安装包，与 Apple 芯片版分开，按架构分别签名、公证和更新</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">APP-113</td><td>选择 + 按钮打开什么；+ 菜单列出最近的会话</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">APP-114</td><td>标签页宽度设置（紧凑 / 标准 / 宽）；紧凑标签页上显示 PROD 圆点</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">APP-116</td><td>界面大小设置，整个窗口 100-200 %，独立于操作系统缩放</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">APP-120</td><td>全屏窗口和 Commander 快捷键</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">APP-121</td><td>文本字段的右键菜单：剪切、复制、粘贴、全选</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">APP-122</td><td>将拆分窗格移到单独的标签页，或把一个标签页并入另一个标签页的拆分</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
 <tr><td class="id">APP-107</td><td>系统托盘/菜单栏常驻和全局显示/隐藏热键；可隐藏启动</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">APP-110</td><td>应用锁：闲置一段时间后或按需锁定窗口，通过系统身份验证解锁；会话继续运行，内容被隐藏</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">APP-111</td><td>界面本地化：字符串外置、默认英文、社区翻译、按区域设置显示日期和数字、对 RTL 友好的界面框架</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">APP-111</td><td>界面本地化：字符串外置、默认英文、社区翻译、按区域设置显示日期和数字、对 RTL 友好的界面框架</td><td>P2</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">APP-124</td><td>每个本地标签页独立的命令历史记录（bash；zsh 和 tcsh 需在其启动文件中添加几行）</td><td>P2</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">APP-123</td><td>终端后面的背景图片（填充、适应或平铺；三种强度）</td><td>P2</td><td><span class="st st-implemented">已实现</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -203,7 +218,7 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-automation"><summary><h3>automation <span class="muted small">（8 项：2 项部分完成，6 项计划中）</span></h3></summary>
+<details class="area" id="area-automation"><summary><h3>automation <span class="muted small">（11 项：3 项已实现，6 项部分完成，2 项计划中）</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="automation 领域的功能" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
@@ -211,11 +226,35 @@
 <tr><td class="id">AUTO-002</td><td>在 N 台主机上运行（预览、金丝雀主机、按主机显示结果并对比差异）</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">AUTO-003</td><td>带保护措施的实时广播输入（在 AUTO-002 之后推出）</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">AUTO-108</td><td>广播成员：按窗格的包含/排除开关，可跨标签页或在选定的一组会话中广播，“仅粘贴到当前焦点”覆盖选项</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">AUTO-001</td><td>片段和宏（变量、提示符检测，不记录凭据）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">AUTO-101</td><td>输出触发器：对输出做正则匹配 → 高亮 / 通知 / 标记；“发送文本”需主动开启，绝不用于 PROD，绝不涉及凭据</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">AUTO-102</td><td>撰写框：需要明确打开的工具，用于起草多行输入，经粘贴保护或“在 N 台主机上运行”发送；绝不在按键路径上</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">AUTO-107</td><td>登录脚本：按会话设置“等待提示符 → 发送”的步骤（Telnet、串口、SSH），机密通过密码库引用，步骤列表可见</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">AUTO-001</td><td>片段和宏（变量、提示符检测，不记录凭据）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">AUTO-110</td><td>按窗格设置同步输入成员：接收方只因你的操作而改变（#342 第 3 项，A1 部分）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">AUTO-111</td><td>每个窗格身份栏中的同步输入控件、已翻译的标识牌、身份栏用语、命令面板条目（#342 第 3 项，A2 部分）</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">AUTO-112</td><td>在一个拆分标签页中打开多个会话，可选让同步输入处于“就绪”状态（#342 第 3 项，B 部分）</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">AUTO-101</td><td>输出触发器：对输出做正则匹配 → 高亮 / 通知 / 标记；“发送文本”需主动开启，绝不用于 PROD，绝不涉及凭据</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">AUTO-102</td><td>撰写框：需要明确打开的工具，用于起草多行输入，经粘贴保护或“在 N 台主机上运行”发送；绝不在按键路径上</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">AUTO-107</td><td>登录脚本：按会话设置“等待提示符 → 发送”的步骤（Telnet、串口、SSH），机密通过密码库引用，步骤列表可见</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">AUTO-106</td><td>运行手册：按会话/文件夹的 Markdown 笔记，带可运行的片段块（经粘贴保护或“在 N 台主机上运行”发送，绝不自动运行）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-containers"><summary><h3>containers <span class="muted small">（2 项：1 项进行中，1 项计划中）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="containers 领域的功能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
+<tbody>
+<tr><td class="id">CONT-001</td><td>Docker 和 Kubernetes：清单、日志和端口转发（exec 见 PROTO-104）</td><td>P2</td><td><span class="st st-in_progress">进行中</span></td></tr>
+<tr><td class="id">VIRT-001</td><td>虚拟机监控程序控制台和清单：Proxmox、Hyper-V、VMware</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-databases"><summary><h3>databases <span class="muted small">（1 项：1 项计划中）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="databases 领域的功能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
+<tbody>
+<tr><td class="id">DB-001</td><td>经 SSH 隧道使用的数据库客户端（PostgreSQL、MySQL/MariaDB、SQL Server、Oracle、ClickHouse、MongoDB）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -233,24 +272,38 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-enterprise"><summary><h3>enterprise <span class="muted small">（8 项：8 项计划中）</span></h3></summary>
+<details class="area" id="area-enterprise"><summary><h3>enterprise <span class="muted small">（10 项：1 项部分完成，9 项计划中）</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="enterprise 领域的功能" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
 <tbody>
-<tr><td class="id">API-101</td><td>命令行启动器：打开会话/URI/工作区，在运行中的实例里新建标签页，运行片段，完成后退出</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">API-102</td><td>从会话或传输生成命令行命令/脚本，固定主机密钥指纹，不嵌入任何机密</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">POL-001</td><td>策略文件（锁定安全默认值，禁用功能）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">API-101</td><td>命令行启动器：打开会话/URI/工作区，在运行中的实例里新建标签页，运行片段，完成后退出</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">API-102</td><td>从会话或传输生成命令行命令/脚本，固定主机密钥指纹，不嵌入任何机密</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">API-001</td><td>本地自动化命令行 / IPC（按用户，无网络监听）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">PLUG-001</td><td>插件系统（基于能力授权、相互隔离）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">ENT-001</td><td>系统原生的托管配置（MDM、GPO、/etc）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">ENT-101</td><td>托管部署中的机构品牌：通过策略设置欢迎横幅和徽标（无需重新构建，也没有付费版）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">ENT-102</td><td>部署工具包：根据已保存的配置，生成预先配置好的安装程序/便携包（MSI、pkg、deb/rpm），包含策略、关联的会话和扩展</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">PLUG-001</td><td>插件系统（基于能力授权、相互隔离）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">ENT-103</td><td>团队功能的单点登录（SAML/OIDC），对接组织自己的身份提供商</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">ENT-104</td><td>面向团队的特权访问会话录制和审计导出（基于 REC-001 和本地审计日志）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-files"><summary><h3>files <span class="muted small">（15 项：8 项部分完成，7 项计划中）</span></h3></summary>
+<details class="area" id="area-extensibility"><summary><h3>extensibility <span class="muted small">（3 项：1 项进行中，2 项计划中）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="extensibility 领域的功能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
+<tbody>
+<tr><td class="id">HTTP-001</td><td>REST / HTTP 客户端，可保存请求，经隧道和跳板机访问</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">MCP-001</td><td>MCP 服务器，让本地 AI 工具操作 MyXterm（需主动开启，默认关闭，仅限回环地址，按能力授权）</td><td>P2</td><td><span class="st st-in_progress">进行中</span></td></tr>
+<tr><td class="id">IDE-001</td><td>编辑器集成：为常见 IDE 提供插件，用于打开 MyXterm 会话和文件</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-files"><summary><h3>files <span class="muted small">（20 项：2 项进行中，15 项部分完成，3 项计划中）</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="files 领域的功能" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
@@ -259,17 +312,22 @@
 <tr><td class="id">SFTP-002</td><td>面向不支持 SFTP 的设备的 SCP 回退</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SFTP-003</td><td>绑定到连接身份的文件面板；跟随终端的模式；嵌套跳板提示横幅</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SFTP-004</td><td>文件操作：面包屑导航、可编辑路径、收藏/最近使用、chmod/chown、就地重命名、预览</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
-<tr><td class="id">SFTP-006</td><td>用外部编辑器打开并安全保存（检测远程变更、冲突处理面板）</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">XFER-001</td><td>传输队列：并发、优先级、暂停/继续、重试、带宽限制、历史记录</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SFTP-006</td><td>用外部编辑器打开并安全保存（检测远程变更、冲突处理面板）</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">SFTP-106</td><td>文件面板：一次处理多个条目（资源管理器式多选；对所选项下载、删除和复制路径）</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">SFTP-107</td><td>文件面板：递归下载文件夹，以及“下载到…”任意文件夹（按标签页记住）</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">XFER-001</td><td>传输队列：并发、优先级、暂停/继续、重试、带宽限制、历史记录</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">XFER-002</td><td>传输完整性：临时文件加原子重命名、SHA-256 校验、校验通过后才算成功</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">XFER-102</td><td>传输冲突策略：询问 / 覆盖 / 跳过 / 重命名 / 仅较新者，应用于全部，并预览将被替换的内容</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SFTP-005</td><td>本地⇄远程双面板模式</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
-<tr><td class="id">SFTP-101</td><td>特权浏览：经 sudo 提权的 SFTP 子系统（sudo -n sftp-server），带醒目的“已提权”标识</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">SFTP-102</td><td>远程编辑文件的本地版本历史（最近 N 次保存、恢复、对比；静态加密）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">SFTP-103</td><td>目录对比与同步，带试运行预览（单向/双向，删除需主动开启，PROD 上需确认主机和路径）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SFTP-108</td><td>文件面板：将文件和文件夹拖到 Finder / 资源管理器 / 桌面即可下载</td><td>P1</td><td><span class="st st-in_progress">进行中</span></td></tr>
 <tr><td class="id">XFER-101</td><td>SSH、Telnet 和串口终端中的带内 ZMODEM/XMODEM/YMODEM 传输（rz/sz）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
-<tr><td class="id">SFTP-104</td><td>把远程 SFTP 挂载为本地磁盘（需要 macFUSE/WinFsp：需所有者批准的系统级安装）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">XFER-105</td><td>在终端上粘贴或拖放图片或文件：上传并插入路径</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">XFER-106</td><td>大量小文件的文件夹以单一数据流传输（经命令通道的 tar），逐个文件传输作为回退</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">SFTP-101</td><td>特权浏览：经 sudo 提权的 SFTP 子系统（sudo -n sftp-server），带醒目的“已提权”标识</td><td>P1</td><td><span class="st st-in_progress">进行中</span></td></tr>
+<tr><td class="id">SFTP-102</td><td>远程编辑文件的本地版本历史（最近 N 次保存、恢复、对比；静态加密）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SFTP-103</td><td>目录对比与同步，带试运行预览（单向/双向，删除需主动开启，PROD 上需确认主机和路径）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">XFER-103</td><td>带换行符转换的 ASCII/文本传输模式（FTP TYPE A；SFTP 中需主动开启）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SFTP-104</td><td>把远程 SFTP 挂载为本地磁盘（需要 macFUSE/WinFsp：需所有者批准的系统级安装）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -284,37 +342,50 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-monitoring"><summary><h3>monitoring <span class="muted small">（1 项：1 项计划中）</span></h3></summary>
-<div data-i18n="fact" class="table-wrap" role="region" aria-label="monitoring 领域的功能" tabindex="0">
+<details class="area" id="area-mobile"><summary><h3>mobile <span class="muted small">（1 项：1 项计划中）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="mobile 领域的功能" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
 <tbody>
-<tr><td class="id">MON-001</td><td>远程监控（独立通道、能力发现）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">MOB-001</td><td>移动应用（iOS、Android）：会话、终端和文件</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-protocols"><summary><h3>protocols <span class="muted small">（16 项：4 项部分完成，12 项计划中）</span></h3></summary>
+<details class="area" id="area-monitoring"><summary><h3>monitoring <span class="muted small">（1 项：1 项部分完成）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="monitoring 领域的功能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
+<tbody>
+<tr><td class="id">MON-001</td><td>远程监控（独立通道、能力发现）</td><td>P2</td><td><span class="st st-partial">部分完成</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-protocols"><summary><h3>protocols <span class="muted small">（19 项：1 项已实现，2 项进行中，7 项部分完成，9 项计划中）</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="protocols 领域的功能" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
 <tbody>
 <tr><td class="id">PROTO-001</td><td>Telnet 会话</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">PROTO-002</td><td>通过外部 mosh-client 使用 Mosh</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
-<tr><td class="id">PROTO-003</td><td>内嵌 RDP 会话</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">PROTO-104</td><td>容器和 Kubernetes exec 会话（docker/podman exec、kubectl exec；跳板链显示 主机 › 容器/命名空间）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">PROTO-003</td><td>内嵌 RDP 会话</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">PROTO-104</td><td>容器和 Kubernetes exec 会话（docker/podman exec、kubectl exec；跳板链显示 主机 › 容器/命名空间）</td><td>P1</td><td><span class="st st-in_progress">进行中</span></td></tr>
 <tr><td class="id">PROTO-105</td><td>RDP 显示处理：调整大小时动态分辨率、DPI 缩放、“使用所有显示器”/选定显示器、按显示器全屏</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">PROTO-106</td><td>标签页中的 RD Gateway（MS-TSGU）和经 SSH 跳板的 RDP</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">PROTO-004</td><td>内嵌 VNC 会话</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">PROTO-004</td><td>内嵌 VNC 会话</td><td>P2</td><td><span class="st st-in_progress">进行中</span></td></tr>
 <tr><td class="id">PROTO-005</td><td>X11 服务器检测和状态（XQuartz、WSLg、VcXsrv、原生）</td><td>P2</td><td><span class="st st-partial">部分完成</span></td></tr>
-<tr><td class="id">PROTO-006</td><td>把 FTP/FTPS 作为“文件”后端</td><td>P2</td><td><span class="st st-partial">部分完成</span></td></tr>
-<tr><td class="id">PROTO-007</td><td>把 S3 / 兼容 S3 的存储作为“文件”后端</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">PROTO-008</td><td>浏览器会话（仅当 ADR 批准其安全边界时）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">PROTO-006</td><td>FTP/FTPS 会话和“文件”后端</td><td>P2</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">PROTO-007</td><td>把 S3 / 兼容 S3 的存储作为“文件”后端</td><td>P2</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">PROTO-008</td><td>网页会话：保存的设备网页在 MyXterm 标签页中打开（系统网页引擎，macOS 优先）</td><td>P2</td><td><span class="st st-implemented">已实现</span></td></tr>
 <tr><td class="id">PROTO-101</td><td>rlogin/rsh 会话（旧式明文协议；默认禁用，需主动开启；PROD 警告；可由策略锁定）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">PROTO-102</td><td>XDMCP 启动器，使用系统自带的 X 服务器（Xephyr/XQuartz/VcXsrv，-query/-broadcast），不内置 X 服务器</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">PROTO-103</td><td>RDP 的 Azure Virtual Desktop / Entra ID 网页账户身份验证</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">PROTO-107</td><td>RDP 设备重定向：驱动器文件夹、音频播放/采集、剪贴板文件（USB 以后再说，也可能不做）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">PROTO-107</td><td>RDP 设备重定向：驱动器文件夹、音频播放/采集、剪贴板文件（USB 以后再说，也可能不做）</td><td>P2</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">PROTO-108</td><td>通过外部客户端打开 SPICE 和 X2Go 会话（结构化参数）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">PROTO-109</td><td>标签页中的 Apple Remote Desktop（ARD）/ 屏幕共享会话</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">PROTO-110</td><td>把 WebDAV 作为“文件”后端</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">PROTO-111</td><td>WinRM / PowerShell 远程会话</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -330,15 +401,16 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-safety"><summary><h3>safety <span class="muted small">（4：1 项部分完成，3 项计划中）</span></h3></summary>
+<details class="area" id="area-safety"><summary><h3>safety <span class="muted small">（5 项：1 项已实现，2 项部分完成，2 项计划中）</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="safety 分类下的功能" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
 <tbody>
 <tr><td class="id">SAFE-001</td><td>生产环境安全策略（标签、色带、默认行为），并配有独立的测试套件</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">SAFE-002</td><td>输入锁定/观察模式</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SAFE-002</td><td>输入锁定/观察模式</td><td>P0</td><td><span class="st st-implemented">已实现</span></td></tr>
 <tr><td class="id">SAFE-101</td><td>粘贴风险分析：同形字、零宽空格/不换行空格、curl|sh、写入 Shell 配置文件、解压到 /；可编辑的预览</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SAFE-102</td><td>应用操作的本地审计日志（连接、主机密钥决定、传输、策略、输入锁定）：仅追加、哈希链接，不含终端内容</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SAFE-130</td><td>Windows 上提升权限的本地 Shell 归为 ADMIN 类（严格粘贴，不参与同步输入）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -353,14 +425,16 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-serial"><summary><h3>serial <span class="muted small">（3：1 项部分完成，2 项计划中）</span></h3></summary>
+<details class="area" id="area-serial"><summary><h3>serial <span class="muted small">（5 项：4 项部分完成，1 项计划中）</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="serial 分类下的功能" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
 <tbody>
 <tr><td class="id">SER-001</td><td>串口控制台：设备发现、热插拔、线路设置、BREAK、厂商预设</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SER-101</td><td>通过命名管道 / Unix 套接字 / pty 连接串口（虚拟机控制台：Hyper-V、VMware、QEMU、虚拟 COM）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">SER-102</td><td>串口行模式和调制解调器控制线：带历史记录的本地行编辑、自定义（非标准）波特率、手动切换 RTS/DTR，以及实时的 CTS/DSR/DCD 指示灯</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SER-102</td><td>串口行模式和调制解调器控制线：带历史记录的本地行编辑、自定义（非标准）波特率、手动切换 RTS/DTR，以及实时的 CTS/DSR/DCD 指示灯</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">SER-103</td><td>串口：断开连接的标签页立即释放端口</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">SER-104</td><td>打开串口时的线路控制：按会话设置 DTR/RTS（默认置位），Windows 上支持真正的 RTS/CTS 握手</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -376,7 +450,7 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-sessions"><summary><h3>sessions <span class="muted small">（29：8 项部分完成，21 项计划中）</span></h3></summary>
+<details class="area" id="area-sessions"><summary><h3>sessions <span class="muted small">（38 项：8 项已实现，22 项部分完成，8 项计划中）</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="sessions 分类下的功能" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
@@ -387,54 +461,64 @@
 <tr><td class="id">SESS-004</td><td>快速连接、ssh:// URI 处理程序、粘贴即连接，并显示解析后的卡片</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SESS-005</td><td>导入 MobaXterm 会话（首次运行的核心流程）</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SESS-006</td><td>导入 PuTTY 会话</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
-<tr><td class="id">SESS-007</td><td>导入 CSV/JSON，以及原生备份/恢复</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">SESS-102</td><td>一次打开文件夹/标签/所选内容中的全部会话（超过 N 个时需确认，错开连接时间）</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SESS-007</td><td>导入 CSV/JSON，以及原生备份/恢复</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">SESS-102</td><td>一次打开文件夹/标签/所选内容中的全部会话（超过 N 个时需确认，错开连接时间）</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SESS-104</td><td>会话树显示打开/已连接状态；点击会跳转到已有的标签页，而不是再打开一个重复的</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
-<tr><td class="id">SESS-106</td><td>复制标签页（在允许时复用已认证的传输）和克隆已保存的会话</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SESS-106</td><td>复制标签页（在允许时复用已认证的传输）和克隆已保存的会话</td><td>P0</td><td><span class="st st-implemented">已实现</span></td></tr>
 <tr><td class="id">SESS-111</td><td>用系统客户端（mstsc、Windows App、桌面客户端）打开导入的 RDP/VNC 会话，使用结构化参数，命令行中不出现密码</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SESS-008</td><td>导入 SecureCRT 和 Royal TS 的导出文件</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SESS-101</td><td>本地命令/脚本会话类型（在标签页中运行程序 + 参数 + 工作目录 + 环境变量；用指定程序打开本地文件/文件夹）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">SESS-103</td><td>从操作系统入口启动会话：桌面快捷方式 / .desktop 文件 / Dock &amp; 任务栏跳转列表，以及便携的会话文件</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">SESS-107</td><td>从 mRemoteNG、SuperPuTTY、PuTTY Connection Manager、Devolutions RDM 和 Exceed (.xs) 导入，并保留文件夹结构</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SESS-103</td><td>从操作系统入口启动会话：桌面快捷方式 / .desktop 文件 / Dock &amp; 任务栏跳转列表，以及便携的会话文件</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">SESS-107</td><td>从 mRemoteNG、SuperPuTTY、PuTTY Connection Manager、Devolutions RDM 和 Exceed (.xs) 导入，并保留文件夹结构</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SESS-108</td><td>通过 HTTPS/SFTP 关联会话来源（默认只读，固定/签名，缓存供离线使用，自动刷新并显示变更角标）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">SESS-109</td><td>会话字段变量（${local_user}、${session}、${host}、环境变量），可用于用户名、命令、日志路径和启动文件夹</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">SESS-112</td><td>会话树中的连接健康状态：上次连接时间、上次结果（成功 / 认证失败 / 主机密钥中止 / 无法到达）、按需检查可达性</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">SESS-113</td><td>保存的搜索 / 智能文件夹（标签、环境、类型、文本、健康状态），显示在侧边栏和搜索框中</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">SESS-115</td><td>外部工具：为所选会话运行用户定义的本地程序，可使用 ${host}/${port}/${user}/${session} 变量（结构化 argv，不含机密变量）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SESS-112</td><td>会话树中的连接健康状态：上次连接时间、上次结果（成功 / 认证失败 / 主机密钥中止 / 无法到达）、按需检查可达性</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">SESS-113</td><td>保存的搜索 / 智能文件夹（标签、环境、类型、文本、健康状态），显示在侧边栏和搜索框中</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">SESS-115</td><td>外部工具：为所选会话运行用户定义的本地程序，可使用 ${host}/${port}/${user}/${session} 变量（结构化 argv，不含机密变量）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SESS-116</td><td>每个会话/文件夹的自定义字段（站点、资产标签、厂商、机架…）：有类型的键值对，可从文件夹继承，可搜索，可用作 ${field} 变量</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">SESS-117</td><td>会话模板：带 ${tokens} 的命名协议 + 设置预设；可从模板新建会话或临时会话；可从粘贴的主机列表或 IP 范围批量添加</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SESS-117</td><td>会话模板：带 ${tokens} 的命名协议 + 设置预设；可从模板新建会话或临时会话；可从粘贴的主机列表或 IP 范围批量添加</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SESS-118</td><td>带选项连接：单次连接时临时覆盖用户名、凭据、跳板机或环境，无需编辑已保存的会话</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">SESS-119</td><td>最近删除：已删除的会话、文件夹、模板和隧道保存在有容量上限的本地回收站中（N 天 / N 项），可一键恢复</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">SESS-105</td><td>每个会话和文件夹的图标（内置图标集 + 自定义 PNG/SVG 导入），随会话一起导出</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SESS-119</td><td>最近删除：已删除的会话、文件夹、模板和隧道保存在有容量上限的本地回收站中（N 天 / N 项），可一键恢复</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">APP-115</td><td>保存的本地 Shell 列在侧边栏的“本地”下</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">SESS-130</td><td>在“会话”树中隐藏 ~/.ssh/config 分组的设置</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">SESS-131</td><td>询问登录身份：手动输入的主机或所选的已保存会话在连接前先询问用户名</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">SESS-132</td><td>从命令行打开已保存的会话或工作区；“主机”页面上的工作区和最近主机数量</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">SESS-133</td><td>导入 Xshell 会话（.xsh 文件和 Sessions 文件夹）</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">SESS-134</td><td>导入 WindTerm 会话（user.sessions）</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">SESS-135</td><td>从 mRemoteNG、Remmina、Tabby、electerm、.rdp 文件、KiTTY、SuperPuTTY 导入</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">SESS-105</td><td>每个会话和文件夹的图标（内置图标集 + 自定义 PNG/SVG 导入），随会话一起导出</td><td>P2</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SESS-110</td><td>动态清单文件夹：按需根据命令或文件（CMDB/NetBox/Ansible）生成的只读文件夹，经过模式校验</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">SESS-114</td><td>每个会话/文件夹的连接前/连接后本地任务（例如 VPN 启用/停用），使用结构化参数，并在诊断时间线中显示为一个可见的步骤</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">SESS-120</td><td>导入 RDCMan (.rdg)、iTerm2 配置文件，以及 .rdp / .vnc / .vncloc 文件作为会话，并保留分组</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">SESS-121</td><td>导入 Windows Terminal 配置文件 (settings.json) 和 Xshell (.xsh) 会话</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SESS-120</td><td>导入 RDCMan (.rdg)、iTerm2 配置文件，以及 .rdp / .vnc / .vncloc 文件作为会话，并保留分组</td><td>P2</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">SESS-121</td><td>导入 Windows Terminal 配置文件 (settings.json) 和 Xshell (.xsh) 会话</td><td>P2</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">SESS-122</td><td>文件夹内已保存会话的手动排序：拖到另一会话上方或下方，或用 Alt+Up/Down，重启后保持</td><td>P2</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">SESS-123</td><td>会话和文件夹图标：会话用内置设备图形，文件夹用位置图形，协议仍然可见</td><td>P2</td><td><span class="st st-implemented">已实现</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-sftp"><summary><h3>sftp <span class="muted small">（1：1 项部分完成）</span></h3></summary>
+<details class="area" id="area-sftp"><summary><h3>sftp <span class="muted small">（2 项：1 项已实现，1 项部分完成）</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="sftp 分类下的功能" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
 <tbody>
+<tr><td class="id">SFTP-109</td><td>设置：下载文件夹和每次下载时询问保存位置</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
 <tr><td class="id">SFTP-105</td><td>在此处打开终端：在“文件”面板的某个文件夹中，于已绑定的主机上新开一个窗格并进入该目录（或通过粘贴保护让已绑定的窗格 cd 过去）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-ssh"><summary><h3>ssh <span class="muted small">（30：17 项部分完成，13 项计划中）</span></h3></summary>
+<details class="area" id="area-ssh"><summary><h3>ssh <span class="muted small">（30 项：1 项已实现，2 项进行中，19 项部分完成，8 项计划中）</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="ssh 分类下的功能" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
 <tbody>
 <tr><td class="id">SSH-001</td><td>带取消、超时、保活、IPv4/IPv6 的传输状态机</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
-<tr><td class="id">SSH-002</td><td>连接诊断时间线（DNS→TCP→KEX→主机密钥→认证→PTY→Shell→SFTP）</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SSH-002</td><td>连接诊断时间线（DNS→TCP→KEX→主机密钥→认证→PTY→Shell→SFTP）</td><td>P0</td><td><span class="st st-in_progress">进行中</span></td></tr>
 <tr><td class="id">SSH-003</td><td>密码、keyboard-interactive、MFA/OTP 认证</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SSH-004</td><td>公钥认证：OpenSSH/PEM/PuTTY 密钥、加密密钥</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SSH-005</td><td>SSH 代理支持（ssh-agent、Pageant、Windows 管道、1Password/Secretive）</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
-<tr><td class="id">SSH-006</td><td>SSH 证书和 @cert-authority</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SSH-006</td><td>SSH 证书和 @cert-authority</td><td>P0</td><td><span class="st st-implemented">已实现</span></td></tr>
 <tr><td class="id">SSH-007</td><td>FIDO/sk 硬件密钥，并显示“请触摸你的密钥”状态</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">SSH-008</td><td>主机密钥库（兼容 known_hosts）、首次使用卡片、主机密钥变更时直接中止连接</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SSH-009</td><td>跳板机（ProxyJump 链）</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
@@ -443,7 +527,7 @@
 <tr><td class="id">SSH-012</td><td>带退避的重连，处理休眠/唤醒和网络切换，如实告知用户</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SSH-013</td><td>认证代理：每个连接、每份凭据只提示一次，共享传输</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SSH-014</td><td>密钥、代理和 known-hosts 管理界面</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
-<tr><td class="id">SSH-015</td><td>按主机启用旧版算法（绝不静默启用）</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SSH-015</td><td>按主机启用旧版算法（绝不静默启用）</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SSH-017</td><td>代理转发，并按主机给出警告</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SSH-101</td><td>每个会话的远程启动命令 / exec 模式，带“命令结束后保持会话打开”选项和安全的变量展开</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SSH-106</td><td>每个会话的算法优先级排序（KEX、主机密钥、加密算法、MAC），包括后量子混合算法（mlkem768x25519-sha256、sntrup761x25519）和“不通告已知的主机密钥算法”</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
@@ -451,10 +535,10 @@
 <tr><td class="id">SSH-016</td><td>OpenSSH 进程传输回退（GSSAPI，以及内嵌库不支持的认证方式）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">SSH-018</td><td>X11 转发（受信任/不受信任，Xauthority）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SSH-102</td><td>每个会话可切换 SSH 压缩（zlib@openssh.com）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
-<tr><td class="id">SSH-103</td><td>每个会话的区域设置和环境变量转发（SendEnv LANG/LC_*，自定义环境变量）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SSH-103</td><td>每个会话的区域设置和环境变量转发（SendEnv LANG/LC_*，自定义环境变量）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">SSH-104</td><td>内置密钥代理：启动时加载所选密钥，每次使用前需确认，可设有效期，可转发；与系统代理共存</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">SSH-105</td><td>智能卡 / PIV / PKCS#11 和系统证书存储（CAPI/CNG、macOS CryptoTokenKit）SSH 认证，带令牌管理器（列出证书，复制 OpenSSH 公钥）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">SSH-108</td><td>可选择在重连时自动重新附加到远程命名的 tmux/screen 会话（PROD 绝不自动执行）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">SSH-108</td><td>列出、打开和启动主机上的 tmux 会话；重新连接后标签页会再次打开同一个会话（PROD 绝不自动）</td><td>P1</td><td><span class="st st-in_progress">进行中</span></td></tr>
 <tr><td class="id">SSH-109</td><td>主机密钥轮换（hostkeys-00@openssh.com）：仅在已验证的会话中接受服务器通告的密钥</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">SSH-110</td><td>通过内嵌 SSH 库实现 Kerberos/GSSAPI 认证</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">SSH-111</td><td>密钥生成（Ed25519/ECDSA/RSA，密码短语存入钥匙串，导出 OpenSSH + PPK）并将公钥部署到主机（相当于 ssh-copy-id，仅追加，显示指纹）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
@@ -463,13 +547,33 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-terminal"><summary><h3>terminal <span class="muted small">（43：16 项部分完成，27 项计划中）</span></h3></summary>
+<details class="area" id="area-sync"><summary><h3>sync <span class="muted small">（1 项：1 项部分完成）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="sync 领域的功能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
+<tbody>
+<tr><td class="id">SYNC-001</td><td>在用户自选的存储上对会话和设置进行可选的端到端加密同步（绝不使用我们的账户）</td><td>P2</td><td><span class="st st-partial">部分完成</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-teams"><summary><h3>teams <span class="muted small">（1 项：1 项计划中）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="teams 领域的功能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
+<tbody>
+<tr><td class="id">TEAM-001</td><td>团队连接共享：共享会话文件夹但不共享机密</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-terminal"><summary><h3>terminal <span class="muted small">（55 项：16 项已实现，1 项进行中，26 项部分完成，12 项计划中）</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="terminal 分类下的功能" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
 <tbody>
 <tr><td class="id">TERM-001</td><td>通过 PTY/ConPTY 使用本地 Shell（bash、zsh、fish、sh、PowerShell、cmd、WSL），不留孤儿进程</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
-<tr><td class="id">TERM-002</td><td>带损伤跟踪、帧节奏控制和软件渲染回退的 GPU 渲染器</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">TERM-002</td><td>带损伤跟踪、帧节奏控制和软件渲染回退的 GPU 渲染器</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">TERM-003</td><td>标签页：分组、固定、颜色、角标、Open 视图（纵向清单）、在窗口之间移动</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">TERM-004</td><td>可键盘导航、可调整大小的嵌套拆分窗格</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">TERM-005</td><td>有上限的回滚缓冲区：热环 + 压缩冷存储层，可选的加密磁盘溢出</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
@@ -489,40 +593,52 @@
 <tr><td class="id">TERM-019</td><td>字体：内置等宽字体、回退链、Unicode/emoji 宽度、程序绘制的制表符、连字（可选开启）</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">TERM-102</td><td>兼容 xterm 的仿真基线：真彩色/256 色、鼠标报告模式、备用屏幕切换、焦点事件、光标样式、一致性测试套件（vttest/esctest）</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">TERM-103</td><td>每个窗格单独的字体缩放（Ctrl/Cmd +/-/0、Ctrl+滚轮），调整大小时实时显示列×行提示，可选固定的行×列几何尺寸</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
-<tr><td class="id">TERM-104</td><td>面向慢速设备的粘贴节流：每行/每块延迟，以及等待回显模式</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">TERM-105</td><td>关闭保护：关闭带有运行中进程或在线远程会话的标签页/窗口时需确认；每个会话可设置“禁止关闭”标志</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">TERM-107</td><td>自动识别普通输出中的 URL、文件路径和 IP；Ctrl/Cmd+点击时确认协议后再打开</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">TERM-109</td><td>响铃处理：每个会话可选视觉/声音/角标/通知，限速，绝不抢占焦点</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">TERM-104</td><td>面向慢速设备的粘贴节流：每行/每块延迟，以及等待回显模式</td><td>P0</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">TERM-105</td><td>关闭保护：关闭带有运行中进程或在线远程会话的标签页/窗口时需确认；每个会话可设置“禁止关闭”标志</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">TERM-107</td><td>自动识别普通输出中的 URL、文件路径和 IP；Ctrl/Cmd+点击时确认协议后再打开</td><td>P0</td><td><span class="st st-in_progress">进行中</span></td></tr>
+<tr><td class="id">TERM-109</td><td>响铃处理：每个会话可选视觉/声音/角标/通知，限速，绝不抢占焦点</td><td>P0</td><td><span class="st st-implemented">已实现</span></td></tr>
 <tr><td class="id">TERM-111</td><td>自动检测本地 Shell 配置（WSL 发行版、Git-Bash、MSYS2、Cygwin、PowerShell 7/5、cmd、zsh/fish/nushell），并可选择默认 Shell</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
-<tr><td class="id">TERM-114</td><td>同步输出（DEC 模式 2026），带安全超时、焦点事件和现代括号粘贴</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">TERM-117</td><td>键盘复制模式（vi 风格选择）和屏幕提示，用于选取 IP、URL、哈希、路径（通过 Leader 键进入）</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">TERM-114</td><td>同步输出（DEC 模式 2026），带安全超时、焦点事件和现代括号粘贴</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">TERM-117</td><td>键盘复制模式（vi 风格选择）和屏幕提示，用于选取 IP、URL、哈希、路径（通过 Leader 键进入）</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">TERM-120</td><td>平铺视图：在一个标签页中以自动网格显示 N 个标签页/会话（2 窗格和 4 窗格预设，最多 16 个），是广播输入的入口</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">HL-001</td><td>图形化的关键字高亮规则编辑器</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">TERM-101</td><td>Quake 风格的下拉终端，通过全局热键呼出（可选的浮动窗口）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">TERM-106</td><td>将回滚缓冲区或所选内容保存/导出为文件（纯文本、ANSI、HTML）并打印</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">TERM-126</td><td>“设置 &gt; 终端”：字体、字号、配色方案；按会话设置终端类型</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">HL-001</td><td>图形化的关键字高亮规则编辑器</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">TERM-101</td><td>Quake 风格的下拉终端，通过全局热键呼出（可选的浮动窗口）</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">TERM-106</td><td>将回滚缓冲区或所选内容保存/导出为文件（纯文本、ANSI、HTML）并打印</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
 <tr><td class="id">TERM-108</td><td>在窗格右键菜单中实时覆盖单个窗格的设置（字体、字符集、颜色、高亮、只读），无需重连</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">TERM-110</td><td>标签页标题策略：会话名称与远程 OSC 标题二选一，锁定标题，限制标题更新频率</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">TERM-110</td><td>标签页标题策略：会话名称与远程 OSC 标题二选一，锁定标题，限制标题更新频率</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
 <tr><td class="id">TERM-113</td><td>tmux 控制模式集成：tmux 窗口/窗格作为原生标签页和拆分窗格，每个窗格都有自己的身份</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">TERM-115</td><td>kitty 键盘协议（渐进增强）；应用快捷键仍遵循键盘模型</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">TERM-121</td><td>将剪贴板内容作为按键输入到 RDP/VNC/终端（带节奏控制、预览和字符集检查）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">TERM-121</td><td>将剪贴板内容作为按键输入到 RDP/VNC/终端（带节奏控制、预览和字符集检查）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">TERM-124</td><td>选中即复制、用鼠标按键粘贴（PuTTY 风格），两者都需主动开启</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">TERM-127</td><td>Ctrl+C 复制所选内容、Ctrl+V 粘贴（Windows Terminal 风格），两者都需主动开启，在 PROD 中绝不启用</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">TERM-125</td><td>命令历史记录面板：标签页中输入过的命令，可筛选，双击即可粘贴（WindTerm 风格）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">TERM-140</td><td>后台标签页上的新输出标记</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">TERM-142</td><td>在发送前于粘贴卡片上编辑多行粘贴内容（SecureCRT 风格）</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">TERM-145</td><td>长时间运行的命令结束或程序等待输入时提示（标签页标记、系统通知）</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">TERM-147</td><td>输入时给出命令建议，来源是该主机自身的命令历史和片段</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">TERM-146</td><td>窗格中长行不换行，可横向滚动</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">TERM-141</td><td>终端文字上显示文本（I 型）指针，终端窗格提供右键菜单</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
 <tr><td class="id">REC-001</td><td>会话录制和回放</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">TERM-112</td><td>提升权限的本地 Shell 启动器（Windows UAC“以管理员身份运行”；macOS/Linux 上识别 sudo），身份栏有独特状态</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">TERM-112</td><td>提升权限的本地 Shell 启动器（Windows UAC“以管理员身份运行”；macOS/Linux 上识别 sudo），身份栏有独特状态</td><td>P2</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">TERM-116</td><td>内嵌图像（sixel / kitty 图形协议），有字节数上限；PROD 默认关闭</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">TERM-118</td><td>粘贴历史（有上限，仅在内存中，被粘贴保护标记为机密的条目不会记录，锁定/退出时清除）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">TERM-118</td><td>粘贴历史（有上限，仅在内存中，被粘贴保护标记为机密的条目不会记录，锁定/退出时清除）</td><td>P2</td><td><span class="st st-implemented">已实现</span></td></tr>
 <tr><td class="id">TERM-122</td><td>可选择在应用重启后恢复回滚缓冲区（静态加密，按会话设置，PROD 绝不默认开启）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">TERM-123</td><td>终端视图中可选的时间戳栏（每行的接收时间，本地/UTC，毫秒精度），按需随所选内容一起复制</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">TERM-123</td><td>终端视图中可选的时间戳栏（每行的接收时间，本地/UTC，毫秒精度），按需随所选内容一起复制</td><td>P2</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">TERM-128</td><td>按环境标签为终端背景着色（关闭 / 仅生产环境 / 全部），可按会话设为“无”</td><td>P2</td><td><span class="st st-implemented">已实现</span></td></tr>
+<tr><td class="id">TERM-143</td><td>字体文件夹：启动时加载字体文件，无需安装（便携）</td><td>P2</td><td><span class="st st-implemented">已实现</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-toolbox"><summary><h3>toolbox <span class="muted small">（6：1 项部分完成，5 项计划中）</span></h3></summary>
+<details class="area" id="area-toolbox"><summary><h3>toolbox <span class="muted small">（6 项：2 项部分完成，4 项计划中）</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="toolbox 分类下的功能" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
 <tbody>
 <tr><td class="id">TOOL-001</td><td>网络工具箱（ping、traceroute/MTR、DNS、TLS 检查、端口测试、子网计算器、WoL…）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">TOOL-002</td><td>大日志查看器（mmap、后台索引、10 GB）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">TOOL-103</td><td>本地监听端口和连接视图，显示所属进程（有助于排查隧道冲突）</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">TOOL-103</td><td>本地监听端口和连接视图，显示所属进程（有助于排查隧道冲突）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">TOOL-101</td><td>局域网主机发现和 TCP 端口扫描器（限速，MAC 厂商查询，可通过策略禁用）</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">TOOL-102</td><td>抓包启动器（tcpdump/dumpcap/pktmon），输出为 pcapng，支持本地和通过 SSH 远程抓包</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
 <tr><td class="id">TOOL-104</td><td>mDNS/DNS-SD 浏览器：按需发现本地链路上的 SSH、SFTP、VNC/屏幕共享和 RDP 服务，并将发现的主机添加为会话</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
@@ -530,14 +646,26 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-tunnels"><summary><h3>tunnels <span class="muted small">（3：1 项部分完成，2 项计划中）</span></h3></summary>
+<details class="area" id="area-transfers"><summary><h3>transfers <span class="muted small">（1 项：1 项计划中）</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="transfers 领域的功能" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
+<tbody>
+<tr><td class="id">XFER-104</td><td>两个 MyXterm 安装之间设备到设备直传，端到端加密，没有由我们运营的中继</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-tunnels"><summary><h3>tunnels <span class="muted small">（5 项：1 项已实现，3 项部分完成，1 项计划中）</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="tunnels 分类下的功能" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
 <tbody>
 <tr><td class="id">TUN-001</td><td>隧道管理器：本地/远程/动态，分组、自动启动、默认回环地址、冲突检测</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">TUN-002</td><td>隧道拓扑视图</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">TUN-101</td><td>非 SSH 会话（telnet、RDP、VNC、原始 TCP / TCP 串口）的跳板机传输，通过临时的回环转发实现</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">TUN-101</td><td>非 SSH 会话（telnet、RDP、VNC、原始 TCP / TCP 串口）的跳板机传输，通过临时的回环转发实现</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">TUN-003</td><td>经会话自身连接的按会话端口转发（-L、-R、-D）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">TUN-004</td><td>独立隧道支持用密码、keyboard-interactive 和 MFA 登录（内置引擎）</td><td>P1</td><td><span class="st st-implemented">已实现</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -547,13 +675,13 @@
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
 <tbody>
-<tr><td class="id">UPD-001</td><td>更新检查：默认开启，使用已签名的元数据（双密钥）、镜像，无跟踪</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">UPD-001</td><td>更新检查：需经同意，使用已签名的元数据（双密钥）、镜像，无跟踪</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">UPD-002</td><td>更新安装程序：退出时替换、快照 + 自动回滚、14 天内可还原</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-vault"><summary><h3>vault <span class="muted small">（6：4 项部分完成，2 项计划中）</span></h3></summary>
+<details class="area" id="area-vault"><summary><h3>vault <span class="muted small">（7 项：1 项已实现，5 项部分完成，1 项计划中）</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="vault 分类下的功能" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
@@ -563,21 +691,23 @@
 <tr><td class="id">VAULT-102</td><td>在连接时解析的外部机密提供方（1Password、Bitwarden、KeePassXC CLI；结构化参数），绝不缓存到磁盘</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">VAULT-002</td><td>可选的加密密码库文件，作为系统钥匙串的替代方案（绝不明文，绝不自动回退）</td><td>P1</td><td><span class="st st-partial">部分完成</span></td></tr>
 <tr><td class="id">VAULT-003</td><td>密码库锁定、闲置锁定、可选的生物识别解锁</td><td>P1</td><td><span class="st st-planned">计划中</span></td></tr>
-<tr><td class="id">VAULT-103</td><td>可选择使用用户的主密码导入 MobaXterm 保存的密码，直接存入系统钥匙串</td><td>P2</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">OTP-001</td><td>一次性验证码（TOTP）保存在系统钥匙串中，点一下即可填入登录卡片</td><td>P2</td><td><span class="st st-partial">部分完成</span></td></tr>
+<tr><td class="id">VAULT-103</td><td>可选择使用用户的主密码导入 MobaXterm 保存的密码，直接存入系统钥匙串</td><td>P2</td><td><span class="st st-implemented">已实现</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-workspaces"><summary><h3>workspaces <span class="muted small">（1：1 项计划中）</span></h3></summary>
+<details class="area" id="area-workspaces"><summary><h3>workspaces <span class="muted small">（1 项：1 项部分完成）</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="workspaces 分类下的功能" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">功能</th><th scope="col">优先级</th><th scope="col">状态</th></tr></thead>
 <tbody>
-<tr><td class="id">WS-001</td><td>工作区：保存/恢复布局（含冷标签页）、切换、模板</td><td>P0</td><td><span class="st st-planned">计划中</span></td></tr>
+<tr><td class="id">WS-001</td><td>工作区：保存/恢复布局（含冷标签页）、切换、模板</td><td>P0</td><td><span class="st st-partial">部分完成</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
+<!-- features:tables:end -->
       </article>
       </div>
 
@@ -591,12 +721,13 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -627,7 +758,7 @@
       <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated" data-content="bfb5ec525f09">最后更新于 <time datetime="2026-12-20">2026-12-20</time></p>
+      <p class="updated footer-updated" data-content="64c0d67f15db">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

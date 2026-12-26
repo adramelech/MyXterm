@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="PuTTY、Termius、SecureCRT 等工具的替代品 | MyXterm">
   <meta name="twitter:description" content="对比 SSH 客户端：MobaXterm、PuTTY、Termius、SecureCRT、Tabby、WindTerm、electerm、NyaTerm 等。每条说法都有来源。">
@@ -46,8 +46,8 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "替代品", "item": "https://myxterm.org/zh-cn/alternatives"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "WebPage", "name": "Alternatives to PuTTY, Termius, SecureCRT and more: SSH clients and connection managers compared", "description": "对比 SSH 客户端：MobaXterm、PuTTY、Termius、SecureCRT、Tabby、WindTerm、electerm、NyaTerm 等。每条说法都有来源。", "url": "https://myxterm.org/zh-cn/alternatives", "datePublished": "2026-11-28", "dateModified": "2026-12-21", "isPartOf": {"@type": "WebSite", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm 可以从哪些工具导入会话？", "acceptedAnswer": {"@type": "Answer", "text": "目前支持：MobaXterm、PuTTY 和 SecureCRT（带文件夹的 SSH 会话，另有 MobaXterm 的 RDP 和 VNC 会话）以及 ~/.ssh/config。Royal TS、Remote Desktop Manager、mRemoteNG、RDCMan 以及 CSV/JSON 导入计划中。密码一律不导入。"}}, {"@type": "Question", "name": "公司可以免费使用 MyXterm 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。MyXterm 以 Apache-2.0 协议开源，所有人（包括公司）使用同一个免费版本：没有许可证密钥，没有按用户计费，也无需账号。"}}, {"@type": "Question", "name": "MyXterm 能取代我现在用的 SSH 客户端吗？", "acceptedAnswer": {"@type": "Answer", "text": "日常使用可以，但有已知限制：Windows 和 Linux 版本尚未代码签名，Intel Mac 安装包在 CI 中才刚开始构建，尚未经过人工或第三方安全审计，许多功能也只完成了一部分。各对比页面都列出了哪些人暂时更适合继续使用另一款工具。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "WebPage", "name": "Alternatives to PuTTY, Termius, SecureCRT and more: SSH clients and connection managers compared", "description": "对比 SSH 客户端：MobaXterm、PuTTY、Termius、SecureCRT、Tabby、WindTerm、electerm、NyaTerm 等。每条说法都有来源。", "url": "https://myxterm.org/zh-cn/alternatives", "datePublished": "2026-11-28", "dateModified": "2026-12-26", "isPartOf": {"@type": "WebSite", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm 可以从哪些工具导入会话？", "acceptedAnswer": {"@type": "Answer", "text": "MobaXterm、PuTTY、KiTTY、SuperPuTTY、SecureCRT、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm 和 Remote Desktop Connection Manager，以及 .rdp 文件、CSV 表格和 ~/.ssh/config。密码只能从 MobaXterm 导入，且仅在你选择时。"}}, {"@type": "Question", "name": "公司可以免费使用 MyXterm 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。MyXterm 以 Apache-2.0 协议开源，所有人（包括公司）使用同一个免费版本：没有许可证密钥，没有按用户计费，也无需账号。"}}, {"@type": "Question", "name": "MyXterm 能取代我现在用的 SSH 客户端吗？", "acceptedAnswer": {"@type": "Answer", "text": "日常工作可以，但有已知限制：Windows 和 Linux 构建尚未代码签名，Intel Mac 和 ARM Linux 的安装包只在 CI 中启动过，也没有经过人工或第三方安全审计。每个对比页面都列出了目前应继续使用另一款工具的人群。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -57,6 +57,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/">文章</a></li>
           <li><a href="/zh-cn/alternatives" aria-current="page">对比</a></li>
@@ -69,7 +70,7 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/alternatives" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/alternatives" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/alternatives" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/alternatives" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/alternatives" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/alternatives" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/alternatives" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/alternatives" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/alternatives" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -78,39 +79,57 @@
       <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / 替代品</p>
       <h1>PuTTY、Termius、SecureCRT 等工具的替代品：SSH 客户端和连接管理器对比</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm 是一款免费开源（Apache-2.0）的 SSH 客户端和连接管理器，适用于 macOS、Linux 和 Windows，当前稳定版为 <data class="rel" value="v0.1.5">v0.1.5</data>。本页用一张表列出人们最常拿来和它比较的十三款工具，每款都有独立页面：厂商怎么说、谁适合继续用它、MyXterm 有何不同、MyXterm 落后在哪里，以及如何迁移你的会话。</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></span> <span>各版本已在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试；Linux 安装包还在 10 个发行版上做过安装测试</span> <span><a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a></span></p>
+      <p data-i18n="fact" class="lede"><strong>在本页对比的 14 款程序中，只有 MyXterm 同时做到：免费、完全开源、运行于 macOS、Windows 和 Linux，并且无需插件即可打开 SSH、SFTP、FTP、S3 存储、RDP、VNC、Telnet 和串口连接。</strong>依据是各程序自己的页面，读取于2026年11月28日至12月26日之间；<a href="#proof">下表</a>列出了详情。每款程序还有单独的页面：带来源的对比、它有而 MyXterm 没有的功能，以及如何迁移你的会话。</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前的稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未做代码签名。</strong></span> <span>各版本在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试</span> <span><a href="/zh-cn/docs/changelog#v1.0.0-limitations">已知限制</a></span></p>
 
-      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#table">工具一览</a></li><li><a href="#pick">哪一款适合你</a></li><li><a href="#choose">如何阅读这些页面</a></li><li><a href="#imports">MyXterm 可导入什么</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#table">工具一览</a></li><li><a href="#proof">三个系统上都免费开源</a></li><li><a href="#pick">哪一款适合你</a></li><li><a href="#choose">如何阅读这些页面</a></li><li><a href="#imports">MyXterm 可导入什么</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
 
       <h2 id="table">工具一览</h2>
-      <p data-i18n="fact">说明、平台和价格均取自各厂商的公开信息，读取于2026年11月28日（MobaXterm 的完整对比还读取于11月27日；mRemoteNG、Remmina、WindTerm 和 electerm 读取于2026年12月1日；NyaTerm 读取于2026年12月21日）。价格会变动，决定前请查看来源。每个工具名称都链接到它自己的对比页面。</p>
+      <p data-i18n="fact">说明、平台和价格均取自各厂商的公开信息，读取于2026年11月28日（MobaXterm 的完整对比还读取于11月27日；mRemoteNG、Remmina、WindTerm 和 electerm 读取于2026年12月1日；Tabby、electerm 和 NyaTerm 于2026年12月26日再次读取）。价格会变动，决定前请查看来源。每个工具名称都链接到它自己的对比页面。</p>
       <div data-i18n="fact" class="table-wrap" role="region" aria-label="SSH 客户端和连接管理器与 MyXterm 的对比" tabindex="0">
         <table class="stack stack-4">
           <thead><tr><th scope="col">工具</th><th scope="col">简介和平台</th><th scope="col">导入 MyXterm</th><th scope="col">许可证和价格（据厂商公布）</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><a href="/zh-cn/mobaxterm-alternative">MobaXterm</a></th><td data-label="说明">带 X11 服务器和标签页式 SSH 客户端的 Windows 增强型终端 <a class="src" href="#s-moba">[1]</a>。运行于 Windows <a class="src" href="#s-moba">[1]</a></td><td data-label="导入 MyXterm">支持：SSH、RDP 和 VNC 会话及文件夹 <span class="st st-partial">部分完成</span> <span class="id">SESS-005</span></td><td data-label="许可证和价格">免费的 Home 版（最多 12 个会话、2 条 SSH 隧道、4 个宏）；Professional 版每用户 $69 / 49€，不含税 <a class="src" href="#s-moba-dl">[2]</a></td></tr>
-            <tr><th scope="row"><a href="/zh-cn/putty-alternative">PuTTY</a></th><td data-label="说明">免费的 SSH 和 Telnet 客户端 <a class="src" href="#s-putty">[3]</a>。运行于 Windows 和 Unix <a class="src" href="#s-putty">[3]</a></td><td data-label="导入 MyXterm">支持：SSH 会话 <span class="st st-partial">部分完成</span> <span class="id">SESS-006</span></td><td data-label="许可证和价格">免费，MIT 许可证 <a class="src" href="#s-putty-licence">[4]</a></td></tr>
-            <tr><th scope="row"><a href="/zh-cn/termius-alternative">Termius</a></th><td data-label="说明">现代化的 SSH 客户端 <a class="src" href="#s-termius">[5]</a>。运行于 Mac、Windows、Linux、iOS、Android <a class="src" href="#s-termius">[5]</a></td><td data-label="导入 MyXterm">不支持</td><td data-label="许可证和价格">免费的 Starter 版；Pro 版每月 $10；Team 版每席位每月 $20，Business 版每席位每月 $30，按年计费 <a class="src" href="#s-termius-pricing">[6]</a></td></tr>
-            <tr><th scope="row"><a href="/zh-cn/securecrt-alternative">SecureCRT</a></th><td data-label="说明">带会话管理和脚本功能的终端仿真 <a class="src" href="#s-crt">[7]</a>。运行于 Windows、macOS、Linux <a class="src" href="#s-crt">[7]</a></td><td data-label="导入 MyXterm">支持：SSH2 会话和文件夹 <span class="st st-partial">部分完成</span> <span class="id">SESS-008</span></td><td data-label="许可证和价格">$119，含 1 年更新；$190，含 3 年更新 <a class="src" href="#s-crt-pricing">[8]</a></td></tr>
-            <tr><th scope="row"><a href="/zh-cn/xshell-alternative">Xshell</a></th><td data-label="说明">带 SFTP、Telnet 和 RDP 的 SSH 客户端 <a class="src" href="#s-xshell">[9]</a>。运行于 Windows <a class="src" href="#s-xshell-features">[10]</a></td><td data-label="导入 MyXterm">不支持</td><td data-label="许可证和价格">$119 永久授权，含 1 年维护；非商业用途免费 <a class="src" href="#s-xshell">[9]</a> <a class="src" href="#s-xshell-free">[11]</a></td></tr>
-            <tr><th scope="row"><a href="/zh-cn/royal-ts-alternative">Royal TS / TSX</a></th><td data-label="说明">多协议远程管理 <a class="src" href="#s-royal">[12]</a>。运行于 Windows、macOS、iOS、Android <a class="src" href="#s-royal">[12]</a></td><td data-label="导入 MyXterm">计划中 <span class="id">SESS-008</span></td><td data-label="许可证和价格">免费的 Lite 版（10 个连接）；Single User 版 €49，无需订阅 <a class="src" href="#s-royal">[12]</a></td></tr>
-            <tr><th scope="row"><a href="/zh-cn/remote-desktop-manager-alternative">Remote Desktop Manager</a></th><td data-label="说明">面向团队的集中式远程连接 <a class="src" href="#s-rdm">[13]</a>。运行于 Windows、macOS、Linux、iOS、Android <a class="src" href="#s-rdm">[13]</a></td><td data-label="导入 MyXterm">计划中 <span class="id">SESS-107</span></td><td data-label="许可证和价格">供个人使用的免费版；付费的 Team 版 <a class="src" href="#s-rdm">[13]</a></td></tr>
-            <tr><th scope="row"><a href="/zh-cn/tabby-alternative">Tabby</a></th><td data-label="说明">可高度配置的终端、SSH 和串口客户端 <a class="src" href="#s-tabby">[14]</a>。运行于 Windows、macOS、Linux <a class="src" href="#s-tabby">[14]</a></td><td data-label="导入 MyXterm">不支持</td><td data-label="许可证和价格">免费，MIT 许可证 <a class="src" href="#s-tabby">[14]</a></td></tr>
-            <tr><th scope="row"><a href="/zh-cn/mremoteng-alternative">mRemoteNG</a></th><td data-label="说明">多协议的标签页式远程连接管理器：RDP、VNC、SSH、Telnet 等 <a class="src" href="#s-mremoteng">[15]</a>。运行于 Windows <a class="src" href="#s-mremoteng">[15]</a></td><td data-label="导入 MyXterm">计划中 <span class="id">SESS-107</span></td><td data-label="许可证和价格">免费，GPL-2.0 <a class="src" href="#s-mremoteng">[15]</a></td></tr>
-            <tr><th scope="row"><a href="/zh-cn/remmina-alternative">Remmina</a></th><td data-label="说明">远程桌面客户端：RDP、VNC、SPICE、X2Go、SSH <a class="src" href="#s-remmina">[16]</a>。运行于 Linux <a class="src" href="#s-remmina-install">[17]</a></td><td data-label="导入 MyXterm">不支持</td><td data-label="许可证和价格">免费，GPLv2+ <a class="src" href="#s-remmina">[16]</a></td></tr>
-            <tr><th scope="row"><a href="/zh-cn/windterm-alternative">WindTerm</a></th><td data-label="说明">SSH、SFTP、Telnet、串口和 Shell 终端 <a class="src" href="#s-windterm">[18]</a>。运行于 Windows、macOS、Linux <a class="src" href="#s-windterm">[18]</a></td><td data-label="导入 MyXterm">不支持</td><td data-label="许可证和价格">免费，商业用途也可使用；部分开源（Apache-2.0） <a class="src" href="#s-windterm">[18]</a></td></tr>
-            <tr><th scope="row"><a href="/zh-cn/electerm-alternative">electerm</a></th><td data-label="说明">终端、SSH、SFTP、FTP、Telnet、串口、RDP 和 VNC 客户端 <a class="src" href="#s-electerm">[19]</a>。运行于 Windows、macOS、Linux、Android、iOS <a class="src" href="#s-electerm">[19]</a></td><td data-label="导入 MyXterm">不支持</td><td data-label="许可证和价格">免费，MIT 许可证 <a class="src" href="#s-electerm">[19]</a></td></tr>
+            <tr><th scope="row"><a href="/zh-cn/mobaxterm-alternative">MobaXterm</a></th><td data-label="说明">带 X11 服务器和标签页式 SSH 客户端的 Windows 增强型终端 <a class="src" href="#s-moba">[1]</a>。运行于 Windows <a class="src" href="#s-moba">[1]</a></td><td data-label="导入 MyXterm">支持：SSH、RDP、VNC、Telnet 和串口会话及文件夹；密码需你选择后才导入</td><td data-label="许可证和价格">免费的 Home 版（最多 12 个会话、2 条 SSH 隧道、4 个宏）；Professional 版每用户 $69 / 49€，不含税 <a class="src" href="#s-moba-dl">[2]</a></td></tr>
+            <tr><th scope="row"><a href="/zh-cn/putty-alternative">PuTTY</a></th><td data-label="说明">免费的 SSH 和 Telnet 客户端 <a class="src" href="#s-putty">[3]</a>。运行于 Windows 和 Unix <a class="src" href="#s-putty">[3]</a></td><td data-label="导入 MyXterm">支持：SSH、Telnet 和串口会话</td><td data-label="许可证和价格">免费，MIT 许可证 <a class="src" href="#s-putty-licence">[4]</a></td></tr>
+            <tr><th scope="row"><a href="/zh-cn/termius-alternative">Termius</a></th><td data-label="说明">现代化的 SSH 客户端 <a class="src" href="#s-termius">[5]</a>。运行于 Mac、Windows、Linux、iOS、Android <a class="src" href="#s-termius">[5]</a></td><td data-label="导入 MyXterm">通过 CSV 表格</td><td data-label="许可证和价格">免费的 Starter 版；Pro 版每月 $10；Team 版每席位每月 $20，Business 版每席位每月 $30，按年计费 <a class="src" href="#s-termius-pricing">[6]</a></td></tr>
+            <tr><th scope="row"><a href="/zh-cn/securecrt-alternative">SecureCRT</a></th><td data-label="说明">带会话管理和脚本功能的终端仿真 <a class="src" href="#s-crt">[7]</a>。运行于 Windows、macOS、Linux <a class="src" href="#s-crt">[7]</a></td><td data-label="导入 MyXterm">支持：SSH 和 Telnet 会话及文件夹</td><td data-label="许可证和价格">$119，含 1 年更新；$190，含 3 年更新 <a class="src" href="#s-crt-pricing">[8]</a></td></tr>
+            <tr><th scope="row"><a href="/zh-cn/xshell-alternative">Xshell</a></th><td data-label="说明">带 SFTP、Telnet 和 RDP 的 SSH 客户端 <a class="src" href="#s-xshell">[9]</a>。运行于 Windows <a class="src" href="#s-xshell-features">[10]</a></td><td data-label="导入 MyXterm">支持：SSH 和 Telnet 会话及文件夹</td><td data-label="许可证和价格">$119 永久授权，含 1 年维护；非商业用途免费 <a class="src" href="#s-xshell">[9]</a> <a class="src" href="#s-xshell-free">[11]</a></td></tr>
+            <tr><th scope="row"><a href="/zh-cn/royal-ts-alternative">Royal TS / TSX</a></th><td data-label="说明">多协议远程管理 <a class="src" href="#s-royal">[12]</a>。运行于 Windows、macOS、iOS、Android <a class="src" href="#s-royal">[12]</a></td><td data-label="导入 MyXterm">通过 CSV 表格</td><td data-label="许可证和价格">免费的 Lite 版（10 个连接）；Single User 版 €49，无需订阅 <a class="src" href="#s-royal">[12]</a></td></tr>
+            <tr><th scope="row"><a href="/zh-cn/remote-desktop-manager-alternative">Remote Desktop Manager</a></th><td data-label="说明">面向团队的集中式远程连接 <a class="src" href="#s-rdm">[13]</a>。运行于 Windows、macOS、Linux、iOS、Android <a class="src" href="#s-rdm">[13]</a></td><td data-label="导入 MyXterm">通过 CSV 表格</td><td data-label="许可证和价格">供个人使用的免费版；付费的 Team 版 <a class="src" href="#s-rdm">[13]</a></td></tr>
+            <tr><th scope="row"><a href="/zh-cn/tabby-alternative">Tabby</a></th><td data-label="说明">可高度配置的终端、SSH 和串口客户端 <a class="src" href="#s-tabby">[14]</a>。运行于 Windows、macOS、Linux <a class="src" href="#s-tabby">[14]</a></td><td data-label="导入 MyXterm">支持：SSH 和 Telnet 配置文件，含分组和跳板机</td><td data-label="许可证和价格">免费，MIT 许可证 <a class="src" href="#s-tabby">[14]</a></td></tr>
+            <tr><th scope="row"><a href="/zh-cn/mremoteng-alternative">mRemoteNG</a></th><td data-label="说明">多协议的标签页式远程连接管理器：RDP、VNC、SSH、Telnet 等 <a class="src" href="#s-mremoteng">[15]</a>。运行于 Windows <a class="src" href="#s-mremoteng">[15]</a></td><td data-label="导入 MyXterm">支持：SSH、Telnet、RDP、VNC 和网页条目及文件夹</td><td data-label="许可证和价格">免费，GPL-2.0 <a class="src" href="#s-mremoteng">[15]</a></td></tr>
+            <tr><th scope="row"><a href="/zh-cn/remmina-alternative">Remmina</a></th><td data-label="说明">远程桌面客户端：RDP、VNC、SPICE、X2Go、SSH <a class="src" href="#s-remmina">[16]</a>。运行于 Linux <a class="src" href="#s-remmina-install">[17]</a></td><td data-label="导入 MyXterm">支持：SSH、SFTP、RDP 和 VNC 配置文件及分组</td><td data-label="许可证和价格">免费，GPLv2+ <a class="src" href="#s-remmina">[16]</a></td></tr>
+            <tr><th scope="row"><a href="/zh-cn/windterm-alternative">WindTerm</a></th><td data-label="说明">SSH、SFTP、Telnet、串口和 Shell 终端 <a class="src" href="#s-windterm">[18]</a>。运行于 Windows、macOS、Linux <a class="src" href="#s-windterm">[18]</a></td><td data-label="导入 MyXterm">支持：SSH 和 Telnet 会话及文件夹</td><td data-label="许可证和价格">免费，商业用途也可使用；部分开源（Apache-2.0） <a class="src" href="#s-windterm">[18]</a></td></tr>
+            <tr><th scope="row"><a href="/zh-cn/electerm-alternative">electerm</a></th><td data-label="说明">终端、SSH、SFTP、FTP、Telnet、串口、RDP 和 VNC 客户端 <a class="src" href="#s-electerm">[19]</a>。运行于 Windows、macOS、Linux、Android、iOS <a class="src" href="#s-electerm">[19]</a></td><td data-label="导入 MyXterm">支持：SSH、Telnet、RDP、VNC、串口和网页书签</td><td data-label="许可证和价格">免费，MIT 许可证 <a class="src" href="#s-electerm">[19]</a></td></tr>
             <tr><th scope="row">NyaTerm</th><td data-label="说明">使用 GPUI 构建的原生远程终端工作区：SSH、本地 Shell、Telnet、串口、RDP、VNC、SFTP、隧道、OTP、聊天助手和加密同步 <a class="src" href="#s-nyaterm">[20]</a>。可在 Windows（x64、arm64）、macOS 和 Linux 上运行 <a class="src" href="#s-nyaterm">[20]</a></td><td data-label="导入 MyXterm">不支持</td><td data-label="许可证和价格">免费，Apache-2.0 <a class="src" href="#s-nyaterm">[20]</a></td></tr>
-            <tr><th scope="row">MyXterm</th><td data-label="说明">带 SFTP 的 SSH 客户端和连接管理器，串口、Telnet、mosh、ZMODEM、RDP 和 VNC 都在内置标签页中，设备的网页可在标签页中打开（0.1.5 中仅限 macOS），并提供面向编码代理的 MCP 桥接，每条命令都需批准（预览版）。可在 macOS、Windows、Linux 上运行（仅桌面版）</td><td data-label="导入 MyXterm">也支持 <code>~/.ssh/config</code> <span class="st st-partial">部分完成</span> <span class="id">SSH-011</span></td><td data-label="许可证和价格">免费，Apache-2.0，只有一个版本，无需账户</td></tr>
+            <tr><th scope="row">MyXterm</th><td data-label="说明">SSH 客户端和连接管理器，在标签页中提供 SFTP、FTP 和 S3、串口、Telnet、mosh、RDP 和 VNC，并带有主机监控、容器、隧道、一次性验证码和通过文件夹同步。运行于 macOS、Windows、Linux（仅桌面版）</td><td data-label="导入 MyXterm">它自己的导出文件、CSV 表格和 <code>~/.ssh/config</code></td><td data-label="许可证和价格">免费，Apache-2.0，只有一个版本，无需账户</td></tr>
           </tbody>
         </table>
       </div>
       <p data-i18n="fact">想一次比较多款？<a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 和 Royal TS 概览</a>在一页上对比了其中六款。</p>
 
+      <h2 id="proof">三个系统上都免费开源</h2>
+      <p data-i18n="fact">在上述程序中，有四款免费、完全开源，并运行于 macOS、Windows 和 Linux。下表是各款能打开的内容，取自其 README 和发行说明，读取于2026年12月26日 <a class="src" href="#s-tabby">[14]</a> <a class="src" href="#s-electerm">[19]</a> <a class="src" href="#s-nyaterm">[20]</a>。<q>未列出</q>表示我们在那里没有找到。其他三款我们没有测试过。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="适用于全部三个系统的免费开源程序" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">功能</th><th scope="col">Tabby</th><th scope="col">electerm</th><th scope="col">NyaTerm</th><th scope="col">MyXterm</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SSH、Telnet、串口</th><td>有</td><td>有</td><td>有</td><td>有</td></tr>
+            <tr><th scope="row">RDP 和 VNC</th><td>未列出</td><td>有</td><td>有</td><td>有</td></tr>
+            <tr><th scope="row">FTP</th><td>未列出</td><td>有</td><td>有</td><td>有</td></tr>
+            <tr><th scope="row">把 S3 存储当作文件</th><td>未列出</td><td>未列出</td><td>仅用于同步</td><td>有</td></tr>
+            <tr><th scope="row">主机监控</th><td>未列出</td><td>有</td><td>有</td><td>有</td></tr>
+            <tr><th scope="row">容器</th><td>通过插件</td><td>未列出</td><td>有</td><td>有</td></tr>
+            <tr><th scope="row">面向 AI 代理的 MCP 服务器</th><td>通过插件</td><td>有</td><td>有</td><td>支持（macOS 和 Linux）；每条命令都由你批准</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <h2 id="pick">哪一款适合你</h2>
       <p data-i18n="fact">简短的回答，依据表格和各页面中的事实。如果有不止一款适合你，请把两个页面都看看。</p>
       <ul data-i18n="fact">
+        <li><strong>一个免费开源的程序，在 macOS、Windows 和 Linux 上包办一切：</strong>MyXterm。SSH、文件、远程桌面、串口、容器和主机监控，生产主机用文字标明。</li>
         <li><strong>目前就想要一款带 X 服务器、支持多种协议的 Windows 应用：</strong><a href="/zh-cn/mobaxterm-alternative">MobaXterm</a>。</li>
         <li><strong>只需要一款小巧、久经考验的 SSH 和 Telnet 客户端，有一份主机列表就够用：</strong><a href="/zh-cn/putty-alternative">PuTTY</a>。</li>
         <li><strong>在手机或平板上使用 SSH，并且主机在每台设备上都同步：</strong><a href="/zh-cn/termius-alternative">Termius</a> 或 <a href="/zh-cn/electerm-alternative">electerm</a>。</li>
@@ -119,48 +138,47 @@
         <li><strong>在同一个 Windows 窗口中免费使用 RDP 和 SSH：</strong><a href="/zh-cn/mremoteng-alternative">mRemoteNG</a>。</li>
         <li><strong>在 Linux 机器上使用远程桌面：</strong><a href="/zh-cn/remmina-alternative">Remmina</a>。</li>
         <li><strong>一款成熟、免费、跨平台、支持 SSH、SFTP 和串口的终端：</strong><a href="/zh-cn/tabby-alternative">Tabby</a>（有插件，基于 Electron）、<a href="/zh-cn/windterm-alternative">WindTerm</a>（部分开源）或 <a href="/zh-cn/electerm-alternative">electerm</a>（基于 Electron，也支持 RDP 和 VNC）。</li>
-        <li><strong>一款免费开源的原生应用，已经具备主机监控、Docker 面板、OTP 验证码、文件预览和加密同步：</strong><a href="#nyaterm">NyaTerm</a>。MyXterm 计划在 0.1.6 中加入这些功能：是计划，尚未实现。</li>
-        <li><strong>一款免费、完全开源的原生应用，适合管理大量 SSH 主机并标记生产环境，且可以接受未签名的 Windows 和 Linux 软件包：</strong>MyXterm。</li>
+        <li><strong>内置聊天助手、SPICE 或 Docker Compose：</strong><a href="#nyaterm">NyaTerm</a>。</li>
       </ul>
 
       <h2 id="choose">如何阅读这些页面</h2>
       <ul data-i18n="fact">
         <li><strong>厂商的信息是引用的，不是猜测的。</strong>每一条关于其他工具的说法都链接到该厂商自己的页面，并注明读取时间。无法核实的内容就不写。</li>
-        <li><strong>MyXterm 的状态来自代码仓库。</strong>每一条关于 MyXterm 的说法都带有它在 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> 中的功能 ID 和状态：<span class="st st-partial">部分完成</span>表示在应用中可用，但尚未满足完整的验收标准；<span class="st st-planned">计划中</span>表示尚未构建。</li>
-        <li><strong>每个页面都有一节“<q>谁应该继续用它</q>”。</strong>MyXterm 的 Windows 和 Linux 软件包没有代码签名，也没有经过人工或第三方的安全审计。对于脚本化工作、以远程桌面为主的工作、团队共享或移动端访问，目前成熟的工具更有优势。</li>
+        <li><strong>MyXterm 一侧描述的是 1.0.0 版本。</strong>某项功能尚不能做什么，会用文字写明。每项功能相对其完整计划的状态见<a href="/zh-cn/docs/features">按 ID 列出的功能状态</a>。</li>
+        <li><strong>每个页面末尾都列出另一款程序有而 MyXterm 没有的功能。</strong>就 MyXterm 本身而言：Windows 和 Linux 安装包尚未代码签名，也没有经过第三方安全审计。</li>
       </ul>
 
-      <h2 id="nyaterm">NyaTerm 与 MyXterm 0.1.5</h2>
-      <p data-i18n="fact">NyaTerm 是一款较新的免费桌面客户端（Apache-2.0，Rust，GPUI），代码仓库创建于2026年4月，最新版本 2.1.6 发布于2026年12月20日 <a class="src" href="#s-nyaterm">[20]</a> <a class="src" href="#s-nyaterm-site">[21]</a>。它的 README 列出了 SSH、本地 Shell、Telnet、串口、RDP 和 VNC 会话，带传输队列的 SFTP，隧道和跳板机，以及从 Xshell、MobaXterm 和 WindTerm 导入。我们于2026年12月21日读取了它，没有测试该应用；这里关于 NyaTerm 的每条说法都来自它的 README。</p>
-      <h3>NyaTerm 目前领先的地方</h3>
+      <h2 id="nyaterm">NyaTerm 与 MyXterm</h2>
+      <p data-i18n="fact">NyaTerm 同样是免费开源的桌面客户端（Apache-2.0、Rust、GPUI），始于2026年4月，2026年12月26日的版本为 2.1.9 <a class="src" href="#s-nyaterm">[20]</a> <a class="src" href="#s-nyaterm-site">[21]</a>。它是与 MyXterm 最接近的程序。两者都能打开 SSH、Telnet、串口、mosh、RDP、VNC、SFTP、FTP 和 FTPS，都显示主机监控以及 docker 和 podman 容器，也都允许外部 AI 代理通过 MCP 工作。我们对它的描述来自其 README 和发行说明，读取于2026年12月26日；我们没有测试过它。</p>
+      <h3>MyXterm 能给你什么</h3>
       <ul data-i18n="fact">
-        <li><strong>基于 SSH 的主机监控：</strong>资源监视器、NVIDIA GPU 和昇腾 NPU 概览、进程管理器和 Docker 管理器（容器、镜像、卷、网络、Compose）。MyXterm：<span class="st st-planned">计划中</span> <span class="id">MON-001</span>，计划在 0.1.6 中加入。</li>
-        <li><strong>OTP 验证码</strong>（TOTP 和 HOTP、二维码导入、SSH 自动填充）。MyXterm：计划在 0.1.6 中加入。</li>
-        <li><strong>只读文件预览</strong>，支持文本、JSON、Markdown、CSV、图片和 PDF，以及可暂停和恢复的传输队列。MyXterm：预览和暂停计划在 0.1.6 中加入 <span class="id">XFER-001</span>。</li>
-        <li><strong>加密同步和备份</strong>，通过 WebDAV、兼容 S3 的存储或 GitHub Gist 实现。MyXterm 没有同步功能 <span class="st st-planned">计划中</span> <span class="id">SYNC-001</span>；加密的设置导出计划在 0.1.6 中加入。</li>
-        <li><strong>内置聊天助手、</strong>背景图片和 Windows ARM64 版本。MyXterm 没有内置助手（它提供 MCP 桥接，供你自己的代理使用），也没有 ARM64 的 Windows 版本；背景图片计划在 0.1.6 中加入。</li>
+        <li><strong>把 S3 存储当作文件，</strong>与 SFTP 和 FTP 使用相同的双栏视图。NyaTerm 把 S3 列为其同步的存放位置。</li>
+        <li><strong>用文字标明生产环境：</strong>每个远程窗格都有显示用户、主机和环境的身份栏，PROD 在你主动纳入之前不参与同步输入，且 PROD 从不对 AI 代理开放。</li>
+        <li><strong>保存的密码只存放在系统钥匙串中。</strong>NyaTerm 把密码保存在它自己的加密存储中，使用主密码。</li>
+        <li><strong>SFTP 副本经 SHA-256 校验</strong>后才获得正式文件名。</li>
+        <li><strong>可从本页的九款程序</strong>以及 CSV 表格导入。NyaTerm 列出了 Xshell、MobaXterm 和 WindTerm。</li>
       </ul>
-      <h3>MyXterm 0.1.5 的不同之处</h3>
+      <h3>NyaTerm 有而 MyXterm 没有的功能</h3>
       <ul data-i18n="fact">
-        <li><strong>生产环境标记：</strong>每个窗格都有身份栏，用文字标明环境，PROD 主机默认被排除在共享输入之外。NyaTerm 的 README 没有提到环境标记。</li>
-        <li><strong>保存的密码只存放在系统钥匙串中。</strong>NyaTerm 的 README 描述的是由主密码保护的加密本地存储；两者都是有取舍的选择。</li>
-        <li><strong>已校验的传输：</strong>先写临时文件，做 SHA-256 校验，再替换。NyaTerm 的 README 没有说明。</li>
-        <li><strong>0.1.5 新增：</strong>设备的网页在标签页中打开（仅限 macOS）、在一个拆分标签页中打开多台主机并带明确的共享输入、标签页可移到自己的窗口，以及每条命令都必须批准的代理。NyaTerm 的 README 列出了会话输入同步组、子窗口和其助手代理模式的审批关卡。</li>
+        <li>内置聊天助手、SPICE，以及用于 SSH 的硬件安全密钥。</li>
+        <li>在标签页中显示 tmux 窗口、进程管理器、GPU 和 NPU 负载，以及 Docker 的镜像、卷、网络和 Compose。</li>
+        <li>通过 WebDAV、S3 或 GitHub Gist 同步，预览 Markdown 和 PDF，以及适用于 ARM 版 Windows 的构建。</li>
       </ul>
-      <p data-i18n="fact">两者都是年轻的项目。是否稳定到可以用于你的工作，请先在测试主机上试一试。</p>
 
       <h2 id="imports">MyXterm 目前可导入什么</h2>
       <ul data-i18n="fact">
-        <li><strong>MobaXterm</strong>（<code>.mxtsessions</code> 或 <code>MobaXterm.ini</code>）、<strong>PuTTY</strong>（<code>.reg</code> 导出文件或 <code>~/.putty/sessions</code>）和 <strong>SecureCRT</strong>（XML 导出文件或 <code>Config</code> 文件夹）：SSH 会话及其文件夹；从 MobaXterm 还可导入 RDP 和 VNC 会话。其他会话类型会被跳过，并计入汇总。</li>
-        <li><strong><code>~/.ssh/config</code></strong>：Host、Match、HostName、User、Port、ProxyJump、ProxyCommand、IdentityFile 和 Include，按主机解析，与 <code>ssh</code> 的做法一致；如果某台主机的路由无法确定，就会跳过它并列出其名称。</li>
-        <li><strong>计划中：</strong>Royal TS <span class="id">SESS-008</span>；Remote Desktop Manager、mRemoteNG、SuperPuTTY 和 PuTTY Connection Manager <span class="id">SESS-107</span>；RDCMan 和 <code>.rdp</code> 文件 <span class="id">SESS-120</span>；CSV 和 JSON <span class="id">SESS-007</span>。</li>
-        <li>密码绝不会被导入。在 MyXterm 中重新添加后，它们会直接进入系统钥匙串。</li>
+        <li><strong>有专属卡片：</strong>MobaXterm、PuTTY、SecureCRT、Xshell、WindTerm、CSV 表格和 <code>~/.ssh/config</code>。</li>
+        <li><strong>在“其他程序”下：</strong>mRemoteNG、Remmina、Tabby、electerm、KiTTY、SuperPuTTY、Remote Desktop Connection Manager（<code>.rdg</code>）和 <code>.rdp</code> 文件。你选择文件，MyXterm 根据内容判断它是哪个程序写的。</li>
+        <li><strong>无法做到：</strong>Royal TS 和 Remote Desktop Manager 没有公开的导出格式。它们以及 Termius 可以用 CSV 表格。</li>
+        <li>在保存任何内容之前，摘要会显示哪些能导入、哪些不能。密码只能从 MobaXterm 导入，且仅在你选择时。</li>
+        <li>大多数导入器是用专为测试制作的文件试过的，而不是用这些程序自己写出的文件。</li>
       </ul>
+
 
       <h2 id="faq">常见问题</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-alt-1">
         <h3 id="faq-alt-1">MyXterm 可以从哪些工具导入会话？</h3>
-        <p>目前支持：MobaXterm、PuTTY 和 SecureCRT（带文件夹的 SSH 会话，另有 MobaXterm 的 RDP 和 VNC 会话）以及 ~/.ssh/config。Royal TS、Remote Desktop Manager、mRemoteNG、RDCMan 以及 CSV/JSON 导入计划中。密码一律不导入。</p>
+        <p>MobaXterm、PuTTY、KiTTY、SuperPuTTY、SecureCRT、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm 和 Remote Desktop Connection Manager，以及 .rdp 文件、CSV 表格和 <code>~/.ssh/config</code>。密码只能从 MobaXterm 导入，且仅在你选择时。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-alt-2">
         <h3 id="faq-alt-2">公司可以免费使用 MyXterm 吗？</h3>
@@ -168,7 +186,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-alt-3">
         <h3 id="faq-alt-3">MyXterm 能取代我现在用的 SSH 客户端吗？</h3>
-        <p>日常使用可以，但有已知限制：Windows 和 Linux 版本尚未代码签名，Intel Mac 安装包在 CI 中才刚开始构建，尚未经过人工或第三方安全审计，许多功能也只完成了一部分。各对比页面都列出了哪些人暂时更适合继续使用另一款工具。</p>
+        <p>日常工作可以，但有已知限制：Windows 和 Linux 构建尚未代码签名，Intel Mac 和 ARM Linux 的安装包只在 CI 中启动过，也没有经过人工或第三方安全审计。每个对比页面都列出了目前应继续使用另一款工具的人群。</p>
       </section>
 
       <h2 id="sources">来源</h2>
@@ -193,7 +211,7 @@
         <li id="s-remmina-install">如何安装 Remmina：<a href="https://remmina.org/how-to-install-remmina/">remmina.org/how-to-install-remmina</a></li>
         <li id="s-windterm">WindTerm 代码仓库和 README：<a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
         <li id="s-electerm">electerm 代码仓库和 README：<a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
-        <li id="s-nyaterm">NyaTerm 代码仓库、README 和发行版本（读取于2026年12月21日）：<a href="https://github.com/nyakang/nyaterm">github.com/nyakang/nyaterm</a></li>
+        <li id="s-nyaterm">NyaTerm 代码仓库、README 和发行说明（读取于2026年12月26日）：<a href="https://github.com/nyakang/nyaterm">github.com/nyakang/nyaterm</a></li>
         <li id="s-nyaterm-site">NyaTerm 主页：<a href="https://nyaterm.app/">nyaterm.app</a></li>
       </ol>
 
@@ -202,12 +220,12 @@
         <li>免费 SSH 客户端下载：<a href="/zh-cn/download-windows">Windows</a>、<a href="/zh-cn/download-macos">Mac</a>、<a href="/zh-cn/download-linux">Linux</a>，或<a href="/zh-cn/download">全部下载</a></li>
         <li><a href="/zh-cn/ssh-client-mac-linux">适用于 Mac 和 Linux 的 SSH 客户端</a></li>
         <li>文章<a href="/zh-cn/articles/what-is-a-connection-manager">什么是连接管理器</a>，以及指南<a href="/zh-cn/docs/guides/manage-many-ssh-sessions">管理数百个 SSH 和 RDP 会话</a>和<a href="/zh-cn/docs/guides/network-engineer-ssh-serial-telnet">网络工程师的串口和 Telnet 指南</a></li>
-        <li><a href="/zh-cn/docs/features">逐项功能：目前哪些可用</a>和<a href="/zh-cn/docs/security">安全模型</a></li>
+        <li><a href="/zh-cn/docs/features">按 ID 列出的功能状态</a>和<a href="/zh-cn/docs/security">安全模型</a></li>
         <li>在用 Mac？<a href="/zh-cn/articles/mobaxterm-for-mac">Mac 版 MobaXterm</a>：它只有 Windows 版，在 Mac 上可以用什么来代替</li>
         <li>按工具查看：<a href="/zh-cn/articles/securecrt-alternatives-network-engineers">面向网络工程师的 SecureCRT 替代品</a>、<a href="/zh-cn/articles/securecrt-free-license">SecureCRT 免费许可证</a>和<a href="/zh-cn/articles/termius-without-account-or-subscription">无需账户或订阅的 Termius</a></li>
         <li><a href="/zh-cn/free">永久免费</a>：MyXterm 为什么没有许可证密钥，以及 MobaXterm、SecureCRT、Xshell、Termius、Royal TS 和 Remote Desktop Manager 的收费情况</li>
       </ul>
-      <p class="updated">最后更新于 <time datetime="2026-12-21">2026-12-21</time></p>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -218,12 +236,13 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -255,7 +274,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>MobaXterm、PuTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm 和 electerm 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得它们的认可或赞助。文中提及这些名称，仅用于说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-21">2026-12-21</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

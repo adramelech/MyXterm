@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm no Mac: uma sessão SSH dividida em dois painéis ao lado do painel Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm no Mac: a árvore de sessões, um terminal SSH e o painel Files (SFTP) em uma só janela.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Licença grátis do SecureCRT: avaliação e opções | MyXterm">
   <meta name="twitter:description" content="Existe licença grátis do SecureCRT? A avaliação de 30 dias da VanDyke, por que chaves no GitHub são piratas e arriscadas, e clientes open source no GitHub.">
@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": "https://myxterm.org/pt-br/"}, {"@type": "ListItem", "position": 2, "name": "Artigos", "item": "https://myxterm.org/pt-br/articles/"}, {"@type": "ListItem", "position": 3, "name": "Licença grátis do SecureCRT", "item": "https://myxterm.org/pt-br/articles/securecrt-free-license"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Existe licença grátis do SecureCRT? A avaliação, chaves no GitHub e opções grátis", "description": "Existe licença grátis do SecureCRT? A avaliação de 30 dias da VanDyke, por que chaves no GitHub são piratas e arriscadas, e clientes open source no GitHub.", "datePublished": "2026-12-14", "dateModified": "2026-12-16", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/pt-br/"}, "mainEntityOfPage": "https://myxterm.org/pt-br/articles/securecrt-free-license", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Existe licença grátis do SecureCRT? A avaliação, chaves no GitHub e opções grátis", "description": "Existe licença grátis do SecureCRT? A avaliação de 30 dias da VanDyke, por que chaves no GitHub são piratas e arriscadas, e clientes open source no GitHub.", "datePublished": "2026-12-14", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/pt-br/"}, "mainEntityOfPage": "https://myxterm.org/pt-br/articles/securecrt-free-license", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "O SecureCRT é grátis?", "acceptedAnswer": {"@type": "Answer", "text": "Não. É um software comercial. Você pode avaliá-lo de graça por 30 dias, com todos os recursos; depois disso, ele precisa de uma licença."}}, {"@type": "Question", "name": "Posso estender a avaliação do SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "A página de avaliação da VanDyke diz para entrar em contato com a equipe de vendas da VanDyke e pedir permissão e instruções."}}, {"@type": "Question", "name": "Existe licença grátis do SecureCRT para estudantes?", "acceptedAnswer": {"@type": "Answer", "text": "A página de preços da VanDyke tem uma seção separada para compradores do governo e da área de educação, mas não mostra preços ali. Pergunte diretamente à VanDyke."}}, {"@type": "Question", "name": "O MyXterm está no GitHub?", "acceptedAnswer": {"@type": "Answer", "text": "Sim, em github.com/adramelech/MyXterm, com o código-fonte, os releases e o rastreador de issues."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "O Google Analytics está ativado neste navegador.", "analytics_off": "Você desativou: o Google Analytics está desligado neste navegador.", "analytics_gpc": "O seu navegador envia o Global Privacy Control, então o Google Analytics está desligado.", "analytics_opt_out": "Desativar a análise", "analytics_opt_in": "Reativar a análise"}</script>
 </head>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/pt-br/">MyXterm</a>
       <nav class="site-nav" aria-label="Principal">
         <ul>
+          <li><a href="/pt-br/features">Recursos</a></li>
           <li><a href="/pt-br/docs/">Documentação</a></li>
           <li><a href="/pt-br/articles/" aria-current="true">Artigos</a></li>
           <li><a href="/pt-br/alternatives">Comparação</a></li>
@@ -70,7 +71,7 @@
       <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Português (Brasil) PT-BR"><span class="lang-name" lang="pt-BR">Português (Brasil)</span><span class="lang-code" aria-hidden="true">PT-BR</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/articles/securecrt-free-license" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/securecrt-free-license" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/securecrt-free-license" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/securecrt-free-license" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/securecrt-free-license" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/securecrt-free-license" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ru/articles/securecrt-free-license" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/securecrt-free-license" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/securecrt-free-license" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/pt-br/download">Baixar</a>
-      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/features">Recursos</a><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -131,12 +132,12 @@
       <h2 id="myxterm">MyXterm: grátis, sem nada para ativar</h2>
       <p data-i18n="fact">O MyXterm é um cliente e gerenciador de conexões SSH, Telnet e serial grátis e de código aberto (Apache-2.0) para Windows, macOS e Linux, desenvolvido abertamente em <a href="https://github.com/adramelech/MyXterm">github.com/adramelech/MyXterm</a>. Há uma única edição com todos os recursos: sem chave de licença, sem período de avaliação, sem conta, e uma empresa pode distribuí-lo para todos os engenheiros.</p>
       <ul data-i18n="fact">
-        <li>SSH com motor integrado ou o OpenSSH do sistema, Telnet e consoles seriais com BREAK e presets por fabricante <span class="st st-partial">parcial</span> <span class="id">SSH-001</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span>.</li>
-        <li>Um painel Files na própria conexão da aba SSH <span class="st st-partial">parcial</span> <span class="id">SFTP-003</span>.</li>
-        <li>Executar um comando em vários hosts, começando por um host canário <span class="st st-partial">parcial</span> <span class="id">AUTO-002</span>.</li>
-        <li>Importação de sessões SSH2 do SecureCRT a partir de uma exportação XML ou da pasta Config; senhas salvas nunca são lidas <span class="st st-partial">parcial</span> <span class="id">SESS-008</span>.</li>
+        <li>SSH com motor integrado ou o OpenSSH do sistema, Telnet e consoles seriais com BREAK e presets por fabricante.</li>
+        <li>Um painel Files na própria conexão da aba SSH.</li>
+        <li>Executar um comando em vários hosts, começando por um host canário.</li>
+        <li>Importação de sessões SSH2 do SecureCRT a partir de uma exportação XML ou da pasta Config; senhas salvas nunca são lidas.</li>
       </ul>
-      <p data-i18n="fact">O que ele ainda não faz: sem scripts <span class="st st-planned">planejado</span> <span class="id">AUTO-001</span>, sem barra de botões, sem Telnet/TLS e sem SSH-1. O release estável mais recente dele é <data class="rel" value="v0.1.5">v0.1.5</data>; os builds para Windows e Linux ainda não têm assinatura de código, e serial e Telnet não foram testados em equipamentos de rede reais.</p>
+      <p data-i18n="fact">O que ele ainda não faz: sem scripting, sem barra de botões (a partir da versão 1.0.0 há uma lista de comandos salvos), sem Telnet/TLS e sem SSH-1. O release estável mais recente dele é a <data class="rel" value="v0.1.5">v0.1.5</data>; os builds para Windows e Linux ainda não têm assinatura de código, e o serial e o Telnet não foram testados em equipamentos de rede reais.</p>
       <p class="actions"><a class="btn btn-primary" href="/pt-br/download">Baixar o MyXterm</a> <a class="btn" href="/pt-br/securecrt-alternative">SecureCRT e MyXterm comparados</a></p>
 
       <h2 id="faq">Perguntas frequentes</h2>
@@ -151,7 +152,7 @@
       <p>Falta algo que ainda prende você ao SecureCRT? Abra uma discussão no <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> ou <a href="https://github.com/adramelech/MyXterm/issues">abra uma issue</a>.</p>
 
       <h2 id="sources">Fontes</h2>
-      <p data-i18n="fact" class="small muted">Lido em 14 de dezembro de 2026. Fornecedores mudam suas páginas, preços e licenças; confira a fonte antes de decidir. Os status do MyXterm vêm do <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> no mesmo dia; <q>parcial</q> significa que funciona no aplicativo, mas ainda não atende a todos os seus critérios de aceitação.</p>
+      <p data-i18n="fact" class="small muted">Lido em 14 de dezembro de 2026. Os fornecedores mudam suas páginas, preços e licenças; confira a fonte antes de decidir.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-vd-product">Página do produto SecureCRT: <a href="https://www.vandyke.com/products/securecrt/">vandyke.com/products/securecrt</a></li>
         <li id="s-vd-eval">VanDyke, sobre licenças de avaliação: <a href="https://www.vandyke.com/support/about_evaluation.html">vandyke.com/support/about_evaluation.html</a></li>
@@ -159,7 +160,7 @@
         <li id="s-gh">Repositórios e suas licenças: <a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a>, <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a>, <a href="https://github.com/mRemoteNG/mRemoteNG">github.com/mRemoteNG/mRemoteNG</a>, <a href="https://github.com/adramelech/MyXterm">github.com/adramelech/MyXterm</a></li>
         <li id="s-windterm">README do WindTerm: <a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
       </ol>
-      <p class="updated">Última atualização: <time datetime="2026-12-16">16/12/2026</time></p>
+      <p class="updated">Última atualização: <time datetime="2026-12-26">26/12/2026</time></p>
       </article>
     </div>
   </main>
@@ -171,13 +172,14 @@
           <h2 class="footer-h">Site</h2>
           <ul>
             <li><a href="/pt-br/download">Download</a></li>
+            <li><a href="/pt-br/features">Recursos</a></li>
             <li><a href="/pt-br/docs/">Documentação</a></li>
             <li><a href="/pt-br/alternatives">Comparação</a></li>
             <li><a href="/pt-br/free">Grátis para sempre</a></li>
             <li><a href="/pt-br/mobaxterm-alternative">Alternativa ao MobaXterm</a></li>
+            <li><a href="/pt-br/articles/mobaxterm-for-mac">MobaXterm para Mac: alternativas comparadas</a></li>
             <li><a href="/pt-br/docs/guides/">Guias</a></li>
             <li><a href="/pt-br/articles/">Artigos</a></li>
-            <li><a href="/pt-br/termius-securecrt-alternative">Alternativa ao Termius e ao SecureCRT</a></li>
             <li><a href="/pt-br/faq">Perguntas</a></li>
             <li><a href="/pt-br/news">Novidades</a></li>
             <li><a href="/pt-br/docs/changelog">Notas de versão</a></li>
@@ -209,7 +211,7 @@
       <p data-i18n="fact">O MyXterm é um projeto independente e não tem vínculo com a Mobatek nem com o MobaXterm. MobaXterm é uma marca registrada da Mobatek. Este site usa o Google Analytics, que define cookies, para contar visitas (<a href="/pt-br/privacy#analytics">privacidade e desativação</a>); as páginas de download e de releases também consultam a API pública do GitHub para obter a lista de releases.</p>
       <p>PuTTY, KiTTY, Termius, SecureCRT, SecureFX, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden e KeePassXC são marcas registradas dos seus donos; o MyXterm não tem vínculo com nenhum deles, nem é endossado ou patrocinado por eles. Eles são citados apenas para descrever compatibilidade e diferenças.</p>
       <p>Apple e macOS são marcas registradas da Apple Inc. Windows é uma marca registrada da Microsoft Corporation. Linux é uma marca registrada de Linus Torvalds. Ícones da Apple e do Linux do <a href="https://simpleicons.org/">Simple Icons</a> (CC0); o ícone do Windows é uma janela genérica desenhada para este site.</p>
-      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-16">16/12/2026</time></p>
+      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

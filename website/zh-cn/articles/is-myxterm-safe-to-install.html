@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MyXterm 安全吗？已签名、已公证、可检查 | MyXterm">
   <meta name="twitter:description" content="MyXterm 在 macOS 上如何签名并公证，Windows 上 SmartScreen 为什么会警告，应用商店和 Homebrew 的情况，以及如何自己校验下载的文件。">
@@ -48,7 +48,7 @@
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "MyXterm 安装安全吗？", "item": "https://myxterm.org/zh-cn/articles/is-myxterm-safe-to-install"}]}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "MyXterm 安装安全吗？macOS 版已签名并公证，Windows 版将上架 Microsoft Store", "description": "MyXterm 在 macOS 上如何签名并公证，Windows 上 SmartScreen 为什么会警告，应用商店和 Homebrew 的情况，以及如何自己校验下载的文件。", "datePublished": "2026-12-03", "dateModified": "2026-12-22", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/is-myxterm-safe-to-install", "image": "https://myxterm.org/assets/og-card.png"}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm 安装安全吗？", "acceptedAnswer": {"@type": "Answer", "text": "Mac 版使用开发者的 Apple Developer ID 签名并经 Apple 公证，你可以用 spctl 验证。源代码是公开的，每个下载文件都有 SHA-256 校验和，应用没有遥测。GitHub 上的 Windows 下载文件目前尚未签名。MyXterm 是一个年轻的项目，所以请先在测试主机上试用。"}}, {"@type": "Question", "name": "如何检查 Mac 应用是否已公证？", "acceptedAnswer": {"@type": "Answer", "text": "在终端中对应用运行 spctl -a -vv。已公证的应用会显示 accepted 和 source=Notarized Developer ID，后面是开发者名称和团队 ID（Team ID）。对 MyXterm 而言就是 Developer ID Application: Pavel Stegnii (GSP98WGP7L)。"}}, {"@type": "Question", "name": "为什么 Windows SmartScreen 会对 MyXterm 发出警告？", "acceptedAnswer": {"@type": "Answer", "text": "GitHub 上的 .msi 和 .zip 文件目前还没有代码签名，而 SmartScreen 会对来自新发布者的未签名文件发出警告。对照 SHA256SUMS 核对文件之后，你可以点击“更多信息（More info）”和“仍要运行（Run anyway）”。由 Microsoft 签名的 Microsoft Store 版本不会出现这个警告。"}}, {"@type": "Question", "name": "MyXterm 已经上架 Microsoft Store 了吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的。MyXterm 自 2026年12月22日起在 Microsoft Store 免费上架。Store 版本由 Microsoft 签名，并由 Store 更新。"}}, {"@type": "Question", "name": "可以用 Homebrew 安装 MyXterm 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，在 Apple 芯片的 Mac 上：brew install --cask adramelech/tap/myxterm 会安装稳定版。cask 可能略微落后于 GitHub 上的最新版本。测试人员可以用 brew install --cask adramelech/tap/myxterm@rc 安装后续版本的候选版本。"}}, {"@type": "Question", "name": "MyXterm 会收集数据吗？", "acceptedAnswer": {"@type": "Answer", "text": "应用没有遥测，也没有账号。它自己发出的唯一网络请求是检查新版本，这项功能默认开启，可以在“设置”中关闭，并且不发送任何标识符。网站使用统计分析来统计访问量，你可以选择退出。"}}, {"@type": "Question", "name": "为什么 MyXterm 不在 Mac App Store 上？", "acceptedAnswer": {"@type": "Answer", "text": "Mac App Store 要求应用启用沙盒，而沙盒会阻止本地 Shell、ssh-agent、串口以及对 ~/.ssh 的访问。终端和 SSH 客户端这些都需要，所以 MyXterm 以已签名并经公证的下载文件形式发布，同时也可通过 Homebrew 安装。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm 安装安全吗？", "acceptedAnswer": {"@type": "Answer", "text": "Mac 版使用开发者的 Apple Developer ID 签名并经 Apple 公证，你可以用 spctl 验证。源代码是公开的，每个下载文件都有 SHA-256 校验和，应用没有遥测。GitHub 上的 Windows 下载文件目前尚未签名。和任何新工具一样，请先在测试主机上试用。"}}, {"@type": "Question", "name": "如何检查 Mac 应用是否已公证？", "acceptedAnswer": {"@type": "Answer", "text": "在终端中对应用运行 spctl -a -vv。已公证的应用会显示 accepted 和 source=Notarized Developer ID，后面是开发者名称和团队 ID（Team ID）。对 MyXterm 而言就是 Developer ID Application: Pavel Stegnii (GSP98WGP7L)。"}}, {"@type": "Question", "name": "为什么 Windows SmartScreen 会对 MyXterm 发出警告？", "acceptedAnswer": {"@type": "Answer", "text": "GitHub 上的 .msi 和 .zip 文件目前还没有代码签名，而 SmartScreen 会对来自新发布者的未签名文件发出警告。对照 SHA256SUMS 核对文件之后，你可以点击“更多信息（More info）”和“仍要运行（Run anyway）”。由 Microsoft 签名的 Microsoft Store 版本不会出现这个警告。"}}, {"@type": "Question", "name": "MyXterm 已经上架 Microsoft Store 了吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的。MyXterm 自 2026年12月22日起在 Microsoft Store 免费上架。Store 版本由 Microsoft 签名，并由 Store 更新。"}}, {"@type": "Question", "name": "可以用 Homebrew 安装 MyXterm 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，在 Apple 芯片的 Mac 上：brew install --cask adramelech/tap/myxterm 会安装稳定版。cask 可能略微落后于 GitHub 上的最新版本。测试人员可以用 brew install --cask adramelech/tap/myxterm@rc 安装后续版本的候选版本。"}}, {"@type": "Question", "name": "MyXterm 会收集数据吗？", "acceptedAnswer": {"@type": "Answer", "text": "应用没有遥测，也没有账号。它自己发出的唯一网络请求是检查新版本，这项功能默认开启，可以在“设置”中关闭，并且不发送任何标识符。网站使用统计分析来统计访问量，你可以选择退出。"}}, {"@type": "Question", "name": "为什么 MyXterm 不在 Mac App Store 上？", "acceptedAnswer": {"@type": "Answer", "text": "Mac App Store 要求应用启用沙盒，而沙盒会阻止本地 Shell、ssh-agent、串口以及对 ~/.ssh 的访问。终端和 SSH 客户端这些都需要，所以 MyXterm 以已签名并经公证的下载文件形式发布，同时也可通过 Homebrew 安装。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -70,7 +71,7 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/is-myxterm-safe-to-install" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/is-myxterm-safe-to-install" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/is-myxterm-safe-to-install" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/is-myxterm-safe-to-install" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/is-myxterm-safe-to-install" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/is-myxterm-safe-to-install" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/is-myxterm-safe-to-install" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/is-myxterm-safe-to-install" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/is-myxterm-safe-to-install" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -129,13 +130,13 @@ origin=Developer ID Application: Pavel Stegnii (GSP98WGP7L)</code></pre>
       <p data-i18n="fact">Homebrew 会用 cask 中写明的 SHA-256 校验下载的文件，而 macOS 仍会按上文所述检查应用的签名和公证。cask 可能略微落后于 GitHub 上的最新版本；<code>brew info --cask adramelech/tap/myxterm</code> 会显示它安装的版本。测试人员可以用 <code>brew install --cask adramelech/tap/myxterm@rc</code> 安装后续版本的候选版本。</p>
 
       <h2 id="data">应用会发送什么</h2>
-      <p data-i18n="fact">安全还取决于程序启动之后做了什么。MyXterm 采用 Apache-2.0 许可免费提供，只有一个版本。它没有账号、没有遥测，也没有云服务。密码只会存入系统钥匙串，或你主动选择启用的加密密码库文件。检查新版本的功能默认开启（启动时检查一次，之后每天一次），只读取两个很小的已签名文件；你可以在“设置”中关闭它。每个构建的源代码都公开在 <a href="https://github.com/adramelech/MyXterm">GitHub</a> 上，所以这一切都不必只凭信任。详情见<a href="/zh-cn/privacy">隐私</a>页面和<a href="/zh-cn/docs/security">安全模型</a>。</p>
-      <p>再坦率地补充一点：MyXterm 的最新稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>，并且存在<a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a>。签名只能告诉你是谁构建的，不会让一个年轻的程序没有缺陷，所以请先在测试主机上试用，再用于生产主机。</p>
+      <p data-i18n="fact">安全还取决于程序启动之后做了什么。MyXterm 采用 Apache-2.0 许可免费提供，只有一个版本。它没有账号、没有遥测，也没有云服务。密码只会存入系统钥匙串。检查新版本的功能默认开启（启动时检查一次，之后每天一次），只读取两个很小的已签名文件；你可以在“设置”中关闭它。每个构建的源代码都公开在 <a href="https://github.com/adramelech/MyXterm">GitHub</a> 上，所以这一切都不必只凭信任。详情见<a href="/zh-cn/privacy">隐私</a>页面和<a href="/zh-cn/docs/security">安全模型</a>。</p>
+      <p>再坦率地补充一点：MyXterm 的最新稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>，并且存在<a href="/zh-cn/docs/changelog#v1.0.0-limitations">已知限制</a>。签名只能告诉你是谁构建的，不会让程序没有缺陷，所以请先在测试主机上试用，再用于生产主机。</p>
 
       <h2 id="faq">常见问题</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-sf-1">
         <h3 id="faq-sf-1">MyXterm 安装安全吗？</h3>
-        <p>Mac 版使用开发者的 Apple Developer ID 签名并经 Apple 公证，你可以用 spctl 验证。源代码是公开的，每个下载文件都有 SHA-256 校验和，应用没有遥测。GitHub 上的 Windows 下载文件目前尚未签名。MyXterm 是一个年轻的项目，所以请先在测试主机上试用。</p>
+        <p>Mac 版使用开发者的 Apple Developer ID 签名并经 Apple 公证，你可以用 spctl 验证。源代码是公开的，每个下载文件都有 SHA-256 校验和，应用没有遥测。GitHub 上的 Windows 下载文件目前尚未签名。和任何新工具一样，请先在测试主机上试用。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-sf-2">
         <h3 id="faq-sf-2">如何检查 Mac 应用是否已公证？</h3>
@@ -185,13 +186,14 @@ origin=Developer ID Application: Pavel Stegnii (GSP98WGP7L)</code></pre>
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
             <li><a href="/zh-cn/articles/">文章</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>

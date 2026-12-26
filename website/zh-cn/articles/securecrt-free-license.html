@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SecureCRT 免费许可证：试用版与免费选择 | MyXterm">
   <meta name="twitter:description" content="SecureCRT 有免费许可证吗？VanDyke 的 30 天试用、GitHub 上的 SecureCRT 密钥为何是盗版且有风险，以及 GitHub 上的开源客户端。">
@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "SecureCRT 免费许可证", "item": "https://myxterm.org/zh-cn/articles/securecrt-free-license"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SecureCRT 有免费许可证吗？试用版、GitHub 上的密钥与免费替代选择", "description": "SecureCRT 有免费许可证吗？VanDyke 的 30 天试用、GitHub 上的 SecureCRT 密钥为何是盗版且有风险，以及 GitHub 上的开源客户端。", "datePublished": "2026-12-14", "dateModified": "2026-12-16", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/securecrt-free-license", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SecureCRT 有免费许可证吗？试用版、GitHub 上的密钥与免费替代选择", "description": "SecureCRT 有免费许可证吗？VanDyke 的 30 天试用、GitHub 上的 SecureCRT 密钥为何是盗版且有风险，以及 GitHub 上的开源客户端。", "datePublished": "2026-12-14", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/securecrt-free-license", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "SecureCRT 是免费的吗？", "acceptedAnswer": {"@type": "Answer", "text": "不是。它是商业软件。你可以免费评估 30 天，包含全部功能；之后需要许可证。"}}, {"@type": "Question", "name": "可以延长 SecureCRT 的试用期吗？", "acceptedAnswer": {"@type": "Answer", "text": "VanDyke 的评估页面说，需要联系 VanDyke 销售部门，申请许可并获取操作说明。"}}, {"@type": "Question", "name": "学生有免费的 SecureCRT 许可证吗？", "acceptedAnswer": {"@type": "Answer", "text": "VanDyke 的定价页面为政府和教育机构设有单独的板块，但那里没有标出价格。请直接询问 VanDyke。"}}, {"@type": "Question", "name": "MyXterm 在 GitHub 上吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的，地址是 github.com/adramelech/MyXterm，那里有源代码、发行版和 Issue 跟踪器。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -70,7 +71,7 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/securecrt-free-license" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/securecrt-free-license" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/securecrt-free-license" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/securecrt-free-license" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/securecrt-free-license" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/securecrt-free-license" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/securecrt-free-license" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/securecrt-free-license" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/securecrt-free-license" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -131,12 +132,12 @@
       <h2 id="myxterm">MyXterm：免费，无需激活</h2>
       <p data-i18n="fact">MyXterm 是适用于 Windows、macOS 和 Linux 的免费开源（Apache-2.0）SSH、Telnet 和串口客户端兼连接管理器，在 <a href="https://github.com/adramelech/MyXterm">github.com/adramelech/MyXterm</a> 上公开开发。只有一个版本，包含全部功能：无需许可证密钥，没有评估期，不需要账号，公司可以把它部署给每一位工程师。</p>
       <ul data-i18n="fact">
-        <li>SSH 可使用内置引擎或系统 OpenSSH，另有 Telnet 和串口控制台，支持 BREAK 和厂商预设 <span class="st st-partial">部分完成</span> <span class="id">SSH-001</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span>。</li>
-        <li>“文件”面板使用 SSH 标签页自己的连接 <span class="st st-partial">部分完成</span> <span class="id">SFTP-003</span>。</li>
-        <li>在多台主机上运行同一条命令，先从一台金丝雀主机开始 <span class="st st-partial">部分完成</span> <span class="id">AUTO-002</span>。</li>
-        <li>从 XML 导出文件或 Config 文件夹导入 SecureCRT SSH2 会话；绝不读取已保存的密码 <span class="st st-partial">部分完成</span> <span class="id">SESS-008</span>。</li>
+        <li>SSH 可使用内置引擎或系统 OpenSSH，另有 Telnet 和串口控制台，支持 BREAK 和厂商预设。</li>
+        <li>“文件”面板使用 SSH 标签页自己的连接。</li>
+        <li>在多台主机上运行同一条命令，先从一台金丝雀主机开始。</li>
+        <li>从 XML 导出文件或 Config 文件夹导入 SecureCRT SSH2 会话；绝不读取已保存的密码。</li>
       </ul>
-      <p data-i18n="fact">目前还不支持的：没有脚本功能 <span class="st st-planned">计划中</span> <span class="id">AUTO-001</span>，没有按钮栏，不支持 Telnet/TLS，也不支持 SSH-1。最新的稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>；Windows 和 Linux 版本尚未代码签名，串口和 Telnet 还没有在真实的网络设备上测试过。</p>
+      <p data-i18n="fact">目前还不支持的：没有脚本功能，没有按钮栏（从 1.0.0 版起有已保存命令列表），不支持 Telnet/TLS，也不支持 SSH-1。最新的稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>；Windows 和 Linux 版本尚未代码签名，串口和 Telnet 还没有在真实的网络设备上测试过。</p>
       <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/securecrt-alternative">SecureCRT 与 MyXterm 对比</a></p>
 
       <h2 id="faq">常见问题</h2>
@@ -151,7 +152,7 @@
       <p>缺了某个功能而不得不继续用 SecureCRT？欢迎在 <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> 中发起讨论，或<a href="https://github.com/adramelech/MyXterm/issues">提交 Issue</a>。</p>
 
       <h2 id="sources">来源</h2>
-      <p data-i18n="fact" class="small muted">阅读于 2026年12月14日。厂商会更改页面、价格和许可，请在决定之前核对来源。MyXterm 的状态取自同一天的 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>；<q>部分完成</q>表示该功能已能在应用中使用，但尚未满足全部验收标准。</p>
+      <p data-i18n="fact" class="small muted">读取于2026年12月14日。厂商会更改页面、价格和许可证；决定之前请核对来源。</p>
       <ol data-i18n="fact" class="small">
         <li id="s-vd-product">SecureCRT 产品页面：<a href="https://www.vandyke.com/products/securecrt/">vandyke.com/products/securecrt</a></li>
         <li id="s-vd-eval">VanDyke，关于评估许可证：<a href="https://www.vandyke.com/support/about_evaluation.html">vandyke.com/support/about_evaluation.html</a></li>
@@ -159,7 +160,7 @@
         <li id="s-gh">仓库及其许可证：<a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a>、<a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a>、<a href="https://github.com/mRemoteNG/mRemoteNG">github.com/mRemoteNG/mRemoteNG</a>、<a href="https://github.com/adramelech/MyXterm">github.com/adramelech/MyXterm</a></li>
         <li id="s-windterm">WindTerm README：<a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
       </ol>
-      <p class="updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
       </article>
     </div>
   </main>
@@ -171,13 +172,14 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
             <li><a href="/zh-cn/articles/">文章</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -209,7 +211,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>PuTTY、KiTTY、Termius、SecureCRT、SecureFX、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 均为其各自所有者的商标；MyXterm 与它们均无隶属关系，也未获得它们的认可或赞助。提到它们只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

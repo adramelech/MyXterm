@@ -6,7 +6,7 @@
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
   <title>Дорожня карта | Документація MyXterm</title>
-  <meta data-i18n="fact" name="description" content="Етапи MyXterm і обсяг v1.0. Жодної версії ще не випущено; дат не обіцяємо.">
+  <meta data-i18n="fact" name="description" content="Як робота над MyXterm поділена на етапи та рівні, від термінала до корпоративних функцій. Дати не обіцяються.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -33,15 +33,15 @@
   <meta property="og:locale" content="uk_UA">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="Дорожня карта | Документація MyXterm">
-  <meta property="og:description" content="Етапи MyXterm і обсяг v1.0. Жодної версії ще не випущено; дат не обіцяємо.">
+  <meta property="og:description" content="Як робота над MyXterm поділена на етапи та рівні, від термінала до корпоративних функцій. Дати не обіцяються.">
   <meta property="og:url" content="https://myxterm.org/uk/docs/roadmap">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm на Mac: SSH-сесія, розділена на дві панелі, поруч із панеллю Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm на Mac: дерево сесій, SSH-термінал і панель Files (SFTP) в одному вікні.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Дорожня карта | Документація MyXterm">
-  <meta name="twitter:description" content="Етапи MyXterm і обсяг v1.0. Жодної версії ще не випущено; дат не обіцяємо.">
+  <meta name="twitter:description" content="Як робота над MyXterm поділена на етапи та рівні, від термінала до корпоративних функцій. Дати не обіцяються.">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
@@ -55,6 +55,7 @@
       <a class="wordmark" href="/uk/">MyXterm</a>
       <nav class="site-nav" aria-label="Основна навігація">
         <ul>
+          <li><a href="/uk/features">Функції</a></li>
           <li><a href="/uk/docs/" aria-current="true">Документація</a></li>
           <li><a href="/uk/articles/">Статті</a></li>
           <li><a href="/uk/alternatives">Порівняння</a></li>
@@ -67,22 +68,22 @@
       <button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Мова: Українська UK"><span class="lang-name" lang="uk">Українська</span><span class="lang-code" aria-hidden="true">UK</span></summary><nav aria-label="Мова"><a class="lang-link" href="/docs/roadmap" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/roadmap" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/roadmap" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/roadmap" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/roadmap" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/roadmap" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/docs/roadmap" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/roadmap" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/zh-cn/docs/roadmap" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/uk/download">Завантажити</a>
-      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основна навігація (мобільна)"><a href="/uk/docs/">Документація</a><a href="/uk/articles/">Статті</a><a href="/uk/alternatives">Порівняння</a><a href="/uk/faq">FAQ</a><a href="/uk/roadmap">Дорожня карта</a><a href="/uk/news">Новини</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основна навігація (мобільна)"><a href="/uk/features">Функції</a><a href="/uk/docs/">Документація</a><a href="/uk/articles/">Статті</a><a href="/uk/alternatives">Порівняння</a><a href="/uk/faq">FAQ</a><a href="/uk/roadmap">Дорожня карта</a><a href="/uk/news">Новини</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
       <p class="i18n-note" role="note">Трекер завдань (issues) на GitHub — англійською. Завдання ми читаємо англійською (також приймаємо російською).</p>
       <p data-i18n="fact" class="breadcrumbs"><a href="/uk/docs/">Документація</a> / Дорожня карта</p>
-      <details class="docs-mobile"><summary>Меню документації</summary>      <nav class="docs-nav" aria-label="Сторінки документації (мобільне меню)"><ul><li><a href="/uk/docs/">Огляд</a></li><li><a href="/uk/docs/getting-started">Початок роботи</a></li><li><a href="/uk/docs/guides/">Посібники</a></li><li><a href="/uk/docs/features">Функції та стан</a></li><li><a href="/uk/docs/roadmap" aria-current="page">Дорожня карта</a></li><li><a href="/uk/docs/security">Модель безпеки</a></li><li><a href="/uk/docs/contributing">Участь у проєкті</a></li><li><a href="/uk/docs/changelog">Примітки до релізів</a></li></ul></nav></details>
+      <details class="docs-mobile"><summary>Меню документації</summary>      <nav class="docs-nav" aria-label="Сторінки документації (мобільне меню)"><ul><li><a href="/uk/docs/">Огляд</a></li><li><a href="/uk/docs/getting-started">Початок роботи</a></li><li><a href="/uk/docs/guides/">Посібники</a></li><li><a href="/uk/docs/features">Стан функцій за ID</a></li><li><a href="/uk/docs/roadmap" aria-current="page">Дорожня карта</a></li><li><a href="/uk/docs/security">Модель безпеки</a></li><li><a href="/uk/docs/contributing">Участь у проєкті</a></li><li><a href="/uk/docs/changelog">Примітки до релізів</a></li></ul></nav></details>
       <div data-i18n="fact" class="docs-layout">
-      <nav class="docs-nav" aria-label="Сторінки документації"><ul><li><a href="/uk/docs/">Огляд</a></li><li><a href="/uk/docs/getting-started">Початок роботи</a></li><li><a href="/uk/docs/guides/">Посібники</a></li><li><a href="/uk/docs/features">Функції та стан</a></li><li><a href="/uk/docs/roadmap" aria-current="page">Дорожня карта</a></li><li><a href="/uk/docs/security">Модель безпеки</a></li><li><a href="/uk/docs/contributing">Участь у проєкті</a></li><li><a href="/uk/docs/changelog">Примітки до релізів</a></li></ul></nav>
+      <nav class="docs-nav" aria-label="Сторінки документації"><ul><li><a href="/uk/docs/">Огляд</a></li><li><a href="/uk/docs/getting-started">Початок роботи</a></li><li><a href="/uk/docs/guides/">Посібники</a></li><li><a href="/uk/docs/features">Стан функцій за ID</a></li><li><a href="/uk/docs/roadmap" aria-current="page">Дорожня карта</a></li><li><a href="/uk/docs/security">Модель безпеки</a></li><li><a href="/uk/docs/contributing">Участь у проєкті</a></li><li><a href="/uk/docs/changelog">Примітки до релізів</a></li></ul></nav>
       <article class="doc">
-<nav class="on-this-page" aria-label="На цій сторінці"><strong>На цій сторінці</strong><ul><li><a href="#milestones">Етапи</a></li><li><a href="#v1">v1.0 (P0) одним рядком</a></li></ul></nav>
+<nav class="on-this-page" aria-label="На цій сторінці"><strong>На цій сторінці</strong><ul><li><a href="#milestones">Етапи</a></li><li><a href="#v1">Перший рівень одним рядком</a></li></ul></nav>
       <h1>Дорожня карта</h1>
       
-      <p data-i18n="fact" class="doc-meta">Джерело: <a href="https://github.com/adramelech/MyXterm/blob/main/ROADMAP.md">ROADMAP.md</a>, згенеровано на коміті <code>6fb53aa</code>.</p>
-      <p data-i18n="fact">Рівні взято з <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">UI_SPEC</a> §8. <strong>Нічого ще не випущено; дат не обіцяємо. Кожен рівень безкоштовний.</strong></p>
+      <p data-i18n="fact" class="doc-meta">Джерело: <a href="https://github.com/adramelech/MyXterm/blob/main/ROADMAP.md">ROADMAP.md</a>. Що приніс кожен реліз і що буде після 1.0, дивіться в <a href="/uk/roadmap">дорожній карті</a>.</p>
+      <p data-i18n="fact">Рівні взято з <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">UI_SPEC</a> §8. Рівні задають порядок роботи: спершу P0, потім P1 і P2. Це не вміст релізу: 1.0.0 має функції всіх трьох рівнів, а частина P0 ще відкрита. Дати не обіцяються. <strong>Кожен рівень безкоштовний.</strong></p>
 
       <h2 id="milestones">Етапи</h2>
       <div data-i18n="fact" class="table-wrap" role="region" aria-label="Етапи" tabindex="0">
@@ -98,7 +99,7 @@
             <tr><td>M06 SSH</td><td>скінченний автомат транспорту, автентифікація, ключі хостів, сховище, jump-хости, перепідключення · резервні jump-хости (P2)</td><td>P0 (резервні хости P2)</td></tr>
             <tr><td>M07 Сесії</td><td>сховище на 10&nbsp;000 сесій, пов’язані теки TOML, імпортери (головний сценарій для MobaXterm), робочі простори · шаблони + масове додавання, власні поля, підключення з параметрами, нещодавно видалені, зовнішні інструменти (P1) · імпорт RDCMan/iTerm2/.rdp (P2)</td><td>P0 (додаткове P1/P2)</td></tr>
             <tr><td>M08 Файли</td><td>рушій SFTP, рушій передавання, панель Files, безпечне збереження з зовнішнього редактора</td><td>P0 (вбудований редактор P1)</td></tr>
-            <tr><td>M09 Тунелі/Serial</td><td>менеджер тунелів, serial-консоль → <strong>кандидат у реліз v1.0</strong></td><td>P0 (сніпети, Run-on-N, трансляція введення, скрипти входу P1)</td></tr>
+            <tr><td>M09 Тунелі/Serial</td><td>менеджер тунелів, serial-консоль</td><td>P0 (сніпети, Run-on-N, трансляція введення, скрипти входу P1)</td></tr>
             <tr><td>M10 Протоколи</td><td>Telnet, mosh (P1) · RDP/VNC, X11, FTP/FTPS/S3 (P2)</td><td>P1/P2</td></tr>
             <tr><td>M11 Інструменти/Операції</td><td>мережеві інструменти, перегляд журналів, єдиний пошук, профілі обладнання (P1) · моніторинг, сервери, робочий простір інцидентів, браузер служб mDNS (P2)</td><td>P1/P2</td></tr>
             <tr><td>M12 Корпоративне</td><td>файл політики, CLI автоматизації, плагіни</td><td>P1/P2</td></tr>
@@ -108,9 +109,9 @@
         </table>
       </div>
 
-      <h2 id="v1">v1.0 (P0) одним рядком</h2>
+      <h2 id="v1">Перший рівень (P0) одним рядком</h2>
       <p data-i18n="fact">Швидкий термінал на GPU · локальні оболонки · SSH із jump-хостами/агентом/MFA · безпека ідентичності хоста · SFTP із перевіреними передаваннями · тунелі · serial · 10&nbsp;000 сесій + імпорт з MobaXterm/PuTTY/OpenSSH · робочі простори · журналювання · підсвічування · палітра команд · підписана перевірка оновлень · macOS, Windows, Linux.</p>
-      <p data-i18n="fact">На якому етапі кожен пункт: <a href="/uk/docs/features">функції та стан</a>. Що з’явилося нещодавно: <a href="/uk/news">журнал розробки</a>.</p>
+      <p data-i18n="fact">На якому етапі кожен пункт: <a href="/uk/docs/features">стан функцій за ID</a>. Що приніс кожен реліз: <a href="/uk/docs/changelog">примітки до релізів</a>.</p>
       </article>
       </div>
 
@@ -124,12 +125,13 @@
           <h2 class="footer-h">Сайт</h2>
           <ul>
             <li><a href="/uk/download">Завантажити</a></li>
+            <li><a href="/uk/features">Функції</a></li>
             <li><a href="/uk/docs/">Документація</a></li>
             <li><a href="/uk/alternatives">Порівняння</a></li>
             <li><a href="/uk/free">Безкоштовно назавжди</a></li>
             <li><a href="/uk/mobaxterm-alternative">Аналог MobaXterm</a></li>
+            <li><a href="/uk/articles/mobaxterm-for-mac">MobaXterm для Mac: порівняння аналогів</a></li>
             <li><a href="/uk/docs/guides/">Посібники</a></li>
-            <li><a href="/uk/termius-securecrt-alternative">Альтернатива Termius і SecureCRT</a></li>
             <li><a href="/uk/faq">FAQ</a></li>
             <li><a href="/uk/news">Новини</a></li>
             <li><a href="/uk/docs/changelog">Примітки до релізів</a></li>
@@ -160,7 +162,7 @@
       <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated">Оновлено <time datetime="2026-11-28">28.11.2026</time></p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </footer>
 </body>

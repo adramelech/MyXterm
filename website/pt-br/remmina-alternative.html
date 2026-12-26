@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm no Mac: uma sessão SSH dividida em dois painéis ao lado do painel Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm no Mac: a árvore de sessões, um terminal SSH e o painel Files (SFTP) em uma só janela.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Alternativa ao Remmina: SSH em Mac, Linux, Windows | MyXterm">
   <meta name="twitter:description" content="O Remmina é um cliente grátis de área de trabalho remota para Linux. O MyXterm, um cliente SSH e gerenciador de conexões grátis para Linux, Mac e Windows.">
@@ -46,8 +46,8 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": "https://myxterm.org/pt-br/"}, {"@type": "ListItem", "position": 2, "name": "Alternativas", "item": "https://myxterm.org/pt-br/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Alternativa ao Remmina", "item": "https://myxterm.org/pt-br/remmina-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "WebPage", "name": "A Remmina alternative for SSH work, on Linux, Mac and Windows", "description": "O Remmina é um cliente grátis de área de trabalho remota para Linux. O MyXterm, um cliente SSH e gerenciador de conexões grátis para Linux, Mac e Windows.", "url": "https://myxterm.org/pt-br/remmina-alternative", "datePublished": "2026-12-01", "dateModified": "2026-12-16", "isPartOf": {"@type": "WebSite", "name": "MyXterm", "url": "https://myxterm.org/pt-br/"}}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Existe Remmina para Windows ou Mac?", "acceptedAnswer": {"@type": "Answer", "text": "O guia de instalação do Remmina lista distribuições Linux, Flatpak e Snap, e uma compilação para FreeBSD, mas não Windows nem macOS. Para trabalho com SSH, SFTP e serial, o MyXterm roda nos três sistemas; as sessões RDP dele abrem no Windows App no macOS e na Conexão de Área de Trabalho Remota no Windows."}}, {"@type": "Question", "name": "O MyXterm pode substituir o Remmina?", "acceptedAnswer": {"@type": "Answer", "text": "Para SSH, SFTP, serial e Telnet, é para isso que o MyXterm foi feito. Para áreas de trabalho RDP, VNC e SPICE, o Remmina é a ferramenta mais indicada hoje, e no Linux o MyXterm abre as sessões RDP nele."}}, {"@type": "Question", "name": "O MyXterm importa perfis do Remmina?", "acceptedAnswer": {"@type": "Answer", "text": "Não, e nenhum importador do Remmina está planejado. O MyXterm importa ~/.ssh/config, MobaXterm, PuTTY e SecureCRT."}}, {"@type": "Question", "name": "O MyXterm é grátis?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. O MyXterm é grátis e de código aberto sob Apache-2.0, com uma edição para todos e sem conta."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "WebPage", "name": "A Remmina alternative for SSH work, on Linux, Mac and Windows", "description": "O Remmina é um cliente grátis de área de trabalho remota para Linux. O MyXterm, um cliente SSH e gerenciador de conexões grátis para Linux, Mac e Windows.", "url": "https://myxterm.org/pt-br/remmina-alternative", "datePublished": "2026-12-01", "dateModified": "2026-12-26", "isPartOf": {"@type": "WebSite", "name": "MyXterm", "url": "https://myxterm.org/pt-br/"}}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Existe Remmina para Windows ou Mac?", "acceptedAnswer": {"@type": "Answer", "text": "O guia de instalação do Remmina lista distribuições Linux, Flatpak e Snap, e uma compilação para FreeBSD, mas não Windows nem macOS. O MyXterm roda nos três e abre ali sessões SSH, SFTP, seriais, RDP e VNC."}}, {"@type": "Question", "name": "O MyXterm pode substituir o Remmina?", "acceptedAnswer": {"@type": "Answer", "text": "Para SSH, SFTP, serial e Telnet, é para isso que o MyXterm foi feito. Ele também abre RDP e VNC em abas, mas SPICE, gateways e vários monitores são motivos para manter o Remmina."}}, {"@type": "Question", "name": "O MyXterm importa perfis do Remmina?", "acceptedAnswer": {"@type": "Answer", "text": "Sim: perfis SSH, SFTP, RDP e VNC com os grupos, de ~/.local/share/remmina. Senhas, túneis e gateways não vêm."}}, {"@type": "Question", "name": "O MyXterm é grátis?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. O MyXterm é grátis e de código aberto sob Apache-2.0, com uma edição para todos e sem conta."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "O Google Analytics está ativado neste navegador.", "analytics_off": "Você desativou: o Google Analytics está desligado neste navegador.", "analytics_gpc": "O seu navegador envia o Global Privacy Control, então o Google Analytics está desligado.", "analytics_opt_out": "Desativar a análise", "analytics_opt_in": "Reativar a análise"}</script>
 </head>
 <body>
@@ -57,6 +57,7 @@
       <a class="wordmark" href="/pt-br/">MyXterm</a>
       <nav class="site-nav" aria-label="Principal">
         <ul>
+          <li><a href="/pt-br/features">Recursos</a></li>
           <li><a href="/pt-br/docs/">Documentação</a></li>
           <li><a href="/pt-br/articles/">Artigos</a></li>
           <li><a href="/pt-br/alternatives" aria-current="true">Comparação</a></li>
@@ -69,7 +70,7 @@
       <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Português (Brasil) PT-BR"><span class="lang-name" lang="pt-BR">Português (Brasil)</span><span class="lang-code" aria-hidden="true">PT-BR</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/remmina-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/remmina-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/remmina-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/remmina-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/remmina-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/remmina-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ru/remmina-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/remmina-alternative" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/remmina-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/pt-br/download">Baixar</a>
-      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/features">Recursos</a><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -78,10 +79,10 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/pt-br/">Início</a> / <a href="/pt-br/alternatives">Alternativas</a> / Alternativa ao Remmina</p>
       <h1>Uma alternativa ao Remmina para trabalho com SSH, no Linux, Mac e Windows</h1>
 
-      <p data-i18n="fact" class="lede">O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data class="rel" value="v0.1.5">v0.1.5</data>, seu release estável mais recente. O Remmina é um cliente de área de trabalho remota grátis e copyleft (GPLv2+), escrito em GTK; ele suporta RDP, VNC, SPICE, X2Go, SSH, WWW e EXEC <a class="src" href="#s-remmina">[1]</a>. Os dois se sobrepõem menos do que a palavra <q>alternativa</q> sugere: o Remmina é construído em torno de áreas de trabalho remotas, o MyXterm em torno de terminais. No Linux, o MyXterm até abre sessões RDP no Remmina, quando ele está instalado.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Os releases são testados no macOS (Apple silicon), no Windows 11 e no Ubuntu Linux; os pacotes Linux também têm a instalação testada em 10 distribuições</span> <span><a href="/pt-br/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a></span></p>
+      <p data-i18n="fact" class="lede">O MyXterm 1.0 é um único programa grátis e de código aberto (Apache-2.0) para macOS, Windows e Linux: SSH, SFTP, FTP e S3, RDP e VNC, Telnet e serial, túneis, contêineres, tmux e um monitor de hosts, em abas de uma só janela. Não há edição paga nem conta. O Remmina é um cliente de área de trabalho remota grátis e copyleft (GPLv2+) para Linux; o MyXterm reúne terminais, arquivos e áreas de trabalho remotas em um só programa, em três sistemas. <a class="src" href="#s-remmina">[1]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Os releases são testados no macOS (Apple silicon), no Windows 11 e no Ubuntu Linux</span> <span><a href="/pt-br/docs/changelog#v1.0.0-limitations">Limitações conhecidas</a></span></p>
 
-      <nav class="on-this-page" aria-label="Nesta página"><strong>Nesta página</strong><ul><li><a href="#glance">Visão geral</a></li><li><a href="#stay">Quem deve continuar com o Remmina</a></li><li><a href="#differs">Onde o MyXterm é diferente</a></li><li><a href="#behind">Onde ele está atrás</a></li><li><a href="#move">Migrando suas sessões</a></li><li><a href="#faq">Perguntas frequentes</a></li><li><a href="#sources">Fontes</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="Nesta página"><strong>Nesta página</strong><ul><li><a href="#glance">Visão geral</a></li><li><a href="#differs">O que o MyXterm oferece</a></li><li><a href="#move">Migrando suas sessões</a></li><li><a href="#behind">O que o Remmina tem e o MyXterm não</a></li><li><a href="#faq">Perguntas frequentes</a></li><li><a href="#sources">Fontes</a></li></ul></nav>
 
       <h2 id="glance">Remmina e MyXterm: visão geral</h2>
       <p data-i18n="fact">Coluna Remmina: o repositório no GitLab, o README, os releases e o site, lidos em 1º de dezembro de 2026.</p>
@@ -92,60 +93,52 @@
             <tr><th scope="row">Licença e preço</th><td data-label="Remmina">Grátis, GPLv2+ <a class="src" href="#s-remmina">[1]</a></td><td data-label="MyXterm">Grátis, Apache-2.0, uma edição, sem conta</td></tr>
             <tr><th scope="row">Roda em</th><td data-label="Remmina">Linux: o guia de instalação lista Flatpak, Snap e pacotes para muitas distribuições, além de uma compilação a partir do código-fonte para FreeBSD; Windows e macOS não aparecem <a class="src" href="#s-remmina-install">[2]</a></td><td data-label="MyXterm">macOS, Windows, Linux (somente desktop)</td></tr>
             <tr><th scope="row">Estado dos releases</th><td data-label="Remmina">v1.4.44, lançado em 12 de novembro de 2026 <a class="src" href="#s-remmina-rel">[3]</a></td><td data-label="MyXterm">Release estável <data class="rel" value="v0.1.5">v0.1.5</data>; assinado só no macOS</td></tr>
-            <tr><th scope="row">Protocolos</th><td data-label="Remmina">RDP, VNC, SPICE, X2Go, SSH, WWW (HTTP) e EXEC <a class="src" href="#s-remmina">[1]</a></td><td data-label="MyXterm">SSH <span class="st st-partial">parcial</span> <span class="id">SSH-001</span>, SFTP <span class="st st-partial">parcial</span> <span class="id">SFTP-001</span>, serial <span class="st st-partial">parcial</span> <span class="id">SER-001</span>, Telnet <span class="st st-partial">parcial</span> <span class="id">PROTO-001</span>, mosh <span class="st st-partial">parcial</span> <span class="id">PROTO-002</span>; SPICE e X2Go <span class="st st-planned">planejado</span> <span class="id">PROTO-108</span></td></tr>
-            <tr><th scope="row">Área de trabalho remota</th><td data-label="Remmina">RDP, VNC e SPICE dentro do app <a class="src" href="#s-remmina">[1]</a></td><td data-label="MyXterm">RDP em uma aba integrada por padrão <span class="st st-partial">parcial</span> <span class="id">PROTO-003</span>; VNC em uma aba integrada por padrão desde a 0.1.3 <span class="st st-in_progress">em andamento</span> <span class="id">PROTO-004</span>; qualquer um dos dois no cliente do sistema quando você escolhe <span class="st st-partial">parcial</span> <span class="id">SESS-111</span>; no Linux, o cliente do sistema é o Remmina ou o FreeRDP</td></tr>
-            <tr><th scope="row">Trabalho em terminal</th><td data-label="Remmina">O SSH é um plugin de protocolo entre vários</td><td data-label="MyXterm">Abas e painéis divididos, uma árvore de sessões para milhares de hosts <span class="st st-partial">parcial</span> <span class="id">SESS-001</span> <span class="id">SESS-002</span>, cadeias de jump hosts <span class="st st-partial">parcial</span> <span class="id">SSH-009</span>, digitação em vários painéis ao mesmo tempo <span class="st st-partial">parcial</span> <span class="id">AUTO-003</span></td></tr>
+            <tr><th scope="row">Protocolos</th><td data-label="Remmina">RDP, VNC, SPICE, X2Go, SSH, WWW (HTTP) e EXEC <a class="src" href="#s-remmina">[1]</a></td><td data-label="MyXterm">SSH, SFTP, Telnet, serial, mosh, FTP, FTPS e S3. Sem SPICE e sem X2Go</td></tr>
+            <tr><th scope="row">Área de trabalho remota</th><td data-label="Remmina">RDP, VNC e SPICE dentro do app <a class="src" href="#s-remmina">[1]</a></td><td data-label="MyXterm">RDP e VNC em uma aba ou no programa do seu sistema. O RDP tem área de transferência, e som e pastas compartilhadas quando você os ativa; o VNC ainda não tem área de transferência nem transferência de arquivos. No Linux, esse programa é o Remmina ou o FreeRDP</td></tr>
+            <tr><th scope="row">Trabalho em terminal</th><td data-label="Remmina">O SSH é um plugin de protocolo entre vários</td><td data-label="MyXterm">Abas, painéis divididos e abas em janelas próprias, uma árvore de sessões para milhares de hosts, cadeias de jump hosts, digitação em vários painéis de uma vez</td></tr>
           </tbody>
         </table>
       </div>
 
-      <h2 id="stay">Quem deve continuar com o Remmina</h2>
-      <ul data-i18n="fact">
-        <li data-status-of="PROTO-003=partial PROTO-004=in_progress"><strong>Seu dia é feito de áreas de trabalho remotas.</strong> O Remmina embute RDP, VNC e SPICE e é lançado e empacotado para muitas distribuições; a aba RDP do próprio MyXterm ainda é parcial, a aba VNC própria, nova na 0.1.3, está em andamento e só foi testada à mão no macOS, e ele não tem visualizador SPICE próprio.</li>
-        <li data-status-of="PROTO-108=planned"><strong>Você usa SPICE ou X2Go.</strong> O MyXterm ainda não tem nenhum dos dois.</li>
-        <li><strong>Você quer uma ferramenta do repositório da sua distribuição.</strong> Os pacotes Linux do MyXterm vêm do GitHub Releases e não são assinados.</li>
-        <li><strong>Você só precisa de um shell SSH de vez em quando.</strong> O Remmina mais o seu terminal bastam; um gerenciador de conexões acrescenta pouco.</li>
-      </ul>
-
-      <h2 id="differs">Onde o MyXterm é diferente</h2>
+      <h2 id="differs">O que o MyXterm oferece</h2>
       <ul data-i18n="fact">
         <li><strong>Feito para trabalho no terminal.</strong> Abas e painéis divididos, uma árvore de sessões com pastas, favoritos e tags de ambiente, busca rápida entre milhares de hosts salvos.</li>
         <li><strong>SSH do jeito do OpenSSH.</strong> Use o OpenSSH do seu sistema com <code>~/.ssh/config</code>, chaves e agente, ou o motor integrado, com verificação de known_hosts, cadeias de jump hosts e bloqueio da conexão quando a chave de host muda.</li>
         <li><strong>Arquivos ao lado do terminal.</strong> O painel Files navega pelo host da aba SSH usando essa mesma conexão, com transferências verificadas com SHA-256.</li>
         <li><strong>Serial, Telnet e mosh</strong> para equipamentos de rede e links instáveis, na mesma árvore que o SSH.</li>
         <li><strong>O mesmo app no Mac e no Windows.</strong> O guia de instalação do Remmina cobre só Linux e FreeBSD <a class="src" href="#s-remmina-install">[2]</a>; o MyXterm mantém uma única árvore de sessões nos três sistemas.</li>
-        <li><strong>Remmina e MyXterm funcionam juntos.</strong> No Linux, uma sessão RDP no MyXterm abre no Remmina quando ele está instalado (se não estiver, no FreeRDP), e a senha nunca vai para a linha de comando.</li>
-      </ul>
-
-      <h2 id="behind">Onde o MyXterm está atrás hoje</h2>
-      <ul data-i18n="fact">
-        <li data-status-of="PROTO-003=partial PROTO-004=in_progress"><strong>Área de trabalho remota:</strong> o RDP abre por padrão em uma aba integrada, ainda parcial; o VNC abre em uma aba integrada desde a 0.1.3, ainda em andamento e testada à mão apenas no macOS; o cliente do sistema continua sendo uma opção.</li>
-        <li data-status-of="PROTO-108=planned"><strong>SPICE e X2Go:</strong> planejados por meio de clientes externos.</li>
-        <li><strong>Empacotamento:</strong> não está no repositório de nenhuma distribuição e ainda não tem Flatpak; pacotes de prévia .deb, .rpm, AppImage e .tar.gz não assinados.</li>
-        <li><strong>Maturidade:</strong> o Linux é verificado principalmente no CI; sem auditoria de segurança de terceiros.</li>
+        <li><strong>Remmina e MyXterm funcionam juntos.</strong> Se você escolher o programa do sistema para áreas de trabalho remotas, uma sessão RDP abre no Remmina quando ele está instalado (se não estiver, no FreeRDP), e a senha nunca vai para a linha de comando.</li>
       </ul>
 
       <h2 id="move">Migrando suas sessões do Remmina</h2>
-      <p data-i18n="fact">O MyXterm não tem importador do Remmina, e nenhum está na lista de recursos. O que funciona hoje:</p>
+      <ol data-i18n="fact">
+        <li>No MyXterm, escolha Hosts, Import, Other programs… e selecione a pasta <code>~/.local/share/remmina</code> ou um arquivo <code>.remmina</code>. O MyXterm identifica pelo conteúdo qual programa o gravou.</li>
+        <li>Vêm os grupos e os perfis SSH, SFTP (como SSH), RDP e VNC com servidor, porta, usuário, domínio e caminho da chave.</li>
+        <li>Túneis SSH, gateways, pastas compartilhadas e comandos não vêm. Um perfil cujo túnel termina no próprio servidor fica de fora por inteiro.</li>
+        <li>Senhas e chaves privadas não são lidas; o resumo diz quantas senhas havia. Digite-as uma vez no MyXterm, e elas vão para o chaveiro do seu sistema.</li>
+      </ol>
+      <p data-i18n="fact" class="small muted">O importador foi escrito a partir do formato publicado e testado com arquivos feitos para os testes, não com arquivos gravados pelo próprio programa. Se algo não vier, abra uma issue, sem nomes de hosts.</p>
+
+      <h2 id="behind">O que o Remmina tem e o MyXterm não</h2>
       <ul data-i18n="fact">
-        <li>Se seus hosts SSH estão no <code>~/.ssh/config</code>, o MyXterm os importa <span class="st st-partial">parcial</span> <span class="id">SSH-011</span>.</li>
-        <li>Mantenha o Remmina instalado para RDP: no Linux, as sessões RDP do MyXterm abrem nele.</li>
-        <li>A conexão rápida aceita <code>user@host:port</code>, URLs <code>ssh://</code> e flags comuns do <code>ssh</code>; salve o resultado como uma sessão.</li>
-        <li>Seus arquivos de chave OpenSSH e o ssh-agent funcionam como estão. As senhas que você adicionar vão para o chaveiro do sistema.</li>
+        <li>SPICE e X2Go.</li>
+        <li>Um Remote Desktop Gateway e vários monitores no RDP, e área de transferência no VNC. No Linux, o MyXterm pode entregar uma sessão RDP ao Remmina.</li>
+        <li>Um lugar nos repositórios de muitas distribuições. O MyXterm tem arquivos .deb, .rpm, AppImage e .tar.gz para x64 e ARM de 64 bits, e um pacote da comunidade no AUR.</li>
+        <li><strong>Fatos sobre o projeto.</strong> Há releases estáveis desde dezembro de 2026. Os builds para Windows e Linux ainda não têm assinatura de código, e não houve auditoria de segurança de terceiros.</li>
       </ul>
 
       <h2 id="faq">Perguntas frequentes</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-remmina-1">
         <h3 id="faq-remmina-1">Existe Remmina para Windows ou Mac?</h3>
-        <p>O guia de instalação do Remmina lista distribuições Linux, Flatpak e Snap, e uma compilação para FreeBSD, mas não Windows nem macOS. Para trabalho com SSH, SFTP e serial, o MyXterm roda nos três sistemas; as sessões RDP dele abrem no Windows App no macOS e na Conexão de Área de Trabalho Remota no Windows.</p>
+        <p>O guia de instalação do Remmina lista distribuições Linux, Flatpak e Snap, e uma compilação para FreeBSD, mas não Windows nem macOS. O MyXterm roda nos três e abre ali sessões SSH, SFTP, seriais, RDP e VNC.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-remmina-2">
         <h3 id="faq-remmina-2">O MyXterm pode substituir o Remmina?</h3>
-        <p>Para SSH, SFTP, serial e Telnet, é para isso que o MyXterm foi feito. Para áreas de trabalho RDP, VNC e SPICE, o Remmina é a ferramenta mais indicada hoje, e no Linux o MyXterm abre as sessões RDP nele.</p>
+        <p>Para SSH, SFTP, serial e Telnet, é para isso que o MyXterm foi feito. Ele também abre RDP e VNC em abas, mas SPICE, gateways e vários monitores são motivos para manter o Remmina.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-remmina-3">
         <h3 id="faq-remmina-3">O MyXterm importa perfis do Remmina?</h3>
-        <p>Não, e nenhum importador do Remmina está planejado. O MyXterm importa ~/.ssh/config, MobaXterm, PuTTY e SecureCRT.</p>
+        <p>Sim: perfis SSH, SFTP, RDP e VNC com os grupos, de <code>~/.local/share/remmina</code>. Senhas, túneis e gateways não vêm.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-remmina-4">
         <h3 id="faq-remmina-4">O MyXterm é grátis?</h3>
@@ -153,7 +146,7 @@
       </section>
 
       <h2 id="sources">Fontes</h2>
-      <p data-i18n="fact" class="small muted">Tudo lido em 1º de dezembro de 2026. Os fornecedores mudam suas páginas, preços e licenças; confira a fonte antes de decidir. Os status do MyXterm vêm do <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> no mesmo dia, com o ID do recurso; <q>parcial</q> significa que funciona no app, mas ainda não atende a todos os critérios de aceitação.</p>
+      <p data-i18n="fact" class="small muted">Tudo lido em 1º de dezembro de 2026. Os fornecedores mudam páginas, preços e licenças; confira a fonte antes de decidir. A parte do MyXterm descreve a versão 1.0.0. <a href="/pt-br/docs/features">Status dos recursos por ID</a> mostra até onde vai cada função.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-remmina">Repositório e README do Remmina: <a href="https://gitlab.com/Remmina/Remmina">gitlab.com/Remmina/Remmina</a></li>
         <li id="s-remmina-install">Como instalar o Remmina: <a href="https://remmina.org/how-to-install-remmina/">remmina.org/how-to-install-remmina</a></li>
@@ -164,11 +157,11 @@
       <ul data-i18n="fact">
         <li><a href="/pt-br/alternatives">Todas as alternativas comparadas</a> e a <a href="/pt-br/mobaxterm-alternative">comparação completa com o MobaXterm</a></li>
         <li>Downloads do cliente SSH grátis para <a href="/pt-br/download-windows">Windows</a>, <a href="/pt-br/download-macos">Mac</a> e <a href="/pt-br/download-linux">Linux</a>, ou <a href="/pt-br/download">todos os downloads</a></li>
-        <li><a href="/pt-br/docs/features">O que já funciona, recurso por recurso</a> e o <a href="/pt-br/docs/security">modelo de segurança</a></li>
+        <li><a href="/pt-br/docs/features">Status dos recursos por ID</a> e o <a href="/pt-br/docs/security">modelo de segurança</a></li>
         <li>O artigo <a href="/pt-br/articles/what-is-a-connection-manager">o que é um gerenciador de conexões</a> e o guia <a href="/pt-br/docs/guides/network-engineer-ssh-serial-telnet">serial e Telnet para engenheiros de rede</a></li>
         <li><a href="/pt-br/mremoteng-alternative">Alternativa ao mRemoteNG</a>, um gerenciador de RDP e SSH para Windows</li>
       </ul>
-      <p data-i18n="fact" class="updated">Última atualização: <time datetime="2026-12-16">16/12/2026</time></p>
+      <p data-i18n="fact" class="updated">Última atualização: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -179,12 +172,13 @@
           <h2 class="footer-h">Site</h2>
           <ul>
             <li><a href="/pt-br/download">Download</a></li>
+            <li><a href="/pt-br/features">Recursos</a></li>
             <li><a href="/pt-br/docs/">Documentação</a></li>
             <li><a href="/pt-br/alternatives">Comparação</a></li>
             <li><a href="/pt-br/free">Grátis para sempre</a></li>
             <li><a href="/pt-br/mobaxterm-alternative">Alternativa ao MobaXterm</a></li>
+            <li><a href="/pt-br/articles/mobaxterm-for-mac">MobaXterm para Mac: alternativas comparadas</a></li>
             <li><a href="/pt-br/docs/guides/">Guias</a></li>
-            <li><a href="/pt-br/termius-securecrt-alternative">Alternativa ao Termius e ao SecureCRT</a></li>
             <li><a href="/pt-br/faq">Perguntas</a></li>
             <li><a href="/pt-br/news">Novidades</a></li>
             <li><a href="/pt-br/docs/changelog">Notas de versão</a></li>
@@ -216,7 +210,7 @@
       <p data-i18n="fact">O MyXterm é um projeto independente e não tem vínculo com a Mobatek nem com o MobaXterm. MobaXterm é uma marca registrada da Mobatek. Este site usa o Google Analytics, que define cookies, para contar visitas (<a href="/pt-br/privacy#analytics">privacidade e desativação</a>); as páginas de download e de releases também consultam a API pública do GitHub para obter a lista de releases.</p>
       <p>Remmina e FreeRDP são marcas registradas dos seus donos; o MyXterm não tem vínculo com nenhum deles, nem é endossado ou patrocinado por eles. Eles são citados apenas para descrever compatibilidade e diferenças.</p>
       <p>Apple e macOS são marcas registradas da Apple Inc. Windows é uma marca registrada da Microsoft Corporation. Linux é uma marca registrada de Linus Torvalds. Ícones da Apple e do Linux do <a href="https://simpleicons.org/">Simple Icons</a> (CC0); o ícone do Windows é uma janela genérica desenhada para este site.</p>
-      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-16">16/12/2026</time></p>
+      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>مقارنة سبعة عملاء SSH، بالمصادر | MyXterm</title>
+  <meta name="description" content="MobaXterm وTermius وSecureCRT وTabby وWindTerm وNyaTerm وMyXterm جنبًا إلى جنب: السعر والأنظمة والبروتوكولات وكلمات المرور. كل ادعاء بمصدره وتاريخه.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ar/articles/ssh-clients-compared">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/ssh-clients-compared">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="مقارنة سبعة عملاء SSH، بالمصادر | MyXterm">
+  <meta property="og:description" content="MobaXterm وTermius وSecureCRT وTabby وWindTerm وNyaTerm وMyXterm جنبًا إلى جنب: السعر والأنظمة والبروتوكولات وكلمات المرور. كل ادعاء بمصدره وتاريخه.">
+  <meta property="og:url" content="https://myxterm.org/ar/articles/ssh-clients-compared">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="مقارنة سبعة عملاء SSH، بالمصادر | MyXterm">
+  <meta name="twitter:description" content="MobaXterm وTermius وSecureCRT وTabby وWindTerm وNyaTerm وMyXterm جنبًا إلى جنب: السعر والأنظمة والبروتوكولات وكلمات المرور. كل ادعاء بمصدره وتاريخه.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="مقالات MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://myxterm.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المقالات", "item": "https://myxterm.org/ar/articles/"}, {"@type": "ListItem", "position": 3, "name": "مقارنة عملاء SSH", "item": "https://myxterm.org/ar/articles/ssh-clients-compared"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "مقارنة سبعة عملاء SSH: MobaXterm وTermius وSecureCRT وTabby وWindTerm وNyaTerm وMyXterm", "description": "MobaXterm وTermius وSecureCRT وTabby وWindTerm وNyaTerm وMyXterm جنبًا إلى جنب: السعر والأنظمة والبروتوكولات وكلمات المرور. كل ادعاء بمصدره وتاريخه.", "datePublished": "2026-12-21", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ar/"}, "mainEntityOfPage": "https://myxterm.org/ar/articles/ssh-clients-compared", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics مفعّل في هذا المتصفح.", "analytics_off": "لقد انسحبت: Google Analytics متوقف في هذا المتصفح.", "analytics_gpc": "يرسل متصفحك إشارة Global Privacy Control، ولذلك فإن Google Analytics متوقف.", "analytics_opt_out": "إلغاء الاشتراك في التحليلات", "analytics_opt_in": "تفعيل التحليلات مجددًا"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="الرئيسية">
+        <ul>
+          <li><a href="/ar/features">الميزات</a></li>
+          <li><a href="/ar/docs/">الوثائق</a></li>
+          <li><a href="/ar/articles/" aria-current="true">المقالات</a></li>
+          <li><a href="/ar/alternatives">مقارنة</a></li>
+          <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+          <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+          <li><a href="/ar/news">الأخبار</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/articles/ssh-clients-compared" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/ssh-clients-compared" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ssh-clients-compared" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ssh-clients-compared" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/ssh-clients-compared" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/ssh-clients-compared" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ssh-clients-compared" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ssh-clients-compared" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/ssh-clients-compared" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ar/download">تنزيل</a>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/features">الميزات</a><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">واجهة التطبيق ومتتبّع المشكلات على GitHub باللغة الإنجليزية. نقرأ المشكلات بالإنجليزية (ويمكنك الكتابة بالروسية أيضًا).</p>
+      <p class="breadcrumbs"><a href="/ar/">الرئيسية</a> / <a href="/ar/articles/">المقالات</a> / مقارنة عملاء <bdi dir="ltr">SSH</bdi></p>
+      <article class="doc guide">
+      <h1>مقارنة سبعة عملاء <bdi dir="ltr">SSH: MobaXterm</bdi> و<bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">WindTerm</bdi> و<bdi dir="ltr">NyaTerm</bdi> و<bdi dir="ltr">MyXterm</bdi></h1>
+      <p class="guide-meta">بقلم <bdi dir="ltr">Pavel Stegnii</bdi> · نُشر في <time datetime="2026-12-21">21/12/2026</time> · <a href="/ar/articles/">كل المقالات</a></p>
+      <div class="tldr">
+        <p><strong>الجواب المختصر.</strong> إن أردت كل شيء في برنامج واحد مجاني ومفتوح المصدر على <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>، فخذ <bdi dir="ltr">MyXterm</bdi>: فمن بين البرامج السبعة هنا هو الوحيد بترخيص مجاني ومفتوح بالكامل يفتح اتصالات <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">FTP</bdi> وتخزين <bdi dir="ltr">S3</bdi> و<bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> و<bdi dir="ltr">Telnet</bdi> والمنافذ التسلسلية على الأنظمة الثلاثة. لدى <bdi dir="ltr">MobaXterm</bdi> خادم <bdi dir="ltr">X</bdi> ناضج ويعمل على <bdi dir="ltr">Windows</bdi>. و<bdi dir="ltr">Termius</bdi> هو خيار الهواتف. و<bdi dir="ltr">SecureCRT</bdi> هو الخيار المدفوع للعمل الشبكي المعتمد على السكربتات. و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">WindTerm</bdi> و<bdi dir="ltr">NyaTerm</bdi> مجانية وتعمل على الأنظمة الثلاثة أيضًا.</p>
+        <p data-i18n="fact"><strong>آخر تحقق.</strong> ما يخص <bdi dir="ltr">MyXterm: 27</bdi> ديسمبر 2026، الإصدار 1.0.0. و<bdi dir="ltr">NyaTerm</bdi> و<bdi dir="ltr">Tabby: 26</bdi> ديسمبر 2026، من <bdi dir="ltr">README</bdi> وملاحظات الإصدار. والبرامج الأخرى: من صفحاتها نفسها، وقد قُرئت بين 27 نوفمبر و21 ديسمبر 2026، ولكل منها تاريخها تحت <a href="#sources">المصادر</a>. ونُشرت الصفحة أول مرة في 21 ديسمبر 2026.</p>
+      </div>
+      <p>هذه مقارنة موجزة موثّقة بالمصادر لمن يختارون عميلًا للعمل اليومي على الخوادم والمبدّلات (السويتشات) وجدران الحماية. كتبها مشروع <bdi dir="ltr">MyXterm</bdi>، فاقرأها مع وضع ذلك في الحسبان: نذكر فقط ما ينشره المورّد، ونبيّن متى قرأناه، ونعلّم كل ما لم نفحصه. لم نثبّت الأدوات الأخرى ولم نختبرها. وحيث تذكر خلية <q>بحسب وثائق المورّد</q> فهذا ادعاء المورّد نفسه.</p>
+
+      <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#price">السعر والمنصات والحسابات</a></li><li><a href="#features">البروتوكولات وكلمات المرور والأمان والمساعدات والمزامنة</a></li><li><a href="#new">ما الذي تغيّر في <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#pick">أيّها تختار</a></li><li><a href="#behind">ما يملكه الآخرون ويفتقر إليه <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#sources">المصادر</a></li></ul></nav>
+
+      <h2 id="price">السعر والمنصات والحسابات</h2>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="السعر والترخيص والمنصات والحسابات لسبعة عملاء SSH" tabindex="0">
+        <table class="stack stack-4">
+          <thead><tr><th scope="col">الأداة</th><th scope="col">السعر والترخيص (بحسب وثائق المورّد)</th><th scope="col">المنصات</th><th scope="col">هل الحساب مطلوب</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><bdi dir="ltr">MobaXterm</bdi></th><td data-label="السعر والترخيص">إصدار <bdi dir="ltr">Home</bdi> مجاني (12 جلسة ونفقان <bdi dir="ltr">SSH</bdi> و4 ماكرو)؛ <bdi dir="ltr">Professional</bdi> بسعر 69 دولارًا / 49€ للمستخدم <a class="src" href="#s-moba-dl">[2]</a></td><td data-label="المنصات"><bdi dir="ltr">Windows</bdi> <a class="src" href="#s-moba">[1]</a></td><td data-label="هل الحساب مطلوب">لم يُفحص</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Termius</bdi></th><td data-label="السعر والترخيص"><bdi dir="ltr">Starter</bdi> مجاني؛ و<bdi dir="ltr">Pro</bdi> بـ 10 دولارات شهريًا؛ و<bdi dir="ltr">Team</bdi> بـ 20 دولارًا و<bdi dir="ltr">Business</bdi> بـ 30 دولارًا لكل مقعد شهريًا، وتُحاسَب سنويًا <a class="src" href="#s-termius-pricing">[4]</a></td><td data-label="المنصات"><bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> و<bdi dir="ltr">iOS</bdi> و<bdi dir="ltr">Android</bdi> <a class="src" href="#s-termius">[3]</a></td><td data-label="هل الحساب مطلوب">غير مذكور في صفحة الأسعار؛ وترتبط كل خطة بصفحة تسجيل <a class="src" href="#s-termius-pricing">[4]</a></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">SecureCRT</bdi></th><td data-label="السعر والترخيص">119 دولارًا مع سنة واحدة من التحديثات، و190 دولارًا مع 3 سنوات؛ وتقييم مدته 30 يومًا <a class="src" href="#s-crt-pricing">[6]</a></td><td data-label="المنصات"><bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi> <a class="src" href="#s-crt">[5]</a></td><td data-label="هل الحساب مطلوب">لم يُفحص</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Tabby</bdi></th><td data-label="السعر والترخيص">مجاني، بترخيص <bdi dir="ltr">MIT</bdi> <a class="src" href="#s-tabby">[7]</a></td><td data-label="المنصات"><bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi> <a class="src" href="#s-tabby">[7]</a></td><td data-label="هل الحساب مطلوب">لم يُفحص</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">WindTerm</bdi></th><td data-label="السعر والترخيص">مجاني، وللاستخدام التجاري أيضًا؛ ومفتوح المصدر جزئيًا (الشيفرة المنشورة بترخيص <bdi dir="ltr">Apache-2.0</bdi>، باستثناء مجلد تابع لجهة خارجية) <a class="src" href="#s-windterm">[8]</a></td><td data-label="المنصات"><bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi> <a class="src" href="#s-windterm">[8]</a></td><td data-label="هل الحساب مطلوب">لم يُفحص</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">NyaTerm</bdi></th><td data-label="السعر والترخيص">مجاني، <bdi dir="ltr">Apache-2.0</bdi> <a class="src" href="#s-nyaterm">[9]</a></td><td data-label="المنصات"><bdi dir="ltr">Windows 10/11</bdi> (<bdi dir="ltr">x64</bdi> و<bdi dir="ltr">arm64</bdi>)، و<bdi dir="ltr">macOS 12</bdi>+ (<bdi dir="ltr">Intel</bdi> و<bdi dir="ltr">Apple silicon</bdi>)، و<bdi dir="ltr">Linux</bdi> <a class="src" href="#s-nyaterm">[9]</a></td><td data-label="هل الحساب مطلوب">غير مذكور في <bdi dir="ltr">README</bdi> الخاص به ولا في صفحته الرئيسية <a class="src" href="#s-nyaterm">[9]</a></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">MyXterm</bdi></th><td data-label="السعر والترخيص">مجاني، <bdi dir="ltr">Apache-2.0</bdi>، إصدار واحد، دون مفاتيح ترخيص</td><td data-label="المنصات"><bdi dir="ltr">macOS</bdi> (<bdi dir="ltr">Apple silicon</bdi> و<bdi dir="ltr">Intel</bdi>)، و<bdi dir="ltr">Windows 10/11 x64</bdi>، و<bdi dir="ltr">Linux x64</bdi> و<bdi dir="ltr">ARM</bdi> بمعمارية 64 بت؛ سطح المكتب فقط</td><td data-label="هل الحساب مطلوب">لا. لا يوجد خادم <bdi dir="ltr">MyXterm</bdi> لتسجيل الدخول إليه</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="features">البروتوكولات وكلمات المرور والأمان والمساعدات والمزامنة</h2>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="البروتوكولات وكلمات المرور المحفوظة وأمان الإنتاج والمساعدات والمزامنة لسبعة عملاء SSH" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">الأداة</th><th scope="col">البروتوكولات</th><th scope="col">كلمات المرور المحفوظة</th><th scope="col">أمان الإنتاج</th><th scope="col">المساعدات و<bdi dir="ltr">MCP</bdi> والمزامنة</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><bdi dir="ltr">MobaXterm</bdi></th><td data-label="البروتوكولات"><bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">Telnet</bdi> و<bdi dir="ltr">Rsh</bdi> و<bdi dir="ltr">XDMCP</bdi> و<bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> و<bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">SFTP</bdi> والاتصال التسلسلي و<bdi dir="ltr">mosh</bdi> و<bdi dir="ltr">AWS S3</bdi> و<bdi dir="ltr">WSL</bdi> والمتصفح <a class="src" href="#s-moba-doc">[10]</a></td><td data-label="كلمات المرور المحفوظة">مخزّنة، وتحميها كلمة مرور رئيسية <a class="src" href="#s-moba-dl">[2]</a></td><td data-label="أمان الإنتاج">غير مشمول بالمقارنة</td><td data-label="المساعدات وMCP والمزامنة">لم يُفحص</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Termius</bdi></th><td data-label="البروتوكولات"><bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi> وتمرير المنافذ <a class="src" href="#s-termius-pricing">[4]</a>؛ أما البروتوكولات الأخرى فلم تُفحص</td><td data-label="كلمات المرور المحفوظة">خزنة محلية في <bdi dir="ltr">Starter</bdi>؛ والخزائن موصوفة بأنها مشفّرة من طرف إلى طرف <a class="src" href="#s-termius">[3]</a></td><td data-label="أمان الإنتاج">لم يُفحص</td><td data-label="المساعدات وMCP والمزامنة">أداة مساعدة للإكمال التلقائي في <bdi dir="ltr">Starter</bdi>؛ وخزنة سحابية ومزامنة بين الأجهزة المحمولة وسطح المكتب في <bdi dir="ltr">Pro</bdi> وما فوقها <a class="src" href="#s-termius-pricing">[4]</a></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">SecureCRT</bdi></th><td data-label="البروتوكولات"><bdi dir="ltr">SSH2</bdi> و<bdi dir="ltr">SSH1</bdi> و<bdi dir="ltr">Telnet</bdi> و<bdi dir="ltr">Telnet/TLS</bdi> والاتصال التسلسلي و<bdi dir="ltr">RDP</bdi> (على <bdi dir="ltr">Windows</bdi> فقط) وغيرها <a class="src" href="#s-crt">[5]</a></td><td data-label="كلمات المرور المحفوظة">لم يُفحص</td><td data-label="أمان الإنتاج">لم يُفحص</td><td data-label="المساعدات وMCP والمزامنة">لم يُفحص</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Tabby</bdi></th><td data-label="البروتوكولات"><bdi dir="ltr">SSH2</bdi> والاتصال التسلسلي و<bdi dir="ltr">Telnet</bdi> والصدفات المحلية <a class="src" href="#s-tabby">[7]</a></td><td data-label="كلمات المرور المحفوظة">حاوية مشفّرة مدمجة لأسرار <bdi dir="ltr">SSH</bdi> والإعدادات <a class="src" href="#s-tabby">[7]</a></td><td data-label="أمان الإنتاج">لم يُفحص</td><td data-label="المساعدات وMCP والمزامنة">لم يُفحص</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">WindTerm</bdi></th><td data-label="البروتوكولات"><bdi dir="ltr">SSH v2</bdi> و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">Telnet</bdi> و<bdi dir="ltr">TCP</bdi> الخام والاتصال التسلسلي والصدفة المحلية <a class="src" href="#s-windterm">[8]</a></td><td data-label="كلمات المرور المحفوظة">لم يُفحص</td><td data-label="أمان الإنتاج">لم يُفحص</td><td data-label="المساعدات وMCP والمزامنة">لم يُفحص</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">NyaTerm</bdi></th><td data-label="البروتوكولات"><bdi dir="ltr">SSH</bdi> وصدفة محلية و<bdi dir="ltr">Telnet</bdi> والتسلسلي و<bdi dir="ltr">mosh</bdi> و<bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> و<bdi dir="ltr">SPICE</bdi> و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">FTPS</bdi> <a class="src" href="#s-nyaterm">[9]</a></td><td data-label="كلمات المرور المحفوظة">تخزين محلي مشفّر، وكلمة مرور رئيسية، ومدير لبيانات الاعتماد <a class="src" href="#s-nyaterm">[9]</a></td><td data-label="أمان الإنتاج">موافقات لمساعده ولأدوات <bdi dir="ltr">MCP</bdi>؛ ووسم البيئات غير مذكور <a class="src" href="#s-nyaterm">[9]</a></td><td data-label="المساعدات وMCP والمزامنة">مساعد محادثة مدمج (وضعا السؤال والوكيل)؛ وخادم <bdi dir="ltr">MCP</bdi> للوكلاء الخارجيين؛ ومزامنة ونسخ احتياطي مشفّران عبر <bdi dir="ltr">WebDAV</bdi> أو تخزين متوافق مع <bdi dir="ltr">S3</bdi> أو <bdi dir="ltr">GitHub Gist</bdi> <a class="src" href="#s-nyaterm">[9]</a></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">MyXterm</bdi></th><td data-label="البروتوكولات"><bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">Telnet</bdi> والتسلسلي و<bdi dir="ltr">mosh</bdi> والصدفات المحلية؛ و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">SCP</bdi> و<bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">FTPS</bdi> و<bdi dir="ltr">S3</bdi>؛ و<bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> في علامات تبويب (<bdi dir="ltr">VNC</bdi> دون حافظة ولا نقل ملفات)؛ وصفحة الويب الخاصة بجهاز في علامة تبويب (على <bdi dir="ltr">macOS</bdi> فقط)</td><td data-label="كلمات المرور المحفوظة">في سلسلة مفاتيح النظام فقط، دون الرجوع إلى ملف</td><td data-label="أمان الإنتاج">تُسمّى <bdi dir="ltr">PROD</bdi> و<bdi dir="ltr">STG</bdi> و<bdi dir="ltr">LAB</bdi> بالكلمات على شريط الهوية في كل جزء؛ وتغيّر مفتاح المضيف يوقف الاتصال؛ وتُستبعد أجزاء <bdi dir="ltr">PROD</bdi> من الإدخال المشترك افتراضيًا؛ ولا يمكن منح <bdi dir="ltr">PROD</bdi> لوكيل أبدًا</td><td data-label="المساعدات وMCP والمزامنة">يستطيع وكيل برمجة خارجي أن يطلب عبر <bdi dir="ltr">MCP</bdi> تشغيل أمر، وتوافق أنت على كل أمر (معاينة على <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi>). لا مساعد مدمج. ومزامنة الجلسات والمجلدات والوسوم والمقتطفات عبر مجلد تختاره، مشفّرة، ومتوقفة افتراضيًا، دون كلمات المرور</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact" class="small muted">أعمدة المورّدين هي ما ينشره كل مورّد، وقد قُرئ في التواريخ المذكورة في المصادر؛ وتعني <q>لم يُفحص</q> أننا لم ننظر، لا أن الميزة مفقودة. وما يخص <bdi dir="ltr">MyXterm</bdi> يصف الإصدار 1.0.0؛ وتذكر <a href="/ar/docs/features">حالة الميزات حسب المعرّف</a> مدى اكتمال كل وظيفة.</p>
+
+      <h2 id="new">ما الذي تغيّر في <bdi dir="ltr">MyXterm</bdi></h2>
+      <p data-i18n="fact">منذ النسخة الأولى من هذه الصفحة، التي كانت تصف 0.1.5، صار في <bdi dir="ltr">MyXterm</bdi> (<a href="/ar/docs/changelog#v1.0.0">ملاحظات الإصدار 1.0.0</a>):</p>
+      <ul data-i18n="fact">
+        <li><strong>الملفات:</strong> الإيقاف المؤقت والاستئناف، ومعاينة للقراءة فقط، ومقارنة مجلدين، وملفات مفردة بصلاحيات <bdi dir="ltr">root</bdi>، و<bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">FTPS</bdi> و<bdi dir="ltr">S3</bdi>.</li>
+        <li><strong>المضيف:</strong> مراقب لمضيفات <bdi dir="ltr">Linux</bdi>، وحاويات <bdi dir="ltr">docker</bdi> و<bdi dir="ltr">podman</bdi>، وجلسات <bdi dir="ltr">tmux</bdi>.</li>
+        <li><strong>تسجيل الدخول:</strong> شهادات <bdi dir="ltr">SSH</bdi>، ورموز المرة الواحدة من سلسلة المفاتيح، ومفاتيح <bdi dir="ltr">PuTTY</bdi> المشفّرة.</li>
+        <li><strong>سطح المكتب البعيد:</strong> الصوت والمجلدات المشتركة عبر <bdi dir="ltr">RDP</bdi>، وكلاهما متوقف افتراضيًا.</li>
+        <li><strong>الجلسات:</strong> الاستيراد من <bdi dir="ltr">Xshell</bdi> و<bdi dir="ltr">WindTerm</bdi> و<bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">electerm</bdi> وغيرها، والمزامنة عبر مجلد.</li>
+        <li><strong><bdi dir="ltr">X11</bdi>:</strong> خادم <bdi dir="ltr">X</bdi> تجريبي لـ <bdi dir="ltr">Windows</bdi>، متوقف افتراضيًا وغير موجود في نسخة <bdi dir="ltr">Microsoft Store</bdi>.</li>
+      </ul>
+      <p data-i18n="fact">كثير من هذه له اختبارات آلية فقط حتى الآن؛ وتذكر ملاحظات الإصدار ما جُرّب يدويًا.</p>
+
+
+      <h2 id="pick">أيّها تختار</h2>
+      <ul data-i18n="fact">
+        <li>تطبيق <bdi dir="ltr">Windows</bdi> واحد مع خادم <bdi dir="ltr">X</bdi> وبروتوكولات كثيرة اليوم: <bdi dir="ltr">MobaXterm</bdi>.</li>
+        <li>المضيفات على كل جهاز، بما فيها الهواتف: <bdi dir="ltr">Termius</bdi>.</li>
+        <li>العمل المعتمد على السكربتات على أجهزة الشبكات مع دعم المورّد: <bdi dir="ltr">SecureCRT</bdi>.</li>
+        <li>طرفية مجانية متعددة المنصات مع مكوّنات إضافية: <bdi dir="ltr">Tabby</bdi>؛ ومع <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi> والاتصال التسلسلي في نافذة واحدة: <bdi dir="ltr">WindTerm</bdi>.</li>
+        <li>مجاني، مع مساعد مدمج و<bdi dir="ltr">OTP</bdi> ومدير <bdi dir="ltr">Docker</bdi> أكمل: <bdi dir="ltr">NyaTerm</bdi>.</li>
+        <li>مجاني ومفتوح المصدر، ومضيفات الإنتاج موسومة بالكلمات، وكلمات المرور في سلسلة مفاتيح النظام، ووكلاء يحتاجون إلى موافقتك على كل أمر: <bdi dir="ltr">MyXterm</bdi>.</li>
+      </ul>
+      <p data-i18n="fact">لكل أداة صفحتها الخاصة مع المصادر: <a href="/ar/alternatives">مقارنة كل البدائل</a>، و<a href="/ar/mobaxterm-alternative">بديل <bdi dir="ltr">MobaXterm</bdi></a>، و<a href="/ar/termius-alternative"><bdi dir="ltr">Termius</bdi></a>، و<a href="/ar/securecrt-alternative"><bdi dir="ltr">SecureCRT</bdi></a>، و<a href="/ar/tabby-alternative"><bdi dir="ltr">Tabby</bdi></a>، و<a href="/ar/windterm-alternative"><bdi dir="ltr">WindTerm</bdi></a>.</p>
+      <p data-i18n="fact">مقالات ذات صلة: <a href="/ar/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> لنظام <bdi dir="ltr">Mac</bdi></a> (يعمل على <bdi dir="ltr">Windows</bdi> فقط)، و<a href="/ar/articles/securecrt-alternatives-network-engineers">بدائل <bdi dir="ltr">SecureCRT</bdi> لمهندسي الشبكات</a>، و<a href="/ar/articles/securecrt-free-license">ترخيص <bdi dir="ltr">SecureCRT</bdi> المجاني</a>، و<a href="/ar/articles/termius-without-account-or-subscription"><bdi dir="ltr">Termius</bdi> دون حساب أو اشتراك</a>.</p>
+      <p data-i18n="fact">وجدت هنا ما هو خاطئ أو قديم، أو أداة ينبغي أن نضيفها؟ افتح <a href="https://github.com/adramelech/MyXterm/discussions">نقاشًا على <bdi dir="ltr">GitHub</bdi></a> أو <a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issue</bdi></a>. نصلح مثل هذه الأمور عادةً خلال ساعات، وفي أبعد الحدود خلال بضعة أيام.</p>
+      <p class="actions"><a class="btn btn-primary" href="/ar/download">نزّل <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/ar/alternatives">كل المقارنات</a></p>
+
+      <h2 id="behind">ما يملكه الآخرون ويفتقر إليه <bdi dir="ltr">MyXterm</bdi></h2>
+      <ul data-i18n="fact">
+        <li><bdi dir="ltr">NyaTerm</bdi>: مساعد محادثة مدمج، و<bdi dir="ltr">SPICE</bdi>، ومفاتيح الأمان المادية، ونوافذ <bdi dir="ltr">tmux</bdi> داخل علامة التبويب، والصور ووحدات التخزين و<bdi dir="ltr">Compose</bdi> لـ <bdi dir="ltr">Docker</bdi>، والمزامنة عبر <bdi dir="ltr">WebDAV</bdi> أو <bdi dir="ltr">S3</bdi> أو <bdi dir="ltr">GitHub Gist</bdi>.</li>
+        <li><bdi dir="ltr">Termius</bdi>: تطبيقات لـ <bdi dir="ltr">iOS</bdi> و<bdi dir="ltr">Android</bdi>، وخزنة يتشاركها الفريق.</li>
+        <li><bdi dir="ltr">SecureCRT</bdi>: السكربتات ودعم المورّد.</li>
+        <li><bdi dir="ltr">MobaXterm</bdi>: خادم <bdi dir="ltr">X</bdi> ناضج، وماكرو مسجّلة، ومكوّنات إضافية، وخوادم مضمّنة. أما خادم <bdi dir="ltr">X</bdi> في <bdi dir="ltr">MyXterm</bdi> فلـ <bdi dir="ltr">Windows</bdi>، وهو تجريبي ومتوقف افتراضيًا.</li>
+        <li><strong><bdi dir="ltr">MyXterm</bdi> نفسه:</strong> توجد إصدارات مستقرة منذ ديسمبر 2026، وبنى <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> غير موقّعة رقميًا بعد، ولم يُجرَ تدقيق أمني من طرف ثالث.</li>
+      </ul>
+
+      <h2 id="sources">المصادر</h2>
+      <p data-i18n="fact" class="small muted">قُرئت المصادر من 1 إلى 8 و10 في 27 و28 نوفمبر 2026 و1 ديسمبر 2026؛ وقُرئت أسعار <bdi dir="ltr">Termius</bdi> مجددًا في 21 ديسمبر 2026؛ و<bdi dir="ltr">Tabby (7)</bdi> و<bdi dir="ltr">NyaTerm (9)</bdi> في 26 ديسمبر 2026. يغيّر المورّدون الأسعار والميزات؛ فتحقق من المصدر قبل أن تقرر.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-moba">الصفحة الرئيسية لـ <bdi dir="ltr">MobaXterm</bdi>: <a href="https://mobaxterm.mobatek.net/"><bdi dir="ltr">mobaxterm.mobatek.net</bdi></a></li>
+        <li id="s-moba-dl">تنزيل <bdi dir="ltr">MobaXterm</bdi> وإصداراته: <a href="https://mobaxterm.mobatek.net/download.html"><bdi dir="ltr">mobaxterm.mobatek.net/download.html</bdi></a></li>
+        <li id="s-termius">الصفحة الرئيسية لـ <bdi dir="ltr">Termius</bdi>: <a href="https://termius.com/"><bdi dir="ltr">termius.com</bdi></a></li>
+        <li id="s-termius-pricing">أسعار <bdi dir="ltr">Termius</bdi>: <a href="https://termius.com/pricing"><bdi dir="ltr">termius.com/pricing</bdi></a></li>
+        <li id="s-crt">صفحة منتج <bdi dir="ltr">SecureCRT</bdi>: <a href="https://www.vandyke.com/products/securecrt/"><bdi dir="ltr">vandyke.com/products/securecrt</bdi></a></li>
+        <li id="s-crt-pricing">أسعار <bdi dir="ltr">VanDyke</bdi>: <a href="https://www.vandyke.com/pricing/"><bdi dir="ltr">vandyke.com/pricing</bdi></a></li>
+        <li id="s-tabby">مستودع <bdi dir="ltr">Tabby</bdi> وملف <bdi dir="ltr">README</bdi>: <a href="https://github.com/Eugeny/tabby"><bdi dir="ltr">github.com/Eugeny/tabby</bdi></a></li>
+        <li id="s-windterm">مستودع <bdi dir="ltr">WindTerm</bdi> وملف <bdi dir="ltr">README</bdi>: <a href="https://github.com/kingToolbox/WindTerm"><bdi dir="ltr">github.com/kingToolbox/WindTerm</bdi></a></li>
+        <li id="s-nyaterm">مستودع <bdi dir="ltr">NyaTerm</bdi> و<bdi dir="ltr">README</bdi>: <a href="https://github.com/nyakang/nyaterm"><bdi dir="ltr">github.com/nyakang/nyaterm</bdi></a>؛ الصفحة الرئيسية <a href="https://nyaterm.app/"><bdi dir="ltr">nyaterm.app</bdi></a></li>
+        <li id="s-moba-doc">وثائق <bdi dir="ltr">MobaXterm</bdi>، أنواع الجلسات: <a href="https://mobaxterm.mobatek.net/documentation.html#1_2"><bdi dir="ltr">mobaxterm.mobatek.net/documentation.html</bdi></a></li>
+        <li id="s-mx"><bdi dir="ltr">MyXterm</bdi>: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md"><bdi dir="ltr">CHANGELOG.md</bdi></a>، قسم 1.0.0، و<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a></li>
+      </ol>
+      <p class="updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>مجاني ومفتوح المصدر إلى الأبد. بلا حسابات. بلا قياس عن بُعد.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="الموقع">
+          <h2 class="footer-h">الموقع</h2>
+          <ul>
+            <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/features">الميزات</a></li>
+            <li><a href="/ar/docs/">الوثائق</a></li>
+            <li><a href="/ar/alternatives">مقارنة</a></li>
+            <li><a href="/ar/free">مجاني دائمًا</a></li>
+            <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> للماك: مقارنة البدائل</a></li>
+            <li><a href="/ar/docs/guides/">الأدلة</a></li>
+            <li><a href="/ar/articles/">المقالات</a></li>
+            <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+            <li><a href="/ar/news">الأخبار</a></li>
+            <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>
+            <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+            <li><a href="/ar/docs/security">الأمان</a></li>
+            <li><a href="/ar/privacy">الخصوصية</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">المستودع</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">سياسة الأمان</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="اللغة">
+          <h2 class="footer-h">اللغة</h2>
+          <ul><li><a href="/articles/ssh-clients-compared" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/ssh-clients-compared" hreflang="ar" lang="ar" aria-current="true">العربية</a></li><li><a href="/de/articles/ssh-clients-compared" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ssh-clients-compared" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ssh-clients-compared" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/ssh-clients-compared" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/ssh-clients-compared" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ssh-clients-compared" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/ssh-clients-compared" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/ssh-clients-compared" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">لم يراجع هذه الترجمة متحدث أصلي بعد. ساعد في تحسينها على GitHub: <a href="/ar/docs/contributing#translations">كيف تساعد في الترجمة</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ومساهمو <bdi dir="ltr">MyXterm</bdi> · مرخّص بموجب <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · تطوير <bdi dir="ltr">Pavel Stegnii</bdi>، <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
+      <p><bdi dir="ltr">Rust</bdi> و<bdi dir="ltr">Cargo</bdi> علامتان تجاريتان لمؤسسة <bdi dir="ltr">Rust Foundation. Docker</bdi> علامة تجارية لشركة <bdi dir="ltr">Docker</bdi>, <bdi dir="ltr">Inc</bdi>.</p>
+      <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
+      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

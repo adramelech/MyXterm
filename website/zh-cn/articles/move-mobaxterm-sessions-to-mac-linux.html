@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
-  <title>把 MobaXterm 会话导出到 Mac 或 Linux | MyXterm</title>
-  <meta name="description" content="MobaXterm 的会话文件在哪里、如何导出，以及如何在 macOS 或 Linux 上导入 MyXterm：哪些内容会带过来，哪些不会。">
+  <title>把 MobaXterm 会话和密码导出到 Mac 或 Linux</title>
+  <meta name="description" content="MobaXterm 把会话和密码存在哪里，如何导出 MobaXterm.ini 或 .mxtsessions，以及如何把两者导入 Mac 或 Linux 上的 MyXterm。">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -32,23 +32,23 @@
   <meta property="og:site_name" content="MyXterm">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="把 MobaXterm 会话导出到 Mac 或 Linux | MyXterm">
-  <meta property="og:description" content="MobaXterm 的会话文件在哪里、如何导出，以及如何在 macOS 或 Linux 上导入 MyXterm：哪些内容会带过来，哪些不会。">
+  <meta property="og:title" content="把 MobaXterm 会话和密码导出到 Mac 或 Linux">
+  <meta property="og:description" content="MobaXterm 把会话和密码存在哪里，如何导出 MobaXterm.ini 或 .mxtsessions，以及如何把两者导入 Mac 或 Linux 上的 MyXterm。">
   <meta property="og:url" content="https://myxterm.org/zh-cn/articles/move-mobaxterm-sessions-to-mac-linux">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="把 MobaXterm 会话导出到 Mac 或 Linux | MyXterm">
-  <meta name="twitter:description" content="MobaXterm 的会话文件在哪里、如何导出，以及如何在 macOS 或 Linux 上导入 MyXterm：哪些内容会带过来，哪些不会。">
+  <meta name="twitter:title" content="把 MobaXterm 会话和密码导出到 Mac 或 Linux">
+  <meta name="twitter:description" content="MobaXterm 把会话和密码存在哪里，如何导出 MobaXterm.ini 或 .mxtsessions，以及如何把两者导入 Mac 或 Linux 上的 MyXterm。">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="alternate" type="application/atom+xml" title="MyXterm 文章" href="/articles.xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "将 MobaXterm 会话迁移到 Mac 或 Linux", "item": "https://myxterm.org/zh-cn/articles/move-mobaxterm-sessions-to-mac-linux"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "如何把 MobaXterm 会话迁移到 Mac 或 Linux", "description": "MobaXterm 的会话文件在哪里、如何导出，以及如何在 macOS 或 Linux 上导入 MyXterm：哪些内容会带过来，哪些不会。", "datePublished": "2026-12-04", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/move-mobaxterm-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MobaXterm 把会话存放在哪里？", "acceptedAnswer": {"@type": "Answer", "text": "根据 Mobatek 的文档，存放在名为 MobaXterm.ini 的文件中：安装版位于“文档”内的 MobaXterm 文件夹，便携版位于程序旁边，某些版本则在 %AppData%\\MobaXterm。"}}, {"@type": "Question", "name": "如何导出 MobaXterm 会话？", "acceptedAnswer": {"@type": "Answer", "text": "在 MobaXterm 侧边栏中右键单击会话文件夹，选择“Export sessions from this folder”。要迁移全部会话，可导出顶层文件夹，或在 MobaXterm 关闭时复制 MobaXterm.ini。"}}, {"@type": "Question", "name": "MyXterm 能导入 MobaXterm 的密码吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能。MyXterm 绝不会读取或解密 MobaXterm 保存的密码。你需要重新输入每个密码，被记住的密码会保存在操作系统的钥匙串中。需主动开启的密码导入为计划中，尚未实现。"}}, {"@type": "Question", "name": "导入包含 RDP、VNC 和串口会话吗？", "acceptedAnswer": {"@type": "Answer", "text": "RDP 和 VNC 可以，自 MyXterm 0.1.2 起支持，但 MobaXterm 通过网关访问的除外。串口、Telnet 和其他会话类型会被跳过，并在摘要中按类型计数，方便你知道哪些需要手动重新创建。"}}, {"@type": "Question", "name": "MyXterm 能打开 .mobaconf 文件吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能。MyXterm 读取 .mxtsessions 导出文件和 MobaXterm.ini。.mobaconf 文件是 MobaXterm 自己的配置导出，用于另一台 MobaXterm 安装。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "如何把 MobaXterm 的会话和已保存的密码迁移到 Mac 或 Linux", "description": "MobaXterm 把会话和密码存在哪里，如何导出 MobaXterm.ini 或 .mxtsessions，以及如何把两者导入 Mac 或 Linux 上的 MyXterm。", "datePublished": "2026-12-04", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/move-mobaxterm-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MobaXterm 把会话存放在哪里？", "acceptedAnswer": {"@type": "Answer", "text": "根据 Mobatek 的文档，存放在名为 MobaXterm.ini 的文件中：安装版位于“文档”内的 MobaXterm 文件夹，便携版位于程序旁边，某些版本则在 %AppData%\\MobaXterm。"}}, {"@type": "Question", "name": "如何导出 MobaXterm 会话？", "acceptedAnswer": {"@type": "Answer", "text": "在 MobaXterm 侧边栏中右键单击会话文件夹，选择“Export sessions from this folder”。要迁移全部会话，可导出顶层文件夹，或在 MobaXterm 关闭时复制 MobaXterm.ini。"}}, {"@type": "Question", "name": "MyXterm 能导入 MobaXterm 的密码吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，从 1.0.0 版起，前提是 MobaXterm 设置了主密码并且你输入它。SSH 登录密码会存入系统钥匙串。RDP、VNC 和 FTP 的密码、没有主密码的文件，以及 25 之前的 MobaXterm 版本不受支持。"}}, {"@type": "Question", "name": "导入包含 RDP、VNC 和串口会话吗？", "acceptedAnswer": {"@type": "Answer", "text": "会，Telnet 会话也是。MobaXterm 经网关访问的 RDP 和 VNC 会话会被跳过。SFTP、FTP、Mosh 和其他类型会在摘要中计数，让你知道哪些需要手动重新创建。"}}, {"@type": "Question", "name": "MyXterm 能打开 .mobaconf 文件吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能。MyXterm 读取 .mxtsessions 导出文件和 MobaXterm.ini。.mobaconf 文件是 MobaXterm 自己的配置导出，用于另一台 MobaXterm 安装。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -70,7 +71,7 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -78,15 +79,15 @@
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / 把 MobaXterm 会话迁移到 Mac 或 Linux</p>
       <article class="doc guide">
-      <h1>如何把 MobaXterm 会话迁移到 Mac 或 Linux</h1>
+      <h1>如何把 MobaXterm 的会话和已保存的密码迁移到 Mac 或 Linux</h1>
       <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-04">2026-12-04</time> · <a href="/zh-cn/articles/">全部文章</a></p>
       <div class="tldr">
-        <p data-i18n="fact"><strong>简短回答。</strong>要导出 MobaXterm 会话，请在 Windows 上的 MobaXterm 中右键点击会话文件夹，选择 "Export sessions from this folder"，或者直接复制一份 <code>MobaXterm.ini</code>。把该文件复制到 Mac 或 Linux 电脑上，在 MyXterm 中通过“会话 › 从 MobaXterm 导入…”打开。你的 SSH、RDP 和 VNC 会话会连同文件夹、端口和用户名一起导入，其中 SSH 会话还带着它们的跳板机。密码绝不会被读取；Telnet、串口和其他类型的会话会被跳过，并计入你先确认的汇总中。</p>
+        <p data-i18n="fact"><strong>简短回答。</strong>MobaXterm 把会话保存在 <code>MobaXterm.ini</code> 中；右键点击会话文件夹并选择<q>Export sessions from this folder</q>，也可以把它们导出为 <code>.mxtsessions</code> 文件。MyXterm 在 Mac 或 Linux 上可导入这两种文件：SSH、Telnet、RDP、VNC 和串口会话及其文件夹、端口和用户名。从 1.0.0 版起，如果你输入 MobaXterm 主密码，它还可以把保存的 SSH 密码复制到系统钥匙串中。</p>
       </div>
 
       <p data-i18n="fact">MobaXterm 是一款 Windows 应用程序，所以它的会话无法在 MobaXterm 内部跟着你转到 macOS 或 Linux。本指南以我们的免费开源 SSH 客户端 MyXterm 作为目标；前两节对任何能读取 MobaXterm 文件的工具都有用。MobaXterm 是 Mobatek 的商标。MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。</p>
 
-      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#where">会话文件在哪里</a></li><li><a href="#export">导出会话</a></li><li><a href="#import">导入 MyXterm</a></li><li><a href="#carries">哪些内容会带过来</a></li><li><a href="#not">哪些不会</a></li><li><a href="#after">导入之后</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#where">会话文件在哪里</a></li><li><a href="#export">导出会话</a></li><li><a href="#import">导入 MyXterm</a></li><li><a href="#carries">哪些内容会带过来</a></li><li><a href="#not">哪些不会</a></li><li><a href="#passwords">带上密码</a></li><li><a href="#after">导入之后</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
 
       <h2 id="where">MobaXterm 的会话文件保存在哪里</h2>
       <p data-i18n="fact">Mobatek 的文档说明，MobaXterm 把配置和会话存放在同一个文件 <code>MobaXterm.ini</code> 中 <a class="src" href="#s-moba-doc">[1]</a>。第 6.7 节给出了三个可查找的位置：</p>
@@ -109,11 +110,11 @@
       <h2 id="import">将 MobaXterm 会话导入 MyXterm</h2>
       <ol data-i18n="fact">
         <li>从<a href="/zh-cn/download">下载页面</a>在 Mac 或 Linux 机器上安装 MyXterm。最新稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>；macOS 版本已签名并经 Apple 公证，Linux 安装包未做代码签名。</li>
-        <li>选择 <strong>会话 › 从 MobaXterm 导入…</strong>，或在“主机”页面点击 <strong>导入</strong> 并选择 MobaXterm。同一命令也在命令面板中（macOS 上为 <kbd>⌘K</kbd>，Linux 上为 <kbd>Ctrl+Shift+K</kbd>）。</li>
+        <li>选择“会话 › 从 MobaXterm 导入…”，或在“主机”页面点击“导入”并选择 MobaXterm。同一命令也在命令面板中（macOS 上为 <kbd>⌘K</kbd>，Linux 上为 <kbd>Ctrl+Shift+K</kbd>）。</li>
         <li>选择 <code>.mxtsessions</code> 文件或 <code>MobaXterm.ini</code>。</li>
         <li>阅读摘要。它会列出将保存多少个新会话及其所在文件夹、已有多少个会话已保存、哪些被跳过及原因，以及哪些设置未应用。在你点击 <strong>导入</strong> 之前不会保存任何内容；默认按钮是“取消”。</li>
       </ol>
-      <p data-i18n="fact">重复导入同一个文件不会产生重复项：已保存的会话保持原样 <span class="st st-partial">部分完成</span> <span class="id">SESS-005</span>。导入器只读取文件，不会写入，也不会连接任何地方。</p>
+      <p data-i18n="fact">重复导入同一个文件不会产生重复项：已保存的会话保持原样。导入器只读取文件，不会写入，也不会连接任何地方。</p>
 
       <h2 id="carries">会导入哪些内容</h2>
       <p data-i18n="fact">对于每个 SSH 会话，以下内容来自导入器源代码 <a class="src" href="#s-mx-code">[4]</a>：</p>
@@ -130,29 +131,39 @@
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact">RDP 和 VNC 会话（自 MyXterm 0.1.2 起）会连同主机、端口、用户名（仅 RDP）、文件夹和注释一起导入 <span class="st st-partial">部分完成</span> <span class="id">SESS-005</span>。管理员控制台模式、远程命令、VNC 仅查看和代理设置会列为未应用。</p>
-      <p data-i18n="fact">其他文字的名称也能保留：文件为有效 UTF-8 时按 UTF-8 读取，否则按 Windows-1252 读取。</p>
+      <p data-i18n="fact">RDP 和 VNC 会话会连同主机、端口、用户名（仅 RDP）、文件夹和注释一起导入。Telnet 会话也会导入，串口会话会带上线路设置。管理员控制台模式、远程命令、VNC 仅查看和代理设置会列为未应用。</p>
+      <p data-i18n="fact">其他字母文字的名称会保留。例如，在俄语、希腊语或日语 Windows 上保存的文件，会按那台计算机的编码读取。导入卡片会显示几个名称和所用编码；如果看起来不对，<q>换一种编码</q>会在保存任何内容之前尝试下一种。</p>
 
       <h2 id="not">不会导入哪些内容</h2>
       <ul data-i18n="fact">
-        <li><strong>密码：绝不导入。</strong>MyXterm 只读取文件中的会话部分，忽略其他所有部分，无论其中是什么内容。不会解密任何东西。你在 MyXterm 中输入一次每个密码；如果勾选“记住此密码”，密码会保存到 macOS 钥匙串或 Linux Secret Service，而不是 MyXterm 的文件中 <span class="st st-partial">部分完成</span> <span class="id">VAULT-101</span>。使用你的主密码、需主动开启的 MobaXterm 密码导入为 <span class="st st-planned">计划中</span> <span class="id">VAULT-103</span>，尚未实现。</li>
-        <li><strong>私钥路径。</strong>Windows 路径在新机器上是无效的。摘要会统计这类会话；请自行复制密钥，并在每个会话中重新选择密钥。MyXterm 可读取 OpenSSH、PEM 和 PuTTY <code>.ppk</code> 密钥 <span class="st st-partial">部分完成</span> <span class="id">SSH-004</span>。</li>
+        <li><strong>密码（除非你要求）。</strong>会话导入本身不读取任何密码。复制密码是单独的一步，有限制，见<a href="#passwords">下文</a>。</li>
+        <li><strong>私钥路径。</strong>Windows 路径在新机器上是无效的。摘要会统计这类会话；请自行复制密钥，并在每个会话中重新选择密钥。MyXterm 可读取 OpenSSH、PEM 和 PuTTY <code>.ppk</code> 密钥，包括带密码短语的 <code>.ppk</code> 文件。</li>
         <li><strong>登录时命令、网关私钥和代理设置。</strong>不会应用，并在摘要的“未应用”下计数。</li>
         <li><strong>位于网关之后的 RDP 和 VNC 会话。</strong>MobaXterm 通过 SSH 网关或 RD 网关访问的会话会被跳过并说明原因，因为没有网关时，它会经由另一条网络路径到达主机。</li>
-        <li><strong>其他会话类型。</strong>Telnet、SFTP、FTP、串口、Mosh、Shell、WSL、浏览器等会被跳过，并按类型计数。MyXterm 有 Telnet、串口和 mosh 会话，但需要你手动重新创建。</li>
+        <li><strong>其他会话类型。</strong>SFTP、FTP、Mosh、Shell、WSL、浏览器等会被跳过，并按类型计数。</li>
         <li><strong>会话列表之外的所有内容。</strong>终端颜色和字体、宏、已保存的隧道以及 MobaXterm 自身的设置都不会读取。</li>
         <li><strong>导入器无法信任的会话。</strong>主机为空或格式错误、主机或用户名以 <code>-</code> 开头、端口无效，或网关无法读取的会话，会连同原因一起被跳过，而不是丢掉网关后照常导入。</li>
       </ul>
-      <p data-i18n="fact">未测试：导入器的测试使用的是按 MobaXterm 23.x 写入格式构造的合成会话行，而 Mobatek 并未公开该格式的文档。我们没有用 MobaXterm 26 导出的文件做过有记录的测试。如果摘要跳过了本应读取的会话，请<a href="https://github.com/adramelech/MyXterm/issues">提交 Issue</a>，并附上被跳过的那一行（请先删去主机和名称）。</p>
+      <p data-i18n="fact"><strong>测试情况。</strong>Mobatek 没有公开该格式。导入器有使用虚构会话的自动测试，并对照 MobaXterm 26.7 写出的文件检查过。如果摘要跳过了本应读取的会话，请<a href="https://github.com/adramelech/MyXterm/issues">提交一个 Issue</a>，附上被跳过的行（删去主机和名称）。</p>
+
+      <h2 id="passwords">带上已保存的密码</h2>
+      <p data-i18n="fact">MobaXterm 用主密码加密保存的密码。你输入主密码后，MyXterm 就能读取它们 <a class="src" href="#s-mx-log">[5]</a>：</p>
+      <ol data-i18n="fact">
+        <li><strong>找到文件。</strong>便携版把密码保存在 <code>MobaXterm.ini</code> 中。安装版把它们保存在 Windows 注册表中；在那台 Windows 计算机上运行下面的命令，并带走 <code>MobaXterm.reg</code>。</li>
+        <li><strong>先导入会话，</strong>再接受 MyXterm 复制其密码的提议，并输入 MobaXterm 主密码。主密码会被校验，但不保存。</li>
+        <li><strong>阅读报告。</strong>它写明哪些被略过、哪些用户名会改变。标为 PROD 的会话只有在你勾选时才获得密码。首次发送导入的密码之前，MyXterm 会先询问。</li>
+      </ol>
+      <pre data-i18n="skip"><code>reg export HKCU\Software\Mobatek\MobaXterm MobaXterm.reg</code></pre>
+      <p data-i18n="fact">密码只分给指明它的会话，或用户、主机和端口完全相同的会话。不支持：RDP、VNC 和 FTP 登录密码、没有主密码的文件，以及 25 之前的 MobaXterm 版本。解密对照 MobaXterm 26.7 的真实文件检查过，应用中的复制在 Windows 11 上试过。完成后请删除 <code>.reg</code> 文件和 <code>MobaXterm.ini</code> 副本：拿到该文件和主密码的人就拿到了你的全部密码。</p>
 
       <h2 id="after">导入之后</h2>
       <ul data-i18n="fact">
         <li>连接其中一个已导入的会话，并在接受之前检查主机密钥卡片：新机器从未见过这些主机。</li>
         <li>把生产主机的环境设为 PROD，这样它们的窗格会带上 PROD 标识，并启用额外的确认。</li>
         <li>把私钥复制到 <code>~/.ssh</code>，权限设为 <code>600</code>，或将它们加载到 SSH 代理中。</li>
-        <li>重新创建你仍需要的 Telnet 和串口会话，以及因网关而被跳过的 RDP 或 VNC 会话。</li>
+        <li>重新创建因网关而被跳过的 RDP 或 VNC 会话。</li>
       </ul>
-      <p data-i18n="fact">会话导入之后 MyXterm 能做什么、不能做什么，请参阅<a href="/zh-cn/articles/mobaxterm-for-mac">有适用于 Mac 的 MobaXterm 吗？</a>以及完整的 <a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a>对比。</p>
+      <p data-i18n="fact">会话导入之后 MyXterm 能做什么、不能做什么，请参阅<a href="/zh-cn/articles/mobaxterm-for-mac">适用于 Mac 的 MobaXterm：替代品对比</a>以及完整的 <a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a>对比。</p>
       <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品：对比</a></p>
 
       <h2 id="faq">常见问题</h2>
@@ -166,11 +177,11 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-3">
         <h3 id="faq-mv-3">MyXterm 能导入 MobaXterm 的密码吗？</h3>
-        <p>不能。MyXterm 绝不会读取或解密 MobaXterm 保存的密码。你需要重新输入每个密码，被记住的密码会保存在操作系统的钥匙串中。需主动开启的密码导入为计划中，尚未实现。</p>
+        <p>可以，从 1.0.0 版起，前提是 MobaXterm 设置了主密码并且你输入它。SSH 登录密码会存入系统钥匙串。RDP、VNC 和 FTP 的密码、没有主密码的文件，以及 25 之前的 MobaXterm 版本不受支持。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-4">
         <h3 id="faq-mv-4">导入包含 RDP、VNC 和串口会话吗？</h3>
-        <p>RDP 和 VNC 可以，自 MyXterm 0.1.2 起支持，但 MobaXterm 通过网关访问的除外。串口、Telnet 和其他会话类型会被跳过，并在摘要中按类型计数，方便你知道哪些需要手动重新创建。</p>
+        <p>会，Telnet 会话也是。MobaXterm 经网关访问的 RDP 和 VNC 会话会被跳过。SFTP、FTP、Mosh 和其他类型会在摘要中计数，让你知道哪些需要手动重新创建。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-5">
         <h3 id="faq-mv-5">MyXterm 能打开 .mobaconf 文件吗？</h3>
@@ -178,16 +189,15 @@
       </section>
 
       <h2 id="sources">来源</h2>
-      <p data-i18n="fact" class="small muted">Mobatek 的页面阅读于 2026年12月4日，之后可能会有变化。MyXterm 的行为依据同一天主分支上的代码和功能列表，并已按 0.1.2 的 RDP、VNC 和已存凭据导入更新。</p>
+      <p data-i18n="fact" class="small muted">Mobatek 页面读取于2026年12月26日；内容可能变化。MyXterm 的功能以 1.0.0 版为准。</p>
       <ol data-i18n="fact" class="small">
         <li id="s-moba-doc">MobaXterm 文档，第 1.2 和 6.7 节：<a href="https://mobaxterm.mobatek.net/documentation.html">mobaxterm.mobatek.net/documentation.html</a></li>
         <li id="s-moba-blog">Mobatek 博客，导出和导入配置（2023年12月29日）：<a href="https://blog.mobatek.net/post/mobaxterm-restore-settings/">blog.mobatek.net/post/mobaxterm-restore-settings</a></li>
         <li id="s-moba-log">MobaXterm 变更日志，25.2 版：<a href="https://mobaxterm.mobatek.net/download-home-edition.html">mobaxterm.mobatek.net/download-home-edition.html</a></li>
         <li id="s-mx-code">MyXterm 的 MobaXterm 导入器：<a href="https://github.com/adramelech/MyXterm/blob/main/crates/sessions/src/mobaxterm.rs">crates/sessions/src/mobaxterm.rs</a></li>
-        <li id="s-mx-feat">MyXterm 功能列表及状态：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a></li>
         <li id="s-mx-log">MyXterm 变更日志，“Imports ask first”：<a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
       </ol>
-      <p class="updated">最后更新于 <time datetime="2026-12-11">2026-12-11</time></p>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
       </article>
     </div>
   </main>
@@ -199,13 +209,14 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
             <li><a href="/zh-cn/articles/">文章</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -237,7 +248,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-11">2026-12-11</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

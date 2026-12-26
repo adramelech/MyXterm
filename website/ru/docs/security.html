@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm на Mac: SSH-сессия, разделённая на две панели, рядом с панелью Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm на Mac: дерево сессий, SSH-терминал и панель Files (SFTP) в одном окне.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Модель безопасности SSH-клиента | Документация MyXterm">
   <meta name="twitter:description" content="Принципы безопасности MyXterm, правила защиты боевых хостов и как сообщить об уязвимости.">
@@ -55,6 +55,7 @@
       <a class="wordmark" href="/ru/">MyXterm</a>
       <nav class="site-nav" aria-label="Основное меню">
         <ul>
+          <li><a href="/ru/features">Функции</a></li>
           <li><a href="/ru/docs/" aria-current="true">Документация</a></li>
           <li><a href="/ru/articles/">Статьи</a></li>
           <li><a href="/ru/alternatives">Сравнение</a></li>
@@ -67,23 +68,23 @@
       <button class="theme-toggle" type="button" aria-label="Тема: системная" title="Тема: системная" data-label-light="Тема: светлая" data-label-dark="Тема: тёмная"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Язык: Русский RU"><span class="lang-name" lang="ru">Русский</span><span class="lang-code" aria-hidden="true">RU</span></summary><nav aria-label="Язык"><a class="lang-link" href="/docs/security" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/security" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/security" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/security" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/security" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/security" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/docs/security" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/uk/docs/security" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/docs/security" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/ru/download">Скачать</a>
-      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основное меню (мобильное)"><a href="/ru/docs/">Документация</a><a href="/ru/articles/">Статьи</a><a href="/ru/alternatives">Сравнение</a><a href="/ru/faq">Вопросы</a><a href="/ru/roadmap">Дорожная карта</a><a href="/ru/news">Новости</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системная" title="Тема: системная" data-label-light="Тема: светлая" data-label-dark="Тема: тёмная"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основное меню (мобильное)"><a href="/ru/features">Функции</a><a href="/ru/docs/">Документация</a><a href="/ru/articles/">Статьи</a><a href="/ru/alternatives">Сравнение</a><a href="/ru/faq">Вопросы</a><a href="/ru/roadmap">Дорожная карта</a><a href="/ru/news">Новости</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системная" title="Тема: системная" data-label-light="Тема: светлая" data-label-dark="Тема: тёмная"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
       <p class="i18n-note" role="note">Трекер задач на GitHub — на английском. Задачи мы читаем на английском; можно писать и по-русски.</p>
       <p data-i18n="fact" class="breadcrumbs"><a href="/ru/docs/">Документация</a> / Модель безопасности</p>
-      <details class="docs-mobile"><summary>Меню документации</summary>      <nav class="docs-nav" aria-label="Страницы документации (мобильное меню)"><ul><li><a href="/ru/docs/">Обзор</a></li><li><a href="/ru/docs/getting-started">Начало работы</a></li><li><a href="/ru/docs/guides/">Руководства</a></li><li><a href="/ru/docs/features">Функции и статус</a></li><li><a href="/ru/docs/roadmap">Дорожная карта</a></li><li><a href="/ru/docs/security" aria-current="page">Модель безопасности</a></li><li><a href="/ru/docs/contributing">Участие в проекте</a></li><li><a href="/ru/docs/changelog">Примечания к релизам</a></li></ul></nav></details>
+      <details class="docs-mobile"><summary>Меню документации</summary>      <nav class="docs-nav" aria-label="Страницы документации (мобильное меню)"><ul><li><a href="/ru/docs/">Обзор</a></li><li><a href="/ru/docs/getting-started">Начало работы</a></li><li><a href="/ru/docs/guides/">Руководства</a></li><li><a href="/ru/docs/features">Состояние функций по ID</a></li><li><a href="/ru/docs/roadmap">Дорожная карта</a></li><li><a href="/ru/docs/security" aria-current="page">Модель безопасности</a></li><li><a href="/ru/docs/contributing">Участие в проекте</a></li><li><a href="/ru/docs/changelog">Примечания к релизам</a></li></ul></nav></details>
       <div data-i18n="fact" class="docs-layout">
-      <nav class="docs-nav" aria-label="Страницы документации"><ul><li><a href="/ru/docs/">Обзор</a></li><li><a href="/ru/docs/getting-started">Начало работы</a></li><li><a href="/ru/docs/guides/">Руководства</a></li><li><a href="/ru/docs/features">Функции и статус</a></li><li><a href="/ru/docs/roadmap">Дорожная карта</a></li><li><a href="/ru/docs/security" aria-current="page">Модель безопасности</a></li><li><a href="/ru/docs/contributing">Участие в проекте</a></li><li><a href="/ru/docs/changelog">Примечания к релизам</a></li></ul></nav>
+      <nav class="docs-nav" aria-label="Страницы документации"><ul><li><a href="/ru/docs/">Обзор</a></li><li><a href="/ru/docs/getting-started">Начало работы</a></li><li><a href="/ru/docs/guides/">Руководства</a></li><li><a href="/ru/docs/features">Состояние функций по ID</a></li><li><a href="/ru/docs/roadmap">Дорожная карта</a></li><li><a href="/ru/docs/security" aria-current="page">Модель безопасности</a></li><li><a href="/ru/docs/contributing">Участие в проекте</a></li><li><a href="/ru/docs/changelog">Примечания к релизам</a></li></ul></nav>
       <article class="doc">
 <nav class="on-this-page" aria-label="На этой странице"><strong>На этой странице</strong><ul><li><a href="#priorities">Приоритеты</a></li><li><a href="#rules">Инженерные правила</a></li><li><a href="#production">Защита продакшена (спецификация)</a></li><li><a href="#today">Что есть в приложении сегодня</a></li><li><a href="#process">Как это проверяется</a></li><li><a href="#report">Как сообщить об уязвимости</a></li></ul></nav>
       <h1>Модель безопасности</h1>
       
-      <p data-i18n="fact" class="doc-meta">Источники: инженерное руководство проекта (§&nbsp;2, §&nbsp;3, §&nbsp;5), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">docs/design/UI_SPEC.md</a> §&nbsp;3 и §&nbsp;5, <a href="https://github.com/adramelech/MyXterm/blob/main/SECURITY.md">SECURITY.md</a> и <a href="/ru/docs/changelog">список изменений</a>, на коммите <code>d3c5c87</code>.</p>
-      <p data-i18n="fact" class="lede">MyXterm хранит секреты только в хранилище ключей ОС, никогда молча не принимает изменившийся ключ хоста, по умолчанию слушает только loopback и помечает боевые хосты словами. Его последний стабильный релиз&nbsp;— <data class="rel" value="v0.1.5">v0.1.5</data>, аудита безопасности людьми или третьей стороной не было.</p>
-      <p data-i18n="fact" class="callout" role="note">Аудита безопасности MyXterm ещё не было (он запланирован на веху M13); см. <a href="/ru/docs/changelog#v0.1.0-limitations">известные ограничения</a> в примечаниях к релизу. Эта страница отделяет <strong>правила</strong>, которым должна следовать каждая функция, от того, что <strong>есть в приложении сегодня</strong>. Защита продакшена задана как набор тестов, без которого релиз не выходит; этот набор в планах (<span class="id">SAFE-001</span>), поэтому сегодняшняя защита частичная.</p>
+      <p data-i18n="fact" class="doc-meta">Источники: инженерное руководство проекта (§&nbsp;2, §&nbsp;3, §&nbsp;5), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">docs/design/UI_SPEC.md</a> §&nbsp;3 и §&nbsp;5, <a href="https://github.com/adramelech/MyXterm/blob/main/SECURITY.md">SECURITY.md</a> и <a href="/ru/docs/changelog">список изменений</a>.</p>
+      <p data-i18n="fact" class="lede">MyXterm хранит секреты только в хранилище ключей ОС, никогда молча не принимает изменившийся ключ хоста, по умолчанию слушает только loopback и помечает боевые хосты словами. Текущий стабильный релиз: <data class="rel" value="v0.1.5">v0.1.5</data>. Аудита безопасности людьми или третьей стороной у него не было.</p>
+      <p data-i18n="fact" class="callout" role="note">Аудита безопасности MyXterm ещё не было (он запланирован на этап M13); см. <a href="/ru/docs/changelog#v1.0.0-limitations">известные ограничения</a> в примечаниях к релизу. Эта страница отделяет <strong>правила</strong>, которым должна следовать каждая функция, от того, что <strong>есть в приложении сегодня</strong>. Защита продакшена задана как набор тестов, без которого релиз не выходит; этот набор ещё не создан, а в списке ниже указано, что есть в приложении сегодня.</p>
 
       <h2 id="priorities">Приоритеты</h2>
       <p data-i18n="fact">Когда цели противоречат друг другу, <strong>безопасность и целостность данных идут первыми</strong>: никогда не портить файлы, не допускать утечки секретов и не выполнять действия не на том хосте. Затем по порядку: скорость, корректность, удобство и широта возможностей.</p>
@@ -114,9 +115,9 @@
       <p data-i18n="fact">Перехватчика <q>опасных команд</q> по шаблонам по умолчанию намеренно нет: он даёт ложное чувство безопасности. Пока нет файла политики, настройки безопасности задаются для каждого пользователя.</p>
 
       <h2 id="today">Что есть в приложении сегодня</h2>
-      <p data-i18n="fact">По списку изменений; большая часть реализована частично по сравнению с полной спецификацией.</p>
+      <p data-i18n="fact">Всё перечисленное есть в версии 1.0.0.</p>
       <ul data-i18n="fact">
-        <li>Карточка ключа хоста с отпечатком; изменившийся, отозванный или нечитаемый ключ хоста&nbsp;— жёсткая остановка, доступно только Disconnect, и ничего не отправляется.</li>
+        <li>Карточка ключа хоста с отпечатком; изменившийся, отозванный или нечитаемый ключ хоста означает жёсткую остановку, и ничего не отправляется. Изменившийся ключ можно заменить с этой карточки после того, как вы сравнили старый и новый отпечатки; это работает только во встроенном SSH-движке, и кнопка выжидает не менее 5 секунд.</li>
         <li>Вопросы при входе (пароль, парольная фраза, keyboard-interactive) появляются карточками внутри панели; карточка в фоновой вкладке ждёт и никогда не забирает фокус.</li>
         <li>Поля секретов используют буфер фиксированного размера, который обнуляется, без копирования и без доступа метода ввода; сохранённые пароли отправляются не больше одного раза за подключение и только в запрос самого целевого хоста.</li>
         <li>Защита вставки: многострочная вставка или вставка со скрытыми символами ждёт Enter; для PROD&nbsp;— и любая вставка с переводом строки, даже одна команда, которая им заканчивается (исправлено в RC2, <a href="https://github.com/adramelech/MyXterm/pull/102">#102</a>). Одна строка без перевода строки вставляется сразу.</li>
@@ -126,6 +127,13 @@
         <li>Передачи пишут в закрытый временный файл, проверяют его, затем переименовывают; существующий файл никогда не перезаписывается молча.</li>
         <li>Туннели по умолчанию слушают loopback; привязка к локальной сети требует явного согласия.</li>
         <li>При запуске RDP и VNC пароль никогда не попадает в командную строку.</li>
+        <li>Общие папки во вкладке Remote Desktop по умолчанию выключены, показываются только выбранные вами папки, и каждая доступна только для чтения, пока вы не разрешите изменения. Звук тоже по умолчанию выключен, а ваш микрофон никогда не предлагается.</li>
+        <li>Режим <strong>Watch only</strong> блокирует панель: вывод продолжается, и ничто из набранного или вставленного вами до неё не доходит.</li>
+        <li><strong>Offline mode</strong> (Settings &gt; Security, по умолчанию выключен): MyXterm сам ни к чему не подключается, даже за обновлениями.</li>
+        <li><strong>Where is my data?</strong> в меню Help показывает все файлы, которые хранит MyXterm, с расположением и размером.</li>
+        <li>Резервные копии, экспорт и синхронизация никогда не содержат паролей. Файлы для синхронизации шифруются до того, как попадают в папку.</li>
+        <li>Собственный X-сервер MyXterm для Windows (экспериментальный, по умолчанию выключен) позволяет программе на сервере видеть ваш экран. Он требует выбора для каждой сессии и предназначен только для серверов, которым вы доверяете.</li>
+        <li>ИИ-агентам через MCP (предварительная версия на macOS и Linux, по умолчанию выключена) нельзя выдать PROD-хост, они никогда не видят пароль и ждут вашего одобрения каждого подключения и каждой команды.</li>
         <li>Журналы сессий закрыты (0600), никогда не пишутся через ссылку, и в журнал попадает только полученный вывод.</li>
         <li>Пароль, который вы попросили MyXterm запомнить, сохраняется в хранилище ключей ОС только после того, как сервер его принял, именно для этого хоста, и никогда не отправляется jump-хосту; сессии PROD никогда не получают учётные данные, разрешённые для любого хоста.</li>
         <li>Записи в файл известных хостов идут по очереди через отдельный файл блокировки, а сам файл никогда не блокируется; при удалении хоста новый файл подставляется за один шаг, поэтому подключение, открывающееся в тот же момент, никогда не читает наполовину записанный файл.</li>
@@ -158,12 +166,13 @@
           <h2 class="footer-h">Сайт</h2>
           <ul>
             <li><a href="/ru/download">Скачать</a></li>
+            <li><a href="/ru/features">Функции</a></li>
             <li><a href="/ru/docs/">Документация</a></li>
             <li><a href="/ru/alternatives">Сравнение</a></li>
             <li><a href="/ru/free">Бесплатно навсегда</a></li>
             <li><a href="/ru/mobaxterm-alternative">Аналог MobaXterm</a></li>
+            <li><a href="/ru/articles/mobaxterm-for-mac">Аналог MobaXterm для Mac: сравнение вариантов</a></li>
             <li><a href="/ru/docs/guides/">Руководства</a></li>
-            <li><a href="/ru/termius-securecrt-alternative">Аналог Termius и SecureCRT</a></li>
             <li><a href="/ru/faq">Вопросы</a></li>
             <li><a href="/ru/news">Новости</a></li>
             <li><a href="/ru/docs/changelog">Примечания к релизам</a></li>
@@ -194,7 +203,7 @@
       <p>© 2026 Pavel Stegnii и участники проекта MyXterm · Лицензия <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Разработчик Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
       <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
-      <p class="updated footer-updated">Обновлено <time datetime="2026-12-16">16.12.2026</time></p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </footer>
 </body>

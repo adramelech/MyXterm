@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm sur Mac&nbsp;: une session SSH divisée en deux volets à côté du panneau Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm sur Mac&nbsp;: l’arborescence des sessions, un terminal SSH et le panneau Files (SFTP) dans une seule fenêtre.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Alternative à Tabby&nbsp;: un client SSH natif | MyXterm">
   <meta name="twitter:description" content="Tabby et MyXterm sont deux clients SSH open source pour Mac, Linux et Windows. Leurs différences&nbsp;: natif ou Electron, trousseau, SFTP, plugins.">
@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://myxterm.org/fr/"}, {"@type": "ListItem", "position": 2, "name": "Alternatives", "item": "https://myxterm.org/fr/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Alternative à Tabby", "item": "https://myxterm.org/fr/tabby-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Quelle est la différence entre Tabby et MyXterm ?", "acceptedAnswer": {"@type": "Answer", "text": "Ce sont deux clients SSH gratuits et open source pour macOS, Windows et Linux. Tabby est un terminal mûr, à base de plugins, construit sur Electron. MyXterm est une application native en Rust, dont les versions stables ne datent que de décembre 2026, centrée sur les grands inventaires de sessions, le SFTP lié à la connexion, le signalement de la production et les secrets dans le trousseau du système."}}, {"@type": "Question", "name": "MyXterm est-il plus léger que Tabby ?", "acceptedAnswer": {"@type": "Answer", "text": "Nous ne l’affirmons pas encore. MyXterm est une application native en Rust avec un budget de performance, mais aucun benchmark publié ne le compare à Tabby. Une suite de benchmarks reproductible est prévue."}}, {"@type": "Question", "name": "MyXterm a-t-il des plugins comme Tabby ?", "acceptedAnswer": {"@type": "Answer", "text": "Pas encore. Un système de plugins fondé sur des capacités est prévu. Aujourd’hui, MyXterm n’a aucun plugin."}}, {"@type": "Question", "name": "MyXterm peut-il importer les connexions Tabby ?", "acceptedAnswer": {"@type": "Answer", "text": "Pas directement. Si les hôtes sont dans ~/.ssh/config, MyXterm importe ce fichier ; les imports MobaXterm, PuTTY et SecureCRT fonctionnent aussi."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Quelle est la différence entre Tabby et MyXterm ?", "acceptedAnswer": {"@type": "Answer", "text": "Les deux sont des clients SSH gratuits et open source pour macOS, Windows et Linux. Tabby est un terminal mûr, à base de plugins, construit sur Electron. MyXterm est une application native en Rust, centrée sur les grands inventaires de sessions, le SFTP lié à la connexion, le signalement de la production et les secrets dans le trousseau du système."}}, {"@type": "Question", "name": "MyXterm est-il plus léger que Tabby ?", "acceptedAnswer": {"@type": "Answer", "text": "Nous ne l’affirmons pas encore. MyXterm est une application native en Rust avec un budget de performance, mais aucun benchmark publié ne le compare à Tabby. Une suite de benchmarks reproductible est prévue."}}, {"@type": "Question", "name": "MyXterm a-t-il des plugins comme Tabby ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. MyXterm n’a pas de plugins. Un système de plugins est sur la feuille de route, sans date."}}, {"@type": "Question", "name": "MyXterm peut-il importer les connexions Tabby ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : les profils SSH et Telnet avec groupes, hôtes de rebond et fichiers de clé, depuis le config.yaml de Tabby. Un fichier de configuration chiffré ne peut pas être lu, et les mots de passe ne sont pas repris."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics est activé dans ce navigateur.", "analytics_off": "Vous l’avez désactivé : Google Analytics est coupé dans ce navigateur.", "analytics_gpc": "Votre navigateur envoie Global Privacy Control : Google Analytics est donc désactivé.", "analytics_opt_out": "Désactiver l’analyse d’audience", "analytics_opt_in": "Réactiver l’analyse d’audience"}</script>
 </head>
 <body>
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/fr/">MyXterm</a>
       <nav class="site-nav" aria-label="Navigation principale">
         <ul>
+          <li><a href="/fr/features">Fonctions</a></li>
           <li><a href="/fr/docs/">Docs</a></li>
           <li><a href="/fr/articles/">Articles</a></li>
           <li><a href="/fr/alternatives" aria-current="true">Comparer</a></li>
@@ -68,7 +69,7 @@
       <button class="theme-toggle" type="button" aria-label="Thème&nbsp;: système" title="Thème&nbsp;: système" data-label-light="Thème&nbsp;: clair" data-label-dark="Thème&nbsp;: sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Langue: Français FR"><span class="lang-name" lang="fr">Français</span><span class="lang-code" aria-hidden="true">FR</span></summary><nav aria-label="Langue"><a class="lang-link" href="/tabby-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/tabby-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/tabby-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/tabby-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/he/tabby-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/tabby-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/tabby-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/tabby-alternative" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/tabby-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/fr/download">Télécharger</a>
-      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Navigation principale (mobile)"><a href="/fr/docs/">Docs</a><a href="/fr/articles/">Articles</a><a href="/fr/alternatives">Comparer</a><a href="/fr/faq">FAQ</a><a href="/fr/roadmap">Feuille de route</a><a href="/fr/news">Actualités</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Thème&nbsp;: système" title="Thème&nbsp;: système" data-label-light="Thème&nbsp;: clair" data-label-dark="Thème&nbsp;: sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Navigation principale (mobile)"><a href="/fr/features">Fonctions</a><a href="/fr/docs/">Docs</a><a href="/fr/articles/">Articles</a><a href="/fr/alternatives">Comparer</a><a href="/fr/faq">FAQ</a><a href="/fr/roadmap">Feuille de route</a><a href="/fr/news">Actualités</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Thème&nbsp;: système" title="Thème&nbsp;: système" data-label-light="Thème&nbsp;: clair" data-label-dark="Thème&nbsp;: sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -77,10 +78,10 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/fr/">Accueil</a> / <a href="/fr/alternatives">Alternatives</a> / Alternative à Tabby</p>
       <h1>Une alternative à Tabby&nbsp;: un client SSH natif et open source</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm est un client SSH et gestionnaire de connexions gratuit et open source (Apache-2.0) pour macOS, Linux et Windows, qui en est actuellement à la <data class="rel" value="v0.1.5">v0.1.5</data>, sa dernière version stable. Tabby est lui aussi open source (MIT)&nbsp;: son README le décrit comme un émulateur de terminal, client SSH et client série très configurable pour Windows, macOS et Linux <a class="src" href="#s-tabby">[1]</a>. Les deux sont gratuits&nbsp;: le choix porte sur la conception et la maturité, pas sur le prix.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> est la version stable actuelle. Les builds macOS sont signés et notarisés&nbsp;; les builds Windows et Linux ne sont pas encore signés.</strong></span> <span>Les versions sont testées sur macOS (Apple silicon), Windows 11 et Ubuntu Linux&nbsp;; les paquets Linux sont aussi testés à l’installation sur 10 distributions</span> <span><a href="/fr/docs/changelog#v0.1.0-limitations">Limites connues</a></span></p>
+      <p data-i18n="fact" class="lede">MyXterm 1.0 est un seul programme gratuit et open source (Apache-2.0) pour macOS, Windows et Linux&nbsp;: SSH, SFTP, FTP et S3, RDP et VNC, Telnet et série, tunnels, conteneurs, tmux et un moniteur d’hôte, dans les onglets d’une seule fenêtre. Il n’y a ni édition payante ni compte. Tabby est lui aussi gratuit et open source (MIT)&nbsp;; il tourne sur Electron et s’étend par des plugins, MyXterm est une application native en Rust avec les fonctions intégrées. <a class="src" href="#s-tabby">[1]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> est la version stable actuelle. Les builds macOS sont signés et notarisés&nbsp;; les builds Windows et Linux ne sont pas encore signés.</strong></span> <span>Les versions sont testées sur macOS (Apple silicon), Windows 11 et Ubuntu Linux</span> <span><a href="/fr/docs/changelog#v1.0.0-limitations">Limites connues</a></span></p>
 
-      <nav class="on-this-page" aria-label="Sur cette page"><strong>Sur cette page</strong><ul><li><a href="#glance">En bref</a></li><li><a href="#stay">Qui devrait rester sur Tabby</a></li><li><a href="#differs">Ce qui distingue MyXterm</a></li><li><a href="#behind">Là où il est en retard</a></li><li><a href="#move">Transférer vos hôtes</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="Sur cette page"><strong>Sur cette page</strong><ul><li><a href="#glance">En bref</a></li><li><a href="#differs">Ce que MyXterm vous apporte</a></li><li><a href="#move">Transférer vos hôtes</a></li><li><a href="#behind">Ce que Tabby a et pas MyXterm</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
 
       <h2 id="glance">Tabby et MyXterm en bref</h2>
       <p data-i18n="fact">Colonne Tabby&nbsp;: son dépôt GitHub, son README et ses versions, lus le 28&nbsp;novembre 2026.</p>
@@ -91,53 +92,46 @@
             <tr><th scope="row">Licence</th><td data-label="Tabby">MIT <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">Apache-2.0</td></tr>
             <tr><th scope="row">Technologie</th><td data-label="Tabby">Electron (cité dans son <code>package.json</code>) <a class="src" href="#s-tabby-pkg">[2]</a></td><td data-label="MyXterm">Rust, avec une interface native rendue par le GPU</td></tr>
             <tr><th scope="row">État de publication</th><td data-label="Tabby">v1.0.238, publiée le 7&nbsp;octobre 2026 <a class="src" href="#s-tabby-rel">[3]</a></td><td data-label="MyXterm">Version stable <data class="rel" value="v0.1.5">v0.1.5</data></td></tr>
-            <tr><th scope="row">SSH</th><td data-label="Tabby">Client SSH2 avec gestionnaire de connexions&nbsp;; redirection X11 et de ports&nbsp;; hôtes de rebond automatiques&nbsp;; redirection d’agent, Pageant compris&nbsp;; scripts de connexion <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">SSH-2 avec chaînes ProxyJump <span class="st st-partial">partiel</span> <span class="id">SSH-009</span>, ssh-agent <span class="st st-partial">partiel</span> <span class="id">SSH-005</span>&nbsp;; moteur de redirection de ports <span class="st st-partial">partiel</span> <span class="id">TUN-001</span>&nbsp;; redirection d’agent <span class="st st-partial">partiel</span> <span class="id">SSH-017</span>&nbsp;; redirection X11 <span class="st st-partial">partiel</span> <span class="id">SSH-018</span>&nbsp;; scripts de connexion <span class="st st-partial">partiel</span> <span class="id">AUTO-107</span></td></tr>
-            <tr><th scope="row">Secrets</th><td data-label="Tabby">Conteneur chiffré intégré pour les secrets et la configuration SSH <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">Trousseau du système uniquement, aucun repli vers un fichier <span class="st st-partial">partiel</span> <span class="id">VAULT-001</span></td></tr>
-            <tr><th scope="row">Fichiers</th><td data-label="Tabby">Transferts Zmodem depuis et vers les sessions SSH <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">Dock Files SFTP et Commander à deux panneaux sur la connexion de l’onglet <span class="st st-partial">partiel</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span>&nbsp;; ZMODEM <span class="st st-partial">partiel</span> <span class="id">XFER-101</span></td></tr>
-            <tr><th scope="row">Série et Telnet</th><td data-label="Tabby">Terminal série intégré&nbsp;; client Telnet <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">Série avec préréglages par constructeur et BREAK&nbsp;; Telnet <span class="st st-partial">partiel</span> <span class="id">SER-001</span> <span class="id">PROTO-001</span></td></tr>
-            <tr><th scope="row">Extensibilité</th><td data-label="Tabby">Plugins et thèmes installés depuis les réglages&nbsp;; portable sous Windows&nbsp;; existe aussi en application web <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">Plugins <span class="st st-planned">prévu</span> <span class="id">PLUG-001</span>&nbsp;; thèmes <span class="st st-in_progress">en cours</span> <span class="id">APP-002</span>&nbsp;; mode portable <span class="st st-implemented">implémenté</span> <span class="id">APP-101</span>&nbsp;; pas d’application web</td></tr>
+            <tr><th scope="row">SSH</th><td data-label="Tabby">Client SSH2 avec gestionnaire de connexions&nbsp;; redirection X11 et de ports&nbsp;; hôtes de rebond automatiques&nbsp;; redirection d’agent, Pageant compris&nbsp;; scripts de connexion <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">SSH-2 avec chaînes d’hôtes de rebond, proxys SOCKS5 et HTTP, clés, certificats, ssh-agent et codes à usage unique&nbsp;; redirections locales, distantes et SOCKS&nbsp;; redirection X11&nbsp;; une commande de démarrage par session</td></tr>
+            <tr><th scope="row">Secrets</th><td data-label="Tabby">Conteneur chiffré intégré pour les secrets et la configuration SSH <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">Trousseau du système uniquement, aucun repli vers un fichier</td></tr>
+            <tr><th scope="row">Fichiers</th><td data-label="Tabby">Transferts Zmodem depuis et vers les sessions SSH <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">Panneau SFTP et un Commander à deux panneaux sur la connexion de l’onglet, avec pause, reprise et aperçu&nbsp;; FTP, FTPS et S3&nbsp;; ZMODEM</td></tr>
+            <tr><th scope="row">Série et Telnet</th><td data-label="Tabby">Terminal série intégré&nbsp;; client Telnet <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">Série avec préréglages par constructeur, BREAK, DTR et RTS&nbsp;; Telnet, aussi à travers un serveur SSH</td></tr>
+            <tr><th scope="row">Extensibilité</th><td data-label="Tabby">Plugins et thèmes installés depuis les réglages&nbsp;; portable sous Windows&nbsp;; existe aussi en application web <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">Pas de plugins. Thèmes, jeux de couleurs et image de fond sont intégrés&nbsp;; mode portable&nbsp;; pas d’application web</td></tr>
           </tbody>
         </table>
       </div>
 
-      <h2 id="stay">Qui devrait rester sur Tabby</h2>
+      <h2 id="differs">Ce que MyXterm vous apporte</h2>
       <ul data-i18n="fact">
-        <li><strong>Vous voulez un terminal généraliste avec un plus long historique de versions</strong> (Tabby en est à la v1.0.238). MyXterm n’a de versions stables que depuis décembre 2026.</li>
-        <li><strong>Vous vivez de plugins et de thèmes.</strong> Tabby a un écosystème de plugins&nbsp;; MyXterm n’en a pas encore.</li>
-        <li data-status-of="AUTO-107=partial"><strong>Vous avez besoin de scripts de connexion dès aujourd’hui.</strong> Dans MyXterm, ils sont partiels : une session peut exécuter une commande distante ou devenir root après la connexion ; de vrais scripts de connexion sont prévus.</li>
-        <li><strong>Vous voulez une version navigateur.</strong> Tabby propose une application web, également auto-hébergeable&nbsp;; MyXterm fonctionne uniquement sur poste de travail.</li>
-      </ul>
-
-      <h2 id="differs">Ce qui distingue MyXterm</h2>
-      <ul data-i18n="fact">
-        <li><strong>Une application native, pas un environnement web.</strong> Le README de Tabby lui-même reconnaît qu’il n’est pas léger et oriente vers d’autres terminaux si la mémoire compte <a class="src" href="#s-tabby">[1]</a>. MyXterm est écrit en Rust, avec une interface rendue par le GPU et un budget de performance. Nous ne publions pas de comparaisons de vitesse ou de mémoire tant qu’une suite de benchmarks reproductible n’existe pas <span class="st st-planned">prévu</span> <span class="id">BENCH-001</span>.</li>
+        <li><strong>Une application native, pas un environnement d’exécution web.</strong> Le README de Tabby lui-même dit qu’il n’est pas léger et oriente vers d’autres terminaux si la mémoire compte <a class="src" href="#s-tabby">[1]</a>. MyXterm est écrit en Rust, avec une interface rendue par le GPU et un budget de performance. Nous ne publions pas de comparaisons de vitesse ou de mémoire tant qu’une suite de benchmarks reproductible n’existe pas (prévue).</li>
         <li><strong>Les secrets dans le trousseau du système</strong> plutôt que dans un conteneur géré par l’application&nbsp;: Trousseau macOS, Gestionnaire d’identification Windows ou Secret Service de Linux.</li>
-        <li><strong>Un gestionnaire de connexions pour les grands inventaires.</strong> Une arborescence de sessions avec dossiers, étiquettes d’environnement et favoris, conçue pour plus de 10&nbsp;000 sessions enregistrées, avec import depuis MobaXterm, PuTTY, SecureCRT et <code>~/.ssh/config</code>.</li>
+        <li><strong>Un gestionnaire de connexions pour les grands inventaires.</strong> Une arborescence de sessions avec dossiers, étiquettes d’environnement et favoris, conçue pour plus de 10&nbsp;000 sessions enregistrées, avec import depuis MobaXterm, PuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm et d’autres, des tableaux CSV et <code>~/.ssh/config</code>.</li>
         <li><strong>Un SFTP lié à la connexion.</strong> Le dock Files réutilise la connexion de l’onglet SSH et ne peut pas dériver vers un autre hôte&nbsp;; les transferts sont vérifiés en SHA-256.</li>
         <li><strong>Signalement de la production.</strong> Un bandeau d’identité impossible à masquer, PROD écrit en toutes lettres, une protection du collage qui, sur PROD, demande avant tout collage contenant un saut de ligne, et un blocage net en cas de clé d’hôte modifiée.</li>
-        <li><strong>Le bureau à distance dans la même arborescence.</strong> Les sessions RDP s’ouvrent dans un onglet intégré <span class="st st-partial">partiel</span> <span class="id">PROTO-003</span>&nbsp;; les sessions VNC lancent le client du système <span class="st st-partial">partiel</span> <span class="id">SESS-111</span>.</li>
-      </ul>
-
-      <h2 id="behind">Là où MyXterm est en retard aujourd’hui</h2>
-      <ul data-i18n="fact">
-        <li><strong>Ce que Tabby a et que MyXterm n’a pas encore&nbsp;:</strong> plugins, scripts de connexion, application web.</li>
-        <li><strong>Redirection de ports&nbsp;:</strong> le moteur de tunnels est développé, pas son onglet d’outil.</li>
-        <li><strong>Thèmes&nbsp;:</strong> les thèmes sombre, clair et système sont en cours&nbsp;; pas de galerie de thèmes communautaire.</li>
-        <li><strong>Maturité&nbsp;:</strong> versions stables seulement depuis décembre 2026, signées et notarisées sur macOS mais pas signées sous Windows et Linux&nbsp;; le build Windows vérifié à la main seulement sur Windows Server 2022 (il démarre et passe son autotest), pas encore sur Windows 10 ou 11, et les paquets Linux seulement testés à l’installation en CI&nbsp;; aucun audit de sécurité tiers.</li>
+        <li><strong>Le bureau à distance dans la même arborescence.</strong> RDP et VNC dans un onglet, ou dans le programme de votre système. RDP a le presse-papiers, et le son et les dossiers partagés quand vous les activez&nbsp;; VNC n’a pas encore de presse-papiers ni de transfert de fichiers.</li>
       </ul>
 
       <h2 id="move">Transférer vos hôtes depuis Tabby</h2>
-      <p data-i18n="fact">MyXterm n’a pas d’import Tabby, et aucun ne figure dans la liste des fonctions. Ce qui marche aujourd’hui&nbsp;:</p>
+      <ol data-i18n="fact">
+        <li>Dans MyXterm, choisissez Hosts, Import, Other programs… et sélectionnez le <code>config.yaml</code> de Tabby&nbsp;: dans <code>%APPDATA%\tabby</code> sous Windows, <code>~/.config/tabby</code> sous Linux, <code>~/Library/Application Support/tabby</code> sur Mac. MyXterm reconnaît au contenu quel programme l’a écrit.</li>
+        <li>Les profils SSH et Telnet sont repris avec leurs groupes, hôtes de rebond, fichier de clé et la redirection d’agent et X11.</li>
+        <li>Les profils série et locaux, les valeurs par défaut des groupes et des profils, les proxys, les scripts et les redirections ne le sont pas. Avec <q>Encrypt config file</q> activé, rien ne peut être lu&nbsp;: désactivez-le d’abord dans Tabby, sous Settings, Vault.</li>
+        <li>Les mots de passe et clés privées ne sont pas lus&nbsp;; le récapitulatif indique combien de mots de passe il y avait. Saisissez-les une fois dans MyXterm, et ils vont dans le trousseau de votre système.</li>
+      </ol>
+      <p data-i18n="fact" class="small muted">L’importateur a été écrit d’après le format publié et essayé avec des fichiers créés pour les tests, pas avec des fichiers écrits par le programme lui-même. Si quelque chose n’est pas repris, ouvrez un ticket, sans noms d’hôtes.</p>
+
+      <h2 id="behind">Ce que Tabby a et pas MyXterm</h2>
       <ul data-i18n="fact">
-        <li>Si vos hôtes sont dans <code>~/.ssh/config</code>, MyXterm les importe (Host, HostName, User, Port, ProxyJump, IdentityFile, Include) <span class="st st-partial">partiel</span> <span class="id">SSH-011</span>.</li>
-        <li>La connexion rapide accepte <code>user@host:port</code>, les URL <code>ssh://</code> et les options <code>ssh</code> courantes&nbsp;; enregistrez le résultat comme session.</li>
-        <li>Vos fichiers de clés OpenSSH et votre ssh-agent fonctionnent tels quels. Les mots de passe que vous ajoutez vont dans le trousseau du système.</li>
+        <li>Des plugins et une galerie de thèmes créés par d’autres.</li>
+        <li>Des scripts de connexion qui attendent une invite. Une session MyXterm peut exécuter une commande ou devenir root après la connexion.</li>
+        <li>Une application web.</li>
+        <li><strong>Des faits sur le projet.</strong> Les versions stables existent depuis décembre 2026. Les builds Windows et Linux ne sont pas encore signés, et il n’y a pas eu d’audit de sécurité par un tiers.</li>
       </ul>
 
       <h2 id="faq">FAQ</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-tabby-1">
         <h3 id="faq-tabby-1">Quelle est la différence entre Tabby et MyXterm&nbsp;?</h3>
-        <p>Ce sont deux clients SSH gratuits et open source pour macOS, Windows et Linux. Tabby est un terminal mûr, à base de plugins, construit sur Electron. MyXterm est une application native en Rust, dont les versions stables ne datent que de décembre 2026, centrée sur les grands inventaires de sessions, le SFTP lié à la connexion, le signalement de la production et les secrets dans le trousseau du système.</p>
+        <p>Les deux sont des clients SSH gratuits et open source pour macOS, Windows et Linux. Tabby est un terminal mûr, à base de plugins, construit sur Electron. MyXterm est une application native en Rust, centrée sur les grands inventaires de sessions, le SFTP lié à la connexion, le signalement de la production et les secrets dans le trousseau du système.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-tabby-2">
         <h3 id="faq-tabby-2">MyXterm est-il plus léger que Tabby&nbsp;?</h3>
@@ -145,15 +139,15 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-tabby-3">
         <h3 id="faq-tabby-3">MyXterm a-t-il des plugins comme Tabby&nbsp;?</h3>
-        <p>Pas encore. Un système de plugins fondé sur des capacités est prévu. Aujourd’hui, MyXterm n’a aucun plugin.</p>
+        <p>Non. MyXterm n’a pas de plugins. Un système de plugins est sur la feuille de route, sans date.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-tabby-4">
         <h3 id="faq-tabby-4">MyXterm peut-il importer les connexions Tabby&nbsp;?</h3>
-        <p>Pas directement. Si les hôtes sont dans ~/.ssh/config, MyXterm importe ce fichier&nbsp;; les imports MobaXterm, PuTTY et SecureCRT fonctionnent aussi.</p>
+        <p>Oui&nbsp;: les profils SSH et Telnet avec groupes, hôtes de rebond et fichiers de clé, depuis le <code>config.yaml</code> de Tabby. Un fichier de configuration chiffré ne peut pas être lu, et les mots de passe ne sont pas repris.</p>
       </section>
 
       <h2 id="sources">Sources</h2>
-      <p data-i18n="fact" class="small muted">Tout a été lu le 28&nbsp;novembre 2026. Les éditeurs modifient leurs pages, leurs prix et leurs licences&nbsp;; vérifiez la source avant de décider. Les statuts de MyXterm proviennent de <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> le même jour, avec l’identifiant de la fonction&nbsp;; <q>partiel</q> signifie que la fonction marche dans l’application mais ne remplit pas encore tous ses critères d’acceptation.</p>
+      <p data-i18n="fact" class="small muted">Tout a été lu le 28 novembre 2026. Les éditeurs modifient leurs pages, leurs prix et leurs licences&nbsp;; vérifiez la source avant de décider. La partie MyXterm décrit la version 1.0.0. <a href="/fr/docs/features">État des fonctions par ID</a> indique où en est chaque fonction.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-tabby">Dépôt et README de Tabby&nbsp;: <a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a></li>
         <li id="s-tabby-pkg"><code>package.json</code> de Tabby (dépendance Electron)&nbsp;: <a href="https://github.com/Eugeny/tabby/blob/master/package.json">github.com/Eugeny/tabby/blob/master/package.json</a></li>
@@ -164,10 +158,10 @@
       <ul data-i18n="fact">
         <li><a href="/fr/alternatives">Toutes les alternatives comparées</a>, et la <a href="/fr/mobaxterm-alternative">comparaison complète avec MobaXterm</a></li>
         <li>Téléchargements du client SSH gratuit pour <a href="/fr/download-windows">Windows</a>, <a href="/fr/download-macos">Mac</a> et <a href="/fr/download-linux">Linux</a>, ou <a href="/fr/download">tous les téléchargements</a></li>
-        <li><a href="/fr/docs/features">Ce qui fonctionne aujourd’hui, fonction par fonction</a> et le <a href="/fr/docs/security">modèle de sécurité</a></li>
+        <li><a href="/fr/docs/features">État des fonctions par ID</a> et <a href="/fr/docs/security">modèle de sécurité</a></li>
         <li><a href="/fr/termius-alternative">Alternative à Termius</a>, un autre client SSH multiplateforme</li>
       </ul>
-      <p data-i18n="fact" class="updated">Dernière mise à jour&nbsp;: <time datetime="2026-12-16">16/12/2026</time></p>
+      <p data-i18n="fact" class="updated">Dernière mise à jour&nbsp;: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -178,12 +172,13 @@
           <h2 class="footer-h">Site</h2>
           <ul>
             <li><a href="/fr/download">Télécharger</a></li>
+            <li><a href="/fr/features">Fonctions</a></li>
             <li><a href="/fr/docs/">Docs</a></li>
             <li><a href="/fr/alternatives">Comparer</a></li>
             <li><a href="/fr/free">Gratuit pour toujours</a></li>
             <li><a href="/fr/mobaxterm-alternative">Alternative à MobaXterm</a></li>
+            <li><a href="/fr/articles/mobaxterm-for-mac">MobaXterm pour Mac&nbsp;: les alternatives comparées</a></li>
             <li><a href="/fr/docs/guides/">Guides</a></li>
-            <li><a href="/fr/termius-securecrt-alternative">Alternative à Termius et SecureCRT</a></li>
             <li><a href="/fr/faq">FAQ</a></li>
             <li><a href="/fr/news">Actualités</a></li>
             <li><a href="/fr/docs/changelog">Notes de version</a></li>
@@ -215,7 +210,7 @@
       <p data-i18n="fact">MyXterm est un projet indépendant, sans lien avec Mobatek ni MobaXterm. MobaXterm est une marque de Mobatek. Ce site utilise Google Analytics, qui dépose des cookies, pour compter les visites (<a href="/fr/privacy#analytics">confidentialité et désactivation</a>)&nbsp;; les pages de téléchargement et des versions interrogent aussi l’API publique de GitHub pour obtenir la liste des versions.</p>
       <p>Tabby est une marque de ses propriétaires&nbsp;; MyXterm n’est affilié à aucun d’eux, ni approuvé ni parrainé par eux. Ce nom n’est cité que pour décrire la compatibilité et les différences.</p>
       <p>Apple et macOS sont des marques d’Apple Inc. Windows est une marque de Microsoft Corporation. Linux est une marque déposée de Linus Torvalds. Icônes Apple et Linux issues de <a href="https://simpleicons.org/">Simple Icons</a> (CC0)&nbsp;; l’icône Windows est une fenêtre générique dessinée pour ce site.</p>
-      <p class="updated footer-updated">Dernière mise à jour&nbsp;: <time datetime="2026-12-16">16/12/2026</time></p>
+      <p class="updated footer-updated">Dernière mise à jour&nbsp;: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

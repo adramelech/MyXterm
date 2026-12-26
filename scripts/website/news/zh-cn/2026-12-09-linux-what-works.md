@@ -7,7 +7,7 @@ summary: MobaXterm 只支持 Windows。MyXterm 0.1.0 是适用于 Linux 的免�
 image: assets/os/linux-hosts-dark.png
 image_alt: Linux 上的“主机”页面，已保存的会话带有 PROD、STG 和 LAB 标签，深色主题。
 image_caption: Linux，2026 年 12 月 6 日。演示主机使用文档专用地址。
-source: 408f6d5d92db
+source: ea9e70f42dea
 ---
 
 MobaXterm 是一款 Windows 程序，所以并没有适用于 Linux 的 MobaXterm。MyXterm 是一个免费开源的替代品：一款带有 SFTP 浏览器的 SSH 客户端，0.1.0 可以在装有 Vulkan 驱动的 x64 Linux 桌面上运行，Wayland 和 X11 均可。下面介绍哪些功能可用、如何安装，以及哪些内容尚未测试。从窗口规则到 `dialout` 组的全部细节，都在新的指南 [Linux 上的 MyXterm](/articles/myxterm-on-linux) 中。
@@ -34,10 +34,6 @@ CI 每天夜里都会在全新的容器中对这些安装包执行安装、启�
 以下截图来自 12 月 6 日的一台 Linux 桌面，SSH 连接的是同一台计算机：
 
 ![一个标签页拆分成两个终端窗格](/assets/os/linux-terminal-split-dark.png)
-![新的主机密钥卡片，显示 SHA256 指纹](/assets/os/linux-hostkey-dark.png)
-![SSH 终端，旁边是“文件”面板（SFTP）](/assets/os/linux-files-dark.png)
-![Commander：这台计算机和服务器并排显示，附带已校验的复制](/assets/os/linux-commander-dark.png)
-![一个标有 PROD 的 SSH 会话，身份栏、标签页和状态栏上都有标记](/assets/os/linux-prod-strip-dark.png)
 
 ## 已知限制
 

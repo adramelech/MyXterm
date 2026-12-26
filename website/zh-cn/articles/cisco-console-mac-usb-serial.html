@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="在 Mac 上连接 Cisco 控制台：USB 串口线设置 | MyXterm">
   <meta name="twitter:description" content="在 Mac 上连接 Cisco 控制台：哪些 USB 串口线需要驱动、查找 /dev/cu.*、9600 8N1、用 screen 发送 BREAK 和记录日志，以及在 MyXterm 中如何完成同样的操作。">
@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "在 Mac 上连接 Cisco 控制台", "item": "https://myxterm.org/zh-cn/articles/cisco-console-mac-usb-serial"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "在 Mac 上连接 Cisco 控制台：USB 串口线、设置和免费终端", "description": "在 Mac 上连接 Cisco 控制台：哪些 USB 串口线需要驱动、查找 /dev/cu.*、9600 8N1、用 screen 发送 BREAK 和记录日志，以及在 MyXterm 中如何完成同样的操作。", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/cisco-console-mac-usb-serial", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "在 Mac 上连接 Cisco 控制台：USB 串口线、设置和免费终端", "description": "在 Mac 上连接 Cisco 控制台：哪些 USB 串口线需要驱动、查找 /dev/cu.*、9600 8N1、用 screen 发送 BREAK 和记录日志，以及在 MyXterm 中如何完成同样的操作。", "datePublished": "2026-12-04", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/cisco-console-mac-usb-serial", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cisco 交换机或路由器的控制台设置是什么？", "acceptedAnswer": {"@type": "Answer", "text": "9600 波特、8 位数据位、无校验、1 位停止位、无流控制，写作 9600 8N1。如果输出无法辨认，设备可能被设成了其他速率：接下来试试 115200。"}}, {"@type": "Question", "name": "在 Mac 上使用 USB 控制台线需要驱动吗？", "acceptedAnswer": {"@type": "Answer", "text": "这取决于线缆里的芯片。macOS 自带 Apple 的 FTDI 芯片驱动，Cisco 说它自己的 USB 控制台端口在 Mac 上无需驱动。Prolific PL2303 线缆需要从 Mac App Store 安装 Prolific 免费的 PL2303 Serial 应用，Silicon Labs 芯片则需要 Silicon Labs 驱动。"}}, {"@type": "Question", "name": "串口控制台有 Mac 版 PuTTY 吗？", "acceptedAnswer": {"@type": "Answer", "text": "PuTTY 团队没有发布 Mac 版本，并表示怀疑以后也不会有。在 Mac 上，内置的 screen 命令可以完成同样的工作：在“终端”中输入 screen、端口名和速率即可。"}}, {"@type": "Question", "name": "如何在 Mac 上发送 BREAK？", "acceptedAnswer": {"@type": "Answer", "text": "在 screen 中，先按 Ctrl-A，再按 B。在 MyXterm 中，串口标签页有“发送 BREAK”按钮和键盘快捷键。其他终端程序各有自己的按键；Cisco 发布了一张对照表。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -70,7 +71,7 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/cisco-console-mac-usb-serial" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/cisco-console-mac-usb-serial" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/cisco-console-mac-usb-serial" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/cisco-console-mac-usb-serial" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/cisco-console-mac-usb-serial" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/cisco-console-mac-usb-serial" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/cisco-console-mac-usb-serial" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/cisco-console-mac-usb-serial" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/cisco-console-mac-usb-serial" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -129,15 +130,15 @@
 
       <h2 id="myxterm">在 MyXterm 中完成同样的工作</h2>
       <p data-i18n="fact">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）连接管理器和终端。<strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></p>
-      <p data-i18n="fact">它有串口会话类型，因此控制台可以和你的 SSH 会话并排放在标签页中 <span class="st st-partial">部分完成</span> <span class="id">SER-001</span>。目前已有的功能 <a class="src" href="#s-mx-serial">[8]</a>：</p>
+      <p data-i18n="fact">它有串口会话类型，因此控制台可以和你的 SSH 会话并排放在标签页中。目前已有的功能 <a class="src" href="#s-mx-serial">[8]</a>：</p>
       <ul data-i18n="fact">
         <li><strong>端口列表。</strong>会话编辑器会列出串口，以及它们的 USB 厂商 ID、产品 ID 和产品名称。在 macOS 上只提供 <code>/dev/cu.*</code> 设备。目前还不支持热插拔检测：插上线缆后请点击“刷新”。</li>
         <li><strong>线路参数。</strong>速率 9600、19200、38400、57600 和 115200 可一键选择，也可以输入任意速率；数据位、奇偶校验、停止位；流控制可选关闭、RTS/CTS 或 XON/XOFF。Cisco、Juniper、Arista 和 FortiGate 的预设使用 9600 8N1。</li>
         <li><strong>BREAK。</strong>窗格的身份栏里有一个“发送 BREAK”按钮，也可以用 ⌘⌥B。它持续 250 ms，除非你为该会话设置了其他时长。</li>
-        <li><strong>日志。</strong>串口会话和 SSH 会话有相同的“日志”页面：自动开始、文件名模板、每行带时间戳。只写入设备发送的内容，从不写入你输入的内容 <span class="st st-partial">部分完成</span> <span class="id">TERM-014</span>。</li>
-        <li><strong>文件。</strong>对支持 ZMODEM 的设备，串口标签页也可以使用 ZMODEM <span class="st st-partial">部分完成</span> <span class="id">XFER-101</span>。</li>
+        <li><strong>日志。</strong>串口会话和 SSH 会话有相同的“日志”页面：自动开始、文件名模板、每行带时间戳。只写入设备发送的内容，从不写入你输入的内容。</li>
+        <li><strong>文件。</strong>对支持 ZMODEM 的设备，串口标签页也可以使用 ZMODEM。</li>
       </ul>
-      <p data-i18n="fact"><strong>我们尚未测试的部分。</strong>串口只在 macOS 的虚拟端口对上测试过，没有用真实的 USB 适配器，也没有连接真实的 Cisco 设备测试。BREAK 是否能到达设备、串口标签页上的日志，以及 Windows 和 Linux 上的串口，都尚未验证。针对慢速控制台的粘贴延迟<span class="st st-planned">计划中</span> <span class="id">TERM-104</span>，不支持 XMODEM。在完成这些测试之前，<code>screen</code> 才是经过验证的工具。如果你在真实硬件上试用 MyXterm，请<a href="https://github.com/adramelech/MyXterm/issues">告诉我们结果</a>。</p>
+      <p data-i18n="fact"><strong>我们尚未测试的部分。</strong>串口只在 macOS 的虚拟端口对上测试过，没有用真实的 USB 适配器，也没有连接真实的 Cisco 设备测试。BREAK 是否能到达设备、串口标签页上的日志，以及 Windows 和 Linux 上的串口，都尚未验证。从 1.0.0 版起，会话可以慢速粘贴，在每行后暂停，或等待回显或提示符；这只用模拟设备测试过。不支持 XMODEM。在完成这些测试之前，<code>screen</code> 才是经过验证的工具。如果你在真实硬件上试用 MyXterm，请<a href="https://github.com/adramelech/MyXterm/issues">告诉我们结果</a>。</p>
       <p class="actions"><a class="btn btn-primary" href="/zh-cn/download-macos">下载适用于 Mac 的 MyXterm</a> <a class="btn" href="/zh-cn/docs/guides/network-engineer-ssh-serial-telnet">网络工程师指南</a></p>
       <p><a href="/zh-cn/docs/guides/network-engineer-ssh-serial-telnet">网络工程师指南</a>介绍了控制台之后的事情：Telnet、旧版 SSH 算法、分页器，以及把文件传到设备上。</p>
 
@@ -160,7 +161,7 @@
       </section>
 
       <h2 id="sources">来源</h2>
-      <p data-i18n="fact" class="small muted">均读取于 2026年12月4日。厂商会更改他们的页面和驱动；依赖前请先核对来源。MyXterm 的状态取自当天的 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>；<q>部分完成</q>表示它在应用中可以使用，但尚未满足全部验收标准。</p>
+      <p data-i18n="fact" class="small muted">均读取于2026年12月4日。厂商会更改他们的页面和驱动；依赖前请先核对来源。</p>
       <ol data-i18n="fact" class="small">
         <li id="s-cisco-term">Cisco，Troubleshoot and Apply Correct Terminal Emulator Settings for Console Connections：<a href="https://www.cisco.com/c/en/us/support/docs/dial-access/asynchronous-connections/9321-terminal-settings.html">cisco.com/c/en/us/support/docs/dial-access/asynchronous-connections/9321-terminal-settings.html</a></li>
         <li id="s-cisco-usb">Cisco C9350 Series Smart Switches Hardware Installation Guide，Access the CLI through the console port：<a href="https://www.cisco.com/c/en/us/td/docs/switches/lan/cisco9350/hig/c9350-smart-hig/configuring-the-switch/accessing-the-cli-through-the-console-port.html">cisco.com/c/en/us/td/docs/switches/lan/cisco9350/hig/c9350-smart-hig/configuring-the-switch/accessing-the-cli-through-the-console-port.html</a></li>
@@ -171,7 +172,7 @@
         <li id="s-putty-faq">PuTTY FAQ，A.3.2（Mac 版本）：<a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/faq.html">chiark.greenend.org.uk/~sgtatham/putty/faq.html</a></li>
         <li id="s-mx-serial">MyXterm 串口支持：<a href="https://github.com/adramelech/MyXterm/blob/main/crates/serial/src/lib.rs">crates/serial/src/lib.rs</a>、<a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a> 中的<q>Serial and Telnet sessions</q>条目，以及 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> 中的 SER-001</li>
       </ol>
-      <p class="updated">最后更新于 <time datetime="2026-12-05">2026-12-05</time></p>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
       </article>
     </div>
   </main>
@@ -183,13 +184,14 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
             <li><a href="/zh-cn/articles/">文章</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -221,7 +223,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>Rust 和 Cargo 是 Rust Foundation 的商标。Docker 是 Docker, Inc. 的商标。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-05">2026-12-05</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

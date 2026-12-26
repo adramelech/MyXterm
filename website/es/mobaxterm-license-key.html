@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm en un Mac: una sesión SSH dividida en dos paneles junto al panel Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm en un Mac: el árbol de sesiones, un terminal SSH y el panel Files (SFTP) en una sola ventana.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Precio de MobaXterm: Home vs Professional y opción gratis">
   <meta name="twitter:description" content="MobaXterm Home es gratis con límites; Professional cuesta $69 o 49€ por usuario. MyXterm es una alternativa gratuita y abierta, sin clave de licencia.">
@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Gratuito para siempre", "item": "https://myxterm.org/es/free"}, {"@type": "ListItem", "position": 3, "name": "Precio de MobaXterm", "item": "https://myxterm.org/es/mobaxterm-license-key"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Necesito una clave de licencia para MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm no tiene claves de licencia, ni activación, ni cuenta. Todas las funciones están en la única edición gratuita, para uso personal y comercial, bajo la licencia Apache-2.0."}}, {"@type": "Question", "name": "¿Es gratuito MobaXterm?", "acceptedAnswer": {"@type": "Answer", "text": "MobaXterm tiene una edición Home gratuita, limitada a 12 sesiones, 2 túneles SSH y 4 macros. La edición Professional figura a $69 o 49€ por usuario, sin impuestos, según consulta del 6 de diciembre de 2026."}}, {"@type": "Question", "name": "¿Puede MyXterm importar sesiones de MobaXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Importa sesiones SSH, RDP y VNC con sus carpetas desde una exportación .mxtsessions o desde MobaXterm.ini. Los demás tipos de sesión se omiten y se cuentan, y las contraseñas guardadas nunca se leen."}}, {"@type": "Question", "name": "¿MyXterm es obra de Mobatek?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm es un proyecto independiente de código abierto de Pavel Stegnii y colaboradores. No está afiliado a Mobatek ni a MobaXterm."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Necesito una clave de licencia para MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm no tiene claves de licencia, ni activación, ni cuenta. Todas las funciones están en la única edición gratuita, para uso personal y comercial, bajo la licencia Apache-2.0."}}, {"@type": "Question", "name": "¿Es gratuito MobaXterm?", "acceptedAnswer": {"@type": "Answer", "text": "MobaXterm tiene una edición Home gratuita, limitada a 12 sesiones, 2 túneles SSH y 4 macros. La edición Professional figura a $69 o 49€ por usuario, sin impuestos, según consulta del 6 de diciembre de 2026."}}, {"@type": "Question", "name": "¿Puede MyXterm importar sesiones de MobaXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Importa las sesiones SSH, RDP, VNC, Telnet y serie con sus carpetas desde una exportación .mxtsessions o desde MobaXterm.ini, y las contraseñas guardadas si se elige y se escribe la contraseña maestra de MobaXterm. Los demás tipos de sesión se omiten y se cuentan."}}, {"@type": "Question", "name": "¿MyXterm es obra de Mobatek?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm es un proyecto independiente de código abierto de Pavel Stegnii y colaboradores. No está afiliado a Mobatek ni a MobaXterm."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
 </head>
 <body>
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/es/">MyXterm</a>
       <nav class="site-nav" aria-label="Principal">
         <ul>
+          <li><a href="/es/features">Funciones</a></li>
           <li><a href="/es/docs/">Documentación</a></li>
           <li><a href="/es/articles/">Artículos</a></li>
           <li><a href="/es/alternatives">Comparativa</a></li>
@@ -68,7 +69,7 @@
       <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Español ES"><span class="lang-name" lang="es">Español</span><span class="lang-code" aria-hidden="true">ES</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/mobaxterm-license-key" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/mobaxterm-license-key" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/mobaxterm-license-key" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/fr/mobaxterm-license-key" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/mobaxterm-license-key" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/mobaxterm-license-key" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/mobaxterm-license-key" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/mobaxterm-license-key" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/mobaxterm-license-key" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/es/download">Descargar</a>
-      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparativa</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/features">Funciones</a><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparativa</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -77,7 +78,7 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/es/">Inicio</a> / <a href="/es/free">Gratuito para siempre</a> / Precio de MobaXterm</p>
       <h1>Precio de MobaXterm: Home, Professional y una opción gratis sin clave de licencia</h1>
 
-      <p data-i18n="fact" class="lede">MobaXterm Professional cuesta $69 o 49€ por usuario, sin impuestos; la edición Home es gratuita pero se limita a 12 sesiones, 2 túneles SSH y 4 macros, según la página de descarga de Mobatek el 6 de diciembre de 2026 <a class="src" href="#s-moba-dl">[1]</a>. Si solo se quiere dejar de pagar por una clave, MyXterm es un cliente SSH y gestor de conexiones gratuito y de código abierto (Apache-2.0) para Windows, macOS y Linux que no necesita clave de licencia e importa las sesiones SSH, RDP y VNC de MobaXterm.</p>
+      <p data-i18n="fact" class="lede">MobaXterm Professional cuesta $69 o 49€ por usuario, sin impuestos; la edición Home es gratuita pero se limita a 12 sesiones, 2 túneles SSH y 4 macros, según la página de descarga de Mobatek el 6 de diciembre de 2026 <a class="src" href="#s-moba-dl">[1]</a>. Si solo se quiere dejar de pagar por una clave, MyXterm es un cliente SSH y gestor de conexiones gratuito y de código abierto (Apache-2.0) para Windows, macOS y Linux que no necesita clave de licencia e importa las sesiones de MobaXterm.</p>
 
       <nav class="on-this-page" aria-label="En esta página"><strong>En esta página</strong><ul><li><a href="#price">Precio</a></li><li><a href="#no-key">Alternativa gratuita</a></li><li><a href="#covers">Qué cubre MyXterm</a></li><li><a href="#stay">Cuándo conviene quedarse</a></li><li><a href="#move">Migrar las sesiones</a></li><li><a href="#faq">Preguntas frecuentes</a></li><li><a href="#sources">Fuentes</a></li></ul></nav>
 
@@ -104,39 +105,39 @@
         <table class="stack">
           <thead><tr><th scope="col">Área</th><th scope="col">MobaXterm (según Mobatek)</th><th scope="col">MyXterm hoy</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Plataformas</th><td data-label="MobaXterm (según Mobatek)">Windows <a class="src" href="#s-moba-feat">[3]</a></td><td data-label="MyXterm hoy">macOS, Windows y Linux <span class="st st-partial">parcial</span> <span class="id">APP-001</span></td></tr>
-            <tr><th scope="row">Sesiones de terminal</th><td data-label="MobaXterm (según Mobatek)">SSH, Telnet, Rlogin, Mosh y puerto serie, entre otros <a class="src" href="#s-moba-doc">[4]</a></td><td data-label="MyXterm hoy">SSH (motor integrado u OpenSSH del sistema), Telnet, puerto serie con BREAK y preajustes de fabricante, mosh; pestañas y paneles divididos <span class="st st-partial">parcial</span> <span class="id">SSH-013</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span> <span class="id">PROTO-002</span> <span class="id">TERM-004</span></td></tr>
-            <tr><th scope="row">SFTP</th><td data-label="MobaXterm (según Mobatek)">Navegador SFTP automático que puede seguir la carpeta del terminal <a class="src" href="#s-moba-doc">[4]</a></td><td data-label="MyXterm hoy">Panel Files sobre la propia conexión de la pestaña SSH y un Commander de dos paneles <span class="st st-partial">parcial</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span></td></tr>
-            <tr><th scope="row">Túneles SSH</th><td data-label="MobaXterm (según Mobatek)">Túneles SSH; edición Home: 2 como máximo <a class="src" href="#s-moba-dl">[1]</a></td><td data-label="MyXterm hoy">Reenvíos locales, remotos y SOCKS, sin límite <span class="st st-partial">parcial</span> <span class="id">TUN-001</span></td></tr>
-            <tr><th scope="row">X11</th><td data-label="MobaXterm (según Mobatek)">Servidor X completo y reenvío X11 <a class="src" href="#s-moba-dl">[1]</a></td><td data-label="MyXterm hoy">Reenvío X11 al servidor X de su sistema, como XQuartz; sin servidor X incluido <span class="st st-partial">parcial</span> <span class="id">SSH-018</span></td></tr>
-            <tr><th scope="row">Escritorio remoto</th><td data-label="MobaXterm (según Mobatek)">RDP, VNC y XDMCP <a class="src" href="#s-moba-dl">[1]</a></td><td data-label="MyXterm hoy">RDP en una pestaña integrada <span class="st st-partial">parcial</span> <span class="id">PROTO-003</span>; VNC en una pestaña integrada desde la 0.1.3 <span class="st st-in_progress">en curso</span> <span class="id">PROTO-004</span>; clientes del sistema como opción <span class="st st-partial">parcial</span> <span class="id">SESS-111</span></td></tr>
-            <tr><th scope="row">Macros y muchos terminales</th><td data-label="MobaXterm (según Mobatek)">Macros (edición Home: 4) <a class="src" href="#s-moba-dl">[1]</a>; MultiExec escribe en todos los terminales a la vez <a class="src" href="#s-moba-doc">[4]</a></td><td data-label="MyXterm hoy">Aún sin scripts ni macros <span class="st st-planned">previsto</span> <span class="id">AUTO-001</span>; Run on N hosts con vista previa y un host canario <span class="st st-partial">parcial</span> <span class="id">AUTO-002</span></td></tr>
-            <tr><th scope="row">Contraseñas guardadas</th><td data-label="MobaXterm (según Mobatek)">Protegidas con una contraseña maestra <a class="src" href="#s-moba-dl">[1]</a></td><td data-label="MyXterm hoy">Solo en el llavero del sistema operativo: Llavero de macOS, Administrador de credenciales de Windows, Secret Service de Linux <span class="st st-partial">parcial</span> <span class="id">VAULT-001</span></td></tr>
-            <tr><th scope="row">Plugins y servidores de red</th><td data-label="MobaXterm (según Mobatek)">Plugins; TFTP, NFS y Cron entre los demonios de red <a class="src" href="#s-moba-dl">[1]</a></td><td data-label="MyXterm hoy">Aún no construido: plugins <span class="st st-planned">previsto</span> <span class="id">PLUG-001</span>, servidores integrados <span class="st st-planned">previstos</span> <span class="id">SRV-001</span></td></tr>
+            <tr><th scope="row">Plataformas</th><td data-label="MobaXterm (según Mobatek)">Windows <a class="src" href="#s-moba-feat">[3]</a></td><td data-label="MyXterm hoy">macOS, Windows y Linux</td></tr>
+            <tr><th scope="row">Sesiones de terminal</th><td data-label="MobaXterm (según Mobatek)">SSH, Telnet, Rlogin, Mosh y puerto serie, entre otros <a class="src" href="#s-moba-doc">[4]</a></td><td data-label="MyXterm hoy">SSH (motor integrado u OpenSSH del sistema), Telnet, puerto serie con BREAK y preajustes de fabricante, mosh; pestañas, paneles divididos y pestañas en ventanas propias</td></tr>
+            <tr><th scope="row">SFTP</th><td data-label="MobaXterm (según Mobatek)">Navegador SFTP automático que puede seguir la carpeta del terminal <a class="src" href="#s-moba-doc">[4]</a></td><td data-label="MyXterm hoy">Panel SFTP sobre la conexión propia de la pestaña SSH y un Commander de dos paneles, con pausa, reanudación y vista previa; FTP, FTPS y S3</td></tr>
+            <tr><th scope="row">Túneles SSH</th><td data-label="MobaXterm (según Mobatek)">Túneles SSH; edición Home: 2 como máximo <a class="src" href="#s-moba-dl">[1]</a></td><td data-label="MyXterm hoy">Reenvíos locales, remotos y SOCKS, sin límite</td></tr>
+            <tr><th scope="row">X11</th><td data-label="MobaXterm (según Mobatek)">Servidor X completo y reenvío X11 <a class="src" href="#s-moba-dl">[1]</a></td><td data-label="MyXterm hoy">Reenvío X11 al servidor X del sistema, como XQuartz. El servidor X propio de MyXterm para Windows es experimental, está desactivado de forma predeterminada y no está en la versión de Microsoft Store</td></tr>
+            <tr><th scope="row">Escritorio remoto</th><td data-label="MobaXterm (según Mobatek)">RDP, VNC y XDMCP <a class="src" href="#s-moba-dl">[1]</a></td><td data-label="MyXterm hoy">RDP y VNC en una pestaña, o en el programa del sistema. RDP tiene portapapeles, y sonido y carpetas compartidas cuando se activan; VNC todavía no tiene portapapeles ni transferencia de archivos</td></tr>
+            <tr><th scope="row">Macros y muchos terminales</th><td data-label="MobaXterm (según Mobatek)">Macros (edición Home: 4) <a class="src" href="#s-moba-dl">[1]</a>; MultiExec escribe en todos los terminales a la vez <a class="src" href="#s-moba-doc">[4]</a></td><td data-label="MyXterm hoy">Sin scripts y sin macros grabadas. Fragmentos de comandos con campos, un comando de inicio por sesión, un comando en muchos hosts con vista previa y un host primero; escritura en todos los paneles de una pestaña</td></tr>
+            <tr><th scope="row">Contraseñas guardadas</th><td data-label="MobaXterm (según Mobatek)">Protegidas con una contraseña maestra <a class="src" href="#s-moba-dl">[1]</a></td><td data-label="MyXterm hoy">Solo en el llavero del sistema operativo: Llavero de macOS, Administrador de credenciales de Windows, Secret Service de Linux</td></tr>
+            <tr><th scope="row">Plugins y servidores de red</th><td data-label="MobaXterm (según Mobatek)">Plugins; TFTP, NFS y Cron entre los demonios de red <a class="src" href="#s-moba-dl">[1]</a></td><td data-label="MyXterm hoy">Ninguno</td></tr>
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact" class="small muted">Columna de MyXterm: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>, 16 de diciembre de 2026: <q>parcial</q> significa que funciona pero no está completo, <q>previsto</q> significa que no está construido.</p>
+      <p data-i18n="fact" class="small muted">Columna de MyXterm: versión 1.0.0, 27 de diciembre de 2026. <a href="/es/docs/features">Estado de las funciones por ID</a> indica hasta dónde llega cada función.</p>
 
       <h2 id="stay">¿Cuándo conviene MobaXterm?</h2>
       <ul data-i18n="fact">
-        <li><strong>Necesita un servidor X en Windows.</strong> MobaXterm incluye uno. MyXterm reenvía X11 a un servidor X que se instala aparte.</li>
-        <li><strong>Usa macros, plugins o los servidores de red integrados.</strong> MyXterm todavía no tiene ninguno.</li>
-        <li><strong>Quiere una herramienta de Windows con larga trayectoria.</strong> MobaXterm tiene muchos años de versiones a sus espaldas; MyXterm solo tiene versiones estables desde diciembre de 2026.</li>
+        <li><strong>Se necesita un servidor X maduro en Windows.</strong> MobaXterm incluye uno. El propio de MyXterm es experimental; también reenvía X11 a un servidor X que se instala aparte.</li>
+        <li><strong>Se usan macros grabadas, plugins o los servidores de red integrados.</strong> MyXterm no tiene ninguna de estas cosas.</li>
+        <li><strong>Se quiere un programa con muchos años de versiones.</strong> MyXterm tiene versiones estables desde diciembre de 2026.</li>
         <li><strong>La edición Home ya le basta:</strong> una sola persona, instalada por sí misma y dentro de sus límites. Entonces MobaXterm tampoco le cuesta nada <a class="src" href="#s-moba-lic">[2]</a>.</li>
       </ul>
 
       <h2 id="move">¿Cómo paso mis sesiones de MobaXterm a MyXterm?</h2>
       <ol data-i18n="fact">
         <li>En MobaXterm, hacer clic con el botón derecho en una carpeta de sesiones y elegir <q>Export sessions from this folder</q>, o copiar <code>MobaXterm.ini</code> con MobaXterm cerrado.</li>
-        <li>En MyXterm, elegir <q>Import from MobaXterm…</q> (menú Session, paleta de comandos o Import en la página Hosts) y seleccionar el archivo <code>.mxtsessions</code> o <code>MobaXterm.ini</code> <span class="st st-partial">parcial</span> <span class="id">SESS-005</span>.</li>
-        <li>Leer el resumen: las sesiones SSH pasan con sus carpetas, host, puerto, usuario, hosts de salto y comentarios, y las sesiones RDP y VNC con sus carpetas, host, puerto, usuario (RDP) y comentarios. Los demás tipos de sesión se omiten y se cuentan, y volver a importar el mismo archivo no crea duplicados.</li>
-        <li>Las contraseñas nunca se leen ni se descifran. Hay que escribir cada una una vez en MyXterm; una contraseña recordada va al llavero del sistema operativo.</li>
+        <li>En MyXterm, elegir <q>Import from MobaXterm…</q> (menú Session, paleta de comandos o Import en la página Hosts) y seleccionar el archivo <code>.mxtsessions</code> o <code>MobaXterm.ini</code>.</li>
+        <li>Leer el resumen: las sesiones SSH, RDP, VNC, Telnet y serie se traen con sus carpetas, host, puerto, usuario, hosts de salto y comentarios. Los demás tipos se omiten y se cuentan, y volver a importar el mismo archivo no crea duplicados.</li>
+        <li>Si también se quieren las contraseñas guardadas, hay que indicarlo cuando MyXterm lo ofrezca y escribir la contraseña maestra de MobaXterm. Pasan al llavero del sistema operativo; la contraseña maestra no se guarda.</li>
       </ol>
       <p data-i18n="fact">Paso a paso, con lo que se transfiere y lo que no: <a href="/es/articles/move-mobaxterm-sessions-to-mac-linux">Cómo pasar las sesiones de MobaXterm a un Mac o a Linux</a>.</p>
 
       <h2 id="download">Descargar MyXterm</h2>
-      <p data-i18n="fact"><data class="rel" value="v0.1.5">v0.1.5</data> funciona en Windows, macOS y Linux; lo que todavía no puede hacer figura en las <a href="/es/docs/changelog#v0.1.0-limitations">notas de la versión</a>.</p>
+      <p data-i18n="fact"><data class="rel" value="v0.1.5">v0.1.5</data> funciona en Windows, macOS y Linux; lo que todavía no puede hacer figura en las <a href="/es/docs/changelog#v1.0.0-limitations">notas de la versión</a>.</p>
       <p class="actions"><a class="btn btn-primary" href="/es/download">Descargar MyXterm gratis</a></p>
 
       <h2 id="faq">Preguntas frecuentes</h2>
@@ -150,7 +151,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-moba-3">
         <h3 id="faq-moba-3">¿Puede MyXterm importar sesiones de MobaXterm?</h3>
-        <p>Sí. Importa sesiones SSH, RDP y VNC con sus carpetas desde una exportación .mxtsessions o desde MobaXterm.ini. Los demás tipos de sesión se omiten y se cuentan, y las contraseñas guardadas nunca se leen.</p>
+        <p>Sí. Importa las sesiones SSH, RDP, VNC, Telnet y serie con sus carpetas desde una exportación <code>.mxtsessions</code> o desde <code>MobaXterm.ini</code>, y las contraseñas guardadas si se elige y se escribe la contraseña maestra de MobaXterm. Los demás tipos de sesión se omiten y se cuentan.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-moba-4">
         <h3 id="faq-moba-4">¿MyXterm es obra de Mobatek?</h3>
@@ -170,7 +171,7 @@
         <li><a href="/es/mobaxterm-alternative">Alternativa a MobaXterm: la comparación completa</a> y <a href="/es/articles/mobaxterm-for-mac">¿Existe MobaXterm para Mac?</a></li>
         <li><a href="/es/articles/mobaxterm-professional-license-key">Cómo funciona la licencia de MobaXterm Professional</a> y <a href="/es/articles/is-mobaxterm-free-for-work">¿MobaXterm es gratis para el trabajo?</a></li>
       </ul>
-      <p data-i18n="fact" class="updated">Última actualización: <time datetime="2026-12-16">16/12/2026</time></p>
+      <p data-i18n="fact" class="updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -181,12 +182,13 @@
           <h2 class="footer-h">Sitio</h2>
           <ul>
             <li><a href="/es/download">Descargar</a></li>
+            <li><a href="/es/features">Funciones</a></li>
             <li><a href="/es/docs/">Documentación</a></li>
             <li><a href="/es/alternatives">Comparativa</a></li>
             <li><a href="/es/free">Gratuito para siempre</a></li>
             <li><a href="/es/mobaxterm-alternative">Alternativa a MobaXterm</a></li>
+            <li><a href="/es/articles/mobaxterm-for-mac">Alternativas a MobaXterm para Mac comparadas</a></li>
             <li><a href="/es/docs/guides/">Guías</a></li>
-            <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
             <li><a href="/es/faq">Preguntas frecuentes</a></li>
             <li><a href="/es/news">Noticias</a></li>
             <li><a href="/es/docs/changelog">Notas de la versión</a></li>
@@ -218,7 +220,7 @@
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-16">16/12/2026</time></p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

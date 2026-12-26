@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Recursos do MyXterm: SSH, SFTP, RDP, VNC, túneis e serial</title>
+  <meta data-i18n="fact" name="description" content="MyXterm 1.0 por tarefa: SSH com jump hosts, SFTP, FTP e S3, abas RDP e VNC, túneis, console serial, monitor de hosts, snippets. Tudo grátis.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/pt-br/features">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/features">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/features">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/features">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/features">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/features">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/features">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/features">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/features">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/features">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/features">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/features">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Recursos do MyXterm: SSH, SFTP, RDP, VNC, túneis e serial">
+  <meta property="og:description" content="MyXterm 1.0 por tarefa: SSH com jump hosts, SFTP, FTP e S3, abas RDP e VNC, túneis, console serial, monitor de hosts, snippets. Tudo grátis.">
+  <meta property="og:url" content="https://myxterm.org/pt-br/features">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm no Mac: a árvore de sessões, um terminal SSH e o painel Files (SFTP) em uma só janela.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Recursos do MyXterm: SSH, SFTP, RDP, VNC, túneis e serial">
+  <meta name="twitter:description" content="MyXterm 1.0 por tarefa: SSH com jump hosts, SFTP, FTP e S3, abas RDP e VNC, túneis, console serial, monitor de hosts, snippets. Tudo grátis.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": "https://myxterm.org/pt-br/"}, {"@type": "ListItem", "position": 2, "name": "Recursos", "item": "https://myxterm.org/pt-br/features"}]}, {"@type": "WebPage", "name": "What MyXterm can do", "url": "https://myxterm.org/pt-br/features", "about": {"@id": "https://myxterm.org/pt-br/#app"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "O Google Analytics está ativado neste navegador.", "analytics_off": "Você desativou: o Google Analytics está desligado neste navegador.", "analytics_gpc": "O seu navegador envia o Global Privacy Control, então o Google Analytics está desligado.", "analytics_opt_out": "Desativar a análise", "analytics_opt_in": "Reativar a análise"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/pt-br/">MyXterm</a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="/pt-br/features" aria-current="page">Recursos</a></li>
+          <li><a href="/pt-br/docs/">Documentação</a></li>
+          <li><a href="/pt-br/articles/">Artigos</a></li>
+          <li><a href="/pt-br/alternatives">Comparação</a></li>
+          <li><a href="/pt-br/faq">Perguntas</a></li>
+          <li><a href="/pt-br/roadmap">Roadmap</a></li>
+          <li><a href="/pt-br/news">Novidades</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Português (Brasil) PT-BR"><span class="lang-name" lang="pt-BR">Português (Brasil)</span><span class="lang-code" aria-hidden="true">PT-BR</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/features" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/features" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/features" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/features" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/features" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/features" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ru/features" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/features" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/features" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/pt-br/download">Baixar</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/features">Recursos</a><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">O rastreador de issues no GitHub está em inglês. As issues são lidas em inglês (em russo também são aceitas).</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/pt-br/">Início</a> / Recursos</p>
+      <h1>O que o MyXterm faz</h1>
+
+      <p data-i18n="fact" class="lede">O MyXterm 1.0 é um único programa grátis e de código aberto para macOS, Windows e Linux. Ele é estável e completo para o trabalho diário. Abre terminais SSH, Telnet, mosh e seriais, arquivos SFTP, FTP e S3 e áreas de trabalho RDP e VNC, cada um em uma aba. Também tem túneis, contêineres, tmux, um monitor de hosts, snippets, códigos de uso único e um servidor MCP para agentes de IA. Há uma só edição, com tudo incluído, e nenhuma conta.</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span><a href="/pt-br/docs/changelog#v1.0.0-limitations">Limitações conhecidas</a></span></p>
+
+      <h2 id="glance">Visão geral</h2>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Visão geral do MyXterm" tabindex="0">
+        <table>
+          <tbody>
+            <tr><th scope="row">Terminais</th><td>SSH, Telnet, mosh, serial, shells locais, WSL</td></tr>
+            <tr><th scope="row">Arquivos</th><td>SFTP, SCP, FTP, FTPS, S3, ZMODEM</td></tr>
+            <tr><th scope="row">Áreas de trabalho</th><td>RDP e VNC em uma aba, redirecionamento X11</td></tr>
+            <tr><th scope="row">Importa de</th><td>MobaXterm, PuTTY, KiTTY, SuperPuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, Remote Desktop Connection Manager, arquivos .rdp, tabelas CSV, <code>~/.ssh/config</code></td></tr>
+            <tr><th scope="row">Sistemas</th><td>macOS (Apple silicon e Intel), Windows 10 e 11 (x64), Linux (x64 e ARM de 64 bits)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tour-layout">
+      <nav class="on-this-page" aria-label="Nesta página"><strong>Nesta página</strong><ul><li><a href="#terminal">Terminal</a></li><li><a href="#ssh">SSH e login</a></li><li><a href="#files">Arquivos e transferências</a></li><li><a href="#desktop">Áreas de trabalho remotas</a></li><li><a href="#sessions">Sessões e importação</a></li><li><a href="#watch">Servidores e contêineres</a></li><li><a href="#network">Túneis e ferramentas de rede</a></li><li><a href="#many">Muitos hosts e snippets</a></li><li><a href="#safety">Segurança</a></li><li><a href="#look">Aparência e conforto</a></li><li><a href="#backup">Backups e sincronização</a></li><li><a href="#agents">Agentes de IA</a></li><li><a href="#systems">Diferenças entre os sistemas</a></li><li><a href="#not-yet">O que ainda não existe</a></li><li><a href="#questions">Perguntas</a></li></ul></nav>
+      <div class="tour-body">
+
+      <p data-i18n="fact">Uma etiqueta ao lado de um nome informa onde a função é limitada: a um só sistema, desligada até você ativar, em prévia ou experimental. A maioria das funções tem testes automatizados; o que foi testado no aplicativo em execução está nas <a href="/pt-br/docs/changelog#v1.0.0-limitations">notas de versão</a>.</p>
+
+      <h2 id="terminal">Trabalhar em um terminal</h2>
+      <p data-i18n="fact">Shells locais, SSH, Telnet, serial e mosh abrem todos no mesmo tipo de aba. A maioria das configurações fica em Settings, Terminal.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>Abas, divisões e janelas</dt><dd>Arraste uma aba sobre um terminal para dividir a tela, ou para fora da janela para dar a ela uma janela própria. Nada se reconecta. Até nove sessões salvas podem abrir lado a lado em uma aba.</dd>
+        <dt>Shells locais</dt><dd>bash, zsh, fish, tcsh, PowerShell, cmd, Git Bash e distribuições WSL, o que estiver instalado. A seta ao lado do + lista todos.</dd>
+        <dt>Caixa de busca</dt><dd><kbd>⌘K</kbd> no Mac, <kbd>Ctrl+Shift+K</kbd> no Windows e no Linux. Ela encontra todos os comandos, abas abertas, sessões salvas e configurações. Digite <code>user@host</code> ali para conectar sem salvar nada.</dd>
+        <dt>Realce</dt><dd>Erros, avisos e mudanças de estado se destacam na saída, com conjuntos para equipamentos de rede e logs do Linux. Acrescente suas próprias palavras, como o nome de um cliente ou o número de um circuito, em Settings, Terminal, Your own words. Uma palavra também pode gerar um alerta quando aparece em uma aba que você não está olhando.</dd>
+        <dt>Alertas de abas em segundo plano</dt><dd>Uma aba mostra no ícone que um comando longo terminou ou falhou, ou que um programa tocou a campainha. “Tell me when it goes quiet”, na caixa de busca, observa uma aba uma vez.</dd>
+        <dt>Modo de cópia</dt><dd><kbd>Ctrl+Shift+Space</kbd> move um cursor pela tela e pelo histórico com o teclado. <kbd>F</kbd> coloca letras em cada endereço, link, hash e caminho: digite-as e o texto é copiado.</dd>
+        <dt>Linhas longas e horário das linhas</dt><dd>“Do not wrap long lines”, no menu de clique direito, mantém tabelas largas como <code>docker ps</code> em colunas. “Line times in this pane” mostra quando cada linha chegou, com precisão de milissegundos.</dd>
+        <dt>Verificação e histórico de colagem</dt><dd>Uma colagem de várias linhas é mostrada primeiro e espera por Enter; você pode editá-la antes de enviar. Os últimos 50 textos colados podem ser colados de novo. Eles ficam na memória até você sair.</dd>
+        <dt>Sugestões de comandos <span class="plate plate-muted">desativado por padrão</span></dt><dd>O restante de um comando que você já executou neste host aparece em cinza enquanto você digita. A seta para a direita o aceita. Nada é enviado a lugar nenhum, e o Enter nunca é pressionado por você. O shell no servidor precisa marcar os prompts.</dd>
+        <dt>Terminal suspenso <span class="plate plate-muted">desativado por padrão</span></dt><dd>Uma tecla mostra um terminal no topo da tela a partir de qualquer programa e o esconde de novo. No Wayland, você mesmo associa o comando <code>myxterm --drop-terminal</code> a uma tecla.</dd>
+        <dt>Logs de sessão e saída salva</dt><dd>Registre uma sessão em um arquivo com um modelo de nome, novos arquivos por tamanho e o horário em cada linha. Salve uma seleção ou a saída inteira como texto, como texto com cores ou como HTML.</dd>
+        <dt>Arquivos pelo terminal</dt><dd>ZMODEM (<code>sz</code> e <code>rz</code>) funciona em abas SSH, Telnet, seriais e, no macOS e no Linux, locais. O MyXterm pergunta antes de salvar qualquer coisa.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-split-prod-dark.png" aria-label="Ver a janela completa: Quatro painéis de terminal em uma aba do MyXterm, cada um com uma faixa que informa o host; um está marcado como PROD."><picture><source type="image/webp" srcset="/assets/shots1120/v1-split-prod-dark.webp"><img src="/assets/shots1120/v1-split-prod-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Quatro painéis de terminal em uma aba do MyXterm, cada um com uma faixa que informa o host; um está marcado como PROD."></picture></a><figcaption>Quatro hosts em uma aba. <span class="view-hint">Ver janela inteira</span></figcaption></figure>
+
+      <h2 id="ssh">Conectar por SSH e fazer login</h2>
+      <p data-i18n="fact">O MyXterm tem um motor SSH próprio e também pode usar o OpenSSH do seu sistema. Você escolhe por sessão. As funções marcadas com “built-in SSH engine” precisam do primeiro. Ele é o padrão no Windows; o macOS e o Linux começam com o OpenSSH do sistema.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>Senhas, chaves e agentes</dt><dd>Senhas, perguntas keyboard-interactive, chaves OpenSSH, PEM e PuTTY <code>.ppk</code> (inclusive criptografadas) e ssh-agent ou Pageant. As perguntas aparecem dentro do painel que as faz.</dd>
+        <dt>Códigos de uso único <span class="plate plate-muted">motor SSH integrado</span></dt><dd>Guarde no chaveiro do seu sistema a chave de configuração do código autenticador de um servidor. Quando o servidor pedir, um toque envia o código. Ele nunca sai sem esse toque.</dd>
+        <dt>Certificados SSH <span class="plate plate-muted">motor SSH integrado</span></dt><dd>Faça login com um certificado ao lado da sua chave, vindo do agente ou escolhido na sessão. Hosts podem ser considerados confiáveis pela autoridade deles no <code>known_hosts</code>.</dd>
+        <dt>Jump hosts e proxies</dt><dd>Cadeias de jump hosts, em que cada host faz login com a própria chave salva. SOCKS5, HTTP CONNECT e comandos de proxy funcionam antes do primeiro host.</dd>
+        <dt>Seu ~/.ssh/config</dt><dd>Os hosts do arquivo aparecem ao lado das suas sessões salvas. Include, Match e curingas são resolvidos como o <code>ssh</code> faz; um host cuja rota não pode ser lida com certeza fica de fora e é nomeado.</dd>
+        <dt>Onde uma conexão falhou <span class="plate plate-muted">motor SSH integrado</span></dt><dd>Uma conexão que falha informa o host e a etapa, por exemplo o segundo jump host recusando o login. Details lista cada etapa com o tempo e pode ser copiado para um chamado.</dd>
+        <dt>Reconexão</dt><dd>R reconecta no mesmo painel e mantém a saída acima. A reconexão automática é desativada por padrão, precisa do motor SSH integrado e nunca mexe em sessões PROD. “Reconnect all dropped tabs” ajuda depois de uma troca de VPN.</dd>
+        <dt>Equipamentos antigos</dt><dd>Troca de chaves SHA-1, chaves de host ssh-rsa e cifras CBC podem ser permitidas para uma sessão, uma classe de cada vez. Para servidores atuais, o motor integrado oferece primeiro a troca de chaves pós-quântica.</dd>
+        <dt>Programas X11</dt><dd>O redirecionamento X11 mostra programas gráficos de um servidor como janelas aqui. Você precisa de um servidor X: XQuartz no Mac, o do próprio desktop no Linux, VcXsrv ou X410 no Windows.</dd>
+        <dt>Servidor X para Windows <span class="plate plate-warn">experimental</span> <span class="plate plate-muted">desativado por padrão</span></dt><dd>O servidor X próprio do MyXterm, então o VcXsrv não é necessário. Ative-o por sessão em Advanced, X11 forwarding, e só para servidores em que você confia: um programa lá passa a poder ver a sua tela. Ele está no .zip e no .msi, não na versão da Microsoft Store, e precisa do motor SSH integrado.</dd>
+        <dt>Chaves e hosts conhecidos</dt><dd>Tools, SSH keys and known hosts: crie chaves Ed25519, ECDSA ou RSA, veja o que o agente guarda, coloque uma chave pública em um servidor e remova chaves de host antigas.</dd>
+      </dl>
+
+      <h2 id="files">Mover arquivos</h2>
+      <p data-i18n="fact">O painel Files fica na lateral de uma aba SSH e usa a conexão dela, então não há um segundo login.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>Painel Files (SFTP)</dt><dd>Navegue, envie, baixe, renomeie, exclua e altere permissões. O painel informa o host ao qual está vinculado e pode acompanhar a pasta do terminal. Arraste arquivos para dentro; no Mac você também pode arrastá-los para o Finder.</dd>
+        <dt>Commander</dt><dd>Dois painéis lado a lado, este computador e o servidor, com as teclas do Total Commander. No Windows, a lista de unidades fica um nível acima da raiz.</dd>
+        <dt>Transferências verificadas</dt><dd>Um arquivo é gravado com um nome temporário, comparado por SHA-256 e só então recebe o nome real. Arquivos existentes nunca são sobrescritos sem uma pergunta.</dd>
+        <dt>Pausar, retomar e tentar de novo</dt><dd>A lista de transferências tem Pause, Resume e Retry. Um download SFTP interrompido continua de onde parou se o checksum do servidor confirmar. Pastas com muitos arquivos pequenos vão como um único fluxo com o motor SSH integrado.</dd>
+        <dt>Pré-visualizar e editar</dt><dd><kbd>F3</kbd> mostra um arquivo de texto, JSON, CSV ou de imagem em uma aba, somente leitura. <kbd>F4</kbd> abre um arquivo no seu próprio editor e oferece enviá-lo quando você salva; avisa se o arquivo mudou no servidor.</dd>
+        <dt>Comparar duas pastas</dt><dd><kbd>Shift+F2</kbd> no Commander marca o que falta ou está mais antigo do outro lado. Nada é copiado até você pressionar <kbd>F5</kbd>. Subpastas não são comparadas.</dd>
+        <dt>Arquivos como root <span class="plate plate-muted">motor SSH integrado</span></dt><dd>O botão de cadeado no painel Files abre e salva arquivos individuais com os direitos do sudo, como os de <code>/etc</code>. O painel fica vermelho enquanto isso está ligado, e a senha não é guardada.</dd>
+        <dt>FTP e FTPS</dt><dd>New session, FTP abre um servidor no Commander. TLS é o padrão, e o MyXterm nunca recorre a uma conexão não criptografada. Somente modo passivo.</dd>
+        <dt>Armazenamento S3</dt><dd>New session, S3 abre buckets no Commander. Foi testado com RustFS, SeaweedFS, Garage e Versity S3 Gateway. O Amazon S3 em si não foi verificado.</dd>
+        <dt>Colar arquivos em um terminal</dt><dd>Cole uma captura de tela ou arquivos em um terminal SSH: o MyXterm pergunta, envia e digita o caminho no prompt.</dd>
+        <dt>Equipamentos sem SFTP</dt><dd>Arquivos individuais vão por SCP quando um roteador ou appliance não tem SFTP.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-compare-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-compare-dark.webp"><img src="/assets/shots1120/v1-compare-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="O Commander no MyXterm: este computador à esquerda, um servidor à direita, e os arquivos diferentes marcados."></picture></a><figcaption>O Commander depois de comparar duas pastas. <span class="view-hint">Ver janela inteira</span></figcaption></figure>
+
+      <h2 id="desktop">Abrir uma área de trabalho remota</h2>
+      <p data-i18n="fact">As sessões RDP e VNC abrem em uma aba do MyXterm, ao lado dos seus terminais. Se preferir o programa do seu sistema, escolha-o em Settings, Remote desktop, ou por sessão.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>RDP em uma aba</dt><dd>Network Level Authentication, verificação de certificado e cópia e colagem de texto e arquivos. A imagem é nítida em telas com escala e acompanha o tamanho da aba.</dd>
+        <dt>Som <span class="plate plate-muted">desativado por padrão</span></dt><dd>Ative por sessão. A aba passa a mostrar Sound on e Mute. O seu microfone nunca é oferecido.</dd>
+        <dt>Pastas compartilhadas <span class="plate plate-muted">desativado por padrão</span></dt><dd>Escolha pastas deste computador que a área de trabalho remota mostra como unidades. Cada uma é somente leitura até você permitir alterações.</dd>
+        <dt>Tecla Windows <span class="plate plate-muted">somente no Windows</span></dt><dd>A tecla Windows, Win+R e Win+E vão para a área de trabalho remota enquanto ela tem o teclado. Win+L continua bloqueando o seu próprio computador.</dd>
+        <dt>VNC em uma aba</dt><dd>Para servidores com o login padrão do VNC, com ou sem TLS. Ainda não há área de transferência nem transferência de arquivos, e a senha não é lembrada.</dd>
+        <dt>Digitar a área de transferência como teclas</dt><dd>No menu Edit, para telas de login e consoles que não aceitam colagem. Primeiro mostra o texto e o host.</dd>
+        <dt>Através de uma sessão SSH</dt><dd>Uma sessão RDP ou VNC pode passar por uma das suas sessões SSH salvas, então a área de trabalho não precisa de uma porta aberta própria. O VNC continua na aba; o RDP então abre no programa do seu sistema.</dd>
+        <dt>A página web de um equipamento <span class="plate plate-muted">somente no macOS</span></dt><dd>Uma sessão web guarda a página de um switch, um firewall ou um iLO na lista de sessões e a abre em uma aba.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="952" loading="lazy" decoding="async" alt="Uma área de trabalho do Windows 11 por Área de Trabalho Remota, em uma aba do MyXterm no Mac."></a><figcaption>Área de Trabalho Remota para uma máquina de laboratório com Windows 11, em uma aba no Mac. <span class="view-hint">Ver janela inteira</span></figcaption></figure>
+
+      <h2 id="sessions">Mantenha suas sessões em ordem e leve-as com você</h2>
+      <p data-i18n="fact">A lista de sessões fica à esquerda; a página Hosts mostra as mesmas sessões como cartões ou como lista.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>Pastas, ícones e ambientes</dt><dd>Pastas, favoritos, ícones e as etiquetas PROD, STG e LAB. A lista é projetada para mais de 10.000 sessões.</dd>
+        <dt>Localizar e buscas salvas</dt><dd>Busque por campo, por exemplo <code>env:prod kind:ssh -folder:old</code>, e mantenha uma busca como botão.</dd>
+        <dt>Importar de outros programas</dt><dd>MobaXterm, PuTTY, KiTTY, SuperPuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, Remote Desktop Connection Manager, arquivos <code>.rdp</code>, tabelas CSV e <code>~/.ssh/config</code>. Um resumo mostra o que vem e o que não vem antes de qualquer coisa ser salva. Comece por Import na página Hosts.</dd>
+        <dt>Senhas do MobaXterm</dt><dd>Depois das sessões, o MyXterm oferece copiar as senhas delas para o chaveiro do seu sistema. Ele pede a senha mestra do MobaXterm e não a armazena. Senhas de outros programas não são importadas.</dd>
+        <dt>Adicionar muitas sessões</dt><dd>Cole uma lista de hosts ou escreva intervalos como <code>10.0.0.1-20</code> e <code>sw-[01-24]</code>, confira o resultado e salve em uma pasta.</dd>
+        <dt>Quais hosts respondem</dt><dd>Clique com o botão direito em uma pasta ou em uma seleção: o MyXterm abre uma conexão na porta de cada host e marca quem respondeu. Ele só faz isso quando você pede.</dd>
+        <dt>Workspaces</dt><dd>Salve as abas abertas com um nome e abra-as de novo mais tarde. Um workspace pode abrir na inicialização.</dd>
+        <dt>Linha de comando e atalhos</dt><dd><code>myxterm --session</code>, <code>--workspace</code> e <code>--folder</code> abrem coisas a partir de um script. “Desktop shortcut…” cria na sua área de trabalho um arquivo que abre uma sessão.</dd>
+        <dt>Ferramentas externas</dt><dd>Inicie seus próprios programas, como o Wireshark ou o WinSCP, com o host, a porta e o usuário de uma sessão preenchidos.</dd>
+        <dt>Serial e Telnet</dt><dd>Consoles seriais com configurações de linha, BREAK, DTR e RTS, e presets para Cisco, Juniper, Arista e FortiGate; colagem lenta para equipamentos que perdem texto. As abas Telnet são marcadas como não criptografadas e podem passar por um servidor SSH. O serial não foi testado com um adaptador USB real.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-hosts-dark.png" aria-label="Ver a janela completa: A página Hosts do MyXterm: sessões salvas como cartões, cada uma com usuário, endereço e ambiente."><picture><source type="image/webp" srcset="/assets/shots1120/v1-hosts-dark.webp"><img src="/assets/shots1120/v1-hosts-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="A página Hosts do MyXterm: sessões salvas como cartões, cada uma com usuário, endereço e ambiente."></picture></a><figcaption>A página Hosts. <span class="view-hint">Ver janela inteira</span></figcaption></figure>
+
+      <h2 id="watch">Veja o que um servidor está fazendo</h2>
+      <p data-i18n="fact">Estas funções usam a conexão da aba SSH da frente. Nada é instalado no servidor.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>Monitor de hosts <span class="plate plate-muted">motor SSH integrado</span></dt><dd>CPU, carga, memória, rede, tempo ligado, discos e os processos mais ocupados de um host Linux, no painel abaixo da lista de sessões. Começa sozinho; cada sessão tem uma opção para isso.</dd>
+        <dt>Carga do servidor na barra de status</dt><dd>CPU, memória, o disco mais cheio e a rede do host da frente, na parte de baixo da janela, assim que você entra. Um clique abre o painel. Pode ser desligado para uma sessão ou para todas.</dd>
+        <dt>Contêineres</dt><dd>“Containers of this host…”, na caixa de busca, lista os contêineres docker e podman do host. Abra um shell ou os logs em uma aba, inicie, pare ou reinicie um deles. Kubernetes ainda não é compatível.</dd>
+        <dt>Sessões tmux <span class="plate plate-muted">motor SSH integrado</span></dt><dd>“tmux sessions of this host…” lista as sessões e abre uma em uma aba. Depois de uma conexão que caiu, a aba pode abrir a mesma sessão de novo.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-monitor-dark.png" aria-label="Ver a janela completa: O monitor do MyXterm ao lado de um terminal: processador, carga, memória, rede e discos de um host Linux."><picture><source type="image/webp" srcset="/assets/shots1120/v1-monitor-dark.webp"><img src="/assets/shots1120/v1-monitor-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="O monitor do MyXterm ao lado de um terminal: processador, carga, memória, rede e discos de um host Linux."></picture></a><figcaption>O monitor de um host Linux. <span class="view-hint">Ver janela inteira</span></figcaption></figure>
+
+      <h2 id="network">Túneis e ferramentas de rede</h2>
+      <p data-i18n="fact">No menu Tools.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>Túneis</dt><dd>Redirecionamentos local, remoto e SOCKS em uma página própria, com um cartão de login para senhas e códigos. Eles escutam somente neste computador, a menos que você permita a rede.</dd>
+        <dt>Redirecionamentos de uma sessão</dt><dd>Uma sessão SSH salva pode ter os próprios redirecionamentos. O menu da aba os lista e pode parar, iniciar e copiar cada um.</dd>
+        <dt>Qual programa está usando uma porta</dt><dd>Network tools, Local ports lista as portas em escuta deste computador e o programa por trás de cada uma.</dd>
+        <dt>Ping, traceroute, DNS, verificação de porta, Wake-on-LAN</dt><dd>As verificações do dia a dia, em uma aba, sem sair do programa.</dd>
+      </dl>
+
+      <h2 id="many">Trabalhar em muitos hosts de uma vez</h2>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>Run command on hosts</dt><dd>Escolha sessões ou uma pasta e digite um comando. Primeiro você vê todos os hosts; um host executa antes dos outros, e os hosts PROD executam por último, depois de uma marcação separada. Os resultados são agrupados por saída idêntica.</dd>
+        <dt>Entrada múltipla (multi-input)</dt><dd>Digite em todos os painéis de uma aba de uma vez: <kbd>⌘⌥I</kbd> no Mac, <kbd>Ctrl+Shift+I</kbd> no Windows e no Linux. Cada painel informa se recebe o que você digita. Painéis PROD ficam de fora até você incluí-los.</dd>
+        <dt>Snippets</dt><dd>Guarde comandos no painel abaixo da lista de sessões. Um duplo clique coloca um deles no prompt sem executar, e <code>{{name}}</code> é perguntado a cada vez.</dd>
+        <dt>Histórico de comandos</dt><dd>Tools, Command history lista os comandos que você executou desde o início, com um filtro. No macOS e no Linux, uma aba local pode manter um histórico próprio (desativado por padrão).</dd>
+        <dt>Escreva primeiro, envie depois</dt><dd>“Compose text…” recebe várias linhas e as envia juntas.</dd>
+      </dl>
+
+      <h2 id="safety">Fique no host certo</h2>
+      <p data-i18n="fact">Nenhuma auditoria de segurança externa foi feita. As regras estão na página <a href="/pt-br/docs/security">Modelo de segurança</a>.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>PROD por extenso</dt><dd>Todo painel remoto tem uma faixa com usuário, host e ambiente que não pode ser ocultada. PROD é escrito por extenso, não apenas uma cor, e ações arriscadas ali perguntam duas vezes.</dd>
+        <dt>Chaves de host</dt><dd>Uma primeira conexão mostra a impressão digital e pergunta. Uma chave alterada bloqueia a conexão antes de qualquer envio. Você pode substituir a chave depois de comparar a antiga com a nova.</dd>
+        <dt>Senhas</dt><dd>Senhas salvas vão somente para o Keychain do macOS, o Gerenciador de Credenciais do Windows ou o Secret Service do Linux. O MyXterm nunca grava uma em um arquivo.</dd>
+        <dt>Somente observação</dt><dd><kbd>⌘⌥L</kbd> ou <kbd>Ctrl+Shift+R</kbd> trava um painel. A saída continua, e nada do que você digita ou cola chega até ele.</dd>
+        <dt>Modo offline <span class="plate plate-muted">desativado por padrão</span></dt><dd>O MyXterm não se conecta a nada por conta própria, nem para atualizações. As suas próprias conexões funcionam como sempre.</dd>
+        <dt>Onde estão os meus dados?</dt><dd>No menu Help: todos os arquivos que o MyXterm mantém, com o local e o tamanho.</dd>
+        <dt>Shells de administrador <span class="plate plate-muted">somente no Windows</span></dt><dd>Abra PowerShell ou cmd com direitos de administrador em uma janela marcada com ADMIN. Somente na versão instalada com o .msi.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hostkey-dark.png"><img src="/assets/os/windows-hostkey-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Cartão New host key com o tipo de chave, a impressão digital SHA256 e os botões Trust and save, Trust once e Cancel."></a><figcaption>A primeira conexão a um host, no Windows. <span class="view-hint">Ver janela inteira</span></figcaption></figure>
+
+      <h2 id="look">Deixe do seu jeito</h2>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>Temas e tamanho</dt><dd>Temas escuro, claro e de alto contraste, esquemas de cores do terminal e suas próprias cores. A interface inteira pode ter de 100 a 200 % de tamanho.</dd>
+        <dt>Imagem de fundo</dt><dd>Uma imagem atrás do texto de todos os terminais ou de uma sessão. Nunca é mostrada atrás de sessões PROD.</dd>
+        <dt>Atalhos de teclado</dt><dd>Settings, Keyboard lista todos os comandos. Altere, adicione ou remova as teclas deles.</dd>
+        <dt>Idiomas</dt><dd>Inglês, russo, alemão, espanhol, francês, português do Brasil, ucraniano e chinês simplificado. As traduções foram feitas por máquina e nem todas foram revisadas por falantes nativos.</dd>
+        <dt>Ajuda dentro do programa</dt><dd>Help, Help pages abre todas as páginas de usuário com uma busca. Elas não precisam de rede e estão em inglês.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-anime-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-anime-dark.webp"><img src="/assets/shots1120/v1-background-anime-dark.png" width="1120" height="733" loading="lazy" decoding="async" alt="Um terminal SSH no MyXterm com um desenho de anime esmaecido atrás do texto: um administrador de sistemas com uma caneca numa janela à noite, ao lado de um rack de servidores e um gato dormindo."></picture></a><figcaption>Uma imagem sua atrás do terminal. <span class="view-hint">Ver janela inteira</span></figcaption></figure>
+      <div class="theme-grid theme-pair"><figure class="detail-figure"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-off-dark.png" aria-label="Ver a janela completa: Um terminal SSH no MyXterm sem imagem de fundo."><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-off-dark.webp"><img src="/assets/shots1120/v1-background-off-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Um terminal SSH no MyXterm sem imagem de fundo."></picture></a><figcaption>Sem imagem de fundo</figcaption></figure><figure class="detail-figure"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-dark.png" aria-label="Ver a janela completa: O mesmo terminal no MyXterm com uma imagem de fundo de colinas à noite atrás do texto."><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-dark.webp"><img src="/assets/shots1120/v1-background-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="O mesmo terminal no MyXterm com uma imagem de fundo de colinas à noite atrás do texto."></picture></a><figcaption>Com uma imagem</figcaption></figure></div>
+
+      <h2 id="backup">Guarde uma cópia e tenha as mesmas sessões em todos os lugares</h2>
+      <p data-i18n="fact">Nenhum dos dois jamais contém uma senha.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>Backups</dt><dd>O MyXterm mantém as 20 cópias mais recentes das suas sessões e configurações e uma por dia por mais 30 dias. Restaure uma em Settings, Backups. Sessões excluídas podem ser recuperadas ali por 30 dias.</dd>
+        <dt>Sincronização por uma pasta <span class="plate plate-muted">desativado por padrão</span></dt><dd>Mantenha sessões, pastas, etiquetas e snippets iguais nos seus computadores por uma pasta que você escolhe, como iCloud Drive, OneDrive, Dropbox, Syncthing ou um compartilhamento de rede. Os arquivos são criptografados, e não há conta nem servidor nosso. Foi testado com pastas comuns, ainda não com os programas de nuvem reais.</dd>
+        <dt>Exportar</dt><dd>Um arquivo com tudo, ou uma tabela CSV das suas sessões. Nenhum dos dois é criptografado.</dd>
+      </dl>
+
+      <h2 id="agents">Deixe um agente de IA executar um comando</h2>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>Servidor MCP <span class="plate plate-warn">prévia</span> <span class="plate plate-muted">desativado por padrão</span> <span class="plate plate-muted">macOS e Linux</span></dt><dd>Um agente de código no seu computador pode pedir ao MyXterm para executar um comando em um host. Você aprova cada conexão e cada comando no MyXterm. Hosts PROD não podem receber acesso, e o agente nunca vê uma senha. Ative em Settings, AI agents.</dd>
+      </dl>
+
+      <h2 id="systems">Diferenças entre macOS, Windows e Linux</h2>
+      <ul data-i18n="fact">
+        <li><strong>Somente no macOS:</strong> páginas web de equipamentos em uma aba e arrastar arquivos do painel Files para o Finder.</li>
+        <li><strong>Somente no Windows:</strong> o servidor X experimental, a tecla Windows em uma área de trabalho remota e os shells de administrador.</li>
+        <li><strong>Somente no macOS e no Linux:</strong> o servidor MCP para agentes de IA e o ZMODEM em abas locais.</li>
+        <li><strong>SSH:</strong> o Windows começa com o motor integrado, o macOS e o Linux com o OpenSSH do sistema. Você pode mudar isso por sessão.</li>
+        <li><strong>Teclas:</strong> <kbd>&#8984;</kbd> no Mac corresponde, na maioria dos casos, a <kbd>Ctrl+Shift</kbd> no Windows e no Linux.</li>
+        <li><strong>Métodos de entrada:</strong> a entrada em chinês, japonês e coreano não foi testada em terminais no Windows e no Linux.</li>
+      </ul>
+
+      <h2 id="not-yet">O que ainda não existe</h2>
+      <p data-i18n="fact">Estas funções não estão no programa hoje. A ordem não diz nada sobre datas.</p>
+      <ul data-i18n="fact" id="missing">
+        <li data-status-of="PROTO-105=planned">Vários monitores para uma sessão RDP</li>
+        <li data-status-of="PROTO-106=planned">Remote Desktop Gateway</li>
+        <li data-status-of="PROTO-103=planned">Login com Microsoft Entra e Azure Virtual Desktop</li>
+        <li data-status-of="PROTO-004=in_progress">Área de transferência e transferência de arquivos no VNC</li>
+        <li data-status-of="VAULT-102=partial">Senhas do 1Password, Bitwarden ou KeePassXC no login (você pode configurá-las e testá-las, nada mais)</li>
+        <li data-status-of="SSH-007=planned">Chaves de segurança FIDO2</li>
+        <li data-status-of="SSH-105=planned">Smart cards</li>
+        <li data-status-of="SSH-110=planned">Kerberos no motor SSH integrado</li>
+        <li data-status-of="PLUG-001=planned">Plugins</li>
+        <li data-status-of="EDIT-001=planned">Um editor de texto dentro do programa</li>
+        <li data-status-of="REC-001=planned">Gravação e reprodução de sessões</li>
+        <li data-status-of="APP-110=planned">Bloqueio do programa após um tempo de inatividade</li>
+        <li data-status-of="TEAM-001=planned">Sessões compartilhadas para uma equipe</li>
+        <li data-status-of="SRV-001=planned">TFTP e outros servidores integrados</li>
+        <li data-status-of="MOB-001=planned">Apps para iOS e Android</li>
+      </ul>
+      <p data-i18n="fact">Muitas funções que existem não fazem tudo o que planejamos para elas. <a href="/pt-br/docs/features">Status dos recursos por ID</a> traz o estado de cada uma.</p>
+
+      <h2 id="questions">Perguntas</h2>
+      <dl data-i18n="fact" class="qa">
+        <dt>Tudo funciona igual no Windows, no macOS e no Linux?</dt><dd>Quase tudo. As exceções estão <a href="#systems">listadas acima</a>.</dd>
+        <dt>Quais funções são experimentais?</dt><dd>O servidor X para Windows. O servidor MCP para agentes de IA é uma prévia. Ambos são desativados por padrão.</dd>
+        <dt>Alguma função é paga?</dt><dd>Não. Não há edição paga, chave de licença nem conta.</dd>
+        <dt>O MyXterm funciona sem internet?</dt><dd>Sim. Ele só consulta o GitHub para atualizações, e o modo offline também interrompe isso.</dd>
+        <dt>O que mudou desde a 0.1.5?</dt><dd>As <a href="/pt-br/docs/changelog#v1.0.0">notas de versão da 1.0.0</a> trazem a lista completa.</dd>
+      </dl>
+
+      <h2 id="next">Experimente ou continue lendo</h2>
+      <p class="actions"><a class="btn btn-primary" href="/pt-br/download">Baixar o MyXterm grátis</a> <a class="btn" href="/pt-br/docs/getting-started">Primeiros passos</a></p>
+      <ul data-i18n="fact">
+        <li><a href="/pt-br/docs/features">Status dos recursos por ID</a>: o estado de cada função</li>
+        <li><a href="/pt-br/news/myxterm-1-0-0">Novidades: o que a 1.0.0 trouxe</a> e as <a href="/pt-br/docs/changelog#v1.0.0">notas de versão</a></li>
+        <li><a href="/pt-br/mobaxterm-alternative">MyXterm ao lado do MobaXterm</a>, ou <a href="/pt-br/alternatives">ao lado de doze outros programas</a></li>
+        <li><a href="/pt-br/roadmap">Roadmap</a>: o que vem depois da 1.0</li>
+      </ul>
+      </div>
+      </div>
+      <p data-i18n="fact" class="updated">Última atualização: <time datetime="2026-12-26">26/12/2026</time></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Grátis e de código aberto para sempre. Sem contas. Sem telemetria.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/pt-br/download">Download</a></li>
+            <li><a href="/pt-br/features">Recursos</a></li>
+            <li><a href="/pt-br/docs/">Documentação</a></li>
+            <li><a href="/pt-br/alternatives">Comparação</a></li>
+            <li><a href="/pt-br/free">Grátis para sempre</a></li>
+            <li><a href="/pt-br/mobaxterm-alternative">Alternativa ao MobaXterm</a></li>
+            <li><a href="/pt-br/articles/mobaxterm-for-mac">MobaXterm para Mac: alternativas comparadas</a></li>
+            <li><a href="/pt-br/docs/guides/">Guias</a></li>
+            <li><a href="/pt-br/faq">Perguntas</a></li>
+            <li><a href="/pt-br/news">Novidades</a></li>
+            <li><a href="/pt-br/docs/changelog">Notas de versão</a></li>
+            <li><a href="/pt-br/roadmap">Roadmap</a></li>
+            <li><a href="/pt-br/docs/security">Segurança</a></li>
+            <li><a href="/pt-br/privacy">Privacidade</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repositório</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussões</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Política de segurança</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Idioma">
+          <h2 class="footer-h">Idioma</h2>
+          <ul><li><a href="/features" hreflang="en" lang="en">English</a></li><li><a href="/ar/features" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/features" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/features" hreflang="es" lang="es">Español</a></li><li><a href="/fr/features" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/features" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/features" hreflang="pt-BR" lang="pt-BR" aria-current="true">Português (Brasil)</a></li><li><a href="/ru/features" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/features" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/features" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Esta tradução ainda não foi revisada por um falante nativo. Ajude a melhorá-la no GitHub: <a href="/pt-br/docs/contributing#translations">como ajudar com a tradução</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii e colaboradores do MyXterm · Licenciado sob <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desenvolvido por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">O MyXterm é um projeto independente e não tem vínculo com a Mobatek nem com o MobaXterm. MobaXterm é uma marca registrada da Mobatek. Este site usa o Google Analytics, que define cookies, para contar visitas (<a href="/pt-br/privacy#analytics">privacidade e desativação</a>); as páginas de download e de releases também consultam a API pública do GitHub para obter a lista de releases.</p>
+      <p>MobaXterm e os demais produtos citados aqui são marcas registradas dos respectivos donos; o MyXterm não é afiliado, endossado nem patrocinado por nenhum deles. Eles são citados apenas para descrever compatibilidade.</p>
+      <p>Apple e macOS são marcas registradas da Apple Inc. Windows é uma marca registrada da Microsoft Corporation. Linux é uma marca registrada de Linus Torvalds. Ícones da Apple e do Linux do <a href="https://simpleicons.org/">Simple Icons</a> (CC0); o ícone do Windows é uma janela genérica desenhada para este site.</p>
+      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-26">26/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

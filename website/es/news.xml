@@ -5,9 +5,53 @@
   <id>tag:myxterm.org,2026:news-es</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/es/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/es/news"/>
-  <updated>2026-12-22T00:00:00Z</updated>
+  <updated>2026-12-26T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 1.0.0: novedades</title>
+    <id>tag:myxterm.org,2026-12-26:es/news/myxterm-1-0-0</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/es/news/myxterm-1-0-0"/>
+    <published>2026-12-26T00:00:00Z</published>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <summary>MyXterm 1.0.0 añade monitor de host, fragmentos de comandos, códigos de un solo uso, FTP y S3, cola de transferencias, certificados SSH y sonido RDP.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://myxterm.org/es/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt; para macOS, Windows y Linux es estable y completo para el trabajo diario. Lo habíamos anunciado como 0.1.6. Un solo programa gratuito y de código abierto abre sesiones SSH, SFTP, FTP, S3, RDP, VNC, Telnet y serie, y muestra los contenedores, las sesiones de tmux y la carga de un host. Sin edición de pago y sin cuenta. &lt;a href=&quot;https://myxterm.org/es/features&quot;&gt;Todas las funciones&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;novedades&quot;&gt;Novedades&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Monitor del servidor&lt;/strong&gt;: CPU, memoria, disco y red del servidor en el que se trabaja, siempre a la vista en la parte inferior de la ventana. Un clic abre el panel con la carga, todos los discos y los procesos que más consumen.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Fragmentos de comandos y un panel de comandos&lt;/strong&gt;: los comandos de uso frecuente quedan a mano (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/202&quot;&gt;#202&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Códigos de un solo uso al iniciar sesión&lt;/strong&gt;, guardados en el llavero del sistema y enviados al pulsar el botón.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Importación desde más programas&lt;/strong&gt;: Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, KiTTY, SuperPuTTY, Remote Desktop Connection Manager y tablas CSV. Las contraseñas de MobaXterm se traen si se pide.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Transferencia de archivos&lt;/strong&gt;: pausar, reanudar y reintentar, una descarga SFTP interrumpida continúa donde se quedó y las carpetas con muchos archivos pequeños se copian mucho más rápido.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;FTP, FTPS y almacenamiento S3&lt;/strong&gt; en el Commander de dos paneles (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/474&quot;&gt;#474&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;En un host SSH&lt;/strong&gt;: vista previa de archivos, comparación de dos carpetas y archivos como root.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Certificados SSH&lt;/strong&gt;, contenedores docker y podman, y sesiones de tmux de un host.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Remote Desktop&lt;/strong&gt;: sonido y carpetas compartidas, ambos desactivados hasta que se permitan, la tecla Windows en Windows (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/462&quot;&gt;#462&lt;/a&gt;), cuentas sin contraseña (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/471&quot;&gt;#471&lt;/a&gt;) y Reconnect estando conectado (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/475&quot;&gt;#475&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Un servidor X para Windows&lt;/strong&gt;, experimental y desactivado hasta que se active para una sesión. No está en la versión de Microsoft Store.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Un aspecto propio&lt;/strong&gt;: una imagen de fondo para todos los terminales o para una sesión, nunca detrás de PROD, atajos de teclado propios (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/201&quot;&gt;#201&lt;/a&gt;) y palabras resaltadas propias.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Un terminal SSH con un dibujo anime tenue detrás del texto: una persona administradora de sistemas ante una ventana de noche, un armario de servidores y un gato dormido.&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Arrastrar una pestaña&lt;/strong&gt; a su propia ventana (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;) o sobre un terminal para dividir la pantalla (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/213&quot;&gt;#213&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Copias de seguridad&lt;/strong&gt;, sesiones eliminadas recientemente y sincronización opcional mediante una carpeta.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;correcciones&quot;&gt;Correcciones&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;macOS y Linux: cerrar una pestaña mientras su shell todavía arrancaba podía congelar todo el programa.&lt;/li&gt;
+&lt;li&gt;Windows portátil: la actualización desde la aplicación la cerraba y no cambiaba nada (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;). Ahora debería funcionar, pero no se ha probado ninguna actualización real: si no ocurre nada, conviene descargar 1.0.0 manualmente.&lt;/li&gt;
+&lt;li&gt;Los nombres en cirílico y en otros alfabetos procedentes de MobaXterm salían ilegibles (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/431&quot;&gt;#431&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Imagen de Remote Desktop nítida y sin líneas con el escalado al 125, 150 y 175 % (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/354&quot;&gt;#354&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;sin-probar&quot;&gt;Sin probar&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;La mayor parte se probó en Windows 11, y las funciones principales en Linux. En macOS muchas cosas solo tienen pruebas automatizadas (&lt;a href=&quot;https://myxterm.org/es/docs/changelog#v1.0.0-limitations&quot;&gt;notas de la versión&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;El servidor X para Windows solo se probó con programas pequeños; el sonido y las carpetas compartidas de Remote Desktop, con un solo equipo.&lt;/li&gt;
+&lt;li&gt;La sincronización no se probó con programas de nube reales ni entre dos equipos reales.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;actualizar&quot;&gt;Actualizar&lt;/h2&gt;
+&lt;p&gt;1.0.0 está en la &lt;a href=&quot;https://myxterm.org/es/download&quot;&gt;página de descarga&lt;/a&gt;. Las sesiones y los ajustes se conservan. Una vez que 1.0.0 haya guardado las sesiones, es posible que 0.1.5 no pueda leerlas. Las compilaciones para Windows y Linux aún no están firmadas con firma de código: conviene comprobarlas con &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/es/articles/is-myxterm-safe-to-install&quot;&gt;cómo hacerlo&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;¿Algo está mal o falta algo? Se puede escribir en &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; o &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;abrir una incidencia&lt;/a&gt;. Solemos corregir en cuestión de horas o días.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm ya está en Microsoft Store</title>
     <id>tag:myxterm.org,2026-12-22:es/news/myxterm-in-the-microsoft-store</id>
@@ -44,7 +88,8 @@
     <published>2026-12-21T00:00:00Z</published>
     <updated>2026-12-21T00:00:00Z</updated>
     <summary>Plan de MyXterm 0.1.6: importar de MobaXterm con contraseñas, monitor del servidor, códigos de un solo uso, cola de transferencias y más. Todo está previsto.</summary>
-    <content type="html">&lt;p&gt;Este es el plan de MyXterm 0.1.6, la versión posterior a la 0.1.5. &lt;strong&gt;Todo lo que sigue está previsto, nada está terminado.&lt;/strong&gt; El orden puede cambiar y los puntos pequeños pueden pasar a la 0.1.7.&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;em&gt;Esta versión se publicó el 27 de diciembre de 2026 como &lt;a href=&quot;https://myxterm.org/es/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt;. El plan de abajo se conserva tal como se escribió.&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;Este es el plan de MyXterm 0.1.6, la versión posterior a la 0.1.5. &lt;strong&gt;Todo lo que sigue está previsto, nada está terminado.&lt;/strong&gt; El orden puede cambiar y los puntos pequeños pueden pasar a la 0.1.7.&lt;/p&gt;
 &lt;h2 id=&quot;ya-integrado-para-la-0-1-6&quot;&gt;Ya integrado para la 0.1.6&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Las copias portables de Windows vuelven a poder actualizarse solas (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;). El actualizador de la aplicación está corregido.&lt;/li&gt;
@@ -402,11 +447,7 @@
 &lt;li&gt;&lt;strong&gt;Consolas serie&lt;/strong&gt; en dispositivos &lt;code&gt;/dev/cu.*&lt;/code&gt;, y reenvío X11 con XQuartz.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Estas capturas son de macOS del 6 de diciembre, conectado a las máquinas de laboratorio del proyecto:&lt;/p&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/ssh-files.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/ssh-files.png&quot; width=&quot;1234&quot; height=&quot;651&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Una sesión SSH dividida en dos paneles, con el panel Files abierto en /etc del servidor&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/hostkey-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Tarjeta de clave de host nueva con la huella digital SHA256&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/ssh-commander.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/ssh-commander.png&quot; width=&quot;1234&quot; height=&quot;651&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander: la carpeta Aplicaciones de este Mac y /var/log del servidor lado a lado&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/prod-strip-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Una sesión SSH marcada como PROD en la franja de identidad, la pestaña y la barra de estado&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot; width=&quot;1434&quot; height=&quot;1039&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Un escritorio de Windows 11 por Escritorio remoto en una pestaña de MyXterm&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot; width=&quot;1434&quot; height=&quot;952&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Un escritorio de Windows 11 por Escritorio remoto en una pestaña de MyXterm&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
 &lt;h2 id=&quot;limitaciones-conocidas&quot;&gt;Limitaciones conocidas&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;El paquete para Intel solo se ha iniciado en CI, no se ha probado a mano, y nada se ha probado en macOS anteriores a la 26.&lt;/li&gt;
@@ -445,10 +486,6 @@
 &lt;/ul&gt;
 &lt;p&gt;Estas capturas son de un escritorio Linux del 6 de diciembre, con SSH al mismo equipo:&lt;/p&gt;
 &lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Una pestaña dividida en dos paneles de terminal&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-hostkey-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Tarjeta de clave de host nueva con la huella digital SHA256&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-files-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-files-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Un terminal SSH con el panel Files (SFTP) a su lado&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-commander-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-commander-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander: este equipo y el servidor lado a lado, con una copia verificada&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-prod-strip-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Una sesión SSH marcada como PROD en la franja de identidad, la pestaña y la barra de estado&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
 &lt;h2 id=&quot;limitaciones-conocidas&quot;&gt;Limitaciones conocidas&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Solo x64, sin firmas GPG y sin repositorio apt ni dnf por ahora.&lt;/li&gt;

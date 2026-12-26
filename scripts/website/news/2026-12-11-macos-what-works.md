@@ -29,10 +29,6 @@ The app is signed with a Developer ID and notarized by Apple, so macOS only asks
 
 These screenshots are from macOS on 6 December, connected to the project's lab machines:
 
-![An SSH session split into two panes, with the Files panel open at /etc on the server](/assets/remote/ssh-files.png)
-![New host key card with the SHA256 fingerprint](/assets/shots1120/hostkey-dark.png)
-![Commander: this Mac's Applications folder and the server's /var/log side by side](/assets/remote/ssh-commander.png)
-![An SSH session marked PROD on the identity strip, the tab and the status bar](/assets/shots1120/prod-strip-dark.png)
 ![A Windows 11 desktop over Remote Desktop in a MyXterm tab](/assets/remote/rdp-windows.png)
 
 ## Known limitations

@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm en un Mac: una sesión SSH dividida en dos paneles junto al panel Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm en un Mac: el árbol de sesiones, un terminal SSH y el panel Files (SFTP) en una sola ventana.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Alternativa a electerm: cliente SSH y SFTP nativo | MyXterm">
   <meta name="twitter:description" content="electerm y MyXterm son clientes SSH y SFTP gratuitos y de código abierto. Diferencias: app nativa o Electron, llavero, sincronización, IA, plataformas.">
@@ -46,8 +46,8 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Alternativas", "item": "https://myxterm.org/es/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Alternativa a electerm", "item": "https://myxterm.org/es/electerm-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "WebPage", "name": "An electerm alternative: a native, open-source SSH client", "description": "electerm y MyXterm son clientes SSH y SFTP gratuitos y de código abierto. Diferencias: app nativa o Electron, llavero, sincronización, IA, plataformas.", "url": "https://myxterm.org/es/electerm-alternative", "datePublished": "2026-12-01", "dateModified": "2026-12-16", "isPartOf": {"@type": "WebSite", "name": "MyXterm", "url": "https://myxterm.org/es/"}}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Qué diferencia hay entre electerm y MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Ambos son clientes SSH y SFTP gratuitos y de código abierto. electerm es una aplicación Electron ya publicada que también cubre FTP, RDP, VNC y Spice, sistemas móviles, sincronización y un asistente de IA. MyXterm es una aplicación nativa en Rust, con versiones estables solo desde diciembre de 2026, centrada en grandes inventarios de sesiones, SFTP vinculado a la conexión, marcado de producción y secretos en el llavero del sistema operativo."}}, {"@type": "Question", "name": "¿Está MyXterm construido sobre Electron?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm está escrito en Rust con una interfaz nativa renderizada por GPU. No afirmamos que sea más ligero ni más rápido que electerm hasta que lo demuestre una prueba de rendimiento publicada."}}, {"@type": "Question", "name": "¿Puede MyXterm sincronizar mis sesiones como electerm?", "acceptedAnswer": {"@type": "Answer", "text": "Todavía no. MyXterm no tiene sincronización ni cuenta. Está prevista la exportación a una carpeta TOML sencilla que se puede guardar en un almacenamiento propio."}}, {"@type": "Question", "name": "¿Puede MyXterm importar marcadores de electerm?", "acceptedAnswer": {"@type": "Answer", "text": "No. Si los hosts están en ~/.ssh/config, MyXterm importa ese archivo; también funcionan las importaciones de MobaXterm, PuTTY y SecureCRT."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "WebPage", "name": "An electerm alternative: a native, open-source SSH client", "description": "electerm y MyXterm son clientes SSH y SFTP gratuitos y de código abierto. Diferencias: app nativa o Electron, llavero, sincronización, IA, plataformas.", "url": "https://myxterm.org/es/electerm-alternative", "datePublished": "2026-12-01", "dateModified": "2026-12-26", "isPartOf": {"@type": "WebSite", "name": "MyXterm", "url": "https://myxterm.org/es/"}}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Qué diferencia hay entre electerm y MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Ambos son clientes SSH y SFTP gratuitos y de código abierto con FTP, RDP y VNC. electerm es una aplicación Electron que además cubre Spice, sistemas móviles y un asistente de IA. MyXterm es una aplicación nativa en Rust, hecha para grandes listas de sesiones, con SFTP vinculado a la conexión, marcado de producción y secretos en el llavero del sistema operativo."}}, {"@type": "Question", "name": "¿Está MyXterm construido sobre Electron?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm está escrito en Rust con una interfaz nativa renderizada por GPU. No afirmamos que sea más ligero ni más rápido que electerm hasta que lo demuestre una prueba de rendimiento publicada."}}, {"@type": "Question", "name": "¿Puede MyXterm sincronizar mis sesiones como electerm?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, entre equipos: sesiones, carpetas, etiquetas y fragmentos de comandos, cifrados, a través de una carpeta que transporta la aplicación en la nube o el recurso compartido propio. Las contraseñas no se sincronizan y no hay cuenta."}}, {"@type": "Question", "name": "¿Puede MyXterm importar marcadores de electerm?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, desde el archivo JSON que genera la exportación de marcadores de electerm: marcadores SSH, Telnet, RDP, VNC, serie y web con sus grupos. Las contraseñas y las claves que contiene el archivo no se traen."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
 </head>
 <body>
@@ -57,6 +57,7 @@
       <a class="wordmark" href="/es/">MyXterm</a>
       <nav class="site-nav" aria-label="Principal">
         <ul>
+          <li><a href="/es/features">Funciones</a></li>
           <li><a href="/es/docs/">Documentación</a></li>
           <li><a href="/es/articles/">Artículos</a></li>
           <li><a href="/es/alternatives" aria-current="true">Comparativa</a></li>
@@ -69,7 +70,7 @@
       <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Español ES"><span class="lang-name" lang="es">Español</span><span class="lang-code" aria-hidden="true">ES</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/electerm-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/electerm-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/electerm-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/fr/electerm-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/electerm-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/electerm-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/electerm-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/electerm-alternative" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/electerm-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/es/download">Descargar</a>
-      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparativa</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/features">Funciones</a><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparativa</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -78,10 +79,10 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/es/">Inicio</a> / <a href="/es/alternatives">Alternativas</a> / Alternativa a electerm</p>
       <h1>Una alternativa a electerm: un cliente SSH nativo y de código abierto</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm es un cliente SSH y gestor de conexiones gratuito y de código abierto (Apache-2.0) para macOS, Linux y Windows, actualmente en la <data class="rel" value="v0.1.5">v0.1.5</data>, su última versión estable. electerm también es gratuito y de código abierto (MIT): su repositorio lo describe como un cliente terminal/ssh/sftp/ftp/telnet/serialport/RDP/VNC/Spice para sistemas de escritorio y móviles <a class="src" href="#s-electerm">[1]</a>. Ambos son gratuitos, así que la elección depende del diseño, del alcance y de la madurez, no del precio.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> es la versión estable actual. Las compilaciones de macOS están firmadas y notarizadas; las de Windows y Linux aún no tienen firma de código.</strong></span> <span>Las versiones se prueban en macOS (Apple silicon), Windows 11 y Ubuntu Linux; además, la instalación de los paquetes de Linux se prueba en 10 distribuciones</span> <span><a href="/es/docs/changelog#v0.1.0-limitations">Limitaciones conocidas</a></span></p>
+      <p data-i18n="fact" class="lede">MyXterm 1.0 es un solo programa gratuito y de código abierto (Apache-2.0) para macOS, Windows y Linux: SSH, SFTP, FTP y S3, RDP y VNC, Telnet y serie, túneles, contenedores, tmux y un monitor de host, en pestañas de una sola ventana. No hay edición de pago ni cuenta. electerm también es gratuito y de código abierto (MIT); funciona sobre Electron, y MyXterm es una aplicación nativa en Rust. <a class="src" href="#s-electerm">[1]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> es la versión estable actual. Las compilaciones de macOS están firmadas y notarizadas; las de Windows y Linux aún no tienen firma de código.</strong></span> <span>Las versiones se prueban en macOS (Apple silicon), Windows 11 y Ubuntu Linux</span> <span><a href="/es/docs/changelog#v1.0.0-limitations">Limitaciones conocidas</a></span></p>
 
-      <nav class="on-this-page" aria-label="En esta página"><strong>En esta página</strong><ul><li><a href="#glance">De un vistazo</a></li><li><a href="#stay">Quién debería quedarse con electerm</a></li><li><a href="#differs">En qué se diferencia MyXterm</a></li><li><a href="#behind">En qué va por detrás</a></li><li><a href="#move">Migrar las sesiones</a></li><li><a href="#faq">Preguntas frecuentes</a></li><li><a href="#sources">Fuentes</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="En esta página"><strong>En esta página</strong><ul><li><a href="#glance">De un vistazo</a></li><li><a href="#differs">Lo que ofrece MyXterm</a></li><li><a href="#move">Migrar las sesiones</a></li><li><a href="#behind">Lo que tiene electerm y le falta a MyXterm</a></li><li><a href="#faq">Preguntas frecuentes</a></li><li><a href="#sources">Fuentes</a></li></ul></nav>
 
       <h2 id="glance">electerm y MyXterm de un vistazo</h2>
       <p data-i18n="fact">Columna de electerm: su repositorio de GitHub, el README, el <code>package.json</code> y las versiones publicadas, consultados el 1 de diciembre de 2026.</p>
@@ -93,51 +94,45 @@
             <tr><th scope="row">Construido con</th><td data-label="electerm">Electron (figura en su <code>package.json</code>) <a class="src" href="#s-electerm-pkg">[2]</a></td><td data-label="MyXterm">Rust, con una interfaz nativa renderizada por GPU</td></tr>
             <tr><th scope="row">Funciona en</th><td data-label="electerm">Windows 7+, macOS 10.15+, Linux en varias arquitecturas, Android, iOS y HarmonyOS <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">macOS, Windows, Linux (solo escritorio)</td></tr>
             <tr><th scope="row">Estado de publicación</th><td data-label="electerm">v5.20.0, publicada el 27 de noviembre de 2026 <a class="src" href="#s-electerm-rel">[3]</a></td><td data-label="MyXterm">Versión estable <data class="rel" value="v0.1.5">v0.1.5</data>; firmada solo en macOS</td></tr>
-            <tr><th scope="row">Protocolos</th><td data-label="electerm">SSH, SFTP, FTP, Telnet, serie, RDP, VNC y Spice <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">SSH <span class="st st-partial">parcial</span> <span class="id">SSH-001</span>, SFTP <span class="st st-partial">parcial</span> <span class="id">SFTP-001</span>, puerto serie <span class="st st-partial">parcial</span> <span class="id">SER-001</span>, Telnet <span class="st st-partial">parcial</span> <span class="id">PROTO-001</span>, mosh <span class="st st-partial">parcial</span> <span class="id">PROTO-002</span>; cliente FTP/FTPS <span class="st st-partial">parcial</span> <span class="id">PROTO-006</span>, aún no en el panel Files; RDP en una pestaña integrada por defecto <span class="st st-partial">parcial</span> <span class="id">PROTO-003</span>; VNC en una pestaña integrada por defecto desde la 0.1.3 <span class="st st-in_progress">en curso</span> <span class="id">PROTO-004</span>; cualquiera de las dos en el cliente del sistema si se elige <span class="st st-partial">parcial</span> <span class="id">SESS-111</span></td></tr>
-            <tr><th scope="row">Sincronización</th><td data-label="electerm">Marcadores y ajustes en un gist secreto de GitHub o Gitee, WebDAV, un servidor propio o electerm cloud <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">Sin sincronización; exportación a un árbol TOML <span class="st st-planned">previsto</span> <span class="id">SESS-003</span></td></tr>
-            <tr><th scope="row">IA</th><td data-label="electerm">Asistente de IA para sugerir comandos y scripts, con un modo agente que ejecuta operaciones en el terminal <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">Ninguna; asistente local opcional, desactivado por defecto <span class="st st-planned">previsto</span> <span class="id">AI-001</span></td></tr>
-            <tr><th scope="row">Transferencias en banda</th><td data-label="electerm">Zmodem (rz, sz) y Trzsz <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">ZMODEM <span class="st st-partial">parcial</span> <span class="id">XFER-101</span></td></tr>
+            <tr><th scope="row">Protocolos</th><td data-label="electerm">SSH, SFTP, FTP, Telnet, serie, RDP, VNC y Spice <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">SSH, SFTP, serie, Telnet, mosh, FTP, FTPS y S3. RDP y VNC en una pestaña, o en el programa del sistema. RDP tiene portapapeles, y sonido y carpetas compartidas cuando se activan; VNC todavía no tiene portapapeles ni transferencia de archivos</td></tr>
+            <tr><th scope="row">Sincronización</th><td data-label="electerm">Marcadores y ajustes en un gist secreto de GitHub o Gitee, WebDAV, un servidor propio o electerm cloud <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">Sesiones, carpetas, etiquetas y fragmentos de comandos a través de una carpeta elegida por el usuario, cifrados, desactivado de forma predeterminada; sin contraseñas</td></tr>
+            <tr><th scope="row">IA</th><td data-label="electerm">Asistente de IA para sugerir comandos y scripts, con un modo agente que ejecuta operaciones en el terminal <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">Ninguna integrada. En macOS y Linux, un agente de programación externo puede pedir ejecutar un comando por MCP, y el usuario aprueba cada uno; versión preliminar, desactivada de forma predeterminada</td></tr>
+            <tr><th scope="row">Transferencias en banda</th><td data-label="electerm">Zmodem (rz, sz) y Trzsz <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">ZMODEM</td></tr>
           </tbody>
         </table>
       </div>
 
-      <h2 id="stay">Quién debería quedarse con electerm</h2>
-      <ul data-i18n="fact">
-        <li data-status-of="PROTO-003=partial PROTO-004=in_progress"><strong>Quiere SSH, SFTP, FTP, RDP y VNC en una sola aplicación, hoy.</strong> electerm los incluye todos; la pestaña RDP propia de MyXterm todavía es parcial, su pestaña VNC, nueva en la 0.1.3, está en curso y solo se ha probado a mano en macOS, y su cliente FTP aún no está en el panel Files.</li>
-        <li><strong>Trabaja desde un teléfono o una tableta,</strong> o quiere los marcadores sincronizados entre dispositivos. MyXterm es solo para escritorio y no tiene sincronización.</li>
-        <li data-status-of="AI-001=planned"><strong>Quiere un asistente de IA en el terminal.</strong> MyXterm no tiene ninguno.</li>
-      </ul>
-
-      <h2 id="differs">En qué se diferencia MyXterm</h2>
+      <h2 id="differs">Lo que ofrece MyXterm</h2>
       <ul data-i18n="fact">
         <li data-status-of="BENCH-001=planned"><strong>Una aplicación nativa, no un entorno web.</strong> MyXterm está escrito en Rust con una interfaz renderizada por GPU y un presupuesto de rendimiento. No publicamos comparaciones de velocidad ni de memoria hasta que exista un conjunto de pruebas de rendimiento reproducible.</li>
         <li><strong>Secretos en el llavero del sistema operativo:</strong> Llavero de macOS, Administrador de credenciales de Windows o Secret Service de Linux, nunca en un servicio de sincronización.</li>
-        <li data-status-of="AI-001=planned"><strong>Sin IA y sin nube por defecto.</strong> Nada en MyXterm envía las sesiones ni la salida del terminal a ninguna parte; un asistente previsto sería local y estaría desactivado salvo que se active.</li>
+        <li><strong>Sin IA y sin nube de forma predeterminada.</strong> Nada en MyXterm envía las sesiones ni la salida del terminal a ninguna parte.</li>
         <li><strong>Claves de host comprobadas antes de enviar nada.</strong> Una tarjeta de primer uso muestra la huella digital; una clave de host cambiada detiene la conexión sin excepciones y muestra ambas huellas, antes de ofrecer ninguna contraseña ni clave.</li>
-        <li><strong>Un gestor de conexiones para inventarios grandes.</strong> Un árbol de sesiones con carpetas, etiquetas de entorno y favoritos, pensado para más de 10&nbsp;000 sesiones guardadas, con importación desde MobaXterm, PuTTY, SecureCRT y <code>~/.ssh/config</code>.</li>
+        <li><strong>Un gestor de conexiones para inventarios grandes.</strong> Un árbol de sesiones con carpetas, etiquetas de entorno y favoritos, pensado para más de 10&nbsp;000 sesiones guardadas, con importación desde MobaXterm, PuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm y otros, tablas CSV y <code>~/.ssh/config</code>.</li>
         <li><strong>Marcado de producción.</strong> Una franja de identidad que no se puede ocultar, PROD indicado con palabras y una protección de pegado que pregunta en PROD antes de cualquier pegado con un salto de línea.</li>
       </ul>
 
-      <h2 id="behind">En qué va por detrás MyXterm hoy</h2>
-      <ul data-i18n="fact">
-        <li data-status-of="PROTO-003=partial PROTO-004=in_progress PROTO-108=planned"><strong>Escritorio remoto:</strong> RDP se abre por defecto en una pestaña integrada, todavía parcial; VNC se abre en una pestaña integrada desde la 0.1.3, todavía en curso, y SPICE está previsto mediante un cliente externo.</li>
-        <li><strong>Sincronización y móvil:</strong> sin sincronización y sin aplicaciones móviles.</li>
-        <li><strong>FTP:</strong> el cliente FTP/FTPS existe, pero todavía no está en el panel Files.</li>
-        <li><strong>Madurez:</strong> versiones estables solo desde diciembre de 2026, firmadas y notarizadas en macOS, pero sin firma de código en Windows y Linux; la compilación para Windows solo comprobada a mano en Windows Server 2022 (arranca y pasa su autocomprobación), todavía no en Windows 10 ni 11; sin auditoría de seguridad de terceros.</li>
-      </ul>
-
       <h2 id="move">Trasladar las sesiones desde electerm</h2>
-      <p data-i18n="fact">MyXterm no tiene importador de electerm, y no hay ninguno en la lista de funciones. Lo que funciona hoy:</p>
+      <ol data-i18n="fact">
+        <li>En electerm, exportar los marcadores a un archivo JSON.</li>
+        <li>En MyXterm, elegir Hosts, Import, Other programs… y seleccionar ese archivo. MyXterm reconoce por el contenido qué programa lo escribió.</li>
+        <li>Se traen los grupos y los marcadores SSH (con hosts de salto), Telnet, RDP, VNC, serie y web.</li>
+        <li>Los marcadores FTP, SPICE y locales, las claves guardadas dentro del archivo, los proxies, los túneles y los comandos no se traen. Las contraseñas y las claves privadas no se leen; el resumen indica cuántas contraseñas había. Se escriben una vez en MyXterm y pasan al llavero del sistema.</li>
+      </ol>
+      <p data-i18n="fact" class="small muted">El importador se escribió a partir del formato publicado y se probó con archivos creados para las pruebas, no con archivos escritos por el propio programa. Si algo no se traslada, conviene abrir una incidencia, sin nombres de hosts.</p>
+
+      <h2 id="behind">Lo que tiene electerm y le falta a MyXterm</h2>
       <ul data-i18n="fact">
-        <li>Si sus hosts están en <code>~/.ssh/config</code>, MyXterm los importa (Host, HostName, User, Port, ProxyJump, IdentityFile, Include) <span class="st st-partial">parcial</span> <span class="id">SSH-011</span>.</li>
-        <li>La conexión rápida acepta <code>user@host:port</code>, URL <code>ssh://</code> y las opciones habituales de <code>ssh</code>; el resultado se guarda como sesión.</li>
-        <li>Sus archivos de clave OpenSSH y el ssh-agent funcionan tal cual. Las contraseñas que añada van al llavero del sistema operativo.</li>
+        <li>Sesiones SPICE y portapapeles en VNC.</li>
+        <li>Aplicaciones para teléfonos y tabletas.</li>
+        <li>Un asistente de IA en el terminal. MyXterm permite que un agente de programación externo pida permiso, y el usuario aprueba cada comando (macOS y Linux).</li>
+        <li><strong>Datos del proyecto.</strong> Hay versiones estables desde diciembre de 2026. Las compilaciones de Windows y Linux todavía no tienen firma de código, y no ha habido ninguna auditoría de seguridad de terceros.</li>
       </ul>
 
       <h2 id="faq">Preguntas frecuentes</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-electerm-1">
         <h3 id="faq-electerm-1">¿Qué diferencia hay entre electerm y MyXterm?</h3>
-        <p>Ambos son clientes SSH y SFTP gratuitos y de código abierto. electerm es una aplicación Electron ya publicada que también cubre FTP, RDP, VNC y Spice, sistemas móviles, sincronización y un asistente de IA. MyXterm es una aplicación nativa en Rust, con versiones estables solo desde diciembre de 2026, centrada en grandes inventarios de sesiones, SFTP vinculado a la conexión, marcado de producción y secretos en el llavero del sistema operativo.</p>
+        <p>Ambos son clientes SSH y SFTP gratuitos y de código abierto con FTP, RDP y VNC. electerm es una aplicación Electron que además cubre Spice, sistemas móviles y un asistente de IA. MyXterm es una aplicación nativa en Rust, hecha para grandes listas de sesiones, con SFTP vinculado a la conexión, marcado de producción y secretos en el llavero del sistema operativo.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-electerm-2">
         <h3 id="faq-electerm-2">¿Está MyXterm construido sobre Electron?</h3>
@@ -145,15 +140,15 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-electerm-3">
         <h3 id="faq-electerm-3">¿Puede MyXterm sincronizar mis sesiones como electerm?</h3>
-        <p>Todavía no. MyXterm no tiene sincronización ni cuenta. Está prevista la exportación a una carpeta TOML sencilla que se puede guardar en un almacenamiento propio.</p>
+        <p>Sí, entre equipos: sesiones, carpetas, etiquetas y fragmentos de comandos, cifrados, a través de una carpeta que transporta la aplicación en la nube o el recurso compartido propio. Las contraseñas no se sincronizan y no hay cuenta.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-electerm-4">
         <h3 id="faq-electerm-4">¿Puede MyXterm importar marcadores de electerm?</h3>
-        <p>No. Si los hosts están en ~/.ssh/config, MyXterm importa ese archivo; también funcionan las importaciones de MobaXterm, PuTTY y SecureCRT.</p>
+        <p>Sí, desde el archivo JSON que genera la exportación de marcadores de electerm: marcadores SSH, Telnet, RDP, VNC, serie y web con sus grupos. Las contraseñas y las claves que contiene el archivo no se traen.</p>
       </section>
 
       <h2 id="sources">Fuentes</h2>
-      <p data-i18n="fact" class="small muted">Todo consultado el 1 de diciembre de 2026. Los proveedores cambian sus páginas, precios y licencias; compruebe la fuente antes de decidir. Los estados de MyXterm proceden de <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> del mismo día, con el identificador de la función; <q>parcial</q> significa que funciona en la aplicación pero todavía no cumple todos sus criterios de aceptación.</p>
+      <p data-i18n="fact" class="small muted">Todo leído el 1 de diciembre de 2026. Los proveedores cambian sus páginas, precios y licencias; conviene comprobar la fuente antes de decidir. La parte de MyXterm describe la versión 1.0.0. <a href="/es/docs/features">Estado de las funciones por ID</a> indica hasta dónde llega cada función.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-electerm">Repositorio y README de electerm: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
         <li id="s-electerm-pkg"><code>package.json</code> de electerm (dependencia de Electron): <a href="https://github.com/electerm/electerm/blob/master/package.json">github.com/electerm/electerm/blob/master/package.json</a></li>
@@ -164,11 +159,11 @@
       <ul data-i18n="fact">
         <li><a href="/es/alternatives">Todas las alternativas comparadas</a> y la <a href="/es/mobaxterm-alternative">comparación completa con MobaXterm</a></li>
         <li>Descargas del cliente SSH gratuito para <a href="/es/download-windows">Windows</a>, <a href="/es/download-macos">Mac</a> y <a href="/es/download-linux">Linux</a>, o <a href="/es/download">todas las descargas</a></li>
-        <li><a href="/es/docs/features">Qué funciona hoy, función por función</a> y el <a href="/es/docs/security">modelo de seguridad</a></li>
+        <li><a href="/es/docs/features">Estado de las funciones por ID</a> y el <a href="/es/docs/security">modelo de seguridad</a></li>
         <li>El artículo <a href="/es/articles/what-is-a-connection-manager">qué es un gestor de conexiones</a> y la guía <a href="/es/docs/guides/manage-many-ssh-sessions">cómo gestionar cientos de sesiones SSH y RDP</a></li>
         <li><a href="/es/tabby-alternative">Alternativa a Tabby</a>, otro cliente SSH basado en Electron, y la <a href="/es/windterm-alternative">alternativa a WindTerm</a></li>
       </ul>
-      <p data-i18n="fact" class="updated">Última actualización: <time datetime="2026-12-16">16/12/2026</time></p>
+      <p data-i18n="fact" class="updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -179,12 +174,13 @@
           <h2 class="footer-h">Sitio</h2>
           <ul>
             <li><a href="/es/download">Descargar</a></li>
+            <li><a href="/es/features">Funciones</a></li>
             <li><a href="/es/docs/">Documentación</a></li>
             <li><a href="/es/alternatives">Comparativa</a></li>
             <li><a href="/es/free">Gratuito para siempre</a></li>
             <li><a href="/es/mobaxterm-alternative">Alternativa a MobaXterm</a></li>
+            <li><a href="/es/articles/mobaxterm-for-mac">Alternativas a MobaXterm para Mac comparadas</a></li>
             <li><a href="/es/docs/guides/">Guías</a></li>
-            <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
             <li><a href="/es/faq">Preguntas frecuentes</a></li>
             <li><a href="/es/news">Noticias</a></li>
             <li><a href="/es/docs/changelog">Notas de la versión</a></li>
@@ -216,7 +212,7 @@
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       <p>electerm, Electron, Tabby y WindTerm son marcas comerciales de sus propietarios; MyXterm no está afiliado a ninguno de ellos ni cuenta con su respaldo o patrocinio. Se mencionan solo para describir la compatibilidad y las diferencias.</p>
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-16">16/12/2026</time></p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

@@ -65,6 +65,7 @@ import sys
 import tomllib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import coming  # noqa: E402
 import generated  # noqa: E402
 import release  # noqa: E402
 
@@ -78,6 +79,7 @@ ISSUES = "https://github.com/adramelech/MyXterm/issues"
 # Template pages that may be translated: id -> (URL path under BASE, or None for 404; file under website/).
 TEMPLATES = {
     "index": ("", "index.html"),
+    "features": ("features", "features.html"),
     "download": ("download", "download.html"),
     "download-windows": ("download-windows", "download-windows.html"),
     "download-macos": ("download-macos", "download-macos.html"),
@@ -132,6 +134,13 @@ TEMPLATES = {
     "articles/mobaxterm-for-mac": ("articles/mobaxterm-for-mac", "articles/mobaxterm-for-mac.html"),
     "articles/move-mobaxterm-sessions-to-mac-linux": ("articles/move-mobaxterm-sessions-to-mac-linux", "articles/move-mobaxterm-sessions-to-mac-linux.html"),
     "articles/termius-without-account-or-subscription": ("articles/termius-without-account-or-subscription", "articles/termius-without-account-or-subscription.html"),
+    "articles/terminal-background-image-ssh": ("articles/terminal-background-image-ssh", "articles/terminal-background-image-ssh.html"),
+    "articles/monitor-linux-server-over-ssh": ("articles/monitor-linux-server-over-ssh", "articles/monitor-linux-server-over-ssh.html"),
+    "articles/x-server-windows-x11-forwarding": ("articles/x-server-windows-x11-forwarding", "articles/x-server-windows-x11-forwarding.html"),
+    "articles/move-mremoteng-rdcman-remmina-sessions": ("articles/move-mremoteng-rdcman-remmina-sessions", "articles/move-mremoteng-rdcman-remmina-sessions.html"),
+    "articles/vnc-client-mac-windows-linux": ("articles/vnc-client-mac-windows-linux", "articles/vnc-client-mac-windows-linux.html"),
+    "articles/ai-coding-agent-ssh-access-mcp": ("articles/ai-coding-agent-ssh-access-mcp", "articles/ai-coding-agent-ssh-access-mcp.html"),
+    "articles/ftp-s3-client-with-ssh": ("articles/ftp-s3-client-with-ssh", "articles/ftp-s3-client-with-ssh.html"),
     "articles/free-rdp-client-mac": ("articles/free-rdp-client-mac", "articles/free-rdp-client-mac.html"),
     "articles/securecrt-alternatives-network-engineers": ("articles/securecrt-alternatives-network-engineers", "articles/securecrt-alternatives-network-engineers.html"),
     "articles/cisco-console-mac-usb-serial": ("articles/cisco-console-mac-usb-serial", "articles/cisco-console-mac-usb-serial.html"),
@@ -153,7 +162,7 @@ TEMPLATES = {
     "articles/store-ssh-passwords-os-keychain": ("articles/store-ssh-passwords-os-keychain", "articles/store-ssh-passwords-os-keychain.html"),
     "articles/sftp-side-panel-ssh-terminal": ("articles/sftp-side-panel-ssh-terminal", "articles/sftp-side-panel-ssh-terminal.html"),
     "articles/move-securecrt-sessions": ("articles/move-securecrt-sessions", "articles/move-securecrt-sessions.html"),
-    "articles/ssh-clients-compared-december-2026": ("articles/ssh-clients-compared-december-2026", "articles/ssh-clients-compared-december-2026.html"),
+    "articles/ssh-clients-compared": ("articles/ssh-clients-compared", "articles/ssh-clients-compared.html"),
     "404": (None, "404.html"),
 }
 # Files a language gets next to its pages, written by news.py (posts, feed): i18n.py renders news.html and news.py
@@ -192,7 +201,25 @@ PLACEHOLDER = re.compile(r"\{[a-z_]+\}")
 BANNED_RU = re.compile(r"\b(?:ИИ|нейросет\w*|машинн\w+ перевод\w*|автоматическ\w+ перевод\w*)", re.I)
 
 
+# "AI" in the languages of the site: allowed where the English text speaks of it too.
+BANNED_AI = re.compile(r"[A-Za-z.]+")  # what news.BANNED finds
+AI_WORDS = {"AI", "KI", "IA", "ИИ", "ШІ", "INTELIGÊNCIA ARTIFICIAL"}
 FEATURE_ID = re.compile(r"\b[A-Z]{2,6}-\d{3}\b")  # e.g. AI-001: an identifier, not a description
+
+
+# The banned phrases keep a translation from claiming more than the page does. Where the English says the thing itself
+# (another program is "the better choice", "MobaXterm for Mac does not exist"), its translation may.
+SAYS_SO = [
+    (r"machine[- ]translat|machine translation|made by machine", r"машинн|maschinell|תרגום מכונה"),
+    (r"[Bb]etter choice", r"meilleur|mejor|الأفضل"),
+    (r"MobaXterm (?:for Mac|alternatives?|sessions|users|runs)", r"MobaXterm (?:для|на|под|під|für|para|no|em|en|pour|sur) "),
+]
+
+
+def says_so(english, found):
+    if found.upper() in AI_WORDS or BANNED_AI.fullmatch(found):
+        return bool(banned_match(english))
+    return any(re.search(e, english) and re.search(f, found, re.I) for e, f in SAYS_SO)
 
 
 def banned_match(text):
@@ -836,7 +863,7 @@ class Source:
             else:
                 continue
             try:
-                text = generated.apply(file, text, today, known)
+                text = generated.apply(file, coming.strip(text), today, known)
             except generated.GeneratedError as e:
                 raise I18nError(str(e)) from None
             self.templates[pid] = Template(pid, text, f"website/{file}")
@@ -1193,10 +1220,12 @@ class PageRender:
             if term in plain(seg.canon) and term not in plain(tgt) and term not in plain(tgt).replace("-", " "):
                 errs.append(f"keeps no {term!r} (protected term)")
         for pattern in self.lang.config.get("banned", []):
-            if re.search(pattern, plain(tgt), re.I):
+            m = re.search(pattern, plain(tgt), re.I)
+            if m and not says_so(plain(seg.canon), m.group(0)):
                 errs.append(f"banned phrase /{pattern}/")
         m = banned_match(plain(tgt))
-        if m:
+        # A page about AI agents may name them; a translation may not bring in what the English doesn't say.
+        if m and not says_so(plain(seg.canon), m.group(0)):
             errs.append(f"mentions {m.group(0)!r}")
         if seg.role == "title" and len(plain(tgt)) > TITLE_MAX:
             errs.append(f"title is {len(plain(tgt))} characters (max {TITLE_MAX})")
@@ -1567,7 +1596,8 @@ def make_plan(site=None, catalogs=None, overrides=None, today=None):
                 continue
             file = TEMPLATES[pid][1]
             out = site / lang.folder / file
-            files[out] = render_page(source.templates[pid], ctx, langs, shares[lang.code][pid])
+            files[out] = coming.add(render_page(source.templates[pid], ctx, langs, shares[lang.code][pid]),
+                                    lang.code, release.RELEASE)
             outputs[lang.code].add(out)
     # English pages: language blocks
     for pid, t in source.templates.items():
@@ -1582,7 +1612,7 @@ def make_plan(site=None, catalogs=None, overrides=None, today=None):
                   "lang-footer": footer_switch(items, "en", EN["strings"]["language_label"])}
         new = set_markers(t.src, blocks)
         if names:
-            files[site / TEMPLATES[pid][1]] = new
+            files[site / TEMPLATES[pid][1]] = coming.add(new, "en", release.RELEASE)
     files[site / "_redirects"] = redirects(langs, dropped)
     problems[:] = list(dict.fromkeys(problems))
     stale_facts[:] = list(dict.fromkeys(stale_facts))
@@ -1600,6 +1630,8 @@ MOVED = {
     "release-notes": "docs/changelog",
     "docs/release-notes": "docs/changelog",
     "changelog": "docs/changelog",
+    # The comparison is kept up to date at one address without a month in it.
+    "articles/ssh-clients-compared-december-2026": "articles/ssh-clients-compared",
 }
 
 
@@ -1612,6 +1644,7 @@ def redirects(langs, dropped):
     for prefix in [""] + [f"{l.folder}/" for l in sorted(langs, key=lambda l: l.code)]:
         for old, new in MOVED.items():
             lines.append(f"/{prefix}{old} /{prefix}{new} 301")
+    lines += coming.redirects([l.folder for l in sorted(langs, key=lambda l: l.code)])
     lines += [
              "# Translated pages that are mostly out of date go to the English page until they are updated."]
     for lang in sorted(langs, key=lambda l: l.code):

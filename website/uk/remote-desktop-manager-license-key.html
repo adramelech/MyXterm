@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm на Mac: SSH-сесія, розділена на дві панелі, поруч із панеллю Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm на Mac: дерево сесій, SSH-термінал і панель Files (SFTP) в одному вікні.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Ціна Remote Desktop Manager: Free і Team, аналог">
   <meta name="twitter:description" content="RDM Team коштує $400 за користувача на рік. MyXterm — безкоштовний менеджер SSH- і SFTP-підключень з відкритим кодом для Windows, macOS і Linux, без ключа.">
@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Головна", "item": "https://myxterm.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Безкоштовно назавжди", "item": "https://myxterm.org/uk/free"}, {"@type": "ListItem", "position": 3, "name": "Ціна Remote Desktop Manager", "item": "https://myxterm.org/uk/remote-desktop-manager-license-key"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чи Remote Desktop Manager безкоштовний?", "acceptedAnswer": {"@type": "Answer", "text": "Devolutions пропонує редакцію RDM Free, зокрема й для комерційного використання, для тих, хто не ділиться підключеннями чи обліковими даними з командою. Редакція Team коштує $400 за користувача на рік (перевірено 6 грудня 2026 р.)."}}, {"@type": "Question", "name": "Чи може MyXterm ділитися підключеннями з командою?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. У MyXterm немає спільного сховища, прав доступу чи сервера. Спільні списки сесій лише для читання заплановано; для командної роботи сьогодні є редакція Team у RDM."}}, {"@type": "Question", "name": "Чи може MyXterm імпортувати записи Remote Desktop Manager?", "acceptedAnswer": {"@type": "Answer", "text": "Поки ні. Імпорт файлів RDM, mRemoteNG і SuperPuTTY заплановано; до того MyXterm читає конфігурацію OpenSSH і сесії MobaXterm, PuTTY та SecureCRT."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чи Remote Desktop Manager безкоштовний?", "acceptedAnswer": {"@type": "Answer", "text": "Devolutions пропонує редакцію RDM Free, зокрема й для комерційного використання, для тих, хто не ділиться підключеннями чи обліковими даними з командою. Редакція Team коштує $400 за користувача на рік (перевірено 6 грудня 2026 р.)."}}, {"@type": "Question", "name": "Чи може MyXterm ділитися підключеннями з командою?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. У MyXterm немає спільного сховища, прав доступу чи сервера. Для командної роботи є редакція Team у RDM."}}, {"@type": "Question", "name": "Чи може MyXterm імпортувати записи Remote Desktop Manager?", "acceptedAnswer": {"@type": "Answer", "text": "Напряму ні: формат експорту RDM не опубліковано. Підійде таблиця CSV ваших записів, а з mRemoteNG, RDCMan, SuperPuTTY, файлів .rdp і ~/.ssh/config можна імпортувати."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics увімкнено в цьому браузері.", "analytics_off": "Ви відмовилися: Google Analytics у цьому браузері вимкнено.", "analytics_gpc": "Ваш браузер надсилає сигнал Global Privacy Control, тому Google Analytics вимкнено.", "analytics_opt_out": "Відмовитися від аналітики", "analytics_opt_in": "Знову ввімкнути аналітику"}</script>
 </head>
 <body>
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/uk/">MyXterm</a>
       <nav class="site-nav" aria-label="Основна навігація">
         <ul>
+          <li><a href="/uk/features">Функції</a></li>
           <li><a href="/uk/docs/">Документація</a></li>
           <li><a href="/uk/articles/">Статті</a></li>
           <li><a href="/uk/alternatives">Порівняння</a></li>
@@ -68,7 +69,7 @@
       <button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Мова: Українська UK"><span class="lang-name" lang="uk">Українська</span><span class="lang-code" aria-hidden="true">UK</span></summary><nav aria-label="Мова"><a class="lang-link" href="/remote-desktop-manager-license-key" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/remote-desktop-manager-license-key" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/remote-desktop-manager-license-key" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/remote-desktop-manager-license-key" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/remote-desktop-manager-license-key" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/remote-desktop-manager-license-key" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/remote-desktop-manager-license-key" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/remote-desktop-manager-license-key" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/zh-cn/remote-desktop-manager-license-key" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/uk/download">Завантажити</a>
-      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основна навігація (мобільна)"><a href="/uk/docs/">Документація</a><a href="/uk/articles/">Статті</a><a href="/uk/alternatives">Порівняння</a><a href="/uk/faq">FAQ</a><a href="/uk/roadmap">Дорожня карта</a><a href="/uk/news">Новини</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основна навігація (мобільна)"><a href="/uk/features">Функції</a><a href="/uk/docs/">Документація</a><a href="/uk/articles/">Статті</a><a href="/uk/alternatives">Порівняння</a><a href="/uk/faq">FAQ</a><a href="/uk/roadmap">Дорожня карта</a><a href="/uk/news">Новини</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -104,35 +105,37 @@
         <table class="stack">
           <thead><tr><th scope="col">Сфера</th><th scope="col">RDM (за даними Devolutions)</th><th scope="col">MyXterm сьогодні</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Платформи</th><td data-label="RDM (за даними Devolutions)">Windows, macOS, Linux, iOS і Android <a class="src" href="#s-rdm">[1]</a></td><td data-label="MyXterm сьогодні">macOS, Windows і Linux <span class="st st-partial">частково</span> <span class="id">APP-001</span></td></tr>
-            <tr><th scope="row">Охоплення</th><td data-label="RDM (за даними Devolutions)">Понад 150 протоколів, зокрема RDP, SSH, VNC і ARD; понад 200 інтеграцій <a class="src" href="#s-rdm">[1]</a></td><td data-label="MyXterm сьогодні">SSH (вбудований рушій або системний OpenSSH), Telnet, serial із BREAK і пресетами виробників, mosh; вкладки й розділення на панелі <span class="st st-partial">частково</span> <span class="id">SSH-013</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span> <span class="id">PROTO-002</span> <span class="id">TERM-004</span></td></tr>
-            <tr><th scope="row">Віддалений робочий стіл</th><td data-label="RDM (за даними Devolutions)">RDP, VNC і ARD серед підтримуваних протоколів <a class="src" href="#s-rdm">[1]</a></td><td data-label="MyXterm сьогодні">RDP у вбудованій вкладці <span class="st st-partial">частково</span> <span class="id">PROTO-003</span>; VNC у вбудованій вкладці з версії 0.1.3 <span class="st st-in_progress">у роботі</span> <span class="id">PROTO-004</span>; системні клієнти як варіант <span class="st st-partial">частково</span> <span class="id">SESS-111</span></td></tr>
-            <tr><th scope="row">Паролі</th><td data-label="RDM (за даними Devolutions)">Вбудоване керування паролями; KeePass, Bitwarden, 1Password, Keeper та інші <a class="src" href="#s-rdm">[1]</a></td><td data-label="MyXterm сьогодні">Лише у сховищі ключів ОС: В’язка ключів macOS, Диспетчер облікових даних Windows, Secret Service у Linux <span class="st st-partial">частково</span> <span class="id">VAULT-001</span>; 1Password, Bitwarden і KeePassXC через їхні інструменти командного рядка, у Windows поки ні <span class="st st-partial">частково</span> <span class="id">VAULT-102</span></td></tr>
+            <tr><th scope="row">Платформи</th><td data-label="RDM (за даними Devolutions)">Windows, macOS, Linux, iOS і Android <a class="src" href="#s-rdm">[1]</a></td><td data-label="MyXterm сьогодні">macOS, Windows і Linux</td></tr>
+            <tr><th scope="row">Охоплення</th><td data-label="RDM (за даними Devolutions)">Понад 150 протоколів, зокрема RDP, SSH, VNC і ARD; понад 200 інтеграцій <a class="src" href="#s-rdm">[1]</a></td><td data-label="MyXterm сьогодні">SSH (вбудований рушій або системний OpenSSH), Telnet, serial із BREAK і пресетами виробників, mosh; вкладки, розділення на панелі та вкладки в окремих вікнах</td></tr>
+            <tr><th scope="row">Віддалений робочий стіл</th><td data-label="RDM (за даними Devolutions)">RDP, VNC і ARD серед підтримуваних протоколів <a class="src" href="#s-rdm">[1]</a></td><td data-label="MyXterm сьогодні">RDP і VNC у вкладці або в програмі вашої системи. У RDP є буфер обміну, а також звук і спільні папки, коли ви їх увімкнете; у VNC поки немає буфера обміну й передавання файлів</td></tr>
+            <tr><th scope="row">Паролі</th><td data-label="RDM (за даними Devolutions)">Вбудоване керування паролями; KeePass, Bitwarden, 1Password, Keeper та інші <a class="src" href="#s-rdm">[1]</a></td><td data-label="MyXterm сьогодні">Лише у сховищі ключів ОС: В’язка ключів macOS, Диспетчер облікових даних Windows, Secret Service у Linux</td></tr>
             <tr><th scope="row">Спільний доступ</th><td data-label="RDM (за даними Devolutions)">Спільні сховища й контроль доступу в редакції Team <a class="src" href="#s-rdm">[1]</a></td><td data-label="MyXterm сьогодні">Немає: ні спільного сховища, ні дозволів, ні сервера</td></tr>
-            <tr><th scope="row">SFTP</th><td data-label="RDM (за даними Devolutions)">Тут не порівнюється</td><td data-label="MyXterm сьогодні">Панель Files на власному підключенні SSH-вкладки і двопанельний Commander <span class="st st-partial">частково</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span></td></tr>
+            <tr><th scope="row">SFTP</th><td data-label="RDM (за даними Devolutions)">Тут не порівнюється</td><td data-label="MyXterm сьогодні">Панель SFTP на власному підключенні вкладки SSH і Commander із двома панелями, з паузою, продовженням і переглядом; FTP, FTPS і S3</td></tr>
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact" class="small muted">Стовпець MyXterm: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>, 16 грудня 2026 року: <q>частково</q> працює, але не завершено, <q>заплановано</q> ще не створено.</p>
+      <p data-i18n="fact" class="small muted">Стовпець MyXterm: версія 1.0.0, 27 грудня 2026 року. <a href="/uk/docs/features">Стан функцій за ID</a> показує, наскільки готова кожна функція.</p>
 
       <h2 id="stay">Коли краще обрати Remote Desktop Manager?</h2>
       <ul data-i18n="fact">
         <li><strong>Ви ділитеся підключеннями й привілейованими паролями в команді</strong> з керуванням доступом. У MyXterm спільного доступу немає.</li>
         <li><strong>Вам потрібна широта</strong>: багато протоколів, інтеграції із системами заявок чи постачальниками ідентифікації, функції привілейованого доступу.</li>
-        <li data-status-of="PROTO-003=partial PROTO-004=in_progress"><strong>Віддалений робочий стіл у центрі вашої роботи.</strong> Вбудована вкладка RDP у MyXterm, типова, поки реалізована частково, а вкладка VNC, нова з версії 0.1.3, у роботі.</li>
+        <li><strong>Віддалений робочий стіл для вас головне.</strong> MyXterm відкриває RDP і VNC у вкладках, але без Remote Desktop Gateway, лише на один монітор і без буфера обміну у VNC.</li>
         <li><strong>Ви користуєтеся мобільними застосунками.</strong> MyXterm&nbsp;— лише для комп’ютерів.</li>
       </ul>
 
       <h2 id="move">Як перенести записи з Remote Desktop Manager?</h2>
-      <p data-i18n="fact">Імпорт з Remote Desktop Manager (разом із mRemoteNG, SuperPuTTY і PuTTY Connection Manager) <span class="st st-planned">заплановано</span> <span class="id">SESS-107</span>, але не зроблено. А поки:</p>
-      <ul data-i18n="fact">
-        <li>Хости з <code>~/.ssh/config</code> <span class="st st-partial">частково</span> <span class="id">SSH-011</span> і сесії, збережені в MobaXterm, PuTTY чи SecureCRT, можна імпортувати вже зараз.</li>
-        <li>Записи RDP і VNC можна відтворити як сесії MyXterm; обидва типово відкриваються у вбудованих вкладках.</li>
-        <li>Імпорт CSV і JSON <span class="st st-planned">заплановано</span> <span class="id">SESS-007</span>. Жоден імпорт MyXterm ніколи не переносить паролі; ви додаєте їх знову, і вони потрапляють у сховище ключів ОС.</li>
-      </ul>
+      <p data-i18n="fact">Імпортера для RDM немає: формат його експорту не опубліковано. Допоможе таблиця:</p>
+      <ol data-i18n="fact">
+        <li>Створіть таблицю CSV зі стовпцями на кшталт <code>Label</code>, <code>Groups</code>, <code>Hostname/IP</code>, <code>Protocol</code>, <code>Port</code> і <code>Username</code>.</li>
+        <li>У MyXterm виберіть Hosts, Import, CSV table і прочитайте підсумок, перш ніж натиснути Import.</li>
+        <li>Записи, які ви також тримаєте в mRemoteNG, Remote Desktop Connection Manager, SuperPuTTY, файлах <code>.rdp</code> або <code>~/.ssh/config</code>, можна імпортувати звідти.</li>
+        <li>Паролі не читаються. Введіть їх один раз у MyXterm, і вони потраплять у сховище ключів вашої системи.</li>
+      </ol>
+
 
       <h2 id="download">Завантажити MyXterm</h2>
-      <p data-i18n="fact"><data class="rel" value="v0.1.5">v0.1.5</data> працює у Windows, macOS і Linux; чого він поки не вміє, сказано в <a href="/uk/docs/changelog#v0.1.0-limitations">примітках до релізу</a>.</p>
+      <p data-i18n="fact"><data class="rel" value="v0.1.5">v0.1.5</data> працює у Windows, macOS і Linux; чого він поки не вміє, сказано в <a href="/uk/docs/changelog#v1.0.0-limitations">примітках до релізу</a>.</p>
       <p class="actions"><a class="btn btn-primary" href="/uk/download">Завантажити MyXterm безкоштовно</a></p>
 
       <h2 id="faq">Поширені запитання</h2>
@@ -142,11 +145,11 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-rdmkey-3">
         <h3 id="faq-rdmkey-3">Чи може MyXterm ділитися підключеннями з командою?</h3>
-        <p>Ні. У MyXterm немає спільного сховища, прав доступу чи сервера. Спільні списки сесій лише для читання заплановано; для командної роботи сьогодні є редакція Team у RDM.</p>
+        <p>Ні. У MyXterm немає спільного сховища, прав доступу чи сервера. Для командної роботи є редакція Team у RDM.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-rdmkey-4">
         <h3 id="faq-rdmkey-4">Чи може MyXterm імпортувати записи Remote Desktop Manager?</h3>
-        <p>Поки ні. Імпорт файлів RDM, mRemoteNG і SuperPuTTY заплановано; до того MyXterm читає конфігурацію OpenSSH і сесії MobaXterm, PuTTY та SecureCRT.</p>
+        <p>Напряму ні: формат експорту RDM не опубліковано. Підійде таблиця CSV ваших записів, а з mRemoteNG, RDCMan, SuperPuTTY, файлів .rdp і <code>~/.ssh/config</code> можна імпортувати.</p>
       </section>
 
       <h2 id="sources">Джерела</h2>
@@ -159,7 +162,7 @@
       <ul data-i18n="fact">
         <li><a href="/uk/remote-desktop-manager-alternative">Альтернатива Remote Desktop Manager: повне порівняння</a> і <a href="/uk/docs/guides/manage-many-ssh-sessions">Як керувати сотнями SSH- і RDP-сесій і не заплутатися</a></li>
       </ul>
-      <p data-i18n="fact" class="updated">Оновлено <time datetime="2026-12-16">16.12.2026</time></p>
+      <p data-i18n="fact" class="updated">Оновлено <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -170,12 +173,13 @@
           <h2 class="footer-h">Сайт</h2>
           <ul>
             <li><a href="/uk/download">Завантажити</a></li>
+            <li><a href="/uk/features">Функції</a></li>
             <li><a href="/uk/docs/">Документація</a></li>
             <li><a href="/uk/alternatives">Порівняння</a></li>
             <li><a href="/uk/free">Безкоштовно назавжди</a></li>
             <li><a href="/uk/mobaxterm-alternative">Аналог MobaXterm</a></li>
+            <li><a href="/uk/articles/mobaxterm-for-mac">MobaXterm для Mac: порівняння аналогів</a></li>
             <li><a href="/uk/docs/guides/">Посібники</a></li>
-            <li><a href="/uk/termius-securecrt-alternative">Альтернатива Termius і SecureCRT</a></li>
             <li><a href="/uk/faq">FAQ</a></li>
             <li><a href="/uk/news">Новини</a></li>
             <li><a href="/uk/docs/changelog">Примітки до релізів</a></li>
@@ -207,7 +211,7 @@
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>Remote Desktop Manager і Devolutions&nbsp;— товарні знаки їхніх власників; MyXterm не пов’язаний із ними, не схвалений і не спонсорований жодним із них. Їх згадано лише для опису сумісності й відмінностей.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated">Оновлено <time datetime="2026-12-16">16.12.2026</time></p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </footer>
 </body>

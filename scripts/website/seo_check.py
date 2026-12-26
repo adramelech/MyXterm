@@ -49,8 +49,8 @@ EXPIRING = [
     (re.compile(r"no stable release yet", re.I), "stable releases exist since 0.1.0"),
     (re.compile(r"\bRelease candidate v?\d+\.\d+\.\d+-rc", re.I), "release-candidate status sentence"),
     (re.compile(r"\bcoming soon\b", re.I), "undated promise: say planned, with the feature ID"),
-    (re.compile(r"Linux \([^)]*\b(?:ARM64|aarch64)\b", re.I), "Linux packages are x86_64 only (no ARM64 release)"),
-    (re.compile(r"\b(?:ARM64|aarch64) Linux\b", re.I), "Linux packages are x86_64 only (no ARM64 release)"),
+    (re.compile(r"Linux \((?:x64|x86_64)(?: only)?\)|Linux packages are x(?:64|86_64) only", re.I),
+     "Linux packages exist for x64 and 64-bit ARM since 0.1.5"),
     (re.compile(r"built-in VNC tab is (?:on the roadmap|planned)|embedded VNC is planned|VNC[^.<]{0,60}not yet in a release", re.I),
      "VNC in a tab ships since 0.1.3 (PROTO-004)"),
 ]

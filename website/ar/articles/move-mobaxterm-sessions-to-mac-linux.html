@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
-  <title>تصدير جلسات MobaXterm إلى Mac أو Linux | MyXterm</title>
-  <meta name="description" content="أين يحفظ MobaXterm ملف جلساته، وكيف تصدّره، وكيف تستورده إلى MyXterm على macOS أو Linux: ما الذي ينتقل وما الذي لا ينتقل.">
+  <title>تصدير جلسات MobaXterm وكلمات مروره إلى Mac أو Linux</title>
+  <meta name="description" content="أين يحفظ MobaXterm الجلسات وكلمات المرور، وكيف تصدّر MobaXterm.ini أو .mxtsessions، وكيف تستوردهما معًا إلى MyXterm على Mac أو Linux.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -32,23 +32,23 @@
   <meta property="og:site_name" content="MyXterm">
   <meta property="og:locale" content="ar_AR">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="تصدير جلسات MobaXterm إلى Mac أو Linux | MyXterm">
-  <meta property="og:description" content="أين يحفظ MobaXterm ملف جلساته، وكيف تصدّره، وكيف تستورده إلى MyXterm على macOS أو Linux: ما الذي ينتقل وما الذي لا ينتقل.">
+  <meta property="og:title" content="تصدير جلسات MobaXterm وكلمات مروره إلى Mac أو Linux">
+  <meta property="og:description" content="أين يحفظ MobaXterm الجلسات وكلمات المرور، وكيف تصدّر MobaXterm.ini أو .mxtsessions، وكيف تستوردهما معًا إلى MyXterm على Mac أو Linux.">
   <meta property="og:url" content="https://myxterm.org/ar/articles/move-mobaxterm-sessions-to-mac-linux">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm على جهاز Mac: جلسة SSH مقسّمة إلى جزأين بجانب لوحة Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="تصدير جلسات MobaXterm إلى Mac أو Linux | MyXterm">
-  <meta name="twitter:description" content="أين يحفظ MobaXterm ملف جلساته، وكيف تصدّره، وكيف تستورده إلى MyXterm على macOS أو Linux: ما الذي ينتقل وما الذي لا ينتقل.">
+  <meta name="twitter:title" content="تصدير جلسات MobaXterm وكلمات مروره إلى Mac أو Linux">
+  <meta name="twitter:description" content="أين يحفظ MobaXterm الجلسات وكلمات المرور، وكيف تصدّر MobaXterm.ini أو .mxtsessions، وكيف تستوردهما معًا إلى MyXterm على Mac أو Linux.">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="alternate" type="application/atom+xml" title="مقالات MyXterm" href="/articles.xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://myxterm.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المقالات", "item": "https://myxterm.org/ar/articles/"}, {"@type": "ListItem", "position": 3, "name": "نقل جلسات MobaXterm إلى Mac أو Linux", "item": "https://myxterm.org/ar/articles/move-mobaxterm-sessions-to-mac-linux"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "كيف تنقل جلسات MobaXterm إلى Mac أو Linux", "description": "أين يحفظ MobaXterm ملف جلساته، وكيف تصدّره، وكيف تستورده إلى MyXterm على macOS أو Linux: ما الذي ينتقل وما الذي لا ينتقل.", "datePublished": "2026-12-04", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ar/"}, "mainEntityOfPage": "https://myxterm.org/ar/articles/move-mobaxterm-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "أين يخزّن MobaXterm جلساته؟", "acceptedAnswer": {"@type": "Answer", "text": "في ملف باسم MobaXterm.ini، بحسب توثيق Mobatek: في مجلد MobaXterm داخل Documents للإصدار المثبّت، وبجوار البرنامج للإصدار المحمول، أو في %AppData%\\MobaXterm مع بعض الإصدارات."}}, {"@type": "Question", "name": "كيف أصدّر جلسات MobaXterm؟", "acceptedAnswer": {"@type": "Answer", "text": "انقر بزر الماوس الأيمن على مجلد جلسات في الشريط الجانبي لـ MobaXterm واختر “Export sessions from this folder”. لنقل كل شيء، صدّر المجلد الأعلى أو انسخ MobaXterm.ini أثناء إغلاق MobaXterm."}}, {"@type": "Question", "name": "هل يستطيع MyXterm استيراد كلمات مرور MobaXterm؟", "acceptedAnswer": {"@type": "Answer", "text": "لا. لا يقرأ MyXterm كلمات مرور MobaXterm المحفوظة ولا يفك تشفيرها. تُدخل كل كلمة مرور من جديد، وتُخزَّن كلمة المرور المحفوظة في سلسلة مفاتيح نظام التشغيل. استيراد كلمات المرور اختياريًا مخطط وغير مبني بعد."}}, {"@type": "Question", "name": "هل يشمل الاستيراد جلسات RDP وVNC والجلسات التسلسلية؟", "acceptedAnswer": {"@type": "Answer", "text": "جلسات RDP وVNC نعم، منذ MyXterm 0.1.2، ما لم يصل إليها MobaXterm عبر بوابة. أما الجلسات التسلسلية وTelnet وأنواع الجلسات الأخرى فتُتخطى وتُحصى حسب النوع في الملخص، لتعرف ما عليك إنشاؤه من جديد يدويًا."}}, {"@type": "Question", "name": "هل يستطيع MyXterm فتح ملف .mobaconf؟", "acceptedAnswer": {"@type": "Answer", "text": "لا. يقرأ MyXterm ملفات التصدير بصيغة .mxtsessions وملف MobaXterm.ini. أما ملف .mobaconf فهو ملف تصدير إعدادات MobaXterm الخاص، ومخصص لنسخة MobaXterm أخرى."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "كيف تنقل جلسات MobaXterm وكلمات المرور المحفوظة إلى Mac أو Linux", "description": "أين يحفظ MobaXterm الجلسات وكلمات المرور، وكيف تصدّر MobaXterm.ini أو .mxtsessions، وكيف تستوردهما معًا إلى MyXterm على Mac أو Linux.", "datePublished": "2026-12-04", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ar/"}, "mainEntityOfPage": "https://myxterm.org/ar/articles/move-mobaxterm-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "أين يخزّن MobaXterm جلساته؟", "acceptedAnswer": {"@type": "Answer", "text": "في ملف باسم MobaXterm.ini، بحسب توثيق Mobatek: في مجلد MobaXterm داخل Documents للإصدار المثبّت، وبجوار البرنامج للإصدار المحمول، أو في %AppData%\\MobaXterm مع بعض الإصدارات."}}, {"@type": "Question", "name": "كيف أصدّر جلسات MobaXterm؟", "acceptedAnswer": {"@type": "Answer", "text": "انقر بزر الماوس الأيمن على مجلد جلسات في الشريط الجانبي لـ MobaXterm واختر “Export sessions from this folder”. لنقل كل شيء، صدّر المجلد الأعلى أو انسخ MobaXterm.ini أثناء إغلاق MobaXterm."}}, {"@type": "Question", "name": "هل يستطيع MyXterm استيراد كلمات مرور MobaXterm؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم، ابتداءً من الإصدار 1.0.0، إن كانت لدى MobaXterm كلمة مرور رئيسية وكتبتها. تذهب كلمات مرور تسجيلات دخول SSH إلى سلسلة مفاتيح نظامك. أما كلمات مرور RDP وVNC وFTP، والملفات دون كلمة مرور رئيسية، وإصدارات MobaXterm قبل 25، فغير مدعومة."}}, {"@type": "Question", "name": "هل يشمل الاستيراد جلسات RDP وVNC والجلسات التسلسلية؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم، وجلسات Telnet أيضًا. تُتخطى جلسات RDP وVNC التي يصل إليها MobaXterm عبر بوابة. أما SFTP وFTP وMosh والأنواع الأخرى فتُحصى في الملخّص، لتعرف ما تنشئه من جديد يدويًا."}}, {"@type": "Question", "name": "هل يستطيع MyXterm فتح ملف .mobaconf؟", "acceptedAnswer": {"@type": "Answer", "text": "لا. يقرأ MyXterm ملفات التصدير بصيغة .mxtsessions وملف MobaXterm.ini. أما ملف .mobaconf فهو ملف تصدير إعدادات MobaXterm الخاص، ومخصص لنسخة MobaXterm أخرى."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics مفعّل في هذا المتصفح.", "analytics_off": "لقد انسحبت: Google Analytics متوقف في هذا المتصفح.", "analytics_gpc": "يرسل متصفحك إشارة Global Privacy Control، ولذلك فإن Google Analytics متوقف.", "analytics_opt_out": "إلغاء الاشتراك في التحليلات", "analytics_opt_in": "تفعيل التحليلات مجددًا"}</script>
 </head>
 <body>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
       <nav class="site-nav" aria-label="الرئيسية">
         <ul>
+          <li><a href="/ar/features">الميزات</a></li>
           <li><a href="/ar/docs/">الوثائق</a></li>
           <li><a href="/ar/articles/" aria-current="true">المقالات</a></li>
           <li><a href="/ar/alternatives">مقارنة</a></li>
@@ -70,7 +71,7 @@
       <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/ar/download">تنزيل</a>
-      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/features">الميزات</a><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -78,15 +79,15 @@
       <p class="i18n-note" role="note">واجهة التطبيق ومتتبّع المشكلات على GitHub باللغة الإنجليزية. نقرأ المشكلات بالإنجليزية (ويمكنك الكتابة بالروسية أيضًا).</p>
       <p class="breadcrumbs"><a href="/ar/">الرئيسية</a> / <a href="/ar/articles/">مقالات</a> / نقل جلسات <bdi dir="ltr">MobaXterm</bdi> إلى <bdi dir="ltr">Mac</bdi> أو <bdi dir="ltr">Linux</bdi></p>
       <article class="doc guide">
-      <h1>كيف تنقل جلسات <bdi dir="ltr">MobaXterm</bdi> إلى <bdi dir="ltr">Mac</bdi> أو <bdi dir="ltr">Linux</bdi></h1>
+      <h1>كيف تنقل جلسات <bdi dir="ltr">MobaXterm</bdi> وكلمات المرور المحفوظة إلى <bdi dir="ltr">Mac</bdi> أو <bdi dir="ltr">Linux</bdi></h1>
       <p class="guide-meta">بقلم <bdi dir="ltr">Pavel Stegnii</bdi> · نُشر في <time datetime="2026-12-04">04/12/2026</time> · <a href="/ar/articles/">كل المقالات</a></p>
       <div class="tldr">
-        <p data-i18n="fact"><strong>الجواب المختصر.</strong> لتصدير جلسات <bdi dir="ltr">MobaXterm</bdi>، انقر بزر الماوس الأيمن على مجلد جلسات في <bdi dir="ltr">MobaXterm</bdi> على <bdi dir="ltr">Windows</bdi> واختر “<bdi dir="ltr">Export sessions from this folder</bdi>”، أو انسخ الملف <code>MobaXterm.ini</code>. انسخ ذلك الملف إلى جهاز <bdi dir="ltr">Mac</bdi> أو <bdi dir="ltr">Linux</bdi> وافتحه في <bdi dir="ltr">MyXterm</bdi> عبر <bdi dir="ltr">Session</bdi> › <bdi dir="ltr">Import from MobaXterm</bdi>…. تصل جلسات <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> مع مجلداتها ومنافذها وأسماء المستخدمين، وجلسات <bdi dir="ltr">SSH</bdi> مع مضيفاتها الوسيطة. ولا تُقرأ كلمات المرور أبدًا، وتُتخطى جلسات <bdi dir="ltr">Telnet</bdi> والمنفذ التسلسلي وأنواع الجلسات الأخرى وتُحصى في ملخص تؤكده أولًا.</p>
+        <p data-i18n="fact"><strong>الجواب المختصر.</strong> يحفظ <bdi dir="ltr">MobaXterm</bdi> جلساته في <code>MobaXterm.ini</code>، أو يصدّرها ملفًا بامتداد <code>.mxtsessions</code> حين تنقر بالزر الأيمن على مجلد جلسات وتختار <q><bdi dir="ltr">Export sessions from this folder</bdi></q>. يستورد <bdi dir="ltr">MyXterm</bdi> أيًّا من الملفين على <bdi dir="ltr">Mac</bdi> أو على <bdi dir="ltr">Linux</bdi>: جلسات <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">Telnet</bdi> و<bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> والتسلسلية مع مجلداتها ومنافذها وأسماء المستخدمين. وابتداءً من الإصدار 1.0.0 يستطيع بعدها نسخ كلمات مرور <bdi dir="ltr">SSH</bdi> المحفوظة إلى سلسلة مفاتيح نظامك، إن كتبت كلمة مرور <bdi dir="ltr">MobaXterm</bdi> الرئيسية.</p>
       </div>
 
       <p data-i18n="fact"><bdi dir="ltr">MobaXterm</bdi> تطبيق لنظام <bdi dir="ltr">Windows</bdi>، ولذلك لا يمكن لجلساته أن تنتقل معك إلى <bdi dir="ltr">macOS</bdi> أو <bdi dir="ltr">Linux</bdi> داخل <bdi dir="ltr">MobaXterm</bdi> نفسه. يعتمد هذا الدليل على <bdi dir="ltr">MyXterm</bdi>، عميل <bdi dir="ltr">SSH</bdi> المجاني ومفتوح المصدر من تطويرنا، وجهةً للنقل؛ والقسمان الأولان مفيدان لأي أداة تقرأ ملفات <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لـ <bdi dir="ltr">Mobatek</bdi>. و<bdi dir="ltr">MyXterm</bdi> مشروع مستقل وغير تابع لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm</bdi>.</p>
 
-      <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#where">أين يوجد ملف الجلسات</a></li><li><a href="#export">تصدير الجلسات</a></li><li><a href="#import">الاستيراد إلى <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#carries">ما الذي ينتقل</a></li><li><a href="#not">ما الذي لا ينتقل</a></li><li><a href="#after">بعد الاستيراد</a></li><li><a href="#faq">الأسئلة الشائعة</a></li><li><a href="#sources">المصادر</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#where">أين يوجد ملف الجلسات</a></li><li><a href="#export">تصدير الجلسات</a></li><li><a href="#import">الاستيراد إلى <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#carries">ما الذي ينتقل</a></li><li><a href="#not">ما الذي لا ينتقل</a></li><li><a href="#passwords">انقل كلمات المرور</a></li><li><a href="#after">بعد الاستيراد</a></li><li><a href="#faq">الأسئلة الشائعة</a></li><li><a href="#sources">المصادر</a></li></ul></nav>
 
       <h2 id="where">أين يحفظ <bdi dir="ltr">MobaXterm</bdi> ملف الجلسات</h2>
       <p data-i18n="fact">تذكر وثائق <bdi dir="ltr">Mobatek</bdi> أن <bdi dir="ltr">MobaXterm</bdi> يخزّن إعداداته وجلساته في ملف واحد هو <code>MobaXterm.ini</code> <a class="src" href="#s-moba-doc">[1]</a>. ويحدد القسم 6.7 ثلاثة أماكن للبحث:</p>
@@ -109,11 +110,11 @@
       <h2 id="import">استيراد جلسات <bdi dir="ltr">MobaXterm</bdi> إلى <bdi dir="ltr">MyXterm</bdi></h2>
       <ol data-i18n="fact">
         <li>ثبّت <bdi dir="ltr">MyXterm</bdi> على جهاز <bdi dir="ltr">Mac</bdi> أو <bdi dir="ltr">Linux</bdi> من <a href="/ar/download">صفحة التنزيل</a>. أحدث إصدار مستقر منه هو <data class="rel" value="v0.1.5">v0.1.5</data>؛ إصدارات <bdi dir="ltr">macOS</bdi> موقّعة وموثّقة من <bdi dir="ltr">Apple (notarized)</bdi>، أما حزم <bdi dir="ltr">Linux</bdi> فغير موقّعة رقميًا.</li>
-        <li>اختر <strong><bdi dir="ltr">Session</bdi> › <bdi dir="ltr">Import from MobaXterm</bdi>…</strong>، أو اضغط <strong><bdi dir="ltr">Import</bdi></strong> في صفحة <bdi dir="ltr">Hosts</bdi> واختر <bdi dir="ltr">MobaXterm</bdi>. الأمر نفسه متاح في مربع الأوامر (<kbd>⌘K</kbd> على <bdi dir="ltr">macOS</bdi> و<kbd>Ctrl+Shift+K</kbd> على <bdi dir="ltr">Linux</bdi>).</li>
+        <li>اختر <bdi dir="ltr">Session</bdi> › <bdi dir="ltr">Import from MobaXterm</bdi>…، أو اضغط <bdi dir="ltr">Import</bdi> في صفحة <bdi dir="ltr">Hosts</bdi> واختر <bdi dir="ltr">MobaXterm</bdi>. الأمر نفسه متاح في مربع الأوامر (<kbd>⌘K</kbd> على <bdi dir="ltr">macOS</bdi> و<kbd>Ctrl+Shift+K</kbd> على <bdi dir="ltr">Linux</bdi>).</li>
         <li>اختر الملف <code>.mxtsessions</code> أو <code>MobaXterm.ini</code>.</li>
         <li>اقرأ الملخص. يعرض عدد الجلسات الجديدة التي ستُحفظ وفي أي مجلدات، وعدد الجلسات المحفوظة مسبقًا، وما سيُتخطى وسبب ذلك، والإعدادات التي لن تُطبَّق. لا يُحفظ شيء حتى تضغط <strong><bdi dir="ltr">Import</bdi></strong>؛ والزر الافتراضي هو <bdi dir="ltr">Cancel</bdi>.</li>
       </ol>
-      <p data-i18n="fact">استيراد الملف نفسه مرة أخرى لا ينشئ نسخًا مكررة: تُترك الجلسات المحفوظة مسبقًا كما هي <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SESS-005</bdi></span>. يقرأ المستورد الملف فقط. لا يكتب فيه أبدًا ولا يتصل بأي جهة.</p>
+      <p data-i18n="fact">استيراد الملف نفسه مرة أخرى لا ينشئ نسخًا مكررة: تُترك الجلسات المحفوظة مسبقًا كما هي. يقرأ المستورد الملف فقط. لا يكتب فيه أبدًا ولا يتصل بأي جهة.</p>
 
       <h2 id="carries">ما الذي يُنقل</h2>
       <p data-i18n="fact">لكل جلسة <bdi dir="ltr">SSH</bdi>، كما يُقرأ من شيفرة المستورد المصدرية <a class="src" href="#s-mx-code">[4]</a>:</p>
@@ -130,29 +131,39 @@
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact">جلسات <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> (منذ <bdi dir="ltr">MyXterm 0.1.2</bdi>) تصل مع المضيف والمنفذ واسم المستخدم (لـ <bdi dir="ltr">RDP</bdi> فقط) والمجلد والتعليق <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SESS-005</bdi></span>. أما وضع وحدة التحكم الإدارية والأمر البعيد و<bdi dir="ltr">VNC</bdi> للعرض فقط وإعدادات الوكيل فتُدرج على أنها غير مطبّقة.</p>
-      <p data-i18n="fact">الأسماء بالأبجديات الأخرى تبقى سليمة: يُقرأ الملف بترميز <bdi dir="ltr">UTF-8</bdi> إذا كان صالحًا، وبترميز <bdi dir="ltr">Windows-1252</bdi> في غير ذلك.</p>
+      <p data-i18n="fact">تصل جلسات <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> مع المضيف والمنفذ واسم المستخدم (لـ <bdi dir="ltr">RDP</bdi> فقط) والمجلد والتعليق. وتنتقل جلسات <bdi dir="ltr">Telnet</bdi> أيضًا، والجلسات التسلسلية مع إعدادات الخط. أما وضع وحدة التحكم الإدارية والأمر البعيد و<bdi dir="ltr">VNC</bdi> للعرض فقط وإعدادات الوكيل فتُدرج على أنها غير مطبّقة.</p>
+      <p data-i18n="fact">تبقى الأسماء بالأبجديات الأخرى سليمة. فالملف المحفوظ على <bdi dir="ltr">Windows</bdi> روسي أو يوناني أو ياباني مثلًا يُقرأ بترميز ذلك الحاسوب. تعرض بطاقة الاستيراد بضعة أسماء والترميز الذي اعتمدته؛ وإن بدت خاطئة، جرّب <q><bdi dir="ltr">Another encoding</bdi></q> الترميز التالي قبل حفظ أي شيء.</p>
 
       <h2 id="not">ما الذي لا يُنقل</h2>
       <ul data-i18n="fact">
-        <li><strong>كلمات المرور: أبدًا.</strong> يقرأ <bdi dir="ltr">MyXterm</bdi> أقسام الجلسات فقط من الملف ويتجاهل كل قسم آخر مهما كان محتواه. لا يُفك تشفير أي شيء. تكتب كل كلمة مرور مرة واحدة في <bdi dir="ltr">MyXterm</bdi>، وإذا حدّدت “<bdi dir="ltr">Remember this password</bdi>” فإنها تُحفظ في سلسلة مفاتيح <bdi dir="ltr">macOS</bdi> أو في <bdi dir="ltr">Secret Service</bdi> على <bdi dir="ltr">Linux</bdi>، لا في ملف تابع لـ <bdi dir="ltr">MyXterm</bdi> <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">VAULT-101</bdi></span>. أما استيراد كلمات مرور <bdi dir="ltr">MobaXterm</bdi> اختياريًا باستخدام كلمة المرور الرئيسية فهو <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">VAULT-103</bdi></span>، وغير مبني بعد.</li>
-        <li><strong>مسارات المفاتيح الخاصة.</strong> مسار <bdi dir="ltr">Windows</bdi> سيكون خاطئًا على الجهاز الجديد. يحصي الملخص هذه الجلسات؛ انسخ مفاتيحك بنفسك واختر المفتاح من جديد في كل جلسة. يقرأ <bdi dir="ltr">MyXterm</bdi> مفاتيح <bdi dir="ltr">OpenSSH</bdi> و<bdi dir="ltr">PEM</bdi> و<bdi dir="ltr">PuTTY</bdi> <code>.ppk</code> <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SSH-004</bdi></span>.</li>
+        <li><strong>كلمات المرور، ما لم تطلبها.</strong> استيراد الجلسات نفسه لا يقرأ أي كلمات مرور. ونسخها خطوة منفصلة لها حدود، موصوفة <a href="#passwords">أدناه</a>.</li>
+        <li><strong>مسارات المفاتيح الخاصة.</strong> مسار <bdi dir="ltr">Windows</bdi> سيكون خاطئًا على الجهاز الجديد. يحصي الملخص هذه الجلسات؛ انسخ مفاتيحك بنفسك واختر المفتاح من جديد في كل جلسة. يقرأ <bdi dir="ltr">MyXterm</bdi> مفاتيح <bdi dir="ltr">OpenSSH</bdi> و<bdi dir="ltr">PEM</bdi> و<bdi dir="ltr">PuTTY</bdi> <code>.ppk</code>، وأيضًا ملفات <code>.ppk</code> ذات عبارة المرور.</li>
         <li><strong>الأمر عند تسجيل الدخول، والمفاتيح الخاصة للبوابات، وإعدادات الوكيل.</strong> لا تُطبَّق، وتُحصى في الملخص تحت “<bdi dir="ltr">Not applied</bdi>”.</li>
         <li><strong>جلسات <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> خلف بوابة.</strong> تُتخطى الجلسة التي يصل إليها <bdi dir="ltr">MobaXterm</bdi> عبر بوابة <bdi dir="ltr">SSH</bdi> أو <bdi dir="ltr">RD Gateway</bdi> مع ذكر السبب، لأنها من دون البوابة ستصل إلى المضيف عبر مسار شبكي آخر.</li>
-        <li><strong>أنواع الجلسات الأخرى.</strong> تُتخطى جلسات <bdi dir="ltr">Telnet</bdi> و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">FTP</bdi> والتسلسلية و<bdi dir="ltr">Mosh</bdi> و<bdi dir="ltr">shell</bdi> و<bdi dir="ltr">WSL</bdi> والمتصفح وغيرها، وتُحصى حسب النوع. يدعم <bdi dir="ltr">MyXterm</bdi> جلسات <bdi dir="ltr">Telnet</bdi> والتسلسلية و<bdi dir="ltr">mosh</bdi>، لكنك تنشئها من جديد يدويًا.</li>
+        <li><strong>أنواع الجلسات الأخرى.</strong> تُتخطى جلسات <bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">Mosh</bdi> و<bdi dir="ltr">shell</bdi> و<bdi dir="ltr">WSL</bdi> والمتصفح وغيرها، وتُحصى حسب النوع.</li>
         <li><strong>كل ما هو خارج قائمة الجلسات.</strong> ألوان الطرفية وخطوطها، والماكروات، والأنفاق المحفوظة، وإعدادات <bdi dir="ltr">MobaXterm</bdi> نفسها: لا تُقرأ.</li>
         <li><strong>الجلسات التي لا يثق بها المستورد.</strong> تُتخطى الجلسة مع ذكر السبب إذا كان مضيفها فارغًا أو غير سليم، أو كان المضيف أو اسم المستخدم يبدأ بـ <code>-</code>، أو كان المنفذ غير صالح، أو كانت بوابتها غير قابلة للقراءة، بدلًا من استيرادها دون بوابتها.</li>
       </ul>
-      <p data-i18n="fact">لم يُختبر: تستخدم اختبارات المستورد أسطر جلسات اصطناعية بالصيغة التي يكتبها <bdi dir="ltr">MobaXterm 23.x</bdi>، والصيغة نفسها غير موثقة من <bdi dir="ltr">Mobatek</bdi>. ليس لدينا اختبار مسجّل بملف مُصدَّر من <bdi dir="ltr">MobaXterm 26</bdi>. إذا تخطى الملخص جلسات كان ينبغي أن يقرأها، فنرجو <a href="https://github.com/adramelech/MyXterm/issues">فتح <bdi dir="ltr">Issue</bdi></a> مع السطر المتخطى بعد حذف المضيفات والأسماء منه.</p>
+      <p data-i18n="fact"><strong>ما اختُبر.</strong> لا توثّق <bdi dir="ltr">Mobatek</bdi> هذه الصيغة. لأداة الاستيراد اختبارات آلية بجلسات مصطنعة، وفُحصت على ملفات كتبها <bdi dir="ltr">MobaXterm 26.7</bdi>. فإن تخطّى الملخص جلسات كان ينبغي قراءتها، فنرجو <a href="https://github.com/adramelech/MyXterm/issues">فتح <bdi dir="ltr">Issue</bdi></a> بالسطر المتخطى بعد حذف المضيفات والأسماء.</p>
+
+      <h2 id="passwords">انقل كلمات المرور المحفوظة</h2>
+      <p data-i18n="fact">يشفّر <bdi dir="ltr">MobaXterm</bdi> كلمات المرور المحفوظة بكلمة مرور رئيسية. ويستطيع <bdi dir="ltr">MyXterm</bdi> قراءتها بعد أن تكتبها <a class="src" href="#s-mx-log">[5]</a>:</p>
+      <ol data-i18n="fact">
+        <li><strong>اعثر على الملف.</strong> تحفظ النسخة المحمولة كلمات المرور في <code>MobaXterm.ini</code>. أما النسخة المثبّتة فتحفظها في سجل <bdi dir="ltr">Windows</bdi>؛ شغّل الأمر أدناه على حاسوب <bdi dir="ltr">Windows</bdi> وخذ <code>MobaXterm.reg</code> معك.</li>
+        <li><strong>استورد الجلسات أولًا،</strong> ثم اقبل عرض <bdi dir="ltr">MyXterm</bdi> بنسخ كلمات مرورها واكتب كلمة مرور <bdi dir="ltr">MobaXterm</bdi> الرئيسية. تُتحقق منها ولا تُخزَّن.</li>
+        <li><strong>اقرأ التقرير.</strong> يذكر ما تُرك وأي أسماء مستخدمين تتغير. ولا تحصل الجلسات الموسومة <bdi dir="ltr">PROD</bdi> على كلمة مرور إلا إن علّمت ذلك. ويسأل <bdi dir="ltr">MyXterm</bdi> قبل أن يرسل كلمة مرور مستوردة أول مرة.</li>
+      </ol>
+      <pre data-i18n="skip"><code>reg export HKCU\Software\Mobatek\MobaXterm MobaXterm.reg</code></pre>
+      <p data-i18n="fact">لا تذهب كلمة المرور إلا إلى الجلسات التي تسمّيها، أو التي لها المستخدم والمضيف والمنفذ نفسها تمامًا. غير مدعوم: كلمات مرور تسجيلات الدخول لـ <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> و<bdi dir="ltr">FTP</bdi>، والملفات دون كلمة مرور رئيسية، وإصدارات <bdi dir="ltr">MobaXterm</bdi> قبل 25. فُحص فك التشفير على ملفات حقيقية من <bdi dir="ltr">MobaXterm 26.7</bdi>، وجُرّب نسخها داخل التطبيق على <bdi dir="ltr">Windows 11</bdi>. احذف ملف <code>.reg</code> ونسخة <code>MobaXterm.ini</code> حين تنتهي: فمن يملك الملف وكلمة المرور الرئيسية يملك كل كلمات مرورك.</p>
 
       <h2 id="after">بعد الاستيراد</h2>
       <ul data-i18n="fact">
         <li>اتصل بإحدى الجلسات المستوردة وتحقق من بطاقة مفتاح المضيف قبل قبولها: فالجهاز الجديد لم يرَ هذه المضيفات من قبل.</li>
         <li>اضبط بيئة المضيفات الإنتاجية على <bdi dir="ltr">PROD</bdi>، لتحمل أجزاؤها لوحة <bdi dir="ltr">PROD</bdi> وتخضع لتأكيدات إضافية.</li>
         <li>انسخ مفاتيحك الخاصة إلى <code>~/.ssh</code> بالأذونات <code>600</code>، أو حمّلها في وكيل <bdi dir="ltr">SSH</bdi>.</li>
-        <li>أعد إنشاء جلسات <bdi dir="ltr">Telnet</bdi> والجلسات التسلسلية التي ما زلت تحتاج إليها، وكذلك أي جلسة <bdi dir="ltr">RDP</bdi> أو <bdi dir="ltr">VNC</bdi> تم تخطيها بسبب بوابتها.</li>
+        <li>أعد إنشاء أي جلسة <bdi dir="ltr">RDP</bdi> أو <bdi dir="ltr">VNC</bdi> تم تخطيها بسبب بوابتها.</li>
       </ul>
-      <p data-i18n="fact">لمعرفة ما يفعله <bdi dir="ltr">MyXterm</bdi> وما لا يفعله بعد وصول جلساتك، راجع <a href="/ar/articles/mobaxterm-for-mac"><bdi dir="ltr">Is there a MobaXterm for Mac</bdi>?</a> ومقارنة <a href="/ar/mobaxterm-alternative">بديل <bdi dir="ltr">MobaXterm</bdi></a> الكاملة.</p>
+      <p data-i18n="fact">لمعرفة ما يفعله <bdi dir="ltr">MyXterm</bdi> وما لا يفعله بعد وصول جلساتك، راجع <a href="/ar/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> للماك: مقارنة البدائل</a> ومقارنة <a href="/ar/mobaxterm-alternative">بديل <bdi dir="ltr">MobaXterm</bdi></a> الكاملة.</p>
       <p class="actions"><a class="btn btn-primary" href="/ar/download">تنزيل <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi>: قارن</a></p>
 
       <h2 id="faq">الأسئلة الشائعة</h2>
@@ -166,11 +177,11 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-3">
         <h3 id="faq-mv-3">هل يستطيع <bdi dir="ltr">MyXterm</bdi> استيراد كلمات مرور <bdi dir="ltr">MobaXterm</bdi>؟</h3>
-        <p>لا. لا يقرأ <bdi dir="ltr">MyXterm</bdi> كلمات مرور <bdi dir="ltr">MobaXterm</bdi> المحفوظة ولا يفك تشفيرها. تُدخل كل كلمة مرور من جديد، وتُخزَّن كلمة المرور المحفوظة في سلسلة مفاتيح نظام التشغيل. استيراد كلمات المرور اختياريًا مخطط وغير مبني بعد.</p>
+        <p>نعم، ابتداءً من الإصدار 1.0.0، إن كانت لدى <bdi dir="ltr">MobaXterm</bdi> كلمة مرور رئيسية وكتبتها. تذهب كلمات مرور تسجيلات دخول <bdi dir="ltr">SSH</bdi> إلى سلسلة مفاتيح نظامك. أما كلمات مرور <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> و<bdi dir="ltr">FTP</bdi>، والملفات دون كلمة مرور رئيسية، وإصدارات <bdi dir="ltr">MobaXterm</bdi> قبل 25، فغير مدعومة.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-4">
         <h3 id="faq-mv-4">هل يشمل الاستيراد جلسات <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> والجلسات التسلسلية؟</h3>
-        <p>جلسات <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> نعم، منذ <bdi dir="ltr">MyXterm 0.1.2</bdi>، ما لم يصل إليها <bdi dir="ltr">MobaXterm</bdi> عبر بوابة. أما الجلسات التسلسلية و<bdi dir="ltr">Telnet</bdi> وأنواع الجلسات الأخرى فتُتخطى وتُحصى حسب النوع في الملخص، لتعرف ما عليك إنشاؤه من جديد يدويًا.</p>
+        <p>نعم، وجلسات <bdi dir="ltr">Telnet</bdi> أيضًا. تُتخطى جلسات <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> التي يصل إليها <bdi dir="ltr">MobaXterm</bdi> عبر بوابة. أما <bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">Mosh</bdi> والأنواع الأخرى فتُحصى في الملخّص، لتعرف ما تنشئه من جديد يدويًا.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-5">
         <h3 id="faq-mv-5">هل يستطيع <bdi dir="ltr">MyXterm</bdi> فتح ملف <bdi dir="ltr">.mobaconf</bdi>؟</h3>
@@ -178,16 +189,15 @@
       </section>
 
       <h2 id="sources">المصادر</h2>
-      <p data-i18n="fact" class="small muted">قُرئت صفحات <bdi dir="ltr">Mobatek</bdi> في 4 ديسمبر 2026؛ وقد تتغير. سلوك <bdi dir="ltr">MyXterm</bdi> مأخوذ من الشيفرة وقائمة الميزات في الفرع الرئيسي في اليوم نفسه، ومحدّث بحسب استيراد <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> وبيانات الاعتماد المخزّنة في الإصدار 0.1.2.</p>
+      <p data-i18n="fact" class="small muted">قُرئت صفحات <bdi dir="ltr">Mobatek</bdi> في 26 ديسمبر 2026؛ وقد تتغير. وما يفعله <bdi dir="ltr">MyXterm</bdi> مذكور بحسب الإصدار 1.0.0.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-moba-doc">توثيق <bdi dir="ltr">MobaXterm</bdi>، القسمان 1.2 و6.7: <a href="https://mobaxterm.mobatek.net/documentation.html"><bdi dir="ltr">mobaxterm.mobatek.net/documentation.html</bdi></a></li>
         <li id="s-moba-blog">مدونة <bdi dir="ltr">Mobatek</bdi>، تصدير الإعدادات واستيرادها (29 ديسمبر 2023): <a href="https://blog.mobatek.net/post/mobaxterm-restore-settings/"><bdi dir="ltr">blog.mobatek.net/post/mobaxterm-restore-settings</bdi></a></li>
         <li id="s-moba-log">سجل تغييرات <bdi dir="ltr">MobaXterm</bdi>، الإصدار 25.2: <a href="https://mobaxterm.mobatek.net/download-home-edition.html"><bdi dir="ltr">mobaxterm.mobatek.net/download-home-edition.html</bdi></a></li>
         <li id="s-mx-code">مستورد <bdi dir="ltr">MobaXterm</bdi> في <bdi dir="ltr">MyXterm</bdi>: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/sessions/src/mobaxterm.rs"><bdi dir="ltr">crates/sessions/src/mobaxterm.rs</bdi></a></li>
-        <li id="s-mx-feat">قائمة ميزات <bdi dir="ltr">MyXterm</bdi> مع حالاتها: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">docs/features.toml</bdi></a></li>
         <li id="s-mx-log">سجل تغييرات <bdi dir="ltr">MyXterm</bdi>، “<bdi dir="ltr">Imports ask first</bdi>”: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md"><bdi dir="ltr">CHANGELOG.md</bdi></a></li>
       </ol>
-      <p class="updated">آخر تحديث <time datetime="2026-12-11">11/12/2026</time></p>
+      <p class="updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
       </article>
     </div>
   </main>
@@ -199,13 +209,14 @@
           <h2 class="footer-h">الموقع</h2>
           <ul>
             <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/features">الميزات</a></li>
             <li><a href="/ar/docs/">الوثائق</a></li>
             <li><a href="/ar/alternatives">مقارنة</a></li>
             <li><a href="/ar/free">مجاني دائمًا</a></li>
             <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> للماك: مقارنة البدائل</a></li>
             <li><a href="/ar/docs/guides/">الأدلة</a></li>
             <li><a href="/ar/articles/">المقالات</a></li>
-            <li><a href="/ar/termius-securecrt-alternative">بديل لـ <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi></a></li>
             <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
             <li><a href="/ar/news">الأخبار</a></li>
             <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>
@@ -237,7 +248,7 @@
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
       <p><bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">KiTTY</bdi> و<bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Xshell</bdi> و<bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Royal TSX</bdi> و<bdi dir="ltr">Remote Desktop Manager</bdi> و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">WindTerm</bdi> و<bdi dir="ltr">electerm</bdi> وÁ<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi> و<bdi dir="ltr">1Password</bdi> و<bdi dir="ltr">Bitwarden</bdi> و<bdi dir="ltr">KeePassXC</bdi> علامات تجارية لأصحابها؛ ولا ترتبط <bdi dir="ltr">MyXterm</bdi> بأي منها، ولا تحظى بتأييدها أو رعايتها. وردت أسماؤها فقط لوصف التوافق والاختلافات.</p>
       <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
-      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-11">11/12/2026</time></p>
+      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="什么是连接管理器？SSH、RDP、串口 | MyXterm">
   <meta name="twitter:description" content="连接管理器把服务器、交换机和 Windows 主机集中在一份清单里，并按各自对应的协议、用户、跳板机和凭据打开每一台。">
@@ -47,8 +47,8 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "什么是连接管理器？", "item": "https://myxterm.org/zh-cn/articles/what-is-a-connection-manager"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "Article", "headline": "什么是连接管理器？SSH、RDP 和串口会话集中在一处", "description": "连接管理器把服务器、交换机和 Windows 主机集中在一份清单里，并按各自对应的协议、用户、跳板机和凭据打开每一台。", "datePublished": "2026-12-01", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/what-is-a-connection-manager", "image": "https://myxterm.org/assets/crops/hosts-detail.png"}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "连接管理器和 SSH 客户端是一回事吗？", "acceptedAnswer": {"@type": "Answer", "text": "不是。SSH 客户端只建立一条连接，并校验一个主机密钥。连接管理器则保存主机列表及其设置（用户、端口、跳板机、凭据），并为每台主机启动合适的客户端。很多应用两者兼备，所以这两个概念常被混用。"}}, {"@type": "Question", "name": "如果我已经在用 ~/.ssh/config，还需要连接管理器吗？", "acceptedAnswer": {"@type": "Answer", "text": "只有几十台 SSH 主机时不需要，配置文件就够用。等到你还需要 RDP、VNC、串口或 Telnet，想在界面中标出生产环境，或者要把主机清单分享给不常在 Shell 里工作的同事时，再考虑连接管理器。"}}, {"@type": "Question", "name": "在连接管理器里保存密码安全吗？", "acceptedAnswer": {"@type": "Answer", "text": "这取决于它把密码存在哪里。应选择把密码保存在操作系统钥匙串或加密存储中、会话文件里只保留引用的工具。放在明文配置文件里的密码，会随该文件的每一份备份和副本一起扩散。"}}, {"@type": "Question", "name": "连接管理器和堡垒机有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "堡垒机是一台服务器，负责决定你能否访问它后面的机器。连接管理器是你电脑上的应用，负责记住如何连上去。大多数部署了堡垒机的团队，仍然会用客户端侧的管理器来访问它。"}}, {"@type": "Question", "name": "有适用于 Mac、Windows 和 Linux 的免费开源连接管理器吗？", "acceptedAnswer": {"@type": "Answer", "text": "有，而且不止一款。MyXterm 免费开源（Apache-2.0），三个平台都能运行，但它还是个年轻的项目。Tabby 和 electerm 较为成熟，采用 MIT 许可证，同样支持这三个平台；WindTerm 在三个平台上都免费，但只有部分开源。我们的替代品页面对它们做了对比。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "Article", "headline": "什么是连接管理器？SSH、RDP 和串口会话集中在一处", "description": "连接管理器把服务器、交换机和 Windows 主机集中在一份清单里，并按各自对应的协议、用户、跳板机和凭据打开每一台。", "datePublished": "2026-12-01", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/what-is-a-connection-manager", "image": "https://myxterm.org/assets/crops/hosts-detail.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "连接管理器和 SSH 客户端是一回事吗？", "acceptedAnswer": {"@type": "Answer", "text": "不是。SSH 客户端只建立一条连接，并校验一个主机密钥。连接管理器则保存主机列表及其设置（用户、端口、跳板机、凭据），并为每台主机启动合适的客户端。很多应用两者兼备，所以这两个概念常被混用。"}}, {"@type": "Question", "name": "如果我已经在用 ~/.ssh/config，还需要连接管理器吗？", "acceptedAnswer": {"@type": "Answer", "text": "只有几十台 SSH 主机时不需要，配置文件就够用。等到你还需要 RDP、VNC、串口或 Telnet，想在界面中标出生产环境，或者要把主机清单分享给不常在 Shell 里工作的同事时，再考虑连接管理器。"}}, {"@type": "Question", "name": "在连接管理器里保存密码安全吗？", "acceptedAnswer": {"@type": "Answer", "text": "这取决于它把密码存在哪里。应选择把密码保存在操作系统钥匙串或加密存储中、会话文件里只保留引用的工具。放在明文配置文件里的密码，会随该文件的每一份备份和副本一起扩散。"}}, {"@type": "Question", "name": "连接管理器和堡垒机有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "堡垒机是一台服务器，负责决定你能否访问它后面的机器。连接管理器是你电脑上的应用，负责记住如何连上去。大多数部署了堡垒机的团队，仍然会用客户端侧的管理器来访问它。"}}, {"@type": "Question", "name": "有适用于 Mac、Windows 和 Linux 的免费开源连接管理器吗？", "acceptedAnswer": {"@type": "Answer", "text": "有，而且不止一款。MyXterm 免费开源（Apache-2.0），三个平台都能运行。Tabby 和 electerm 较为成熟，采用 MIT 许可证，同样支持这三个平台；WindTerm 在三个平台上都免费，但只有部分开源。我们的替代品页面对它们做了对比。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -70,7 +71,7 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/what-is-a-connection-manager" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/what-is-a-connection-manager" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/what-is-a-connection-manager" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/what-is-a-connection-manager" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/what-is-a-connection-manager" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/what-is-a-connection-manager" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/what-is-a-connection-manager" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/what-is-a-connection-manager" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/what-is-a-connection-manager" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -191,7 +192,7 @@
             <tr><th scope="row"><a href="/zh-cn/remote-desktop-manager-alternative">Remote Desktop Manager</a></th><td data-label="类型">面向团队的多协议工作站</td><td data-label="运行平台">Windows、macOS、Linux、iOS 和 Android <a class="src" href="#s-rdm">[15]</a></td><td data-label="许可证">个人使用的免费版；付费的 Team 版 <a class="src" href="#s-rdm">[15]</a></td><td data-label="协议">列出 150 多种协议 <a class="src" href="#s-rdm">[15]</a></td></tr>
             <tr><th scope="row"><a href="/zh-cn/mremoteng-alternative">mRemoteNG</a></th><td data-label="类型">多协议工作站</td><td data-label="运行平台">Windows <a class="src" href="#s-mremoteng">[4]</a></td><td data-label="许可证">免费，GPL-2.0 <a class="src" href="#s-mremoteng">[4]</a></td><td data-label="协议">RDP、VNC、SSH、Telnet、HTTP/HTTPS、rlogin、原始套接字等 <a class="src" href="#s-mremoteng">[4]</a></td></tr>
             <tr><th scope="row"><a href="/zh-cn/electerm-alternative">electerm</a></th><td data-label="类型">多协议客户端，终端优先</td><td data-label="运行平台">Windows、macOS、Linux、Android 和 iOS <a class="src" href="#s-electerm">[16]</a></td><td data-label="许可证">免费，MIT 许可证 <a class="src" href="#s-electerm">[16]</a></td><td data-label="协议">SSH、SFTP、FTP、Telnet、串口、RDP、VNC 和 Spice <a class="src" href="#s-electerm">[16]</a></td></tr>
-            <tr><th scope="row">MyXterm</th><td data-label="类型">多协议工作站，终端优先</td><td data-label="运行平台">macOS、Windows 和 Linux（仅桌面版）</td><td data-label="许可证">免费，Apache-2.0，只有一个版本，无需账户</td><td data-label="协议">SSH、SFTP、Telnet、串口和 mosh；内置标签页中的 RDP <span class="st st-partial">部分完成</span> <span class="id">PROTO-003</span>，系统客户端中的 VNC <span class="st st-partial">部分完成</span> <span class="id">SESS-111</span></td></tr>
+            <tr><th scope="row">MyXterm</th><td data-label="类型">多协议工作站，终端优先</td><td data-label="运行平台">macOS、Windows 和 Linux（仅桌面版）</td><td data-label="许可证">免费，Apache-2.0，只有一个版本，无需账户</td><td data-label="协议">SSH、SFTP、Telnet、串口和 mosh；RDP 在内置标签页中，VNC 在标签页中</td></tr>
           </tbody>
         </table>
       </div>
@@ -220,13 +221,13 @@
       <p data-i18n="fact">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）连接管理器和终端。<strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></p>
       <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="查看完整窗口：MyXterm 的“主机”页面，主机卡片按文件夹分组，并标有 PROD 和 STG。"><img src="/assets/crops/hosts-detail.png" width="720" height="300" loading="lazy" decoding="async" alt="MyXterm“主机”页面：已保存的会话以卡片显示，每张卡片都有用户、地址和 PROD 或 STG 标签。"></a><figcaption>MyXterm 的“主机”页面按文件夹对已保存的会话分组，并用文字标明环境。虚构的演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
       <ul data-i18n="fact">
-        <li>已保存的会话以树形结构组织，带文件夹、收藏和环境标签，面向 10,000 条以上的条目设计 <span class="st st-partial">部分完成</span> <span class="id">SESS-001</span> <span class="id">SESS-002</span>。</li>
-        <li>密码存放在系统钥匙串中，绝不写入会话文件 <span class="st st-partial">部分完成</span> <span class="id">VAULT-001</span>。</li>
-        <li>主机密钥变更时会直接中止连接 <span class="st st-partial">部分完成</span> <span class="id">SSH-008</span>；跳板链 <span class="st st-partial">部分完成</span> <span class="id">SSH-009</span>。</li>
-        <li>支持从 <code>~/.ssh/config</code>、MobaXterm、PuTTY 和 SecureCRT 导入 <span class="st st-partial">部分完成</span> <span class="id">SSH-011</span> <span class="id">SESS-005</span> <span class="id">SESS-006</span> <span class="id">SESS-008</span>；导出与备份 <span class="st st-planned">计划中</span> <span class="id">SESS-007</span>。</li>
-        <li>RDP 会话默认在内置标签页中打开 <span class="st st-partial">部分完成</span> <span class="id">PROTO-003</span>；VNC 会话（以及你选择时的 RDP）在系统客户端中打开 <span class="st st-partial">部分完成</span> <span class="id">SESS-111</span>；内嵌 VNC <span class="st st-in_progress">进行中</span> <span class="id">PROTO-004</span>。</li>
+        <li>已保存的会话以树形结构组织，带文件夹、收藏和环境标签，面向 10,000 条以上的条目设计。</li>
+        <li>密码存放在系统钥匙串中，绝不写入会话文件。</li>
+        <li>主机密钥变更时会直接中止连接；支持跳板链。</li>
+        <li>支持从 <code>~/.ssh/config</code>、MobaXterm、PuTTY 和 SecureCRT 导入；从 1.0.0 版起还支持 CSV 表格，以及会话和设置的备份。</li>
+        <li>RDP 和 VNC 会话默认在标签页中打开，你也可以选择用系统自带程序打开。</li>
       </ul>
-      <p>如果你现在就需要一款久经考验的成熟工具，MyXterm 目前还不是。<a href="/zh-cn/alternatives">查看完整对比</a>，其中把它与全部十二款工具逐一对照；也可以直接看单项对比：<a href="/zh-cn/mobaxterm-alternative">MobaXterm</a>、<a href="/zh-cn/putty-alternative">PuTTY</a>、<a href="/zh-cn/termius-alternative">Termius</a>、<a href="/zh-cn/securecrt-alternative">SecureCRT</a>、<a href="/zh-cn/xshell-alternative">Xshell</a>、<a href="/zh-cn/royal-ts-alternative">Royal TS</a>、<a href="/zh-cn/remote-desktop-manager-alternative">Remote Desktop Manager</a>、<a href="/zh-cn/tabby-alternative">Tabby</a>、<a href="/zh-cn/mremoteng-alternative">mRemoteNG</a>、<a href="/zh-cn/remmina-alternative">Remmina</a>、<a href="/zh-cn/windterm-alternative">WindTerm</a> 和 <a href="/zh-cn/electerm-alternative">electerm</a>。</p>
+      <p><a href="/zh-cn/alternatives">查看完整对比</a>，其中把它与全部十二款工具逐一对照；也可以直接看单项对比：<a href="/zh-cn/mobaxterm-alternative">MobaXterm</a>、<a href="/zh-cn/putty-alternative">PuTTY</a>、<a href="/zh-cn/termius-alternative">Termius</a>、<a href="/zh-cn/securecrt-alternative">SecureCRT</a>、<a href="/zh-cn/xshell-alternative">Xshell</a>、<a href="/zh-cn/royal-ts-alternative">Royal TS</a>、<a href="/zh-cn/remote-desktop-manager-alternative">Remote Desktop Manager</a>、<a href="/zh-cn/tabby-alternative">Tabby</a>、<a href="/zh-cn/mremoteng-alternative">mRemoteNG</a>、<a href="/zh-cn/remmina-alternative">Remmina</a>、<a href="/zh-cn/windterm-alternative">WindTerm</a> 和 <a href="/zh-cn/electerm-alternative">electerm</a>。</p>
 
       <h2 id="faq">常见问题</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-what-1">
@@ -247,10 +248,10 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-what-5">
         <h3 id="faq-what-5">有适用于 Mac、Windows 和 Linux 的免费开源连接管理器吗？</h3>
-        <p>有，而且不止一款。MyXterm 免费开源（Apache-2.0），三个平台都能运行，但它还是个年轻的项目。Tabby 和 electerm 较为成熟，采用 MIT 许可证，同样支持这三个平台；WindTerm 在三个平台上都免费，但只有部分开源。我们的替代品页面对它们做了对比。</p>
+        <p>有，而且不止一款。MyXterm 免费开源（Apache-2.0），三个平台都能运行。Tabby 和 electerm 较为成熟，采用 MIT 许可证，同样支持这三个平台；WindTerm 在三个平台上都免费，但只有部分开源。我们的替代品页面对它们做了对比。</p>
       </section>
       <h2 id="sources">来源</h2>
-      <p data-i18n="fact" class="small muted">来源 1 至 4 阅读于 2026年12月1日，其余来源阅读于各条目注明的日期。厂商可能会修改页面，决定之前请核对来源。MyXterm 的状态取自同一天的 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>；<q>部分完成</q>表示该功能已能在应用中使用，但尚未满足全部验收标准。</p>
+      <p data-i18n="fact" class="small muted">来源 1 至 4 读取于2026年12月1日，其余来源读取于各条目注明的日期。厂商可能会修改页面，决定之前请核对来源。</p>
       <ol data-i18n="fact" class="small">
         <li id="s-putty">PuTTY FAQ A.2.8，记住密码：<a href="https://the.earth.li/~sgtatham/putty/0.83/htmldoc/AppendixA.html#faq-password-remember">the.earth.li/~sgtatham/putty/0.83/htmldoc/AppendixA.html</a></li>
         <li id="s-rdcman">Remote Desktop Connection Manager，Microsoft Sysinternals：<a href="https://learn.microsoft.com/en-us/sysinternals/downloads/rdcman">learn.microsoft.com/en-us/sysinternals/downloads/rdcman</a></li>
@@ -269,7 +270,7 @@
         <li id="s-rdm">Remote Desktop Manager 产品页面，2026年11月28日查阅：<a href="https://devolutions.net/remote-desktop-manager/">devolutions.net/remote-desktop-manager</a></li>
         <li id="s-electerm">electerm 仓库和 README，2026年12月1日查阅：<a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
       </ol>
-      <p class="updated">最后更新于 <time datetime="2026-12-06">2026-12-06</time></p>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
       </article>
     </div>
   </main>
@@ -281,13 +282,14 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
             <li><a href="/zh-cn/articles/">文章</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -319,7 +321,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>PuTTY、Termius、Tabby、SecureCRT、Xshell、Royal TS、Remote Desktop Manager、mRemoteNG、Remmina、WindTerm、electerm 和 Windows Terminal 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。提及它们只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-06">2026-12-06</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
-  <title>Бесплатный RDP-клиент для Mac рядом с SSH | MyXterm</title>
-  <meta name="description" content="Что такое Windows App от Microsoft, какой RDP-клиент для Mac выбрать бесплатно и что встроенная вкладка RDP в MyXterm умеет и не умеет рядом с SSH.">
+  <title>Бесплатный RDP-клиент для Mac со звуком и общими папками</title>
+  <meta name="description" content="Бесплатный RDP-клиент для Mac: сравнение Windows App, FreeRDP, Royal TSX и MyXterm, где RDP открывается во вкладке рядом с SSH, со звуком и папками.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -32,22 +32,22 @@
   <meta property="og:site_name" content="MyXterm">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="Бесплатный RDP-клиент для Mac рядом с SSH | MyXterm">
-  <meta property="og:description" content="Что такое Windows App от Microsoft, какой RDP-клиент для Mac выбрать бесплатно и что встроенная вкладка RDP в MyXterm умеет и не умеет рядом с SSH.">
+  <meta property="og:title" content="Бесплатный RDP-клиент для Mac со звуком и общими папками">
+  <meta property="og:description" content="Бесплатный RDP-клиент для Mac: сравнение Windows App, FreeRDP, Royal TSX и MyXterm, где RDP открывается во вкладке рядом с SSH, со звуком и папками.">
   <meta property="og:url" content="https://myxterm.org/ru/articles/free-rdp-client-mac">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm на Mac: SSH-сессия, разделённая на две панели, рядом с панелью Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm на Mac: дерево сессий, SSH-терминал и панель Files (SFTP) в одном окне.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Бесплатный RDP-клиент для Mac рядом с SSH | MyXterm">
-  <meta name="twitter:description" content="Что такое Windows App от Microsoft, какой RDP-клиент для Mac выбрать бесплатно и что встроенная вкладка RDP в MyXterm умеет и не умеет рядом с SSH.">
+  <meta name="twitter:title" content="Бесплатный RDP-клиент для Mac со звуком и общими папками">
+  <meta name="twitter:description" content="Бесплатный RDP-клиент для Mac: сравнение Windows App, FreeRDP, Royal TSX и MyXterm, где RDP открывается во вкладке рядом с SSH, со звуком и папками.">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="alternate" type="application/atom+xml" title="Статьи MyXterm" href="/articles.xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Бесплатный RDP-клиент для Mac", "item": "https://myxterm.org/ru/articles/free-rdp-client-mac"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Бесплатный RDP-клиент для Mac рядом с SSH-сессиями (альтернатива Windows App)", "description": "Что такое Windows App от Microsoft, какой RDP-клиент для Mac выбрать бесплатно и что встроенная вкладка RDP в MyXterm умеет и не умеет рядом с SSH.", "datePublished": "2026-12-04", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/free-rdp-client-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Бесплатный RDP-клиент для Mac: Windows App, FreeRDP и RDP рядом с вашими SSH-сессиями", "description": "Бесплатный RDP-клиент для Mac: сравнение Windows App, FreeRDP, Royal TSX и MyXterm, где RDP открывается во вкладке рядом с SSH, со звуком и папками.", "datePublished": "2026-12-04", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/free-rdp-client-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Что случилось с Microsoft Remote Desktop для Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Его переименовали. В примечаниях к релизу Microsoft сказано, что начиная с версии 11.0.0, опубликованной 19 сентября 2024 г., приложение Remote Desktop для macOS называется Windows App."}}, {"@type": "Question", "name": "Бесплатно ли Windows App для Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Да, в App Store оно указано как бесплатное. Для подключения к удалённому ПК вход не нужен; для Azure Virtual Desktop, Windows 365 и Dev Box нужна рабочая или учебная учётная запись."}}, {"@type": "Question", "name": "Есть ли RDP-клиент для Mac с открытым исходным кодом?", "acceptedAnswer": {"@type": "Answer", "text": "FreeRDP под лицензией Apache, который устанавливается через Homebrew и запускается из командной строки. В MyXterm под Apache-2.0 есть встроенная вкладка RDP на основе библиотеки IronRDP с открытым исходным кодом."}}, {"@type": "Question", "name": "Поддерживает ли MyXterm Remote Desktop Gateway или Azure Virtual Desktop?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. И то и другое в планах, но не реализовано. Для таких сессий MyXterm может сам открыть Windows App, или пользуйтесь Windows App напрямую."}}, {"@type": "Question", "name": "Поддерживает ли вкладка RDP в MyXterm NLA и буфер обмена?", "acceptedAnswer": {"@type": "Answer", "text": "Да. Проверка подлинности на уровне сети используется всегда, когда её предлагает сервер, а текст и файлы можно копировать в обе стороны. И то и другое проверено вручную с Mac на Windows Server 2022."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
 </head>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/ru/">MyXterm</a>
       <nav class="site-nav" aria-label="Основное меню">
         <ul>
+          <li><a href="/ru/features">Функции</a></li>
           <li><a href="/ru/docs/">Документация</a></li>
           <li><a href="/ru/articles/" aria-current="true">Статьи</a></li>
           <li><a href="/ru/alternatives">Сравнение</a></li>
@@ -70,7 +71,7 @@
       <button class="theme-toggle" type="button" aria-label="Тема: системная" title="Тема: системная" data-label-light="Тема: светлая" data-label-dark="Тема: тёмная"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Язык: Русский RU"><span class="lang-name" lang="ru">Русский</span><span class="lang-code" aria-hidden="true">RU</span></summary><nav aria-label="Язык"><a class="lang-link" href="/articles/free-rdp-client-mac" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/free-rdp-client-mac" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/free-rdp-client-mac" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/free-rdp-client-mac" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/free-rdp-client-mac" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/free-rdp-client-mac" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/free-rdp-client-mac" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/uk/articles/free-rdp-client-mac" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/free-rdp-client-mac" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/ru/download">Скачать</a>
-      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основное меню (мобильное)"><a href="/ru/docs/">Документация</a><a href="/ru/articles/">Статьи</a><a href="/ru/alternatives">Сравнение</a><a href="/ru/faq">Вопросы</a><a href="/ru/roadmap">Дорожная карта</a><a href="/ru/news">Новости</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системная" title="Тема: системная" data-label-light="Тема: светлая" data-label-dark="Тема: тёмная"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основное меню (мобильное)"><a href="/ru/features">Функции</a><a href="/ru/docs/">Документация</a><a href="/ru/articles/">Статьи</a><a href="/ru/alternatives">Сравнение</a><a href="/ru/faq">Вопросы</a><a href="/ru/roadmap">Дорожная карта</a><a href="/ru/news">Новости</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системная" title="Тема: системная" data-label-light="Тема: светлая" data-label-dark="Тема: тёмная"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -78,10 +79,10 @@
       <p class="i18n-note" role="note">Трекер задач на GitHub — на английском. Задачи мы читаем на английском; можно писать и по-русски.</p>
       <p class="breadcrumbs"><a href="/ru/">Главная</a> / <a href="/ru/articles/">Статьи</a> / Бесплатный RDP-клиент для Mac</p>
       <article class="doc guide">
-      <h1>Бесплатный RDP-клиент для Mac рядом с SSH-сессиями (альтернатива Windows App)</h1>
+      <h1>Бесплатный RDP-клиент для Mac: Windows App, FreeRDP и RDP рядом с вашими SSH-сессиями</h1>
       <p class="guide-meta">Автор: Pavel Stegnii · Опубликовано <time datetime="2026-12-04">04.12.2026</time> · <a href="/ru/articles/">Все статьи</a></p>
       <div class="tldr">
-        <p data-i18n="fact"><strong>Коротко.</strong> Бесплатный RDP-клиент для Mac от Microsoft&nbsp;— Windows App, новое название Microsoft Remote Desktop для Mac. Это приложение есть в Mac App Store, и именно его стоит использовать для Azure Virtual Desktop, Windows 365, шлюза удалённых рабочих столов (Remote Desktop Gateway) или нескольких мониторов. FreeRDP&nbsp;— бесплатный вариант с открытым исходным кодом для командной строки. Если вы весь день работаете в SSH, а рабочий стол Windows-сервера нужен лишь время от времени, MyXterm открывает RDP во вкладке рядом с терминалами: проверка подлинности на уровне сети (NLA), закреплённый сертификат, буфер обмена для текста и файлов и изменение размера работают; шлюзы, Azure Virtual Desktop, несколько мониторов и перенаправление дисков или звука&nbsp;— нет. Проверено 4&nbsp;декабря 2026&nbsp;г.</p>
+        <p data-i18n="fact"><strong>Коротко.</strong> Бесплатный RDP-клиент для Mac от Microsoft называется Windows App, это новое название Microsoft Remote Desktop для Mac. Приложение есть в Mac App Store, и именно его стоит использовать для Azure Virtual Desktop, Windows 365, шлюза удалённых рабочих столов (Remote Desktop Gateway) или нескольких мониторов. FreeRDP служит бесплатным вариантом с открытым исходным кодом для командной строки. Если вы весь день работаете в SSH, а рабочий стол Windows-сервера нужен лишь время от времени, MyXterm открывает RDP во вкладке рядом с терминалами, с буфером обмена и, если вы их включите, со звуком и общими папками. В нём нет шлюза, Azure Virtual Desktop и второго монитора. Проверено 26&nbsp;декабря 2026&nbsp;г.; MyXterm в версии 1.0.0.</p>
       </div>
 
       <p data-i18n="fact">Утверждения о других продуктах взяты со страниц их производителей, перечисленных в разделе «Источники». Windows&nbsp;— товарный знак Microsoft Corporation. MyXterm&nbsp;— независимый проект, не связанный ни с Microsoft, ни с другими продуктами, названными здесь.</p>
@@ -100,10 +101,10 @@
       <h2 id="free">Бесплатные RDP-клиенты для Mac</h2>
       <ul data-i18n="fact">
         <li><strong>Windows App.</strong> Бесплатное приложение от Microsoft с закрытым исходным кодом и самым широким списком возможностей из перечисленных выше <a class="src" href="#s-ms">[1]</a> <a class="src" href="#s-ms-store">[3]</a>.</li>
-        <li><strong>FreeRDP.</strong> Бесплатная реализация протокола удалённого рабочего стола (Remote Desktop Protocol) под лицензией Apache <a class="src" href="#s-freerdp">[4]</a>. На Mac его обычно ставят через Homebrew: <code>brew install freerdp</code>; когда мы смотрели, это была версия 3.34.1 с готовыми сборками для Apple silicon <a class="src" href="#s-brew">[5]</a>. Запускается он из командной строки.</li>
-        <li><strong>Royal TSX.</strong> RDP на основе FreeRDP с поддержкой шлюза, а также VNC, SSH и другое. Бесплатный режим Lite допускает 10 подключений, 10 учётных данных и 1 документ; лицензия Single User стоит €49 <a class="src" href="#s-royal">[6]</a>.</li>
+        <li><strong>FreeRDP.</strong> Бесплатная реализация протокола удалённого рабочего стола (Remote Desktop Protocol) под лицензией Apache <a class="src" href="#s-freerdp">[4]</a>. На Mac его обычно ставят через Homebrew: <code>brew install freerdp</code>; когда мы смотрели, это была версия 3.35.0 с готовыми сборками для Apple silicon <a class="src" href="#s-brew">[5]</a>. Запускается он из командной строки.</li>
+        <li><strong>Royal TSX.</strong> RDP на основе FreeRDP с поддержкой шлюза, а также VNC, SSH и другое. Бесплатная редакция открывает два подключения одновременно и один документ; лицензия Single User стоит от €65 <a class="src" href="#s-royal">[6]</a>.</li>
         <li><strong>electerm.</strong> Бесплатный терминал и файловый менеджер с открытым исходным кодом (MIT); в его README среди типов сессий указаны RDP и VNC <a class="src" href="#s-electerm">[7]</a>.</li>
-        <li><strong>MyXterm.</strong> Бесплатный, с открытым исходным кодом (Apache-2.0); RDP открывается во вкладке SSH-клиента <span class="st st-partial">частично</span> <span class="id">PROTO-003</span>. Подробности ниже.</li>
+        <li><strong>MyXterm.</strong> Бесплатный, с открытым исходным кодом (Apache-2.0); RDP открывается во вкладке SSH-клиента. Подробности ниже.</li>
       </ul>
 
       <h2 id="works">Вкладка RDP в MyXterm: что работает</h2>
@@ -114,25 +115,28 @@
         <li><strong>Пароли.</strong> Вводятся во вкладке или берутся из сохранённых учётных данных. Флажок «Remember this password in the keychain» по умолчанию выключен и сохраняет пароль в Связку ключей macOS только после успешного входа через NLA.</li>
         <li><strong>Буфер обмена, текст.</strong> В обе стороны. <kbd>⌘C</kbd>, <kbd>⌘X</kbd> и <kbd>⌘V</kbd> работают на удалённой машине как Ctrl+C, Ctrl+X и Ctrl+V. Текст, который удалённая машина копирует сама, не заменяет содержимое вашего буфера обмена; вместо этого вкладка предлагает «Copy remote text».</li>
         <li><strong>Буфер обмена, файлы.</strong> В обе стороны, кроме хостов с меткой PROD. Небольшие копии с удалённой машины попадают в ваш буфер обмена; для больших вкладка предлагает «Save remote files».</li>
-        <li><strong>Экран.</strong> Удалённый рабочий стол подстраивается под размер вкладки, если сервер это поддерживает, а иначе масштабируется под неё.</li>
+        <li><strong>Экран.</strong> Удалённый рабочий стол подстраивается под размер вкладки, если сервер это поддерживает, а иначе масштабируется под неё. На масштабируемом экране или Retina вы выбираете между чёткой картинкой и более крупным текстом на старых серверах.</li>
+        <li><strong>Звук.</strong> Выключен, пока вы не отметите в сессии <q>Play sound from the remote computer</q>. Тогда на полосе появляется кнопка Mute. Ваш микрофон никогда не передаётся.</li>
+        <li><strong>Общие папки.</strong> Выключены, пока вы не добавите в сессию папку своего Mac. Удалённый компьютер видит её как диск, доступный только для чтения, если вы не отметите <q>Allow changes</q>. Перед первым открытием доступа вкладка спрашивает, а Stop на полосе сразу прекращает его.</li>
+        <li><strong>Повторное подключение без отключения.</strong> Кнопка возвращает к карточке входа, это помогает, когда экран блокировки Windows не принимает вставленный пароль. Программы на удалённом компьютере продолжают работать.</li>
         <li><strong>Клавиатура.</strong> Щелчок отдаёт клавиатуру вкладке, а <kbd>⌘;</kbd> возвращает её обратно. Ctrl+Alt+Del и Disconnect&nbsp;— кнопки на полосе над рабочим столом.</li>
         <li><strong>Полоса идентификации.</strong> Хост, окружение и то, использует ли сессия NLA, всегда на экране. Хост с меткой PROD требует второго нажатия, прежде чем откроется.</li>
       </ul>
-      <p data-i18n="fact">Как проверяли: вручную с Mac на Windows Server 2022 через NLA (вход, доверие сертификату, рабочий стол, мышь и клавиши, изменение размера, Ctrl+Alt+Del, отключение, текст через буфер обмена в обе стороны и файлы в обе стороны с совпадающим SHA-256) <a class="src" href="#s-mx-feat">[8]</a> <a class="src" href="#s-mx-clip">[10]</a> <a class="src" href="#s-mx-lab">[11]</a>, а также автоматически на xrdp в Linux в CI. Не проверено: у нас нет записанного теста с Windows 10 или Windows 11 в роли удалённого ПК, с сеансом GNOME Remote Desktop после входа, а также с копированием папок или тысяч файлов.</p>
+      <p data-i18n="fact">Как это проверено: вручную с Mac против Windows Server 2022 через NLA: вход, доверие сертификату, рабочий стол, мышь и клавиши, изменение размера, текст и файлы через буфер обмена в обе стороны с одинаковым SHA-256 <a class="src" href="#s-mx-feat">[8]</a> <a class="src" href="#s-mx-clip">[10]</a> <a class="src" href="#s-mx-lab">[11]</a>, и автоматически против xrdp на Linux. Звук и общие папки пробовали с Mac с одним настоящим компьютером, Windows 10 версии 1809 <a class="src" href="#s-mx-log">[9]</a>: копии по 200 МБ в обе стороны пришли полностью, а звук проверяли по журналу удалённого проигрывателя, не на слух. Для этих двух функций другие версии Windows не проверены.</p>
 
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="1039" loading="lazy" decoding="async" alt="Рабочий стол Windows 11 по RDP во вкладке MyXterm на Mac, внутри запущен MyXterm для Windows."></a><figcaption>RDP-вкладка MyXterm на Mac, подключение к лабораторной машине с Windows 11. <span class="view-hint">Открыть окно целиком</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="952" loading="lazy" decoding="async" alt="Рабочий стол Windows 11 по RDP во вкладке MyXterm на Mac, внутри запущен MyXterm для Windows."></a><figcaption>RDP-вкладка MyXterm на Mac, подключение к лабораторной машине с Windows 11. <span class="view-hint">Открыть окно целиком</span></figcaption></figure>
 
       <h2 id="not">Чего не умеет вкладка RDP в MyXterm</h2>
       <ul data-i18n="fact">
-        <li><strong>Remote Desktop Gateway:</strong> не реализовано <span class="st st-planned">в планах</span> <span class="id">PROTO-106</span>.</li>
-        <li><strong>Azure Virtual Desktop и вход через Microsoft Entra:</strong> не реализовано <span class="st st-planned">в планах</span> <span class="id">PROTO-103</span>. Windows 365 и Microsoft Dev Box в списке функций вообще нет. Для них используйте Windows App.</li>
-        <li><strong>Несколько мониторов, полноэкранный режим на каждом мониторе, масштабирование DPI:</strong> не реализовано <span class="st st-planned">в планах</span> <span class="id">PROTO-105</span>. Рабочий стол живёт в одной вкладке.</li>
-        <li><strong>Перенаправление дисков и звука:</strong> не реализовано <span class="st st-planned">в планах</span> <span class="id">PROTO-107</span>. Принтеры, камеры, микрофоны и смарт-карты тоже не перенаправляются.</li>
+        <li><strong>Remote Desktop Gateway:</strong> не реализовано.</li>
+        <li><strong>Azure Virtual Desktop и вход через Microsoft Entra:</strong> не реализовано, как и Windows 365 и Microsoft Dev Box. Для них используйте Windows App.</li>
+        <li><strong>Несколько мониторов:</strong> не реализовано. Рабочий стол живёт в одной вкладке.</li>
+        <li><strong>Принтеры, камеры, микрофоны и смарт-карты:</strong> не перенаправляются.</li>
         <li><strong>Графика H.264:</strong> не реализовано. Вкладка использует графический конвейер RDP без H.264 или более старые растровые обновления.</li>
         <li><strong>RDP через SSH-туннель во вкладке:</strong> не реализовано. Сессия, настроенная на подключение через сохранённую SSH-сессию, вместо этого открывается в системном приложении RDP.</li>
         <li><strong>Автоматическое переподключение после обрыва:</strong> не реализовано.</li>
       </ul>
-      <p data-i18n="fact">Если что-то из этого вам нужно, выберите в Settings › Remote desktop › RDP client значение «System app» или в самой сессии «Open in», и MyXterm передаст сессию в Windows App, оставив её в той же боковой панели <span class="st st-partial">частично</span> <span class="id">SESS-111</span>. В файл, который он передаёт, пароль не записывается.</p>
+      <p data-i18n="fact">Если что-то из этого вам нужно, выберите в Settings › Remote desktop › RDP client значение «System app» или в самой сессии «Open in», и MyXterm передаст сессию в Windows App, оставив её в той же боковой панели. В файл, который он передаёт, пароль не записывается.</p>
 
       <h2 id="start">Как открыть сессию RDP в MyXterm на Mac</h2>
       <ol data-i18n="fact">
@@ -144,12 +148,12 @@
 
       <h2 id="which">Какой бесплатный RDP-клиент для Mac выбрать</h2>
       <ul data-i18n="fact">
-        <li><strong>Azure Virtual Desktop, Windows 365, Dev Box, шлюз, несколько мониторов, звук или принтеры:</strong> Windows App.</li>
+        <li><strong>Azure Virtual Desktop, Windows 365, Dev Box, шлюз, несколько мониторов или принтеры:</strong> Windows App.</li>
         <li><strong>Открытый исходный код и запуск из скриптов в оболочке:</strong> FreeRDP.</li>
-        <li><strong>В основном RDP и VNC, с документами, общими для команды:</strong> Royal TSX, бесплатно до 10 подключений.</li>
+        <li><strong>В основном RDP и VNC, с документами, общими для команды:</strong> Royal TSX; бесплатная редакция открывает два подключения одновременно.</li>
         <li><strong>В основном SSH, а Windows-сервер или рабочий стол xrdp нужен время от времени, в одном окне и с одним списком хостов:</strong> MyXterm.</li>
       </ul>
-      <p data-i18n="fact">Больше о стороне SSH: <a href="/ru/ssh-client-mac-linux">SSH-клиент для Mac и Linux</a>, а о других протоколах&nbsp;— <a href="/ru/articles/mobaxterm-for-mac">Есть ли MobaXterm для Mac?</a></p>
+      <p data-i18n="fact">Больше о стороне SSH: <a href="/ru/ssh-client-mac-linux">SSH-клиент для Mac и Linux</a>, а также <a href="/ru/articles/vnc-client-mac-windows-linux">бесплатные VNC-клиенты</a> и <a href="/ru/articles/mobaxterm-for-mac">MobaXterm для Mac: сравнение альтернатив</a>.</p>
       <p class="actions"><a class="btn btn-primary" href="/ru/download-macos">Скачать MyXterm для Mac</a> <a class="btn" href="/ru/docs/features">Что уже работает</a></p>
 
       <h2 id="faq">Вопросы и ответы</h2>
@@ -175,7 +179,7 @@
       </section>
 
       <h2 id="sources">Источники</h2>
-      <p data-i18n="fact" class="small muted">Страницы производителей прочитаны 4&nbsp;декабря 2026&nbsp;г. Производители меняют свои страницы и цены; значение имеют страницы по ссылкам. Статусы MyXterm взяты из <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> на тот же день.</p>
+      <p data-i18n="fact" class="small muted">Страницы производителей прочитаны 26&nbsp;декабря 2026&nbsp;г. Производители меняют свои страницы и цены; значение имеют страницы по ссылкам. Возможности MyXterm взяты из его <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">списка функций</a> и списка изменений для версии 1.0.0.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-ms">Microsoft Learn, «What is Windows App?»: <a href="https://learn.microsoft.com/en-us/windows-app/overview">learn.microsoft.com/en-us/windows-app/overview</a></li>
         <li id="s-ms-new">Microsoft Learn, «What's new in Windows App», macOS: <a href="https://learn.microsoft.com/en-us/windows-app/whats-new?tabs=macos">learn.microsoft.com/en-us/windows-app/whats-new</a></li>
@@ -189,7 +193,7 @@
         <li id="s-mx-clip">Живой тест буфера обмена RDP в MyXterm, 29&nbsp;ноября 2026&nbsp;г.: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/RDP_CLIPBOARD_LIVE_2026-11-29.md">docs/testing/RDP_CLIPBOARD_LIVE_2026-11-29.md</a></li>
         <li id="s-mx-lab">Лабораторный журнал MyXterm, 30&nbsp;ноября 2026&nbsp;г.: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md">docs/testing/LAB_2026-11-30.md</a></li>
       </ol>
-      <p class="updated">Обновлено <time datetime="2026-12-06">06.12.2026</time></p>
+      <p class="updated">Обновлено <time datetime="2026-12-26">26.12.2026</time></p>
       </article>
     </div>
   </main>
@@ -201,13 +205,14 @@
           <h2 class="footer-h">Сайт</h2>
           <ul>
             <li><a href="/ru/download">Скачать</a></li>
+            <li><a href="/ru/features">Функции</a></li>
             <li><a href="/ru/docs/">Документация</a></li>
             <li><a href="/ru/alternatives">Сравнение</a></li>
             <li><a href="/ru/free">Бесплатно навсегда</a></li>
             <li><a href="/ru/mobaxterm-alternative">Аналог MobaXterm</a></li>
+            <li><a href="/ru/articles/mobaxterm-for-mac">Аналог MobaXterm для Mac: сравнение вариантов</a></li>
             <li><a href="/ru/docs/guides/">Руководства</a></li>
             <li><a href="/ru/articles/">Статьи</a></li>
-            <li><a href="/ru/termius-securecrt-alternative">Аналог Termius и SecureCRT</a></li>
             <li><a href="/ru/faq">Вопросы</a></li>
             <li><a href="/ru/news">Новости</a></li>
             <li><a href="/ru/docs/changelog">Примечания к релизам</a></li>
@@ -239,7 +244,7 @@
       <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
       <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden и KeePassXC&nbsp;— товарные знаки их владельцев; MyXterm не связан с ними, не одобрен и не спонсируется ни одним из них. Они упоминаются только для описания совместимости и различий.</p>
       <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
-      <p class="updated footer-updated">Обновлено <time datetime="2026-12-06">06.12.2026</time></p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </footer>
 </body>

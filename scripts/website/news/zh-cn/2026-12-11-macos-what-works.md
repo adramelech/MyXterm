@@ -7,7 +7,7 @@ summary: MobaXterm 只支持 Windows。MyXterm 0.1.0 是适用于 Mac 的免费 
 image: assets/shots1120/hosts-dark.png
 image_alt: Mac 上的“主机”页面，已保存的会话带有 PROD、STG 和 LAB 标签，深色主题。
 image_caption: macOS，2026 年 12 月 6 日。演示主机使用文档专用地址。
-source: 5b4114111f66
+source: 6038e2cb7c54
 ---
 
 MobaXterm 是一款 Windows 程序，所以并没有适用于 Mac 的 MobaXterm。MyXterm 是一个免费开源的替代品：一款带有 SFTP 浏览器的 SSH 客户端，在 Mac 上开发。0.1.0 可以在 Apple 芯片的 Mac 上运行，使用单独的安装包时也可以在 Intel Mac 上运行。下面介绍哪些功能可用、如何安装，以及哪些内容尚未测试。从 Gatekeeper 到串口设备名称的全部细节，都在新的指南 [macOS 上的 MyXterm](/articles/myxterm-on-macos) 中。
@@ -30,10 +30,6 @@ MobaXterm 是一款 Windows 程序，所以并没有适用于 Mac 的 MobaXterm�
 
 以下截图来自 12 月 6 日的 macOS，连接的是项目的实验室机器：
 
-![拆分成两个窗格的 SSH 会话，“文件”面板打开在服务器的 /etc 目录](/assets/remote/ssh-files.png)
-![新的主机密钥卡片，显示 SHA256 指纹](/assets/shots1120/hostkey-dark.png)
-![Commander：这台 Mac 的“应用程序”文件夹和服务器的 /var/log 并排显示](/assets/remote/ssh-commander.png)
-![一个标有 PROD 的 SSH 会话，身份栏、标签页和状态栏上都有标记](/assets/shots1120/prod-strip-dark.png)
 ![MyXterm 标签页中通过远程桌面显示的 Windows 11 桌面](/assets/remote/rdp-windows.png)
 
 ## 已知限制

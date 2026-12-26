@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>ניטור שרת Linux דרך SSH בלי agent | MyXterm</title>
+  <meta name="description" content="בדקו CPU, זיכרון, דיסק ורשת של שרת Linux דרך SSH עם top, free, df, ss ו־/proc, וצפו בהם בזמן אמת בלי להתקין כלום.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/monitor-linux-server-over-ssh">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/monitor-linux-server-over-ssh">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="ניטור שרת Linux דרך SSH בלי agent | MyXterm">
+  <meta property="og:description" content="בדקו CPU, זיכרון, דיסק ורשת של שרת Linux דרך SSH עם top, free, df, ss ו־/proc, וצפו בהם בזמן אמת בלי להתקין כלום.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/monitor-linux-server-over-ssh">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm על Mac: עץ ה־sessions, מסוף SSH וחלונית Files (SFTP) בחלון אחד.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ניטור שרת Linux דרך SSH בלי agent | MyXterm">
+  <meta name="twitter:description" content="בדקו CPU, זיכרון, דיסק ורשת של שרת Linux דרך SSH עם top, free, df, ss ו־/proc, וצפו בהם בזמן אמת בלי להתקין כלום.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "ניטור שרת דרך SSH", "item": "https://myxterm.org/he/articles/monitor-linux-server-over-ssh"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "ניטור שרת Linux דרך SSH בלי להתקין agent", "description": "בדקו CPU, זיכרון, דיסק ורשת של שרת Linux דרך SSH עם top, free, df, ss ו־/proc, וצפו בהם בזמן אמת בלי להתקין כלום.", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/monitor-linux-server-over-ssh", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "איך בודקים שימוש ב־CPU בשרת Linux מרוחק?", "acceptedAnswer": {"@type": "Answer", "text": "הריצו ssh user@host 'top -b -n 1 | head -n 15' וקראו את שורת ה־CPU, או פתחו את ה־session והפעילו top. הערך id הוא זמן הבטלה, ולכן 100 פחות id הוא החלק שבשימוש."}}, {"@type": "Question", "name": "מה נכון, זיכרון free או available?", "acceptedAnswer": {"@type": "Answer", "text": "Available. הזיכרון ה־free לא כולל את מטמון הקבצים, ש־Linux מחזיר כשתוכנות צריכות אותו. אם available נשאר קרוב לאפס והשימוש ב־swap גדל, הזיכרון חסר."}}, {"@type": "Question", "name": "צריך root כדי לנטר שרת דרך SSH?", "acceptedAnswer": {"@type": "Answer", "text": "לא למוני CPU, זיכרון, דיסקים ורשת: כל חשבון יכול לקרוא אותם. צריך root כדי לראות איזו תוכנה של משתמש אחר מחזיקה פורט או קובץ פתוח."}}, {"@type": "Question", "name": "האם MyXterm מתקין משהו בשרת כדי לנטר אותו?", "acceptedAnswer": {"@type": "Answer", "text": "לא. הוא מריץ פקודת shell אחת לקריאה בלבד על חיבור ה־SSH שכבר יש לכם, רק כל עוד הנתונים על המסך, ואפשר לכבות את זה לכל session."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/monitor-linux-server-over-ssh" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/monitor-linux-server-over-ssh" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/monitor-linux-server-over-ssh" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/monitor-linux-server-over-ssh" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/monitor-linux-server-over-ssh" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/monitor-linux-server-over-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/monitor-linux-server-over-ssh" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/monitor-linux-server-over-ssh" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/monitor-linux-server-over-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואות</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / ניטור שרת דרך <bdi dir="ltr">SSH</bdi></p>
+      <article class="doc guide">
+      <h1>ניטור שרת <bdi dir="ltr">Linux</bdi> דרך <bdi dir="ltr">SSH</bdi> בלי להתקין <bdi dir="ltr">agent</bdi></h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-26">26.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p><strong>בקצרה.</strong> למבט מהיר לא צריך <bdi dir="ltr">agent</bdi>: <code>top</code>, <code>free</code>, <code>df</code> ו־<code>ss</code> נמצאים ברוב שרתי <bdi dir="ltr">Linux</bdi>, וכולם קוראים את <code>/proc</code>, שגם אתם יכולים לקרוא. הריצו אותם דרך <code>ssh</code> לתשובה אחת, או תנו ללקוח ה־<bdi dir="ltr">SSH</bdi> להציג את הנתונים בזמן אמת. להיסטוריה ולהתראות עדיין צריך מערכת ניטור.</p>
+      </div>
+
+      <p>שרת איטי ויש לכם <bdi dir="ltr">shell</bdi> עליו. הדף הזה מפרט את הפקודות שעונות על השאלות הראשונות, מה המספרים שלהן אומרים, ובדיקה בשורה אחת מהמסוף שלכם. אחר כך הוא מראה איך <bdi dir="ltr">MyXterm</bdi> מצייר את אותם נתונים לצד ה־<bdi dir="ltr">session</bdi>, ומתי <bdi dir="ltr">agent</bdi> הוא הבחירה הטובה יותר.</p>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#commands">איזו פקודה עונה על מה</a></li><li><a href="#oneline">בדיקה אחת מהמחשב שלכם</a></li><li><a href="#proc">שימוש ב־<bdi dir="ltr">CPU</bdi> מתוך <bdi dir="ltr">/proc</bdi></a></li><li><a href="#repeat">לשאול שוב ושוב</a></li><li><a href="#myxterm">נתונים חיים ב־<bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#more">כשצריך יותר</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="commands">איזו פקודה עונה על איזו שאלה</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">שאלה</th><th scope="col">פקודה</th><th scope="col">על מה להסתכל</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">האם ה־<bdi dir="ltr">CPU</bdi> עסוק?</th><td data-label="פקודה"><code>top</code>, ואז <kbd>P</kbd></td><td data-label="על מה להסתכל">הערך <code>id</code> בשורת ה־<bdi dir="ltr">CPU</bdi>: קרוב ל־0 פירושו עסוק. <code>wa</code> הוא המתנה לדיסקים, <code>st</code> הוא זמן שלקחו מכונות וירטואליות אחרות</td></tr>
+            <tr><th scope="row">האם יש עומס יתר?</th><td data-label="פקודה"><code>uptime</code> ו־<code>nproc</code></td><td data-label="על מה להסתכל"><bdi dir="ltr">load</bdi> גבוה בהרבה ממספר ה־<bdi dir="ltr">CPU</bdi> לאורך זמן</td></tr>
+            <tr><th scope="row">האם חסר זיכרון?</th><td data-label="פקודה"><code>free -h</code></td><td data-label="על מה להסתכל"><code>available</code>, לא <code>free</code> <a class="src" href="#s-free">[1]</a></td></tr>
+            <tr><th scope="row">איזו תוכנה משתמשת בו?</th><td data-label="פקודה"><code>top</code>, ואז <kbd>M</kbd></td><td data-label="על מה להסתכל">העמודה <code>RES</code></td></tr>
+            <tr><th scope="row">האם דיסק מלא?</th><td data-label="פקודה"><code>df -h</code> ו־<code>df -i</code></td><td data-label="על מה להסתכל"><code>Use%</code>, ו־<code>IUse%</code> למספר הקבצים <a class="src" href="#s-df">[2]</a></td></tr>
+            <tr><th scope="row">מה מאזין?</th><td data-label="פקודה"><code>ss -tulpn</code></td><td data-label="על מה להסתכל">פורטים ותוכנות; לתוכנות של משתמשים אחרים צריך <bdi dir="ltr">root</bdi> <a class="src" href="#s-ss">[3]</a></td></tr>
+            <tr><th scope="row">כמה חיבורים?</th><td data-label="פקודה"><code>ss -s</code></td><td data-label="על מה להסתכל">הסיכום לפי מצב</td></tr>
+            <tr><th scope="row">כמה תעבורה?</th><td data-label="פקודה"><code>cat /proc/net/dev</code> פעמיים</td><td data-label="על מה להסתכל">ההפרש בין שתי קריאות <a class="src" href="#s-net">[4]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><bdi dir="ltr">Linux</bdi> משתמש בזיכרון פנוי כמטמון קבצים, ולכן <code>free</code> קטן בשרת תקין. העמודה <code>available</code> מעריכה כמה תוכנות עוד יכולות לקבל בלי <bdi dir="ltr">swapping</bdi> <a class="src" href="#s-free">[1]</a>. ה־<bdi dir="ltr">load average</bdi> סופר משימות שמחכות לדיסק וגם משימות שרוצות <bdi dir="ltr">CPU</bdi> <a class="src" href="#s-load">[5]</a>, ולכן <bdi dir="ltr">load</bdi> גבוה עם <bdi dir="ltr">CPU</bdi> בטל מצביע על האחסון.</p>
+
+      <h2 id="oneline">בדיקה אחת מהמחשב שלכם</h2>
+      <p>אפשר להעביר את הפקודות ל־<code>ssh</code> ולקבל את התשובה במסוף המקומי:</p>
+      <pre data-i18n="skip"><code>ssh admin@web01.example.com 'uptime; free -m; df -h -x tmpfs -x devtmpfs; ss -s'</code></pre>
+      <p><code>top</code> בדרך כלל מצייר מסך. במצב <bdi dir="ltr">batch</bdi> הוא מדפיס טקסט רגיל <a class="src" href="#s-top">[6]</a>, שמתאים ל־<bdi dir="ltr">log</bdi> או לסקריפט:</p>
+      <pre data-i18n="skip"><code>ssh admin@web01.example.com 'top -b -n 1 | head -n 15'</code></pre>
+      <p>למסך החי בקשו מסוף עם <code>-t</code>: <code>ssh -t admin@web01.example.com top</code>.</p>
+
+      <h2 id="proc">שימוש ב־<bdi dir="ltr">CPU</bdi> מתוך <bdi dir="ltr">/proc</bdi>, בכל <bdi dir="ltr">Linux</bdi></h2>
+      <p>במערכות קטנות ובקונטיינרים הכלים האלה עלולים להיות חסרים. המונים של הקרנל עצמו תמיד קיימים. השורה הראשונה של <code>/proc/stat</code> מסכמת את הזמן שכל <bdi dir="ltr">CPU</bdi> בילה בכל מצב מאז ההפעלה <a class="src" href="#s-stat">[7]</a>, ולכן שימוש ה־<bdi dir="ltr">CPU</bdi> הוא ההפרש בין שתי קריאות:</p>
+      <pre data-i18n="skip"><code>(head -n 1 /proc/stat; sleep 1; head -n 1 /proc/stat) | awk '
+  { for (i = 2; i &lt;= 9; i++) all[NR] += $i; idle[NR] = $5 + $6 }
+  END { printf "CPU %.0f %%\n", 100 * (1 - (idle[2] - idle[1]) / (all[2] - all[1])) }'</code></pre>
+      <p>ב־<code>/proc/meminfo</code> נמצא <code>MemAvailable</code> לזיכרון, וב־<code>/proc/loadavg</code> שלושת נתוני ה־<bdi dir="ltr">load</bdi>. לקריאתם לא צריך <bdi dir="ltr">root</bdi>.</p>
+
+      <h2 id="repeat">לשאול שוב ושוב בלי התחברות חדשה בכל פעם</h2>
+      <p>לולאה שפותחת חיבור <bdi dir="ltr">SSH</bdi> חדש כל כמה שניות ממלאת את יומן ההתחברויות של השרת וצורכת יותר <bdi dir="ltr">CPU</bdi> מהבדיקה עצמה. תנו ל־<bdi dir="ltr">OpenSSH</bdi> לעשות שימוש חוזר בחיבור אחד <a class="src" href="#s-sshcfg">[8]</a>:</p>
+      <pre data-i18n="skip"><code>Host web01
+    HostName web01.example.com
+    User admin
+    ControlMaster auto
+    ControlPath ~/.ssh/cm-%C
+    ControlPersist 10m</code></pre>
+      <p>ה־<code>ssh web01</code> הראשון מתחבר; אלה של עשר הדקות הבאות עוברים דרך אותו חיבור. בשרת עצמו, <code>watch -n 2 'free -m; df -h /'</code> עושה את החזרה בשבילכם.</p>
+
+      <h2 id="myxterm">נתונים חיים לצד המסוף ב־<bdi dir="ltr">MyXterm</bdi></h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא לקוח <bdi dir="ltr">SSH</bdi> ומנהל חיבורים חינמי בקוד פתוח <bdi dir="ltr">(Apache-2.0)</bdi> ל־<bdi dir="ltr">macOS</bdi>, ל־<bdi dir="ltr">Windows</bdi> ול־<bdi dir="ltr">Linux</bdi>. כל מה שלמטה קיים בגרסה 1.0.0.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-monitor-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-monitor-dark.webp"><img src="/assets/shots1120/v1-monitor-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="החלונית Monitor ב־MyXterm מתחת לעץ ה־sessions: CPU, load, זיכרון, swap, רשת, uptime ודיסקים של ה־host עם Linux בלשונית שבחזית."></picture></a><figcaption>החלונית <bdi dir="ltr">Monitor</bdi> מציגה את ה־<bdi dir="ltr">host</bdi> של הלשונית שבחזית. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <ul data-i18n="fact">
+      <li><strong>החלונית.</strong> <bdi dir="ltr">View</bdi> › <bdi dir="ltr">Commands</bdi>, <bdi dir="ltr">monitor</bdi>, <bdi dir="ltr">snippets</bdi>, ואז <bdi dir="ltr">Monitor: CPU</bdi>, <bdi dir="ltr">load</bdi>, זיכרון, <bdi dir="ltr">swap</bdi>, רשת, <bdi dir="ltr">uptime</bdi>, דיסקים, ואם פותחים את הרשימה, גם התהליכים העמוסים ביותר.</li>
+      <li><strong>בלי <bdi dir="ltr">agent</bdi> ובלי התחברות חדשה.</strong> מיד אחרי ההתחברות, פקודת <bdi dir="ltr">shell</bdi> אחת שרק קוראת רצה על חיבור ה־<bdi dir="ltr">SSH</bdi> של הלשונית עצמה ועונה כל שתי שניות. שום דבר לא מותקן ב־<bdi dir="ltr">host</bdi> <a class="src" href="#s-mx">[10]</a>.</li>
+      <li><strong>בשורת המצב, כל הזמן.</strong> <bdi dir="ltr">CPU</bdi>, זיכרון, הדיסק המלא ביותר ותעבורת הרשת של ה־<bdi dir="ltr">host</bdi> בלשונית שבחזית, גם כשהחלונית סגורה. לחיצה על נתון פותחת את החלונית. אחרי מעבר לשונית רואים מקפים עד שה־<bdi dir="ltr">host</bdi> הזה עונה, אף פעם לא נתונים של <bdi dir="ltr">host</bdi> אחר.</li>
+      <li><strong>שקט כברירת מחדל.</strong> לשונית ברקע או חלון ממוזער לא שואלים כלום. <q><bdi dir="ltr">Stop</bdi></q> או מתג ב־<bdi dir="ltr">session</bdi> מכבים את הניטור עבור ה־<bdi dir="ltr">host</bdi> הזה, והגדרה אחת מכבה אותו לכל ה־<bdi dir="ltr">hosts</bdi> מסוג <bdi dir="ltr">PROD</bdi>.</li>
+      </ul>
+      <p data-i18n="fact"><strong>מגבלות.</strong> ה־<bdi dir="ltr">host</bdi> חייב להיות <bdi dir="ltr">Linux</bdi> עם <bdi dir="ltr">OpenSSH</bdi> או <bdi dir="ltr">Dropbear</bdi>, וה־<bdi dir="ltr">session</bdi> חייב להשתמש במנוע ה־<bdi dir="ltr">SSH</bdi> של <bdi dir="ltr">MyXterm</bdi> עצמו, לא ב־<code>ssh</code> של המערכת. בלשונית קונטיינר רק החלונית מציגה נתונים, והם של ה־<bdi dir="ltr">host</bdi>. הפקודה הורצה מול <bdi dir="ltr">Rocky Linux</bdi>, <bdi dir="ltr">Debian</bdi> ו־<bdi dir="ltr">Alpine</bdi>; החלונית והנתונים בשורת המצב נוסו ב־<bdi dir="ltr">Windows 11</bdi> עם <bdi dir="ltr">host</bdi> של <bdi dir="ltr">Linux</bdi>.</p>
+
+      <h2 id="more">כשתצוגה חיה לא מספיקה</h2>
+      <p>תצוגה חיה מראה את הדקה הנוכחית. היא לא יכולה לספר לכם מה קרה אתמול בלילה, והיא לא מעירה אף אחד. לשם כך השתמשו במערכת שמתעדת: <bdi dir="ltr">Prometheus</bdi> עם ה־<bdi dir="ltr">Node Exporter</bdi> שלו <a class="src" href="#s-node">[9]</a>, <bdi dir="ltr">Zabbix</bdi>, <bdi dir="ltr">Netdata</bdi> או הניטור של הספק שלכם. אז פקודות ה־<bdi dir="ltr">SSH</bdi> שלמעלה נועדו לרגע שבו התראה נורתה ואתם רוצים לדעת למה.</p>
+      <p>כדי להריץ את אותה בדיקה על הרבה <bdi dir="ltr">hosts</bdi>, ראו <a href="/he/articles/run-command-on-multiple-servers">פקודה אחת בהרבה שרתים</a>; לקיר של <bdi dir="ltr">hosts</bdi> שמורים, <a href="/he/docs/guides/manage-many-ssh-sessions">ניהול הרבה <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi></a>. אם ה־<bdi dir="ltr">hosts</bdi> נמצאים מאחורי <bdi dir="ltr">bastion</bdi>, התחילו עם <a href="/he/articles/ssh-jump-host-proxyjump"><bdi dir="ltr">jump hosts</bdi></a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/he/download">הורדת <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/he/docs/features">יכולות וסטטוס</a></p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mlso-1">
+        <h3 id="faq-mlso-1">איך בודקים שימוש ב־<bdi dir="ltr">CPU</bdi> בשרת <bdi dir="ltr">Linux</bdi> מרוחק?</h3>
+        <p>הריצו <bdi dir="ltr">ssh user@host</bdi> '<bdi dir="ltr">top</bdi> -<bdi dir="ltr">b</bdi> -<bdi dir="ltr">n 1</bdi> | <bdi dir="ltr">head</bdi> -<bdi dir="ltr">n 15</bdi>' וקראו את שורת ה־<bdi dir="ltr">CPU</bdi>, או פתחו את ה־<bdi dir="ltr">session</bdi> והפעילו <bdi dir="ltr">top</bdi>. הערך <bdi dir="ltr">id</bdi> הוא זמן הבטלה, ולכן 100 פחות <bdi dir="ltr">id</bdi> הוא החלק שבשימוש.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mlso-2">
+        <h3 id="faq-mlso-2">מה נכון, זיכרון <bdi dir="ltr">free</bdi> או <bdi dir="ltr">available</bdi>?</h3>
+        <p><bdi dir="ltr">Available</bdi>. הזיכרון ה־<bdi dir="ltr">free</bdi> לא כולל את מטמון הקבצים, ש־<bdi dir="ltr">Linux</bdi> מחזיר כשתוכנות צריכות אותו. אם <bdi dir="ltr">available</bdi> נשאר קרוב לאפס והשימוש ב־<bdi dir="ltr">swap</bdi> גדל, הזיכרון חסר.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mlso-3">
+        <h3 id="faq-mlso-3">צריך <bdi dir="ltr">root</bdi> כדי לנטר שרת דרך <bdi dir="ltr">SSH</bdi>?</h3>
+        <p>לא למוני <bdi dir="ltr">CPU</bdi>, זיכרון, דיסקים ורשת: כל חשבון יכול לקרוא אותם. צריך <bdi dir="ltr">root</bdi> כדי לראות איזו תוכנה של משתמש אחר מחזיקה פורט או קובץ פתוח.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mlso-4">
+        <h3 id="faq-mlso-4">האם <bdi dir="ltr">MyXterm</bdi> מתקין משהו בשרת כדי לנטר אותו?</h3>
+        <p>לא. הוא מריץ פקודת <bdi dir="ltr">shell</bdi> אחת לקריאה בלבד על חיבור ה־<bdi dir="ltr">SSH</bdi> שכבר יש לכם, רק כל עוד הנתונים על המסך, ואפשר לכבות את זה לכל <bdi dir="ltr">session</bdi>.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">הכול נקרא ב־26 בדצמבר 2026. ה־<bdi dir="ltr">hosts</bdi> והכתובות בדוגמאות הם כתובות תיעוד ו־<code>example.com</code>. העובדות על <bdi dir="ltr">MyXterm</bdi> לקוחות מה־<bdi dir="ltr">changelog</bdi>, מהמדריך למשתמש ומ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> של גרסה 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-free">דף המדריך של <code>free</code>: <a href="https://man7.org/linux/man-pages/man1/free.1.html"><bdi dir="ltr">man7.org/linux/man-pages/man1/free.1.html</bdi></a></li>
+        <li id="s-df">דף המדריך של <code>df</code>: <a href="https://man7.org/linux/man-pages/man1/df.1.html"><bdi dir="ltr">man7.org/linux/man-pages/man1/df.1.html</bdi></a></li>
+        <li id="s-ss">דף המדריך של <code>ss</code>: <a href="https://man7.org/linux/man-pages/man8/ss.8.html"><bdi dir="ltr">man7.org/linux/man-pages/man8/ss.8.html</bdi></a></li>
+        <li id="s-net"><code>/proc/net/dev</code>: <a href="https://man7.org/linux/man-pages/man5/proc_pid_net.5.html"><bdi dir="ltr">man7.org/linux/man-pages/man5/proc_pid_net.5.html</bdi></a></li>
+        <li id="s-load"><code>/proc/loadavg</code>: <a href="https://man7.org/linux/man-pages/man5/proc_loadavg.5.html"><bdi dir="ltr">man7.org/linux/man-pages/man5/proc_loadavg.5.html</bdi></a></li>
+        <li id="s-top">דף המדריך של <code>top</code>: <a href="https://man7.org/linux/man-pages/man1/top.1.html"><bdi dir="ltr">man7.org/linux/man-pages/man1/top.1.html</bdi></a></li>
+        <li id="s-stat"><code>/proc/stat</code>: <a href="https://man7.org/linux/man-pages/man5/proc_stat.5.html"><bdi dir="ltr">man7.org/linux/man-pages/man5/proc_stat.5.html</bdi></a></li>
+        <li id="s-sshcfg"><bdi dir="ltr">OpenSSH</bdi>, דף המדריך של <code>ssh_config</code> (<code>ControlMaster</code>, <code>ControlPersist</code>): <a href="https://man.openbsd.org/ssh_config"><bdi dir="ltr">man.openbsd.org/ssh_config</bdi></a></li>
+        <li id="s-node"><bdi dir="ltr">Prometheus</bdi>, ניטור מדדים של <bdi dir="ltr">host</bdi> עם <bdi dir="ltr">Linux</bdi> באמצעות ה־<bdi dir="ltr">Node Exporter</bdi>: <a href="https://prometheus.io/docs/guides/node-exporter/"><bdi dir="ltr">prometheus.io/docs/guides/node-exporter</bdi></a></li>
+        <li id="s-mx">מדריך המשתמש של <bdi dir="ltr">MyXterm</bdi>, ניטור <bdi dir="ltr">host</bdi>: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/HOST_MONITOR.md"><bdi dir="ltr">docs/user/HOST_MONITOR.md</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-26">26.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/monitor-linux-server-over-ssh" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/monitor-linux-server-over-ssh" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/monitor-linux-server-over-ssh" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/monitor-linux-server-over-ssh" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/monitor-linux-server-over-ssh" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/monitor-linux-server-over-ssh" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/monitor-linux-server-over-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/monitor-linux-server-over-ssh" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/monitor-linux-server-over-ssh" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/monitor-linux-server-over-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין לא נבדק על ידי דובר עברית שפת אם. אפשר לעזור לשפר אותו ב־GitHub: <a href="/he/docs/contributing#translations">איך לעזור בתרגום</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Royal TSX</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi>, Á<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi>, <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> ו־<bdi dir="ltr">KeePassXC</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>; סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-26">26.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

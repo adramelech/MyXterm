@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm en un Mac: una sesión SSH dividida en dos paneles junto al panel Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm en un Mac: el árbol de sesiones, un terminal SSH y el panel Files (SFTP) en una sola ventana.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Precio de Remote Desktop Manager: Free vs Team">
   <meta name="twitter:description" content="RDM Team cuesta $400 por usuario al año. MyXterm es un gestor de conexiones SSH y SFTP gratuito y de código abierto para Windows, macOS y Linux.">
@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Gratuito para siempre", "item": "https://myxterm.org/es/free"}, {"@type": "ListItem", "position": 3, "name": "Precio de Remote Desktop Manager", "item": "https://myxterm.org/es/remote-desktop-manager-license-key"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Remote Desktop Manager es gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Devolutions ofrece una edición Free de RDM, también para uso comercial, para quienes no comparten conexiones ni credenciales con un equipo. La edición Team cuesta $400 por usuario al año, según consulta del 6 de diciembre de 2026."}}, {"@type": "Question", "name": "¿Puede MyXterm compartir conexiones con un equipo?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm no tiene bóveda compartida, permisos ni servidor. Hay listas de sesiones compartidas de solo lectura previstas; para compartir con un equipo hoy, la edición Team de RDM lo hace."}}, {"@type": "Question", "name": "¿Puede MyXterm importar entradas de Remote Desktop Manager?", "acceptedAnswer": {"@type": "Answer", "text": "Todavía no. Hay un importador previsto para archivos de RDM, mRemoteNG y SuperPuTTY; hasta entonces MyXterm lee la configuración de OpenSSH y las sesiones de MobaXterm, PuTTY y SecureCRT."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Remote Desktop Manager es gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Devolutions ofrece una edición Free de RDM, también para uso comercial, para quienes no comparten conexiones ni credenciales con un equipo. La edición Team cuesta $400 por usuario al año, según consulta del 6 de diciembre de 2026."}}, {"@type": "Question", "name": "¿Puede MyXterm compartir conexiones con un equipo?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm no tiene bóveda compartida, ni permisos, ni servidor. Para compartir con un equipo, eso lo hace la edición Team de RDM."}}, {"@type": "Question", "name": "¿Puede MyXterm importar entradas de Remote Desktop Manager?", "acceptedAnswer": {"@type": "Answer", "text": "No directamente: el formato de exportación de RDM no está publicado. Sirve una tabla CSV con las entradas, y se pueden importar mRemoteNG, RDCMan, SuperPuTTY, archivos .rdp y ~/.ssh/config."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
 </head>
 <body>
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/es/">MyXterm</a>
       <nav class="site-nav" aria-label="Principal">
         <ul>
+          <li><a href="/es/features">Funciones</a></li>
           <li><a href="/es/docs/">Documentación</a></li>
           <li><a href="/es/articles/">Artículos</a></li>
           <li><a href="/es/alternatives">Comparativa</a></li>
@@ -68,7 +69,7 @@
       <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Español ES"><span class="lang-name" lang="es">Español</span><span class="lang-code" aria-hidden="true">ES</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/remote-desktop-manager-license-key" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/remote-desktop-manager-license-key" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/remote-desktop-manager-license-key" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/fr/remote-desktop-manager-license-key" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/remote-desktop-manager-license-key" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/remote-desktop-manager-license-key" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/remote-desktop-manager-license-key" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/remote-desktop-manager-license-key" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/remote-desktop-manager-license-key" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/es/download">Descargar</a>
-      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparativa</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/features">Funciones</a><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparativa</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -104,35 +105,37 @@
         <table class="stack">
           <thead><tr><th scope="col">Área</th><th scope="col">RDM (según Devolutions)</th><th scope="col">MyXterm hoy</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Plataformas</th><td data-label="RDM (según Devolutions)">Windows, macOS, Linux, iOS y Android <a class="src" href="#s-rdm">[1]</a></td><td data-label="MyXterm hoy">macOS, Windows y Linux <span class="st st-partial">parcial</span> <span class="id">APP-001</span></td></tr>
-            <tr><th scope="row">Alcance</th><td data-label="RDM (según Devolutions)">Más de 150 protocolos, entre ellos RDP, SSH, VNC y ARD; más de 200 integraciones <a class="src" href="#s-rdm">[1]</a></td><td data-label="MyXterm hoy">SSH (motor integrado u OpenSSH del sistema), Telnet, puerto serie con BREAK y preajustes de fabricante, mosh; pestañas y paneles divididos <span class="st st-partial">parcial</span> <span class="id">SSH-013</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span> <span class="id">PROTO-002</span> <span class="id">TERM-004</span></td></tr>
-            <tr><th scope="row">Escritorio remoto</th><td data-label="RDM (según Devolutions)">RDP, VNC y ARD entre sus protocolos <a class="src" href="#s-rdm">[1]</a></td><td data-label="MyXterm hoy">RDP en una pestaña integrada <span class="st st-partial">parcial</span> <span class="id">PROTO-003</span>; VNC en una pestaña integrada desde la 0.1.3 <span class="st st-in_progress">en curso</span> <span class="id">PROTO-004</span>; clientes del sistema como opción <span class="st st-partial">parcial</span> <span class="id">SESS-111</span></td></tr>
-            <tr><th scope="row">Contraseñas</th><td data-label="RDM (según Devolutions)">Gestión de contraseñas integrada; KeePass, Bitwarden, 1Password, Keeper y más <a class="src" href="#s-rdm">[1]</a></td><td data-label="MyXterm hoy">Solo en el llavero del sistema operativo: Llavero de macOS, Administrador de credenciales de Windows, Secret Service de Linux <span class="st st-partial">parcial</span> <span class="id">VAULT-001</span>; 1Password, Bitwarden y KeePassXC mediante sus herramientas de línea de comandos, aún no en Windows <span class="st st-partial">parcial</span> <span class="id">VAULT-102</span></td></tr>
+            <tr><th scope="row">Plataformas</th><td data-label="RDM (según Devolutions)">Windows, macOS, Linux, iOS y Android <a class="src" href="#s-rdm">[1]</a></td><td data-label="MyXterm hoy">macOS, Windows y Linux</td></tr>
+            <tr><th scope="row">Alcance</th><td data-label="RDM (según Devolutions)">Más de 150 protocolos, entre ellos RDP, SSH, VNC y ARD; más de 200 integraciones <a class="src" href="#s-rdm">[1]</a></td><td data-label="MyXterm hoy">SSH (motor integrado u OpenSSH del sistema), Telnet, puerto serie con BREAK y preajustes de fabricante, mosh; pestañas, paneles divididos y pestañas en ventanas propias</td></tr>
+            <tr><th scope="row">Escritorio remoto</th><td data-label="RDM (según Devolutions)">RDP, VNC y ARD entre sus protocolos <a class="src" href="#s-rdm">[1]</a></td><td data-label="MyXterm hoy">RDP y VNC en una pestaña, o en el programa del sistema. RDP tiene portapapeles, y sonido y carpetas compartidas cuando se activan; VNC todavía no tiene portapapeles ni transferencia de archivos</td></tr>
+            <tr><th scope="row">Contraseñas</th><td data-label="RDM (según Devolutions)">Gestión de contraseñas integrada; KeePass, Bitwarden, 1Password, Keeper y más <a class="src" href="#s-rdm">[1]</a></td><td data-label="MyXterm hoy">Solo en el llavero del sistema operativo: Llavero de macOS, Administrador de credenciales de Windows, Secret Service de Linux</td></tr>
             <tr><th scope="row">Uso compartido</th><td data-label="RDM (según Devolutions)">Bóvedas compartidas y control de acceso en la edición Team <a class="src" href="#s-rdm">[1]</a></td><td data-label="MyXterm hoy">Ninguna: sin bóveda compartida, sin permisos, sin servidor</td></tr>
-            <tr><th scope="row">SFTP</th><td data-label="RDM (según Devolutions)">No se compara aquí</td><td data-label="MyXterm hoy">Panel Files sobre la propia conexión de la pestaña SSH y un Commander de dos paneles <span class="st st-partial">parcial</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span></td></tr>
+            <tr><th scope="row">SFTP</th><td data-label="RDM (según Devolutions)">No se compara aquí</td><td data-label="MyXterm hoy">Panel SFTP sobre la conexión propia de la pestaña SSH y un Commander de dos paneles, con pausa, reanudación y vista previa; FTP, FTPS y S3</td></tr>
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact" class="small muted">Columna de MyXterm: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>, 16 de diciembre de 2026: <q>parcial</q> significa que funciona pero no está completo, <q>previsto</q> significa que no está construido.</p>
+      <p data-i18n="fact" class="small muted">Columna de MyXterm: versión 1.0.0, 27 de diciembre de 2026. <a href="/es/docs/features">Estado de las funciones por ID</a> indica hasta dónde llega cada función.</p>
 
       <h2 id="stay">¿Cuándo conviene Remote Desktop Manager?</h2>
       <ul data-i18n="fact">
         <li><strong>Comparte conexiones y contraseñas privilegiadas en un equipo</strong>, con controles de acceso. MyXterm no tiene uso compartido.</li>
         <li><strong>Necesita amplitud</strong>: muchos protocolos, integraciones con sistemas de tickets o proveedores de identidad, funciones de acceso privilegiado.</li>
-        <li data-status-of="PROTO-003=partial PROTO-004=in_progress"><strong>El escritorio remoto es lo principal.</strong> La pestaña RDP integrada de MyXterm, la predeterminada, todavía es parcial, y su pestaña VNC, nueva en la 0.1.3, está en curso.</li>
+        <li><strong>El escritorio remoto es lo principal.</strong> MyXterm abre RDP y VNC en pestañas, pero sin Remote Desktop Gateway, con un solo monitor y sin portapapeles en VNC.</li>
         <li><strong>Usa las aplicaciones móviles.</strong> MyXterm es solo para escritorio.</li>
       </ul>
 
       <h2 id="move">¿Cómo paso mis entradas de Remote Desktop Manager a MyXterm?</h2>
-      <p data-i18n="fact">Un importador de Remote Desktop Manager (junto con mRemoteNG, SuperPuTTY y PuTTY Connection Manager) está <span class="st st-planned">previsto</span> <span class="id">SESS-107</span>, no implementado. Mientras tanto:</p>
-      <ul data-i18n="fact">
-        <li>Los hosts de <code>~/.ssh/config</code> <span class="st st-partial">parcial</span> <span class="id">SSH-011</span> y las sesiones guardadas en MobaXterm, PuTTY o SecureCRT se pueden importar ya.</li>
-        <li>Las entradas RDP y VNC se pueden recrear como sesiones de MyXterm; ambas se abren por defecto en pestañas integradas.</li>
-        <li>La importación de CSV y JSON está <span class="st st-planned">prevista</span> <span class="id">SESS-007</span>. Ningún importador de MyXterm importa contraseñas; se vuelven a añadir y van al llavero del sistema operativo.</li>
-      </ul>
+      <p data-i18n="fact">No hay importador para RDM: su formato de exportación no está publicado. Sirve una tabla:</p>
+      <ol data-i18n="fact">
+        <li>Crear una tabla CSV con columnas como <code>Label</code>, <code>Groups</code>, <code>Hostname/IP</code>, <code>Protocol</code>, <code>Port</code> y <code>Username</code>.</li>
+        <li>En MyXterm, elegir Hosts, Import, CSV table y leer el resumen antes de pulsar Import.</li>
+        <li>Las entradas que también estén en mRemoteNG, Remote Desktop Connection Manager, SuperPuTTY, archivos <code>.rdp</code> o <code>~/.ssh/config</code> se pueden importar desde allí.</li>
+        <li>Las contraseñas no se leen. Se escriben una vez en MyXterm y pasan al llavero del sistema.</li>
+      </ol>
+
 
       <h2 id="download">Descargar MyXterm</h2>
-      <p data-i18n="fact"><data class="rel" value="v0.1.5">v0.1.5</data> funciona en Windows, macOS y Linux; lo que todavía no puede hacer figura en las <a href="/es/docs/changelog#v0.1.0-limitations">notas de la versión</a>.</p>
+      <p data-i18n="fact"><data class="rel" value="v0.1.5">v0.1.5</data> funciona en Windows, macOS y Linux; lo que todavía no puede hacer figura en las <a href="/es/docs/changelog#v1.0.0-limitations">notas de la versión</a>.</p>
       <p class="actions"><a class="btn btn-primary" href="/es/download">Descargar MyXterm gratis</a></p>
 
       <h2 id="faq">Preguntas frecuentes</h2>
@@ -142,11 +145,11 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-rdmkey-3">
         <h3 id="faq-rdmkey-3">¿Puede MyXterm compartir conexiones con un equipo?</h3>
-        <p>No. MyXterm no tiene bóveda compartida, permisos ni servidor. Hay listas de sesiones compartidas de solo lectura previstas; para compartir con un equipo hoy, la edición Team de RDM lo hace.</p>
+        <p>No. MyXterm no tiene bóveda compartida, ni permisos, ni servidor. Para compartir con un equipo, eso lo hace la edición Team de RDM.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-rdmkey-4">
         <h3 id="faq-rdmkey-4">¿Puede MyXterm importar entradas de Remote Desktop Manager?</h3>
-        <p>Todavía no. Hay un importador previsto para archivos de RDM, mRemoteNG y SuperPuTTY; hasta entonces MyXterm lee la configuración de OpenSSH y las sesiones de MobaXterm, PuTTY y SecureCRT.</p>
+        <p>No directamente: el formato de exportación de RDM no está publicado. Sirve una tabla CSV con las entradas, y se pueden importar mRemoteNG, RDCMan, SuperPuTTY, archivos .rdp y <code>~/.ssh/config</code>.</p>
       </section>
 
       <h2 id="sources">Fuentes</h2>
@@ -159,7 +162,7 @@
       <ul data-i18n="fact">
         <li><a href="/es/remote-desktop-manager-alternative">Alternativa a Remote Desktop Manager: la comparación completa</a> y <a href="/es/docs/guides/manage-many-ssh-sessions">Cómo gestionar cientos de sesiones SSH y RDP</a></li>
       </ul>
-      <p data-i18n="fact" class="updated">Última actualización: <time datetime="2026-12-16">16/12/2026</time></p>
+      <p data-i18n="fact" class="updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -170,12 +173,13 @@
           <h2 class="footer-h">Sitio</h2>
           <ul>
             <li><a href="/es/download">Descargar</a></li>
+            <li><a href="/es/features">Funciones</a></li>
             <li><a href="/es/docs/">Documentación</a></li>
             <li><a href="/es/alternatives">Comparativa</a></li>
             <li><a href="/es/free">Gratuito para siempre</a></li>
             <li><a href="/es/mobaxterm-alternative">Alternativa a MobaXterm</a></li>
+            <li><a href="/es/articles/mobaxterm-for-mac">Alternativas a MobaXterm para Mac comparadas</a></li>
             <li><a href="/es/docs/guides/">Guías</a></li>
-            <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
             <li><a href="/es/faq">Preguntas frecuentes</a></li>
             <li><a href="/es/news">Noticias</a></li>
             <li><a href="/es/docs/changelog">Notas de la versión</a></li>
@@ -207,7 +211,7 @@
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       <p>Remote Desktop Manager y Devolutions son marcas de sus propietarios; MyXterm no está afiliado a ninguno de ellos ni cuenta con su respaldo o patrocinio. Se mencionan solo para describir la compatibilidad y las diferencias.</p>
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-16">16/12/2026</time></p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

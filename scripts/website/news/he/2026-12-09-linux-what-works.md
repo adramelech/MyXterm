@@ -7,7 +7,7 @@ summary: MobaXterm הוא ל־Windows בלבד. MyXterm 0.1.0 הוא לקוח SS
 image: assets/os/linux-hosts-dark.png
 image_alt: דף Hosts ב־Linux עם sessions שמורים המסומנים PROD, STG ו־LAB, ערכת נושא כהה.
 image_caption: Linux, 6 בדצמבר 2026. hosts להדגמה בכתובות של תיעוד.
-source: 408f6d5d92db
+source: ea9e70f42dea
 ---
 
 MobaXterm היא תוכנה ל־Windows, ולכן אין MobaXterm ל־Linux. MyXterm היא חלופה חינמית בקוד פתוח: לקוח SSH עם דפדפן SFTP, ו־0.1.0 רצה על שולחנות עבודה של Linux ב־x64 תחת Wayland או X11 עם דרייבר Vulkan. הנה מה שעובד, איך מתקינים ומה עדיין לא נבדק. הפרטים, מכללי חלונות ועד קבוצת `dialout`, נמצאים במדריך החדש [MyXterm ב־Linux](/articles/myxterm-on-linux).
@@ -34,10 +34,6 @@ MobaXterm היא תוכנה ל־Windows, ולכן אין MobaXterm ל־Linux. My
 צילומי המסך האלה הם משולחן עבודה של Linux ב־6 בדצמבר, עם SSH לאותו מחשב:
 
 ![לשונית מפוצלת לשתי חלוניות מסוף](/assets/os/linux-terminal-split-dark.png)
-![כרטיס host key חדש עם ה־fingerprint מסוג SHA256](/assets/os/linux-hostkey-dark.png)
-![מסוף SSH עם חלונית Files (SFTP) לצידו](/assets/os/linux-files-dark.png)
-![Commander: המחשב הזה והשרת זה לצד זה, עם העתקה מאומתת](/assets/os/linux-commander-dark.png)
-![session של SSH המסומן PROD בפס הזהות, בלשונית ובשורת המצב](/assets/os/linux-prod-strip-dark.png)
 
 ## מגבלות ידועות
 

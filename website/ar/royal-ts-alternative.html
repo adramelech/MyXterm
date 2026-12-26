@@ -6,7 +6,7 @@
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
   <title>بديل Royal TS لـ SSH وSFTP | MyXterm</title>
-  <meta data-i18n="fact" name="description" content="بديل مجاني ومفتوح المصدر لـ Royal TS وRoyal TSX لأعمال SSH وSFTP على Mac وLinux وWindows: ما يفعله وما ينقصه وخطط الاستيراد.">
+  <meta data-i18n="fact" name="description" content="بديل مجاني ومفتوح المصدر لـ Royal TS وRoyal TSX لـ SSH وSFTP وRDP وVNC على Mac وLinux وWindows. ما يفعله وكيف تنتقل إليه.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -33,20 +33,20 @@
   <meta property="og:locale" content="ar_AR">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="بديل Royal TS لـ SSH وSFTP | MyXterm">
-  <meta property="og:description" content="بديل مجاني ومفتوح المصدر لـ Royal TS وRoyal TSX لأعمال SSH وSFTP على Mac وLinux وWindows: ما يفعله وما ينقصه وخطط الاستيراد.">
+  <meta property="og:description" content="بديل مجاني ومفتوح المصدر لـ Royal TS وRoyal TSX لـ SSH وSFTP وRDP وVNC على Mac وLinux وWindows. ما يفعله وكيف تنتقل إليه.">
   <meta property="og:url" content="https://myxterm.org/ar/royal-ts-alternative">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm على جهاز Mac: جلسة SSH مقسّمة إلى جزأين بجانب لوحة Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="بديل Royal TS لـ SSH وSFTP | MyXterm">
-  <meta name="twitter:description" content="بديل مجاني ومفتوح المصدر لـ Royal TS وRoyal TSX لأعمال SSH وSFTP على Mac وLinux وWindows: ما يفعله وما ينقصه وخطط الاستيراد.">
+  <meta name="twitter:description" content="بديل مجاني ومفتوح المصدر لـ Royal TS وRoyal TSX لـ SSH وSFTP وRDP وVNC على Mac وLinux وWindows. ما يفعله وكيف تنتقل إليه.">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://myxterm.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "البدائل", "item": "https://myxterm.org/ar/alternatives"}, {"@type": "ListItem", "position": 3, "name": "بديل Royal TS", "item": "https://myxterm.org/ar/royal-ts-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "هل يحلّ MyXterm محل Royal TS؟", "acceptedAnswer": {"@type": "Answer", "text": "لأعمال الطرفية والملفات فقط. يحتفظ MyXterm بجلسات RDP وVNC في الشجرة نفسها، مع RDP في علامة تبويب مدمجة ما زالت جزئية وVNC في عميل النظام، ولا يتضمن أنواع اتصال لإدارة Windows ولا مشاركة للفرق. أما لـ SSH وSFTP وTelnet والتسلسلي فهو خيار مجاني."}}, {"@type": "Question", "name": "هل يستطيع MyXterm استيراد مستندات Royal TS؟", "acceptedAnswer": {"@type": "Answer", "text": "ليس بعد. مستورد Royal TS مخطط له؛ وسيستورد الاتصالات وأسماء بيانات الاعتماد، ولا كلمات المرور أبدًا. أما استيراد SSH config وMobaXterm وPuTTY وSecureCRT فيعمل اليوم."}}, {"@type": "Question", "name": "هل يوجد بديل مجاني لـ Royal TSX على Mac؟", "acceptedAnswer": {"@type": "Answer", "text": "لأعمال SSH وSFTP، MyXterm مجاني على macOS بلا حد للاتصالات. أما Royal TSX فله وضع Lite مجاني محدود بـ 10 اتصالات و10 من بيانات الاعتماد ومستند واحد."}}, {"@type": "Question", "name": "هل يعمل MyXterm على Linux؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم. حزم Linux الخاصة بـ MyXterm مجرَّبة تثبيتًا في CI على 10 توزيعات، لكنها لم تُفحص يدويًا بعد على سطح مكتب Linux. وحزم Linux هذه غير موقّعة رقميًا بعد."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "هل يحلّ MyXterm محل Royal TS؟", "acceptedAnswer": {"@type": "Answer", "text": "للطرفيات والملفات، ولـ RDP وVNC في علامات تبويب ضمن الحدود المذكورة أعلاه. ليس فيه أنواع اتصال لإدارة Windows ولا مشاركة للفرق. ولـ SSH وSFTP وTelnet والتسلسلي هو خيار مجاني."}}, {"@type": "Question", "name": "هل يستطيع MyXterm استيراد مستندات Royal TS؟", "acceptedAnswer": {"@type": "Answer", "text": "لا. صيغة مستندات Royal TS غير منشورة. يفي جدول CSV باتصالاتك بالغرض، وكذلك ملفات .rdp وRDCMan وPuTTY و~/.ssh/config."}}, {"@type": "Question", "name": "هل يوجد بديل مجاني لـ Royal TSX على Mac؟", "acceptedAnswer": {"@type": "Answer", "text": "لـ SSH وSFTP، ولـ RDP وVNC في علامات تبويب، MyXterm مجاني على macOS دون حد للاتصالات. أما Royal TSX فله وضع Lite مجاني محدود بـ 10 اتصالات و10 من بيانات الاعتماد ومستند واحد."}}, {"@type": "Question", "name": "هل يعمل MyXterm على Linux؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم، على x64 وARM بمعمارية 64 بت، بصيغ .deb و.rpm وAppImage و.tar.gz. تُجرَّب الإصدارات يدويًا على Ubuntu؛ وشُغّلت حزم ARM في CI فقط. وحزم Linux ليست موقّعة رقميًا بعد."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics مفعّل في هذا المتصفح.", "analytics_off": "لقد انسحبت: Google Analytics متوقف في هذا المتصفح.", "analytics_gpc": "يرسل متصفحك إشارة Global Privacy Control، ولذلك فإن Google Analytics متوقف.", "analytics_opt_out": "إلغاء الاشتراك في التحليلات", "analytics_opt_in": "تفعيل التحليلات مجددًا"}</script>
 </head>
 <body>
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
       <nav class="site-nav" aria-label="الرئيسية">
         <ul>
+          <li><a href="/ar/features">الميزات</a></li>
           <li><a href="/ar/docs/">الوثائق</a></li>
           <li><a href="/ar/articles/">المقالات</a></li>
           <li><a href="/ar/alternatives" aria-current="true">مقارنة</a></li>
@@ -68,7 +69,7 @@
       <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/royal-ts-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/royal-ts-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/royal-ts-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/royal-ts-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/royal-ts-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/royal-ts-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/royal-ts-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/royal-ts-alternative" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/royal-ts-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/ar/download">تنزيل</a>
-      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/features">الميزات</a><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -77,10 +78,10 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/ar/">الرئيسية</a> / <a href="/ar/alternatives">البدائل</a> / بديل <bdi dir="ltr">Royal TS</bdi></p>
       <h1>بديل <bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Royal TSX</bdi> للعمل المرتكز على <bdi dir="ltr">SSH</bdi></h1>
 
-      <p data-i18n="fact" class="lede"><bdi dir="ltr">MyXterm</bdi> عميل <bdi dir="ltr">SSH</bdi> ومدير اتصالات مجاني ومفتوح المصدر <bdi dir="ltr">(Apache-2.0)</bdi> لأنظمة <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi> و<bdi dir="ltr">Windows</bdi>، وإصداره المستقر الأحدث حاليًا <data class="rel" value="v0.1.5">v0.1.5</data>. أما <bdi dir="ltr">Royal TS</bdi> (لنظام <bdi dir="ltr">Windows</bdi>) و<bdi dir="ltr">Royal TSX</bdi> (لنظام <bdi dir="ltr">macOS</bdi>) فأداتان متعددتا البروتوكولات للإدارة عن بُعد من <bdi dir="ltr">Royal Apps</bdi>، تغطيان <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> و<bdi dir="ltr">SSH</bdi> والويب ونقل الملفات وإدارة <bdi dir="ltr">Windows</bdi> <a class="src" href="#s-royal">[1]</a>. ويغطي <bdi dir="ltr">MyXterm</bdi> مجالًا أضيق هو الطرفيات والملفات، وهو مجاني بلا حد للاتصالات.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> هو الإصدار المستقر الحالي. إصدارات <bdi dir="ltr">macOS</bdi> موقّعة وموثّقة من <bdi dir="ltr">Apple (notarized)</bdi>؛ أما إصدارات <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> فغير موقّعة رقميًا حتى الآن.</strong></span> <span>تُختبر الإصدارات على <bdi dir="ltr">macOS (Apple silicon)</bdi> و<bdi dir="ltr">Windows 11</bdi> و<bdi dir="ltr">Ubuntu Linux</bdi>؛ كما اختُبر تثبيت حزم <bdi dir="ltr">Linux</bdi> على 10 توزيعات</span> <span><a href="/ar/docs/changelog#v0.1.0-limitations">القيود المعروفة</a></span></p>
+      <p data-i18n="fact" class="lede"><bdi dir="ltr">MyXterm 1.0</bdi> برنامج واحد مجاني ومفتوح المصدر <bdi dir="ltr">(Apache-2.0)</bdi> لأنظمة <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>: ‏<bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">S3</bdi> و<bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> و<bdi dir="ltr">Telnet</bdi> والمنفذ التسلسلي والأنفاق والحاويات و<bdi dir="ltr">tmux</bdi> ومراقب المضيف، في علامات تبويب داخل نافذة واحدة. لا يوجد إصدار مدفوع ولا حساب. ويحدّ <bdi dir="ltr">Royal TS</bdi> ‏<bdi dir="ltr">(Windows)</bdi> و<bdi dir="ltr">Royal TSX</bdi> ‏<bdi dir="ltr">(macOS)</bdi> الإصدار المجاني بـ 10 اتصالات؛ أما <bdi dir="ltr">MyXterm</bdi> فبلا حد، ويعمل على <bdi dir="ltr">Linux</bdi> أيضًا. <a class="src" href="#s-royal">[1]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> هو الإصدار المستقر الحالي. نسخ <bdi dir="ltr">macOS</bdi> موقّعة وموثّقة من <bdi dir="ltr">Apple</bdi>؛ أما نسخ <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> فليست موقّعة رقميًا بعد.</strong></span> <span>تُختبر الإصدارات على <bdi dir="ltr">macOS (Apple silicon)</bdi> و<bdi dir="ltr">Windows 11</bdi> و<bdi dir="ltr">Ubuntu Linux</bdi></span> <span><a href="/ar/docs/changelog#v1.0.0-limitations">القيود المعروفة</a></span></p>
 
-      <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#glance">نظرة سريعة</a></li><li><a href="#stay">من الأنسب له البقاء مع <bdi dir="ltr">Royal TS</bdi></a></li><li><a href="#differs">أين يختلف <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#behind">أين هو متأخر</a></li><li><a href="#move">نقل اتصالاتك</a></li><li><a href="#faq">الأسئلة الشائعة</a></li><li><a href="#sources">المصادر</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#glance">نظرة سريعة</a></li><li><a href="#differs">ما يمنحك إياه <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#move">نقل اتصالاتك</a></li><li><a href="#behind">ما يملكه <bdi dir="ltr">Royal TS</bdi> ويفتقر إليه <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#faq">الأسئلة الشائعة</a></li><li><a href="#sources">المصادر</a></li></ul></nav>
 
       <h2 id="glance"><bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">MyXterm</bdi> في لمحة</h2>
       <p data-i18n="fact">عمود <bdi dir="ltr">Royal TS</bdi>: صفحات الميزات لدى <bdi dir="ltr">Royal Apps</bdi> لنظامي <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">macOS</bdi>، اطُّلع عليها في 28 نوفمبر 2026.</p>
@@ -88,25 +89,17 @@
         <table class="stack">
           <thead><tr><th scope="col">المجال</th><th scope="col"><bdi dir="ltr">Royal TS</bdi> / <bdi dir="ltr">TSX</bdi> (بحسب <bdi dir="ltr">Royal Apps</bdi>)</th><th scope="col"><bdi dir="ltr">MyXterm</bdi></th></tr></thead>
           <tbody>
-            <tr><th scope="row">التطبيقات</th><td data-label="Royal TS"><bdi dir="ltr">Royal TS</bdi> لنظام <bdi dir="ltr">Windows</bdi>، و<bdi dir="ltr">Royal TSX</bdi> لنظام <bdi dir="ltr">macOS</bdi>، و<bdi dir="ltr">Royal TSi</bdi> لنظام <bdi dir="ltr">iOS</bdi>، و<bdi dir="ltr">Royal TSD</bdi> لنظام <bdi dir="ltr">Android</bdi>؛ والمستندات قابلة للتبادل بينها <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm">تطبيق سطح مكتب واحد لأنظمة <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">APP-001</bdi></span></td></tr>
+            <tr><th scope="row">التطبيقات</th><td data-label="Royal TS"><bdi dir="ltr">Royal TS</bdi> لنظام <bdi dir="ltr">Windows</bdi>، و<bdi dir="ltr">Royal TSX</bdi> لنظام <bdi dir="ltr">macOS</bdi>، و<bdi dir="ltr">Royal TSi</bdi> لنظام <bdi dir="ltr">iOS</bdi>، و<bdi dir="ltr">Royal TSD</bdi> لنظام <bdi dir="ltr">Android</bdi>؛ والمستندات قابلة للتبادل بينها <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm">تطبيق سطح مكتب واحد لأنظمة <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi></td></tr>
             <tr><th scope="row">السعر</th><td data-label="Royal TS">وضع <bdi dir="ltr">Lite</bdi> مجاني: حتى 10 اتصالات و10 من بيانات الاعتماد ومستند واحد. المستخدم الواحد 49 يورو، من دون اشتراك <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm">مجاني، <bdi dir="ltr">Apache-2.0</bdi>، بلا حد للاتصالات</td></tr>
-            <tr><th scope="row">أنواع الاتصال</th><td data-label="Royal TS"><bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">Telnet</bdi> و<bdi dir="ltr">VNC</bdi> والويب و<bdi dir="ltr">FTP/SFTP/SCP</bdi> و<bdi dir="ltr">TeamViewer</bdi> و<bdi dir="ltr">VMware</bdi> و<bdi dir="ltr">Hyper-V</bdi> وأحداث <bdi dir="ltr">Windows</bdi> والخدمات والعمليات و<bdi dir="ltr">Terminal Services</bdi> و<bdi dir="ltr">PowerShell</bdi> <a class="src" href="#s-royal">[1]</a>؛ وعلى <bdi dir="ltr">macOS</bdi>، يقتصر <bdi dir="ltr">Performance View</bdi> و<bdi dir="ltr">External Apps</bdi> على <bdi dir="ltr">Windows</bdi> حاليًا <a class="src" href="#s-royalx">[2]</a></td><td data-label="MyXterm"><bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">Telnet</bdi> والتسلسلي و<bdi dir="ltr">mosh</bdi> وصدفات محلية <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SSH-013</bdi></span> <span class="id"><bdi dir="ltr">SFTP-003</bdi></span> <span class="id"><bdi dir="ltr">PROTO-001</bdi></span> <span class="id"><bdi dir="ltr">SER-001</bdi></span> <span class="id"><bdi dir="ltr">PROTO-002</bdi></span>؛ و<bdi dir="ltr">RDP</bdi> في علامة تبويب مدمجة <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">PROTO-003</bdi></span>، و<bdi dir="ltr">VNC</bdi> في عميل النظام <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SESS-111</bdi></span>؛ ومحرك <bdi dir="ltr">FTP/FTPS</bdi> فقط، وليس في التطبيق <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">PROTO-006</bdi></span></td></tr>
+            <tr><th scope="row">أنواع الاتصال</th><td data-label="Royal TS"><bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">Telnet</bdi> و<bdi dir="ltr">VNC</bdi> والويب و<bdi dir="ltr">FTP/SFTP/SCP</bdi> و<bdi dir="ltr">TeamViewer</bdi> و<bdi dir="ltr">VMware</bdi> و<bdi dir="ltr">Hyper-V</bdi> وأحداث <bdi dir="ltr">Windows</bdi> والخدمات والعمليات و<bdi dir="ltr">Terminal Services</bdi> و<bdi dir="ltr">PowerShell</bdi> <a class="src" href="#s-royal">[1]</a>؛ وعلى <bdi dir="ltr">macOS</bdi>، يقتصر <bdi dir="ltr">Performance View</bdi> و<bdi dir="ltr">External Apps</bdi> على <bdi dir="ltr">Windows</bdi> حاليًا <a class="src" href="#s-royalx">[2]</a></td><td data-label="MyXterm"><bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">Telnet</bdi> والتسلسلي و<bdi dir="ltr">mosh</bdi> والصدفات المحلية و<bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">FTPS</bdi> و<bdi dir="ltr">S3</bdi>؛ وصفحات الويب في علامة تبويب على <bdi dir="ltr">macOS</bdi> فقط. و<bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> في علامة تبويب، أو في برنامج نظامك. يدعم <bdi dir="ltr">RDP</bdi> الحافظة، والصوت والمجلدات المشتركة عند تشغيلها؛ أما <bdi dir="ltr">VNC</bdi> فلا حافظة فيه ولا نقل ملفات بعد</td></tr>
             <tr><th scope="row">محرك الطرفية</th><td data-label="Royal TS"><bdi dir="ltr">Royal TSX: SSH</bdi> و<bdi dir="ltr">Telnet</bdi> مبنيان على <bdi dir="ltr">iTerm2</bdi>؛ و<bdi dir="ltr">RDP</bdi> مبني على <bdi dir="ltr">FreeRDP</bdi> <a class="src" href="#s-royalx">[2]</a></td><td data-label="MyXterm">طرفية ومحرك <bdi dir="ltr">SSH</bdi> وعميل <bdi dir="ltr">SFTP</bdi> خاصة به، وهي نفسها على كل نظام</td></tr>
-            <tr><th scope="row">بيانات الاعتماد</th><td data-label="Royal TS">إدارة مدمجة لبيانات الاعتماد تُورَّث من المجلدات؛ وتكامل مع <bdi dir="ltr">LastPass</bdi> و<bdi dir="ltr">KeePass</bdi> <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm">بيانات اعتماد مسمّاة قابلة لإعادة الاستخدام في سلسلة مفاتيح نظام التشغيل <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">VAULT-101</bdi></span>؛ وواجهات سطر الأوامر لـ <bdi dir="ltr">1Password</bdi> و<bdi dir="ltr">Bitwarden</bdi> و<bdi dir="ltr">KeePassXC</bdi> (ليست على <bdi dir="ltr">Windows</bdi> بعد) <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">VAULT-102</bdi></span>؛ ولم تُبنَ الوراثة من المجلدات</td></tr>
-            <tr><th scope="row">الفرق</th><td data-label="Royal TS">مشاركة قوائم الاتصال من دون بيانات اعتماد شخصية؛ والمزامنة عبر مشاركة شبكية أو تخزين سحابي؛ ويمكن لـ <bdi dir="ltr">Royal Server</bdi> استضافة المستندات <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm">لا مشاركة حتى الآن. مصادر جلسات مرتبطة للقراءة فقط <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">SESS-108</bdi></span></td></tr>
+            <tr><th scope="row">بيانات الاعتماد</th><td data-label="Royal TS">إدارة مدمجة لبيانات الاعتماد تُورَّث من المجلدات؛ وتكامل مع <bdi dir="ltr">LastPass</bdi> و<bdi dir="ltr">KeePass</bdi> <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm">بيانات تسجيل دخول مسمّاة في سلسلة مفاتيح نظام التشغيل تتشاركها جلسات كثيرة؛ ولا تمرّر المجلدات تسجيل الدخول إلى جلساتها</td></tr>
+            <tr><th scope="row">الفرق</th><td data-label="Royal TS">مشاركة قوائم الاتصال من دون بيانات اعتماد شخصية؛ والمزامنة عبر مشاركة شبكية أو تخزين سحابي؛ ويمكن لـ <bdi dir="ltr">Royal Server</bdi> استضافة المستندات <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm">لا مشاركة. يمكنك إبقاء حواسيبك متطابقة عبر مجلد تختاره</td></tr>
           </tbody>
         </table>
       </div>
 
-      <h2 id="stay">من الأنسب له البقاء مع <bdi dir="ltr">Royal TS</bdi></h2>
-      <ul data-i18n="fact">
-        <li data-status-of="PROTO-003=partial PROTO-004=in_progress"><strong>معظم يومك في <bdi dir="ltr">RDP</bdi> أو <bdi dir="ltr">VNC</bdi>.</strong> يدمج <bdi dir="ltr">Royal TS</bdi> هذه الجلسات؛ أما علامة تبويب <bdi dir="ltr">RDP</bdi> في <bdi dir="ltr">MyXterm</bdi> فهي الخيار الافتراضي لكنها ما زالت جزئية، ويُفتح <bdi dir="ltr">VNC</bdi> في عميل النظام إلى أن تصدر علامة تبويب <bdi dir="ltr">VNC</bdi> المدمجة، وهي قيد التنفيذ.</li>
-        <li><strong>تدير خوادم <bdi dir="ltr">Windows</bdi> من مكان واحد.</strong> أنواع الاتصال <bdi dir="ltr">Hyper-V</bdi> والخدمات والأحداث والعمليات و<bdi dir="ltr">PowerShell</bdi> ليس لها مقابل في <bdi dir="ltr">MyXterm</bdi>.</li>
-        <li><strong>فريقك يشارك المستندات</strong> عبر مشاركة ملفات أو تخزين سحابي أو <bdi dir="ltr">Royal Server</bdi>.</li>
-        <li><strong>تحتاج إلى تطبيقات الجوال.</strong> لا يوفّر <bdi dir="ltr">MyXterm</bdi> أيًّا منها.</li>
-      </ul>
-
-      <h2 id="differs">أين يختلف <bdi dir="ltr">MyXterm</bdi></h2>
+      <h2 id="differs">ما يمنحك إياه <bdi dir="ltr">MyXterm</bdi></h2>
       <ul data-i18n="fact">
         <li><strong>الطرفية أولًا.</strong> علامات تبويب وأجزاء مقسّمة، ولوحة <bdi dir="ltr">Files</bdi> على اتصال علامة تبويب <bdi dir="ltr">SSH</bdi> نفسه، و<bdi dir="ltr">Commander</bdi> ثنائي اللوحات، ووحدات تحكم تسلسلية مع إعدادات مسبقة للمورّدين، وتمييز الكلمات المفتاحية، وتسجيل الجلسات.</li>
         <li><strong><bdi dir="ltr">Linux</bdi> مشمول.</strong> التطبيق نفسه على محطات عمل <bdi dir="ltr">Linux</bdi>، حيث لا تذكر <bdi dir="ltr">Royal Apps</bdi> تطبيق سطح مكتب.</li>
@@ -115,43 +108,45 @@
         <li><strong>الأسرار في سلسلة مفاتيح نظام التشغيل فقط.</strong> لا يحتفظ بها أي ملف مستند.</li>
       </ul>
 
-      <h2 id="behind">أين <bdi dir="ltr">MyXterm</bdi> متأخر اليوم</h2>
-      <ul data-i18n="fact">
-        <li data-status-of="PROTO-003=partial PROTO-004=in_progress"><strong>سطح المكتب البعيد:</strong> يُفتح <bdi dir="ltr">RDP</bdi> في علامة تبويب مدمجة افتراضيًا <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">PROTO-003</bdi></span>، و<bdi dir="ltr">VNC</bdi> المدمج <span class="st st-in_progress">قيد التنفيذ</span> <span class="id"><bdi dir="ltr">PROTO-004</bdi></span>؛ ويُفتح <bdi dir="ltr">VNC</bdi>، و<bdi dir="ltr">RDP</bdi> إذا اخترت ذلك، في <bdi dir="ltr">Windows App</bdi> أو اتصال سطح المكتب البعيد <bdi dir="ltr">(Remote Desktop Connection)</bdi> أو <bdi dir="ltr">Remmina</bdi> أو <bdi dir="ltr">FreeRDP</bdi> أو مشاركة الشاشة <bdi dir="ltr">(Screen Sharing)</bdi>.</li>
-        <li><strong>الاتساع:</strong> لا أنواع اتصال للويب أو <bdi dir="ltr">TeamViewer</bdi> أو <bdi dir="ltr">VMware</bdi> أو <bdi dir="ltr">Hyper-V</bdi> أو إدارة <bdi dir="ltr">Windows</bdi>، وجلسات تنفيذ الأوامر في الحاويات <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">PROTO-104</bdi></span>.</li>
-        <li><strong>الفرق:</strong> لا مستندات مشتركة ولا مكوّن خادم.</li>
-        <li><strong>وراثة بيانات الاعتماد من المجلدات:</strong> لم تُبنَ بعد.</li>
-        <li><strong>النضج:</strong> الإصدارات المستقرة متوفرة منذ ديسمبر 2026 فقط، وإصدارات <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> غير موقّعة رقميًا بعد، ولا يوجد تدقيق أمني من طرف ثالث.</li>
-      </ul>
-
       <h2 id="move">نقل اتصالاتك من <bdi dir="ltr">Royal TS</bdi></h2>
-      <p data-i18n="fact">مستورد <bdi dir="ltr">Royal TS</bdi> <span class="st st-planned" data-scope="part">مخطط</span> <span class="id"><bdi dir="ltr">SESS-008</bdi></span>، ولم يُبنَ. وعند توفره سيجلب الاتصالات وأسماء بيانات الاعتماد فقط، ولا كلمات المرور أبدًا؛ تُدخل الأسرار من جديد وتُحفظ في سلسلة مفاتيح نظام التشغيل. وإلى ذلك الحين:</p>
+      <p data-i18n="fact">لا يوجد مستورِد لمستندات <bdi dir="ltr">Royal TS</bdi>: صيغتها غير منشورة. ويفي جدول بالغرض:</p>
+      <ol data-i18n="fact">
+        <li>أنشئ من اتصالاتك جدول <bdi dir="ltr">CSV</bdi> بأعمدة مثل <code>Label</code> و<code>Groups</code> و<code>Hostname/IP</code> و<code>Protocol</code> و<code>Port</code> و<code>Username</code>.</li>
+        <li>في <bdi dir="ltr">MyXterm</bdi> اختر <bdi dir="ltr">Hosts</bdi>، ‏<bdi dir="ltr">Import</bdi>، ‏<bdi dir="ltr">CSV table</bdi>، واقرأ الملخص قبل أن تضغط <bdi dir="ltr">Import</bdi>.</li>
+        <li>الاتصالات التي تحتفظ بها أيضًا كملفات <code>.rdp</code>، أو في <bdi dir="ltr">Remote Desktop Connection Manager</bdi> أو <bdi dir="ltr">PuTTY</bdi> أو <code>~/.ssh/config</code>، يمكن استيرادها من هناك.</li>
+        <li>لا تُقرأ كلمات المرور. اكتبها مرة واحدة في <bdi dir="ltr">MyXterm</bdi>، فتُحفظ في سلسلة مفاتيح نظامك.</li>
+      </ol>
+
+      <h2 id="behind">ما يملكه <bdi dir="ltr">Royal TS</bdi> ويفتقر إليه <bdi dir="ltr">MyXterm</bdi></h2>
       <ul data-i18n="fact">
-        <li>مضيفات <bdi dir="ltr">SSH</bdi> في <code>~/.ssh/config</code> تُستورد اليوم <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SSH-011</bdi></span>، وكذلك جلسات <bdi dir="ltr">MobaXterm</bdi> و<bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">SecureCRT</bdi> إن كانت لديك فيها.</li>
-        <li>يمكن إنشاء جلسات <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> في <bdi dir="ltr">MyXterm</bdi>. يُفتح <bdi dir="ltr">RDP</bdi> في علامة تبويب مدمجة؛ ويُفتح <bdi dir="ltr">VNC</bdi>، و<bdi dir="ltr">RDP</bdi> عبر نفق <bdi dir="ltr">SSH</bdi> من خلال جلسة <bdi dir="ltr">SSH</bdi> محفوظة، في عميل النظام.</li>
-        <li>استيراد ملفات <bdi dir="ltr">RDCMan</bdi> وملفات <code>.rdp</code> / <code>.vnc</code> <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">SESS-120</bdi></span>؛ و<bdi dir="ltr">CSV</bdi> و<bdi dir="ltr">JSON</bdi> <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">SESS-007</bdi></span>.</li>
+        <li><bdi dir="ltr">Remote Desktop Gateway</bdi> وعدة شاشات في <bdi dir="ltr">RDP</bdi>، وحافظة في <bdi dir="ltr">VNC</bdi>.</li>
+        <li>إدارة <bdi dir="ltr">Windows</bdi>: ‏<bdi dir="ltr">Hyper-V</bdi> والخدمات والأحداث والعمليات و<bdi dir="ltr">PowerShell</bdi>. وكذلك اتصالات <bdi dir="ltr">TeamViewer</bdi> و<bdi dir="ltr">VMware</bdi>.</li>
+        <li>مستندات يتشاركها الفريق، و<bdi dir="ltr">Royal Server</bdi>.</li>
+        <li>بيانات الاعتماد الموروثة من مجلد.</li>
+        <li>تطبيقات للهواتف.</li>
+        <li><strong>حقائق عن المشروع.</strong> الإصدارات المستقرة موجودة منذ ديسمبر 2026. ونسخ <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> ليست موقّعة رقميًا بعد، ولم يُجرَ أي تدقيق أمني من جهة خارجية.</li>
       </ul>
 
       <h2 id="faq">الأسئلة الشائعة</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-royal-1">
         <h3 id="faq-royal-1">هل يحلّ <bdi dir="ltr">MyXterm</bdi> محل <bdi dir="ltr">Royal TS</bdi>؟</h3>
-        <p>لأعمال الطرفية والملفات فقط. يحتفظ <bdi dir="ltr">MyXterm</bdi> بجلسات <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> في الشجرة نفسها، مع <bdi dir="ltr">RDP</bdi> في علامة تبويب مدمجة ما زالت جزئية و<bdi dir="ltr">VNC</bdi> في عميل النظام، ولا يتضمن أنواع اتصال لإدارة <bdi dir="ltr">Windows</bdi> ولا مشاركة للفرق. أما لـ <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">Telnet</bdi> والتسلسلي فهو خيار مجاني.</p>
+        <p>للطرفيات والملفات، ولـ <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> في علامات تبويب ضمن الحدود المذكورة أعلاه. ليس فيه أنواع اتصال لإدارة <bdi dir="ltr">Windows</bdi> ولا مشاركة للفرق. ولـ <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">Telnet</bdi> والتسلسلي هو خيار مجاني.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-royal-2">
         <h3 id="faq-royal-2">هل يستطيع <bdi dir="ltr">MyXterm</bdi> استيراد مستندات <bdi dir="ltr">Royal TS</bdi>؟</h3>
-        <p>ليس بعد. مستورد <bdi dir="ltr">Royal TS</bdi> مخطط له؛ وسيستورد الاتصالات وأسماء بيانات الاعتماد، ولا كلمات المرور أبدًا. أما استيراد <bdi dir="ltr">SSH config</bdi> و<bdi dir="ltr">MobaXterm</bdi> و<bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">SecureCRT</bdi> فيعمل اليوم.</p>
+        <p>لا. صيغة مستندات <bdi dir="ltr">Royal TS</bdi> غير منشورة. يفي جدول <bdi dir="ltr">CSV</bdi> باتصالاتك بالغرض، وكذلك ملفات <bdi dir="ltr">.rdp</bdi> و<bdi dir="ltr">RDCMan</bdi> و<bdi dir="ltr">PuTTY</bdi> و<code>~/.ssh/config</code>.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-royal-3">
         <h3 id="faq-royal-3">هل يوجد بديل مجاني لـ <bdi dir="ltr">Royal TSX</bdi> على <bdi dir="ltr">Mac</bdi>؟</h3>
-        <p>لأعمال <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi>، <bdi dir="ltr">MyXterm</bdi> مجاني على <bdi dir="ltr">macOS</bdi> بلا حد للاتصالات. أما <bdi dir="ltr">Royal TSX</bdi> فله وضع <bdi dir="ltr">Lite</bdi> مجاني محدود بـ 10 اتصالات و10 من بيانات الاعتماد ومستند واحد.</p>
+        <p>لـ <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi>، ولـ <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> في علامات تبويب، <bdi dir="ltr">MyXterm</bdi> مجاني على <bdi dir="ltr">macOS</bdi> دون حد للاتصالات. أما <bdi dir="ltr">Royal TSX</bdi> فله وضع <bdi dir="ltr">Lite</bdi> مجاني محدود بـ 10 اتصالات و10 من بيانات الاعتماد ومستند واحد.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-royal-4">
         <h3 id="faq-royal-4">هل يعمل <bdi dir="ltr">MyXterm</bdi> على <bdi dir="ltr">Linux</bdi>؟</h3>
-        <p>نعم. حزم <bdi dir="ltr">Linux</bdi> الخاصة بـ <bdi dir="ltr">MyXterm</bdi> مجرَّبة تثبيتًا في <bdi dir="ltr">CI</bdi> على 10 توزيعات، لكنها لم تُفحص يدويًا بعد على سطح مكتب <bdi dir="ltr">Linux</bdi>. وحزم <bdi dir="ltr">Linux</bdi> هذه غير موقّعة رقميًا بعد.</p>
+        <p>نعم، على <bdi dir="ltr">x64</bdi> و<bdi dir="ltr">ARM</bdi> بمعمارية 64 بت، بصيغ <bdi dir="ltr">.deb</bdi> و<bdi dir="ltr">.rpm</bdi> و<bdi dir="ltr">AppImage</bdi> و<bdi dir="ltr">.tar.gz</bdi>. تُجرَّب الإصدارات يدويًا على <bdi dir="ltr">Ubuntu</bdi>؛ وشُغّلت حزم <bdi dir="ltr">ARM</bdi> في <bdi dir="ltr">CI</bdi> فقط. وحزم <bdi dir="ltr">Linux</bdi> ليست موقّعة رقميًا بعد.</p>
       </section>
 
       <h2 id="sources">المصادر</h2>
-      <p data-i18n="fact" class="small muted">جميعها قُرئت في 28 نوفمبر 2026. تغيّر الجهات المطورة صفحاتها وأسعارها وتراخيصها؛ تحقق من المصدر قبل أن تقرر. حالات <bdi dir="ltr">MyXterm</bdi> مأخوذة من <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> في اليوم نفسه، مع معرّف الميزة؛ و<q>جزئي</q> تعني أن الميزة تعمل في التطبيق لكنها لا تستوفي معايير القبول الكاملة بعد.</p>
+      <p data-i18n="fact" class="small muted">قُرئت كلها في 28 نوفمبر 2026. يغيّر المورّدون صفحاتهم وأسعارهم وتراخيصهم؛ فتحقق من المصدر قبل أن تقرر. وما يخص <bdi dir="ltr">MyXterm</bdi> يصف الإصدار 1.0.0. تبيّن <a href="/ar/docs/features">حالة الميزات حسب المعرّف</a> مدى اكتمال كل وظيفة.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-royal"><bdi dir="ltr">Royal TS</bdi> لنظام <bdi dir="ltr">Windows</bdi>، الميزات والإصدارات: <a href="https://www.royalapps.com/ts/win/features"><bdi dir="ltr">royalapps.com/ts/win/features</bdi></a></li>
         <li id="s-royalx"><bdi dir="ltr">Royal TSX</bdi> لنظام <bdi dir="ltr">macOS</bdi>، الميزات: <a href="https://www.royalapps.com/ts/mac/features"><bdi dir="ltr">royalapps.com/ts/mac/features</bdi></a></li>
@@ -161,11 +156,11 @@
       <ul data-i18n="fact">
         <li><a href="/ar/alternatives">مقارنة جميع البدائل</a>، و<a href="/ar/mobaxterm-alternative">المقارنة الكاملة مع <bdi dir="ltr">MobaXterm</bdi></a></li>
         <li>تنزيلات عميل <bdi dir="ltr">SSH</bdi> المجاني لأنظمة <a href="/ar/download-windows"><bdi dir="ltr">Windows</bdi></a> و<a href="/ar/download-macos"><bdi dir="ltr">Mac</bdi></a> و<a href="/ar/download-linux"><bdi dir="ltr">Linux</bdi></a>، أو <a href="/ar/download">جميع التنزيلات</a></li>
-        <li><a href="/ar/docs/features">ما يعمل اليوم، ميزة بميزة</a> و<a href="/ar/docs/security">نموذج الأمان</a></li>
+        <li><a href="/ar/docs/features">حالة الميزات حسب المعرّف</a> و<a href="/ar/docs/security">نموذج الأمان</a></li>
         <li><a href="/ar/remote-desktop-manager-alternative">بديل <bdi dir="ltr">Remote Desktop Manager</bdi></a>، مدير آخر متعدد البروتوكولات</li>
         <li><a href="/ar/royal-ts-license-key">سعر <bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Royal TSX</bdi></a>: كم يكلّف <bdi dir="ltr">Royal TS</bdi>، وما الذي يغطيه <bdi dir="ltr">MyXterm</bdi> بلا حد للاتصالات</li>
       </ul>
-      <p data-i18n="fact" class="updated">آخر تحديث <time datetime="2026-12-16">16/12/2026</time></p>
+      <p data-i18n="fact" class="updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -176,12 +171,13 @@
           <h2 class="footer-h">الموقع</h2>
           <ul>
             <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/features">الميزات</a></li>
             <li><a href="/ar/docs/">الوثائق</a></li>
             <li><a href="/ar/alternatives">مقارنة</a></li>
             <li><a href="/ar/free">مجاني دائمًا</a></li>
             <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> للماك: مقارنة البدائل</a></li>
             <li><a href="/ar/docs/guides/">الأدلة</a></li>
-            <li><a href="/ar/termius-securecrt-alternative">بديل لـ <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi></a></li>
             <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
             <li><a href="/ar/news">الأخبار</a></li>
             <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>
@@ -213,7 +209,7 @@
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
       <p><bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Royal TSX</bdi> و<bdi dir="ltr">Royal Server</bdi> و<bdi dir="ltr">Royal Apps</bdi> علامات تجارية لأصحابها؛ و<bdi dir="ltr">MyXterm</bdi> غير تابع لأي منهم ولا مدعوم أو مرعي من أي منهم. تُذكر أسماؤهم فقط لوصف التوافق والاختلافات.</p>
       <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
-      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-16">16/12/2026</time></p>
+      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

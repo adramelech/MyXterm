@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm على جهاز Mac: جلسة SSH مقسّمة إلى جزأين بجانب لوحة Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="لوحة SFTP جانبية بجوار طرفية SSH | MyXterm">
   <meta name="twitter:description" content="تصفّح الملفات وحرّرها وانسخها بجوار جلسة SSH دون تسجيل دخول ثانٍ: كيف تعمل لوحة SFTP الجانبية، وما المهام التي تسرّعها، وما الذي يجب التحقق منه.">
@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://myxterm.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المقالات", "item": "https://myxterm.org/ar/articles/"}, {"@type": "ListItem", "position": 3, "name": "لوحة SFTP الجانبية", "item": "https://myxterm.org/ar/articles/sftp-side-panel-ssh-terminal"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SFTP بجوار طرفية SSH: لوحة جانبية للملفات وكيف تستخدمها بأمان", "description": "تصفّح الملفات وحرّرها وانسخها بجوار جلسة SSH دون تسجيل دخول ثانٍ: كيف تعمل لوحة SFTP الجانبية، وما المهام التي تسرّعها، وما الذي يجب التحقق منه.", "datePublished": "2026-12-21", "dateModified": "2026-12-21", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ar/"}, "mainEntityOfPage": "https://myxterm.org/ar/articles/sftp-side-panel-ssh-terminal", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SFTP بجوار طرفية SSH: لوحة جانبية للملفات وكيف تستخدمها بأمان", "description": "تصفّح الملفات وحرّرها وانسخها بجوار جلسة SSH دون تسجيل دخول ثانٍ: كيف تعمل لوحة SFTP الجانبية، وما المهام التي تسرّعها، وما الذي يجب التحقق منه.", "datePublished": "2026-12-21", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ar/"}, "mainEntityOfPage": "https://myxterm.org/ar/articles/sftp-side-panel-ssh-terminal", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics مفعّل في هذا المتصفح.", "analytics_off": "لقد انسحبت: Google Analytics متوقف في هذا المتصفح.", "analytics_gpc": "يرسل متصفحك إشارة Global Privacy Control، ولذلك فإن Google Analytics متوقف.", "analytics_opt_out": "إلغاء الاشتراك في التحليلات", "analytics_opt_in": "تفعيل التحليلات مجددًا"}</script>
 </head>
 <body>
@@ -57,6 +57,7 @@
       <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
       <nav class="site-nav" aria-label="الرئيسية">
         <ul>
+          <li><a href="/ar/features">الميزات</a></li>
           <li><a href="/ar/docs/">الوثائق</a></li>
           <li><a href="/ar/articles/" aria-current="true">المقالات</a></li>
           <li><a href="/ar/alternatives">مقارنة</a></li>
@@ -69,7 +70,7 @@
       <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/articles/sftp-side-panel-ssh-terminal" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/sftp-side-panel-ssh-terminal" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/sftp-side-panel-ssh-terminal" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/sftp-side-panel-ssh-terminal" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/sftp-side-panel-ssh-terminal" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/sftp-side-panel-ssh-terminal" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/sftp-side-panel-ssh-terminal" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/sftp-side-panel-ssh-terminal" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/sftp-side-panel-ssh-terminal" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/ar/download">تنزيل</a>
-      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/features">الميزات</a><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -85,7 +86,7 @@
 
       <p>ينقل معظم مسؤولي الأنظمة الملفات باستخدام عميل <bdi dir="ltr">SFTP</bdi> منفصل أو بكتابة أمر <code>scp</code> يدويًا. كلا الطريقتين تعمل، لكن كلتيهما تعني اتصالًا ثانيًا: طلبًا آخر لكلمة المرور أو <bdi dir="ltr">MFA</bdi>، ومضيفًا وسيطًا آخر يجب إعداده، وفرصة أخرى لاختيار الخادم الخطأ من قائمة. اللوحة المجاورة للطرفية تلغي هذه الخطوة. يشرح هذا المقال كيف تعمل هذه اللوحة، والمهام اليومية التي تسرّعها، وما يجب التحقق منه قبل الوثوق بها على مضيفات الإنتاج.</p>
 
-      <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#why">لماذا لوحة بجوار الطرفية</a></li><li><a href="#binding">القاعدة: اللوحة تبقى على مضيفها</a></li><li><a href="#workflows">سير العمل اليومي</a></li><li><a href="#safe">كيف يبدو النقل الآمن</a></li><li><a href="#no-sftp">الأجهزة التي لا تدعم <bdi dir="ltr">SFTP</bdi></a></li><li><a href="#myxterm">ما يفعله <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#limits">ما لا يفعله <bdi dir="ltr">MyXterm</bdi> بعد</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#why">لماذا لوحة بجوار الطرفية</a></li><li><a href="#binding">القاعدة: اللوحة تبقى على مضيفها</a></li><li><a href="#workflows">سير العمل اليومي</a></li><li><a href="#safe">كيف يبدو النقل الآمن</a></li><li><a href="#resume">الاستئناف والملفات الصغيرة الكثيرة</a></li><li><a href="#no-sftp">الأجهزة التي لا تدعم <bdi dir="ltr">SFTP</bdi></a></li><li><a href="#myxterm">ما يفعله <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#limits">ما لا يفعله <bdi dir="ltr">MyXterm</bdi> بعد</a></li></ul></nav>
 
       <h2 id="why">لماذا لوحة بجوار الطرفية</h2>
       <p>ليس <bdi dir="ltr">SFTP</bdi> بروتوكولًا مستقلًا على منفذ خاص به، بل هو نظام فرعي يعمل داخل اتصال <bdi dir="ltr">SSH</bdi> <a class="src" href="#s-sftp">[1]</a>. والعميل الذي لديه اتصال <bdi dir="ltr">SSH</bdi> مفتوح يستطيع أن يفتح عليه قناة إضافية ويتخاطب فيها عبر <bdi dir="ltr">SFTP</bdi>. ولذلك آثار عملية:</p>
@@ -121,39 +122,63 @@
         <li><strong>رسائل تأكيد تذكر المضيف.</strong> يجب أن تعرض رسالة تأكيد الحذف أو الاستبدال المضيفَ والمسار الكامل وعدد العناصر المتأثرة، لا مجرد <q>هل أنت متأكد؟</q></li>
       </ul>
 
+      <h2 id="resume">استأنف تنزيلًا منقطعًا، وانسخ ملفات صغيرة كثيرة</h2>
+      <p>التنزيل الكبير الذي ينقطع عند 90 % لا يجب أن يبدأ من جديد. ولديك على سطر الأوامر ثلاثة خيارات:</p>
+      <pre data-i18n="skip"><code>sftp admin@backup.example.com
+sftp&gt; reget /srv/images/disk.img
+
+rsync --partial --progress admin@backup.example.com:/srv/images/disk.img .
+
+lftp -e 'get -c /srv/images/disk.img; quit' sftp://admin@backup.example.com</code></pre>
+      <p data-i18n="fact">يواصل <code>reget</code> من نهاية الملف الجزئي ولا ينظر إلى ما هو موجود فيه بالفعل. ويحذّر الدليل من أن النتيجة قد تكون تالفة غالبًا إن اختلف الجزآن <a class="src" href="#s-sftp-man">[3]</a>. أما <code>rsync --partial</code> فيحتفظ بالملف الجزئي ويقارنه بملف الخادم ويرسل المختلف فقط <a class="src" href="#s-rsync">[4]</a>، فشغّل الأمر نفسه من جديد؛ ويحتاج إلى <bdi dir="ltr">rsync</bdi> على الجانبين. ويواصل <code>lftp</code> بالطريقة نفسها بـ <code>get -c</code> <a class="src" href="#s-lftp">[5]</a>. وبعد <code>reget</code> أو <code>lftp</code> قارن <code>sha256sum</code> من الجانبين بنفسك.</p>
+      <p data-i18n="fact">آلاف الملفات الصغيرة بطيئة لسبب آخر: فـ <bdi dir="ltr">SFTP</bdi> يسأل الخادم عدة أسئلة لكل ملف. وتيار واحد يتجنب ذلك:</p>
+      <pre data-i18n="skip"><code>ssh admin@web01.example.com 'tar cf - -C /srv/www site' | tar xf -</code></pre>
+      <p data-i18n="fact"><strong>في <bdi dir="ltr">MyXterm</bdi>،</strong> التنزيل عبر <bdi dir="ltr">SFTP</bdi> الذي فقد اتصاله يحتفظ بما حصل عليه، ابتداءً من <bdi dir="ltr">1 MB</bdi>، إلى أن تغلق علامة التبويب. يواصل <strong><bdi dir="ltr">Retry</bdi></strong> من هناك، ولا يُحفظ الملف إلا حين تساوي قيمة <bdi dir="ltr">SHA-256</bdi> الخاصة به قيمة الخادم. وإن لم يستطع الخادم حسابها، بدأ التنزيل من جديد. أما الرفع والملفات داخل مجلد فتبدأ دائمًا من البداية. ويمكن إيقاف النسخ مؤقتًا واستئنافه. وتنتقل المجلدات ذات الملفات الصغيرة الكثيرة تلقائيًا في تيار <code>tar</code> واحد: في اختبارنا استغرقت 1,000 ملف بحجم <bdi dir="ltr">1 KB</bdi> أقل من ثانية بدل نحو 25 مع تفعيل المجاميع التدقيقية <a class="src" href="#s-mx-log">[6]</a>. وإن كان يجب على خوادمك تسجيل كل ملف، فأوقف ذلك في <bdi dir="ltr">Settings</bdi> › <bdi dir="ltr">Files</bdi>.</p>
+
+      <figure data-i18n="fact" class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-transfers-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-transfers-dark.webp"><img src="/assets/shots1120/v1-transfers-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="قائمة النقل في MyXterm فيها تنزيل متوقف مؤقتًا ورفع جارٍ وملف منتهٍ."></picture></a><figcaption>قائمة النقل. بيانات تجريبية. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+
       <h2 id="no-sftp">الأجهزة التي لا تدعم <bdi dir="ltr">SFTP</bdi></h2>
       <p>كثير من المبدّلات وأجهزة التوجيه والأجهزة المخصصة ترفض النظام الفرعي <bdi dir="ltr">SFTP</bdi> لكنها لا تزال تقبل <bdi dir="ltr">SCP</bdi> لملف واحد، وهكذا تُنسخ البرامج الثابتة وملفات الإعدادات في الغالب. والعميل الذي يلجأ إلى <bdi dir="ltr">SCP</bdi> بديلًا يتيح لك نقل ذلك الملف دون تصفّح، ودون أن تفقد الطرفية عند رفض <bdi dir="ltr">SFTP</bdi>.</p>
 
       <h2 id="myxterm">ما يفعله <bdi dir="ltr">MyXterm</bdi></h2>
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مدير اتصالات وطرفية مجاني ومفتوح المصدر <bdi dir="ltr">(Apache-2.0)</bdi> لأنظمة <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi> و<bdi dir="ltr">Windows</bdi>. <strong>الإصدار <data class="rel" value="v0.1.5">v0.1.5</data> هو الإصدار المستقر الحالي. بنيات <bdi dir="ltr">macOS</bdi> موقّعة وموثّقة <bdi dir="ltr">(notarized)</bdi>؛ أما بنيات <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> فغير موقّعة رقميًا حتى الآن.</strong></p>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-files.png"><img src="/assets/remote/ssh-files.png" width="1234" height="651" loading="lazy" decoding="async" alt="جلسة SSH مقسّمة إلى جزأين، ولوحة Files مفتوحة على المسار /etc في الخادم."></a><figcaption><bdi dir="ltr">SSH</bdi> في جزأين بجوار لوحة <bdi dir="ltr">Files</bdi>، على خادم مختبر. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-workstation-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-workstation-dark.webp"><img src="/assets/shots1120/v1-workstation-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm: شجرة الجلسات على اليسار، وطرفية SSH في الوسط، ولوحة Files (SFTP) على اليمين."></picture></a><figcaption>جلسة <bdi dir="ltr">SSH</bdi> بجانب لوحة <bdi dir="ltr">Files</bdi>. بيانات تجريبية. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
       <ul data-i18n="fact">
-        <li><strong>لوحة <bdi dir="ltr">Files</bdi> على اتصال علامة التبويب نفسها.</strong> لا تسجيل دخول ثانيًا؛ وتذكر الترويسة المضيف واسم الدخول المرتبطة بهما. خيار <q><bdi dir="ltr">Follow terminal folder</bdi></q> معطّل افتراضيًا، ولا يستخدم <bdi dir="ltr">OSC 7</bdi> إلا عند تطابق المضيف <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SFTP-003</bdi></span>.</li>
-        <li><strong>التنزيل بطريقتك.</strong> حدّد عدة عناصر، ونزّل مجلدات كاملة، واختر عبر <q><bdi dir="ltr">Download to</bdi>…</q> أي مجلد لعلامة التبويب، أو عيّن مجلد تنزيل (أو اطلب السؤال في كل مرة) في الإعدادات <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SFTP-107</bdi></span>, <span class="st st-implemented">منفَّذ</span> <span class="id"><bdi dir="ltr">SFTP-109</bdi></span>.</li>
-        <li><strong>التحرير في محررك.</strong> ينسخ <bdi dir="ltr">F4</bdi> ملفًا حجمه حتى <bdi dir="ltr">8 MiB</bdi> إلى مجلد خاص ويفتحه في المحرر الذي اخترته في الإعدادات. وعند الحفظ تظهر بطاقة تعرض <bdi dir="ltr">Upload</bdi> وتحذّر إذا تغيّر الملف على الخادم <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SFTP-006</bdi></span>.</li>
-        <li><strong>نسخ موثّق.</strong> كل عملية نقل تكتب ملفًا مؤقتًا، وتتحقق من <bdi dir="ltr">SHA-256</bdi>، ثم تستبدل الملف الهدف بعد ذلك فقط. وعند وجود اسم مسبقًا يُطرح السؤال أولًا: استبدال أم تخطٍّ أم إعادة تسمية أم الأحدث فقط <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">XFER-002</bdi></span> <span class="id"><bdi dir="ltr">XFER-102</bdi></span>.</li>
+        <li><strong>لوحة <bdi dir="ltr">Files</bdi> على اتصال علامة التبويب نفسها.</strong> لا تسجيل دخول ثانيًا؛ وتذكر الترويسة المضيف واسم الدخول المرتبطة بهما. خيار <q><bdi dir="ltr">Follow terminal folder</bdi></q> معطّل افتراضيًا، ولا يستخدم <bdi dir="ltr">OSC 7</bdi> إلا عند تطابق المضيف.</li>
+        <li><strong>التنزيل بطريقتك.</strong> حدّد عدة عناصر، ونزّل مجلدات كاملة، واختر عبر <q><bdi dir="ltr">Download to</bdi>…</q> أي مجلد لعلامة التبويب، أو عيّن مجلد تنزيل (أو اطلب السؤال في كل مرة) في <bdi dir="ltr">Settings</bdi>.</li>
+        <li><strong>التحرير في محررك.</strong> ينسخ <bdi dir="ltr">F4</bdi> ملفًا حجمه حتى <bdi dir="ltr">8 MiB</bdi> إلى مجلد خاص ويفتحه في المحرر الذي اخترته في <bdi dir="ltr">Settings</bdi>. وحين تحفظ، تظهر بطاقة تعرض <bdi dir="ltr">Upload</bdi> وتحذّر إن تغيّر الملف على الخادم.</li>
+        <li><strong>المعاينة.</strong> يعرض <bdi dir="ltr">F3</bdi> ملفًا بعيدًا نصيًا أو <bdi dir="ltr">JSON</bdi> أو <bdi dir="ltr">CSV</bdi> أو صورة في علامة تبويب، للقراءة فقط، ولا يحفظ شيئًا على حاسوبك.</li>
+        <li><strong>الملفات بصلاحيات <bdi dir="ltr">root</bdi>.</strong> يفتح زر القفل ويحفظ ملفات مفردة قد لا يُسمح لحسابك بتغييرها، مثل التي في <code>/etc</code>. يطلب <bdi dir="ltr">sudo</bdi> كلمة المرور في الطرفية؛ وتتحول اللوحة إلى الأحمر، وتنتهي الصلاحية بعد 10 دقائق دون استخدام.</li>
+        <li><strong>نسخ موثّقة.</strong> تكتب كل عملية نقل ملفًا مؤقتًا، وتتحقق من <bdi dir="ltr">SHA-256</bdi>، ثم تستبدل الملف الهدف بعد ذلك فقط. وعند وجود الاسم مسبقًا يُطرح السؤال أولًا: استبدال أم تخطٍّ أم إعادة تسمية أم الأحدث فقط.</li>
         <li><strong>حماية بيئة الإنتاج.</strong> عمليات الحذف و <bdi dir="ltr">chmod</bdi> والاستبدال تذكر المضيف والمسار الكامل؛ وعلى المضيفات الموسومة <bdi dir="ltr">PROD</bdi> لا يكون <bdi dir="ltr">Enter</bdi> هو الخيار الافتراضي، ويلزم ضغط ثانٍ.</li>
-        <li><strong><bdi dir="ltr">Commander</bdi> و <bdi dir="ltr">Open a terminal here</bdi>.</strong> عرض بلوحتين لهذا الحاسوب والخادم عبر الاتصال نفسه، وجزء جديد يبدأ في المجلد الذي تعرضه <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SFTP-005</bdi></span> <span class="id"><bdi dir="ltr">SFTP-105</bdi></span>.</li>
-        <li><strong><bdi dir="ltr">SCP</bdi> عند رفض <bdi dir="ltr">SFTP</bdi>.</strong> تُنقل الملفات المفردة عبر <bdi dir="ltr">SCP</bdi>، وتستمر الطرفية في العمل <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SFTP-002</bdi></span>.</li>
+        <li><strong><bdi dir="ltr">Commander</bdi> و <bdi dir="ltr">Open a terminal here</bdi>.</strong> عرض بلوحتين لهذا الحاسوب والخادم عبر الاتصال نفسه، وجزء جديد يبدأ في المجلد الذي تعرضه. ويميّز <bdi dir="ltr">Shift+F2</bdi> ما ينقص أحد الجانبين أو ما هو أقدم فيه؛ ولا تُقارن المجلدات الفرعية.</li>
+        <li><strong><bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">S3</bdi>.</strong> تُفتح الخوادم دون <bdi dir="ltr">SSH</bdi> والـ <bdi dir="ltr">buckets</bdi> في <a href="/ar/articles/ftp-s3-client-with-ssh">علامات تبويب خاصة بها</a>، لا في هذه اللوحة.</li>
+        <li><strong><bdi dir="ltr">SCP</bdi> عند رفض <bdi dir="ltr">SFTP</bdi>.</strong> تُنقل الملفات المفردة عبر <bdi dir="ltr">SCP</bdi>، وتستمر الطرفية في العمل.</li>
       </ul>
       <p>ما وصل في كل إصدار موجود في <a href="/ar/docs/changelog">سجل التغييرات</a>. وللمجلدات التي تضم مئات المضيفات، راجع <a href="/ar/docs/guides/manage-many-ssh-sessions">إدارة عدد كبير من جلسات <bdi dir="ltr">SSH</bdi></a>؛ وإن كنت قادمًا من <bdi dir="ltr">MobaXterm</bdi>، فراجع صفحة <a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a>.</p>
 
+      <figure data-i18n="fact" class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-preview-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-preview-dark.webp"><img src="/assets/shots1120/v1-preview-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="ملف JSON من الخادم في علامة تبويب معاينة، مع أرقام الأسطر والألوان."></picture></a><figcaption>يعرض <bdi dir="ltr">F3</bdi> ملفًا من الخادم دون حفظه. بيانات تجريبية. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+
       <h2 id="limits">ما لا يفعله <bdi dir="ltr">MyXterm</bdi> بعد</h2>
       <ul data-i18n="fact">
-        <li><strong>لا توجد نافذة لقائمة انتظار النقل.</strong> الإيقاف المؤقت والاستئناف والأولويات وتحديد عرض النطاق مخطط لها <span class="id"><bdi dir="ltr">XFER-001</bdi></span>.</li>
-        <li><strong>لا تصفّح باستخدام <bdi dir="ltr">sudo</bdi> ولا مزامنة للمجلدات.</strong> كلاهما مخطط له <span class="id"><bdi dir="ltr">SFTP-101</bdi></span> <span class="id"><bdi dir="ltr">SFTP-103</bdi></span>.</li>
-        <li><strong>سحب الملفات إلى الخارج.</strong> على <bdi dir="ltr">macOS</bdi>، تُنزَّل الملفات المسحوبة من اللوحة إلى <bdi dir="ltr">Finder</bdi> في ذلك المكان. أما على <bdi dir="ltr">Windows</bdi> و <bdi dir="ltr">Linux</bdi> فإن الإفلات خارج النافذة يعرض بدلًا من ذلك <q><bdi dir="ltr">Download to</bdi>…</q> <span class="st st-in_progress">قيد التنفيذ</span> <span class="id"><bdi dir="ltr">SFTP-108</bdi></span>.</li>
-        <li><strong>لم يُختبر يدويًا في كل مكان.</strong> معظم هذه الميزات لها اختبارات آلية فقط؛ ولم يُتحقق يدويًا من سحب الملفات إلى الخارج على أي نظام. جرّبه على مضيف اختبار قبل أن تعتمد عليه.</li>
+        <li><strong>لا أولويات ولا حدّ لعرض النطاق</strong> ولا سجل لعمليات النقل بعد إعادة التشغيل.</li>
+        <li><strong>الملفات بصلاحيات <bdi dir="ltr">root</bdi> للتحرير.</strong> لا تستطيع الحذف ولا إعادة التسمية ولا الرفع. ولا توجد مزامنة للمجلدات.</li>
+        <li><strong>سحب الملفات إلى الخارج.</strong> على <bdi dir="ltr">macOS</bdi>، تُنزَّل الملفات المسحوبة من اللوحة إلى <bdi dir="ltr">Finder</bdi> هناك. أما على <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> فإن الإفلات خارج النافذة يعرض <q><bdi dir="ltr">Download to</bdi>…</q> بدلًا من ذلك.</li>
+        <li><strong>جُرّب غالبًا على <bdi dir="ltr">Windows 11</bdi>.</strong> جُرّب هناك الرفع والتنزيل والإيقاف المؤقت والاستئناف والمعاينة والملفات بصلاحيات <bdi dir="ltr">root</bdi> مع خوادم <bdi dir="ltr">Linux</bdi>. ولم يُجرَّب سحب الملفات إلى الخارج على أي نظام.</li>
       </ul>
-      <p class="actions"><a class="btn btn-primary" href="/ar/download">تنزيل <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/ar/docs/features">الميزات والحالة</a></p>
+      <p class="actions"><a class="btn btn-primary" href="/ar/download">تنزيل <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/ar/docs/features">حالة الميزات حسب المعرّف</a></p>
 
       <h2 id="sources">المصادر</h2>
-      <p data-i18n="fact" class="small muted">تاريخ الاطلاع: 21 ديسمبر 2026. حالات <bdi dir="ltr">MyXterm</bdi> مأخوذة من <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> في اليوم نفسه؛ و<q>جزئي</q> تعني أن الميزة تعمل في التطبيق لكنها لا تستوفي بعدُ جميع معايير القبول الخاصة بها.</p>
+      <p data-i18n="fact" class="small muted">قُرئت في 21 ديسمبر 2026، وصفحات دليل <bdi dir="ltr">sftp</bdi> و<bdi dir="ltr">rsync</bdi> و<bdi dir="ltr">lftp</bdi> في 26 ديسمبر. وما يفعله <bdi dir="ltr">MyXterm</bdi> مذكور بحسب الإصدار 1.0.0.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-sftp">دليل <bdi dir="ltr">OpenBSD</bdi>، <bdi dir="ltr">sftp</bdi>(1): <a href="https://man.openbsd.org/sftp.1"><bdi dir="ltr">man.openbsd.org/sftp.1</bdi></a></li>
         <li id="s-mx"><bdi dir="ltr">MyXterm</bdi>: من <bdi dir="ltr">SFTP-002</bdi> إلى <bdi dir="ltr">SFTP-108</bdi>، و <bdi dir="ltr">XFER-001</bdi> و <bdi dir="ltr">XFER-002</bdi> و <bdi dir="ltr">XFER-102</bdi> في <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a>؛ وطلبات السحب <a href="https://github.com/adramelech/MyXterm/pull/318">#318</a> و<a href="https://github.com/adramelech/MyXterm/pull/400">#400</a> و<a href="https://github.com/adramelech/MyXterm/pull/420">#420</a></li>
+        <li id="s-sftp-man"><bdi dir="ltr">OpenSSH</bdi>، صفحة دليل <code>sftp</code> (<code>reget</code>، <code>-a</code>): <a href="https://man.openbsd.org/sftp"><bdi dir="ltr">man.openbsd.org/sftp</bdi></a></li>
+        <li id="s-rsync">صفحة دليل <bdi dir="ltr">rsync</bdi> (<code>--partial</code>): <a href="https://download.samba.org/pub/rsync/rsync.1"><bdi dir="ltr">download.samba.org/pub/rsync/rsync.1</bdi></a></li>
+        <li id="s-lftp">صفحة دليل <bdi dir="ltr">lftp</bdi> (<code>get -c</code>): <a href="https://lftp.yar.ru/lftp-man.html"><bdi dir="ltr">lftp.yar.ru/lftp-man.html</bdi></a></li>
+        <li id="s-mx-log">سجل تغييرات <bdi dir="ltr">MyXterm</bdi>، الإصدار 1.0.0: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md"><bdi dir="ltr">CHANGELOG.md</bdi></a></li>
       </ol>
-      <p class="updated">آخر تحديث <time datetime="2026-12-21">21/12/2026</time></p>
+      <p class="updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
       </article>
     </div>
   </main>
@@ -165,13 +190,14 @@
           <h2 class="footer-h">الموقع</h2>
           <ul>
             <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/features">الميزات</a></li>
             <li><a href="/ar/docs/">الوثائق</a></li>
             <li><a href="/ar/alternatives">مقارنة</a></li>
             <li><a href="/ar/free">مجاني دائمًا</a></li>
             <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> للماك: مقارنة البدائل</a></li>
             <li><a href="/ar/docs/guides/">الأدلة</a></li>
             <li><a href="/ar/articles/">المقالات</a></li>
-            <li><a href="/ar/termius-securecrt-alternative">بديل لـ <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi></a></li>
             <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
             <li><a href="/ar/news">الأخبار</a></li>
             <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>
@@ -203,7 +229,7 @@
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
       <p><bdi dir="ltr">Rust</bdi> و<bdi dir="ltr">Cargo</bdi> علامتان تجاريتان لمؤسسة <bdi dir="ltr">Rust Foundation. Docker</bdi> علامة تجارية لشركة <bdi dir="ltr">Docker</bdi>, <bdi dir="ltr">Inc</bdi>.</p>
       <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
-      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-21">21/12/2026</time></p>
+      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

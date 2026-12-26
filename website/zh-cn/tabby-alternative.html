@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Tabby 替代品：原生开源 SSH 客户端 | MyXterm">
   <meta name="twitter:description" content="Tabby 和 MyXterm 都是适用于 Mac、Linux 和 Windows 的开源 SSH 客户端。两者的区别：原生应用与 Electron、钥匙串存放机密、SFTP、插件。">
@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "替代品", "item": "https://myxterm.org/zh-cn/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Tabby 替代品", "item": "https://myxterm.org/zh-cn/tabby-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Tabby 和 MyXterm 有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "两者都是适用于 macOS、Windows 和 Linux 的免费开源 SSH 客户端。Tabby 是基于 Electron、以插件为核心的成熟终端。MyXterm 是用 Rust 编写的原生应用，自 2026 年 12 月才有稳定版，侧重大规模会话清单、与连接绑定的 SFTP、生产环境标记，以及把机密存放在系统钥匙串中。"}}, {"@type": "Question", "name": "MyXterm 比 Tabby 更轻量吗？", "acceptedAnswer": {"@type": "Answer", "text": "我们目前不下这个结论。MyXterm 是有性能预算的原生 Rust 应用，但还没有发布与 Tabby 对比的基准测试。可复现的基准测试套件在计划中。"}}, {"@type": "Question", "name": "MyXterm 有像 Tabby 那样的插件吗？", "acceptedAnswer": {"@type": "Answer", "text": "还没有。基于能力的插件系统在计划中。目前 MyXterm 没有插件。"}}, {"@type": "Question", "name": "MyXterm 可以导入 Tabby 的连接吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能直接导入。如果主机在 ~/.ssh/config 中，MyXterm 可以导入该文件；也可以导入 MobaXterm、PuTTY 和 SecureCRT。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Tabby 和 MyXterm 有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "两者都是适用于 macOS、Windows 和 Linux 的免费开源 SSH 客户端。Tabby 是基于 Electron、以插件为核心的成熟终端。MyXterm 是用 Rust 编写的原生应用，侧重大型会话清单、与连接绑定的 SFTP、生产环境标记和存放在系统钥匙串中的机密。"}}, {"@type": "Question", "name": "MyXterm 比 Tabby 更轻量吗？", "acceptedAnswer": {"@type": "Answer", "text": "我们目前不下这个结论。MyXterm 是有性能预算的原生 Rust 应用，但还没有发布与 Tabby 对比的基准测试。可复现的基准测试套件在计划中。"}}, {"@type": "Question", "name": "MyXterm 有像 Tabby 那样的插件吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有。MyXterm 没有插件。插件系统在路线图上，没有日期。"}}, {"@type": "Question", "name": "MyXterm 可以导入 Tabby 的连接吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以：从 Tabby 的 config.yaml 导入带分组、跳板机和密钥文件的 SSH 和 Telnet 配置。加密的配置文件无法读取，密码不会迁移。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/">文章</a></li>
           <li><a href="/zh-cn/alternatives" aria-current="true">对比</a></li>
@@ -68,7 +69,7 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/tabby-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/tabby-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/tabby-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/tabby-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/tabby-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/tabby-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/tabby-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/tabby-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/tabby-alternative" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -77,10 +78,10 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/alternatives">替代品</a> / Tabby 替代品</p>
       <h1>Tabby 替代品：原生开源 SSH 客户端</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）SSH 客户端和连接管理器，最新稳定版为 <data class="rel" value="v0.1.5">v0.1.5</data>。Tabby 同样是开源的（MIT）：它的 README 称其为适用于 Windows、macOS 和 Linux 的高度可配置的终端模拟器、SSH 和串口客户端 <a class="src" href="#s-tabby">[1]</a>。两者都免费，所以选择取决于设计和成熟度，而不是价格。</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></span> <span>各版本已在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试；Linux 安装包还在 10 个发行版上做过安装测试</span> <span><a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a></span></p>
+      <p data-i18n="fact" class="lede">MyXterm 1.0 是一个面向 macOS、Windows 和 Linux 的免费开源（Apache-2.0）程序：SSH、SFTP、FTP 和 S3、RDP 和 VNC、Telnet 和串口、隧道、容器、tmux 和主机监视器，都在一个窗口的标签页中。没有付费版，也不需要账户。Tabby 同样免费开源（MIT）；它运行在 Electron 上并通过插件扩展，MyXterm 是用 Rust 编写、功能内置的原生应用。<a class="src" href="#s-tabby">[1]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前的稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未做代码签名。</strong></span> <span>各版本在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试</span> <span><a href="/zh-cn/docs/changelog#v1.0.0-limitations">已知限制</a></span></p>
 
-      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#glance">概览</a></li><li><a href="#stay">哪些人更适合继续用 Tabby</a></li><li><a href="#differs">MyXterm 的不同之处</a></li><li><a href="#behind">落后之处</a></li><li><a href="#move">迁移你的主机</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#glance">概览</a></li><li><a href="#differs">MyXterm 能给你什么</a></li><li><a href="#move">迁移你的主机</a></li><li><a href="#behind">Tabby 有而 MyXterm 没有的功能</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
 
       <h2 id="glance">Tabby 与 MyXterm 一览</h2>
       <p data-i18n="fact">Tabby 一列：其 GitHub 仓库、README 和发布页，查阅于 2026年11月28日。</p>
@@ -91,53 +92,46 @@
             <tr><th scope="row">许可证</th><td data-label="Tabby">MIT <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">Apache-2.0</td></tr>
             <tr><th scope="row">技术栈</th><td data-label="Tabby">Electron（列在其 <code>package.json</code> 中）<a class="src" href="#s-tabby-pkg">[2]</a></td><td data-label="MyXterm">Rust，GPU 渲染的原生界面</td></tr>
             <tr><th scope="row">发布状态</th><td data-label="Tabby">v1.0.238，发布于 2026年10月7日 <a class="src" href="#s-tabby-rel">[3]</a></td><td data-label="MyXterm">稳定版 <data class="rel" value="v0.1.5">v0.1.5</data></td></tr>
-            <tr><th scope="row">SSH</th><td data-label="Tabby">带连接管理器的 SSH2 客户端；X11 和端口转发；自动跳板机；包括 Pageant 在内的代理转发；登录脚本 <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">SSH-2，支持 ProxyJump 链 <span class="st st-partial">部分完成</span> <span class="id">SSH-009</span>，ssh-agent <span class="st st-partial">部分完成</span> <span class="id">SSH-005</span>；端口转发引擎 <span class="st st-partial">部分完成</span> <span class="id">TUN-001</span>；代理转发 <span class="st st-partial">部分完成</span> <span class="id">SSH-017</span>；X11 转发 <span class="st st-partial">部分完成</span> <span class="id">SSH-018</span>；登录脚本 <span class="st st-partial">部分完成</span> <span class="id">AUTO-107</span></td></tr>
-            <tr><th scope="row">机密</th><td data-label="Tabby">用于存放 SSH 机密和配置的内置加密容器 <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">仅使用系统钥匙串，不回退到文件 <span class="st st-partial">部分完成</span> <span class="id">VAULT-001</span></td></tr>
-            <tr><th scope="row">文件</th><td data-label="Tabby">在 SSH 会话中通过 Zmodem 收发文件 <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">基于标签页连接的 SFTP“文件”停靠栏和双窗格 Commander <span class="st st-partial">部分完成</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span>；ZMODEM <span class="st st-partial">部分完成</span> <span class="id">XFER-101</span></td></tr>
-            <tr><th scope="row">串口和 Telnet</th><td data-label="Tabby">内置串口终端；Telnet 客户端 <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">串口，带厂商预设和 BREAK；Telnet <span class="st st-partial">部分完成</span> <span class="id">SER-001</span> <span class="id">PROTO-001</span></td></tr>
-            <tr><th scope="row">扩展能力</th><td data-label="Tabby">插件和主题可从“设置”安装；Windows 上有便携版；也提供 Web 应用 <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">插件 <span class="st st-planned">计划中</span> <span class="id">PLUG-001</span>；主题 <span class="st st-in_progress">进行中</span> <span class="id">APP-002</span>；便携模式 <span class="st st-implemented">已实现</span> <span class="id">APP-101</span>；无 Web 应用</td></tr>
+            <tr><th scope="row">SSH</th><td data-label="Tabby">带连接管理器的 SSH2 客户端；X11 和端口转发；自动跳板机；包括 Pageant 在内的代理转发；登录脚本 <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">SSH-2：跳板链、SOCKS5 和 HTTP 代理服务器、密钥、证书、ssh-agent 和一次性验证码；本地、远程和 SOCKS 转发；X11 转发；每个会话的启动命令</td></tr>
+            <tr><th scope="row">机密</th><td data-label="Tabby">用于存放 SSH 机密和配置的内置加密容器 <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">仅用系统钥匙串，不回退到文件</td></tr>
+            <tr><th scope="row">文件</th><td data-label="Tabby">在 SSH 会话中通过 Zmodem 收发文件 <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">使用标签页连接的 SFTP 面板和双面板 Commander，支持暂停、续传和预览；FTP、FTPS 和 S3；ZMODEM</td></tr>
+            <tr><th scope="row">串口和 Telnet</th><td data-label="Tabby">内置串口终端；Telnet 客户端 <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">带厂商预设、BREAK、DTR 和 RTS 的串口；Telnet，也可经 SSH 服务器</td></tr>
+            <tr><th scope="row">扩展能力</th><td data-label="Tabby">插件和主题可从“设置”安装；Windows 上有便携版；也提供 Web 应用 <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">没有插件。主题、配色方案和背景图片内置；支持便携模式；没有网页版</td></tr>
           </tbody>
         </table>
       </div>
 
-      <h2 id="stay">哪些人更适合继续用 Tabby</h2>
+      <h2 id="differs">MyXterm 能给你什么</h2>
       <ul data-i18n="fact">
-        <li><strong>你想要一款发布历史更久的通用终端</strong>（Tabby 目前是 v1.0.238）。MyXterm 自 2026 年 12 月才有稳定版。</li>
-        <li><strong>你重度依赖插件和主题。</strong>Tabby 有插件生态；MyXterm 目前还没有。</li>
-        <li data-status-of="AUTO-107=partial"><strong>你现在就需要登录脚本。</strong>在 MyXterm 中它们是部分完成：会话可以在登录后运行远程命令或切换为 root；完整的登录脚本在计划中。</li>
-        <li><strong>你想要浏览器版本。</strong>Tabby 提供 Web 应用，也可以自行托管；MyXterm 只有桌面版。</li>
-      </ul>
-
-      <h2 id="differs">MyXterm 的不同之处</h2>
-      <ul data-i18n="fact">
-        <li><strong>原生应用，而不是 Web 运行时。</strong>Tabby 自己的 README 说它并不轻量，如果在意内存，建议选用其他终端 <a class="src" href="#s-tabby">[1]</a>。MyXterm 用 Rust 编写，采用 GPU 渲染的界面，并有性能预算。在可复现的基准测试套件出现之前，我们不会发布速度或内存对比 <span class="st st-planned">计划中</span> <span class="id">BENCH-001</span>。</li>
+        <li><strong>原生应用，而不是网页运行时。</strong>Tabby 自己的 README 说它并不轻量，如果在意内存，建议选用其他终端 <a class="src" href="#s-tabby">[1]</a>。MyXterm 用 Rust 编写，采用 GPU 渲染界面，并设有性能预算。在可复现的基准测试套件出现之前（计划中），我们不发布速度或内存对比。</li>
         <li><strong>机密存放在系统钥匙串中</strong>，而不是由应用自己管理的容器：macOS 钥匙串、Windows 凭据管理器或 Linux 的 Secret Service。</li>
-        <li><strong>适合大规模主机清单的连接管理器。</strong>会话树支持文件夹、环境标签和收藏，按 10,000+ 个已保存会话设计，可导入 MobaXterm、PuTTY、SecureCRT 和 <code>~/.ssh/config</code>。</li>
+        <li><strong>适合大型主机清单的连接管理器。</strong>带文件夹、环境标签和收藏的会话树，按超过 10,000 个已保存会话设计，可从 MobaXterm、PuTTY、SecureCRT、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm 等导入，也可导入 CSV 表格和 <code>~/.ssh/config</code>。</li>
         <li><strong>SFTP 与连接绑定。</strong>“文件”停靠栏复用 SSH 标签页自己的连接，不会漂移到其他主机；传输用 SHA-256 校验。</li>
         <li><strong>生产环境标记。</strong>无法隐藏的身份栏，用文字标明 PROD，在 PROD 下粘贴含换行的内容前会先询问的粘贴保护，以及主机密钥变更时直接中止连接。</li>
-        <li><strong>同一棵会话树里就有远程桌面。</strong>RDP 会话在内置标签页中打开 <span class="st st-partial">部分完成</span> <span class="id">PROTO-003</span>；VNC 会话启动系统客户端 <span class="st st-partial">部分完成</span> <span class="id">SESS-111</span>。</li>
-      </ul>
-
-      <h2 id="behind">MyXterm 目前落后的地方</h2>
-      <ul data-i18n="fact">
-        <li><strong>Tabby 有而 MyXterm 暂时还没有的功能：</strong>插件、登录脚本、Web 应用。</li>
-        <li><strong>端口转发：</strong>隧道引擎已经做好，但它的工具标签页还没有。</li>
-        <li><strong>主题：</strong>深色、浅色和跟随系统的主题正在开发中；没有社区主题库。</li>
-        <li><strong>成熟度：</strong>自 2026 年 12 月才有稳定版，在 macOS 上已签名并经 Apple 公证，但 Windows 和 Linux 版没有代码签名；Windows 版只在 Windows Server 2022 上手动检查过（能启动并通过自检），尚未在 Windows 10 或 11 上检查，Linux 安装包只在 CI 中做过安装测试；没有第三方安全审计。</li>
+        <li><strong>远程桌面在同一棵树中。</strong>RDP 和 VNC 可在标签页中打开，或在系统的程序中打开。RDP 支持剪贴板，声音和共享文件夹在你打开后可用；VNC 目前还没有剪贴板和文件传输。</li>
       </ul>
 
       <h2 id="move">把主机从 Tabby 迁移过来</h2>
-      <p data-i18n="fact">MyXterm 没有 Tabby 导入功能，功能清单中也没有。目前可行的做法：</p>
+      <ol data-i18n="fact">
+        <li>在 MyXterm 中依次选择“主机”、“导入”、“其他程序…”，然后选取 Tabby 的 <code>config.yaml</code>：Windows 上在 <code>%APPDATA%\tabby</code>，Linux 上在 <code>~/.config/tabby</code>，Mac 上在 <code>~/Library/Application Support/tabby</code>。MyXterm 会根据内容判断它由哪个程序写出。</li>
+        <li>SSH 和 Telnet 配置连同分组、跳板机、密钥文件以及代理和 X11 转发设置一起导入。</li>
+        <li>串口和本地配置、分组和配置的默认值、代理服务器、脚本和转发不会迁移。如果开启了 <q>Encrypt config file</q>，则什么都无法读取：请先在 Tabby 的 Settings, Vault 中关闭它。</li>
+        <li>密码和私钥不会被读取；摘要会说明里面有多少个密码。在 MyXterm 中输入一次，它们就会存入系统钥匙串。</li>
+      </ol>
+      <p data-i18n="fact" class="small muted">该导入器依据公开的格式编写，只用为测试制作的文件试过，没有用该程序自己写出的文件试过。如果有内容没有迁过来，请提交 Issue，并去掉主机名。</p>
+
+      <h2 id="behind">Tabby 有而 MyXterm 没有的功能</h2>
       <ul data-i18n="fact">
-        <li>如果你的主机在 <code>~/.ssh/config</code> 中，MyXterm 可以导入它们（Host、HostName、User、Port、ProxyJump、IdentityFile、Include）<span class="st st-partial">部分完成</span> <span class="id">SSH-011</span>。</li>
-        <li>快速连接支持 <code>user@host:port</code>、<code>ssh://</code> URL 和常见的 <code>ssh</code> 参数；可以把结果保存为会话。</li>
-        <li>你的 OpenSSH 密钥文件和 ssh-agent 可以直接使用。你新添加的密码会存入系统钥匙串。</li>
+        <li>插件，以及他人制作的主题库。</li>
+        <li>等待提示符的登录脚本。MyXterm 会话可以在登录后运行一条命令或切换为 root。</li>
+        <li>网页版应用。</li>
+        <li><strong>项目情况。</strong>稳定版自 2026年12月起才有。Windows 和 Linux 版本尚未做代码签名，也没有做过第三方安全审计。</li>
       </ul>
 
       <h2 id="faq">常见问题</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-tabby-1">
         <h3 id="faq-tabby-1">Tabby 和 MyXterm 有什么区别？</h3>
-        <p>两者都是适用于 macOS、Windows 和 Linux 的免费开源 SSH 客户端。Tabby 是基于 Electron、以插件为核心的成熟终端。MyXterm 是用 Rust 编写的原生应用，自 2026 年 12 月才有稳定版，侧重大规模会话清单、与连接绑定的 SFTP、生产环境标记，以及把机密存放在系统钥匙串中。</p>
+        <p>两者都是适用于 macOS、Windows 和 Linux 的免费开源 SSH 客户端。Tabby 是基于 Electron、以插件为核心的成熟终端。MyXterm 是用 Rust 编写的原生应用，侧重大型会话清单、与连接绑定的 SFTP、生产环境标记和存放在系统钥匙串中的机密。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-tabby-2">
         <h3 id="faq-tabby-2">MyXterm 比 Tabby 更轻量吗？</h3>
@@ -145,15 +139,15 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-tabby-3">
         <h3 id="faq-tabby-3">MyXterm 有像 Tabby 那样的插件吗？</h3>
-        <p>还没有。基于能力的插件系统在计划中。目前 MyXterm 没有插件。</p>
+        <p>没有。MyXterm 没有插件。插件系统在路线图上，没有日期。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-tabby-4">
         <h3 id="faq-tabby-4">MyXterm 可以导入 Tabby 的连接吗？</h3>
-        <p>不能直接导入。如果主机在 ~/.ssh/config 中，MyXterm 可以导入该文件；也可以导入 MobaXterm、PuTTY 和 SecureCRT。</p>
+        <p>可以：从 Tabby 的 <code>config.yaml</code> 导入带分组、跳板机和密钥文件的 SSH 和 Telnet 配置。加密的配置文件无法读取，密码不会迁移。</p>
       </section>
 
       <h2 id="sources">来源</h2>
-      <p data-i18n="fact" class="small muted">全部阅读于 2026年11月28日。厂商会更改页面、价格和许可条款，决定之前请先核对来源。MyXterm 的状态取自同日的 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>，并附有功能 ID；<q>部分完成</q>表示该功能在应用中可以使用，但尚未达到其完整的验收标准。</p>
+      <p data-i18n="fact" class="small muted">全部查阅于 2026年11月28日。厂商会修改页面、价格和许可证，做决定前请核对来源。MyXterm 一侧描述的是 1.0.0 版。<a href="/zh-cn/docs/features">按 ID 查看功能状态</a>说明每项功能做到了什么程度。</p>
       <ol data-i18n="fact" class="small">
         <li id="s-tabby">Tabby 仓库和 README：<a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a></li>
         <li id="s-tabby-pkg">Tabby <code>package.json</code>（Electron 依赖）：<a href="https://github.com/Eugeny/tabby/blob/master/package.json">github.com/Eugeny/tabby/blob/master/package.json</a></li>
@@ -164,10 +158,10 @@
       <ul data-i18n="fact">
         <li><a href="/zh-cn/alternatives">全部替代品对比</a>，以及完整的 <a href="/zh-cn/mobaxterm-alternative">MobaXterm 对比</a></li>
         <li>免费 SSH 客户端下载：<a href="/zh-cn/download-windows">Windows</a>、<a href="/zh-cn/download-macos">Mac</a>、<a href="/zh-cn/download-linux">Linux</a>，或<a href="/zh-cn/download">全部下载</a></li>
-        <li><a href="/zh-cn/docs/features">逐项功能：目前哪些可用</a>和<a href="/zh-cn/docs/security">安全模型</a></li>
+        <li><a href="/zh-cn/docs/features">按 ID 列出的功能状态</a>和<a href="/zh-cn/docs/security">安全模型</a></li>
         <li><a href="/zh-cn/termius-alternative">Termius 替代品</a>，另一款跨平台 SSH 客户端</li>
       </ul>
-      <p data-i18n="fact" class="updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p data-i18n="fact" class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -178,12 +172,13 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -215,7 +210,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>Tabby 是其各自所有者的商标；MyXterm 与它们均无关联，也未获其认可或赞助。文中提及这些名称，只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

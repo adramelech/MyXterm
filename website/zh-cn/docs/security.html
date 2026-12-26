@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SSH 客户端安全模型 | MyXterm 文档">
   <meta name="twitter:description" content="MyXterm 的安全原则、生产环境安全规则，以及如何报告安全漏洞。">
@@ -55,6 +55,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/" aria-current="true">文档</a></li>
           <li><a href="/zh-cn/articles/">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -67,23 +68,23 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/docs/security" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/security" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/security" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/security" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/security" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/security" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/docs/security" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/security" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/security" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <p data-i18n="fact" class="breadcrumbs"><a href="/zh-cn/docs/">文档</a> / 安全模型</p>
-      <details class="docs-mobile"><summary>文档菜单</summary>      <nav class="docs-nav" aria-label="移动端文档页面"><ul><li><a href="/zh-cn/docs/">概览</a></li><li><a href="/zh-cn/docs/getting-started">快速入门</a></li><li><a href="/zh-cn/docs/guides/">指南</a></li><li><a href="/zh-cn/docs/features">功能与状态</a></li><li><a href="/zh-cn/docs/roadmap">路线图</a></li><li><a href="/zh-cn/docs/security" aria-current="page">安全模型</a></li><li><a href="/zh-cn/docs/contributing">参与贡献</a></li><li><a href="/zh-cn/docs/changelog">发行说明</a></li></ul></nav></details>
+      <details class="docs-mobile"><summary>文档菜单</summary>      <nav class="docs-nav" aria-label="移动端文档页面"><ul><li><a href="/zh-cn/docs/">概览</a></li><li><a href="/zh-cn/docs/getting-started">快速入门</a></li><li><a href="/zh-cn/docs/guides/">指南</a></li><li><a href="/zh-cn/docs/features">按 ID 查看功能状态</a></li><li><a href="/zh-cn/docs/roadmap">路线图</a></li><li><a href="/zh-cn/docs/security" aria-current="page">安全模型</a></li><li><a href="/zh-cn/docs/contributing">参与贡献</a></li><li><a href="/zh-cn/docs/changelog">发行说明</a></li></ul></nav></details>
       <div data-i18n="fact" class="docs-layout">
-      <nav class="docs-nav" aria-label="文档页面"><ul><li><a href="/zh-cn/docs/">概览</a></li><li><a href="/zh-cn/docs/getting-started">快速入门</a></li><li><a href="/zh-cn/docs/guides/">指南</a></li><li><a href="/zh-cn/docs/features">功能与状态</a></li><li><a href="/zh-cn/docs/roadmap">路线图</a></li><li><a href="/zh-cn/docs/security" aria-current="page">安全模型</a></li><li><a href="/zh-cn/docs/contributing">参与贡献</a></li><li><a href="/zh-cn/docs/changelog">发行说明</a></li></ul></nav>
+      <nav class="docs-nav" aria-label="文档页面"><ul><li><a href="/zh-cn/docs/">概览</a></li><li><a href="/zh-cn/docs/getting-started">快速入门</a></li><li><a href="/zh-cn/docs/guides/">指南</a></li><li><a href="/zh-cn/docs/features">按 ID 查看功能状态</a></li><li><a href="/zh-cn/docs/roadmap">路线图</a></li><li><a href="/zh-cn/docs/security" aria-current="page">安全模型</a></li><li><a href="/zh-cn/docs/contributing">参与贡献</a></li><li><a href="/zh-cn/docs/changelog">发行说明</a></li></ul></nav>
       <article class="doc">
 <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#priorities">优先级</a></li><li><a href="#rules">工程规则</a></li><li><a href="#production">生产环境安全（规范）</a></li><li><a href="#today">应用目前已有的保护</a></li><li><a href="#process">如何检查</a></li><li><a href="#report">报告安全漏洞</a></li></ul></nav>
       <h1>安全模型</h1>
       
-      <p data-i18n="fact" class="doc-meta">来源：项目工程指南（§2、§3、§5）、<a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">docs/design/UI_SPEC.md</a> §3 和 §5、<a href="https://github.com/adramelech/MyXterm/blob/main/SECURITY.md">SECURITY.md</a> 以及<a href="/zh-cn/docs/changelog">变更日志</a>，渲染自提交 <code>d3c5c87</code>。</p>
-      <p data-i18n="fact" class="lede">MyXterm 只在系统钥匙串中保存机密，绝不静默接受变更后的主机密钥，监听器默认绑定到回环地址，并用文字标明生产主机。它的最新稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>，尚未经过人工或第三方安全审计。</p>
-      <p data-i18n="fact" class="callout" role="note">MyXterm 尚未经过安全审计（计划在里程碑 M13 进行）；请参阅发行说明中的<a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a>。本页区分每个功能都必须遵守的<strong>规则</strong>与<strong>应用目前已有的保护</strong>。生产环境安全被定义为一套作为发布门槛的测试；该测试套件仍在计划中（<span class="id">SAFE-001</span>），因此目前的保护只是部分到位。</p>
+      <p data-i18n="fact" class="doc-meta">来源：项目工程指南（§2、§3、§5）、<a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">docs/design/UI_SPEC.md</a> §3 和 §5、<a href="https://github.com/adramelech/MyXterm/blob/main/SECURITY.md">SECURITY.md</a> 以及<a href="/zh-cn/docs/changelog">变更日志</a>。</p>
+      <p data-i18n="fact" class="lede">MyXterm 只在系统钥匙串中保存机密，绝不静默接受变更后的主机密钥，监听器默认绑定到回环地址，并用文字标明生产主机。当前的稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>，尚未经过人工或第三方安全审计。</p>
+      <p data-i18n="fact" class="callout" role="note">MyXterm 尚未经过安全审计（计划在里程碑 M13 进行）；请参阅发行说明中的<a href="/zh-cn/docs/changelog#v1.0.0-limitations">已知限制</a>。本页区分每个功能都必须遵守的<strong>规则</strong>与<strong>应用目前已有的保护</strong>。生产环境安全被定义为一套作为发布门槛的测试；该测试套件尚未建成，下面的列表说明应用目前已有哪些保护。</p>
 
       <h2 id="priorities">优先级</h2>
       <p data-i18n="fact">当目标冲突时，<strong>安全和数据完整性优先</strong>：绝不损坏文件，绝不泄露机密，绝不在错误的主机上操作。其后依次是速度、正确性、用户体验和功能广度。</p>
@@ -114,9 +115,9 @@
       <p data-i18n="fact">默认情况下，我们有意不提供基于模式匹配的<q>危险命令</q>拦截器，因为它会带来虚假的安全感。在策略文件出现之前，安全默认值按用户设置。</p>
 
       <h2 id="today">应用目前已有的保护</h2>
-      <p data-i18n="fact">摘自变更日志；其中大多数相对完整规范而言仍是部分完成。</p>
+      <p data-i18n="fact">下列各项在 1.0.0 版中都有。</p>
       <ul data-i18n="fact">
-        <li>带指纹的主机密钥卡片；主机密钥变更、被吊销或无法读取时会直接中止连接，只有“断开连接”可选，且不会发送任何内容。</li>
+        <li>显示指纹的主机密钥卡片；主机密钥变更、被吊销或无法读取时会直接中止连接，不会发送任何内容。比对新旧指纹之后，可以在该卡片上替换已变更的密钥；仅内置 SSH 引擎支持，且按钮至少要等 5 秒。</li>
         <li>登录询问（密码、密码短语、keyboard-interactive）以卡片形式显示在窗格内；后台标签页中的卡片会等待，绝不抢占焦点。</li>
         <li>机密输入框使用固定大小、会清零的缓冲区，不复制，也不接入输入法；已保存的密码每个连接最多发送一次，且只发给目标主机自己的提示。</li>
         <li>粘贴保护：多行粘贴或含隐藏字符的粘贴会等待 Enter；在 PROD 上，任何带换行符的粘贴也是如此，即使只是以换行符结尾的单条命令（已在 RC2 中修复，<a href="https://github.com/adramelech/MyXterm/pull/102">#102</a>）。不含换行符的单行内容会直接粘贴。</li>
@@ -126,6 +127,13 @@
         <li>传输先写入私有临时文件，校验后再重命名；绝不静默覆盖已有文件。</li>
         <li>隧道默认监听回环地址；绑定到局域网需要明确同意。</li>
         <li>启动 RDP 和 VNC 时，命令行中绝不出现密码。</li>
+        <li>远程桌面标签页中的共享文件夹默认关闭，只显示你选择的文件夹，并且在你允许修改之前每个都是只读的。声音同样默认关闭，麦克风从不提供。</li>
+        <li><strong>仅查看</strong>会锁定窗格：输出照常显示，你输入或粘贴的任何内容都到不了它。</li>
+        <li><strong>离线模式</strong>（“设置 &gt; 安全”，默认关闭）：MyXterm 不会自行连接任何地方，连检查更新也不会。</li>
+        <li>“帮助”菜单中的<strong>我的数据在哪里？</strong>会列出 MyXterm 保存的每个文件及其位置和大小。</li>
+        <li>备份、导出和同步从不包含密码。同步文件在写入文件夹之前先行加密。</li>
+        <li>MyXterm 在 Windows 上自带的 X 服务器（实验性，默认关闭）会让服务器上的程序看到你的屏幕。它要求按会话做出选择，只应用于你信任的服务器。</li>
+        <li>经 MCP 接入的 AI 代理（macOS 和 Linux 上的预览功能，默认关闭）不能被授予 PROD 主机，永远看不到密码，每次连接和每条命令都要等你批准。</li>
         <li>会话日志是私有的（0600），绝不通过链接写入，且只记录收到的输出。</li>
         <li>你要求 MyXterm 记住的密码，只有在服务器接受之后才会存入系统钥匙串，且仅限这台主机，绝不会发送给跳板机；PROD 会话绝不会获得适用于任何主机的凭据。</li>
         <li>写入 known-hosts 文件的程序会通过单独的锁文件轮流执行，绝不锁定文件本身；删除主机时一步换入新文件，因此同时发起的连接绝不会读到写了一半的文件。</li>
@@ -158,12 +166,13 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -194,7 +203,7 @@
       <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

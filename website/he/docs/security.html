@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm על Mac: עץ ה־sessions, מסוף SSH וחלונית Files (SFTP) בחלון אחד.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="מודל האבטחה של לקוח SSH | תיעוד MyXterm">
   <meta name="twitter:description" content="עקרונות האבטחה של MyXterm, כללי בטיחות ב־production ואיך מדווחים על פגיעות.">
@@ -55,6 +55,7 @@
       <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
       <nav class="site-nav" aria-label="ראשי">
         <ul>
+          <li><a href="/he/features">יכולות</a></li>
           <li><a href="/he/docs/" aria-current="true">תיעוד</a></li>
           <li><a href="/he/articles/">מאמרים</a></li>
           <li><a href="/he/alternatives">השוואה</a></li>
@@ -67,23 +68,23 @@
       <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/docs/security" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/security" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/security" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/security" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/security" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/docs/security" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/security" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/security" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/docs/security" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/he/download">הורדה</a>
-      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/features">יכולות</a><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
       <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
       <p data-i18n="fact" class="breadcrumbs"><a href="/he/docs/">תיעוד</a> / מודל האבטחה</p>
-      <details class="docs-mobile"><summary>תפריט התיעוד</summary>      <nav class="docs-nav" aria-label="דפי תיעוד לנייד"><ul><li><a href="/he/docs/">סקירה</a></li><li><a href="/he/docs/getting-started">תחילת העבודה</a></li><li><a href="/he/docs/guides/">מדריכים</a></li><li><a href="/he/docs/features">יכולות וסטטוס</a></li><li><a href="/he/docs/roadmap">מפת דרכים</a></li><li><a href="/he/docs/security" aria-current="page">מודל האבטחה</a></li><li><a href="/he/docs/contributing">תרומה לפרויקט</a></li><li><a href="/he/docs/changelog">הערות גרסה</a></li></ul></nav></details>
+      <details class="docs-mobile"><summary>תפריט התיעוד</summary>      <nav class="docs-nav" aria-label="דפי תיעוד לנייד"><ul><li><a href="/he/docs/">סקירה</a></li><li><a href="/he/docs/getting-started">תחילת העבודה</a></li><li><a href="/he/docs/guides/">מדריכים</a></li><li><a href="/he/docs/features">סטטוס יכולות לפי מזהה</a></li><li><a href="/he/docs/roadmap">מפת דרכים</a></li><li><a href="/he/docs/security" aria-current="page">מודל האבטחה</a></li><li><a href="/he/docs/contributing">תרומה לפרויקט</a></li><li><a href="/he/docs/changelog">הערות גרסה</a></li></ul></nav></details>
       <div data-i18n="fact" class="docs-layout">
-      <nav class="docs-nav" aria-label="דפי התיעוד"><ul><li><a href="/he/docs/">סקירה</a></li><li><a href="/he/docs/getting-started">תחילת העבודה</a></li><li><a href="/he/docs/guides/">מדריכים</a></li><li><a href="/he/docs/features">יכולות וסטטוס</a></li><li><a href="/he/docs/roadmap">מפת דרכים</a></li><li><a href="/he/docs/security" aria-current="page">מודל האבטחה</a></li><li><a href="/he/docs/contributing">תרומה לפרויקט</a></li><li><a href="/he/docs/changelog">הערות גרסה</a></li></ul></nav>
+      <nav class="docs-nav" aria-label="דפי התיעוד"><ul><li><a href="/he/docs/">סקירה</a></li><li><a href="/he/docs/getting-started">תחילת העבודה</a></li><li><a href="/he/docs/guides/">מדריכים</a></li><li><a href="/he/docs/features">סטטוס יכולות לפי מזהה</a></li><li><a href="/he/docs/roadmap">מפת דרכים</a></li><li><a href="/he/docs/security" aria-current="page">מודל האבטחה</a></li><li><a href="/he/docs/contributing">תרומה לפרויקט</a></li><li><a href="/he/docs/changelog">הערות גרסה</a></li></ul></nav>
       <article class="doc">
 <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#priorities">סדרי עדיפויות</a></li><li><a href="#rules">כללי הנדסה</a></li><li><a href="#production">בטיחות ב־<bdi dir="ltr">production</bdi> (מפרט)</a></li><li><a href="#today">באפליקציה היום</a></li><li><a href="#process">איך בודקים</a></li><li><a href="#report">דיווח על פגיעות</a></li></ul></nav>
       <h1>מודל האבטחה</h1>
       
-      <p data-i18n="fact" class="doc-meta">מקורות: מדריך ההנדסה של הפרויקט (§2, §3, §5), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md"><bdi dir="ltr">docs/design/UI_SPEC.md</bdi></a> §3 ו־§5, <a href="https://github.com/adramelech/MyXterm/blob/main/SECURITY.md"><bdi dir="ltr">SECURITY.md</bdi></a> וה־<a href="/he/docs/changelog"><bdi dir="ltr">changelog</bdi></a>, מרונדרים ב־<bdi dir="ltr">commit</bdi> <code>d3c5c87</code>.</p>
-      <p data-i18n="fact" class="lede"><bdi dir="ltr">MyXterm</bdi> שומר סודות רק במאגר הסיסמאות של מערכת ההפעלה, לעולם לא מקבל בשקט <bdi dir="ltr">host key</bdi> ששונה, קושר מאזינים ל־<bdi dir="ltr">loopback</bdi> כברירת מחדל ומסמן <bdi dir="ltr">hosts</bdi> של <bdi dir="ltr">production</bdi> במילים. הגרסה היציבה האחרונה שלו היא <data class="rel" value="v0.1.5">v0.1.5</data>, והוא לא עבר ביקורת אבטחה של אדם או של צד שלישי.</p>
-      <p data-i18n="fact" class="callout" role="note"><bdi dir="ltr">MyXterm</bdi> טרם עבר ביקורת אבטחה (מתוכננת באבן הדרך <bdi dir="ltr">M13</bdi>); ראו את <a href="/he/docs/changelog#v0.1.0-limitations">המגבלות הידועות</a> בהערות הגרסה. העמוד הזה מפריד בין <strong>הכללים</strong> שכל יכולת חייבת לקיים לבין <strong>מה שקיים באפליקציה היום</strong>. בטיחות ב־<bdi dir="ltr">production</bdi> מוגדרת כחבילת בדיקות שחוסמת פרסום; החבילה הזו מתוכננת (<span class="id"><bdi dir="ltr">SAFE-001</bdi></span>), ולכן ההגנות של היום חלקיות.</p>
+      <p data-i18n="fact" class="doc-meta">מקורות: מדריך ההנדסה של הפרויקט (§2, §3, §5), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md"><bdi dir="ltr">docs/design/UI_SPEC.md</bdi></a> §3 ו־§5, <a href="https://github.com/adramelech/MyXterm/blob/main/SECURITY.md"><bdi dir="ltr">SECURITY.md</bdi></a> וה־<a href="/he/docs/changelog"><bdi dir="ltr">changelog</bdi></a>.</p>
+      <p data-i18n="fact" class="lede"><bdi dir="ltr">MyXterm</bdi> שומר סודות רק ב־<bdi dir="ltr">keychain</bdi> של מערכת ההפעלה, לעולם לא מקבל בשקט <bdi dir="ltr">host key</bdi> ששונה, קושר מאזינים ל־<bdi dir="ltr">loopback</bdi> כברירת מחדל ומסמן <bdi dir="ltr">hosts</bdi> של <bdi dir="ltr">production</bdi> במילים. הגרסה היציבה הנוכחית היא <data class="rel" value="v0.1.5">v0.1.5</data>, והיא לא עברה ביקורת אבטחה של אדם או של צד שלישי.</p>
+      <p data-i18n="fact" class="callout" role="note"><bdi dir="ltr">MyXterm</bdi> עדיין לא עבר ביקורת אבטחה (מתוכננת לאבן הדרך <bdi dir="ltr">M13</bdi>); ראו את <a href="/he/docs/changelog#v1.0.0-limitations">המגבלות הידועות</a> בהערות הגרסה. הדף הזה מפריד בין <strong>הכללים</strong> שכל יכולת חייבת לקיים לבין <strong>מה שקיים באפליקציה היום</strong>. בטיחות ב־<bdi dir="ltr">production</bdi> מוגדרת כחבילת בדיקות שחוסמת פרסום; החבילה הזו עדיין לא נבנתה, והרשימה למטה מפרטת מה קיים באפליקציה היום.</p>
 
       <h2 id="priorities">סדרי עדיפויות</h2>
       <p data-i18n="fact">כשיעדים מתנגשים, <strong>אבטחה ושלמות נתונים קודמות לכול</strong>: לא להשחית קבצים, לא לדלוף סודות ולא לפעול על ה־<bdi dir="ltr">host</bdi> הלא נכון. אחריהן מהירות, תקינות, חוויית שימוש ומגוון יכולות, בסדר הזה.</p>
@@ -114,9 +115,9 @@
       <p data-i18n="fact">במכוון אין כברירת מחדל מיירט <q>פקודות מסוכנות</q> מבוסס התאמת תבניות, כי הוא יוצר ביטחון מדומה. עד שיהיה קובץ מדיניות, ברירות המחדל לבטיחות הן לכל משתמש.</p>
 
       <h2 id="today">באפליקציה היום</h2>
-      <p data-i18n="fact">מתוך ה־<bdi dir="ltr">changelog</bdi>; רובן חלקיות ביחס למפרט המלא.</p>
+      <p data-i18n="fact">כל אחד מאלה קיים בגרסה 1.0.0.</p>
       <ul data-i18n="fact">
-        <li>כרטיס <bdi dir="ltr">host key</bdi> עם ה־<bdi dir="ltr">fingerprint</bdi>; <bdi dir="ltr">host key</bdi> ששונה, בוטל או שאי אפשר לקרוא הוא עצירה מוחלטת עם <bdi dir="ltr">Disconnect</bdi> בלבד, ושום דבר לא נשלח.</li>
+        <li>כרטיס <bdi dir="ltr">host key</bdi> עם ה־<bdi dir="ltr">fingerprint</bdi>; <bdi dir="ltr">host key</bdi> ששונה, בוטל או לא קריא עוצר את החיבור לגמרי, ושום דבר לא נשלח. אפשר להחליף מפתח ששונה מהכרטיס הזה, אחרי שהשוויתם את ה־<bdi dir="ltr">fingerprint</bdi> הישן לחדש; זה עובד במנוע ה־<bdi dir="ltr">SSH</bdi> המובנה בלבד, והכפתור ממתין לפחות 5 שניות.</li>
         <li>שאלות כניסה (סיסמה, <bdi dir="ltr">passphrase</bdi>, <bdi dir="ltr">keyboard-interactive</bdi>) מופיעות ככרטיסים בתוך החלונית; כרטיס בלשונית ברקע ממתין ולעולם לא לוקח פוקוס.</li>
         <li>שדות סודות משתמשים במאגר קבוע שמתאפס בשחרור, ללא העתקה וללא גישה של <bdi dir="ltr">input method</bdi>; סיסמאות שמורות נשלחות לכל היותר פעם אחת בכל חיבור, רק ל־<bdi dir="ltr">prompt</bdi> של ה־<bdi dir="ltr">host</bdi> היעד עצמו.</li>
         <li>הגנת הדבקה: הדבקה מרובת שורות או כזו עם תווים נסתרים ממתינה ל־<bdi dir="ltr">Enter</bdi>; ב־<bdi dir="ltr">PROD</bdi> גם כל הדבקה עם מעבר שורה, אפילו פקודה אחת שמסתיימת בו (תוקן ב־<bdi dir="ltr">RC2</bdi>, <a href="https://github.com/adramelech/MyXterm/pull/102">#102</a>). שורה בודדת בלי מעבר שורה מודבקת מיד.</li>
@@ -126,6 +127,13 @@
         <li>העברות כותבות לקובץ זמני פרטי, מאמתות ואז משנות שם; קובץ קיים לעולם לא נדרס בשקט.</li>
         <li><bdi dir="ltr">Tunnels</bdi> מאזינים ל־<bdi dir="ltr">loopback</bdi> כברירת מחדל; קשירה ל־<bdi dir="ltr">LAN</bdi> דורשת הסכמה מפורשת.</li>
         <li>הפעלות <bdi dir="ltr">RDP</bdi> ו־<bdi dir="ltr">VNC</bdi> לעולם לא מציבות סיסמה בשורת הפקודה.</li>
+        <li>תיקיות משותפות בלשונית <bdi dir="ltr">Remote Desktop</bdi> כבויות כברירת מחדל, רק התיקיות שבחרתם מוצגות, וכל אחת לקריאה בלבד עד שתאפשרו שינויים. גם הצליל כבוי כברירת מחדל, והמיקרופון שלכם אף פעם לא מוצע.</li>
+        <li><strong><bdi dir="ltr">Watch only</bdi></strong> נועל חלונית: הפלט שלה ממשיך, ושום דבר שתקלידו או תדביקו לא מגיע אליה.</li>
+        <li><strong><bdi dir="ltr">Offline mode</bdi></strong> (<bdi dir="ltr">Settings</bdi> &gt; <bdi dir="ltr">Security</bdi>, כבוי כברירת מחדל): <bdi dir="ltr">MyXterm</bdi> לא מתחבר לשום דבר מעצמו, אפילו לא לבדיקת עדכונים.</li>
+        <li><strong><bdi dir="ltr">Where is my data</bdi>?</strong> בתפריט <bdi dir="ltr">Help</bdi> מפרט כל קובץ ש־<bdi dir="ltr">MyXterm</bdi> שומר, עם המיקום והגודל שלו.</li>
+        <li>גיבויים, ייצוא וסנכרון אף פעם לא מכילים סיסמה. קבצים לסנכרון מוצפנים לפני שהם מגיעים לתיקייה.</li>
+        <li>שרת ה־<bdi dir="ltr">X</bdi> של <bdi dir="ltr">MyXterm</bdi> עצמו ל־<bdi dir="ltr">Windows</bdi> (ניסיוני, כבוי כברירת מחדל) מאפשר לתוכנית בשרת לראות את המסך שלכם. הוא מבקש בחירה לכל <bdi dir="ltr">session</bdi> ומיועד רק לשרתים שאתם סומכים עליהם.</li>
+        <li>ל־<bdi dir="ltr">AI agents</bdi> דרך <bdi dir="ltr">MCP</bdi> (תצוגה מקדימה ב־<bdi dir="ltr">macOS</bdi> וב־<bdi dir="ltr">Linux</bdi>, כבוי כברירת מחדל) אי אפשר לתת גישה ל־<bdi dir="ltr">host</bdi> של <bdi dir="ltr">PROD</bdi>, הם אף פעם לא רואים סיסמה, והם ממתינים לאישור שלכם לכל חיבור ולכל פקודה.</li>
         <li>לוגי <bdi dir="ltr">session</bdi> הם פרטיים (0600), לעולם לא נכתבים דרך קישור, ורק פלט שהתקבל נרשם.</li>
         <li>סיסמה שביקשתם מ־<bdi dir="ltr">MyXterm</bdi> לזכור נשמרת במאגר הסיסמאות של מערכת ההפעלה רק אחרי שהשרת קיבל אותה, בדיוק עבור אותו <bdi dir="ltr">host</bdi>, ולעולם לא נשלחת ל־<bdi dir="ltr">jump host</bdi>; <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">PROD</bdi> לעולם לא מקבלים פרטי הזדהות שמתאימים לכל <bdi dir="ltr">host</bdi>.</li>
         <li>כותבים לקובץ <bdi dir="ltr">known-hosts</bdi> ממתינים בתור על קובץ נעילה נפרד ולעולם לא נועלים את הקובץ עצמו, והסרת <bdi dir="ltr">host</bdi> מחליפה את הקובץ בקובץ חדש בצעד אחד, כך שחיבור שנפתח באותו רגע לעולם לא קורא קובץ שנכתב חלקית.</li>
@@ -158,12 +166,13 @@
           <h2 class="footer-h">האתר</h2>
           <ul>
             <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/features">יכולות</a></li>
             <li><a href="/he/docs/">תיעוד</a></li>
             <li><a href="/he/alternatives">השוואה</a></li>
             <li><a href="/he/free">חינמי לתמיד</a></li>
             <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> למק: השוואת חלופות</a></li>
             <li><a href="/he/docs/guides/">מדריכים</a></li>
-            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
             <li><a href="/he/faq">שאלות נפוצות</a></li>
             <li><a href="/he/news">חדשות</a></li>
             <li><a href="/he/docs/changelog">הערות גרסה</a></li>
@@ -194,7 +203,7 @@
       <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
       <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>; סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
-      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-16">16.12.2026</time></p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </footer>
 </body>

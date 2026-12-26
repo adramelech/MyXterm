@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>MyXterm 功能：SSH、SFTP、RDP、VNC、隧道和串口</title>
+  <meta data-i18n="fact" name="description" content="MyXterm 1.0 按任务能做什么：带跳板机的 SSH、SFTP、FTP 和 S3 文件、RDP 和 VNC 标签页、隧道、串口控制台、主机监视器、片段。全部免费。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/zh-cn/features">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/features">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/features">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/features">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/features">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/features">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/features">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/features">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/features">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/features">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/features">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/features">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="MyXterm 功能：SSH、SFTP、RDP、VNC、隧道和串口">
+  <meta property="og:description" content="MyXterm 1.0 按任务能做什么：带跳板机的 SSH、SFTP、FTP 和 S3 文件、RDP 和 VNC 标签页、隧道、串口控制台、主机监视器、片段。全部免费。">
+  <meta property="og:url" content="https://myxterm.org/zh-cn/features">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MyXterm 功能：SSH、SFTP、RDP、VNC、隧道和串口">
+  <meta name="twitter:description" content="MyXterm 1.0 按任务能做什么：带跳板机的 SSH、SFTP、FTP 和 S3 文件、RDP 和 VNC 标签页、隧道、串口控制台、主机监视器、片段。全部免费。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "功能", "item": "https://myxterm.org/zh-cn/features"}]}, {"@type": "WebPage", "name": "What MyXterm can do", "url": "https://myxterm.org/zh-cn/features", "about": {"@id": "https://myxterm.org/zh-cn/#app"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/zh-cn/">MyXterm</a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="/zh-cn/features" aria-current="page">功能</a></li>
+          <li><a href="/zh-cn/docs/">文档</a></li>
+          <li><a href="/zh-cn/articles/">文章</a></li>
+          <li><a href="/zh-cn/alternatives">对比</a></li>
+          <li><a href="/zh-cn/faq">常见问题</a></li>
+          <li><a href="/zh-cn/roadmap">路线图</a></li>
+          <li><a href="/zh-cn/news">新闻</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/features" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/features" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/features" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/features" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/features" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/features" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/features" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/features" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/features" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/zh-cn/download">下载</a>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/zh-cn/">首页</a> / 功能</p>
+      <h1>MyXterm 能做什么</h1>
+
+      <p data-i18n="fact" class="lede">MyXterm 1.0 是一个面向 macOS、Windows 和 Linux 的免费开源程序。它稳定，可满足日常工作所需。它可以打开 SSH、Telnet、mosh 和串口终端，SFTP、FTP 和 S3 文件，以及 RDP 和 VNC 桌面，各占一个标签页。它还有隧道、容器、tmux、主机监视器、片段、一次性验证码和面向 AI 代理的 MCP 服务器。只有一个版本，功能全在其中，无需账户。</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前的稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未做代码签名。</strong></span> <span><a href="/zh-cn/docs/changelog#v1.0.0-limitations">已知限制</a></span></p>
+
+      <h2 id="glance">概览</h2>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="MyXterm 概览" tabindex="0">
+        <table>
+          <tbody>
+            <tr><th scope="row">终端</th><td>SSH、Telnet、mosh、串口、本地 Shell、WSL</td></tr>
+            <tr><th scope="row">文件</th><td>SFTP、SCP、FTP、FTPS、S3、ZMODEM</td></tr>
+            <tr><th scope="row">桌面</th><td>标签页中的 RDP 和 VNC、X11 转发</td></tr>
+            <tr><th scope="row">可从以下导入</th><td>MobaXterm、PuTTY、KiTTY、SuperPuTTY、SecureCRT、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm、Remote Desktop Connection Manager、.rdp 文件、CSV 表格、<code>~/.ssh/config</code></td></tr>
+            <tr><th scope="row">系统</th><td>macOS（Apple 芯片和 Intel）、Windows 10 和 11（x64）、Linux（x64 和 64 位 ARM）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tour-layout">
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#terminal">终端</a></li><li><a href="#ssh">SSH 与登录</a></li><li><a href="#files">文件与传输</a></li><li><a href="#desktop">远程桌面</a></li><li><a href="#sessions">会话与导入</a></li><li><a href="#watch">服务器与容器</a></li><li><a href="#network">隧道与网络工具</a></li><li><a href="#many">多台主机与片段</a></li><li><a href="#safety">安全</a></li><li><a href="#look">外观与舒适度</a></li><li><a href="#backup">备份与同步</a></li><li><a href="#agents">AI 代理</a></li><li><a href="#systems">各系统的差异</a></li><li><a href="#not-yet">还没有的功能</a></li><li><a href="#questions">常见问题</a></li></ul></nav>
+      <div class="tour-body">
+
+      <p data-i18n="fact">名称旁的标记说明某项功能的限制：仅限某一系统、需手动打开、预览功能或实验性功能。多数功能有自动化测试；在运行中的应用里试过什么见<a href="/zh-cn/docs/changelog#v1.0.0-limitations">发行说明</a>。</p>
+
+      <h2 id="terminal">在终端中工作</h2>
+      <p data-i18n="fact">本地 Shell、SSH、Telnet、串口和 mosh 都在同一类标签页中打开。多数设置在“设置”、“终端”下。</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>标签页、拆分和窗口</dt><dd>把标签页拖到终端上可拆分屏幕，拖出窗口则单独开一个窗口。不会重新连接。一个标签页中最多可并排打开九个已保存会话。</dd>
+        <dt>本地 Shell</dt><dd>bash、zsh、fish、tcsh、PowerShell、cmd、Git Bash 和 WSL 发行版，装了什么就列出什么。+ 旁边的箭头会列出它们。</dd>
+        <dt>搜索框</dt><dd>Mac 上按 <kbd>⌘K</kbd>，Windows 和 Linux 上按 <kbd>Ctrl+Shift+K</kbd>。它能找到每条命令、打开的标签页、已保存的会话和设置。在里面输入 <code>user@host</code> 即可不保存任何内容直接连接。</dd>
+        <dt>高亮</dt><dd>错误、警告和状态变化在输出中突出显示，带网络设备和 Linux 日志的规则集。可在“设置”、“终端”、“自定义词语…”中添加自己的词语，例如客户名称或线路编号。当某个词出现在你没在看的标签页中时，还可以发出提醒。</dd>
+        <dt>后台标签页提醒</dt><dd>长时间运行的命令结束或失败，或程序响铃时，标签页图标上会显示出来。搜索框中的“安静时提醒我”只对该标签页提醒一次。</dd>
+        <dt>复制模式</dt><dd><kbd>Ctrl+Shift+Space</kbd> 用键盘在屏幕和历史记录上移动光标。按 <kbd>F</kbd> 会在每个地址、链接、哈希和路径上标出字母：键入字母即可复制对应文本。</dd>
+        <dt>长行与行时间</dt><dd>右键菜单中的“长行不换行”让 <code>docker ps</code> 这类宽表格保持列对齐。“此窗格中的行时间”显示每一行到达的时间，精确到毫秒。</dd>
+        <dt>粘贴检查与粘贴历史</dt><dd>多行粘贴会先显示出来，等你按 Enter；发送前可以编辑。最近粘贴的 50 段文本可以再次粘贴。它们只保留在内存中，直到你退出。</dd>
+        <dt>命令建议 <span class="plate plate-muted">默认关闭</span></dt><dd>你在此主机上执行过的命令，其剩余部分会在输入时以灰色显示。按右方向键即可采用。不会向任何地方发送数据，也绝不会替你按 Enter。服务器上的 Shell 必须标记自己的提示符。</dd>
+        <dt>下拉式终端 <span class="plate plate-muted">默认关闭</span></dt><dd>按一个键即可在任何程序中让终端出现在屏幕顶部，再按一次隐藏。在 Wayland 下需要自己把命令 <code>myxterm --drop-terminal</code> 绑定到按键上。</dd>
+        <dt>会话日志和保存的输出</dt><dd>按名称模板把会话记录到文件，按大小切分新文件，每行带时间。可将选区或全部输出保存为纯文本、带颜色的文本或 HTML。</dd>
+        <dt>经终端传输文件</dt><dd>ZMODEM（<code>sz</code> 和 <code>rz</code>）适用于 SSH、Telnet、串口标签页，以及 macOS 和 Linux 上的本地标签页。保存任何内容之前，MyXterm 都会先询问。</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-split-prod-dark.png" aria-label="查看完整窗口：一个 MyXterm 标签页中的四个终端窗格，每个都有标明主机的身份栏；其中一个标为 PROD。"><picture><source type="image/webp" srcset="/assets/shots1120/v1-split-prod-dark.webp"><img src="/assets/shots1120/v1-split-prod-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="一个 MyXterm 标签页中的四个终端窗格，每个都有标明主机的身份栏；其中一个标为 PROD。"></picture></a><figcaption>一个标签页中的四台主机。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+
+      <h2 id="ssh">用 SSH 连接并登录</h2>
+      <p data-i18n="fact">MyXterm 有自己的 SSH 引擎，也可以使用系统的 OpenSSH，按会话选择。标有“内置 SSH 引擎”的功能需要前者。Windows 上它是默认引擎；macOS 和 Linux 默认使用系统的 OpenSSH。</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>密码、密钥与代理</dt><dd>密码、keyboard-interactive 问题、OpenSSH、PEM 和 PuTTY 的 <code>.ppk</code> 密钥（含加密的），以及 ssh-agent 或 Pageant。提问显示在发起提问的窗格内。</dd>
+        <dt>一次性验证码 <span class="plate plate-muted">内置 SSH 引擎</span></dt><dd>把服务器验证器验证码的设置密钥存入系统钥匙串。服务器询问时，点一下即可发送验证码。不点就绝不会发出。</dd>
+        <dt>SSH 证书 <span class="plate plate-muted">内置 SSH 引擎</span></dt><dd>用密钥旁的证书登录，证书来自代理或在会话中选择。可以通过 <code>known_hosts</code> 中的颁发机构来信任主机。</dd>
+        <dt>跳板机与代理服务器</dt><dd>多级跳板机链，每台主机用自己保存的密钥登录。第一台主机之前可使用 SOCKS5、HTTP CONNECT 和代理命令。</dd>
+        <dt>你的 ~/.ssh/config</dt><dd>该文件中的主机列在已保存会话旁边。Include、Match 和通配符按 <code>ssh</code> 的方式解析；无法确定连接路径的主机会被略过并列出名称。</dd>
+        <dt>连接在哪一步失败 <span class="plate plate-muted">内置 SSH 引擎</span></dt><dd>连接失败时会指出主机和步骤，例如第二台跳板机拒绝登录。“详细信息”列出每一步及其时间，可复制到工单中。</dd>
+        <dt>重连</dt><dd>按 R 在同一窗格中重新连接，并保留上方的输出。自动重连默认关闭，需要内置 SSH 引擎，且绝不作用于 PROD 会话。“Reconnect all dropped tabs” 在 VPN 切换后很有用。</dd>
+        <dt>老旧设备</dt><dd>可为单个会话允许 SHA-1 密钥交换、ssh-rsa 主机密钥和 CBC 加密算法，每次只开一类。对于现代服务器，内置引擎优先提供后量子密钥交换。</dd>
+        <dt>X11 程序</dt><dd>X11 转发把服务器上的图形程序以窗口形式显示在本机。你需要一个 X 服务器：Mac 上用 XQuartz，Linux 上用桌面自带的，Windows 上用 VcXsrv 或 X410。</dd>
+        <dt>Windows 版 X 服务器 <span class="plate plate-warn">实验性</span> <span class="plate plate-muted">默认关闭</span></dt><dd>MyXterm 自带的 X 服务器，因此不需要 VcXsrv。在“高级”的 X11 转发中按会话打开，只应用于你信任的服务器：那里的程序随后能看到你的屏幕。它包含在 .zip 和 .msi 中，Microsoft Store 版中没有，并且需要内置 SSH 引擎。</dd>
+        <dt>密钥与 known_hosts</dt><dd>“工具”、“SSH 密钥和 known_hosts”：生成 Ed25519、ECDSA 或 RSA 密钥，查看代理持有的内容，把公钥放到服务器上，删除旧的主机密钥。</dd>
+      </dl>
+
+      <h2 id="files">传输文件</h2>
+      <p data-i18n="fact">“文件”面板位于 SSH 标签页一侧，使用该标签页的连接，因此无需再次登录。</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>“文件”面板（SFTP）</dt><dd>浏览、上传、下载、重命名、删除和修改权限。面板会标明它绑定的主机，并可跟随终端所在的文件夹。可以把文件拖进来；在 Mac 上还可以拖出到 Finder。</dd>
+        <dt>Commander</dt><dd>两个并排的面板，一边是本机，一边是服务器，按键与 Total Commander 一致。在 Windows 上，驱动器列表位于根目录的上一级。</dd>
+        <dt>校验传输</dt><dd>文件先以临时名称写入，经 SHA-256 比对后才改为真实名称。绝不会未经询问就覆盖已有文件。</dd>
+        <dt>暂停、续传和重试</dt><dd>传输列表提供暂停、继续和重试。中断的 SFTP 下载在服务器校验和确认无误后从中断处继续。使用内置 SSH 引擎时，含大量小文件的文件夹以单一数据流传输。</dd>
+        <dt>预览与编辑</dt><dd><kbd>F3</kbd> 在标签页中以只读方式显示文本、JSON、CSV 或图片文件。<kbd>F4</kbd> 用你自己的编辑器打开文件，保存时提示上传；如果服务器上的文件已变化，会发出警告。</dd>
+        <dt>比较两个文件夹</dt><dd>在 Commander 中按 <kbd>Shift+F2</kbd> 会标出另一侧缺少或较旧的内容。按下 <kbd>F5</kbd> 之前不会复制任何内容。不比较子文件夹。</dd>
+        <dt>以 root 操作文件 <span class="plate plate-muted">内置 SSH 引擎</span></dt><dd>“文件”面板中的锁形按钮以 sudo 权限打开并保存单个文件，例如 <code>/etc</code> 中的文件。开启期间面板变红，且不保存密码。</dd>
+        <dt>FTP 和 FTPS</dt><dd>“新建会话”、“FTP”会在 Commander 中打开服务器。默认使用 TLS，MyXterm 绝不会回退到未加密连接。仅支持被动模式。</dd>
+        <dt>S3 存储</dt><dd>“新建会话”、“S3”在 Commander 中打开存储桶。已用 RustFS、SeaweedFS、Garage 和 Versity S3 Gateway 测试。Amazon S3 本身尚未验证。</dd>
+        <dt>把文件粘贴到终端</dt><dd>把截图或文件粘贴到 SSH 终端：MyXterm 询问后上传，并在提示符处输入路径。</dd>
+        <dt>不支持 SFTP 的设备</dt><dd>路由器或网络设备没有 SFTP 时，单个文件经 SCP 传输。</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-compare-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-compare-dark.webp"><img src="/assets/shots1120/v1-compare-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 中的 Commander：左侧是本机，右侧是服务器，不同的文件已标出。"></picture></a><figcaption>比较两个文件夹之后的 Commander。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+
+      <h2 id="desktop">打开远程桌面</h2>
+      <p data-i18n="fact">RDP 和 VNC 会话在终端旁的 MyXterm 标签页中打开。如果更喜欢系统的程序，可在“设置”、“远程桌面”中或按会话选择。</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>标签页中的 RDP</dt><dd>网络级别身份验证、证书检查，以及文本和文件的复制粘贴。在缩放显示屏上画面清晰，并随标签页大小调整。</dd>
+        <dt>声音 <span class="plate plate-muted">默认关闭</span></dt><dd>按会话打开。标签页随后显示“声音开启”和“静音”。麦克风从不提供。</dd>
+        <dt>共享文件夹 <span class="plate plate-muted">默认关闭</span></dt><dd>选择本机的文件夹，远程桌面将它们显示为驱动器。在你允许修改之前，每个都是只读的。</dd>
+        <dt>Windows 键 <span class="plate plate-muted">仅限 Windows</span></dt><dd>远程桌面获得键盘焦点时，Windows 键、Win+R 和 Win+E 会传给远程桌面。Win+L 仍然锁定你自己的电脑。</dd>
+        <dt>标签页中的 VNC</dt><dd>适用于使用标准 VNC 登录的服务器，带或不带 TLS。目前还没有剪贴板和文件传输，且不记住密码。</dd>
+        <dt>以按键方式输入剪贴板内容</dt><dd>在“编辑”菜单中，用于不接受粘贴的登录界面和控制台。会先显示文本和主机。</dd>
+        <dt>经由 SSH 会话</dt><dd>RDP 或 VNC 会话可以经你保存的某个 SSH 会话连接，因此桌面无需自己开放端口。VNC 仍在标签页中；RDP 则在系统的程序中打开。</dd>
+        <dt>设备的网页 <span class="plate plate-muted">仅限 macOS</span></dt><dd>网页会话把交换机、防火墙或 iLO 的页面保存在会话列表中，并在标签页中打开。</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="952" loading="lazy" decoding="async" alt="在 Mac 上的 MyXterm 标签页中经远程桌面访问 Windows 11。"></a><figcaption>远程桌面连接到一台 Windows 11 实验机，位于 Mac 的标签页中。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+
+      <h2 id="sessions">保持会话井然有序并随身带走</h2>
+      <p data-i18n="fact">会话列表在左侧；“主机”页面以卡片或列表形式显示同一批会话。</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>文件夹、图标和环境</dt><dd>文件夹、收藏、图标，以及 PROD、STG 和 LAB 标签。列表按超过 10,000 个会话设计。</dd>
+        <dt>查找和已保存搜索</dt><dd>按字段搜索，例如 <code>env:prod kind:ssh -folder:old</code>，并把搜索保存为按钮。</dd>
+        <dt>从其他程序导入</dt><dd>MobaXterm、PuTTY、KiTTY、SuperPuTTY、SecureCRT、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm、Remote Desktop Connection Manager、<code>.rdp</code> 文件、CSV 表格和 <code>~/.ssh/config</code>。保存任何内容之前，摘要会说明哪些会迁移、哪些不会。从“主机”页面上的“导入”开始。</dd>
+        <dt>MobaXterm 中的密码</dt><dd>导入会话之后，MyXterm 会询问是否把它们的密码复制到系统钥匙串。它会要求输入 MobaXterm 主密码，且不会保存。其他程序的密码不导入。</dd>
+        <dt>批量添加会话</dt><dd>粘贴主机列表或写出范围，例如 <code>10.0.0.1-20</code> 和 <code>sw-[01-24]</code>，查看结果后保存到文件夹中。</dd>
+        <dt>哪些主机有响应</dt><dd>右键单击文件夹或所选项：MyXterm 向每台主机的端口建立一次连接，并标出哪些有响应。仅在你要求时执行。</dd>
+        <dt>工作区</dt><dd>把打开的标签页以一个名称保存，以后再次打开。启动时可打开一个工作区。</dd>
+        <dt>命令行与快捷方式</dt><dd><code>myxterm --session</code>、<code>--workspace</code> 和 <code>--folder</code> 可从脚本中打开内容。“桌面快捷方式…”会在桌面上生成一个打开某个会话的文件。</dd>
+        <dt>外部工具</dt><dd>启动你自己的程序，例如 Wireshark 或 WinSCP，并填入会话的主机、端口和用户。</dd>
+        <dt>串口和 Telnet</dt><dd>串口控制台支持线路设置、BREAK、DTR 和 RTS，带 Cisco、Juniper、Arista 和 FortiGate 预设；为会丢字的设备提供慢速粘贴。Telnet 标签页标明为未加密，并可经 SSH 服务器连接。串口未用真实的 USB 适配器测试过。</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-hosts-dark.png" aria-label="查看完整窗口：MyXterm 的“主机”页面：以卡片显示已保存的会话，每张卡片带用户名、地址和环境。"><picture><source type="image/webp" srcset="/assets/shots1120/v1-hosts-dark.webp"><img src="/assets/shots1120/v1-hosts-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 的“主机”页面：以卡片显示已保存的会话，每张卡片带用户名、地址和环境。"></picture></a><figcaption>“主机”页面。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+
+      <h2 id="watch">查看服务器在做什么</h2>
+      <p data-i18n="fact">这些功能使用当前最前面的 SSH 标签页的连接。服务器上不安装任何东西。</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>主机监视器 <span class="plate plate-muted">内置 SSH 引擎</span></dt><dd>Linux 主机的 CPU、负载、内存、网络、运行时间、磁盘和最繁忙的进程，显示在会话列表下方的面板中。它会自动开始；每个会话都有对应的开关。</dd>
+        <dt>状态栏中的服务器负载</dt><dd>登录后，窗口底部即显示最前面主机的 CPU、内存、最满的磁盘和网络。点击可打开面板。可以为单个会话或所有会话关闭。</dd>
+        <dt>容器</dt><dd>搜索框中的“此主机的容器…”列出主机上的 docker 和 podman 容器。可在标签页中打开 Shell 或日志，启动、停止或重启某个容器。暂不支持 Kubernetes。</dd>
+        <dt>tmux 会话 <span class="plate plate-muted">内置 SSH 引擎</span></dt><dd>“此主机的 tmux 会话…”列出它们并在标签页中打开一个。连接断开后，标签页可以再次打开同一个会话。</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-monitor-dark.png" aria-label="查看完整窗口：终端旁的 MyXterm 监视器：一台 Linux 主机的处理器、负载、内存、网络和磁盘。"><picture><source type="image/webp" srcset="/assets/shots1120/v1-monitor-dark.webp"><img src="/assets/shots1120/v1-monitor-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="终端旁的 MyXterm 监视器：一台 Linux 主机的处理器、负载、内存、网络和磁盘。"></picture></a><figcaption>Linux 主机的监视器。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+
+      <h2 id="network">隧道与网络工具</h2>
+      <p data-i18n="fact">在“工具”下。</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>隧道</dt><dd>本地、远程和 SOCKS 转发，有单独的页面，并带用于密码和验证码的登录卡片。除非你允许网络访问，否则它们只监听本机。</dd>
+        <dt>会话的转发</dt><dd>已保存的 SSH 会话可以带自己的转发。标签页菜单会列出它们，并可分别停止、启动和复制。</dd>
+        <dt>哪个程序占用了端口</dt><dd>“网络工具”中的“本机端口”列出本机的监听端口及其对应的程序。</dd>
+        <dt>Ping、traceroute、DNS、端口检查、Wake-on-LAN</dt><dd>日常检查在标签页中完成，无需离开程序。</dd>
+      </dl>
+
+      <h2 id="many">同时处理多台主机</h2>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>在多台主机上运行命令</dt><dd>选择若干会话或一个文件夹，输入一条命令。你会先看到所有主机；先在一台主机上运行，再运行其余的，PROD 主机在单独勾选后最后运行。结果按相同输出分组。</dd>
+        <dt>同步输入</dt><dd>同时向一个标签页的所有窗格输入：Mac 上按 <kbd>⌘⌥I</kbd>，Windows 和 Linux 上按 <kbd>Ctrl+Shift+I</kbd>。每个窗格都会标明是否接收你的输入。PROD 窗格在你加入之前不参与。</dd>
+        <dt>片段</dt><dd>把命令保存在会话列表下方的面板中。双击将其放到提示符处而不执行，<code>{{name}}</code> 每次都会询问。</dd>
+        <dt>命令历史记录</dt><dd>“工具”、“命令历史记录”列出启动以来运行过的命令，带筛选。在 macOS 和 Linux 上，本地标签页可以保留自己的历史记录（默认关闭）。</dd>
+        <dt>先写好，再发送</dt><dd>“撰写文本…”接收多行文本并一起发送。</dd>
+      </dl>
+
+      <h2 id="safety">确保操作在正确的主机上</h2>
+      <p data-i18n="fact">尚未做过外部安全审计。规则见<a href="/zh-cn/docs/security">安全模型</a>页面。</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>用文字标明 PROD</dt><dd>每个远程窗格都有一条不可隐藏的身份栏，显示用户、主机和环境。PROD 用文字写明，而不只是颜色，那里的高风险操作会询问两次。</dd>
+        <dt>主机密钥</dt><dd>首次连接会显示指纹并询问。密钥变更会在发送任何内容之前中止连接。比对新旧密钥后可以替换它。</dd>
+        <dt>密码</dt><dd>保存的密码只进入 macOS 钥匙串、Windows 凭据管理器或 Linux 的 Secret Service。MyXterm 从不把密码写入文件。</dd>
+        <dt>仅查看</dt><dd><kbd>⌘⌥L</kbd> 或 <kbd>Ctrl+Shift+R</kbd> 锁定窗格。输出照常显示，你输入或粘贴的任何内容都到不了它。</dd>
+        <dt>离线模式 <span class="plate plate-muted">默认关闭</span></dt><dd>MyXterm 不会自行连接任何地方，连检查更新也不会。你自己的连接照常工作。</dd>
+        <dt>我的数据在哪里？</dt><dd>在“帮助”菜单中：MyXterm 保存的每个文件及其位置和大小。</dd>
+        <dt>管理员 Shell <span class="plate plate-muted">仅限 Windows</span></dt><dd>在标有 ADMIN 的窗口中以管理员权限打开 PowerShell 或 cmd。仅限用 .msi 安装的版本。</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hostkey-dark.png"><img src="/assets/os/windows-hostkey-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="新主机密钥卡片，显示密钥类型、SHA256 指纹，以及“信任并保存”“仅信任一次”和“取消”按钮。"></a><figcaption>Windows 上首次连接某台主机。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+
+      <h2 id="look">打造你自己的风格</h2>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>主题与大小</dt><dd>深色、浅色和高对比度主题，终端配色方案和自定义颜色。整个界面大小可在 100 % 到 200 % 之间。</dd>
+        <dt>背景图片</dt><dd>所有终端或某个会话文字后面的图片。绝不会显示在 PROD 会话后面。</dd>
+        <dt>键盘快捷键</dt><dd>“设置”、“键盘”列出每条命令。可修改、添加或删除它的按键。</dd>
+        <dt>语言</dt><dd>英语、俄语、德语、西班牙语、法语、巴西葡萄牙语、乌克兰语和简体中文。翻译由机器完成，并非全部经过母语者校对。</dd>
+        <dt>程序内置帮助</dt><dd>“帮助”、“帮助页面”打开全部用户页面并支持搜索。它们无需网络，内容为英文。</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-anime-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-anime-dark.webp"><img src="/assets/shots1120/v1-background-anime-dark.png" width="1120" height="733" loading="lazy" decoding="async" alt="MyXterm 中的 SSH 终端，文字后面是一幅暗淡的动漫插画：一位系统管理员手持马克杯站在夜晚的窗前，旁边是服务器机架和一只睡着的猫。"></picture></a><figcaption>终端后面放一张你自己的图片。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <div class="theme-grid theme-pair"><figure class="detail-figure"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-off-dark.png" aria-label="查看完整窗口：MyXterm 中没有背景图片的 SSH 终端。"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-off-dark.webp"><img src="/assets/shots1120/v1-background-off-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 中没有背景图片的 SSH 终端。"></picture></a><figcaption>无背景图片</figcaption></figure><figure class="detail-figure"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-dark.png" aria-label="查看完整窗口：MyXterm 中的同一个终端，文字后面是夜晚山丘的背景图片。"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-dark.webp"><img src="/assets/shots1120/v1-background-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 中的同一个终端，文字后面是夜晚山丘的背景图片。"></picture></a><figcaption>有背景图片</figcaption></figure></div>
+
+      <h2 id="backup">保留副本，让各处的会话一致</h2>
+      <p data-i18n="fact">两者都从不包含密码。</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>备份</dt><dd>MyXterm 保留会话和设置的最新 20 份副本，以及此后 30 天内每天一份。在“设置”、“备份”中恢复。已删除的会话 30 天内可在那里找回。</dd>
+        <dt>经文件夹同步 <span class="plate plate-muted">默认关闭</span></dt><dd>通过你选择的文件夹（如 iCloud Drive、OneDrive、Dropbox、Syncthing 或网络共享）让各台电脑上的会话、文件夹、标签和片段保持一致。文件经过加密，没有账户，也没有我们的服务器。已用普通文件夹试过，尚未用真实的云程序试过。</dd>
+        <dt>导出</dt><dd>一个包含全部内容的文件，或会话的 CSV 表格。两者都不加密。</dd>
+      </dl>
+
+      <h2 id="agents">让 AI 代理执行命令</h2>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>MCP 服务器 <span class="plate plate-warn">预览</span> <span class="plate plate-muted">默认关闭</span> <span class="plate plate-muted">macOS 和 Linux</span></dt><dd>你电脑上的编程代理可以请求 MyXterm 在某台主机上执行命令。你在 MyXterm 中批准每次连接和每条命令。PROD 主机无法授权，代理永远看不到密码。在“设置”、“AI 代理”中打开。</dd>
+      </dl>
+
+      <h2 id="systems">macOS、Windows 和 Linux 之间的差异</h2>
+      <ul data-i18n="fact">
+        <li><strong>仅限 macOS：</strong>在标签页中打开设备网页，以及把文件从“文件”面板拖到 Finder。</li>
+        <li><strong>仅限 Windows：</strong>实验性 X 服务器、远程桌面中的 Windows 键，以及管理员 Shell。</li>
+        <li><strong>仅限 macOS 和 Linux：</strong>面向 AI 代理的 MCP 服务器，以及本地标签页中的 ZMODEM。</li>
+        <li><strong>SSH：</strong>Windows 默认用内置引擎，macOS 和 Linux 默认用系统的 OpenSSH。可按会话更改。</li>
+        <li><strong>按键：</strong>Mac 上的 <kbd>&#8984;</kbd> 在 Windows 和 Linux 上大多是 <kbd>Ctrl+Shift</kbd>。</li>
+        <li><strong>输入法：</strong>中文、日文和韩文输入在 Windows 和 Linux 的终端中尚未测试。</li>
+      </ul>
+
+      <h2 id="not-yet">还没有的功能</h2>
+      <p data-i18n="fact">程序目前还没有这些功能。排列顺序与时间无关。</p>
+      <ul data-i18n="fact" id="missing">
+        <li data-status-of="PROTO-105=planned">单个 RDP 会话使用多显示器</li>
+        <li data-status-of="PROTO-106=planned">Remote Desktop Gateway</li>
+        <li data-status-of="PROTO-103=planned">Microsoft Entra 登录和 Azure Virtual Desktop</li>
+        <li data-status-of="PROTO-004=in_progress">VNC 剪贴板和文件传输</li>
+        <li data-status-of="VAULT-102=partial">登录时使用 1Password、Bitwarden 或 KeePassXC 中的密码（目前只能设置和测试）</li>
+        <li data-status-of="SSH-007=planned">FIDO2 安全密钥</li>
+        <li data-status-of="SSH-105=planned">智能卡</li>
+        <li data-status-of="SSH-110=planned">内置 SSH 引擎中的 Kerberos</li>
+        <li data-status-of="PLUG-001=planned">插件</li>
+        <li data-status-of="EDIT-001=planned">程序内置的文本编辑器</li>
+        <li data-status-of="REC-001=planned">会话录制和回放</li>
+        <li data-status-of="APP-110=planned">闲置一段时间后锁定程序</li>
+        <li data-status-of="TEAM-001=planned">团队共享会话</li>
+        <li data-status-of="SRV-001=planned">TFTP 和其他内置服务器</li>
+        <li data-status-of="MOB-001=planned">iOS 和 Android 应用</li>
+      </ul>
+      <p data-i18n="fact">已有的许多功能还没有实现我们计划的全部内容。<a href="/zh-cn/docs/features">按 ID 查看功能状态</a>列出了每项功能的状态。</p>
+
+      <h2 id="questions">问题</h2>
+      <dl data-i18n="fact" class="qa">
+        <dt>在 Windows、macOS 和 Linux 上一切都一样吗？</dt><dd>几乎一样。例外情况<a href="#systems">见上文列表</a>。</dd>
+        <dt>哪些功能是实验性的？</dt><dd>Windows 版 X 服务器。面向 AI 代理的 MCP 服务器是预览功能。两者默认关闭。</dd>
+        <dt>有付费功能吗？</dt><dd>没有。没有付费版，没有许可证密钥，也不需要账户。</dd>
+        <dt>MyXterm 离线能用吗？</dt><dd>能。它只向 GitHub 查询更新，而离线模式连这个也会停止。</dd>
+        <dt>自 0.1.5 以来有哪些变化？</dt><dd>完整清单见 <a href="/zh-cn/docs/changelog#v1.0.0">1.0.0 的发行说明</a>。</dd>
+      </dl>
+
+      <h2 id="next">试一试，或继续阅读</h2>
+      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">免费下载 MyXterm</a> <a class="btn" href="/zh-cn/docs/getting-started">快速入门</a></p>
+      <ul data-i18n="fact">
+        <li><a href="/zh-cn/docs/features">按 ID 查看功能状态</a>：每项功能的状态</li>
+        <li><a href="/zh-cn/news/myxterm-1-0-0">新闻：1.0.0 带来了什么</a>，以及<a href="/zh-cn/docs/changelog#v1.0.0">发行说明</a></li>
+        <li><a href="/zh-cn/mobaxterm-alternative">MyXterm 与 MobaXterm 对比</a>，或<a href="/zh-cn/alternatives">与另外十二款程序对比</a></li>
+        <li><a href="/zh-cn/roadmap">路线图</a>：1.0 之后有什么</li>
+      </ul>
+      </div>
+      </div>
+      <p data-i18n="fact" class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>永久免费开源。无需账号。无遥测。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="站点">
+          <h2 class="footer-h">站点</h2>
+          <ul>
+            <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
+            <li><a href="/zh-cn/docs/">文档</a></li>
+            <li><a href="/zh-cn/alternatives">对比</a></li>
+            <li><a href="/zh-cn/free">永久免费</a></li>
+            <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
+            <li><a href="/zh-cn/docs/guides/">指南</a></li>
+            <li><a href="/zh-cn/faq">常见问题</a></li>
+            <li><a href="/zh-cn/news">新闻</a></li>
+            <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
+            <li><a href="/zh-cn/roadmap">路线图</a></li>
+            <li><a href="/zh-cn/docs/security">安全</a></li>
+            <li><a href="/zh-cn/privacy">隐私</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">代码仓库</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">讨论</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">安全政策</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="语言">
+          <h2 class="footer-h">语言</h2>
+          <ul><li><a href="/features" hreflang="en" lang="en">English</a></li><li><a href="/ar/features" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/features" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/features" hreflang="es" lang="es">Español</a></li><li><a href="/fr/features" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/features" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/features" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/features" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/features" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/features" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li></ul>
+          <p class="small lang-credits">本翻译尚未经母语者审校，欢迎在 GitHub 上帮助改进： <a href="/zh-cn/docs/contributing#translations">如何参与翻译</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
+      <p>MobaXterm 及本页提到的其他产品是其各自所有者的商标；MyXterm 与它们没有任何关联，也未获得其认可或赞助。提及它们只是为了说明兼容性。</p>
+      <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
+    </div>
+  </footer>
+</body>
+</html>

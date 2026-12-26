@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
-  <title>SSH 标签页旁的免费 Mac RDP 客户端 | MyXterm</title>
-  <meta name="description" content="Microsoft 的 Mac 版 Windows App 是什么，Mac 上有哪些免费的 RDP 客户端，以及 MyXterm 内置的 RDP 标签页在 SSH 旁边能做什么、不能做什么。">
+  <title>免费的 Mac RDP 客户端，支持声音和共享文件夹</title>
+  <meta name="description" content="Mac 免费 RDP 客户端对比：Windows App、FreeRDP、Royal TSX 和 MyXterm。MyXterm 在 SSH 旁的标签页中打开 RDP，支持声音和共享文件夹。">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -32,22 +32,22 @@
   <meta property="og:site_name" content="MyXterm">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="SSH 标签页旁的免费 Mac RDP 客户端 | MyXterm">
-  <meta property="og:description" content="Microsoft 的 Mac 版 Windows App 是什么，Mac 上有哪些免费的 RDP 客户端，以及 MyXterm 内置的 RDP 标签页在 SSH 旁边能做什么、不能做什么。">
+  <meta property="og:title" content="免费的 Mac RDP 客户端，支持声音和共享文件夹">
+  <meta property="og:description" content="Mac 免费 RDP 客户端对比：Windows App、FreeRDP、Royal TSX 和 MyXterm。MyXterm 在 SSH 旁的标签页中打开 RDP，支持声音和共享文件夹。">
   <meta property="og:url" content="https://myxterm.org/zh-cn/articles/free-rdp-client-mac">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SSH 标签页旁的免费 Mac RDP 客户端 | MyXterm">
-  <meta name="twitter:description" content="Microsoft 的 Mac 版 Windows App 是什么，Mac 上有哪些免费的 RDP 客户端，以及 MyXterm 内置的 RDP 标签页在 SSH 旁边能做什么、不能做什么。">
+  <meta name="twitter:title" content="免费的 Mac RDP 客户端，支持声音和共享文件夹">
+  <meta name="twitter:description" content="Mac 免费 RDP 客户端对比：Windows App、FreeRDP、Royal TSX 和 MyXterm。MyXterm 在 SSH 旁的标签页中打开 RDP，支持声音和共享文件夹。">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="alternate" type="application/atom+xml" title="MyXterm 文章" href="/articles.xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "免费的 Mac RDP 客户端", "item": "https://myxterm.org/zh-cn/articles/free-rdp-client-mac"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "与 SSH 会话并用的免费 Mac RDP 客户端（Windows App 替代品）", "description": "Microsoft 的 Mac 版 Windows App 是什么，Mac 上有哪些免费的 RDP 客户端，以及 MyXterm 内置的 RDP 标签页在 SSH 旁边能做什么、不能做什么。", "datePublished": "2026-12-04", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/free-rdp-client-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "免费 Mac RDP 客户端：Windows App、FreeRDP，以及与 SSH 会话并排的 RDP", "description": "Mac 免费 RDP 客户端对比：Windows App、FreeRDP、Royal TSX 和 MyXterm。MyXterm 在 SSH 旁的标签页中打开 RDP，支持声音和共享文件夹。", "datePublished": "2026-12-04", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/free-rdp-client-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Microsoft Remote Desktop for Mac 怎么了？", "acceptedAnswer": {"@type": "Answer", "text": "它改名了。Microsoft 的发行说明称，从 2024年9月19日发布的 11.0.0 版起，macOS 的 Remote Desktop 应用更名为 Windows App。"}}, {"@type": "Question", "name": "Mac 版 Windows App 免费吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的，App Store 列为免费。连接远程电脑无需登录；Azure Virtual Desktop、Windows 365 和 Dev Box 需要工作或学校账号。"}}, {"@type": "Question", "name": "Mac 上有开源的 RDP 客户端吗？", "acceptedAnswer": {"@type": "Answer", "text": "FreeRDP，采用 Apache 许可证，用 Homebrew 安装并从命令行运行。MyXterm 采用 Apache-2.0，内置基于开源 IronRDP 库的 RDP 标签页。"}}, {"@type": "Question", "name": "MyXterm 支持远程桌面网关或 Azure Virtual Desktop 吗？", "acceptedAnswer": {"@type": "Answer", "text": "不支持。两者都是计划中，尚未实现。对于这类会话，MyXterm 可以为你打开 Windows App，你也可以直接使用 Windows App。"}}, {"@type": "Question", "name": "MyXterm 的 RDP 标签页支持 NLA 和剪贴板吗？", "acceptedAnswer": {"@type": "Answer", "text": "支持。只要服务器提供，就会使用网络级别身份验证，文本和文件可以双向复制。两者都已在 Mac 上手动对 Windows Server 2022 检查过。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -70,7 +71,7 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/free-rdp-client-mac" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/free-rdp-client-mac" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/free-rdp-client-mac" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/free-rdp-client-mac" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/free-rdp-client-mac" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/free-rdp-client-mac" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/free-rdp-client-mac" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/free-rdp-client-mac" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/free-rdp-client-mac" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -78,10 +79,10 @@
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / 免费的 Mac RDP 客户端</p>
       <article class="doc guide">
-      <h1>与 SSH 会话并用的免费 Mac RDP 客户端（Windows App 替代品）</h1>
+      <h1>免费 Mac RDP 客户端：Windows App、FreeRDP，以及与 SSH 会话并排的 RDP</h1>
       <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-04">2026-12-04</time> · <a href="/zh-cn/articles/">全部文章</a></p>
       <div class="tldr">
-        <p data-i18n="fact"><strong>简短回答。</strong>Microsoft 提供的免费 Mac RDP 客户端是 Windows App，即 Microsoft Remote Desktop for Mac 的新名称。它在 Mac App Store 上架，适用于 Azure Virtual Desktop、Windows 365、远程桌面网关或多显示器场景。FreeRDP 是免费开源的命令行选项。如果你整天都在用 SSH，只是偶尔需要看一下 Windows 服务器的桌面，MyXterm 可以在终端旁边的标签页中打开 RDP：支持网络级别身份验证、固定证书、文本和文件剪贴板以及调整大小；不支持网关、Azure Virtual Desktop、多显示器以及驱动器或声音重定向。检查于 2026年12月4日。</p>
+        <p data-i18n="fact"><strong>简短回答。</strong>Microsoft 提供的免费 Mac RDP 客户端是 Windows App，即 Microsoft Remote Desktop for Mac 的新名称。它在 Mac App Store 上架，适用于 Azure Virtual Desktop、Windows 365、远程桌面网关或多显示器场景。FreeRDP 是免费开源的命令行选项。如果你整天都在用 SSH，只是偶尔需要看一下 Windows 服务器的桌面，MyXterm 可以在终端旁边的标签页中打开 RDP，带剪贴板，并可在你开启后使用声音和共享文件夹。它没有网关、没有 Azure Virtual Desktop，也没有第二显示器支持。检查于2026年12月26日；MyXterm 以 1.0.0 版为准。</p>
       </div>
 
       <p data-i18n="fact">关于其他产品的说法来自各厂商的页面，列在“来源”下。Windows 是 Microsoft Corporation 的商标。MyXterm 是独立项目，与 Microsoft 以及此处提到的任何其他产品均无关联。</p>
@@ -100,10 +101,10 @@
       <h2 id="free">Mac 上的免费 RDP 客户端</h2>
       <ul data-i18n="fact">
         <li><strong>Windows App。</strong>免费，来自 Microsoft，闭源，功能列表是上面最全的 <a class="src" href="#s-ms">[1]</a> <a class="src" href="#s-ms-store">[3]</a>。</li>
-        <li><strong>FreeRDP。</strong>以 Apache 许可证发布的免费远程桌面协议实现 <a class="src" href="#s-freerdp">[4]</a>。在 Mac 上通常通过 Homebrew 获取：<code>brew install freerdp</code>，我们查看时是 3.34.1 版，并提供适用于 Apple silicon 的预编译包 <a class="src" href="#s-brew">[5]</a>。通过命令行启动。</li>
-        <li><strong>Royal TSX。</strong>基于 FreeRDP 的 RDP，支持网关，还支持 VNC、SSH 等。其免费的 Lite 模式允许 10 个连接、10 个凭据和 1 个文档；单用户许可证为 €49 <a class="src" href="#s-royal">[6]</a>。</li>
+        <li><strong>FreeRDP。</strong>以 Apache 许可证发布的免费远程桌面协议实现 <a class="src" href="#s-freerdp">[4]</a>。在 Mac 上通常通过 Homebrew 获取：<code>brew install freerdp</code>，我们查看时是 3.35.0 版，并提供适用于 Apple silicon 的预编译包 <a class="src" href="#s-brew">[5]</a>。通过命令行启动。</li>
+        <li><strong>Royal TSX。</strong>基于 FreeRDP 的 RDP，支持网关，还支持 VNC、SSH 等。其免费版同时可打开两个连接和一个文档；单用户许可证起价 €65 <a class="src" href="#s-royal">[6]</a>。</li>
         <li><strong>electerm。</strong>免费开源（MIT）的终端和文件管理器，其 README 把 RDP 和 VNC 列入会话类型 <a class="src" href="#s-electerm">[7]</a>。</li>
-        <li><strong>MyXterm。</strong>免费开源（Apache-2.0）；RDP 在 SSH 客户端的标签页中打开 <span class="st st-partial">部分完成</span> <span class="id">PROTO-003</span>。详情见下文。</li>
+        <li><strong>MyXterm。</strong>免费开源（Apache-2.0）；RDP 在 SSH 客户端的标签页中打开。详情见下文。</li>
       </ul>
 
       <h2 id="works">MyXterm 的 RDP 标签页：能做什么</h2>
@@ -114,25 +115,28 @@
         <li><strong>密码。</strong>在标签页中输入，或使用已保存的凭据。“在钥匙串中记住此密码”默认关闭，只有在 NLA 登录成功后才会把密码存入 macOS 钥匙串。</li>
         <li><strong>剪贴板，文本。</strong>双向。<kbd>⌘C</kbd>、<kbd>⌘X</kbd> 和 <kbd>⌘V</kbd> 在远程端相当于 Ctrl+C、Ctrl+X 和 Ctrl+V。远程端自行复制的文本不会替换你的剪贴板；标签页会提供“复制远程文本”。</li>
         <li><strong>剪贴板，文件。</strong>双向，标记为 PROD 的主机除外。从远程端复制的小文件会进入你的剪贴板；较大的文件，标签页会提供“保存远程文件”。</li>
-        <li><strong>显示。</strong>服务器支持时，远程桌面会跟随标签页的大小，否则缩放以适应。</li>
+        <li><strong>显示。</strong>服务器支持时，远程桌面会跟随标签页的大小，否则缩放以适应。在缩放显示器或 Retina 显示屏上，对于较旧的服务器，你可以在清晰画面和更大文字之间选择。</li>
+        <li><strong>声音。</strong>默认关闭，需在会话中勾选<q>播放远程计算机的声音</q>。开启后身份栏会显示“静音”按钮。从不向远端提供你的麦克风。</li>
+        <li><strong>共享文件夹。</strong>默认关闭，需在会话中添加 Mac 上的某个文件夹。远程计算机将它显示为一个驱动器，除非勾选<q>允许更改</q>，否则只读。首次共享前标签页会先询问，身份栏中的“停止”会立即结束共享。</li>
+        <li><strong>连接状态下重新连接。</strong>一个按钮可返回登录卡片，当锁定的 Windows 界面不接受粘贴的密码时很有用。远程计算机上的程序会继续运行。</li>
         <li><strong>键盘。</strong>点击后键盘归标签页使用，<kbd>⌘;</kbd> 可把键盘取回。Ctrl+Alt+Del 和“断开连接”是桌面上方栏中的按钮。</li>
         <li><strong>身份栏。</strong>主机、环境以及会话是否使用 NLA 始终显示在屏幕上。标记为 PROD 的主机需要再按一次才会打开。</li>
       </ul>
-      <p data-i18n="fact">测试方式：在 Mac 上手动对 Windows Server 2022 通过 NLA 测试（登录、证书信任、桌面、鼠标和按键、调整大小、Ctrl+Alt+Del、断开连接、双向文本剪贴板，以及双向文件且 SHA-256 一致）<a class="src" href="#s-mx-feat">[8]</a> <a class="src" href="#s-mx-clip">[10]</a> <a class="src" href="#s-mx-lab">[11]</a>，并在 CI 中对 Linux 上的 xrdp 自动测试。未测试：我们没有用 Windows 10 或 Windows 11 作为远程电脑、登录后的 GNOME 远程桌面会话，或复制文件夹或数千个文件的有记录测试。</p>
+      <p data-i18n="fact">测试方式：在 Mac 上手动连接 Windows Server 2022（NLA）：登录、信任证书、桌面、鼠标和按键、调整大小、剪贴板文本和双向文件传输且 SHA-256 一致 <a class="src" href="#s-mx-feat">[8]</a> <a class="src" href="#s-mx-clip">[10]</a> <a class="src" href="#s-mx-lab">[11]</a>，并在 Linux 上对 xrdp 做了自动测试。声音和共享文件夹在 Mac 上用一台真实计算机（Windows 10 版本 1809）试过 <a class="src" href="#s-mx-log">[9]</a>：双向各 200 MB 的复制完整到达，声音是通过远程播放器的日志核对的，而不是用耳朵听。这两项功能在其他 Windows 版本上未测试。</p>
 
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="1039" loading="lazy" decoding="async" alt="在 Mac 上的 MyXterm 标签页中通过远程桌面打开的 Windows 11 桌面，其中运行着 Windows 版 MyXterm。"></a><figcaption>Mac 上的 MyXterm RDP 标签页，已连接到一台 Windows 11 实验室机器。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="952" loading="lazy" decoding="async" alt="在 Mac 上的 MyXterm 标签页中通过远程桌面打开的 Windows 11 桌面，其中运行着 Windows 版 MyXterm。"></a><figcaption>Mac 上的 MyXterm RDP 标签页，已连接到一台 Windows 11 实验室机器。<span class="view-hint">查看完整窗口</span></figcaption></figure>
 
       <h2 id="not">MyXterm 的 RDP 标签页不能做什么</h2>
       <ul data-i18n="fact">
-        <li><strong>远程桌面网关：</strong>尚未实现 <span class="st st-planned">计划中</span> <span class="id">PROTO-106</span>。</li>
-        <li><strong>Azure Virtual Desktop 和 Microsoft Entra 登录：</strong>尚未实现 <span class="st st-planned">计划中</span> <span class="id">PROTO-103</span>。Windows 365 和 Microsoft Dev Box 根本不在功能列表中。这些请使用 Windows App。</li>
-        <li><strong>多显示器、每个显示器全屏、DPI 缩放：</strong>尚未实现 <span class="st st-planned">计划中</span> <span class="id">PROTO-105</span>。桌面只在一个标签页中。</li>
-        <li><strong>驱动器和声音重定向：</strong>尚未实现 <span class="st st-planned">计划中</span> <span class="id">PROTO-107</span>。打印机、摄像头、麦克风和智能卡也不会重定向。</li>
+        <li><strong>远程桌面网关：</strong>尚未实现。</li>
+        <li><strong>Azure Virtual Desktop 和 Microsoft Entra 登录：</strong>尚未实现，Windows 365 和 Microsoft Dev Box 也没有。这些请使用 Windows App。</li>
+        <li><strong>多显示器：</strong>尚未实现。桌面只在一个标签页中。</li>
+        <li><strong>打印机、摄像头、麦克风和智能卡：</strong>不会重定向。</li>
         <li><strong>H.264 图形：</strong>尚未实现。标签页使用不带 H.264 的 RDP 图形管线，或较旧的位图更新。</li>
         <li><strong>在标签页中通过 SSH 隧道使用 RDP：</strong>尚未实现。设为经由已保存 SSH 会话的会话，会改在系统 RDP 应用中打开。</li>
         <li><strong>断线后自动重连：</strong>尚未实现。</li>
       </ul>
-      <p data-i18n="fact">如果其中某一项在你的需求之列，请把“设置 › 远程桌面 › RDP 客户端”设为“系统应用”，或为单个会话设置“打开方式”，MyXterm 会把会话交给 Windows App，同时仍把它保留在同一个侧边栏中 <span class="st st-partial">部分完成</span> <span class="id">SESS-111</span>。传递给它的文件中不会写入任何密码。</p>
+      <p data-i18n="fact">如果其中某一项在你的需求之列，请把“设置 › 远程桌面 › RDP 客户端”设为“系统应用”，或为单个会话设置“打开方式”，MyXterm 会把会话交给 Windows App，同时仍把它保留在同一个侧边栏中。传递给它的文件中不会写入任何密码。</p>
 
       <h2 id="start">在 Mac 上用 MyXterm 打开 RDP 会话</h2>
       <ol data-i18n="fact">
@@ -144,12 +148,12 @@
 
       <h2 id="which">该用哪个 Mac 免费 RDP 客户端</h2>
       <ul data-i18n="fact">
-        <li><strong>Azure Virtual Desktop、Windows 365、Dev Box、网关、多显示器、声音或打印机：</strong>Windows App。</li>
+        <li><strong>Azure Virtual Desktop、Windows 365、Dev Box、网关、多显示器或打印机：</strong>Windows App。</li>
         <li><strong>开源，可通过 Shell 编写脚本：</strong>FreeRDP。</li>
-        <li><strong>主要使用 RDP 和 VNC，并在团队中共享文档：</strong>Royal TSX，最多 10 个连接免费。</li>
+        <li><strong>主要使用 RDP 和 VNC，并在团队中共享文档：</strong>Royal TSX；其免费版同时可打开两个连接。</li>
         <li><strong>主要使用 SSH，偶尔用到 Windows 服务器或 xrdp 桌面，希望在一个窗口和一份主机列表中完成：</strong>MyXterm。</li>
       </ul>
-      <p data-i18n="fact">关于 SSH 方面的更多内容：<a href="/zh-cn/ssh-client-mac-linux">适用于 Mac 和 Linux 的 SSH 客户端</a>，其他协议见<a href="/zh-cn/articles/mobaxterm-for-mac">有适用于 Mac 的 MobaXterm 吗？</a></p>
+      <p data-i18n="fact">关于 SSH 方面的更多内容：<a href="/zh-cn/ssh-client-mac-linux">适用于 Mac 和 Linux 的 SSH 客户端</a>，另见<a href="/zh-cn/articles/vnc-client-mac-windows-linux">免费 VNC 客户端</a>和<a href="/zh-cn/articles/mobaxterm-for-mac">适用于 Mac 的 MobaXterm：替代品对比</a>。</p>
       <p class="actions"><a class="btn btn-primary" href="/zh-cn/download-macos">下载 Mac 版 MyXterm</a> <a class="btn" href="/zh-cn/docs/features">目前可用的功能</a></p>
 
       <h2 id="faq">常见问题</h2>
@@ -175,7 +179,7 @@
       </section>
 
       <h2 id="sources">来源</h2>
-      <p data-i18n="fact" class="small muted">厂商页面阅读于 2026年12月4日。厂商会更改其页面和价格，以此处链接的页面为准。MyXterm 的状态来自同一天的 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>。</p>
+      <p data-i18n="fact" class="small muted">厂商页面读取于2026年12月26日。厂商会更改其页面和价格，以此处链接的页面为准。MyXterm 的功能来自其 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">功能清单</a>和 1.0.0 版的变更日志。</p>
       <ol data-i18n="fact" class="small">
         <li id="s-ms">Microsoft Learn，“What is Windows App?”：<a href="https://learn.microsoft.com/en-us/windows-app/overview">learn.microsoft.com/en-us/windows-app/overview</a></li>
         <li id="s-ms-new">Microsoft Learn，“What's new in Windows App”，macOS：<a href="https://learn.microsoft.com/en-us/windows-app/whats-new?tabs=macos">learn.microsoft.com/en-us/windows-app/whats-new</a></li>
@@ -189,7 +193,7 @@
         <li id="s-mx-clip">MyXterm RDP 剪贴板实测，2026年11月29日：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/RDP_CLIPBOARD_LIVE_2026-11-29.md">docs/testing/RDP_CLIPBOARD_LIVE_2026-11-29.md</a></li>
         <li id="s-mx-lab">MyXterm 实验室日志，2026年11月30日：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md">docs/testing/LAB_2026-11-30.md</a></li>
       </ol>
-      <p class="updated">最后更新于 <time datetime="2026-12-06">2026-12-06</time></p>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
       </article>
     </div>
   </main>
@@ -201,13 +205,14 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
             <li><a href="/zh-cn/articles/">文章</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -239,7 +244,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-06">2026-12-06</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

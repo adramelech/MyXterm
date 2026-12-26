@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
-  <title>ميزات عميل SSH وحالتها | وثائق MyXterm</title>
+  <title>حالة الميزات حسب المعرّف | وثائق MyXterm</title>
   <meta data-i18n="fact" name="description" content="ما يعمل في MyXterm اليوم، مع إجماليات الحالة وقائمة الميزات المتتبَّعة من features.toml.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
@@ -32,20 +32,20 @@
   <meta property="og:site_name" content="MyXterm">
   <meta property="og:locale" content="ar_AR">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="ميزات عميل SSH وحالتها | وثائق MyXterm">
+  <meta property="og:title" content="حالة الميزات حسب المعرّف | وثائق MyXterm">
   <meta property="og:description" content="ما يعمل في MyXterm اليوم، مع إجماليات الحالة وقائمة الميزات المتتبَّعة من features.toml.">
   <meta property="og:url" content="https://myxterm.org/ar/docs/features">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm على جهاز Mac: جلسة SSH مقسّمة إلى جزأين بجانب لوحة Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="ميزات عميل SSH وحالتها | وثائق MyXterm">
+  <meta name="twitter:title" content="حالة الميزات حسب المعرّف | وثائق MyXterm">
   <meta name="twitter:description" content="ما يعمل في MyXterm اليوم، مع إجماليات الحالة وقائمة الميزات المتتبَّعة من features.toml.">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الوثائق", "item": "https://myxterm.org/ar/docs/"}, {"@type": "ListItem", "position": 2, "name": "الميزات وحالتها", "item": "https://myxterm.org/ar/docs/features"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الوثائق", "item": "https://myxterm.org/ar/docs/"}, {"@type": "ListItem", "position": 2, "name": "حالة الميزات حسب المعرّف", "item": "https://myxterm.org/ar/docs/features"}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics مفعّل في هذا المتصفح.", "analytics_off": "لقد انسحبت: Google Analytics متوقف في هذا المتصفح.", "analytics_gpc": "يرسل متصفحك إشارة Global Privacy Control، ولذلك فإن Google Analytics متوقف.", "analytics_opt_out": "إلغاء الاشتراك في التحليلات", "analytics_opt_in": "تفعيل التحليلات مجددًا"}</script>
 </head>
 <body>
@@ -55,6 +55,7 @@
       <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
       <nav class="site-nav" aria-label="الرئيسية">
         <ul>
+          <li><a href="/ar/features">الميزات</a></li>
           <li><a href="/ar/docs/" aria-current="true">الوثائق</a></li>
           <li><a href="/ar/articles/">المقالات</a></li>
           <li><a href="/ar/alternatives">مقارنة</a></li>
@@ -67,23 +68,23 @@
       <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/docs/features" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/docs/features" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/features" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/features" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/features" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/docs/features" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/features" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/features" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/docs/features" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/ar/download">تنزيل</a>
-      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/features">الميزات</a><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
       <p class="i18n-note" role="note">واجهة التطبيق ومتتبّع المشكلات على GitHub باللغة الإنجليزية. نقرأ المشكلات بالإنجليزية (ويمكنك الكتابة بالروسية أيضًا).</p>
-      <p data-i18n="fact" class="breadcrumbs"><a href="/ar/docs/">الوثائق</a> / الميزات والحالة</p>
-      <details class="docs-mobile"><summary>قائمة الوثائق</summary>      <nav class="docs-nav" aria-label="صفحات الوثائق على الجوال"><ul><li><a href="/ar/docs/">نظرة عامة</a></li><li><a href="/ar/docs/getting-started">البدء</a></li><li><a href="/ar/docs/guides/">الأدلة</a></li><li><a href="/ar/docs/features" aria-current="page">الميزات وحالتها</a></li><li><a href="/ar/docs/roadmap">خارطة الطريق</a></li><li><a href="/ar/docs/security">نموذج الأمان</a></li><li><a href="/ar/docs/contributing">المساهمة</a></li><li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li></ul></nav></details>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/ar/docs/">الوثائق</a> / حالة الميزات حسب المعرّف</p>
+      <details class="docs-mobile"><summary>قائمة الوثائق</summary>      <nav class="docs-nav" aria-label="صفحات الوثائق على الجوال"><ul><li><a href="/ar/docs/">نظرة عامة</a></li><li><a href="/ar/docs/getting-started">البدء</a></li><li><a href="/ar/docs/guides/">الأدلة</a></li><li><a href="/ar/docs/features" aria-current="page">حالة الميزات حسب المعرّف</a></li><li><a href="/ar/docs/roadmap">خارطة الطريق</a></li><li><a href="/ar/docs/security">نموذج الأمان</a></li><li><a href="/ar/docs/contributing">المساهمة</a></li><li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li></ul></nav></details>
       <div data-i18n="fact" class="docs-layout">
-      <nav class="docs-nav" aria-label="صفحات الوثائق"><ul><li><a href="/ar/docs/">نظرة عامة</a></li><li><a href="/ar/docs/getting-started">البدء</a></li><li><a href="/ar/docs/guides/">الأدلة</a></li><li><a href="/ar/docs/features" aria-current="page">الميزات وحالتها</a></li><li><a href="/ar/docs/roadmap">خارطة الطريق</a></li><li><a href="/ar/docs/security">نموذج الأمان</a></li><li><a href="/ar/docs/contributing">المساهمة</a></li><li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li></ul></nav>
+      <nav class="docs-nav" aria-label="صفحات الوثائق"><ul><li><a href="/ar/docs/">نظرة عامة</a></li><li><a href="/ar/docs/getting-started">البدء</a></li><li><a href="/ar/docs/guides/">الأدلة</a></li><li><a href="/ar/docs/features" aria-current="page">حالة الميزات حسب المعرّف</a></li><li><a href="/ar/docs/roadmap">خارطة الطريق</a></li><li><a href="/ar/docs/security">نموذج الأمان</a></li><li><a href="/ar/docs/contributing">المساهمة</a></li><li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li></ul></nav>
       <article>
 <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#numbers">الأرقام</a></li><li><a href="#today">ما يعمل اليوم</a></li><li><a href="#all">كل الميزات المتتبَّعة</a></li></ul></nav>
-      <h1>الميزات والحالة</h1>
+      <h1>حالة الميزات حسب المعرّف</h1>
       
-      <p data-i18n="fact" class="doc-meta">المصادر: <a href="https://github.com/adramelech/MyXterm/blob/main/README.md"><bdi dir="ltr">README.md</bdi></a> (ما يعمل اليوم) و<a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md"><bdi dir="ltr">docs/PROJECT_STATUS.md</bdi></a> (الأرقام المولّدة) و<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">docs/features.toml</bdi></a> (كل ميزة مع معايير القبول)، معروضة عند <bdi dir="ltr">commit</bdi> <code>d3c5c87</code>. المستودع أحدث دائمًا من هذه الصفحة.</p>
+      <p data-i18n="fact" class="doc-meta">المصادر: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md"><bdi dir="ltr">docs/PROJECT_STATUS.md</bdi></a> (الأرقام المولّدة) و<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">docs/features.toml</bdi></a> (كل ميزة مع معايير القبول)، معروضة عند <bdi dir="ltr">commit</bdi> <code class="features-commit">a98e805b</code>. قد يكون المستودع أحدث من هذه الصفحة.</p>
 
-      <p data-i18n="fact" class="lede">يتتبع <bdi dir="ltr">MyXterm</bdi> كل ميزة بمعايير قبول. تُحسب الأرقام من <code>features.toml</code> في كل مرة يُبنى فيها الموقع؛ أما جداول الميزات أدناه فهي لقطة عند <bdi dir="ltr">commit</bdi> المذكور أعلاه.</p>
+      <p data-i18n="fact" class="lede">يتتبع <bdi dir="ltr">MyXterm</bdi> كل ميزة بمعايير قبول، وفي هذه الصفحة حالة كل منها حسب المعرّف. ولجولة بلغة مبسطة، اقرأ <a href="/ar/features">ما يستطيع <bdi dir="ltr">MyXterm</bdi> فعله</a>. تُحسب الأرقام من <code>features.toml</code> في كل مرة يُبنى فيها الموقع؛ أما جداول الميزات أدناه فهي لقطة عند <bdi dir="ltr">commit</bdi> المذكور أعلاه.</p>
 
       <h2 id="numbers">الأرقام</h2>
       <p data-i18n="fact">تُحسب من <code>features.toml</code> في كل مرة يُبنى فيها الموقع. تعني <q>جزئي</q> أنه يعمل، لكن ليس كل ما في مواصفاته بعد؛ وتعني <q>موثَّق</q> أنه منفَّذ وأن اختباراته ناجحة على كل منصة ينطبق عليها.</p>
@@ -91,78 +92,83 @@
         <table>
           <thead><tr><th scope="col">المستوى</th><th scope="col" class="num">الإجمالي</th><th scope="col" class="num">مخطط لها</th><th scope="col" class="num">قيد التنفيذ</th><th scope="col" class="num">جزئية</th><th scope="col" class="num">منفَّذة</th><th scope="col" class="num">متحقَّق منها</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><bdi dir="ltr">P0 (v1.0)</bdi></th><td class="num"><data class="fcount" value="P0">98</data></td><td class="num"><data class="fcount" value="P0:planned">27</data></td><td class="num"><data class="fcount" value="P0:in_progress">1</data></td><td class="num"><data class="fcount" value="P0:partial">69</data></td><td class="num"><data class="fcount" value="P0:implemented">1</data></td><td class="num"><data class="fcount" value="P0:verified">0</data></td></tr>
-            <tr><th scope="row"><bdi dir="ltr">P1</bdi></th><td class="num"><data class="fcount" value="P1">97</data></td><td class="num"><data class="fcount" value="P1:planned">60</data></td><td class="num"><data class="fcount" value="P1:in_progress">1</data></td><td class="num"><data class="fcount" value="P1:partial">21</data></td><td class="num"><data class="fcount" value="P1:implemented">15</data></td><td class="num"><data class="fcount" value="P1:verified">0</data></td></tr>
-            <tr><th scope="row"><bdi dir="ltr">P2</bdi></th><td class="num"><data class="fcount" value="P2">62</data></td><td class="num"><data class="fcount" value="P2:planned">51</data></td><td class="num"><data class="fcount" value="P2:in_progress">2</data></td><td class="num"><data class="fcount" value="P2:partial">5</data></td><td class="num"><data class="fcount" value="P2:implemented">4</data></td><td class="num"><data class="fcount" value="P2:verified">0</data></td></tr>
-            <tr><th scope="row">الكل</th><td class="num"><data class="fcount" value="total">257</data></td><td class="num"><data class="fcount" value="planned">138</data></td><td class="num"><data class="fcount" value="in_progress">4</data></td><td class="num"><data class="fcount" value="partial">95</data></td><td class="num"><data class="fcount" value="implemented">20</data></td><td class="num"><data class="fcount" value="verified">0</data></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">P0</bdi></th><td class="num"><data class="fcount" value="P0">98</data></td><td class="num"><data class="fcount" value="P0:planned">14</data></td><td class="num"><data class="fcount" value="P0:in_progress">3</data></td><td class="num"><data class="fcount" value="P0:partial">76</data></td><td class="num"><data class="fcount" value="P0:implemented">5</data></td><td class="num"><data class="fcount" value="P0:verified">0</data></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">P1</bdi></th><td class="num"><data class="fcount" value="P1">107</data></td><td class="num"><data class="fcount" value="P1:planned">32</data></td><td class="num"><data class="fcount" value="P1:in_progress">4</data></td><td class="num"><data class="fcount" value="P1:partial">44</data></td><td class="num"><data class="fcount" value="P1:implemented">27</data></td><td class="num"><data class="fcount" value="P1:verified">0</data></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">P2</bdi></th><td class="num"><data class="fcount" value="P2">65</data></td><td class="num"><data class="fcount" value="P2:planned">40</data></td><td class="num"><data class="fcount" value="P2:in_progress">3</data></td><td class="num"><data class="fcount" value="P2:partial">14</data></td><td class="num"><data class="fcount" value="P2:implemented">8</data></td><td class="num"><data class="fcount" value="P2:verified">0</data></td></tr>
+            <tr><th scope="row">الكل</th><td class="num"><data class="fcount" value="total">270</data></td><td class="num"><data class="fcount" value="planned">86</data></td><td class="num"><data class="fcount" value="in_progress">10</data></td><td class="num"><data class="fcount" value="partial">134</data></td><td class="num"><data class="fcount" value="implemented">40</data></td><td class="num"><data class="fcount" value="verified">0</data></td></tr>
           </tbody>
         </table>
       </div>
       <p data-i18n="fact" class="small muted">متطلبات الانحدار والعيوب (<code>bugs.toml</code>) محسوبة في <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md"><bdi dir="ltr">docs/PROJECT_STATUS.md</bdi></a>.</p>
 
       <h2 id="today">ما يعمل اليوم</h2>
-      <p data-i18n="fact">كل ما يلي موجود في الإصدار الحالي لأنظمة <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>. والبنود الخاصة بنظام واحد يُنصّ عليها.</p>
+      <p data-i18n="fact">باختصار؛ وتبيّن <a href="/ar/features">الجولة</a> أين تجد كل وظيفة. كل ما هنا موجود في الإصدار الحالي على <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> ما لم يُذكر نظام بعينه. <q><bdi dir="ltr">Partial</bdi></q> تعني أن الميزة تعمل وأن جزءًا من خطتها المكتوبة لم يأتِ بعد.</p>
       <div data-i18n="fact" class="grid">
-        <div class="card"><h3>الطرفية</h3><ul>
-          <li>طرفية تُرسم بمعالج الرسوميات، وصدفات محلية (<bdi dir="ltr">zsh</bdi> و<bdi dir="ltr">bash</bdi> و<bdi dir="ltr">fish</bdi> و<bdi dir="ltr">PowerShell</bdi> واكتشاف <bdi dir="ltr">WSL</bdi>)، وعلامات تبويب وأجزاء مقسّمة.</li>
-          <li>قائمة لعلامة التبويب (إعادة التسمية والتكرار وقطع الاتصال مع إبقاء العلامة وإغلاق العلامات الأخرى ونسخ أمر <bdi dir="ltr">SSH</bdi>)؛ وتُعاد ترتيب العلامات بالسحب أو بالمفاتيح.</li>
-          <li>بحث في سجل التمرير، وحماية اللصق (تسأل قبل لصق عدة أسطر؛ وفي <bdi dir="ltr">PROD</bdi> قبل أي لصق يحتوي على فاصل سطر)، وتتبّع مجلد العمل، وتكبير الخط لكل جزء على حدة.</li>
-          <li>النسخ واللصق بـ <kbd>Ctrl+Shift+C</kbd> / <kbd>Ctrl+Shift+V</kbd> (⌘<bdi dir="ltr">C</bdi> / ⌘<bdi dir="ltr">V</bdi> على <bdi dir="ltr">Mac</bdi>)؛ ونسخ اختياري عند التحديد، ولصق بزر في الماوس، وعلى <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> يتيح <kbd>Ctrl+C</kbd> نسخ التحديد و<kbd>Ctrl+V</kbd> اللصق. لا ينطبق أي من الخيارات في جلسات <bdi dir="ltr">PROD</bdi> (<a href="/ar/docs/getting-started#copy-paste">كيف يعمل</a>).</li>
-          <li>الروابط التي تطبعها البرامج <bdi dir="ltr">(OSC 8)</bdi> تعرض عنوانها الحقيقي قبل فتح أي شيء؛ وعلامات الأوامر <bdi dir="ltr">(OSC 133)</bdi> تنتقل بين المحثّات وتنسخ مخرجات آخر أمر.</li>
-          <li>يمكن للبرامج على الخادم النسخ إلى حافظتك <bdi dir="ltr">(OSC 52)</bdi> فقط بعد كتابتك في ذلك الجزء مباشرة؛ والنقر مع ⌘ أو <bdi dir="ltr">Ctrl</bdi> يفتح عناوين الويب.</li>
-          <li>تسجيل الجلسات بإعدادات لكل جلسة (المجلد وقالب اسم الملف والإلحاق أو ملف جديد والطوابع الزمنية)، وحفظ المخرجات في ملف نصي أو <bdi dir="ltr">HTML</bdi>.</li>
-          <li>تمييز المخرجات: الأخطاء والتحذيرات وتغيّرات الحالة والعناوين.</li>
-          <li>الماوس في البرامج التي تطلبه، مثل <bdi dir="ltr">Midnight Commander</bdi> و<bdi dir="ltr">htop</bdi> و<bdi dir="ltr">vim</bdi> و<bdi dir="ltr">tmux</bdi>؛ اضغط مع الاستمرار على <bdi dir="ltr">Shift</bdi> لتحديد النص أو الرجوع في المخرجات كالمعتاد.</li>
-          <li>تعاد فتح النافذة بآخر حجم وموضع وشاشة لها، ومكبّرة أو بملء الشاشة إن كانت كذلك.</li>
+        <div class="card"><h3><a href="/ar/features#terminal">الطرفية</a></h3><ul>
+          <li>صدفات محلية وعلامات تبويب وأجزاء مقسّمة وعلامات تبويب في نوافذ خاصة بها.</li>
+          <li>البحث في المخرجات، والتمييز بكلماتك الخاصة، ووضع النسخ، وأوقات الأسطر، والأسطر الطويلة دون التفاف.</li>
+          <li>فحص النص قبل لصقه، وسجل اللصق، وسجل الأوامر، واقتراحات الأوامر (معطّلة افتراضيًا).</li>
+          <li>تنبيهات من علامات التبويب في الخلفية، وإعداد للجرس، والمشاهدة فقط، وسجلات الجلسات والمخرجات المحفوظة.</li>
+          <li>الروابط التي تطبعها البرامج <bdi dir="ltr">(OSC 8)</bdi> تُظهر عنوانها الحقيقي قبل فتح أي شيء؛ ولا يستطيع الخادم النسخ إلى حافظتك <bdi dir="ltr">(OSC 52)</bdi> إلا بعد كتابتك في ذلك الجزء مباشرة.</li>
         </ul></div>
-        <div class="card"><h3><bdi dir="ltr">SSH</bdi></h3><ul>
-          <li><bdi dir="ltr">OpenSSH</bdi> الخاص بالنظام، أو المحرك المدمج <bdi dir="ltr">(russh)</bdi> مع تسجيل الدخول داخل الجزء: كلمة المرور و<bdi dir="ltr">keyboard-interactive/MFA</bdi> والمفاتيح والوكيل.</li>
-          <li>بطاقة مفتاح المضيف مع البصمة؛ وتغيّر المفتاح يوقف الاتصال فورًا.</li>
-          <li>سلاسل <bdi dir="ltr">ProxyJump</bdi>؛ واستيراد <code>~/.ssh/config</code> الذي يحلّل كل مضيف كما يفعل <code>ssh</code>، بما في ذلك <code>ProxyCommand</code>، ويستبعد المضيف الذي لا يتأكد من مساره.</li>
-          <li>وكلاء <bdi dir="ltr">SOCKS5</bdi> و<bdi dir="ltr">HTTP CONNECT</bdi> وأمر الوكيل أمام القفزة الأولى؛ ولا يعود الوكيل الفاشل أبدًا إلى اتصال مباشر.</li>
-          <li>تمرير <bdi dir="ltr">X11</bdi> في محركَي <bdi dir="ltr">SSH</bdi> معًا، وهو غير موثوق افتراضيًا؛ ويعثر <bdi dir="ltr">MyXterm</bdi> على خادم <bdi dir="ltr">X</bdi> المحلي (<bdi dir="ltr">XQuartz</bdi> أو <bdi dir="ltr">Xorg</bdi> أو <bdi dir="ltr">XWayland</bdi> و<bdi dir="ltr">WSLg</bdi> و<bdi dir="ltr">VcXsrv</bdi>).</li>
-          <li>علامة تبويب مفاتيح <bdi dir="ltr">SSH</bdi>: مفاتيحك مع بصماتها، وتوليد مفاتيح <bdi dir="ltr">Ed25519</bdi> و<bdi dir="ltr">ECDSA</bdi> و<bdi dir="ltr">RSA</bdi>، ومفاتيح الوكيل، ومدير للمضيفات المعروفة، ونشر مفتاح عام على مضيف (مثل <code>ssh-copy-id</code>).</li>
-          <li><bdi dir="ltr">Remember this password</bdi>: تُخزَّن في سلسلة مفاتيح نظام التشغيل فقط بعد أن يقبلها الخادم، مع المحرك المدمج، وعلى <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi> مع <bdi dir="ltr">ssh</bdi> الخاص بالنظام.</li>
-          <li>شريط إعادة الاتصال: في الجزء نفسه، مع بقاء سجل التمرير، وبوضوح بشأن العملية المفقودة.</li>
+        <div class="card"><h3><a href="/ar/features#ssh"><bdi dir="ltr">SSH</bdi></a></h3><ul>
+          <li><bdi dir="ltr">OpenSSH</bdi> الخاص بالنظام، أو المحرك المدمج مع تسجيل الدخول داخل الجزء.</li>
+          <li>كلمات المرور و<bdi dir="ltr">keyboard-interactive</bdi> والرموز لمرة واحدة والمفاتيح (<bdi dir="ltr">OpenSSH</bdi> و<bdi dir="ltr">PEM</bdi> و<bdi dir="ltr">PuTTY</bdi>) والشهادات والوكلاء <bdi dir="ltr">(agents)</bdi>.</li>
+          <li>المضيفات الوسيطة و<bdi dir="ltr">SOCKS5</bdi> و<bdi dir="ltr">HTTP CONNECT</bdi> وأوامر الوكيل. الوكيل الفاشل لا يعود أبدًا إلى اتصال مباشر.</li>
+          <li>تمرير <bdi dir="ltr">X11</bdi>، وخادم <bdi dir="ltr">X</bdi> تجريبي على <bdi dir="ltr">Windows</bdi> (معطّل افتراضيًا، وغير موجود في نسخة المتجر).</li>
+          <li>تفاصيل الاتصال مع الخطوة التي فشلت، وإعادة الاتصال في الجزء نفسه، والخوارزميات القديمة لكل جلسة.</li>
         </ul></div>
-        <div class="card"><h3><bdi dir="ltr">Files (SFTP)</bdi></h3><ul>
-          <li>تُفتح لوحة <bdi dir="ltr">Files</bdi> من تلقاء نفسها في علامات تبويب <bdi dir="ltr">SSH</bdi>، مرتبطة باتصال العلامة نفسه، ولا تُستنتج أبدًا من نص المحث.</li>
-          <li>تتبّع مجلد الطرفية: من <bdi dir="ltr">OSC 7</bdi>، أو على خوادم <bdi dir="ltr">Linux</bdi> بسؤال الخادم عبر قناة خاصة، دون الكتابة في الطرفية.</li>
-          <li><bdi dir="ltr">Commander</bdi> بلوحتين (محلية وبعيدة، على نمط <bdi dir="ltr">Total Commander</bdi>).</li>
-          <li>عمليات نقل موثّقة: ملف مؤقت مع إعادة تسمية ذرية، وفحص <bdi dir="ltr">SHA-256</bdi>، ولا يُعلن النجاح إلا بعد التحقق. بطاقات التعارض مع التطبيق على الكل. تُبقي عمليات الرفع بيانات أكثر قيد الإرسال على الخوادم البعيدة، ولم تعد الوصلات البطيئة تفشل بسبب انتهاء المهلة (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/SFTP_SCALE_2026-11-30.md">النتائج مقارنةً بـ <bdi dir="ltr">OpenSSH</bdi></a>).</li>
-          <li>وضع <bdi dir="ltr">SCP</bdi> للأجهزة التي لا تدعم <bdi dir="ltr">SFTP</bdi>: ملف واحد في كل مرة بمسار يُكتب يدويًا، دون استعراض المجلدات.</li>
-          <li><bdi dir="ltr">ZMODEM</bdi> في الطرفية: <code>sz</code> و<code>rz</code> في علامات تبويب <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">Telnet</bdi> والمنفذ التسلسلي، دون حاجة إلى <bdi dir="ltr">SFTP</bdi> (<bdi dir="ltr">XMODEM</bdi> و<bdi dir="ltr">YMODEM</bdi> غير متاحين بعد).</li>
+        <div class="card"><h3><a href="/ar/features#files">الملفات</a></h3><ul>
+          <li>لوحة <bdi dir="ltr">Files</bdi> على اتصال علامة التبويب نفسها، و<bdi dir="ltr">Commander</bdi> ذو اللوحتين.</li>
+          <li>عمليات نقل عبر ملف مؤقت مع فحص <bdi dir="ltr">SHA-256</bdi> (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/SFTP_SCALE_2026-11-30.md">مقيسة إلى جانب <bdi dir="ltr">OpenSSH</bdi></a>)؛ إيقاف مؤقت واستئناف وإعادة محاولة.</li>
+          <li>المعاينة، والتحرير في محررك الخاص، ومقارنة مجلدين، والملفات بصلاحية <bdi dir="ltr">root</bdi>.</li>
+          <li><bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">FTPS</bdi>، وتخزين <bdi dir="ltr">S3</bdi> (لم يُتحقق من <bdi dir="ltr">Amazon S3</bdi> نفسه)، و<bdi dir="ltr">SCP</bdi> للأجهزة التي بلا <bdi dir="ltr">SFTP</bdi>، و<bdi dir="ltr">ZMODEM</bdi>.</li>
         </ul></div>
-        <div class="card"><h3>الجلسات</h3><ul>
-          <li>مخزن جلسات مصمَّم لأكثر من 10000 مضيف: مجلدات وبيئات (<bdi dir="ltr">PROD</bdi> / <bdi dir="ltr">STG</bdi> / <bdi dir="ltr">LAB</bdi> / مخصصة) والمفضلة والحديثة (<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">فهرس الشريط الجانبي مقيس عند 10000 جلسة</a>؛ أما الإطار داخل التطبيق فلم يُقَس بعد).</li>
-          <li>عرض شبكي وعرض قائمة. اتصال سريع واتصال باللصق.</li>
-          <li>الاستيراد من <bdi dir="ltr">MobaXterm</bdi> (جلسات <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi>) و<bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">SecureCRT</bdi> وإعدادات <bdi dir="ltr">OpenSSH</bdi> (<bdi dir="ltr">Royal TS</bdi> مخطط له).</li>
+        <div class="card"><h3><a href="/ar/features#desktop">سطح المكتب البعيد</a></h3><ul>
+          <li><bdi dir="ltr">RDP</bdi> في علامة تبويب، مع الحافظة والصوت والمجلدات المشتركة (الأخيران معطّلان افتراضيًا).</li>
+          <li><bdi dir="ltr">VNC</bdi> في علامة تبويب، دون حافظة ونقل ملفات حتى الآن.</li>
+          <li>برامج النظام نفسه كخيار. لا تتلقى أبدًا كلمة مرور في سطر أوامرها.</li>
+          <li>صفحة ويب الجهاز في علامة تبويب، على <bdi dir="ltr">macOS</bdi> فقط.</li>
         </ul></div>
-        <div class="card"><h3>بيانات الاعتماد</h3><ul>
-          <li>بيانات اعتماد مسمّاة في سلسلة مفاتيح نظام التشغيل؛ وتغيير واحد يحدّث كل جلسة تستخدمها.</li>
-          <li>مزوّدون خارجيون اختياريون: واجهات سطر الأوامر لـ <bdi dir="ltr">1Password</bdi> و<bdi dir="ltr">Bitwarden</bdi> و<bdi dir="ltr">KeePassXC</bdi>.</li>
-        </ul></div>
-        <div class="card"><h3>مزيد من البروتوكولات والأدوات</h3><ul>
-          <li>أنفاق <bdi dir="ltr">SSH</bdi> (محلي / بعيد / <bdi dir="ltr">SOCKS</bdi>) مع كشف التعارضات. تربط المستمعات بحلقة الاسترجاع <bdi dir="ltr">(loopback)</bdi> افتراضيًا.</li>
+        <div class="card"><h3><a href="/ar/features#sessions">الجلسات</a></h3><ul>
+          <li>مجلدات وأيقونات وبيئات وعمليات بحث محفوظة ومساحات عمل، مصممة لأكثر من 10,000 جلسة (<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">الفهرس مقيس عند 10,000</a>).</li>
+          <li>الاستيراد من <bdi dir="ltr">MobaXterm</bdi> و<bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Xshell</bdi> و<bdi dir="ltr">WindTerm</bdi> و<bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">electerm</bdi> و<bdi dir="ltr">KiTTY</bdi> و<bdi dir="ltr">SuperPuTTY</bdi> و<bdi dir="ltr">RDCMan</bdi> وملفات <code>.rdp</code> وجداول <bdi dir="ltr">CSV</bdi> و<code>~/.ssh/config</code>.</li>
           <li>وحدات تحكم تسلسلية و<bdi dir="ltr">Telnet</bdi> (موسوم بأنه غير مشفّر) و<bdi dir="ltr">mosh</bdi>.</li>
-          <li>تُفتح جلسات <bdi dir="ltr">RDP</bdi> في علامة تبويب مدمجة في <bdi dir="ltr">MyXterm</bdi> افتراضيًا، ويبقى تطبيق <bdi dir="ltr">RDP</bdi> الخاص بالنظام خيارًا؛ ويُفتح <bdi dir="ltr">VNC</bdi> في عميل النظام. لا يحصل عميل النظام أبدًا على كلمة مرور في سطر أوامره. وتعمل عناوين <code>rdp://</code> و<code>vnc://</code> في مربع <bdi dir="ltr">Connect</bdi>.</li>
-          <li><bdi dir="ltr">Run command on hosts</bdi>: أمر واحد على عدة مضيفات <bdi dir="ltr">SSH</bdi> مع معاينة، ومضيف تجريبي <bdi dir="ltr">(canary)</bdi> أولًا، و<bdi dir="ltr">PROD</bdi> في الآخر مع تأكيد لكل مضيف، وسجل تدقيق.</li>
-          <li>صندوق أدوات الشبكة: <bdi dir="ltr">ping</bdi> و<bdi dir="ltr">traceroute</bdi> واستعلام <bdi dir="ltr">DNS</bdi> وفحص منفذ <bdi dir="ltr">TCP</bdi> و<bdi dir="ltr">Wake-on-LAN</bdi>.</li>
-          <li><bdi dir="ltr">FTP/FTPS</bdi>: نواة البروتوكول ومحرك النقل جاهزان (<bdi dir="ltr">TLS</bdi> الصريح فقط، دون تخفيض، وآمن من الحقن)؛ وتكامل التطبيق هو الخطوة التالية.</li>
         </ul></div>
-        <div class="card"><h3>التطبيق</h3><ul>
-          <li>مظاهر داكنة وفاتحة وعالية التباين.</li>
-          <li>شريط أوامر يمكن تثبيته أو إخفاؤه، وقوائم مولّدة من جدول أوامر واحد، ولوحة أوامر.</li>
-          <li>إعدادات قابلة للبحث، وإشعارات منبثقة، وخط <bdi dir="ltr">JetBrains Mono</bdi> مضمَّن.</li>
-          <li>فحص للتحديثات مفعّل افتراضيًا ويمكن إيقافه؛ ولا تُعرض بنيات المعاينة كتحديثات أبدًا.</li>
-          <li>الوضع المحمول لملف <code>.zip</code> على <bdi dir="ltr">Windows</bdi> وملف <code>.tar.gz</code> على <bdi dir="ltr">Linux</bdi>: البيانات في مجلد بجوار البرنامج (جرى التحقق منه في <bdi dir="ltr">CI</bdi>).</li>
+        <div class="card"><h3><a href="/ar/features#watch">الخوادم والشبكات</a></h3><ul>
+          <li>مراقب المضيف لمضيفات <bdi dir="ltr">Linux</bdi>، والحاويات (<bdi dir="ltr">docker</bdi> و<bdi dir="ltr">podman</bdi>)، وجلسات <bdi dir="ltr">tmux</bdi>.</li>
+          <li>الأنفاق، وتمريرات لكل جلسة، و<bdi dir="ltr">ping</bdi> و<bdi dir="ltr">traceroute</bdi> و<bdi dir="ltr">DNS</bdi> وفحص المنافذ و<bdi dir="ltr">Wake-on-LAN</bdi> والمنافذ المستخدمة على هذا الحاسوب.</li>
+          <li>تشغيل أمر على المضيفات، و<bdi dir="ltr">multi-input</bdi>، والمقتطفات.</li>
+        </ul></div>
+        <div class="card"><h3><a href="/ar/features#safety">الأمان</a></h3><ul>
+          <li>شريط هوية على كل جزء بعيد؛ و<bdi dir="ltr">PROD</bdi> مكتوبة بالحروف.</li>
+          <li>تغيّر مفتاح المضيف يوقف الاتصال.</li>
+          <li>كلمات المرور المحفوظة في سلسلة مفاتيح النظام فقط.</li>
+          <li>وضع عدم الاتصال، وصفحة تعرض كل ملف يحتفظ به <bdi dir="ltr">MyXterm</bdi>.</li>
+        </ul></div>
+        <div class="card"><h3><a href="/ar/features#look">المظهر والنسخ الاحتياطية والوكلاء</a></h3><ul>
+          <li>مظاهر، وصور خلفية، واختصاراتك الخاصة، وثماني لغات للواجهة، وحجم من 100 إلى 200 %.</li>
+          <li>نسخ احتياطية على هذا الحاسوب؛ ومزامنة عبر مجلد تختاره (معطّلة افتراضيًا).</li>
+          <li>وكلاء الذكاء الاصطناعي عبر <bdi dir="ltr">MCP</bdi>: نسخة معاينة على <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi>، معطّلة افتراضيًا، ولا تعمل أبدًا على مضيفات <bdi dir="ltr">PROD</bdi>.</li>
+          <li>الوضع المحمول لملف <code>.zip</code> على <bdi dir="ltr">Windows</bdi> وملف <code>.tar.gz</code> على <bdi dir="ltr">Linux</bdi>.</li>
         </ul></div>
       </div>
 
       <h2 id="all">كل الميزات المتتبَّعة</h2>
-      <p data-i18n="fact">كل صف في <code>features.toml</code>، مجمّعًا حسب المجال. المستوى <bdi dir="ltr">P0</bdi> هو نطاق <bdi dir="ltr">v1.0</bdi>؛ أما <bdi dir="ltr">P1</bdi> و<bdi dir="ltr">P2</bdi> فيأتيان لاحقًا (<a href="/ar/docs/roadmap">خارطة الطريق</a>). معايير القبول وملاحظات كل معرّف في الملف المصدر.</p>
+      <p data-i18n="fact">كل سطر من <code>features.toml</code>، مجمّعًا حسب المجال. المستويات هي ترتيب العمل، لا محتوى إصدار معيّن: ففي 1.0.0 ميزات من المستويات الثلاثة، وبعض ميزات <bdi dir="ltr">P0</bdi> لا تزال مفتوحة (<a href="/ar/docs/roadmap">المراحل</a>). معايير القبول والملاحظات لكل معرّف موجودة في الملف المصدر.</p>
 <p class="small muted">افتح مجالًا لعرض ميزاته.</p>
-<details class="area" id="area-app"><summary><h3><bdi dir="ltr">app</bdi> <span class="muted small">(22: 1 منفَّذة، 1 قيد التنفيذ، 7 جزئية، 13 مخططة)</span></h3></summary>
+<!-- features:tables:begin -->
+<details class="area" id="area-ai"><summary><h3><bdi dir="ltr">ai</bdi> <span class="muted small">(1: 1 مخطط)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="الميزات في مجال ai" tabindex="0">
+<table>
+<thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">AI-001</bdi></td><td>مساعد ذكاء اصطناعي محلي اختياري (معطّل افتراضيًا، ولا تظهر أي عناصر له عند تعطيله)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-app"><summary><h3><bdi dir="ltr">app</bdi> <span class="muted small">(31: 7 منفَّذة، 1 قيد التنفيذ، 16 جزئية، 7 مخططة)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="ميزات المجال app" tabindex="0">
 <table>
 <thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
@@ -172,23 +178,32 @@
 <tr><td class="id"><bdi dir="ltr">APP-003</bdi></td><td>كثافات <bdi dir="ltr">Compact/Comfortable/Spacious</bdi> ومستويات الواجهة <bdi dir="ltr">Full/Compact/Focus</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">APP-004</bdi></td><td>مربع الأوامر (لوحة الأوامر والانتقال مدمجان، <bdi dir="ltr">Cmd+K</bdi> / <bdi dir="ltr">Ctrl+Shift+K</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">APP-005</bdi></td><td>شريط الحالة ومركز الإشعارات وإشعارات منبثقة لا تعيق العمل</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">APP-006</bdi></td><td>شاشة التشغيل الأول (دون حساب) مع إشعار فحص التحديثات وعروض الاستيراد</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-006</bdi></td><td>شاشة التشغيل الأول (دون حساب) مع الموافقة على التحديثات وعروض الاستيراد</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">APP-007</bdi></td><td>إعدادات قابلة للبحث مع مرادفات، وإعادة ضبط، وعلامات إعادة التشغيل/إعادة الاتصال، وحالة القفل بالسياسة</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">APP-008</bdi></td><td>شاشة <bdi dir="ltr">About</bdi> (علامة تبويب أداة، وإسناد المطوّر، وعارض التراخيص، ونسخ معلومات الإصدار)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">APP-009</bdi></td><td>نموذج لوحة المفاتيح: الطرفية تملك مفاتيح <bdi dir="ltr">Ctrl</bdi>، وطبقة <bdi dir="ltr">Leader</bdi>، وإعدادات مسبقة، وإعادة الربط، وتصدير الملف التعريفي</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">APP-011</bdi></td><td>وضع عدم الاتصال / العزل عن الشبكة (دون أي اتصال بالشبكة) وصفحة “<bdi dir="ltr">Where is my data</bdi>?”</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-009</bdi></td><td>نموذج لوحة المفاتيح: الطرفية تملك مفاتيح <bdi dir="ltr">Ctrl</bdi>، وطبقة <bdi dir="ltr">Leader</bdi>، وإعدادات مسبقة، وإعادة الربط، وتصدير الملف التعريفي</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-011</bdi></td><td>وضع عدم الاتصال / العزل عن الشبكة (دون أي اتصال بالشبكة) وصفحة “<bdi dir="ltr">Where is my data</bdi>?”</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">APP-102</bdi></td><td>برامج تثبيت وحزم أصلية وموقّعة لكل نظام تشغيل (<bdi dir="ltr">MSI/MSIX</bdi> و<bdi dir="ltr">DMG/pkg</bdi> و<bdi dir="ltr">deb/rpm/AppImage/Flatpak</bdi>) مع أذونات مشدّدة على مجلد التثبيت</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">APP-104</bdi></td><td>نسخ احتياطية تلقائية ومؤرَّخة للإعدادات ومخزن الجلسات (آخر <bdi dir="ltr">N</bdi> لقطة، مع التحقق من الكتابة) مع استعادة بنقرة واحدة</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-104</bdi></td><td>نسخ احتياطية تلقائية ومؤرَّخة للإعدادات ومخزن الجلسات (آخر <bdi dir="ltr">N</bdi> لقطة، مع التحقق من الكتابة) مع استعادة بنقرة واحدة</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">APP-105</bdi></td><td>نسخة واحدة افتراضيًا (التشغيل الثاني يفتح علامة تبويب في النسخة العاملة) مع خيار تعدد النسخ</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">APP-010</bdi></td><td>إعدادات مسبقة لمساحة العمل: <bdi dir="ltr">Focus</bdi> و<bdi dir="ltr">Workstation</bdi> و<bdi dir="ltr">Operations</bdi> و<bdi dir="ltr">File Management</bdi> و<bdi dir="ltr">Investigation</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">APP-101</bdi></td><td>الوضع المحمول: التشغيل من مجلد أو قرص <bdi dir="ltr">USB</bdi> دون تثبيت أو صلاحيات المسؤول؛ والإعدادات والبيانات بجوار الملف التنفيذي</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">APP-103</bdi></td><td>موقع قابل للضبط للملف التعريفي والبيانات (خيار سطر الأوامر ومتغير البيئة والمجلد المحمول)، بما في ذلك إعدادات مشتركة للقراءة فقط</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">APP-106</bdi></td><td>سجل تنقيح للتطبيق بالاشتراك الاختياري مع حجب البيانات الحساسة والتدوير ومفتاح إيقاف بالسياسة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">APP-108</bdi></td><td>عارض مدمج للمساعدة والوثائق دون اتصال (دون شبكة)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">APP-109</bdi></td><td>التكامل مع مدير ملفات نظام التشغيل: “<bdi dir="ltr">Open MyXterm here</bdi>” و“<bdi dir="ltr">Edit/Compare with MyXterm</bdi>” (<bdi dir="ltr">Explorer</bdi> و<bdi dir="ltr">Finder Services</bdi> و<bdi dir="ltr">Nautilus/Dolphin</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-108</bdi></td><td>عارض مدمج للمساعدة والوثائق دون اتصال (دون شبكة)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-109</bdi></td><td>التكامل مع مدير ملفات نظام التشغيل: “<bdi dir="ltr">Open MyXterm here</bdi>” و“<bdi dir="ltr">Edit/Compare with MyXterm</bdi>” (<bdi dir="ltr">Explorer</bdi> و<bdi dir="ltr">Finder Services</bdi> و<bdi dir="ltr">Nautilus/Dolphin</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-112</bdi></td><td>حزمة <bdi dir="ltr">macOS</bdi> لأجهزة <bdi dir="ltr">Mac</bdi> بمعالج <bdi dir="ltr">Intel (x86_64)</bdi>، منفصلة عن حزمة <bdi dir="ltr">Apple silicon</bdi>، وموقّعة وموثّقة من <bdi dir="ltr">Apple</bdi> وتُحدَّث لكل معمارية</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-113</bdi></td><td>اختيار ما يفتحه زر +؛ وقائمة + مع الجلسات الأخيرة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-114</bdi></td><td>إعداد عرض علامة التبويب <bdi dir="ltr">(Compact / Normal / Wide)</bdi>؛ ونقطة <bdi dir="ltr">PROD</bdi> على علامات التبويب المضغوطة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-116</bdi></td><td>إعداد حجم الواجهة، من 100 إلى 200 % للنافذة كلها، مستقل عن مقياس نظام التشغيل</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-120</bdi></td><td>نافذة بملء الشاشة واختصار لـ <bdi dir="ltr">Commander</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-121</bdi></td><td>قائمة النقر بالزر الأيمن في حقول النص: قص ونسخ ولصق وتحديد الكل</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-122</bdi></td><td>نقل جزء مقسّم إلى علامة تبويب خاصة به، وضم علامة تبويب إلى تقسيم علامة تبويب أخرى</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">APP-107</bdi></td><td>الوجود في علبة النظام / شريط القوائم واختصار عام للإظهار/الإخفاء؛ والبدء مخفيًا</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">APP-110</bdi></td><td>قفل التطبيق: قفل النافذة بعد خمول أو عند الطلب، وفتحها بمصادقة نظام التشغيل؛ وتبقى الجلسات تعمل والمحتوى مخفيًا</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">APP-111</bdi></td><td>توطين الواجهة: نصوص مفصولة عن الشيفرة، والإنجليزية افتراضيًا، وترجمات المجتمع، وتواريخ وأرقام حسب اللغة، وواجهة آمنة للكتابة من اليمين إلى اليسار</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-111</bdi></td><td>توطين الواجهة: نصوص مفصولة عن الشيفرة، والإنجليزية افتراضيًا، وترجمات المجتمع، وتواريخ وأرقام حسب اللغة، وواجهة آمنة للكتابة من اليمين إلى اليسار</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-124</bdi></td><td>سجل أوامر خاص لكل علامة تبويب محلية (<bdi dir="ltr">bash</bdi>؛ و<bdi dir="ltr">zsh</bdi> و<bdi dir="ltr">tcsh</bdi> مع أسطر في ملف بدئهما)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-123</bdi></td><td>صورة خلفية خلف الطرفيات (ملء أو احتواء أو تجانب؛ ثلاث درجات شدة)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -203,7 +218,7 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-automation"><summary><h3><bdi dir="ltr">automation</bdi> <span class="muted small">(8: 2 جزئية، 6 مخططة)</span></h3></summary>
+<details class="area" id="area-automation"><summary><h3><bdi dir="ltr">automation</bdi> <span class="muted small">(11: 3 منفَّذة، 6 جزئية، 2 مخططة)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="ميزات المجال automation" tabindex="0">
 <table>
 <thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
@@ -211,11 +226,35 @@
 <tr><td class="id"><bdi dir="ltr">AUTO-002</bdi></td><td><bdi dir="ltr">Run on N hosts</bdi> (معاينة، ومضيف تجريبي، ونتائج لكل مضيف مع مقارنة)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">AUTO-003</bdi></td><td>بث مباشر للإدخال مع ضمانات أمان (يصدر بعد <bdi dir="ltr">AUTO-002</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">AUTO-108</bdi></td><td>عضوية البث: تبديل إدراج/استبعاد لكل جزء، والبث عبر علامات التبويب أو مجموعة محددة من الجلسات، وخيار تجاوز “<bdi dir="ltr">paste to focused only</bdi>”</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">AUTO-001</bdi></td><td>مقتطفات وماكرو (متغيرات، وكشف المحث، ودون تسجيل بيانات الاعتماد)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">AUTO-101</bdi></td><td>مشغّلات المخرجات: تعبير نمطي على المخرجات ← تمييز / إشعار / علامة؛ و“<bdi dir="ltr">send text</bdi>” بالاشتراك الاختياري، وليس في <bdi dir="ltr">PROD</bdi> أبدًا، ولا لبيانات الاعتماد أبدًا</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">AUTO-102</bdi></td><td>مربع الكتابة <bdi dir="ltr">(Compose)</bdi>: أداة تُفتح صراحةً لصياغة إدخال متعدد الأسطر، يُرسل عبر حماية اللصق أو <bdi dir="ltr">Run-on-N</bdi>؛ وليس في مسار ضغطات المفاتيح أبدًا</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">AUTO-107</bdi></td><td>سكربتات تسجيل الدخول: خطوات انتظار المحث ← إرسال لكل جلسة (<bdi dir="ltr">telnet</bdi> و<bdi dir="ltr">serial</bdi> و<bdi dir="ltr">SSH</bdi>)، مع مراجع للخزنة للأسرار وقائمة خطوات ظاهرة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">AUTO-001</bdi></td><td>مقتطفات وماكرو (متغيرات، وكشف المحث، ودون تسجيل بيانات الاعتماد)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">AUTO-110</bdi></td><td>عضوية <bdi dir="ltr">multi-input</bdi> لكل جزء: لا يتغير المتلقون إلا بفعل (#342 البند 3، الجزء <bdi dir="ltr">A1</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">AUTO-111</bdi></td><td>التحكم في <bdi dir="ltr">multi-input</bdi> ضمن شريط هوية كل جزء، ولوحات مترجمة، وصياغة الشريط، وأسطر في لوحة الأوامر (#342 البند 3، الجزء <bdi dir="ltr">A2</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">AUTO-112</bdi></td><td>فتح عدة جلسات في علامة تبويب مقسّمة واحدة، مع إمكانية جعل الإدخال المشترك <bdi dir="ltr">Ready</bdi> (#342 البند 3، الجزء <bdi dir="ltr">B</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">AUTO-101</bdi></td><td>مشغّلات المخرجات: تعبير نمطي على المخرجات ← تمييز / إشعار / علامة؛ و“<bdi dir="ltr">send text</bdi>” بالاشتراك الاختياري، وليس في <bdi dir="ltr">PROD</bdi> أبدًا، ولا لبيانات الاعتماد أبدًا</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">AUTO-102</bdi></td><td>مربع الكتابة <bdi dir="ltr">(Compose)</bdi>: أداة تُفتح صراحةً لصياغة إدخال متعدد الأسطر، يُرسل عبر حماية اللصق أو <bdi dir="ltr">Run-on-N</bdi>؛ وليس في مسار ضغطات المفاتيح أبدًا</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">AUTO-107</bdi></td><td>سكربتات تسجيل الدخول: خطوات انتظار المحث ← إرسال لكل جلسة (<bdi dir="ltr">telnet</bdi> و<bdi dir="ltr">serial</bdi> و<bdi dir="ltr">SSH</bdi>)، مع مراجع للخزنة للأسرار وقائمة خطوات ظاهرة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">AUTO-106</bdi></td><td><bdi dir="ltr">Runbooks</bdi>: ملاحظات <bdi dir="ltr">Markdown</bdi> لكل جلسة/مجلد مع كتل مقتطفات قابلة للتشغيل (تُرسل عبر حماية اللصق أو <bdi dir="ltr">Run-on-N</bdi>، ولا تُشغَّل تلقائيًا أبدًا)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-containers"><summary><h3><bdi dir="ltr">containers</bdi> <span class="muted small">(2: 1 قيد التنفيذ، 1 مخطط)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="الميزات في مجال containers" tabindex="0">
+<table>
+<thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">CONT-001</bdi></td><td><bdi dir="ltr">Docker</bdi> و<bdi dir="ltr">Kubernetes</bdi>: الجرد والسجلات وتمرير المنافذ (<bdi dir="ltr">exec</bdi> هو <bdi dir="ltr">PROTO-104</bdi>)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-in_progress">قيد التنفيذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">VIRT-001</bdi></td><td>وحدات تحكم المشرفين الافتراضيين <bdi dir="ltr">(hypervisor)</bdi> وجردها: <bdi dir="ltr">Proxmox</bdi> و<bdi dir="ltr">Hyper-V</bdi> و<bdi dir="ltr">VMware</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-databases"><summary><h3><bdi dir="ltr">databases</bdi> <span class="muted small">(1: 1 مخطط)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="الميزات في مجال databases" tabindex="0">
+<table>
+<thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">DB-001</bdi></td><td>عميل قواعد بيانات (<bdi dir="ltr">PostgreSQL</bdi> و<bdi dir="ltr">MySQL/MariaDB</bdi> و<bdi dir="ltr">SQL Server</bdi> و<bdi dir="ltr">Oracle</bdi> و<bdi dir="ltr">ClickHouse</bdi> و<bdi dir="ltr">MongoDB</bdi>) عبر أنفاق <bdi dir="ltr">SSH</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -233,24 +272,38 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-enterprise"><summary><h3><bdi dir="ltr">enterprise</bdi> <span class="muted small">(8: 8 مخططة)</span></h3></summary>
+<details class="area" id="area-enterprise"><summary><h3><bdi dir="ltr">enterprise</bdi> <span class="muted small">(10: 1 جزئي، 9 مخططة)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="ميزات المجال enterprise" tabindex="0">
 <table>
 <thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
 <tbody>
-<tr><td class="id"><bdi dir="ltr">API-101</bdi></td><td>مشغّل <bdi dir="ltr">CLI</bdi>: فتح جلسة<bdi dir="ltr">/URI</bdi>/مساحة عمل، وعلامة تبويب جديدة في النسخة العاملة، وتشغيل مقتطف، والخروج عند الانتهاء</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">API-102</bdi></td><td>توليد أمر <bdi dir="ltr">CLI</bdi> / سكربت من جلسة أو عملية نقل، مع تثبيت بصمة مفتاح المضيف ودون تضمين أي أسرار</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">POL-001</bdi></td><td>ملف سياسة (يقفل الإعدادات الافتراضية للأمان ويعطّل ميزات)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">API-101</bdi></td><td>مشغّل <bdi dir="ltr">CLI</bdi>: فتح جلسة<bdi dir="ltr">/URI</bdi>/مساحة عمل، وعلامة تبويب جديدة في النسخة العاملة، وتشغيل مقتطف، والخروج عند الانتهاء</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">API-102</bdi></td><td>توليد أمر <bdi dir="ltr">CLI</bdi> / سكربت من جلسة أو عملية نقل، مع تثبيت بصمة مفتاح المضيف ودون تضمين أي أسرار</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">API-001</bdi></td><td><bdi dir="ltr">CLI</bdi> / <bdi dir="ltr">IPC</bdi> للأتمتة المحلية (لكل مستخدم، دون مستمع شبكة)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PLUG-001</bdi></td><td>نظام المكوّنات الإضافية (قائم على الصلاحيات، ومعزول)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">ENT-001</bdi></td><td>إعدادات مُدارة أصلية في نظام التشغيل (<bdi dir="ltr">MDM</bdi> و<bdi dir="ltr">GPO</bdi> و<bdi dir="ltr">/etc</bdi>)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">ENT-101</bdi></td><td>هوية المؤسسة البصرية في عمليات النشر المُدارة: لافتة ترحيب وشعار عبر السياسة (دون إعادة بناء أو إصدار مدفوع)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">ENT-102</bdi></td><td>حزمة نشر: توليد برنامج تثبيت/حزمة محمولة مهيّأة مسبقًا (<bdi dir="ltr">MSI</bdi> و<bdi dir="ltr">pkg</bdi> و<bdi dir="ltr">deb/rpm</bdi>) مع السياسة والجلسات المرتبطة والإضافات من ملف تعريفي محفوظ</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">PLUG-001</bdi></td><td>نظام المكوّنات الإضافية (قائم على الصلاحيات، ومعزول)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">ENT-103</bdi></td><td>تسجيل دخول موحّد <bdi dir="ltr">(SAML/OIDC)</bdi> لميزات الفرق، عبر موفّر الهوية الخاص بالمؤسسة</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">ENT-104</bdi></td><td>تسجيل جلسات الوصول المميّز وتصدير التدقيق للفرق (يعتمد على <bdi dir="ltr">REC-001</bdi> وسجل التدقيق المحلي)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-files"><summary><h3><bdi dir="ltr">files</bdi> <span class="muted small">(15: 8 جزئية، 7 مخططة)</span></h3></summary>
+<details class="area" id="area-extensibility"><summary><h3><bdi dir="ltr">extensibility</bdi> <span class="muted small">(3: 1 قيد التنفيذ، 2 مخطط)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="الميزات في مجال extensibility" tabindex="0">
+<table>
+<thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">HTTP-001</bdi></td><td>عميل <bdi dir="ltr">REST</bdi> / <bdi dir="ltr">HTTP</bdi> مع طلبات محفوظة، عبر الأنفاق والمضيفات الوسيطة</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">MCP-001</bdi></td><td>خادم <bdi dir="ltr">MCP</bdi> لتتمكن أدوات الذكاء الاصطناعي المحلية من تشغيل <bdi dir="ltr">MyXterm</bdi> (بتفعيل اختياري، معطّل افتراضيًا، على <bdi dir="ltr">loopback</bdi> فقط، بأذونات لكل قدرة)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-in_progress">قيد التنفيذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">IDE-001</bdi></td><td>التكامل مع المحررات: مكوّنات إضافية لبيئات التطوير الشائعة لفتح جلسات <bdi dir="ltr">MyXterm</bdi> وملفاته</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-files"><summary><h3><bdi dir="ltr">files</bdi> <span class="muted small">(20: 2 قيد التنفيذ، 15 جزئية، 3 مخططة)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="ميزات المجال files" tabindex="0">
 <table>
 <thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
@@ -259,17 +312,22 @@
 <tr><td class="id"><bdi dir="ltr">SFTP-002</bdi></td><td>بديل <bdi dir="ltr">SCP</bdi> للأجهزة التي لا تدعم <bdi dir="ltr">SFTP</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SFTP-003</bdi></td><td>لوحة <bdi dir="ltr">Files</bdi> مرتبطة بهوية الاتصال؛ وأوضاع تتبّع الطرفية؛ ولافتة القفزات المتداخلة</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SFTP-004</bdi></td><td>عمليات الملفات: مسار التنقل، ومسار قابل للتحرير، والمفضلة/الحديثة، و<bdi dir="ltr">chmod/chown</bdi>، وإعادة التسمية في مكانها، والمعاينات</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SFTP-006</bdi></td><td>الفتح في محرر خارجي مع حفظ آمن (كشف التغييرات البعيدة، ولوحة التعارض)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">XFER-001</bdi></td><td>قائمة انتظار النقل: التزامن، والأولوية، والإيقاف المؤقت/الاستئناف، وإعادة المحاولة، وحد عرض النطاق، والسجل</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SFTP-006</bdi></td><td>الفتح في محرر خارجي مع حفظ آمن (كشف التغييرات البعيدة، ولوحة التعارض)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SFTP-106</bdi></td><td>لوحة <bdi dir="ltr">Files</bdi>: عدة عناصر دفعة واحدة (تحديد متعدد على طريقة <bdi dir="ltr">Explorer</bdi>؛ تنزيل وحذف ونسخ المسار للعناصر المحددة)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SFTP-107</bdi></td><td>لوحة <bdi dir="ltr">Files</bdi>: تنزيل المجلدات بمحتوياتها و“<bdi dir="ltr">Download to</bdi>…” إلى أي مجلد (يُتذكر لكل علامة تبويب)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">XFER-001</bdi></td><td>قائمة انتظار النقل: التزامن، والأولوية، والإيقاف المؤقت/الاستئناف، وإعادة المحاولة، وحد عرض النطاق، والسجل</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">XFER-002</bdi></td><td>سلامة النقل: ملف مؤقت مع إعادة تسمية ذرية، والتحقق بـ <bdi dir="ltr">SHA-256</bdi>، ولا نجاح إلا بعد التحقق</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">XFER-102</bdi></td><td>سياسة تعارض النقل: سؤال / استبدال / تخطٍّ / إعادة تسمية / الأحدث فقط، مع التطبيق على الكل ومعاينة ما سيُستبدل</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SFTP-005</bdi></td><td>وضع اللوحتين محلي⇄بعيد</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SFTP-101</bdi></td><td>الاستعراض بصلاحيات مرتفعة: نظام <bdi dir="ltr">SFTP</bdi> الفرعي مرفوعًا بـ <bdi dir="ltr">sudo (sudo -n sftp-server)</bdi> مع مؤشر “<bdi dir="ltr">elevated</bdi>” بارز</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SFTP-102</bdi></td><td>سجل إصدارات محلي للملفات المحرَّرة عن بُعد (آخر <bdi dir="ltr">N</bdi> عملية حفظ، واستعادة، ومقارنة؛ ومشفّر أثناء التخزين)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SFTP-103</bdi></td><td>مقارنة المجلدات ومزامنتها مع معاينة تجريبية (اتجاه واحد/اتجاهان، والحذف بالاشتراك الاختياري، و<bdi dir="ltr">PROD</bdi> يؤكد المضيف والمسار)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SFTP-108</bdi></td><td>لوحة <bdi dir="ltr">Files</bdi>: سحب الملفات والمجلدات إلى <bdi dir="ltr">Finder</bdi> / <bdi dir="ltr">Explorer</bdi> / سطح المكتب لتنزيلها</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-in_progress">قيد التنفيذ</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">XFER-101</bdi></td><td>عمليات نقل <bdi dir="ltr">ZMODEM/XMODEM/YMODEM</bdi> ضمن الجلسة <bdi dir="ltr">(rz/sz)</bdi> في طرفيات <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">telnet</bdi> والمنفذ التسلسلي</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SFTP-104</bdi></td><td>تركيب <bdi dir="ltr">SFTP</bdi> بعيد كمحرك أقراص محلي (يحتاج إلى <bdi dir="ltr">macFUSE/WinFsp</bdi>: تثبيت نظامي بموافقة المالك)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">XFER-105</bdi></td><td>لصق صورة أو ملفات أو إفلاتها على طرفية: رفعها وإدراج المسار</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">XFER-106</bdi></td><td>مجلدات من ملفات صغيرة كثيرة في دفق واحد (<bdi dir="ltr">tar</bdi> عبر قناة أوامر)، مع النقل ملفًا ملفًا كبديل احتياطي</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SFTP-101</bdi></td><td>الاستعراض بصلاحيات مرتفعة: نظام <bdi dir="ltr">SFTP</bdi> الفرعي مرفوعًا بـ <bdi dir="ltr">sudo (sudo -n sftp-server)</bdi> مع مؤشر “<bdi dir="ltr">elevated</bdi>” بارز</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-in_progress">قيد التنفيذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SFTP-102</bdi></td><td>سجل إصدارات محلي للملفات المحرَّرة عن بُعد (آخر <bdi dir="ltr">N</bdi> عملية حفظ، واستعادة، ومقارنة؛ ومشفّر أثناء التخزين)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SFTP-103</bdi></td><td>مقارنة المجلدات ومزامنتها مع معاينة تجريبية (اتجاه واحد/اتجاهان، والحذف بالاشتراك الاختياري، و<bdi dir="ltr">PROD</bdi> يؤكد المضيف والمسار)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">XFER-103</bdi></td><td>وضع نقل <bdi dir="ltr">ASCII</bdi>/نصي مع تحويل نهايات الأسطر (<bdi dir="ltr">FTP TYPE A</bdi>؛ بالاشتراك الاختياري في <bdi dir="ltr">SFTP</bdi>)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SFTP-104</bdi></td><td>تركيب <bdi dir="ltr">SFTP</bdi> بعيد كمحرك أقراص محلي (يحتاج إلى <bdi dir="ltr">macFUSE/WinFsp</bdi>: تثبيت نظامي بموافقة المالك)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -284,37 +342,50 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-monitoring"><summary><h3><bdi dir="ltr">monitoring</bdi> <span class="muted small">(1: 1 مخطط)</span></h3></summary>
-<div data-i18n="fact" class="table-wrap" role="region" aria-label="ميزات المجال monitoring" tabindex="0">
+<details class="area" id="area-mobile"><summary><h3><bdi dir="ltr">mobile</bdi> <span class="muted small">(1: 1 مخطط)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="الميزات في مجال mobile" tabindex="0">
 <table>
 <thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
 <tbody>
-<tr><td class="id"><bdi dir="ltr">MON-001</bdi></td><td>مراقبة عن بُعد (قناة منفصلة، واكتشاف القدرات)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">MOB-001</bdi></td><td>تطبيقات للهاتف (<bdi dir="ltr">iOS</bdi> و<bdi dir="ltr">Android</bdi>): الجلسات والطرفية والملفات</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-protocols"><summary><h3><bdi dir="ltr">protocols</bdi> <span class="muted small">(16: 4 جزئية، 12 مخططة)</span></h3></summary>
+<details class="area" id="area-monitoring"><summary><h3><bdi dir="ltr">monitoring</bdi> <span class="muted small">(1: 1 جزئي)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="ميزات المجال monitoring" tabindex="0">
+<table>
+<thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">MON-001</bdi></td><td>مراقبة عن بُعد (قناة منفصلة، واكتشاف القدرات)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-protocols"><summary><h3><bdi dir="ltr">protocols</bdi> <span class="muted small">(19: 1 منفَّذة، 2 قيد التنفيذ، 7 جزئية، 9 مخططة)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="ميزات المجال protocols" tabindex="0">
 <table>
 <thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
 <tbody>
 <tr><td class="id"><bdi dir="ltr">PROTO-001</bdi></td><td>جلسات <bdi dir="ltr">Telnet</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">PROTO-002</bdi></td><td><bdi dir="ltr">Mosh</bdi> عبر <bdi dir="ltr">mosh-client</bdi> خارجي</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">PROTO-003</bdi></td><td>جلسات <bdi dir="ltr">RDP</bdi> مدمجة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">PROTO-104</bdi></td><td>جلسات <bdi dir="ltr">exec</bdi> في الحاويات و<bdi dir="ltr">Kubernetes</bdi> (<bdi dir="ltr">docker/podman exec</bdi> و<bdi dir="ltr">kubectl exec</bdi>؛ وتعرض سلسلة القفزات مضيف › حاوية/مساحة أسماء)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-003</bdi></td><td>جلسات <bdi dir="ltr">RDP</bdi> مدمجة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-104</bdi></td><td>جلسات <bdi dir="ltr">exec</bdi> في الحاويات و<bdi dir="ltr">Kubernetes</bdi> (<bdi dir="ltr">docker/podman exec</bdi> و<bdi dir="ltr">kubectl exec</bdi>؛ وتعرض سلسلة القفزات مضيف › حاوية/مساحة أسماء)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-in_progress">قيد التنفيذ</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">PROTO-105</bdi></td><td>التعامل مع عرض <bdi dir="ltr">RDP</bdi>: دقة ديناميكية عند تغيير الحجم، وتحجيم <bdi dir="ltr">DPI</bdi>، وخيار “<bdi dir="ltr">use all monitors</bdi>” / شاشات محددة، وملء الشاشة لكل شاشة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">PROTO-106</bdi></td><td><bdi dir="ltr">RD Gateway (MS-TSGU)</bdi> و<bdi dir="ltr">RDP</bdi> عبر مضيف <bdi dir="ltr">SSH</bdi> وسيط داخل علامة التبويب</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">PROTO-004</bdi></td><td>جلسات <bdi dir="ltr">VNC</bdi> مدمجة</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-004</bdi></td><td>جلسات <bdi dir="ltr">VNC</bdi> مدمجة</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-in_progress">قيد التنفيذ</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">PROTO-005</bdi></td><td>اكتشاف خادم <bdi dir="ltr">X</bdi> وحالته (<bdi dir="ltr">XQuartz</bdi> و<bdi dir="ltr">WSLg</bdi> و<bdi dir="ltr">VcXsrv</bdi> والأصلي)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">PROTO-006</bdi></td><td><bdi dir="ltr">FTP/FTPS</bdi> كواجهة خلفية للوحة <bdi dir="ltr">Files</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">PROTO-007</bdi></td><td><bdi dir="ltr">S3</bdi> / تخزين متوافق مع <bdi dir="ltr">S3</bdi> كواجهة خلفية للوحة <bdi dir="ltr">Files</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">PROTO-008</bdi></td><td>جلسات المتصفح (فقط إذا أقرّ <bdi dir="ltr">ADR</bdi> الحد الأمني)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-006</bdi></td><td>جلسات <bdi dir="ltr">FTP/FTPS</bdi> وواجهة خلفية للوحة <bdi dir="ltr">Files</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-007</bdi></td><td><bdi dir="ltr">S3</bdi> / تخزين متوافق مع <bdi dir="ltr">S3</bdi> كواجهة خلفية للوحة <bdi dir="ltr">Files</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-008</bdi></td><td>جلسات الويب: صفحات ويب محفوظة للأجهزة تُفتح في علامة تبويب في <bdi dir="ltr">MyXterm</bdi> (محرك الويب في النظام، <bdi dir="ltr">macOS</bdi> أولًا)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">PROTO-101</bdi></td><td>جلسات <bdi dir="ltr">rlogin/rsh</bdi> (نص واضح قديم؛ معطّلة ما لم تُفعَّل؛ مع تحذير في <bdi dir="ltr">PROD</bdi>؛ وقابلة للقفل بالسياسة)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">PROTO-102</bdi></td><td>مشغّل <bdi dir="ltr">XDMCP</bdi> باستخدام خادم <bdi dir="ltr">X</bdi> الخاص بالنظام <bdi dir="ltr">(Xephyr/XQuartz/VcXsrv -query/-broadcast)</bdi>، دون خادم <bdi dir="ltr">X</bdi> مضمّن</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">PROTO-103</bdi></td><td>المصادقة عبر حساب الويب لـ <bdi dir="ltr">Azure Virtual Desktop</bdi> / <bdi dir="ltr">Entra ID</bdi> في <bdi dir="ltr">RDP</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">PROTO-107</bdi></td><td>إعادة توجيه أجهزة <bdi dir="ltr">RDP</bdi>: مجلدات الأقراص، تشغيل الصوت والتقاطه، ملفات الحافظة (<bdi dir="ltr">USB</bdi> لاحقًا، إن حدث)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-107</bdi></td><td>إعادة توجيه أجهزة <bdi dir="ltr">RDP</bdi>: مجلدات الأقراص، تشغيل الصوت والتقاطه، ملفات الحافظة (<bdi dir="ltr">USB</bdi> لاحقًا، إن حدث)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">PROTO-108</bdi></td><td>جلسات <bdi dir="ltr">SPICE</bdi> و<bdi dir="ltr">X2Go</bdi> عبر عملاء خارجيين (وسائط مهيكلة)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-109</bdi></td><td>جلسات <bdi dir="ltr">Apple Remote Desktop (ARD)</bdi> / مشاركة الشاشة في علامة تبويب</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-110</bdi></td><td><bdi dir="ltr">WebDAV</bdi> كواجهة خلفية للوحة <bdi dir="ltr">Files</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-111</bdi></td><td>جلسات <bdi dir="ltr">WinRM</bdi> / <bdi dir="ltr">PowerShell remoting</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -330,15 +401,16 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-safety"><summary><h3><bdi dir="ltr">safety</bdi> <span class="muted small">(4: 1 جزئي، 3 مخطط)</span></h3></summary>
+<details class="area" id="area-safety"><summary><h3><bdi dir="ltr">safety</bdi> <span class="muted small">(5: 1 منفَّذة، 2 جزئي، 2 مخطط)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="الميزات في المجال safety" tabindex="0">
 <table>
 <thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
 <tbody>
 <tr><td class="id"><bdi dir="ltr">SAFE-001</bdi></td><td>سياسة الأمان لبيئة الإنتاج (الوسوم والأشرطة والسلوك الافتراضي) مع مجموعة اختباراتها الخاصة</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SAFE-002</bdi></td><td>قفل الإدخال / وضع المراقبة</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SAFE-002</bdi></td><td>قفل الإدخال / وضع المراقبة</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SAFE-101</bdi></td><td>تحليل مخاطر اللصق: الأحرف المتشابهة شكلًا، والمسافات عديمة العرض أو غير القابلة للانقسام، و<bdi dir="ltr">curl</bdi>|<bdi dir="ltr">sh</bdi>، والكتابة إلى ملفات تعريف الصدفة، والاستخراج إلى /؛ مع معاينة قابلة للتحرير</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SAFE-102</bdi></td><td>سجل تدقيق محلي لإجراءات التطبيق (الاتصال، قرارات مفتاح المضيف، عمليات النقل، السياسة، قفل الإدخال): للإلحاق فقط، ومتسلسل بالتجزئة، دون محتوى الطرفية</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SAFE-130</bdi></td><td>فئة <bdi dir="ltr">ADMIN</bdi> للصدفات المحلية ذات الصلاحيات المرفوعة على <bdi dir="ltr">Windows</bdi> (لصق صارم، ومستبعدة من <bdi dir="ltr">multi-input</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -353,14 +425,16 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-serial"><summary><h3><bdi dir="ltr">serial</bdi> <span class="muted small">(3: 1 جزئي، 2 مخطط)</span></h3></summary>
+<details class="area" id="area-serial"><summary><h3><bdi dir="ltr">serial</bdi> <span class="muted small">(5: 4 جزئي، 1 مخطط)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="الميزات في المجال serial" tabindex="0">
 <table>
 <thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
 <tbody>
 <tr><td class="id"><bdi dir="ltr">SER-001</bdi></td><td>وحدة تحكم تسلسلية: الاكتشاف، والتوصيل أثناء التشغيل، وإعدادات الخط، وإشارة <bdi dir="ltr">BREAK</bdi>، وإعدادات مسبقة للمصنّعين</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SER-101</bdi></td><td>المنفذ التسلسلي عبر الأنابيب المسمّاة / مقابس <bdi dir="ltr">Unix</bdi> / <bdi dir="ltr">pty</bdi> (وحدات تحكم الأجهزة الافتراضية: <bdi dir="ltr">Hyper-V</bdi> و<bdi dir="ltr">VMware</bdi> و<bdi dir="ltr">QEMU</bdi> و<bdi dir="ltr">COM</bdi> الافتراضي)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SER-102</bdi></td><td>وضع السطر التسلسلي وخطوط المودم: تحرير محلي للسطر مع السجل، ومعدلات باود مخصصة (غير قياسية)، وتبديل يدوي لـ <bdi dir="ltr">RTS/DTR</bdi>، ومؤشرات مباشرة لـ <bdi dir="ltr">CTS/DSR/DCD</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SER-102</bdi></td><td>وضع السطر التسلسلي وخطوط المودم: تحرير محلي للسطر مع السجل، ومعدلات باود مخصصة (غير قياسية)، وتبديل يدوي لـ <bdi dir="ltr">RTS/DTR</bdi>، ومؤشرات مباشرة لـ <bdi dir="ltr">CTS/DSR/DCD</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SER-103</bdi></td><td>المنفذ التسلسلي: علامة التبويب المنقطعة تحرر المنفذ فورًا</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SER-104</bdi></td><td>التحكم في خطوط المنفذ التسلسلي عند الفتح: <bdi dir="ltr">DTR/RTS</bdi> لكل جلسة (مفعّلان افتراضيًا) ومصافحة <bdi dir="ltr">RTS/CTS</bdi> حقيقية على <bdi dir="ltr">Windows</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -376,7 +450,7 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-sessions"><summary><h3><bdi dir="ltr">sessions</bdi> <span class="muted small">(29: 8 جزئي، 21 مخطط)</span></h3></summary>
+<details class="area" id="area-sessions"><summary><h3><bdi dir="ltr">sessions</bdi> <span class="muted small">(38: 8 منفَّذة، 22 جزئية، 8 مخططة)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="الميزات في المجال sessions" tabindex="0">
 <table>
 <thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
@@ -387,54 +461,64 @@
 <tr><td class="id"><bdi dir="ltr">SESS-004</bdi></td><td>اتصال سريع، ومعالج عناوين <bdi dir="ltr">ssh</bdi>://، واللصق للاتصال مع بطاقة تفسيرية</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SESS-005</bdi></td><td>استيراد جلسات <bdi dir="ltr">MobaXterm</bdi> (مسار البداية عند أول تشغيل)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SESS-006</bdi></td><td>استيراد جلسات <bdi dir="ltr">PuTTY</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SESS-007</bdi></td><td>استيراد <bdi dir="ltr">CSV/JSON</bdi> والنسخ الاحتياطي والاستعادة الأصليان</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SESS-102</bdi></td><td>فتح جميع جلسات مجلد/وسم/تحديد دفعة واحدة (تأكيد فوق <bdi dir="ltr">N</bdi>، واتصال متدرّج)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-007</bdi></td><td>استيراد <bdi dir="ltr">CSV/JSON</bdi> والنسخ الاحتياطي والاستعادة الأصليان</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-102</bdi></td><td>فتح جميع جلسات مجلد/وسم/تحديد دفعة واحدة (تأكيد فوق <bdi dir="ltr">N</bdi>، واتصال متدرّج)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SESS-104</bdi></td><td>تعرض شجرة الجلسات حالة الفتح/الاتصال؛ والنقر ينتقل إلى علامة (علامات) التبويب الموجودة بدل فتح نسخة مكررة</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SESS-106</bdi></td><td>تكرار علامة التبويب (مع إعادة استخدام قناة النقل المصادَقة حيثما يُسمح) واستنساخ جلسة محفوظة</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-106</bdi></td><td>تكرار علامة التبويب (مع إعادة استخدام قناة النقل المصادَقة حيثما يُسمح) واستنساخ جلسة محفوظة</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SESS-111</bdi></td><td>فتح جلسات <bdi dir="ltr">RDP/VNC</bdi> المستوردة في عميل النظام (<bdi dir="ltr">mstsc</bdi> و<bdi dir="ltr">Windows App</bdi> وعميل سطح المكتب) بوسائط مهيكلة ودون كلمة مرور في سطر الأوامر</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SESS-008</bdi></td><td>استيراد ملفات تصدير <bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Royal TS</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SESS-101</bdi></td><td>نوع جلسة لأمر/سكربت محلي (برنامج + وسائط + <bdi dir="ltr">cwd</bdi> + <bdi dir="ltr">env</bdi> في علامة تبويب؛ وفتح ملف/مجلد محلي ببرنامج مختار)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SESS-103</bdi></td><td>تشغيل الجلسات من نقاط دخول نظام التشغيل: اختصار سطح المكتب / ملف <bdi dir="ltr">.desktop</bdi> / قائمة الانتقال في <bdi dir="ltr">Dock</bdi> &amp; شريط المهام، وملفات الجلسات المحمولة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SESS-107</bdi></td><td>الاستيراد من <bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">SuperPuTTY</bdi> و<bdi dir="ltr">PuTTY Connection Manager</bdi> و<bdi dir="ltr">Devolutions RDM</bdi> و<bdi dir="ltr">Exceed</bdi> (<bdi dir="ltr">.xs</bdi>) مع الحفاظ على بنية المجلدات</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-103</bdi></td><td>تشغيل الجلسات من نقاط دخول نظام التشغيل: اختصار سطح المكتب / ملف <bdi dir="ltr">.desktop</bdi> / قائمة الانتقال في <bdi dir="ltr">Dock</bdi> &amp; شريط المهام، وملفات الجلسات المحمولة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-107</bdi></td><td>الاستيراد من <bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">SuperPuTTY</bdi> و<bdi dir="ltr">PuTTY Connection Manager</bdi> و<bdi dir="ltr">Devolutions RDM</bdi> و<bdi dir="ltr">Exceed</bdi> (<bdi dir="ltr">.xs</bdi>) مع الحفاظ على بنية المجلدات</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SESS-108</bdi></td><td>مصادر جلسات مرتبطة عبر <bdi dir="ltr">HTTPS/SFTP</bdi> (للقراءة فقط افتراضيًا، مثبّتة/موقّعة، مخزّنة مؤقتًا للعمل دون اتصال، وتحديث تلقائي مع شارة تغيير)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SESS-109</bdi></td><td>متغيرات حقول الجلسة (${<bdi dir="ltr">local_user</bdi>} و${<bdi dir="ltr">session</bdi>} و${<bdi dir="ltr">host</bdi>} و<bdi dir="ltr">env</bdi>) في أسماء المستخدمين والأوامر ومسارات السجلات ومجلدات البدء</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SESS-112</bdi></td><td>سلامة الاتصال في شجرة الجلسات: آخر اتصال، وآخر نتيجة (ناجح / فشل المصادقة / توقف بسبب مفتاح المضيف / تعذّر الوصول)، وفحص الوصول عند الطلب</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SESS-113</bdi></td><td>عمليات بحث محفوظة / مجلدات ذكية (الوسم والبيئة والنوع والنص والسلامة) في الشريط الجانبي وفي مربع البحث</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SESS-115</bdi></td><td>أدوات خارجية: تشغيل برنامج محلي يحدده المستخدم للجلسة المحددة مع المتغيرات ${<bdi dir="ltr">host</bdi>}/${<bdi dir="ltr">port</bdi>}/${<bdi dir="ltr">user</bdi>}/${<bdi dir="ltr">session</bdi>} (<bdi dir="ltr">argv</bdi> مهيكل، ودون متغيرات سرية)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-112</bdi></td><td>سلامة الاتصال في شجرة الجلسات: آخر اتصال، وآخر نتيجة (ناجح / فشل المصادقة / توقف بسبب مفتاح المضيف / تعذّر الوصول)، وفحص الوصول عند الطلب</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-113</bdi></td><td>عمليات بحث محفوظة / مجلدات ذكية (الوسم والبيئة والنوع والنص والسلامة) في الشريط الجانبي وفي مربع البحث</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-115</bdi></td><td>أدوات خارجية: تشغيل برنامج محلي يحدده المستخدم للجلسة المحددة مع المتغيرات ${<bdi dir="ltr">host</bdi>}/${<bdi dir="ltr">port</bdi>}/${<bdi dir="ltr">user</bdi>}/${<bdi dir="ltr">session</bdi>} (<bdi dir="ltr">argv</bdi> مهيكل، ودون متغيرات سرية)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SESS-116</bdi></td><td>حقول مخصصة لكل جلسة/مجلد (الموقع، ووسم الأصل، والمورّد، والرف…): أزواج مفتاح/قيمة مُنمَّطة، موروثة من المجلدات، وقابلة للبحث، وصالحة كمتغيرات ${<bdi dir="ltr">field</bdi>}</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SESS-117</bdi></td><td>قوالب الجلسات: إعدادات مسبقة مسمّاة للبروتوكول والإعدادات مع ${<bdi dir="ltr">tokens</bdi>}؛ جلسة جديدة أو مخصصة من قالب؛ وإضافة جماعية من قائمة مضيفات ملصوقة أو نطاق <bdi dir="ltr">IP</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-117</bdi></td><td>قوالب الجلسات: إعدادات مسبقة مسمّاة للبروتوكول والإعدادات مع ${<bdi dir="ltr">tokens</bdi>}؛ جلسة جديدة أو مخصصة من قالب؛ وإضافة جماعية من قائمة مضيفات ملصوقة أو نطاق <bdi dir="ltr">IP</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SESS-118</bdi></td><td>الاتصال مع خيارات: تجاوز لمرة واحدة لاسم المستخدم أو بيانات الاعتماد أو المضيف الوسيط أو البيئة لاتصال واحد دون تعديل الجلسة المحفوظة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SESS-119</bdi></td><td>المحذوفة مؤخرًا: تُحفظ الجلسات والمجلدات والقوالب والأنفاق المحذوفة في سلة محلية محدودة (<bdi dir="ltr">N</bdi> يومًا / <bdi dir="ltr">N</bdi> عنصرًا) مع استعادة بنقرة واحدة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SESS-105</bdi></td><td>أيقونات لكل جلسة ولكل مجلد (مجموعة مدمجة + استيراد <bdi dir="ltr">PNG/SVG</bdi> مخصص)، وتُصدَّر مع الجلسات</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-119</bdi></td><td>المحذوفة مؤخرًا: تُحفظ الجلسات والمجلدات والقوالب والأنفاق المحذوفة في سلة محلية محدودة (<bdi dir="ltr">N</bdi> يومًا / <bdi dir="ltr">N</bdi> عنصرًا) مع استعادة بنقرة واحدة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-115</bdi></td><td>صدفات محلية محفوظة تظهر تحت <bdi dir="ltr">Local</bdi> في الشريط الجانبي</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-130</bdi></td><td>إعداد لإخفاء مجموعة <bdi dir="ltr">~/.ssh/config</bdi> في شجرة <bdi dir="ltr">Sessions</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-131</bdi></td><td>السؤال عمّن يسجّل الدخول: يُطلب اسم المستخدم قبل أن يتصل مضيف مكتوب أو جلسة محفوظة مختارة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-132</bdi></td><td>فتح جلسة محفوظة أو مساحة عمل من سطر الأوامر؛ ومساحات العمل وعدد المضيفات الأخيرة في صفحة <bdi dir="ltr">Hosts</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-133</bdi></td><td>استيراد جلسات <bdi dir="ltr">Xshell</bdi> (ملفات <bdi dir="ltr">.xsh</bdi> ومجلد <bdi dir="ltr">Sessions</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-134</bdi></td><td>استيراد جلسات <bdi dir="ltr">WindTerm</bdi> ‏<bdi dir="ltr">(user.sessions)</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-135</bdi></td><td>الاستيراد من <bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">electerm</bdi> وملفات <bdi dir="ltr">.rdp</bdi> و<bdi dir="ltr">KiTTY</bdi> و<bdi dir="ltr">SuperPuTTY</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-105</bdi></td><td>أيقونات لكل جلسة ولكل مجلد (مجموعة مدمجة + استيراد <bdi dir="ltr">PNG/SVG</bdi> مخصص)، وتُصدَّر مع الجلسات</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SESS-110</bdi></td><td>مجلدات مخزون ديناميكية: مجلد للقراءة فقط يُنشأ عند الطلب من أمر أو ملف <bdi dir="ltr">(CMDB/NetBox/Ansible)</bdi>، مع التحقق من المخطط</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SESS-114</bdi></td><td>مهام محلية قبل/بعد الاتصال لكل جلسة/مجلد (مثل تشغيل/إيقاف <bdi dir="ltr">VPN</bdi>) بوسائط مهيكلة وخطوة ظاهرة في الخط الزمني للتشخيص</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SESS-120</bdi></td><td>استيراد <bdi dir="ltr">RDCMan</bdi> (<bdi dir="ltr">.rdg</bdi>) وملفات تعريف <bdi dir="ltr">iTerm2</bdi> وملفات <bdi dir="ltr">.rdp</bdi> / <bdi dir="ltr">.vnc</bdi> / <bdi dir="ltr">.vncloc</bdi> كجلسات مع الحفاظ على المجموعات</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SESS-121</bdi></td><td>استيراد ملفات تعريف <bdi dir="ltr">Windows Terminal (settings.json)</bdi> وجلسات <bdi dir="ltr">Xshell</bdi> (<bdi dir="ltr">.xsh</bdi>)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-120</bdi></td><td>استيراد <bdi dir="ltr">RDCMan</bdi> (<bdi dir="ltr">.rdg</bdi>) وملفات تعريف <bdi dir="ltr">iTerm2</bdi> وملفات <bdi dir="ltr">.rdp</bdi> / <bdi dir="ltr">.vnc</bdi> / <bdi dir="ltr">.vncloc</bdi> كجلسات مع الحفاظ على المجموعات</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-121</bdi></td><td>استيراد ملفات تعريف <bdi dir="ltr">Windows Terminal (settings.json)</bdi> وجلسات <bdi dir="ltr">Xshell</bdi> (<bdi dir="ltr">.xsh</bdi>)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-122</bdi></td><td>ترتيب يدوي للجلسات المحفوظة داخل المجلد: السحب فوق جلسة أخرى أو تحتها، و<bdi dir="ltr">Alt+Up/Down</bdi>، ويبقى بعد إعادة التشغيل</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-123</bdi></td><td>أيقونات الجلسات والمجلدات: رموز أجهزة مدمجة للجلسات ورموز أماكن للمجلدات، مع بقاء البروتوكول ظاهرًا</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-sftp"><summary><h3><bdi dir="ltr">sftp</bdi> <span class="muted small">(1: 1 جزئي)</span></h3></summary>
+<details class="area" id="area-sftp"><summary><h3><bdi dir="ltr">sftp</bdi> <span class="muted small">(2: 1 منفَّذة، 1 جزئي)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="الميزات في المجال sftp" tabindex="0">
 <table>
 <thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
 <tbody>
+<tr><td class="id"><bdi dir="ltr">SFTP-109</bdi></td><td>الإعدادات: مجلد التنزيل، والسؤال عن مكان حفظ كل تنزيل</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SFTP-105</bdi></td><td>فتح طرفية هنا: من مجلد في <bdi dir="ltr">Files</bdi>، افتح جزءًا جديدًا على المضيف المرتبط في ذلك الدليل (أو نفّذ <bdi dir="ltr">cd</bdi> في الجزء المرتبط عبر حماية اللصق)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-ssh"><summary><h3><bdi dir="ltr">ssh</bdi> <span class="muted small">(30: 17 جزئي، 13 مخطط)</span></h3></summary>
+<details class="area" id="area-ssh"><summary><h3><bdi dir="ltr">ssh</bdi> <span class="muted small">(30: 1 منفَّذة، 2 قيد التنفيذ، 19 جزئية، 8 مخططة)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="الميزات في المجال ssh" tabindex="0">
 <table>
 <thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
 <tbody>
 <tr><td class="id"><bdi dir="ltr">SSH-001</bdi></td><td>آلة حالة النقل مع الإلغاء والمهلات و<bdi dir="ltr">keepalive</bdi> و<bdi dir="ltr">IPv4/IPv6</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SSH-002</bdi></td><td>الخط الزمني لتشخيص الاتصال (<bdi dir="ltr">DNS</bdi>←<bdi dir="ltr">TCP</bdi>←<bdi dir="ltr">KEX</bdi>←مفتاح المضيف←المصادقة←<bdi dir="ltr">PTY</bdi>←الصدفة←<bdi dir="ltr">SFTP</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-002</bdi></td><td>الخط الزمني لتشخيص الاتصال (<bdi dir="ltr">DNS</bdi>←<bdi dir="ltr">TCP</bdi>←<bdi dir="ltr">KEX</bdi>←مفتاح المضيف←المصادقة←<bdi dir="ltr">PTY</bdi>←الصدفة←<bdi dir="ltr">SFTP</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-in_progress">قيد التنفيذ</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SSH-003</bdi></td><td>المصادقة بكلمة المرور و<bdi dir="ltr">keyboard-interactive</bdi> و<bdi dir="ltr">MFA/OTP</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SSH-004</bdi></td><td>المصادقة بالمفتاح العام: مفاتيح <bdi dir="ltr">OpenSSH/PEM/PuTTY</bdi> والمفاتيح المشفّرة</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SSH-005</bdi></td><td>دعم وكيل <bdi dir="ltr">SSH</bdi> (<bdi dir="ltr">ssh-agent</bdi> و<bdi dir="ltr">Pageant</bdi> وأنبوب <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">1Password/Secretive</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SSH-006</bdi></td><td>شهادات <bdi dir="ltr">SSH</bdi> و@<bdi dir="ltr">cert-authority</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-006</bdi></td><td>شهادات <bdi dir="ltr">SSH</bdi> و@<bdi dir="ltr">cert-authority</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SSH-007</bdi></td><td>مفاتيح <bdi dir="ltr">FIDO/sk</bdi> المادية مع حالة “المس مفتاحك”</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SSH-008</bdi></td><td>مخزن مفاتيح المضيف (متوافق مع <bdi dir="ltr">known_hosts</bdi>)، وبطاقة أول استخدام، وتوقف فوري عند تغيّر المفتاح</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SSH-009</bdi></td><td>المضيفات الوسيطة (سلاسل <bdi dir="ltr">ProxyJump</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
@@ -443,7 +527,7 @@
 <tr><td class="id"><bdi dir="ltr">SSH-012</bdi></td><td>إعادة الاتصال مع تراجع تصاعدي، ومعالجة السكون/الاستيقاظ وتغيّر الشبكة، وتجربة مستخدم صادقة</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SSH-013</bdi></td><td>وسيط المصادقة: مطالبة واحدة لكل بيانات اعتماد في كل اتصال، مع قناة نقل مشتركة</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SSH-014</bdi></td><td>واجهة إدارة المفاتيح والوكيل والمضيفات المعروفة</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SSH-015</bdi></td><td>اشتراك لكل مضيف في الخوارزميات القديمة (لا يتم بصمت أبدًا)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-015</bdi></td><td>اشتراك لكل مضيف في الخوارزميات القديمة (لا يتم بصمت أبدًا)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SSH-017</bdi></td><td>تمرير الوكيل مع تحذير لكل مضيف</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SSH-101</bdi></td><td>أمر بدء بعيد لكل جلسة / وضع <bdi dir="ltr">exec</bdi> مع خيار “إبقاء الجلسة مفتوحة بعد الأمر” وتوسيع آمن للمتغيرات</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SSH-106</bdi></td><td>ترتيب تفضيل الخوارزميات لكل جلسة (<bdi dir="ltr">KEX</bdi> ومفتاح المضيف والتشفير و<bdi dir="ltr">MAC</bdi>) بما فيها الهجينة ما بعد الكمّ (<bdi dir="ltr">mlkem768x25519-sha256</bdi> و<bdi dir="ltr">sntrup761x25519</bdi>) وخيار “عدم الإعلان عن خوارزميات مفاتيح المضيف المعروفة”</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
@@ -451,10 +535,10 @@
 <tr><td class="id"><bdi dir="ltr">SSH-016</bdi></td><td>بديل نقل عبر عملية <bdi dir="ltr">OpenSSH</bdi> (<bdi dir="ltr">GSSAPI</bdi>، والطرق التي تفتقر إليها المكتبة المضمّنة)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SSH-018</bdi></td><td>تمرير <bdi dir="ltr">X11</bdi> (موثوق/غير موثوق، <bdi dir="ltr">Xauthority</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SSH-102</bdi></td><td>مفتاح ضغط <bdi dir="ltr">SSH</bdi> لكل جلسة <bdi dir="ltr">(zlib@openssh.com)</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SSH-103</bdi></td><td>تمرير اللغة والبيئة (<bdi dir="ltr">SendEnv LANG/LC_</bdi>*، ومتغيرات بيئة مخصصة) لكل جلسة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-103</bdi></td><td>تمرير اللغة والبيئة (<bdi dir="ltr">SendEnv LANG/LC_</bdi>*، ومتغيرات بيئة مخصصة) لكل جلسة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SSH-104</bdi></td><td>وكيل مفاتيح مدمج: تحميل المفاتيح المحددة عند البدء، ومطالبة تأكيد عند كل استخدام، ومدة صلاحية، وقابل للتمرير؛ ويتعايش مع وكلاء نظام التشغيل</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SSH-105</bdi></td><td>مصادقة <bdi dir="ltr">SSH</bdi> ببطاقة ذكية / <bdi dir="ltr">PIV</bdi> / <bdi dir="ltr">PKCS#11</bdi> ومخزن شهادات نظام التشغيل (<bdi dir="ltr">CAPI/CNG</bdi> و<bdi dir="ltr">macOS CryptoTokenKit</bdi>) مع مدير رموز (عرض الشهادات، ونسخ المفتاح العام بصيغة <bdi dir="ltr">OpenSSH</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">SSH-108</bdi></td><td>إعادة الارتباط التلقائي الاختياري بجلسة <bdi dir="ltr">tmux/screen</bdi> بعيدة مسمّاة عند إعادة الاتصال (لا يكون تلقائيًا أبدًا مع <bdi dir="ltr">PROD</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-108</bdi></td><td>عرض جلسات <bdi dir="ltr">tmux</bdi> على المضيف وفتحها وبدؤها؛ وتفتح علامة التبويب الجلسة نفسها بعد إعادة الاتصال (ليس تلقائيًا أبدًا على <bdi dir="ltr">PROD</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-in_progress">قيد التنفيذ</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SSH-109</bdi></td><td>تدوير مفتاح المضيف <bdi dir="ltr">(hostkeys-00@openssh.com)</bdi>: قبول المفاتيح التي يعلن عنها الخادم فقط عبر جلسة تم التحقق منها مسبقًا</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SSH-110</bdi></td><td>مصادقة <bdi dir="ltr">Kerberos/GSSAPI</bdi> عبر مكتبة <bdi dir="ltr">SSH</bdi> المضمّنة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">SSH-111</bdi></td><td>توليد المفاتيح (<bdi dir="ltr">Ed25519/ECDSA/RSA</bdi>، وعبارة المرور إلى سلسلة مفاتيح النظام، وتصدير <bdi dir="ltr">OpenSSH</bdi> و<bdi dir="ltr">PPK</bdi>) ونشر المفتاح العام على مضيف (ما يعادل <bdi dir="ltr">ssh-copy-id</bdi>، بالإلحاق فقط، مع عرض البصمة)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
@@ -463,13 +547,33 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-terminal"><summary><h3><bdi dir="ltr">terminal</bdi> <span class="muted small">(43: 16 جزئي، 27 مخطط)</span></h3></summary>
+<details class="area" id="area-sync"><summary><h3><bdi dir="ltr">sync</bdi> <span class="muted small">(1: 1 جزئي)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="الميزات في مجال sync" tabindex="0">
+<table>
+<thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">SYNC-001</bdi></td><td>مزامنة اختيارية مشفّرة من طرف إلى طرف للجلسات والإعدادات على تخزين يختاره المستخدم (ليست أبدًا حسابًا لدينا)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-teams"><summary><h3><bdi dir="ltr">teams</bdi> <span class="muted small">(1: 1 مخطط)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="الميزات في مجال teams" tabindex="0">
+<table>
+<thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">TEAM-001</bdi></td><td>مشاركة الاتصالات ضمن الفريق: مجلدات جلسات مشتركة دون مشاركة الأسرار</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-terminal"><summary><h3><bdi dir="ltr">terminal</bdi> <span class="muted small">(55: 16 منفَّذة، 1 قيد التنفيذ، 26 جزئية، 12 مخططة)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="الميزات في المجال terminal" tabindex="0">
 <table>
 <thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
 <tbody>
 <tr><td class="id"><bdi dir="ltr">TERM-001</bdi></td><td>صدفات محلية عبر <bdi dir="ltr">PTY/ConPTY</bdi> (<bdi dir="ltr">bash</bdi> و<bdi dir="ltr">zsh</bdi> و<bdi dir="ltr">fish</bdi> و<bdi dir="ltr">sh</bdi> و<bdi dir="ltr">PowerShell</bdi> و<bdi dir="ltr">cmd</bdi> و<bdi dir="ltr">WSL</bdi>)، دون عمليات يتيمة</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">TERM-002</bdi></td><td>مُصيّر يعتمد <bdi dir="ltr">GPU</bdi> مع تتبّع المناطق المتغيرة وضبط وتيرة الإطارات وبديل للتصيير البرمجي</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-002</bdi></td><td>مُصيّر يعتمد <bdi dir="ltr">GPU</bdi> مع تتبّع المناطق المتغيرة وضبط وتيرة الإطارات وبديل للتصيير البرمجي</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">TERM-003</bdi></td><td>علامات التبويب: المجموعات، والتثبيت، والألوان، والشارات، وعرض <bdi dir="ltr">Open view</bdi> (مخزون عمودي)، والنقل بين النوافذ</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">TERM-004</bdi></td><td>أجزاء مقسّمة متداخلة مع تنقّل وتغيير حجم بلوحة المفاتيح</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">TERM-005</bdi></td><td>سجل تمرير محدود: حلقة ساخنة + طبقة باردة مضغوطة، مع تفريغ اختياري مشفّر إلى القرص</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
@@ -489,40 +593,52 @@
 <tr><td class="id"><bdi dir="ltr">TERM-019</bdi></td><td>الخطوط: خط أحادي المسافة مضمّن، وسلسلة بدائل، وعروض <bdi dir="ltr">Unicode</bdi>/الرموز التعبيرية، ورسم إجرائي لأحرف الإطارات، والربطات الحرفية باختيار المستخدم</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">TERM-102</bdi></td><td>خط أساس محاكاة متوافق مع <bdi dir="ltr">xterm</bdi>: الألوان الحقيقية/256 لونًا، وأوضاع الإبلاغ عن الفأرة، وتبديل الشاشة البديلة، وأحداث التركيز، وأنماط المؤشر، ومجموعة اختبارات التوافق <bdi dir="ltr">(vttest/esctest)</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">TERM-103</bdi></td><td>تكبير الخط لكل جزء (<bdi dir="ltr">Ctrl/Cmd</bdi> +/-/0، و<bdi dir="ltr">Ctrl</bdi>+عجلة الفأرة)، وتلميح مباشر بالأعمدة×الصفوف أثناء تغيير الحجم، وهندسة صفوف×أعمدة ثابتة اختيارية</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">TERM-104</bdi></td><td>ضبط وتيرة اللصق للأجهزة البطيئة: تأخير لكل سطر / لكل دفعة، ووضع انتظار الصدى</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">TERM-105</bdi></td><td>حمايات الإغلاق: تأكيد إغلاق علامة تبويب/نافذة تحتوي على عملية قيد التشغيل أو جلسة بعيدة نشطة؛ مع علم “منع الإغلاق” لكل جلسة</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">TERM-107</bdi></td><td>الكشف التلقائي عن عناوين <bdi dir="ltr">URL</bdi> ومسارات الملفات وعناوين <bdi dir="ltr">IP</bdi> في المخرجات النصية؛ والنقر مع <bdi dir="ltr">Ctrl/Cmd</bdi> يفتحها مع تأكيد المخطط</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">TERM-109</bdi></td><td>معالجة الجرس: مرئي/مسموع/شارة/إشعار لكل جلسة، مع تحديد المعدل، ولا يسحب التركيز أبدًا</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-104</bdi></td><td>ضبط وتيرة اللصق للأجهزة البطيئة: تأخير لكل سطر / لكل دفعة، ووضع انتظار الصدى</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-105</bdi></td><td>حمايات الإغلاق: تأكيد إغلاق علامة تبويب/نافذة تحتوي على عملية قيد التشغيل أو جلسة بعيدة نشطة؛ مع علم “منع الإغلاق” لكل جلسة</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-107</bdi></td><td>الكشف التلقائي عن عناوين <bdi dir="ltr">URL</bdi> ومسارات الملفات وعناوين <bdi dir="ltr">IP</bdi> في المخرجات النصية؛ والنقر مع <bdi dir="ltr">Ctrl/Cmd</bdi> يفتحها مع تأكيد المخطط</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-in_progress">قيد التنفيذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-109</bdi></td><td>معالجة الجرس: مرئي/مسموع/شارة/إشعار لكل جلسة، مع تحديد المعدل، ولا يسحب التركيز أبدًا</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">TERM-111</bdi></td><td>الكشف التلقائي عن ملفات تعريف الصدفة المحلية (توزيعات <bdi dir="ltr">WSL</bdi> و<bdi dir="ltr">Git-Bash</bdi> و<bdi dir="ltr">MSYS2</bdi> و<bdi dir="ltr">Cygwin</bdi> و<bdi dir="ltr">PowerShell 7/5</bdi> و<bdi dir="ltr">cmd</bdi> و<bdi dir="ltr">zsh/fish/nushell</bdi>) مع محدد للصدفة الافتراضية</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">TERM-114</bdi></td><td>الإخراج المتزامن (وضع <bdi dir="ltr">DEC 2026</bdi>) مع مهلة أمان، وأحداث التركيز، واللصق الحديث <bdi dir="ltr">bracketed paste</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">TERM-117</bdi></td><td>وضع النسخ بلوحة المفاتيح (تحديد بنمط <bdi dir="ltr">vi</bdi>) وتلميحات على الشاشة لاختيار عناوين <bdi dir="ltr">IP</bdi> و<bdi dir="ltr">URL</bdi> والتجزئات والمسارات (يُدخل إليه عبر <bdi dir="ltr">Leader</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-114</bdi></td><td>الإخراج المتزامن (وضع <bdi dir="ltr">DEC 2026</bdi>) مع مهلة أمان، وأحداث التركيز، واللصق الحديث <bdi dir="ltr">bracketed paste</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-117</bdi></td><td>وضع النسخ بلوحة المفاتيح (تحديد بنمط <bdi dir="ltr">vi</bdi>) وتلميحات على الشاشة لاختيار عناوين <bdi dir="ltr">IP</bdi> و<bdi dir="ltr">URL</bdi> والتجزئات والمسارات (يُدخل إليه عبر <bdi dir="ltr">Leader</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">TERM-120</bdi></td><td>عرض البلاطات: إظهار <bdi dir="ltr">N</bdi> علامة تبويب/جلسة في شبكة تلقائية داخل علامة تبويب واحدة (إعدادان مسبقان بجزأين و4 أجزاء، حتى 16)، ونقطة دخول إلى البث</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">HL-001</bdi></td><td>محرر رسومي لقواعد تمييز الكلمات المفتاحية</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">TERM-101</bdi></td><td>طرفية منسدلة بنمط <bdi dir="ltr">Quake</bdi> على اختصار عام (نافذة عائمة اختيارية)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">TERM-106</bdi></td><td>حفظ/تصدير سجل التمرير أو التحديد إلى ملف (نص عادي و<bdi dir="ltr">ANSI</bdi> و<bdi dir="ltr">HTML</bdi>) والطباعة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-126</bdi></td><td><bdi dir="ltr">Settings</bdi> &gt; <bdi dir="ltr">Terminal</bdi>: عائلة الخط وحجمه ونظام الألوان؛ ونوع الطرفية لكل جلسة</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">HL-001</bdi></td><td>محرر رسومي لقواعد تمييز الكلمات المفتاحية</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-101</bdi></td><td>طرفية منسدلة بنمط <bdi dir="ltr">Quake</bdi> على اختصار عام (نافذة عائمة اختيارية)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-106</bdi></td><td>حفظ/تصدير سجل التمرير أو التحديد إلى ملف (نص عادي و<bdi dir="ltr">ANSI</bdi> و<bdi dir="ltr">HTML</bdi>) والطباعة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">TERM-108</bdi></td><td>تجاوزات مباشرة لكل جزء (الخط ومجموعة الأحرف والألوان والتمييز والقراءة فقط) من قائمة سياق الجزء دون إعادة اتصال</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">TERM-110</bdi></td><td>سياسة عنوان علامة التبويب: اسم الجلسة مقابل عنوان <bdi dir="ltr">OSC</bdi> البعيد، وقفل العنوان، وتحديد معدل تحديثات العنوان</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-110</bdi></td><td>سياسة عنوان علامة التبويب: اسم الجلسة مقابل عنوان <bdi dir="ltr">OSC</bdi> البعيد، وقفل العنوان، وتحديد معدل تحديثات العنوان</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">TERM-113</bdi></td><td>تكامل وضع التحكم في <bdi dir="ltr">tmux</bdi>: نوافذ <bdi dir="ltr">tmux</bdi> وأجزاؤه كعلامات تبويب وتقسيمات أصلية مع هوية لكل جزء</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">TERM-115</bdi></td><td>بروتوكول لوحة مفاتيح <bdi dir="ltr">kitty</bdi> (تحسين تدريجي)؛ وتظل اختصارات التطبيق تتبع نموذج لوحة المفاتيح</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">TERM-121</bdi></td><td>كتابة محتوى الحافظة كضغطات مفاتيح في <bdi dir="ltr">RDP/VNC</bdi>/الطرفية (بوتيرة مضبوطة، مع معاينة وفحص مجموعة الأحرف)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-121</bdi></td><td>كتابة محتوى الحافظة كضغطات مفاتيح في <bdi dir="ltr">RDP/VNC</bdi>/الطرفية (بوتيرة مضبوطة، مع معاينة وفحص مجموعة الأحرف)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-124</bdi></td><td>النسخ عند التحديد واللصق بزر الماوس (على طريقة <bdi dir="ltr">PuTTY</bdi>)، وكلاهما بتفعيل اختياري</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-127</bdi></td><td>ينسخ <bdi dir="ltr">Ctrl+C</bdi> التحديد ويلصق <bdi dir="ltr">Ctrl+V</bdi> (على طريقة <bdi dir="ltr">Windows Terminal</bdi>)، وكلاهما بتفعيل اختياري، ولا يعملان أبدًا في <bdi dir="ltr">PROD</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-125</bdi></td><td>لوحة سجل الأوامر: الأوامر المكتوبة في علامة التبويب، قابلة للتصفية، وبنقرة مزدوجة تُلصق (على طريقة <bdi dir="ltr">WindTerm</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-140</bdi></td><td>علامة المخرجات الجديدة على علامات التبويب في الخلفية</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-142</bdi></td><td>تعديل نص ملصق متعدد الأسطر في بطاقة اللصق قبل إرساله (على طريقة <bdi dir="ltr">SecureCRT</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-145</bdi></td><td>الإشعار عند انتهاء أمر طويل أو انتظار برنامج (علامة على علامة التبويب، وإشعار من النظام)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-147</bdi></td><td>اقتراحات الأوامر أثناء الكتابة، من سجل أوامر المضيف نفسه ومن المقتطفات</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-146</bdi></td><td>أسطر طويلة دون التفاف في الجزء، مع التمرير جانبيًا</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-141</bdi></td><td>مؤشر نص <bdi dir="ltr">(I-beam)</bdi> فوق نص الطرفية وقائمة بالزر الأيمن في أجزاء الطرفية</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">REC-001</bdi></td><td>تسجيل الجلسة وإعادة تشغيلها</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">TERM-112</bdi></td><td>مشغّل صدفة محلية بصلاحيات مرتفعة (<bdi dir="ltr">Windows UAC</bdi> “<bdi dir="ltr">Run as administrator</bdi>”؛ مع دعم <bdi dir="ltr">sudo</bdi> على <bdi dir="ltr">macOS/Linux</bdi>) وبحالة مميزة في شريط الهوية</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-112</bdi></td><td>مشغّل صدفة محلية بصلاحيات مرتفعة (<bdi dir="ltr">Windows UAC</bdi> “<bdi dir="ltr">Run as administrator</bdi>”؛ مع دعم <bdi dir="ltr">sudo</bdi> على <bdi dir="ltr">macOS/Linux</bdi>) وبحالة مميزة في شريط الهوية</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">TERM-116</bdi></td><td>الصور المضمّنة (<bdi dir="ltr">sixel</bdi> / رسومات <bdi dir="ltr">kitty</bdi>) مع حدود للبايتات؛ ومعطّلة لـ <bdi dir="ltr">PROD</bdi> افتراضيًا</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">TERM-118</bdi></td><td>سجل اللصق (محدود، في الذاكرة، تُستبعد الإدخالات التي وسمتها حماية اللصق بأنها سرية، ويُمسح عند القفل/الخروج)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-118</bdi></td><td>سجل اللصق (محدود، في الذاكرة، تُستبعد الإدخالات التي وسمتها حماية اللصق بأنها سرية، ويُمسح عند القفل/الخروج)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">TERM-122</bdi></td><td>استعادة اختيارية لسجل التمرير بعد إعادة تشغيل التطبيق (مشفّر عند التخزين، لكل جلسة، ولا يكون افتراضيًا لـ <bdi dir="ltr">PROD</bdi>)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">TERM-123</bdi></td><td>عمود طوابع زمنية اختياري (وقت الاستلام لكل سطر، محلي<bdi dir="ltr">/UTC</bdi>، بدقة بالملّي ثانية) في عرض الطرفية، يُنسخ مع التحديد عند الطلب</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-123</bdi></td><td>عمود طوابع زمنية اختياري (وقت الاستلام لكل سطر، محلي<bdi dir="ltr">/UTC</bdi>، بدقة بالملّي ثانية) في عرض الطرفية، يُنسخ مع التحديد عند الطلب</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-128</bdi></td><td>صبغة خلفية الطرفية حسب وسم البيئة <bdi dir="ltr">(Off / Production only / All)</bdi>، مع <bdi dir="ltr">None</bdi> لكل جلسة</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-143</bdi></td><td>مجلد الخطوط: ملفات خطوط تُحمَّل عند البدء دون تثبيتها (للوضع المحمول)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-toolbox"><summary><h3><bdi dir="ltr">toolbox</bdi> <span class="muted small">(6: 1 جزئي، 5 مخطط)</span></h3></summary>
+<details class="area" id="area-toolbox"><summary><h3><bdi dir="ltr">toolbox</bdi> <span class="muted small">(6: 2 جزئي، 4 مخططة)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="الميزات في المجال toolbox" tabindex="0">
 <table>
 <thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
 <tbody>
 <tr><td class="id"><bdi dir="ltr">TOOL-001</bdi></td><td>صندوق أدوات الشبكة (<bdi dir="ltr">ping</bdi> و<bdi dir="ltr">traceroute/MTR</bdi> و<bdi dir="ltr">DNS</bdi> وفحص <bdi dir="ltr">TLS</bdi> واختبار المنافذ وحاسبة الشبكات الفرعية و<bdi dir="ltr">WoL</bdi>…)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">TOOL-002</bdi></td><td>عارض سجلات ضخمة (<bdi dir="ltr">mmap</bdi>، وفهرسة في الخلفية، حتى <bdi dir="ltr">10 GB</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">TOOL-103</bdi></td><td>عرض المنافذ والاتصالات المحلية المستمعة مع العملية المالكة (يساعد في تعارضات الأنفاق)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TOOL-103</bdi></td><td>عرض المنافذ والاتصالات المحلية المستمعة مع العملية المالكة (يساعد في تعارضات الأنفاق)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">TOOL-101</bdi></td><td>اكتشاف مضيفات الشبكة المحلية وماسح منافذ <bdi dir="ltr">TCP</bdi> (بمعدل محدود، مع البحث عن مصنّع <bdi dir="ltr">MAC</bdi>، ويمكن تعطيله بالسياسة)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">TOOL-102</bdi></td><td>مشغّل التقاط الحزم <bdi dir="ltr">(tcpdump/dumpcap/pktmon)</bdi> إلى <bdi dir="ltr">pcapng</bdi>، محليًا وعن بُعد عبر <bdi dir="ltr">SSH</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">TOOL-104</bdi></td><td>مستعرض <bdi dir="ltr">mDNS/DNS-SD</bdi>: اكتشاف عند الطلب لخدمات <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">VNC/Screen Sharing</bdi> و<bdi dir="ltr">RDP</bdi> على الرابط المحلي، وإضافة المضيفات المكتشفة كجلسات</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
@@ -530,14 +646,26 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-tunnels"><summary><h3><bdi dir="ltr">tunnels</bdi> <span class="muted small">(3: 1 جزئي، 2 مخطط)</span></h3></summary>
+<details class="area" id="area-transfers"><summary><h3><bdi dir="ltr">transfers</bdi> <span class="muted small">(1: 1 مخطط)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="الميزات في مجال transfers" tabindex="0">
+<table>
+<thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">XFER-104</bdi></td><td>نقل مباشر من جهاز إلى جهاز بين نسختين من <bdi dir="ltr">MyXterm</bdi>، مشفّر من طرف إلى طرف، دون خادم ترحيل نشغّله</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-tunnels"><summary><h3><bdi dir="ltr">tunnels</bdi> <span class="muted small">(5: 1 منفَّذة، 3 جزئية، 1 مخطط)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="الميزات في المجال tunnels" tabindex="0">
 <table>
 <thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
 <tbody>
 <tr><td class="id"><bdi dir="ltr">TUN-001</bdi></td><td>مدير الأنفاق: محلي/بعيد/ديناميكي، والمجموعات، والتشغيل التلقائي، و<bdi dir="ltr">loopback</bdi> افتراضيًا، وكشف التعارضات</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">TUN-002</bdi></td><td>عرض طوبولوجيا الأنفاق</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">TUN-101</bdi></td><td>قناة نقل عبر مضيف وسيط للجلسات غير <bdi dir="ltr">SSH</bdi> (<bdi dir="ltr">telnet</bdi> و<bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> و<bdi dir="ltr">TCP</bdi> الخام/التسلسلي عبر <bdi dir="ltr">TCP</bdi>) من خلال تمريرات <bdi dir="ltr">loopback</bdi> مؤقتة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TUN-101</bdi></td><td>قناة نقل عبر مضيف وسيط للجلسات غير <bdi dir="ltr">SSH</bdi> (<bdi dir="ltr">telnet</bdi> و<bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> و<bdi dir="ltr">TCP</bdi> الخام/التسلسلي عبر <bdi dir="ltr">TCP</bdi>) من خلال تمريرات <bdi dir="ltr">loopback</bdi> مؤقتة</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TUN-003</bdi></td><td>تمرير منافذ لكل جلسة (-<bdi dir="ltr">L</bdi> و-<bdi dir="ltr">R</bdi> و-<bdi dir="ltr">D</bdi>) عبر اتصال الجلسة نفسها</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TUN-004</bdi></td><td>الأنفاق المستقلة تسجّل الدخول بكلمة مرور و<bdi dir="ltr">keyboard-interactive</bdi> و<bdi dir="ltr">MFA</bdi> (المحرك المدمج)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -547,13 +675,13 @@
 <table>
 <thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
 <tbody>
-<tr><td class="id"><bdi dir="ltr">UPD-001</bdi></td><td>فاحص التحديثات: مفعّل افتراضيًا، وبيانات وصفية موقّعة (بمفتاحين)، ومرايا، ودون تتبّع</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">UPD-001</bdi></td><td>فاحص التحديثات: بموافقة المستخدم، وبيانات وصفية موقّعة (بمفتاحين)، ومرايا، ودون تتبّع</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">UPD-002</bdi></td><td>مثبّت التحديثات: التبديل عند الخروج، ولقطة + تراجع تلقائي، وإمكانية الرجوع خلال 14 يومًا</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-vault"><summary><h3><bdi dir="ltr">vault</bdi> <span class="muted small">(6: 4 جزئي، 2 مخطط)</span></h3></summary>
+<details class="area" id="area-vault"><summary><h3><bdi dir="ltr">vault</bdi> <span class="muted small">(7: 1 منفَّذة، 5 جزئية، 1 مخطط)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="الميزات في المجال vault" tabindex="0">
 <table>
 <thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
@@ -563,21 +691,23 @@
 <tr><td class="id"><bdi dir="ltr">VAULT-102</bdi></td><td>مزوّدو أسرار خارجيون يُحلّون وقت الاتصال (واجهات <bdi dir="ltr">1Password</bdi> و<bdi dir="ltr">Bitwarden</bdi> و<bdi dir="ltr">KeePassXC</bdi> بسطر الأوامر؛ وسائط مهيكلة)، ولا يُخزَّنون مؤقتًا على القرص أبدًا</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">VAULT-002</bdi></td><td>ملف خزنة مشفّرة اختياري بديلًا عن سلسلة مفاتيح نظام التشغيل (لا نص عادي أبدًا، ولا بديل تلقائي أبدًا)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 <tr><td class="id"><bdi dir="ltr">VAULT-003</bdi></td><td>قفل الخزنة، والقفل عند الخمول، وفتح اختياري بالقياسات الحيوية</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
-<tr><td class="id"><bdi dir="ltr">VAULT-103</bdi></td><td>استيراد اختياري لكلمات المرور المحفوظة في <bdi dir="ltr">MobaXterm</bdi> باستخدام كلمة المرور الرئيسية للمستخدم، مباشرةً إلى سلسلة مفاتيح نظام التشغيل</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">OTP-001</bdi></td><td>رموز لمرة واحدة <bdi dir="ltr">(TOTP)</bdi> محفوظة في سلسلة مفاتيح نظام التشغيل وتُملأ في بطاقة تسجيل الدخول بضغطة</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">VAULT-103</bdi></td><td>استيراد اختياري لكلمات المرور المحفوظة في <bdi dir="ltr">MobaXterm</bdi> باستخدام كلمة المرور الرئيسية للمستخدم، مباشرةً إلى سلسلة مفاتيح نظام التشغيل</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-implemented">منفَّذ</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-workspaces"><summary><h3><bdi dir="ltr">workspaces</bdi> <span class="muted small">(1: 1 مخطط)</span></h3></summary>
+<details class="area" id="area-workspaces"><summary><h3><bdi dir="ltr">workspaces</bdi> <span class="muted small">(1: 1 جزئي)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="الميزات في المجال workspaces" tabindex="0">
 <table>
 <thead><tr><th scope="col">المعرّف</th><th scope="col">الميزة</th><th scope="col">المستوى</th><th scope="col">الحالة</th></tr></thead>
 <tbody>
-<tr><td class="id"><bdi dir="ltr">WS-001</bdi></td><td>مساحات العمل: حفظ/استعادة التخطيطات مع علامات تبويب باردة، والتبديل، والقوالب</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">مخطط</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">WS-001</bdi></td><td>مساحات العمل: حفظ/استعادة التخطيطات مع علامات تبويب باردة، والتبديل، والقوالب</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">جزئي</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
+<!-- features:tables:end -->
       </article>
       </div>
 
@@ -591,12 +721,13 @@
           <h2 class="footer-h">الموقع</h2>
           <ul>
             <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/features">الميزات</a></li>
             <li><a href="/ar/docs/">الوثائق</a></li>
             <li><a href="/ar/alternatives">مقارنة</a></li>
             <li><a href="/ar/free">مجاني دائمًا</a></li>
             <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> للماك: مقارنة البدائل</a></li>
             <li><a href="/ar/docs/guides/">الأدلة</a></li>
-            <li><a href="/ar/termius-securecrt-alternative">بديل لـ <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi></a></li>
             <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
             <li><a href="/ar/news">الأخبار</a></li>
             <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>
@@ -627,7 +758,7 @@
       <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ومساهمو <bdi dir="ltr">MyXterm</bdi> · مرخّص بموجب <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · تطوير <bdi dir="ltr">Pavel Stegnii</bdi>، <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
       <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
-      <p class="updated footer-updated" data-content="bfb5ec525f09">آخر تحديث <time datetime="2026-12-20">20/12/2026</time></p>
+      <p class="updated footer-updated" data-content="64c0d67f15db">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

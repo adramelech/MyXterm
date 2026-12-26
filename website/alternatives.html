@@ -36,7 +36,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm on a Mac: an SSH session split into two panes beside the Files panel (SFTP).">
+  <meta property="og:image:alt" content="MyXterm on a Mac: the session tree, an SSH terminal and the Files panel (SFTP) in one window.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Alternatives to PuTTY, Termius, SecureCRT and more | MyXterm">
   <meta name="twitter:description" content="Compare SSH clients: MobaXterm, PuTTY, Termius, SecureCRT, Tabby, WindTerm, electerm, NyaTerm and more. Every claim sourced.">
@@ -44,8 +44,8 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Alternatives", "item": "https://myxterm.org/alternatives"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "WebPage", "name": "Alternatives to PuTTY, Termius, SecureCRT and more: SSH clients and connection managers compared", "description": "Compare SSH clients: MobaXterm, PuTTY, Termius, SecureCRT, Tabby, WindTerm, electerm, NyaTerm and more. Every claim sourced.", "url": "https://myxterm.org/alternatives", "datePublished": "2026-11-28", "dateModified": "2026-12-21", "isPartOf": {"@type": "WebSite", "name": "MyXterm", "url": "https://myxterm.org/"}}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which tools can MyXterm import sessions from?", "acceptedAnswer": {"@type": "Answer", "text": "Today: MobaXterm, PuTTY and SecureCRT (SSH sessions with their folders, plus RDP and VNC from MobaXterm) and ~/.ssh/config. Royal TS, Remote Desktop Manager, mRemoteNG, RDCMan and CSV/JSON importers are planned. Passwords are never imported."}}, {"@type": "Question", "name": "Is MyXterm free for companies?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. MyXterm is open source under Apache-2.0 with one free edition for everyone, companies included: no licence keys, no per-user pricing and no account."}}, {"@type": "Question", "name": "Is MyXterm ready to replace my current SSH client?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for daily work, with known limits: Windows and Linux builds are not code-signed yet, the Intel Mac package has only been started in CI, there has been no human or third-party security audit, and many features are partial. Each comparison page lists who should stay with the other tool for now."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "WebPage", "name": "Alternatives to PuTTY, Termius, SecureCRT and more: SSH clients and connection managers compared", "description": "Compare SSH clients: MobaXterm, PuTTY, Termius, SecureCRT, Tabby, WindTerm, electerm, NyaTerm and more. Every claim sourced.", "url": "https://myxterm.org/alternatives", "datePublished": "2026-11-28", "dateModified": "2026-12-26", "isPartOf": {"@type": "WebSite", "name": "MyXterm", "url": "https://myxterm.org/"}}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which tools can MyXterm import sessions from?", "acceptedAnswer": {"@type": "Answer", "text": "MobaXterm, PuTTY, KiTTY, SuperPuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm and Remote Desktop Connection Manager, and from .rdp files, CSV tables and ~/.ssh/config. Passwords come over from MobaXterm only, and only if you choose it."}}, {"@type": "Question", "name": "Is MyXterm free for companies?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. MyXterm is open source under Apache-2.0 with one free edition for everyone, companies included: no licence keys, no per-user pricing and no account."}}, {"@type": "Question", "name": "Is MyXterm ready to replace my current SSH client?", "acceptedAnswer": {"@type": "Answer", "text": "For daily work, yes, with known limits: Windows and Linux builds are not code-signed yet, the packages for Intel Macs and ARM Linux have only been started in CI, and there has been no human or third-party security audit. Each comparison page lists who should stay with the other tool for now."}}]}</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -54,6 +54,7 @@
       <a class="wordmark" href="/">MyXterm</a>
       <nav class="site-nav" aria-label="Main">
         <ul>
+          <li><a href="/features">Features</a></li>
           <li><a href="/docs/">Docs</a></li>
           <li><a href="/articles/">Articles</a></li>
           <li><a href="/alternatives" aria-current="page">Compare</a></li>
@@ -66,7 +67,7 @@
       <button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Language: English EN"><span class="lang-name" lang="en">English</span><span class="lang-code" aria-hidden="true">EN</span></summary><nav aria-label="Language"><a class="lang-link" href="/ar/alternatives" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/alternatives" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/alternatives" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/alternatives" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/alternatives" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/alternatives" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/alternatives" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/alternatives" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/alternatives" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/download">Download</a>
-      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/features">Features</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -74,39 +75,57 @@
       <p class="breadcrumbs"><a href="/">Home</a> / Alternatives</p>
       <h1>Alternatives to PuTTY, Termius, SecureCRT and more: SSH clients and connection managers compared</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data class="rel" value="v0.1.5">v0.1.5</data>, its latest stable release. This page lists the thirteen tools people most often compare it with, in one table, each with its own page: what the vendor says about it, who should stay with it, where MyXterm differs, where MyXterm is behind, and how to move your sessions.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions</span> <span><a href="/docs/changelog#v0.1.0-limitations">Known limitations</a></span></p>
+      <p data-i18n="fact" class="lede"><strong>MyXterm is the only one of the 14 programs compared here that is free, completely open source, runs on macOS, Windows and Linux, and opens SSH, SFTP, FTP, S3 storage, RDP, VNC, Telnet and serial connections without plugins.</strong> That is from each program's own pages, read between 28 November and 26 December 2026; the <a href="#proof">table below</a> shows it. Each program also has a page of its own: a comparison with sources, what it has and MyXterm lacks, and how to move your sessions.</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux</span> <span><a href="/docs/changelog#v1.0.0-limitations">Known limitations</a></span></p>
 
-      <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#table">The tools at a glance</a></li><li><a href="#pick">Which one fits you</a></li><li><a href="#choose">How to read these pages</a></li><li><a href="#imports">What MyXterm imports</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#table">The tools at a glance</a></li><li><a href="#proof">Free and open source on all three systems</a></li><li><a href="#pick">Which one fits you</a></li><li><a href="#choose">How to read these pages</a></li><li><a href="#imports">What MyXterm imports</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
 
       <h2 id="table">The tools at a glance</h2>
-      <p data-i18n="fact">Descriptions, platforms and prices as each vendor publishes them, read on 28 November 2026 (MobaXterm also on 27 November for its full comparison; mRemoteNG, Remmina, WindTerm and electerm on 1 December 2026; NyaTerm on 21 December 2026). Prices change; check the source before you decide. Each tool name links to its own comparison page.</p>
+      <p data-i18n="fact">Descriptions, platforms and prices as each vendor publishes them, read on 28 November 2026 (MobaXterm also on 27 November for its full comparison; mRemoteNG, Remmina, WindTerm and electerm on 1 December 2026; Tabby, electerm and NyaTerm again on 26 December 2026). Prices change; check the source before you decide. Each tool name links to its own comparison page.</p>
       <div data-i18n="fact" class="table-wrap" role="region" aria-label="SSH clients and connection managers compared with MyXterm" tabindex="0">
         <table class="stack stack-4">
           <thead><tr><th scope="col">Tool</th><th scope="col">What it is, platforms</th><th scope="col">Imports into MyXterm</th><th scope="col">Licence and price, as published</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><a href="/mobaxterm-alternative">MobaXterm</a></th><td data-label="What it is">Enhanced terminal for Windows with X11 server and tabbed SSH client <a class="src" href="#s-moba">[1]</a>. Runs on Windows <a class="src" href="#s-moba">[1]</a></td><td data-label="Imports into MyXterm">Yes: SSH, RDP and VNC sessions and folders <span class="st st-partial">partial</span> <span class="id">SESS-005</span></td><td data-label="Licence and price">Free Home edition (max. 12 sessions, 2 SSH tunnels, 4 macros); Professional $69 / 49€ per user, excl. tax <a class="src" href="#s-moba-dl">[2]</a></td></tr>
-            <tr><th scope="row"><a href="/putty-alternative">PuTTY</a></th><td data-label="What it is">Free SSH and Telnet client <a class="src" href="#s-putty">[3]</a>. Runs on Windows and Unix <a class="src" href="#s-putty">[3]</a></td><td data-label="Imports into MyXterm">Yes: SSH sessions <span class="st st-partial">partial</span> <span class="id">SESS-006</span></td><td data-label="Licence and price">Free, MIT licence <a class="src" href="#s-putty-licence">[4]</a></td></tr>
-            <tr><th scope="row"><a href="/termius-alternative">Termius</a></th><td data-label="What it is">Modern SSH client <a class="src" href="#s-termius">[5]</a>. Runs on Mac, Windows, Linux, iOS, Android <a class="src" href="#s-termius">[5]</a></td><td data-label="Imports into MyXterm">No</td><td data-label="Licence and price">Free Starter; Pro $10 per month; Team $20, Business $30 per seat per month, billed annually <a class="src" href="#s-termius-pricing">[6]</a></td></tr>
-            <tr><th scope="row"><a href="/securecrt-alternative">SecureCRT</a></th><td data-label="What it is">Terminal emulation with session management and scripting <a class="src" href="#s-crt">[7]</a>. Runs on Windows, macOS, Linux <a class="src" href="#s-crt">[7]</a></td><td data-label="Imports into MyXterm">Yes: SSH2 sessions and folders <span class="st st-partial">partial</span> <span class="id">SESS-008</span></td><td data-label="Licence and price">$119 with 1 year of updates, $190 with 3 years <a class="src" href="#s-crt-pricing">[8]</a></td></tr>
-            <tr><th scope="row"><a href="/xshell-alternative">Xshell</a></th><td data-label="What it is">SSH client with SFTP, Telnet and RDP <a class="src" href="#s-xshell">[9]</a>. Runs on Windows <a class="src" href="#s-xshell-features">[10]</a></td><td data-label="Imports into MyXterm">No</td><td data-label="Licence and price">$119 perpetual, 1 year of maintenance; free for non-commercial use <a class="src" href="#s-xshell">[9]</a> <a class="src" href="#s-xshell-free">[11]</a></td></tr>
-            <tr><th scope="row"><a href="/royal-ts-alternative">Royal TS / TSX</a></th><td data-label="What it is">Multi-protocol remote management <a class="src" href="#s-royal">[12]</a>. Runs on Windows, macOS, iOS, Android <a class="src" href="#s-royal">[12]</a></td><td data-label="Imports into MyXterm">Planned <span class="id">SESS-008</span></td><td data-label="Licence and price">Free Lite (10 connections); Single User €49, no subscription <a class="src" href="#s-royal">[12]</a></td></tr>
-            <tr><th scope="row"><a href="/remote-desktop-manager-alternative">Remote Desktop Manager</a></th><td data-label="What it is">Centralised remote connections for teams <a class="src" href="#s-rdm">[13]</a>. Runs on Windows, macOS, Linux, iOS, Android <a class="src" href="#s-rdm">[13]</a></td><td data-label="Imports into MyXterm">Planned <span class="id">SESS-107</span></td><td data-label="Licence and price">Free edition for individual use; paid Team edition <a class="src" href="#s-rdm">[13]</a></td></tr>
-            <tr><th scope="row"><a href="/tabby-alternative">Tabby</a></th><td data-label="What it is">Configurable terminal, SSH and serial client <a class="src" href="#s-tabby">[14]</a>. Runs on Windows, macOS, Linux <a class="src" href="#s-tabby">[14]</a></td><td data-label="Imports into MyXterm">No</td><td data-label="Licence and price">Free, MIT licence <a class="src" href="#s-tabby">[14]</a></td></tr>
-            <tr><th scope="row"><a href="/mremoteng-alternative">mRemoteNG</a></th><td data-label="What it is">Multi-protocol, tabbed remote connections manager: RDP, VNC, SSH, Telnet and more <a class="src" href="#s-mremoteng">[15]</a>. Runs on Windows <a class="src" href="#s-mremoteng">[15]</a></td><td data-label="Imports into MyXterm">Planned <span class="id">SESS-107</span></td><td data-label="Licence and price">Free, GPL-2.0 <a class="src" href="#s-mremoteng">[15]</a></td></tr>
-            <tr><th scope="row"><a href="/remmina-alternative">Remmina</a></th><td data-label="What it is">Remote desktop client: RDP, VNC, SPICE, X2Go, SSH <a class="src" href="#s-remmina">[16]</a>. Runs on Linux <a class="src" href="#s-remmina-install">[17]</a></td><td data-label="Imports into MyXterm">No</td><td data-label="Licence and price">Free, GPLv2+ <a class="src" href="#s-remmina">[16]</a></td></tr>
-            <tr><th scope="row"><a href="/windterm-alternative">WindTerm</a></th><td data-label="What it is">SSH, SFTP, Telnet, serial and shell terminal <a class="src" href="#s-windterm">[18]</a>. Runs on Windows, macOS, Linux <a class="src" href="#s-windterm">[18]</a></td><td data-label="Imports into MyXterm">No</td><td data-label="Licence and price">Free, also for commercial use; partly open source (Apache-2.0) <a class="src" href="#s-windterm">[18]</a></td></tr>
-            <tr><th scope="row"><a href="/electerm-alternative">electerm</a></th><td data-label="What it is">Terminal, SSH, SFTP, FTP, Telnet, serial, RDP and VNC client <a class="src" href="#s-electerm">[19]</a>. Runs on Windows, macOS, Linux, Android, iOS <a class="src" href="#s-electerm">[19]</a></td><td data-label="Imports into MyXterm">No</td><td data-label="Licence and price">Free, MIT licence <a class="src" href="#s-electerm">[19]</a></td></tr>
+            <tr><th scope="row"><a href="/mobaxterm-alternative">MobaXterm</a></th><td data-label="What it is">Enhanced terminal for Windows with X11 server and tabbed SSH client <a class="src" href="#s-moba">[1]</a>. Runs on Windows <a class="src" href="#s-moba">[1]</a></td><td data-label="Imports into MyXterm">Yes: SSH, RDP, VNC, Telnet and serial sessions with folders; passwords if you choose it</td><td data-label="Licence and price">Free Home edition (max. 12 sessions, 2 SSH tunnels, 4 macros); Professional $69 / 49€ per user, excl. tax <a class="src" href="#s-moba-dl">[2]</a></td></tr>
+            <tr><th scope="row"><a href="/putty-alternative">PuTTY</a></th><td data-label="What it is">Free SSH and Telnet client <a class="src" href="#s-putty">[3]</a>. Runs on Windows and Unix <a class="src" href="#s-putty">[3]</a></td><td data-label="Imports into MyXterm">Yes: SSH, Telnet and serial sessions</td><td data-label="Licence and price">Free, MIT licence <a class="src" href="#s-putty-licence">[4]</a></td></tr>
+            <tr><th scope="row"><a href="/termius-alternative">Termius</a></th><td data-label="What it is">Modern SSH client <a class="src" href="#s-termius">[5]</a>. Runs on Mac, Windows, Linux, iOS, Android <a class="src" href="#s-termius">[5]</a></td><td data-label="Imports into MyXterm">Through a CSV table</td><td data-label="Licence and price">Free Starter; Pro $10 per month; Team $20, Business $30 per seat per month, billed annually <a class="src" href="#s-termius-pricing">[6]</a></td></tr>
+            <tr><th scope="row"><a href="/securecrt-alternative">SecureCRT</a></th><td data-label="What it is">Terminal emulation with session management and scripting <a class="src" href="#s-crt">[7]</a>. Runs on Windows, macOS, Linux <a class="src" href="#s-crt">[7]</a></td><td data-label="Imports into MyXterm">Yes: SSH and Telnet sessions with folders</td><td data-label="Licence and price">$119 with 1 year of updates, $190 with 3 years <a class="src" href="#s-crt-pricing">[8]</a></td></tr>
+            <tr><th scope="row"><a href="/xshell-alternative">Xshell</a></th><td data-label="What it is">SSH client with SFTP, Telnet and RDP <a class="src" href="#s-xshell">[9]</a>. Runs on Windows <a class="src" href="#s-xshell-features">[10]</a></td><td data-label="Imports into MyXterm">Yes: SSH and Telnet sessions with folders</td><td data-label="Licence and price">$119 perpetual, 1 year of maintenance; free for non-commercial use <a class="src" href="#s-xshell">[9]</a> <a class="src" href="#s-xshell-free">[11]</a></td></tr>
+            <tr><th scope="row"><a href="/royal-ts-alternative">Royal TS / TSX</a></th><td data-label="What it is">Multi-protocol remote management <a class="src" href="#s-royal">[12]</a>. Runs on Windows, macOS, iOS, Android <a class="src" href="#s-royal">[12]</a></td><td data-label="Imports into MyXterm">Through a CSV table</td><td data-label="Licence and price">Free Lite (10 connections); Single User €49, no subscription <a class="src" href="#s-royal">[12]</a></td></tr>
+            <tr><th scope="row"><a href="/remote-desktop-manager-alternative">Remote Desktop Manager</a></th><td data-label="What it is">Centralised remote connections for teams <a class="src" href="#s-rdm">[13]</a>. Runs on Windows, macOS, Linux, iOS, Android <a class="src" href="#s-rdm">[13]</a></td><td data-label="Imports into MyXterm">Through a CSV table</td><td data-label="Licence and price">Free edition for individual use; paid Team edition <a class="src" href="#s-rdm">[13]</a></td></tr>
+            <tr><th scope="row"><a href="/tabby-alternative">Tabby</a></th><td data-label="What it is">Configurable terminal, SSH and serial client <a class="src" href="#s-tabby">[14]</a>. Runs on Windows, macOS, Linux <a class="src" href="#s-tabby">[14]</a></td><td data-label="Imports into MyXterm">Yes: SSH and Telnet profiles with groups and jump hosts</td><td data-label="Licence and price">Free, MIT licence <a class="src" href="#s-tabby">[14]</a></td></tr>
+            <tr><th scope="row"><a href="/mremoteng-alternative">mRemoteNG</a></th><td data-label="What it is">Multi-protocol, tabbed remote connections manager: RDP, VNC, SSH, Telnet and more <a class="src" href="#s-mremoteng">[15]</a>. Runs on Windows <a class="src" href="#s-mremoteng">[15]</a></td><td data-label="Imports into MyXterm">Yes: SSH, Telnet, RDP, VNC and web entries with folders</td><td data-label="Licence and price">Free, GPL-2.0 <a class="src" href="#s-mremoteng">[15]</a></td></tr>
+            <tr><th scope="row"><a href="/remmina-alternative">Remmina</a></th><td data-label="What it is">Remote desktop client: RDP, VNC, SPICE, X2Go, SSH <a class="src" href="#s-remmina">[16]</a>. Runs on Linux <a class="src" href="#s-remmina-install">[17]</a></td><td data-label="Imports into MyXterm">Yes: SSH, SFTP, RDP and VNC profiles with groups</td><td data-label="Licence and price">Free, GPLv2+ <a class="src" href="#s-remmina">[16]</a></td></tr>
+            <tr><th scope="row"><a href="/windterm-alternative">WindTerm</a></th><td data-label="What it is">SSH, SFTP, Telnet, serial and shell terminal <a class="src" href="#s-windterm">[18]</a>. Runs on Windows, macOS, Linux <a class="src" href="#s-windterm">[18]</a></td><td data-label="Imports into MyXterm">Yes: SSH and Telnet sessions with folders</td><td data-label="Licence and price">Free, also for commercial use; partly open source (Apache-2.0) <a class="src" href="#s-windterm">[18]</a></td></tr>
+            <tr><th scope="row"><a href="/electerm-alternative">electerm</a></th><td data-label="What it is">Terminal, SSH, SFTP, FTP, Telnet, serial, RDP and VNC client <a class="src" href="#s-electerm">[19]</a>. Runs on Windows, macOS, Linux, Android, iOS <a class="src" href="#s-electerm">[19]</a></td><td data-label="Imports into MyXterm">Yes: SSH, Telnet, RDP, VNC, serial and web bookmarks</td><td data-label="Licence and price">Free, MIT licence <a class="src" href="#s-electerm">[19]</a></td></tr>
             <tr><th scope="row">NyaTerm</th><td data-label="What it is">Native remote terminal workspace built with GPUI: SSH, local shells, Telnet, serial, RDP, VNC, SFTP, tunnels, OTP, a chat assistant and encrypted sync <a class="src" href="#s-nyaterm">[20]</a>. Runs on Windows (x64, arm64), macOS and Linux <a class="src" href="#s-nyaterm">[20]</a></td><td data-label="Imports into MyXterm">No</td><td data-label="Licence and price">Free, Apache-2.0 <a class="src" href="#s-nyaterm">[20]</a></td></tr>
-            <tr><th scope="row">MyXterm</th><td data-label="What it is">SSH client and connection manager with SFTP, serial, Telnet, mosh, ZMODEM, RDP and VNC in built-in tabs, a device's web page in a tab (macOS only in 0.1.5), and an MCP bridge for coding agents with approval of every command (preview). Runs on macOS, Windows, Linux (desktop only)</td><td data-label="Imports into MyXterm">Also <code>~/.ssh/config</code> <span class="st st-partial">partial</span> <span class="id">SSH-011</span></td><td data-label="Licence and price">Free, Apache-2.0, one edition, no account</td></tr>
+            <tr><th scope="row">MyXterm</th><td data-label="What it is">SSH client and connection manager with SFTP, FTP and S3, serial, Telnet, mosh, RDP and VNC in tabs, a host monitor, containers, tunnels, one-time codes and sync through a folder. Runs on macOS, Windows, Linux (desktop only)</td><td data-label="Imports into MyXterm">Its own export file, CSV tables and <code>~/.ssh/config</code></td><td data-label="Licence and price">Free, Apache-2.0, one edition, no account</td></tr>
           </tbody>
         </table>
       </div>
       <p data-i18n="fact">Comparing several at once? The <a href="/termius-securecrt-alternative">Termius, SecureCRT and Royal TS overview</a> puts six of them on one page.</p>
 
+      <h2 id="proof">Free and open source on all three systems</h2>
+      <p data-i18n="fact">Of the programs above, four are free, completely open source and run on macOS, Windows and Linux. This is what each opens, from its README and release notes, read on 26 December 2026 <a class="src" href="#s-tabby">[14]</a> <a class="src" href="#s-electerm">[19]</a> <a class="src" href="#s-nyaterm">[20]</a>. <q>Not listed</q> means that we did not find it there. We have not tested the other three.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Free, open-source programs for all three systems" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Function</th><th scope="col">Tabby</th><th scope="col">electerm</th><th scope="col">NyaTerm</th><th scope="col">MyXterm</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SSH, Telnet, serial</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">RDP and VNC</th><td>Not listed</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">FTP</th><td>Not listed</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">S3 storage as files</th><td>Not listed</td><td>Not listed</td><td>For sync only</td><td>Yes</td></tr>
+            <tr><th scope="row">Host monitor</th><td>Not listed</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Containers</th><td>Through a plugin</td><td>Not listed</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">MCP server for AI agents</th><td>Through a plugin</td><td>Yes</td><td>Yes</td><td>Yes, on macOS and Linux; you approve every command</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <h2 id="pick">Which one fits you</h2>
       <p data-i18n="fact">Short answers, from the facts in the table and on each page. If more than one fits, open both pages.</p>
       <ul data-i18n="fact">
+        <li><strong>Everything in one free, open-source program on macOS, Windows and Linux:</strong> MyXterm. SSH, files, remote desktops, serial, containers and a host monitor, with production hosts marked in words.</li>
         <li><strong>One Windows app with an X server and many protocols, today:</strong> <a href="/mobaxterm-alternative">MobaXterm</a>.</li>
         <li><strong>A small, proven SSH and Telnet client, and a list of hosts is enough:</strong> <a href="/putty-alternative">PuTTY</a>.</li>
         <li><strong>SSH from a phone or tablet, with hosts on every device:</strong> <a href="/termius-alternative">Termius</a> or <a href="/electerm-alternative">electerm</a>.</li>
@@ -115,48 +134,47 @@
         <li><strong>Free RDP and SSH in one Windows window:</strong> <a href="/mremoteng-alternative">mRemoteNG</a>.</li>
         <li><strong>Remote desktops on a Linux machine:</strong> <a href="/remmina-alternative">Remmina</a>.</li>
         <li><strong>An established, free, cross-platform terminal with SSH, SFTP and serial:</strong> <a href="/tabby-alternative">Tabby</a> (plugins, Electron), <a href="/windterm-alternative">WindTerm</a> (partly open source) or <a href="/electerm-alternative">electerm</a> (Electron, also RDP and VNC).</li>
-        <li><strong>A free, open-source, native app that already has host monitoring, a Docker panel, OTP codes, file preview and encrypted sync:</strong> <a href="#nyaterm">NyaTerm</a>. MyXterm plans these for 0.1.6: planned, not built.</li>
-        <li><strong>A free, fully open-source, native app for large SSH inventories with production marking, and unsigned Windows and Linux packages are acceptable:</strong> MyXterm.</li>
+        <li><strong>A chat assistant built in, SPICE, or Docker Compose:</strong> <a href="#nyaterm">NyaTerm</a>.</li>
       </ul>
 
       <h2 id="choose">How to read these pages</h2>
       <ul data-i18n="fact">
         <li><strong>Vendor facts are quoted, not guessed.</strong> Every statement about another tool links to that vendor's own page and says when it was read. If we couldn't check something, it isn't there.</li>
-        <li><strong>MyXterm statuses come from the repository.</strong> Each MyXterm claim carries its feature ID and status from <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>: <span class="st st-partial">partial</span> works in the app but doesn't meet its full acceptance criteria; <span class="st st-planned">planned</span> is not built.</li>
-        <li><strong>Every page has a <q>who should stay</q> section.</strong> MyXterm's Windows and Linux packages are not code-signed, and it has had no human or third-party security audit. For scripted work, remote-desktop-heavy work, team sharing or mobile access, the established tools are ahead today.</li>
+        <li><strong>MyXterm's side describes version 1.0.0.</strong> What a function does not do yet is said in words. The state of every function against its full plan is in <a href="/docs/features">Feature status by ID</a>.</li>
+        <li><strong>Every page ends with what the other program has and MyXterm lacks.</strong> For MyXterm itself: Windows and Linux packages are not code-signed yet, and there has been no third-party security audit.</li>
       </ul>
 
-      <h2 id="nyaterm">NyaTerm and MyXterm 0.1.5</h2>
-      <p data-i18n="fact">NyaTerm is a newer free desktop client (Apache-2.0, Rust, GPUI), repository created in April 2026, latest release 2.1.6 on 20 December 2026 <a class="src" href="#s-nyaterm">[20]</a> <a class="src" href="#s-nyaterm-site">[21]</a>. Its README lists SSH, local shells, Telnet, serial, RDP and VNC sessions, SFTP with a transfer queue, tunnels and jump hosts, and import from Xshell, MobaXterm and WindTerm. We read it on 21 December 2026 and have not tested the app; every NyaTerm statement here is from its README.</p>
-      <h3>Where NyaTerm is ahead today</h3>
+      <h2 id="nyaterm">NyaTerm and MyXterm</h2>
+      <p data-i18n="fact">NyaTerm is a free, open-source desktop client too (Apache-2.0, Rust, GPUI), started in April 2026, version 2.1.9 of 26 December 2026 <a class="src" href="#s-nyaterm">[20]</a> <a class="src" href="#s-nyaterm-site">[21]</a>. It is the program closest to MyXterm. Both open SSH, Telnet, serial, mosh, RDP, VNC, SFTP, FTP and FTPS, both show a host monitor and docker and podman containers, and both let an outside AI agent work through MCP. What we say about it comes from its README and release notes, read on 26 December 2026; we have not tested it.</p>
+      <h3>What MyXterm gives you</h3>
       <ul data-i18n="fact">
-        <li><strong>Host monitoring over SSH:</strong> resource monitor, NVIDIA GPU and Ascend NPU overviews, a process manager and a Docker manager (containers, images, volumes, networks, Compose). MyXterm: <span class="st st-planned">planned</span> <span class="id">MON-001</span>, planned for 0.1.6.</li>
-        <li><strong>OTP codes</strong> (TOTP and HOTP, QR import, SSH auto-fill). MyXterm: planned for 0.1.6.</li>
-        <li><strong>Read-only file preview</strong> of text, JSON, Markdown, CSV, images and PDF, and a transfer queue with pause and resume. MyXterm: preview and pause are planned for 0.1.6 <span class="id">XFER-001</span>.</li>
-        <li><strong>Encrypted sync and backup</strong> through WebDAV, S3-compatible storage or GitHub Gist. MyXterm has no sync <span class="st st-planned">planned</span> <span class="id">SYNC-001</span>; an encrypted settings export is planned for 0.1.6.</li>
-        <li><strong>A built-in chat assistant,</strong> a background image, and Windows ARM64 builds. MyXterm has no built-in assistant (it offers an MCP bridge for your own agent instead) and no ARM64 Windows build; the background image is planned for 0.1.6.</li>
+        <li><strong>S3 storage as files,</strong> in the same two-panel view as SFTP and FTP. NyaTerm lists S3 as a place for its sync.</li>
+        <li><strong>Production in words:</strong> a strip with user, host and environment on every remote pane, PROD left out of shared input until you include it, and PROD never open to an AI agent.</li>
+        <li><strong>Saved passwords only in the OS keychain.</strong> NyaTerm keeps them in encrypted storage of its own, with a master password.</li>
+        <li><strong>SFTP copies checked by SHA-256</strong> before they get their name.</li>
+        <li><strong>Import from nine programs of this page</strong> and from CSV tables. NyaTerm lists Xshell, MobaXterm and WindTerm.</li>
       </ul>
-      <h3>Where MyXterm 0.1.5 differs</h3>
+      <h3>What NyaTerm has and MyXterm lacks</h3>
       <ul data-i18n="fact">
-        <li><strong>Production marking:</strong> an identity strip with the environment in words on every pane, and PROD hosts excluded from shared input by default. NyaTerm's README doesn't mention environment marking.</li>
-        <li><strong>Saved passwords only in the OS keychain.</strong> NyaTerm's README describes encrypted local storage protected by a master password; both are choices with trade-offs.</li>
-        <li><strong>Verified transfers:</strong> temporary file, SHA-256 check, then replace. NyaTerm's README doesn't say.</li>
-        <li><strong>New in 0.1.5:</strong> a device's web page in a tab (macOS only), several hosts in one split tab with explicit shared input, tabs that move into their own window, and agents that must be approved for each command. NyaTerm's README lists session input sync groups, child windows and approval gates for its assistant's agent mode.</li>
+        <li>A chat assistant built in, SPICE, and hardware security keys for SSH.</li>
+        <li>tmux windows shown in the tab, a process manager, GPU and NPU load, and images, volumes, networks and Compose for Docker.</li>
+        <li>Sync over WebDAV, S3 or GitHub Gist, preview of Markdown and PDF, and builds for Windows on ARM.</li>
       </ul>
-      <p data-i18n="fact">Both are young projects. Whether either is stable enough for your work, try it on a test host first.</p>
 
       <h2 id="imports">What MyXterm imports today</h2>
       <ul data-i18n="fact">
-        <li><strong>MobaXterm</strong> (<code>.mxtsessions</code> or <code>MobaXterm.ini</code>), <strong>PuTTY</strong> (<code>.reg</code> export or <code>~/.putty/sessions</code>) and <strong>SecureCRT</strong> (XML export or the <code>Config</code> folder): SSH sessions with their folders, and from MobaXterm also RDP and VNC sessions. Other session types are skipped and counted in the summary.</li>
-        <li><strong><code>~/.ssh/config</code></strong>: Host, Match, HostName, User, Port, ProxyJump, ProxyCommand, IdentityFile and Include, resolved per host as <code>ssh</code> does; a host whose route can't be read with certainty is left out and named.</li>
-        <li><strong>Planned:</strong> Royal TS <span class="id">SESS-008</span>; Remote Desktop Manager, mRemoteNG, SuperPuTTY and PuTTY Connection Manager <span class="id">SESS-107</span>; RDCMan and <code>.rdp</code> files <span class="id">SESS-120</span>; CSV and JSON <span class="id">SESS-007</span>.</li>
-        <li>Passwords are never imported. Add them again in MyXterm and they go straight to the OS keychain.</li>
+        <li><strong>With its own card:</strong> MobaXterm, PuTTY, SecureCRT, Xshell, WindTerm, CSV tables and <code>~/.ssh/config</code>.</li>
+        <li><strong>Under Other programs:</strong> mRemoteNG, Remmina, Tabby, electerm, KiTTY, SuperPuTTY, Remote Desktop Connection Manager (<code>.rdg</code>) and <code>.rdp</code> files. You pick the file, and MyXterm tells by its content which program wrote it.</li>
+        <li><strong>Not possible:</strong> Royal TS and Remote Desktop Manager publish no export format. A CSV table works for them, and for Termius.</li>
+        <li>A summary shows what comes over and what does not before anything is saved. Passwords come over from MobaXterm only, and only if you choose it.</li>
+        <li>Most importers were tried with files made for the tests, not with files written by the programs themselves.</li>
       </ul>
+
 
       <h2 id="faq">FAQ</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-alt-1">
         <h3 id="faq-alt-1">Which tools can MyXterm import sessions from?</h3>
-        <p>Today: MobaXterm, PuTTY and SecureCRT (SSH sessions with their folders, plus RDP and VNC from MobaXterm) and ~/.ssh/config. Royal TS, Remote Desktop Manager, mRemoteNG, RDCMan and CSV/JSON importers are planned. Passwords are never imported.</p>
+        <p>MobaXterm, PuTTY, KiTTY, SuperPuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm and Remote Desktop Connection Manager, and from .rdp files, CSV tables and <code>~/.ssh/config</code>. Passwords come over from MobaXterm only, and only if you choose it.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-alt-2">
         <h3 id="faq-alt-2">Is MyXterm free for companies?</h3>
@@ -164,7 +182,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-alt-3">
         <h3 id="faq-alt-3">Is MyXterm ready to replace my current SSH client?</h3>
-        <p>Yes, for daily work, with known limits: Windows and Linux builds are not code-signed yet, the Intel Mac package has only been started in CI, there has been no human or third-party security audit, and many features are partial. Each comparison page lists who should stay with the other tool for now.</p>
+        <p>For daily work, yes, with known limits: Windows and Linux builds are not code-signed yet, the packages for Intel Macs and ARM Linux have only been started in CI, and there has been no human or third-party security audit. Each comparison page lists who should stay with the other tool for now.</p>
       </section>
 
       <h2 id="sources">Sources</h2>
@@ -189,7 +207,7 @@
         <li id="s-remmina-install">How to install Remmina: <a href="https://remmina.org/how-to-install-remmina/">remmina.org/how-to-install-remmina</a></li>
         <li id="s-windterm">WindTerm repository and README: <a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
         <li id="s-electerm">electerm repository and README: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
-        <li id="s-nyaterm">NyaTerm repository, README and releases (read 21 December 2026): <a href="https://github.com/nyakang/nyaterm">github.com/nyakang/nyaterm</a></li>
+        <li id="s-nyaterm">NyaTerm repository, README and release notes (read 26 December 2026): <a href="https://github.com/nyakang/nyaterm">github.com/nyakang/nyaterm</a></li>
         <li id="s-nyaterm-site">NyaTerm home page: <a href="https://nyaterm.app/">nyaterm.app</a></li>
       </ol>
 
@@ -198,12 +216,12 @@
         <li>Free SSH client downloads for <a href="/download-windows">Windows</a>, <a href="/download-macos">Mac</a> and <a href="/download-linux">Linux</a>, or <a href="/download">all downloads</a></li>
         <li><a href="/ssh-client-mac-linux">SSH client for Mac and Linux</a></li>
         <li>The article <a href="/articles/what-is-a-connection-manager">what a connection manager is</a>, and the guides <a href="/docs/guides/manage-many-ssh-sessions">managing hundreds of SSH and RDP sessions</a> and <a href="/docs/guides/network-engineer-ssh-serial-telnet">serial and Telnet for network engineers</a></li>
-        <li><a href="/docs/features">What works today, feature by feature</a> and the <a href="/docs/security">security model</a></li>
+        <li><a href="/docs/features">Feature status by ID</a> and the <a href="/docs/security">security model</a></li>
         <li>On a Mac? <a href="/articles/mobaxterm-for-mac">MobaXterm for Mac</a>: it is Windows-only, and what runs on a Mac instead</li>
         <li>By tool: <a href="/articles/securecrt-alternatives-network-engineers">SecureCRT alternatives for network engineers</a>, <a href="/articles/securecrt-free-license">SecureCRT free license</a> and <a href="/articles/termius-without-account-or-subscription">Termius without an account or subscription</a></li>
         <li><a href="/free">Free forever</a>: why MyXterm has no license keys, and what MobaXterm, SecureCRT, Xshell, Termius, Royal TS and Remote Desktop Manager charge</li>
       </ul>
-      <p class="updated">Last updated <time datetime="2026-12-21">2026-12-21</time></p>
+      <p class="updated">Last updated <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -214,12 +232,13 @@
           <h2 class="footer-h">Site</h2>
           <ul>
             <li><a href="/download">Download</a></li>
+            <li><a href="/features">Features</a></li>
             <li><a href="/docs/">Docs</a></li>
             <li><a href="/alternatives">Compare</a></li>
             <li><a href="/free">Free forever</a></li>
             <li><a href="/mobaxterm-alternative">MobaXterm alternative</a></li>
+            <li><a href="/articles/mobaxterm-for-mac">MobaXterm for Mac: alternatives compared</a></li>
             <li><a href="/docs/guides/">Guides</a></li>
-            <li><a href="/termius-securecrt-alternative">Termius, SecureCRT alternative</a></li>
             <li><a href="/faq">FAQ</a></li>
             <li><a href="/news">News</a></li>
             <li><a href="/docs/changelog">Release notes</a></li>
@@ -250,7 +269,7 @@
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       <p>MobaXterm, PuTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm and electerm are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences.</p>
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated">Last updated <time datetime="2026-12-21">2026-12-21</time></p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

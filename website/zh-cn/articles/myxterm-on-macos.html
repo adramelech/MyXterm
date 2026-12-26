@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="在 Mac 上设置 MyXterm：安装与首个会话">
   <meta name="twitter:description" content="如何安装和设置 MyXterm，一款适用于 Mac 的免费 SSH 和 SFTP 客户端：Homebrew 或经过公证的 .dmg、首次运行、~/.ssh/config、钥匙串、已知限制。">
@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "macOS 上的 MyXterm", "item": "https://myxterm.org/zh-cn/articles/myxterm-on-macos"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "在 Mac 上设置 MyXterm：安装、首个会话、SSH、钥匙串和 Homebrew", "description": "如何安装和设置 MyXterm，一款适用于 Mac 的免费 SSH 和 SFTP 客户端：Homebrew 或经过公证的 .dmg、首次运行、~/.ssh/config、钥匙串、已知限制。", "datePublished": "2026-12-06", "dateModified": "2026-12-16", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/myxterm-on-macos", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "在 Mac 上设置 MyXterm：安装、首个会话、SSH、钥匙串和 Homebrew", "description": "如何安装和设置 MyXterm，一款适用于 Mac 的免费 SSH 和 SFTP 客户端：Homebrew 或经过公证的 .dmg、首次运行、~/.ssh/config、钥匙串、已知限制。", "datePublished": "2026-12-06", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/myxterm-on-macos", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm 经过 Apple 公证了吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的。自 2026年12月3日起的构建已用 Developer ID 签名并经公证，因此 macOS 只会询问一次是否打开从互联网下载的应用。"}}, {"@type": "Question", "name": "可以用 Homebrew 安装 MyXterm 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以：brew install --cask adramelech/tap/myxterm，更新用 brew upgrade --cask myxterm。"}}, {"@type": "Question", "name": "MyXterm 会读取我的 ~/.ssh/config 吗？", "acceptedAnswer": {"@type": "Answer", "text": "会。使用默认的系统 OpenSSH 引擎时，你的配置、代理和密钥与在“终端”中一样可用，其中的主机会列在侧边栏中。"}}, {"@type": "Question", "name": "MyXterm 能在 Intel Mac 上运行吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，使用单独的安装包：选 x86_64（Intel），而不是 arm64（Apple 芯片）。它在 CI 中的 Intel Mac 上构建并启动，但目前还没有人手动试过：请反馈哪些可用、哪些不可用。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -70,7 +71,7 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/myxterm-on-macos" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/myxterm-on-macos" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/myxterm-on-macos" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/myxterm-on-macos" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/myxterm-on-macos" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/myxterm-on-macos" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/myxterm-on-macos" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/myxterm-on-macos" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/myxterm-on-macos" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -81,7 +82,7 @@
       <h1>在 Mac 上设置 MyXterm：安装、首个会话、SSH、钥匙串和 Homebrew</h1>
       <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-06">2026-12-06</time> · <a href="/zh-cn/articles/">全部文章</a></p>
       <div class="tldr">
-        <p data-i18n="fact"><strong>简短回答。</strong>MyXterm 是一款免费开源的 SSH 客户端，带标签页和 SFTP 浏览器，适用于 Apple 芯片或 Intel 的 Mac，两种架构各有单独的安装包。可从 <code>.dmg</code> 安装，也可用 <code>brew install --cask adramelech/tap/myxterm</code> 安装。应用已用 Developer ID 签名并经 Apple 公证，所以 Gatekeeper 只会询问一次是否打开。SSH 默认使用系统的 OpenSSH、<code>~/.ssh/config</code> 和代理，密码保存到“登录”钥匙串，快捷键使用 <kbd>⌘</kbd>，远程桌面在标签页中打开。检查日期为 2026年12月6日，对应 v0.1.0。</p>
+        <p data-i18n="fact"><strong>简短回答。</strong>MyXterm 是一款免费开源的 SSH 客户端，带标签页和 SFTP 浏览器，适用于 Apple 芯片或 Intel 的 Mac，两种架构各有单独的安装包。可从 <code>.dmg</code> 安装，也可用 <code>brew install --cask adramelech/tap/myxterm</code> 安装。应用已用 Developer ID 签名并经 Apple 公证，所以 Gatekeeper 只会询问一次是否打开。SSH 默认使用系统的 OpenSSH、<code>~/.ssh/config</code> 和 SSH 代理，密码保存到“登录”钥匙串，快捷键使用 <kbd>⌘</kbd>，远程桌面在标签页中打开。已于2026年12月27日按 1.0.0 版更新。</p>
       </div>
 
       <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#requirements">你需要什么</a></li><li><a href="#install">安装方式</a></li><li><a href="#first-run">首次运行</a></li><li><a href="#ssh">SSH 与 ~/.ssh/config</a></li><li><a href="#keychain">钥匙串</a></li><li><a href="#keyboard">快捷键</a></li><li><a href="#rdp">远程桌面</a></li><li><a href="#serial">串口</a></li><li><a href="#data">数据</a></li><li><a href="#limits">已知限制</a></li><li><a href="#feedback">反馈</a></li><li><a href="#related">相关内容</a></li><li><a href="#faq">常见问题</a></li></ul></nav>
@@ -102,25 +103,24 @@
 
       <h2 id="first-run">首次运行：Gatekeeper 与经公证的应用</h2>
       <p data-i18n="fact">自 2026年12月3日起的构建已用 Pavel Stegnii 的 Developer ID 签名，并经 Apple 公证。第一次打开 MyXterm 时，macOS 只会询问是否打开从互联网下载的应用：点击<strong>打开</strong>。在 macOS 26 的 Mac 上，Gatekeeper 将下载的 <code>.dmg</code> 及其中的应用识别为经公证的 Developer ID。较早的预览版采用临时签名，需要改用<strong>系统设置 › 隐私与安全性（Privacy &amp; Security） › 仍要打开</strong>；不要关闭 Gatekeeper。如果较早的预览版保存过密码，首个已签名的构建可能会询问一次是否允许它使用这些钥匙串项目：只有对你信任的构建才选择<strong>始终允许</strong>。</p>
-      <p data-i18n="fact">MyXterm 会打开“主机”页面。在“终端”中运行 <code>MYXTERM_DEMO=1 /Applications/MyXterm.app/Contents/MacOS/MyXterm</code>，会用虚构的主机启动，这些主机不会被保存。“主机”页面上的<strong>导入</strong>可读取 MobaXterm、PuTTY 和 SecureCRT 的会话，但绝不读取其中的密码。</p>
+      <p data-i18n="fact">MyXterm 会打开“主机”页面。在“终端”中运行 <code>MYXTERM_DEMO=1 /Applications/MyXterm.app/Contents/MacOS/MyXterm</code>，会用虚构的主机启动，这些主机不会被保存。“主机”页面上的<strong>导入</strong>可读取 MobaXterm、PuTTY 和 SecureCRT 的会话，从 1.0.0 版起还可读取 Xshell、WindTerm、mRemoteNG、RDCMan、Remmina、Tabby 和 CSV 表格。保存的密码中，只有 MobaXterm 的能在<a href="/zh-cn/articles/move-mobaxterm-sessions-to-mac-linux#passwords">单独的步骤</a>中带过来。</p>
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png"><img src="/assets/shots1120/hosts-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="“主机”页面，已保存的会话带有 PROD、STG 和 LAB 标签，深色主题。"></a><figcaption>Mac 上的“主机”页面。演示主机使用文档专用地址。<span class="view-hint">查看完整窗口</span></figcaption></figure>
 
       <h2 id="ssh">使用 ~/.ssh/config 的 SSH，以及 SFTP 浏览器</h2>
       <p data-i18n="fact">在 Mac 上，新的 SSH 会话使用系统的 OpenSSH，因此你的 <code>~/.ssh/config</code>、代理和密钥与在“终端”中一样可用。<code>~/.ssh/config</code> 中的主机以只读方式列在侧边栏中，命令面板也能找到它们。每个会话可以单独选择内置 SSH 引擎。两者信任同一个 <code>~/.ssh/known_hosts</code>。新建本地标签页会运行你的登录 Shell，除非 <code>$SHELL</code> 另有指定，否则是 zsh；Shell 选择器会列出 <code>/etc/shells</code> 中或 <code>PATH</code> 里的其他 Shell。即使 MyXterm 从“访达”启动、只有精简的 <code>PATH</code>，也能找到通过 Homebrew 或 MacPorts 安装的 mosh。</p>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-files.png"><img src="/assets/remote/ssh-files.png" width="1234" height="651" loading="lazy" decoding="async" alt="拆分为两个窗格的 SSH 会话，“文件”面板打开在服务器的 /etc 目录。"></a><figcaption>在一台实验室服务器上，两个 SSH 窗格位于“文件”面板旁边。<span class="view-hint">查看完整窗口</span></figcaption></figure>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/hostkey-dark.png"><img src="/assets/shots1120/hostkey-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="新主机密钥卡片，显示密钥类型、SHA256 指纹，以及“信任并保存”“仅信任一次”和“取消”按钮。"></a><figcaption>首次连接时的主机密钥检查。<span class="view-hint">查看完整窗口</span></figcaption></figure>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-commander.png"><img src="/assets/remote/ssh-commander.png" width="1234" height="651" loading="lazy" decoding="async" alt="Commander：这台 Mac 的“应用程序”文件夹与服务器的 /var/log 并排显示。"></a><figcaption>Commander 连接这台 Mac 和一台实验室服务器。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-workstation-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-workstation-dark.webp"><img src="/assets/shots1120/v1-workstation-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm：左侧是会话树，中间是 SSH 终端，右侧是“文件”面板（SFTP）。"></picture></a><figcaption>“文件”面板旁的 SSH，主机为虚构数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-compare-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-compare-dark.webp"><img src="/assets/shots1120/v1-compare-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 中的 Commander：左侧是本机，右侧是服务器，不同的文件已标出。"></picture></a><figcaption>比较两个文件夹之后的 Commander。<span class="view-hint">查看完整窗口</span></figcaption></figure>
 
       <h2 id="keychain">密码保存在哪里？macOS 钥匙串</h2>
       <p data-i18n="fact">保存的密码和其他机密会作为通用密码存入“登录”钥匙串，标签为 <code>MyXterm credential &lt;id&gt;</code>。它们不会同步到 iCloud 钥匙串，标签中绝不包含主机名或用户名，也没有文件回退。当 MyXterm 中的密码输入框获得键盘焦点时，会启用“安全键盘输入”，因此监视键盘的其他应用看不到这些按键。</p>
 
       <h2 id="keyboard">Mac 上的键盘快捷键</h2>
       <p data-i18n="fact">快捷键与其他 Mac 应用一样使用 <kbd>⌘</kbd>：<kbd>⌘T</kbd> 新建标签页，<kbd>⌘W</kbd> 关闭标签页，<kbd>⌘K</kbd> 命令面板，<kbd>⌘C</kbd> 和 <kbd>⌘V</kbd> 复制和粘贴，<kbd>⌘D</kbd> 拆分，<kbd>⌘1</kbd> 到 <kbd>⌘9</kbd> 切换标签页。Ctrl 键会交给 Shell，并且有原生菜单栏。设置中的 <strong>Option 作为 Meta</strong> 可让左 Option、右 Option 或两者发送 Esc 加该键，用于 Emacs 和按词移动；默认关闭，此时 Option 会输入你键盘布局中的字符。</p>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/prod-strip-dark.png"><img src="/assets/shots1120/prod-strip-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="标记为 PROD 的 SSH 会话：身份栏上有红色标牌和红线，标签页和状态栏中显示 PROD。"></a><figcaption>Mac 上一个标记为 PROD 的会话。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-split-prod-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-split-prod-dark.webp"><img src="/assets/shots1120/v1-split-prod-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="一个 MyXterm 标签页中的四个终端窗格，每个都有标明主机的身份栏；其中一个标为 PROD。"></picture></a><figcaption>一台标记为 PROD 的主机与另外三台并列。<span class="view-hint">查看完整窗口</span></figcaption></figure>
 
       <h2 id="rdp">远程桌面（RDP）、VNC 和 X11 转发</h2>
-      <p data-i18n="fact">RDP 会话默认在 MyXterm 标签页中打开，因此不需要其他应用；该标签页仍处于实验阶段（状态为部分完成）。点击桌面即可在其中操作；<kbd>⌘;</kbd> 把键盘交还给 MyXterm。如果你在<strong>设置 › 远程桌面</strong>中选择系统应用，会话会在 Windows App（或较旧的 Microsoft Remote Desktop）中打开；两者都没有安装时，则在 Homebrew 的 FreeRDP 中打开。VNC 会话自 0.1.3 起默认在 MyXterm 标签页中打开，目前已用 TigerVNC 手动试过；选择系统应用后，它们会在“屏幕共享”或你的默认 VNC 应用中打开。X11 转发需要 XQuartz；如果它没有运行，标签页会提示启动它。X11 转发已手动检查过从 Mac 到 Ubuntu 的情形。更多内容：<a href="/zh-cn/articles/free-rdp-client-mac">Mac 上的 RDP</a> 和 <a href="/zh-cn/articles/x11-forwarding-macos-26-xquartz">macOS 26 上的 X11 转发</a>。</p>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="1039" loading="lazy" decoding="async" alt="在 Mac 上的 MyXterm 标签页中通过远程桌面打开的 Windows 11 桌面，其中运行着 Windows 版 MyXterm。"></a><figcaption>标签页中的远程桌面，已连接到一台 Windows 11 实验室机器。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <p data-i18n="fact">RDP 会话默认在 MyXterm 标签页中打开，因此不需要其他应用。从 1.0.0 版起，会话可以播放远程计算机的声音并共享 Mac 上的文件夹，两者默认关闭。点击桌面即可在其中操作；<kbd>⌘;</kbd> 把键盘交还给 MyXterm。如果你在<strong>设置 › 远程桌面</strong>中选择系统应用，会话会在 Windows App（或较旧的 Microsoft Remote Desktop）中打开；两者都没有安装时，则在 Homebrew 的 FreeRDP 中打开。VNC 会话默认在 MyXterm 标签页中打开；选择系统应用后，它们会在“屏幕共享”或你的默认 VNC 应用中打开。X11 转发需要 XQuartz；如果它没有运行，标签页会提示启动它。X11 转发已手动检查过从 Mac 到 Ubuntu 的情形。更多内容：<a href="/zh-cn/articles/free-rdp-client-mac">Mac 上的 RDP</a> 和 <a href="/zh-cn/articles/x11-forwarding-macos-26-xquartz">macOS 26 上的 X11 转发</a>。</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="952" loading="lazy" decoding="async" alt="在 Mac 上的 MyXterm 标签页中通过远程桌面打开的 Windows 11 桌面，其中运行着 Windows 版 MyXterm。"></a><figcaption>标签页中的远程桌面，已连接到一台 Windows 11 实验室机器。<span class="view-hint">查看完整窗口</span></figcaption></figure>
 
       <h2 id="serial">串口控制台</h2>
       <p data-i18n="fact">macOS 会把每个串口设备显示两次。MyXterm 只提供 <code>/dev/cu.*</code> 这个名称，这正是控制台所需要的，并会把已保存的 <code>/dev/tty.*</code> 路径作为对应的 <code>cu.*</code> 打开。预设会填入 Cisco、Juniper、Arista 和 FortiGate 的线路参数，<kbd>⌘⌥B</kbd> 发送 BREAK。串口功能在 macOS 上用虚拟串口对测试过，没有用真实的 USB 适配器测试；<a href="/zh-cn/articles/cisco-console-mac-usb-serial">我们的 Cisco 控制台文章</a>介绍了线缆和驱动。</p>
@@ -135,7 +135,7 @@
       <h2 id="limits">macOS 上的已知限制</h2>
       <ul data-i18n="fact">
         <li>Intel 安装包只在 CI 中启动过，没有手动试过，并且 MyXterm 没有在 macOS 26 之前的版本上测试过。</li>
-        <li>X11 转发为部分完成，并且 RDP 标签页目前还无法连接到 GNOME Remote Desktop。</li>
+        <li>RDP 标签页不支持远程桌面网关，目前还无法连接到 GNOME Remote Desktop。</li>
         <li>终端缩放（<kbd>⌘+</kbd>、<kbd>⌘−</kbd>）在重启后不会保留。</li>
         <li>如果 Shell 提示符比窗格还宽，调整大小后会重绘错乱，这与其他会重排行的终端一样；使用更短的提示符或更宽的窗格会有帮助。</li>
         <li>在应用内更新已安装的副本，尚未在真实安装的副本上测试过。</li>
@@ -148,9 +148,9 @@
         <li><a href="/zh-cn/download-macos">下载适用于 macOS 的 MyXterm</a></li>
         <li><a href="/zh-cn/articles/myxterm-on-windows">Windows 上的 MyXterm</a></li>
         <li><a href="/zh-cn/articles/myxterm-on-linux">Linux 上的 MyXterm</a></li>
-        <li><a href="/zh-cn/articles/mobaxterm-for-mac">有适用于 Mac 的 MobaXterm 吗？2026 年的免费替代品</a></li>
+        <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
         <li><a href="/zh-cn/mobaxterm-alternative">MyXterm 与 MobaXterm 的对比</a></li>
-        <li><a href="/zh-cn/articles/free-rdp-client-mac">Mac 上的免费 RDP 客户端，与 SSH 会话并排使用</a></li>
+        <li><a href="/zh-cn/articles/free-rdp-client-mac">支持声音和共享文件夹的免费 Mac RDP 客户端</a></li>
         <li><a href="/zh-cn/alternatives">MyXterm 与其他 SSH 客户端的对比</a></li>
       </ul>
       <h2 id="faq">常见问题</h2>
@@ -178,7 +178,7 @@
         <li>MyXterm 功能列表，含已验证的内容：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a></li>
         <li>数据位置与便携模式：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/DATA_LOCATIONS.md">docs/user/DATA_LOCATIONS.md</a></li>
       </ol>
-      <p class="updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
       </article>
     </div>
   </main>
@@ -190,13 +190,14 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
             <li><a href="/zh-cn/articles/">文章</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -228,7 +229,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

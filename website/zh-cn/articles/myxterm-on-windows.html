@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
-  <title>带 SFTP 的 Windows 免费 SSH 客户端：设置 | MyXterm</title>
-  <meta name="description" content="MyXterm 是适用于 Windows 10 和 11 的免费 SSH 客户端，带 SFTP 浏览器：MSI、zip 或 Scoop，PowerShell 和 WSL 标签页，RDP，COM 端口和已知限制。">
+  <title>在 Windows 上设置 MyXterm：安装、首个会话、WSL</title>
+  <meta name="description" content="在 Windows 10 或 11 上用 .msi、便携版 zip、Scoop 或 Store 安装 MyXterm：首个会话、WSL 标签页、RDP、COM 端口和已知限制。">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -32,22 +32,22 @@
   <meta property="og:site_name" content="MyXterm">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="带 SFTP 的 Windows 免费 SSH 客户端：设置 | MyXterm">
-  <meta property="og:description" content="MyXterm 是适用于 Windows 10 和 11 的免费 SSH 客户端，带 SFTP 浏览器：MSI、zip 或 Scoop，PowerShell 和 WSL 标签页，RDP，COM 端口和已知限制。">
+  <meta property="og:title" content="在 Windows 上设置 MyXterm：安装、首个会话、WSL">
+  <meta property="og:description" content="在 Windows 10 或 11 上用 .msi、便携版 zip、Scoop 或 Store 安装 MyXterm：首个会话、WSL 标签页、RDP、COM 端口和已知限制。">
   <meta property="og:url" content="https://myxterm.org/zh-cn/articles/myxterm-on-windows">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="带 SFTP 的 Windows 免费 SSH 客户端：设置 | MyXterm">
-  <meta name="twitter:description" content="MyXterm 是适用于 Windows 10 和 11 的免费 SSH 客户端，带 SFTP 浏览器：MSI、zip 或 Scoop，PowerShell 和 WSL 标签页，RDP，COM 端口和已知限制。">
+  <meta name="twitter:title" content="在 Windows 上设置 MyXterm：安装、首个会话、WSL">
+  <meta name="twitter:description" content="在 Windows 10 或 11 上用 .msi、便携版 zip、Scoop 或 Store 安装 MyXterm：首个会话、WSL 标签页、RDP、COM 端口和已知限制。">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="alternate" type="application/atom+xml" title="MyXterm 文章" href="/articles.xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "Windows 版 MyXterm", "item": "https://myxterm.org/zh-cn/articles/myxterm-on-windows"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Windows 上的 MyXterm：免费 SSH 客户端，支持 SFTP、WSL 标签页、RDP 和串口", "description": "MyXterm 是适用于 Windows 10 和 11 的免费 SSH 客户端，带 SFTP 浏览器：MSI、zip 或 Scoop，PowerShell 和 WSL 标签页，RDP，COM 端口和已知限制。", "datePublished": "2026-12-06", "dateModified": "2026-12-22", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/myxterm-on-windows", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "在 Windows 上设置 MyXterm：安装、第一个会话、WSL、RDP 和 COM 端口", "description": "在 Windows 10 或 11 上用 .msi、便携版 zip、Scoop 或 Store 安装 MyXterm：首个会话、WSL 标签页、RDP、COM 端口和已知限制。", "datePublished": "2026-12-06", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/myxterm-on-windows", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm 能配合 WSL 使用吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。wsl.exe -l -q 列出的每个 WSL 发行版都会出现在 Shell 选择器中，并在本地标签页中打开。"}}, {"@type": "Question", "name": "没有管理员权限，能在 Windows 上使用 MyXterm 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，使用便携版 .zip 或 Scoop。只有 .msi 需要管理员批准，因为它是为所有用户安装的。"}}, {"@type": "Question", "name": "MyXterm 使用 Windows 内置的 OpenSSH 客户端吗？", "acceptedAnswer": {"@type": "Answer", "text": "默认不使用。新会话使用 MyXterm 的内置 SSH 引擎；你可以把某个会话切换为系统 OpenSSH。"}}, {"@type": "Question", "name": "为什么 SmartScreen 会对 MyXterm 发出警告？", "acceptedAnswer": {"@type": "Answer", "text": "因为 Windows 文件尚未代码签名。请先核对 SHA-256，然后选择“更多信息”和“仍要运行”。不要关闭 SmartScreen。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -70,7 +71,7 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/myxterm-on-windows" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/myxterm-on-windows" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/myxterm-on-windows" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/myxterm-on-windows" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/myxterm-on-windows" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/myxterm-on-windows" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/myxterm-on-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/myxterm-on-windows" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/myxterm-on-windows" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -78,26 +79,26 @@
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / Windows 上的 MyXterm</p>
       <article class="doc guide">
-      <h1>Windows 上的 MyXterm：免费 SSH 客户端，支持 SFTP、WSL 标签页、RDP 和串口</h1>
+      <h1>在 Windows 上设置 MyXterm：安装、第一个会话、WSL、RDP 和 COM 端口</h1>
       <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-06">2026-12-06</time> · <a href="/zh-cn/articles/">全部文章</a></p>
       <div class="tldr">
-        <p data-i18n="fact"><strong>简短回答。</strong>MyXterm 是适用于 Windows 10 和 11（x64）的免费开源 SSH 客户端，带标签页和 SFTP 浏览器。可以用 <code>.msi</code>（为所有用户安装到 Program Files）、便携版 <code>.zip</code>（无需安装程序，数据放在程序旁边）或 Scoop 安装；它也已在 <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> 上架。Windows 文件尚未代码签名，所以首次启动前 SmartScreen 会发出警告。本地标签页可运行 PowerShell、cmd、Git Bash 或 WSL 发行版，SSH 默认使用内置引擎，远程桌面在标签页中打开，串口控制台使用 COM 端口，密码保存到 Windows 凭据管理器。已于2026年12月6日对照 v0.1.0 核对。</p>
+        <p data-i18n="fact"><strong>简短回答。</strong>MyXterm 是适用于 Windows 10 和 11（x64）的免费开源 SSH 客户端，带标签页和 SFTP 浏览器。可以用 <code>.msi</code>（为所有用户安装到 Program Files）、便携版 <code>.zip</code>（无需安装程序，数据放在程序旁边）或 Scoop 安装；它也已在 <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> 上架。Windows 文件尚未代码签名，所以首次启动前 SmartScreen 会发出警告。本地标签页可运行 PowerShell、cmd、Git Bash 或 WSL 发行版，SSH 默认使用内置引擎，远程桌面在标签页中打开，串口控制台使用 COM 端口，密码保存到 Windows 凭据管理器。已于2026年12月27日按 1.0.0 版更新。</p>
       </div>
 
-      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#requirements">你需要什么</a></li><li><a href="#install">安装方式</a></li><li><a href="#first-run">首次运行</a></li><li><a href="#shells">本地 Shell</a></li><li><a href="#ssh">SSH</a></li><li><a href="#rdp">远程桌面</a></li><li><a href="#serial">串口</a></li><li><a href="#keyboard">键盘</a></li><li><a href="#data">数据</a></li><li><a href="#limits">已知限制</a></li><li><a href="#feedback">反馈</a></li><li><a href="#related">相关内容</a></li><li><a href="#faq">常见问题</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#requirements">你需要什么</a></li><li><a href="#install">安装方式</a></li><li><a href="#first-run">首次运行</a></li><li><a href="#shells">本地 Shell</a></li><li><a href="#ssh">SSH</a></li><li><a href="#rdp">远程桌面</a></li><li><a href="#serial">串口</a></li><li><a href="#x11">X11 和 X 服务器</a></li><li><a href="#keyboard">键盘</a></li><li><a href="#data">数据</a></li><li><a href="#limits">已知限制</a></li><li><a href="#feedback">反馈</a></li><li><a href="#related">相关内容</a></li><li><a href="#faq">常见问题</a></li></ul></nav>
 
       <h2 id="requirements">Windows 系统要求</h2>
       <ul data-i18n="fact">
         <li>Windows 10 或 Windows 11，64 位（x64）。目前没有适用于 Windows 的 ARM64 版本。</li>
         <li>可用的显卡驱动：界面通过 Direct3D 11 在 GPU 上绘制。</li>
         <li>不需要其他任何东西。C 运行时已内置在 <code>myxterm.exe</code> 中，因此不需要 Visual C++ Redistributable。</li>
-        <li>可选：远程桌面连接（<code>mstsc.exe</code>，Windows 自带），如果你更喜欢它而不是 RDP 标签页；以及用于 VNC 会话的 TigerVNC、RealVNC、TightVNC 或 UltraVNC。</li>
+        <li>可选：远程桌面连接（<code>mstsc.exe</code>，Windows 自带），如果你更喜欢它而不是 RDP 标签页；以及 TigerVNC、RealVNC、TightVNC、UltraVNC 或 TurboVNC，如果你更喜欢它们而不是 VNC 标签页。</li>
       </ul>
 
       <h2 id="install">如何在 Windows 上安装 MyXterm：MSI、便携版 zip、Scoop 或 Store</h2>
       <p>所有文件都来自 <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>；<a href="/zh-cn/download-windows">Windows 下载页面</a>会选出合适的文件并显示其 SHA-256。</p>
       <h3>.msi 安装程序</h3>
-      <p data-i18n="fact">对于常规的已安装应用，这通常是首选。双击它并批准管理员提示即可，没有安装向导。它会为所有用户安装到 <code>C:\Program Files\MyXterm</code>，在开始菜单中添加 MyXterm，并支持原地升级。你的会话和设置保存在 <code>%APPDATA%\MyXterm</code>。要从管理员 PowerShell 静默安装：<code>msiexec /i .\myxterm-windows-x86_64-&lt;tag&gt;.msi /qn</code>。Windows Installer 不保留旧文件的副本，所以用这种方式安装的更新没有“还原”：要退回旧版本，请安装更早的 <code>.msi</code>。</p>
+      <p data-i18n="fact">对于常规的已安装应用，这通常是首选。双击它并批准管理员提示即可。它有两页：一页可选创建桌面快捷方式，另一页提供启动 MyXterm 的选项。它会为所有用户安装到 <code>C:\Program Files\MyXterm</code>，在开始菜单中添加 MyXterm，并支持原地升级。你的会话和设置保存在 <code>%APPDATA%\MyXterm</code>。要从管理员 PowerShell 静默安装：<code>msiexec /i .\myxterm-windows-x86_64-&lt;tag&gt;.msi /qn</code>。Windows Installer 不保留旧文件的副本，所以用这种方式安装的更新没有“还原”：要退回旧版本，请安装更早的 <code>.msi</code>。</p>
       <h3>便携版 .zip</h3>
       <p data-i18n="fact">无需安装程序，也不需要管理员权限。把它解压到你自己的文件夹，例如 <code>%USERPROFILE%\Apps\MyXterm</code>，然后运行 <code>myxterm.exe</code>。旁边的 <code>MyXterm.portable</code> 文件会让会话、设置、隧道、日志和受信任的 SSH 主机保存在程序旁的 <code>data</code> 文件夹中，而不是你的用户配置文件里。把该文件夹复制到 U 盘或另一台电脑，就能带着它们走。保存的密码仍留在保存它们的那台电脑的凭据管理器中。在写保护的 U 盘上，MyXterm 以只读方式运行，并会提示这一点。</p>
       <h3>Scoop</h3>
@@ -116,7 +117,7 @@ scoop install myxterm/myxterm</code></pre>
       <h2 id="first-run">首次运行：SmartScreen 警告和你原有的会话</h2>
       <p data-i18n="fact">先校验下载的文件。在 PowerShell 中，进入文件所在的文件夹：<code>(Get-FileHash .\&lt;file&gt; -Algorithm SHA256).Hash.ToLower()</code>；结果必须与下载页面上的值，或 <code>SHA256SUMS</code> 中该文件那一行相同。</p>
       <p data-i18n="fact">由于 Windows 文件尚未代码签名，SmartScreen 会显示<strong>“Windows 已保护你的电脑”</strong>（Windows protected your PC）和<strong>“未知发布者”</strong>（Unknown publisher）。点击<strong>“更多信息”</strong>（More info），确认名称是 <code>myxterm.exe</code> 或你下载的 <code>.msi</code>，然后点击<strong>“仍要运行”</strong>（Run anyway）。不要关闭 SmartScreen。在 Windows 11 上，可以改用 <a href="/zh-cn/download-windows#store">Microsoft Store</a> 版本来避免这个警告：该版本由 Microsoft 签名。</p>
-      <p data-i18n="fact">MyXterm 打开时显示“主机”页面。如果想在不触及自己数据的情况下随便看看，可以用虚构的演示主机启动一次，这些主机不会被保存：<code>$env:MYXTERM_DEMO = "1"; .\myxterm.exe</code>。要带上你原有的会话，请使用“主机”页面上的<strong>导入</strong>，或命令面板：它能读取 MobaXterm 的 <code>.mxtsessions</code> 导出文件或 <code>MobaXterm.ini</code>、PuTTY 的会话 <code>.reg</code> 导出文件，以及 SecureCRT 的 XML 导出文件或 <code>Config</code> 文件夹。保存的密码绝不会被导入。</p>
+      <p data-i18n="fact">MyXterm 打开时显示“主机”页面。如果想在不触及自己数据的情况下随便看看，可以用虚构的演示主机启动一次，这些主机不会被保存：<code>$env:MYXTERM_DEMO = "1"; .\myxterm.exe</code>。要带上你原有的会话，请使用“主机”页面上的<strong>导入</strong>，或命令面板：它能读取 MobaXterm 的 <code>.mxtsessions</code> 导出文件或 <code>MobaXterm.ini</code>、PuTTY 的会话 <code>.reg</code> 导出文件，以及 SecureCRT 的 XML 导出文件或 <code>Config</code> 文件夹。从 1.0.0 版起还可读取 Xshell、WindTerm、mRemoteNG、RDCMan 和 CSV 表格，已安装的 MobaXterm 会被自动发现。保存的密码中，只有 MobaXterm 的能在<a href="/zh-cn/articles/move-mobaxterm-sessions-to-mac-linux#passwords">单独的步骤</a>中带过来。</p>
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hosts-dark.png"><img src="/assets/os/windows-hosts-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="“主机”页面，已保存的会话带有 PROD、STG 和 LAB 标签，深色主题。"></a><figcaption>Windows 11 上的“主机”页面。演示主机使用文档专用地址。<span class="view-hint">查看完整窗口</span></figcaption></figure>
 
       <h2 id="shells">本地 Shell：PowerShell、cmd、Git Bash 和 WSL</h2>
@@ -133,16 +134,19 @@ scoop install myxterm/myxterm</code></pre>
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-commander-dark.png"><img src="/assets/os/windows-commander-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Commander：本机和服务器并排显示，状态行中显示已校验的复制。"></a><figcaption>Commander，复制结果用 SHA-256 校验。<span class="view-hint">查看完整窗口</span></figcaption></figure>
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-prod-strip-dark.png"><img src="/assets/os/windows-prod-strip-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="关闭 PROD 标签页前会先询问：将断开一个正在进行的远程会话。"></a><figcaption>关闭 PROD 标签页。<span class="view-hint">查看完整窗口</span></figcaption></figure>
 
-      <p data-i18n="fact">这些截图于2026年12月6日在 Windows 11 上拍摄，SSH 连接的是同一台电脑（127.0.0.1）。从 0.1.0-rc.1 到 0.1.0 的每个版本在发布前都在 Windows 11 和 Windows Server 2022 上手动测试过，包括 SSH、SFTP 和远程桌面。对于候选版本 5，覆盖了 <code>.msi</code>、PowerShell 和 cmd 标签页、拆分、使用密钥的 SSH、主机密钥检查、SFTP 下载和上传、本地端口转发以及 SOCKS 代理。0.1.1 只增加了终端滚动条，在这方面由自动化测试覆盖，没有手动测试。0.1.2 的许多修复在 Windows 11 上手动检查过；<a href="/zh-cn/docs/changelog#v0.1.2-limitations">发行说明</a>中写明了是哪些。</p>
+      <p data-i18n="fact">这些截图于2026年12月6日在 Windows 11 上拍摄，SSH 连接到同一台电脑（127.0.0.1）。各版本发布前在 Windows 11 上试用，1.0.0 新增的大部分内容也在那里试过；<a href="/zh-cn/docs/changelog#v1.0.0-limitations">发行说明</a>写明了哪些没有试过。</p>
 
       <h2 id="rdp">Windows 上的远程桌面（RDP）和 VNC</h2>
-      <p data-i18n="fact">RDP 会话默认在 MyXterm 标签页中打开。该标签页仍处于实验阶段（状态为部分完成）：它支持网络级别身份验证（NLA）、证书检查和剪贴板。如果你更喜欢远程桌面连接，请在<strong>设置 › 远程桌面</strong>中或会话的<strong>打开方式</strong>中选择系统应用；会话仍留在同一个侧边栏中。自 0.1.3 起，VNC 会话默认在 MyXterm 标签页中打开，尚未在 Windows 上手动试过；选择系统应用时，它们会在 TigerVNC、RealVNC、TightVNC 或 UltraVNC 中打开。MyXterm 从不向系统客户端传递密码；由客户端自行询问。RDP 标签页能做什么、不能做什么，见<a href="/zh-cn/articles/free-rdp-client-mac">我们的 RDP 文章</a>。</p>
+      <p data-i18n="fact">RDP 会话默认在 MyXterm 标签页中打开。该标签页支持网络级别身份验证（NLA）、证书检查和剪贴板，从 1.0.0 版起还支持声音和共享文件夹，两者默认关闭。当桌面拥有键盘焦点时，Windows 键发给它；Win+L 仍然锁定你自己的电脑。它不支持远程桌面网关。如果你更喜欢远程桌面连接，请在<strong>设置 › 远程桌面</strong>中或会话的<strong>打开方式</strong>中选择系统应用；会话仍留在同一个侧边栏中。VNC 会话默认在 MyXterm 标签页中打开；选择系统应用时，它们会在 TigerVNC、RealVNC、TightVNC 或 UltraVNC 中打开。MyXterm 从不向系统客户端传递密码；由客户端自行询问。RDP 标签页能做什么、不能做什么，见<a href="/zh-cn/articles/free-rdp-client-mac">我们的 RDP 文章</a>。</p>
 
       <h2 id="serial">COM 端口上的串口控制台</h2>
-      <p data-i18n="fact">串口会话会打开一个 COM 端口，例如 <code>COM3</code>。端口列表在你打开时读取，所以请先插好适配器。线路参数由你自己设置，Cisco、Juniper、Arista 和 FortiGate 控制台的预设会填入厂商文档给出的值。<kbd>Ctrl+Shift+F9</kbd> 发送 BREAK。如果端口打不开，通常是因为它已被另一个程序打开。串口在 Mac 上用虚拟端口对测试过；在 Windows 上尚未手动检查。</p>
+      <p data-i18n="fact">串口会话会打开一个 COM 端口，例如 <code>COM3</code>。端口列表在你打开时读取，所以请先插好适配器。线路参数由你自己设置，Cisco、Juniper、Arista 和 FortiGate 控制台的预设会填入厂商文档给出的值。<kbd>Ctrl+Shift+F9</kbd> 发送 BREAK。如果端口打不开，通常是因为它已被另一个程序打开。串口在 Mac 上用虚拟端口对测试过；没有在 Windows 上用真实适配器测试。</p>
+
+      <h2 id="x11">X11 转发与实验性 X 服务器</h2>
+      <p data-i18n="fact">Linux 服务器上的程序可以通过你安装的 X 服务器（例如 VcXsrv）在你的电脑上打开窗口。1.0.0 版的 <code>.msi</code> 和 <code>.zip</code> 还包含 MyXterm 自己的实验性 X 服务器。在你为某个会话开启之前它是关闭的，因为那样服务器上的程序就能看到你的屏幕。Microsoft Store 版本没有它。<a href="/zh-cn/articles/x-server-windows-x11-forwarding">Windows 上的 X11 转发</a>比较了各种选择并解释了风险。</p>
 
       <h2 id="keyboard">Windows 上的键盘快捷键</h2>
-      <p data-i18n="fact">单独的 Ctrl+字母属于 Shell，所以应用快捷键使用 Ctrl+Shift，与 Windows Terminal 一样：<kbd>Ctrl+Shift+T</kbd> 新建标签页，<kbd>Ctrl+Shift+W</kbd> 关闭标签页，<kbd>Ctrl+Shift+K</kbd> 命令面板，<kbd>Ctrl+Shift+C</kbd> 和 <kbd>Ctrl+Shift+V</kbd> 复制和粘贴（也可用 <kbd>Ctrl+Insert</kbd> 和 <kbd>Shift+Insert</kbd>），<kbd>Ctrl+Shift+D</kbd> 和 <kbd>Ctrl+Shift+S</kbd> 向右和向下拆分，<kbd>Alt+1</kbd> 到 <kbd>Alt+9</kbd> 切换标签页。没有任何快捷键需要同时按 Alt 和 Shift，因为这对组合键在 Windows 上用于切换键盘布局。AltGr 在终端中输入它的字符（德语 AltGr+Q 得到 @，AltGr+7 得到 {），与 Windows Terminal 一样。设置中的 <strong>Alt 作为 Meta</strong> 会让 Alt 发送 Esc 加该键，用于 Emacs 和 Shell 的按词移动；默认关闭。</p>
+      <p data-i18n="fact">单独的 Ctrl+字母属于 Shell，所以应用快捷键使用 Ctrl+Shift，与 Windows Terminal 一样：<kbd>Ctrl+Shift+T</kbd> 新建标签页，<kbd>Ctrl+Shift+W</kbd> 关闭标签页，<kbd>Ctrl+Shift+K</kbd> 命令面板，<kbd>Ctrl+Shift+C</kbd> 和 <kbd>Ctrl+Shift+V</kbd> 复制和粘贴（也可用 <kbd>Ctrl+Insert</kbd> 和 <kbd>Shift+Insert</kbd>），<kbd>Ctrl+Shift+D</kbd> 和 <kbd>Ctrl+Shift+S</kbd> 向右和向下拆分，<kbd>Alt+1</kbd> 到 <kbd>Alt+9</kbd> 切换标签页。没有任何快捷键需要同时按 Alt 和 Shift，因为这对组合键在 Windows 上用于切换键盘布局。AltGr 在终端中输入它的字符（德语 AltGr+Q 得到 @，AltGr+7 得到 {），与 Windows Terminal 一样。从 1.0.0 版起，Alt 加某键会传给程序，例如 nano、Emacs 和 Shell；设置中的<q>Alt 作为 Meta</q>可以关闭此行为。</p>
 
       <h2 id="data">MyXterm 把你的数据存放在哪里，以及如何卸载</h2>
       <ul data-i18n="fact">
@@ -155,7 +159,7 @@ scoop install myxterm/myxterm</code></pre>
       <ul data-i18n="fact">
         <li>.msi 和 .zip 文件没有代码签名，所以 SmartScreen 会发出警告；Microsoft Store 版本由 Microsoft 签名。</li>
         <li>没有 ARM64 版本。</li>
-        <li>尚未手动测试：使用真实适配器的串口、Windows 客户端的 X11 转发、125% 和 150% 的显示缩放，以及在应用内更新已安装的副本。</li>
+        <li>尚未试过：使用真实适配器的串口、实验性 X 服务器中的大型程序、RDP 标签页中 125% 和 150% 的显示缩放，以及在应用内更新已安装的副本。</li>
         <li>终端暂不支持日语、中文等输入法的组合输入。</li>
         <li>带 Shift 和标点键的快捷键遵循美式键盘布局：在德语布局上，<kbd>Ctrl+Shift+,</kbd> 不会打开设置；请使用菜单或命令面板。</li>
       </ul>
@@ -197,7 +201,7 @@ scoop install myxterm/myxterm</code></pre>
         <li>MyXterm 功能列表，含已验证的内容：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a></li>
         <li>Windows 11 上的候选版本 5：<a href="/zh-cn/news/store-submission-and-windows-11">新闻，2026年12月4日</a></li>
       </ol>
-      <p class="updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
       </article>
     </div>
   </main>
@@ -209,13 +213,14 @@ scoop install myxterm/myxterm</code></pre>
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
             <li><a href="/zh-cn/articles/">文章</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -247,7 +252,7 @@ scoop install myxterm/myxterm</code></pre>
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-23">2026-12-23</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

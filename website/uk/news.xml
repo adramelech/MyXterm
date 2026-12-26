@@ -5,9 +5,53 @@
   <id>tag:myxterm.org,2026:news-uk</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/uk/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/uk/news"/>
-  <updated>2026-12-22T00:00:00Z</updated>
+  <updated>2026-12-26T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 1.0.0: що нового</title>
+    <id>tag:myxterm.org,2026-12-26:uk/news/myxterm-1-0-0</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/uk/news/myxterm-1-0-0"/>
+    <published>2026-12-26T00:00:00Z</published>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <summary>У MyXterm 1.0.0 з’явилися монітор хоста, сніпети, одноразові коди, FTP і S3, черга передавань, сертифікати SSH, звук у RDP та нові види імпорту.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://myxterm.org/uk/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt; для macOS, Windows і Linux — стабільний і повноцінний інструмент для щоденної роботи. Ми анонсували цю версію як 0.1.6. Одна безкоштовна програма з відкритим кодом відкриває сесії SSH, SFTP, FTP, S3, RDP, VNC, Telnet і через послідовний порт, а також показує контейнери, сесії tmux і навантаження хоста. Без платної редакції та без облікового запису. &lt;a href=&quot;https://myxterm.org/uk/features&quot;&gt;Усі функції&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;додано&quot;&gt;Додано&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Монітор сервера&lt;/strong&gt;: процесор, пам’ять, диск і мережа сервера, на якому ви працюєте, завжди на видноті внизу вікна. Клацання відкриває панель із навантаженням, усіма дисками та найненажерливішими процесами.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Сніпети та панель команд&lt;/strong&gt;: тримайте під рукою команди, які часто використовуєте (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/202&quot;&gt;#202&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Одноразові коди під час входу&lt;/strong&gt;: зберігаються у в’язці ключів вашої системи та надсилаються, коли ви натискаєте кнопку.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Імпорт з більшої кількості програм&lt;/strong&gt;: Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, KiTTY, SuperPuTTY, Remote Desktop Connection Manager і CSV-таблиці. Паролі з MobaXterm переносяться, якщо ви про це попросите.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Передавання файлів&lt;/strong&gt;: пауза, продовження та повтор, перерване завантаження через SFTP продовжується з місця зупинки, а теки з безліччю дрібних файлів копіюються набагато швидше.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;FTP, FTPS і сховище S3&lt;/strong&gt; у двопанельному Commander (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/474&quot;&gt;#474&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;На SSH-хості&lt;/strong&gt;: попередній перегляд файлів, порівняння двох тек і робота з файлами від імені root.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;SSH-сертифікати&lt;/strong&gt;, контейнери docker і podman та сесії tmux на хості.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Remote Desktop&lt;/strong&gt;: звук і спільні теки (і те, і те вимкнено, доки ви не дозволите), клавіша Windows у Windows (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/462&quot;&gt;#462&lt;/a&gt;), облікові записи без пароля (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/471&quot;&gt;#471&lt;/a&gt;) і Reconnect під час активного підключення (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/475&quot;&gt;#475&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;X-сервер для Windows&lt;/strong&gt;: експериментальний і вимкнений, доки ви не ввімкнете його для сесії. У версії з Microsoft Store його немає.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Власний вигляд&lt;/strong&gt;: фонове зображення для всіх терміналів або для однієї сесії (за PROD — ніколи), власні сполучення клавіш (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/201&quot;&gt;#201&lt;/a&gt;) і власні слова для підсвічування.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;SSH-термінал із приглушеним аніме-малюнком за текстом: системний адміністратор біля нічного вікна, серверна стійка, кішка, що спить.&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Перетягніть вкладку&lt;/strong&gt; в окреме вікно (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;) або на термінал, щоб розділити екран (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/213&quot;&gt;#213&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Резервні копії&lt;/strong&gt;, нещодавно видалені сесії та необов’язкова синхронізація через теку.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;виправлено&quot;&gt;Виправлено&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;macOS і Linux: якщо закрити вкладку, поки її shell ще запускався, могла зависнути вся програма.&lt;/li&gt;
+&lt;li&gt;Портативна версія для Windows: оновлення із застосунку закривало його й нічого не змінювало (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;). Тепер має працювати, але справжнє оновлення не перевірялося: якщо нічого не станеться, завантажте 1.0.0 самостійно.&lt;/li&gt;
+&lt;li&gt;Кириличні та інші імена з MobaXterm перетворювалися на нечитабельний набір символів (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/431&quot;&gt;#431&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Чітке зображення Remote Desktop без смуг за масштабу 125, 150 і 175 % (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/354&quot;&gt;#354&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;не-перевірено&quot;&gt;Не перевірено&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Більшість випробувано у Windows 11, основні функції — у Linux. На macOS багато що перевірено лише автоматичними тестами (&lt;a href=&quot;https://myxterm.org/uk/docs/changelog#v1.0.0-limitations&quot;&gt;примітки до релізу&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;X-сервер для Windows випробувано лише з невеликими програмами, звук і спільні теки Remote Desktop — з одним комп’ютером.&lt;/li&gt;
+&lt;li&gt;Синхронізація не перевірялася ні зі справжніми хмарними програмами, ні між двома справжніми комп’ютерами.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;оновлення&quot;&gt;Оновлення&lt;/h2&gt;
+&lt;p&gt;Візьміть 1.0.0 на &lt;a href=&quot;https://myxterm.org/uk/download&quot;&gt;сторінці завантаження&lt;/a&gt;. Ваші сесії та налаштування залишаться. Після того як 1.0.0 збереже ваші сесії, 0.1.5 може не зуміти їх прочитати. Збірки для Windows і Linux ще не підписані: звірте їх із &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/uk/articles/is-myxterm-safe-to-install&quot;&gt;як це зробити&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;Щось не так або чогось бракує? Напишіть у &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; або &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;створіть завдання (issue)&lt;/a&gt;. Зазвичай ми виправляємо за кілька годин або днів.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm тепер у Microsoft Store</title>
     <id>tag:myxterm.org,2026-12-22:uk/news/myxterm-in-the-microsoft-store</id>
@@ -44,7 +88,8 @@
     <published>2026-12-21T00:00:00Z</published>
     <updated>2026-12-21T00:00:00Z</updated>
     <summary>План MyXterm 0.1.6: імпорт із MobaXterm разом із паролями, монітор сервера, одноразові коди, черга передавань, перегляд файлів та інше. Усе поки що в планах.</summary>
-    <content type="html">&lt;p&gt;Це план MyXterm 0.1.6, випуску після 0.1.5. &lt;strong&gt;Усе нижче — у планах, а не готове.&lt;/strong&gt; Порядок може змінитися, а дрібніші пункти можуть перейти на 0.1.7.&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;em&gt;Цей випуск вийшов 27 грудня 2026 року як &lt;a href=&quot;https://myxterm.org/uk/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt;. План нижче залишено таким, яким його написали.&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;Це план MyXterm 0.1.6, випуску після 0.1.5. &lt;strong&gt;Усе нижче — у планах, а не готове.&lt;/strong&gt; Порядок може змінитися, а дрібніші пункти можуть перейти на 0.1.7.&lt;/p&gt;
 &lt;h2 id=&quot;уже-влито-для-0-1-6&quot;&gt;Уже влито для 0.1.6&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Портативні копії Windows знову можуть оновлюватися самі (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;). Вбудований засіб оновлення виправлено.&lt;/li&gt;
@@ -402,11 +447,7 @@
 &lt;li&gt;&lt;strong&gt;Serial-консолі&lt;/strong&gt; на пристроях &lt;code&gt;/dev/cu.*&lt;/code&gt; і X11-перенаправлення через XQuartz.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Ці знімки екрана зроблено в macOS 6 грудня, з підключенням до лабораторних машин проєкту:&lt;/p&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/ssh-files.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/ssh-files.png&quot; width=&quot;1234&quot; height=&quot;651&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Сесія SSH, розділена на дві панелі, з відкритою панеллю Files на /etc сервера&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/hostkey-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Картка нового ключа хоста з відбитком SHA256&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/ssh-commander.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/ssh-commander.png&quot; width=&quot;1234&quot; height=&quot;651&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander: тека «Програми» цього Mac і /var/log сервера поруч&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/prod-strip-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Сесія SSH з міткою PROD на смузі ідентифікації, у вкладці та в рядку стану&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot; width=&quot;1434&quot; height=&quot;1039&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Робочий стіл Windows 11 через віддалений робочий стіл у вкладці MyXterm&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot; width=&quot;1434&quot; height=&quot;952&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Робочий стіл Windows 11 через віддалений робочий стіл у вкладці MyXterm&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
 &lt;h2 id=&quot;відомі-обмеження&quot;&gt;Відомі обмеження&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Пакет для Intel поки лише запускали в CI, вручну його не тестували, і нічого не тестовано в macOS старішій за 26.&lt;/li&gt;
@@ -445,10 +486,6 @@
 &lt;/ul&gt;
 &lt;p&gt;Ці знімки екрана зроблено на стільниці Linux 6 грудня, із SSH до того самого комп’ютера:&lt;/p&gt;
 &lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Вкладка, розділена на дві панелі термінала&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-hostkey-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Картка нового ключа хоста з відбитком SHA256&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-files-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-files-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Термінал SSH із панеллю Files (SFTP) поруч&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-commander-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-commander-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander: цей комп’ютер і сервер поруч, копіювання з перевіркою&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-prod-strip-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Сесія SSH з міткою PROD на смузі ідентифікації, у вкладці та в рядку стану&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
 &lt;h2 id=&quot;відомі-обмеження&quot;&gt;Відомі обмеження&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Лише x64, поки що без підписів GPG і без репозиторію apt чи dnf.&lt;/li&gt;

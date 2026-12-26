@@ -5,9 +5,53 @@
   <id>tag:myxterm.org,2026:news-ar</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/ar/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/ar/news"/>
-  <updated>2026-12-22T00:00:00Z</updated>
+  <updated>2026-12-26T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 1.0.0: ما الجديد</title>
+    <id>tag:myxterm.org,2026-12-26:ar/news/myxterm-1-0-0</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ar/news/myxterm-1-0-0"/>
+    <published>2026-12-26T00:00:00Z</published>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <summary>يضيف MyXterm 1.0.0 مراقب المضيف وقصاصات الأوامر والرموز أحادية الاستخدام وFTP وS3 وقائمة انتظار للنقل وشهادات SSH وصوت RDP واستيرادًا من برامج أكثر.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ar/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt; لأنظمة macOS وWindows وLinux مستقر ومكتمل للعمل اليومي. وكنا قد أعلنّا عنه باسم 0.1.6. برنامج واحد مجاني ومفتوح المصدر يفتح جلسات SSH وSFTP وFTP وS3 وRDP وVNC وTelnet والمنفذ التسلسلي، ويعرض الحاويات وجلسات tmux وحِمل المضيف. لا إصدار مدفوع ولا حساب. &lt;a href=&quot;https://myxterm.org/ar/features&quot;&gt;جميع الوظائف&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;الإضافات&quot;&gt;الإضافات&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;مراقب الخادم&lt;/strong&gt;: المعالج والذاكرة والقرص والشبكة للخادم الذي تعمل عليه، ظاهرة دائمًا أسفل النافذة. وتفتح نقرة واحدة اللوحة التي تعرض الحِمل وكل الأقراص وأكثر العمليات استهلاكًا.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;قصاصات الأوامر ولوحة للأوامر&lt;/strong&gt;: أبقِ الأوامر التي تستخدمها كثيرًا في متناول يدك (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/202&quot;&gt;#202&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;رموز أحادية الاستخدام عند تسجيل الدخول&lt;/strong&gt;، تُحفظ في سلسلة مفاتيح نظامك وتُرسل عندما تضغط الزر.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;الاستيراد من برامج أكثر&lt;/strong&gt;: Xshell وWindTerm وmRemoteNG وRemmina وTabby وelecterm وKiTTY وSuperPuTTY وRemote Desktop Connection Manager وجداول CSV. وتنتقل كلمات المرور من MobaXterm إذا طلبت ذلك.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;نقل الملفات&lt;/strong&gt;: إيقاف مؤقت واستئناف وإعادة محاولة، ويستمر تنزيل SFTP المنقطع من حيث توقف، وتُنسخ المجلدات التي تحوي ملفات صغيرة كثيرة أسرع بكثير.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;FTP وFTPS وتخزين S3&lt;/strong&gt; في Commander ذي اللوحتين (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/474&quot;&gt;#474&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;على مضيف SSH&lt;/strong&gt;: معاينة الملفات، ومقارنة مجلدين، والتعامل مع الملفات بصفة root.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;شهادات SSH&lt;/strong&gt;، وحاويات docker وpodman، وجلسات tmux على المضيف.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Remote Desktop&lt;/strong&gt;: الصوت والمجلدات المشتركة، وكلاهما متوقف إلى أن تسمح به، ومفتاح Windows على Windows (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/462&quot;&gt;#462&lt;/a&gt;)، والحسابات دون كلمة مرور (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/471&quot;&gt;#471&lt;/a&gt;)، وReconnect أثناء الاتصال (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/475&quot;&gt;#475&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;خادم X لنظام Windows&lt;/strong&gt;، تجريبي ومتوقف إلى أن تشغّله لجلسة. وهو غير موجود في نسخة Microsoft Store.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;مظهر خاص بك&lt;/strong&gt;: صورة خلفية لكل الطرفيات أو لجلسة واحدة، ولا تظهر أبدًا خلف PROD، واختصارات لوحة مفاتيح خاصة بك (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/201&quot;&gt;#201&lt;/a&gt;)، وكلمات مميَّزة تختارها.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;طرفية SSH خلف نصها رسم أنمي خافت: مسؤول نظام عند نافذة في الليل، وخزانة خوادم، وقط نائم.&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;اسحب علامة تبويب&lt;/strong&gt; إلى نافذة خاصة بها (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;) أو إلى طرفية لتقسيم الشاشة (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/213&quot;&gt;#213&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;نسخ احتياطية&lt;/strong&gt;، والجلسات المحذوفة مؤخرًا، ومزامنة اختيارية عبر مجلد.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;الإصلاحات&quot;&gt;الإصلاحات&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;macOS وLinux: كان إغلاق علامة تبويب أثناء بدء تشغيل الصدفة فيها قد يجمّد البرنامج كله.&lt;/li&gt;
+&lt;li&gt;Windows المحمول: كان التحديث من داخل التطبيق يغلق التطبيق دون أن يغيّر شيئًا (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;). يُفترض أن يعمل الآن، لكن لم يُجرَّب أي تحديث حقيقي: إذا لم يحدث شيء، فنزّل 1.0.0 بنفسك.&lt;/li&gt;
+&lt;li&gt;كانت الأسماء السيريلية وغيرها القادمة من MobaXterm تظهر مشوّهة (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/431&quot;&gt;#431&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;صورة Remote Desktop حادة وخالية من الخطوط عند تكبير 125 و150 و175 % (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/354&quot;&gt;#354&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;لم-ي-ختبر&quot;&gt;لم يُختبر&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;جُرِّب معظم ذلك على Windows 11، والوظائف الرئيسية على Linux. أما على macOS فكثير منه له اختبارات آلية فقط (&lt;a href=&quot;https://myxterm.org/ar/docs/changelog#v1.0.0-limitations&quot;&gt;ملاحظات الإصدار&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;جُرِّب خادم X لنظام Windows ببرامج صغيرة فقط، وصوت Remote Desktop ومجلداته المشتركة مع حاسوب واحد.&lt;/li&gt;
+&lt;li&gt;لم تُجرَّب المزامنة مع برامج سحابية حقيقية، ولا بين حاسوبين حقيقيين.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;التحديث&quot;&gt;التحديث&lt;/h2&gt;
+&lt;p&gt;احصل على 1.0.0 من &lt;a href=&quot;https://myxterm.org/ar/download&quot;&gt;صفحة التنزيل&lt;/a&gt;. تبقى جلساتك وإعداداتك. وبعد أن يحفظ 1.0.0 جلساتك، قد لا يتمكن 0.1.5 من قراءتها. بنى Windows وLinux غير موقّعة رقميًا بعد: تحقق منها مقابل &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/ar/articles/is-myxterm-safe-to-install&quot;&gt;الطريقة&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;هل هناك خطأ أو شيء ناقص؟ اكتب في &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; أو &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;افتح issue&lt;/a&gt;. ونصلح الأمور عادةً خلال ساعات إلى أيام.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm متوفر في Microsoft Store</title>
     <id>tag:myxterm.org,2026-12-22:ar/news/myxterm-in-the-microsoft-store</id>
@@ -44,7 +88,8 @@
     <published>2026-12-21T00:00:00Z</published>
     <updated>2026-12-21T00:00:00Z</updated>
     <summary>خطة MyXterm 0.1.6: استيراد من MobaXterm مع كلمات المرور، ومراقب للخادم، ورموز لمرة واحدة، وقائمة انتظار للنقل، ومعاينة الملفات وغيرها. كل ذلك قيد التخطيط.</summary>
-    <content type="html">&lt;p&gt;هذه خطة MyXterm 0.1.6، الإصدار الذي يلي 0.1.5. &lt;strong&gt;كل ما يلي مخطط له ولم يكتمل منه شيء.&lt;/strong&gt; قد يتغير الترتيب، وقد تنتقل البنود الأصغر إلى 0.1.7.&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;em&gt;صدر هذا الإصدار في 27 ديسمبر 2026 باسم &lt;a href=&quot;https://myxterm.org/ar/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt;. تُركت الخطة أدناه كما كُتبت.&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;هذه خطة MyXterm 0.1.6، الإصدار الذي يلي 0.1.5. &lt;strong&gt;كل ما يلي مخطط له ولم يكتمل منه شيء.&lt;/strong&gt; قد يتغير الترتيب، وقد تنتقل البنود الأصغر إلى 0.1.7.&lt;/p&gt;
 &lt;h2 id=&quot;ما-د-مج-بالفعل-في-0-1-6&quot;&gt;ما دُمج بالفعل في 0.1.6&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;صار بإمكان النسخ المحمولة من Windows أن تحدّث نفسها من جديد (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;). وقد أُصلح المحدّث المدمج في التطبيق.&lt;/li&gt;
@@ -402,11 +447,7 @@
 &lt;li&gt;&lt;strong&gt;وحدات التحكم التسلسلية&lt;/strong&gt; على أجهزة &lt;code&gt;/dev/cu.*&lt;/code&gt;، وتمرير X11 مع XQuartz.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;هذه اللقطات من macOS في 6 ديسمبر، متصلًا بأجهزة مختبر المشروع:&lt;/p&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/ssh-files.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/ssh-files.png&quot; width=&quot;1234&quot; height=&quot;651&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;جلسة SSH مقسّمة إلى جزأين، ولوحة Files مفتوحة على /etc في الخادم&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/hostkey-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;بطاقة مفتاح مضيف جديد مع بصمة SHA256&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/ssh-commander.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/ssh-commander.png&quot; width=&quot;1234&quot; height=&quot;651&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander: مجلد Applications في جهاز Mac هذا ومجلد /var/log في الخادم جنبًا إلى جنب&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/prod-strip-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;جلسة SSH موسومة بـ PROD على شريط الهوية وعلامة التبويب وشريط الحالة&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot; width=&quot;1434&quot; height=&quot;1039&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;سطح مكتب Windows 11 عبر سطح المكتب البعيد في علامة تبويب MyXterm&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot; width=&quot;1434&quot; height=&quot;952&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;سطح مكتب Windows 11 عبر سطح المكتب البعيد في علامة تبويب MyXterm&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
 &lt;h2 id=&quot;القيود-المعروفة&quot;&gt;القيود المعروفة&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;لم تُشغَّل حزمة Intel إلا في CI ولم تُجرَّب يدويًا، ولم يُختبر شيء على macOS قبل الإصدار 26.&lt;/li&gt;
@@ -445,10 +486,6 @@
 &lt;/ul&gt;
 &lt;p&gt;هذه اللقطات من سطح مكتب Linux في 6 ديسمبر، مع SSH إلى الحاسوب نفسه:&lt;/p&gt;
 &lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;علامة تبويب مقسّمة إلى جزأين للطرفية&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-hostkey-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;بطاقة مفتاح مضيف جديد مع بصمة SHA256&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-files-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-files-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;طرفية SSH مع لوحة Files (SFTP) بجوارها&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-commander-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-commander-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander: هذا الحاسوب والخادم جنبًا إلى جنب، مع نسخ موثّق&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-prod-strip-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;جلسة SSH موسومة بـ PROD على شريط الهوية وعلامة التبويب وشريط الحالة&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
 &lt;h2 id=&quot;القيود-المعروفة&quot;&gt;القيود المعروفة&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;x64 فقط، ولا توقيعات GPG ولا مستودع apt أو dnf بعد.&lt;/li&gt;

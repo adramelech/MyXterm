@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>让 AI 代理用 SSH 而不交出密钥 | MyXterm</title>
+  <meta name="description" content="让 Claude Code、OpenCode 等编码代理在服务器上执行命令，每条由你批准，密码和 SSH 密钥仍由你保管。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/zh-cn/articles/ai-coding-agent-ssh-access-mcp">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/ai-coding-agent-ssh-access-mcp">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="让 AI 代理用 SSH 而不交出密钥 | MyXterm">
+  <meta property="og:description" content="让 Claude Code、OpenCode 等编码代理在服务器上执行命令，每条由你批准，密码和 SSH 密钥仍由你保管。">
+  <meta property="og:url" content="https://myxterm.org/zh-cn/articles/ai-coding-agent-ssh-access-mcp">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="让 AI 代理用 SSH 而不交出密钥 | MyXterm">
+  <meta name="twitter:description" content="让 Claude Code、OpenCode 等编码代理在服务器上执行命令，每条由你批准，密码和 SSH 密钥仍由你保管。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm 文章" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "AI 代理的 SSH 访问", "item": "https://myxterm.org/zh-cn/articles/ai-coding-agent-ssh-access-mcp"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "让 AI 编码代理访问服务器，而不交出密码或密钥", "description": "让 Claude Code、OpenCode 等编码代理在服务器上执行命令，每条由你批准，密码和 SSH 密钥仍由你保管。", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/ai-coding-agent-ssh-access-mcp", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Claude Code 能使用 SSH 吗？", "acceptedAnswer": {"@type": "Answer", "text": "能。它可以像运行其他命令一样在你的 Shell 中运行 ssh，使用你的密钥和 SSH 代理。通过 MyXterm 这类 MCP 服务器，它可以在主机上运行命令而不持有密钥。"}}, {"@type": "Question", "name": "AI 代理能看到我的密码吗？", "acceptedAnswer": {"@type": "Answer", "text": "通过 MyXterm 时不能。MyXterm 自己登录，只返回命令的输出。"}}, {"@type": "Question", "name": "可以让代理在生产服务器上工作吗？", "acceptedAnswer": {"@type": "Answer", "text": "通过 MyXterm 不行：标为 PROD 或没有标签的会话无法授权。更好的办法是使用单独的账户，其密钥绑定到一条只读命令。"}}, {"@type": "Question", "name": "它在 Windows 上能用吗？", "acceptedAnswer": {"@type": "Answer", "text": "MCP 服务器只在 macOS 和 Linux 版本中提供。在 Windows 上，请在服务器上使用受限账户和密钥。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/zh-cn/">MyXterm</a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="/zh-cn/docs/">文档</a></li>
+          <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
+          <li><a href="/zh-cn/alternatives">对比</a></li>
+          <li><a href="/zh-cn/faq">常见问题</a></li>
+          <li><a href="/zh-cn/roadmap">路线图</a></li>
+          <li><a href="/zh-cn/news">新闻</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/ai-coding-agent-ssh-access-mcp" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/ai-coding-agent-ssh-access-mcp" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/ai-coding-agent-ssh-access-mcp" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ai-coding-agent-ssh-access-mcp" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ai-coding-agent-ssh-access-mcp" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/ai-coding-agent-ssh-access-mcp" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/ai-coding-agent-ssh-access-mcp" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ai-coding-agent-ssh-access-mcp" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ai-coding-agent-ssh-access-mcp" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/zh-cn/download">下载</a>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
+      <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / AI 代理的 SSH 访问</p>
+      <article class="doc guide">
+      <h1>让 AI 编码代理访问服务器，而不交出密码或密钥</h1>
+      <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-26">2026-12-26</time> · <a href="/zh-cn/articles/">全部文章</a></p>
+      <div class="tldr">
+        <p><strong>简短回答。</strong>不要把密码或私钥放在代理能读到的地方，也不要让它在无人看管时用你自己的 SSH 代理和密钥运行 <code>ssh</code>。要么在服务器上给它一个只能做一件事的账户，要么在两者之间放一个中介，由中介自己登录并先征求你的同意。MyXterm 1.0.0 以 MCP 服务器的形式提供了这样的中介。它是 macOS 和 Linux 上的预览功能。</p>
+      </div>
+
+      <p>能在真实主机上读日志或重启测试服务的代理，能省下大量复制粘贴。问题是，用同样的访问权限它还能做什么。</p>
+
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#risk">代理能触及什么</a></li><li><a href="#ways">三种方式对比</a></li><li><a href="#restricted">只做一件事的密钥</a></li><li><a href="#myxterm">MyXterm 的 MCP 服务器</a></li><li><a href="#setup">如何设置</a></li><li><a href="#limits">限制</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+
+      <h2 id="risk">代理替你运行 ssh 时能触及什么</h2>
+      <p>终端中的代理以你的身份运行。如果它可以启动 <code>ssh</code>，就会用你的 <code>ssh-agent</code> 持有的每一把密钥登录 <code>~/.ssh/config</code> 中的每一台主机。它不需要看到密钥就能使用。</p>
+      <p>它还可能被误导。日志文件或代码仓库中的文字可以携带模型会照做的指令。OWASP 称之为间接提示注入，建议采用最小权限，并对高风险操作要求人工批准 <a class="src" href="#s-owasp">[1]</a>。</p>
+      <p>这些代理有权限规则，你应该使用：</p>
+      <ul>
+      <li><strong>Claude Code</strong> 在执行大多数 Shell 命令前会询问，并有 deny、ask 和 allow 规则。其文档指出，限制命令参数的匹配模式很脆弱，禁止读取某个文件的规则并不能覆盖打开该文件的脚本 <a class="src" href="#s-ccperm">[2]</a>。</li>
+      <li><strong>OpenCode</strong> 可以设置为执行每条 Shell 命令前都询问 <a class="src" href="#s-ocperm">[3]</a>。</li>
+      </ul>
+      <p>这些规则看的是你计算机上的文本。它们不知道哪台主机是生产主机。</p>
+
+      <h2 id="ways">让代理访问服务器的三种方式</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">方式</th><th scope="col">代理掌握什么</th><th scope="col">谁来决定</th><th scope="col">适合</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">你自己的 <code>ssh</code> 和密钥</th><td data-label="代理掌握什么">你的密钥能打开的一切</td><td data-label="谁来决定">代理的权限规则</td><td data-label="适合">用完即弃的虚拟机</td></tr>
+            <tr><th scope="row">独立账户和受限密钥</th><td data-label="代理掌握什么">一把只做一件事的密钥</td><td data-label="谁来决定">服务器</td><td data-label="适合">固定任务，例如读取某个日志或检查备份</td></tr>
+            <tr><th scope="row">替它登录的中介</th><td data-label="代理掌握什么">不持有任何密钥和密码</td><td data-label="谁来决定">你，逐条命令决定</td><td data-label="适合">在实验和预发布主机上处理多变的任务</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="restricted">只能做一件事的密钥</h2>
+      <p>固定任务不需要额外软件。创建单独的账户和密钥，并在服务器的 <code>authorized_keys</code> 中把密钥绑定到一条命令：</p>
+      <pre data-i18n="skip"><code>restrict,command="journalctl -u nginx -n 200 --no-pager" ssh-ed25519 AAAA... agent-readlog</code></pre>
+      <p>使用 <code>command=</code> 后，无论客户端请求什么，服务器都运行该命令，<code>restrict</code> 则关闭端口、代理和 X11 转发 <a class="src" href="#s-sshd">[4]</a>。账户需要属于 <code>systemd-journal</code> 组才能读取 journal。这是三种方式中最强的，因为由服务器强制执行。它不适合每次都不同的工作。</p>
+      <p>如果代理确实使用你的密钥，请用 <code>ssh-add -c</code> 加载。这样每次使用密钥时 <code>ssh-agent</code> 都会询问你 <a class="src" href="#s-sshadd">[5]</a>。它询问的是登录，而不是命令。</p>
+
+      <h2 id="myxterm">MyXterm 的 MCP 服务器：每条命令都由你批准</h2>
+      <p data-i18n="fact">MyXterm 是适用于 macOS、Windows 和 Linux 的免费开源（Apache-2.0）SSH 客户端和连接管理器。下面的一切都包含在 1.0.0 版中。</p>
+      <p data-i18n="fact">MCP（Model Context Protocol）是代理调用外部工具的方式。本地服务器是由代理启动、通过标准输入输出与之通信的程序 <a class="src" href="#s-mcp">[6]</a>。MyXterm 的实现是一个小型辅助程序 <code>myxterm mcp</code>，它把请求转给正在运行的应用 <a class="src" href="#s-mx">[7]</a>。没有任何东西在网络上监听。</p>
+      <ul data-i18n="fact">
+      <li><strong>代理能看到</strong>你授权给它的 SSH 会话名称。它可以请求在其中某个会话上运行命令。</li>
+      <li><strong>你会看到</strong> MyXterm 中的批准卡片，上面有确切的命令、主机和代理给出的理由。在你批准之前不会发送任何内容。你可以允许完全相同的命令在几分钟内重复执行。</li>
+      <li><strong>由 MyXterm 登录，</strong>使用会话的密码或密钥。代理只拿到输出。如果输出中包含 MyXterm 已知的该主机的密码或密钥，整个结果会被扣下。</li>
+      <li><strong>生产环境不在范围内。</strong>标为 PROD 的会话无法授权，没有环境标签的会话按 PROD 处理。</li>
+      <li><strong>授权会到期：</strong>除非你另行选择，实验会话为 8 小时，预发布为 1 小时。如果主机、用户、跳板机或主机密钥发生变化，授权会停止，直到你查看。请求和结果记录在你的计算机上。</li>
+      </ul>
+      <p data-i18n="fact">当命令启动脚本时，例如 <code>cd /srv/app && ./deploy.sh</code>，卡片会写出该文件名。<strong>检查文件</strong>显示其内容和 SHA-256。如果命令即将运行时文件已被修改，则什么都不运行。</p>
+
+      <h2 id="setup">在 Claude Code 或 OpenCode 中设置</h2>
+      <ol data-i18n="fact">
+      <li>把代理可以使用的会话标为 LAB 或 STG。</li>
+      <li>在“设置”中开启 AI 代理，在“AI 代理”页面配对工具并把这些会话授权给它。MyXterm 会显示客户端 ID 和要粘贴的文本。</li>
+      <li>把服务器添加到代理中。以 Mac 上的 Claude Code 为例，使用你自己的客户端 ID：</li>
+      </ol>
+      <pre data-i18n="skip"><code>claude mcp add myxterm -- /Applications/MyXterm.app/Contents/MacOS/MyXterm mcp --client claude-code-91c0</code></pre>
+      <p data-i18n="fact">在 Linux 上程序名为 <code>myxterm</code>。每次启动 MyXterm 后都要重新允许代理。</p>
+      <p>然后在代理自己的 Shell 中禁止 <code>ssh</code> 和 <code>scp</code>，例如在 Claude Code 的 <code>deny</code> 下写 <code>Bash(ssh *)</code>。该规则匹配不到按路径启动或从脚本中启动的 <code>ssh</code> <a class="src" href="#s-ccperm">[2]</a>，因此它只是引导代理，并不是屏障。</p>
+
+      <h2 id="limits">这种做法不能防范什么</h2>
+      <ul data-i18n="fact">
+      <li><strong>它是预览功能。</strong>Claude Code 在 macOS 上试过。OpenCode、其他代理和 Linux 没有试过。Windows 版本没有此功能。</li>
+      <li><strong>你的批准就是防护。</strong>MyXterm 不判断命令是否有害。</li>
+      <li><strong>代理仍以你的身份运行。</strong>除非沙箱阻止，它能读到你能读的内容，包括 <code>~/.ssh</code>。</li>
+      <li>如果代理的模型运行在云端，<strong>输出会离开你的计算机。</strong></li>
+      <li><strong>脚本可能加载其他文件。</strong>只有卡片上的那一个文件会被检查。</li>
+      </ul>
+      <p>要对许多服务器做变更，让代理编写 Ansible playbook，像审查其他代码一样审查它，然后自己运行。夜间任务请使用受限密钥，因为那时没有人在场批准。</p>
+      <p>相关内容：<a href="/zh-cn/articles/run-command-on-multiple-servers">在多台服务器上运行同一条命令</a>、<a href="/zh-cn/articles/ssh-jump-host-proxyjump">用跳板机代替代理转发</a>和 <a href="/zh-cn/docs/">MyXterm 文档</a>。</p>
+      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/docs/features">功能与状态</a></p>
+
+      <h2 id="faq">常见问题</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-acas-1">
+        <h3 id="faq-acas-1">Claude Code 能使用 SSH 吗？</h3>
+        <p>能。它可以像运行其他命令一样在你的 Shell 中运行 ssh，使用你的密钥和 SSH 代理。通过 MyXterm 这类 MCP 服务器，它可以在主机上运行命令而不持有密钥。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-acas-2">
+        <h3 id="faq-acas-2">AI 代理能看到我的密码吗？</h3>
+        <p>通过 MyXterm 时不能。MyXterm 自己登录，只返回命令的输出。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-acas-3">
+        <h3 id="faq-acas-3">可以让代理在生产服务器上工作吗？</h3>
+        <p>通过 MyXterm 不行：标为 PROD 或没有标签的会话无法授权。更好的办法是使用单独的账户，其密钥绑定到一条只读命令。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-acas-4">
+        <h3 id="faq-acas-4">它在 Windows 上能用吗？</h3>
+        <p>MCP 服务器只在 macOS 和 Linux 版本中提供。在 Windows 上，请在服务器上使用受限账户和密钥。</p>
+      </section>
+
+      <h2 id="sources">来源</h2>
+      <p data-i18n="fact" class="small muted">全部读取于2026年12月26日。示例中的主机和地址是文档专用地址和 <code>example.com</code>。MyXterm 的事实取自其 1.0.0 版的变更日志、用户指南和 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-owasp">OWASP，提示注入（LLM01）：<a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">genai.owasp.org/llmrisk/llm01-prompt-injection</a></li>
+        <li id="s-ccperm">Claude Code 文档，权限：<a href="https://code.claude.com/docs/en/permissions">code.claude.com/docs/en/permissions</a></li>
+        <li id="s-ocperm">OpenCode 文档，权限：<a href="https://opencode.ai/docs/permissions/">opencode.ai/docs/permissions</a></li>
+        <li id="s-sshd">OpenSSH，<code>sshd</code> 手册页，<code>authorized_keys</code> 选项：<a href="https://man.openbsd.org/sshd.8">man.openbsd.org/sshd.8</a></li>
+        <li id="s-sshadd">OpenSSH，<code>ssh-add</code> 手册页：<a href="https://man.openbsd.org/ssh-add.1">man.openbsd.org/ssh-add.1</a></li>
+        <li id="s-mcp">Model Context Protocol，架构：<a href="https://modelcontextprotocol.io/docs/learn/architecture">modelcontextprotocol.io/docs/learn/architecture</a></li>
+        <li id="s-mx">MyXterm 用户指南，AI 代理：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/AI_AGENTS.md">docs/user/AI_AGENTS.md</a></li>
+      </ol>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>永久免费开源。无需账号。无遥测。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="站点">
+          <h2 class="footer-h">站点</h2>
+          <ul>
+            <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/docs/">文档</a></li>
+            <li><a href="/zh-cn/alternatives">对比</a></li>
+            <li><a href="/zh-cn/free">永久免费</a></li>
+            <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/docs/guides/">指南</a></li>
+            <li><a href="/zh-cn/articles/">文章</a></li>
+            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
+            <li><a href="/zh-cn/faq">常见问题</a></li>
+            <li><a href="/zh-cn/news">新闻</a></li>
+            <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
+            <li><a href="/zh-cn/roadmap">路线图</a></li>
+            <li><a href="/zh-cn/docs/security">安全</a></li>
+            <li><a href="/zh-cn/privacy">隐私</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">代码仓库</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">讨论</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">安全政策</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="语言">
+          <h2 class="footer-h">语言</h2>
+          <ul><li><a href="/articles/ai-coding-agent-ssh-access-mcp" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/ai-coding-agent-ssh-access-mcp" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/ai-coding-agent-ssh-access-mcp" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ai-coding-agent-ssh-access-mcp" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ai-coding-agent-ssh-access-mcp" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/ai-coding-agent-ssh-access-mcp" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/ai-coding-agent-ssh-access-mcp" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ai-coding-agent-ssh-access-mcp" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/ai-coding-agent-ssh-access-mcp" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/ai-coding-agent-ssh-access-mcp" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li></ul>
+          <p class="small lang-credits">本翻译尚未经母语者审校，欢迎在 GitHub 上帮助改进： <a href="/zh-cn/docs/contributing#translations">如何参与翻译</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
+      <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
+    </div>
+  </footer>
+</body>
+</html>

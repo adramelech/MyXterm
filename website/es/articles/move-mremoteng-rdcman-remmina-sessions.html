@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Pasar sesiones de mRemoteNG o RDCMan a Mac o Linux | MyXterm</title>
+  <meta name="description" content="Pasar conexiones guardadas de mRemoteNG, RDCMan, Remmina o Tabby a Mac o Linux: dónde está cada archivo, qué se traspasa y por qué las contraseñas no.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/es/articles/move-mremoteng-rdcman-remmina-sessions">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/move-mremoteng-rdcman-remmina-sessions">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/move-mremoteng-rdcman-remmina-sessions">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Pasar sesiones de mRemoteNG o RDCMan a Mac o Linux | MyXterm">
+  <meta property="og:description" content="Pasar conexiones guardadas de mRemoteNG, RDCMan, Remmina o Tabby a Mac o Linux: dónde está cada archivo, qué se traspasa y por qué las contraseñas no.">
+  <meta property="og:url" content="https://myxterm.org/es/articles/move-mremoteng-rdcman-remmina-sessions">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm en un Mac: el árbol de sesiones, un terminal SSH y el panel Files (SFTP) en una sola ventana.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pasar sesiones de mRemoteNG o RDCMan a Mac o Linux | MyXterm">
+  <meta name="twitter:description" content="Pasar conexiones guardadas de mRemoteNG, RDCMan, Remmina o Tabby a Mac o Linux: dónde está cada archivo, qué se traspasa y por qué las contraseñas no.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="Artículos de MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Artículos", "item": "https://myxterm.org/es/articles/"}, {"@type": "ListItem", "position": 3, "name": "Pasar sesiones de mRemoteNG, RDCMan, Remmina o Tabby", "item": "https://myxterm.org/es/articles/move-mremoteng-rdcman-remmina-sessions"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Pasar las sesiones de mRemoteNG, RDCMan, Remmina o Tabby a un Mac o Linux", "description": "Pasar conexiones guardadas de mRemoteNG, RDCMan, Remmina o Tabby a Mac o Linux: dónde está cada archivo, qué se traspasa y por qué las contraseñas no.", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/move-mremoteng-rdcman-remmina-sessions", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Existe mRemoteNG para Mac o Linux?", "acceptedAnswer": {"@type": "Answer", "text": "No. El proyecto solo lo publica para Windows. Se pueden exportar sus conexiones como XML e importarlas en un cliente que funcione en el sistema propio, o convertir las SSH en ~/.ssh/config."}}, {"@type": "Question", "name": "¿Puedo abrir un archivo .rdg en un Mac?", "acceptedAnswer": {"@type": "Answer", "text": "No con Remote Desktop Connection Manager, que es un programa de Windows. Un archivo .rdg es XML, así que los nombres de los servidores se pueden leer con un editor de texto, y MyXterm importa sus grupos y servidores."}}, {"@type": "Question", "name": "¿Puedo llevarme mis contraseñas guardadas?", "acceptedAnswer": {"@type": "Answer", "text": "Desde estos cuatro programas a MyXterm, no. Su importador solo las cuenta. Las contraseñas de RDCMan están ligadas a la cuenta de Windows o a un certificado, así que de todos modos no se abrirían en otro equipo."}}, {"@type": "Question", "name": "¿Cambia la importación mi programa anterior?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm solo lee el archivo elegido. mRemoteNG, RDCMan, Remmina y Tabby siguen funcionando con él como antes."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/es/">MyXterm</a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="/es/docs/">Documentación</a></li>
+          <li><a href="/es/articles/" aria-current="true">Artículos</a></li>
+          <li><a href="/es/alternatives">Comparativa</a></li>
+          <li><a href="/es/faq">Preguntas frecuentes</a></li>
+          <li><a href="/es/roadmap">Hoja de ruta</a></li>
+          <li><a href="/es/news">Noticias</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Español ES"><span class="lang-name" lang="es">Español</span><span class="lang-code" aria-hidden="true">ES</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/fr/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/es/download">Descargar</a>
+      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparar</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">El gestor de incidencias (issues) de GitHub está en inglés. Las incidencias se leen en inglés (también se aceptan en ruso).</p>
+      <p class="breadcrumbs"><a href="/es/">Inicio</a> / <a href="/es/articles/">Artículos</a> / Pasar sesiones de mRemoteNG, RDCMan, Remmina o Tabby</p>
+      <article class="doc guide">
+      <h1>Pasar las sesiones de mRemoteNG, RDCMan, Remmina o Tabby a un Mac o Linux</h1>
+      <p class="guide-meta">Por Pavel Stegnii · Publicado: <time datetime="2026-12-26">26/12/2026</time> · <a href="/es/articles/">Todos los artículos</a></p>
+      <div class="tldr">
+        <p><strong>Respuesta breve.</strong> mRemoteNG y Remote Desktop Connection Manager solo funcionan en Windows, pero ambos guardan sus conexiones en un archivo XML que se puede llevar. Exportar ese archivo, copiarlo al equipo nuevo y convertir la parte SSH en <code>~/.ssh/config</code> con el script de abajo o importar el archivo en MyXterm, que también lee Remmina y Tabby. Los nombres, carpetas, hosts, puertos y usuarios se traspasan; las contraseñas hay que volver a escribirlas.</p>
+      </div>
+
+      <p>Reescribir doscientas conexiones a mano es como se cuelan erratas en un inventario. Esta página muestra dónde guarda su lista cada programa, qué partes sobreviven al traslado y cómo comprobar el resultado antes de borrar nada. Conviene conservar el equipo antiguo o una copia del archivo hasta haber abierto una vez desde el nuevo cada host importante.</p>
+
+      <nav class="on-this-page" aria-label="En esta página"><strong>En esta página</strong><ul><li><a href="#where">Dónde guarda cada programa su lista</a></li><li><a href="#passwords">Por qué las contraseñas se quedan atrás</a></li><li><a href="#script">De mRemoteNG a ~/.ssh/config</a></li><li><a href="#myxterm">Importar en MyXterm</a></li><li><a href="#other">Cuándo encaja mejor otra herramienta</a></li><li><a href="#faq">Preguntas frecuentes</a></li><li><a href="#sources">Fuentes</a></li></ul></nav>
+
+      <h2 id="where">Dónde guarda cada programa sus conexiones</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Programa</th><th scope="col">Archivo</th><th scope="col">Cómo obtenerlo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">mRemoteNG</th><td data-label="Archivo"><code>%APPDATA%\mRemoteNG\confCons.xml</code> <a class="src" href="#s-mx">[5]</a></td><td data-label="Cómo obtenerlo">Copiarlo, o exportar a XML o CSV con el cuadro de exportación <a class="src" href="#s-mrng">[1]</a></td></tr>
+            <tr><th scope="row">Remote Desktop Connection Manager (RDCMan)</th><td data-label="Archivo">El archivo <code>.rdg</code> que se abre en él</td><td data-label="Cómo obtenerlo">Menú File, guardar <a class="src" href="#s-rdc">[2]</a>; después copiar el archivo</td></tr>
+            <tr><th scope="row">Remmina</th><td data-label="Archivo">Un archivo <code>.remmina</code> por conexión en <code>~/.local/share/remmina</code> <a class="src" href="#s-rem">[3]</a></td><td data-label="Cómo obtenerlo">Copiar la carpeta</td></tr>
+            <tr><th scope="row">Tabby</th><td data-label="Archivo"><code>config.yaml</code> en <code>%APPDATA%\tabby</code>, <code>~/.config/tabby</code> o <code>~/Library/Application Support/tabby</code> <a class="src" href="#s-mx">[5]</a></td><td data-label="Cómo obtenerlo">Copiar el archivo</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>mRemoteNG puede cifrar el archivo entero. Entonces ningún otro programa puede leerlo, así que hay que desactivar <q>Completely encrypt connection file</q> en Tools › Options › Security, guardar y exportar de nuevo. Conviene tratar el archivo como una lista de contraseñas mientras viaja: contiene todos los nombres de host y de usuario que se tienen.</p>
+
+      <h2 id="passwords">Por qué las contraseñas se quedan atrás</h2>
+      <p>RDCMan cifra las contraseñas guardadas para la cuenta de Windows que las guardó, o con un certificado <a class="src" href="#s-rdc">[2]</a>. En otro equipo no se pueden abrir. Remmina las guarda en el llavero del escritorio o cifradas a su manera, y mRemoteNG las cifra dentro del archivo. Conviene prever un día de tecleo o, mejor, aprovechar el traslado para sustituir las contraseñas por claves:</p>
+      <pre data-i18n="skip"><code>ssh-keygen -t ed25519
+ssh-copy-id ops@web01.example.com</code></pre>
+
+      <h2 id="script">Las conexiones SSH de mRemoteNG como ~/.ssh/config</h2>
+      <p>Si solo se necesitan los hosts SSH, puede que no haga falta ningún otro programa. Este script de Python lee <code>confCons.xml</code>, respeta los ajustes heredados de las carpetas e imprime un bloque por cada conexión SSH. No toca las contraseñas:</p>
+      <pre data-i18n="skip"><code>import re, sys
+import xml.etree.ElementTree as ET
+
+def walk(node, up):
+    for n in node.findall("Node"):
+        get = lambda k: up.get(k, "") if n.get("Inherit" + k, "").lower() == "true" else n.get(k, "")
+        val = {k: get(k) for k in ("Username", "Port", "Protocol")}
+        if n.get("Type") == "Container":
+            walk(n, val)
+        elif val["Protocol"] == "SSH2":
+            print("Host", re.sub(r"[^\w.-]+", "-", n.get("Name", "")))
+            print("    HostName", n.get("Hostname", ""))
+            for key, word in (("Username", "User"), ("Port", "Port")):
+                if val[key]:
+                    print("   ", word, val[key])
+            print()
+
+walk(ET.parse(sys.argv[1]).getroot(), {})</code></pre>
+      <p>Guardarlo como <code>mremoteng.py</code>, ejecutar <code>python3 mremoteng.py confCons.xml &gt; hosts.conf</code>, leer el resultado y añadir <code>Include hosts.conf</code> al principio de <code>~/.ssh/config</code> una vez que el archivo esté en <code>~/.ssh</code>. Probamos el script con un archivo pequeño escrito a mano según el formato de mRemoteNG.</p>
+
+      <h2 id="myxterm">Importar el archivo en MyXterm</h2>
+      <p data-i18n="fact">MyXterm es un cliente SSH y gestor de conexiones gratuito y de código abierto (Apache-2.0) para macOS, Windows y Linux. Todo lo que sigue está en la versión 1.0.0.</p>
+      <ol data-i18n="fact">
+      <li>En el equipo nuevo, elegir Hosts › Import › <strong>Other programs…</strong> y seleccionar el archivo o la carpeta. MyXterm reconoce por su contenido qué programa lo escribió <a class="src" href="#s-mx">[5]</a>.</li>
+      <li>Leer el resumen: qué se traspasa, qué se omite y por qué. No se guarda nada antes de pulsar Import.</li>
+      <li>Abrir algunos hosts de cada tipo. Importar otra vez el mismo archivo no añade nada dos veces.</li>
+      </ol>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Desde</th><th scope="col">Se traspasa</th><th scope="col">Se queda atrás</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">mRemoteNG</th><td data-label="Se traspasa">Carpetas y ajustes heredados; SSH, Telnet, RDP, VNC, HTTP y HTTPS; host, puerto, usuario, descripción</td><td data-label="Se queda atrás">Rlogin y RAW, túneles SSH, RD Gateway, herramientas externas</td></tr>
+            <tr><th scope="row">RDCMan</th><td data-label="Se traspasa">Grupos como carpetas; nombre, equipo, puerto, usuario y dominio, también cuando los define un grupo; comentario</td><td data-label="Se queda atrás">RD Gateway, programas de inicio, unidades compartidas, consolas de Hyper-V, grupos inteligentes</td></tr>
+            <tr><th scope="row">Remmina</th><td data-label="Se traspasa">Grupos; SSH, SFTP (como SSH), RDP, VNC; servidor, puerto, usuario, dominio, ruta de la clave</td><td data-label="Se queda atrás">Túneles SSH, gateway, carpetas compartidas, comandos</td></tr>
+            <tr><th scope="row">Tabby</th><td data-label="Se traspasa">Perfiles SSH y Telnet, grupos, hosts de salto, archivo de clave, reenvío del agente y de X11</td><td data-label="Se queda atrás">Perfiles serie y locales, proxies, reenvíos; un archivo de configuración cifrado</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">Las contraseñas y claves privadas nunca se leen; el resumen solo las cuenta. La importación de Remote Desktop Connection Manager se probó con un archivo escrito por la versión 3.23. Las demás se escribieron a partir del código fuente publicado de los programas y se probaron con archivos creados para las pruebas. Si el propio no se traspasa bien, se agradece que se comunique con un ejemplo inventado.</p>
+      <p data-i18n="fact">MyXterm también lee electerm, KiTTY, SuperPuTTY, archivos <code>.rdp</code> y tablas CSV. No lee documentos de Royal TS ni de Remote Desktop Manager.</p>
+
+      <h2 id="other">Cuándo encaja mejor otra herramienta</h2>
+      <ul>
+      <li><strong>Sobre todo RDP a través de un gateway:</strong> la pestaña RDP de MyXterm no tiene RD Gateway. Windows App de Microsoft en el Mac sí <a class="src" href="#s-winapp">[4]</a>, y Remmina en Linux es un cliente RDP y VNC maduro.</li>
+      <li><strong>Para quien sigue en Windows:</strong> conservar mRemoteNG o RDCMan. Microsoft publicó RDCMan 3.23 el 5 de noviembre de 2026 <a class="src" href="#s-rdc">[2]</a>.</li>
+      <li><strong>Solo SSH, en el terminal que se prefiera:</strong> el archivo de configuración de arriba es todo lo que hace falta.</li>
+      </ul>
+      <p>¿Se viene de otro programa? Hay guías para <a href="/es/articles/move-mobaxterm-sessions-to-mac-linux">MobaXterm</a>, <a href="/es/articles/move-putty-sessions-to-mac-linux">PuTTY</a> y <a href="/es/articles/move-securecrt-sessions">SecureCRT</a>. En qué se diferencian mRemoteNG y MyXterm está en la página <a href="/es/mremoteng-alternative">Alternativa a mRemoteNG</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/es/download">Descargar MyXterm</a> <a class="btn" href="/es/docs/features">Funciones y estado</a></p>
+
+      <h2 id="faq">Preguntas frecuentes</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mmrr-1">
+        <h3 id="faq-mmrr-1">¿Existe mRemoteNG para Mac o Linux?</h3>
+        <p>No. El proyecto solo lo publica para Windows. Se pueden exportar sus conexiones como XML e importarlas en un cliente que funcione en el sistema propio, o convertir las SSH en ~/.ssh/config.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mmrr-2">
+        <h3 id="faq-mmrr-2">¿Puedo abrir un archivo .rdg en un Mac?</h3>
+        <p>No con Remote Desktop Connection Manager, que es un programa de Windows. Un archivo .rdg es XML, así que los nombres de los servidores se pueden leer con un editor de texto, y MyXterm importa sus grupos y servidores.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mmrr-3">
+        <h3 id="faq-mmrr-3">¿Puedo llevarme mis contraseñas guardadas?</h3>
+        <p>Desde estos cuatro programas a MyXterm, no. Su importador solo las cuenta. Las contraseñas de RDCMan están ligadas a la cuenta de Windows o a un certificado, así que de todos modos no se abrirían en otro equipo.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mmrr-4">
+        <h3 id="faq-mmrr-4">¿Cambia la importación mi programa anterior?</h3>
+        <p>No. MyXterm solo lee el archivo elegido. mRemoteNG, RDCMan, Remmina y Tabby siguen funcionando con él como antes.</p>
+      </section>
+
+      <h2 id="sources">Fuentes</h2>
+      <p data-i18n="fact" class="small muted">Todo consultado el 26 de diciembre de 2026. Los hosts y direcciones de los ejemplos son direcciones de documentación y <code>example.com</code>. Los datos de MyXterm proceden de su registro de cambios, la guía de usuario y <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> de la versión 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-mrng">Documentación de mRemoteNG, importación y exportación: <a href="https://mremoteng.readthedocs.io/en/latest/user_interface/import_export.html">mremoteng.readthedocs.io</a></li>
+        <li id="s-rdc">Microsoft Sysinternals, Remote Desktop Connection Manager: <a href="https://learn.microsoft.com/en-us/sysinternals/downloads/rdcman">learn.microsoft.com/en-us/sysinternals/downloads/rdcman</a></li>
+        <li id="s-rem">Código fuente de Remmina, la carpeta de datos: <a href="https://gitlab.com/Remmina/Remmina/-/blob/master/src/remmina_file_manager.c">gitlab.com/Remmina/Remmina</a></li>
+        <li id="s-winapp">Apple App Store, Windows App (se conecta a través de una Remote Desktop Gateway): <a href="https://apps.apple.com/us/app/windows-app/id1295203466">apps.apple.com</a></li>
+        <li id="s-mx">Guía de usuario de MyXterm, importar sesiones (ubicación de los archivos y qué se traspasa): <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/IMPORT.md">docs/user/IMPORT.md</a></li>
+      </ol>
+      <p class="updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Gratuito y de código abierto para siempre. Sin cuentas. Sin telemetría.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Sitio">
+          <h2 class="footer-h">Sitio</h2>
+          <ul>
+            <li><a href="/es/download">Descargar</a></li>
+            <li><a href="/es/docs/">Documentación</a></li>
+            <li><a href="/es/alternatives">Comparativa</a></li>
+            <li><a href="/es/free">Gratuito para siempre</a></li>
+            <li><a href="/es/mobaxterm-alternative">Alternativa a MobaXterm</a></li>
+            <li><a href="/es/docs/guides/">Guías</a></li>
+            <li><a href="/es/articles/">Artículos</a></li>
+            <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
+            <li><a href="/es/faq">Preguntas frecuentes</a></li>
+            <li><a href="/es/news">Noticias</a></li>
+            <li><a href="/es/docs/changelog">Notas de la versión</a></li>
+            <li><a href="/es/roadmap">Hoja de ruta</a></li>
+            <li><a href="/es/docs/security">Seguridad</a></li>
+            <li><a href="/es/privacy">Privacidad</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repositorio</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Incidencias (issues)</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discusiones</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Versiones</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Política de seguridad</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Idioma">
+          <h2 class="footer-h">Idioma</h2>
+          <ul><li><a href="/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="es" lang="es" aria-current="true">Español</a></li><li><a href="/fr/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/move-mremoteng-rdcman-remmina-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Ningún hablante nativo ha revisado aún esta traducción. Ayude a mejorarla en GitHub: <a href="/es/docs/contributing#translations">cómo ayudar con la traducción</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii y colaboradores de MyXterm · Licencia <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desarrollado por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden y KeePassXC son marcas de sus respectivos propietarios; MyXterm no está afiliado a ninguno de ellos ni cuenta con su respaldo o patrocinio. Se nombran solo para describir la compatibilidad y las diferencias.</p>
+      <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

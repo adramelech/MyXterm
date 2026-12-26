@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="electerm 替代品：原生 SSH 和 SFTP 客户端 | MyXterm">
   <meta name="twitter:description" content="electerm 和 MyXterm 都是免费开源的 SSH 和 SFTP 客户端。区别在于：原生应用与 Electron、钥匙串中的机密、同步、人工智能、支持的平台。">
@@ -46,8 +46,8 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "替代品", "item": "https://myxterm.org/zh-cn/alternatives"}, {"@type": "ListItem", "position": 3, "name": "electerm 替代品", "item": "https://myxterm.org/zh-cn/electerm-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "WebPage", "name": "An electerm alternative: a native, open-source SSH client", "description": "electerm 和 MyXterm 都是免费开源的 SSH 和 SFTP 客户端。区别在于：原生应用与 Electron、钥匙串中的机密、同步、人工智能、支持的平台。", "url": "https://myxterm.org/zh-cn/electerm-alternative", "datePublished": "2026-12-01", "dateModified": "2026-12-16", "isPartOf": {"@type": "WebSite", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "electerm 和 MyXterm 有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "两者都是免费开源的 SSH 和 SFTP 客户端。electerm 是已发布的 Electron 应用，还支持 FTP、RDP、VNC 和 Spice、移动系统、同步和人工智能助手。MyXterm 是用 Rust 编写的原生应用，2026年12月才有稳定版，重点放在大量会话的管理、与连接绑定的 SFTP、生产环境标记，以及把机密保存在系统钥匙串中。"}}, {"@type": "Question", "name": "MyXterm 基于 Electron 吗？", "acceptedAnswer": {"@type": "Answer", "text": "不是。MyXterm 用 Rust 编写，原生界面由 GPU 渲染。在有公开的基准测试结果之前，我们不会声称它比 electerm 更轻量或更快。"}}, {"@type": "Question", "name": "MyXterm 能像 electerm 一样同步会话吗？", "acceptedAnswer": {"@type": "Answer", "text": "暂时不能。MyXterm 没有同步功能，也没有账号。计划支持导出为纯 TOML 目录，由你自己保管在自己的存储里。"}}, {"@type": "Question", "name": "MyXterm 能导入 electerm 的书签吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能。如果主机在 ~/.ssh/config 中，MyXterm 可以导入该文件；也可以导入 MobaXterm、PuTTY 和 SecureCRT。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "WebPage", "name": "An electerm alternative: a native, open-source SSH client", "description": "electerm 和 MyXterm 都是免费开源的 SSH 和 SFTP 客户端。区别在于：原生应用与 Electron、钥匙串中的机密、同步、人工智能、支持的平台。", "url": "https://myxterm.org/zh-cn/electerm-alternative", "datePublished": "2026-12-01", "dateModified": "2026-12-26", "isPartOf": {"@type": "WebSite", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "electerm 和 MyXterm 有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "两者都是免费开源的 SSH 和 SFTP 客户端，带 FTP、RDP 和 VNC。electerm 是 Electron 应用，还涵盖 Spice、移动系统和 AI 助手。MyXterm 是用 Rust 编写的原生应用，面向大量会话列表、与连接绑定的 SFTP、生产环境标记和存放在系统钥匙串中的机密。"}}, {"@type": "Question", "name": "MyXterm 基于 Electron 吗？", "acceptedAnswer": {"@type": "Answer", "text": "不是。MyXterm 用 Rust 编写，原生界面由 GPU 渲染。在有公开的基准测试结果之前，我们不会声称它比 electerm 更轻量或更快。"}}, {"@type": "Question", "name": "MyXterm 能像 electerm 一样同步会话吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，在电脑之间同步：会话、文件夹、标签和片段，经加密后通过由你自己的云应用或文件共享承载的文件夹传递。密码不同步，也没有账户。"}}, {"@type": "Question", "name": "MyXterm 能导入 electerm 的书签吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，使用 electerm 书签导出生成的 JSON 文件：SSH、Telnet、RDP、VNC、串口和网页书签及其分组。文件中的密码和密钥不会迁移。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -57,6 +57,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/">文章</a></li>
           <li><a href="/zh-cn/alternatives" aria-current="true">对比</a></li>
@@ -69,7 +70,7 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/electerm-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/electerm-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/electerm-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/electerm-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/electerm-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/electerm-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/electerm-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/electerm-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/electerm-alternative" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -78,10 +79,10 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/alternatives">对比</a> / electerm 替代品</p>
       <h1>原生开源的 electerm 替代品：SSH 客户端</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm 是一款免费开源（Apache-2.0）的 SSH 客户端和连接管理器，支持 macOS、Linux 和 Windows，最新稳定版为 <data class="rel" value="v0.1.5">v0.1.5</data>。electerm 同样免费开源（MIT）：其代码仓库把它描述为面向桌面和移动系统的 terminal/ssh/sftp/ftp/telnet/serialport/RDP/VNC/Spice 客户端 <a class="src" href="#s-electerm">[1]</a>。两者都免费，所以选择取决于设计、功能范围和成熟度，而不是价格。</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></span> <span>各版本已在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试；Linux 安装包还在 10 个发行版上做过安装测试</span> <span><a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a></span></p>
+      <p data-i18n="fact" class="lede">MyXterm 1.0 是一个面向 macOS、Windows 和 Linux 的免费开源（Apache-2.0）程序：SSH、SFTP、FTP 和 S3、RDP 和 VNC、Telnet 和串口、隧道、容器、tmux 和主机监视器，都在一个窗口的标签页中。没有付费版，也不需要账户。electerm 同样免费开源（MIT）；它运行在 Electron 上，MyXterm 是用 Rust 编写的原生应用。<a class="src" href="#s-electerm">[1]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前的稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未做代码签名。</strong></span> <span>各版本在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试</span> <span><a href="/zh-cn/docs/changelog#v1.0.0-limitations">已知限制</a></span></p>
 
-      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#glance">概览</a></li><li><a href="#stay">哪些人适合继续用 electerm</a></li><li><a href="#differs">MyXterm 的不同之处</a></li><li><a href="#behind">落后之处</a></li><li><a href="#move">迁移会话</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#glance">概览</a></li><li><a href="#differs">MyXterm 能给你什么</a></li><li><a href="#move">迁移会话</a></li><li><a href="#behind">electerm 有而 MyXterm 没有的功能</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
 
       <h2 id="glance">electerm 与 MyXterm 一览</h2>
       <p data-i18n="fact">electerm 一列的资料来源：其 GitHub 仓库、README、<code>package.json</code> 和发布页，查阅于 2026年12月1日。</p>
@@ -93,51 +94,45 @@
             <tr><th scope="row">技术栈</th><td data-label="electerm">Electron（见其 <code>package.json</code>）<a class="src" href="#s-electerm-pkg">[2]</a></td><td data-label="MyXterm">Rust，GPU 渲染的原生界面</td></tr>
             <tr><th scope="row">运行平台</th><td data-label="electerm">Windows 7+、macOS 10.15+、多种架构的 Linux、Android、iOS 和 HarmonyOS <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">macOS、Windows、Linux（仅桌面端）</td></tr>
             <tr><th scope="row">发布状态</th><td data-label="electerm">v5.20.0，发布于 2026年11月27日 <a class="src" href="#s-electerm-rel">[3]</a></td><td data-label="MyXterm">稳定版 <data class="rel" value="v0.1.5">v0.1.5</data>；仅 macOS 版已签名</td></tr>
-            <tr><th scope="row">协议</th><td data-label="electerm">SSH、SFTP、FTP、Telnet、串口、RDP、VNC 和 Spice <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">SSH <span class="st st-partial">部分完成</span> <span class="id">SSH-001</span>，SFTP <span class="st st-partial">部分完成</span> <span class="id">SFTP-001</span>，串口 <span class="st st-partial">部分完成</span> <span class="id">SER-001</span>，Telnet <span class="st st-partial">部分完成</span> <span class="id">PROTO-001</span>，mosh <span class="st st-partial">部分完成</span> <span class="id">PROTO-002</span>；FTP/FTPS 客户端 <span class="st st-partial">部分完成</span> <span class="id">PROTO-006</span>，尚未接入文件面板；RDP 默认在内置标签页中打开 <span class="st st-partial">部分完成</span> <span class="id">PROTO-003</span>；VNC 自 0.1.3 起默认在内置标签页中打开 <span class="st st-in_progress">进行中</span> <span class="id">PROTO-004</span>；也可以选择改用系统客户端打开 RDP 或 VNC <span class="st st-partial">部分完成</span> <span class="id">SESS-111</span></td></tr>
-            <tr><th scope="row">同步</th><td data-label="electerm">书签和设置可同步到 GitHub 或 Gitee 的私密 gist、WebDAV、自定义服务器或 electerm cloud <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">没有同步；可导出为 TOML 目录树 <span class="st st-planned">计划中</span> <span class="id">SESS-003</span></td></tr>
-            <tr><th scope="row">人工智能</th><td data-label="electerm">人工智能助手，可建议命令和脚本，其代理模式还能执行终端操作 <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">没有；可选的本地助手，默认关闭 <span class="st st-planned">计划中</span> <span class="id">AI-001</span></td></tr>
-            <tr><th scope="row">带内传输</th><td data-label="electerm">Zmodem（rz、sz）和 Trzsz <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">ZMODEM <span class="st st-partial">部分完成</span> <span class="id">XFER-101</span></td></tr>
+            <tr><th scope="row">协议</th><td data-label="electerm">SSH、SFTP、FTP、Telnet、串口、RDP、VNC 和 Spice <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">SSH、SFTP、串口、Telnet、mosh、FTP、FTPS 和 S3。RDP 和 VNC 可在标签页中打开，或在系统的程序中打开。RDP 支持剪贴板，声音和共享文件夹在你打开后可用；VNC 目前还没有剪贴板和文件传输</td></tr>
+            <tr><th scope="row">同步</th><td data-label="electerm">书签和设置可同步到 GitHub 或 Gitee 的私密 gist、WebDAV、自定义服务器或 electerm cloud <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">会话、文件夹、标签和片段经你选择的文件夹同步，加密，默认关闭；不含密码</td></tr>
+            <tr><th scope="row">人工智能</th><td data-label="electerm">人工智能助手，可建议命令和脚本，其代理模式还能执行终端操作 <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">没有内置。在 macOS 和 Linux 上，外部编程代理可以经 MCP 请求执行命令，每一条都要你批准；预览功能，默认关闭</td></tr>
+            <tr><th scope="row">带内传输</th><td data-label="electerm">Zmodem（rz、sz）和 Trzsz <a class="src" href="#s-electerm">[1]</a></td><td data-label="MyXterm">ZMODEM</td></tr>
           </tbody>
         </table>
       </div>
 
-      <h2 id="stay">哪些人适合继续用 electerm</h2>
-      <ul data-i18n="fact">
-        <li data-status-of="PROTO-003=partial PROTO-004=in_progress"><strong>你现在就需要在一个应用里使用 SSH、SFTP、FTP、RDP 和 VNC。</strong>electerm 全部支持；MyXterm 自己的 RDP 标签页仍属部分完成，0.1.3 新增的 VNC 标签页还在进行中，只在 macOS 上手动试过，FTP 客户端也尚未接入文件面板。</li>
-        <li><strong>你要在手机或平板上使用，</strong>或者希望在多台设备间同步书签。MyXterm 只有桌面版，也没有同步功能。</li>
-        <li data-status-of="AI-001=planned"><strong>你想在终端里用人工智能助手。</strong>MyXterm 没有。</li>
-      </ul>
-
-      <h2 id="differs">MyXterm 的不同之处</h2>
+      <h2 id="differs">MyXterm 能给你什么</h2>
       <ul data-i18n="fact">
         <li data-status-of="BENCH-001=planned"><strong>原生应用，而不是 Web 运行时。</strong>MyXterm 用 Rust 编写，界面由 GPU 渲染，并设有性能预算。在有可复现的基准测试套件之前，我们不发布速度或内存方面的对比。</li>
         <li><strong>机密保存在系统钥匙串中：</strong>macOS 钥匙串、Windows 凭据管理器或 Linux Secret Service，绝不放进同步服务。</li>
-        <li data-status-of="AI-001=planned"><strong>默认没有人工智能，也没有云。</strong>MyXterm 不会把你的会话或终端输出发送到任何地方；计划中的助手会在本地运行，除非你主动开启，否则保持关闭。</li>
+        <li><strong>默认没有 AI，也没有云。</strong>MyXterm 不会把你的会话或终端输出发送到任何地方。</li>
         <li><strong>发送任何内容之前先校验主机密钥。</strong>首次连接时会显示带指纹的确认卡片；主机密钥变更时会直接中止连接，并同时显示新旧两个指纹，此时不会提供任何密码或密钥。</li>
-        <li><strong>适合大规模主机清单的连接管理器。</strong>会话树支持文件夹、环境标签和收藏，按 10,000+ 个已保存会话设计，可导入 MobaXterm、PuTTY、SecureCRT 和 <code>~/.ssh/config</code>。</li>
+        <li><strong>适合大型主机清单的连接管理器。</strong>带文件夹、环境标签和收藏的会话树，按超过 10,000 个已保存会话设计，可从 MobaXterm、PuTTY、SecureCRT、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm 等导入，也可导入 CSV 表格和 <code>~/.ssh/config</code>。</li>
         <li><strong>生产环境标记。</strong>无法隐藏的身份栏、以文字标明的 PROD，以及粘贴保护：在 PROD 上粘贴含换行的内容前会先询问。</li>
       </ul>
 
-      <h2 id="behind">MyXterm 目前落后的地方</h2>
-      <ul data-i18n="fact">
-        <li data-status-of="PROTO-003=partial PROTO-004=in_progress PROTO-108=planned"><strong>远程桌面：</strong>RDP 默认在内置标签页中打开，仍属部分完成；VNC 自 0.1.3 起在内置标签页中打开，仍在进行中；SPICE 计划通过外部客户端支持。</li>
-        <li><strong>同步和移动端：</strong>没有同步，也没有移动应用。</li>
-        <li><strong>FTP：</strong>FTP/FTPS 客户端已有，但尚未接入文件面板。</li>
-        <li><strong>成熟度：</strong>自 2026 年 12 月才有稳定版，在 macOS 上已签名并经 Apple 公证，但 Windows 和 Linux 版没有代码签名；Windows 版只在 Windows Server 2022 上手动检查过（能启动并通过自检），尚未在 Windows 10 或 11 上检查；没有第三方安全审计。</li>
-      </ul>
-
       <h2 id="move">从 electerm 迁移你的会话</h2>
-      <p data-i18n="fact">MyXterm 没有 electerm 导入器，功能列表中也没有计划。目前可行的做法：</p>
+      <ol data-i18n="fact">
+        <li>在 electerm 中，把书签导出为 JSON 文件。</li>
+        <li>在 MyXterm 中依次选择“主机”、“导入”、“其他程序…”，然后选取该文件。MyXterm 会根据内容判断它由哪个程序写出。</li>
+        <li>分组会一并迁移，SSH 书签（含跳板机）、Telnet、RDP、VNC、串口和网页书签也是。</li>
+        <li>FTP、SPICE 和本地书签、保存在文件内的密钥、代理、隧道和命令不会迁移。密码和私钥不会被读取；摘要会说明里面有多少个密码。在 MyXterm 中输入一次，它们就会存入系统钥匙串。</li>
+      </ol>
+      <p data-i18n="fact" class="small muted">该导入器依据公开的格式编写，只用为测试制作的文件试过，没有用该程序自己写出的文件试过。如果有内容没有迁过来，请提交 Issue，并去掉主机名。</p>
+
+      <h2 id="behind">electerm 有而 MyXterm 没有的功能</h2>
       <ul data-i18n="fact">
-        <li>如果你的主机在 <code>~/.ssh/config</code> 中，MyXterm 可以导入它们（Host、HostName、User、Port、ProxyJump、IdentityFile、Include）<span class="st st-partial">部分完成</span> <span class="id">SSH-011</span>。</li>
-        <li>快速连接支持 <code>user@host:port</code>、<code>ssh://</code> URL 和常见的 <code>ssh</code> 参数；可以把结果保存为会话。</li>
-        <li>你的 OpenSSH 密钥文件和 ssh-agent 可以直接使用。你新添加的密码会存入系统钥匙串。</li>
+        <li>SPICE 会话，以及 VNC 中的剪贴板。</li>
+        <li>手机和平板应用。</li>
+        <li>终端中的 AI 助手。MyXterm 让外部编程代理提出请求，由你批准每条命令（macOS 和 Linux）。</li>
+        <li><strong>项目情况。</strong>稳定版自 2026年12月起才有。Windows 和 Linux 版本尚未做代码签名，也没有做过第三方安全审计。</li>
       </ul>
 
       <h2 id="faq">常见问题</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-electerm-1">
         <h3 id="faq-electerm-1">electerm 和 MyXterm 有什么区别？</h3>
-        <p>两者都是免费开源的 SSH 和 SFTP 客户端。electerm 是已发布的 Electron 应用，还支持 FTP、RDP、VNC 和 Spice、移动系统、同步和人工智能助手。MyXterm 是用 Rust 编写的原生应用，2026年12月才有稳定版，重点放在大量会话的管理、与连接绑定的 SFTP、生产环境标记，以及把机密保存在系统钥匙串中。</p>
+        <p>两者都是免费开源的 SSH 和 SFTP 客户端，带 FTP、RDP 和 VNC。electerm 是 Electron 应用，还涵盖 Spice、移动系统和 AI 助手。MyXterm 是用 Rust 编写的原生应用，面向大量会话列表、与连接绑定的 SFTP、生产环境标记和存放在系统钥匙串中的机密。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-electerm-2">
         <h3 id="faq-electerm-2">MyXterm 基于 Electron 吗？</h3>
@@ -145,15 +140,15 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-electerm-3">
         <h3 id="faq-electerm-3">MyXterm 能像 electerm 一样同步会话吗？</h3>
-        <p>暂时不能。MyXterm 没有同步功能，也没有账号。计划支持导出为纯 TOML 目录，由你自己保管在自己的存储里。</p>
+        <p>可以，在电脑之间同步：会话、文件夹、标签和片段，经加密后通过由你自己的云应用或文件共享承载的文件夹传递。密码不同步，也没有账户。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-electerm-4">
         <h3 id="faq-electerm-4">MyXterm 能导入 electerm 的书签吗？</h3>
-        <p>不能。如果主机在 ~/.ssh/config 中，MyXterm 可以导入该文件；也可以导入 MobaXterm、PuTTY 和 SecureCRT。</p>
+        <p>可以，使用 electerm 书签导出生成的 JSON 文件：SSH、Telnet、RDP、VNC、串口和网页书签及其分组。文件中的密码和密钥不会迁移。</p>
       </section>
 
       <h2 id="sources">来源</h2>
-      <p data-i18n="fact" class="small muted">均查阅于 2026 年 12 月 1 日。厂商会修改页面、价格和许可证；决定之前请核对来源。MyXterm 的状态取自同日的 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>，并附功能 ID；<q>部分完成</q>表示它在应用中可用，但尚未满足完整的验收标准。</p>
+      <p data-i18n="fact" class="small muted">全部查阅于 2026年12月1日。厂商会修改页面、价格和许可证，做决定前请核对来源。MyXterm 一侧描述的是 1.0.0 版。<a href="/zh-cn/docs/features">按 ID 查看功能状态</a>说明每项功能做到了什么程度。</p>
       <ol data-i18n="fact" class="small">
         <li id="s-electerm">electerm 代码仓库和 README：<a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
         <li id="s-electerm-pkg">electerm 的 <code>package.json</code>（Electron 依赖）：<a href="https://github.com/electerm/electerm/blob/master/package.json">github.com/electerm/electerm/blob/master/package.json</a></li>
@@ -164,11 +159,11 @@
       <ul data-i18n="fact">
         <li><a href="/zh-cn/alternatives">全部替代品对比</a>，以及完整的 <a href="/zh-cn/mobaxterm-alternative">MobaXterm 对比</a></li>
         <li>免费 SSH 客户端下载：<a href="/zh-cn/download-windows">Windows</a>、<a href="/zh-cn/download-macos">Mac</a>、<a href="/zh-cn/download-linux">Linux</a>，或<a href="/zh-cn/download">全部下载</a></li>
-        <li><a href="/zh-cn/docs/features">逐项功能：目前哪些可用</a>和<a href="/zh-cn/docs/security">安全模型</a></li>
+        <li><a href="/zh-cn/docs/features">按 ID 列出的功能状态</a>和<a href="/zh-cn/docs/security">安全模型</a></li>
         <li>文章：<a href="/zh-cn/articles/what-is-a-connection-manager">什么是连接管理器</a>，以及指南：<a href="/zh-cn/docs/guides/manage-many-ssh-sessions">管理数百个 SSH 和 RDP 会话</a></li>
         <li><a href="/zh-cn/tabby-alternative">Tabby 替代品</a>（同样基于 Electron 的 SSH 客户端）和 <a href="/zh-cn/windterm-alternative">WindTerm 替代品</a></li>
       </ul>
-      <p data-i18n="fact" class="updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p data-i18n="fact" class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -179,12 +174,13 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -216,7 +212,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>electerm、Electron、Tabby 和 WindTerm 是其各自所有者的商标；MyXterm 与它们均无隶属关系，也未获其认可或赞助。提及这些名称，仅用于说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

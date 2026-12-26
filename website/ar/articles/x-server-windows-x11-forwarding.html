@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>تمرير X11 على Windows: أي خادم X تستخدم | MyXterm</title>
+  <meta name="description" content="اعرض برامج Linux من خادم SSH على Windows: ‏VcXsrv وX410 وXming وWSLg وخادم X التجريبي الخاص بـ MyXterm، والإعدادات والمخاطر.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ar/articles/x-server-windows-x11-forwarding">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/x-server-windows-x11-forwarding">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="تمرير X11 على Windows: أي خادم X تستخدم | MyXterm">
+  <meta property="og:description" content="اعرض برامج Linux من خادم SSH على Windows: ‏VcXsrv وX410 وXming وWSLg وخادم X التجريبي الخاص بـ MyXterm، والإعدادات والمخاطر.">
+  <meta property="og:url" content="https://myxterm.org/ar/articles/x-server-windows-x11-forwarding">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="تمرير X11 على Windows: أي خادم X تستخدم | MyXterm">
+  <meta name="twitter:description" content="اعرض برامج Linux من خادم SSH على Windows: ‏VcXsrv وX410 وXming وWSLg وخادم X التجريبي الخاص بـ MyXterm، والإعدادات والمخاطر.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="مقالات MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://myxterm.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المقالات", "item": "https://myxterm.org/ar/articles/"}, {"@type": "ListItem", "position": 3, "name": "تمرير X11 على Windows", "item": "https://myxterm.org/ar/articles/x-server-windows-x11-forwarding"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "تمرير X11 على Windows: خوادم X والإعدادات وما يستطيع الطرف البعيد رؤيته", "description": "اعرض برامج Linux من خادم SSH على Windows: ‏VcXsrv وX410 وXming وWSLg وخادم X التجريبي الخاص بـ MyXterm، والإعدادات والمخاطر.", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ar/"}, "mainEntityOfPage": "https://myxterm.org/ar/articles/x-server-windows-x11-forwarding", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "هل في Windows خادم X؟", "acceptedAnswer": {"@type": "Answer", "text": "ليس لجلسات SSH العادية. يأتي WSL 2 بواحد مع WSLg، لكن لا يستطيع استخدامه إلا برامج Linux داخل WSL. ولـ ssh في PowerShell أو PuTTY أو MyXterm تحتاج إلى VcXsrv أو X410 أو Xming أو عميل يأتي بخادمه."}}, {"@type": "Question", "name": "ماذا يعني \"Can't open display\"؟", "acceptedAnswer": {"@type": "Answer", "text": "لم يجد البرنامج على الخادم أي شاشة X. تحقق من أن خادم X يعمل على الحاسوب، وأن DISPLAY ضُبط هناك قبل أن تشغّل ssh، وأنك استخدمت -X أو -Y، وأن الخادم يسمح بتمرير X11 ولديه xauth."}}, {"@type": "Question", "name": "هل تمرير X11 عبر SSH مشفّر؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم، بين حاسوبك والخادم. ولا يقيّد التشفير ما يستطيع البرنامج البعيد فعله بشاشتك، ولهذا يجب أن يكون الخادم موثوقًا لديك."}}, {"@type": "Question", "name": "هل أستخدم ssh -X أم ssh -Y على Windows؟", "acceptedAnswer": {"@type": "Answer", "text": "الخيار -X هو الأكثر حذرًا، لكنه يحتاج إلى خادم X فيه إضافة SECURITY وإلى xauth على الحاسوب. أما X410 فلا يعمل إلا مع -Y. استخدم -Y فقط للخوادم التي تأتمنها على لوحة مفاتيحك أيضًا."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics مفعّل في هذا المتصفح.", "analytics_off": "لقد انسحبت: Google Analytics متوقف في هذا المتصفح.", "analytics_gpc": "يرسل متصفحك إشارة Global Privacy Control، ولذلك فإن Google Analytics متوقف.", "analytics_opt_out": "إلغاء الاشتراك في التحليلات", "analytics_opt_in": "تفعيل التحليلات مجددًا"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="الرئيسية">
+        <ul>
+          <li><a href="/ar/docs/">الوثائق</a></li>
+          <li><a href="/ar/articles/" aria-current="true">المقالات</a></li>
+          <li><a href="/ar/alternatives">مقارنة</a></li>
+          <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+          <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+          <li><a href="/ar/news">الأخبار</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/articles/x-server-windows-x11-forwarding" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/x-server-windows-x11-forwarding" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/x-server-windows-x11-forwarding" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/x-server-windows-x11-forwarding" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/x-server-windows-x11-forwarding" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/x-server-windows-x11-forwarding" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/x-server-windows-x11-forwarding" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/x-server-windows-x11-forwarding" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/x-server-windows-x11-forwarding" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ar/download">تنزيل</a>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">المقارنات</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">واجهة التطبيق ومتتبّع المشكلات على GitHub باللغة الإنجليزية. نقرأ المشكلات بالإنجليزية (ويمكنك الكتابة بالروسية أيضًا).</p>
+      <p class="breadcrumbs"><a href="/ar/">الرئيسية</a> / <a href="/ar/articles/">المقالات</a> / تمرير <bdi dir="ltr">X11</bdi> على <bdi dir="ltr">Windows</bdi></p>
+      <article class="doc guide">
+      <h1>تمرير <bdi dir="ltr">X11</bdi> على <bdi dir="ltr">Windows</bdi>: خوادم <bdi dir="ltr">X</bdi> والإعدادات وما يستطيع الطرف البعيد رؤيته</h1>
+      <p class="guide-meta">بقلم <bdi dir="ltr">Pavel Stegnii</bdi> · نُشر في <time datetime="2026-12-26">26/12/2026</time> · <a href="/ar/articles/">كل المقالات</a></p>
+      <div class="tldr">
+        <p><strong>الجواب المختصر.</strong> لرؤية برامج الخادم الرسومية على <bdi dir="ltr">Windows</bdi> تحتاج إلى خادم <bdi dir="ltr">X</bdi> على الحاسوب وتمرير <bdi dir="ltr">X11</bdi> في عميل <bdi dir="ltr">SSH</bdi>. ‏<bdi dir="ltr">VcXsrv</bdi> مجاني، و<bdi dir="ltr">X410</bdi> مدفوع ويصونه مورّده، و<bdi dir="ltr">WSLg</bdi> يغطي برامج <bdi dir="ltr">Linux</bdi> التي تشغّلها في <bdi dir="ltr">WSL</bdi>، ويحمل <bdi dir="ltr">MyXterm 1.0.0</bdi> خادم <bdi dir="ltr">X</bdi> تجريبيًا متوقفًا افتراضيًا. وأيًا كان اختيارك، فقد يستطيع برنامج على الخادم رؤية نوافذ <bdi dir="ltr">X</bdi> لديك والتحكم فيها، فلا تمرّر <bdi dir="ltr">X11</bdi> إلا من خوادم تثق بها.</p>
+      </div>
+
+      <p>في <bdi dir="ltr">X11</bdi> يكون الخادم هو الجزء الذي لديه الشاشة، فيعمل على حاسوبك، ويكون البرنامج البعيد عميله. وينقل <bdi dir="ltr">SSH</bdi> حركة البيانات بينهما. تقارن هذه الصفحة خوادم <bdi dir="ltr">X</bdi>، وتعدّ أحدها، وتبيّن ما تسمح به حين تشغّله.</p>
+
+      <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#servers">خوادم <bdi dir="ltr">X</bdi> لـ <bdi dir="ltr">Windows</bdi></a></li><li><a href="#setup">أعدّه بـ <bdi dir="ltr">ssh</bdi> أو <bdi dir="ltr">PuTTY</bdi></a></li><li><a href="#see">ما يستطيع الخادم رؤيته</a></li><li><a href="#wsl"><bdi dir="ltr">WSLg</bdi></a></li><li><a href="#myxterm">خادم <bdi dir="ltr">X</bdi> الخاص بـ <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#faq">الأسئلة الشائعة</a></li><li><a href="#sources">المصادر</a></li></ul></nav>
+
+      <h2 id="servers">مقارنة خوادم <bdi dir="ltr">X</bdi> لـ <bdi dir="ltr">Windows</bdi></h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">خادم <bdi dir="ltr">X</bdi></th><th scope="col">السعر</th><th scope="col">الحالة في 26 ديسمبر 2026</th><th scope="col">يصلح لـ</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><bdi dir="ltr">VcXsrv</bdi> <a class="src" href="#s-vcx">[1]</a></th><td data-label="السعر">مجاني ومفتوح المصدر</td><td data-label="الحالة في 26 ديسمبر 2026">آخر إصدار 21.1.16.1 بتاريخ 10 مارس 2025</td><td data-label="يصلح لـ">خادم <bdi dir="ltr">X</bdi> مجاني لأي عميل <bdi dir="ltr">SSH</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">X410</bdi> <a class="src" href="#s-x410">[2]</a></th><td data-label="السعر">مدفوع؛ من <bdi dir="ltr">Microsoft Store</bdi> أو مستقل</td><td data-label="الحالة في 26 ديسمبر 2026">أُعلن الإصدار 5 في يونيو 2026</td><td data-label="يصلح لـ">الاستخدام اليومي، والشاشات عالية الدقة، ودعم من مورّد</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Xming</bdi> <a class="src" href="#s-xming">[3]</a></th><td data-label="السعر">من £10 مقابل سنة من الإصدارات الحالية، للاستخدام الخاص؛ أما الإصدار المجاني فمن مايو 2007</td><td data-label="الحالة في 26 ديسمبر 2026">إصدار الموقع 7.7.1.34 بتاريخ 6 ديسمبر 2026</td><td data-label="يصلح لـ">من يستخدمه أصلًا مع <bdi dir="ltr">PuTTY</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">WSLg</bdi> <a class="src" href="#s-wslg">[4]</a></th><td data-label="السعر">جزء من <bdi dir="ltr">WSL 2</bdi></td><td data-label="الحالة في 26 ديسمبر 2026"><bdi dir="ltr">Windows 11</bdi>، أو <bdi dir="ltr">Windows 10</bdi> البنية 19044 وما بعدها <a class="src" href="#s-wslgui">[5]</a></td><td data-label="يصلح لـ">برامج <bdi dir="ltr">Linux</bdi> التي تعمل في <bdi dir="ltr">WSL</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">MobaXterm</bdi> <a class="src" href="#s-moba">[6]</a></th><td data-label="السعر">جزء من البرنامج</td><td data-label="الحالة في 26 ديسمبر 2026">مدمج</td><td data-label="يصلح لـ"><bdi dir="ltr">X11</bdi> دون إعداد، إن كنت تستخدم <bdi dir="ltr">MobaXterm</bdi> على أي حال</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">MyXterm</bdi> <a class="src" href="#s-mx">[12]</a></th><td data-label="السعر">مجاني ومفتوح المصدر</td><td data-label="الحالة في 26 ديسمبر 2026">تجريبي، متوقف افتراضيًا</td><td data-label="يصلح لـ">تجربته مع خوادم تثق بها</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>إن كان عملك يعتمد على <bdi dir="ltr">X11</bdi> كل يوم، فـ <bdi dir="ltr">X410</bdi> أو <bdi dir="ltr">MobaXterm</bdi> هو الخيار الأفضل في الوقت الحالي. خادم <bdi dir="ltr">X</bdi> الخاص بـ <bdi dir="ltr">MyXterm</bdi> تجريبي؛ جُرّب على <bdi dir="ltr">Windows 11</bdi> و<bdi dir="ltr">Windows 10</bdi> بـ <bdi dir="ltr">xterm</bdi> و<bdi dir="ltr">xeyes</bdi> و<bdi dir="ltr">xclock</bdi>، لا ببرامج كبيرة.</p>
+
+      <h2 id="setup">الإعداد: خادم <bdi dir="ltr">X</bdi>، وجهة الخادم، والعميل</h2>
+      <ol>
+      <li><strong>على الخادم</strong> يحتاج <code>sshd_config</code> إلى <code>X11Forwarding yes</code> (الافتراضي في <bdi dir="ltr">OpenSSH</bdi> هو <code>no</code> <a class="src" href="#s-sshd">[7]</a>) ويجب تثبيت البرنامج <code>xauth</code>. أعد تحميل <code>sshd</code> بعد أي تغيير.</li>
+      <li><strong>على الحاسوب</strong> شغّل خادم <bdi dir="ltr">X</bdi>. في <bdi dir="ltr">XLaunch</bdi> الخاص بـ <bdi dir="ltr">VcXsrv</bdi> اختر <q><bdi dir="ltr">Multiple windows</bdi></q>، ورقم الشاشة 0، و<q><bdi dir="ltr">Start no client</bdi></q>. اترك <q><bdi dir="ltr">Disable access control</bdi></q> دون تعليم، ولا تدع <bdi dir="ltr">Windows Defender Firewall</bdi> يفتح البرنامج على الشبكة.</li>
+      <li><strong>في <bdi dir="ltr">PowerShell</bdi></strong> أخبر <code>ssh</code> أين يستمع خادم <bdi dir="ltr">X</bdi> ثم اتصل:</li>
+      </ol>
+      <pre data-i18n="skip"><code>$env:DISPLAY = "127.0.0.1:0.0"
+ssh -Y admin@build01.example.com</code></pre>
+      <p>في تلك الجلسة يجب أن يطبع <code>echo $DISPLAY</code> شيئًا مثل <code>localhost:10.0</code>. لا تضبطه بنفسك هناك. ثم شغّل برنامجًا صغيرًا مثل <code>xclock</code>.</p>
+      <p><strong><bdi dir="ltr">PuTTY</bdi>:</strong> علّم <q><bdi dir="ltr">Enable X11 forwarding</bdi></q> تحت <bdi dir="ltr">Connection</bdi> › <bdi dir="ltr">SSH</bdi> › <bdi dir="ltr">X11</bdi> قبل أن تفتح الجلسة <a class="src" href="#s-putty">[8]</a>.</p>
+      <p><strong>النوافذ بطيئة؟</strong> أضاف <bdi dir="ltr">OpenSSH 9.5</bdi> حماية تخفي توقيت ضغطات المفاتيح، ويذكر مورّد <bdi dir="ltr">X410</bdi> أنها تجعل النوافذ الممرَّرة تتلكأ. ولمضيف واحد موثوق يمكنك إيقافها بـ <code>-o ObscureKeystrokeTiming=no</code> <a class="src" href="#s-x410ssh">[9]</a>.</p>
+
+      <h2 id="see">ما يستطيع برنامج على الخادم رؤيته وفعله</h2>
+      <p>صُمّم <bdi dir="ltr">X11</bdi> لبرامج يثق بعضها ببعض. ويقول دليل <bdi dir="ltr">OpenSSH</bdi> إن أي شخص يستطيع تجاوز أذونات الملفات على الخادم، مثل <bdi dir="ltr">root</bdi>، يمكنه الوصول إلى شاشتك عبر الاتصال الممرَّر، وقد يراقب عندئذ ضغطات مفاتيحك <a class="src" href="#s-ssh">[10]</a>.</p>
+      <ul>
+      <li><strong>غير موثوق، <code>ssh -X</code>:</strong> تكبح إضافة <bdi dir="ltr">X SECURITY</bdi> البرامج البعيدة، وينتهي الوصول بعد 20 دقيقة <a class="src" href="#s-sshcfg">[11]</a>. ويقول مورّد <bdi dir="ltr">X410</bdi> إن <code>-X</code> لا يمكن استخدامه مع <bdi dir="ltr">X410</bdi> <a class="src" href="#s-x410ssh">[9]</a>.</li>
+      <li><strong>موثوق، <code>ssh -Y</code>:</strong> تحصل البرامج البعيدة على وصول كامل إلى الشاشة <a class="src" href="#s-sshcfg">[11]</a>. وتستطيع قراءة ما يُكتب في نوافذ <bdi dir="ltr">X</bdi> الأخرى وإرسال إدخال إليها.</li>
+      </ul>
+      <p>لذا اجعل تمرير <bdi dir="ltr">X11</bdi> لكل مضيف على حدة، لا تحت <code>Host *</code> أبدًا، ولا على خادم يستطيع أشخاص لا تعرفهم إدارته.</p>
+
+      <h2 id="wsl"><bdi dir="ltr">WSLg</bdi>: متى يكون كافيًا</h2>
+      <p>يعرض <bdi dir="ltr">WSLg</bdi> برامج <bdi dir="ltr">Linux</bdi> التي تعمل في <bdi dir="ltr">WSL 2</bdi> على هيئة نوافذ <bdi dir="ltr">Windows</bdi>، دون خادم <bdi dir="ltr">X</bdi> تثبّته <a class="src" href="#s-wslg">[4]</a>. ويضبط <code>DISPLAY</code> داخل توزيعة <bdi dir="ltr">Linux</bdi>، فيكون لدى <code>ssh -X</code> المكتوب في صدفة <bdi dir="ltr">WSL</bdi> شاشة يمرّر إليها. ولا يستطيع <bdi dir="ltr">MyXterm</bdi> لـ <bdi dir="ltr">Windows</bdi> الوصول إلى خادم <bdi dir="ltr">X</bdi> الخاص بـ <bdi dir="ltr">WSLg</bdi>.</p>
+
+      <h2 id="myxterm">خادم <bdi dir="ltr">X</bdi> الخاص بـ <bdi dir="ltr">MyXterm</bdi> (تجريبي)</h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> عميل <bdi dir="ltr">SSH</bdi> ومدير اتصالات مجاني ومفتوح المصدر <bdi dir="ltr">(Apache-2.0)</bdi> لأنظمة <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>. كل ما يلي موجود في الإصدار 1.0.0.</p>
+      <p data-i18n="fact">يعمل <bdi dir="ltr">MyXterm</bdi> لـ <bdi dir="ltr">Windows</bdi> مع خادم <bdi dir="ltr">X</bdi> تشغّله أصلًا على <code>localhost:0</code>. وابتداءً من الإصدار 1.0.0 يمكنه أيضًا تشغيل خادمه الخاص <a class="src" href="#s-mx">[12]</a>:</p>
+      <ul data-i18n="fact">
+      <li><strong>متوقف إلى أن تشغّله</strong> لجلسة واحدة: <bdi dir="ltr">Edit session</bdi> › <bdi dir="ltr">Advanced</bdi> › <bdi dir="ltr">X11 forwarding</bdi> › <q><bdi dir="ltr">MyXterm</bdi>'<bdi dir="ltr">s own X server (experimental)</bdi></q>. ويحتاج إلى محرك <bdi dir="ltr">SSH</bdi> الخاص بـ <bdi dir="ltr">MyXterm</bdi>.</li>
+      <li><strong>موجود في <bdi dir="ltr">.zip</bdi> و<bdi dir="ltr">.msi</bdi>، لا في نسخة <bdi dir="ltr">Microsoft Store</bdi>.</strong> ولا تعرض نسخة المتجر هذا الخيار.</li>
+      <li><strong>ما تسمح به:</strong> يستطيع برنامج على الخادم البعيد رؤية شاشة هذا الحاسوب. ويمكنه فتح نافذة دون عنوان تغطي الشاشة وتبدو كشاشة تسجيل الدخول في <bdi dir="ltr">Windows</bdi>، ويحصل على ما تكتبه فيها. وإن ظهرت شاشة تسجيل دخول ولم تكن قد قفلت الحاسوب، فاضغط <bdi dir="ltr">Ctrl+Alt+Del</bdi> أولًا: فلا يستجيب لها إلا <bdi dir="ltr">Windows</bdi>.</li>
+      <li><strong>ما هو معزول:</strong> يعمل خادم <bdi dir="ltr">X</bdi> برنامجًا منفصلًا يمنعه <bdi dir="ltr">Windows</bdi> من ملفاتك والحافظة والسجل والشبكة. وهذا لا يحمي الشاشة، والملفات على أقراص <bdi dir="ltr">FAT</bdi> و<bdi dir="ltr">exFAT</bdi> ليست لها هذه الحماية.</li>
+      <li><strong>يسأل <bdi dir="ltr">PROD</bdi> في كل مرة،</strong> وبعد إعادة اتصال تلقائية يبقى خادم <bdi dir="ltr">X</bdi> متوقفًا إلى أن تعيد الاتصال يدويًا.</li>
+      <li><strong>ينقص:</strong> الصوت، والحافظة، والرسوم ثلاثية الأبعاد <bdi dir="ltr">(OpenGL)</bdi>، وتخطيطات لوحة المفاتيح غير الأمريكية والبريطانية والألمانية والفرنسية.</li>
+      </ul>
+      <p data-i18n="fact"><strong>جُرّب</strong> على <bdi dir="ltr">Windows 11</bdi> و<bdi dir="ltr">Windows 10 (1809)</bdi> من <code>.zip</code>، بـ <bdi dir="ltr">xterm</bdi> و<bdi dir="ltr">xeyes</bdi> و<bdi dir="ltr">xclock</bdi>. <strong>لم يُجرَّب:</strong> البرامج الكبيرة، وعدة شاشات، والنسخة التي يثبّتها <code>.msi</code>، و<bdi dir="ltr">VcXsrv</bdi> أو <bdi dir="ltr">X410</bdi> أو <bdi dir="ltr">Xming</bdi> مع <bdi dir="ltr">MyXterm</bdi>. وعلى <bdi dir="ltr">Mac</bdi> تحتاج إلى <bdi dir="ltr">XQuartz</bdi> بدلًا من ذلك: <a href="/ar/articles/x11-forwarding-macos-26-xquartz">تمرير <bdi dir="ltr">X11</bdi> على <bdi dir="ltr">macOS 26</bdi></a>. ولبقية <bdi dir="ltr">MyXterm</bdi> على <bdi dir="ltr">Windows</bdi> انظر <a href="/ar/articles/myxterm-on-windows">دليل الإعداد</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/ar/download">تنزيل <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/ar/docs/features">الميزات والحالة</a></p>
+
+      <h2 id="faq">الأسئلة الشائعة</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-1">
+        <h3 id="faq-xswx-1">هل في <bdi dir="ltr">Windows</bdi> خادم <bdi dir="ltr">X</bdi>؟</h3>
+        <p>ليس لجلسات <bdi dir="ltr">SSH</bdi> العادية. يأتي <bdi dir="ltr">WSL 2</bdi> بواحد مع <bdi dir="ltr">WSLg</bdi>، لكن لا يستطيع استخدامه إلا برامج <bdi dir="ltr">Linux</bdi> داخل <bdi dir="ltr">WSL</bdi>. ولـ <bdi dir="ltr">ssh</bdi> في <bdi dir="ltr">PowerShell</bdi> أو <bdi dir="ltr">PuTTY</bdi> أو <bdi dir="ltr">MyXterm</bdi> تحتاج إلى <bdi dir="ltr">VcXsrv</bdi> أو <bdi dir="ltr">X410</bdi> أو <bdi dir="ltr">Xming</bdi> أو عميل يأتي بخادمه.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-2">
+        <h3 id="faq-xswx-2">ماذا يعني "<bdi dir="ltr">Can</bdi>'<bdi dir="ltr">t open display</bdi>"؟</h3>
+        <p>لم يجد البرنامج على الخادم أي شاشة <bdi dir="ltr">X</bdi>. تحقق من أن خادم <bdi dir="ltr">X</bdi> يعمل على الحاسوب، وأن <bdi dir="ltr">DISPLAY</bdi> ضُبط هناك قبل أن تشغّل <bdi dir="ltr">ssh</bdi>، وأنك استخدمت -<bdi dir="ltr">X</bdi> أو -<bdi dir="ltr">Y</bdi>، وأن الخادم يسمح بتمرير <bdi dir="ltr">X11</bdi> ولديه <bdi dir="ltr">xauth</bdi>.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-3">
+        <h3 id="faq-xswx-3">هل تمرير <bdi dir="ltr">X11</bdi> عبر <bdi dir="ltr">SSH</bdi> مشفّر؟</h3>
+        <p>نعم، بين حاسوبك والخادم. ولا يقيّد التشفير ما يستطيع البرنامج البعيد فعله بشاشتك، ولهذا يجب أن يكون الخادم موثوقًا لديك.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-4">
+        <h3 id="faq-xswx-4">هل أستخدم <bdi dir="ltr">ssh</bdi> -<bdi dir="ltr">X</bdi> أم <bdi dir="ltr">ssh</bdi> -<bdi dir="ltr">Y</bdi> على <bdi dir="ltr">Windows</bdi>؟</h3>
+        <p>الخيار -<bdi dir="ltr">X</bdi> هو الأكثر حذرًا، لكنه يحتاج إلى خادم <bdi dir="ltr">X</bdi> فيه إضافة <bdi dir="ltr">SECURITY</bdi> وإلى <bdi dir="ltr">xauth</bdi> على الحاسوب. أما <bdi dir="ltr">X410</bdi> فلا يعمل إلا مع -<bdi dir="ltr">Y</bdi>. استخدم -<bdi dir="ltr">Y</bdi> فقط للخوادم التي تأتمنها على لوحة مفاتيحك أيضًا.</p>
+      </section>
+
+      <h2 id="sources">المصادر</h2>
+      <p data-i18n="fact" class="small muted">قُرئت جميعها في 26 ديسمبر 2026. المضيفات والعناوين في الأمثلة عناوين مخصصة للتوثيق و<code>example.com</code>. والحقائق عن <bdi dir="ltr">MyXterm</bdi> من سجل تغييراته ودليل المستخدم و<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> للإصدار 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-vcx">إصدارات <bdi dir="ltr">VcXsrv</bdi>: ‏<a href="https://github.com/marchaesen/vcxsrv/releases"><bdi dir="ltr">github.com/marchaesen/vcxsrv/releases</bdi></a></li>
+        <li id="s-x410">الصفحة الرئيسية وأخبار <bdi dir="ltr">X410</bdi>: ‏<a href="https://x410.dev/"><bdi dir="ltr">x410.dev</bdi></a></li>
+        <li id="s-xming"><bdi dir="ltr">Xming</bdi>، الإصدارات والتبرعات: <a href="http://www.straightrunning.com/XmingNotes/"><bdi dir="ltr">straightrunning.com/XmingNotes</bdi></a></li>
+        <li id="s-wslg">ملف <bdi dir="ltr">README</bdi> الخاص بـ <bdi dir="ltr">WSLg</bdi>: ‏<a href="https://github.com/microsoft/wslg"><bdi dir="ltr">github.com/microsoft/wslg</bdi></a></li>
+        <li id="s-wslgui"><bdi dir="ltr">Microsoft Learn</bdi>، تطبيقات <bdi dir="ltr">Linux</bdi> الرسومية على <bdi dir="ltr">WSL</bdi>: ‏<a href="https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps"><bdi dir="ltr">learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps</bdi></a></li>
+        <li id="s-moba">ميزات <bdi dir="ltr">MobaXterm</bdi>: <a href="https://mobaxterm.mobatek.net/features.html"><bdi dir="ltr">mobaxterm.mobatek.net/features.html</bdi></a></li>
+        <li id="s-sshd"><bdi dir="ltr">OpenSSH</bdi>، صفحة دليل <code>sshd_config</code>: ‏<a href="https://man.openbsd.org/sshd_config"><bdi dir="ltr">man.openbsd.org/sshd_config</bdi></a></li>
+        <li id="s-putty">دليل <bdi dir="ltr">PuTTY</bdi>، تمرير <bdi dir="ltr">X11</bdi>: ‏<a href="https://the.earth.li/~sgtatham/putty/0.83/htmldoc/Chapter3.html"><bdi dir="ltr">the.earth.li</bdi>/<bdi dir="ltr">~sgtatham/putty/0.83/htmldoc/Chapter3.html</bdi></a></li>
+        <li id="s-x410ssh">دليل <bdi dir="ltr">X410</bdi> العملي، تمرير <bdi dir="ltr">X11</bdi> مع <code>ssh</code> المدمج في <bdi dir="ltr">Windows</bdi>: ‏<a href="https://x410.dev/cookbook/built-in-ssh-x11-forwarding-in-powershell-or-windows-command-prompt/"><bdi dir="ltr">x410.dev/cookbook</bdi></a></li>
+        <li id="s-ssh"><bdi dir="ltr">OpenSSH</bdi>، صفحة دليل <code>ssh</code> (<code>-X</code>، <code>-Y</code>): <a href="https://man.openbsd.org/ssh"><bdi dir="ltr">man.openbsd.org/ssh</bdi></a></li>
+        <li id="s-sshcfg"><bdi dir="ltr">OpenSSH</bdi>، صفحة دليل <code>ssh_config</code> (<code>ForwardX11Trusted</code>، <code>ForwardX11Timeout</code>): <a href="https://man.openbsd.org/ssh_config"><bdi dir="ltr">man.openbsd.org/ssh_config</bdi></a></li>
+        <li id="s-mx">دليل مستخدم <bdi dir="ltr">MyXterm</bdi>، تمرير <bdi dir="ltr">X11</bdi>: ‏<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/X11_FORWARDING.md"><bdi dir="ltr">docs/user/X11_FORWARDING.md</bdi></a></li>
+      </ol>
+      <p class="updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>مجاني ومفتوح المصدر إلى الأبد. بلا حسابات. بلا قياس عن بُعد.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="الموقع">
+          <h2 class="footer-h">الموقع</h2>
+          <ul>
+            <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/docs/">الوثائق</a></li>
+            <li><a href="/ar/alternatives">مقارنة</a></li>
+            <li><a href="/ar/free">مجاني دائمًا</a></li>
+            <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/docs/guides/">الأدلة</a></li>
+            <li><a href="/ar/articles/">المقالات</a></li>
+            <li><a href="/ar/termius-securecrt-alternative">بديل <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+            <li><a href="/ar/news">الأخبار</a></li>
+            <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>
+            <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+            <li><a href="/ar/docs/security">الأمان</a></li>
+            <li><a href="/ar/privacy">الخصوصية</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">المستودع</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">سياسة الأمان</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="اللغة">
+          <h2 class="footer-h">اللغة</h2>
+          <ul><li><a href="/articles/x-server-windows-x11-forwarding" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/x-server-windows-x11-forwarding" hreflang="ar" lang="ar" aria-current="true">العربية</a></li><li><a href="/de/articles/x-server-windows-x11-forwarding" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/x-server-windows-x11-forwarding" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/x-server-windows-x11-forwarding" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/x-server-windows-x11-forwarding" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/x-server-windows-x11-forwarding" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/x-server-windows-x11-forwarding" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/x-server-windows-x11-forwarding" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/x-server-windows-x11-forwarding" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">لم يراجع هذه الترجمة متحدث أصلي بعد. ساعد في تحسينها على GitHub: <a href="/ar/docs/contributing#translations">كيف تساعد في الترجمة</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ومساهمو <bdi dir="ltr">MyXterm</bdi> · مرخّص بموجب <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · تطوير <bdi dir="ltr">Pavel Stegnii</bdi>، <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
+      <p><bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">KiTTY</bdi> و<bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Xshell</bdi> و<bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Royal TSX</bdi> و<bdi dir="ltr">Remote Desktop Manager</bdi> و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">WindTerm</bdi> و<bdi dir="ltr">electerm</bdi> وÁ<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi> و<bdi dir="ltr">1Password</bdi> و<bdi dir="ltr">Bitwarden</bdi> و<bdi dir="ltr">KeePassXC</bdi> علامات تجارية لأصحابها؛ ولا ترتبط <bdi dir="ltr">MyXterm</bdi> بأي منها، ولا تحظى بتأييدها أو رعايتها. وردت أسماؤها فقط لوصف التوافق والاختلافات.</p>
+      <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
+      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Windows 上的 X11 转发：该用哪个 X 服务器 | MyXterm</title>
+  <meta name="description" content="在 Windows 上显示 SSH 服务器的 Linux 程序：VcXsrv、X410、Xming、WSLg 和 MyXterm 的实验性 X 服务器，设置与风险。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/zh-cn/articles/x-server-windows-x11-forwarding">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/x-server-windows-x11-forwarding">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Windows 上的 X11 转发：该用哪个 X 服务器 | MyXterm">
+  <meta property="og:description" content="在 Windows 上显示 SSH 服务器的 Linux 程序：VcXsrv、X410、Xming、WSLg 和 MyXterm 的实验性 X 服务器，设置与风险。">
+  <meta property="og:url" content="https://myxterm.org/zh-cn/articles/x-server-windows-x11-forwarding">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Windows 上的 X11 转发：该用哪个 X 服务器 | MyXterm">
+  <meta name="twitter:description" content="在 Windows 上显示 SSH 服务器的 Linux 程序：VcXsrv、X410、Xming、WSLg 和 MyXterm 的实验性 X 服务器，设置与风险。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm 文章" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "Windows 上的 X11 转发", "item": "https://myxterm.org/zh-cn/articles/x-server-windows-x11-forwarding"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Windows 上的 X11 转发：X 服务器、设置和远端能看到什么", "description": "在 Windows 上显示 SSH 服务器的 Linux 程序：VcXsrv、X410、Xming、WSLg 和 MyXterm 的实验性 X 服务器，设置与风险。", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/x-server-windows-x11-forwarding", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Windows 有 X 服务器吗？", "acceptedAnswer": {"@type": "Answer", "text": "普通 SSH 会话没有。WSL 2 通过 WSLg 带来一个，但只有 WSL 内的 Linux 程序能用。要给 PowerShell 的 ssh、PuTTY 或 MyXterm 用，需要 VcXsrv、X410、Xming，或自带 X 服务器的客户端。"}}, {"@type": "Question", "name": "“Can't open display”是什么意思？", "acceptedAnswer": {"@type": "Answer", "text": "服务器上的程序找不到 X 显示器。请检查电脑上 X 服务器是否在运行、运行 ssh 前是否在那里设置了 DISPLAY、是否使用了 -X 或 -Y，以及服务器是否允许 X11 转发并装有 xauth。"}}, {"@type": "Question", "name": "经 SSH 的 X11 转发是加密的吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的，在你的电脑和服务器之间是加密的。加密并不限制远程程序能对你的显示器做什么，所以服务器必须是你信任的。"}}, {"@type": "Question", "name": "在 Windows 上应该用 ssh -X 还是 ssh -Y？", "acceptedAnswer": {"@type": "Answer", "text": "-X 更谨慎，但需要带 SECURITY 扩展的 X 服务器，并且电脑上有 xauth。X410 只能配合 -Y。只对你连键盘都愿意托付的服务器使用 -Y。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/zh-cn/">MyXterm</a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="/zh-cn/docs/">文档</a></li>
+          <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
+          <li><a href="/zh-cn/alternatives">对比</a></li>
+          <li><a href="/zh-cn/faq">常见问题</a></li>
+          <li><a href="/zh-cn/roadmap">路线图</a></li>
+          <li><a href="/zh-cn/news">新闻</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/x-server-windows-x11-forwarding" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/x-server-windows-x11-forwarding" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/x-server-windows-x11-forwarding" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/x-server-windows-x11-forwarding" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/x-server-windows-x11-forwarding" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/x-server-windows-x11-forwarding" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/x-server-windows-x11-forwarding" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/x-server-windows-x11-forwarding" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/x-server-windows-x11-forwarding" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/zh-cn/download">下载</a>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
+      <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / Windows 上的 X11 转发</p>
+      <article class="doc guide">
+      <h1>Windows 上的 X11 转发：X 服务器、设置和远端能看到什么</h1>
+      <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-26">2026-12-26</time> · <a href="/zh-cn/articles/">全部文章</a></p>
+      <div class="tldr">
+        <p><strong>简短回答。</strong>要在 Windows 上看到服务器的图形程序，电脑上需要一个 X 服务器，SSH 客户端中需要开启 X11 转发。VcXsrv 免费，X410 收费并由厂商维护，WSLg 覆盖你在 WSL 中运行的 Linux 程序，MyXterm 1.0.0 带有默认关闭的实验性 X 服务器。无论选哪个，服务器上的程序都可能看到并控制你的 X 窗口，所以只从你信任的服务器转发 X11。</p>
+      </div>
+
+      <p>在 X11 中，拥有屏幕的一端是服务器，所以它运行在你的电脑上，远程程序是它的客户端。SSH 在两者之间传输数据。本页对比各种 X 服务器，演示配置一个，并说明开启它时你允许了什么。</p>
+
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#servers">Windows 上的 X 服务器</a></li><li><a href="#setup">用 ssh 或 PuTTY 设置</a></li><li><a href="#see">服务器能看到什么</a></li><li><a href="#wsl">WSLg</a></li><li><a href="#myxterm">MyXterm 的 X 服务器</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+
+      <h2 id="servers">Windows X 服务器对比</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">X 服务器</th><th scope="col">价格</th><th scope="col">2026年12月26日的状态</th><th scope="col">适合</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">VcXsrv <a class="src" href="#s-vcx">[1]</a></th><td data-label="价格">免费、开源</td><td data-label="2026年12月26日的状态">最新版本 21.1.16.1，2025年3月10日</td><td data-label="适合">适用于任何 SSH 客户端的免费 X 服务器</td></tr>
+            <tr><th scope="row">X410 <a class="src" href="#s-x410">[2]</a></th><td data-label="价格">收费；Microsoft Store 或独立版</td><td data-label="2026年12月26日的状态">版本 5 于2026年6月发布公告</td><td data-label="适合">日常使用、高分辨率屏幕、厂商支持</td></tr>
+            <tr><th scope="row">Xming <a class="src" href="#s-xming">[3]</a></th><td data-label="价格">个人使用当前版本一年 £10 起；免费版本是2007年5月的</td><td data-label="2026年12月26日的状态">网站版本 7.7.1.34，2026年12月6日</td><td data-label="适合">已经在用它配合 PuTTY 的人</td></tr>
+            <tr><th scope="row">WSLg <a class="src" href="#s-wslg">[4]</a></th><td data-label="价格">WSL 2 的一部分</td><td data-label="2026年12月26日的状态">Windows 11，或 Windows 10 build 19044 及更高版本 <a class="src" href="#s-wslgui">[5]</a></td><td data-label="适合">在 WSL 中运行的 Linux 程序</td></tr>
+            <tr><th scope="row">MobaXterm <a class="src" href="#s-moba">[6]</a></th><td data-label="价格">程序的一部分</td><td data-label="2026年12月26日的状态">内置</td><td data-label="适合">如果反正在用 MobaXterm，无需设置即可用 X11</td></tr>
+            <tr><th scope="row">MyXterm <a class="src" href="#s-mx">[12]</a></th><td data-label="价格">免费、开源</td><td data-label="2026年12月26日的状态">实验性，默认关闭</td><td data-label="适合">在你信任的服务器上试用</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>如果你的工作每天依赖 X11，目前 X410 或 MobaXterm 是更好的选择。MyXterm 自己的 X 服务器是实验性的；它在 Windows 11 和 Windows 10 上用 xterm、xeyes 和 xclock 试过，没有用大型程序试过。</p>
+
+      <h2 id="setup">设置：X 服务器、服务器端、客户端</h2>
+      <ol>
+      <li><strong>在服务器上，</strong><code>sshd_config</code> 需要 <code>X11Forwarding yes</code>（OpenSSH 默认为 <code>no</code> <a class="src" href="#s-sshd">[7]</a>），并且必须安装 <code>xauth</code> 程序。修改后重新加载 <code>sshd</code>。</li>
+      <li><strong>在电脑上，</strong>启动 X 服务器。在 VcXsrv 的 XLaunch 中选择<q>Multiple windows</q>、显示号 0 和<q>Start no client</q>。不要勾选<q>Disable access control</q>，也不要让 Windows Defender 防火墙向网络开放该程序。</li>
+      <li><strong>在 PowerShell 中，</strong>告诉 <code>ssh</code> X 服务器监听在哪里并连接：</li>
+      </ol>
+      <pre data-i18n="skip"><code>$env:DISPLAY = "127.0.0.1:0.0"
+ssh -Y admin@build01.example.com</code></pre>
+      <p>在该会话中，<code>echo $DISPLAY</code> 应输出类似 <code>localhost:10.0</code> 的内容。不要在那里自己设置它。然后启动一个小程序，例如 <code>xclock</code>。</p>
+      <p><strong>PuTTY：</strong>在打开会话之前，勾选“Connection › SSH › X11”下的<q>Enable X11 forwarding</q> <a class="src" href="#s-putty">[8]</a>。</p>
+      <p><strong>窗口卡顿？</strong>OpenSSH 9.5 增加了一项隐藏按键时间间隔的保护，X410 的厂商称它会使转发的窗口变卡。对某台受信任的主机，可以用 <code>-o ObscureKeystrokeTiming=no</code> 关闭它 <a class="src" href="#s-x410ssh">[9]</a>。</p>
+
+      <h2 id="see">服务器上的程序能看到和做什么</h2>
+      <p>X11 是为彼此信任的程序设计的。OpenSSH 手册指出，服务器上任何能绕过文件权限的人（例如 root）都可以通过转发的连接访问你的显示器，并可能监视你的按键 <a class="src" href="#s-ssh">[10]</a>。</p>
+      <ul>
+      <li><strong>非受信任，<code>ssh -X</code>：</strong>远程程序受 X SECURITY 扩展限制，访问在 20 分钟后结束 <a class="src" href="#s-sshcfg">[11]</a>。X410 的厂商称 <code>-X</code> 不能与 X410 一起使用 <a class="src" href="#s-x410ssh">[9]</a>。</li>
+      <li><strong>受信任，<code>ssh -Y</code>：</strong>远程程序对显示器有完全访问权 <a class="src" href="#s-sshcfg">[11]</a>。它们能读取你在其他 X 窗口中输入的内容，并向其发送输入。</li>
+      </ul>
+      <p>因此请按主机开启 X11 转发，绝不要写在 <code>Host *</code> 下，也绝不要对不认识的人能管理的服务器开启。</p>
+
+      <h2 id="wsl">WSLg：什么时候够用</h2>
+      <p>WSLg 把在 WSL 2 中运行的 Linux 程序显示为 Windows 窗口，无需安装 X 服务器 <a class="src" href="#s-wslg">[4]</a>。它在 Linux 发行版内设置 <code>DISPLAY</code>，因此在 WSL Shell 中输入的 <code>ssh -X</code> 有可转发到的显示器。Windows 版 MyXterm 无法访问 WSLg 的 X 服务器。</p>
+
+      <h2 id="myxterm">MyXterm 自己的 X 服务器（实验性）</h2>
+      <p data-i18n="fact">MyXterm 是适用于 macOS、Windows 和 Linux 的免费开源（Apache-2.0）SSH 客户端和连接管理器。下面的一切都包含在 1.0.0 版中。</p>
+      <p data-i18n="fact">Windows 版 MyXterm 可配合你已在 <code>localhost:0</code> 上运行的 X 服务器工作。从 1.0.0 版起，它还可以启动自己的 X 服务器 <a class="src" href="#s-mx">[12]</a>：</p>
+      <ul data-i18n="fact">
+      <li><strong>在你为某个会话开启之前是关闭的：</strong>编辑会话 › 高级 › X11 转发 › <q>MyXterm 自带的 X 服务器（实验性）</q>。它需要 MyXterm 的 SSH 引擎。</li>
+      <li><strong>在 .zip 和 .msi 中，Microsoft Store 版本中没有。</strong>Store 版本不显示该选项。</li>
+      <li><strong>你允许了什么：</strong>远程服务器上的程序能看到这台计算机的屏幕。它可以打开一个没有标题栏、覆盖整个屏幕、看起来像 Windows 登录界面的窗口，并得到你在其中输入的内容。如果出现登录界面而你并没有锁定电脑，请先按 Ctrl+Alt+Del：只有 Windows 会响应它。</li>
+      <li><strong>隔离了什么：</strong>X 服务器作为单独的程序运行，Windows 阻止它访问你的文件、剪贴板、注册表和网络。这并不保护屏幕，而且 FAT 和 exFAT 驱动器上的文件没有这种保护。</li>
+      <li><strong>PROD 每次都询问，</strong>自动重新连接之后，X 服务器保持关闭，直到你手动重新连接。</li>
+      <li><strong>缺少：</strong>声音、剪贴板、3D（OpenGL），以及美、英、德、法以外的键盘布局。</li>
+      </ul>
+      <p data-i18n="fact">在 Windows 11 和 Windows 10（1809）上用 <code>.zip</code> 版配合 xterm、xeyes 和 xclock <strong>试过</strong>。<strong>未试过：</strong>大型程序、多个屏幕、<code>.msi</code> 安装的副本，以及 VcXsrv、X410 或 Xming 与 MyXterm 搭配。在 Mac 上则需要 XQuartz：<a href="/zh-cn/articles/x11-forwarding-macos-26-xquartz">macOS 26 上的 X11 转发</a>。Windows 版 MyXterm 的其他内容见<a href="/zh-cn/articles/myxterm-on-windows">安装指南</a>。</p>
+      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/docs/features">功能与状态</a></p>
+
+      <h2 id="faq">常见问题</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-1">
+        <h3 id="faq-xswx-1">Windows 有 X 服务器吗？</h3>
+        <p>普通 SSH 会话没有。WSL 2 通过 WSLg 带来一个，但只有 WSL 内的 Linux 程序能用。要给 PowerShell 的 ssh、PuTTY 或 MyXterm 用，需要 VcXsrv、X410、Xming，或自带 X 服务器的客户端。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-2">
+        <h3 id="faq-xswx-2">“Can't open display”是什么意思？</h3>
+        <p>服务器上的程序找不到 X 显示器。请检查电脑上 X 服务器是否在运行、运行 ssh 前是否在那里设置了 DISPLAY、是否使用了 -X 或 -Y，以及服务器是否允许 X11 转发并装有 xauth。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-3">
+        <h3 id="faq-xswx-3">经 SSH 的 X11 转发是加密的吗？</h3>
+        <p>是的，在你的电脑和服务器之间是加密的。加密并不限制远程程序能对你的显示器做什么，所以服务器必须是你信任的。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-4">
+        <h3 id="faq-xswx-4">在 Windows 上应该用 ssh -X 还是 ssh -Y？</h3>
+        <p>-X 更谨慎，但需要带 SECURITY 扩展的 X 服务器，并且电脑上有 xauth。X410 只能配合 -Y。只对你连键盘都愿意托付的服务器使用 -Y。</p>
+      </section>
+
+      <h2 id="sources">来源</h2>
+      <p data-i18n="fact" class="small muted">全部读取于2026年12月26日。示例中的主机和地址是文档专用地址和 <code>example.com</code>。MyXterm 的事实取自其 1.0.0 版的变更日志、用户指南和 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-vcx">VcXsrv 发行版本：<a href="https://github.com/marchaesen/vcxsrv/releases">github.com/marchaesen/vcxsrv/releases</a></li>
+        <li id="s-x410">X410 主页与新闻：<a href="https://x410.dev/">x410.dev</a></li>
+        <li id="s-xming">Xming，版本与捐赠：<a href="http://www.straightrunning.com/XmingNotes/">straightrunning.com/XmingNotes</a></li>
+        <li id="s-wslg">WSLg README：<a href="https://github.com/microsoft/wslg">github.com/microsoft/wslg</a></li>
+        <li id="s-wslgui">Microsoft Learn，WSL 上的 Linux GUI 应用：<a href="https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps">learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps</a></li>
+        <li id="s-moba">MobaXterm 功能：<a href="https://mobaxterm.mobatek.net/features.html">mobaxterm.mobatek.net/features.html</a></li>
+        <li id="s-sshd">OpenSSH，<code>sshd_config</code> 手册页：<a href="https://man.openbsd.org/sshd_config">man.openbsd.org/sshd_config</a></li>
+        <li id="s-putty">PuTTY 手册，X11 转发：<a href="https://the.earth.li/~sgtatham/putty/0.83/htmldoc/Chapter3.html">the.earth.li/~sgtatham/putty/0.83/htmldoc/Chapter3.html</a></li>
+        <li id="s-x410ssh">X410 cookbook，用 Windows 内置的 <code>ssh</code> 做 X11 转发：<a href="https://x410.dev/cookbook/built-in-ssh-x11-forwarding-in-powershell-or-windows-command-prompt/">x410.dev/cookbook</a></li>
+        <li id="s-ssh">OpenSSH，<code>ssh</code> 手册页（<code>-X</code>、<code>-Y</code>）：<a href="https://man.openbsd.org/ssh">man.openbsd.org/ssh</a></li>
+        <li id="s-sshcfg">OpenSSH，<code>ssh_config</code> 手册页（<code>ForwardX11Trusted</code>、<code>ForwardX11Timeout</code>）：<a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-mx">MyXterm 用户指南，X11 转发：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/X11_FORWARDING.md">docs/user/X11_FORWARDING.md</a></li>
+      </ol>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>永久免费开源。无需账号。无遥测。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="站点">
+          <h2 class="footer-h">站点</h2>
+          <ul>
+            <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/docs/">文档</a></li>
+            <li><a href="/zh-cn/alternatives">对比</a></li>
+            <li><a href="/zh-cn/free">永久免费</a></li>
+            <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/docs/guides/">指南</a></li>
+            <li><a href="/zh-cn/articles/">文章</a></li>
+            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
+            <li><a href="/zh-cn/faq">常见问题</a></li>
+            <li><a href="/zh-cn/news">新闻</a></li>
+            <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
+            <li><a href="/zh-cn/roadmap">路线图</a></li>
+            <li><a href="/zh-cn/docs/security">安全</a></li>
+            <li><a href="/zh-cn/privacy">隐私</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">代码仓库</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">讨论</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">安全政策</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="语言">
+          <h2 class="footer-h">语言</h2>
+          <ul><li><a href="/articles/x-server-windows-x11-forwarding" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/x-server-windows-x11-forwarding" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/x-server-windows-x11-forwarding" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/x-server-windows-x11-forwarding" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/x-server-windows-x11-forwarding" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/x-server-windows-x11-forwarding" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/x-server-windows-x11-forwarding" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/x-server-windows-x11-forwarding" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/x-server-windows-x11-forwarding" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/x-server-windows-x11-forwarding" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li></ul>
+          <p class="small lang-credits">本翻译尚未经母语者审校，欢迎在 GitHub 上帮助改进： <a href="/zh-cn/docs/contributing#translations">如何参与翻译</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
+      <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -6,7 +6,7 @@
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
   <title>SecureCRT-Sessions exportieren: ssh config oder MyXterm</title>
-  <meta name="description" content="SecureCRT-Sessions als XML exportieren oder den Ordner Config kopieren, per Skript in ~/.ssh/config umwandeln oder in MyXterm importieren. Was fehlt.">
+  <meta name="description" content="SecureCRT-Sessions als XML exportieren oder den Ordner Config kopieren, per Skript zu ~/.ssh/config machen oder in MyXterm importieren. Was zurückbleibt.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -33,21 +33,21 @@
   <meta property="og:locale" content="de_DE">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="SecureCRT-Sessions exportieren: ssh config oder MyXterm">
-  <meta property="og:description" content="SecureCRT-Sessions als XML exportieren oder den Ordner Config kopieren, per Skript in ~/.ssh/config umwandeln oder in MyXterm importieren. Was fehlt.">
+  <meta property="og:description" content="SecureCRT-Sessions als XML exportieren oder den Ordner Config kopieren, per Skript zu ~/.ssh/config machen oder in MyXterm importieren. Was zurückbleibt.">
   <meta property="og:url" content="https://myxterm.org/de/articles/move-securecrt-sessions">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm auf dem Mac: eine SSH-Session in zwei Bereichen neben dem Files-Panel (SFTP).">
+  <meta property="og:image:alt" content="MyXterm auf dem Mac: der Session-Baum, ein SSH-Terminal und das Files-Panel (SFTP) in einem Fenster.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SecureCRT-Sessions exportieren: ssh config oder MyXterm">
-  <meta name="twitter:description" content="SecureCRT-Sessions als XML exportieren oder den Ordner Config kopieren, per Skript in ~/.ssh/config umwandeln oder in MyXterm importieren. Was fehlt.">
+  <meta name="twitter:description" content="SecureCRT-Sessions als XML exportieren oder den Ordner Config kopieren, per Skript zu ~/.ssh/config machen oder in MyXterm importieren. Was zurückbleibt.">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="alternate" type="application/atom+xml" title="MyXterm-Artikel" href="/articles.xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Start", "item": "https://myxterm.org/de/"}, {"@type": "ListItem", "position": 2, "name": "Artikel", "item": "https://myxterm.org/de/articles/"}, {"@type": "ListItem", "position": 3, "name": "SecureCRT-Sessions übertragen", "item": "https://myxterm.org/de/articles/move-securecrt-sessions"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SecureCRT-Sessions exportieren und in einen anderen SSH-Client übernehmen", "description": "SecureCRT-Sessions als XML exportieren oder den Ordner Config kopieren, per Skript in ~/.ssh/config umwandeln oder in MyXterm importieren. Was fehlt.", "datePublished": "2026-12-23", "dateModified": "2026-12-23", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/de/"}, "mainEntityOfPage": "https://myxterm.org/de/articles/move-securecrt-sessions", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SecureCRT-Sessions exportieren und in einen anderen SSH-Client übernehmen", "description": "SecureCRT-Sessions als XML exportieren oder den Ordner Config kopieren, per Skript zu ~/.ssh/config machen oder in MyXterm importieren. Was zurückbleibt.", "datePublished": "2026-12-23", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/de/"}, "mainEntityOfPage": "https://myxterm.org/de/articles/move-securecrt-sessions", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wo speichert SecureCRT seine Sessions?", "acceptedAnswer": {"@type": "Answer", "text": "In .ini-Dateien, eine pro Session, im Unterordner Sessions des Konfigurationsordners. Wo dieser Ordner auf Ihrem Rechner liegt, zeigt Options, Global Options, Configuration Paths."}}, {"@type": "Question", "name": "Wie exportiere ich SecureCRT-Sessions?", "acceptedAnswer": {"@type": "Answer", "text": "Wählen Sie in SecureCRT 7.3 oder neuer im Menü Tools den Befehl Export Settings und speichern Sie die XML-Datei. Sie können auch SecureCRT schließen und den Ordner Config kopieren."}}, {"@type": "Question", "name": "Werden meine gespeicherten Passwörter mit exportiert?", "acceptedAnswer": {"@type": "Answer", "text": "Das kann sein: Laut VanDyke enthält ein Backup mit persönlichen Konfigurationsdaten Benutzernamen, Passwörter und Anmeldeinformationen. MyXterm liest sie nie, daher geben Sie jedes Passwort noch einmal ein."}}, {"@type": "Question", "name": "Kann ich SecureCRT-Sessions in eine OpenSSH-Konfigurationsdatei umwandeln?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, für SSH2-Sessions. Hostname, Port und Benutzername entsprechen direkt HostName, Port und User. Schlüssel und Jump-Hosts müssen Sie von Hand prüfen."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics ist in diesem Browser eingeschaltet.", "analytics_off": "Sie haben widersprochen: Google Analytics ist in diesem Browser ausgeschaltet.", "analytics_gpc": "Ihr Browser sendet Global Privacy Control, daher ist Google Analytics ausgeschaltet.", "analytics_opt_out": "Analytics deaktivieren", "analytics_opt_in": "Analytics wieder einschalten"}</script>
 </head>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/de/">MyXterm</a>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <ul>
+          <li><a href="/de/features">Funktionen</a></li>
           <li><a href="/de/docs/">Doku</a></li>
           <li><a href="/de/articles/" aria-current="true">Artikel</a></li>
           <li><a href="/de/alternatives">Vergleich</a></li>
@@ -70,7 +71,7 @@
       <button class="theme-toggle" type="button" aria-label="Theme: System" title="Theme: System" data-label-light="Theme: Hell" data-label-dark="Theme: Dunkel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Sprache: Deutsch DE"><span class="lang-name" lang="de">Deutsch</span><span class="lang-code" aria-hidden="true">DE</span></summary><nav aria-label="Sprache"><a class="lang-link" href="/articles/move-securecrt-sessions" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/move-securecrt-sessions" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/es/articles/move-securecrt-sessions" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/move-securecrt-sessions" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/move-securecrt-sessions" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/move-securecrt-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/move-securecrt-sessions" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/move-securecrt-sessions" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/move-securecrt-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/de/download">Download</a>
-      <details class="mobile-menu"><summary>Menü</summary><nav aria-label="Mobile Hauptnavigation"><a href="/de/docs/">Doku</a><a href="/de/articles/">Artikel</a><a href="/de/alternatives">Vergleich</a><a href="/de/faq">FAQ</a><a href="/de/roadmap">Roadmap</a><a href="/de/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: System" title="Theme: System" data-label-light="Theme: Hell" data-label-dark="Theme: Dunkel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menü</summary><nav aria-label="Mobile Hauptnavigation"><a href="/de/features">Funktionen</a><a href="/de/docs/">Doku</a><a href="/de/articles/">Artikel</a><a href="/de/alternatives">Vergleich</a><a href="/de/faq">FAQ</a><a href="/de/roadmap">Roadmap</a><a href="/de/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: System" title="Theme: System" data-label-light="Theme: Hell" data-label-dark="Theme: Dunkel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -124,18 +125,19 @@ done &gt; ../securecrt-hosts</code></pre>
         <li><strong>Passwörter.</strong> SecureCRT speichert sie verschlüsselt. Suchen Sie nicht nach einem Tool, das sie entschlüsselt: Geben Sie jedes neu ein, oder nutzen Sie den Umzug, um auf Schlüssel umzusteigen.</li>
         <li><strong>Private Schlüssel.</strong> Eine Session enthält nur den Pfad zur Schlüsseldatei. Kopieren Sie die Schlüssel getrennt und setzen Sie <code>IdentityFile</code> oder den Schlüssel im neuen Client.</li>
         <li><strong>Jump-Hosts.</strong> Eine Session, die über einen anderen Rechner läuft, nennt ihn in ihrer Einstellung Firewall. In OpenSSH entspricht dem <code>ProxyJump</code>; siehe <a href="/de/articles/ssh-jump-host-proxyjump">SSH-Jump-Hosts und ProxyJump erklärt</a>.</li>
-        <li><strong>Telnet- und serielle Sessions.</strong> In <code>~/.ssh/config</code> ist für sie kein Platz. Schreiben Sie sie auf, bevor Sie den alten Rechner außer Betrieb nehmen, und legen Sie sie im neuen Client wieder an.</li>
+        <li><strong>Telnet- und serielle Sessions.</strong> In <code>~/.ssh/config</code> ist für sie kein Platz. Schreiben Sie sie auf, bevor Sie den alten Rechner außer Betrieb nehmen, und legen Sie sie im neuen Client wieder an. Der Import von MyXterm übernimmt die Telnet-Sessions.</li>
         <li><strong>Host-Keys.</strong> Der neue Client fragt bei jedem Host einmal nach. Vergleichen Sie den Fingerprint mit dem, den das Gerät selbst meldet, statt ihn blind zu akzeptieren.</li>
         <li><strong>Skripte, Button-Leisten und Logging-Einstellungen.</strong> Sie gehören zu SecureCRT; ein gemeinsames Format gibt es dafür nicht.</li>
       </ul>
 
       <h2 id="myxterm">SecureCRT-Sessions in MyXterm importieren</h2>
       <p data-i18n="fact">MyXterm ist ein kostenloser Open-Source-Verbindungsmanager (Apache-2.0) und ein Terminal für macOS, Linux und Windows. <strong><data class="rel" value="v0.1.5">v0.1.5</data> ist das aktuelle stabile Release. macOS-Builds sind signiert und notarisiert; Windows- und Linux-Builds sind noch nicht codesigniert.</strong></p>
-      <p data-i18n="fact">MyXterm liest beide Formen, den XML-Export und den Ordner <code>Config</code> <span class="st st-partial">teilweise</span> <span class="id">SESS-008</span>. Führen Sie <q>Import from SecureCRT…</q> aus (Befehlspalette oder Import auf der Seite Hosts). Auf einem Mac wählen Sie die XML-Datei oder den Ordner. Unter Windows und Linux nehmen Sie den Ordner <code>Config</code>: Laut Quellcode wählt der Dialog dort nur Ordner aus, daher lässt sich die XML-Datei in v0.1.5 nicht auswählen <a class="src" href="#s-mx-crt">[4]</a>.</p>
+      <p data-i18n="fact">MyXterm liest beide Formen, den XML-Export und den Ordner <code>Config</code>. Führen Sie <q>Import from SecureCRT…</q> aus (Befehlspalette oder Import auf der Seite Hosts), dann <q>Choose file…</q> für die XML-Datei oder <q>Choose folder…</q> für den Ordner <a class="src" href="#s-mx-crt">[4]</a>.</p>
       <ul data-i18n="fact">
-        <li><strong>Importiert:</strong> SSH2-Sessions mit Ordnern, Name, Host, Port und Benutzer. Zuerst erscheint eine Zusammenfassung mit Import und Cancel, und ein erneuter Import derselben Sessions erzeugt keine Duplikate.</li>
+        <li><strong>Importiert:</strong> SSH2- und Telnet-Sessions mit ihren Ordnern, Name, Host, Port und Benutzer. Zuerst erscheint eine Zusammenfassung mit Import und Cancel, und ein erneuter Import derselben Sessions erzeugt keine Duplikate.</li>
         <li><strong>Gemeldet, nicht übernommen:</strong> Firewall-Einstellungen (Jump-Host) und Pfade zu privaten Schlüsseln. Setzen Sie sie in der Session neu.</li>
-        <li><strong>Übersprungen und gezählt:</strong> Telnet-, serielle, RLogin-, Raw- und SSH1-Sessions. MyXterm hat eigene Telnet- und serielle Sessions, diese legen Sie aber von Hand an.</li>
+        <li><strong>Übersprungen und gezählt:</strong> serielle, RLogin-, Raw- und SSH1-Sessions. MyXterm hat eigene serielle Sessions, diese legen Sie aber von Hand an.</li>
+        <li><strong>Unlesbare Dateien:</strong> Eine einzelne Datei oder ein Unterordner, der sich nicht lesen lässt, bricht den Import nicht mehr ab. Die Zusammenfassung nennt sie mit dem Grund, und die übrigen Sessions werden übernommen.</li>
         <li><strong>Nie gelesen:</strong> Passwörter. Die Zusammenfassung nennt, wie viele Sessions eines hatten, damit Sie wissen, was neu einzugeben ist.</li>
       </ul>
       <p data-i18n="fact"><strong>Noch nicht getestet.</strong> Der Import ist mit selbst geschriebenen Beispieldateien getestet, darunter fehlerhafte und bösartige, nicht mit einem großen echten SecureCRT-Export. Wenn etwas nicht übernommen wird, <a href="https://github.com/adramelech/MyXterm/issues">eröffnen Sie bitte ein Issue</a> ohne Hostnamen; wir bemühen uns, Importprobleme schnell zu beheben.</p>
@@ -168,14 +170,14 @@ done &gt; ../securecrt-hosts</code></pre>
       </section>
 
       <h2 id="sources">Quellen</h2>
-      <p data-i18n="fact" class="small muted">Alles gelesen am 23.&nbsp;Dezember 2026. Die MyXterm-Status stammen aus <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> vom selben Tag; <q>teilweise</q> bedeutet, dass die Funktion in der App läuft, aber ihre Abnahmekriterien noch nicht vollständig erfüllt.</p>
+      <p data-i18n="fact" class="small muted">Alles gelesen am 23. Dezember 2026. Was MyXterm kann, entspricht dem Stand von Version 1.0.0.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-vd-backup">VanDyke, Einstellungen sichern und wiederherstellen (Version 7.3 und neuer): <a href="https://www.vandyke.com/support/tips/backupsessions.html">vandyke.com/support/tips/backupsessions.html</a></li>
         <li id="s-vd-faq">VanDyke, SecureCRT-FAQ (Konfigurationsordner, Session-Dateien): <a href="https://www.vandyke.com/products/securecrt/faq/index.html">vandyke.com/products/securecrt/faq</a></li>
         <li id="s-ssh-config">OpenSSH, Manpage <code>ssh_config</code>: <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
         <li id="s-mx-crt">SecureCRT-Import von MyXterm: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/sessions/src/securecrt.rs">crates/sessions/src/securecrt.rs</a>, der Dialog dazu in <a href="https://github.com/adramelech/MyXterm/blob/main/apps/desktop/src/import_view.rs">import_view.rs</a> und SESS-008 in <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a></li>
       </ol>
-      <p class="updated">Zuletzt aktualisiert: <time datetime="2026-12-23">23.12.2026</time></p>
+      <p class="updated">Zuletzt aktualisiert: <time datetime="2026-12-26">26.12.2026</time></p>
       </article>
     </div>
   </main>
@@ -187,13 +189,14 @@ done &gt; ../securecrt-hosts</code></pre>
           <h2 class="footer-h">Website</h2>
           <ul>
             <li><a href="/de/download">Download</a></li>
+            <li><a href="/de/features">Funktionen</a></li>
             <li><a href="/de/docs/">Doku</a></li>
             <li><a href="/de/alternatives">Vergleich</a></li>
             <li><a href="/de/free">Für immer kostenlos</a></li>
             <li><a href="/de/mobaxterm-alternative">MobaXterm-Alternative</a></li>
+            <li><a href="/de/articles/mobaxterm-for-mac">MobaXterm für Mac: Alternativen im Vergleich</a></li>
             <li><a href="/de/docs/guides/">Ratgeber</a></li>
             <li><a href="/de/articles/">Artikel</a></li>
-            <li><a href="/de/termius-securecrt-alternative">Alternative zu Termius, SecureCRT</a></li>
             <li><a href="/de/faq">FAQ</a></li>
             <li><a href="/de/news">News</a></li>
             <li><a href="/de/docs/changelog">Release Notes</a></li>
@@ -225,7 +228,7 @@ done &gt; ../securecrt-hosts</code></pre>
       <p data-i18n="fact">MyXterm ist ein unabhängiges Projekt und steht in keiner Verbindung zu Mobatek oder MobaXterm. MobaXterm ist eine Marke von Mobatek. Diese Website nutzt Google Analytics, das Cookies setzt, um Besuche zu zählen (<a href="/de/privacy#analytics">Datenschutz und Opt-out</a>); die Download- und Release-Seiten fragen außerdem die Release-Liste bei der öffentlichen GitHub-API ab.</p>
       <p>PuTTY, KiTTY, Termius, SecureCRT, SecureFX, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden und KeePassXC sind Marken ihrer Inhaber; MyXterm steht mit keinem von ihnen in Verbindung und wird von keinem unterstützt oder gesponsert. Sie werden nur genannt, um Kompatibilität und Unterschiede zu beschreiben.</p>
       <p>Apple und macOS sind Marken von Apple Inc. Windows ist eine Marke der Microsoft Corporation. Linux ist eine eingetragene Marke von Linus Torvalds. Apple- und Linux-Symbole von <a href="https://simpleicons.org/">Simple Icons</a> (CC0); das Windows-Symbol ist ein allgemeines Fenster, das für diese Website gezeichnet wurde.</p>
-      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-23">23.12.2026</time></p>
+      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </footer>
 </body>

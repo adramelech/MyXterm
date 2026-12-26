@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm no Mac: uma sessão SSH dividida em dois painéis ao lado do painel Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm no Mac: a árvore de sessões, um terminal SSH e o painel Files (SFTP) em uma só janela.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Erro &quot;no matching host key type found&quot; (ssh-rsa) | MyXterm">
   <meta name="twitter:description" content="Como resolver &quot;no matching host key type found. Their offer: ssh-rsa&quot; no macOS 26 e no OpenSSH 10 com um ajuste por host, e o que fazer com o ssh-dss.">
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/pt-br/">MyXterm</a>
       <nav class="site-nav" aria-label="Principal">
         <ul>
+          <li><a href="/pt-br/features">Recursos</a></li>
           <li><a href="/pt-br/docs/">Documentação</a></li>
           <li><a href="/pt-br/articles/" aria-current="true">Artigos</a></li>
           <li><a href="/pt-br/alternatives">Comparação</a></li>
@@ -70,7 +71,7 @@
       <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Português (Brasil) PT-BR"><span class="lang-name" lang="pt-BR">Português (Brasil)</span><span class="lang-code" aria-hidden="true">PT-BR</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ru/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/pt-br/download">Baixar</a>
-      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/features">Recursos</a><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -149,7 +150,7 @@ ssh -G old-switch | grep -i -E 'kexalgorithms|hostkeyalgorithms|ciphers'</code><
       <p data-i18n="fact">Nós fazemos o MyXterm, um cliente SSH e gerenciador de conexões grátis e de código aberto; o release estável mais recente dele é a <data class="rel" value="v0.1.5">v0.1.5</data>. Veja exatamente o que ele faz hoje com esses dispositivos. Ele tem dois motores SSH, escolhidos por sessão em Advanced SSH.</p>
       <ul data-i18n="fact">
         <li><strong>O OpenSSH do sistema</strong> é o padrão no macOS e no Linux. A aba executa o seu próprio <code>ssh</code>, que lê o <code>~/.ssh/config</code>, então o bloco <code>Host</code> acima funciona nas sessões do MyXterm do jeito que está. O MyXterm não passa opções de algoritmo próprias, para que a sua configuração continue mandando <a class="src" href="#s-features">[11]</a>. O limite do DSA é o mesmo de um terminal.</li>
-        <li><strong>O motor integrado</strong> é o padrão no Windows e opcional nos outros sistemas. Ele não oferece chaves de host <code>ssh-rsa</code> com SHA-1, nem troca de chaves com SHA-1, nem cifras CBC, nem DSA, e ainda não tem uma opção para ativá-los <a class="src" href="#s-client">[12]</a>. Um ajuste por host para ativar algoritmos legados está <span class="st st-partial">parcial</span> <span class="id">SSH-015</span>. Até lá, um dispositivo que só oferece <code>ssh-rsa</code> não pode ser acessado com esse motor.</li>
+        <li><strong>O motor integrado</strong> é o padrão no Windows e opcional nos outros sistemas. Por padrão, ele não oferece chaves de host SHA-1 <code>ssh-rsa</code>, troca de chaves SHA-1 nem cifras CBC <a class="src" href="#s-client">[12]</a>. Para uma sessão, você pode permiti-los em Edit session › Advanced SSH › Legacy algorithms, uma chave liga/desliga por classe, e a faixa passa a dizer <q>LEGACY ALLOWED</q>. Não há DSA nem 3DES.</li>
       </ul>
       <p data-i18n="fact">Não testamos o MyXterm com dispositivos de rede legados reais. Para o resto do kit do engenheiro de redes (consoles seriais, Telnet, SCP para dispositivos sem SFTP), veja o <a href="/pt-br/docs/guides/network-engineer-ssh-serial-telnet">guia para engenheiros de redes</a>.</p>
 
@@ -195,13 +196,14 @@ ssh -G old-switch | grep -i -E 'kexalgorithms|hostkeyalgorithms|ciphers'</code><
           <h2 class="footer-h">Site</h2>
           <ul>
             <li><a href="/pt-br/download">Download</a></li>
+            <li><a href="/pt-br/features">Recursos</a></li>
             <li><a href="/pt-br/docs/">Documentação</a></li>
             <li><a href="/pt-br/alternatives">Comparação</a></li>
             <li><a href="/pt-br/free">Grátis para sempre</a></li>
             <li><a href="/pt-br/mobaxterm-alternative">Alternativa ao MobaXterm</a></li>
+            <li><a href="/pt-br/articles/mobaxterm-for-mac">MobaXterm para Mac: alternativas comparadas</a></li>
             <li><a href="/pt-br/docs/guides/">Guias</a></li>
             <li><a href="/pt-br/articles/">Artigos</a></li>
-            <li><a href="/pt-br/termius-securecrt-alternative">Alternativa ao Termius e ao SecureCRT</a></li>
             <li><a href="/pt-br/faq">Perguntas</a></li>
             <li><a href="/pt-br/news">Novidades</a></li>
             <li><a href="/pt-br/roadmap">Roadmap</a></li>
