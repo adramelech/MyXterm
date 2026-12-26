@@ -1,0 +1,205 @@
+//! A tunnel's stream made inside this process instead of by `ssh -W` (MAS-001): the Mac App Store edition starts no other
+//! programs. The user of the stream gets a [`StdioChild`] as from [`super::spawn_stdio`], with three pipes and a guard, so
+//! the relay, the Telnet client and their cards stay one piece of code for both ways. The other ends of the pipes and the
+//! end's report ([`Inside`]) go to whatever carries the bytes (the built-in SSH engine, `myxterm_sshterm::inside`).
+
+use super::{SshFailure, StdioChild, TunnelGuard, Unreachable, lock};
+use std::io::{PipeReader, PipeWriter};
+use std::os::fd::OwnedFd;
+use std::process::ExitStatus;
+use std::sync::{Arc, Condvar, Mutex};
+use std::time::{Duration, Instant};
+
+type Stop = Box<dyn FnOnce() + Send>;
+
+#[derive(Default)]
+struct End {
+    status: Mutex<Option<i32>>,
+    came: Condvar,
+}
+
+/// The carrier's side.
+pub struct Inside {
+    /// What the app sends to the server.
+    pub input: PipeReader,
+    /// What the server sends.
+    pub output: PipeWriter,
+    /// The words about a failure ([`words`]).
+    pub errors: PipeWriter,
+    pub done: Done,
+}
+
+/// Tells the guard that the carrier ended; dropping it without a status counts as a failure.
+pub struct Done(Arc<End>);
+
+impl Done {
+    /// The end, after the pipes were closed: 0 or, as ssh does for its own failures, 255.
+    pub fn with(self, status: i32) {
+        self.set(status);
+    }
+
+    fn set(&self, status: i32) {
+        let mut s = lock(&self.0.status);
+        if s.is_none() {
+            *s = Some(status);
+            self.0.came.notify_all();
+        }
+    }
+}
+
+impl Drop for Done {
+    fn drop(&mut self) {
+        self.set(255);
+    }
+}
+
+/// What [`TunnelGuard`] holds instead of a process.
+pub(super) struct Held {
+    stop: Mutex<Option<Stop>>,
+    end: Arc<End>,
+}
+
+impl Held {
+    pub(super) fn wait(&self, limit: Duration) -> Option<ExitStatus> {
+        use std::os::unix::process::ExitStatusExt;
+        let deadline = Instant::now() + limit;
+        let mut s = lock(&self.end.status);
+        loop {
+            if let Some(code) = *s {
+                return Some(ExitStatus::from_raw(code << 8));
+            }
+            let left = deadline.checked_duration_since(Instant::now())?;
+            s = (self.end.came.wait_timeout(s, left))
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .0;
+        }
+    }
+
+    pub(super) fn terminate(&self, grace: Duration) {
+        if let Some(stop) = lock(&self.stop).take() {
+            stop();
+        }
+        self.wait(grace);
+    }
+}
+
+/// The two sides of a stream. `stop` asks the carrier to end at once; it must not block.
+pub fn pair(stop: impl FnOnce() + Send + 'static) -> std::io::Result<(StdioChild, Inside)> {
+    let (input, stdin) = std::io::pipe()?;
+    let (stdout, output) = std::io::pipe()?;
+    let (stderr, errors) = std::io::pipe()?;
+    let end = Arc::new(End::default());
+    let child = StdioChild {
+        stdin: OwnedFd::from(stdin).into(),
+        stdout: OwnedFd::from(stdout).into(),
+        stderr: OwnedFd::from(stderr).into(),
+        guard: TunnelGuard {
+            child: Mutex::new(None),
+            status: Mutex::new(None),
+            inside: Some(Held {
+                stop: Mutex::new(Some(Box::new(stop))),
+                end: end.clone(),
+            }),
+        },
+    };
+    let inside = Inside {
+        input,
+        output,
+        errors,
+        done: Done(end),
+    };
+    Ok((child, inside))
+}
+
+/// The lines [`super::ssh_failure`] reads as `why`, for the SSH server `host`. [`SshFailure::Other`] has no fixed line: the
+/// carrier writes its own reason.
+pub fn words(why: SshFailure, host: &str) -> String {
+    let unreachable = |reason: &str| format!("ssh: connect to host {host} port 22: {reason}\n");
+    match why {
+        SshFailure::HostKeyUnknown => format!("{}\n", super::HOST_KEY_FAILED),
+        SshFailure::HostKeyChanged => {
+            format!("{}\n{}\n", super::CHANGED_BANNER, super::HOST_KEY_FAILED)
+        }
+        SshFailure::AuthFailed => format!("{host}: Permission denied (publickey).\n"),
+        SshFailure::ForwardClosed => "stdio forwarding failed\n".into(),
+        SshFailure::Unreachable(Unreachable::NotFound) => {
+            format!("ssh: Could not resolve hostname {host}: not found\n")
+        }
+        SshFailure::Unreachable(Unreachable::Refused) => unreachable("Connection refused"),
+        SshFailure::Unreachable(Unreachable::TimedOut) => unreachable("Operation timed out"),
+        SshFailure::Unreachable(Unreachable::NoRoute) => unreachable("No route to host"),
+        SshFailure::Unreachable(Unreachable::NoReason)
+        | SshFailure::RefusedOptions
+        | SshFailure::Other => String::new(),
+    }
+}
+
+/// The line [`super::lost_how`] reads as "the server stopped answering".
+pub fn stopped_answering(host: &str) -> String {
+    format!("Timeout, server {host} not responding.\n")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::stdio::{Lost, lost_how, ssh_failure};
+    use std::io::{Read, Write};
+
+    #[test]
+    fn the_words_of_every_failure_are_read_back_as_that_failure() {
+        let read = |text: &str| {
+            let lines: Vec<String> = text.lines().map(str::to_string).collect();
+            ssh_failure(&lines, Some(255))
+        };
+        for why in [
+            SshFailure::HostKeyUnknown,
+            SshFailure::HostKeyChanged,
+            SshFailure::AuthFailed,
+            SshFailure::ForwardClosed,
+            SshFailure::Unreachable(Unreachable::NotFound),
+            SshFailure::Unreachable(Unreachable::Refused),
+            SshFailure::Unreachable(Unreachable::TimedOut),
+            SshFailure::Unreachable(Unreachable::NoRoute),
+        ] {
+            assert_eq!(read(&words(why, "gate.example")), why);
+        }
+        let l = [stopped_answering("gate.example").trim_end().to_string()];
+        assert_eq!(lost_how(&l), Lost::StoppedAnswering);
+    }
+
+    #[test]
+    fn the_guard_waits_for_the_carrier_and_stops_it() {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let (mut child, mut inside) = pair(move || {
+            let _ = tx.send(());
+        })
+        .expect("pipes");
+        child.stdin.write_all(b"up").expect("write");
+        let mut b = [0; 2];
+        inside.input.read_exact(&mut b).expect("read");
+        assert_eq!(&b, b"up");
+        inside.output.write_all(b"down").expect("write");
+        drop(inside.output);
+        let mut s = String::new();
+        child.stdout.read_to_string(&mut s).expect("read");
+        assert_eq!(s, "down");
+        assert_eq!(child.guard.id(), None);
+        assert!(child.guard.wait_exit(Duration::from_millis(20)).is_none());
+        assert!(rx.try_recv().is_err(), "nobody asked it to stop yet");
+        let t = std::thread::spawn(move || {
+            rx.recv().expect("asked to stop");
+            inside.done.with(0);
+        });
+        child.guard.terminate(Duration::from_secs(10));
+        t.join().expect("thread");
+        assert_eq!(
+            child.guard.wait_exit(Duration::ZERO).and_then(|s| s.code()),
+            Some(0)
+        );
+        // A carrier that dies without a word is a failure, not a wait for ever.
+        let (child, inside) = pair(|| {}).expect("pipes");
+        drop(inside);
+        let end = child.guard.wait_exit(Duration::from_secs(5));
+        assert_eq!(end.and_then(|s| s.code()), Some(255));
+    }
+}

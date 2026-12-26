@@ -65,6 +65,15 @@ pub enum Engine {
 }
 
 impl Engine {
+    /// The engine a tunnel saved with `self` runs on here: the Mac App Store edition has the built-in one only.
+    pub const fn here(self) -> Engine {
+        if myxterm_paths::MAC_APP_STORE {
+            Engine::Builtin
+        } else {
+            self
+        }
+    }
+
     fn is_system(&self) -> bool {
         *self == Engine::System
     }

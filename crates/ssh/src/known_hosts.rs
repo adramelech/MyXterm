@@ -730,6 +730,110 @@ impl KnownHosts {
     }
 }
 
+/// What [`KnownHosts::bring_over`] did, in lines of the other file.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct BroughtOver {
+    pub added: usize,
+    /// The same line is here already.
+    pub already: usize,
+    /// This file has another key for the host, or the two can't be compared (hashed names). Not taken.
+    pub left_out: usize,
+    /// Not a line this build can use.
+    pub unusable: usize,
+}
+
+impl KnownHosts {
+    /// Adds the lines of another known_hosts file, which the user picked, to the one at `path` (MAS-001, review M9: a
+    /// new MyXterm must not ask about every host again, or people learn to say yes without looking).
+    ///
+    /// It never changes what is recorded here: a host that has another key in this file stays as it is and is counted.
+    /// `@revoked` and `@cert-authority` lines come over like the others. Same lock and same single append as
+    /// [`KnownHosts::add`].
+    pub fn bring_over(path: &Path, other: &Path) -> io::Result<BroughtOver> {
+        let text = read_bounded(other)?;
+        let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
+        let real = resolve_target(path)?;
+        let _lock = WriteLock::acquire(&real)?;
+        let mut opts = std::fs::OpenOptions::new();
+        opts.read(true).append(true).create(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(0o600).custom_flags(libc::O_NOFOLLOW);
+        }
+        let mut file = opts.open(&real)?;
+        if !file.metadata()?.is_file() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "known_hosts is not a regular file",
+            ));
+        }
+        let existing = read_text(&mut file)?;
+        let here = KnownHosts::parse(&existing);
+        // Marker, hosts and key; the comment at the end says nothing.
+        let same = |l: &str| {
+            let n = if l.starts_with('@') { 4 } else { 3 };
+            (l.split_whitespace().take(n).collect::<Vec<_>>()).join(" ")
+        };
+        let mut lines: std::collections::HashSet<String> =
+            existing.lines().map(|l| same(l.trim())).collect();
+        let mut done = BroughtOver::default();
+        let mut out = String::new();
+        if !existing.is_empty() && !existing.ends_with('\n') {
+            out.push('\n');
+        }
+        for (i, raw) in text.lines().enumerate() {
+            let raw = raw.trim();
+            if raw.is_empty() || raw.starts_with('#') {
+                continue;
+            }
+            let entry = match Self::parse_line(raw, i + 1) {
+                Ok(e) if e.usable().is_some() => e,
+                _ => {
+                    done.unusable += 1;
+                    continue;
+                }
+            };
+            if !lines.insert(same(raw)) {
+                done.already += 1;
+            } else if entry.marker == Marker::None && here.entries.iter().any(|e| e.clashes(&entry))
+            {
+                done.left_out += 1;
+            } else {
+                out.push_str(raw);
+                out.push('\n');
+                done.added += 1;
+            }
+        }
+        if done.added > 0 {
+            file.write_all(out.as_bytes())?;
+            file.sync_all()?;
+        }
+        Ok(done)
+    }
+}
+
+impl Entry {
+    /// Could a host that this entry pins get a second, different key from `other`? Yes also when that can't be known.
+    fn clashes(&self, other: &Entry) -> bool {
+        if self.marker == Marker::CertAuthority || self.usable() == other.usable() {
+            return false;
+        }
+        let literal = |h: &Hosts| match h {
+            Hosts::Patterns(p) if p.iter().all(|p| !p.negated && !p.text.contains(['*', '?'])) => {
+                Some(p.iter().map(|p| p.text.clone()).collect::<Vec<_>>())
+            }
+            _ => None,
+        };
+        match (literal(&self.hosts), literal(&other.hosts)) {
+            (Some(names), _) if names.iter().any(|n| other.hosts.matches(n)) => true,
+            (_, Some(names)) if names.iter().any(|n| self.hosts.matches(n)) => true,
+            (None, None) => true,
+            _ => false,
+        }
+    }
+}
+
 /// `<host field> <algorithm> <base64>`, without a line end; the host field is hashed on request.
 fn entry_text(name: String, key: &HostKey, hashed: bool) -> io::Result<String> {
     let host_field = if hashed {
@@ -2071,6 +2175,59 @@ mod tests {
         let kh = KnownHosts::parse(&format!("server1 {ED_A}\nserver1 {ED_B}\n"));
         assert_eq!(kh.known_algorithms("server1", 22), vec![Algorithm::Ed25519]);
         assert!(kh.known_algorithms("server2", 22).is_empty());
+    }
+
+    /// REG-303, review M9: keys come over from another file, and what is recorded here is never changed or joined by a
+    /// second key.
+    #[test]
+    fn keys_come_over_from_another_file_and_change_nothing_here() {
+        let dir = tempfile::tempdir().unwrap();
+        let (path, other) = (dir.path().join("known_hosts"), dir.path().join("old"));
+        let hashed = |host: &str, k: &str| entry_text(host.into(), &key(k), true).unwrap();
+        // Into an empty place: everything usable, hashed names, markers and a BOM included.
+        let old = format!(
+            "\u{feff}# mine\na {ED_A} me@home\n{}\n@revoked * {ED_B}\nbroken line\n",
+            hashed("b", ED_A)
+        );
+        std::fs::write(&other, &old).unwrap();
+        let did = KnownHosts::bring_over(&path, &other).unwrap();
+        assert_eq!(
+            (did.added, did.already, did.left_out, did.unusable),
+            (3, 0, 0, 1)
+        );
+        let kh = KnownHosts::load(std::slice::from_ref(&path)).unwrap();
+        assert_eq!(kh.check("a", 22, &key(ED_A)), HostKeyCheck::Known);
+        assert_eq!(kh.check("b", 22, &key(ED_A)), HostKeyCheck::Known);
+        assert!(matches!(
+            kh.check("a", 22, &key(ED_B)),
+            HostKeyCheck::Revoked(_)
+        ));
+        let again = KnownHosts::bring_over(&path, &other).unwrap();
+        assert_eq!((again.added, again.already, again.unusable), (0, 3, 1));
+
+        // Another key for a host that is here, under a plain, a listed, a wildcard or a hashed name: left out.
+        std::fs::write(&path, format!("a {ED_A}\n[c]:2222 {ED_A}\n")).unwrap();
+        let before = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(
+            &other,
+            format!(
+                "A {ED_B}\nx,a {ED_B}\n* {ED_B}\n{}\n[c]:2222 {ED_B}",
+                hashed("a", ED_B)
+            ),
+        )
+        .unwrap();
+        let did = KnownHosts::bring_over(&path, &other).unwrap();
+        assert_eq!((did.added, did.left_out), (0, 5));
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), before);
+        // The same host on another port, and a new host: fine. The file had no line end.
+        std::fs::write(&path, before.trim_end()).unwrap();
+        std::fs::write(&other, format!("c {ED_B}\nd {ED_B}")).unwrap();
+        assert_eq!(KnownHosts::bring_over(&path, &other).unwrap().added, 2);
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            format!("{before}c {ED_B}\nd {ED_B}\n")
+        );
+        assert!(KnownHosts::bring_over(&path, &dir.path().join("none")).is_err());
     }
 
     #[test]

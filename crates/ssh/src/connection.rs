@@ -405,6 +405,29 @@ impl Connection {
         Ok(Exec { reader, writer })
     }
 
+    /// A stream to `host:port` as the SSH server reaches it (`ssh -W`): no listener on this computer. Dropping it closes the
+    /// channel.
+    pub async fn open_direct(&self, host: &str, port: u16) -> Result<ChannelStream> {
+        if self.is_closed() {
+            return Err(Error::Closed);
+        }
+        if host.is_empty() || host.contains('\0') || port == 0 {
+            return Err(Error::Config("no address to connect to".into()));
+        }
+        let open = self
+            .target()
+            .channel_open_direct_tcpip(host, u32::from(port), "127.0.0.1", 0);
+        match tokio::time::timeout(self.request_timeout, open).await {
+            Ok(Ok(ch)) => Ok(ChannelStream::new(ch, self.limits, &self.rt)),
+            Ok(Err(russh::Error::ChannelOpenFailure(f))) => {
+                Err(Error::ChannelOpen(format!("{f:?}")))
+            }
+            Ok(Err(_)) if self.is_closed() => Err(Error::Closed),
+            Ok(Err(e)) => Err(Error::ChannelOpen(e.to_string())),
+            Err(_) => Err(Error::ChannelOpen("no answer in time".into())),
+        }
+    }
+
     /// Runs `command` (one string, passed to the remote shell **verbatim**: the caller quotes it) without a PTY and
     /// returns its stdin/stdout as a byte stream (stderr ignored). Used by the Files panel's SCP mode (SFTP-002),
     /// which quotes its single path argument itself. NUL is refused. Dropping the stream closes the channel.
