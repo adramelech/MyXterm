@@ -43,6 +43,8 @@ mod lab {
             folder: folder.into(),
             owners: data.into(),
             may_start: Box::new(|_| Ok(())),
+            sum: None,
+            keymap: None,
             desktop,
             log: |l| {
                 if std::env::args().any(|a| a == "-v") {

@@ -1,0 +1,47 @@
+MyXterm: 23-no-stolen-focus
+Why: a new, moved or raised window of a remote program took the keyboard away from the program the user was typing in  
+For: xorg-server-26.1.0
+
+diff --git a/hw/xwin/winmultiwindowwindow.c b/hw/xwin/winmultiwindowwindow.c
+index 24e226c..c979f38 100644
+--- a/hw/xwin/winmultiwindowwindow.c
++++ b/hw/xwin/winmultiwindowwindow.c
+@@ -465,7 +465,7 @@ winRestackWindowMultiWindow(WindowPtr pWin, WindowPtr pOldNextSib)
+     else {
+         /* No valid sibling - make this window the top window */
+         hInsertAfter = HWND_TOP;
+-        uFlags = SWP_NOMOVE | SWP_NOSIZE;
++        uFlags = SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE;      /* MyXterm */
+     }
+ 
+     /* Perform the restacking operation in Windows */
+diff --git a/hw/xwin/winmultiwindowwm.c b/hw/xwin/winmultiwindowwm.c
+index 4db20cd..f9c4d65 100644
+--- a/hw/xwin/winmultiwindowwm.c
++++ b/hw/xwin/winmultiwindowwm.c
+@@ -2010,6 +2010,7 @@ winUpdateWindowPosition(HWND hWnd, HWND * zstyle)
+ 
+     /* Position the Windows window */
+     SetWindowPos(hWnd, *zstyle, rcNew.left, rcNew.top,
+-                 rcNew.right - rcNew.left, rcNew.bottom - rcNew.top, 0);
++                 rcNew.right - rcNew.left, rcNew.bottom - rcNew.top,
++                 SWP_NOACTIVATE);       /* MyXterm */
+ 
+ }
+diff --git a/hw/xwin/winmultiwindowwndproc.c b/hw/xwin/winmultiwindowwndproc.c
+index 12d0c94..bda0a73 100644
+--- a/hw/xwin/winmultiwindowwndproc.c
++++ b/hw/xwin/winmultiwindowwndproc.c
+@@ -995,7 +995,11 @@ winTopLevelWindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
+                        avoid every test window grabbing the focus)
+                      */
+                     if (!((hints.flags & InputHint) && (!hints.input))) {
+-                        SetForegroundWindow(hwnd);
++                        DWORD front = 0;        /* MyXterm: only while one of our windows is in front already */
++
++                        GetWindowThreadProcessId(GetForegroundWindow(), &front);
++                        if (front == GetCurrentProcessId())
++                            SetForegroundWindow(hwnd);
+                     }
+                 }
+             }

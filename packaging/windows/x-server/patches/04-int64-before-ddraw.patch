@@ -1,0 +1,16 @@
+MyXterm: 04-int64-before-ddraw
+Why: the X headers hide INT64 from ddraw.h  
+For: xorg-server-26.1.0
+
+diff --git a/hw/xwin/winms.h b/hw/xwin/winms.h
+index 32923e5..8d5edac 100644
+--- a/hw/xwin/winms.h
++++ b/hw/xwin/winms.h
+@@ -44,6 +44,7 @@
+ #pragma push_macro("Status")
+ #undef Status
+ #define Status wStatus
++typedef __int64 INT64; /* Xwindows.h hides it; ddraw.h -> wtypes.h needs it */
+ #include "ddraw.h"
+ #pragma pop_macro("Status")
+ 

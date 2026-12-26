@@ -1,0 +1,96 @@
+MyXterm: 07-wait-without-polling
+Why: block handler read a stale timeval pointer (crash) and the wait polled  
+For: xorg-server-26.1.0
+
+diff --git a/hw/xwin/winblock.c b/hw/xwin/winblock.c
+index c8eb0c9..ceb4935 100644
+--- a/hw/xwin/winblock.c
++++ b/hw/xwin/winblock.c
+@@ -41,25 +41,13 @@ winBlockHandler(ScreenPtr pScreen, void *pTimeout)
+     winScreenPriv(pScreen);
+ 
+ #ifndef HAS_DEVWINDOWS
+-    struct timeval **tvp = pTimeout;
++    /* The timeout is an int in milliseconds since xserver 1.19. Waiting for
++       window messages happens in xserver_poll(), so there is nothing to poll
++       here; only don't block while messages are already queued. */
++    int *timeout = pTimeout;
+ 
+-    if (*tvp != NULL) {
+-      if (GetQueueStatus(QS_ALLINPUT | QS_ALLPOSTMESSAGE) != 0) {
+-        /* If there are still messages to process on the Windows message
+-           queue, make sure select() just polls rather than blocking.
+-        */
+-        (*tvp)->tv_sec = 0;
+-        (*tvp)->tv_usec = 0;
+-      }
+-      else {
+-        /* Otherwise, lacking /dev/windows, we must wake up again in
+-           a reasonable time to check the Windows message queue. without
+-           noticeable delay.
+-         */
+-        (*tvp)->tv_sec = 0;
+-        (*tvp)->tv_usec = 100;
+-      }
+-    }
++    if (HIWORD(GetQueueStatus(QS_ALLINPUT | QS_ALLPOSTMESSAGE)) != 0)
++        *timeout = 0;
+ #endif
+ 
+     /* Signal threaded modules to begin */
+diff --git a/os/xserver_poll.c b/os/xserver_poll.c
+index ff31b78..a378c98 100644
+--- a/os/xserver_poll.c
++++ b/os/xserver_poll.c
+@@ -85,6 +85,7 @@
+ 
+ #if defined(WIN32) && !defined(__CYGWIN__)
+ #include <X11/Xwinsock.h>
++#include <X11/Xwindows.h>
+ #endif
+ 
+ #include "os/xserver_poll.h"
+@@ -258,6 +259,43 @@ int xserver_poll
+ 
+     assert (pArray != (struct pollfd *) NULL);
+ 
++#if defined(WIN32) && !defined(__CYGWIN__)
++    /* MyXterm: sleep until a socket OR a window message is ready, without
++       polling. Arm the event first, look at the sockets, then sleep. */
++    if (timeout != 0) {
++        static WSAEVENT event = WSA_INVALID_EVENT;
++        struct timeval now = { 0, 0 };
++        unsigned long i;
++
++        if (event == WSA_INVALID_EVENT)
++            event = WSACreateEvent();
++        WSAResetEvent(event);
++        for (i = 0; i < n_fds; i++) {
++            long mask = 0;
++
++            if (pArray[i].fd < 0)
++                continue;
++            if (pArray[i].events & POLLIN)
++                mask |= FD_READ | FD_ACCEPT | FD_CLOSE;
++            if (pArray[i].events & POLLOUT)
++                mask |= FD_WRITE | FD_CLOSE;
++            WSAEventSelect(pArray[i].fd, event, mask);
++        }
++        map_poll_spec (pArray, n_fds, &read_descs, &write_descs, &except_descs);
++        if (n_fds == 0 ||
++            select (0, &read_descs, &write_descs, &except_descs, &now) == 0)
++            MsgWaitForMultipleObjectsEx(1, &event,
++                                        timeout < 0 ? INFINITE : (DWORD) timeout,
++                                        QS_ALLINPUT, MWMO_INPUTAVAILABLE);
++        timeout = 0;
++        FD_ZERO (&read_descs);
++        FD_ZERO (&write_descs);
++        FD_ZERO (&except_descs);
++    }
++    if (n_fds == 0)
++        return 0;
++#endif
++
+     /* Map the poll() file descriptor list in the select() data structures. */
+ 
+     max_fd = map_poll_spec (pArray, n_fds,

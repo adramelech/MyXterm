@@ -1,0 +1,110 @@
+MyXterm: 24-marked-titles
+Why: every title begins with the name of the host; no window without a title except menus (override-redirect), none above all others  
+For: xorg-server-26.1.0
+
+diff --git a/hw/xwin/winmultiwindowwindow.c b/hw/xwin/winmultiwindowwindow.c
+index c979f38..8381fa3 100644
+--- a/hw/xwin/winmultiwindowwindow.c
++++ b/hw/xwin/winmultiwindowwindow.c
+@@ -40,6 +40,7 @@
+ #include "dixevents.h"
+ #include "winmultiwindowclass.h"
+ #include "winmultiwindowicons.h"
++#include "os/handed.h"
+ 
+ /*
+  * Prototypes for local functions
+@@ -586,6 +587,7 @@ winCreateWindowsWindow(WindowPtr pWin)
+                (int) GetLastError());
+     }
+     pWinPriv->hWnd = hWnd;
++    SetWindowTextW(hWnd, HandedMark());         /* MyXterm: before anybody can see it */
+ 
+     /* Change style back to popup, already placed... */
+     SetWindowLongPtr(hWnd, GWL_STYLE,
+diff --git a/hw/xwin/winmultiwindowwm.c b/hw/xwin/winmultiwindowwm.c
+index f9c4d65..f9586a5 100644
+--- a/hw/xwin/winmultiwindowwm.c
++++ b/hw/xwin/winmultiwindowwm.c
+@@ -611,6 +611,40 @@ GetClassNames(WMInfoPtr pWMInfo, xcb_window_t iWindow, char **res_name,
+     }
+ }
+ 
++/*
++ * MyXterm: every title begins with the mark that MyXterm gave us: the person's own name of the host. What the remote
++ * program calls its window comes behind it, without characters that could turn the text around or push it away.
++ */
++
++static void
++SetMarkedTitle(HWND hWnd, const char *pszName)
++{
++    wchar_t title[HANDED_MARK + 200];
++    wchar_t *pwszName = NULL;
++    int n, i, iLen;
++
++    n = wcslen(HandedMark());
++    memcpy(title, HandedMark(), n * sizeof(wchar_t));
++    iLen = MultiByteToWideChar(CP_UTF8, 0, pszName, -1, NULL, 0);
++    if (iLen > 0)
++        pwszName = malloc(iLen * sizeof(wchar_t));
++    if (pwszName && MultiByteToWideChar(CP_UTF8, 0, pszName, -1, pwszName, iLen) == iLen) {
++        for (i = 0; i < iLen && pwszName[i] && n < ARRAY_SIZE(title) - 1; i++) {
++            wchar_t c = pwszName[i];
++
++            if (c < 0x20 || (c >= 0x7f && c <= 0xa0) || c == 0xad || c == 0x61c || (c >= 0x2000 && c <= 0x200f) ||
++                (c >= 0x2028 && c <= 0x202f) || (c >= 0x205f && c <= 0x206f) || c == 0x3000 || c == 0xfeff)
++                c = ' ';
++            if (c == ' ' && title[n - 1] == ' ')
++                continue;
++            title[n++] = c;
++        }
++    }
++    title[n] = 0;
++    free(pwszName);
++    SetWindowTextW(hWnd, title);
++}
++
+ /*
+  * Updates the name of a HWND according to its X WM_NAME property
+  */
+@@ -632,18 +666,7 @@ UpdateName(WMInfoPtr pWMInfo, xcb_window_t iWindow)
+         GetWindowName(pWMInfo, iWindow, &pszWindowName);
+ 
+         if (pszWindowName) {
+-            /* Convert from UTF-8 to wide char */
+-            int iLen =
+-                MultiByteToWideChar(CP_UTF8, 0, pszWindowName, -1, NULL, 0);
+-            wchar_t *pwszWideWindowName =
+-                malloc(sizeof(wchar_t)*(iLen + 1));
+-            MultiByteToWideChar(CP_UTF8, 0, pszWindowName, -1,
+-                                pwszWideWindowName, iLen);
+-
+-            /* Set the Windows window name */
+-            SetWindowTextW(hWnd, pwszWideWindowName);
+-
+-            free(pwszWideWindowName);
++            SetMarkedTitle(hWnd, pszWindowName);
+             free(pszWindowName);
+         }
+     }
+@@ -1900,6 +1923,10 @@ winApplyHints(WMInfoPtr pWMInfo, xcb_window_t iWindow, HWND hWnd, HWND * zstyle)
+     else if (style & STYLE_BOTTOM)
+         *zstyle = HWND_BOTTOM;
+ 
++    /* MyXterm: a remote window never stays above the person's other windows */
++    if (*zstyle == HWND_TOPMOST)
++        *zstyle = HWND_NOTOPMOST;
++
+     if (maxmin & HINT_MAX)
+         SendMessage(hWnd, WM_SYSCOMMAND, SC_MAXIMIZE, 0);
+     else if (maxmin & HINT_MIN)
+@@ -1946,6 +1973,9 @@ winApplyHints(WMInfoPtr pWMInfo, xcb_window_t iWindow, HWND hWnd, HWND * zstyle)
+     if (hint & HINT_SKIPTASKBAR)
+         style = style & ~WS_MINIMIZEBOX;        /* window will become lost if minimized */
+ 
++    /* MyXterm: a window with a frame of its own always has a title, and with it the mark, whatever it asks for */
++    style |= WS_CAPTION | WS_SYSMENU;
++
+     SetWindowLongPtr(hWnd, GWL_STYLE, style);
+ 
+     exStyle = GetWindowLongPtr(hWnd, GWL_EXSTYLE);

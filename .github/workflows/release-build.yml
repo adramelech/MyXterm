@@ -90,6 +90,8 @@ env:
   # every other image digest in this file, is a multi-arch index (amd64 and arm64 v8, checked 2026-12-17): Docker
   # pulls the runner's own architecture, so the x86_64 and the aarch64 legs build in the same AlmaLinux 9 release.
   LINUX_BUILD_IMAGE: almalinux:9@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
+  # MyXterm's X server for Windows (SSH-018) is compiled here with MinGW: fedora:45 as of 2026-11-02.
+  X_SERVER_BUILD_IMAGE: fedora:45@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c
   # A bare Ubuntu for the "does the portable archive start on a stock desktop" check: ubuntu:24.04 as of 2026-11-23.
   BARE_UBUNTU_IMAGE: ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b
   # Packaging tools, pinned. appimagetool and its runtime come from their official GitHub releases and are checked
@@ -133,7 +135,7 @@ jobs:
         run: |
           if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then echo "build=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           files=$(git diff --name-only "$BASE...$HEAD")
-          re='^(\.github/workflows/(release-build|package-install)\.yml$|packaging/|scripts/release/|engines/|third_party/|xtask/|apps/desktop/|\.cargo/|crates/(package-identity|paths|title-bar)/|crates/update/src/target\.rs$|(about|deny|rust-toolchain)\.toml$|(LICENSE|NOTICE|THIRD_PARTY_LICENSES\.md)$|docs/PROJECT_INFO\.md$)|(^|/)Cargo\.(toml|lock)$'
+          re='^(\.github/workflows/(release-build|package-install)\.yml$|packaging/|scripts/release/|engines/|third_party/|xtask/|apps/desktop/|\.cargo/|crates/(package-identity|paths|title-bar|x-launch)/|crates/update/src/target\.rs$|(about|deny|rust-toolchain)\.toml$|(LICENSE|NOTICE|THIRD_PARTY_LICENSES\.md)$|docs/PROJECT_INFO\.md$)|(^|/)Cargo\.(toml|lock)$'
           if grep -E "$re" <<< "$files"; then
             echo "build=true" >> "$GITHUB_OUTPUT"
           else
@@ -216,9 +218,36 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # MyXterm's X server for Windows (SSH-018): X.Org's sources, each checked against its pinned SHA-256, with our patches
+  # (packaging/windows/x-server). They are compiled in a container that sees two folders and no secret. The app that is
+  # built afterwards carries the SHA-256 of this very file and starts no other one.
+  x-server:
+    name: X server for Windows
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          mkdir -p x-server-out
+          docker run --rm -v "$PWD/packaging/windows/x-server:/s/packaging/windows/x-server:ro" \
+            -v "$PWD/crates/x-launch/keymaps:/s/crates/x-launch/keymaps:ro" -v "$PWD/x-server-out:/out" \
+            "$X_SERVER_BUILD_IMAGE" bash /s/packaging/windows/x-server/build.sh /out
+          ls -l x-server-out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: x-server-windows
+          path: x-server-out
+          retention-days: 7
+          if-no-files-found: error
+
   build:
     name: ${{ matrix.os }}
-    needs: [changes, notices]
+    needs: [changes, notices, x-server]
     strategy:
       fail-fast: false
       matrix:
@@ -334,6 +363,21 @@ jobs:
           # Rehearsal objects (no LTO) and shipping objects (fat LTO) never share a cache.
           key: ${{ (github.event_name == 'pull_request' || inputs.only == 'windows') && 'rehearsal' || 'full' }}
           cache-on-failure: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: runner.os == 'Windows'
+        with:
+          name: x-server-windows
+          path: ${{ runner.temp }}/x-server
+      - name: X server of this run (its SHA-256 goes into the app)
+        if: runner.os == 'Windows'
+        run: |
+          dir="$(cygpath -u "$RUNNER_TEMP")/x-server"
+          (cd "$dir" && sha256sum --check --strict SHA256SUMS)
+          sum=$(sha256sum "$dir/myxterm-xserver.exe" | cut -d' ' -f1)
+          [[ "$sum" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::no SHA-256 of the X server"; exit 1; }
+          echo "MYXTERM_X_SERVER_SHA256=$sum" >> "$GITHUB_ENV"
+          mkdir -p target/release
+          cp "$dir/myxterm-xserver.exe" "$dir/X-SERVER-NOTICES.txt" target/release/
       - name: Build (release profile)
         if: runner.os == 'Windows'
         run: |
@@ -525,6 +569,10 @@ jobs:
               if [ -f target/release/myxterm-rdp-engine.exe ]; then cp target/release/myxterm-rdp-engine.exe "$PKG_DIR/"; fi
               # VNC helper (PROTO-004): built with the app, so it must exist.
               cp target/release/myxterm-vnc-engine.exe "$PKG_DIR/"
+              # The X server (SSH-018) and the notices of what is in it. The app must know this very file.
+              grep -a -q "$MYXTERM_X_SERVER_SHA256" target/release/myxterm.exe || { echo "::error::myxterm.exe doesn't carry the X server's SHA-256"; exit 1; }
+              echo "$MYXTERM_X_SERVER_SHA256  target/release/myxterm-xserver.exe" | sha256sum --check
+              cp target/release/myxterm-xserver.exe target/release/X-SERVER-NOTICES.txt "$PKG_DIR/"
               # The administrator shell is never in the zip (TERM-112, ADR-0015): a portable folder can be changed
               # without administrator rights. The .msi alone carries it; the .msix, made from this zip, doesn't either.
               if [ -e "$PKG_DIR/myxterm-admin-shell.exe" ]; then echo "::error::the zip must not carry myxterm-admin-shell.exe"; exit 1; fi
@@ -1571,7 +1619,7 @@ jobs:
   release-gate:
     # Another name when only Windows was built: such a run must never count as the required check `release-gate`.
     name: ${{ inputs.only == 'windows' && 'windows-only' || 'release-gate' }}
-    needs: [changes, notices, build, sign-macos, sign-windows, msix, linux-smoke, checksums]
+    needs: [changes, notices, x-server, build, sign-macos, sign-windows, msix, linux-smoke, checksums]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -1579,16 +1627,16 @@ jobs:
       - name: Result
         run: |
           echo "build needed: ${{ needs.changes.outputs.build }}"
-          echo "changes=${{ needs.changes.result }} notices=${{ needs.notices.result }} build=${{ needs.build.result }} sign-macos=${{ needs.sign-macos.result }} sign-windows=${{ needs.sign-windows.result }} msix=${{ needs.msix.result }} linux-smoke=${{ needs.linux-smoke.result }} checksums=${{ needs.checksums.result }}"
+          echo "changes=${{ needs.changes.result }} notices=${{ needs.notices.result }} x-server=${{ needs.x-server.result }} build=${{ needs.build.result }} sign-macos=${{ needs.sign-macos.result }} sign-windows=${{ needs.sign-windows.result }} msix=${{ needs.msix.result }} linux-smoke=${{ needs.linux-smoke.result }} checksums=${{ needs.checksums.result }}"
           [[ "${{ needs.changes.result }}" == success ]] || exit 1
           if [[ "${{ inputs.only }}" == windows ]]; then [[ "${{ needs.build.result }}" == success ]]; exit; fi
           if [[ "${{ needs.changes.outputs.build }}" == true ]]; then
             # Needed: every job must have succeeded (a skip here means something upstream failed).
-            for r in "${{ needs.notices.result }}" "${{ needs.build.result }}" "${{ needs.sign-macos.result }}" "${{ needs.sign-windows.result }}" "${{ needs.msix.result }}" "${{ needs.linux-smoke.result }}" "${{ needs.checksums.result }}"; do
+            for r in "${{ needs.notices.result }}" "${{ needs.x-server.result }}" "${{ needs.build.result }}" "${{ needs.sign-macos.result }}" "${{ needs.sign-windows.result }}" "${{ needs.msix.result }}" "${{ needs.linux-smoke.result }}" "${{ needs.checksums.result }}"; do
               [[ "$r" == success ]] || exit 1
             done
           else
-            for r in "${{ needs.notices.result }}" "${{ needs.build.result }}" "${{ needs.sign-macos.result }}" "${{ needs.sign-windows.result }}" "${{ needs.msix.result }}" "${{ needs.linux-smoke.result }}" "${{ needs.checksums.result }}"; do
+            for r in "${{ needs.notices.result }}" "${{ needs.x-server.result }}" "${{ needs.build.result }}" "${{ needs.sign-macos.result }}" "${{ needs.sign-windows.result }}" "${{ needs.msix.result }}" "${{ needs.linux-smoke.result }}" "${{ needs.checksums.result }}"; do
               [[ "$r" == skipped ]] || exit 1
             done
           fi

@@ -1,0 +1,19 @@
+MyXterm: 18-no-server-without-window-manager
+Why: the server ends when the connection of its own window manager ends; without it windows have no frame and no mark  
+For: xorg-server-26.1.0
+
+diff --git a/os/connection.c b/os/connection.c
+index 8b38b93..4f9ae72 100644
+--- a/os/connection.c
++++ b/os/connection.c
+@@ -784,6 +784,10 @@ CloseDownConnection(ClientPtr client)
+     if (FlushCallback)
+         CallCallbacks(&FlushCallback, client);
+ 
++    if (HandedIsOwnClient(oc->fd)) {    /* MyXterm: without the window manager no window has a frame */
++        ErrorF("handed: the window manager is gone\n");
++        GiveUp(0);
++    }
+     if (oc->output)
+ 	FlushClient(client, oc, (char *) NULL, 0);
+     CloseDownFileDescriptor(oc);

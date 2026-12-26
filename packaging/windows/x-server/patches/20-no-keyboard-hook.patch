@@ -1,0 +1,35 @@
+MyXterm: 20-no-keyboard-hook
+Why: the keyboard hook is not in the program: Windows keys and Alt+Tab stay with Windows, the way out of a fake full screen  
+For: xorg-server-26.1.0
+
+diff --git a/hw/xwin/meson.build b/hw/xwin/meson.build
+index ec7e4d5..9b6adb0 100644
+--- a/hw/xwin/meson.build
++++ b/hw/xwin/meson.build
+@@ -61,7 +61,6 @@ srcs_windows += [
+     'winerror.c',
+     'winglobals.c',
+     'winkeybd.c',
+-    'winkeyhook.c',
+     'winmisc.c',
+     'winmonitors.c',
+     'winmouse.c',
+diff --git a/hw/xwin/win.h b/hw/xwin/win.h
+index 6fff4cf..cf54892 100644
+--- a/hw/xwin/win.h
++++ b/hw/xwin/win.h
+@@ -793,11 +793,9 @@ void
+  * winkeyhook.c
+  */
+ 
+-Bool
+- winInstallKeyboardHookLL(void);
+-
+-void
+- winRemoveKeyboardHookLL(void);
++/* MyXterm: not built. Windows keys and Alt+Tab stay with Windows */
++#define winInstallKeyboardHookLL() FALSE
++#define winRemoveKeyboardHookLL() ((void) 0)
+ 
+ /*
+  * winmisc.c

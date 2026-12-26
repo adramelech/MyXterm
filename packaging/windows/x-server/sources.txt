@@ -1,0 +1,20 @@
+# sha256  address. All but pixman were checked against their signature when they were taken in (2026-12-25); pixman
+# publishes none, its sum is the one Fedora's package has. A new version: check the signature first, then change it here.
+02e4f8afdcf03cc8372ca9c37aa104b1e36b47722dbc79531be08f0a4c622999  https://www.x.org/releases/individual/font/font-util-1.4.2.tar.xz
+daa186a49e3cc2b6fc585ca09971351e6f010f618abc6a164eda82e42e4aa4d6  https://www.x.org/releases/individual/lib/libfontenc-1.1.10.tar.xz
+bbc78c46217174655c2b32b138ad119f3ac15f50808b4d0b3a2677a4b1afc950  https://www.x.org/releases/individual/lib/libX11-1.8.14.tar.xz
+74d0e4dfa3d39ad8939e99bda37f5967aba528211076828464d2777d477fc0fb  https://www.x.org/releases/individual/lib/libXau-1.0.12.tar.xz
+599ebf9996710fea71622e6e184f3a8ad5b43d0e5fa8c4e407123c88a59a6d55  https://www.x.org/releases/individual/lib/libxcb-1.17.0.tar.xz
+39f115d72d9c5f8111e4684164d3d68cc1fd21f9b27ff2401b08fddfc0f409ba  https://www.x.org/releases/individual/lib/libXfixes-6.0.2.tar.xz
+cef1f4ad9cd69f439bb1ac484bdc8f9d7f8e70215b92d8ca86b96e31513e5f9c  https://www.x.org/releases/individual/lib/libXfont2-2.0.10.tar.xz
+7f71884e5faf56fb0e823f3848599cf9b5a9afce51c90982baeb64f635233ebf  https://www.x.org/releases/individual/lib/libxkbfile-1.2.0.tar.xz
+a098c33924754ad43f981b740f6d576c70f9ed1006e12221b1845431ebce1239  https://www.x.org/releases/individual/lib/pixman-0.46.4.tar.xz
+2c1bacd2110f4799f74de6ebb714b94cf6f80fb112316b1219480fd22562148c  https://www.x.org/releases/individual/proto/xcb-proto-1.17.0.tar.xz
+5abe3bbbd8e54f0fa3ec945291b7e8fa8cfd3cccc43718f8758430f94126e512  https://www.x.org/releases/individual/xcb/xcb-util-0.4.1.tar.xz
+ccad8ee5dadb1271fd4727ad14d9bd77a64e505608766c4e98267d9aede40d3d  https://www.x.org/releases/individual/xcb/xcb-util-image-0.4.1.tar.xz
+62c34e21d06264687faea7edbf63632c9f04d55e72114aa4a57bb95e4f888a0b  https://www.x.org/releases/individual/xcb/xcb-util-wm-0.4.2.tar.xz
+59da566decceba7c2a7970a4a03b48d9905f1262ff94410a649224e33d2442bc  https://www.x.org/releases/individual/lib/libpthread-stubs-0.5.tar.xz
+b77041324f0109f77161ee43743fe04baa485866af8460d31e476ad3f7648fd5  https://www.x.org/releases/individual/data/xkeyboard-config/xkeyboard-config-2.48.tar.xz
+f9bfe4a9ed8c8ab9d2a3b0d49797f046052dadd06b7a8b45dbffaffb137e8290  https://www.x.org/releases/individual/proto/xorgproto-2026.1.tar.xz
+c6733ccc95bef576112c8df23ad76284352e339fefbdf60758376522db835f1c  https://www.x.org/releases/individual/xserver/xorg-server-26.1.0.tar.xz
+faafea166bf2451a173d9d593352940ec6404145c5d1da5c213423ce4d359e92  https://www.x.org/releases/individual/lib/xtrans-1.6.0.tar.xz

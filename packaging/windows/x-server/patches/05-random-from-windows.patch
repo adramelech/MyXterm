@@ -1,0 +1,66 @@
+MyXterm: 05-random-from-windows
+Why: MinGW has no /dev/urandom; use BCryptGenRandom and stop when it fails  
+For: xorg-server-26.1.0
+
+diff --git a/hw/xwin/InitOutput.c b/hw/xwin/InitOutput.c
+index 6e671d5..8dafdc5 100644
+--- a/hw/xwin/InitOutput.c
++++ b/hw/xwin/InitOutput.c
+@@ -1023,8 +1023,10 @@ InitOutput(ScreenInfo * pScreenInfo, int argc, char *argv[])
+     xorgGlxCreateVendor();
+ 
+     /* Generate a cookie used by internal clients for authorization */
+-    if (g_fXdmcpEnabled || g_fAuthEnabled)
+-        winGenerateAuthorization();
++    if (g_fXdmcpEnabled || g_fAuthEnabled) {
++        if (!winGenerateAuthorization())
++            FatalError("InitOutput - no cookie for the internal clients\n");
++    }
+ 
+ 
+ #if ENABLE_DEBUG || YES
+diff --git a/hw/xwin/meson.build b/hw/xwin/meson.build
+index 1d76088..c596089 100644
+--- a/hw/xwin/meson.build
++++ b/hw/xwin/meson.build
+@@ -11,7 +11,7 @@ if host_machine.system() == 'cygwin'
+     server_name = 'XWin'
+ else
+     server_name = 'Xming'
+-    xwin_sys_libs += ['-lpthread', '-lws2_32']
++    xwin_sys_libs += ['-lpthread', '-lws2_32', '-lbcrypt']
+ endif
+ 
+ xwin_c_args = []
+diff --git a/os/auth.c b/os/auth.c
+index 5a30b57..8a4feae 100644
+--- a/os/auth.c
++++ b/os/auth.c
+@@ -47,6 +47,12 @@ from The Open Group.
+ #include    <X11/Xw32defs.h>
+ #endif
+ #include   <stdlib.h>       /* for arc4random_buf() */
++#if defined(WIN32) && !defined(__CYGWIN__)
++/* bcrypt.h needs all of windows.h, which clashes with the X types */
++__declspec(dllimport) long __stdcall BCryptGenRandom(void *, unsigned char *,
++                                                     unsigned long, unsigned long);
++#define MX_BCRYPT_USE_SYSTEM_PREFERRED_RNG 0x00000002
++#endif
+ #ifdef HAVE_GETRANDOM
+ #include   <sys/random.h>   /* for getrandom() */
+ #endif
+@@ -305,7 +311,13 @@ GenerateAuthorization(unsigned name_length,
+ void
+ GenerateRandomData(int len, char *buf)
+ {
+-#ifdef HAVE_GETRANDOM
++#if defined(WIN32) && !defined(__CYGWIN__)
++    long status = BCryptGenRandom(NULL, (unsigned char *) buf, len,
++                                  MX_BCRYPT_USE_SYSTEM_PREFERRED_RNG);
++    if (status != 0)
++        FatalError("Cannot get random data from Windows: 0x%lx\n",
++                   (unsigned long) status);
++#elif defined(HAVE_GETRANDOM)
+     ssize_t ret;
+     int pos = 0;
+ 

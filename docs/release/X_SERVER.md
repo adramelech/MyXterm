@@ -1,0 +1,37 @@
+# The X server in the Windows packages (SSH-018)
+
+`myxterm-xserver.exe` lies beside `myxterm.exe` in the `.zip` and the `.msi`. The Store package (`.msix`) doesn't carry it, and
+without the file MyXterm doesn't offer the option. What it does for a session, and what it can't protect from, is said in the
+app where it is switched on.
+
+## How it is made
+
+Job `x-server` of `.github/workflows/release-build.yml` runs `packaging/windows/x-server/build.sh` in a Fedora container pinned by
+its digest. The container sees two folders of the repository and no secret.
+
+- `sources.txt`: every source archive by address and SHA-256. They come from x.org.
+- `patches/`: our changes, one purpose per file, each with its reason. They must fit exactly (`--fuzz=0`).
+- `check-binary.sh`: fails the build when clipboard, keyboard hook, font file readers or unwanted DLLs are in the program.
+- `notices.py`: collects the licence texts of exactly the files that were linked, and fails when one has none. The result is
+  `X-SERVER-NOTICES.txt`, packed beside the program.
+- The keymaps are part of `myxterm.exe` (`crates/x-launch/keymaps`). The job compiles them again from xkeyboard-config and fails
+  when they differ.
+
+The compiler and MinGW come from Fedora's signed packages of the day, so two builds need not have the same bytes.
+
+## Which file MyXterm starts
+
+The job's file is hashed, and the SHA-256 is compiled into the `myxterm.exe` of the same run. Before every start MyXterm opens the
+file so that nobody can change it, compares the sum and starts it only when it is the same; otherwise it says that the program
+belongs to another version. A MyXterm built without the sum starts none. For the same reason the program isn't signed with
+Authenticode: a signature changes the file.
+
+To try a server of your own, build MyXterm with `MYXTERM_X_SERVER_SHA256` set to its SHA-256.
+
+## A new version
+
+1. Read X.Org's announcement and check the signature of the new archive.
+2. Change `sources.txt`, build, and look at every patch that no longer fits.
+3. Raise `SERVER_BUILD` in `crates/x-server/src/start.rs` and the build number in the server's patch together.
+4. For a flaw in released versions, raise the number in `packaging/windows/x-server-stop`: the next signed update data
+   then stops them everywhere, without waiting for people to update.

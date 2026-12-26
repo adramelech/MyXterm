@@ -9,7 +9,7 @@ license.workspace = true
 
 [features]
 # The lab's test tool (examples/xlab.rs): a stand-in desktop for ssh sessions. Never in the app.
-lab = ["windows-sys/Win32_Graphics_Gdi", "windows-sys/Win32_System_StationsAndDesktops"]
+lab = ["windows-sys/Wdk_System_Threading", "windows-sys/Win32_Graphics_Gdi", "windows-sys/Win32_System_StationsAndDesktops"]
 
 [[example]]
 name = "xlab"
@@ -17,6 +17,7 @@ required-features = ["lab"]
 
 [dependencies]
 myxterm-x-server = { path = "../x-server" }
+sha2 = "0.11"
 tokio = { version = "1.47", features = ["sync"] }
 
 # The reviewed unsafe surface is src/win.rs. The windows-sys version already in the graph.
@@ -48,6 +49,7 @@ getrandom = "0.4"
 # The tests of src/win.rs: the stand-in desktop, and memory that the cage must refuse.
 [target.'cfg(windows)'.dev-dependencies]
 windows-sys = { version = "0.61", features = [
+    "Wdk_System_Threading",
     "Win32_Graphics_Gdi",
     "Win32_System_Memory",
     "Win32_System_StationsAndDesktops",

@@ -1,0 +1,17 @@
+MyXterm: 12-no-xwinrc
+Why: menus from .XWinrc can start programs  
+For: xorg-server-26.1.0
+
+diff --git a/hw/xwin/winprefs.c b/hw/xwin/winprefs.c
+index 8cf45fd..e165aae 100644
+--- a/hw/xwin/winprefs.c
++++ b/hw/xwin/winprefs.c
+@@ -667,6 +667,8 @@ winPrefsLoadPreferences(const char *path)
+ {
+     FILE *prefFile = NULL;
+ 
++    return TRUE;                /* MyXterm: no .XWinrc, its menus can start programs */
++
+     if (path)
+         prefFile = fopen(path, "r");
+ #ifdef __CYGWIN__

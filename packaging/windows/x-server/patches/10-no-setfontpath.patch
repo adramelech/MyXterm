@@ -1,0 +1,17 @@
+MyXterm: 10-no-setfontpath
+Why: a client could make Windows sign in to a foreign file share or font server  
+For: xorg-server-26.1.0
+
+diff --git a/dix/dixfonts.c b/dix/dixfonts.c
+index 63adaeb..999684c 100644
+--- a/dix/dixfonts.c
++++ b/dix/dixfonts.c
+@@ -1689,6 +1689,8 @@ SetFontPath(ClientPtr client, int npaths, unsigned char *paths)
+     if (err != Success)
+         return err;
+ 
++    return BadAccess;           /* MyXterm: the font path is fixed, a path could name \\\\host\\share */
++
+     if (npaths == 0) {
+         if (SetDefaultFontPath(defaultFontPath) != Success)
+             return BadValue;
