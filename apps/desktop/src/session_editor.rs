@@ -9623,6 +9623,12 @@ mod env_custom_ui_tests {
             all.into_iter().map(|d| d.key).collect::<Vec<_>>()
         });
         assert_eq!((keys.len(), saved(cx)), (2, None));
+        if !myxterm_displays::SUPPORTED {
+            // Linux: a sentence stands there, and Tab has nothing to stop at.
+            let order = cx.update(|_, cx| tab_order(&ed.read(cx).shape(cx)));
+            assert!(!order.contains(&Stop::Group(Group::Monitors)));
+            return;
+        }
         focus(&ed, Stop::Group(Group::Monitors), cx);
         cx.simulate_keystrokes("right");
         assert_eq!(saved(cx), Some(RdpMonitors::All));
