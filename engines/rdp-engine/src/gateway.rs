@@ -18,6 +18,8 @@
 
 pub mod http;
 pub mod packet;
+#[cfg(test)]
+mod tests;
 pub mod tunnel;
 pub mod ws;
 
