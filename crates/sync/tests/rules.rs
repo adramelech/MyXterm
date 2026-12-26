@@ -605,6 +605,61 @@ fn m8_a_route_shows_what_is_added_here_and_drops_an_open_credential() {
     assert_eq!(x.ssh.remote_command.as_deref(), Some("sudo -i"));
 }
 
+/// The gateway is a route: another one waits for a yes, and a password that may go anywhere is dropped with it. The
+/// computer's password going to the gateway too waits as well.
+#[test]
+fn another_gateway_waits_and_drops_an_open_credential() {
+    let gateway = |host: &str| myxterm_sessions::RdpGateway {
+        host: host.into(),
+        ..Default::default()
+    };
+    let cloud = Cloud::default();
+    let (mut a, mut b) = Pc::pair(&cloud);
+    a.edit(|l| {
+        let mut x = ssh("x", "desk", "192.0.2.1");
+        x.kind = myxterm_sessions::Kind::Rdp;
+        x.desktop.gateway = Some(gateway("gw.example"));
+        l.sessions.push(x);
+    });
+    a.pass();
+    b.pass();
+    b.edit_session("x", |e| {
+        e.desktop.gateway.as_mut().expect("came along").credential = Some("anywhere".into());
+    });
+    b.disk.open.borrow_mut().push("anywhere".into());
+    b.pass();
+    a.pass();
+    let at = |pc: &Pc| {
+        pc.session("x")
+            .expect("x")
+            .desktop
+            .gateway
+            .expect("gateway")
+    };
+    assert_eq!(at(&a).credential, None, "stays on its computer");
+
+    a.edit_session("x", |e| {
+        e.desktop.gateway.as_mut().expect("gateway").host = "gw2.example".into();
+    });
+    a.pass();
+    let row = one(&b.pass().rows).clone();
+    assert_eq!(row.reasons, [Reason::Route]);
+    assert_eq!(row.adds, [Add::GatewayCredential]);
+    assert_eq!(at(&b).host, "gw.example");
+    b.take(&row);
+    assert_eq!(
+        (at(&b).host.as_str(), at(&b).credential),
+        ("gw2.example", None)
+    );
+
+    a.edit_session("x", |e| {
+        e.desktop.gateway.as_mut().expect("gateway").same_user = true;
+    });
+    a.pass();
+    assert!(!b.pass().rows.is_empty());
+    assert!(!at(&b).same_user);
+}
+
 #[test]
 fn m8_what_was_turned_down_and_taken_back_gets_no_open_credential_either() {
     let (_cloud, mut a, mut b) = pair_with_x();

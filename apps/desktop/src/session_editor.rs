@@ -4,6 +4,8 @@
 //! Nothing here stores a secret: credentials come from the vault (VAULT-001), never from this form.
 
 mod code;
+mod gateway;
+mod monitors;
 mod shares;
 
 use crate::assets::icon;
@@ -180,6 +182,10 @@ enum Field {
     Port,
     TelnetPort,
     RdpPort,
+    /// RDP: its Remote Desktop Gateway (PROTO-106).
+    GatewayHost,
+    GatewayPort,
+    GatewayUser,
     VncPort,
     FtpPort,
     /// FTP sessions: the folder shown first.
@@ -245,6 +251,8 @@ enum Group {
     Become,
     KeepAlive,
     Sharp,
+    /// RDP: which monitors show the desktop (PROTO-105).
+    Monitors,
     SignIn,
     Env,
     Pages,
@@ -290,6 +298,7 @@ impl Group {
             Group::FilesAuto => "g-files-auto",
             Group::KeepAlive => "g-keep-alive",
             Group::Sharp => "g-sharp",
+            Group::Monitors => "g-monitors",
             Group::SignIn => "g-sign-in",
             Group::Env => "g-env",
             Group::Pages => "g-pages",
@@ -320,6 +329,9 @@ impl Group {
 enum Check {
     Fullscreen,
     Tofu,
+    /// RDP: "Through a Remote Desktop Gateway", and its "same user" (PROTO-106).
+    Gateway,
+    GatewaySame,
     RequireNla,
     LegacyGraphics,
     RequireTls,
@@ -351,6 +363,8 @@ enum Check {
     Anonymous,
     /// RDP: "Allow changes" of a shared folder, by its place in the list (PROTO-107).
     ShareChanges(u8),
+    /// RDP: a monitor of this computer, by its place in the list (PROTO-105).
+    Screen(u8),
 }
 
 impl Check {
@@ -358,10 +372,13 @@ impl Check {
         match self {
             Check::Fullscreen => "o-fullscreen",
             Check::Tofu => "o-tofu",
+            Check::Gateway => "o-gateway",
+            Check::GatewaySame => "o-gateway-same",
             Check::RequireNla => "o-require-nla",
             Check::LegacyGraphics => "o-legacy-graphics",
             Check::Sound => "o-sound",
             Check::ShareChanges(i) => shares::changes_id(i),
+            Check::Screen(i) => monitors::screen_id(i),
             Check::RequireTls => "o-require-tls",
             Check::Compress => "o-compress",
             Check::X11 => "o-x11",
@@ -514,6 +531,8 @@ struct Shape {
     /// RDP: the shared folders, one bit each: listed, and with a usable "Allow changes" (PROTO-107). `None`:
     /// they can't be shared on this system.
     shares: Option<(u8, u8)>,
+    /// RDP: a gateway is on, and with the computer's own user.
+    gateway: (bool, bool),
 }
 
 /// The editor's Tab order: every control of the visible form in visual order (header, type row, basic settings,
@@ -566,6 +585,17 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
             }
             o.push(G::Via.into());
             if rdp {
+                o.push(C::Gateway.into());
+                if s.gateway.0 {
+                    o.extend([
+                        Stop::from(F::GatewayHost),
+                        F::GatewayPort.into(),
+                        C::GatewaySame.into(),
+                    ]);
+                    if !s.gateway.1 {
+                        o.push(F::GatewayUser.into());
+                    }
+                }
                 o.extend([
                     Stop::from(C::Fullscreen),
                     C::Tofu.into(),
@@ -1143,10 +1173,13 @@ pub struct SessionEditor {
     play_sound: bool,
     /// RDP in a tab: folders of this computer the remote computer sees (PROTO-107).
     shares: shares::Shares,
+    gateway: gateway::GatewayForm,
     /// RDP in a tab: keep-alive interval in minutes (issue #288), None = off.
     keep_alive: Option<u16>,
     /// RDP in a tab: sharp picture on a scaled display (issue #354), None = as in Settings.
     sharp_picture: Option<bool>,
+    /// RDP in a tab: the monitors that show the desktop (PROTO-105), None = its tab.
+    monitors: Option<myxterm_sessions::RdpMonitors>,
     /// VNC in a tab: TLS only (sessions.toml `require_tls`).
     require_tls: bool,
     /// VNC: what was recorded for (via, host, port) when the editor opened, when the tunnel hosts arrived or after
@@ -1498,6 +1531,12 @@ pub(crate) fn risky_changes(old: &Entry, new: &Entry, is_new: bool) -> Vec<Strin
         old.desktop.tunnel_via.as_deref(),
         new.desktop.tunnel_via.as_deref(),
     );
+    let gateway = |e: &Entry| {
+        let g = e.desktop.gateway.as_ref()?;
+        let same = if g.same_user { ", same password" } else { "" }; // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
+        Some(format!("{}{same}", g.address()))
+    };
+    diff("gateway", gateway(old).as_deref(), gateway(new).as_deref());
     // A PROD web session's address is what it reaches; the list shows it without its query (a token stays unshown).
     if old.web.url != new.web.url {
         let shown = |u: &str| {
@@ -1860,6 +1899,9 @@ impl SessionEditor {
         };
         let rdp_port = field("3389", &kind_port(Kind::Rdp), true, 5, cx);
         let vnc_port = field("5900", &kind_port(Kind::Vnc), true, 5, cx);
+        let gateway = gateway::GatewayForm::new(e.desktop.gateway.as_ref(), |ph, v, max| {
+            field(ph, v, true, max, cx)
+        });
         let ftp_port = field("21", &kind_port(Kind::Ftp), true, 5, cx);
         let ftp_folder = field(
             tr!("the folder the server opens"),
@@ -1982,8 +2024,10 @@ impl SessionEditor {
             legacy_graphics: base.desktop.legacy_graphics,
             play_sound: base.desktop.play_sound,
             shares: shares::Shares::new(&base.desktop.shared_folders),
+            gateway,
             keep_alive: base.desktop.keep_alive(),
             sharp_picture: base.desktop.sharp_picture,
+            monitors: base.desktop.monitors.clone(),
             require_tls: base.desktop.require_tls,
             // A tunnelled identity needs the via session's host: read once the tunnel hosts arrive.
             vnc_tls_known: (base.kind == Kind::Vnc
@@ -2540,10 +2584,12 @@ impl SessionEditor {
                     },
                     legacy_graphics: rdp && self.legacy_graphics,
                     play_sound: rdp && self.play_sound,
+                    gateway: if rdp { self.build_gateway(cx)? } else { None },
                     shared_folders: if rdp { self.shares.saved() } else { Vec::new() },
                     blank_password: rdp && self.blank_password && self.credential.is_none(),
                     keep_alive_mins: self.keep_alive.filter(|_| rdp),
                     sharp_picture: self.sharp_picture.filter(|_| rdp),
+                    monitors: self.monitors.clone().filter(|_| rdp),
                     // The user's own tick only: a lock derived from PROD or the TLS record is never written here.
                     require_tls: !rdp && self.require_tls,
                 };
@@ -2995,6 +3041,7 @@ impl SessionEditor {
             anonymous: self.ftp_anonymous,
             s3_server: self.s3.service == S3Service::Custom,
             shares: myxterm_rdp_folders::SUPPORTED.then(|| self.shares.shape()),
+            gateway: (self.gateway.on, self.gateway.same_user),
         }
     }
 
@@ -3217,6 +3264,9 @@ impl SessionEditor {
             Field::Port => &self.port,
             Field::TelnetPort => &self.telnet_port,
             Field::RdpPort => &self.rdp_port,
+            Field::GatewayHost => &self.gateway.host,
+            Field::GatewayPort => &self.gateway.port,
+            Field::GatewayUser => &self.gateway.user,
             Field::VncPort => &self.vnc_port,
             Field::FtpPort => &self.ftp_port,
             Field::FtpFolder => &self.ftp_folder,
@@ -6218,6 +6268,7 @@ impl SessionEditor {
                     |t| t.play_sound = !t.play_sound,
                     cx,
                 ))
+                .child(self.monitor_choices(cx))
                 .child(self.sharp_choices(cx))
                 .child(self.keep_alive_choices(cx))
                 .when(myxterm_rdp_folders::SUPPORTED, |d| {
@@ -6289,7 +6340,7 @@ impl SessionEditor {
                 )
             })
             .child(self.via_row(cx))
-            .when(rdp, |d| d.child(checks))
+            .when(rdp, |d| d.child(self.gateway_group(cx)).child(checks))
             .child(open_in)
             .child(
                 div()
@@ -7796,6 +7847,7 @@ mod tests {
             vnc_tls: kind == Kind::Vnc,
             tls_forget: false,
             shares: Some((0, 0)),
+            gateway: (false, false),
             term_other: false,
             tint_own: false,
             picture_own: false,
@@ -7968,6 +8020,7 @@ mod tests {
                     f(F::RdpPort),
                     f(F::ViaQuery),
                     g(G::Via),
+                    c(C::Gateway),
                     c(C::Fullscreen),
                     c(C::Tofu),
                     g(G::OpenIn),
@@ -8288,6 +8341,8 @@ mod tests {
                                 [(0, 0), (1, 0), (3, 2), (255, 255)]
                                     [usize::from(bit(10)) + 2 * usize::from(bit(8))],
                             ),
+                            // Only RDP reads it, and not these bits.
+                            gateway: (bit(6), bit(9)),
                         };
                         let o = tab_order(&s);
                         let unique: std::collections::HashSet<_> = o.iter().collect();
@@ -8320,6 +8375,9 @@ mod tests {
             F::Port,
             F::TelnetPort,
             F::RdpPort,
+            F::GatewayHost,
+            F::GatewayPort,
+            F::GatewayUser,
             F::VncPort,
             F::FtpPort,
             F::FtpFolder,
@@ -8408,6 +8466,8 @@ mod tests {
             [
                 C::Fullscreen,
                 C::Tofu,
+                C::Gateway,
+                C::GatewaySame,
                 C::RequireNla,
                 C::LegacyGraphics,
                 C::Sound,
@@ -9521,6 +9581,42 @@ mod env_custom_ui_tests {
         assert_eq!(saved(cx), Some(true));
         cx.simulate_keystrokes("right");
         assert_eq!(saved(cx), Some(false));
+        ed.update(cx, |e, _| e.kind = Kind::Vnc);
+        assert_eq!(saved(cx), None, "not for VNC");
+    }
+
+    /// PROTO-105: all or chosen monitors are picked with the keyboard and saved, for RDP only.
+    #[gpui::test]
+    fn rdp_monitors_are_picked_in_the_editor_and_saved(cx: &mut TestAppContext) {
+        use myxterm_sessions::RdpMonitors;
+        crate::rdp_view::two_monitors_for_test(cx);
+        let mut e = myxterm_sessions::entry("desk", "192.0.2.10", Some("admin"), None);
+        e.kind = Kind::Rdp;
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        let saved = |cx: &mut VisualTestContext| {
+            let e = cx.update(|_, cx| ed.read(cx).build(cx)).expect("valid");
+            e.desktop.monitors
+        };
+        let keys = cx.update(|_, cx| {
+            let all = crate::rdp_view::displays(cx);
+            all.into_iter().map(|d| d.key).collect::<Vec<_>>()
+        });
+        assert_eq!((keys.len(), saved(cx)), (2, None));
+        focus(&ed, Stop::Group(Group::Monitors), cx);
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), Some(RdpMonitors::All));
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), Some(RdpMonitors::These(keys.clone())));
+        cx.run_until_parked();
+        focus(&ed, Stop::Check(Check::Screen(0)), cx);
+        cx.simulate_keystrokes("space");
+        let keystroke = gpui::Keystroke::parse("space").expect("key");
+        cx.simulate_event(gpui::KeyUpEvent { keystroke });
+        assert_eq!(saved(cx), Some(RdpMonitors::These(keys[1..].to_vec())));
         ed.update(cx, |e, _| e.kind = Kind::Vnc);
         assert_eq!(saved(cx), None, "not for VNC");
     }

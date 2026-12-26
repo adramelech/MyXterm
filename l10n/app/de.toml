@@ -756,6 +756,11 @@ src = "{key} copies only outside PROD sessions:"
 tgt = "{key} kopiert nur außerhalb von PROD-Sitzungen:"
 draft = "machine"
 
+[msg.06b77a9242d15427]
+src = "Connecting to the Remote Desktop Gateway…"
+tgt = "Verbindung zum Remotedesktopgateway…"
+draft = "machine"
+
 [msg.06f38015332e45a1]
 src = "log folder can't contain control characters"
 tgt = "Der Log-Ordner darf keine Steuerzeichen enthalten"
@@ -1142,6 +1147,11 @@ src = "connect timeout must be 1–3600 seconds"
 tgt = "Das Verbindungs-Timeout muss zwischen 1 und 3600 Sekunden liegen"
 draft = "machine"
 
+[msg.0a3c568b5ac47e7f]
+src = "Monitor {n} · {w}×{h} · main"
+tgt = "Monitor {n} · {w}×{h} · Hauptmonitor"
+draft = "machine"
+
 [msg.0a4864a237a1e7ec]
 src = "No command output found (needs shell integration, OSC 133)"
 tgt = "Keine Befehlsausgabe gefunden (erfordert Shell-Integration, OSC 133)"
@@ -1428,6 +1438,12 @@ draft = "machine"
 [msg.0cd9d31a257c3694]
 src = "The audit log could not be opened: {e}"
 tgt = "Das Prüfprotokoll konnte nicht geöffnet werden: {e}"
+draft = "machine"
+
+[msg.0cf689989b03af46]
+ctx = "session field"
+src = "Gateway port"
+tgt = "Port des Gateways"
 draft = "machine"
 
 [msg.0cf7ccffdf8255c5]
@@ -1758,6 +1774,11 @@ src = "Ping"
 tgt = "Ping"
 draft = "machine"
 
+[msg.1107457608e625ab]
+src = "Selected monitors"
+tgt = "Ausgewählte Monitore"
+draft = "machine"
+
 [msg.110acbbb910175a3]
 src = "“Run command on hosts” is busy: its command was left as it is."
 tgt = "„Befehl auf Hosts ausführen“ ist beschäftigt: Der Befehl dort wurde nicht geändert."
@@ -2009,6 +2030,11 @@ src = "Restarting stops what is running"
 tgt = "Ein Neustart beendet, was gerade läuft"
 draft = "machine"
 
+[msg.1348ca77399de935]
+src = "Only one monitor is connected: the desktop stays in this tab."
+tgt = "Nur ein Monitor ist angeschlossen: Der Desktop bleibt in diesem Tab."
+draft = "machine"
+
 [msg.1353fc250e5e72b5]
 src = "Moved {what}. This folder now keeps your order; its menu has {sort}."
 tgt = "{what} verschoben. Dieser Ordner behält jetzt Ihre Reihenfolge; sein Menü bietet {sort}."
@@ -2182,6 +2208,16 @@ draft = "machine"
 [msg.14f57ed69ddb5e2f]
 src = "Import Xshell sessions (.xsh or Sessions folder)"
 tgt = "Xshell-Sitzungen importieren (.xsh oder Sessions-Ordner)"
+draft = "machine"
+
+[msg.150741a5e806ec1d]
+src = "Accept and continue"
+tgt = "Annehmen und fortfahren"
+draft = "machine"
+
+[msg.15107f53cb8f100c]
+src = "gateway port"
+tgt = "Port des Gateways"
 draft = "machine"
 
 [msg.15120b8e1ac02678]
@@ -2403,6 +2439,11 @@ draft = "machine"
 ctx = "panel title"
 src = "Snippets"
 tgt = "Snippets"
+draft = "machine"
+
+[msg.1708cec298276e38]
+src = "The policy of the gateway says so. Its administrator can change it."
+tgt = "Das legt die Richtlinie des Gateways fest. Dessen Administrator kann sie ändern."
 draft = "machine"
 
 [msg.17149b7f1616e4c6]
@@ -4167,6 +4208,11 @@ tgt_one = "{n} Snippet"
 tgt_other = "{n} Snippets"
 draft = "machine"
 
+[msg.264f68d71fc31faf]
+src = "Full screen, from the next connection. MyXterm tab only; the computer must be Windows 8.1, Server 2012 R2 or later."
+tgt = "Im Vollbild, ab der nächsten Verbindung. Nur im MyXterm-Tab; der Computer braucht Windows 8.1, Server 2012 R2 oder neuer."
+draft = "machine"
+
 [msg.265009eccacba41c]
 src = "BREAK length"
 tgt = "BREAK-Dauer"
@@ -4247,6 +4293,11 @@ src = "Hosts"
 tgt = "Hosts"
 draft = "machine"
 
+[msg.271ec5aeb04a8fa7]
+src = "Choose at least two that are connected; otherwise the desktop stays in this window."
+tgt = "Wählen Sie mindestens zwei angeschlossene; sonst bleibt der Desktop in diesem Fenster."
+draft = "machine"
+
 [msg.27341a8abf125146]
 src = "Bring back the last sync…"
 tgt = "Letzten Sync-Stand zurückholen…"
@@ -4278,6 +4329,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "ctrl+c, copy, interrupt, selection, clipboard, windows terminal, shortcut, keyboard"
 tgt = "Ctrl+C, Strg+C, kopieren, unterbrechen, Auswahl, Zwischenablage, Windows Terminal, Tastenkürzel, Tastatur"
+draft = "machine"
+
+[msg.27772eb29a873fb1]
+src = "The gateway's address, port or user name can't be used."
+tgt = "Adresse, Port oder Benutzername des Gateways sind nicht verwendbar."
 draft = "machine"
 
 [msg.278196bc38c37fa0]
@@ -4479,6 +4535,11 @@ tgt_one = "{n} Sitzung ist PROD."
 tgt_other = "{n} Sitzungen sind PROD."
 draft = "machine"
 
+[msg.28f41c0088eb05cd]
+src = "The gateway needs a user name and a password. Nothing was sent."
+tgt = "Das Gateway braucht einen Benutzernamen und ein Passwort. Es wurde nichts gesendet."
+draft = "machine"
+
 [msg.2900e105062d054f]
 src = "App setting (new file)"
 tgt = "App-Einstellung (neue Datei)"
@@ -4545,6 +4606,11 @@ draft = "machine"
 [msg.29b9aa35dd0f887b]
 src = "In Full mode the remote programs can use every function of the X server, so a hostile one has more ways to attack it and, through it, this computer. Use Full mode?"
 tgt = "Im Modus „Voll“ können die entfernten Programme jede Funktion des X-Servers nutzen; ein bösartiges hat also mehr Möglichkeiten, ihn und über ihn diesen Computer anzugreifen. Modus „Voll“ verwenden?"
+draft = "machine"
+
+[msg.29bd9d0f937d7cd3]
+src = "Monitor {n} · {w}×{h}"
+tgt = "Monitor {n} · {w}×{h}"
 draft = "machine"
 
 [msg.29cda253f040567b]
@@ -4618,6 +4684,12 @@ draft = "machine"
 [msg.2a4e97f71a912d86]
 src = "sudo is being asked for Files as root. Until that is done, nothing you type in the terminal is sent."
 tgt = "sudo wird gerade für „Dateien als root“ gefragt. Bis das fertig ist, wird nichts gesendet, was Sie im Terminal tippen."
+draft = "machine"
+
+[msg.2a4fdc54b625a9e0]
+ctx = "session field"
+src = "Same password for the gateway"
+tgt = "Gleiches Passwort für das Gateway"
 draft = "machine"
 
 [msg.2a5359ee2e20ed74]
@@ -5708,6 +5780,11 @@ draft = "machine"
 [msg.34d0ccb04a5d4bcc]
 src = "opens as PROD: its tunnel session is PROD"
 tgt = "öffnet als PROD: Die Tunnel-Sitzung ist PROD"
+draft = "machine"
+
+[msg.34dc3fe62215a1df]
+src = "Through a Remote Desktop Gateway"
+tgt = "Über ein Remotedesktopgateway"
 draft = "machine"
 
 [msg.34e3a10ca3a5917e]
@@ -6819,6 +6896,13 @@ src = "file name in ~/.ssh"
 tgt = "Dateiname in ~/.ssh"
 draft = "machine"
 
+[msg.3f11b4b6c3db4464]
+src_one = "This desktop is on {n} monitor now."
+src_other = "This desktop is on {n} monitors now."
+tgt_one = "Dieser Desktop ist jetzt auf {n} Monitor."
+tgt_other = "Dieser Desktop ist jetzt auf {n} Monitoren."
+draft = "machine"
+
 [msg.3f2e60fba866b42f]
 ctx = "backups"
 src = "Restart now"
@@ -7293,6 +7377,11 @@ src = "Back"
 tgt = "Zurück"
 draft = "machine"
 
+[msg.430e757323a6dc7a]
+src = "A monitor was disconnected: the desktop is in one window again."
+tgt = "Ein Monitor wurde getrennt: Der Desktop ist wieder in einem Fenster."
+draft = "machine"
+
 [msg.4319c13b7927ddb5]
 src = "The last sessions you opened, shown at the top of Hosts. Ids only, kept on this computer."
 tgt = "Die zuletzt geöffneten Sitzungen, oben in Hosts angezeigt. Nur IDs, auf diesem Computer gespeichert."
@@ -7558,6 +7647,11 @@ src_one = "{n} backup file is damaged or from a newer MyXterm, and isn't listed.
 src_other = "{n} backup files are damaged or from a newer MyXterm, and aren't listed."
 tgt_one = "{n} Sicherungsdatei ist beschädigt oder von einem neueren MyXterm und wird nicht aufgelistet."
 tgt_other = "{n} Sicherungsdateien sind beschädigt oder von einem neueren MyXterm und werden nicht aufgelistet."
+draft = "machine"
+
+[msg.45e69e2920ea37e0]
+src = "Type the gateway's address."
+tgt = "Geben Sie die Adresse des Gateways ein."
 draft = "machine"
 
 [msg.45ecce19789c1703]
@@ -7857,6 +7951,11 @@ draft = "machine"
 [msg.47cf6050a20dfe6b]
 src = "The remote computer doesn't accept shared folders. Its administrator may have switched drive redirection off."
 tgt = "Der entfernte Computer nimmt keine freigegebenen Ordner an. Vielleicht hat sein Administrator die Laufwerksumleitung abgeschaltet."
+draft = "machine"
+
+[msg.47d1c6da02b44754]
+src = "the computer's password is sent to the gateway too"
+tgt = "das Passwort des Computers wird auch an das Gateway gesendet"
 draft = "machine"
 
 [msg.47d9fd3971948710]
@@ -8555,6 +8654,12 @@ src = "No password was stored: {e}"
 tgt = "Es wurde kein Passwort gespeichert: {e}"
 draft = "machine"
 
+[msg.4dc3b5fc5594864f]
+ctx = "session field"
+src = "Remote Desktop Gateway"
+tgt = "Remotedesktopgateway"
+draft = "machine"
+
 [msg.4dc9b597a587463b]
 ctx = "drive kind"
 src = "Network drive"
@@ -8835,6 +8940,11 @@ src = "Others"
 tgt = "Andere"
 draft = "machine"
 
+[msg.508051a99660f818]
+src = "Sign in to the gateway as the same user as on the computer"
+tgt = "Am Gateway als derselbe Benutzer anmelden wie am Computer"
+draft = "machine"
+
 [msg.50d25db99c9c50ac]
 ctx = "toast action"
 src = "Later"
@@ -8940,6 +9050,11 @@ src = "Copied"
 tgt = "Kopiert"
 draft = "machine"
 
+[msg.51bf0b24277ad08b]
+src = "MyXterm can't tell Remmina or FreeRDP about the session's Remote Desktop Gateway. Open it in a MyXterm tab."
+tgt = "MyXterm kann Remmina oder FreeRDP das Remotedesktopgateway der Sitzung nicht mitteilen. Öffnen Sie sie in einem MyXterm-Tab."
+draft = "machine"
+
 [msg.51dfe1f2c80176a6]
 src = "Line times in this pane"
 tgt = "Zeilenzeiten in diesem Bereich"
@@ -8949,6 +9064,11 @@ draft = "machine"
 ctx = "sync: this computer adds"
 src = "a saved password or key"
 tgt = "ein gespeichertes Passwort oder einen Schlüssel"
+draft = "machine"
+
+[msg.51e7a0e666c98763]
+src = "The gateway doesn't allow shared folders"
+tgt = "Das Gateway erlaubt keine freigegebenen Ordner"
 draft = "machine"
 
 [msg.51f89a009d0bc78b]
@@ -9402,6 +9522,11 @@ src = "Add"
 tgt = "Hinzufügen"
 draft = "machine"
 
+[msg.55903e641aca8706]
+src = "Shows this desktop on several monitors, full screen. Which ones: Edit session."
+tgt = "Zeigt diesen Desktop im Vollbild auf mehreren Monitoren. Auf welchen: „Sitzung bearbeiten“."
+draft = "machine"
+
 [msg.55b268aa709e4f46]
 src = "system ssh can't combine a proxy with jump hosts (it would drop the proxy): turn on the built-in SSH engine in Advanced SSH, or remove the jump hosts"
 tgt = "Das System-ssh kann einen Proxy nicht mit Jump-Hosts kombinieren (der Proxy ginge verloren): Aktivieren Sie die eingebaute SSH-Engine unter „Erweitertes SSH“ oder entfernen Sie die Jump-Hosts"
@@ -9440,6 +9565,11 @@ draft = "machine"
 [msg.55e7b17eb3d504de]
 src = """Files as root needs the built-in SSH engine: tick "Built-in SSH engine" in this session's Advanced SSH settings and connect again."""
 tgt = "„Dateien als root“ braucht die eingebaute SSH-Engine: Aktivieren Sie „Eingebaute SSH-Engine“ in den erweiterten SSH-Einstellungen dieser Sitzung und verbinden Sie sich neu."
+draft = "machine"
+
+[msg.55f3ea0ad74d2666]
+src = "ends after {m} min without input"
+tgt = "endet nach {m} min ohne Eingabe"
 draft = "machine"
 
 [msg.55ffe02fe4b607ea]
@@ -11604,6 +11734,11 @@ src = "Production-like"
 tgt = "Produktionsähnlich"
 draft = "machine"
 
+[msg.697d5a857a41d51b]
+src = "All monitors"
+tgt = "Alle Monitore"
+draft = "machine"
+
 [msg.698f64740fccdb73]
 src = "Its name is easily taken for “{other}”, which was here before."
 tgt = "Der Name ist leicht mit „{other}“ zu verwechseln, das vorher hier war."
@@ -11612,6 +11747,11 @@ draft = "machine"
 [msg.69a57d0e9a92a3f3]
 src = "size verified (no checksum: {why})"
 tgt = "Größe geprüft (keine Prüfsumme: {why})"
+draft = "machine"
+
+[msg.69a63e1c7e79be7b]
+src = "Gateway *"
+tgt = "Gateway *"
 draft = "machine"
 
 [msg.69bd600675834f64]
@@ -11772,6 +11912,11 @@ draft = "machine"
 [msg.6b4b67f4c25c0bf2]
 src = "Inside TLS (certificate {fingerprint}…, {how})."
 tgt = "Innerhalb von TLS (Zertifikat {fingerprint}…, {how})."
+draft = "machine"
+
+[msg.6b4bd8d4c02b81e9]
+src = "Back to one window"
+tgt = "Zurück in ein Fenster"
 draft = "machine"
 
 [msg.6b6034c858bde16e]
@@ -11971,6 +12116,11 @@ src = "Suggest a command"
 tgt = "Befehl vorschlagen"
 draft = "machine"
 
+[msg.6da947e5dfa39e28]
+src = "Show the monitor windows"
+tgt = "Monitorfenster zeigen"
+draft = "machine"
+
 [msg.6dabae36c1e76fa5]
 ctx = "conflict card"
 src = "Rename"
@@ -11992,6 +12142,12 @@ src_one = "{n} signing in"
 src_other = "{n} signing in"
 tgt_one = "{n} meldet sich an"
 tgt_other = "{n} melden sich an"
+
+[msg.6ddff3f6036c40a6]
+ctx = "card title"
+src = "Untrusted certificate of the gateway"
+tgt = "Nicht vertrauenswürdiges Zertifikat des Gateways"
+draft = "machine"
 
 [msg.6de0497db752f2f0]
 src = "Nothing here matches the search."
@@ -12374,11 +12530,6 @@ src = "Favorites"
 tgt = "Favoriten"
 draft = "machine"
 
-[msg.716555531dda1aba]
-src = "If the server's certificate was replaced on purpose, remove the line “rdp {address}” from {file} and connect again."
-tgt = "Wenn das Zertifikat des Servers absichtlich ersetzt wurde, entfernen Sie die Zeile „rdp {address}“ aus {file} und verbinden Sie sich erneut."
-draft = "machine"
-
 [msg.716adfb3045cf3e0]
 src = "Codes go only to {who}, only to a host with this key, and only when you press “Send code”:"
 tgt = "Codes gehen nur an {who}, nur an einen Host mit diesem Schlüssel und nur, wenn Sie „Code senden“ drücken:"
@@ -12430,6 +12581,11 @@ draft = "machine"
 [msg.71e1d7f7ee8c68fe]
 src = "Ask for credentials on connect"
 tgt = "Beim Verbinden nach Anmeldedaten fragen"
+draft = "machine"
+
+[msg.71e7a4acc070f3b6]
+src = "The gateway rejected the saved credential “{label}”: it won't be used again until it is updated. Reconnect and type the new password."
+tgt = "Das Gateway hat die gespeicherten Zugangsdaten „{label}“ abgelehnt: Sie werden nicht mehr verwendet, bis sie aktualisiert sind. Verbinden Sie sich neu und geben Sie das neue Passwort ein."
 draft = "machine"
 
 [msg.7204004f0aa6a786]
@@ -12516,6 +12672,11 @@ draft = "machine"
 ctx = "session tree"
 src = "Cancel"
 tgt = "Abbrechen"
+draft = "machine"
+
+[msg.72f89cf81482e2e0]
+src = "The gateway doesn't allow the clipboard"
+tgt = "Das Gateway erlaubt die Zwischenablage nicht"
 draft = "machine"
 
 [msg.730efeea3378e42f]
@@ -12626,6 +12787,11 @@ draft = "machine"
 [msg.73eb448b66fa07ff]
 src = "ZMODEM: the remote program is waiting for files"
 tgt = "ZMODEM: Das entfernte Programm wartet auf Dateien"
+draft = "machine"
+
+[msg.740c3f81afdb72fc]
+src = "Show the desktop on"
+tgt = "Desktop anzeigen auf"
 draft = "machine"
 
 [msg.742448347b10af19]
@@ -14422,6 +14588,11 @@ src = "Allowed hosts"
 tgt = "Erlaubte Hosts"
 draft = "machine"
 
+[msg.83c8fe93abaa1c7f]
+src = "This remote computer doesn't take several monitors: the desktop is in one window again. Windows 8.1 or Server 2012 R2 and later do."
+tgt = "Dieser entfernte Computer nimmt nicht mehrere Monitore an: Der Desktop ist wieder in einem Fenster. Ab Windows 8.1 oder Server 2012 R2 geht es."
+draft = "machine"
+
 [msg.83cfcb425ce312c8]
 ctx = "notice kind"
 src = "Message"
@@ -15522,6 +15693,11 @@ src = "Choose files…"
 tgt = "Dateien wählen…"
 draft = "machine"
 
+[msg.8f1e27cbc8b3ef18]
+src = "This window. Several monitors don't work on Linux yet."
+tgt = "Dieses Fenster. Mehrere Monitore funktionieren unter Linux noch nicht."
+draft = "machine"
+
 [msg.8f31315dcdfbdb71]
 src = "Lock input if logging fails"
 tgt = "Eingabe sperren, wenn das Protokollieren fehlschlägt"
@@ -15624,6 +15800,11 @@ draft = "machine"
 [msg.903c95eb531c0988]
 src = "name isn't valid text"
 tgt = "der Name ist kein gültiger Text"
+draft = "machine"
+
+[msg.9040cfa56801b556]
+src = "The gateway ends a session in which nothing was typed or clicked for that long. The session's own keep-alive is off for that reason."
+tgt = "Das Gateway beendet eine Sitzung, in der so lange nichts getippt oder geklickt wurde. Deshalb ist das Aktivhalten der Sitzung aus."
 draft = "machine"
 
 [msg.9049eaa5e3ea618f]
@@ -15798,6 +15979,11 @@ src = "Session name"
 tgt = "Sitzungsname"
 draft = "machine"
 
+[msg.918430ca8e735744]
+src = "The saved password isn't meant for the gateway {gateway}: nothing was sent. Type the password, or add the gateway to the hosts of that credential in Credentials."
+tgt = "Das gespeicherte Passwort ist nicht für das Gateway {gateway} bestimmt: Es wurde nichts gesendet. Geben Sie das Passwort ein oder fügen Sie das Gateway unter Zugangsdaten zu den Hosts dieses Eintrags hinzu."
+draft = "machine"
+
 [msg.918776449cd24cc5]
 src = "Nothing was sent: this pane is watch only. To unlock,"
 tgt = "Nichts wurde gesendet: Dieser Bereich ist nur zum Zusehen. Zum Entsperren"
@@ -15888,6 +16074,12 @@ draft = "machine"
 [msg.923fbc2c28b4d5d2]
 src = "Requests from this agent on this host appear here."
 tgt = "Anfragen dieses Agenten auf diesem Host erscheinen hier."
+draft = "machine"
+
+[msg.9266bd4a0a525114]
+ctx = "sync: this computer adds"
+src = "a saved gateway password"
+tgt = "ein gespeichertes Gateway-Passwort"
 draft = "machine"
 
 [msg.92a49cf2a54738b9]
@@ -16484,10 +16676,20 @@ src = "Agent forwarding"
 tgt = "Agent-Weiterleitung"
 draft = "machine"
 
+[msg.988956e523e4dcd1]
+src = "The certificate of {address} is not the one you trusted. MyXterm stopped: your password wasn't sent to it."
+tgt = "Das Zertifikat von {address} ist nicht das, dem Sie vertraut haben. MyXterm hat angehalten: Ihr Passwort wurde nicht dorthin gesendet."
+draft = "machine"
+
 [msg.98996e922920e695]
 ctx = "setting search words"
 src = "log, directory, path, location"
 tgt = "Log, Verzeichnis, Pfad, Speicherort"
+draft = "machine"
+
+[msg.98ac7ecd19b8dd2b]
+src = "Use monitors"
+tgt = "Auf Monitore"
 draft = "machine"
 
 [msg.98b726d5842280bc]
@@ -17369,6 +17571,11 @@ src = "Automatic reconnect stopped: it can't sign in by itself. Press R."
 tgt = "Automatisches Wiederverbinden beendet: Anmeldung selbst nicht möglich. R drücken."
 draft = "machine"
 
+[msg.a08a1c518bb9d3fa]
+src = "The RDP engine doesn't take the answer."
+tgt = "Die RDP-Engine nimmt die Antwort nicht an."
+draft = "machine"
+
 [msg.a08f06de8c3f93ee]
 src = "FTP is unencrypted: the password and every file cross the network in clear text. Use FTPS or SFTP where the server supports it."
 tgt = "FTP ist unverschlüsselt: Das Passwort und jede Datei laufen im Klartext durchs Netz. Verwenden Sie FTPS oder SFTP, wo der Server es unterstützt."
@@ -17748,6 +17955,11 @@ draft = "machine"
 [msg.a3ca510028c96d85]
 src = "Copies the typed file into your Downloads folder"
 tgt = "Kopiert die eingegebene Datei in Ihren Ordner „Downloads“"
+draft = "machine"
+
+[msg.a3d9e27a08bcbeba]
+src = "These monitors together are larger than an RDP desktop can be here ({w}×{h}). Choose fewer in Edit session."
+tgt = "Diese Monitore sind zusammen größer, als ein RDP-Desktop hier sein kann ({w}×{h}). Wählen Sie unter „Sitzung bearbeiten“ weniger aus."
 draft = "machine"
 
 [msg.a3e837abaded2210]
@@ -18991,6 +19203,11 @@ src = "Reading known_hosts…"
 tgt = "known_hosts wird gelesen…"
 draft = "machine"
 
+[msg.aeeae4763e1b0c66]
+src = "The gateway refused this user, so the saved credential “{label}” isn't ticked now. It is unchanged. The gateway may need its own user name: Edit session, under Remote Desktop Gateway."
+tgt = "Das Gateway hat diesen Benutzer abgelehnt, deshalb sind die gespeicherten Zugangsdaten „{label}“ jetzt nicht angehakt. Sie sind unverändert. Vielleicht braucht das Gateway einen eigenen Benutzernamen: Sitzung bearbeiten, unter Remotedesktopgateway."
+draft = "machine"
+
 [msg.af0014d1b9e3e922]
 src = "Connecting to {address}…"
 tgt = "Verbindung zu {address} wird hergestellt…"
@@ -19021,6 +19238,11 @@ draft = "machine"
 [msg.af1a594757ac3ffd]
 src = "The secret isn't sent, but files and names cross the network in clear text (http)."
 tgt = "Das Geheimnis wird nicht gesendet, aber Dateien und Namen laufen im Klartext durchs Netz (http)."
+draft = "machine"
+
+[msg.af212913816e9e38]
+src = "MyXterm hasn't signed in to this computer through this gateway yet, so the saved password isn't used unless you tick it."
+tgt = "MyXterm hat sich über dieses Gateway noch nicht an diesem Computer angemeldet. Das gespeicherte Passwort wird daher nur verwendet, wenn Sie es ankreuzen."
 draft = "machine"
 
 [msg.af289de333d45a53]
@@ -19076,6 +19298,11 @@ draft = "machine"
 [msg.af5ec0b1b7269ddc]
 src = "Not accepted: repeating is not allowed for this host."
 tgt = "Nicht angenommen: Wiederholen ist für diesen Host nicht erlaubt."
+draft = "machine"
+
+[msg.af7326140d55bc80]
+src = "If you trust it, your sign-in goes there, and whoever runs it can try to guess the password from it. A gateway normally has a public certificate, so doubt an unknown one more than a computer's. Compare the fingerprint with the one the gateway's administrator sees."
+tgt = "Wenn Sie ihm vertrauen, geht Ihre Anmeldung dorthin, und wer es betreibt, kann versuchen, das Kennwort daraus zu erraten. Ein Gateway hat normalerweise ein öffentliches Zertifikat; misstrauen Sie einem unbekannten deshalb mehr als dem eines Computers. Vergleichen Sie den Fingerabdruck mit dem, den der Administrator des Gateways sieht."
 draft = "machine"
 
 [msg.af78f4b7ecf8358a]
@@ -19377,6 +19604,11 @@ src = "A pane is now narrower than 80 columns: wide output (tables, show command
 tgt = "Ein Bereich ist jetzt schmaler als 80 Spalten: Breite Ausgaben (Tabellen, show-Befehle) können umbrechen."
 draft = "machine"
 
+[msg.b1da61a851420c12]
+src = "Computer {host}"
+tgt = "Computer {host}"
+draft = "machine"
+
 [msg.b1e2739fee8ee37e]
 src = "port must be 1–65535"
 tgt = "Port muss 1–65535 sein"
@@ -19439,6 +19671,11 @@ draft = "machine"
 [msg.b3042b361b05ebc8]
 src = "Full screen"
 tgt = "Vollbild"
+draft = "machine"
+
+[msg.b31d68b5c4651e96]
+src = "Couldn't open a new window ({error}). The desktop stays in this tab."
+tgt = "Ein neues Fenster ließ sich nicht öffnen ({error}). Der Desktop bleibt in diesem Tab."
 draft = "machine"
 
 [msg.b321f65cd1862625]
@@ -20596,6 +20833,11 @@ src = "Cancel transfer"
 tgt = "Übertragung abbrechen"
 draft = "machine"
 
+[msg.bd1ce9d73b228a3f]
+src = "User name on the gateway"
+tgt = "Benutzername am Gateway"
+draft = "machine"
+
 [msg.bd225f7df7b9d8e4]
 src = "An installed MobaXterm keeps its saved passwords in the Windows registry. Run this command on that computer, then choose the file it writes. The file contains the passwords, encrypted with your master password."
 tgt = "Ein installiertes MobaXterm speichert seine Passwörter in der Windows-Registrierung. Führen Sie diesen Befehl auf jenem Computer aus und wählen Sie dann die erzeugte Datei. Die Datei enthält die Passwörter, verschlüsselt mit Ihrem Master-Passwort."
@@ -20779,6 +21021,11 @@ draft = "machine"
 [msg.beefd2ae7edf6501]
 src = "Line {line} loses this name and stays for {names}: {key}"
 tgt = "Zeile {line} verliert diesen Namen und bleibt für {names} bestehen: {key}"
+draft = "machine"
+
+[msg.bf0fea75bac8d661]
+src = "it has an SSH tunnel and a Remote Desktop Gateway, and only one of them can be used"
+tgt = "sie hat einen SSH-Tunnel und ein Remotedesktopgateway, aber nur eines davon kann verwendet werden"
 draft = "machine"
 
 [msg.bf130cff3c6de604]
@@ -21150,6 +21397,11 @@ src = "Show folder"
 tgt = "Ordner anzeigen"
 draft = "machine"
 
+[msg.c22813fae2a7f00e]
+src = "The message is longer than MyXterm shows, so it can't be accepted here. Open the session in the system app instead."
+tgt = "Die Nachricht ist länger, als MyXterm anzeigt, und kann deshalb hier nicht angenommen werden. Öffnen Sie die Sitzung stattdessen in der System-App."
+draft = "machine"
+
 [msg.c22f514a94355208]
 src = "Nothing matches the filter."
 tgt = "Nichts passt zum Filter."
@@ -21201,6 +21453,11 @@ draft = "machine"
 [msg.c25efe46f38380fa]
 src = "Nothing yet. Messages that went away by themselves are kept here until MyXterm quits."
 tgt = "Noch nichts. Meldungen, die von selbst verschwunden sind, bleiben hier, bis MyXterm beendet wird."
+draft = "machine"
+
+[msg.c260da1636dbfb8d]
+src = "Choose one way to the computer: a Remote Desktop Gateway or an SSH tunnel."
+tgt = "Wählen Sie einen Weg zum Computer: ein Remotedesktopgateway oder einen SSH-Tunnel."
 draft = "machine"
 
 [msg.c26613d6e311f855]
@@ -21384,6 +21641,11 @@ draft = "machine"
 [msg.c3ceceafe8fd6cec]
 src = "Sound from the remote computer plays here, also while another tab is in front. Mute is for this tab only."
 tgt = "Der Ton des entfernten Computers wird hier wiedergegeben, auch während ein anderer Tab vorn ist. Das Stummschalten gilt nur für diesen Tab."
+draft = "machine"
+
+[msg.c3e5e0c942ba7943]
+src = "Several monitors don't work on Linux yet: the desktop stays in this tab."
+tgt = "Mehrere Monitore funktionieren unter Linux noch nicht: Der Desktop bleibt in diesem Tab."
 draft = "machine"
 
 [msg.c3f534d23fe4b04f]
@@ -21690,6 +21952,11 @@ draft = "machine"
 [msg.c69163c4e1c0f692]
 src = "environment variables: `{name}` isn't NAME=value with a name of letters, digits and _"
 tgt = "Umgebungsvariablen: `{name}` ist nicht NAME=Wert mit einem Namen aus Buchstaben, Ziffern und _"
+draft = "machine"
+
+[msg.c69385296a64a123]
+src = "This user name and password go to two places: first to the gateway {gateway}, then to {host}. Each gets them only after its certificate is verified."
+tgt = "Dieser Benutzername und dieses Passwort gehen an zwei Stellen: zuerst an das Gateway {gateway}, dann an {host}. Jede erhält sie erst, nachdem ihr Zertifikat geprüft ist."
 draft = "machine"
 
 [msg.c697527976d40c60]
@@ -22564,6 +22831,11 @@ src = "shell"
 tgt = "Shell"
 draft = "machine"
 
+[msg.cec34c844881f0ea]
+src = "{gateway} shows this message before it connects you. MyXterm didn't write it:"
+tgt = "{gateway} zeigt diese Nachricht an, bevor es Sie verbindet. Sie stammt nicht von MyXterm:"
+draft = "machine"
+
 [msg.ceed8731521157ab]
 ctx = "setting search words"
 src = "ctrl+v, paste, clipboard, windows terminal, shortcut, keyboard"
@@ -23233,6 +23505,11 @@ src = "password, keychain, credential manager, secrets, vault, portable"
 tgt = "Passwort, Schlüsselbund, Anmeldeinformationsverwaltung, Geheimnisse, Tresor, portabel"
 draft = "machine"
 
+[msg.d423994565a6bc21]
+src = "The gateway has to accept a user name and a password (NTLM) over WebSocket. Gateways that need Kerberos, a smart card, Microsoft Entra ID or a second factor don't work. The password is asked in the tab."
+tgt = "Das Gateway muss Benutzername und Passwort (NTLM) über WebSocket annehmen. Gateways, die Kerberos, eine Smartcard, Microsoft Entra ID oder einen zweiten Faktor verlangen, funktionieren nicht. Das Passwort wird im Tab abgefragt."
+draft = "machine"
+
 [msg.d427cb0b9b953367]
 src = "A different host key was presented. Revoke this grant, connect in a normal tab to check the new key, and grant again."
 tgt = "Ein anderer Hostschlüssel wurde vorgelegt. Widerrufen Sie diese Freigabe, verbinden Sie sich in einem normalen Tab, um den neuen Schlüssel zu prüfen, und geben Sie erneut frei."
@@ -23417,6 +23694,11 @@ src_one = "{n} local shell or serial session stays on this computer only."
 src_other = "{n} local shells and serial sessions stay on this computer only."
 tgt_one = "{n} lokale Shell oder serielle Sitzung bleibt nur auf diesem Computer."
 tgt_other = "{n} lokale Shells und serielle Sitzungen bleiben nur auf diesem Computer."
+draft = "machine"
+
+[msg.d56d6135dc6429ba]
+src = "the session goes through another gateway now"
+tgt = "die Sitzung geht jetzt über ein anderes Gateway"
 draft = "machine"
 
 [msg.d570c94929e82bee]
@@ -24085,6 +24367,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "option, alt, meta, escape, esc, emacs, readline, word, modifier"
 tgt = "Option, Alt, Meta, Escape, Esc, Emacs, Readline, Wort, Modifikator"
+draft = "machine"
+
+[msg.dc22efb7680eaa4e]
+src = "Setting up the monitors…"
+tgt = "Monitore werden eingerichtet…"
 draft = "machine"
 
 [msg.dc271c1cf97cba93]
@@ -25636,6 +25923,11 @@ src = "Write what every new terminal pane receives to a file. Pane → Start or 
 tgt = "Schreibt alles, was jeder neue Terminalbereich empfängt, in eine Datei. Bereich → Protokollierung starten oder beenden funktioniert jederzeit."
 draft = "machine"
 
+[msg.e8df92156093c4b9]
+src = "This password goes only to the gateway, after its certificate is verified."
+tgt = "Dieses Passwort geht nur an das Gateway, nachdem dessen Zertifikat geprüft ist."
+draft = "machine"
+
 [msg.e8ea4c87a622069d]
 src = "PROD {address}: press Enter again. In {folder}, “{from}” is copied to “{to}”, then “{from}” is deleted."
 tgt = "PROD {address}: Drücken Sie erneut die Eingabetaste. In {folder} wird „{from}“ nach „{to}“ kopiert, danach wird „{from}“ gelöscht."
@@ -26634,6 +26926,11 @@ src = "Middle click off in PROD:"
 tgt = "Mittelklick in PROD aus:"
 draft = "machine"
 
+[msg.f1bc6829c0a31d7d]
+src = "Fewer than two of the monitors chosen for this session are connected: the desktop stays in this tab."
+tgt = "Weniger als zwei der für diese Sitzung gewählten Monitore sind angeschlossen: Der Desktop bleibt in diesem Tab."
+draft = "machine"
+
 [msg.f1c55e8c083b4e70]
 src = "It doesn't offer file transfer, as usual for switches, routers and firewalls."
 tgt = "Es bietet keine Dateiübertragung an, wie bei Switches, Routern und Firewalls üblich."
@@ -27466,6 +27763,11 @@ src = "{label} · failed: {e}"
 tgt = "{label} · fehlgeschlagen: {e}"
 draft = "machine"
 
+[msg.f8d406618f2a81c9]
+src = "Message from the gateway"
+tgt = "Nachricht vom Gateway"
+draft = "machine"
+
 [msg.f8e24fc872c4d898]
 src = "Left out, can't be read (a letter outside English, or another master password): {names}"
 tgt = "Ausgelassen, nicht lesbar (ein Buchstabe außerhalb des Englischen oder ein anderes Master-Passwort): {names}"
@@ -27480,6 +27782,11 @@ draft = "machine"
 ctx = "shell list"
 src = "Another shell"
 tgt = "Andere Shell"
+draft = "machine"
+
+[msg.f90733f048657acc]
+src = "This computer doesn't trust the certificate {address} presented. Your password wasn't sent to it."
+tgt = "Dieser Computer vertraut dem Zertifikat nicht, das {address} vorgelegt hat. Ihr Passwort wurde nicht dorthin gesendet."
 draft = "machine"
 
 [msg.f907a0d2d6a01dbe]
@@ -27718,6 +28025,11 @@ draft = "machine"
 ctx = "session editor"
 src = "Never"
 tgt = "Nie"
+draft = "machine"
+
+[msg.fb2060eec2735a93]
+src = "This window"
+tgt = "Dieses Fenster"
 draft = "machine"
 
 [msg.fb2498a6d1efde36]
@@ -28088,6 +28400,12 @@ src = "Add"
 tgt = "Hinzufügen"
 draft = "machine"
 
+[msg.fe312f6ef59bb892]
+ctx = "session field"
+src = "Gateway user"
+tgt = "Benutzer am Gateway"
+draft = "machine"
+
 [msg.fe3ef5247d8b3a28]
 src = "no valid address"
 tgt = "keine gültige Adresse"
@@ -28204,6 +28522,11 @@ draft = "machine"
 [msg.ff231a11208eddb5]
 src = "saved sessions are unavailable"
 tgt = "gespeicherte Sitzungen sind nicht verfügbar"
+draft = "machine"
+
+[msg.ff2f6727114bb939]
+src = "Remote Desktop Gateway {gateway}"
+tgt = "Remotedesktopgateway {gateway}"
 draft = "machine"
 
 [msg.ff4185a67045a2d3]

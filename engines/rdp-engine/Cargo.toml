@@ -58,6 +58,10 @@ tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 x509-parser = { version = "0.18", default-features = false }
 zeroize = "1.7"
+# The gateway's HTTP and WebSocket (src/gateway): rustls's own crypto library for SHA-1 (the WebSocket handshake), the
+# certificate's hash and random masks, and base64. Both were in the lock file.
+aws-lc-rs = { version = "1", default-features = false }
+base64 = "0.22"
 
 # The sound output. macOS and Windows: cpal, no optional features (no ASIO, no JACK). Linux is not in the list on
 # purpose: cpal links libasound there, and the helper must start on a computer without it (see myxterm-alsa-out).

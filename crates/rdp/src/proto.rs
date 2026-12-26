@@ -17,7 +17,7 @@ use std::io::{self, Read, Write};
 use zeroize::Zeroizing;
 
 /// Bumped on any layout change; the helper refuses a different version.
-pub const VERSION: u16 = 14;
+pub const VERSION: u16 = 16;
 // Framing and the desktop limits are shared with every remote-desktop protocol (crates/remote-display).
 pub use myxterm_remote_display::framebuffer::{MAX_HEIGHT, MAX_PIXELS, MAX_WIDTH};
 pub use myxterm_remote_display::pipe::{
@@ -27,6 +27,8 @@ pub use myxterm_remote_display::pipe::{
 pub const MAX_CLIPBOARD_TEXT: usize = 1 << 20;
 /// Longest password the app sends (bytes). Longer ones are refused with a message, never cut.
 pub const MAX_PASSWORD: usize = MAX_STRING;
+/// A gateway's message (MS-TSGU: at most 63,994 bytes of UTF-16) in UTF-8 bytes. Longer: refused, never cut.
+pub const MAX_CONSENT: usize = 96 << 10;
 /// Smallest desktop (MS-RDPEDISP allows 200 px; the connection sequence takes less, but a pane smaller than this is
 /// shown scaled).
 pub const MIN_SIZE: u16 = 200;
@@ -57,6 +59,8 @@ pub enum Stage {
     /// The server handed the session over (Server Redirection + RDSTLS, e.g. GNOME's remote login): the helper
     /// reconnects to the same address. Only while connected.
     Redirecting,
+    /// Connected to the Remote Desktop Gateway, its TLS and sign-in are next. Only with a [`GatewayRequest`].
+    Gateway,
 }
 
 /// Typed failures the UI turns into cards.
@@ -92,6 +96,17 @@ pub enum FailKind {
     /// A server redirection MyXterm doesn't follow: to another computer, of a kind it doesn't support, too many,
     /// or after a sign-in without NLA.
     RedirectRefused,
+    /// The gateway needs something MyXterm hasn't got: a Kerberos, smart card, Entra ID or MFA sign-in, a health check, or
+    /// another transport than WebSocket. No password was sent.
+    GatewayUnsupported,
+    /// The gateway signed the user in and refuses the connection by its policies.
+    GatewayDenied,
+    /// The gateway can't reach the computer.
+    GatewayTarget,
+    /// Nothing was typed for the time the gateway allows.
+    GatewayIdle,
+    /// The gateway ended the connection, for a reason of its own.
+    GatewayEnded,
 }
 
 /// Where in the connection a failure happened (the card's first words).
@@ -114,6 +129,8 @@ pub enum FailPhase {
     Engine,
     /// Following a server redirection (reconnect with RDSTLS).
     Redirection,
+    /// Everything between the TCP connection to the gateway and the open channel to the computer.
+    Gateway,
 }
 
 impl FailPhase {
@@ -128,6 +145,7 @@ impl FailPhase {
             FailPhase::Session => 6,
             FailPhase::Engine => 7,
             FailPhase::Redirection => 8,
+            FailPhase::Gateway => 9,
         }
     }
 
@@ -142,6 +160,7 @@ impl FailPhase {
             6 => FailPhase::Session,
             7 => FailPhase::Engine,
             8 => FailPhase::Redirection,
+            9 => FailPhase::Gateway,
             _ => return None,
         })
     }
@@ -158,6 +177,7 @@ impl FailPhase {
             FailPhase::Session => "Session",
             FailPhase::Engine => "RDP engine",
             FailPhase::Redirection => "Server redirection (RDSTLS)",
+            FailPhase::Gateway => "Remote Desktop Gateway",
         }
     }
 }
@@ -177,6 +197,11 @@ impl FailKind {
             FailKind::GraphicsPipeline => 9,
             FailKind::MemoryLimit => 10,
             FailKind::RedirectRefused => 11,
+            FailKind::GatewayUnsupported => 12,
+            FailKind::GatewayDenied => 13,
+            FailKind::GatewayTarget => 14,
+            FailKind::GatewayIdle => 15,
+            FailKind::GatewayEnded => 16,
         }
     }
 
@@ -194,6 +219,11 @@ impl FailKind {
             9 => FailKind::GraphicsPipeline,
             10 => FailKind::MemoryLimit,
             11 => FailKind::RedirectRefused,
+            12 => FailKind::GatewayUnsupported,
+            13 => FailKind::GatewayDenied,
+            14 => FailKind::GatewayTarget,
+            15 => FailKind::GatewayIdle,
+            16 => FailKind::GatewayEnded,
             _ => return None,
         })
     }
@@ -370,9 +400,24 @@ impl SoundState {
     }
 }
 
+/// A Remote Desktop Gateway on the way to the computer (MS-TSGU, PROTO-106).
+#[derive(Clone, PartialEq, Eq)]
+pub struct GatewayRequest {
+    /// The gateway's name: its certificate is checked against it and its pin is stored for it.
+    pub host: String,
+    pub port: u16,
+    /// The computer's port. Its name is [`ConnectRequest::server_name`]; the gateway resolves it.
+    pub target_port: u16,
+    /// The gateway's pin, never the computer's.
+    pub pin: Option<[u8; 32]>,
+    /// Who signs in to the gateway.
+    pub username: String,
+    pub domain: String,
+}
+
 #[derive(Clone)]
 pub struct ConnectRequest {
-    /// Where the TCP connection goes (the tunnel's loopback end when tunnelled).
+    /// Where the TCP connection goes (the tunnel's loopback end when tunnelled; the gateway with one).
     pub address_host: String,
     pub address_port: u16,
     /// The session's host: the name the certificate is checked against and the pin is stored for (Q3.12).
@@ -394,6 +439,8 @@ pub struct ConnectRequest {
     /// [`MAX_SHARES`](crate::folders::MAX_SHARES)); empty: no drive is ever offered. Never a local path.
     pub folders: Vec<String>,
     pub sound: SoundMode,
+    /// The computer is reached through this gateway only, never directly.
+    pub gateway: Option<GatewayRequest>,
 }
 
 impl std::fmt::Debug for ConnectRequest {
@@ -409,6 +456,13 @@ impl std::fmt::Debug for ConnectRequest {
             .field("folders", &self.folders.len())
             .field("sound", &self.sound)
             .field("username", &self.username)
+            .field(
+                "gateway",
+                &self
+                    .gateway
+                    .as_ref()
+                    .map(|g| (&g.host, g.port, &g.username)),
+            )
             .finish()
     }
 }
@@ -465,6 +519,9 @@ pub enum Command {
         height: u16,
         scale: u16,
     },
+    /// The desktop on several monitors from now on (PROTO-105), until the next [`Command::Resize`]. The answer is a
+    /// [`Event::DesktopSize`] of all of them together, or [`Event::MonitorsUnavailable`].
+    Monitors(crate::monitors::Layout),
     /// Hidden tab: ask the server to stop sending graphics; shown again: resume and repaint.
     Visible(bool),
     /// Mute or unmute the session's sound, at once. Without effect in a session without sound.
@@ -477,6 +534,17 @@ pub enum Command {
         secret: SecretText,
         /// The user said the account has no password: only then is an empty `secret` a sign-in ([`autologon`]).
         blank: bool,
+    },
+    /// The answer to [`Event::NeedGatewayPassword`]. A message of its own: a password for one of the two places can't be
+    /// taken for the other's.
+    GatewayPassword {
+        nonce: u64,
+        secret: SecretText,
+    },
+    /// The answer to [`Event::GatewayConsent`].
+    GatewayConsent {
+        nonce: u64,
+        accept: bool,
     },
     Disconnect,
     /// The local clipboard holds text the user may paste remotely (no content: RDP_CLIPBOARD_R1 B6). The helper
@@ -556,6 +624,8 @@ pub enum Event {
     },
     /// Dynamic resize is not available on this server: the pane scales locally.
     ResizeUnavailable,
+    /// This server doesn't take the monitors of the last [`Command::Monitors`]; the desktop stays as it is.
+    MonitorsUnavailable,
     /// The certificate is verified (OS trust or the pin): the helper now needs the password, for CredSSP (`nla`) or
     /// for the Client Info PDU (TLS without NLA, the server selected PROTOCOL_SSL). Sent on both paths. The app
     /// answers with [`Command::Password`]; no password exists in the helper before. `nla` is relayed from the
@@ -618,6 +688,33 @@ pub enum Event {
         index: u32,
         why: ServeRefusal,
     },
+    /// The gateway's certificate is unknown, or not the pinned one ([`GatewayRequest::pin`]): as [`Event::CertUntrusted`]
+    /// and [`Event::CertChanged`] for the computer.
+    GatewayCertUntrusted(Box<CertInfo>),
+    GatewayCertChanged {
+        pinned: [u8; 32],
+        presented: Box<CertInfo>,
+    },
+    /// The gateway's certificate is verified and it takes a password: answer with [`Command::GatewayPassword`].
+    NeedGatewayPassword {
+        nonce: u64,
+    },
+    /// The gateway's message, to be accepted before the connection goes on: answer with [`Command::GatewayConsent`].
+    GatewayConsent {
+        nonce: u64,
+        text: String,
+    },
+    /// The gateway lets the user in, with these limits. The helper has already applied them.
+    GatewayLimits(GatewayLimits),
+}
+
+/// What a gateway's policy takes away from the session.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct GatewayLimits {
+    pub no_clipboard: bool,
+    pub no_folders: bool,
+    /// The session ends after this many minutes without a key or the mouse; 0: no limit.
+    pub idle_minutes: u32,
 }
 
 /// Why the helper refused a server's request for a local file (see [`Event::ServeRefused`]).
@@ -667,7 +764,10 @@ pub mod tag {
     pub const RESIZE: u8 = 0x20;
     pub const VISIBLE: u8 = 0x21;
     pub const MUTE: u8 = 0x22;
+    pub const MONITORS: u8 = 0x23;
     pub const PASSWORD: u8 = 0x17;
+    pub const GATEWAY_PASSWORD: u8 = 0x18;
+    pub const GATEWAY_ACCEPT: u8 = 0x19;
     pub const DISCONNECT: u8 = 0x30;
     pub const CLIPBOARD_AVAILABLE: u8 = 0x40;
     pub const CLIPBOARD_TEXT: u8 = 0x41;
@@ -705,6 +805,12 @@ pub mod tag {
     pub const SERVE_REFUSED: u8 = 0x99;
     // 0x9A to 0x9C and 0x9E: folder requests (`crate::folders`), which never become an `Event`.
     pub const FOLDERS: u8 = 0x9D;
+    pub const MONITORS_UNAVAILABLE: u8 = 0x9F;
+    pub const GATEWAY_CERT_UNTRUSTED: u8 = 0xA0;
+    pub const GATEWAY_CERT_CHANGED: u8 = 0xA1;
+    pub const NEED_GATEWAY_PASSWORD: u8 = 0xA2;
+    pub const GATEWAY_CONSENT: u8 = 0xA3;
+    pub const GATEWAY_LIMITS: u8 = 0xA4;
 }
 
 /// RDP's own field codecs on top of the shared [`Writer`]: chunks, clipboard text, certificates.
@@ -817,6 +923,7 @@ fn stage_code(s: Stage) -> u8 {
         Stage::Authenticating => 2,
         Stage::Negotiating => 3,
         Stage::Redirecting => 4,
+        Stage::Gateway => 5,
     }
 }
 
@@ -848,7 +955,16 @@ impl Command {
                 for name in r.folders.iter().take(crate::folders::MAX_SHARES) {
                     w.str(name);
                 }
-                w.u8(r.sound.code());
+                w.u8(r.sound.code()).bool(r.gateway.is_some());
+                if let Some(g) = &r.gateway {
+                    w.str(&g.host)
+                        .u16(g.port)
+                        .u16(g.target_port)
+                        .bool(g.pin.is_some())
+                        .bytes(&g.pin.unwrap_or([0; 32]))
+                        .str(&g.username)
+                        .str(&g.domain);
+                }
                 w.finish()
             }
             Command::Key { scancode, down } => {
@@ -891,6 +1007,15 @@ impl Command {
                 w.u16(*width).u16(*height).u16(*scale);
                 w.finish()
             }
+            Command::Monitors(l) => {
+                let mut w = Writer::new(MONITORS);
+                w.u8(l.monitors().len() as u8); // at most MAX_MONITORS
+                for m in l.monitors() {
+                    w.u32(m.x as u32).u32(m.y as u32);
+                    w.u16(m.w).u16(m.h).u16(m.scale);
+                }
+                w.finish()
+            }
             Command::Visible(v) => {
                 let mut w = Writer::new(VISIBLE);
                 w.bool(*v);
@@ -909,6 +1034,16 @@ impl Command {
                 let mut w = Writer::new(PASSWORD);
                 w.u64(*nonce).bool(*blank);
                 w.str(&p.0);
+                w.finish()
+            }
+            Command::GatewayPassword { nonce, secret } => {
+                let mut w = Writer::new(GATEWAY_PASSWORD);
+                w.u64(*nonce).str(&secret.0);
+                w.finish()
+            }
+            Command::GatewayConsent { nonce, accept } => {
+                let mut w = Writer::new(GATEWAY_ACCEPT);
+                w.u64(*nonce).bool(*accept);
                 w.finish()
             }
             Command::Disconnect => Writer::new(DISCONNECT).finish(),
@@ -986,6 +1121,20 @@ impl Command {
                 }
                 let folders = (0..n).map(|_| r.str()).collect::<Result<_, _>>()?;
                 let sound = SoundMode::from_code(r.u8()?).ok_or(DecodeError("bad sound mode"))?;
+                let gateway = if r.bool()? {
+                    let (host, port, target_port) = (r.str()?, r.u16()?, r.u16()?);
+                    let (has_pin, pin) = (r.bool()?, r.fp()?);
+                    Some(GatewayRequest {
+                        host,
+                        port,
+                        target_port,
+                        pin: has_pin.then_some(pin),
+                        username: r.str()?,
+                        domain: r.str()?,
+                    })
+                } else {
+                    None
+                };
                 Command::Connect(Box::new(ConnectRequest {
                     address_host,
                     address_port,
@@ -1001,6 +1150,7 @@ impl Command {
                     clipboard,
                     folders,
                     sound,
+                    gateway,
                 }))
             }
             tag::KEY => Command::Key {
@@ -1040,6 +1190,24 @@ impl Command {
                 height: r.u16()?,
                 scale: r.u16()?,
             },
+            tag::MONITORS => {
+                let n = usize::from(r.u8()?);
+                if n > crate::monitors::MAX_MONITORS {
+                    return Err(DecodeError("too many monitors"));
+                }
+                let mut all = Vec::with_capacity(n);
+                for _ in 0..n {
+                    all.push(crate::monitors::Monitor {
+                        x: r.u32()? as i32,
+                        y: r.u32()? as i32,
+                        w: r.u16()?,
+                        h: r.u16()?,
+                        scale: r.u16()?,
+                    });
+                }
+                let layout = crate::monitors::Layout::new(all);
+                Command::Monitors(layout.map_err(|_| DecodeError("bad monitors"))?)
+            }
             tag::VISIBLE => Command::Visible(r.bool()?),
             tag::MUTE => Command::Mute(r.bool()?),
             tag::PASSWORD => {
@@ -1051,6 +1219,14 @@ impl Command {
                     secret: SecretText(Zeroizing::new(r.str()?)),
                 }
             }
+            tag::GATEWAY_PASSWORD => Command::GatewayPassword {
+                nonce: r.u64()?,
+                secret: SecretText(Zeroizing::new(r.str()?)),
+            },
+            tag::GATEWAY_ACCEPT => Command::GatewayConsent {
+                nonce: r.u64()?,
+                accept: r.bool()?,
+            },
             tag::DISCONNECT => Command::Disconnect,
             tag::CLIPBOARD_AVAILABLE => Command::ClipboardAvailable,
             tag::FETCH_CHUNK => {
@@ -1166,6 +1342,7 @@ impl Event {
                 w.finish()
             }
             Event::ResizeUnavailable => Writer::new(RESIZE_UNAVAILABLE).finish(),
+            Event::MonitorsUnavailable => Writer::new(MONITORS_UNAVAILABLE).finish(),
             Event::NeedPassword { nonce, nla } => {
                 let mut w = Writer::new(NEED_PASSWORD);
                 w.u64(*nonce).bool(*nla);
@@ -1251,6 +1428,33 @@ impl Event {
                 w.u32(*generation).u32(*index).u8(why.code());
                 w.finish()
             }
+            Event::GatewayCertUntrusted(c) => {
+                let mut w = Writer::new(GATEWAY_CERT_UNTRUSTED);
+                w.cert(c);
+                w.finish()
+            }
+            Event::GatewayCertChanged { pinned, presented } => {
+                let mut w = Writer::new(GATEWAY_CERT_CHANGED);
+                w.bytes(pinned).cert(presented);
+                w.finish()
+            }
+            Event::NeedGatewayPassword { nonce } => {
+                let mut w = Writer::new(NEED_GATEWAY_PASSWORD);
+                w.u64(*nonce);
+                w.finish()
+            }
+            Event::GatewayConsent { nonce, text } => {
+                let mut w = Writer::new(GATEWAY_CONSENT);
+                w.u64(*nonce).clip_text(text);
+                w.finish()
+            }
+            Event::GatewayLimits(l) => {
+                let mut w = Writer::new(GATEWAY_LIMITS);
+                w.bool(l.no_clipboard)
+                    .bool(l.no_folders)
+                    .u32(l.idle_minutes);
+                w.finish()
+            }
         }
     }
 
@@ -1265,6 +1469,7 @@ impl Event {
                 2 => Stage::Authenticating,
                 3 => Stage::Negotiating,
                 4 => Stage::Redirecting,
+                5 => Stage::Gateway,
                 _ => return Err(DecodeError("bad stage")),
             }),
             tag::CONNECTED => Event::Connected {
@@ -1292,6 +1497,7 @@ impl Event {
             },
             tag::CLOSED => Event::Closed { reason: r.str()? },
             tag::RESIZE_UNAVAILABLE => Event::ResizeUnavailable,
+            tag::MONITORS_UNAVAILABLE => Event::MonitorsUnavailable,
             tag::NEED_PASSWORD => Event::NeedPassword {
                 nonce: r.u64()?,
                 nla: r.bool()?,
@@ -1360,6 +1566,25 @@ impl Event {
                 index: r.u32()?,
                 why: ServeRefusal::from_code(r.u8()?).ok_or(DecodeError("bad refusal"))?,
             },
+            tag::GATEWAY_CERT_UNTRUSTED => Event::GatewayCertUntrusted(Box::new(r.cert()?)),
+            tag::GATEWAY_CERT_CHANGED => Event::GatewayCertChanged {
+                pinned: r.fp()?,
+                presented: Box::new(r.cert()?),
+            },
+            tag::NEED_GATEWAY_PASSWORD => Event::NeedGatewayPassword { nonce: r.u64()? },
+            tag::GATEWAY_CONSENT => {
+                let nonce = r.u64()?;
+                let text = r.clip_text()?;
+                if text.is_empty() || text.len() > MAX_CONSENT {
+                    return Err(DecodeError("bad gateway message"));
+                }
+                Event::GatewayConsent { nonce, text }
+            }
+            tag::GATEWAY_LIMITS => Event::GatewayLimits(GatewayLimits {
+                no_clipboard: r.bool()?,
+                no_folders: r.bool()?,
+                idle_minutes: r.u32()?,
+            }),
             _ => return Err(DecodeError("unknown event")),
         };
         r.end()?;
@@ -1401,6 +1626,36 @@ mod tests {
         (tag, rd.to_vec())
     }
 
+    fn two_monitors() -> crate::monitors::Layout {
+        let m = |x, y, scale| crate::monitors::Monitor {
+            x,
+            y,
+            w: 1920,
+            h: 1080,
+            scale,
+        };
+        crate::monitors::Layout::new(vec![m(0, 0, 100), m(-1920, -40, 150)]).expect("layout")
+    }
+
+    /// The helper checks the monitors again: what breaks the rules never reaches a server.
+    #[test]
+    fn monitors_that_break_the_rules_are_refused() {
+        let good = Command::Monitors(two_monitors()).encode();
+        let body = good.len() - 1;
+        assert!(Command::decode(good[4], &good[5..]).is_ok());
+        // The second monitor's position, then its scale, then the count.
+        for (at, v) in [
+            (body - 13, 1u8),
+            (body - 1, 9),
+            (body - 28, 1),
+            (body - 28, 200),
+        ] {
+            let mut bad = good.clone();
+            bad[at] = v;
+            assert!(Command::decode(bad[4], &bad[5..]).is_err(), "{at} {v}");
+        }
+    }
+
     #[test]
     fn commands_round_trip() {
         let req = ConnectRequest {
@@ -1418,6 +1673,7 @@ mod tests {
             clipboard: ClipboardMode::TextAndFiles,
             folders: vec!["Reports".into(), "Работа".into()],
             sound: SoundMode::Muted,
+            gateway: None,
         };
         let all = [
             Command::Hello { version: VERSION },
@@ -1450,6 +1706,7 @@ mod tests {
                 height: 1080,
                 scale: 100,
             },
+            Command::Monitors(two_monitors()),
             Command::Visible(false),
             Command::Mute(true),
             Command::Mute(false),
@@ -1537,7 +1794,7 @@ mod tests {
         assert!(scratch.iter().all(|b| *b == 0));
     }
 
-    /// The sound mode is the request's last byte: every known one arrives, an unknown or missing one refuses it.
+    /// The sound mode is the byte before the gateway's: every known one arrives, an unknown one refuses the request.
     #[test]
     fn the_sound_mode_travels_with_the_request() {
         let bytes = |sound| {
@@ -1556,6 +1813,7 @@ mod tests {
                 clipboard: ClipboardMode::Off,
                 folders: Vec::new(),
                 sound,
+                gateway: None,
             };
             frame(&Command::Connect(Box::new(req)).encode()).1
         };
@@ -1567,10 +1825,122 @@ mod tests {
             }
         }
         let mut p = bytes(SoundMode::On);
-        *p.last_mut().unwrap() = 3;
+        let at = p.len() - 2;
+        p[at] = 3;
         assert!(Command::decode(tag::CONNECT, &p).is_err());
+        let mut p = bytes(SoundMode::On);
         p.pop();
         assert!(Command::decode(tag::CONNECT, &p).is_err());
+    }
+
+    /// PROTO-106: the gateway travels with the request, each password under its own tag, and no debug text has one.
+    #[test]
+    fn a_gateway_travels_whole_and_its_password_is_a_message_of_its_own() {
+        let gateway = GatewayRequest {
+            host: "gw.example.test".into(),
+            port: 443,
+            target_port: 3390,
+            pin: Some([4; 32]),
+            username: "gw-user".into(),
+            domain: "EDGE".into(),
+        };
+        for pin in [None, Some([4; 32])] {
+            let want = GatewayRequest {
+                pin,
+                ..gateway.clone()
+            };
+            let req = ConnectRequest {
+                address_host: "gw.example.test".into(),
+                address_port: 443,
+                server_name: "pc.example.test".into(),
+                width: 800,
+                height: 600,
+                scale: 100,
+                policy: NlaPolicy::Require,
+                pin: None,
+                username: "alice".into(),
+                domain: String::new(),
+                legacy_graphics: false,
+                clipboard: ClipboardMode::Off,
+                folders: Vec::new(),
+                sound: SoundMode::Off,
+                gateway: Some(want.clone()),
+            };
+            let (tag, payload) = frame(&Command::Connect(Box::new(req)).encode());
+            match Command::decode(tag, &payload).unwrap() {
+                Command::Connect(r) => assert!(r.gateway == Some(want)),
+                other => panic!("{other:?}"),
+            }
+            // Cut anywhere, it is refused.
+            for n in 0..payload.len() {
+                assert!(Command::decode(tag, &payload[..n]).is_err(), "{n}");
+            }
+        }
+        let secret = || SecretText(Zeroizing::new("for-the-gateway".into()));
+        let pw = Command::GatewayPassword {
+            nonce: 5,
+            secret: secret(),
+        };
+        assert!(!format!("{pw:?}").contains("for-the"));
+        let (tag, payload) = frame(&pw.encode());
+        assert_ne!(tag, tag::PASSWORD);
+        assert!(matches!(
+            Command::decode(tag, &payload).unwrap(),
+            Command::GatewayPassword { nonce: 5, secret } if *secret.0 == *"for-the-gateway"
+        ));
+        let (tag, payload) = frame(
+            &Command::GatewayConsent {
+                nonce: 6,
+                accept: true,
+            }
+            .encode(),
+        );
+        assert!(matches!(
+            Command::decode(tag, &payload).unwrap(),
+            Command::GatewayConsent {
+                nonce: 6,
+                accept: true
+            }
+        ));
+    }
+
+    #[test]
+    fn gateway_events_round_trip_and_a_message_beyond_the_limit_is_refused() {
+        let cert = CertInfo {
+            subject: "CN=gw".into(),
+            issuer: "CN=ca".into(),
+            sans: vec!["gw.example.test".into()],
+            not_before: Some(1),
+            not_after: None,
+            sha256: [8; 32],
+            error: "unknown issuer".into(),
+        };
+        let consent = |n| Event::GatewayConsent {
+            nonce: 9,
+            text: "я".repeat(n / 2),
+        };
+        for e in [
+            Event::Stage(Stage::Gateway),
+            Event::GatewayCertUntrusted(Box::new(cert.clone())),
+            Event::GatewayCertChanged {
+                pinned: [1; 32],
+                presented: Box::new(cert),
+            },
+            Event::NeedGatewayPassword { nonce: u64::MAX },
+            consent(MAX_CONSENT),
+            Event::GatewayLimits(GatewayLimits {
+                no_clipboard: true,
+                no_folders: false,
+                idle_minutes: u32::MAX,
+            }),
+        ] {
+            let (tag, payload) = frame(&e.encode());
+            assert_eq!(Event::decode(tag, &payload).unwrap(), e);
+        }
+        for e in [consent(MAX_CONSENT + 2), consent(0)] {
+            let (tag, payload) = frame(&e.encode());
+            assert!(Event::decode(tag, &payload).is_err());
+        }
     }
 
     #[test]
@@ -1590,6 +1960,7 @@ mod tests {
             clipboard: ClipboardMode::Text,
             folders: Vec::new(),
             sound: SoundMode::On,
+            gateway: None,
         };
         let text = format!("{:?}", Command::Connect(Box::new(req)));
         assert!(!text.contains("password"), "{text}");
@@ -1631,6 +2002,11 @@ mod tests {
             FailKind::GraphicsPipeline,
             FailKind::MemoryLimit,
             FailKind::RedirectRefused,
+            FailKind::GatewayUnsupported,
+            FailKind::GatewayDenied,
+            FailKind::GatewayTarget,
+            FailKind::GatewayIdle,
+            FailKind::GatewayEnded,
         ];
         for k in all {
             assert_eq!(FailKind::from_code(k.code()), Some(k));
@@ -1646,6 +2022,7 @@ mod tests {
             FailPhase::Session,
             FailPhase::Engine,
             FailPhase::Redirection,
+            FailPhase::Gateway,
         ];
         for p in phases {
             assert_eq!(FailPhase::from_code(p.code()), Some(p));
@@ -1692,6 +2069,7 @@ mod tests {
                 reason: "bye".into(),
             },
             Event::ResizeUnavailable,
+            Event::MonitorsUnavailable,
             Event::NeedPassword {
                 nonce: u64::MAX,
                 nla: true,

@@ -56,6 +56,11 @@ session with TLS on a real line. **Windows misses the target** (2026-12-26, the 
 and Windows 10 1809, debug build, 6 runs of 40 keys each): p50 0.39 s, slowest 0.53 s; without the bound p50 0.65 s, slowest 0.79 s.
 Windows keeps between one and two send buffers (64 KiB each) unsent; a smaller buffer would slow down copying on long lines.
 
+**RDP through a Remote Desktop Gateway (PROTO-106), proposed.** The tunnel (`benchmarks/rdp-gateway/run.sh`, release build, M1 Pro,
+2026-12-26, three rounds, a busy machine) carries at least 1.2 GiB/s to the server and 13 GiB/s to here in memory, TLS left out; a key press
+goes through it in 2.5 µs p99. During a folder copy at 2 Mbit/s a key waits 18.5 ms p50 and 20.7 ms p99 (without folder data 0.3 ms
+p99); the direct line in the same run: 33.1 and 33.7 ms. Not measured: a real session on a slow line.
+
 **Web tabs (PROTO-008), proposed, not gated.** Hidden web pages add ≤ 0.1 % core to idle and make no periodic frame of
 ours; ≤ 80 MB RSS of engine processes per live page; at most 8 live pages (the cap is code). Cold start unchanged (WebKit
 is loaded on the first Load page, never at start). Hand numbers, 2026-12-19, M1 Pro, debug build, method

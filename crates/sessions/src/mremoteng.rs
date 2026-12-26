@@ -194,7 +194,7 @@ fn connection(b: &mut Builder, folder: &[String], name: &str, own: &Fields, valu
         && !gateway.is_empty()
         && !gateway.eq_ignore_ascii_case("never")
     {
-        b.unsupported("the Remote Desktop gateway was not imported (MyXterm has none)");
+        crate::gateway::import(b, &mut e, get("rdgatewayhostname"), "", "");
     }
     let ssh_options = own.get("sshoptions").is_some_and(|o| !o.trim().is_empty());
     if ssh_options
@@ -250,7 +250,9 @@ mod tests {
         assert_eq!(imp.saved_passwords, 2, "{imp:?}");
         assert_eq!(imp.skipped.len(), 1);
         assert_eq!(imp.skipped[0].kind, "Rlogin");
-        assert_eq!(imp.unsupported_fields.len(), 3, "{imp:?}");
+        let g = dc.desktop.gateway.as_ref().expect("gateway");
+        assert_eq!(g.address(), "gw.example.com:443");
+        assert_eq!(imp.unsupported_fields.len(), 2, "{imp:?}");
         assert!(!format!("{imp:?}").contains("SECRET"), "{imp:?}");
     }
 

@@ -136,8 +136,9 @@ mod tests {
 
     /// What the session loop does during a copy: folder data in slices, keys first. The time from a key press until it is
     /// on the line, sorted: what it waited for the loop, and what is before it in the socket at the line's speed.
-    /// `limited`: the bound of this module. `load`: folder data at all.
-    fn key_times(limited: bool, load: bool, keys: u8) -> Vec<Duration> {
+    /// `limited`: the bound of this module. `load`: folder data at all. `gateway`: through a gateway's tunnel (without its
+    /// TLS, which adds 22 bytes to a packet).
+    fn key_times(limited: bool, load: bool, gateway: bool, keys: u8) -> Vec<Duration> {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         // Windows sometimes lets the reader's buffer grow until it holds everything, and then nothing waits at all.
         #[cfg(windows)]
@@ -183,7 +184,16 @@ mod tests {
             if limited {
                 limit(&tcp);
             }
-            let mut w = Wire(tcp.clone());
+            let written = Arc::new(std::sync::atomic::AtomicU64::new(0));
+            let counted = Counted(Wire(tcp.clone()), written.clone());
+            let mut w: Box<dyn AsyncWrite + Unpin> = if gateway {
+                let mut t = crate::gateway::tunnel::Tunnel::new(counted, &[]).unwrap();
+                t.open();
+                Box::new(t)
+            } else {
+                Box::new(counted)
+            };
+            let written = || written.load(std::sync::atomic::Ordering::Relaxed);
             let (tx, mut rx) = tokio::sync::mpsc::channel(16);
             tokio::spawn(async move {
                 tokio::time::sleep(Duration::from_secs(1)).await;
@@ -192,26 +202,26 @@ mod tests {
                     tokio::time::sleep(Duration::from_millis(15)).await;
                 }
             });
-            let (mut times, mut written) = (Vec::new(), 0);
+            let mut times = Vec::new();
             let slice = [0; crate::folders::SLICE];
             loop {
                 tokio::select! {
                     key = rx.recv() => match key {
                         Some(at) => {
                             w.write_all(&[1]).await.unwrap();
-                            written += 1;
-                            let before = line.lock().unwrap().unsent(written);
+                            w.flush().await.unwrap();
+                            let before = line.lock().unwrap().unsent(written());
                             times.push(at.elapsed() + Duration::from_micros(before * 4));
                         }
                         None => break times,
                     },
                     _ = async {
                         if limited { room(&tcp).await } else { tcp.writable().await.unwrap() }
-                    }, if load && rx.is_empty() => match tcp.try_write(&slice) {
-                        Ok(n) => written += n as u64,
-                        Err(e) if e.kind() == io::ErrorKind::WouldBlock => {}
-                        Err(e) => panic!("{e}"),
-                    },
+                    }, if load && rx.is_empty() => {
+                        // As the session loop: one slice, then the next choice.
+                        w.write_all(&slice).await.unwrap();
+                        w.flush().await.unwrap();
+                    }
                 }
             }
         });
@@ -219,6 +229,37 @@ mod tests {
         reader.join().unwrap();
         times.sort();
         times
+    }
+
+    /// Counts what goes to the line, a tunnel's own bytes included.
+    struct Counted(Wire, Arc<std::sync::atomic::AtomicU64>);
+
+    impl AsyncRead for Counted {
+        fn poll_read(
+            mut self: Pin<&mut Self>,
+            cx: &mut Context<'_>,
+            buf: &mut ReadBuf<'_>,
+        ) -> Poll<io::Result<()>> {
+            Pin::new(&mut self.0).poll_read(cx, buf)
+        }
+    }
+
+    impl AsyncWrite for Counted {
+        fn poll_write(
+            mut self: Pin<&mut Self>,
+            cx: &mut Context<'_>,
+            data: &[u8],
+        ) -> Poll<io::Result<usize>> {
+            let n = ready!(Pin::new(&mut self.0).poll_write(cx, data))?;
+            (self.1).fetch_add(n as u64, std::sync::atomic::Ordering::Relaxed);
+            Poll::Ready(Ok(n))
+        }
+        fn poll_flush(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+            Pin::new(&mut self.0).poll_flush(cx)
+        }
+        fn poll_shutdown(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+            Pin::new(&mut self.0).poll_shutdown(cx)
+        }
     }
 
     fn p99(t: &[Duration]) -> Duration {
@@ -229,7 +270,10 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn keys_overtake_folder_data_on_a_slow_line() {
-        let (with, without) = (key_times(true, true, 40), key_times(false, true, 40));
+        let (with, without) = (
+            key_times(true, true, false, 40),
+            key_times(false, true, false, 40),
+        );
         assert!(
             p99(&with) * 2 < p99(&without),
             "with the bound {:?}, without {:?}",
@@ -244,7 +288,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn keys_overtake_folder_data_on_a_slow_line() {
-        let with = key_times(true, true, 40);
+        let with = key_times(true, true, false, 40);
         let bound = Duration::from_micros(4 * 2 * SEND_BUFFER as u64);
         let middle = with[with.len() / 2];
         assert!(
@@ -259,13 +303,15 @@ mod tests {
     #[ignore = "a measurement"]
     fn key_latency() {
         // The one-time work of the first calls.
-        key_times(true, true, 10);
-        for (name, limited, load) in [
-            ("no folder data", true, false),
-            ("folder data, bounded", true, true),
-            ("folder data, not bounded", false, true),
+        key_times(true, true, true, 10);
+        for (name, limited, load, gateway) in [
+            ("no folder data", true, false, false),
+            ("folder data, bounded", true, true, false),
+            ("folder data, not bounded", false, true, false),
+            ("gateway, no folder data", true, false, true),
+            ("gateway, folder data, bounded", true, true, true),
         ] {
-            let t = key_times(limited, load, 200);
+            let t = key_times(limited, load, gateway, 200);
             println!("{name}: p50 {:?}, p99 {:?}", t[t.len() / 2], p99(&t));
         }
     }

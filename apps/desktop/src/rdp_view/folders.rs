@@ -37,7 +37,8 @@ impl RdpView {
             } else {
                 String::new()
             },
-            host: self.host.clone(),
+            // An agreement is for the computer behind this gateway, not for another one of that name.
+            host: self.record_host(),
             port: self.port,
             pin: request.pin,
             folders: Vec::new(),
@@ -164,8 +165,9 @@ impl RdpView {
         cx: &mut Context<Self>,
     ) {
         // The question may have stood there for an hour.
-        match stored_pin(&self.host, self.port) {
-            Ok(pin) if pin == request.pin => {}
+        let asked = (request.pin, request.gateway.as_ref().and_then(|g| g.pin));
+        match self.stored_pins() {
+            Ok(pins) if pins == asked => {}
             Ok(_) => {
                 let changed = tr!(
                     safety,
@@ -182,6 +184,7 @@ impl RdpView {
         let share = !ready.opened.is_empty();
         self.sequence = Some(
             myxterm_rdp::Sequence::new(request.policy, request.pin)
+                .with_gateway(request.gateway.as_ref())
                 .with_sound(self.play_sound)
                 .with_folders(share),
         );
@@ -481,6 +484,7 @@ mod tests {
             legacy_graphics: false,
             clipboard: ClipboardMode::Off,
             sound: SoundMode::Off,
+            gateway: None,
             folders: Vec::new(),
         }
     }

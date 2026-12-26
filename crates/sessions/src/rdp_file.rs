@@ -5,7 +5,7 @@
 //! `gatewayhostname`, `gatewayusagemethod`, `alternate shell`, `remoteapplicationprogram`, `drivestoredirect`.
 //!
 //! Security (REG-025, untrusted input): limits and checks as in [`crate::putty`]. The password is only counted.
-//! Programs to start, gateways and drive redirection are reported, never taken.
+//! Programs to start and drive redirection are reported, never taken.
 
 use crate::Kind;
 use crate::putty::{
@@ -98,11 +98,19 @@ fn session(b: &mut Builder, folder: &[String], name: &str, text: &str) {
         return;
     };
     e.desktop.fullscreen = get("screen mode id") == "2";
+    if get("use multimon") == "1" {
+        e.desktop.monitors = Some(crate::RdpMonitors::All);
+    }
     if !get("password 51").is_empty() {
         b.saved_password();
     }
-    if !get("gatewayhostname").is_empty() && !matches!(get("gatewayusagemethod"), "0" | "4") {
-        b.unsupported("the Remote Desktop gateway was not imported (MyXterm has none)");
+    // 0 and 4: never. 2: only if a direct connection fails.
+    let usage = get("gatewayusagemethod");
+    if !get("gatewayhostname").is_empty() && !matches!(usage, "0" | "4") {
+        crate::gateway::import(b, &mut e, get("gatewayhostname"), "", "");
+        if usage == "2" {
+            b.unsupported("the Remote Desktop gateway is always used, not only when a direct connection fails");
+        }
     }
     if !get("alternate shell").is_empty() || !get("remoteapplicationprogram").is_empty() {
         b.unsupported("programs and commands of the connection were not imported");
@@ -135,7 +143,23 @@ mod tests {
             ("dc", "win.example.com", Some(3390), Some("CORP\\admin"))
         );
         assert!(e.desktop.fullscreen && e.desktop.shared_folders.is_empty());
-        assert_eq!((imp.saved_passwords, imp.unsupported_fields.len()), (1, 4));
+        let g = e.desktop.gateway.as_ref().expect("gateway");
+        assert_eq!(
+            (g.address().as_str(), g.same_user),
+            ("gw.example.com:443", false)
+        );
+        assert_eq!((imp.saved_passwords, imp.unsupported_fields.len()), (1, 3));
+        for (never, gateway) in [("0", false), ("4", false), ("2", true)] {
+            let text = FILE.replace("usagemethod:i:1", &format!("usagemethod:i:{never}"));
+            let e = &parse_session("dc", text.as_bytes())
+                .expect("import")
+                .entries[0];
+            assert_eq!(e.desktop.gateway.is_some(), gateway, "{never}");
+        }
+        let odd = FILE.replace("s:gw.example.com", "s:gw example");
+        let imp = parse_session("dc", odd.as_bytes()).expect("import");
+        assert_eq!(imp.entries[0].desktop.gateway, None);
+        assert_eq!(imp.unsupported_fields.len(), 4, "said");
         assert!(!format!("{imp:?}").contains("SECRET"), "{imp:?}");
     }
 

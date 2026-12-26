@@ -126,6 +126,14 @@ fn clean_cert(c: &mut myxterm_tlstrust::CertInfo) {
     }
 }
 
+/// A gateway's message: its lines stay, any other character that could make it read differently is escaped.
+fn clean_consent(s: &str) -> String {
+    s.lines()
+        .map(|l| myxterm_tlstrust::escape(l.replace('\t', " ").as_bytes()))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 /// Escapes and caps every string the helper sends before the UI sees it (the helper relays server text).
 fn sanitize(ev: Event) -> Event {
     match ev {
@@ -152,6 +160,21 @@ fn sanitize(ev: Event) -> Event {
             clean_cert(&mut presented);
             Event::CertChanged { pinned, presented }
         }
+        Event::GatewayCertUntrusted(mut c) => {
+            clean_cert(&mut c);
+            Event::GatewayCertUntrusted(c)
+        }
+        Event::GatewayCertChanged {
+            pinned,
+            mut presented,
+        } => {
+            clean_cert(&mut presented);
+            Event::GatewayCertChanged { pinned, presented }
+        }
+        Event::GatewayConsent { nonce, text } => Event::GatewayConsent {
+            nonce,
+            text: clean_consent(&text),
+        },
         other => other,
     }
 }
@@ -771,6 +794,7 @@ mod tests {
             clipboard: proto::ClipboardMode::Off,
             folders: Vec::new(),
             sound,
+            gateway: None,
         };
         assert!(Rdp::extra_env(&request(SoundMode::Off)).is_empty());
         for on in [SoundMode::On, SoundMode::Muted] {
@@ -813,6 +837,21 @@ mod tests {
         assert_eq!(kept, vec!["windir", "SystemRoot"]);
         // Case-sensitive elsewhere.
         assert!(child_env(vars.into_iter(), false, &[]).is_empty());
+    }
+
+    #[test]
+    fn a_gateways_message_keeps_its_lines_and_loses_its_tricks() {
+        let ev = sanitize(Event::GatewayConsent {
+            nonce: 1,
+            text: "Rules:\r\n\tone\u{202e}\rtwo\n".into(),
+        });
+        assert_eq!(
+            ev,
+            Event::GatewayConsent {
+                nonce: 1,
+                text: "Rules:\n one\\u{202e}\\u{d}two".into(),
+            }
+        );
     }
 
     #[test]

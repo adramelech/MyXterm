@@ -15,6 +15,7 @@ pub mod detect;
 pub mod electerm;
 pub mod env_labels;
 pub mod ftp;
+mod gateway;
 mod hops;
 pub mod icon;
 #[cfg(test)]
@@ -46,6 +47,7 @@ pub mod xshell;
 mod yaml;
 
 pub use agent_class::{EnvClass, LabelState, agent_class};
+pub use gateway::{RDP_GATEWAY_PORT, RdpGateway};
 
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -914,6 +916,51 @@ fn is_prefer(n: &RdpNla) -> bool {
     *n == RdpNla::Prefer
 }
 
+/// RDP in a tab (PROTO-105): the monitors that show the desktop, full screen. In the file `"all"` or a list of ids.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "MonitorsFile", into = "MonitorsFile")]
+pub enum RdpMonitors {
+    All,
+    /// Ids of this computer's monitors. Those that aren't connected are left out.
+    These(Vec<String>),
+}
+
+/// Most ids of [`RdpMonitors::These`], and the longest one.
+const MAX_MONITOR_IDS: usize = 16;
+const MAX_MONITOR_ID: usize = 64;
+
+#[derive(Serialize, Deserialize)]
+#[serde(untagged)]
+enum MonitorsFile {
+    Word(String),
+    Ids(Vec<String>),
+}
+
+impl TryFrom<MonitorsFile> for RdpMonitors {
+    type Error = String;
+
+    fn try_from(f: MonitorsFile) -> Result<RdpMonitors, String> {
+        match f {
+            MonitorsFile::Word(w) if w == "all" => Ok(RdpMonitors::All),
+            MonitorsFile::Word(w) => Err(format!("monitors: \"all\" or a list, not {w:?}")),
+            MonitorsFile::Ids(mut ids) => {
+                ids.retain(|i| !i.is_empty() && i.len() <= MAX_MONITOR_ID);
+                ids.truncate(MAX_MONITOR_IDS);
+                Ok(RdpMonitors::These(ids))
+            }
+        }
+    }
+}
+
+impl From<RdpMonitors> for MonitorsFile {
+    fn from(m: RdpMonitors) -> MonitorsFile {
+        match m {
+            RdpMonitors::All => MonitorsFile::Word("all".into()),
+            RdpMonitors::These(ids) => MonitorsFile::Ids(ids),
+        }
+    }
+}
+
 /// RDP / VNC settings (SESS-111). The client asks for the password itself: MyXterm never writes one to a file or a
 /// command line.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -961,6 +1008,12 @@ pub struct DesktopOptions {
     /// only when ticked.
     #[serde(default, skip_serializing_if = "is_false")]
     pub play_sound: bool,
+    /// RDP in a tab (PROTO-105): the desktop on several monitors. `None`: in its tab. Written only when set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub monitors: Option<RdpMonitors>,
+    /// RDP (PROTO-106): the Remote Desktop Gateway it goes through. Written only when there is one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gateway: Option<RdpGateway>,
     /// RDP in a tab (PROTO-107): folders of this computer the remote computer sees as drives. Written only when there
     /// are any. An entry here shares nothing by itself: the tab asks first (docs/design/RDP_FOLDERS_GATEWAY.md §14),
     /// and an import drops them. Last: it is a list of tables.
@@ -1025,6 +1078,10 @@ struct DesktopOptionsFile {
     #[serde(default)]
     play_sound: bool,
     #[serde(default)]
+    monitors: Option<RdpMonitors>,
+    #[serde(default)]
+    gateway: Option<RdpGateway>,
+    #[serde(default)]
     shared_folders: Vec<SharedFolder>,
     /// Before RDP_TLS_GFX: "allow TLS without NLA". It maps to `prefer`, which is the default now; an explicit `nla`
     /// beside it wins (both present: the stricter one, since `tls_without_nla` can only loosen).
@@ -1052,6 +1109,8 @@ impl From<DesktopOptionsFile> for DesktopOptions {
             blank_password: f.blank_password,
             sharp_picture: f.sharp_picture,
             play_sound: f.play_sound,
+            monitors: f.monitors,
+            gateway: f.gateway,
             shared_folders: f.shared_folders,
         }
     }
@@ -1268,12 +1327,13 @@ pub fn valid_term(t: &str) -> bool {
 
 impl Entry {
     /// Host and TCP port this computer itself connects to, for a check whether it answers. `None`: nothing like that
-    /// (a local shell, a serial port), or somebody else connects (a jump host, a tunnel, a proxy).
+    /// (a local shell, a serial port), or somebody else connects (a jump host, a tunnel, a proxy, a gateway).
     pub fn direct_endpoint(&self) -> Option<(String, u16)> {
         let routed = self.jump.as_deref().is_some_and(|j| !j.trim().is_empty())
             || self.ssh.proxy.is_some()
             || !self.ssh.proxy_command.is_empty()
-            || self.desktop.tunnel_via.is_some();
+            || self.desktop.tunnel_via.is_some()
+            || self.desktop.gateway.is_some();
         if routed {
             return None;
         }
@@ -1927,6 +1987,10 @@ impl Store {
             e.agent_notes = None;
             // PROTO-107: which folders of this computer are shared is chosen here, not by a file from elsewhere.
             e.desktop.shared_folders.clear();
+            // PROTO-106: that the computer's password goes to the gateway too is chosen here.
+            if let Some(g) = &mut e.desktop.gateway {
+                g.same_user = false;
+            }
             // APP-123: a picture is a file of this computer; a path from elsewhere is never opened.
             e.terminal.picture = None;
             // SSH-018: who may use MyXterm's own X server on this computer is chosen here.
@@ -4449,6 +4513,43 @@ folder = "2026/december"
         assert!(!r.get(&plain).expect("without").desktop.play_sound);
     }
 
+    /// PROTO-105: absent by default; a word or a list; nothing else is taken, and a list is bounded.
+    #[test]
+    fn rdp_monitors_round_trip_and_are_absent_by_default() {
+        let p = tmp("rdp-monitors");
+        let mut s = Store::load(&p).expect("load");
+        let mut rdp = entry("desk", "desk01.lab.example", None, None);
+        rdp.kind = Kind::Rdp;
+        rdp.desktop.play_sound = true;
+        s.add(rdp.clone()).expect("add");
+        let text = std::fs::read_to_string(&p).expect("read");
+        assert!(!text.contains("monitors"));
+        rdp.desktop.gateway = Some(crate::RdpGateway {
+            host: "gw.lab.example".into(),
+            ..Default::default()
+        });
+        let these = RdpMonitors::These(vec!["a-1".into(), "b-2".into()]);
+        for m in [RdpMonitors::All, these] {
+            rdp.desktop.monitors = Some(m.clone());
+            let id = s.add(rdp.clone()).expect("add");
+            let r = Store::load(&p).expect("reload");
+            assert_eq!(r.get(&id).expect("entry").desktop.monitors, Some(m));
+        }
+        let text = std::fs::read_to_string(&p).expect("read");
+        assert!(text.contains("monitors = \"all\""));
+        std::fs::write(
+            &p,
+            text.replace("monitors = \"all\"", "monitors = \"most\""),
+        )
+        .expect("write");
+        assert!(Store::load(&p).is_err());
+        let many = MonitorsFile::Ids((0..99).map(|i| "x".repeat(i)).collect());
+        let Ok(RdpMonitors::These(ids)) = RdpMonitors::try_from(many) else {
+            panic!("a list");
+        };
+        assert_eq!((ids.len(), ids[0].len()), (MAX_MONITOR_IDS, 1));
+    }
+
     /// PROTO-107: shared folders are absent by default, read-only unless said otherwise, round-trip, and no import
     /// brings any.
     #[test]
@@ -4482,6 +4583,43 @@ folder = "2026/december"
         let got = s.get("from-elsewhere").expect("imported");
         assert!(got.desktop.shared_folders.is_empty());
         assert!(got.desktop.legacy_graphics, "the rest stays");
+    }
+
+    /// PROTO-106: the gateway is absent by default and round-trips; an import never brings "the same password for both".
+    #[test]
+    fn rdp_gateway_round_trips_and_an_import_never_shares_the_password() {
+        let p = tmp("rdp-gateway");
+        let mut s = Store::load(&p).expect("load");
+        let mut rdp = entry("desk", "desk01.lab.example", None, None);
+        rdp.kind = Kind::Rdp;
+        assert!(rdp.direct_endpoint().is_some());
+        rdp.desktop.legacy_graphics = true;
+        s.add(rdp.clone()).expect("add");
+        assert!(
+            !std::fs::read_to_string(&p)
+                .expect("read")
+                .contains("gateway")
+        );
+        rdp.desktop.gateway = Some(RdpGateway {
+            host: "gw.lab.example".into(),
+            port: Some(8443),
+            same_user: true,
+            user: Some("LAB\\me".into()),
+            credential: Some("c-1".into()),
+        });
+        rdp.desktop.shared_folders = vec![SharedFolder {
+            path: "~/Reports".into(),
+            changes: false,
+        }];
+        assert_eq!(rdp.direct_endpoint(), None, "somebody else connects");
+        let id = s.add(rdp.clone()).expect("add");
+        let r = Store::load(&p).expect("reload");
+        assert_eq!(r.get(&id).expect("saved").desktop, rdp.desktop);
+        rdp.id = "from-elsewhere".into();
+        s.import(vec![rdp]).expect("import");
+        let got = s.get("from-elsewhere").expect("imported");
+        let g = got.desktop.gateway.as_ref().expect("the way there stays");
+        assert_eq!((g.host.as_str(), g.same_user), ("gw.lab.example", false));
     }
 
     /// Issue #288: the RDP keep-alive is off and absent by default, round-trips, and a hand-edited value is clamped.

@@ -160,25 +160,38 @@ pub fn paint(
     tiles: Vec<(Rect, Arc<RenderImage>)>,
     window: &mut Window,
 ) {
-    if remote.0 == 0 || remote.1 == 0 {
+    let (w, h) = remote;
+    paint_part(bounds, Rect { x: 0, y: 0, w, h }, tiles, window);
+}
+
+/// [`paint`] for one `part` of the desktop: `tiles` are those it touches, and nothing beside it is drawn.
+pub fn paint_part(
+    bounds: Bounds<Pixels>,
+    part: Rect,
+    tiles: Vec<(Rect, Arc<RenderImage>)>,
+    window: &mut Window,
+) {
+    if part.is_empty() {
         return;
     }
     let device = window.scale_factor();
-    let Placed {
-        x: x0,
-        y: y0,
-        scale,
-        ..
-    } = place(bounds, remote, device);
-    for (r, img) in tiles {
-        let (left, right) = snapped_span(x0, scale, device, r.x, r.w);
-        let (top, bottom) = snapped_span(y0, scale, device, r.y, r.h);
-        let tb = Bounds {
+    let at = place(bounds, (part.w, part.h), device);
+    let across = |start, len| at.span(at.x, part.x, device, start, len);
+    let down = |start, len| at.span(at.y, part.y, device, start, len);
+    let area = |r: Rect| {
+        let ((left, right), (top, bottom)) = (across(r.x, r.w), down(r.y, r.h));
+        Bounds {
             origin: point(px(left), px(top)),
             size: gsize(px(right - left), px(bottom - top)),
-        };
-        let _ = window.paint_image(tb, crop(tb, r), Corners::default(), img, 0, false);
-    }
+        }
+    };
+    let mask = gpui::ContentMask { bounds: area(part) };
+    window.with_content_mask(Some(mask), |window| {
+        for (r, img) in tiles {
+            let tb = area(r);
+            let _ = window.paint_image(tb, crop(tb, r), Corners::default(), img, 0, false);
+        }
+    });
 }
 
 /// Where a desktop is drawn: its top left corner in the window and the logical pixels one remote pixel takes. The mouse
@@ -232,6 +245,12 @@ pub fn place(bounds: Bounds<Pixels>, remote: (u16, u16), device: f32) -> Placed 
 }
 
 impl Placed {
+    /// [`snapped_span`] for a desktop whose pixel `from` is drawn at `origin`.
+    fn span(&self, origin: f32, from: u16, device: f32, start: u16, len: u16) -> (f32, f32) {
+        let origin = origin - f32::from(from) * self.scale;
+        snapped_span(origin, self.scale, device, start, len)
+    }
+
     /// A point of the window as a remote pixel, clamped to the desktop (a drag that leaves keeps its edge).
     pub fn to_remote(self, at: gpui::Point<Pixels>) -> (u16, u16) {
         let map = |v: f32, origin: f32, max: u16| {
@@ -280,6 +299,20 @@ pub fn snapped_span(origin: f32, scale: f32, device: f32, start: u16, len: u16) 
 #[cfg(test)]
 mod snap_tests {
     use super::*;
+
+    /// PROTO-105: a monitor's part of the desktop is drawn from the window's corner; a tile over the edge of two
+    /// monitors begins outside one window and ends outside the other.
+    #[test]
+    fn a_part_of_the_desktop_is_drawn_from_its_own_corner() {
+        let bounds = Bounds::new(point(px(0.0), px(32.0)), gsize(px(960.0), px(508.0)));
+        for (from, left) in [(0, 896.0), (1920, -64.0)] {
+            let at = place(bounds, (1920, 1016), 2.0);
+            assert_eq!((at.scale, at.exact), (0.5, true));
+            // The tile 1792..2048 of a desktop with two monitors of 1920.
+            assert_eq!(at.span(at.x, from, 2.0, 1792, 256), (left, left + 128.0));
+            assert_eq!(at.span(at.y, 0, 2.0, 0, 256), (32.0, 160.0));
+        }
+    }
 
     /// Tiles of a desktop, laid side by side at fractional fits and display scales, meet exactly on whole device
     /// pixels: no gap, no overlap (#354).
