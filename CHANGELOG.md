@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Add many sessions at once (SESS-117)**: paste a list of hosts, or write ranges such as `10.0.0.1-20`, `10.0.0.0/28` and `sw-[01-24]`, see every session it makes, and save them into a folder. They can take the settings and sign-in of the session you stand on.
 - **Your own highlighting (HL-001)**: Settings > Terminal > **Your own words…** gives words, phrases or patterns a colour in every terminal, such as a customer's name or a circuit number. A sample line shows the result while you type.
 - **Type the clipboard as keys (TERM-121)**, Edit menu: into an RDP or VNC tab, for places a paste doesn't reach, such as a sign-in screen or a server's console. It shows the text and the host first, covers what looks like a password, has a slow speed for management boards, and Esc stops it.
 - **Find sessions by field, and keep a search (SESS-113)**: `env:prod kind:ssh -folder:old` in the search field of the session list and the Hosts page; the star in the field keeps a search as a button that is always up to date. See `docs/user/FIND_SESSIONS.md`.

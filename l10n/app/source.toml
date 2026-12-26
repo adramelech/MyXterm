@@ -2072,6 +2072,11 @@ kind = "plain"
 src = "Restore last session on start"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.14c62be92b8f7767]
+kind = "plain"
+src = "Type or paste a list. Ranges such as 10.0.0.1-20, 10.0.0.0/28 and sw-[01-24] become one session each. A name goes before the host: edge-[1-3]=192.0.2.[1-3]."
+files = ["apps/desktop/src/add_many.rs"]
+
 [msg.14cf1cff21762c36]
 kind = "plain"
 src = "Command history…"
@@ -2499,6 +2504,11 @@ ctx = "palette hint"
 src = "Connect"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.191e5fb21204a6e0]
+kind = "plain"
+src = "Add many sessions"
+files = ["apps/desktop/src/add_many.rs"]
+
 [msg.1923a33e7cc51f70]
 kind = "plain"
 src = "{n} saved"
@@ -2560,6 +2570,11 @@ files = ["apps/desktop/src/admin.rs"]
 kind = "plain"
 src = "host can't contain spaces or control characters"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.19b6cb782caa7c99]
+kind = "plain"
+src = "Couldn't save the sessions: {e}"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.19c2e9aeb30df9d7]
 kind = "plain"
@@ -3228,6 +3243,11 @@ ctx = "sign-in card title"
 src = "Key passphrase"
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.1fc0d2fe1a9ccf92]
+kind = "plain"
+src = "Hosts, e.g. core1, admin@core2:2222, 10.0.0.1-20, sw-[01-24]"
+files = ["apps/desktop/src/add_many.rs"]
+
 [msg.1fc318db3773601c]
 kind = "plain"
 src = "This session's credential no longer exists. Pick another or use keys."
@@ -3664,6 +3684,11 @@ kind = "plain"
 src = "Update checks and downloads"
 files = ["apps/desktop/src/data_page.rs"]
 
+[msg.23ab58ddb9e4c351]
+kind = "plain"
+src = "the user name can't be used"
+files = ["apps/desktop/src/add_many.rs"]
+
 [msg.23af0145e3ef8249]
 kind = "plain"
 src_one = "Run command on {n} hosts…"
@@ -3876,6 +3901,11 @@ files = ["apps/desktop/src/edit_guard.rs"]
 kind = "plain"
 src = "The sync folder can't be used: {e}."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.25634389d0c54fb2]
+kind = "plain"
+src = "Folder, e.g. DC-East / Firewalls"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.25679236452b4868]
 kind = "plain"
@@ -5633,6 +5663,11 @@ files = ["apps/desktop/src/app_settings.rs"]
 kind = "plain"
 src = "Use the selected session's host: {host}"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.3772389bb5cc3f30]
+kind = "plain"
+src = "there are more names than hosts, or fewer"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.377d38d059a2c8cb]
 kind = "safety"
@@ -10608,7 +10643,7 @@ files = ["apps/desktop/src/sidebar_monitor.rs"]
 [msg.659bf5f010b415c1]
 kind = "plain"
 src = "Saved sessions are unavailable."
-files = ["apps/desktop/src/import_view.rs"]
+files = ["apps/desktop/src/add_many.rs", "apps/desktop/src/import_view.rs"]
 
 [msg.659d1f6f3257adad]
 kind = "plain"
@@ -11737,6 +11772,12 @@ ctx = "commander card"
 src = "folders"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.7138250fdf081ac2]
+kind = "button"
+ctx = "add many sessions"
+src = "Cancel"
+files = ["apps/desktop/src/add_many.rs"]
+
 [msg.71415b6dce0c0a55]
 kind = "plain"
 ctx = "sync: this computer adds"
@@ -12037,6 +12078,11 @@ kind = "plain"
 ctx = "setting"
 src = "Terminal type"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.743862a77f7a7ea3]
+kind = "plain"
+src = "No environment"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.74433cd618aa6b2f]
 kind = "safety"
@@ -13093,7 +13139,7 @@ kind = "plain"
 ctx = "import result"
 src_one = "{n} session added"
 src_other = "{n} sessions added"
-files = ["apps/desktop/src/import_view.rs"]
+files = ["apps/desktop/src/add_many.rs", "apps/desktop/src/import_view.rs"]
 
 [msg.7d4f971803af9542]
 kind = "plain"
@@ -13914,6 +13960,12 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "Session logs, if you turned them on"
 files = ["apps/desktop/src/data_page.rs"]
+
+[msg.85847dd08d6c1aa7]
+kind = "button"
+ctx = "add many sessions"
+src = "Add {n}"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.85951ba58da12d7d]
 kind = "plain"
@@ -15016,6 +15068,11 @@ kind = "plain"
 src = "VNC client"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.913db2bcf2439143]
+kind = "plain"
+src = "the range can't be read"
+files = ["apps/desktop/src/add_many.rs"]
+
 [msg.91494232bfd9e012]
 kind = "plain"
 src = "PROD · Choose files for {host}"
@@ -16009,6 +16066,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "ZMODEM: the remote program wants to send files"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.9aca07e5b4a47c22]
+kind = "plain"
+src = "the port isn't a number from 1 to 65535"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.9aca7349bf9edfb9]
 kind = "plain"
@@ -17242,6 +17304,12 @@ src_one = "{n} file on your clipboard: paste it in a folder ({keys}). {skipped}"
 src_other = "{n} files on your clipboard: paste them in a folder ({keys}). {skipped}"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.a68d9f2a7e141ddb]
+kind = "plain"
+src_one = "{n} is saved already and stays as it is"
+src_other = "{n} are saved already and stay as they are"
+files = ["apps/desktop/src/add_many.rs"]
+
 [msg.a68dadbe2a581511]
 kind = "plain"
 ctx = "session type"
@@ -18288,6 +18356,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "Can't delete: {why}."
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.b021ec5b71494ee5]
+kind = "plain"
+src = "not a host name or address"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.b0446ac40649245c]
 kind = "plain"
@@ -19748,6 +19821,11 @@ kind = "plain"
 ctx = "files menu"
 src = "Download"
 files = ["apps/desktop/src/files_menu.rs"]
+
+[msg.be4b657485de5442]
+kind = "plain"
+src = "User name for all, if it isn't in the list"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.be601466538ab641]
 kind = "plain"
@@ -21691,10 +21769,20 @@ kind = "safety"
 src = "Each source file is deleted after a check of its copy: only the size, unless the server offers a checksum. Anything that fails stays where it is."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.d0392fabc483f5ce]
+kind = "plain"
+src = "Add many sessions here…"
+files = ["apps/desktop/src/sidebar_tree.rs"]
+
 [msg.d04a3451fa50a16e]
 kind = "plain"
 src = "The list of one-time codes can't be read: {e}"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.d057a9f0c2cd8175]
+kind = "plain"
+src = "Settings and sign-in of “{name}”"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.d05fa0ff9e61b5a1]
 kind = "plain"
@@ -22047,6 +22135,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "safety"
 src = "Host key changed: not connecting"
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.d2d683de710d6b37]
+kind = "plain"
+src = "too many: the list ends here"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.d2ec707d6d9b461c]
 kind = "plain"
@@ -25337,6 +25430,11 @@ kind = "plain"
 src = "{n} prod"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.f0fa869c7b0fd41c]
+kind = "plain"
+src = "Add many sessions…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.f0fae238808d094a]
 kind = "plain"
 src = "The agents endpoint could not be opened: {e}"
@@ -26717,6 +26815,12 @@ kind = "plain"
 ctx = "tab menu"
 src = "‹ Back"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.fd575fd0117006f9]
+kind = "plain"
+src_one = "and {n} more that can't be read"
+src_other = "and {n} more that can't be read"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.fd683548e5937454]
 kind = "plain"

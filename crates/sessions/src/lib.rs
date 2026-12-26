@@ -7,6 +7,7 @@
 #![forbid(unsafe_code)]
 
 pub mod agent_class;
+pub mod bulk;
 pub mod code_page;
 pub mod csv;
 pub mod demo;

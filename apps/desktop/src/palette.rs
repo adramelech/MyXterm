@@ -347,6 +347,13 @@ pub fn commands() -> Vec<Cmd> {
             ImportWindTerm
         ),
         p!(
+            "a-add-many",
+            SESSION,
+            "plus",
+            tr!("Add many sessions…"),
+            AddMany
+        ),
+        p!(
             "a-imp-csv",
             SESSION,
             "import",

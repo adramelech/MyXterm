@@ -178,6 +178,7 @@ actions!(
         ImportXshell,
         ImportWindTerm,
         ImportCsv,
+        AddMany,
         ImportOther,
         ExportCsv,
         RecentlyDeleted,

@@ -107,6 +107,10 @@ const PICTURES: &[(&str, Prepare)] = &[
         .into();
         ws.open_own_rules_for_picture(w, cx)
     }),
+    ("add-many", |ws, w, cx| {
+        ws.sheet = None;
+        ws.open_add_many_for_picture(w, cx)
+    }),
     ("type-clipboard", |ws, w, cx| {
         ws.sheet = None;
         cx.write_to_clipboard(gpui::ClipboardItem::new_string(

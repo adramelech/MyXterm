@@ -768,7 +768,7 @@ impl Workspace {
         }
     }
 
-    /// Folder menu by access key: new **S**ession here, **N**ew subfolder, **O**pen all, **R**ename, change **I**con…,
+    /// Folder menu by access key: new **S**ession here, **A**dd many, **N**ew subfolder, **O**pen all, **R**ename, change **I**con…,
     /// **H**eading above…, **U**ngroup, **D**elete folder….
     pub(super) fn folder_menu_key(
         &mut self,
@@ -802,6 +802,10 @@ impl Workspace {
                     self.set_cursor(Some(key));
                 }
                 self.open_run_on(window, cx);
+            }
+            "a" => {
+                self.menu = None;
+                self.open_add_many(Some(path.to_vec()), window, cx);
             }
             "n" => {
                 self.menu = None;
@@ -2873,6 +2877,15 @@ impl Workspace {
                 "plus",
                 tr!("New session here…").into(),
                 "s",
+                false,
+                false,
+                cx,
+            ))
+            .child(entry(
+                "f-many",
+                "plus",
+                tr!("Add many sessions here…").into(),
+                "a",
                 false,
                 false,
                 cx,

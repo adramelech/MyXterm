@@ -117,6 +117,8 @@ pub(crate) mod tab_window;
 #[path = "term_settings.rs"]
 mod term_settings;
 pub(crate) use term_settings::colour_sample;
+#[path = "add_many.rs"]
+mod add_many;
 #[path = "conn_details_view.rs"]
 mod conn_details_view;
 #[path = "containers_view.rs"]
@@ -8072,6 +8074,9 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &ImportWindTerm, window, cx| {
                 ws.import_sessions(ImportSource::WindTerm, window, cx)
             }))
+            .on_action(
+                cx.listener(|ws, _: &AddMany, window, cx| ws.open_add_many(None, window, cx)),
+            )
             .on_action(cx.listener(|ws, _: &ImportCsv, window, cx| {
                 ws.import_sessions(ImportSource::Csv, window, cx)
             }))

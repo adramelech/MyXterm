@@ -2081,6 +2081,11 @@ src = "Restore last session on start"
 tgt = "启动时恢复上次会话"
 draft = "machine"
 
+[msg.14c62be92b8f7767]
+src = "Type or paste a list. Ranges such as 10.0.0.1-20, 10.0.0.0/28 and sw-[01-24] become one session each. A name goes before the host: edge-[1-3]=192.0.2.[1-3]."
+tgt = "输入或粘贴列表。10.0.0.1-20、10.0.0.0/28 和 sw-[01-24] 这样的范围会为每台主机生成一个会话。名称写在主机之前：edge-[1-3]=192.0.2.[1-3]。"
+draft = "machine"
+
 [msg.14cf1cff21762c36]
 src = "Command history…"
 tgt = "命令历史记录…"
@@ -2508,6 +2513,11 @@ src = "Connect"
 tgt = "连接"
 draft = "machine"
 
+[msg.191e5fb21204a6e0]
+src = "Add many sessions"
+tgt = "批量添加会话"
+draft = "machine"
+
 [msg.1923a33e7cc51f70]
 src = "{n} saved"
 tgt = "已保存 {n} 个"
@@ -2568,6 +2578,11 @@ draft = "machine"
 [msg.19a1ff975bfcabb1]
 src = "host can't contain spaces or control characters"
 tgt = "主机不能包含空格或控制字符"
+draft = "machine"
+
+[msg.19b6cb782caa7c99]
+src = "Couldn't save the sessions: {e}"
+tgt = "无法保存会话：{e}"
 draft = "machine"
 
 [msg.19c2e9aeb30df9d7]
@@ -3237,6 +3252,11 @@ src = "Key passphrase"
 tgt = "密钥密码短语"
 draft = "machine"
 
+[msg.1fc0d2fe1a9ccf92]
+src = "Hosts, e.g. core1, admin@core2:2222, 10.0.0.1-20, sw-[01-24]"
+tgt = "主机，例如 core1, admin@core2:2222, 10.0.0.1-20, sw-[01-24]"
+draft = "machine"
+
 [msg.1fc318db3773601c]
 src = "This session's credential no longer exists. Pick another or use keys."
 tgt = "此会话的凭据已不存在。请另选一个或使用密钥。"
@@ -3671,6 +3691,11 @@ src = "Update checks and downloads"
 tgt = "更新检查和下载"
 draft = "machine"
 
+[msg.23ab58ddb9e4c351]
+src = "the user name can't be used"
+tgt = "用户名不可用"
+draft = "machine"
+
 [msg.23af0145e3ef8249]
 src_one = "Run command on {n} hosts…"
 src_other = "Run command on {n} hosts…"
@@ -3882,6 +3907,11 @@ draft = "machine"
 [msg.25532f7b843b41bf]
 src = "The sync folder can't be used: {e}."
 tgt = "无法使用同步文件夹：{e}。"
+draft = "machine"
+
+[msg.25634389d0c54fb2]
+src = "Folder, e.g. DC-East / Firewalls"
+tgt = "文件夹，例如 DC-East / Firewalls"
 draft = "machine"
 
 [msg.25679236452b4868]
@@ -5638,6 +5668,11 @@ draft = "machine"
 [msg.37543b3eaa2b5888]
 src = "Use the selected session's host: {host}"
 tgt = "使用所选会话的主机：{host}"
+draft = "machine"
+
+[msg.3772389bb5cc3f30]
+src = "there are more names than hosts, or fewer"
+tgt = "名称数量与主机数量不一致"
 draft = "machine"
 
 [msg.377d38d059a2c8cb]
@@ -11741,6 +11776,12 @@ src = "folders"
 tgt = "文件夹"
 draft = "machine"
 
+[msg.7138250fdf081ac2]
+ctx = "add many sessions"
+src = "Cancel"
+tgt = "取消"
+draft = "machine"
+
 [msg.71415b6dce0c0a55]
 ctx = "sync: this computer adds"
 src = "a key file"
@@ -12040,6 +12081,11 @@ draft = "machine"
 ctx = "setting"
 src = "Terminal type"
 tgt = "终端类型"
+draft = "machine"
+
+[msg.743862a77f7a7ea3]
+src = "No environment"
+tgt = "无环境"
 draft = "machine"
 
 [msg.74433cd618aa6b2f]
@@ -13917,6 +13963,12 @@ src = "Session logs, if you turned them on"
 tgt = "会话日志（如果您开启了）"
 draft = "machine"
 
+[msg.85847dd08d6c1aa7]
+ctx = "add many sessions"
+src = "Add {n}"
+tgt = "添加 {n} 个"
+draft = "machine"
+
 [msg.85951ba58da12d7d]
 src = "Text you select with the mouse in a terminal goes to the clipboard as soon as you release the button, as in PuTTY. It replaces what the clipboard held. Off: copy with {key}."
 tgt = "在终端中用鼠标选中的文本，松开按键后立即进入剪贴板，与 PuTTY 相同。它会替换剪贴板中原有的内容。关：用 {key} 复制。"
@@ -15016,6 +15068,11 @@ src = "VNC client"
 tgt = "VNC 客户端"
 draft = "machine"
 
+[msg.913db2bcf2439143]
+src = "the range can't be read"
+tgt = "无法识别该范围"
+draft = "machine"
+
 [msg.91494232bfd9e012]
 src = "PROD · Choose files for {host}"
 tgt = "PROD · 为 {host} 选择文件"
@@ -16008,6 +16065,11 @@ draft = "machine"
 [msg.9ac62a5afd3470e1]
 src = "ZMODEM: the remote program wants to send files"
 tgt = "ZMODEM：远程程序想要发送文件"
+draft = "machine"
+
+[msg.9aca07e5b4a47c22]
+src = "the port isn't a number from 1 to 65535"
+tgt = "端口不是 1 到 65535 之间的数字"
 draft = "machine"
 
 [msg.9aca7349bf9edfb9]
@@ -17242,6 +17304,12 @@ src_other = "{n} files on your clipboard: paste them in a folder ({keys}). {skip
 tgt_other = "剪贴板中有 {n} 个文件：请粘贴到文件夹中（{keys}）。{skipped}"
 draft = "machine"
 
+[msg.a68d9f2a7e141ddb]
+src_one = "{n} is saved already and stays as it is"
+src_other = "{n} are saved already and stay as they are"
+tgt_other = "{n} 个已保存，保持不变"
+draft = "machine"
+
 [msg.a68dadbe2a581511]
 ctx = "session type"
 src = "Web"
@@ -18287,6 +18355,11 @@ draft = "machine"
 [msg.b021c577027299b5]
 src = "Can't delete: {why}."
 tgt = "无法删除：{why}。"
+draft = "machine"
+
+[msg.b021ec5b71494ee5]
+src = "not a host name or address"
+tgt = "不是主机名或地址"
 draft = "machine"
 
 [msg.b0446ac40649245c]
@@ -19747,6 +19820,11 @@ draft = "machine"
 ctx = "files menu"
 src = "Download"
 tgt = "下载"
+draft = "machine"
+
+[msg.be4b657485de5442]
+src = "User name for all, if it isn't in the list"
+tgt = "所有主机的用户名（列表中未写明时）"
 draft = "machine"
 
 [msg.be601466538ab641]
@@ -21690,9 +21768,19 @@ src = "Each source file is deleted after a check of its copy: only the size, unl
 tgt = "每个源文件在其副本经过检查后删除：除非服务器提供校验和，否则只检查大小。任何失败的文件都会保留在原处。"
 draft = "machine"
 
+[msg.d0392fabc483f5ce]
+src = "Add many sessions here…"
+tgt = "在此批量添加会话…"
+draft = "machine"
+
 [msg.d04a3451fa50a16e]
 src = "The list of one-time codes can't be read: {e}"
 tgt = "无法读取一次性验证码列表：{e}"
+draft = "machine"
+
+[msg.d057a9f0c2cd8175]
+src = "Settings and sign-in of “{name}”"
+tgt = "使用“{name}”的设置和登录信息"
 draft = "machine"
 
 [msg.d05fa0ff9e61b5a1]
@@ -22045,6 +22133,11 @@ draft = "machine"
 [msg.d2d25a1bcb6e1817]
 src = "Host key changed: not connecting"
 tgt = "主机密钥已更改：未连接"
+draft = "machine"
+
+[msg.d2d683de710d6b37]
+src = "too many: the list ends here"
+tgt = "过多：列表到此为止"
 draft = "machine"
 
 [msg.d2ec707d6d9b461c]
@@ -25335,6 +25428,11 @@ src = "{n} prod"
 tgt = "{n} 个 PROD"
 draft = "machine"
 
+[msg.f0fa869c7b0fd41c]
+src = "Add many sessions…"
+tgt = "批量添加会话…"
+draft = "machine"
+
 [msg.f0fae238808d094a]
 src = "The agents endpoint could not be opened: {e}"
 tgt = "无法打开代理端点：{e}"
@@ -26714,6 +26812,12 @@ draft = "machine"
 ctx = "tab menu"
 src = "‹ Back"
 tgt = "‹ 返回"
+draft = "machine"
+
+[msg.fd575fd0117006f9]
+src_one = "and {n} more that can't be read"
+src_other = "and {n} more that can't be read"
+tgt_other = "另有 {n} 项无法识别"
 draft = "machine"
 
 [msg.fd683548e5937454]

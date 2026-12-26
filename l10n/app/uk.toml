@@ -2143,6 +2143,11 @@ src = "Restore last session on start"
 tgt = "Відновлювати останній сеанс під час запуску"
 draft = "machine"
 
+[msg.14c62be92b8f7767]
+src = "Type or paste a list. Ranges such as 10.0.0.1-20, 10.0.0.0/28 and sw-[01-24] become one session each. A name goes before the host: edge-[1-3]=192.0.2.[1-3]."
+tgt = "Наберіть або вставте список. Діапазони на кшталт 10.0.0.1-20, 10.0.0.0/28 і sw-[01-24] дають по сеансу на хост. Ім’я пишеться перед хостом: edge-[1-3]=192.0.2.[1-3]."
+draft = "machine"
+
 [msg.14cf1cff21762c36]
 src = "Command history…"
 tgt = "Історія команд…"
@@ -2578,6 +2583,11 @@ src = "Connect"
 tgt = "Підключитися"
 draft = "machine"
 
+[msg.191e5fb21204a6e0]
+src = "Add many sessions"
+tgt = "Додати багато сеансів"
+draft = "machine"
+
 [msg.1923a33e7cc51f70]
 src = "{n} saved"
 tgt = "Збережено: {n}"
@@ -2640,6 +2650,11 @@ draft = "machine"
 [msg.19a1ff975bfcabb1]
 src = "host can't contain spaces or control characters"
 tgt = "хост не може містити пробіли або керувальні символи"
+draft = "machine"
+
+[msg.19b6cb782caa7c99]
+src = "Couldn't save the sessions: {e}"
+tgt = "Не вдалося зберегти сеанси: {e}"
 draft = "machine"
 
 [msg.19c2e9aeb30df9d7]
@@ -3313,6 +3328,11 @@ src = "Key passphrase"
 tgt = "Парольна фраза ключа"
 draft = "machine"
 
+[msg.1fc0d2fe1a9ccf92]
+src = "Hosts, e.g. core1, admin@core2:2222, 10.0.0.1-20, sw-[01-24]"
+tgt = "Хости, наприклад core1, admin@core2:2222, 10.0.0.1-20, sw-[01-24]"
+draft = "machine"
+
 [msg.1fc318db3773601c]
 src = "This session's credential no longer exists. Pick another or use keys."
 tgt = "Облікових даних цього сеансу більше не існує. Виберіть інші або використайте ключі."
@@ -3757,6 +3777,11 @@ src = "Update checks and downloads"
 tgt = "Перевірки й завантаження оновлень"
 draft = "machine"
 
+[msg.23ab58ddb9e4c351]
+src = "the user name can't be used"
+tgt = "таке ім’я користувача не підходить"
+draft = "machine"
+
 [msg.23af0145e3ef8249]
 src_one = "Run command on {n} hosts…"
 src_other = "Run command on {n} hosts…"
@@ -3978,6 +4003,11 @@ draft = "machine"
 [msg.25532f7b843b41bf]
 src = "The sync folder can't be used: {e}."
 tgt = "Папку синхронізації не можна використати: {e}."
+draft = "machine"
+
+[msg.25634389d0c54fb2]
+src = "Folder, e.g. DC-East / Firewalls"
+tgt = "Папка, наприклад DC-East / Firewalls"
 draft = "machine"
 
 [msg.25679236452b4868]
@@ -5766,6 +5796,11 @@ draft = "machine"
 [msg.37543b3eaa2b5888]
 src = "Use the selected session's host: {host}"
 tgt = "Використати хост вибраного сеансу: {host}"
+draft = "machine"
+
+[msg.3772389bb5cc3f30]
+src = "there are more names than hosts, or fewer"
+tgt = "імен не стільки, скільки хостів"
 draft = "machine"
 
 [msg.377d38d059a2c8cb]
@@ -11999,6 +12034,12 @@ src = "folders"
 tgt = "папки"
 draft = "machine"
 
+[msg.7138250fdf081ac2]
+ctx = "add many sessions"
+src = "Cancel"
+tgt = "Скасувати"
+draft = "machine"
+
 [msg.71415b6dce0c0a55]
 ctx = "sync: this computer adds"
 src = "a key file"
@@ -12304,6 +12345,11 @@ draft = "machine"
 ctx = "setting"
 src = "Terminal type"
 tgt = "Тип терміналу"
+draft = "machine"
+
+[msg.743862a77f7a7ea3]
+src = "No environment"
+tgt = "Без середовища"
 draft = "machine"
 
 [msg.74433cd618aa6b2f]
@@ -14209,6 +14255,12 @@ src = "Session logs, if you turned them on"
 tgt = "Журнали сеансів, якщо ви їх увімкнули"
 draft = "machine"
 
+[msg.85847dd08d6c1aa7]
+ctx = "add many sessions"
+src = "Add {n}"
+tgt = "Додати: {n}"
+draft = "machine"
+
 [msg.85951ba58da12d7d]
 src = "Text you select with the mouse in a terminal goes to the clipboard as soon as you release the button, as in PuTTY. It replaces what the clipboard held. Off: copy with {key}."
 tgt = "Текст, який ви виділяєте мишею в терміналі, потрапляє до буфера обміну, щойно ви відпускаєте кнопку, як у PuTTY. Він замінює те, що було в буфері обміну. Вимкнено: копіюйте за допомогою {key}."
@@ -15324,6 +15376,11 @@ src = "VNC client"
 tgt = "Клієнт VNC"
 draft = "machine"
 
+[msg.913db2bcf2439143]
+src = "the range can't be read"
+tgt = "не вдалося розібрати діапазон"
+draft = "machine"
+
 [msg.91494232bfd9e012]
 src = "PROD · Choose files for {host}"
 tgt = "PROD · Вибір файлів для {host}"
@@ -16334,6 +16391,11 @@ draft = "machine"
 [msg.9ac62a5afd3470e1]
 src = "ZMODEM: the remote program wants to send files"
 tgt = "ZMODEM: віддалена програма хоче надіслати файли"
+draft = "machine"
+
+[msg.9aca07e5b4a47c22]
+src = "the port isn't a number from 1 to 65535"
+tgt = "порт має бути числом від 1 до 65535"
 draft = "machine"
 
 [msg.9aca7349bf9edfb9]
@@ -17596,6 +17658,14 @@ tgt_few = "{n} файли у вашому буфері обміну: встав�
 tgt_many = "{n} файлів у вашому буфері обміну: вставте їх у папку ({keys}). {skipped}"
 draft = "machine"
 
+[msg.a68d9f2a7e141ddb]
+src_one = "{n} is saved already and stays as it is"
+src_other = "{n} are saved already and stay as they are"
+tgt_one = "{n} вже збережено, він не зміниться"
+tgt_few = "{n} вже збережено, вони не зміняться"
+tgt_many = "{n} вже збережено, вони не зміняться"
+draft = "machine"
+
 [msg.a68dadbe2a581511]
 ctx = "session type"
 src = "Web"
@@ -18673,6 +18743,11 @@ draft = "machine"
 [msg.b021c577027299b5]
 src = "Can't delete: {why}."
 tgt = "Не вдається видалити: {why}."
+draft = "machine"
+
+[msg.b021ec5b71494ee5]
+src = "not a host name or address"
+tgt = "це не ім’я хоста й не адреса"
 draft = "machine"
 
 [msg.b0446ac40649245c]
@@ -20159,6 +20234,11 @@ draft = "machine"
 ctx = "files menu"
 src = "Download"
 tgt = "Завантажити"
+draft = "machine"
+
+[msg.be4b657485de5442]
+src = "User name for all, if it isn't in the list"
+tgt = "Ім’я користувача для всіх, якщо його немає у списку"
 draft = "machine"
 
 [msg.be601466538ab641]
@@ -22142,9 +22222,19 @@ src = "Each source file is deleted after a check of its copy: only the size, unl
 tgt = "Кожен вихідний файл видаляється після перевірки його копії: лише за розміром, якщо сервер не надає контрольної суми. Усе, що не вдалося, залишається на місці."
 draft = "machine"
 
+[msg.d0392fabc483f5ce]
+src = "Add many sessions here…"
+tgt = "Додати сюди багато сеансів…"
+draft = "machine"
+
 [msg.d04a3451fa50a16e]
 src = "The list of one-time codes can't be read: {e}"
 tgt = "Не вдається прочитати список одноразових кодів: {e}"
+draft = "machine"
+
+[msg.d057a9f0c2cd8175]
+src = "Settings and sign-in of “{name}”"
+tgt = "Налаштування і вхід як у «{name}»"
 draft = "machine"
 
 [msg.d05fa0ff9e61b5a1]
@@ -22507,6 +22597,11 @@ draft = "machine"
 [msg.d2d25a1bcb6e1817]
 src = "Host key changed: not connecting"
 tgt = "Ключ хоста змінився: підключення не виконується"
+draft = "machine"
+
+[msg.d2d683de710d6b37]
+src = "too many: the list ends here"
+tgt = "забагато: список закінчується тут"
 draft = "machine"
 
 [msg.d2ec707d6d9b461c]
@@ -25863,6 +25958,11 @@ src = "{n} prod"
 tgt = "{n} prod"
 draft = "machine"
 
+[msg.f0fa869c7b0fd41c]
+src = "Add many sessions…"
+tgt = "Додати багато сеансів…"
+draft = "machine"
+
 [msg.f0fae238808d094a]
 src = "The agents endpoint could not be opened: {e}"
 tgt = "Не вдалося відкрити точку під’єднання агентів: {e}"
@@ -27276,6 +27376,14 @@ draft = "machine"
 ctx = "tab menu"
 src = "‹ Back"
 tgt = "‹ Назад"
+draft = "machine"
+
+[msg.fd575fd0117006f9]
+src_one = "and {n} more that can't be read"
+src_other = "and {n} more that can't be read"
+tgt_one = "і ще {n} не вдалося розібрати"
+tgt_few = "і ще {n} не вдалося розібрати"
+tgt_many = "і ще {n} не вдалося розібрати"
 draft = "machine"
 
 [msg.fd683548e5937454]

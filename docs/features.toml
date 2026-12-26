@@ -3243,11 +3243,16 @@ id = "SESS-117"
 name = "Session templates: named protocol + settings presets with ${tokens}; new or ad hoc session from a template; bulk add from a pasted host list or IP range"
 area = "sessions"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "none"
 source = "Royal TSX connection templates and Bulk-Add (royalapps.com/ts/mac/features-all)"
-notes = "Templates are TOML like sessions (shareable in linked folders); bulk add previews every row before saving and caps a range at a confirmed count; templates hold credential references only, never secrets."
+notes = "2026-12-26: bulk add is there ('Add many sessions', tree folder menu and command box; myxterm_sessions::bulk, apps/desktop/src/add_many.rs): a pasted list, address ranges, CIDR, numbered names, name=host, at most 500, a preview of every row, settings and sign-in of the selected session as the model. Open: named templates kept as files, ${tokens}. Templates are TOML like sessions (shareable in linked folders); bulk add previews every row before saving and caps a range at a confirmed count; templates hold credential references only, never secrets."
+acceptance = '''
+1. A list with ranges shows every session it makes before anything is saved; what can't be read is named. [all]
+2. Never more than 500 sessions, whatever the range says. [all]
+3. A user written in the list never signs in with the model's saved password. [all]
+'''
 
 [[feature]]
 id = "SESS-118"

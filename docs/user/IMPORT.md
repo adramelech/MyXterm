@@ -23,3 +23,24 @@ published format; its JSON format is for importing into Royal TS only).
 
 The importers were written from each program's published source code or documentation and tried with files made for
 the tests, **not with files written by the programs themselves**. Termius publishes no list of its CSV columns.
+
+## A plain list of hosts
+
+**Add many sessions…** (in the command box) and **Add many sessions here…** (right-click a folder) make sessions from a list you
+type or paste. The parts are separated by spaces, line breaks, commas or semicolons:
+
+| Written | Makes |
+|---|---|
+| `core1` | one session |
+| `admin@core2:2222` | a session with that user and port |
+| `10.0.0.1-20`, `10.0.0.250-10.0.1.5` | one session for each address |
+| `10.0.0.0/28` | the 14 addresses hosts can have there |
+| `sw-[01-24].example.org`, `r[1,3,7-9]` | numbered names; a leading zero stays |
+| `edge-[1-3]=192.0.2.[1-3]` | the name before the `=`, the address after it |
+
+Every session is shown before you press **Add**, and parts that can't be read are named. A session that is saved already (same
+type, host, user and port) isn't made twice. One list makes at most 500 sessions.
+
+With a session selected in the tree, **Settings and sign-in of “…”** gives the new ones its settings, its saved sign-in, its
+jump host and its environment. Its notes, port forwards and shared folders stay with it. A user written in the list never signs
+in with that session's saved password.
