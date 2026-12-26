@@ -98,7 +98,9 @@ don't need, or format them with NTFS.
   this computer could use.
 - Its program file, `myxterm-xserver.exe`, is separate from MyXterm, which starts only the one it was packaged with. Without it the session connects and the tab says so in one line; no other X
   server is used instead. The file has no signature of its own, so a company rule that allows only signed programs
-  (AppLocker, App Control) refuses it; the tab then shows what Windows answered.
+  (AppLocker, App Control) refuses it; the tab then shows what Windows answered. The Microsoft Store version starts a
+  checked copy of it from `%LOCALAPPDATA%\MyXterm\xserver-program`, so that Windows doesn't take it for a part of MyXterm's
+  package. Smart App Control may refuse that copy (not tried).
 - If a flaw is found in it, the signed update data can switch this X server off. MyXterm reads that before every start and
   remembers it without a network, and ends one that is running. It needs update checks to learn of it; the option says so
   when they don't run by themselves. Nothing else in MyXterm can be switched off this
