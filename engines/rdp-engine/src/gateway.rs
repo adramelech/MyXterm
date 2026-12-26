@@ -483,8 +483,9 @@ async fn sign_in(
         // Windows Server 2022 does this for a right password with another channel binding, instead of a 401.
         ReadError::Io(_) => fail(
             FailKind::Protocol,
-            "the gateway closed the connection on the sign-in instead of answering. A Windows gateway does this when \
-             something in front of it (a proxy that opens TLS) shows another certificate than the gateway's own",
+            "the gateway closed the connection on the sign-in instead of answering. If it happens every time: a Windows \
+             gateway does this when something in front of it (a proxy that opens TLS) shows another certificate than \
+             the gateway's own",
         ),
         e => read_fail(e),
     })?;
@@ -621,7 +622,10 @@ impl SignIn {
         password: SecretText,
         challenge: &[u8],
     ) -> Result<Vec<u8>, Fail> {
-        let username = Username::new(&g.username, Some(&g.domain))
+        let server = computer_name(challenge);
+        let (name, domain) = local_account(&g.username, &g.domain, server.as_deref())
+            .unwrap_or((&g.username, &g.domain));
+        let username = Username::new(name, Some(domain))
             .map_err(|e| fail(FailKind::Authentication, format!("the user name: {e}")))?;
         let user = AuthIdentity {
             username,
@@ -660,6 +664,53 @@ impl SignIn {
             .map_err(broken)?;
         let [token] = output;
         Ok(token.buffer)
+    }
+}
+
+/// `user@SERVER` with the gateway's own computer name is an account of that computer. Windows knows it as `SERVER\user`
+/// only and refuses the other form, which is for domains. The password goes to the same gateway either way.
+fn local_account<'a>(
+    user: &'a str,
+    domain: &str,
+    server: Option<&'a str>,
+) -> Option<(&'a str, &'a str)> {
+    let (name, at) = user.rsplit_once('@')?;
+    let server = server.filter(|s| s.eq_ignore_ascii_case(at))?;
+    (domain.is_empty() && !name.is_empty()).then_some((name, server))
+}
+
+/// The gateway's NetBIOS name in its NTLM challenge (MS-NLMP 2.2.1.2, `MsvAvNbComputerName`).
+fn computer_name(challenge: &[u8]) -> Option<String> {
+    const COMPUTER: u16 = 1;
+    /// A NetBIOS name has 15 characters.
+    const LONGEST: usize = 15 * 2;
+    let u16_at = |b: &[u8], at: usize| {
+        let b = b.get(at..at.checked_add(2)?)?;
+        Some(u16::from_le_bytes([b[0], b[1]]))
+    };
+    if !challenge.starts_with(b"NTLMSSP\0\x02\0\0\0") {
+        return None;
+    }
+    let len = usize::from(u16_at(challenge, 40)?);
+    let from = usize::from(u16_at(challenge, 44)?) | usize::from(u16_at(challenge, 46)?) << 16;
+    let mut pairs = challenge.get(from..from.checked_add(len)?)?;
+    loop {
+        let (id, len) = (u16_at(pairs, 0)?, usize::from(u16_at(pairs, 2)?));
+        let value = pairs.get(4..4 + len)?;
+        match id {
+            0 => return None,
+            COMPUTER if len <= LONGEST => {
+                let units: Vec<u16> = value
+                    .as_chunks()
+                    .0
+                    .iter()
+                    .map(|c| u16::from_le_bytes(*c))
+                    .collect();
+                return String::from_utf16(&units).ok().filter(|n| !n.is_empty());
+            }
+            COMPUTER => return None,
+            _ => pairs = &pairs[4 + len..],
+        }
     }
 }
 

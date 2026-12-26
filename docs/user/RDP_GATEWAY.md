@@ -71,11 +71,14 @@ A gateway applies a changed policy to new connections only after a short while (
 ## If the sign-in fails
 
 - "The gateway refused the user name or password": also what a disabled account gets. An account of the gateway's own is
-  typed as `GATEWAY\user` or just `user`; `user@GATEWAY` doesn't work for it, that form is for domains.
-- "The gateway closed the connection on the sign-in": MyXterm ties the sign-in to the gateway's certificate, as Windows
-  expects. A proxy in front of the gateway that opens TLS breaks that; the gateway's administrator can switch the check off
-  (`EnforceChannelBinding`).
-- "NTLM is probably switched off there": the gateway takes Kerberos only, which MyXterm hasn't got.
+  typed as `GATEWAY\user`, `user@GATEWAY` or just `user`, with the gateway's Windows computer
+  name. For the computer behind it, a local account is `COMPUTER\user`; `user@COMPUTER` was refused there.
+- "The gateway closed the connection on the sign-in": try once more, it can be the network. If it happens every time:
+  MyXterm ties the sign-in to the gateway's certificate, as Windows expects. A proxy in front of the gateway that opens TLS
+  breaks that; the gateway's administrator can switch the check off (`EnforceChannelBinding`).
+- "The gateway takes no NTLM sign-in": probably only Kerberos, which MyXterm hasn't got.
+- "The gateway offers only an older kind of connection": MyXterm uses WebSocket. The gateway's administrator may be able
+  to switch that on.
 
 ## Outside MyXterm's tab
 

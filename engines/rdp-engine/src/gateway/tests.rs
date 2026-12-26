@@ -1607,6 +1607,67 @@ fn spoiled_bytes_never_break_the_readers() {
     });
 }
 
+/// `user@SERVER` is a local account only when SERVER is the name the gateway gives itself.
+#[test]
+fn a_local_account_may_be_typed_with_the_gateways_name() {
+    let pair = |id: u16, text: &str| {
+        let value: Vec<u8> = text.encode_utf16().flat_map(u16::to_le_bytes).collect();
+        let mut b = id.to_le_bytes().to_vec();
+        b.extend((value.len() as u16).to_le_bytes());
+        b.extend(value);
+        b
+    };
+    let challenge = |pairs: &[Vec<u8>]| {
+        let info = pairs.concat();
+        let mut b = b"NTLMSSP\0\x02\0\0\0".to_vec();
+        b.resize(40, 0);
+        b.extend((info.len() as u16).to_le_bytes());
+        b.extend((info.len() as u16).to_le_bytes());
+        b.extend(56u32.to_le_bytes());
+        b.resize(56, 0);
+        b.extend(info);
+        b
+    };
+    let own = challenge(&[
+        pair(2, "CORP"),
+        pair(1, "EDGE-GW"),
+        pair(3, "edge-gw.corp.test"),
+        pair(0, ""),
+    ]);
+    let server = computer_name(&own);
+    assert_eq!(server.as_deref(), Some("EDGE-GW"));
+    let s = server.as_deref();
+    assert_eq!(
+        local_account("ann@edge-gw", "", s),
+        Some(("ann", "EDGE-GW"))
+    );
+    for (user, domain) in [
+        ("ann@corp.test", ""),
+        ("ann@CORP", ""),
+        ("ann", ""),
+        ("@EDGE-GW", ""),
+        ("ann@EDGE-GW", "CORP"),
+    ] {
+        assert_eq!(local_account(user, domain, s), None, "{user}");
+    }
+    assert_eq!(local_account("ann@edge-gw", "", None), None);
+    // Without a name, too long, cut anywhere: no name, and no panic.
+    assert_eq!(
+        computer_name(&challenge(&[pair(2, "CORP"), pair(0, "")])),
+        None
+    );
+    assert_eq!(
+        computer_name(&challenge(&[pair(1, "A-NAME-OF-17-CHARS")])),
+        None
+    );
+    for n in 0..own.len() {
+        let _ = computer_name(&own[..n]);
+    }
+    let mut far = own;
+    far[44..48].fill(0xff);
+    assert_eq!(computer_name(&far), None);
+}
+
 /// A hostile NTLM challenge: sspi reads it, this is the check that it can.
 #[test]
 fn spoiled_challenges_never_break_the_sign_in() {
