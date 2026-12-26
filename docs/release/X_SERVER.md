@@ -10,7 +10,8 @@ Job `x-server` of `.github/workflows/release-build.yml` runs `packaging/windows/
 its digest. The container sees two folders of the repository and no secret.
 
 - `sources.txt`: every source archive by SHA-256 and two addresses. They come from x.org; when it doesn't answer, the same
-  file comes from another archive (Gentoo's or Slackware's). The checksum decides for both.
+  file comes from X.Org's archive at freedesktop.org or from another archive (Gentoo's or Slackware's). The checksum decides
+  for all of them.
 - `patches/`: our changes, one purpose per file, each with its reason. They must fit exactly (`--fuzz=0`).
 - `check-binary.sh`: fails the build when clipboard, keyboard hook, font file readers or unwanted DLLs are in the program.
 - `notices.py`: collects the licence texts of exactly the files that were linked, and fails when one has none. The result is
