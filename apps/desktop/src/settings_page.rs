@@ -3363,11 +3363,11 @@ impl Workspace {
                                 .text_size(px(size::UI_SECONDARY))
                                 .text_color(c(color::WARN))
                                 .child(icon("lock", 12.0, color::WARN))
-                                .child(tr!(
+                                .child(div().flex_1().min_w_0().child(tr!(
                                     "Locked by {origin}: {why}",
                                     origin = policy.origin,
                                     why = why
-                                )),
+                                ))),
                         )
                     }),
             )

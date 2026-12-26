@@ -2230,8 +2230,15 @@ fn note_line(n: &str) -> gpui::Div {
         .items_start()
         .text_size(px(size::UI_SECONDARY))
         .text_color(c(color::WARN))
-        .child(icon("info", 12.0, color::WARN))
-        .child(n.to_string())
+        .child(div().flex_none().child(icon("info", 12.0, color::WARN)))
+        // A long note wraps inside the card (a flex item is as wide as its text unless it may shrink).
+        .child(
+            div()
+                .debug_selector(|| "auth-note-text".into())
+                .flex_1()
+                .min_w_0()
+                .child(n.to_string()),
+        )
 }
 
 impl Render for AuthPane {
@@ -2962,6 +2969,20 @@ mod ui_tests {
         wait(cx, 1_000);
         click(cx, "xs-start");
         assert!(matches!(reply.try_recv(), Ok(Reply::Confirm(true))));
+    }
+
+    /// BUG-265: the warning ran out of the card at its right edge.
+    #[gpui::test]
+    fn a_long_note_wraps_inside_the_card(cx: &mut TestAppContext) {
+        let ask = Ask::StartXServer {
+            hop: hop(),
+            full: false,
+        };
+        let (_pane, _reply, cx) = open(cx, true, ask);
+        let card = cx.debug_bounds("auth-card-frame").expect("the card");
+        let note = cx.debug_bounds("auth-note-text").expect("the note");
+        assert!(note.right() <= card.right(), "{note:?} in {card:?}");
+        assert!(note.size.height > px(30.0), "more than one line: {note:?}");
     }
 
     #[gpui::test]

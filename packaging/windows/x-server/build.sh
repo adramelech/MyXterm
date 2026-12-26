@@ -124,9 +124,11 @@ echo "== keymaps"
 kept=$HERE/../../../crates/x-launch/keymaps
 meson setup --wrap-mode=nodownload "$W/build/xkb" "$W/src/xkeyboard-config-2.48" --prefix "$W/build/xkbdata" > "$W/log/xkb.log" 2>&1 \
   && ninja -C "$W/build/xkb" install >> "$W/log/xkb.log" 2>&1 || { tail -20 "$W/log/xkb.log"; exit 1; }
+# "xfree86", not "evdev": XWin numbers the keys the old way (hw/xwin/winkeynames.h). With evdev's numbers the letters are right,
+# but the arrows, Home to Delete, the right Ctrl and Alt and the keypad's Enter are other keys.
 for l in us gb de fr; do
-  echo "xkb_keymap { xkb_keycodes { include \"evdev+aliases(qwerty)\" }; xkb_types { include \"complete\" };
-    xkb_compatibility { include \"complete\" }; xkb_symbols { include \"pc+$l+inet(evdev)\" }; };" \
+  echo "xkb_keymap { xkb_keycodes { include \"xfree86+aliases(qwerty)\" }; xkb_types { include \"complete\" };
+    xkb_compatibility { include \"complete\" }; xkb_symbols { include \"pc+$l\" }; };" \
     | xkbcomp -w0 "-I$W/build/xkbdata/share/X11/xkb" -xkm - "$W/build/$l.xkm"
   if [ "${KEYMAPS:-}" = write ]; then cp "$W/build/$l.xkm" "$kept/"; fi
   cmp "$W/build/$l.xkm" "$kept/$l.xkm" || { echo "$l.xkm in crates/x-launch isn't what the sources give"; exit 1; }

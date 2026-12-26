@@ -47,6 +47,46 @@ mod tests {
         assert_eq!(for_layout(0xffff_ffff_f012_0409_usize), "us.xkm");
     }
 
+    /// The server numbers keys as in its `hw/xwin/winkeynames.h`, plus 8. With evdev's numbers the letters were right and
+    /// the arrows were not (BUG-264).
+    #[test]
+    fn the_keys_have_the_numbers_the_server_sends() {
+        for hkl in [0x0409_0409, 0x0809_0809, 0x0407_0407, 0x040c_040c] {
+            let map = compiled(hkl);
+            let find = |from: usize, name: &[u8; 4]| {
+                let at = map[from..].windows(4).position(|w| w == name);
+                from + at.unwrap_or_else(|| panic!("{hkl:x}: no {name:?}"))
+            };
+            // The names of all keys in order, four bytes each.
+            let esc = find(0, b"ESC\0");
+            for (name, sent) in [
+                (b"FK11", 87),
+                (b"FK12", 88),
+                (b"HOME", 89),
+                (b"UP\0\0", 90),
+                (b"PGUP", 91),
+                (b"LEFT", 92),
+                (b"RGHT", 94),
+                (b"END\0", 95),
+                (b"DOWN", 96),
+                (b"PGDN", 97),
+                (b"INS\0", 98),
+                (b"DELE", 99),
+                (b"KPEN", 100),
+                (b"RCTL", 101),
+                (b"PAUS", 102),
+                (b"PRSC", 103),
+                (b"KPDV", 104),
+                (b"RALT", 105),
+                (b"LWIN", 107),
+                (b"RWIN", 108),
+            ] {
+                let at = find(esc, name);
+                assert_eq!((at - esc) / 4 + 9, sent + 8, "{hkl:x} {name:?}");
+            }
+        }
+    }
+
     #[test]
     fn every_keymap_is_one_and_fits_into_the_start_block() {
         let all = [0x0409_0409, 0x0809_0809, 0x0407_0407, 0x040c_040c].map(compiled);

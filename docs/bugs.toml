@@ -6410,3 +6410,28 @@ status = "open"
 # The terminal had the keyboard, but the field's "lost the keyboard" event didn't come. Why it doesn't come on Windows isn't known.
 # Fix: the window looks at each redraw whether the field still has the keyboard, and saves the name when it hasn't.
 notes = "Test: the rename part of the local-group test in sidebar_tree.rs, with the event taken away. To be seen on Windows."
+
+[[bug]]
+id = "BUG-264"
+title = "MyXterm's own X server: the arrows, Home to Delete, the right Ctrl and Alt and the keypad's Enter didn't work"
+source = "Windows test of the build 96610af7 (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "high"
+status = "open"
+# Root cause: the keymaps were compiled with evdev's key numbers; XWin sends the older xfree86 ones (hw/xwin/winkeynames.h). The
+# main block has the same numbers in both, so letters and digits were right. Fix: compiled with xfree86's numbers.
+notes = "Test: the_keys_have_the_numbers_the_server_sends. To be seen on Windows."
+
+[[bug]]
+id = "BUG-265"
+title = "Sign-in cards: a long note was cut off at the card's edge, among them the warning before MyXterm's X server starts"
+source = "Windows test of the build 96610af7 (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the note's text could not shrink below its full width in its row, so it didn't wrap.
+notes = "Test: a_long_note_wraps_inside_the_card."
