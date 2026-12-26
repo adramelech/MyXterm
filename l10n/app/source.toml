@@ -8986,7 +8986,7 @@ src = "Shortcut saved: {path}"
 files = ["apps/desktop/src/desktop_shortcut.rs"]
 
 [msg.51fda55ce4ec5fcb]
-kind = "safety"
+kind = "plain"
 src = "Administrator shells need a MyXterm that is installed on the Windows drive, with the MSI installer or from the Microsoft Store. This copy's folder can be changed without administrator rights, so a file planted there could run as administrator."
 files = ["apps/desktop/src/admin_launch.rs"]
 

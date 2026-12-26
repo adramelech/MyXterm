@@ -2808,7 +2808,11 @@ fn band(env: &str) -> gpui::Div {
     d
 }
 
-/// Tooltip: one line of text plus optional keycaps, on the raised plane.
+/// A longer text gets lines of [`TIP_WIDE`], or it would run out of the window (seen on rc.10).
+const TIP_ONE_LINE: usize = 90;
+const TIP_WIDE: f32 = 420.0;
+
+/// Tooltip: one line of text (a long one wraps) plus optional keycaps, on the raised plane.
 pub(crate) struct Tip {
     text: SharedString,
     keys: &'static [&'static str],
@@ -2829,10 +2833,19 @@ impl Render for Tip {
             .font_family(theme::UI_FONT)
             .text_size(px(size::UI_SECONDARY))
             .text_color(c(color::TEXT))
-            .child(self.text.clone())
+            .child(
+                div()
+                    // A tooltip is laid out as narrow as it can be, so a maximum alone would not wrap it.
+                    .when(self.text.chars().count() > TIP_ONE_LINE, |d| {
+                        d.w(px(TIP_WIDE)).whitespace_normal()
+                    })
+                    .debug_selector(|| "tip-text".into())
+                    .child(self.text.clone()),
+            )
             .child(
                 div()
                     .flex()
+                    .flex_none()
                     .gap(px(2.0))
                     .children(self.keys.iter().map(|k| keycap(k))),
             )
@@ -6538,6 +6551,29 @@ mod edit_ui_tests {
         let panel = host.read_with(cx, |h, _| h.panel.clone());
         let fc = panel.read_with(cx, |p, _| p.fc.clone());
         Open { panel, fc, cx, dir }
+    }
+
+    /// The reason under a greyed menu row ran out of the window's edge in one line (seen on rc.10).
+    #[gpui::test]
+    fn a_long_tooltip_has_lines_and_a_short_one_none(cx: &mut gpui::TestAppContext) {
+        let cx = cx.add_empty_window();
+        let mut size_of = |text: &str| {
+            let text = SharedString::from(text.to_string());
+            cx.draw(
+                gpui::point(px(0.0), px(0.0)),
+                gpui::AvailableSpace::min_size(),
+                |_, cx| gpui::AnyView::from(cx.new(|_| Tip { text, keys: &[] })).into_any_element(),
+            );
+            cx.debug_bounds("tip-text").expect("drawn").size
+        };
+        let short = size_of("Close the tab");
+        let long = size_of(crate::admin_launch::writable_text());
+        assert!(short.width < px(TIP_WIDE));
+        assert_eq!(long.width, px(TIP_WIDE));
+        assert!(
+            long.height >= short.height * 3.0,
+            "it wraps: {short:?} {long:?}"
+        );
     }
 
     /// CONTAINERS_R1 M5: the Files panel of a tab in a container says whose files these are, and nothing the terminal

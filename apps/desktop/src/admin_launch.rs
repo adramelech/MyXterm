@@ -49,7 +49,6 @@ impl Offer {
 /// Why a copy outside a protected folder offers no prompt.
 pub fn writable_text() -> &'static str {
     tr!(
-        safety,
         "Administrator shells need a MyXterm that is installed on the Windows drive, with the MSI installer or from the Microsoft Store. This copy's folder can be changed without administrator rights, so a file planted there could run as administrator."
     )
 }
