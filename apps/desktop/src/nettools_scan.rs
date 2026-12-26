@@ -107,6 +107,9 @@ pub struct ScanView {
     _task: Option<Task<()>>,
     _look: Option<Task<()>>,
     _fields: [gpui::Subscription; 2],
+    /// Scans begun. A test never sends anything, also when what it tests is broken.
+    #[cfg(test)]
+    begun: Vec<Plan>,
 }
 
 impl ScanView {
@@ -149,6 +152,8 @@ impl ScanView {
             _task: None,
             _look: None,
             _fields,
+            #[cfg(test)]
+            begun: Vec::new(),
         }
     }
 
@@ -223,6 +228,15 @@ impl ScanView {
             cx.notify();
             return;
         }
+        #[cfg(test)]
+        self.begun.push(plan);
+        #[cfg(not(test))]
+        self.scan(plan, cx);
+        cx.notify();
+    }
+
+    #[cfg_attr(test, expect(dead_code))]
+    fn scan(&mut self, plan: Plan, cx: &mut Context<Self>) {
         let (tx, mut rx) = futures::channel::mpsc::unbounded::<Event>();
         match scan::scan(plan, move |e| {
             let _ = tx.unbounded_send(e);
@@ -253,7 +267,6 @@ impl ScanView {
                 }));
             }
         }
-        cx.notify();
     }
 
     pub(crate) fn handle(&mut self, e: Event) {
@@ -810,46 +823,31 @@ mod tests {
         cx.run_until_parked();
         press("scan-start", 2, cx);
         v.read_with(cx, |v, _| {
-            assert!(
-                !v.running() && v.end.is_none(),
-                "a double click is no answer"
-            );
+            assert!(v.begun.is_empty(), "a double click is no answer");
             assert!(matches!(v.asked, Some((_, Ask::Foreign(3, f))) if f == first));
         });
         assert!(cx.debug_bounds("scan-yes").is_some());
-        // Another network: the question goes.
+        // Another network: the question goes, and a yes to the old one isn't one to this.
         set("10.0.0.0/22", cx);
         assert!(cx.debug_bounds("scan-yes").is_none());
         v.update(cx, |v, cx| {
             v.start(true, cx);
-            assert!(!v.running(), "nobody said yes to this one");
+            assert!(v.begun.is_empty(), "nobody said yes to this one");
             assert!(matches!(v.asked, Some((_, Ask::Many(1022)))));
+        });
+        cx.run_until_parked();
+        press("scan-yes", 1, cx);
+        v.read_with(cx, |v, _| {
+            assert!(v.asked.is_none());
+            assert_eq!(
+                v.begun.iter().map(|p| p.hosts.len()).collect::<Vec<_>>(),
+                [1022]
+            );
         });
         set("nonsense", cx);
         v.update(cx, |v, cx| {
             v.start(true, cx);
-            assert!(!v.running() && v.asked.is_none() && v.error.is_some());
-        });
-    }
-
-    /// The question's own button starts, once.
-    #[gpui::test]
-    fn yes_scans(cx: &mut TestAppContext) {
-        let (v, cx) = cx.add_window_view(|_, cx| ScanView::new(cx));
-        v.update(cx, |v, cx| {
-            // This computer only, with the question put by hand: nothing leaves it.
-            v.net.update(cx, |t, cx| t.set_text("127.0.0.1", cx));
-            v.ports.update(cx, |t, cx| t.set_text("", cx));
-            v.names = false;
-        });
-        cx.run_until_parked();
-        v.update(cx, |v, cx| {
-            let mut plan = scan::plan("127.0.0.1", "", false, &[]).expect("plan");
-            plan.ask = None;
-            v.asked = Some((plan, Ask::Many(300)));
-            v.start(true, cx);
-            assert!(v.running() && v.asked.is_none());
-            v.run = None;
+            assert!(v.begun.len() == 1 && v.asked.is_none() && v.error.is_some());
         });
     }
 
