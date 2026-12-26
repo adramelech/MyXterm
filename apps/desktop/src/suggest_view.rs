@@ -143,6 +143,7 @@ impl TerminalView {
                 format!("ssh\n{}\n{}", t.place(), t.jump.as_deref().unwrap_or("")).into()
             }
             Identity::Mosh { label, .. } => format!("mosh\n{label}").into(),
+            Identity::Pod { place } => format!("pod\n{}", place.name).into(),
             Identity::Serial { port, .. } => format!("serial\n{port}").into(),
             Identity::Telnet { host, port, via } => match via {
                 Some(v) => format!("telnet\n{host}\n{port}\n{}", v.name).into(),

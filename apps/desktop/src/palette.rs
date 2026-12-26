@@ -143,6 +143,15 @@ fn search_words(id: &str) -> Option<&'static str> {
             "sftp scp ftp upload download transfer browser"
         ),
         "a-creds" => tr!(ctx = "palette search words", "password login secret vault"),
+        "a-kube" => tr!(
+            ctx = "palette search words",
+            "k8s kubectl cluster containers"
+        ),
+        "a-virt" => tr!(
+            ctx = "palette search words",
+            "pve hypervisor vm lxc start stop"
+        ),
+        "a-tailnet" => tr!(ctx = "palette search words", "tailnet vpn network machines"),
         "a-keys" => tr!(
             ctx = "palette search words",
             "fingerprint host key private key ssh-agent"
@@ -988,6 +997,28 @@ pub fn commands() -> Vec<Cmd> {
             "dev-container",
             tr!("Containers of this host\u{2026}"),
             HostContainers
+        ),
+        // Palette only: the Tools menu is full.
+        p!(
+            "a-kube",
+            TOOLS,
+            "dev-container",
+            tr!("Kubernetes pods\u{2026}"),
+            KubePods
+        ),
+        p!(
+            "a-virt",
+            TOOLS,
+            "server",
+            tr!("Proxmox virtual machines\u{2026}"),
+            VirtualMachines
+        ),
+        p!(
+            "a-tailnet",
+            TOOLS,
+            "globe",
+            tr!("Tailscale devices\u{2026}"),
+            TailnetDevices
         ),
         p!(
             "a-tmux",

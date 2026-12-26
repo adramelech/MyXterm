@@ -52,6 +52,11 @@ myxterm-s3 = { path = "../../crates/s3" }
 myxterm-monitor = { path = "../../crates/monitor" }
 myxterm-tmux = { path = "../../crates/tmux" }
 myxterm-containers = { path = "../../crates/containers" }
+# A command-line program of this computer (kubectl, tailscale), found at known places and asked in bounds.
+myxterm-local-tool = { path = "../../crates/local-tool" }
+myxterm-tailnet = { path = "../../crates/tailnet" }
+# The virtual machines of a Proxmox server (VIRT-001).
+myxterm-virt = { path = "../../crates/virt" }
 myxterm-snippets = { path = "../../crates/snippets" }
 # TERM-147: what a command suggestion may offer, and the hints that a line holds a secret (TERM-125).
 myxterm-suggest = { path = "../../crates/suggest" }
@@ -161,6 +166,7 @@ rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", 
 tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
 # The loopback S3 server of the S3 session tests (PROTO-007).
 myxterm-s3-mock = { path = "../../crates/s3-mock" }
+myxterm-virt = { path = "../../crates/virt", features = ["test-support"] }
 tempfile = "3"
 proptest = { version = "1", default-features = false, features = ["std"] }
 # Behavioural UI tests (BUG-066): GPUI's test platform (fake clock, simulated keys and clicks), and cards built by the

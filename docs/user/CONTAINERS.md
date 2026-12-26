@@ -43,7 +43,9 @@ front. Commands there run as the container's own user, which is often root.
 
 The tab needs MyXterm's own SSH engine and a host with OpenSSH or Dropbear. A switch or router is never asked.
 
-Not in this version: the containers of your own computer, Kubernetes, deleting containers, images and volumes.
+Pods of a Kubernetes cluster have a list of their own: [Kubernetes pods](KUBERNETES.md).
+
+Not in this version: the containers of your own computer, deleting containers, images and volumes.
 
 The commands were tried against podman 5.8 on Linux. In the app, the list, a shell, logs, Stop and Start were
 tried on Windows 11. Restart and docker have not been tried.

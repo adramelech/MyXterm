@@ -365,6 +365,9 @@ pub struct Settings {
     /// Saved searches of the Sessions list (SESS-113), as typed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub saved_searches: Vec<String>,
+    /// The Kubernetes contexts marked as production (CONT-001); one whose name says so needs no mark.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub prod_clusters: Vec<String>,
     /// "Lock arrangement" (SESSION_TREE_R1 §2.3): no drag, cut/paste, rename or delete in the Sessions tree.
     #[serde(default)]
     pub lock_arrangement: bool,
@@ -852,6 +855,7 @@ impl Default for Settings {
             logging: LogSettings::default(),
             collapsed_folders: None,
             saved_searches: Vec::new(),
+            prod_clusters: Vec::new(),
             lock_arrangement: false,
             show_ssh_config: true,
             rdp_client: RdpClient::Builtin,

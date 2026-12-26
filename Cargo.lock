@@ -4175,6 +4175,7 @@ dependencies = [
  "myxterm-keymap",
  "myxterm-l10n",
  "myxterm-local-endpoint",
+ "myxterm-local-tool",
  "myxterm-mcp",
  "myxterm-moba-secrets",
  "myxterm-monitor",
@@ -4203,6 +4204,7 @@ dependencies = [
  "myxterm-sshterm",
  "myxterm-suggest",
  "myxterm-sync",
+ "myxterm-tailnet",
  "myxterm-telnet",
  "myxterm-terminal",
  "myxterm-title-bar",
@@ -4212,6 +4214,7 @@ dependencies = [
  "myxterm-ui-scale",
  "myxterm-update",
  "myxterm-vault",
+ "myxterm-virt",
  "myxterm-vnc",
  "myxterm-webview",
  "myxterm-win-key",
@@ -4380,6 +4383,17 @@ dependencies = [
  "nix 0.31.4",
  "sha2 0.11.2",
  "tempfile",
+]
+
+[[package]]
+name = "myxterm-local-tool"
+version = "0.1.0"
+dependencies = [
+ "myxterm-paths",
+ "myxterm-spawn-lock",
+ "nix 0.31.4",
+ "tempfile",
+ "win32job",
 ]
 
 [[package]]
@@ -4771,6 +4785,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-tailnet"
+version = "0.1.0"
+dependencies = [
+ "myxterm-local-tool",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "myxterm-telnet"
 version = "0.1.0"
 
@@ -4903,6 +4926,27 @@ name = "myxterm-vault-format-floor-check"
 version = "0.1.0"
 dependencies = [
  "myxterm-vault-format",
+]
+
+[[package]]
+name = "myxterm-virt"
+version = "0.1.0"
+dependencies = [
+ "bytes",
+ "getrandom 0.3.4",
+ "hyper",
+ "hyper-util",
+ "myxterm-paths",
+ "myxterm-tlstrust",
+ "rcgen",
+ "rustls",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tokio-rustls",
+ "toml 0.9.12+spec-1.1.0",
+ "zeroize",
 ]
 
 [[package]]

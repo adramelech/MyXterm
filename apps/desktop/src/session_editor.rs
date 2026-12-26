@@ -2452,6 +2452,12 @@ impl SessionEditor {
         )
     }
 
+    #[cfg(test)]
+    #[allow(dead_code)] // for the tests of the lists of machines
+    pub(crate) fn built(&self, cx: &App) -> Result<Entry, String> {
+        self.build(cx)
+    }
+
     /// Treat the loaded entry as a template for a new session (e.g. copying a read-only `~/.ssh/config` host).
     pub fn mark_new(&mut self) {
         self.is_new = true;

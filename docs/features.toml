@@ -2849,10 +2849,10 @@ id = "SESS-110"
 name = "Dynamic inventory folders: read-only folder generated on demand from a command or file (CMDB/NetBox/Ansible), schema-validated"
 area = "sessions"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
-notes = "Royal TSX gap 2026-11-28: also accept RoyalJSON-shaped script output (same schema validation; secrets in the output are refused, never stored)"
+notes = "Royal TSX gap 2026-11-28: also accept RoyalJSON-shaped script output (same schema validation; secrets in the output are refused, never stored). 2026-12-26: the devices of this computer's Tailscale network (palette), to connect to or save as a session (crates/tailnet, `tailscale status --json`). Read on macOS; not yet tried by hand in the app. Not done: folders filled by a command or a file."
 
 [[feature]]
 id = "AUTO-101"
@@ -3049,7 +3049,7 @@ tier = "P1"
 status = "in_progress"
 test_status = "partial"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
-notes = "2026-12-25: crates/containers (commands, parser, IDs; tried against podman 5.8 on a lab Linux host) and a shell in a docker or podman container of an SSH host in a tab of its own, with host › container in the strip, titles, logs and questions. Not done: Kubernetes, containers of this computer. Tried in the app on Windows 11 (list, shell, logs, Stop, Start), not against docker."
+notes = "2026-12-25: crates/containers (commands, parser, IDs; tried against podman 5.8 on a lab Linux host) and a shell in a docker or podman container of an SSH host in a tab of its own, with host › container in the strip, titles, logs and questions. Tried in the app on Windows 11 (list, shell, logs, Stop, Start), not against docker. 2026-12-26: a shell and the log of a Kubernetes pod's container, through kubectl of the SSH host or of this computer with a chosen context; the tab names the context, and only the picked pod (UID) is entered. The commands were tried against k3s 1.37; not yet tried by hand in the app. Not done: containers of this computer."
 
 # ---------- Added by ARCH-001 (requirements review, 2026-11-27) ----------
 
@@ -3745,17 +3745,17 @@ tier = "P2"
 status = "in_progress"
 test_status = "partial"
 source = "ROADMAP.md (2026-12-07)"
-notes = "2026-12-25: list, log, start, stop and restart of an SSH host's docker and podman containers (palette). Not done: Kubernetes, port forwarding, containers of this computer. Containers and pods are listed per explicit host or cluster identity; nothing is inferred from prompt text."
+notes = "2026-12-25: list, log, start, stop and restart of an SSH host's docker and podman containers (palette). 2026-12-26: Kubernetes contexts, namespaces, pods with containers and state, logs, delete and restart of a pod behind a question; clusters can be marked PROD. The commands were tried against k3s 1.37; not yet tried by hand in the app. Not done: port forwarding, containers of this computer. Containers and pods are listed per explicit host or cluster identity; nothing is inferred from prompt text."
 
 [[feature]]
 id = "VIRT-001"
 name = "Hypervisor consoles and inventory: Proxmox, Hyper-V, VMware"
 area = "containers"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 source = "ROADMAP.md (2026-12-07)"
-notes = "Planned, no date. Inventory and consoles through each platform's own API or console protocol."
+notes = "2026-12-26: Proxmox VE: nodes, virtual machines and containers with state and address, start, shut down and stop behind a question, a session to one (crates/virt, API token in the keychain, certificate pinned by fingerprint). The crate was tried against Proxmox VE 9.3; not yet tried by hand in the app. Not done: consoles, Hyper-V, VMware."
 
 [[feature]]
 id = "DB-001"
