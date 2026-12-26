@@ -3,8 +3,10 @@
 An RDP tab can reach a computer through a Remote Desktop Gateway: a Windows server that takes connections from outside
 on port 443 and passes them on to computers in its own network. Your computer never connects to the remote computer itself.
 
-**Not verified with a real gateway.** So far this was tried only against a gateway simulated in MyXterm's own tests. If
-yours doesn't work, please open an issue with the text under **Details** on the tab's card and the gateway's Windows version.
+**Tried with one real gateway**, Windows Server 2022 with its default settings, an account of the gateway's own and a
+self-signed certificate, from macOS. Not tried: accounts of a domain, other Windows versions, a gateway behind a proxy or a load
+balancer, a farm of servers behind it. If yours doesn't work, please open an issue with the text under **Details** on the tab's
+card and the gateway's Windows version.
 
 ## Which gateways work
 
@@ -14,7 +16,7 @@ The gateway has to accept a user name and a password (NTLM) over WebSocket. MyXt
 - a smart card or a client certificate,
 - Microsoft Entra ID, a second factor (MFA) or a web page to sign in,
 - the older transports without WebSocket (RPC over HTTP, or HTTP with two connections),
-- a health report of your computer (NAP), or
+- a health report of your computer (NAP, gone since Windows Server 2016), or
 - a proxy on the way to it: MyXterm connects to the gateway directly.
 
 The tab then stops and names the reason under **Details**. Open such a session in the system app instead.
@@ -39,6 +41,11 @@ those files are never taken over.
   the sign-in card names both places.
 - A saved password is used for a gateway only if its credential names that gateway in its list of hosts. If you change the
   session to another gateway, MyXterm asks again.
+- The gateway never gets the password itself, but an answer computed from it (NTLM). Whoever receives that answer can try
+  to guess the password from it, and can use it for one sign-in elsewhere. So trust an unknown gateway certificate only
+  after comparing its fingerprint, and use a long password. With "same user" this is about the computer's password.
+- If the gateway refuses the user in a "same user" session, the saved password of the computer stays as it is; only the
+  tick on this card goes. The gateway may simply not know that user: give it its own user name.
 - A saved password for the computer isn't ticked until you have signed in to it through this gateway once.
 
 ## Certificates
@@ -51,10 +58,24 @@ computer of the same name. The same goes for the agreement about [shared folders
 
 ## What the gateway decides
 
-- **A message to accept**: some gateways show one before they let you in. You accept it with a click each time.
+- **A message to accept**: some gateways show one before they let you in. You accept it with a click each time. One that is
+  longer than MyXterm shows (32,768 characters or 500 lines) can't be accepted.
 - **No clipboard, no shared folders**: the strip above the desktop says so. MyXterm then offers neither to the computer.
 - **End after some minutes without input**: the strip names the time. The session's own keep-alive stays off then, since the
   gateway's administrator wants idle sessions to end.
+- **A time limit for the session**: the tab ends with the gateway's reason, also where the gateway only wants a new sign-in.
+  Reconnect signs in again; the programs on the computer are usually still open.
+
+A gateway applies a changed policy to new connections only after a short while (seen: under a minute).
+
+## If the sign-in fails
+
+- "The gateway refused the user name or password": also what a disabled account gets. An account of the gateway's own is
+  typed as `GATEWAY\user` or just `user`; `user@GATEWAY` doesn't work for it, that form is for domains.
+- "The gateway closed the connection on the sign-in": MyXterm ties the sign-in to the gateway's certificate, as Windows
+  expects. A proxy in front of the gateway that opens TLS breaks that; the gateway's administrator can switch the check off
+  (`EnforceChannelBinding`).
+- "NTLM is probably switched off there": the gateway takes Kerberos only, which MyXterm hasn't got.
 
 ## Outside MyXterm's tab
 
