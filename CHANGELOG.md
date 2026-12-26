@@ -137,6 +137,8 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.
 
 ### Fixed
+- A stopped tunnel no longer says "Listening on …" under its name.
+- An AI agent that cancelled a command in the moment it was sent could be told that it didn't run. It is told now that it may have run. (BUG-260)
 - The question before a paste of several lines, and Compose text, stay inside a low pane (four panes, or 200 %) and scroll there. Before, their lower part was cut off. (BUG-259)
 - **Type clipboard as keys…** is in the right-click menu of a connected RDP or VNC tab too, and its sheet says how long a long text takes.
 - The paste card stays inside its pane in a narrow split.

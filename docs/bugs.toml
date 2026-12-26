@@ -6357,3 +6357,16 @@ status = "fixed"
 # Root cause: the card had no height limit, so what didn't fit lay below the pane.
 # Fix: never higher than the pane, scrolls with a bar; in a low pane the text comes right under the title.
 notes = "Test: the low pane part of the compose test in terminal_view.rs."
+
+[[bug]]
+id = "BUG-260"
+title = "An agent's cancel right after a command was sent could be answered with: it didn't run"
+source = "A test that failed about once in some dozens of full runs (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: a request counted as running only when the server had confirmed the command, not when it was sent.
+# Fix: it counts as running from just before it is sent.
+notes = "Test: cancel_and_timeout_report_what_may_have_happened, with a server that has the command and doesn't answer. The final result was right before, too."
