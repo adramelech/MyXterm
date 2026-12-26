@@ -758,6 +758,10 @@ pub(crate) fn launch(cage: &Cage, l: &Launch) -> Result<Launched, String> {
         .name("x-server-end".into())
         .spawn(move || {
             let code = wait(&process);
+            // Windows' own reasons are large numbers: 0xc0000135 is a missing DLL, 0xc0000142 one that didn't start.
+            if code != 0 && code != EXIT_OTHER_BUILD {
+                say(&format!("The X server ended with {code:#x}.")); // l10n: not-ui log line
+            }
             let _ = tx.send((code == EXIT_OTHER_BUILD).then(|| OTHER_BUILD.to_string()));
             drop(profile); // only now nobody is in it
         })

@@ -106,13 +106,13 @@ fn host(dir: &Path) -> ! {
     cage.log = |l| println!("{l}");
     let (sockets, _ours) = sockets();
     let running = cage.launch(&with(sockets));
-    if let Err(e) = &running {
-        println!("failed {e}");
-        std::process::exit(1);
+    match running {
+        Err(e) => println!("failed {e}"),
+        // Only when the server ends by itself: the test kills this program before.
+        Ok(r) => println!("gone {:?}", r.gone.blocking_recv()),
     }
-    loop {
-        std::thread::sleep(Duration::from_secs(60));
-    }
+    std::thread::sleep(Duration::from_millis(500)); // for the log's last line
+    std::process::exit(1);
 }
 
 // --------------------------------------------------------------------------------------------------------- the bench
@@ -323,9 +323,16 @@ fn files_network_programs_and_new_code_are_closed_to_the_server() {
     let (sockets, _ours) = sockets();
     let started = cage.launch(&with(sockets)).unwrap();
     assert_eq!(started.gone.blocking_recv(), Ok(None));
-    soon("the log", || {
-        SAID.lock().unwrap().iter().any(|l| l.starts_with("code"))
-    });
+    let whole = |l: &[String]| l.iter().any(|l| l.starts_with("code"));
+    let t = Instant::now();
+    while !whole(&SAID.lock().unwrap()) {
+        assert!(
+            t.elapsed() < Duration::from_secs(10),
+            "{:?}",
+            SAID.lock().unwrap()
+        );
+        std::thread::sleep(Duration::from_millis(20));
+    }
     // The server ends at once when its whole start block isn't there at its first instruction.
     assert_eq!(
         SAID.lock().unwrap()[2],
@@ -360,7 +367,8 @@ fn the_server_gets_two_handles_and_no_more() {
     File::from(std::mem::replace(&mut s.log, unused))
         .read_to_string(&mut said)
         .unwrap();
-    assert!(said.starts_with("handles 2\n"), "{said}");
+    let code = wait(&s.p.process);
+    assert!(said.starts_with("handles 2\n"), "{code:#x}: {said}");
 }
 
 #[test]
@@ -369,10 +377,9 @@ fn a_program_of_another_build_is_named() {
     let (_dir, cage) = bench(&format!("exit|{EXIT_OTHER_BUILD}"));
     let (sockets, _ours) = sockets();
     let started = cage.launch(&with(sockets)).unwrap();
-    assert_eq!(
-        started.gone.blocking_recv(),
-        Ok(Some(OTHER_BUILD.to_string()))
-    );
+    let gone = started.gone.blocking_recv();
+    let said = SAID.lock().unwrap().clone();
+    assert_eq!(gone, Ok(Some(OTHER_BUILD.to_string())), "{said:?}");
 }
 
 #[test]
@@ -575,12 +582,19 @@ fn a_killed_myxterm_leaves_no_server_behind() {
     })
     .unwrap();
     let said = io::BufReader::new(host.stdout.take().unwrap()).lines();
-    let pid = said
-        .map_while(Result::ok)
-        .find_map(|l| l.strip_prefix("pid ")?.parse().ok());
+    let mut all = Vec::new();
+    let pid = said.map_while(Result::ok).find_map(|l| {
+        let pid = l.strip_prefix("pid ").and_then(|p| p.parse().ok());
+        all.push(l);
+        pid
+    });
     // SAFETY: a process number; the handle is ours if there is one.
     let server = unsafe {
-        let h = OpenProcess(PROCESS_SYNCHRONIZE, 0, pid.expect("the server runs"));
+        let h = OpenProcess(
+            PROCESS_SYNCHRONIZE,
+            0,
+            pid.unwrap_or_else(|| panic!("the server runs: {all:?}")),
+        );
         assert!(!h.is_null());
         OwnedHandle::from_raw_handle(h)
     };

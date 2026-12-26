@@ -8882,7 +8882,12 @@ mod env_custom_ui_tests {
     fn a_session_picks_its_own_bell(cx: &mut TestAppContext) {
         let mut e = myxterm_sessions::entry("console", "", None, None);
         e.kind = Kind::Serial;
-        e.serial.port = "/dev/ttyUSB0".into();
+        let port = if cfg!(windows) {
+            "COM3"
+        } else {
+            "/dev/ttyUSB0"
+        };
+        e.serial.port = port.into();
         let (ed, cx) = cx.add_window_view(|window, cx| {
             SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
         });
