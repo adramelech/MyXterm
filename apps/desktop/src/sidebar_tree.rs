@@ -5291,6 +5291,56 @@ mod local_group_ui_tests {
             Some(st::LOCAL_DROP_HINT)
         );
         assert_eq!(folder_on_disk("wsl"), ["Shells"], "nothing moved");
+
+        // A click into the terminal beside the list ends the field as well, and keeps the name.
+        let term = ws.update_in(cx, |ws, window, cx| {
+            let spec = myxterm_terminal::StreamSpec {
+                connecting: None,
+                connect: Box::new(|| {
+                    loop {
+                        std::thread::park();
+                    }
+                }),
+            };
+            let target = crate::connect::parse("ops@127.0.0.1").expect("target");
+            let view = TerminalView::open_stream(spec, Identity::Ssh(target), cx).expect("view");
+            let pane = Pane {
+                view: view.clone(),
+                session: None,
+                files: None,
+                conn: None,
+                link: None,
+                dock: Some(false),
+                auto_dock: false,
+                member: Member::IDLE,
+                guard: Guard::None,
+            };
+            ws.push_tab(MAIN_STRIP, Tab::Terminal(TermTab::single(pane, cx)));
+            let i = ws.tabs.len() - 1;
+            ws.activate(i, window, cx);
+            ws.set_cursor(Some(local_copy.clone()));
+            window.focus(&ws.tree.focus, cx);
+            view
+        });
+        cx.update(|w, _| w.activate_window());
+        cx.run_until_parked();
+        cx.simulate_keystrokes("f2");
+        cx.simulate_input("clicked");
+        cx.run_until_parked();
+        assert!(ws.read_with(cx, |ws, _| ws.tree.edit.is_some()));
+        cx.simulate_click(gpui::point(px(700.0), px(450.0)), Modifiers::none());
+        cx.run_until_parked();
+        cx.update(|w, cx| {
+            assert!(
+                term.focus_handle(cx).is_focused(w),
+                "the terminal has the keyboard"
+            )
+        });
+        assert_eq!(
+            ws.read_with(cx, |ws, _| ws.entry_by_id(&id).map(|e| e.name.clone())),
+            Some("clicked".to_string())
+        );
+        assert!(ws.read_with(cx, |ws, _| ws.tree.edit.is_none()));
     }
 }
 
