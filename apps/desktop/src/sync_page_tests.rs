@@ -953,12 +953,14 @@ thread_local! {
 }
 
 /// Like `picture_tests::draw`, for the steps of Settings > Sync.
+#[cfg(target_os = "macos")]
 #[test]
 #[ignore = "draws pictures into MYXTERM_PICTURES"]
 fn draw() {
     in_profile("workspace::sync_page::tests::draw_child");
 }
 
+#[cfg(target_os = "macos")]
 #[test]
 #[ignore = "started by draw"]
 fn draw_child() {
