@@ -100,6 +100,8 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("desktop.blank_password", Col::On),
     ("desktop.sharp_picture", Col::Free),
     ("desktop.play_sound", Col::On),
+    // This computer's monitors.
+    ("desktop.monitors", Col::Local),
     ("desktop.gateway.host", Col::Route),
     ("desktop.gateway.port", Col::Route),
     // The computer's password goes to the gateway too.

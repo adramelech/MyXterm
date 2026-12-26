@@ -73,7 +73,9 @@ use ironrdp_connector::{
     ConnectorErrorKind, ConnectorResult, Credentials, DesktopSize, Sequence as _,
 };
 use ironrdp_displaycontrol::client::DisplayControlClient;
-use ironrdp_displaycontrol::pdu::MonitorLayoutEntry;
+use ironrdp_displaycontrol::pdu::{
+    DeviceScaleFactor, DisplayControlMonitorLayout, MonitorLayoutEntry, MonitorOrientation,
+};
 use ironrdp_egfx::client::GraphicsPipelineClient;
 use ironrdp_graphics::image_processing::PixelFormat;
 use ironrdp_input::{Database, MouseButton, MousePosition, Operation, Scancode, WheelRotations};
@@ -84,6 +86,7 @@ use ironrdp_pdu::rdp::suppress_output::SuppressOutputPdu;
 use ironrdp_session::image::DecodedImage;
 use ironrdp_session::{ActiveStage, ActiveStageBuilder, ActiveStageOutput};
 use myxterm_rdp::framebuffer::check_size;
+use myxterm_rdp::monitors::Layout;
 use myxterm_rdp::negotiation::{self, NlaPolicy, Path, Refusal};
 use myxterm_rdp::proto::{
     self, Command, ConnectRequest, Event, FailKind, FailPhase, PointerShape, SoundMode, SoundState,
@@ -1659,7 +1662,7 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
     let mut visible = true;
     // Graphics arrived while hidden: repaint everything when shown.
     let mut stale = false;
-    let mut pending_resize: Option<(u16, u16, u16)> = None;
+    let mut pending_resize: Option<Wanted> = None;
     let mut resize_reported = false;
     let connected_at = Instant::now();
     let mut closing: Option<Instant> = None;
@@ -1729,20 +1732,10 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
                     }
                     Err(f) => return out.fail(with_gfx_notes(&s, f)),
                 }
-                if let Some((w, h, scale)) = pending_resize {
-                    match try_resize(&mut s, w, h, scale).await {
-                        Ok(true) => pending_resize = None,
-                        Ok(false) => {
-                            if !resize_reported
-                                && (s.stage.display_control_ready().is_none()
-                                    || connected_at.elapsed() > Duration::from_secs(10))
-                            {
-                                resize_reported = true;
-                                pending_resize = None;
-                                let _ = out.event(&Event::ResizeUnavailable);
-                                let _ = out.flush();
-                            }
-                        }
+                if let Some(want) = pending_resize.take() {
+                    let late = connected_at.elapsed() > Duration::from_secs(10);
+                    match resize(&mut s, want, late, &mut resize_reported, out).await {
+                        Ok(waits) => pending_resize = waits,
                         Err(f) => return out.fail(f),
                     }
                 }
@@ -1767,20 +1760,14 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
                         Ok(())
                     }
                     Command::Resize { width, height, scale } => {
-                        match try_resize(&mut s, width, height, scale).await {
-                            Ok(true) => { pending_resize = None; Ok(()) }
-                            Ok(false) => {
-                                pending_resize = Some((width, height, scale));
-                                if !resize_reported && s.stage.display_control_ready().is_none() {
-                                    resize_reported = true;
-                                    pending_resize = None;
-                                    let _ = out.event(&Event::ResizeUnavailable);
-                                    let _ = out.flush();
-                                }
-                                Ok(())
-                            }
-                            Err(e) => Err(e),
-                        }
+                        let want = Wanted::One(width, height, scale);
+                        resize(&mut s, want, false, &mut resize_reported, out).await
+                            .map(|waits| pending_resize = waits)
+                    }
+                    Command::Monitors(layout) => {
+                        let want = Wanted::Several(layout);
+                        resize(&mut s, want, false, &mut resize_reported, out).await
+                            .map(|waits| pending_resize = waits)
                     }
                     Command::Visible(v) => set_visible(&mut s, v, &mut visible, &mut stale, out).await,
                     Command::ClipboardAvailable => {
@@ -2102,16 +2089,89 @@ async fn shutdown(s: &mut Session) -> Result<(), Fail> {
     Ok(())
 }
 
-async fn try_resize(s: &mut Session, w: u16, h: u16, scale: u16) -> Result<bool, Fail> {
-    let (w, h) = MonitorLayoutEntry::adjust_display_size(u32::from(w), u32::from(h));
-    let scale = u32::from(scale.clamp(100, 500));
-    match s.stage.encode_resize(w, h, Some(scale), None) {
+/// The desktop the app asked for: width, height and scale, or several monitors.
+enum Wanted {
+    One(u16, u16, u16),
+    Several(Layout),
+}
+
+/// The layout as Display Control has it.
+fn monitor_layout(layout: &Layout) -> ironrdp_core::EncodeResult<DisplayControlMonitorLayout> {
+    let mut all = Vec::with_capacity(layout.monitors().len());
+    for m in layout.monitors() {
+        let (w, h, scale) = (u32::from(m.w), u32::from(m.h), u32::from(m.scale));
+        let entry = if m.is_primary() {
+            MonitorLayoutEntry::new_primary(w, h)?
+        } else {
+            MonitorLayoutEntry::new_secondary(w, h)?.with_position(m.x, m.y)?
+        };
+        all.push(
+            entry
+                .with_orientation(if w < h {
+                    MonitorOrientation::Portrait
+                } else {
+                    MonitorOrientation::Landscape
+                })
+                .with_desktop_scale_factor(scale)?
+                .with_device_scale_factor(DeviceScaleFactor::from_desktop_scale_factor(scale)),
+        );
+    }
+    DisplayControlMonitorLayout::new(&all)
+}
+
+/// Asks the server for `want`. Given back: it has to wait, the channel isn't open yet. `late`: it won't open any more.
+/// A server that can't is reported, for one desktop only once.
+async fn resize(
+    s: &mut Session,
+    want: Wanted,
+    late: bool,
+    reported: &mut bool,
+    out: &mut Out,
+) -> Result<Option<Wanted>, Fail> {
+    let sent = match &want {
+        Wanted::One(w, h, scale) => {
+            let (w, h) = MonitorLayoutEntry::adjust_display_size(u32::from(*w), u32::from(*h));
+            let scale = u32::from((*scale).clamp(100, 500));
+            s.stage.encode_resize(w, h, Some(scale), None)
+        }
+        Wanted::Several(layout) => match s.stage.display_control_capabilities() {
+            None => None,
+            // Asked here: IronRDP would leave out the monitors that are too many.
+            Some(c) => {
+                let (w, h) = layout.size();
+                if (c.max_num_monitors() as usize) < layout.monitors().len()
+                    || c.max_monitor_area() < u64::from(w) * u64::from(h)
+                {
+                    let _ = out.event(&Event::MonitorsUnavailable);
+                    let _ = out.flush();
+                    return Ok(None);
+                }
+                let layout = monitor_layout(layout)
+                    .map_err(|e| (FailKind::Protocol, FailPhase::Session, e.to_string()))?;
+                s.stage.encode_monitor_layout(&layout)
+            }
+        },
+    };
+    match sent {
         Some(Ok(frame)) => {
             write(&mut s.framed, &frame).await?;
-            Ok(true)
+            Ok(None)
         }
         Some(Err(e)) => Err((FailKind::Protocol, FailPhase::Session, e.to_string())),
-        None => Ok(false),
+        None if !late && s.stage.display_control_ready().is_some() => Ok(Some(want)),
+        None => {
+            match want {
+                Wanted::One(..) if std::mem::replace(reported, true) => {}
+                Wanted::One(..) => {
+                    let _ = out.event(&Event::ResizeUnavailable);
+                }
+                Wanted::Several(_) => {
+                    let _ = out.event(&Event::MonitorsUnavailable);
+                }
+            }
+            let _ = out.flush();
+            Ok(None)
+        }
     }
 }
 

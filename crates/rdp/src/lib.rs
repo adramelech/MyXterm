@@ -31,6 +31,7 @@ pub mod folders;
 pub mod framebuffer;
 pub mod host_security;
 pub mod input;
+pub mod monitors;
 pub mod negotiation;
 pub mod proto;
 pub mod sequence;

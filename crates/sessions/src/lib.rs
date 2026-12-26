@@ -916,6 +916,51 @@ fn is_prefer(n: &RdpNla) -> bool {
     *n == RdpNla::Prefer
 }
 
+/// RDP in a tab (PROTO-105): the monitors that show the desktop, full screen. In the file `"all"` or a list of ids.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "MonitorsFile", into = "MonitorsFile")]
+pub enum RdpMonitors {
+    All,
+    /// Ids of this computer's monitors. Those that aren't connected are left out.
+    These(Vec<String>),
+}
+
+/// Most ids of [`RdpMonitors::These`], and the longest one.
+const MAX_MONITOR_IDS: usize = 16;
+const MAX_MONITOR_ID: usize = 64;
+
+#[derive(Serialize, Deserialize)]
+#[serde(untagged)]
+enum MonitorsFile {
+    Word(String),
+    Ids(Vec<String>),
+}
+
+impl TryFrom<MonitorsFile> for RdpMonitors {
+    type Error = String;
+
+    fn try_from(f: MonitorsFile) -> Result<RdpMonitors, String> {
+        match f {
+            MonitorsFile::Word(w) if w == "all" => Ok(RdpMonitors::All),
+            MonitorsFile::Word(w) => Err(format!("monitors: \"all\" or a list, not {w:?}")),
+            MonitorsFile::Ids(mut ids) => {
+                ids.retain(|i| !i.is_empty() && i.len() <= MAX_MONITOR_ID);
+                ids.truncate(MAX_MONITOR_IDS);
+                Ok(RdpMonitors::These(ids))
+            }
+        }
+    }
+}
+
+impl From<RdpMonitors> for MonitorsFile {
+    fn from(m: RdpMonitors) -> MonitorsFile {
+        match m {
+            RdpMonitors::All => MonitorsFile::Word("all".into()),
+            RdpMonitors::These(ids) => MonitorsFile::Ids(ids),
+        }
+    }
+}
+
 /// RDP / VNC settings (SESS-111). The client asks for the password itself: MyXterm never writes one to a file or a
 /// command line.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -963,6 +1008,9 @@ pub struct DesktopOptions {
     /// only when ticked.
     #[serde(default, skip_serializing_if = "is_false")]
     pub play_sound: bool,
+    /// RDP in a tab (PROTO-105): the desktop on several monitors. `None`: in its tab. Written only when set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub monitors: Option<RdpMonitors>,
     /// RDP (PROTO-106): the Remote Desktop Gateway it goes through. Written only when there is one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gateway: Option<RdpGateway>,
@@ -1030,6 +1078,8 @@ struct DesktopOptionsFile {
     #[serde(default)]
     play_sound: bool,
     #[serde(default)]
+    monitors: Option<RdpMonitors>,
+    #[serde(default)]
     gateway: Option<RdpGateway>,
     #[serde(default)]
     shared_folders: Vec<SharedFolder>,
@@ -1059,6 +1109,7 @@ impl From<DesktopOptionsFile> for DesktopOptions {
             blank_password: f.blank_password,
             sharp_picture: f.sharp_picture,
             play_sound: f.play_sound,
+            monitors: f.monitors,
             gateway: f.gateway,
             shared_folders: f.shared_folders,
         }
@@ -4460,6 +4511,43 @@ folder = "2026/december"
         let r = Store::load(&p).expect("reload");
         assert!(r.get(&id).expect("with sound").desktop.play_sound);
         assert!(!r.get(&plain).expect("without").desktop.play_sound);
+    }
+
+    /// PROTO-105: absent by default; a word or a list; nothing else is taken, and a list is bounded.
+    #[test]
+    fn rdp_monitors_round_trip_and_are_absent_by_default() {
+        let p = tmp("rdp-monitors");
+        let mut s = Store::load(&p).expect("load");
+        let mut rdp = entry("desk", "desk01.lab.example", None, None);
+        rdp.kind = Kind::Rdp;
+        rdp.desktop.play_sound = true;
+        s.add(rdp.clone()).expect("add");
+        let text = std::fs::read_to_string(&p).expect("read");
+        assert!(!text.contains("monitors"));
+        rdp.desktop.gateway = Some(crate::RdpGateway {
+            host: "gw.lab.example".into(),
+            ..Default::default()
+        });
+        let these = RdpMonitors::These(vec!["a-1".into(), "b-2".into()]);
+        for m in [RdpMonitors::All, these] {
+            rdp.desktop.monitors = Some(m.clone());
+            let id = s.add(rdp.clone()).expect("add");
+            let r = Store::load(&p).expect("reload");
+            assert_eq!(r.get(&id).expect("entry").desktop.monitors, Some(m));
+        }
+        let text = std::fs::read_to_string(&p).expect("read");
+        assert!(text.contains("monitors = \"all\""));
+        std::fs::write(
+            &p,
+            text.replace("monitors = \"all\"", "monitors = \"most\""),
+        )
+        .expect("write");
+        assert!(Store::load(&p).is_err());
+        let many = MonitorsFile::Ids((0..99).map(|i| "x".repeat(i)).collect());
+        let Ok(RdpMonitors::These(ids)) = RdpMonitors::try_from(many) else {
+            panic!("a list");
+        };
+        assert_eq!((ids.len(), ids[0].len()), (MAX_MONITOR_IDS, 1));
     }
 
     /// PROTO-107: shared folders are absent by default, read-only unless said otherwise, round-trip, and no import

@@ -17,7 +17,7 @@ use std::io::{self, Read, Write};
 use zeroize::Zeroizing;
 
 /// Bumped on any layout change; the helper refuses a different version.
-pub const VERSION: u16 = 15;
+pub const VERSION: u16 = 16;
 // Framing and the desktop limits are shared with every remote-desktop protocol (crates/remote-display).
 pub use myxterm_remote_display::framebuffer::{MAX_HEIGHT, MAX_PIXELS, MAX_WIDTH};
 pub use myxterm_remote_display::pipe::{
@@ -519,6 +519,9 @@ pub enum Command {
         height: u16,
         scale: u16,
     },
+    /// The desktop on several monitors from now on (PROTO-105), until the next [`Command::Resize`]. The answer is a
+    /// [`Event::DesktopSize`] of all of them together, or [`Event::MonitorsUnavailable`].
+    Monitors(crate::monitors::Layout),
     /// Hidden tab: ask the server to stop sending graphics; shown again: resume and repaint.
     Visible(bool),
     /// Mute or unmute the session's sound, at once. Without effect in a session without sound.
@@ -621,6 +624,8 @@ pub enum Event {
     },
     /// Dynamic resize is not available on this server: the pane scales locally.
     ResizeUnavailable,
+    /// This server doesn't take the monitors of the last [`Command::Monitors`]; the desktop stays as it is.
+    MonitorsUnavailable,
     /// The certificate is verified (OS trust or the pin): the helper now needs the password, for CredSSP (`nla`) or
     /// for the Client Info PDU (TLS without NLA, the server selected PROTOCOL_SSL). Sent on both paths. The app
     /// answers with [`Command::Password`]; no password exists in the helper before. `nla` is relayed from the
@@ -759,6 +764,7 @@ pub mod tag {
     pub const RESIZE: u8 = 0x20;
     pub const VISIBLE: u8 = 0x21;
     pub const MUTE: u8 = 0x22;
+    pub const MONITORS: u8 = 0x23;
     pub const PASSWORD: u8 = 0x17;
     pub const GATEWAY_PASSWORD: u8 = 0x18;
     pub const GATEWAY_ACCEPT: u8 = 0x19;
@@ -799,6 +805,7 @@ pub mod tag {
     pub const SERVE_REFUSED: u8 = 0x99;
     // 0x9A to 0x9C and 0x9E: folder requests (`crate::folders`), which never become an `Event`.
     pub const FOLDERS: u8 = 0x9D;
+    pub const MONITORS_UNAVAILABLE: u8 = 0x9F;
     pub const GATEWAY_CERT_UNTRUSTED: u8 = 0xA0;
     pub const GATEWAY_CERT_CHANGED: u8 = 0xA1;
     pub const NEED_GATEWAY_PASSWORD: u8 = 0xA2;
@@ -1000,6 +1007,15 @@ impl Command {
                 w.u16(*width).u16(*height).u16(*scale);
                 w.finish()
             }
+            Command::Monitors(l) => {
+                let mut w = Writer::new(MONITORS);
+                w.u8(l.monitors().len() as u8); // at most MAX_MONITORS
+                for m in l.monitors() {
+                    w.u32(m.x as u32).u32(m.y as u32);
+                    w.u16(m.w).u16(m.h).u16(m.scale);
+                }
+                w.finish()
+            }
             Command::Visible(v) => {
                 let mut w = Writer::new(VISIBLE);
                 w.bool(*v);
@@ -1174,6 +1190,24 @@ impl Command {
                 height: r.u16()?,
                 scale: r.u16()?,
             },
+            tag::MONITORS => {
+                let n = usize::from(r.u8()?);
+                if n > crate::monitors::MAX_MONITORS {
+                    return Err(DecodeError("too many monitors"));
+                }
+                let mut all = Vec::with_capacity(n);
+                for _ in 0..n {
+                    all.push(crate::monitors::Monitor {
+                        x: r.u32()? as i32,
+                        y: r.u32()? as i32,
+                        w: r.u16()?,
+                        h: r.u16()?,
+                        scale: r.u16()?,
+                    });
+                }
+                let layout = crate::monitors::Layout::new(all);
+                Command::Monitors(layout.map_err(|_| DecodeError("bad monitors"))?)
+            }
             tag::VISIBLE => Command::Visible(r.bool()?),
             tag::MUTE => Command::Mute(r.bool()?),
             tag::PASSWORD => {
@@ -1308,6 +1342,7 @@ impl Event {
                 w.finish()
             }
             Event::ResizeUnavailable => Writer::new(RESIZE_UNAVAILABLE).finish(),
+            Event::MonitorsUnavailable => Writer::new(MONITORS_UNAVAILABLE).finish(),
             Event::NeedPassword { nonce, nla } => {
                 let mut w = Writer::new(NEED_PASSWORD);
                 w.u64(*nonce).bool(*nla);
@@ -1462,6 +1497,7 @@ impl Event {
             },
             tag::CLOSED => Event::Closed { reason: r.str()? },
             tag::RESIZE_UNAVAILABLE => Event::ResizeUnavailable,
+            tag::MONITORS_UNAVAILABLE => Event::MonitorsUnavailable,
             tag::NEED_PASSWORD => Event::NeedPassword {
                 nonce: r.u64()?,
                 nla: r.bool()?,
@@ -1590,6 +1626,36 @@ mod tests {
         (tag, rd.to_vec())
     }
 
+    fn two_monitors() -> crate::monitors::Layout {
+        let m = |x, y, scale| crate::monitors::Monitor {
+            x,
+            y,
+            w: 1920,
+            h: 1080,
+            scale,
+        };
+        crate::monitors::Layout::new(vec![m(0, 0, 100), m(-1920, -40, 150)]).expect("layout")
+    }
+
+    /// The helper checks the monitors again: what breaks the rules never reaches a server.
+    #[test]
+    fn monitors_that_break_the_rules_are_refused() {
+        let good = Command::Monitors(two_monitors()).encode();
+        let body = good.len() - 1;
+        assert!(Command::decode(good[4], &good[5..]).is_ok());
+        // The second monitor's position, then its scale, then the count.
+        for (at, v) in [
+            (body - 13, 1u8),
+            (body - 1, 9),
+            (body - 28, 1),
+            (body - 28, 200),
+        ] {
+            let mut bad = good.clone();
+            bad[at] = v;
+            assert!(Command::decode(bad[4], &bad[5..]).is_err(), "{at} {v}");
+        }
+    }
+
     #[test]
     fn commands_round_trip() {
         let req = ConnectRequest {
@@ -1640,6 +1706,7 @@ mod tests {
                 height: 1080,
                 scale: 100,
             },
+            Command::Monitors(two_monitors()),
             Command::Visible(false),
             Command::Mute(true),
             Command::Mute(false),
@@ -2002,6 +2069,7 @@ mod tests {
                 reason: "bye".into(),
             },
             Event::ResizeUnavailable,
+            Event::MonitorsUnavailable,
             Event::NeedPassword {
                 nonce: u64::MAX,
                 nla: true,

@@ -95,6 +95,7 @@ fn full() -> Entry {
             blank_password: true,
             sharp_picture: Some(true),
             play_sound: true,
+            monitors: Some(RdpMonitors::These(vec!["MARK".into()])),
             gateway: Some(RdpGateway {
                 host: "gw.example".into(),
                 port: Some(8443),

@@ -98,6 +98,9 @@ fn session(b: &mut Builder, folder: &[String], name: &str, text: &str) {
         return;
     };
     e.desktop.fullscreen = get("screen mode id") == "2";
+    if get("use multimon") == "1" {
+        e.desktop.monitors = Some(crate::RdpMonitors::All);
+    }
     if !get("password 51").is_empty() {
         b.saved_password();
     }

@@ -9,7 +9,7 @@
 //! - `NeedPassword` only during the TLS stage, once, on both paths; `nla: false` is refused when the session
 //!   requires NLA.
 //! - `Connected` only after `NeedPassword`, once, and its `nla` flag must equal the one `NeedPassword` carried.
-//! - `DesktopSize`, `FrameEnd`, `ResizeUnavailable` only while connected.
+//! - `DesktopSize`, `FrameEnd`, `ResizeUnavailable`, `MonitorsUnavailable` only while connected.
 //! - `Sound` only while connected and only if this connection asked for sound; `Folders` likewise for shared folders.
 //! - A server handover (`Stage(Redirecting)` then `Redirected`) only while connected, only after an NLA sign-in, at
 //!   most [`MAX_HANDOVERS`] times; during it nothing but `Redirected`, `Failed` (redirection or engine phase) and
@@ -227,6 +227,7 @@ impl Sequence {
                 Event::DesktopSize { .. }
                 | Event::FrameEnd
                 | Event::ResizeUnavailable
+                | Event::MonitorsUnavailable
                 | Event::Pointer(_),
             ) => self.step,
             (
@@ -234,6 +235,7 @@ impl Sequence {
                 Event::DesktopSize { .. }
                 | Event::FrameEnd
                 | Event::ResizeUnavailable
+                | Event::MonitorsUnavailable
                 | Event::Pointer(_),
             ) => {
                 return Err(OutOfOrder("desktop update before connecting"));

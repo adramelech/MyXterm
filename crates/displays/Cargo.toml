@@ -1,0 +1,10 @@
+[package]
+name = "myxterm-displays"
+version = "0.1.0"
+publish = false
+description = "MyXterm: where a monitor stands on this computer's desktop (macOS, Windows), which GPUI doesn't say in one unit for all monitors; its only unsafe is these OS calls"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# No dependencies: the two or three functions are declared here (the same arrangement as myxterm-win-key).

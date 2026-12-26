@@ -6,6 +6,7 @@
 //! `MYXTERM_RDG_COMPUTER_USER` / `_COMPUTER_PASSWORD` (default: the gateway's). Certificates that the system doesn't trust
 //! are pinned for the run. Each test says which more it takes.
 
+use myxterm_rdp::monitors::{Layout, Monitor};
 use myxterm_rdp::proto::{
     ClipboardMode, Command, ConnectRequest, Event, FailKind, FailPhase, GatewayLimits,
     GatewayRequest, NlaPolicy, SecretText, SoundMode,
@@ -40,6 +41,8 @@ struct Case {
     /// How long the desktop stays up once it has pixels, and whether the mouse moves meanwhile.
     stay: Duration,
     mouse: bool,
+    /// Asked for once the desktop is drawn, one after the other, 8 seconds each.
+    monitors: Vec<Layout>,
 }
 
 impl Case {
@@ -52,6 +55,7 @@ impl Case {
             accept: true,
             stay: Duration::from_secs(3),
             mouse: true,
+            monitors: Vec::new(),
         }
     }
 
@@ -100,6 +104,9 @@ struct Seen {
     gateway_changed: bool,
     connected: bool,
     drawn: bool,
+    /// The desktop's sizes after the first one.
+    sizes: Vec<(u16, u16)>,
+    no_monitors: bool,
     stayed: Duration,
     failed: Option<(FailKind, FailPhase, String)>,
     exited: Option<Option<String>>,
@@ -169,6 +176,15 @@ fn run(case: &Case) -> Seen {
     }
 }
 
+/// `MYXTERM_RDG_SHOT`: the desktop's pixels go to this path, as `<path>.<n>.<width>x<height>.bgra`.
+fn shot(c: &Client, n: usize) {
+    let Some(path) = var("SHOT") else { return };
+    c.with_framebuffer(|fb| {
+        let to = format!("{path}.{n}.{}x{}.bgra", fb.width(), fb.height());
+        std::fs::write(to, fb.data()).expect("write the picture");
+    });
+}
+
 type Pin = Option<[u8; 32]>;
 
 fn once(case: &Case, pin: Pin) -> (Seen, Pin, Pin) {
@@ -178,6 +194,11 @@ fn once(case: &Case, pin: Pin) -> (Seen, Pin, Pin) {
     let begun = Instant::now();
     let mut up: Option<Instant> = None;
     let (mut leaving, mut x) = (false, 10);
+    let mut steps = case.monitors.iter().enumerate().flat_map(|(i, l)| {
+        let begin = Duration::from_secs(5 + 8 * i as u64);
+        [(begin, l, false), (begin + Duration::from_secs(6), l, true)]
+    });
+    let mut step = steps.next();
     while seen.exited.is_none() {
         assert!(
             up.is_some() || begun.elapsed() < Duration::from_secs(120),
@@ -221,6 +242,10 @@ fn once(case: &Case, pin: Pin) -> (Seen, Pin, Pin) {
                     phase,
                     message,
                 }) => seen.failed = Some((kind, phase, message)),
+                Update::Event(Event::DesktopSize { width, height }) => {
+                    seen.sizes.push((width, height));
+                }
+                Update::Event(Event::MonitorsUnavailable) => seen.no_monitors = true,
                 Update::Exited(why) => seen.exited = Some(why.map(|w| format!("{w:?}"))),
                 _ => {}
             }
@@ -236,6 +261,14 @@ fn once(case: &Case, pin: Pin) -> (Seen, Pin, Pin) {
         }
         if let Some(up) = up {
             seen.stayed = up.elapsed();
+            if let Some((_, layout, look)) = step.filter(|s| seen.stayed >= s.0) {
+                if look {
+                    shot(&c, seen.sizes.len());
+                } else {
+                    c.send(&Command::Monitors(layout.clone()));
+                }
+                step = steps.next();
+            }
             if case.mouse && !leaving {
                 x = 10 + (x + 7) % 600;
                 c.send(&Command::MouseMove { x, y: 300 });
@@ -349,4 +382,33 @@ fn shows_what_happens() {
         ..Case::new()
     });
     seen.print("now");
+}
+
+/// PROTO-105: one monitor on the right, then one on the left and one above at another scale, then one again on the right.
+#[test]
+#[ignore = "needs a gateway: MYXTERM_RDG_*"]
+fn several_monitors() {
+    let m = |x, y, w, h, scale| Monitor { x, y, w, h, scale };
+    let main = m(0, 0, 1280, 800, 100);
+    let layouts = [
+        vec![main, m(1280, 100, 1024, 768, 100)],
+        vec![
+            main,
+            m(-1600, -50, 1600, 900, 150),
+            m(200, -768, 1024, 768, 100),
+        ],
+        vec![m(1280, 0, 1024, 768, 100), main],
+    ]
+    .map(|l| Layout::new(l).expect("a layout"));
+    let seen = run(&Case {
+        stay: Duration::from_secs(30),
+        mouse: false,
+        monitors: layouts.to_vec(),
+        ..Case::new()
+    });
+    seen.print("monitors");
+    eprintln!("  sizes {:?}, refused {}", seen.sizes, seen.no_monitors);
+    for l in &layouts {
+        assert!(seen.sizes.contains(&l.size()), "{:?}", l.size());
+    }
 }
