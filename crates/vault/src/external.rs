@@ -35,6 +35,7 @@
 //! the caller's thread or a shared pool (F23/F24). The caller gets a [`FetchHandle`], a future that can be cancelled.
 
 use crate::{Error, Result, Secret};
+#[cfg(unix)]
 use myxterm_spawn_lock::SpawnAlone as _;
 use serde::{Deserialize, Serialize};
 use std::ffi::{OsStr, OsString};
