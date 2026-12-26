@@ -9381,6 +9381,11 @@ src = "Shortcut saved: {path}"
 tgt = "Atalho salvo: {path}"
 draft = "machine"
 
+[msg.51fda55ce4ec5fcb]
+src = "Administrator shells need a MyXterm that is installed on the Windows drive, with the MSI installer or from the Microsoft Store. This copy's folder can be changed without administrator rights, so a file planted there could run as administrator."
+tgt = "Shells de administrador exigem o MyXterm instalado na unidade do Windows, com o instalador MSI ou pela Microsoft Store. A pasta desta cópia pode ser alterada sem direitos de administrador, então um arquivo colocado ali poderia ser executado como administrador."
+draft = "machine"
+
 [msg.52095f0eef153671]
 src = "This page can't be shown here: the web engine didn't start ({why})."
 tgt = "Esta página não pode ser mostrada aqui: o mecanismo web não iniciou ({why})."
@@ -10488,11 +10493,6 @@ draft = "machine"
 [msg.5afb6c0ad434b976]
 src = "XQuartz isn't running, so this connection has no X11: start XQuartz, then reconnect the tab."
 tgt = "O XQuartz não está em execução, então esta conexão não tem X11: inicie o XQuartz e reconecte a aba."
-draft = "machine"
-
-[msg.5b0ac9a6c82ece21]
-src = "Administrator shells need MyXterm installed with the MSI installer. This copy's folder can be changed without administrator rights, so a file planted there could run as administrator."
-tgt = "Shells de administrador exigem o MyXterm instalado com o instalador MSI. A pasta desta cópia pode ser alterada sem direitos de administrador, então um arquivo colocado ali poderia ser executado como administrador."
 draft = "machine"
 
 [msg.5b0fc3f16bd6318c]
@@ -22929,7 +22929,7 @@ draft = "machine"
 [msg.c8727af8ef59cfd1]
 ctx = "placeholder"
 src = "custom"
-tgt = "personalizado"
+tgt = "outro"
 draft = "machine"
 
 [msg.c8775be12748ebc6]
@@ -28184,6 +28184,11 @@ src = "Commands that took less say nothing when they end."
 tgt = "Comandos que levaram menos tempo não avisam ao terminar."
 draft = "machine"
 
+[msg.f452dc3d396c6866]
+src = "Administrator shells are not available in the Microsoft Store version yet."
+tgt = "Shells de administrador ainda não estão disponíveis na versão da Microsoft Store."
+draft = "machine"
+
 [msg.f46e2ac82b5e40af]
 src = "It stopped unexpectedly."
 tgt = "Ele parou inesperadamente."
@@ -28743,7 +28748,7 @@ draft = "machine"
 
 [msg.f8bd69ebc80cc9cc]
 src = "Tunnel through a saved SSH session…"
-tgt = "Criar túnel por uma sessão SSH salva…"
+tgt = "Por uma sessão SSH salva…"
 draft = "machine"
 
 [msg.f8cc99cfe0351996]

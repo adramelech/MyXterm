@@ -49,9 +49,13 @@ impl Offer {
 /// Why a copy outside a protected folder offers no prompt.
 pub fn writable_text() -> &'static str {
     tr!(
-        safety,
-        "Administrator shells need MyXterm installed with the MSI installer. This copy's folder can be changed without administrator rights, so a file planted there could run as administrator."
+        "Administrator shells need a MyXterm that is installed on the Windows drive, with the MSI installer or from the Microsoft Store. This copy's folder can be changed without administrator rights, so a file planted there could run as administrator."
     )
+}
+
+/// A Microsoft Store package made without the elevated program (`msix.ps1 -WithoutAdminShell`).
+pub fn store_text() -> &'static str {
+    tr!("Administrator shells are not available in the Microsoft Store version yet.")
 }
 
 /// The elevated program is not beside MyXterm.
@@ -76,6 +80,7 @@ pub fn offer(
         | InstallKind::WindowsZip { .. }
         | InstallKind::Scoop { .. } => Offer::Explain(writable_text()),
         _ => match helper {
+            None if *kind == InstallKind::MicrosoftStore => Offer::Explain(store_text()),
             None => Offer::Explain(missing_text()),
             Some(Err(_)) => Offer::Explain(writable_text()),
             Some(Ok(_)) => Offer::Ready,
@@ -298,7 +303,7 @@ mod tests {
         for (helper, want) in [
             (Some(&pass), Offer::Ready),
             (Some(&fail), Offer::Explain(writable_text())),
-            (None, Offer::Explain(missing_text())),
+            (None, Offer::Explain(store_text())),
         ] {
             assert_eq!(
                 offer(true, &InstallKind::MicrosoftStore, helper),

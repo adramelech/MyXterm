@@ -71,6 +71,21 @@ Everything below is the owner's (an account in your name, a submission under you
 > ConPTY (PowerShell, cmd, WSL), starts the Windows OpenSSH client, opens serial (COM) ports, and runs its own
 > helper processes (RDP, VNC, and an X server, of which it starts a checked copy in an app container of its own). None of this is possible in an app container, so the app needs full trust.
 > It installs no services, drivers or scheduled tasks and writes nothing to the registry.
+> MyXterm runs with the user's normal rights, and all its features work without administrator rights. One optional menu
+> entry, "Open as administrator", opens the user's own Command Prompt or PowerShell in a separate window
+> (`myxterm-admin-shell.exe`), only after that click and only after Windows' own consent prompt.
+
+**Notes for certification** (paste them into that field too; the testers read it first)
+
+> Optional function that uses a consent prompt: open a local tab (the + button), right-click the tab, choose "Open as
+> administrator". Windows shows its consent prompt for `myxterm-admin-shell.exe` in this package's folder below
+> `C:\Program Files\WindowsApps`; the publisher reads "Unknown" because the program file has no signature of its own,
+> only the package has. "Yes" opens a separate, marked window with the chosen shell; "No" shows a short note and nothing
+> else happens. MyXterm itself never runs elevated, so the package doesn't declare `allowElevation`. If this function is
+> not acceptable, please say so: we have the same package without it ready and will submit that.
+
+If certification refuses it: submit the artifact `store-package-without-admin-window` of the same release run, and take
+the Store's name out of the entry "Open as administrator" in the user page, the site and the changelog.
 
 **unvirtualizedResources** (resubmission after the 2026-12-10 report, policy 10.6.3; answers its four questions)
 

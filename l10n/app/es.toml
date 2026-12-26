@@ -9381,6 +9381,11 @@ src = "Shortcut saved: {path}"
 tgt = "Acceso directo guardado: {path}"
 draft = "machine"
 
+[msg.51fda55ce4ec5fcb]
+src = "Administrator shells need a MyXterm that is installed on the Windows drive, with the MSI installer or from the Microsoft Store. This copy's folder can be changed without administrator rights, so a file planted there could run as administrator."
+tgt = "Los shells de administrador requieren que MyXterm esté instalado en la unidad de Windows, con el instalador MSI o desde Microsoft Store. La carpeta de esta copia se puede modificar sin derechos de administrador, así que un archivo colocado allí podría ejecutarse como administrador."
+draft = "machine"
+
 [msg.52095f0eef153671]
 src = "This page can't be shown here: the web engine didn't start ({why})."
 tgt = "Esta página no se puede mostrar aquí: el motor web no se inició ({why})."
@@ -10488,11 +10493,6 @@ draft = "machine"
 [msg.5afb6c0ad434b976]
 src = "XQuartz isn't running, so this connection has no X11: start XQuartz, then reconnect the tab."
 tgt = "XQuartz no se está ejecutando, por lo que esta conexión no tiene X11: inicie XQuartz y luego reconecte la pestaña."
-draft = "machine"
-
-[msg.5b0ac9a6c82ece21]
-src = "Administrator shells need MyXterm installed with the MSI installer. This copy's folder can be changed without administrator rights, so a file planted there could run as administrator."
-tgt = "Los shells de administrador requieren instalar MyXterm con el instalador MSI. La carpeta de esta copia se puede modificar sin derechos de administrador, así que un archivo colocado allí podría ejecutarse como administrador."
 draft = "machine"
 
 [msg.5b0fc3f16bd6318c]
@@ -22929,7 +22929,7 @@ draft = "machine"
 [msg.c8727af8ef59cfd1]
 ctx = "placeholder"
 src = "custom"
-tgt = "personalizado"
+tgt = "propio"
 draft = "machine"
 
 [msg.c8775be12748ebc6]
@@ -28184,6 +28184,11 @@ src = "Commands that took less say nothing when they end."
 tgt = "Los comandos que tardaron menos no avisan al terminar."
 draft = "machine"
 
+[msg.f452dc3d396c6866]
+src = "Administrator shells are not available in the Microsoft Store version yet."
+tgt = "Los shells de administrador aún no están disponibles en la versión de Microsoft Store."
+draft = "machine"
+
 [msg.f46e2ac82b5e40af]
 src = "It stopped unexpectedly."
 tgt = "Se detuvo inesperadamente."
@@ -28743,7 +28748,7 @@ draft = "machine"
 
 [msg.f8bd69ebc80cc9cc]
 src = "Tunnel through a saved SSH session…"
-tgt = "Túnel a través de una sesión SSH guardada…"
+tgt = "Por una sesión SSH guardada…"
 draft = "machine"
 
 [msg.f8cc99cfe0351996]

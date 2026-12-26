@@ -275,7 +275,7 @@ impl NettoolsView {
         self.select(Tool::Serve, window, cx);
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))]
     pub(crate) fn scan_for_test(
         &mut self,
         window: &mut Window,
