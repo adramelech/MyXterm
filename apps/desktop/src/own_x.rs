@@ -13,9 +13,14 @@ use myxterm_x_server::SERVER_BUILD;
 use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock};
 
-/// Whether this system has it at all.
-pub fn offered() -> bool {
-    cfg!(windows)
+/// Whether the editor shows the option: on Windows, with the server program really beside this MyXterm. `on`: the
+/// session has it on already (switched on elsewhere, or the program is gone since), so it can still be switched off.
+pub fn offered(on: bool) -> bool {
+    cfg!(windows) && shown(on, &cage())
+}
+
+fn shown(on: bool, cage: &Cage) -> bool {
+    on || cage.installed()
 }
 
 /// The plain warning, wherever the server is switched on or started.
@@ -28,7 +33,8 @@ pub fn warning() -> &'static str {
 
 /// What a connection with these options uses: `None` = not our X server. `prod`: the session or its tab is PROD.
 pub fn chosen(o: &SshOptions, prod: bool) -> Option<(X11Mode, OwnX)> {
-    if !offered() {
+    // Not `offered`: with the program missing the tab says so, and another X server is never used in its place.
+    if !cfg!(windows) {
         return None;
     }
     of(o, prod, cage)
@@ -191,9 +197,26 @@ mod tests {
         assert!(of(&o, true, cage).is_some_and(|(_, x)| x.prod));
         o.x11 = false;
         assert_eq!(mode(&o), None, "X11 off is off");
-        if !cfg!(windows) {
-            o.x11 = true;
-            assert!(chosen(&o, false).is_none(), "Windows only");
-        }
+        // No server program is beside a test: on Windows the session still uses ours and no other.
+        o.x11 = true;
+        assert_eq!(chosen(&o, false).is_some(), cfg!(windows), "Windows only");
+    }
+
+    /// A download without the server program shows no option for it.
+    #[test]
+    fn the_option_is_offered_only_with_the_program_beside_the_app() {
+        use myxterm_x_launch::{FOLDER, PROGRAM};
+        let dir = tempfile::tempdir().expect("dir");
+        let exe = dir.path().join("myxterm.exe");
+        let cage = Cage::beside(&exe, dir.path(), Box::new(may_start));
+        assert!(!shown(false, &cage), "no program, no option");
+        assert!(shown(true, &cage), "a session that has it on can lose it");
+        std::fs::create_dir_all(dir.path().join(FOLDER).join(PROGRAM)).expect("folder");
+        assert!(!shown(false, &cage), "a folder of that name is no program");
+        std::fs::remove_dir(dir.path().join(FOLDER).join(PROGRAM)).expect("remove");
+        std::fs::write(dir.path().join(FOLDER).join(PROGRAM), b"x").expect("program");
+        assert!(shown(false, &cage));
+        assert!(!offered(false), "no program is beside a test");
+        assert_eq!(offered(true), cfg!(windows));
     }
 }

@@ -1978,7 +1978,7 @@ impl SessionEditor {
             x11_trusted: base.ssh.x11_trusted,
             x11_own: base.ssh.x11_own,
             x11_full_asked: false,
-            own_x_offered: crate::own_x::offered(),
+            own_x_offered: crate::own_x::offered(base.ssh.x11_own.is_some()),
             agent: base.ssh.agent_forwarding,
             no_auto_reconnect: base.ssh.no_auto_reconnect,
             ask_sign_in: base.ssh.ask_sign_in,
@@ -9226,7 +9226,7 @@ mod env_custom_ui_tests {
             cx.simulate_event(gpui::KeyUpEvent { keystroke });
             cx.run_until_parked();
         };
-        assert_eq!(has(Check::X11Own.into(), cx), cfg!(windows));
+        assert!(!has(Check::X11Own.into(), cx), "no program beside a test");
         ed.update(cx, |e, cx| {
             e.own_x_offered = true;
             cx.notify();
