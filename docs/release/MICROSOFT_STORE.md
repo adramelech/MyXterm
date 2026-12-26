@@ -218,7 +218,7 @@ the certificate nor the signed copy is uploaded):
    config `%APPDATA%\MyXterm`, cache `%LOCALAPPDATA%\MyXterm`, exe inside the package folder).
    When the package has the X server, also `--self-check --x-server`: it starts in its cage and outside the package's identity,
    lets a program in and leaves no container behind, not even after a killed MyXterm. If this part fails, the job makes and tests
-   the package again without the server and says so loudly (`X_SERVER.md`).
+   the package again without the server, says so loudly, and `store-submit` is skipped (`X_SERVER.md`).
 3. `--self-check --keep --registry-probe` inside the package: exe is the package's own file; it is a valid OpenSSH
    `ProxyCommand` program; the app relaunches itself (`--version`) and through `--proxy-exec`; the RDP helper starts;
    config and cache folders written and read back; a Credential Manager entry stored and read back; `reg.exe` started

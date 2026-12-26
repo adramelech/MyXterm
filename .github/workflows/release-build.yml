@@ -1450,6 +1450,8 @@ jobs:
     needs: sign-windows
     runs-on: windows-latest
     timeout-minutes: 40
+    outputs:
+      without_x: ${{ steps.without.outputs.without_x }}   # yes: made again without the X server, because its check failed
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1522,10 +1524,12 @@ jobs:
         shell: powershell
         run: ./scripts/release/msix-test.ps1 -Msix $env:PKG_MSIX -ExpectVersion $env:MYXTERM_VERSION
       - name: "X server not proven: the Store package is made and tested again without it"
+        id: without
         if: steps.pair.outputs.x == 'failed' || steps.installed.outputs.x == 'failed'
         shell: powershell
         run: |
-          $say = 'The Store package of this run has NO X server, because its check failed. Every other package is unchanged. The user page, the changelog and the news say that the Store version has it: correct them before publishing.'
+          $say = 'The Store package of this run has NO X server, because its check failed. Every other package is unchanged. The user page, the changelog and the news say that the Store version has it: correct them before publishing. It is NOT submitted to the Store by itself: a person has to decide and upload it.'
+          'without_x=yes' | Out-File -Append -Encoding ascii $env:GITHUB_OUTPUT
           Write-Output "::error title=Store package without the X server::$say"
           Add-Content -Encoding utf8 $env:GITHUB_STEP_SUMMARY "**$say**"
           Remove-Item $env:PKG_MSIX
@@ -1903,7 +1907,9 @@ jobs:
   store-submit:
     name: Microsoft Store
     needs: [msix, release-gate]
-    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    # Never a package that lost its X server to a failed check: what the release says about the Store version isn't true for
+    # it, so a person decides (job msix says so as an error).
+    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && needs.msix.outputs.without_x != 'yes'
     permissions:
       contents: read
     uses: ./.github/workflows/store-submit.yml
